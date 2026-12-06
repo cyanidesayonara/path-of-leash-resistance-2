@@ -1,0 +1,1 @@
+- Added whirl and fling (`WhirlSim`): wrapping a pole and pulling taut arms a planar orbit around the pole that unwinds the coil and launches the human tangentially with `rope.free_slip`, plus visual lean/color telegraphs and cooldown (backlog 17).

@@ -124,7 +124,13 @@ looks like; "Feel" lines are for Santtu.
     -> WARN -> YANK -> GRACE` state machine with sine-eased reel shortening,
     tension/telegraph feedback in `RopeView` and `CapsuleView`, drive
     `tug_and_yank`.
-17. Whirl and fling: the other way a coil comes off.
+17. **Whirl and fling.** Done (m2/whirl-and-fling), spec
+    `docs/specs/whirl.md`. `WhirlSim` per pair: arms on `0.55` turns +
+    tension for `0.25 s`, orbits in the unwinding direction up to `20 rad/s`
+    with `rope.whirl = true`, launches tangentially at `5.3-14.0 m/s` with
+    `rope.free_slip = 0.8 s`, slides to a damped stop into `0.9 s` cooldown,
+    lean/color telegraphs in `CapsuleView` and `RopeView`, drive
+    `whirl_and_fling`.
 18. The camera to `docs/specs/camera.md`: follow and street cameras, pole
     modes, occlusion order, held control frame, with its six scenario tests
     and trace metrics in place before tuning. Modes by situation, no

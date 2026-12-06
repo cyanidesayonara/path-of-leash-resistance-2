@@ -155,6 +155,8 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 					s.world.ropes[p].reset(s.world.dogs[p].collar(), h.hand())
 				if p < s.world.tugs.size():
 					s.world.tugs[p].reset(s.world.ropes[p].rest)
+				if p < s.world.whirls.size():
+					s.world.whirls[p].reset()
 			s.view.before_step()
 			s.rope_view.before_step()
 		"camera":
@@ -190,6 +192,10 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 					entry["tension"] = snappedf(t.tension, 0.01)
 					entry["conv"] = t.state
 					entry["patience"] = snappedf(t.patience, 0.01)
+				if ri < s.world.whirls.size():
+					var w := s.world.whirls[ri]
+					entry["whirl"] = w.state
+					entry["whirl_turns"] = snappedf(w.turns_done, 0.01)
 				ropes.append(entry)
 			_states.append(
 				{

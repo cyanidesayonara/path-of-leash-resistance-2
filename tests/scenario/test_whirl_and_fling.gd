@@ -1,0 +1,108 @@
+extends TestCase
+## Whirl and fling in the street (docs/specs/whirl.md): wrapping a lamppost and
+## pulling taut whirls the human around it, flings them off, frees the coil,
+## and replays deterministically.
+
+const STREET := "res://data/layouts/test_street.json"
+const SIDEWALK_Y := 0.15
+const LAP_RADIUS := 1.0
+
+
+func test_wrapping_a_lamppost_and_pulling_taut_whirls_and_flings_the_human() -> void:
+	var w := _world(1)
+	var lamp := _solid(w, "lamp_s1")
+	var c := Vector3(lamp.center.x, SIDEWALK_Y, lamp.center.z)
+	var h := w.humans[0]
+	h.start(Vector3(c.x - 3.0, SIDEWALK_Y, c.z + 1.0), [] as Array[Vector3])
+	w.dogs[0].position = c + Vector3(0.0, 0.0, LAP_RADIUS)
+	w.ropes[0].reset(w.dogs[0].collar(), h.hand())
+	# Dog runs 1.5 laps round lamp_s1, then pulls straight east.
+	var swept := 0.0
+	var last := atan2(w.dogs[0].position.z - c.z, w.dogs[0].position.x - c.x)
+	var saw_whirl := false
+	var saw_flung := false
+	var fling_start := Vector3.ZERO
+	var fling_end := Vector3.ZERO
+	for _t in roundi(10.0 * SimClock.HZ):
+		var move := Vector2(1.0, 0.0)
+		if absf(swept) < TAU * 1.5 and not saw_whirl:
+			var to := w.dogs[0].position - c
+			var tangent := Vector2(-to.z, to.x).normalized()
+			var radial := (
+				Vector2(to.x, to.z).normalized() * (LAP_RADIUS - Vector2(to.x, to.z).length())
+			)
+			move = (tangent + radial * 2.0).limit_length(1.0)
+		w.step([InputFrame.make(move)])
+		var now := atan2(w.dogs[0].position.z - c.z, w.dogs[0].position.x - c.x)
+		swept += wrapf(now - last, -PI, PI)
+		last = now
+		var st := w.whirls[0].state
+		if st == WhirlSim.State.WHIRLING:
+			saw_whirl = true
+		elif st == WhirlSim.State.FLUNG and not saw_flung:
+			saw_flung = true
+			fling_start = h.position
+		elif st == WhirlSim.State.COOLDOWN and saw_flung:
+			fling_end = h.position
+			break
+	check(saw_whirl, "human whirled around the lamppost")
+	check(saw_flung, "human was flung off the lamppost")
+	var slid := Vector2(fling_end.x - fling_start.x, fling_end.z - fling_start.z).length()
+	check(slid > 1.0, "human slid %.2f m on fling" % slid)
+	check(
+		absf(w.ropes[0].static_winding) < 0.25,
+		"coil cleared after fling (%.2f turns)" % w.ropes[0].static_winding
+	)
+
+
+func test_whirl_and_fling_replays_to_the_same_hash() -> void:
+	var lay := LayoutFiles.load_layout(STREET, DataReader.new())
+	var replay := Replay.new()
+	replay.world_seed = 17
+	replay.players = 1
+	replay.layout_id = "test_street"
+	var w := SimWorld.new(replay.world_seed, replay.players, lay)
+	var lamp := lay.solid("lamp_s1")
+	var c := Vector3(lamp.center.x, SIDEWALK_Y, lamp.center.z)
+	var saw_whirl := false
+	var saw_flung := false
+	var swept := 0.0
+	var last := atan2(w.dogs[0].position.z - c.z, w.dogs[0].position.x - c.x)
+	for _t in roundi(12.0 * SimClock.HZ):
+		var move := Vector2(1.0, 0.0)
+		if absf(swept) < TAU * 1.5 and not saw_whirl:
+			var to := w.dogs[0].position - c
+			var flat := Vector2(to.x, to.z)
+			move = (
+				Vector2(-to.z, to.x).normalized() + flat.normalized() * (LAP_RADIUS - flat.length())
+			).limit_length(1.0)
+		var inputs: Array[InputFrame] = [InputFrame.make(move)]
+		replay.record(inputs)
+		w.step(inputs)
+		replay.maybe_checkpoint(w)
+		var now := atan2(w.dogs[0].position.z - c.z, w.dogs[0].position.x - c.x)
+		swept += wrapf(now - last, -PI, PI)
+		last = now
+		if w.whirls[0].state == WhirlSim.State.WHIRLING:
+			saw_whirl = true
+		elif w.whirls[0].state == WhirlSim.State.FLUNG:
+			saw_flung = true
+	check(saw_whirl and saw_flung, "replay exercised both whirl and fling")
+	var back := Replay.from_bytes(replay.to_bytes())
+	var again := SimWorld.new(back.world_seed, back.players, lay)
+	check_eq(back.verify(again), -1, "every checkpoint matches")
+	check_eq(again.state_hash(), w.state_hash(), "identical world after whirl and fling replay")
+
+
+func _solid(w: SimWorld, id: String) -> Solid:
+	for s in w.solids:
+		if s.id == id:
+			return s
+	return null
+
+
+func _world(players: int) -> SimWorld:
+	var r := DataReader.new()
+	var lay := LayoutFiles.load_layout(STREET, r)
+	check_eq(r.errors, [] as Array[String], "layout loads")
+	return SimWorld.new(1, players, lay)

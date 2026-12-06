@@ -16,6 +16,7 @@ var humans: Array[HumanSim] = []
 ## One per human: ropes[i] joins dogs[i] to humans[i].
 var ropes: Array[RopeSim] = []
 var tugs: Array[TugSim] = []
+var whirls: Array[WhirlSim] = []
 var rng_crowd: SimRng
 ## What bodies collide with; empty without a layout.
 var solids: Array[Solid] = []
@@ -48,6 +49,7 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 		rope.reset(dogs[i].collar(), h.hand())
 		ropes.append(rope)
 		tugs.append(TugSim.new())
+		whirls.append(WhirlSim.new())
 
 
 ## One fixed step. `inputs[i]` is player i's intent for this tick.
@@ -84,23 +86,33 @@ func _fill_bodies() -> void:
 		)
 
 
-## The rope follows both ends, tug applies tension and conversation, then the
-## stretch cap holds both ends within reach using effective tug masses.
+## The rope follows both ends, whirl or tug runs, then the stretch cap holds
+## both ends within reach using effective masses.
 func _step_rope(i: int, intent: InputFrame) -> void:
 	var dog := dogs[i]
 	var human := humans[i]
 	var rope := ropes[i]
 	var tug := tugs[i]
+	var whirl := whirls[i]
 	rope.step(dog.collar(), human.hand(), rope_obstacles, _bodies, i)
-	tug.step(dog, human, rope, intent, rope_obstacles, solids, SimClock.DT)
-	var fix := rope.cap(tug.dog_mass, tug.human_mass)
+	whirl.step(human, rope, tug, rope_obstacles, solids, SimClock.DT)
+	if not whirl.is_active():
+		tug.step(dog, human, rope, intent, rope_obstacles, solids, SimClock.DT)
+	var d_mass := tug.dog_mass if not whirl.is_active() else TugSim.DOG_MASS
+	var h_mass := (
+		tug.human_mass
+		if not whirl.is_active()
+		else (1e6 if whirl.state == WhirlSim.State.WHIRLING else TugSim.YANK_HUMAN_MASS)
+	)
+	var fix := rope.cap(d_mass, h_mass)
 	if fix[0] == Vector3.ZERO and fix[1] == Vector3.ZERO:
 		return
 	# On the ground plane (RopeSim.cap): bodies stand on their own floors.
 	dog.position += fix[0]
 	dog.collide(solids)
-	human.position += fix[1]
-	human.collide(solids)
+	if whirl.state != WhirlSim.State.WHIRLING:
+		human.position += fix[1]
+		human.collide(solids)
 
 
 ## SHA-256 over every piece of state in a fixed order. Equal hashes mean
@@ -117,6 +129,8 @@ func state_hash() -> String:
 		r.write_state(buf)
 	for t in tugs:
 		t.write_state(buf)
+	for w in whirls:
+		w.write_state(buf)
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(buf.data_array)
