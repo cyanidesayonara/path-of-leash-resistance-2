@@ -36,6 +36,15 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("ci.yml:2", problems[0])
 
+    def test_process_catches_the_proof_comment_naming_other_days(self):
+        root = self.tree({
+            "docs/PROCESS.md": self.PROCESS,
+            "tools/proof_comment.py": "KEEP_DAYS = 30  # days\n",
+        })
+        problems = check.check_process(root)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("KEEP_DAYS 30", problems[0])
+
     def test_process_catches_a_contradicting_doc(self):
         root = self.tree({
             "docs/PROCESS.md": self.PROCESS,

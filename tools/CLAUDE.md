@@ -10,7 +10,8 @@
 - `capture.sh` + `contact_sheet.py` + `drives/*.json`: play a scripted drive
   in a window, write shots, a contact sheet and a budget report.
 - `proof.sh` + `contact_sheet.py --before` + `proof_comment.py`: the
-  before and after proof CI posts on a pull request.
+  before and after proof on a pull request: a text comment, the sheets as
+  the `proof-sheets` artifact. Never pictures in git or comments.
 - `play.py`: Santtu's playtest launcher (PR build from CI, feel card walk,
   results and labels). Its card parser is tested in `test_play.py`; keep
   it reading what the PR template asks for.
