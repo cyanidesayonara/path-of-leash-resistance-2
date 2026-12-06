@@ -36,7 +36,7 @@ const PAD_BUTTONS: Dictionary[String, JoyButton] = {
 	"plant": JOY_BUTTON_A,
 }
 
-const PLAYERS := 2
+const PLAYERS := SimWorld.MAX_PAIRS
 const STICK_DEADZONE := 0.2
 
 

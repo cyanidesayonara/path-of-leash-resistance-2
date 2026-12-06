@@ -6,14 +6,22 @@ extends RefCounted
 
 ## Each pair after the first starts this far from the layout's spawns.
 const PAIR_OFFSET := Vector3(1.5, 0.0, 0.0)
+## Pairs at most (two-pair couch co-op, ROADMAP M2).
+const MAX_PAIRS := 2
+## How the rope's stretch cap shares its correction (PoLR 1 tug masses).
+const DOG_MASS := 1.0
+const HUMAN_MASS := 4.0
 
 var tick := 0
 var world_seed := 0
 var dogs: Array[DogSim] = []
 var humans: Array[HumanSim] = []
+## One per human: ropes[i] joins dogs[i] to humans[i].
+var ropes: Array[RopeSim] = []
 var rng_crowd: SimRng
 ## What bodies collide with; empty without a layout.
 var solids: Array[Solid] = []
+var rope_obstacles := RopeObstacles.new()
 
 
 ## Without a layout the dogs stand at the origin on an empty plane and there
@@ -27,6 +35,7 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	if layout == null:
 		return
 	solids = layout.solids
+	rope_obstacles = RopeObstacles.from_solids(solids)
 	var route := layout.route("route")
 	for i in players:
 		dogs[i].position = layout.anchor("spawn_dog") + PAIR_OFFSET * i
@@ -36,6 +45,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 			wanted.append(p + PAIR_OFFSET * i)
 		h.start(layout.anchor("spawn_human") + PAIR_OFFSET * i, wanted)
 		humans.append(h)
+		var rope := RopeSim.new()
+		rope.reset(dogs[i].position, h.hand())
+		ropes.append(rope)
 
 
 ## One fixed step. `inputs[i]` is player i's intent for this tick.
@@ -45,7 +57,24 @@ func step(inputs: Array[InputFrame]) -> void:
 		dogs[i].collide(solids)
 	for h in humans:
 		h.step(SimClock.DT, solids)
+	for i in ropes.size():
+		_step_rope(i)
 	tick += 1
+
+
+## The rope follows both ends, then holds them within its stretch cap.
+func _step_rope(i: int) -> void:
+	var dog := dogs[i]
+	var human := humans[i]
+	var rope := ropes[i]
+	rope.step(dog.position, human.hand(), rope_obstacles)
+	var fix := rope.cap(DOG_MASS, HUMAN_MASS)
+	if fix[0] == Vector3.ZERO and fix[1] == Vector3.ZERO:
+		return
+	dog.position += fix[0]
+	dog.collide(solids)
+	human.position += fix[1]
+	human.collide(solids)
 
 
 ## SHA-256 over every piece of state in a fixed order. Equal hashes mean
@@ -58,6 +87,8 @@ func state_hash() -> String:
 		d.write_state(buf)
 	for h in humans:
 		h.write_state(buf)
+	for r in ropes:
+		r.write_state(buf)
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(buf.data_array)

@@ -1,0 +1,154 @@
+extends TestCase
+## The rope in the street (docs/specs/rope.md): each pair is joined, the
+## stretch cap drags an idle dog after her human, a lap of a lamppost wraps
+## it, the rope is in the state hash, and two ropes stay within budget.
+
+const STREET := "res://data/layouts/test_street.json"
+const SIDEWALK_Y := 0.15
+const LAP_RADIUS := 1.0  # m round the lamppost
+## Generous so a slow CI runner passes; the measured number goes in the PR.
+const BUDGET_MS := 2.0
+
+
+func test_each_pair_has_a_rope_from_dog_to_hand() -> void:
+	var w := _world(2)
+	check_eq(w.ropes.size(), 2, "a rope per pair")
+	for i in 2:
+		var r := w.ropes[i]
+		check_near(r.points[0].x, w.dogs[i].position.x, 1e-6, "starts at the dog")
+		check_near(r.points[RopeSim.N - 1].z, w.humans[i].hand().z, 1e-6, "ends at the hand")
+
+
+func test_an_idle_dog_is_dragged_and_the_rope_never_overstretches() -> void:
+	var w := _world(1)
+	var start := w.dogs[0].position
+	var most := 0.0
+	for _t in roundi(15.0 * SimClock.HZ):
+		w.step([InputFrame.make(Vector2.ZERO)])
+		most = maxf(most, w.ropes[0].stretch)
+	check(most <= RopeSim.STRETCH_CAP + 0.02, "stretch stays at the cap (most %.3f)" % most)
+	check(w.dogs[0].position.x - start.x > 5.0, "the dog was dragged east")
+	check(w.humans[0].position.x > w.dogs[0].position.x, "the human leads")
+
+
+## Also the guard on side memory (RopeSim._push_segments): with the lock
+## switched off this lap cuts through the pole and winds nothing (checked).
+func test_a_lap_of_a_lamppost_wraps_it() -> void:
+	var w := _world(1)
+	var lamp := _solid(w, "lamp_s1")
+	var c := Vector3(lamp.center.x, SIDEWALK_Y, lamp.center.z)
+	var h := w.humans[0]
+	h.start(Vector3(c.x - 3.0, SIDEWALK_Y, c.z + 1.0), [] as Array[Vector3])  # stands still
+	w.dogs[0].position = c + Vector3(0.0, 0.0, LAP_RADIUS)
+	w.ropes[0].reset(w.dogs[0].position, h.hand())
+	var before := _turns_round(w.ropes[0], c)
+	var swept := 0.0
+	var last := _angle(w.dogs[0].position, c)
+	var limit := roundi(5.0 * SimClock.HZ)
+	while absf(swept) < TAU and w.tick < limit:
+		var to := w.dogs[0].position - c
+		var tangent := Vector2(-to.z, to.x).normalized()
+		var radial := Vector2(to.x, to.z).normalized() * (LAP_RADIUS - Vector2(to.x, to.z).length())
+		w.step([InputFrame.make((tangent + radial * 2.0).limit_length(1.0))])
+		var now := _angle(w.dogs[0].position, c)
+		swept += wrapf(now - last, -PI, PI)
+		last = now
+	check(w.tick < limit, "the lap ends in time (%d ticks)" % w.tick)
+	for _t in 60:
+		w.step([InputFrame.make(Vector2.ZERO)])
+	var wound := absf(_turns_round(w.ropes[0], c) - before)
+	check_near(wound, 1.0, 0.15, "one lap, one turn round the lamppost")
+	check(w.ropes[0].nearest_pole >= 0, "the rope holds a pole")
+
+
+func test_the_rope_is_in_the_state_hash() -> void:
+	var a := _world(1)
+	var b := _world(1)
+	check_eq(a.state_hash(), b.state_hash(), "same start")
+	b.ropes[0].points[7].x += 0.01
+	check(a.state_hash() != b.state_hash(), "a moved rope point changes the hash")
+
+
+func test_a_session_with_ropes_is_deterministic() -> void:
+	var a := _world(2)
+	var b := _world(2)
+	for t in 2400:
+		var m := Vector2.from_angle(t * 0.013)
+		var inputs: Array[InputFrame] = [InputFrame.make(m), InputFrame.make(-m, 1)]
+		a.step(inputs)
+		b.step(inputs)
+	check_eq(a.state_hash(), b.state_hash(), "same inputs, same ropes")
+
+
+func test_a_recorded_wrap_replays_to_the_same_hash() -> void:
+	var lay := LayoutFiles.load_layout(STREET, DataReader.new())
+	var replay := Replay.new()
+	replay.world_seed = 4
+	replay.players = 1
+	replay.layout_id = "test_street"
+	var w := SimWorld.new(replay.world_seed, replay.players, lay)
+	var lamp := lay.solid("lamp_s1")
+	var c := Vector3(lamp.center.x, SIDEWALK_Y, lamp.center.z)
+	var touched := 0
+	for _t in roundi(6.0 * SimClock.HZ):
+		var to := w.dogs[0].position - c
+		var flat := Vector2(to.x, to.z)
+		var steer := (
+			Vector2(-to.z, to.x).normalized() + flat.normalized() * (LAP_RADIUS - flat.length())
+		)
+		var inputs: Array[InputFrame] = [InputFrame.make(steer.limit_length(1.0))]
+		replay.record(inputs)
+		w.step(inputs)
+		replay.maybe_checkpoint(w)
+		touched = maxi(touched, w.ropes[0].contacts)
+	check(touched > 0, "the session wound the rope round something")
+	var back := Replay.from_bytes(replay.to_bytes())
+	var again := SimWorld.new(back.world_seed, back.players, lay)
+	check_eq(back.verify(again), -1, "every checkpoint matches")
+	check_eq(again.state_hash(), w.state_hash(), "the same rope at the end")
+
+
+func test_two_ropes_stay_within_budget() -> void:
+	var with_ropes := _mean_step_ms(_world(2))
+	var bare := _world(2)
+	bare.ropes.clear()
+	var rope_ms := with_ropes - _mean_step_ms(bare)
+	print("    two ropes: %.3f ms a step (world %.3f ms)" % [rope_ms, with_ropes])
+	check(rope_ms < BUDGET_MS, "two ropes %.3f ms under %.1f ms" % [rope_ms, BUDGET_MS])
+
+
+func _mean_step_ms(w: SimWorld) -> float:
+	var steps := 1000
+	var t0 := Time.get_ticks_usec()
+	for t in steps:
+		var m := Vector2.from_angle(t * 0.02)
+		var inputs: Array[InputFrame] = [InputFrame.make(m), InputFrame.make(-m)]
+		w.step(inputs)
+	return (Time.get_ticks_usec() - t0) / 1000.0 / steps
+
+
+func _turns_round(rope: RopeSim, center: Vector3) -> float:
+	var total := 0.0
+	for i in RopeSim.N - 1:
+		var a := Vector2(rope.points[i].x - center.x, rope.points[i].z - center.z)
+		var b := Vector2(rope.points[i + 1].x - center.x, rope.points[i + 1].z - center.z)
+		total += wrapf(b.angle() - a.angle(), -PI, PI)
+	return total / TAU
+
+
+static func _angle(p: Vector3, c: Vector3) -> float:
+	return atan2(p.z - c.z, p.x - c.x)
+
+
+func _solid(w: SimWorld, id: String) -> Solid:
+	for s in w.solids:
+		if s.id == id:
+			return s
+	return null
+
+
+func _world(players: int) -> SimWorld:
+	var r := DataReader.new()
+	var lay := LayoutFiles.load_layout(STREET, r)
+	check_eq(r.errors, [] as Array[String], "layout loads")
+	return SimWorld.new(1, players, lay)

@@ -42,6 +42,16 @@ func route(prefix: String) -> Array[Vector3]:
 	return out
 
 
+## Every route prefix: anchors named <prefix>_0, sorted.
+func route_names() -> Array[String]:
+	var out: Array[String] = []
+	for id: String in anchors:
+		if id.ends_with("_0"):
+			out.append(id.trim_suffix("_0"))
+	out.sort()
+	return out
+
+
 static func from_dict(doc: Dictionary, reg: Registry, r: DataReader) -> Layout:
 	var lay := Layout.new()
 	var m := r.obj(doc, "manifest", "layout")

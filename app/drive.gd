@@ -6,12 +6,17 @@ extends RefCounted
 ## TICKS_PER_FRAME per rendered frame, so a drive is deterministic, and its
 ## shots line up with its states. Steps (`do`):
 ##   hold      move [x, z], bits, ticks, player (default every player)
-##   teleport  player, anchor or at [x, y, z]
+##   teleport  player, anchor or at [x, y, z]; human [x, y, z] moves their
+##             human too (without it, a human farther than the reel follows
+##             to within reach, so the stretch cap never snaps the pair
+##             together); human_stop: true leaves the human standing there.
+##             The pair's rope is re-clipped straight between them.
 ##   camera    anchor or at [x, y, z] to look at, offset [x, y, z]; or follow: true
 ##   overlay   on: true / false (debug overlay of solids, anchors, route)
 ##   wait      frames to render without stepping the sim
 ##   shot      name, note: saves <out>/<name>.png
-##   state     name: records tick, hash and every body's position
+##   state     name: records tick, hash, every body's position and each
+##             rope's stretch, contacts and winding
 ##   budget    name, frames: samples frame time, GPU and CPU render time, draw calls
 ##   quit
 ## Writes <out>/report.json when it ends. tools/capture.sh turns that into a
@@ -25,6 +30,8 @@ extends RefCounted
 const TICKS_PER_FRAME := 2  # 120 Hz sim, 60 rendered frames per second
 const SETTLE_FRAMES := 20  # frames a budget step waits before sampling
 const PROOF_TICKS_PER_FRAME := 24
+## A teleport leaves a far human this share of the reel from the dog.
+const FOLLOW_REACH := 0.8
 const SHOT_SETTLE_FRAMES := 10  # frames a shot waits: camera snap, occlusion fades
 
 var steps: Array[Dictionary] = []
@@ -131,7 +138,21 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 			var p := _int(st, "player", 0)
 			s.world.dogs[p].position = _point(s, st)
 			s.world.dogs[p].velocity = Vector3.ZERO
+			if p < s.world.humans.size():
+				var h := s.world.humans[p]
+				var dog := s.world.dogs[p].position
+				if st.has("human"):
+					h.position = _vec(st.get("human"), h.position)
+				elif Vector2(h.position.x - dog.x, h.position.z - dog.z).length() > RopeSim.REST:
+					var away := Vector3(h.position.x - dog.x, 0.0, h.position.z - dog.z)
+					h.position = dog + away.normalized() * RopeSim.REST * FOLLOW_REACH
+					h.collide(s.world.solids)
+				if st.get("human_stop", false):
+					h.start(h.position, [] as Array[Vector3])
+				if p < s.world.ropes.size():
+					s.world.ropes[p].reset(s.world.dogs[p].position, h.hand())
 			s.view.before_step()
+			s.rope_view.before_step()
 		"camera":
 			if st.get("follow", false):
 				s.follow_camera = true
@@ -147,12 +168,23 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 				bodies.append({"dog": [d.position.x, d.position.y, d.position.z]})
 			for h in s.world.humans:
 				bodies.append({"human": [h.position.x, h.position.y, h.position.z]})
+			var ropes: Array = []
+			for r in s.world.ropes:
+				ropes.append(
+					{
+						"stretch": snappedf(r.stretch, 0.001),
+						"contacts": r.contacts,
+						"winding": snappedf(r.winding, 0.01),
+						"static_winding": snappedf(r.static_winding, 0.01)
+					}
+				)
 			_states.append(
 				{
 					"name": str(st.get("name", "state")),
 					"tick": s.world.tick,
 					"hash": s.world.state_hash(),
-					"bodies": bodies
+					"bodies": bodies,
+					"ropes": ropes
 				}
 			)
 		"quit":

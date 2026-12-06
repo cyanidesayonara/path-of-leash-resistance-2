@@ -33,7 +33,8 @@ when built; no real brands, clubs or transit logos.
 - **Tram sync (Diagonal Mar):** time crossings to the tram's pulse.
 - **Park Güell boss:** the mosaic salamander wakes; wrap its legs.
 - **Sagrada scaffolding:** your human climbs a crane on autopilot ("the map
-  says this way"). Belay them.
+  says this way"). Belay them. A side-on, sidescroller camera for the
+  climb (camera spec, Modes by situation).
 - **La Boqueria:** each stall a temptation; a ham leg is the jackpot.
 - **Barceloneta beach:** sand drag, seagulls stealing the phone, a beach-bar
   boss.

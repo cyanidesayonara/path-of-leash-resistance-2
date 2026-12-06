@@ -59,6 +59,16 @@ func test_audit_catches_missing_and_orphan_geometry() -> void:
 	root.free()
 
 
+func test_audit_catches_a_route_through_a_solid() -> void:
+	var lay := LayoutFiles.load_layout(STREET, DataReader.new())
+	check_eq(LayoutAudit.routes(lay), [] as Array[String], "the street's route is clear")
+	var bin := lay.solid("bin_1")
+	var route := lay.route("route")
+	bin.center = Vector3(44.0, bin.center.y, route[-1].z)  # coord-ok: on the last leg
+	var problems := LayoutAudit.routes(lay)
+	check(_any(problems, "route route, pair 1: blocked near"), "a bin on the route is caught")
+
+
 func test_layout_mistakes_are_reported() -> void:
 	var r := DataReader.new()
 	var reg := LayoutFiles.load_registry(r)

@@ -95,6 +95,8 @@ Found while building M1; each one fails the parse:
   `Node3D`) is shadowing.
 - An enum named like an engine class (`Button`) breaks parsing elsewhere.
 - Function arguments may not end in `_` (gdlint); use `p_name`.
+- A local named like a built-in function (`len`, `str`, `max`) is
+  shadowing; `span`, `text`, `most` instead.
 - Public `var`s come before private `_var`s (gdlint class order).
 - A script error inside `_init` of a `SceneTree` script means `quit()` never
   runs and headless Godot hangs: use `_initialize()`, and always wrap
