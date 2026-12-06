@@ -26,6 +26,19 @@ if grep -qE 'SCRIPT ERROR|Parse Error|Failed to load script' "${log}"; then
   grep -E 'SCRIPT ERROR|Parse Error|Failed to load script' "${log}" | sort | uniq -c
   rc=1
 fi
+# 4. smoke: the game boots headless, plays, saves its replay, and that
+# replay loads and plays back.
+if [ -z "${FILTER}" ]; then
+  timeout 120 "${GODOT}" --headless --path . --quit-after 240 > "${log}" 2>&1
+  timeout 120 "${GODOT}" --headless --path . --quit-after 240 -- --replay=user://replays/last.plr2 >> "${log}" 2>&1
+  if grep -qE 'SCRIPT ERROR|Parse Error|Failed to load script|not a replay|drifted' "${log}" || ! grep -q '^replay: ' "${log}"; then
+    echo "FAIL  smoke run:"
+    grep -vE '^Godot Engine|^$' "${log}" | head -20
+    rc=1
+  else
+    echo "ok    smoke run (boot, record, replay)"
+  fi
+fi
 rm -f "${log}"
 [ "${rc}" -eq 0 ] || status=1
 [ "${status}" -eq 0 ] && echo "ALL OK" || echo "FAILED"

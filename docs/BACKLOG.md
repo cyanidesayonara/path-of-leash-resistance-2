@@ -35,6 +35,13 @@ looks like; "Feel" lines are for Santtu.
 3e. **Weekly play budget.** Santtu states how many hours a week he can play
    builds; it sets the player-facing budget in PROCESS.md.
 
+3f. **PoLR 1 content catalogue.** Every boss, chase, set piece, dog, goal
+   type, gag and system in PoLR 1, each with: did it work (Santtu's call
+   where it is not obvious), what it becomes in 3D, and which barri it
+   could live in. Plus a list of new ideas that only work in 3D. Done when
+   `docs/research/` has the catalogue and Santtu has marked keep or cut on
+   each entry (decision 18).
+
 ## M1. Foundations (no art, no content)
 
 4. **Godot project skeleton.** Done (m1/foundations). Godot 4.7, Forward+, Jolt set explicitly,
@@ -54,7 +61,7 @@ looks like; "Feel" lines are for Santtu.
    seeded RNG, named-action input per player per tick, a sim-state hash.
    Done when a headless test runs 10,000 ticks twice with the same seed and
    input and gets equal hashes.
-8. **Replay.** Done (m1/foundations) except `--replay=<file>` in the window, which lands with item 10. Record and play back the input stream, with a file format
+8. **Replay.** Done (m1/foundations). Record and play back the input stream, with a file format
    and version. Done when a recorded 60 s session replays to an identical
    hash in a test, and `--replay=<file>` plays one in the window.
 9. **World registry and layout loader.** Done (m1/foundations); spec in `docs/specs/layout.md`. A TownMapV2-compatible schema in
@@ -63,7 +70,7 @@ looks like; "Feel" lines are for Santtu.
    `ground`. A loader builds grey-box geometry and colliders from one JSON.
    Done when a test street JSON loads and an audit confirms every registry
    solid has geometry and every piece of geometry has a record.
-10. **Capsule pair.** Dog intent controller (ported constants) and a human
+10. **Capsule pair.** Done (m1/foundations), with a placeholder follow camera and occlusion fade until M2's camera. Dog intent controller (ported constants) and a human
    on a fixed route, as capsules on the test street, with no rope yet. Done
    when a scenario test drives the dog by actions and asserts her position,
    and the human walks the route to its end. Feel: WASD and a pad both

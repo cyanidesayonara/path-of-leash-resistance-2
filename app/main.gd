@@ -6,3 +6,4 @@ extends Node
 func _ready() -> void:
 	InputSetup.install()
 	print("PoLR 2 %s" % ProjectSettings.get_setting("application/config/version"))
+	add_child(Session.new())

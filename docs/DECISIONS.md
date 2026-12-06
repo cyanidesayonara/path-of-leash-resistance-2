@@ -94,3 +94,10 @@ change one, add a new entry that supersedes it; never edit an old one.
    answer to PoLR 1's sameness is levels built as data from shared, tested
    parts against one difficulty curve, not fewer levels. Numbers live in
    `docs/PROCESS.md`.
+18. **Everything that worked in PoLR 1 comes over, then 3D adds more.**
+   Santtu, 2026-12-06. Bosses, chases, set pieces, dogs, goals, gags and
+   systems from PoLR 1 are all fair game to port: take what worked, rebuild
+   it for 3D, and add new ideas that only work in 3D (height, stairs and
+   ramps, real knock-over physics, the camera, co-op). The port audit
+   (`docs/research/2026-12-06-port-audit.md`) covers mechanics; a content
+   catalogue (backlog 3f) covers the rest.

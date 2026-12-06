@@ -34,6 +34,14 @@ func anchor(id: String) -> Vector3:
 	return anchors.get(id, Vector3.ZERO)
 
 
+## The anchors prefix_0, prefix_1, ... in order, up to the first gap.
+func route(prefix: String) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	while anchors.has("%s_%d" % [prefix, out.size()]):
+		out.append(anchors["%s_%d" % [prefix, out.size()]])
+	return out
+
+
 static func from_dict(doc: Dictionary, reg: Registry, r: DataReader) -> Layout:
 	var lay := Layout.new()
 	var m := r.obj(doc, "manifest", "layout")

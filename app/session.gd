@@ -1,0 +1,182 @@
+class_name Session
+extends Node3D
+## One play session: loads a layout, builds it, runs the sim on its fixed
+## clock, draws it, and records every input. Command-line options, after
+## `--` on the Godot command line:
+##   --layout=res://data/layouts/test_street.json
+##   --players=2
+##   --seed=7
+##   --replay=user://replays/last.plr2   play a recording instead of devices
+##   --shot=user://shot.png              save one frame after SHOT_FRAMES, then quit
+
+const DEFAULT_LAYOUT := "res://data/layouts/test_street.json"
+const SHOT_FRAMES := 30
+
+var world: SimWorld
+var view: CapsuleView
+var camera: FollowCamera
+var fader: OcclusionFader
+var clock := SimClock.new()
+var recording: Replay
+var playback: Replay
+var _playback_done := false
+var _shot_path := ""
+var _frames := 0
+
+
+func _ready() -> void:
+	var opts := _options()
+	_shot_path = opts.get("shot", "")
+	var r := DataReader.new()
+	var layout_path: String = opts.get("layout", DEFAULT_LAYOUT)
+	var layout := LayoutFiles.load_layout(layout_path, r)
+	if not r.errors.is_empty():
+		for e in r.errors:
+			printerr("layout: ", e)
+		get_tree().quit(1)
+		return
+	var greybox := GreyboxBuilder.build(layout)
+	add_child(greybox)
+	fader = OcclusionFader.new()
+	add_child(fader)
+	fader.bind(greybox, layout)
+	_add_lighting()
+	if opts.has("replay"):
+		playback = ReplayFiles.read(opts["replay"])
+		if playback == null:
+			printerr("not a replay: ", opts["replay"])
+			get_tree().quit(1)
+			return
+		world = SimWorld.new(playback.world_seed, playback.players, layout)
+		print("replay: %d ticks, %d players" % [playback.tick_count(), playback.players])
+	else:
+		var players_arg: String = opts.get("players", "1")
+		var seed_arg: String = opts.get("seed", "1")
+		var players := clampi(players_arg.to_int(), 1, InputSetup.PLAYERS)
+		world = SimWorld.new(seed_arg.to_int(), players, layout)
+		recording = Replay.new()
+		recording.world_seed = world.world_seed
+		recording.players = players
+		recording.layout_id = layout_path.get_file().get_basename()
+		recording.game_version = str(ProjectSettings.get_setting("application/config/version"))
+	view = CapsuleView.new()
+	add_child(view)
+	view.bind(world)
+	camera = FollowCamera.new()
+	add_child(camera)
+	camera.make_current()
+	view.draw(1.0)
+	camera.snap_to(_focus())
+
+
+func _process(delta: float) -> void:
+	if world == null:
+		return
+	for _i in clock.advance(delta):
+		var inputs := _next_inputs()
+		if inputs.is_empty():
+			break
+		view.before_step()
+		world.step(inputs)
+		if recording != null:
+			recording.record(inputs)
+			recording.maybe_checkpoint(world)
+		elif playback != null:
+			_check_playback()
+	view.draw(clock.alpha())
+	camera.follow(_focus(), delta)
+	fader.update(camera, _bodies(), delta)
+	_frames += 1
+	if _shot_path != "" and _frames == SHOT_FRAMES:
+		await RenderingServer.frame_post_draw
+		var err := get_viewport().get_texture().get_image().save_png(_shot_path)
+		print("shot saved to %s (%s)" % [_shot_path, error_string(err)])
+		get_tree().quit()
+
+
+func _exit_tree() -> void:
+	if recording != null and recording.tick_count() > 0:
+		var err := ReplayFiles.save(recording)
+		print("session saved to %s (%s)" % [ReplayFiles.LAST, error_string(err)])
+
+
+func _next_inputs() -> Array[InputFrame]:
+	if playback == null:
+		return _read_devices()
+	if world.tick >= playback.tick_count():
+		if not _playback_done:
+			_playback_done = true
+			print("replay finished at tick %d, hash %s" % [world.tick, world.state_hash()])
+		return []
+	return playback.inputs_at(world.tick)
+
+
+## Screen up is world -z while the camera's yaw is fixed (FollowCamera).
+func _read_devices() -> Array[InputFrame]:
+	var out: Array[InputFrame] = []
+	for p in world.dogs.size():
+		var move := Input.get_vector(
+			InputSetup.action_name(p, "move_left"),
+			InputSetup.action_name(p, "move_right"),
+			InputSetup.action_name(p, "move_up"),
+			InputSetup.action_name(p, "move_down")
+		)
+		var bits := 0
+		if Input.is_action_pressed(InputSetup.action_name(p, "sprint")):
+			bits |= InputFrame.Act.SPRINT
+		if Input.is_action_pressed(InputSetup.action_name(p, "plant")):
+			bits |= InputFrame.Act.PLANT
+		out.append(InputFrame.make(move, bits))
+	return out
+
+
+func _check_playback() -> void:
+	var expected: String = playback.checkpoints.get(world.tick, "")
+	if expected != "" and expected != world.state_hash():
+		printerr("replay drifted at tick %d" % world.tick)
+
+
+func _bodies() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for i in world.dogs.size():
+		out.append(view.dog_position(i))
+	return out
+
+
+func _focus() -> Vector3:
+	var sum := Vector3.ZERO
+	for i in world.dogs.size():
+		sum += view.dog_position(i)
+	return sum / world.dogs.size()
+
+
+func _add_lighting() -> void:
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-55.0, -35.0, 0.0)
+	sun.shadow_enabled = true
+	sun.light_energy = 1.1
+	add_child(sun)
+	var sky := ProceduralSkyMaterial.new()
+	sky.sky_top_color = Color("#7fa6c9")
+	sky.sky_horizon_color = Color("#e8d9c0")
+	sky.ground_horizon_color = Color("#e8d9c0")
+	sky.ground_bottom_color = Color("#c9b99a")
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = Sky.new()
+	env.sky.sky_material = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.ssao_enabled = true
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+
+
+static func _options() -> Dictionary[String, String]:
+	var out: Dictionary[String, String] = {}
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--") and arg.contains("="):
+			var kv := arg.trim_prefix("--").split("=", true, 1)
+			out[kv[0]] = kv[1]
+	return out

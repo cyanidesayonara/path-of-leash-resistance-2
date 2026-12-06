@@ -44,7 +44,7 @@
         {"id": "bin_1", "kind": "bin", "x": 44, "z": 4.8, "y": 0.15},
         {"id": "tree_plaza", "kind": "tree", "x": 30, "z": 10, "y": 0.15},
         {"id": "bench_plaza", "kind": "bench", "x": 26, "z": 12, "y": 0.15},
-        {"id": "rail_plaza", "kind": "handrail", "x": 33, "z": 8, "y": 0.15, "to": [37, 8]},
+        {"id": "rail_plaza", "kind": "handrail", "x": 34, "z": 11, "y": 0.15, "to": [38, 11]},
         {"id": "chair_1", "kind": "cafe_chair", "x": 46, "z": -4.6, "y": 0.15},
         {"id": "bed_plaza", "kind": "flower_bed", "x": 34, "z": 12.5, "y": 0.15}
       ],
@@ -54,7 +54,8 @@
         {"id": "route_0", "kind": "poi", "label": "Route start", "x": 3, "z": 4.6, "y": 0.15},
         {"id": "route_1", "kind": "poi", "label": "Plaza corner", "x": 24, "z": 4.6, "y": 0.15},
         {"id": "route_2", "kind": "poi", "label": "Plaza middle", "x": 30, "z": 8.5, "y": 0.15},
-        {"id": "route_3", "kind": "poi", "label": "East end", "x": 56, "z": 4.6, "y": 0.15}
+        {"id": "route_3", "kind": "poi", "label": "Plaza exit", "x": 38, "z": 4.6, "y": 0.15},
+        {"id": "route_4", "kind": "poi", "label": "East end", "x": 56, "z": 4.6, "y": 0.15}
       ]
     }
   ]

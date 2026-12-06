@@ -8,6 +8,7 @@ const ACCEL := 35.3  # m/s^2 (2400 px/s^2)
 const TURBO_MULT := 1.7
 const TURBO_ACCEL := 47.1  # m/s^2 (3200 px/s^2)
 const RADIUS := 0.3  # m, the body's collision circle
+const HEIGHT := 0.55  # m, for which solids the body overlaps
 
 var position := Vector3.ZERO
 var velocity := Vector3.ZERO
@@ -28,6 +29,20 @@ func step(intent: InputFrame, dt: float) -> void:
 	position += velocity * dt
 	if velocity.length_squared() > 0.01:
 		facing = velocity.normalized()
+
+
+## Pushes the body out of blocking solids, stands it on the floor, and drops
+## the part of its velocity that ran into a wall.
+func collide(solids: Array[Solid]) -> void:
+	var fixed := Collide.push_out(solids, position, RADIUS, HEIGHT)
+	var push := fixed - position
+	if push.length_squared() > 0.0:
+		var n := push.normalized()
+		var into := velocity.dot(n)
+		if into < 0.0:
+			velocity -= n * into
+	position = fixed
+	position.y = Collide.floor_y(solids, position, position.y)
 
 
 func write_state(out: StreamPeerBuffer) -> void:
