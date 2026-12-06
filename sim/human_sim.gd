@@ -12,21 +12,25 @@ const HAND_SIDE := 0.2  # m
 const HAND_HEIGHT := 0.9  # m
 
 var position := Vector3.ZERO
+var velocity := Vector3.ZERO
 var facing := Vector3.FORWARD
 var route: Array[Vector3] = []
 var next := 0
 var arrived := false
+var paused := false
 
 
 func start(at: Vector3, wanted: Array[Vector3]) -> void:
 	position = at
+	velocity = Vector3.ZERO
 	route = wanted
 	next = 0
 	arrived = route.is_empty()
+	paused = false
 
 
 func step(dt: float, solids: Array[Solid]) -> void:
-	if arrived:
+	if arrived or paused:
 		return
 	var budget := WALK_SPEED * dt
 	while budget > 0.0 and not arrived:
@@ -59,9 +63,10 @@ func collide(solids: Array[Solid]) -> void:
 
 
 func write_state(out: StreamPeerBuffer) -> void:
-	for v: Vector3 in [position, facing]:
+	for v: Vector3 in [position, velocity, facing]:
 		out.put_double(v.x)
 		out.put_double(v.y)
 		out.put_double(v.z)
 	out.put_32(next)
 	out.put_u8(1 if arrived else 0)
+	out.put_u8(1 if paused else 0)

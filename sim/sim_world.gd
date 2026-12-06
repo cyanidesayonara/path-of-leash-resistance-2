@@ -8,9 +8,6 @@ extends RefCounted
 const PAIR_OFFSET := Vector3(1.5, 0.0, 0.0)
 ## Pairs at most (two-pair couch co-op, ROADMAP M2).
 const MAX_PAIRS := 2
-## How the rope's stretch cap shares its correction (PoLR 1 tug masses).
-const DOG_MASS := 1.0
-const HUMAN_MASS := 4.0
 
 var tick := 0
 var world_seed := 0
@@ -18,6 +15,7 @@ var dogs: Array[DogSim] = []
 var humans: Array[HumanSim] = []
 ## One per human: ropes[i] joins dogs[i] to humans[i].
 var ropes: Array[RopeSim] = []
+var tugs: Array[TugSim] = []
 var rng_crowd: SimRng
 ## What bodies collide with; empty without a layout.
 var solids: Array[Solid] = []
@@ -49,6 +47,7 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 		var rope := RopeSim.new()
 		rope.reset(dogs[i].collar(), h.hand())
 		ropes.append(rope)
+		tugs.append(TugSim.new())
 
 
 ## One fixed step. `inputs[i]` is player i's intent for this tick.
@@ -60,7 +59,7 @@ func step(inputs: Array[InputFrame]) -> void:
 		h.step(SimClock.DT, solids)
 	_fill_bodies()
 	for i in ropes.size():
-		_step_rope(i)
+		_step_rope(i, inputs[i])
 	tick += 1
 
 
@@ -85,13 +84,16 @@ func _fill_bodies() -> void:
 		)
 
 
-## The rope follows both ends, then holds them within its stretch cap.
-func _step_rope(i: int) -> void:
+## The rope follows both ends, tug applies tension and conversation, then the
+## stretch cap holds both ends within reach using effective tug masses.
+func _step_rope(i: int, intent: InputFrame) -> void:
 	var dog := dogs[i]
 	var human := humans[i]
 	var rope := ropes[i]
+	var tug := tugs[i]
 	rope.step(dog.collar(), human.hand(), rope_obstacles, _bodies, i)
-	var fix := rope.cap(DOG_MASS, HUMAN_MASS)
+	tug.step(dog, human, rope, intent, rope_obstacles, solids, SimClock.DT)
+	var fix := rope.cap(tug.dog_mass, tug.human_mass)
 	if fix[0] == Vector3.ZERO and fix[1] == Vector3.ZERO:
 		return
 	# On the ground plane (RopeSim.cap): bodies stand on their own floors.
@@ -113,6 +115,8 @@ func state_hash() -> String:
 		h.write_state(buf)
 	for r in ropes:
 		r.write_state(buf)
+	for t in tugs:
+		t.write_state(buf)
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(buf.data_array)

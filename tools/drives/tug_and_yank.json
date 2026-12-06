@@ -1,0 +1,21 @@
+{
+  "notes": "Tug of war, plant grip, and the eased yank (docs/specs/tug.md): dog plants against her walking human, holds taut through WARN into YANK, and gets reeled back.",
+  "steps": [
+    {"do": "hold", "move": [0, 0], "bits": 2, "ticks": 600},
+    {"do": "camera", "at": [6.5, 0.9, 4.5], "offset": [0, 2.2, 5.2]},
+    {"do": "shot", "name": "01_plant_brace", "note": "dog holds Plant: crouched and anchoring against the walking human, leash taut"},
+    {"do": "state", "name": "plant_brace"},
+    {"do": "budget", "name": "tug_and_yank", "frames": 120},
+    {"do": "hold", "move": [-1, 0], "bits": 0, "ticks": 420},
+    {"do": "camera", "at": [3.5, 0.9, 0.2], "offset": [0, 2.2, 5.2]},
+    {"do": "shot", "name": "02_warn_telegraph", "note": "sustained pull drains patience: human pauses and turns amber (WARN)"},
+    {"do": "state", "name": "warn"},
+    {"do": "hold", "move": [-1, 0], "bits": 0, "ticks": 82},
+    {"do": "shot", "name": "03_yank_peak", "note": "human braces and yanks (coral-red human, magenta leash) reeling the dog east"},
+    {"do": "state", "name": "yank"},
+    {"do": "hold", "move": [0, 0], "bits": 0, "ticks": 98},
+    {"do": "shot", "name": "04_after_yank", "note": "post-yank grace: human returns to blue and resumes walking, dog reeled closer"},
+    {"do": "state", "name": "after_yank"},
+    {"do": "quit"}
+  ]
+}

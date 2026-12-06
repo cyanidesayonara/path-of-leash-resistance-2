@@ -38,6 +38,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `static fnv1a(text: String, basis: int = FNV_BASIS) -> int`; `static for_system(world_seed: int, system: String) -> SimRng`; `next_float() -> float`; `range_float(lo: float, hi: float) -> float`; `range_int(lo: int, hi: int) -> int`; `get_state() -> int`; `set_state(s: int) -> void`
 - **SimWorld** `sim/sim_world.gd`: The whole simulation: pure data stepped at a fixed rate.
   `step(inputs: Array[InputFrame]) -> void`; `state_hash() -> String`
+- **TugSim** `sim/tug_sim.gd`: Tug of war, plant grip, pole shield/pulley, magnetic-owner guard, and the leash conversation with eased yank (docs/specs/tug.md).
+  `reset(rest := RopeSim.REST) -> void`; `static pole_shield(contacts: int) -> float`; `static pulley_mult(static_winding: float) -> float`; `static round_pole_dir(dir: Vector3, human_pos: Vector3, obs: RopeObstacles, pole_id: int, coil: float) -> Vector3`; `step(dog: DogSim, human: HumanSim, rope: RopeSim, intent: InputFrame, obs: RopeObstacles, solids: Array[Solid], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 
 ## world/
 
@@ -110,6 +112,7 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_capsule_pair.gd`: The capsule pair on the test street: the dog goes where the actions say and stops at what the registry calls solid; the human walks the route.
 - `tests/scenario/test_playtest_runner.gd`: A feel card played in the game (docs/specs/playtest.md) with stand-in sessions: Enter alone plays a whole card, retry starts a new session, a (no game) item starts none, and a bare fail asks once for a note.
 - `tests/scenario/test_rope_pair.gd`: The rope in the street (docs/specs/rope.md): each pair is joined, the stretch cap drags an idle dog after her human, a lap of a lamppost wraps it, the rope is in the state hash, and two ropes stay within budget.
+- `tests/scenario/test_tug_and_yank.gd`: Tug of war, plant grip, and the eased yank in the street (docs/specs/tug.md).
 - `tests/unit/test_input_setup.gd`: Player 1 moves with WASD and with the arrow keys; player 2 has no keys.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
 - `tests/unit/test_playtest_card.gd`: The feel card inside the game (docs/specs/playtest.md): reading card.json, the option allow-list, the answer grammar shared with tools/play.py, the hub's cursor, and results.json.
@@ -118,3 +121,4 @@ Unit, scenario and tool tests.
 - `tests/unit/test_rope_bars.gd`: Horizontal bars, body clearance, and audit regression guards (docs/specs/rope.md, Bars and bodies).
 - `tests/unit/test_rope_height.gd`: RopeSim with height (docs/specs/rope.md, Height): sag, the ground, a kerb, over and round a bollard, across a bench, and the heights in the state.
 - `tests/unit/test_sim_core.gd`: The sim's clock, RNG streams, input quantization and determinism.
+- `tests/unit/test_tug.gd`: TugSim alone (docs/specs/tug.md): shield and pulley curves, round_pole_dir, the leash conversation state machine (CALM -> WAIT -> WARN -> YANK -> GRACE), slack cancel during WARN, and write_state coverage.

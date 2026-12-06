@@ -117,10 +117,13 @@ looks like; "Feel" lines are for Santtu.
     around dog and human bodies, cyan bar points in the debug overlay,
     drive `rope_bars`, plus audit fixes (pole top-drop side memory, per-iter
     `_on_top` reset, yawed-box and thin-pole unit tests, allocation cleanup).
-16. Tug of war and the eased yank; the leash conversation. PR 3 playtest:
-    planting does nothing against the rope yet; plant grip lands here. Carries PoLR 1's
-    guard against the "magnetic owner": a human stuck behind a coil is
-    stepped round the pole by the pull (`round_pole_dir`).
+16. **Tug of war and the eased yank; the leash conversation.** Done
+    (m2/tug-and-yank), spec `docs/specs/tug.md`. Spring tension, plant grip
+    (`PLANT_GRIP = 14`, addressing the PR 3 playtest note), pole shield and
+    pulley multipliers, `round_pole_dir` magnetic-owner guard, `CALM -> WAIT
+    -> WARN -> YANK -> GRACE` state machine with sine-eased reel shortening,
+    tension/telegraph feedback in `RopeView` and `CapsuleView`, drive
+    `tug_and_yank`.
 17. Whirl and fling: the other way a coil comes off.
 18. The camera to `docs/specs/camera.md`: follow and street cameras, pole
     modes, occlusion order, held control frame, with its six scenario tests

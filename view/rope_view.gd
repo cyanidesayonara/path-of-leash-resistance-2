@@ -11,6 +11,8 @@ const SIDES := 6
 const RADIUS := 0.018  # m
 const RINGS_PER_SEGMENT := 2
 const COLORS: Array[Color] = [Color("#ffb020"), Color("#1fc9b7")]  # saffron, turquoise
+const TENSION_COLOR := Color("#ff4d2e")
+const YANK_COLOR := Color("#ff2a6d")
 ## The collar sits this far ahead of the dog's centre along her facing; the
 ## sim clips the rope on above her centre (DogSim.collar()).
 const COLLAR_FORWARD := 0.3  # m
@@ -98,6 +100,15 @@ func _draw_rope(i: int, alpha: float) -> void:
 	var mesh := _meshes[i].mesh as ArrayMesh
 	mesh.clear_surfaces()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arrays)
+	if i < _world.tugs.size():
+		var mat := _meshes[i].material_override as StandardMaterial3D
+		var base := COLORS[i % COLORS.size()]
+		var tug := _world.tugs[i]
+		if tug.state == TugSim.Conv.YANK:
+			mat.albedo_color = YANK_COLOR
+		else:
+			var f := clampf(tug.tension / TugSim.TENSION_CAP, 0.0, 1.0)
+			mat.albedo_color = base.lerp(TENSION_COLOR, f)
 
 
 ## Rings for n control points: two a segment, so the tube passes every point.
