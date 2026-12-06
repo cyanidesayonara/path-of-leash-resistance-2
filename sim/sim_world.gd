@@ -6,6 +6,8 @@ extends RefCounted
 
 ## Each pair after the first starts this far from the layout's spawns.
 const PAIR_OFFSET := Vector3(1.5, 0.0, 0.0)
+## Pairs at most (two-pair couch co-op, ROADMAP M2).
+const MAX_PAIRS := 2
 ## How the rope's stretch cap shares its correction (PoLR 1 tug masses).
 const DOG_MASS := 1.0
 const HUMAN_MASS := 4.0

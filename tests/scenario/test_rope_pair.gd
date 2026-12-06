@@ -31,6 +31,8 @@ func test_an_idle_dog_is_dragged_and_the_rope_never_overstretches() -> void:
 	check(w.humans[0].position.x > w.dogs[0].position.x, "the human leads")
 
 
+## Also the guard on side memory (RopeSim._push_segments): with the lock
+## switched off this lap cuts through the pole and winds nothing (checked).
 func test_a_lap_of_a_lamppost_wraps_it() -> void:
 	var w := _world(1)
 	var lamp := _solid(w, "lamp_s1")
@@ -76,6 +78,34 @@ func test_a_session_with_ropes_is_deterministic() -> void:
 		a.step(inputs)
 		b.step(inputs)
 	check_eq(a.state_hash(), b.state_hash(), "same inputs, same ropes")
+
+
+func test_a_recorded_wrap_replays_to_the_same_hash() -> void:
+	var lay := LayoutFiles.load_layout(STREET, DataReader.new())
+	var replay := Replay.new()
+	replay.world_seed = 4
+	replay.players = 1
+	replay.layout_id = "test_street"
+	var w := SimWorld.new(replay.world_seed, replay.players, lay)
+	var lamp := lay.solid("lamp_s1")
+	var c := Vector3(lamp.center.x, SIDEWALK_Y, lamp.center.z)
+	var touched := 0
+	for _t in roundi(6.0 * SimClock.HZ):
+		var to := w.dogs[0].position - c
+		var flat := Vector2(to.x, to.z)
+		var steer := (
+			Vector2(-to.z, to.x).normalized() + flat.normalized() * (LAP_RADIUS - flat.length())
+		)
+		var inputs: Array[InputFrame] = [InputFrame.make(steer.limit_length(1.0))]
+		replay.record(inputs)
+		w.step(inputs)
+		replay.maybe_checkpoint(w)
+		touched = maxi(touched, w.ropes[0].contacts)
+	check(touched > 0, "the session wound the rope round something")
+	var back := Replay.from_bytes(replay.to_bytes())
+	var again := SimWorld.new(back.world_seed, back.players, lay)
+	check_eq(back.verify(again), -1, "every checkpoint matches")
+	check_eq(again.state_hash(), w.state_hash(), "the same rope at the end")
 
 
 func test_two_ropes_stay_within_budget() -> void:

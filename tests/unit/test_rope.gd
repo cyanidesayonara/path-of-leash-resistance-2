@@ -40,7 +40,10 @@ func test_running_round_a_lamppost_wraps_it_and_running_back_unwraps() -> void:
 	_check_finite(rope)
 
 
-func test_a_sprint_never_pulls_the_rope_through_a_bollard() -> void:
+## The point push alone holds here (points 0.22 m apart cannot pass a
+## bollard 0.27 m across, clearance included); side memory is guarded by
+## test_rope_pair.gd's lamppost lap, which fails with it switched off.
+func test_a_sprint_bends_the_rope_round_a_bollard() -> void:
 	var obs := RopeObstacles.from_solids([_pole("bollard", Vector3.ZERO, 0.1)])
 	var rope := RopeSim.new()
 	var hand := Vector3(-2.5, 0.0, 0.5)
@@ -120,14 +123,26 @@ func test_the_cap_splits_by_inverse_mass() -> void:
 	check(fix[0].x < 0.0 and fix[1].x > 0.0, "towards each other")
 
 
-func test_state_covers_the_points() -> void:
+func test_state_covers_every_field() -> void:
 	var a := RopeSim.new()
 	var b := RopeSim.new()
 	a.reset(Vector3.ZERO, HAND)
 	b.reset(Vector3.ZERO, HAND)
 	check_eq(_state(a), _state(b), "same rope, same bytes")
-	b.points[5].z += 0.001
-	check(_state(a) != _state(b), "a moved point changes the state")
+	var base := _state(a)
+	var changes: Dictionary[String, Callable] = {
+		"points": func(r: RopeSim) -> void: r.points[5].z += 0.001,
+		"prev": func(r: RopeSim) -> void: r.prev[5].x += 0.001,
+		"touch": func(r: RopeSim) -> void: r.touch[5] = 2,
+		"rest": func(r: RopeSim) -> void: r.rest += 0.1,
+		"free_slip": func(r: RopeSim) -> void: r.free_slip = 0.5,
+		"whirl": func(r: RopeSim) -> void: r.whirl = true,
+	}
+	for field: String in changes:
+		var c := RopeSim.new()
+		c.reset(Vector3.ZERO, HAND)
+		changes[field].call(c)
+		check(_state(c) != base, "%s is in the state" % field)
 
 
 func _run_round(

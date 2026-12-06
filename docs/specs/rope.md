@@ -22,7 +22,9 @@ research in `docs/research/`.
    its length; past that it moves both ends back, the dog more than the
    human (masses 1 and 4).
 6. **Deterministic and cheap.** Part of the sim: fixed step, in the state
-   hash, replayable. Two ropes cost at most 0.5 ms a step.
+   hash, replayable. Two ropes cost about 0.5 ms a step on the high target
+   (measured 0.48-0.56 ms when built); the test prints the number and only
+   fails past 2 ms, so a slow CI runner does not go red on noise.
 
 ## The model (ported from the walk, constants unchanged)
 
@@ -33,8 +35,7 @@ so the walk's numbers come over as they are.
 A `RopeSim` per pair, on XZ, y ignored until backlog 15:
 
 - **24 points**, the first at the dog, the last at the human's hand
-  (`HAND_OFFSET` from the human's position along their facing and to their
-  right). Each point keeps its previous position (verlet) and the obstacle
+  (`HumanSim.hand()`: ahead of them, to their right, at hip height). Each point keeps its previous position (verlet) and the obstacle
   it touches, if any.
 - **Reel length** `rest` 5 m. `length` is the sum of segment lengths,
   `stretch = length / rest`, `taut = smoothstep(1.00, 1.05, stretch)`.
@@ -53,7 +54,9 @@ A `RopeSim` per pair, on XZ, y ignored until backlog 15:
      pole they were on last step (below).
   3. Measure.
   4. Stick-slip: a point touching an obstacle keeps only a fraction of its
-     angular move round it. Poles: `clamp(0.15 + (stretch - 1) * 0.8,
+     move: round a pole by angle, along a box by distance (the walk's
+     furniture were circles; an angle round a long box's centre would
+     throw points into it). Poles: `clamp(0.15 + (stretch - 1) * 0.8,
      0.15, 1)`. Snag boxes: `0.35 + 0.65 * clamp((stretch - 1) / 0.15, 0, 1)`.
      Slip boxes and free slip: 1 (no grip). Touching points lose half
      their velocity; a taut rope touching nothing loses `0.1 * taut`.
@@ -98,8 +101,8 @@ broadphase the research measured at a fifth of the cost).
 
 `RopeView` (view/) ports `ropeTube.ts`: a Catmull-Rom curve through the
 points, two rings a segment, swept by a 6-sided ring of radius 0.018 m with
-parallel-transport frames, rewritten every frame into one `ArrayMesh`
-surface with a fixed index buffer. Heights until backlog 15: a line from
+parallel-transport frames, rebuilt every frame as one `ArrayMesh` surface
+(about 280 vertices; the arrays are reused, the surface is not). Heights until backlog 15: a line from
 collar (0.35 m) to hand (0.9 m) that sags by
 `sin(pi t) * (0.15 + slack * rest * 0.32) * (1 - taut_eased)`, never below
 the ground plus 0.02 m. The first six points bend out from the dog's centre

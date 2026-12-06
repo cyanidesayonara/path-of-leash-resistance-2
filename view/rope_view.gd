@@ -26,6 +26,9 @@ var _prev_dog: PackedVector3Array = []
 var _prev_facing: PackedVector3Array = []
 var _prev_hand: PackedVector3Array = []
 var _prev_taut: PackedFloat64Array = []
+var _prev_stretch: PackedFloat64Array = []
+## The surface arrays, built once; only the vertex and normal arrays change.
+var _arrays := []
 var _index := PackedInt32Array()
 var _ctl := PackedVector3Array()
 var _center := PackedVector3Array()
@@ -41,6 +44,8 @@ func bind(world: SimWorld) -> void:
 	_center.resize(rings)
 	_pos.resize(rings * SIDES)
 	_nor.resize(rings * SIDES)
+	_arrays.resize(Mesh.ARRAY_MAX)
+	_arrays[Mesh.ARRAY_INDEX] = _index
 	for i in world.ropes.size():
 		var mi := MeshInstance3D.new()
 		mi.mesh = ArrayMesh.new()
@@ -60,12 +65,14 @@ func before_step() -> void:
 	_prev_facing.clear()
 	_prev_hand.clear()
 	_prev_taut.clear()
+	_prev_stretch.clear()
 	for i in _world.ropes.size():
 		_prev.append(_world.ropes[i].points.duplicate())
 		_prev_dog.append(_world.dogs[i].position)
 		_prev_facing.append(_world.dogs[i].facing)
 		_prev_hand.append(_world.humans[i].hand())
 		_prev_taut.append(_world.ropes[i].taut)
+		_prev_stretch.append(_world.ropes[i].stretch)
 
 
 func draw(alpha: float) -> void:
@@ -80,7 +87,7 @@ func _draw_rope(i: int, alpha: float) -> void:
 	var hand := _prev_hand[i].lerp(_world.humans[i].hand(), alpha)
 	var taut := lerpf(_prev_taut[i], rope.taut, alpha)
 	var collar := dog + facing * COLLAR_FORWARD + Vector3.UP * COLLAR_HEIGHT
-	var slack := clampf(1.0 - rope.stretch, 0.0, 1.0)
+	var slack := clampf(1.0 - lerpf(_prev_stretch[i], rope.stretch, alpha), 0.0, 1.0)
 	var last := RopeSim.N - 1
 	for k in RopeSim.N:
 		var t := float(k) / last
@@ -100,14 +107,14 @@ func _draw_rope(i: int, alpha: float) -> void:
 		_ctl[k] = Vector3(x, maxf(ground, base - sag), z)
 	sample_catmull_rom(_ctl, _center)
 	write_tube(_center, RADIUS, _pos, _nor)
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = _pos
-	arrays[Mesh.ARRAY_NORMAL] = _nor
-	arrays[Mesh.ARRAY_INDEX] = _index
+	_arrays[Mesh.ARRAY_VERTEX] = _pos
+	_arrays[Mesh.ARRAY_NORMAL] = _nor
+	# A rebuilt surface: about 280 vertices, well under 0.1 ms (the rope
+	# research). Updating vertex regions in place waits on Godot's packed
+	# vertex layout being checked.
 	var mesh := _meshes[i].mesh as ArrayMesh
 	mesh.clear_surfaces()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arrays)
 
 
 ## Rings for n control points: two a segment, so the tube passes every point.

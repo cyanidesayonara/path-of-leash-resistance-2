@@ -66,7 +66,7 @@ func test_audit_catches_a_route_through_a_solid() -> void:
 	var route := lay.route("route")
 	bin.center = Vector3(44.0, bin.center.y, route[-1].z)  # coord-ok: on the last leg
 	var problems := LayoutAudit.routes(lay)
-	check(_any(problems, "route route: blocked near"), "a bin on the route is caught")
+	check(_any(problems, "route route, pair 1: blocked near"), "a bin on the route is caught")
 
 
 func test_layout_mistakes_are_reported() -> void:

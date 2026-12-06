@@ -19,7 +19,10 @@
     {"do": "state", "name": "wound"},
     {"do": "overlay", "on": false},
     {"do": "budget", "name": "rope_wound", "frames": 120},
-    {"do": "shot", "name": "03_wound_plain", "note": "the same, overlay off: saffron tube, sagging between the pole and the hand"},
+    {"do": "shot", "name": "03_wound_plain", "note": "the same, overlay off: near a pole the rope gets its whole reel, so spare length lies in an S on the pavement (rope height, backlog 15, makes it sag)"},
+    {"do": "camera", "at": [10.0, 0, 3.6], "offset": [0, 2.0, 0.5]},
+    {"do": "shot", "name": "04_coil_close", "note": "close on lamp_s1: the rope round the far side of the pole and back to the dog"},
+    {"do": "camera", "at": [9.0, 0, 4.2], "offset": [0, 5.5, 0.8]},
     {"do": "overlay", "on": true},
     {"do": "hold", "move": [0.4619, -0.1913], "ticks": 38},
     {"do": "hold", "move": [0.1913, -0.4619], "ticks": 38},
@@ -30,7 +33,7 @@
     {"do": "hold", "move": [0.1913, 0.4619], "ticks": 38},
     {"do": "hold", "move": [0.4619, 0.1913], "ticks": 38},
     {"do": "hold", "move": [0, 0], "ticks": 120},
-    {"do": "shot", "name": "04_unwound", "note": "the lap run back: the rope is free of the pole"},
+    {"do": "shot", "name": "05_unwound", "note": "the lap run back: the rope is free of the pole"},
     {"do": "state", "name": "unwound"},
     {"do": "quit"}
   ]
