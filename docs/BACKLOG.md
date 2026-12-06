@@ -93,7 +93,9 @@ looks like; "Feel" lines are for Santtu.
    `python tools/play.py <pr>` plays the feel card and posts the result
    with a `playtested` or `needs-work` label; `--regression` replays old
    cards. Done when a PR's proof comment shows its sheet inline and
-   `play.py` plays that PR's CI build.
+   `play.py` plays that PR's CI build. Since 2026-12-06 the comment is
+   text and the sheets an artifact `play.py` opens (PROCESS.md, What we
+   ask of GitHub).
 
 ## M2. The toy (outline; detailed when M1 ends)
 
