@@ -15,6 +15,13 @@ func snap_to(target: Vector3) -> void:
 	_apply()
 
 
+## A fixed view: look at `target` from `target + offset`.
+func place(target: Vector3, offset: Vector3) -> void:
+	_target = target
+	position = target + offset
+	look_at(target, Vector3.UP)
+
+
 func follow(target: Vector3, dt: float) -> void:
 	_target = _target.lerp(target, 1.0 - exp(-EASE * dt))
 	_apply()

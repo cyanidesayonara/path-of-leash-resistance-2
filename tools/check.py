@@ -112,7 +112,10 @@ def check_layers(root: Path) -> list[str]:
                 owner = owners.get(name)
                 if owner and owner not in allowed:
                     problems.append(f"{rel(root, p)}:{i}: {layer}/ may not use {name} from {owner}/")
-            for m in re.findall(r'res://(\w+)/', p.read_text(encoding="utf-8").splitlines()[i - 1]):
+            raw = p.read_text(encoding="utf-8").splitlines()[i - 1]
+            if raw.lstrip().startswith("#"):
+                raw = ""  # a comment may name any path
+            for m in re.findall(r'res://(\w+)/', raw):
                 if m in LAYERS and m not in allowed:
                     problems.append(f"{rel(root, p)}:{i}: {layer}/ may not load res://{m}/")
             if layer == "sim":

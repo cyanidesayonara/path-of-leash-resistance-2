@@ -8,6 +8,8 @@ extends Node3D
 ##   --seed=7
 ##   --replay=user://replays/last.plr2   play a recording instead of devices
 ##   --shot=user://shot.png              save one frame after SHOT_FRAMES, then quit
+##   --drive=res://tools/drives/test_street.json --out=<dir>   the test API (Drive)
+##   --overlay=1                         debug overlay of solids, anchors and route
 
 const DEFAULT_LAYOUT := "res://data/layouts/test_street.json"
 const SHOT_FRAMES := 30
@@ -19,6 +21,12 @@ var fader: OcclusionFader
 var clock := SimClock.new()
 var recording: Replay
 var playback: Replay
+var layout: Layout
+var layout_id := ""
+var driver: Drive
+var overlay: DebugOverlay
+## False while a drive holds the camera at a fixed spot.
+var follow_camera := true
 var _playback_done := false
 var _shot_path := ""
 var _frames := 0
@@ -29,7 +37,8 @@ func _ready() -> void:
 	_shot_path = opts.get("shot", "")
 	var r := DataReader.new()
 	var layout_path: String = opts.get("layout", DEFAULT_LAYOUT)
-	var layout := LayoutFiles.load_layout(layout_path, r)
+	layout = LayoutFiles.load_layout(layout_path, r)
+	layout_id = layout_path.get_file().get_basename()
 	if not r.errors.is_empty():
 		for e in r.errors:
 			printerr("layout: ", e)
@@ -57,7 +66,7 @@ func _ready() -> void:
 		recording = Replay.new()
 		recording.world_seed = world.world_seed
 		recording.players = players
-		recording.layout_id = layout_path.get_file().get_basename()
+		recording.layout_id = layout_id
 		recording.game_version = str(ProjectSettings.get_setting("application/config/version"))
 	view = CapsuleView.new()
 	add_child(view)
@@ -67,24 +76,52 @@ func _ready() -> void:
 	camera.make_current()
 	view.draw(1.0)
 	camera.snap_to(_focus())
+	overlay = DebugOverlay.new()
+	add_child(overlay)
+	overlay.build(layout)
+	var overlay_arg: String = opts.get("overlay", "")
+	set_overlay(overlay_arg == "1")
+	if opts.has("drive"):
+		var out: String = opts.get("out", "user://capture/" + layout_id)
+		driver = Drive.open(opts["drive"], out)
+		if driver == null:
+			get_tree().quit(1)
+			return
+		recording = null
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+
+
+func set_overlay(on: bool) -> void:
+	overlay.visible = on
+
+
+## One sim tick with these inputs: the only way the session advances the sim.
+func step_sim(inputs: Array[InputFrame]) -> void:
+	view.before_step()
+	world.step(inputs)
+	if recording != null:
+		recording.record(inputs)
+		recording.maybe_checkpoint(world)
+	elif playback != null:
+		_check_playback()
 
 
 func _process(delta: float) -> void:
 	if world == null:
 		return
-	for _i in clock.advance(delta):
-		var inputs := _next_inputs()
-		if inputs.is_empty():
-			break
-		view.before_step()
-		world.step(inputs)
-		if recording != null:
-			recording.record(inputs)
-			recording.maybe_checkpoint(world)
-		elif playback != null:
-			_check_playback()
-	view.draw(clock.alpha())
-	camera.follow(_focus(), delta)
+	if driver != null:
+		if not driver.done:
+			driver.frame(self)
+		view.draw(1.0)
+	else:
+		for _i in clock.advance(delta):
+			var inputs := _next_inputs()
+			if inputs.is_empty():
+				break
+			step_sim(inputs)
+		view.draw(clock.alpha())
+	if follow_camera:
+		camera.follow(_focus(), delta)
 	fader.update(camera, _bodies(), delta)
 	_frames += 1
 	if _shot_path != "" and _frames == SHOT_FRAMES:

@@ -1,0 +1,32 @@
+{
+  "steps": [
+    {"do": "overlay", "on": true},
+    {"do": "wait", "frames": 10},
+    {"do": "shot", "name": "01_start", "note": "spawn, overlay on: red solid, orange low, green walk-through, yellow anchors, cyan route"},
+    {"do": "state", "name": "start"},
+    {"do": "hold", "move": [1, 0], "ticks": 240},
+    {"do": "shot", "name": "02_run_east", "note": "2 s east at top speed"},
+    {"do": "state", "name": "after_run"},
+    {"do": "teleport", "player": 0, "at": [6, 0.15, 3.6]},
+    {"do": "hold", "move": [1, 0], "ticks": 360},
+    {"do": "shot", "name": "03_lamp_stop", "note": "stopped dead against lamp_s1"},
+    {"do": "state", "name": "lamp_stop"},
+    {"do": "teleport", "player": 0, "at": [15, 0.15, -4.5]},
+    {"do": "hold", "move": [0.6, -0.8], "ticks": 360},
+    {"do": "shot", "name": "04_facade_slide", "note": "slid east along the north facade"},
+    {"do": "state", "name": "facade_slide"},
+    {"do": "hold", "move": [0, 0], "ticks": 1200},
+    {"do": "shot", "name": "05_human_route", "note": "the human ten seconds further along the route"},
+    {"do": "overlay", "on": false},
+    {"do": "camera", "at": [10, 0, 0], "offset": [0, 11, 8]},
+    {"do": "budget", "name": "west_end", "frames": 120},
+    {"do": "shot", "name": "06_spot_west", "note": "budget spot: west end"},
+    {"do": "camera", "at": [30, 0, 6], "offset": [0, 11, 8]},
+    {"do": "budget", "name": "plaza", "frames": 120},
+    {"do": "shot", "name": "07_spot_plaza", "note": "budget spot: plaza"},
+    {"do": "camera", "at": [30, 0, 0], "offset": [0, 30, 26]},
+    {"do": "budget", "name": "overview", "frames": 120},
+    {"do": "shot", "name": "08_spot_overview", "note": "budget spot: whole street"},
+    {"do": "quit"}
+  ]
+}

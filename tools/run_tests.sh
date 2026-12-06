@@ -31,12 +31,16 @@ fi
 if [ -z "${FILTER}" ]; then
   timeout 120 "${GODOT}" --headless --path . --quit-after 240 > "${log}" 2>&1
   timeout 120 "${GODOT}" --headless --path . --quit-after 240 -- --replay=user://replays/last.plr2 >> "${log}" 2>&1
-  if grep -qE 'SCRIPT ERROR|Parse Error|Failed to load script|not a replay|drifted' "${log}" || ! grep -q '^replay: ' "${log}"; then
+  drive_out="$(pwd)/out/drive_smoke"
+  rm -rf "${drive_out}"
+  timeout 120 "${GODOT}" --headless --path . -- --drive=res://tools/drives/test_street.json --out="${drive_out}" >> "${log}" 2>&1
+  python -c "import json,sys; r=json.load(open(sys.argv[1])); sys.exit(0 if len(r['states'])==4 and len(r['budgets'])==3 else 1)" "${drive_out}/report.json" || echo "drive report incomplete" >> "${log}"
+  if grep -qE 'SCRIPT ERROR|Parse Error|Failed to load script|not a replay|drifted|drive report incomplete' "${log}" || ! grep -q '^replay: ' "${log}"; then
     echo "FAIL  smoke run:"
     grep -vE '^Godot Engine|^$' "${log}" | head -20
     rc=1
   else
-    echo "ok    smoke run (boot, record, replay)"
+    echo "ok    smoke run (boot, record, replay, drive)"
   fi
 fi
 rm -f "${log}"

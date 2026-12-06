@@ -75,7 +75,7 @@ looks like; "Feel" lines are for Santtu.
    when a scenario test drives the dog by actions and asserts her position,
    and the human walks the route to its end. Feel: WASD and a pad both
    move the dog.
-11. **Test API and capture.** A `--test-api` autoload (key, tick, teleport,
+11. **Test API and capture.** Done (m1/foundations): `Drive` (`--drive`), `DebugOverlay`, `bash tools/capture.sh`. A `--test-api` autoload (key, tick, teleport,
    state), Movie Maker capture to a contact sheet with debug overlays, and
    the windowed budget harness (draw calls and CPU/GPU time at fixed camera
    spots). Done when one command produces a contact sheet and a budget

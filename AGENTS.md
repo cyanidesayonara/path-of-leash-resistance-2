@@ -4,7 +4,8 @@ You are the dog, your human walks on autopilot with their phone, and the
 leash is a real rope. This is the 3D sequel to Path of Leash Resistance
 (`../path-of-leash-resistance`), set in a living miniature Barcelona.
 
-**Status: planning (M0).** There is no game code yet. Read in this order:
+**Status: M1 foundations** (branch `m1/foundations`): sim core, replays,
+layouts, capsule pair on a test street, the test API. Read in this order:
 
 1. `docs/VISION.md`: the pillars and the open questions
 2. `docs/DECISIONS.md`: what is settled; never re-argue an entry
@@ -22,6 +23,18 @@ leash is a real rope. This is the 3D sequel to Path of Leash Resistance
 
 Once code exists, `docs/MAP.md` (generated) says where things are. Read the
 map before you read code.
+
+## Running and seeing the game
+
+- `bash tools/run_tests.sh`: every check, test and a headless smoke run.
+  Must print ALL OK before a commit.
+- `godot/Godot_v4.7-stable_win64_console.exe --path . -- --players=2`: play.
+  Options are listed at the top of `app/session.gd`.
+- `bash tools/capture.sh [drive]`: plays `tools/drives/<drive>.json` in a
+  real window and writes shots, `sheet.png` and `budget.md` to
+  `out/capture/<drive>/`. Read the sheet before claiming a visual change
+  works. A drive is the test API: scripted input, teleports, fixed camera
+  spots, shots, state dumps and budget samples (`app/drive.gd`).
 
 ## GitHub
 

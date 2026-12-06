@@ -1,0 +1,226 @@
+class_name Drive
+extends RefCounted
+## The test API: a JSON list of steps that drives a session in place of
+## devices, so an agent or a tool can play the game, look at it and measure
+## it without hands (`--drive=<file> --out=<dir>`). The sim steps exactly
+## TICKS_PER_FRAME per rendered frame, so a drive is deterministic, and its
+## shots line up with its states. Steps (`do`):
+##   hold      move [x, z], bits, ticks, player (default every player)
+##   teleport  player, anchor or at [x, y, z]
+##   camera    anchor or at [x, y, z] to look at, offset [x, y, z]; or follow: true
+##   overlay   on: true / false (debug overlay of solids, anchors, route)
+##   wait      frames to render without stepping the sim
+##   shot      name, note: saves <out>/<name>.png
+##   state     name: records tick, hash and every body's position
+##   budget    name, frames: samples frame time, GPU and CPU render time, draw calls
+##   quit
+## Writes <out>/report.json when it ends. tools/capture.sh turns that into a
+## contact sheet and a budget report.
+
+const TICKS_PER_FRAME := 2  # 120 Hz sim, 60 rendered frames per second
+const SETTLE_FRAMES := 20  # frames a budget step waits before sampling
+
+var steps: Array[Dictionary] = []
+var out_dir := ""
+var report: Dictionary = {}
+var done := false
+
+var _index := 0
+var _left := -1  # ticks or frames left in the current step
+var _samples: Array[Dictionary] = []
+var _shots: Array = []
+var _states: Array = []
+var _budgets: Array = []
+
+
+## Null when the file is missing or malformed; errors are printed.
+static func open(path: String, out: String) -> Drive:
+	var r := DataReader.new()
+	var doc := LayoutFiles.read_json(path, r)
+	var d := Drive.new()
+	d.steps = r.dicts(doc, "steps", path, true)
+	d.out_dir = out
+	for e in r.errors:
+		printerr("drive: ", e)
+	if not r.errors.is_empty():
+		return null
+	DirAccess.make_dir_recursive_absolute(out)
+	d.report = {
+		"drive": path,
+		"layout": "",
+		"version": str(ProjectSettings.get_setting("application/config/version")),
+		"adapter": RenderingServer.get_video_adapter_name(),
+		"window": "%dx%d" % [DisplayServer.window_get_size().x, DisplayServer.window_get_size().y],
+		"headless": DisplayServer.get_name() == "headless",
+	}
+	return d
+
+
+## Runs this frame's share of the drive against the session.
+func frame(s: Session) -> void:
+	while not done and _index < steps.size():
+		var st := steps[_index]
+		var kind := str(st.get("do", ""))
+		if kind == "hold":
+			if _left < 0:
+				_left = _int(st, "ticks", 0)
+			var n := mini(_left, TICKS_PER_FRAME)
+			for _t in n:
+				s.step_sim(_inputs(st, s.world.dogs.size()))
+			_left -= n
+			if _left > 0:
+				return
+		elif kind == "wait" or kind == "budget":
+			if _left < 0:
+				_left = _int(st, "frames", 60) + (SETTLE_FRAMES if kind == "budget" else 0)
+				_samples.clear()
+				var rid := s.get_viewport().get_viewport_rid()
+				RenderingServer.viewport_set_measure_render_time(rid, true)
+			if kind == "budget" and _left <= _int(st, "frames", 60):
+				_samples.append(_sample(s))
+			_left -= 1
+			if _left > 0:
+				return
+			if kind == "budget":
+				_budgets.append(_summarize(str(st.get("name", "budget")), _samples))
+		elif kind == "shot":
+			_shot(s, st)
+		else:
+			_instant(s, st, kind)
+		_index += 1
+		_left = -1
+	if not done:
+		finish(s)
+
+
+func finish(s: Session) -> void:
+	done = true
+	report["layout"] = s.layout_id
+	report["shots"] = _shots
+	report["states"] = _states
+	report["budgets"] = _budgets
+	var f := FileAccess.open(out_dir.path_join("report.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(report, "  "))
+	f.close()
+	print("drive finished: %s" % out_dir.path_join("report.json"))
+	s.get_tree().quit()
+
+
+func _instant(s: Session, st: Dictionary, kind: String) -> void:
+	match kind:
+		"teleport":
+			var p := _int(st, "player", 0)
+			s.world.dogs[p].position = _point(s, st)
+			s.world.dogs[p].velocity = Vector3.ZERO
+			s.view.before_step()
+		"camera":
+			if st.get("follow", false):
+				s.follow_camera = true
+			else:
+				s.follow_camera = false
+				var offset := _vec(st.get("offset"), FollowCamera.OFFSET)
+				s.camera.place(_point(s, st), offset)
+		"overlay":
+			s.set_overlay(_flag(st, "on", true))
+		"state":
+			var bodies: Array = []
+			for d in s.world.dogs:
+				bodies.append({"dog": [d.position.x, d.position.y, d.position.z]})
+			for h in s.world.humans:
+				bodies.append({"human": [h.position.x, h.position.y, h.position.z]})
+			_states.append(
+				{
+					"name": str(st.get("name", "state")),
+					"tick": s.world.tick,
+					"hash": s.world.state_hash(),
+					"bodies": bodies
+				}
+			)
+		"quit":
+			finish(s)
+		_:
+			printerr("drive: unknown step %s" % kind)
+
+
+func _shot(s: Session, st: Dictionary) -> void:
+	var name := str(st.get("name", "shot_%d" % _shots.size()))
+	var entry := {"name": name, "note": str(st.get("note", "")), "tick": s.world.tick, "file": ""}
+	if not report["headless"]:
+		var img := s.get_viewport().get_texture().get_image()
+		if img != null:
+			var file := name + ".png"
+			entry["file"] = file
+			img.save_png(out_dir.path_join(file))
+	_shots.append(entry)
+
+
+func _sample(s: Session) -> Dictionary:
+	var rid := s.get_viewport().get_viewport_rid()
+	return {
+		"frame_ms": s.get_process_delta_time() * 1000.0,
+		"cpu_ms": RenderingServer.viewport_get_measured_render_time_cpu(rid),
+		"gpu_ms": RenderingServer.viewport_get_measured_render_time_gpu(rid),
+		"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		"primitives": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+	}
+
+
+static func _summarize(name: String, samples: Array[Dictionary]) -> Dictionary:
+	var out := {"name": name, "frames": samples.size()}
+	for key: String in ["frame_ms", "cpu_ms", "gpu_ms", "draw_calls", "primitives"]:
+		var values: Array[float] = []
+		for smp in samples:
+			var x: float = smp[key]
+			values.append(x)
+		values.sort()
+		var total := 0.0
+		for v in values:
+			total += v
+		out[key] = {
+			"mean": total / maxf(values.size(), 1.0),
+			"p95": values[int(values.size() * 0.95)] if not values.is_empty() else 0.0,
+			"max": values[-1] if not values.is_empty() else 0.0,
+		}
+	return out
+
+
+static func _inputs(st: Dictionary, players: int) -> Array[InputFrame]:
+	var move := DataReader.pair(st.get("move", [0, 0]))
+	if not move.is_finite():
+		move = Vector2.ZERO
+	var only := _int(st, "player", -1)
+	var out: Array[InputFrame] = []
+	for p in players:
+		var active := only < 0 or only == p
+		out.append(
+			InputFrame.make(move if active else Vector2.ZERO, _int(st, "bits", 0) if active else 0)
+		)
+	return out
+
+
+static func _point(s: Session, st: Dictionary) -> Vector3:
+	if st.has("anchor"):
+		return s.layout.anchor(str(st["anchor"]))
+	return _vec(st.get("at"), Vector3.ZERO)
+
+
+static func _vec(v: Variant, fallback: Vector3) -> Vector3:
+	var r := DataReader.new()
+	var got := r.vec3({"v": v}, "v", "drive")
+	return fallback if not r.errors.is_empty() else got
+
+
+static func _int(st: Dictionary, key: String, fallback: int) -> int:
+	var v: Variant = st.get(key, fallback)
+	if typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT:
+		var f: float = v
+		return roundi(f)
+	return fallback
+
+
+static func _flag(st: Dictionary, key: String, fallback: bool) -> bool:
+	var v: Variant = st.get(key, fallback)
+	if typeof(v) == TYPE_BOOL:
+		var b: bool = v
+		return b
+	return fallback
