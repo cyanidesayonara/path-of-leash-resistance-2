@@ -86,3 +86,11 @@ change one, add a new entry that supersedes it; never edit an old one.
    time, content capped up front with a kill rule, readability clips,
    golden-moment replays, adversarial review, no save wipes, weekly hygiene,
    and every process number in one file.
+17. **Process rules are guides; content in quantity is a goal.** Santtu,
+   2026-12-06. Amends decision 16. Development never stops waiting for a
+   gate or limit; a skipped step becomes a backlog note. The WIP limit is
+   about 8. Santtu is the main human tester, so outside playtests are
+   optional. Many barris and missions are wanted ("more is more"); the
+   answer to PoLR 1's sameness is levels built as data from shared, tested
+   parts against one difficulty curve, not fewer levels. Numbers live in
+   `docs/PROCESS.md`.

@@ -78,4 +78,6 @@ GitHub incident; behaviour snapshots making a 13,700-line file refactorable.
 - **What can be counted won.** Walks, goals, tests and ghost totals have
   counters; fun has none, so it lost.
 
-The process changes this review led to are in `docs/PROCESS.md`.
+The process changes this review led to are in `docs/PROCESS.md`. Santtu
+disagrees with point 2 as a reason for fewer levels: he finds PoLR 1 varied
+enough and wants many levels in PoLR 2, made more consistent (decision 17).

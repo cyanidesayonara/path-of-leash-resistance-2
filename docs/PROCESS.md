@@ -1,52 +1,67 @@
 # Process
 
-How PoLR 2 is made, and the numbers that govern it. Draft 1, 2026-12-06,
+How PoLR 2 is made, and the numbers that govern it. Draft 2, 2026-12-06,
 from the PoLR 1 review (`docs/research/2026-12-06-polr1-review.md`) and
 LESSONS.md. **Every process number lives in this file and nowhere else**;
 other docs point here, and a lint (M1 item 13) fails any doc that states a
 different number.
 
+**These are guides, not locks.** Development never stops to wait for a
+step. When a rule would block progress, work continues and the skipped or
+deferred step goes on the backlog with a note. The rules exist so that
+problems surface early, not to slow anything down.
+
 ## The numbers
 
 | Rule | Value |
 |---|---|
-| Player-facing changes awaiting Santtu's acceptance | 4 at most |
+| Player-facing changes awaiting Santtu's acceptance | about 8 |
 | Santtu's play time per week (sets the budget below) | to be stated by Santtu |
-| Player-facing changes started per week | no more than Santtu can play that week |
+| Player-facing changes started per week | roughly what Santtu can play that week |
 | Open pull requests at once | 2 |
 | Pull requests per day | 6 |
 | File size cap (lines of GDScript) | 600 |
 | CI minutes per pull request | 10 |
-| Outside playtesters per milestone gate | 3-5 people new to the game |
+| Outside playtesters per milestone check | none required; any friend is a bonus |
 
-Changing a number takes a short written retro in this file (what happened,
-why the number changes). Never a quiet edit.
+Changing a number takes a short note in the retro log at the end of this
+file (what happened, why it changes). Never a quiet edit.
 
-## Gates: nothing moves on until they pass
+## Milestone checks
 
-PoLR 1 skipped its phase gates and grew 55 walks on an untested core. So:
+PoLR 1 never ran its phase checks, and grew 55 walks on a core nobody
+outside had tried. PoLR 2 runs them, but they inform rather than block:
 
-- **M2 (the toy) passes only when** Santtu fools around with the rope for ten
-  minutes, and 3 people new to it play unprompted and laugh at least once.
-  Each session is recorded (a replay plus a screen capture) with a fixed
-  sheet: time to first laugh, retries after a failure, where they stopped,
-  what they say the game is about.
-- **M3 (the slice) passes only when** the same test holds for a whole barri,
-  and strangers shown the trailer cut react to it.
-- **No new content during a failing gate:** only fixes to what failed it.
+- **M2 (the toy):** Santtu fools around with the rope for ten minutes and
+  still wants to keep going. If a friend happens to be around, they play
+  unprompted and we note whether they laugh.
+- **M3 (the slice):** the same for a whole barri.
+- Each check is a recorded session (a replay plus a screen capture) and a
+  short note: what was fun, where it dragged, what read badly.
+- A failing check does not stop content work. It puts its fixes at the top
+  of the backlog.
 
-## Scope is capped up front
+Santtu is the main human tester. Agents cover what a fresh pair of eyes
+would: readability clips, first-time-player runs through the test API, and
+adversarial review.
 
-- The number of barris and missions for launch is decided at M4 and locked
-  once announced. Changing it is a decision with a reason (DECISIONS.md).
-- **Kill rule:** each season, every mission is ranked blind by Santtu and
-  playtesters. A new mission must beat the median existing one or it is cut.
-- Fewer, more different things beat more of the same.
+## Lots of content, made consistently
 
-## Readability is a gate
+More is more: many barris and many missions are the goal. Barcelona has
+plenty to show. The aim is that each new level is reliably good, not that
+there are few of them:
+
+- Levels are data built from shared, tested parts (set pieces, routes,
+  crowds), not hand-written code, so quality and challenge stay even.
+- Each level states its challenge (what is new, how hard) against a
+  difficulty curve kept in one place.
+- A level that plays clearly worse than its neighbours gets reworked.
+
+## Readability clips
 
 Every mechanic and gag ships with a short clip at the target resolution and
-camera. If it does not read without a caption, it is not done. The clips
+camera. If it does not read without a caption, it goes back on the backlog
+as unfinished. The clips
 double as trailer and devlog material.
 
 ## Golden moments
@@ -90,3 +105,11 @@ Feel cards on every pull request; acceptance means Santtu played it; Santtu
 plays for feel, and a bug he finds means a missing check; changelog
 fragments; commits by Santtu only, no AI attribution; small CI; skills for
 recurring jobs; no handover files.
+
+## Retro log
+
+- **2026-12-06, draft 2.** Santtu: the limits should not bottleneck
+  development, and recruiting outside testers is not practical. The WIP
+  limit goes from 4 to about 8; outside playtests are optional; milestone
+  checks inform instead of block; the up-front content cap and kill rule
+  are replaced by consistent, data-built levels in large numbers.
