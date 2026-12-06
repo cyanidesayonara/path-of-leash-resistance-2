@@ -25,9 +25,11 @@ and gentler in the follow camera.
 - **Option 2, depth of field** (`CameraAttributesPractical`, far and near
   blur) focused on the dog's distance. Physically right, but its cost grows
   with blur size and it softens the far street evenly.
-- **Likely answer:** the band shader, weighted by depth so near and far
-  objects inside the band still soften a little, plus a colour grade (+15-25%
-  saturation, a slight S-curve).
+- **Likely answer:** the band blur as a `CompositorEffect` compute pass
+  (`POST_TRANSPARENT`, resolved depth, half resolution, separable blur),
+  weighted by depth so near and far objects inside the band still soften a
+  little, plus a colour grade (+15-25% saturation, a slight S-curve). Built
+  in-house; see `docs/research/2026-12-06-rendering.md`.
 
 ## Rules
 

@@ -1,0 +1,15 @@
+name: Task
+description: A piece of work with a definition of done.
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What and why, in two or three sentences. Link the spec or decision.
+    validations: {required: true}
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Acceptance criteria a machine can check, plus the feel card items only a person can.
+    validations: {required: true}

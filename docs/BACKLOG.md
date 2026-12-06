@@ -1,0 +1,76 @@
+# Backlog
+
+One ordered list. Take the top item you can (respect "needs"), and update
+this file in the PR that finishes or finds work. Each item says what done
+looks like; "Feel" lines are for Santtu.
+
+## M0. Plan (finishing)
+
+1. **Gràcia slice bounds.** Research done (`docs/research/2026-12-06-gracia-map.md`).
+   Santtu picks the core (three plazas) or the five-plaza loop. Done when
+   the choice is in DECISIONS.md.
+2. **Steam Deck class test device.** Santtu: a Deck, or a mini PC of similar
+   performance, for M2 budgets. Done when one is available, or a
+   substitute is decided.
+3. **Asset kit audit.** Download and inspect (licence, format, rig, style
+   fit with the diorama) the Quaternius City MegaKit, the Quaternius animals
+   (the dog), Kenney city kits, and a CC0 or Mixamo human. Done when
+   `docs/research/` has a note with preview renders and a pick per role.
+
+## M1. Foundations (no art, no content)
+
+4. **Godot project skeleton.** Godot 4.7, Forward+, Jolt set explicitly,
+   GDScript warnings as errors (untyped declarations, unsafe access,
+   unused), the folder layout from ARCHITECTURE.md, an `app/` boot scene.
+   Done when `godot --headless --quit` exits clean with zero warnings, and
+   the engine binary path is documented in AGENTS.md.
+5. **Checks.** gdtoolkit (gdformat, gdlint with `max-file-lines` 600), a
+   layer-boundary checker (`sim/` imports no Node, Input or view),
+   coordinate-literal and emoji lints, a `.tscn` linter. A Claude Code hook
+   runs format and lint on every edited `.gd`. Done when each check fails on
+   a planted violation in its own test.
+6. **Test runner.** Port P1 `tools/run_tests.sh`, `godot_ci.sh` (fail on
+   `SCRIPT ERROR`) and `pick_tests.py`. Done when an empty suite and one
+   failing sample behave as expected.
+7. **Fixed-step sim core.** `sim/clock` (120 Hz accumulator), per-system
+   seeded RNG, named-action input per player per tick, a sim-state hash.
+   Done when a headless test runs 10,000 ticks twice with the same seed and
+   input and gets equal hashes.
+8. **Replay.** Record and play back the input stream, with a file format
+   and version. Done when a recorded 60 s session replays to an identical
+   hash in a test, and `--replay=<file>` plays one in the window.
+9. **World registry and layout loader.** A TownMapV2-compatible schema in
+   GDScript (`docs/reference/townmap-v2/`), registry records with rope,
+   body, threat and camera behaviour, and shapes `pole`, `bar`, `box`,
+   `ground`. A loader builds grey-box geometry and colliders from one JSON.
+   Done when a test street JSON loads and an audit confirms every registry
+   solid has geometry and every piece of geometry has a record.
+10. **Capsule pair.** Dog intent controller (ported constants) and a human
+   on a fixed route, as capsules on the test street, with no rope yet. Done
+   when a scenario test drives the dog by actions and asserts her position,
+   and the human walks the route to its end. Feel: WASD and a pad both
+   move the dog.
+11. **Test API and capture.** A `--test-api` autoload (key, tick, teleport,
+   state), Movie Maker capture to a contact sheet with debug overlays, and
+   the windowed budget harness (draw calls and CPU/GPU time at fixed camera
+   spots). Done when one command produces a contact sheet and a budget
+   report for the test street.
+12. **Agent kit.** Per-folder `CLAUDE.md` for `sim/`, `view/`, `world/`,
+   `tools/`; `tools/gen_map` writing `docs/MAP.md`; skills for "port a
+   mechanic" and "add a check"; the Godot 3 trap list grown. Done when a
+   fresh session can find the rope sim from MAP.md alone.
+13. **Small CI.** Attribution check, lint, picks on a PR, everything weekly
+   and on a tag, following P1 `docs/ci-budget.md`. Done when a PR runs in
+   under 10 runner-minutes.
+
+## M2. The toy (outline; detailed when M1 ends)
+
+14. Rope on XZ from the walk, with `test_wrap` ported (needs 7, 9, 10).
+15. Rope height: gravity, ground and kerbs, then horizontal bars.
+16. Tug of war and the eased yank; the leash conversation.
+17. Whirl and fling.
+18. Follow and street cameras with the walk's rules; the fade.
+19. Grey-box plaza; cosmetic rigid props.
+20. Look test: lightmaps vs SDFGI, Forward+ vs Mobile, rope outline,
+    tilt-shift compositor effect, measured on the Deck class device.
+21. Two-pair couch co-op on two pads.

@@ -11,11 +11,25 @@ leash is a real rope. This is the 3D sequel to Path of Leash Resistance
 3. `docs/ARCHITECTURE.md`: the layers and the rules, each enforced by a check
 4. `docs/LESSONS.md`: what PoLR 1 and the portfolio walk taught
 5. `docs/ROADMAP.md`: milestones
-6. `docs/research/`: dated research notes
+6. `docs/BACKLOG.md`: what to work on; take the top item you can
+7. `docs/research/`: dated research notes (rendering, rope and characters,
+   the port audit, AI game development); `docs/reference/`: recovered prior
+   art (the TownMapV2 map schema)
 
-Once code exists: `docs/BACKLOG.md` says what to work on (take the top item
-you can) and `docs/MAP.md` (generated) says where things are. Read the map
-before you read code.
+Once code exists, `docs/MAP.md` (generated) says where things are. Read the
+map before you read code.
+
+## GitHub
+
+- Repo: `cyanidesayonara/path-of-leash-resistance-2` (private).
+- Board: https://github.com/users/cyanidesayonara/projects/5, columns
+  Backlog, Ready, In progress, Awaiting acceptance, Done, and an Area field.
+  Count `player-facing` items in Awaiting acceptance before starting one.
+- Milestones M0-M4 match `docs/ROADMAP.md`. Labels: severity S1-S4,
+  `player-facing`, `tuning`, `verification`, `decision`, `research`,
+  `missing-check` (a bug a person found; the fix starts with the check).
+- `docs/BACKLOG.md` stays the ordered source of truth; issues are for bugs
+  and for items big enough to need a thread.
 
 ## Rules carried from PoLR 1
 

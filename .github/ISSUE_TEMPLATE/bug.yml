@@ -1,0 +1,25 @@
+name: Bug
+description: Something behaves wrong. Attach a replay if you have one.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what should have
+    validations: {required: true}
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to get there
+      description: Flags, mission, or attach the replay file (user://replays/).
+    validations: {required: true}
+  - type: textarea
+    id: check
+    attributes:
+      label: The missing check
+      description: Which test, audit or budget should have caught this first? The fix starts there.
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options: [S1 blocker, S2 major, S3 minor, S4 trivial]
