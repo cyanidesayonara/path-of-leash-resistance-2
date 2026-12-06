@@ -1,5 +1,5 @@
 """Each check in tools/check.py catches a planted violation and passes a
-clean tree. Run: python -m unittest discover -s tests/tools -t ."""
+clean tree. Run: python -m unittest discover -s tests/tools"""
 
 import sys
 import tempfile
@@ -24,7 +24,17 @@ class CheckTest(unittest.TestCase):
         "| Player-facing changes awaiting Santtu's acceptance | about 8 |\n"
         "| Open pull requests at once | 2 |\n"
         "| File size cap (lines of GDScript) | 600 |\n"
+        "| Days CI keeps a pull request's build and proof | 14 |\n"
     )
+
+    def test_process_catches_a_workflow_keeping_builds_too_long(self):
+        root = self.tree({
+            "docs/PROCESS.md": self.PROCESS,
+            ".github/workflows/ci.yml": "      retention-days: 14\n      retention-days: 30\n",
+        })
+        problems = check.check_process(root)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("ci.yml:2", problems[0])
 
     def test_process_catches_a_contradicting_doc(self):
         root = self.tree({
@@ -45,6 +55,22 @@ class CheckTest(unittest.TestCase):
             "gdlintrc": "max-file-lines: 600\n",
         })
         self.assertEqual(check.check_process(root), [])
+
+    def test_workflows_catch_a_missing_or_ignored_local_action(self):
+        import subprocess
+        wf = "jobs:\n  a:\n    steps:\n      - uses: ./.github/actions/godot\n      - uses: ./.github/actions/gone\n"
+        root = self.tree({
+            ".github/workflows/ci.yml": wf,
+            ".github/actions/godot/action.yml": "name: g\n",
+            ".gitignore": "godot/\n",
+        })
+        subprocess.run(["git", "init", "-q", str(root)], check=True)
+        problems = check.check_workflows(root)
+        self.assertEqual(len(problems), 2, problems)
+        self.assertTrue(any("git-ignored" in p for p in problems), problems)
+        self.assertTrue(any("gone/action.yml does not exist" in p for p in problems), problems)
+        (root / ".gitignore").write_text("/godot/\n", encoding="utf-8")
+        self.assertEqual(len(check.check_workflows(root)), 1)
 
     def test_layers_catch_sim_using_a_view_class(self):
         root = self.tree({

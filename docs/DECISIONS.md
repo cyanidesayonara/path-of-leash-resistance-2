@@ -108,4 +108,22 @@ change one, add a new entry that supersedes it; never edit an old one.
    action fits; missions have about 5-8 goals, not fixed, with main missions
    and side quests as separate tracks; walks outside the network become day
    trips by train. Details in `docs/research/2026-12-06-polr1-content-catalogue.md`.
+20. **Playtest builds are Windows, one command; no browser build.** Santtu,
+   2026-12-06. Every pull request that touches the game gets a Windows build
+   from CI, played with `python tools/play.py <pr>`, and a proof comment
+   with before and after shots of every drive. A browser build was
+   considered and dropped: Godot 4.7 cannot run Forward+ in a browser (no
+   WebGPU), so a web build would use the Compatibility renderer, look and
+   perform differently, and tax every visual feature with a fallback. This
+   keeps VISION's "no web build" and the Forward+ choice in ARCHITECTURE.md.
+   Playtests are recorded per item and labelled (`docs/PROCESS.md`).
+21. **Steam waits for money and players found elsewhere.** Santtu,
+   2026-12-06. Amends decision 15: the Steam Direct fee is paid only once
+   PoLR 2 has earned some money and found a player base somewhere else, not
+   when the slice is ready. Where else is open (VISION.md, questions):
+   PoLR 2 itself has no browser build (decision 20), so CrazyGames carries
+   PoLR 1 as the free funnel; candidates for PoLR 2 are itch.io and the
+   Microsoft Store (decision 1 already puts Windows and the Store first),
+   and a Roblox spin-off is an idea (IDEAS.md). Remote Play Together
+   (decision 8) waits with Steam; couch co-op does not.
 

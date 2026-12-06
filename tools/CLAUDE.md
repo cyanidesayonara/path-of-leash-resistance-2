@@ -9,6 +9,11 @@
   it current.
 - `capture.sh` + `contact_sheet.py` + `drives/*.json`: play a scripted drive
   in a window, write shots, a contact sheet and a budget report.
+- `proof.sh` + `contact_sheet.py --before` + `proof_comment.py`: the
+  before and after proof CI posts on a pull request.
+- `play.py`: Santtu's playtest launcher (PR build from CI, feel card walk,
+  results and labels). Its card parser is tested in `test_play.py`; keep
+  it reading what the PR template asks for.
 - `godot.sh` finds the Godot binary; call Godot through it.
 - Python here is stdlib plus gdtoolkit and Pillow. Tools may read any layer;
   game code never loads `res://tools/`.

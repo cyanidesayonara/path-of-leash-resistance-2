@@ -235,6 +235,34 @@ def check_process(root: Path) -> list[str]:
         m = re.search(r"max-file-lines:\s*(\d+)", lintrc.read_text(encoding="utf-8"))
         if m and m.group(1) != cap:
             problems.append(f"gdlintrc: max-file-lines {m.group(1)}, docs/PROCESS.md says {cap}")
+    keep = next((v for k, v in values.items() if k.lower().startswith("days ci keeps")), None)
+    for wf in sorted((root / ".github" / "workflows").glob("*.yml")) if keep else []:
+        for i, line in enumerate(wf.read_text(encoding="utf-8").splitlines(), 1):
+            m = re.search(r"retention-days:\s*(\d+)", line)
+            if m and m.group(1) != keep:
+                problems.append(f"{rel(root, wf)}:{i}: retention-days {m.group(1)}, docs/PROCESS.md says {keep}")
+    return problems
+
+
+USES_LOCAL = re.compile(r"^\s*(?:-\s*)?uses:\s*\./(\S+)")
+
+
+def check_workflows(root: Path) -> list[str]:
+    """Every local action a workflow uses exists and is not git-ignored: a
+    `godot/` ignore once kept .github/actions/godot out of the repo."""
+    problems = []
+    for wf in sorted((root / ".github" / "workflows").glob("*.yml")):
+        for i, line in enumerate(wf.read_text(encoding="utf-8").splitlines(), 1):
+            m = USES_LOCAL.match(line)
+            if not m:
+                continue
+            action = m.group(1).rstrip("/") + "/action.yml"
+            where = f"{rel(root, wf)}:{i}"
+            if not (root / action).exists():
+                problems.append(f"{where}: uses ./{m.group(1)} but {action} does not exist")
+            elif subprocess.run(["git", "-C", str(root), "check-ignore", "-q", action],
+                                capture_output=True).returncode == 0:
+                problems.append(f"{where}: {action} is git-ignored, so CI never gets it")
     return problems
 
 
@@ -247,6 +275,7 @@ CHECKS = {
     "scenes": check_scenes,
     "map": check_map,
     "process": check_process,
+    "workflows": check_workflows,
 }
 
 

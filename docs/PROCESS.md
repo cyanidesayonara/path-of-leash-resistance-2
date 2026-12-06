@@ -1,6 +1,6 @@
 # Process
 
-How PoLR 2 is made, and the numbers that govern it. Draft 2, 2026-12-06,
+How PoLR 2 is made, and the numbers that govern it. Draft 5, 2026-12-06,
 from the PoLR 1 review (`docs/research/2026-12-06-polr1-review.md`) and
 LESSONS.md. **Every process number lives in this file and nowhere else**;
 other docs point here, and a lint (M1 item 13) fails any doc that states a
@@ -23,9 +23,103 @@ problems surface early, not to slow anything down.
 | File size cap (lines of GDScript) | 600 |
 | CI minutes per pull request | 10 |
 | Outside playtesters per milestone check | none required; any friend is a bonus |
+| Feel card items per pull request | 3-5 |
+| Days CI keeps a pull request's build and proof | 14 |
 
 Changing a number takes a short note in the retro log at the end of this
 file (what happened, why it changes). Never a quiet edit.
+
+## Adding a feature: the ladder
+
+PoLR 1 was fun and vibe coded: features went in on "it seems to work" and
+each one brought bugs with it. In PoLR 2 a feature climbs a ladder, and
+each rung leaves something a check or a person can see. A pull request
+says which rungs it climbed in its Ladder section; `tools/pr_check.py`
+checks what files can show, on every pull request and before one is
+opened. A rung skipped on purpose says why, in the pull request, in one
+line. That is a decision on record, not a vibe.
+
+1. **Spec.** `docs/specs/<feature>.md` before code: what it does, its
+   tuning constants and their units, how it fails, which tests will prove
+   it, what it may cost a frame. A new file in `sim/` needs a spec.
+2. **Tests first.** Scenario tests from the spec, written to fail, then
+   the code that passes them. Game code changes come with test changes.
+3. **Sim, then view.** Rules in `sim/` (deterministic, replayable), the
+   look in `view/`. A bug report is a replay; a replay is a test.
+4. **Proof.** A drive in `tools/drives/` that shows the feature, so CI's
+   before and after comment shows it. Agents read the sheet.
+5. **Budget.** A visible change runs `bash tools/capture.sh` on both
+   targets (`--target low` on the integrated GPU) and puts the numbers in
+   the pull request. Over budget is a bug.
+6. **Review.** A reviewer agent with only the diff and the sheet (Adversarial
+   review, below). Every finding is fixed or answered in the pull request.
+7. **Feel card and playtest.** Santtu plays it (Playtesting every change);
+   merge after `playtested`.
+8. **Polish.** "Works" is not done. Before a feature is called finished:
+   its readability clip, its feedback (sound, animation, camera), its edge
+   cases from the playtest notes, and its golden replay if it made a great
+   moment. Polish can be its own pull request; the feature stays open on
+   the backlog until it lands.
+
+A bug Santtu finds after all that is a missing check: the fix starts with
+the check that would have caught it (skill `add-check`).
+
+## Playtesting every change
+
+PoLR 1's biggest bottleneck: features merged that nobody had played. In
+PoLR 2 every change that touches the game is played before it counts as
+done, and playing it takes one command:
+
+1. **The pull request carries its feel card** (template): 3-5 numbered
+   items, each one concrete thing to try, what should happen, and the game
+   options in backticks that start the game right there
+   (`--players=2 --overlay=1`). Each item takes under a minute.
+2. **CI builds it and shows it.** A pull request that touches the game gets
+   a Windows build (`polr2-windows`) and a proof comment: every drive in
+   `tools/drives/` played before and after the change, side by side, with
+   the changed shots framed. A visible change adds or extends a drive so the
+   comment shows it. Agents read the sheet before asking for a playtest.
+3. **Santtu plays it:** `python tools/play.py <pr>` (or the desktop
+   shortcut) downloads the build and walks the card. Each item starts the
+   game with its options and shows the item in a corner (F1 hides it), then
+   asks pass, fail or skip and a note. Every try keeps its replay and log in
+   `out/playtest/`.
+4. **The result goes on the pull request** as a comment and a label:
+   `playtested` when every item passed, `needs-work` when one failed. A
+   failed item comes back with its replay: the fix starts with the missing
+   check (AGENTS.md), then the item is played again.
+5. **Merge after `playtested`.** A guide, not a lock: a change can merge
+   unplayed when waiting would block other work, and the pull request says
+   so; it then stays on the backlog until played. Open pull requests
+   labelled `player-facing` without `playtested` are the changes awaiting
+   acceptance, counted against the limit above.
+
+### Writing a feel card
+
+Santtu reads one item at a time, in the game's corner, with the dog
+already moving. So each item is one line he can act on without reading
+anything else:
+
+    1. Do: run both dogs into the lamppost. Expect: they stop cleanly, no jitter. `--players=2`
+
+- **One action, one thing to see.** Two checks are two items; a pass or
+  fail on a compound item says nothing.
+- **Stands alone.** No "item 3", no "as above": regression rounds deal
+  items out of order, months later.
+- **In the game where possible.** A check outside the game (a PR comment,
+  a tool) starts `(no game)`; play.py asks it without launching.
+- **Options in backticks** get there fastest; the controls are shown with
+  every item, so the item does not repeat them.
+- **Under 240 characters.** `tools/pr_check.py` flags items that break the
+  shape, refer to another item, or run long.
+
+The first playtest (PR 2) taught this: four of five items were not things
+to do in the game, one pointed at the wrong item, and one asked for a
+fail-then-pass round that the menu could not run.
+
+Old features rot too. `python tools/play.py --regression` deals random
+items from merged, playtested pull requests and plays them on main; a round
+before each milestone check, or whenever there is a spare ten minutes.
 
 ## Milestone checks
 
@@ -108,6 +202,21 @@ recurring jobs; no handover files.
 
 ## Retro log
 
+- **2026-12-06, draft 5.** Santtu, after the first playtest (PR 2): the
+  feel card instructions need to be clear. Items take one shape, "Do: ...
+  Expect: ...", one check each, standing alone; `(no game)` marks checks
+  outside the game; play.py shows the controls and asks with the Expect
+  line; `tools/pr_check.py` flags items that break the shape (Writing a
+  feel card).
+- **2026-12-06, draft 4.** Santtu: no room for vibes this time; features
+  must be well tested, optimized and polished. Adds the feature ladder and
+  `tools/pr_check.py`, a red check on a pull request that skips a rung
+  without saying why.
+- **2026-12-06, draft 3.** Santtu: not playtesting every feature was PoLR
+  1's big bottleneck. Every game change now gets a one-command Windows
+  build, a before and after proof comment, and a recorded playtest with a
+  label (Playtesting every change). New numbers: 3-5 feel card items, 14
+  days of build and proof retention.
 - **2026-12-06, draft 2.** Santtu: the limits should not bottleneck
   development, and recruiting outside testers is not practical. The WIP
   limit goes from 4 to about 8; outside playtests are optional; milestone

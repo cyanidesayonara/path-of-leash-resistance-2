@@ -30,6 +30,13 @@ map before you read code.
   Must print ALL OK before a commit.
 - `godot/Godot_v4.7-stable_win64_console.exe --path . -- --players=2`: play.
   Options are listed at the top of `app/session.gd`.
+- `python tools/play.py <pr>`: how Santtu playtests a pull request. It
+  downloads the PR's Windows build from CI and walks its feel card, one
+  item at a time, recording pass or fail, notes and replays, then posts the
+  result and a `playtested` or `needs-work` label. Write feel cards for it
+  (`docs/PROCESS.md`, Playtesting every change).
+- `bash tools/proof.sh` + `python tools/contact_sheet.py <after> --before
+  <before>`: the before and after sheet CI posts on every game PR.
 - `bash tools/capture.sh [drive]`: plays `tools/drives/<drive>.json` in a
   real window and writes shots, `sheet.png` and `budget.md` to
   `out/capture/<drive>/`. Read the sheet before claiming a visual change

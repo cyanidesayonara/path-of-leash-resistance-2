@@ -1,0 +1,31 @@
+name: PR check
+
+# The feature ladder (docs/PROCESS.md, Adding a feature): tools/pr_check.py
+# reads the description and the changed files. Seconds, no Godot. Its own
+# workflow so editing a description re-runs only this, never the build.
+# A red check informs; merging stays Santtu's call.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  ladder:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Every rung there, or skipped with a reason
+        run: python3 tools/pr_check.py

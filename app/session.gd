@@ -9,10 +9,14 @@ extends Node3D
 ##   --replay=user://replays/last.plr2   play a recording instead of devices
 ##   --shot=user://shot.png              save one frame after SHOT_FRAMES, then quit
 ##   --drive=res://tools/drives/test_street.json --out=<dir>   the test API (Drive)
+##   --proof=1                           with --drive: fast shots for CI (Drive)
 ##   --overlay=1                         debug overlay of solids, anchors and route
+##   --card=<file>                       show a feel card item (tools/play.py)
+##   --save-replay=<path>                also save this session's replay here
 
 const DEFAULT_LAYOUT := "res://data/layouts/test_street.json"
 const SHOT_FRAMES := 30
+const SETTLE_DT := 2.0  # s, long enough for any eased value to arrive
 
 var world: SimWorld
 var view: CapsuleView
@@ -29,12 +33,17 @@ var overlay: DebugOverlay
 var follow_camera := true
 var _playback_done := false
 var _shot_path := ""
+var _save_replay := ""
 var _frames := 0
 
 
 func _ready() -> void:
 	var opts := _options()
 	_shot_path = opts.get("shot", "")
+	_save_replay = opts.get("save-replay", "")
+	get_window().title = "Path of Leash Resistance 2 (%s)" % BuildInfo.label()
+	if opts.has("card"):
+		_show_card(opts["card"])
 	var r := DataReader.new()
 	var layout_path: String = opts.get("layout", DEFAULT_LAYOUT)
 	layout = LayoutFiles.load_layout(layout_path, r)
@@ -75,7 +84,7 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	view.draw(1.0)
-	camera.snap_to(_focus())
+	camera.snap_to(focus())
 	overlay = DebugOverlay.new()
 	add_child(overlay)
 	overlay.build(layout)
@@ -83,7 +92,8 @@ func _ready() -> void:
 	set_overlay(overlay_arg == "1")
 	if opts.has("drive"):
 		var out: String = opts.get("out", "user://capture/" + layout_id)
-		driver = Drive.open(opts["drive"], out)
+		var proof_arg: String = opts.get("proof", "")
+		driver = Drive.open(opts["drive"], out, proof_arg == "1")
 		if driver == null:
 			get_tree().quit(1)
 			return
@@ -121,7 +131,7 @@ func _process(delta: float) -> void:
 			step_sim(inputs)
 		view.draw(clock.alpha())
 	if follow_camera:
-		camera.follow(_focus(), delta)
+		camera.follow(focus(), delta)
 	fader.update(camera, _bodies(), delta)
 	_frames += 1
 	if _shot_path != "" and _frames == SHOT_FRAMES:
@@ -135,6 +145,9 @@ func _exit_tree() -> void:
 	if recording != null and recording.tick_count() > 0:
 		var err := ReplayFiles.save(recording)
 		print("session saved to %s (%s)" % [ReplayFiles.LAST, error_string(err)])
+		if _save_replay != "":
+			err = ReplayFiles.save(recording, _save_replay)
+			print("session saved to %s (%s)" % [_save_replay, error_string(err)])
 
 
 func _next_inputs() -> Array[InputFrame]:
@@ -180,11 +193,30 @@ func _bodies() -> Array[Vector3]:
 	return out
 
 
-func _focus() -> Vector3:
+## Snaps everything that eases by real time (a following camera, occlusion
+## fades) to where it is heading, so a drive's shot does not depend on how
+## fast frames were drawn.
+func settle_view() -> void:
+	if follow_camera:
+		camera.snap_to(focus())
+	fader.update(camera, _bodies(), SETTLE_DT)
+
+
+## The point the follow camera looks at: the middle of every dog.
+func focus() -> Vector3:
 	var sum := Vector3.ZERO
 	for i in world.dogs.size():
 		sum += view.dog_position(i)
 	return sum / world.dogs.size()
+
+
+func _show_card(path: String) -> void:
+	if not FileAccess.file_exists(path):
+		printerr("no feel card at ", path)
+		return
+	var panel := FeelCardPanel.new()
+	add_child(panel)
+	panel.show_card(FileAccess.get_file_as_string(path).strip_edges())
 
 
 func _add_lighting() -> void:

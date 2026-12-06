@@ -107,3 +107,13 @@ when built; no real brands, clubs or transit logos.
   scaffolding** boss, a **runaway tram** chase; an idea: a **rooftop terrats
   chase**.
 
+## Reach and money (2026-12-06)
+
+- **A Roblox spin-off.** Roblox has rope constraints built in, and its
+  audience likes pets and playing together, so a leash co-op toy fits. It
+  is a second game (Luau, Roblox Studio): only the design and the look
+  carry over. Worth a time-boxed experiment (one plaza, two dogs, the rope)
+  once M2 shows the toy is fun.
+- **PoLR 1 as the funnel.** The CrazyGames and itch versions of PoLR 1 end
+  with a pointer to PoLR 2.
+

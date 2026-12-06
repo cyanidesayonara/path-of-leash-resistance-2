@@ -1,0 +1,397 @@
+"""Playtest a pull request in one command: fetch its Windows build from CI,
+then walk its feel card item by item, recording pass or fail, a note, and
+the replay of every try. At the end the results can go on the pull request
+as a comment, with a `playtested` or `needs-work` label (docs/PROCESS.md).
+
+    python tools/play.py                 pick from the open pull requests
+    python tools/play.py 3               pull request 3
+    python tools/play.py 3 --source      run it from source (no CI build yet)
+    python tools/play.py --here          this checkout from source, no PR
+    python tools/play.py --regression 5  5 random items from merged, playtested
+                                         pull requests, on main
+    python tools/play.py --shortcut      put "Playtest PoLR 2" on the desktop
+
+Feel card items come from the pull request's "## Feel card" section, one
+per line: "Do: <one action>. Expect: <one thing to see>." Game options in
+backticks (`--players=2 --overlay=1`) start the game with them; an item that
+starts "(no game)" is checked without starting the game.
+Results, replays and logs stay in out/playtest/. Needs the gh CLI. Windows.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import os
+import random
+import re
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "out"
+EDITOR = ROOT / "godot" / "Godot_v4.7-stable_win64.exe"
+EXE = "PathOfLeashResistance2.exe"
+ARTIFACT = "polr2-windows"
+APP_NAME = "Path of Leash Resistance 2"  # project.godot config/name: the user:// folder
+PLAYTEST_MARKER = "<!-- polr2-playtest -->"
+LABELS = {
+    "playtested": ("2da44e", "Santtu played every feel card item and it passed"),
+    "needs-work": ("d29922", "A feel card item failed in a playtest"),
+}
+HEADING = re.compile(r"^#{2,3}\s*feel card\b", re.I)
+NEXT_HEADING = re.compile(r"^#{1,3}\s")
+ITEM = re.compile(r"^(?:\d+[.)]|[-*])[ \t]+(?:\[[ xX]\][ \t]+)?(.*\S)")  # top level only
+OPTION = re.compile(r"^--([a-z][\w-]*)=\S+$")
+# Game options a feel card may set (app/session.gd); output paths stay play.py's.
+ALLOWED = {"layout", "players", "seed", "replay", "overlay"}
+TICK = re.compile(r"`([^`]+)`")
+DO_EXPECT = re.compile(r"\bdo:\s*(?P<do>.*?)\s*\bexpect:\s*(?P<expect>.*)", re.I | re.S)
+NO_GAME = re.compile(r"^\(no game\)\s*", re.I)
+# app/input_setup.gd
+CONTROLS = "WASD, arrows or left stick: move. Shift or RB: sprint. Space or A: plant."
+
+
+@dataclass
+class Item:
+    text: str
+    options: list[str] = field(default_factory=list)
+    result: str = ""  # pass, fail, skip
+    note: str = ""
+    source: str = ""  # "PR 3" for regression items
+
+    @property
+    def no_game(self) -> bool:
+        return bool(NO_GAME.match(self.text))
+
+    @property
+    def do(self) -> str:
+        """The action; the whole text for an item written before Do/Expect."""
+        m = DO_EXPECT.search(self.text)
+        return plain(NO_GAME.sub("", m.group("do") if m else self.text))
+
+    @property
+    def expect(self) -> str:
+        m = DO_EXPECT.search(self.text)
+        return plain(m.group("expect")) if m else ""
+
+
+def plain(text: str) -> str:
+    """Item text without its option spans, which the card shows on their own line."""
+    def keep(m: re.Match[str]) -> str:
+        return "" if all(OPTION.match(t) for t in m.group(1).split()) else m.group(0)
+    return re.sub(r"\s+", " ", TICK.sub(keep, text)).strip().rstrip(" .")
+
+
+def card_text(title: str, n: int, total: int, it: Item) -> str:
+    """What the game shows in its corner and the terminal prints before a try."""
+    lines = [title, f"Item {n} of {total}", "", f"Do: {it.do}"]
+    if it.expect:
+        lines.append(f"Expect: {it.expect}")
+    if it.options:
+        lines.append(f"Starts with: {' '.join(it.options)}")
+    if not it.no_game:
+        lines += ["", CONTROLS, "Close the game window when you have checked it."]
+    return "\n".join(lines)
+
+
+def feel_card(body: str) -> list[Item]:
+    """The items under the "Feel card" heading, each with its game options."""
+    body = re.sub(r"<!--.*?-->", "", body or "", flags=re.S)
+    items: list[Item] = []
+    inside = fence = False
+    for line in body.splitlines():
+        if line.lstrip().startswith("```"):
+            fence = not fence
+            continue
+        if fence:
+            continue
+        if HEADING.match(line):
+            inside = True
+            continue
+        if not inside:
+            continue
+        if NEXT_HEADING.match(line):
+            break
+        m = ITEM.match(line)
+        if m:
+            items.append(Item(m.group(1)))
+        elif items and line.strip() and line[:1].isspace():
+            items[-1].text += " " + line.strip()
+    for it in items:
+        it.options = options(it.text)
+    return [it for it in items if it.text]
+
+
+def options(text: str) -> list[str]:
+    """Allowed game options (--key=value) inside backticks, in order, once."""
+    out: list[str] = []
+    for span in TICK.findall(text):
+        for tok in span.split():
+            m = OPTION.match(tok)
+            if m and m.group(1) in ALLOWED and tok not in out:
+                out.append(tok)
+    return out
+
+
+def summary(items: list[Item]) -> str:
+    """pass when every item passed, fail when any failed, else partial."""
+    results = {it.result for it in items}
+    if "fail" in results:
+        return "fail"
+    if items and results == {"pass"}:
+        return "pass"
+    return "partial"
+
+
+def results_markdown(title: str, build: str, items: list[Item], when: str) -> str:
+    verdict = {"pass": "every item passed", "fail": "needs work", "partial": "partly played"}[summary(items)]
+    lines = [
+        PLAYTEST_MARKER,
+        f"## Playtest: {verdict}",
+        "",
+        f"{title}. Build: {build}. Played {when}.",
+        "",
+        "| # | Item | Result | Note |",
+        "|---|---|---|---|",
+    ]
+    for i, it in enumerate(items, 1):
+        text = it.text.replace("|", "\\|")
+        src = f" ({it.source})" if it.source else ""
+        lines.append(f"| {i} | {text}{src} | {it.result or 'not played'} | {it.note.replace('|', '/')} |")
+    failed = [i for i, it in enumerate(items, 1) if it.result == "fail"]
+    if failed:
+        lines += ["", "Replays and logs of the failed items are in `out/playtest/` on the playtest machine; "
+                  "a failure is a missing check first (AGENTS.md)."]
+    return "\n".join(lines) + "\n"
+
+
+# ---- everything below talks to gh, git and the game -------------------------
+
+
+def gh(*args: str) -> str:
+    return subprocess.run(["gh", *args], cwd=ROOT, check=True, text=True,
+                          capture_output=True, encoding="utf-8").stdout
+
+
+def ask(prompt: str, choices: str = "") -> str:
+    while True:
+        a = input(prompt).strip().lower()
+        if not choices or (a and a[0] in choices):
+            return a
+        print(f"  one of: {', '.join(choices)}")
+
+
+def user_dir() -> Path:
+    return Path(os.environ.get("APPDATA", "")) / "Godot" / "app_userdata" / APP_NAME
+
+
+def pick_pr() -> int | None:
+    prs = json.loads(gh("pr", "list", "--state", "open", "--json", "number,title,labels,isDraft"))
+    if not prs:
+        print("No open pull requests.")
+        return None
+    for p in prs:
+        labels = {lb["name"] for lb in p["labels"]}
+        state = "playtested" if "playtested" in labels else ("needs work" if "needs-work" in labels else "to play")
+        draft = ", draft" if p["isDraft"] else ""
+        print(f"  {p['number']:>4}  {p['title']}  [{state}{draft}]")
+    a = input("Pull request number (enter to quit): ").strip()
+    return int(a) if a.isdigit() else None
+
+
+def ci_build(pr: int, head: str) -> Path | None:
+    """The CI build of this commit, downloaded once into out/play/."""
+    dest = OUT / "play" / f"pr-{pr}-{head[:7]}"
+    if (dest / EXE).exists():
+        return dest / EXE
+    runs = json.loads(gh("run", "list", "--workflow", "CI", "--commit", head, "--limit", "20",
+                         "--json", "databaseId,status,conclusion"))
+    if not runs:
+        print("CI has not run on this commit (a draft, or not pushed yet).")
+        return None
+    # newest first; a rerun or a cancelled run may lack the build an older one has
+    for run in runs:
+        print(f"CI run {run['databaseId']}: {run['status']} {run['conclusion'] or ''}".rstrip())
+        try:
+            gh("run", "download", str(run["databaseId"]), "-n", ARTIFACT, "-D", str(dest))
+        except subprocess.CalledProcessError:
+            shutil.rmtree(dest, ignore_errors=True)
+            continue
+        if (dest / EXE).exists():
+            return dest / EXE
+    print("No Windows build for this commit yet (still building, failed, or a docs-only change).")
+    return None
+
+
+def source_tree(ref: str, name: str) -> Path:
+    """A worktree of `ref` in out/play/<name>, imported once."""
+    tree = OUT / "play" / name
+    subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=ROOT, capture_output=True)
+    subprocess.run(["git", "worktree", "add", "--force", "--detach", str(tree), ref], cwd=ROOT,
+                   check=True, capture_output=True)
+    print("importing (first run of a tree takes a minute)...")
+    subprocess.run([str(EDITOR).replace("win64.exe", "win64_console.exe"), "--headless", "--path",
+                    str(tree), "--import"], capture_output=True, timeout=600)
+    return tree
+
+
+def launch(game: list[str], item: Item, card: str, folder: Path, n: int) -> None:
+    card_file = folder / f"card-{n}.txt"
+    card_file.write_text(card, encoding="utf-8", newline="\n")  # Godot reads \r as a line too
+    replay = folder / f"item-{n}.plr2"
+    cmd = [*game, "--", *item.options, f"--card={card_file}", f"--save-replay={replay}"]
+    subprocess.run(cmd, cwd=ROOT)
+    log = user_dir() / "logs" / "godot.log"
+    if log.exists():
+        shutil.copy(log, folder / f"item-{n}.log")
+
+
+def walk(items: list[Item], game: list[str], title: str, build: str, folder: Path) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    while True:
+        print(f"\n{title}  ({build})")
+        for i, it in enumerate(items, 1):
+            mark = {"pass": "pass", "fail": "FAIL", "skip": "skip"}.get(it.result, "    ")
+            where = "  (no game)" if it.no_game else ""
+            print(f"  [{mark}] {i}. {it.do}{where}")
+        nxt = next((i for i, it in enumerate(items, 1) if not it.result), None)
+        hint = f"enter = item {nxt}, " if nxt else ""
+        a = input(f"Play which item? ({hint}number, f = free play, q = done) ").strip().lower()
+        if a == "q":
+            return
+        if a == "f":
+            launch(game, Item("free play"), f"{title}\nFree play\n\n{CONTROLS}", folder, 0)
+            continue
+        n = nxt if a == "" else (int(a) if a.isdigit() else None)
+        if n is None or not 1 <= n <= len(items):
+            continue
+        it = items[n - 1]
+        card = card_text(title, n, len(items), it)
+        print("\n" + "\n".join("  " + ln for ln in card.splitlines()[1:]))
+        seen = f"  Did you see it? {it.expect}." if it.expect else "  Did it work?"
+        while True:
+            if it.no_game:
+                r = ask(f"{seen}\n  (p)ass, (f)ail, (s)kip? ", "pfs")
+                break
+            input("  Enter starts the game...")
+            launch(game, it, card, folder, n)
+            r = ask(f"{seen}\n  (p)ass, (f)ail, (s)kip, (r)etry? ", "pfsr")
+            if r[0] != "r":
+                break
+        it.result = {"p": "pass", "f": "fail", "s": "skip"}[r[0]]
+        it.note = input("  note (" + ("what felt wrong" if it.result == "fail" else "optional") + "): ").strip()
+
+
+def post(pr: int, items: list[Item], text: str) -> None:
+    for name, (color, desc) in LABELS.items():
+        gh("label", "create", name, "--color", color, "--description", desc, "--force")
+    gh("pr", "comment", str(pr), "--body", text)
+    verdict = summary(items)
+    if verdict == "pass":
+        gh("pr", "edit", str(pr), "--add-label", "playtested", "--remove-label", "needs-work")
+    elif verdict == "fail":
+        gh("pr", "edit", str(pr), "--add-label", "needs-work", "--remove-label", "playtested")
+    else:  # partly played: whatever label this build had no longer stands
+        gh("pr", "edit", str(pr), "--remove-label", "playtested")
+    print(f"posted on PR {pr} ({verdict})")
+
+
+def finish(items: list[Item], title: str, build: str, folder: Path, pr: int | None) -> None:
+    played = [it for it in items if it.result]
+    if not played:
+        print("Nothing played; nothing saved.")
+        return
+    when = datetime.date.today().isoformat()
+    text = results_markdown(title, build, items, when)
+    (folder / "results.md").write_text(text, encoding="utf-8")
+    (folder / "results.json").write_text(json.dumps(
+        [{"text": it.text, "options": it.options, "result": it.result, "note": it.note, "source": it.source}
+         for it in items], indent=2), encoding="utf-8")
+    print("\n" + text)
+    print(f"saved to {folder.relative_to(ROOT)}")
+    if pr is not None and ask(f"Post this on PR {pr} and set its label? (y/n) ", "yn") == "y":
+        post(pr, items, text)
+
+
+def regression(count: int) -> list[Item]:
+    prs = json.loads(gh("pr", "list", "--state", "merged", "--label", "playtested", "--limit", "200",
+                        "--json", "number,body"))
+    pool = [Item(it.text, it.options, source=f"PR {p['number']}") for p in prs for it in feel_card(p["body"])]
+    random.shuffle(pool)
+    return pool[:count]
+
+
+def shortcut() -> int:
+    target = shutil.which("python") or sys.executable
+    script = (
+        "$s = (New-Object -ComObject WScript.Shell).CreateShortcut("
+        "[Environment]::GetFolderPath('Desktop') + '\\Playtest PoLR 2.lnk'); "
+        f"$s.TargetPath = 'cmd.exe'; $s.Arguments = '/k \"\"{target}\" \"{ROOT / 'tools' / 'play.py'}\"\"'; "
+        f"$s.WorkingDirectory = '{ROOT}'; $s.Save()"
+    )
+    subprocess.run(["powershell", "-NoProfile", "-Command", script], check=True)
+    print("Desktop shortcut 'Playtest PoLR 2' created.")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("pr", nargs="?", type=int)
+    ap.add_argument("--source", action="store_true", help="run the pull request from source")
+    ap.add_argument("--here", action="store_true", help="this checkout from source, no pull request")
+    ap.add_argument("--regression", type=int, nargs="?", const=5, help="random items from merged PRs")
+    ap.add_argument("--shortcut", action="store_true")
+    a = ap.parse_args(argv)
+    if a.shortcut:
+        return shortcut()
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
+    if a.here:
+        items = [Item("free play")]
+        game = [str(EDITOR), "--path", str(ROOT)]
+        walk(items, game, "This checkout", "source", OUT / "playtest" / f"here-{stamp}")
+        return 0
+    if a.regression is not None:
+        items = regression(a.regression)
+        if not items:
+            print("No merged, playtested pull request has a feel card yet.")
+            return 0
+        subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=ROOT)
+        tree = source_tree("origin/main", "src-main")
+        folder = OUT / "playtest" / f"regression-{stamp}"
+        walk(items, [str(EDITOR), "--path", str(tree)], "Regression round", "main from source", folder)
+        finish(items, "Regression round", "main from source", folder, None)
+        return 0
+    pr = a.pr if a.pr is not None else pick_pr()
+    if pr is None:
+        return 0
+    info = json.loads(gh("pr", "view", str(pr), "--json", "number,title,body,headRefOid"))
+    head = info["headRefOid"]
+    items = feel_card(info["body"])
+    if not items:
+        print("This pull request has no feel card items; free play only.")
+        items = [Item("free play")]
+    title = f"PR {pr}: {info['title']}"
+    exe = None if a.source else ci_build(pr, head)
+    if exe is not None:
+        game, build = [str(exe)], f"CI build of {head[:7]}"
+    else:
+        if not a.source and ask("Run it from source instead? (y/n) ", "yn") != "y":
+            return 0
+        subprocess.run(["git", "fetch", "-q", "origin", f"pull/{pr}/head"], cwd=ROOT, check=True)
+        tree = source_tree(head, f"src-pr-{pr}")
+        game, build = [str(EDITOR), "--path", str(tree)], f"source at {head[:7]}"
+    folder = OUT / "playtest" / f"pr-{pr}-{head[:7]}-{stamp}"
+    walk(items, game, title, build, folder)
+    finish(items, title, build, folder, pr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,131 @@
+"""Checks a pull request against the feature ladder (docs/PROCESS.md, Adding
+a feature): the rungs its files and its description can show. A rung
+skipped on purpose passes when the description says so in one line:
+"- Skipped <rung>: <why>" (rungs: spec, tests, proof, budget, review).
+Feel card items must take the shape play.py shows: "Do: ... Expect: ...".
+
+    python tools/pr_check.py --body-file pr.md --base origin/main   before opening one
+    python tools/pr_check.py                                       in CI (reads the event)
+
+Exit 1 with one line per missing rung. CI shows it as a red check; merging
+stays Santtu's call (rules are guides, docs/PROCESS.md).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CODE = re.compile(r"^(sim|world|view|app|ui|tools)/.*\.(gd|py|sh)$")
+GAME = re.compile(r"^(sim|world|view|app|ui|data)/")
+VISIBLE = re.compile(r"^(view|world|ui|app)/.*\.(gd|tscn|tres|gdshader)$|^data/.*\.json$")
+SKIPPED = re.compile(r"^[ \t]*(?:[-*][ \t]*)?skipped[ \t]+(spec|tests|proof|budget|review)[ \t]*:[ \t]*\S", re.I | re.M)
+DRIVE_REF = re.compile(r"tools/drives/[\w-]+\.json")
+SPEC_REF = re.compile(r"docs/specs/[\w-]+\.md")
+BUDGET = re.compile(r"^[ \t]*(?:[-*][ \t]*)?budget[ \t]*:[^\n]*\d+(?:\.\d+)?[ \t]*ms", re.I | re.M)
+REVIEW = re.compile(r"^[ \t]*(?:[-*][ \t]*)?review[ \t]*:[ \t]*\S", re.I | re.M)
+OTHER_ITEM = re.compile(r"\bitems? \d", re.I)
+ITEM_CHARS = 240  # one action and one thing to see fit in two lines
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import play  # noqa: E402  (one card parser for the check and the playtest)
+
+
+def feel_range(root: Path) -> tuple[int, int]:
+    """'Feel card items per pull request | 3-5' from docs/PROCESS.md."""
+    text = (root / "docs" / "PROCESS.md").read_text(encoding="utf-8")
+    m = re.search(r"^\|\s*Feel card items per pull request\s*\|\s*(\d+)\s*-\s*(\d+)", text, re.M | re.I)
+    return (int(m.group(1)), int(m.group(2))) if m else (3, 5)
+
+
+def feel_items(body: str) -> int:
+    return len(play.feel_card(body))
+
+
+def item_problems(body: str) -> list[str]:
+    """Each item is one thing to do and one thing to see (docs/PROCESS.md,
+    Writing a feel card), readable on its own."""
+    out = []
+    for i, it in enumerate(play.feel_card(body), 1):
+        if not (it.do and it.expect):
+            out.append(f"feel card item {i}: write it as 'Do: <one action>. Expect: <one thing to see>.'")
+        elif len(re.findall(r"\bexpect:", it.text, re.I)) > 1:
+            out.append(f"feel card item {i}: one Expect per item; split it")
+        if OTHER_ITEM.search(it.text):
+            out.append(f"feel card item {i}: refers to another item; each item stands alone")
+        if len(it.text) > ITEM_CHARS:
+            out.append(f"feel card item {i}: {len(it.text)} characters, keep it under {ITEM_CHARS}")
+    return out
+
+
+def check(body: str, changes: list[tuple[str, str]], feel: tuple[int, int], exists) -> list[str]:
+    """changes: (git status letter, path). exists(path) -> bool for the head tree."""
+    body = body or ""
+    skipped = {m.group(1).lower() for m in SKIPPED.finditer(re.sub(r"<!--.*?-->", "", body, flags=re.S))}
+    paths = [p for _, p in changes]
+    problems: list[str] = []
+    n = feel_items(body)
+    if not feel[0] <= n <= feel[1]:
+        problems.append(f"feel card: {n} items, docs/PROCESS.md asks for {feel[0]}-{feel[1]}")
+    problems += item_problems(body)
+    code = [p for p in paths if CODE.match(p)]
+    game = [p for p in paths if GAME.match(p)]
+    visible = [p for p in paths if VISIBLE.match(p)]
+    if code and not any(p.startswith("tests/") for p in paths) and "tests" not in skipped:
+        problems.append(f"tests: code changed ({code[0]}{' ...' if len(code) > 1 else ''}) but nothing in tests/")
+    new_sim = [p for s, p in changes if s == "A" and p.startswith("sim/") and p.endswith(".gd")]
+    if new_sim and "spec" not in skipped:
+        spec_changed = any(p.startswith("docs/specs/") for p in paths)
+        spec_named = any(exists(r) for r in SPEC_REF.findall(body))
+        if not (spec_changed or spec_named):
+            problems.append(f"spec: new sim file {new_sim[0]} but no spec in docs/specs/ changed or named")
+    if visible and "proof" not in skipped:
+        drive_changed = any(p.startswith("tools/drives/") for p in paths)
+        drive_named = any(exists(r) for r in DRIVE_REF.findall(body))
+        if not (drive_changed or drive_named):
+            problems.append("proof: visible change but no drive in tools/drives/ changed or named")
+    if visible and "budget" not in skipped and not BUDGET.search(body):
+        problems.append("budget: visible change but no 'Budget: ... ms' line (bash tools/capture.sh, both targets)")
+    if game and "review" not in skipped and not REVIEW.search(body):
+        problems.append("review: game change but no 'Review:' line (a reviewer agent on the diff and sheet)")
+    if game and not any(p.startswith("changelog.d/") for p in paths):
+        problems.append("changelog: game change but no fragment in changelog.d/")
+    return problems
+
+
+def changed_files(base: str) -> list[tuple[str, str]]:
+    out = subprocess.run(["git", "diff", "--name-status", "--no-renames", f"{base}...HEAD"],
+                         cwd=ROOT, check=True, text=True, capture_output=True).stdout
+    return [(ln.split("\t")[0][0], ln.split("\t")[-1]) for ln in out.splitlines() if ln.strip()]
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--body-file", type=Path)
+    ap.add_argument("--base")
+    a = ap.parse_args(argv)
+    body, base = "", a.base
+    event = os.environ.get("GITHUB_EVENT_PATH")
+    if a.body_file is not None:
+        body = a.body_file.read_text(encoding="utf-8")
+    elif event:
+        pr = json.loads(Path(event).read_text(encoding="utf-8")).get("pull_request", {})
+        body = pr.get("body") or ""
+        base = base or pr.get("base", {}).get("sha")
+    problems = check(body, changed_files(base or "origin/main"), feel_range(ROOT),
+                     lambda p: (ROOT / p).exists())
+    for p in problems:
+        print(f"MISSING  {p}")
+    if not problems:
+        print("ok   every rung the files can show is there (docs/PROCESS.md, Adding a feature)")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

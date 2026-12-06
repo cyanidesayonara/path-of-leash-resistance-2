@@ -16,6 +16,14 @@ const KEYS_P1: Dictionary[String, Key] = {
 	"plant": KEY_SPACE,
 }
 
+## Player 1 also moves with the arrow keys.
+const KEYS_P1_ALT: Dictionary[String, Key] = {
+	"move_left": KEY_LEFT,
+	"move_right": KEY_RIGHT,
+	"move_up": KEY_UP,
+	"move_down": KEY_DOWN,
+}
+
 const PAD_AXES: Dictionary[String, Array] = {
 	"move_left": [JOY_AXIS_LEFT_X, -1.0],
 	"move_right": [JOY_AXIS_LEFT_X, 1.0],
@@ -43,10 +51,11 @@ static func install() -> void:
 			if InputMap.has_action(name):
 				InputMap.erase_action(name)
 			InputMap.add_action(name, STICK_DEADZONE)
-			if player == 0 and KEYS_P1.has(action):
-				var key := InputEventKey.new()
-				key.physical_keycode = KEYS_P1[action]
-				InputMap.action_add_event(name, key)
+			for keys: Dictionary[String, Key] in [KEYS_P1, KEYS_P1_ALT]:
+				if player == 0 and keys.has(action):
+					var key := InputEventKey.new()
+					key.physical_keycode = keys[action]
+					InputMap.action_add_event(name, key)
 			if PAD_AXES.has(action):
 				var motion := InputEventJoypadMotion.new()
 				motion.device = player

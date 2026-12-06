@@ -88,6 +88,13 @@ looks like; "Feel" lines are for Santtu.
    and on a tag, following P1 `docs/ci-budget.md`. Done when a PR runs in
    under 10 runner-minutes.
 
+13b. **Playtest kit.** Done (m1/playtest-kit), decision 20. Every game PR
+   gets a Windows build and a before and after proof comment from CI;
+   `python tools/play.py <pr>` plays the feel card and posts the result
+   with a `playtested` or `needs-work` label; `--regression` replays old
+   cards. Done when a PR's proof comment shows its sheet inline and
+   `play.py` plays that PR's CI build.
+
 ## M2. The toy (outline; detailed when M1 ends)
 
 14. Rope on XZ from the walk, with `test_wrap` ported (needs 7, 9, 10).
