@@ -97,40 +97,34 @@ class FeelCardTest(unittest.TestCase):
 
 
 class ProofCommentTest(unittest.TestCase):
-    def test_body_says_what_changed_and_links_the_sheet(self):
+    def test_body_says_what_changed_and_points_at_the_sheets(self):
         found = [
             ("street", [{"name": "01", "status": "same"}, {"name": "02", "status": "changed"}]),
             ("plaza", [{"name": "01", "status": "new"}]),
         ]
-        text = proof_comment.body("o/r", 7, "a" * 40, "b" * 40, found)
+        text = proof_comment.body("o/r", 7, "a" * 40, "b" * 40, found, "99")
         self.assertTrue(text.startswith(proof_comment.MARKER))
-        self.assertIn("Changed: 02.", text)
-        self.assertIn("No before run", text)
-        self.assertIn("blob/pr-media/pr-7/aaaaaaa/street.jpg?raw=true", text)
+        self.assertIn("changed: 02.", text)
+        self.assertIn("no before run", text)
+        self.assertIn("actions/runs/99", text)
         self.assertIn("python tools/play.py 7", text)
+        self.assertNotIn("![", text, "no images in comments")
+        self.assertNotIn("pr-media", text)
 
-    def test_build_tree_keeps_open_prs_and_replaces_this_one(self):
+    def test_sheets_become_small_jpegs(self):
         import tempfile
         from PIL import Image
         root = Path(tempfile.mkdtemp())
-        work = root / "media"
-        for d in ("pr-1/aaaaaaa", "pr-2/bbbbbbb", "pr-3/ccccccc"):
-            (work / d).mkdir(parents=True)
-            (work / d / "x.jpg").write_bytes(b"x")
-        (work / ".git").mkdir()
-        proof = root / "proof" / "street"
-        proof.mkdir(parents=True)
-        Image.new("RGB", (8, 8)).save(proof / "sheet.png")
-        proof_comment.build_tree(work, 2, "d" * 40, root / "proof", [("street", [])], keep={1, 2})
-        self.assertTrue((work / "pr-1" / "aaaaaaa" / "x.jpg").exists())
-        self.assertFalse((work / "pr-2" / "bbbbbbb").exists())
-        self.assertTrue((work / "pr-2" / "ddddddd" / "street.jpg").exists())
-        self.assertFalse((work / "pr-3").exists())
-        self.assertTrue((work / ".git").exists())
+        (root / "proof" / "street").mkdir(parents=True)
+        Image.new("RGB", (3200, 900)).save(root / "proof" / "street" / "sheet.png")
+        proof_comment.write_sheets(root / "proof", [("street", [])], root / "sheets")
+        out = Image.open(root / "sheets" / "street.jpg")
+        self.assertEqual(out.width, proof_comment.SHEET_WIDTH)
+        self.assertEqual(out.height, 450)
 
     def test_nothing_changed(self):
         text = proof_comment.body("o/r", 1, "a" * 40, "b" * 40, [("s", [{"name": "01", "status": "same"}])])
-        self.assertIn("Nothing changed.", text)
+        self.assertIn("nothing changed.", text)
 
 
 if __name__ == "__main__":

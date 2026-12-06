@@ -36,7 +36,8 @@ map before you read code.
   result and a `playtested` or `needs-work` label. Write feel cards for it
   (`docs/PROCESS.md`, Playtesting every change).
 - `bash tools/proof.sh` + `python tools/contact_sheet.py <after> --before
-  <before>`: the before and after sheet CI posts on every game PR.
+  <before>`: the before and after sheets CI makes on every game PR (an
+  artifact, opened by play.py; never committed).
 - `bash tools/capture.sh [drive]`: plays `tools/drives/<drive>.json` in a
   real window and writes shots, `sheet.png` and `budget.md` to
   `out/capture/<drive>/`. Read the sheet before claiming a visual change
@@ -68,7 +69,8 @@ map before you read code.
   English; the game's voice is dry, fond and from the dog's side of the leash.
 - Real places, parody businesses. Nothing may identify Santtu's home.
 - CI is small: test locally first, run picks on a PR and everything on a tag.
-  Do not poll.
+  Do not poll. No pictures in git or comments; artifacts stay small and
+  short-lived (`docs/PROCESS.md`, What we ask of GitHub).
 - Changelog fragments in `changelog.d/`, never edits to the top of one file.
 - No handover files. The backlog and the docs carry state.
 

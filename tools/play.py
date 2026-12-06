@@ -1,4 +1,5 @@
-"""Playtest a pull request in one command: fetch its Windows build from CI,
+"""Playtest a pull request in one command: fetch its Windows build and proof
+sheets from CI, offer the sheets,
 then walk its feel card item by item, recording pass or fail, a note, and
 the replay of every try. At the end the results can go on the pull request
 as a comment, with a `playtested` or `needs-work` label (docs/PROCESS.md).
@@ -37,6 +38,7 @@ OUT = ROOT / "out"
 EDITOR = ROOT / "godot" / "Godot_v4.7-stable_win64.exe"
 EXE = "PathOfLeashResistance2.exe"
 ARTIFACT = "polr2-windows"
+SHEETS = "proof-sheets"  # the before | after sheets, tools/proof_comment.py
 APP_NAME = "Path of Leash Resistance 2"  # project.godot config/name: the user:// folder
 PLAYTEST_MARKER = "<!-- polr2-playtest -->"
 LABELS = {
@@ -223,9 +225,22 @@ def ci_build(pr: int, head: str) -> Path | None:
             shutil.rmtree(dest, ignore_errors=True)
             continue
         if (dest / EXE).exists():
+            try:
+                gh("run", "download", str(run["databaseId"]), "-n", SHEETS, "-D", str(dest / "sheets"))
+            except subprocess.CalledProcessError:
+                print("No proof sheets in that run (the proof job failed or is still running).")
             return dest / EXE
     print("No Windows build for this commit yet (still building, failed, or a docs-only change).")
     return None
+
+
+def show_sheets(folder: Path) -> None:
+    """Opens the before | after sheets CI made, if the user wants them."""
+    sheets = sorted(folder.glob("*.jpg"))
+    if not sheets or ask(f"Open the {len(sheets)} before | after sheets first? (y/n) ", "yn") != "y":
+        return
+    for sheet in sheets:
+        os.startfile(sheet)  # type: ignore[attr-defined]  # Windows only, like this tool
 
 
 def source_tree(ref: str, name: str) -> Path:
@@ -381,6 +396,7 @@ def main(argv: list[str]) -> int:
     exe = None if a.source else ci_build(pr, head)
     if exe is not None:
         game, build = [str(exe)], f"CI build of {head[:7]}"
+        show_sheets(exe.parent / "sheets")
     else:
         if not a.source and ask("Run it from source instead? (y/n) ", "yn") != "y":
             return 0
