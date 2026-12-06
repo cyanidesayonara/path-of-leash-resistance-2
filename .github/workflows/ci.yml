@@ -4,12 +4,14 @@ name: CI
 # - a ready pull request runs `attribution`, `tests` (the whole suite), and,
 #   when the game changed, `build` (a Windows build Santtu plays with
 #   `python tools/play.py <pr>`) and `proof` (before and after shots of every
-#   drive, posted on the pull request). A docs-only change runs the quick
+#   drive: a text comment on the pull request, the sheets as an artifact). A docs-only change runs the quick
 #   checks only. A draft runs nothing.
 # - a merge to main runs nothing again.
 # - a version tag, a weekly run and a run by hand run tests and build.
 # Test locally first (bash tools/run_tests.sh); a push is for work believed
-# done. Do not poll. When the suite outgrows 10 minutes, a pull request runs
+# done. Do not poll. No pictures in git or comments; artifacts are kept 5
+# days and only for a branch's latest push (docs/PROCESS.md, What we ask of
+# GitHub). When the suite outgrows 10 minutes, a pull request runs
 # picked tests instead (tools/pick_tests.py, to be ported from PoLR 1).
 
 on:
@@ -97,7 +99,24 @@ jobs:
     if: ${{ needs.scope.outputs.game == 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: write
     steps:
+      # A pull request keeps only its latest push's build and sheets: every
+      # artifact of this branch from an earlier run goes.
+      - name: Drop this branch's older artifacts
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" \
+            --jq ".artifacts[] | select(.workflow_run.head_branch == \"${BRANCH}\" and .workflow_run.id != ${GITHUB_RUN_ID}) | .id" |
+            while read -r id; do
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${id}"
+              echo "dropped artifact ${id}"
+            done
       # the pull request's own commit, not GitHub's merge with main: the
       # label, play.py and the proof all name the head commit
       - uses: actions/checkout@v5
@@ -125,14 +144,13 @@ jobs:
         with:
           name: polr2-windows
           path: build/win
-          retention-days: 14
+          retention-days: 5
 
   # Before and after: every drive played on the base commit and on the head
-  # commit with software Vulkan (lavapipe), sheets pushed to the pr-media
-  # branch and one comment on the pull request kept up to date
-  # (tools/proof_comment.py). Proof, not a gate: a failure here never blocks
-  # a merge. The checkout keeps no credentials; only the final push gets the
-  # token.
+  # commit with software Vulkan (lavapipe), one text comment on the pull
+  # request kept up to date and the sheets as small JPEGs in the
+  # `proof-sheets` artifact (tools/proof_comment.py). No pictures in git.
+  # Proof, not a gate: a failure here never blocks a merge.
   proof:
     needs: scope
     if: ${{ github.event_name == 'pull_request' && needs.scope.outputs.game == 'yes' }}
@@ -140,7 +158,7 @@ jobs:
     timeout-minutes: 40
     continue-on-error: true
     permissions:
-      contents: write
+      contents: read
       pull-requests: write
     steps:
       - uses: actions/checkout@v5
@@ -192,15 +210,17 @@ jobs:
             [ -f "${d}report.json" ] || { echo "skip $(basename "$d"): no report"; continue; }
             python tools/contact_sheet.py "${d%/}" --before "out/proof/before/$(basename "$d")"
           done
-      - uses: actions/upload-artifact@v4
-        with:
-          name: proof
-          path: out/proof
-          retention-days: 14
       - name: Post on the pull request
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           HEAD: ${{ github.event.pull_request.head.sha }}
           BASE: ${{ github.event.pull_request.base.sha }}
-        run: python tools/proof_comment.py --pr "${PR}" --head "${HEAD}" --base "${BASE}" --proof out/proof/after
+        run: python tools/proof_comment.py --pr "${PR}" --head "${HEAD}" --base "${BASE}" --proof out/proof/after --sheets out/proof/sheets
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: proof-sheets
+          path: out/proof/sheets
+          retention-days: 5
+          if-no-files-found: ignore

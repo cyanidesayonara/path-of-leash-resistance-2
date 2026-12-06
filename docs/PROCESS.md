@@ -1,6 +1,6 @@
 # Process
 
-How PoLR 2 is made, and the numbers that govern it. Draft 5, 2026-12-06,
+How PoLR 2 is made, and the numbers that govern it. Draft 6, 2026-12-06,
 from the PoLR 1 review (`docs/research/2026-12-06-polr1-review.md`) and
 LESSONS.md. **Every process number lives in this file and nowhere else**;
 other docs point here, and a lint (M1 item 13) fails any doc that states a
@@ -24,7 +24,7 @@ problems surface early, not to slow anything down.
 | CI minutes per pull request | 10 |
 | Outside playtesters per milestone check | none required; any friend is a bonus |
 | Feel card items per pull request | 3-5 |
-| Days CI keeps a pull request's build and proof | 14 |
+| Days CI keeps a pull request's build and proof | 5 |
 
 Changing a number takes a short note in the retro log at the end of this
 file (what happened, why it changes). Never a quiet edit.
@@ -75,12 +75,15 @@ done, and playing it takes one command:
    options in backticks that start the game right there
    (`--players=2 --overlay=1`). Each item takes under a minute.
 2. **CI builds it and shows it.** A pull request that touches the game gets
-   a Windows build (`polr2-windows`) and a proof comment: every drive in
+   a Windows build (`polr2-windows`) and a proof: every drive in
    `tools/drives/` played before and after the change, side by side, with
-   the changed shots framed. A visible change adds or extends a drive so the
+   the changed shots framed. The sheets are a small artifact
+   (`proof-sheets`); the comment on the pull request is text only and says
+   which shots changed. A visible change adds or extends a drive so the
    comment shows it. Agents read the sheet before asking for a playtest.
 3. **Santtu plays it:** `python tools/play.py <pr>` (or the desktop
-   shortcut) downloads the build and walks the card. Each item starts the
+   shortcut) downloads the build and the sheets, offers to open the sheets,
+   and walks the card. Each item starts the
    game with its options and shows the item in a corner (F1 hides it), then
    asks pass, fail or skip and a note. Every try keeps its replay and log in
    `out/playtest/`.
@@ -179,6 +182,27 @@ After the first build anyone outside the project plays, no save wipes.
 Every save version has a migration, tested against real old saves kept in
 `tests/fixtures/saves/`.
 
+## What we ask of GitHub
+
+GitHub disabled PoLR 1's repository for a few hours on 2026-11-25 without
+saying why (PoLR 1 `docs/ci-budget.md`: about 250 runner-hours that day,
+and pictures in branches). So PoLR 2 stays lean:
+
+- **No pictures in git or in comments.** No media branches, no committed
+  captures, no images posted by CI. Proof sheets travel as an artifact and
+  open on the playtest machine; captures stay in `out/`.
+- **Artifacts are small and short-lived:** kept the number of days in the
+  table above, and a pull request keeps only its latest push's (the build
+  job drops the branch's older ones). A build is about 37 MB; sheets are
+  JPEGs no wider than 1600 px.
+- **Few runs:** drafts run nothing, docs-only changes run the quick checks,
+  a merge to main runs nothing, and a branch is pushed when its work is
+  believed done, not after every commit.
+- **Check the cost** when a day felt busy: add up the day's job times
+  (`gh api repos/OWNER/REPO/actions/runs?created=YYYY-MM-DD`, then each
+  run's jobs). Over 10 runner-hours in a day without a release, stop and
+  find out why.
+
 ## Hygiene, weekly and automated
 
 A weekly check reports stale worktrees and branches, untracked files in the
@@ -201,6 +225,13 @@ fragments; commits by Santtu only, no AI attribution; small CI; skills for
 recurring jobs; no handover files.
 
 ## Retro log
+
+- **2026-12-06, draft 6.** Santtu: careful with images and media on
+  GitHub; PoLR 1 was briefly blocked. The proof stops pushing sheets to a
+  `pr-media` branch and posting them inline: the comment is text, the
+  sheets an artifact play.py opens. Build and proof retention goes from 14
+  days to 5, and a pull request keeps only its latest push's artifacts
+  (What we ask of GitHub).
 
 - **2026-12-06, draft 5.** Santtu, after the first playtest (PR 2): the
   feel card instructions need to be clear. Items take one shape, "Do: ...

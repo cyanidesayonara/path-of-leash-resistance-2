@@ -4,8 +4,11 @@ You are the dog, your human walks on autopilot with their phone, and the
 leash is a real rope. This is the 3D sequel to Path of Leash Resistance
 (`../path-of-leash-resistance`), set in a living miniature Barcelona.
 
-**Status: M1 foundations** (branch `m1/foundations`): sim core, replays,
-layouts, capsule pair on a test street, the test API. Read in this order:
+**Status: M2, the toy.** M1 (sim core, replays, layouts, capsule pair,
+test API, the playtest kit) is done; M2 has the rope on the ground plane
+(backlog 14) merged and rope height (15) in review. `docs/BACKLOG.md` says
+what is next. `CLAUDE.md` and `GEMINI.md` only point here, so every agent
+reads the same rules. Read in this order:
 
 1. `docs/VISION.md`: the pillars and the open questions
 2. `docs/DECISIONS.md`: what is settled; never re-argue an entry
@@ -36,7 +39,8 @@ map before you read code.
   result and a `playtested` or `needs-work` label. Write feel cards for it
   (`docs/PROCESS.md`, Playtesting every change).
 - `bash tools/proof.sh` + `python tools/contact_sheet.py <after> --before
-  <before>`: the before and after sheet CI posts on every game PR.
+  <before>`: the before and after sheets CI makes on every game PR (an
+  artifact, opened by play.py; never committed).
 - `bash tools/capture.sh [drive]`: plays `tools/drives/<drive>.json` in a
   real window and writes shots, `sheet.png` and `budget.md` to
   `out/capture/<drive>/`. Read the sheet before claiming a visual change
@@ -68,7 +72,8 @@ map before you read code.
   English; the game's voice is dry, fond and from the dog's side of the leash.
 - Real places, parody businesses. Nothing may identify Santtu's home.
 - CI is small: test locally first, run picks on a PR and everything on a tag.
-  Do not poll.
+  Do not poll. No pictures in git or comments; artifacts stay small and
+  short-lived (`docs/PROCESS.md`, What we ask of GitHub).
 - Changelog fragments in `changelog.d/`, never edits to the top of one file.
 - No handover files. The backlog and the docs carry state.
 

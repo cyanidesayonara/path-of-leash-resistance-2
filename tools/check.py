@@ -241,6 +241,10 @@ def check_process(root: Path) -> list[str]:
             m = re.search(r"retention-days:\s*(\d+)", line)
             if m and m.group(1) != keep:
                 problems.append(f"{rel(root, wf)}:{i}: retention-days {m.group(1)}, docs/PROCESS.md says {keep}")
+    proof = root / "tools" / "proof_comment.py"
+    m = re.search(r"^KEEP_DAYS = (\d+)", proof.read_text(encoding="utf-8"), re.M) if keep and proof.exists() else None
+    if m and m.group(1) != keep:
+        problems.append(f"tools/proof_comment.py: KEEP_DAYS {m.group(1)}, docs/PROCESS.md says {keep}")
     return problems
 
 
