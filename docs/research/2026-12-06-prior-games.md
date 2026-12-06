@@ -103,7 +103,7 @@ Walk"). Keep an eye on Ruffed Up's reception.
 - Couch co-op alone is weak on Steam. Remote Play Together
   (DECISIONS.md 8) matters for streamers. Revisit real online play after
   the slice.
-- Demo shape: one barri, a free walk, one wild set piece (the shark canal),
+- Demo shape: one barri, a free walk, one wild set piece,
   co-op, a clip and replay share button.
 - Streamer hooks: shared blame, flings for thumbnails, the human talking to
   their phone out loud.

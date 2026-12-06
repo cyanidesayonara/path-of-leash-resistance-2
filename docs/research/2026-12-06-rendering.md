@@ -5,6 +5,10 @@ The API was checked against the local binary (`--doctool`, 4.7.stable,
 marks estimates or unconfirmed claims, and there are no published Steam Deck
 numbers for most of this. The Deck has to be measured by us.
 
+Update, same day: there is no Deck. The low-end proxy is the laptop's
+integrated Intel GPU at 800p, which is weaker (DECISIONS.md 14). Read "Deck"
+below as "the low-end proxy", with budgets loosened to 30 fps there.
+
 ## Global illumination
 
 4.7 brings no new GI technique. It adds AreaLight3D, a real-time rectangular

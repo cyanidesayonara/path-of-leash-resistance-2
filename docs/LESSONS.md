@@ -62,8 +62,8 @@ lines) taught, so PoLR 2 does not relearn them. Sources: PoLR 1
 - Budgets were checked by hand and missed (some views over 770 draw calls).
   Budgets are tests over fixed camera spots per district.
 - The stress harness was thrown away. Every harness is saved as a tool.
-- Never tested on a phone (PoLR 2: target hardware is a mid-range Windows PC
-  and a Steam Deck class device; test there).
+- Never tested on the weakest target. PoLR 2 measures on both of the
+  laptop's GPUs from M1 (DECISIONS.md 14).
 
 ## Process
 

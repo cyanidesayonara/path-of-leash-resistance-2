@@ -83,5 +83,6 @@ What "done" means:
 ## Engine and platform
 
 Godot 4.7 stable (decided 2026-12-01). Forward+ renderer, since a web build
-is not a target. Windows first (Microsoft Store, Steam). A Steam Deck class
-device is the low-end target.
+is not a target. Windows first (Microsoft Store, Steam). Test hardware is
+Santtu's laptop: the discrete GPU is the high target, its integrated Intel
+GPU at 800p the low-end proxy, weaker than a Steam Deck (DECISIONS.md 14).

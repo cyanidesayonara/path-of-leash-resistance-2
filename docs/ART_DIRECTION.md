@@ -119,7 +119,8 @@ shadow, 5% accents.
 - Procedural secondary motion everywhere: spring bones on ears, tail,
   collar, the human's bag and hair.
 - The human's hero clips: phone walk, glance, stumble, yanked, windmill,
-  sit down hard, get up embarrassed. Mixamo is a base at most, never final.
+  sit down hard, get up embarrassed. Mixamo or generated motion is a base at
+  most, finished by hand.
 
 ## UI
 
@@ -128,23 +129,39 @@ shard transitions, motion on every UI change, diegetic wherever possible
 (goals written on the human's phone screen; the map as a transit map).
 No default widgets.
 
-## What is never AI-generated
+## AI-generated art: judged by the result (DECISIONS.md 13)
 
-Capsule and key art, the logo, the hero characters, the UI and its type,
-music and voice, textures players see, and anything else that defines the
-brand. AI is for code, shaders, tools, blockouts, analysis and
-brainstorming. Steam requires disclosure of player-facing generative AI
-content; we intend to have none to disclose.
+Whatever looks best wins, made by hand, from code, from kits or with AI
+tools. What matters is that nothing looks sloppy. Any asset, however it was
+made, ships only if:
+
+1. it passes the slop list below and sits next to the golden scene without
+   standing out,
+2. it is re-authored into our style: our bevels, texel density, master
+   shader, palette and lighting, never used raw,
+3. its licence allows commercial use by us (paid tiers where a free tier is
+   attribution-only or non-commercial; never a licence that excludes the EU,
+   such as Hunyuan3D's),
+4. it is recorded in `docs/ASSETS.md` (to create with the first asset):
+   source, tool, licence, and what was changed.
+
+Where a human hand matters most to players, start from one: the characters
+start from hand-drawn designs, and key art and the logo are hand-made or
+heavily hand-finished. Steam's disclosure of player-facing generative AI
+content is answered honestly from `docs/ASSETS.md`.
 
 ## Who makes what
 
-- **Commission** (a freelance character artist and animator): the dog and
-  the human models, rigs and hero animations; the logo; the capsule and key
-  art; ideally 3-5 painted style frames before production. Budget to be set
-  by Santtu.
+- **Santtu's partner (a painter):** character design sheets for the dog and
+  the human (`docs/specs/character-brief.md` says what helps), and painted
+  style frames if she is willing. Credited in the game.
+- **Turning designs into 3D:** a freelance character modeller and
+  animator if the budget allows; otherwise image-to-3D tools on a paid
+  licence as a base mesh, then hand clean-up, retopology and rigging in
+  Blender. Decided when the sheets exist.
 - **Build in-house, from code and Blender scripts:** the shader stack,
   lighting, buildings, street furniture, props, effects, the rope.
-- **CC0 kits:** only as raw shape material, re-authored as above.
+- **Kits and AI tools:** as raw material only, re-authored as above.
 
 ## Process: how we get to "wow"
 

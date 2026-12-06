@@ -7,9 +7,9 @@ looks like; "Feel" lines are for Santtu.
 ## M0. Plan (finishing)
 
 1. **Gràcia slice bounds.** Done: the five-plaza loop (DECISIONS.md 9).
-2. **Steam Deck class test device.** Santtu: a Deck, or a mini PC of similar
-   performance, for M2 budgets. Done when one is available, or a
-   substitute is decided.
+2. **Test device.** Done: the laptop's integrated GPU at 800p as the low-end
+   proxy (DECISIONS.md 14). M1's budget harness takes a `--gpu-index` so
+   both GPUs are measured.
 3. **Asset kit audit.** Download and inspect (licence, format, rig, style
    fit with the diorama) the Quaternius City MegaKit, the Quaternius animals
    (the dog), Kenney city kits, and a CC0 or Mixamo human. Done when
@@ -20,10 +20,11 @@ looks like; "Feel" lines are for Santtu.
    references, each tagged with what to take and what to avoid
    (ART_DIRECTION.md, Process 1). Done when the board exists and the
    16-swatch world palette is sampled from it.
-3b. **Artist plan.** Santtu: a budget and a shortlist for a freelance
-   character artist and animator (dog, human, hero animations), and for
-   3-5 painted style frames. Done when the budget is decided, even if the
-   answer is "later".
+3b. **Character design sheets.** Santtu's partner, from
+   `docs/specs/character-brief.md`: the dog and the human, plus painted style
+   frames if she is willing. Then decide how they become 3D (a freelance
+   modeller, or image-to-3D plus clean-up). Done when the sheets exist and
+   the route to 3D is chosen.
 3c. **Competitor watch.** Ruffed Up (co-op dogs dragging an unconscious
    walker, coming soon on Steam): play its demo and note what to avoid and
    where we differ. Done when a short note is in `docs/research/`.
@@ -85,7 +86,7 @@ looks like; "Feel" lines are for Santtu.
     and trace metrics in place before tuning.
 19. Grey-box plaza; cosmetic rigid props.
 20. Look test: lightmaps vs SDFGI, Forward+ vs Mobile, rope outline,
-    tilt-shift compositor effect, measured on the Deck class device.
+    tilt-shift compositor effect, measured on both laptop GPUs.
 21. Two-pair couch co-op on two pads, shared street camera and dynamic split.
 22. The golden-scene preview: one corner of Plaça del Sol lit and post-processed
     to the art direction with grey-box geometry, captured for comparison.

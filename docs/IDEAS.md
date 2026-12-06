@@ -6,9 +6,10 @@ barri or milestone claims it. Nothing here is a commitment.
 
 ## Set pieces and missions
 
-- **The shark canal** (Santtu, 2026-12-06): pull your human up a little
-  ramp so they launch over a shark-infested canal. Absurd on purpose: one of
-  the rare cartoon moments (DECISIONS.md 6).
+- **Jumping the shark** (Santtu, 2026-12-06, half a joke): pull your human
+  up a little ramp so they launch over a tank of sharks. A gag to use
+  somewhere it makes sense, perhaps an aquarium visit (the port has a big
+  one). Not a priority.
 
 From the prior-games research (2026-12-06). Business names are parodies
 when built; no real brands, clubs or transit logos.

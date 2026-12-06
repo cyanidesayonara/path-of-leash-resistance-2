@@ -60,3 +60,22 @@ change one, add a new entry that supersedes it; never edit an old one.
    bus, funiculars, cable cars, boats) and, where adjacent, on foot, so the
    whole feels like an open world while each area stays focused on
    missions. Extends decision 4. The network map is `docs/WORLD_MAP.md`.
+13. **AI-generated art is judged by the result, not banned.** Santtu,
+   2026-12-06. Supersedes "no AI-generated art players see" in decision 10;
+   the polish goal stands. Whatever looks best wins, provided it passes the
+   slop list, is re-authored into our style, is licensed for us and is
+   recorded in `docs/ASSETS.md` (ART_DIRECTION.md). The characters start
+   from hand-drawn designs by Santtu's partner, a painter.
+14. **Test hardware: Santtu's laptop, both GPUs.** Santtu, 2026-12-06. There
+   is no Steam Deck. The high target is the laptop's discrete GPU (RTX 3500
+   Ada laptop, i7-14700HX, 32 GB). The low-end proxy is the same laptop's
+   integrated Intel UHD Graphics at 1280 x 800, which is weaker than a Steam
+   Deck: what holds there holds on a Deck. Budgets: 60 fps on the discrete
+   GPU at 1440p High; 30 fps steady on the integrated GPU at 800p Low.
+   Android phones and tablets are not targets.
+15. **Steam later, when the game earns it.** Santtu, 2026-12-06. The Steam
+   Direct fee (US$100 per game, recouped after US$1,000 of revenue [verify
+   the current terms]) is paid once the vertical slice is something Santtu
+   is proud of. Until then: private builds, itch.io restricted pages for
+   friends if needed. The Steam page should go up 6-12 months before launch
+   to gather wishlists, and a free demo is the main lever.
