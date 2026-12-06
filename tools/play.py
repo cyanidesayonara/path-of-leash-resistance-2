@@ -24,7 +24,6 @@ import json
 import os
 import random
 import re
-import shlex
 import shutil
 import subprocess
 import sys
@@ -44,8 +43,10 @@ LABELS = {
 }
 HEADING = re.compile(r"^#{2,3}\s*feel card\b", re.I)
 NEXT_HEADING = re.compile(r"^#{1,3}\s")
-ITEM = re.compile(r"^\s*(?:\d+[.)]|[-*])\s+(?:\[[ xX]\]\s+)?(.*\S)")
-OPTION = re.compile(r"^--[a-z][\w-]*=\S+$")
+ITEM = re.compile(r"^(?:\d+[.)]|[-*])[ \t]+(?:\[[ xX]\][ \t]+)?(.*\S)")  # top level only
+OPTION = re.compile(r"^--([a-z][\w-]*)=\S+$")
+# Game options a feel card may set (app/session.gd); output paths stay play.py's.
+ALLOWED = {"layout", "players", "seed", "replay", "overlay"}
 TICK = re.compile(r"`([^`]+)`")
 
 
@@ -62,8 +63,13 @@ def feel_card(body: str) -> list[Item]:
     """The items under the "Feel card" heading, each with its game options."""
     body = re.sub(r"<!--.*?-->", "", body or "", flags=re.S)
     items: list[Item] = []
-    inside = False
+    inside = fence = False
     for line in body.splitlines():
+        if line.lstrip().startswith("```"):
+            fence = not fence
+            continue
+        if fence:
+            continue
         if HEADING.match(line):
             inside = True
             continue
@@ -82,16 +88,13 @@ def feel_card(body: str) -> list[Item]:
 
 
 def options(text: str) -> list[str]:
-    """Game options (--key=value) inside backticks, in order, deduplicated."""
+    """Allowed game options (--key=value) inside backticks, in order, once."""
     out: list[str] = []
     for span in TICK.findall(text):
-        try:
-            tokens = shlex.split(span)
-        except ValueError:
-            tokens = span.split()
-        for t in tokens:
-            if OPTION.match(t) and t not in out:
-                out.append(t)
+        for tok in span.split():
+            m = OPTION.match(tok)
+            if m and m.group(1) in ALLOWED and tok not in out:
+                out.append(tok)
     return out
 
 
@@ -166,21 +169,23 @@ def ci_build(pr: int, head: str) -> Path | None:
     dest = OUT / "play" / f"pr-{pr}-{head[:7]}"
     if (dest / EXE).exists():
         return dest / EXE
-    runs = json.loads(gh("run", "list", "--workflow", "CI", "--limit", "40",
-                         "--json", "databaseId,headSha,status,conclusion,createdAt"))
-    runs = [r for r in runs if r["headSha"] == head]
+    runs = json.loads(gh("run", "list", "--workflow", "CI", "--commit", head, "--limit", "20",
+                         "--json", "databaseId,status,conclusion"))
     if not runs:
         print("CI has not run on this commit (a draft, or not pushed yet).")
         return None
-    run = runs[0]
-    print(f"CI run {run['databaseId']}: {run['status']} {run['conclusion'] or ''}".rstrip())
-    try:
-        gh("run", "download", str(run["databaseId"]), "-n", ARTIFACT, "-D", str(dest))
-    except subprocess.CalledProcessError:
-        print("No Windows build in that run yet (still building, failed, or a docs-only change).")
-        shutil.rmtree(dest, ignore_errors=True)
-        return None
-    return dest / EXE if (dest / EXE).exists() else None
+    # newest first; a rerun or a cancelled run may lack the build an older one has
+    for run in runs:
+        print(f"CI run {run['databaseId']}: {run['status']} {run['conclusion'] or ''}".rstrip())
+        try:
+            gh("run", "download", str(run["databaseId"]), "-n", ARTIFACT, "-D", str(dest))
+        except subprocess.CalledProcessError:
+            shutil.rmtree(dest, ignore_errors=True)
+            continue
+        if (dest / EXE).exists():
+            return dest / EXE
+    print("No Windows build for this commit yet (still building, failed, or a docs-only change).")
+    return None
 
 
 def source_tree(ref: str, name: str) -> Path:
@@ -245,6 +250,8 @@ def post(pr: int, items: list[Item], text: str) -> None:
         gh("pr", "edit", str(pr), "--add-label", "playtested", "--remove-label", "needs-work")
     elif verdict == "fail":
         gh("pr", "edit", str(pr), "--add-label", "needs-work", "--remove-label", "playtested")
+    else:  # partly played: whatever label this build had no longer stands
+        gh("pr", "edit", str(pr), "--remove-label", "playtested")
     print(f"posted on PR {pr} ({verdict})")
 
 

@@ -43,6 +43,16 @@ class FeelCardTest(unittest.TestCase):
         self.assertEqual(items[2].options, ["--replay=user://replays/last.plr2"])
         self.assertEqual(items[3].options, ["--overlay=1", "--players=2"])
 
+    def test_sub_bullets_join_their_item_and_fences_are_skipped(self):
+        body = "## Feel card\n\n1. one `--players=2`\n   - detail\n```\n# x\n2. no\n```\n2. two\n"
+        items = play.feel_card(body)
+        self.assertEqual([it.text.split()[0] for it in items], ["one", "two"])
+        self.assertIn("detail", items[0].text)
+
+    def test_only_allowed_options_pass_and_backslashes_survive(self):
+        text = r"`--players=2 --out=C:\x --save-replay=y --layout=res://a\b.json --drive=d`"
+        self.assertEqual(play.options(text), ["--players=2", r"--layout=res://a\b.json"])
+
     def test_no_card_and_empty_body(self):
         self.assertEqual(play.feel_card("## What\n\n1. not a card item\n"), [])
         self.assertEqual(play.feel_card(None), [])
@@ -77,6 +87,25 @@ class ProofCommentTest(unittest.TestCase):
         self.assertIn("No before run", text)
         self.assertIn("blob/pr-media/pr-7/aaaaaaa/street.jpg?raw=true", text)
         self.assertIn("python tools/play.py 7", text)
+
+    def test_build_tree_keeps_open_prs_and_replaces_this_one(self):
+        import tempfile
+        from PIL import Image
+        root = Path(tempfile.mkdtemp())
+        work = root / "media"
+        for d in ("pr-1/aaaaaaa", "pr-2/bbbbbbb", "pr-3/ccccccc"):
+            (work / d).mkdir(parents=True)
+            (work / d / "x.jpg").write_bytes(b"x")
+        (work / ".git").mkdir()
+        proof = root / "proof" / "street"
+        proof.mkdir(parents=True)
+        Image.new("RGB", (8, 8)).save(proof / "sheet.png")
+        proof_comment.build_tree(work, 2, "d" * 40, root / "proof", [("street", [])], keep={1, 2})
+        self.assertTrue((work / "pr-1" / "aaaaaaa" / "x.jpg").exists())
+        self.assertFalse((work / "pr-2" / "bbbbbbb").exists())
+        self.assertTrue((work / "pr-2" / "ddddddd" / "street.jpg").exists())
+        self.assertFalse((work / "pr-3").exists())
+        self.assertTrue((work / ".git").exists())
 
     def test_nothing_changed(self):
         text = proof_comment.body("o/r", 1, "a" * 40, "b" * 40, [("s", [{"name": "01", "status": "same"}])])

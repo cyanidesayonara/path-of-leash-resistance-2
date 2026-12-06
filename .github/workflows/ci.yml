@@ -98,7 +98,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # the pull request's own commit, not GitHub's merge with main: the
+      # label, play.py and the proof all name the head commit
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: ./.github/actions/godot
         with:
           templates: "true"
@@ -123,10 +127,12 @@ jobs:
           path: build/win
           retention-days: 14
 
-  # Before and after: every drive played on the base commit and on this one
-  # with software Vulkan (lavapipe), sheets pushed to the pr-media branch and
-  # one comment on the pull request kept up to date (tools/proof_comment.py).
-  # Proof, not a gate: a failure here never blocks a merge.
+  # Before and after: every drive played on the base commit and on the head
+  # commit with software Vulkan (lavapipe), sheets pushed to the pr-media
+  # branch and one comment on the pull request kept up to date
+  # (tools/proof_comment.py). Proof, not a gate: a failure here never blocks
+  # a merge. The checkout keeps no credentials; only the final push gets the
+  # token.
   proof:
     needs: scope
     if: ${{ github.event_name == 'pull_request' && needs.scope.outputs.game == 'yes' }}
@@ -140,6 +146,8 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -149,9 +157,11 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q xvfb mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
       - uses: ./.github/actions/godot
-      # Pull requests on the same main share its before shots.
+      # Before shots are cached per base commit, saved only after a full base
+      # run. Pull request caches are scoped to that pull request, so this
+      # saves re-rendering the base on every push, not across pull requests.
       - id: before
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: out/proof/before
           key: proof-before-${{ github.event.pull_request.base.sha }}
@@ -162,18 +172,24 @@ jobs:
         run: |
           git worktree add "${RUNNER_TEMP}/base" "${BASE}"
           ./Godot_v4.7-stable_linux.x86_64 --headless --path "${RUNNER_TEMP}/base" --import > /dev/null 2>&1 || true
+      # a failed drive has no report.json; the sheets skip it, the rest post
       - name: Shots after
-        run: xvfb-run -a -s "-screen 0 1280x720x24" bash tools/proof.sh --out out/proof/after
-      - name: Shots before
+        run: xvfb-run -a -s "-screen 0 1280x720x24" bash tools/proof.sh --out out/proof/after || echo "a drive failed; see its godot.log"
+      - id: base_shots
+        name: Shots before
         if: ${{ steps.before.outputs.cache-hit != 'true' }}
         continue-on-error: true
         run: xvfb-run -a -s "-screen 0 1280x720x24" bash tools/proof.sh --project "${RUNNER_TEMP}/base" --out out/proof/before
+      - name: Keep a complete base run
+        if: ${{ steps.before.outputs.cache-hit != 'true' && steps.base_shots.outcome == 'success' }}
+        uses: actions/cache/save@v4
+        with:
+          path: out/proof/before
+          key: proof-before-${{ github.event.pull_request.base.sha }}
       - name: Sheets
         run: |
-          # never cache a failed before run
-          for d in out/proof/before/*/; do [ -f "${d}report.json" ] || rm -rf "$d"; done
-          rmdir out/proof/before 2>/dev/null || true
           for d in out/proof/after/*/; do
+            [ -f "${d}report.json" ] || { echo "skip $(basename "$d"): no report"; continue; }
             python tools/contact_sheet.py "${d%/}" --before "out/proof/before/$(basename "$d")"
           done
       - uses: actions/upload-artifact@v4

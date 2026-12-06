@@ -59,6 +59,26 @@ class PrCheckTest(unittest.TestCase):
         body = FULL.replace("- Budget: high 2.1 ms, low 14.0 ms", "- Budget: fine")
         self.assertTrue(any("budget:" in p for p in run(body, changes)))
 
+    def test_the_unedited_template_does_not_pass(self):
+        template = (pr_check.ROOT / ".github" / "pull_request_template.md").read_text(encoding="utf-8")
+        changes = [("M", "view/v.gd"), ("A", "tests/t.gd"), ("A", "changelog.d/x.md")]
+        got = " ".join(run(template, changes))
+        for rung in ("feel card:", "proof:", "budget:", "review:"):
+            self.assertIn(rung, got)
+
+    def test_an_empty_review_or_skip_line_does_not_reach_the_next_line(self):
+        changes = [("M", "sim/a.gd"), ("A", "tests/t.gd"), ("A", "changelog.d/x.md")]
+        empty_review = CARD + "\n- Review:\n- Polish left: x\n"
+        self.assertTrue(any("review:" in p for p in run(empty_review, changes)))
+        self.assertTrue(run(CARD + "\n- Skipped tests:\n- next\n", [("M", "tools/check.py")]))
+
+    def test_sub_bullets_and_fenced_lines_are_not_items(self):
+        body = (
+            "## Feel card\n\n1. one\n   - detail\n2. two\n"
+            "```\n# not a heading\n3. not an item\n```\n3. three\n"
+        )
+        self.assertEqual(pr_check.feel_items(body), 3)
+
     def test_feel_range_reads_process(self):
         self.assertEqual(pr_check.feel_range(pr_check.ROOT), (3, 5))
 

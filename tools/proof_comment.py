@@ -7,8 +7,10 @@ and tools/contact_sheet.py --before.
 The sheets go to the `pr-media` branch as JPEG, at pr-<n>/<sha7>/<drive>.jpg,
 so the comment can show them inline (the repository is private, so artifacts
 cannot be). The branch is one commit, rebuilt each time with only the latest
-sheets of each pull request, so it never grows a history. Its commits carry
-the pull request head's author (AGENTS.md: commits are Santtu's).
+sheets of each open pull request (and this one), so it never grows a
+history; a closed pull request's sheets go with the next rebuild. Its
+commits carry the pull request head's author (AGENTS.md: commits are
+Santtu's).
 Needs git, the gh CLI and GH_TOKEN; GITHUB_REPOSITORY names the repo.
 """
 
@@ -17,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -83,49 +86,73 @@ def git(*args: str, cwd: Path | None = None, check: bool = True) -> subprocess.C
     return subprocess.run(["git", *args], cwd=cwd, check=check, text=True, capture_output=True)
 
 
-def publish(pr: int, head: str, proof: Path, found: list[tuple[str, list[dict]]]) -> None:
-    """Rebuilds the media branch with this pull request's new sheets."""
+def open_prs(repo: str) -> set[int]:
+    out = subprocess.run(["gh", "pr", "list", "--repo", repo, "--state", "open", "--limit", "200",
+                          "--json", "number", "--jq", ".[].number"],
+                         check=True, text=True, capture_output=True).stdout
+    return {int(n) for n in out.split()}
+
+
+def push_url(repo: str) -> str:
+    """The checkout keeps no credentials (persist-credentials: false), so the
+    token reaches git only for this push."""
+    return f"https://x-access-token:{os.environ['GH_TOKEN']}@github.com/{repo}.git"
+
+
+def build_tree(work: Path, pr: int, head: str, proof: Path, found: list[tuple[str, list[dict]]],
+               keep: set[int]) -> None:
+    """This pull request's sheets, plus the latest of every other open one."""
+    for p in work.iterdir():
+        if p.name == ".git":
+            continue
+        n = re.fullmatch(r"pr-(\d+)", p.name)
+        if p.is_dir() and n and int(n.group(1)) in keep and int(n.group(1)) != pr:
+            continue
+        shutil.rmtree(p) if p.is_dir() else p.unlink()
+    dest = work / f"pr-{pr}" / head[:7]
+    dest.mkdir(parents=True)
+    for drive, _ in found:
+        Image.open(proof / drive / "sheet.png").convert("RGB").save(dest / f"{drive}.jpg", quality=JPEG_QUALITY)
+
+
+def publish(repo: str, pr: int, head: str, proof: Path, found: list[tuple[str, list[dict]]]) -> None:
+    """Rebuilds the media branch as one commit; retries when another pull
+    request's job pushed in between (the lease is the commit fetched)."""
     author = git("log", "-1", "--format=%an%n%ae", head).stdout.splitlines()
     ident = ["-c", f"user.name={author[0]}", "-c", f"user.email={author[1]}"]
+    url = push_url(repo)
+    keep = open_prs(repo)
     for attempt in range(1, PUSH_TRIES + 1):
         work = Path(tempfile.mkdtemp()) / "media"
-        remote = git("ls-remote", "--heads", "origin", BRANCH).stdout.split()
-        lease = remote[0] if remote else ""
-        git("worktree", "add", "--detach", str(work), "HEAD")
+        work.mkdir()
         try:
-            git("checkout", "--orphan", f"{BRANCH}-new", cwd=work)
-            git("rm", "-rfq", "--cached", ".", cwd=work)
-            for p in work.iterdir():
-                if p.name != ".git":
-                    shutil.rmtree(p) if p.is_dir() else p.unlink()
-            if lease:
-                git("fetch", "-q", "origin", BRANCH, cwd=work)
-                git("checkout", "FETCH_HEAD", "--", ".", cwd=work)
-            shutil.rmtree(work / f"pr-{pr}", ignore_errors=True)
-            dest = work / f"pr-{pr}" / head[:7]
-            dest.mkdir(parents=True)
-            for drive, _ in found:
-                Image.open(proof / drive / "sheet.png").convert("RGB").save(
-                    dest / f"{drive}.jpg", quality=JPEG_QUALITY
-                )
+            git("init", "-q", str(work))
+            fetched = git("fetch", "-q", url, f"refs/heads/{BRANCH}", cwd=work, check=False).returncode == 0
+            lease = git("rev-parse", "FETCH_HEAD", cwd=work).stdout.strip() if fetched else ""
+            if fetched:
+                git("checkout", "-q", "--detach", lease, cwd=work)
+            build_tree(work, pr, head, proof, found, keep)
             git("add", "-A", cwd=work)
-            git(*ident, "commit", "-qm", f"Proof sheets (latest: PR {pr} at {head[:7]})", cwd=work)
-            push = git(
-                "push", f"--force-with-lease={BRANCH}:{lease}", "origin", f"HEAD:refs/heads/{BRANCH}",
-                cwd=work, check=False,
-            )
+            tree = git("write-tree", cwd=work).stdout.strip()
+            commit = git(*ident, "commit-tree", tree, "-m", f"Proof sheets (latest: PR {pr} at {head[:7]})",
+                         cwd=work).stdout.strip()
+            push = git("push", f"--force-with-lease=refs/heads/{BRANCH}:{lease}", url,
+                       f"{commit}:refs/heads/{BRANCH}", cwd=work, check=False)
             if push.returncode == 0:
                 return
-            print(f"push attempt {attempt} lost a race: {push.stderr.strip()}")
+            print(f"push attempt {attempt} lost a race or failed")
+        except subprocess.CalledProcessError as e:
+            print(f"attempt {attempt}: {' '.join(e.cmd[:3])} failed")
         finally:
-            git("worktree", "remove", "--force", str(work), check=False)
+            shutil.rmtree(work.parent, ignore_errors=True)
     raise SystemExit(f"could not push {BRANCH} after {PUSH_TRIES} tries")
 
 
 def upsert_comment(repo: str, pr: int, text: str) -> None:
+    """Updates this job's own comment (the Actions bot's, with the marker)."""
     ids = subprocess.run(
         ["gh", "api", f"repos/{repo}/issues/{pr}/comments", "--paginate", "--jq",
-         f'.[] | select(.body | contains("{MARKER}")) | .id'],
+         f'.[] | select(.user.login == "github-actions[bot]") | select(.body | contains("{MARKER}")) | .id'],
         check=True, text=True, capture_output=True,
     ).stdout.split()
     with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as f:
@@ -153,7 +180,7 @@ def main(argv: list[str]) -> int:
         print(text)
         return 0
     if found:
-        publish(a.pr, a.head, a.proof, found)
+        publish(repo, a.pr, a.head, a.proof, found)
     upsert_comment(repo, a.pr, text)
     print(f"proof posted on PR {a.pr} ({len(found)} drives)")
     return 0

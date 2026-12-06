@@ -5,7 +5,8 @@
 #   bash tools/proof.sh [--project DIR] [--out DIR] [--size WxH]
 # --project defaults to this checkout; CI also runs it on the base commit
 # so tools/contact_sheet.py --before can show before and after side by side.
-# A drive that fails is reported and skipped; the others still run.
+# A drive that fails is reported and the others still run; the exit code
+# is 1 when any failed, and its folder has no report.json.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 HERE="$(pwd)"

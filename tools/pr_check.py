@@ -24,14 +24,14 @@ ROOT = Path(__file__).resolve().parent.parent
 CODE = re.compile(r"^(sim|world|view|app|ui|tools)/.*\.(gd|py|sh)$")
 GAME = re.compile(r"^(sim|world|view|app|ui|data)/")
 VISIBLE = re.compile(r"^(view|world|ui|app)/.*\.(gd|tscn|tres|gdshader)$|^data/.*\.json$")
-SKIPPED = re.compile(r"^\s*(?:[-*]\s*)?skipped\s+(spec|tests|proof|budget|review)\s*:\s*\S", re.I | re.M)
+SKIPPED = re.compile(r"^[ \t]*(?:[-*][ \t]*)?skipped[ \t]+(spec|tests|proof|budget|review)[ \t]*:[ \t]*\S", re.I | re.M)
 DRIVE_REF = re.compile(r"tools/drives/[\w-]+\.json")
 SPEC_REF = re.compile(r"docs/specs/[\w-]+\.md")
-BUDGET = re.compile(r"^\s*(?:[-*]\s*)?budget\s*:.*\d+(?:\.\d+)?\s*ms", re.I | re.M)
-REVIEW = re.compile(r"^\s*(?:[-*]\s*)?review\s*:\s*\S", re.I | re.M)
+BUDGET = re.compile(r"^[ \t]*(?:[-*][ \t]*)?budget[ \t]*:[^\n]*\d+(?:\.\d+)?[ \t]*ms", re.I | re.M)
+REVIEW = re.compile(r"^[ \t]*(?:[-*][ \t]*)?review[ \t]*:[ \t]*\S", re.I | re.M)
 FEEL_HEADING = re.compile(r"^#{2,3}\s*feel card\b", re.I)
 HEADING = re.compile(r"^#{1,3}\s")
-ITEM = re.compile(r"^\s*(?:\d+[.)]|[-*])\s+(?:\[[ xX]\]\s+)?\S")
+ITEM = re.compile(r"^(?:\d+[.)]|[-*])[ \t]+(?:\[[ xX]\][ \t]+)?\S")  # top level only
 
 
 def feel_range(root: Path) -> tuple[int, int]:
@@ -43,8 +43,13 @@ def feel_range(root: Path) -> tuple[int, int]:
 
 def feel_items(body: str) -> int:
     body = re.sub(r"<!--.*?-->", "", body, flags=re.S)
-    n, inside = 0, False
+    n, inside, fence = 0, False, False
     for line in body.splitlines():
+        if line.lstrip().startswith("```"):
+            fence = not fence
+            continue
+        if fence:
+            continue
         if FEEL_HEADING.match(line):
             inside = True
         elif inside and HEADING.match(line):
