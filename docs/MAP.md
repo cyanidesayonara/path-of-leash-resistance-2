@@ -95,6 +95,7 @@ Unit, scenario and tool tests.
 
 - **TestCase** `tests/lib/test_case.gd`: Base for every GDScript test.
 - `tests/scenario/test_capsule_pair.gd`: The capsule pair on the test street: the dog goes where the actions say and stops at what the registry calls solid; the human walks the route.
+- `tests/unit/test_input_setup.gd`: Player 1 moves with WASD and with the arrow keys; player 2 has no keys.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
 - `tests/unit/test_replay.gd`: A recorded session replays to the identical world, survives bytes, and a tampered replay is caught at the right checkpoint.
 - `tests/unit/test_sim_core.gd`: The sim's clock, RNG streams, input quantization and determinism.

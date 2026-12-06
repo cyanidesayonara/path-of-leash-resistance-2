@@ -76,8 +76,9 @@ def body(repo: str, pr: int, head: str, base: str, found: list[tuple[str, list[d
                 lines.append(f"New shots: {', '.join(new)}.")
         lines += ["", f"![{drive}]({image_url(repo, pr, head, drive)})", ""]
     lines += [
-        "**Play it:** `python tools/play.py " + str(pr) + "` downloads this commit's "
-        "Windows build (`polr2-windows`, kept 14 days) and walks the feel card.",
+        "**Play it:** the \"Playtest PoLR 2\" desktop shortcut, or `python tools/play.py " + str(pr) + "` "
+        "in the repository folder, downloads this commit's Windows build (`polr2-windows`, "
+        "kept 14 days) and walks the feel card.",
     ]
     return "\n".join(lines) + "\n"
 

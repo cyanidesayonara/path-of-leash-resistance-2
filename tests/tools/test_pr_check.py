@@ -8,7 +8,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import pr_check  # noqa: E402
 
-CARD = "## Feel card\n\n1. a\n2. b\n3. c\n\n## Checklist\n\n- [ ] x\n"
+CARD = (
+    "## Feel card\n\n1. Do: run at the lamppost. Expect: a clean stop.\n"
+    "2. Do: slide along a facade. Expect: no sticking.\n"
+    "3. (no game) Do: open the proof comment. Expect: the sheet shows.\n\n## Checklist\n\n- [ ] x\n"
+)
 FULL = CARD + (
     "\n## Ladder\n\n- Spec: docs/specs/rope.md\n- Proof: tools/drives/rope.json\n"
     "- Budget: high 2.1 ms, low 14.0 ms\n- Review: two findings, both fixed\n"
@@ -78,6 +82,15 @@ class PrCheckTest(unittest.TestCase):
             "```\n# not a heading\n3. not an item\n```\n3. three\n"
         )
         self.assertEqual(pr_check.feel_items(body), 3)
+
+    def test_items_need_one_do_and_one_expect_and_stand_alone(self):
+        def problems(item):
+            return " ".join(pr_check.item_problems(f"## Feel card\n\n1. {item}\n"))
+        self.assertEqual(problems("Do: run east. Expect: the camera follows."), "")
+        self.assertIn("Do: <one action>", problems("Run east and check the camera."))
+        self.assertIn("one Expect", problems("Do: run. Expect: a stop. Expect: a bark."))
+        self.assertIn("another item", problems("Do: play item 4 again. Expect: same."))
+        self.assertIn("characters", problems("Do: run. Expect: " + "x" * 250))
 
     def test_feel_range_reads_process(self):
         self.assertEqual(pr_check.feel_range(pr_check.ROOT), (3, 5))

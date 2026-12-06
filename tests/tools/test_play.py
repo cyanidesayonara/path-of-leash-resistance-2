@@ -57,6 +57,27 @@ class FeelCardTest(unittest.TestCase):
         self.assertEqual(play.feel_card("## What\n\n1. not a card item\n"), [])
         self.assertEqual(play.feel_card(None), [])
 
+    def test_do_expect_and_no_game(self):
+        it = play.Item("Do: run into the lamppost `--players=2`. Expect: a clean stop.")
+        self.assertEqual(it.do, "run into the lamppost")
+        self.assertEqual(play.Item("Do: run `python tools/play.py`. Expect: x").do, "run `python tools/play.py`")
+        self.assertEqual(it.expect, "a clean stop")
+        self.assertFalse(it.no_game)
+        off = play.Item("(no game) Do: open the proof comment. Expect: the sheet shows inline.")
+        self.assertTrue(off.no_game)
+        self.assertEqual(off.do, "open the proof comment")
+        old = play.Item("Slide along the facades: no sticking.")
+        self.assertEqual((old.do, old.expect), ("Slide along the facades: no sticking", ""))
+
+    def test_card_text_says_what_to_do_see_and_press(self):
+        it = play.Item("Do: run east. Expect: the camera follows. `--players=2`", options=["--players=2"])
+        text = play.card_text("PR 3: x", 2, 4, it)
+        self.assertIn("Item 2 of 4", text)
+        self.assertIn("Expect: the camera follows", text)
+        self.assertIn("Starts with: --players=2", text)
+        self.assertIn(play.CONTROLS, text)
+        self.assertNotIn(play.CONTROLS, play.card_text("t", 1, 1, play.Item("(no game) Do: a. Expect: b.")))
+
     def test_summary(self):
         a, b = play.Item("a", result="pass"), play.Item("b", result="pass")
         self.assertEqual(play.summary([a, b]), "pass")

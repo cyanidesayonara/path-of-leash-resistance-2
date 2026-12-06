@@ -22,7 +22,7 @@ func show_card(text: String) -> void:
 	box.set_corner_radius_all(6)
 	_panel.add_theme_stylebox_override("panel", box)
 	var label := Label.new()
-	label.text = text + "\n\nF1 hides this"
+	label.text = text.replace("\r", "") + "\n\nF1 hides this"
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.custom_minimum_size = Vector2(WIDTH - 24, 0)
 	label.add_theme_font_size_override("font_size", FONT_SIZE)

@@ -29,13 +29,16 @@
 
 ## Feel card
 
-<!-- 3-5 numbered items, each under a minute: one concrete thing to try and
-     what should happen. Game options in backticks start the game right
-     there: `--players=2 --overlay=1`. Santtu plays them with
-     `python tools/play.py <pr>` (docs/PROCESS.md, Playtesting every change).
+<!-- 3-5 numbered items, each under a minute, each one line:
+       1. Do: <one action in the game>. Expect: <one thing to see>. `--players=2`
+     One Expect per item (two checks are two items). No "item 3" references:
+     each item is read alone, in the game's corner. Game options in
+     backticks start the game with them. A check outside the game starts
+     "(no game)" and play.py asks it without launching. Santtu plays them
+     with `python tools/play.py <pr>` (docs/PROCESS.md, Writing a feel card).
      Tooling and docs PRs get one too. -->
 
-1.
+1. Do: . Expect: .
 
 ## Checklist
 

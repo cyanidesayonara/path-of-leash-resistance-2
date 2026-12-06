@@ -1,6 +1,6 @@
 # Process
 
-How PoLR 2 is made, and the numbers that govern it. Draft 4, 2026-12-06,
+How PoLR 2 is made, and the numbers that govern it. Draft 5, 2026-12-06,
 from the PoLR 1 review (`docs/research/2026-12-06-polr1-review.md`) and
 LESSONS.md. **Every process number lives in this file and nowhere else**;
 other docs point here, and a lint (M1 item 13) fails any doc that states a
@@ -94,6 +94,29 @@ done, and playing it takes one command:
    labelled `player-facing` without `playtested` are the changes awaiting
    acceptance, counted against the limit above.
 
+### Writing a feel card
+
+Santtu reads one item at a time, in the game's corner, with the dog
+already moving. So each item is one line he can act on without reading
+anything else:
+
+    1. Do: run both dogs into the lamppost. Expect: they stop cleanly, no jitter. `--players=2`
+
+- **One action, one thing to see.** Two checks are two items; a pass or
+  fail on a compound item says nothing.
+- **Stands alone.** No "item 3", no "as above": regression rounds deal
+  items out of order, months later.
+- **In the game where possible.** A check outside the game (a PR comment,
+  a tool) starts `(no game)`; play.py asks it without launching.
+- **Options in backticks** get there fastest; the controls are shown with
+  every item, so the item does not repeat them.
+- **Under 240 characters.** `tools/pr_check.py` flags items that break the
+  shape, refer to another item, or run long.
+
+The first playtest (PR 2) taught this: four of five items were not things
+to do in the game, one pointed at the wrong item, and one asked for a
+fail-then-pass round that the menu could not run.
+
 Old features rot too. `python tools/play.py --regression` deals random
 items from merged, playtested pull requests and plays them on main; a round
 before each milestone check, or whenever there is a spare ten minutes.
@@ -179,6 +202,12 @@ recurring jobs; no handover files.
 
 ## Retro log
 
+- **2026-12-06, draft 5.** Santtu, after the first playtest (PR 2): the
+  feel card instructions need to be clear. Items take one shape, "Do: ...
+  Expect: ...", one check each, standing alone; `(no game)` marks checks
+  outside the game; play.py shows the controls and asks with the Expect
+  line; `tools/pr_check.py` flags items that break the shape (Writing a
+  feel card).
 - **2026-12-06, draft 4.** Santtu: no room for vibes this time; features
   must be well tested, optimized and polished. Adds the feature ladder and
   `tools/pr_check.py`, a red check on a pull request that skips a rung

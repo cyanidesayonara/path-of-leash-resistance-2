@@ -2,6 +2,7 @@
 a feature): the rungs its files and its description can show. A rung
 skipped on purpose passes when the description says so in one line:
 "- Skipped <rung>: <why>" (rungs: spec, tests, proof, budget, review).
+Feel card items must take the shape play.py shows: "Do: ... Expect: ...".
 
     python tools/pr_check.py --body-file pr.md --base origin/main   before opening one
     python tools/pr_check.py                                       in CI (reads the event)
@@ -29,9 +30,11 @@ DRIVE_REF = re.compile(r"tools/drives/[\w-]+\.json")
 SPEC_REF = re.compile(r"docs/specs/[\w-]+\.md")
 BUDGET = re.compile(r"^[ \t]*(?:[-*][ \t]*)?budget[ \t]*:[^\n]*\d+(?:\.\d+)?[ \t]*ms", re.I | re.M)
 REVIEW = re.compile(r"^[ \t]*(?:[-*][ \t]*)?review[ \t]*:[ \t]*\S", re.I | re.M)
-FEEL_HEADING = re.compile(r"^#{2,3}\s*feel card\b", re.I)
-HEADING = re.compile(r"^#{1,3}\s")
-ITEM = re.compile(r"^(?:\d+[.)]|[-*])[ \t]+(?:\[[ xX]\][ \t]+)?\S")  # top level only
+OTHER_ITEM = re.compile(r"\bitems? \d", re.I)
+ITEM_CHARS = 240  # one action and one thing to see fit in two lines
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import play  # noqa: E402  (one card parser for the check and the playtest)
 
 
 def feel_range(root: Path) -> tuple[int, int]:
@@ -42,21 +45,23 @@ def feel_range(root: Path) -> tuple[int, int]:
 
 
 def feel_items(body: str) -> int:
-    body = re.sub(r"<!--.*?-->", "", body, flags=re.S)
-    n, inside, fence = 0, False, False
-    for line in body.splitlines():
-        if line.lstrip().startswith("```"):
-            fence = not fence
-            continue
-        if fence:
-            continue
-        if FEEL_HEADING.match(line):
-            inside = True
-        elif inside and HEADING.match(line):
-            break
-        elif inside and ITEM.match(line):
-            n += 1
-    return n
+    return len(play.feel_card(body))
+
+
+def item_problems(body: str) -> list[str]:
+    """Each item is one thing to do and one thing to see (docs/PROCESS.md,
+    Writing a feel card), readable on its own."""
+    out = []
+    for i, it in enumerate(play.feel_card(body), 1):
+        if not (it.do and it.expect):
+            out.append(f"feel card item {i}: write it as 'Do: <one action>. Expect: <one thing to see>.'")
+        elif len(re.findall(r"\bexpect:", it.text, re.I)) > 1:
+            out.append(f"feel card item {i}: one Expect per item; split it")
+        if OTHER_ITEM.search(it.text):
+            out.append(f"feel card item {i}: refers to another item; each item stands alone")
+        if len(it.text) > ITEM_CHARS:
+            out.append(f"feel card item {i}: {len(it.text)} characters, keep it under {ITEM_CHARS}")
+    return out
 
 
 def check(body: str, changes: list[tuple[str, str]], feel: tuple[int, int], exists) -> list[str]:
@@ -68,6 +73,7 @@ def check(body: str, changes: list[tuple[str, str]], feel: tuple[int, int], exis
     n = feel_items(body)
     if not feel[0] <= n <= feel[1]:
         problems.append(f"feel card: {n} items, docs/PROCESS.md asks for {feel[0]}-{feel[1]}")
+    problems += item_problems(body)
     code = [p for p in paths if CODE.match(p)]
     game = [p for p in paths if GAME.match(p)]
     visible = [p for p in paths if VISIBLE.match(p)]

@@ -11,8 +11,10 @@ as a comment, with a `playtested` or `needs-work` label (docs/PROCESS.md).
                                          pull requests, on main
     python tools/play.py --shortcut      put "Playtest PoLR 2" on the desktop
 
-Feel card items come from the pull request's "## Feel card" section. Game
-options in backticks (`--players=2 --overlay=1`) start the game with them.
+Feel card items come from the pull request's "## Feel card" section, one
+per line: "Do: <one action>. Expect: <one thing to see>." Game options in
+backticks (`--players=2 --overlay=1`) start the game with them; an item that
+starts "(no game)" is checked without starting the game.
 Results, replays and logs stay in out/playtest/. Needs the gh CLI. Windows.
 """
 
@@ -48,6 +50,10 @@ OPTION = re.compile(r"^--([a-z][\w-]*)=\S+$")
 # Game options a feel card may set (app/session.gd); output paths stay play.py's.
 ALLOWED = {"layout", "players", "seed", "replay", "overlay"}
 TICK = re.compile(r"`([^`]+)`")
+DO_EXPECT = re.compile(r"\bdo:\s*(?P<do>.*?)\s*\bexpect:\s*(?P<expect>.*)", re.I | re.S)
+NO_GAME = re.compile(r"^\(no game\)\s*", re.I)
+# app/input_setup.gd
+CONTROLS = "WASD, arrows or left stick: move. Shift or RB: sprint. Space or A: plant."
 
 
 @dataclass
@@ -57,6 +63,40 @@ class Item:
     result: str = ""  # pass, fail, skip
     note: str = ""
     source: str = ""  # "PR 3" for regression items
+
+    @property
+    def no_game(self) -> bool:
+        return bool(NO_GAME.match(self.text))
+
+    @property
+    def do(self) -> str:
+        """The action; the whole text for an item written before Do/Expect."""
+        m = DO_EXPECT.search(self.text)
+        return plain(NO_GAME.sub("", m.group("do") if m else self.text))
+
+    @property
+    def expect(self) -> str:
+        m = DO_EXPECT.search(self.text)
+        return plain(m.group("expect")) if m else ""
+
+
+def plain(text: str) -> str:
+    """Item text without its option spans, which the card shows on their own line."""
+    def keep(m: re.Match[str]) -> str:
+        return "" if all(OPTION.match(t) for t in m.group(1).split()) else m.group(0)
+    return re.sub(r"\s+", " ", TICK.sub(keep, text)).strip().rstrip(" .")
+
+
+def card_text(title: str, n: int, total: int, it: Item) -> str:
+    """What the game shows in its corner and the terminal prints before a try."""
+    lines = [title, f"Item {n} of {total}", "", f"Do: {it.do}"]
+    if it.expect:
+        lines.append(f"Expect: {it.expect}")
+    if it.options:
+        lines.append(f"Starts with: {' '.join(it.options)}")
+    if not it.no_game:
+        lines += ["", CONTROLS, "Close the game window when you have checked it."]
+    return "\n".join(lines)
 
 
 def feel_card(body: str) -> list[Item]:
@@ -202,10 +242,9 @@ def source_tree(ref: str, name: str) -> Path:
 
 def launch(game: list[str], item: Item, card: str, folder: Path, n: int) -> None:
     card_file = folder / f"card-{n}.txt"
-    card_file.write_text(card, encoding="utf-8")
+    card_file.write_text(card, encoding="utf-8", newline="\n")  # Godot reads \r as a line too
     replay = folder / f"item-{n}.plr2"
     cmd = [*game, "--", *item.options, f"--card={card_file}", f"--save-replay={replay}"]
-    print("  " + " ".join(item.options or ["(no options)"]))
     subprocess.run(cmd, cwd=ROOT)
     log = user_dir() / "logs" / "godot.log"
     if log.exists():
@@ -218,23 +257,30 @@ def walk(items: list[Item], game: list[str], title: str, build: str, folder: Pat
         print(f"\n{title}  ({build})")
         for i, it in enumerate(items, 1):
             mark = {"pass": "pass", "fail": "FAIL", "skip": "skip"}.get(it.result, "    ")
-            print(f"  [{mark}] {i}. {it.text}")
+            where = "  (no game)" if it.no_game else ""
+            print(f"  [{mark}] {i}. {it.do}{where}")
         nxt = next((i for i, it in enumerate(items, 1) if not it.result), None)
         hint = f"enter = item {nxt}, " if nxt else ""
         a = input(f"Play which item? ({hint}number, f = free play, q = done) ").strip().lower()
         if a == "q":
             return
         if a == "f":
-            launch(game, Item("free play"), f"{title}\nFree play", folder, 0)
+            launch(game, Item("free play"), f"{title}\nFree play\n\n{CONTROLS}", folder, 0)
             continue
         n = nxt if a == "" else (int(a) if a.isdigit() else None)
         if n is None or not 1 <= n <= len(items):
             continue
         it = items[n - 1]
-        card = f"{title}\nItem {n} of {len(items)}\n\n{it.text}"
+        card = card_text(title, n, len(items), it)
+        print("\n" + "\n".join("  " + ln for ln in card.splitlines()[1:]))
+        seen = f"  Did you see it? {it.expect}." if it.expect else "  Did it work?"
         while True:
+            if it.no_game:
+                r = ask(f"{seen}\n  (p)ass, (f)ail, (s)kip? ", "pfs")
+                break
+            input("  Enter starts the game...")
             launch(game, it, card, folder, n)
-            r = ask("  (p)ass, (f)ail, (s)kip, (r)etry? ", "pfsr")
+            r = ask(f"{seen}\n  (p)ass, (f)ail, (s)kip, (r)etry? ", "pfsr")
             if r[0] != "r":
                 break
         it.result = {"p": "pass", "f": "fail", "s": "skip"}[r[0]]
