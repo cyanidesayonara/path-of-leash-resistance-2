@@ -131,11 +131,14 @@ looks like; "Feel" lines are for Santtu.
     `rope.free_slip = 0.8 s`, slides to a damped stop into `0.9 s` cooldown,
     lean/color telegraphs in `CapsuleView` and `RopeView`, drive
     `whirl_and_fling`.
-18. The camera to `docs/specs/camera.md`: follow and street cameras, pole
-    modes, occlusion order, held control frame, with its six scenario tests
-    and trace metrics in place before tuning. Modes by situation, no
-    default chosen yet: each mode on a debug key and a launch flag so
-    playtests can compare them (over the shoulder and side-on included).
+18. **The camera to `docs/specs/camera.md`.** Done (m2/camera). Pure
+    `CameraRig` and `ControlFrame` in `view/camera/`: `follow`, `shoulder`,
+    `street`, and `side` modes on `--camera=<mode>` and debug key `C` (no
+    default chosen yet), pole/whirl/fling framing with frozen yaw, 7-point
+    occlusion fade, jerk-limited auto-yaw, co-op split hysteresis, the six
+    automated scenario tests (`tests/scenario/test_camera_scenarios.gd`),
+    and drive `camera_modes`.
+
 ## Testing foundation (decision 22: ahead of the rest of M2)
 
 Playtesting that takes one click and automated checks strong enough that

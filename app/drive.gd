@@ -12,6 +12,7 @@ extends RefCounted
 ##             together); human_stop: true leaves the human standing there.
 ##             The pair's rope is re-clipped straight between them.
 ##   camera    anchor or at [x, y, z] to look at, offset [x, y, z]; or follow: true
+##   camera_mode  mode: follow | shoulder | street | side (switches CameraRig mode)
 ##   overlay   on: true / false (debug overlay of solids, anchors, route)
 ##   wait      frames to render without stepping the sim
 ##   shot      name, note: saves <out>/<name>.png
@@ -166,6 +167,10 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 				s.follow_camera = false
 				var offset := _vec(st.get("offset"), FollowCamera.OFFSET)
 				s.camera.place(_point(s, st), offset)
+		"camera_mode":
+			s.follow_camera = true
+			s.camera.set_mode(CameraRig.parse_mode(str(st.get("mode", "follow"))))
+			s.camera.snap_world(s.world)
 		"overlay":
 			s.set_overlay(_flag(st, "on", true))
 		"state":

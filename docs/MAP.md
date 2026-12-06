@@ -58,12 +58,16 @@ Builds the 3D scene from data and the registry.
 
 Reads the sim and draws it. Never writes to it.
 
+- **CameraRig** `view/camera/camera_rig.gd`: Pure camera logic (docs/specs/camera.md): modes by situation (follow, street, over the shoulder, side-on), weighted framing with look-ahead and hazard pull, pole/whirl/fling modes, occlusion order, and co-op split state.
+  `static parse_mode(text: String) -> Mode`; `static mode_name(m: Mode) -> String`; `static next_mode(m: Mode) -> Mode`; `set_mode(m: Mode) -> void`; `snap_single(dog: Vector3, human: Vector3, rope_mid: Vector3) -> void`; `snap_world(world: SimWorld) -> void`; `step_world(world: SimWorld, dt: float, hazards: Array[Vector4] = []) -> void`; `static sample_points(dog: DogSim, human: HumanSim, rope: RopeSim) -> Array[Vector3]`; `static occluded_by_solid(from: Vector3, to: Vector3, solids: Array[Solid]) -> bool`; `project_ndc(world_pos: Vector3, aspect: float) -> Vector3`; `on_screen(world_pos: Vector3, aspect: float, margin := 1.0) -> bool`
+- **ControlFrame** `view/camera/control_frame.gd`: Held control frame (docs/specs/camera.md, Input): holds the control yaw while a direction is held so camera motion never yanks player steering.
+  `reset(yaw := 0.0) -> void`; `current_yaw() -> float`; `to_world(screen_move: Vector2, camera_yaw: float, dt: float) -> Vector2`
 - **CapsuleView** `view/capsule_view.gd`: Stand-in bodies: a capsule per dog (lying along her facing) and per human (upright, a phone held out in front).
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `dog_position(index: int) -> Vector3`
 - **DebugOverlay** `view/debug_overlay.gd`: Lines drawn over the world for shots and debugging: every solid's footprint at its top, coloured by what it does to bodies, plus anchors, the human's route, and every rope point as a cross coloured by what it rests on (docs/specs/rope.md, Height).
   `build(layout: Layout) -> void`; `draw_ropes(world: SimWorld) -> void`
-- **FollowCamera** `view/follow_camera.gd`: Placeholder until the camera spec (docs/specs/camera.md) is built in M2: a fixed-angle camera looking north (-z) that eases toward the middle of the dogs.
-  `snap_to(target: Vector3) -> void`; `place(target: Vector3, offset: Vector3) -> void`; `follow(target: Vector3, dt: float) -> void`
+- **FollowCamera** `view/follow_camera.gd`: Node wrapper over CameraRig (docs/specs/camera.md): applies the pure rig's transform to this Camera3D, plus fixed placement for Drive shots.
+  `set_mode(m: CameraRig.Mode) -> void`; `cycle_mode() -> String`; `snap_world(world: SimWorld) -> void`; `follow_world(world: SimWorld, dt: float) -> void`; `snap_to(target: Vector3) -> void`; `place(target: Vector3, offset: Vector3) -> void`; `follow(target: Vector3, dt: float) -> void`
 - **OcclusionFader** `view/occlusion_fader.gd`: Fades out anything the registry marks camera_fade while it stands between the camera and what it looks at.
   `bind(greybox: Node, layout: Layout) -> void`; `update(camera: Camera3D, targets: Array[Vector3], dt: float) -> void`
 - **RopeView** `view/rope_view.gd`: Each leash as one tube mesh (docs/specs/rope.md, Drawing it), ported from the walk's ropeTube.ts: a Catmull-Rom curve through the rope's points, swept by a small ring with parallel-transport frames, rewritten every frame into one ArrayMesh surface.
@@ -111,11 +115,13 @@ Audits, capture, map generation, the test runner.
 Unit, scenario and tool tests.
 
 - **TestCase** `tests/lib/test_case.gd`: Base for every GDScript test.
+- `tests/scenario/test_camera_scenarios.gd`: The six camera scenario tests from docs/specs/camera.md (Automated tests): 1.
 - `tests/scenario/test_capsule_pair.gd`: The capsule pair on the test street: the dog goes where the actions say and stops at what the registry calls solid; the human walks the route.
 - `tests/scenario/test_playtest_runner.gd`: A feel card played in the game (docs/specs/playtest.md) with stand-in sessions: Enter alone plays a whole card, retry starts a new session, a (no game) item starts none, and a bare fail asks once for a note.
 - `tests/scenario/test_rope_pair.gd`: The rope in the street (docs/specs/rope.md): each pair is joined, the stretch cap drags an idle dog after her human, a lap of a lamppost wraps it, the rope is in the state hash, and two ropes stay within budget.
 - `tests/scenario/test_tug_and_yank.gd`: Tug of war, plant grip, and the eased yank in the street (docs/specs/tug.md).
 - `tests/scenario/test_whirl_and_fling.gd`: Whirl and fling in the street (docs/specs/whirl.md): wrapping a lamppost and pulling taut whirls the human around it, flings them off, frees the coil, and replays deterministically.
+- `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_input_setup.gd`: Player 1 moves with WASD and with the arrow keys; player 2 has no keys.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
 - `tests/unit/test_playtest_card.gd`: The feel card inside the game (docs/specs/playtest.md): reading card.json, the option allow-list, the answer grammar shared with tools/play.py, the hub's cursor, and results.json.

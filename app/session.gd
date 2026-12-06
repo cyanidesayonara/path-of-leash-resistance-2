@@ -11,6 +11,7 @@ extends Node3D
 ##   --drive=res://tools/drives/test_street.json --out=<dir>   the test API (Drive)
 ##   --proof=1                           with --drive: fast shots for CI (Drive)
 ##   --overlay=1                         debug overlay of solids, anchors and route
+##   --camera=follow|street|shoulder|side  camera mode (C cycles in play)
 ##   --card=<file>                       show a feel card item (tools/play.py)
 ##   --save-replay=<path>                also save this session's replay here
 ## A playtest (PlaytestRunner) sets `options` instead of the command line.
@@ -45,6 +46,7 @@ var _playback_done := false
 var _shot_path := ""
 var _save_replay := ""
 var _frames := 0
+var _control_frames: Array[ControlFrame] = []
 
 
 func _ready() -> void:
@@ -96,8 +98,14 @@ func _ready() -> void:
 	camera = FollowCamera.new()
 	add_child(camera)
 	camera.make_current()
+	if opts.has("camera"):
+		camera.set_mode(CameraRig.parse_mode(opts["camera"]))
+	elif world.dogs.size() > 1:
+		camera.set_mode(CameraRig.Mode.STREET)
+	for _i in world.dogs.size():
+		_control_frames.append(ControlFrame.new())
 	_draw(1.0)
-	camera.snap_to(focus())
+	camera.snap_world(world)
 	overlay = DebugOverlay.new()
 	add_child(overlay)
 	overlay.build(layout)
@@ -152,8 +160,8 @@ func _process(delta: float) -> void:
 			step_sim(inputs)
 		_draw(clock.alpha())
 	if follow_camera:
-		camera.follow(focus(), delta)
-	fader.update(camera, _bodies(), delta)
+		camera.follow_world(world, delta)
+	fader.update(camera, _sample_points(), delta)
 	_frames += 1
 	if _shot_path != "" and _frames == SHOT_FRAMES:
 		await RenderingServer.frame_post_draw
@@ -182,15 +190,28 @@ func _next_inputs() -> Array[InputFrame]:
 	return playback.inputs_at(world.tick)
 
 
-## Screen up is world -z while the camera's yaw is fixed (FollowCamera).
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var k: InputEventKey = event
+		if k.pressed and not k.echo and k.keycode == KEY_C and camera != null:
+			print("camera: %s" % camera.cycle_mode())
+
+
+## Converts device input through each player's held ControlFrame.
 func _read_devices() -> Array[InputFrame]:
 	var out: Array[InputFrame] = []
+	var cam_yaw := camera.rig.yaw if camera != null else 0.0
 	for p in world.dogs.size():
-		var move := Input.get_vector(
+		var raw := Input.get_vector(
 			InputSetup.action_name(p, "move_left"),
 			InputSetup.action_name(p, "move_right"),
 			InputSetup.action_name(p, "move_up"),
 			InputSetup.action_name(p, "move_down")
+		)
+		var move := (
+			_control_frames[p].to_world(raw, cam_yaw, SimClock.DT)
+			if p < _control_frames.size()
+			else raw
 		)
 		var bits := 0
 		if Input.is_action_pressed(InputSetup.action_name(p, "sprint")):
@@ -214,10 +235,13 @@ func _draw(alpha: float) -> void:
 		overlay.draw_ropes(world)
 
 
-func _bodies() -> Array[Vector3]:
+func _sample_points() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for i in world.dogs.size():
-		out.append(view.dog_position(i))
+		if i < world.humans.size() and i < world.ropes.size():
+			out.append_array(CameraRig.sample_points(world.dogs[i], world.humans[i], world.ropes[i]))
+		else:
+			out.append(view.dog_position(i) + Vector3(0.0, 0.35, 0.0))
 	return out
 
 
@@ -226,8 +250,8 @@ func _bodies() -> Array[Vector3]:
 ## fast frames were drawn.
 func settle_view() -> void:
 	if follow_camera:
-		camera.snap_to(focus())
-	fader.update(camera, _bodies(), SETTLE_DT)
+		camera.snap_world(world)
+	fader.update(camera, _sample_points(), SETTLE_DT)
 
 
 ## The point the follow camera looks at: the middle of every dog.
