@@ -2,10 +2,14 @@ class_name RopeObstacles
 extends RefCounted
 ## The solids the rope touches, flattened once per layout from their
 ## registry records (docs/specs/rope.md, Obstacles): poles it wraps, boxes it
-## snags on or slides past. Bars wait for rope height (backlog 15).
-## Everything is on the ground plane: Vector2(x, z).
+## snags on or slides past, each with the height it stands to, and the
+## ground slabs that give the rope its floor (Height). Bars wait for 15b.
+## Footprints are on the ground plane: Vector2(x, z).
 
 enum Grip { POLE, SNAG, SLIP }
+
+## The floor where no ground slab lies.
+const FLOOR := 0.0  # m
 
 var grip := PackedInt32Array()
 var center := PackedVector2Array()
@@ -20,11 +24,23 @@ var reach := PackedFloat64Array()
 ## Half size of the footprint's axis-aligned bounding box, for the broadphase
 ## (a circle round a 20 m building would call it near the whole street).
 var extent := PackedVector2Array()
+var top := PackedFloat64Array()
+var bottom := PackedFloat64Array()
+## Ground slabs: footprint centre, half size, yaw, and the top a rope rests on.
+var ground_center := PackedVector2Array()
+var ground_half := PackedVector2Array()
+var ground_cos := PackedFloat64Array()
+var ground_sin := PackedFloat64Array()
+var ground_top := PackedFloat64Array()
+var ground_extent := PackedVector2Array()
 
 
 static func from_solids(solids: Array[Solid]) -> RopeObstacles:
 	var o := RopeObstacles.new()
 	for s in solids:
+		if s.kind.shape == KindRecord.Shape.GROUND:
+			o._add_ground(s)
+			continue
 		var g := -1
 		if s.kind.shape == KindRecord.Shape.POLE and s.kind.rope == KindRecord.Rope.WRAP:
 			g = Grip.POLE
@@ -40,14 +56,29 @@ static func from_solids(solids: Array[Solid]) -> RopeObstacles:
 		o.half.append(Vector2(s.half.x, s.half.z))
 		o.cos_yaw.append(cos(s.yaw))
 		o.sin_yaw.append(sin(s.yaw))
+		o.top.append(s.top())
+		o.bottom.append(s.bottom())
 		o.reach.append(s.radius() if g == Grip.POLE else Vector2(s.half.x, s.half.z).length())
 		var c := absf(cos(s.yaw))
 		var n := absf(sin(s.yaw))
 		if g == Grip.POLE:
 			o.extent.append(Vector2(s.radius(), s.radius()))
 		else:
-			o.extent.append(Vector2(c * s.half.x + n * s.half.z, n * s.half.x + c * s.half.z))
+			o.extent.append(_aabb(s, c, n))
 	return o
+
+
+func _add_ground(s: Solid) -> void:
+	ground_center.append(Vector2(s.center.x, s.center.z))
+	ground_half.append(Vector2(s.half.x, s.half.z))
+	ground_cos.append(cos(s.yaw))
+	ground_sin.append(sin(s.yaw))
+	ground_top.append(s.top())
+	ground_extent.append(_aabb(s, absf(cos(s.yaw)), absf(sin(s.yaw))))
+
+
+static func _aabb(s: Solid, c: float, n: float) -> Vector2:
+	return Vector2(c * s.half.x + n * s.half.z, n * s.half.x + c * s.half.z)
 
 
 func size() -> int:
@@ -67,6 +98,33 @@ func near(lo: Vector2, hi: Vector2, pad: float) -> PackedInt32Array:
 		if c.x + e.x >= lo.x and c.x - e.x <= hi.x and c.y + e.y >= lo.y and c.y - e.y <= hi.y:
 			out.append(i)
 	return out
+
+
+## Indices of the ground slabs whose footprint comes within pad of lo-hi.
+func near_ground(lo: Vector2, hi: Vector2, pad: float) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for i in ground_top.size():
+		var c := ground_center[i]
+		var e := ground_extent[i] + Vector2(pad, pad)
+		if c.x + e.x >= lo.x and c.x - e.x <= hi.x and c.y + e.y >= lo.y and c.y - e.y <= hi.y:
+			out.append(i)
+	return out
+
+
+## The highest top of the given ground slabs under p, or FLOOR.
+func floor_at(slabs: PackedInt32Array, p: Vector2) -> float:
+	var best := -INF
+	for i in slabs:
+		var t := ground_top[i]
+		if t <= best:
+			continue
+		var d := p - ground_center[i]
+		var c := ground_cos[i]
+		var n := ground_sin[i]
+		var h := ground_half[i]
+		if absf(d.x * c - d.y * n) <= h.x and absf(d.x * n + d.y * c) <= h.y:
+			best = t
+	return best if best > -INF else FLOOR
 
 
 ## Distance from p to the obstacle's surface; negative inside it.

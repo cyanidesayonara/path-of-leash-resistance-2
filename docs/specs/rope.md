@@ -1,7 +1,9 @@
-# Spec: the rope on the ground plane (backlog 14)
+# Spec: the rope (backlog 14, 15)
 
-Status: draft 1, 2026-12-06. The first rung of M2. Height (gravity, kerbs,
-bars) is backlog 15, tension and the yank 16, the whirl 17. Sources: the
+Status: draft 2, 2026-12-06. Draft 1 was the rope on the ground plane
+(14); draft 2 gives it height: gravity, the ground and kerbs, the tops of
+things (15, Height below). Horizontal bars are 15b, tension and the yank
+16, the whirl 17. Sources: the
 walk's `leash.ts` and `ropeTube.ts` (`../portfolio-site/src/scripts/walk/`),
 itself PoLR 1's `entities/leash.gd` in metres; the port audit and the rope
 research in `docs/research/`.
@@ -32,9 +34,10 @@ The verlet step takes no `dt`: its feel belongs to the tick rate. PoLR 1
 ran at 60 Hz; the walk retuned the same constants at 120 Hz, which is ours,
 so the walk's numbers come over as they are.
 
-A `RopeSim` per pair, on XZ, y ignored until backlog 15:
+A `RopeSim` per pair. Everything in this section works on XZ; Height
+below adds y:
 
-- **24 points**, the first at the dog, the last at the human's hand
+- **24 points**, the first at the dog's collar, the last at the human's hand
   (`HumanSim.hand()`: ahead of them, to their right, at hip height). Each point keeps its previous position (verlet) and the obstacle
   it touches, if any.
 - **Reel length** `rest` 5 m. `length` is the sum of segment lengths,
@@ -79,6 +82,45 @@ A `RopeSim` per pair, on XZ, y ignored until backlog 15:
   `static_winding` (turns round touched obstacles), `nearest_pole` and its
   coil, and the end tangents.
 
+## Height (backlog 15)
+
+The walk and PoLR 1 never had it; the plan is the rope research's (verlet
+with gravity, contacts with the ground and the tops of things, poles kept
+on XZ inside their height).
+
+- **Ends.** The dog end is her collar, `DogSim.collar()`: 0.35 m above her
+  feet, at her centre (the view bends the first points out to the collar's
+  place ahead of her). The hand is `HumanSim.hand()`, 0.9 m up.
+- **Gravity.** Each step adds `9.81 * dt^2` downward to every interior
+  point's verlet move. The vertical part of the move keeps 0.98 a step,
+  not the 0.94 the walk's flat rope keeps, so a rope falls like a rope and
+  not like a feather (0.94 would cap the fall at 1.4 m/s).
+- **The ground.** No point goes below the floor under it plus the
+  clearance (0.035 m). The floor is the highest top of the layout's ground
+  solids (road, sidewalk, ground) under the point, 0 m where there are
+  none. A kerb is where one top meets another: crossing it, the rope steps
+  up and down with it. A point resting on the floor loses 0.3 of its
+  horizontal velocity a step (friction), so a slack rope lies still on the
+  pavement. The ground is not a rope obstacle: it never counts as a
+  contact, never grips by stick-slip and never makes a winding.
+- **The tops of things.** A pole or box only acts on a point below its top
+  plus the clearance; a rope above a bollard passes over it. A point
+  inside one is moved out the shorter way: sideways (as on the ground
+  plane) or up onto its top. A point resting on a top touches that
+  obstacle (it counts as a contact and grips as that obstacle grips), so a
+  leash dropped across a bench snags on it. Side memory skips a pole where
+  the segment crosses it above its top.
+- **Slack.** Free chord mode rests segments at `min(rest, chord * 1.04) /
+  23`, the chord now measured in 3D: just enough spare length that the
+  rope sags between collar and hand, as the drawn sag of draft 1 did, but
+  simulated. Near an obstacle the rope gets its whole reel, and the spare
+  length lies on the pavement instead of in an S in the air.
+- **The stretch cap** moves the dog and the human on the ground plane only
+  (the end tangents flattened); bodies stand on their own floors.
+- **Measures** stay on XZ (winding, coils); `length` and `stretch` are 3D.
+- **Debug overlay** (`--overlay=1`): every rope point as a small cross,
+  white when free, red on a pole, orange on a box, green on the ground.
+
 ## Obstacles: what the rope touches
 
 Read from each solid's registry record (ARCHITECTURE.md rule 1), built once
@@ -91,8 +133,8 @@ per layout into a flat list the rope loops over:
 | `slip` | box | rectangle push-out, no grip |
 | `none` | any | passes through |
 
-Bars (the handrail) are left to backlog 15: the rope needs height to go
-over or under one. A box's push-out uses the solid's yawed footprint
+Bars (the handrail) are left to backlog 15b: lying capsules, wrapped in
+the plane across the bar. A box's push-out uses the solid's yawed footprint
 (`Collide`'s local frame) plus the 0.035 m clearance. Each step the list is
 cut to the obstacles within the rope's bounding box plus 1 m (the
 broadphase the research measured at a fifth of the cost).
@@ -102,18 +144,14 @@ broadphase the research measured at a fifth of the cost).
 `RopeView` (view/) ports `ropeTube.ts`: a Catmull-Rom curve through the
 points, two rings a segment, swept by a 6-sided ring of radius 0.018 m with
 parallel-transport frames, rebuilt every frame as one `ArrayMesh` surface
-(about 280 vertices; the arrays are reused, the surface is not). Heights until backlog 15: a line from
-collar (0.35 m) to hand (0.9 m) that sags by
-`sin(pi t) * (0.15 + slack * rest * 0.32) * (1 - taut_eased)`, never below
-the ground plus 0.02 m. The first six points bend out from the dog's centre
-to her collar. Interpolated between the last two ticks like the bodies.
-Colour from the art direction's rope palette (saffron first pair,
-turquoise second). The sag eases with the sim's `taut`, interpolated between
-ticks; the walk eased it by frame time, which would make drive shots depend
-on frame rate. The ground under the rope is the line between the two ends'
-floors until backlog 15. A drive's `state` step records each rope's
-stretch, contacts and winding, so a proof run can be checked without
-reading pixels.
+(about 280 vertices; the arrays are reused, the surface is not). The points
+are the sim's, heights included (draft 1 drew a made-up sag; Height
+replaced it). The first six points bend out from the dog's centre to her
+collar ahead of her. Interpolated between the last two ticks like the
+bodies. Colour from the art direction's rope palette (saffron first pair,
+turquoise second). A drive's `state` step records each rope's stretch,
+contacts, winding, and its lowest and highest point above the floor, so a
+proof run can be checked without reading pixels.
 
 ## Tests (before the code)
 
@@ -153,15 +191,35 @@ alone or the pair through `SimWorld`:
 - **Cost:** two ropes, 1,000 steps on the test street, mean step time under
   the budget (generous on CI).
 
+Height (15):
+
+- **Sag:** collar and hand still, 3 m apart, nothing near: the middle
+  hangs below both ends and above the floor, and the rope comes to rest
+  (no point moves more than 1 mm a step after 3 s).
+- **Lies on the ground:** both ends at the floor: every interior point
+  rests at the floor plus the clearance, none below.
+- **Kerb:** a rope from the road over a sidewalk: points over the sidewalk
+  sit at its top plus the clearance, points over the road at the road's.
+- **Over a bollard:** a taut rope above a bollard's top crosses it without
+  touching; the same rope low down bends round it.
+- **Across a bench:** a slack rope dropped across a bench lies on its top
+  and touches it.
+- **State:** the points' heights are in the state.
+- **The street:** two pairs walking the test street for 20 s: no point
+  below its floor; the cost test holds.
+
 ## Proof
 
 A drive, `tools/drives/rope_wrap.json`: the dog winds round a lamppost and
 back, shots from a fixed camera at the start, one turn, and unwound; a
-budget sample with the rope wound. The proof comment shows the before (no
+budget sample with the rope wound. Height adds `tools/drives/rope_height.json`:
+side-on shots of the sag between dog and human, the rope over a kerb, over
+a bollard and across a bench. The proof comment shows the before (no
 rope) and after.
 
 ## Out of scope here
 
-Rope height and sag in the sim, kerbs, bars (15); tension forces, plant
+Horizontal bars (15b); the rope catching on a kerb's edge (it steps up
+and down with the floor); tension forces, plant
 grip, pulley, shield, the yank (16); the whirl and fling (17); the camera
 reacting to winding (18); the outline and the final rope material (20).

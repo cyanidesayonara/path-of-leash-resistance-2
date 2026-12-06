@@ -9,14 +9,18 @@ const CIRCLE := 1.2  # m, how far from the pole the dog runs round it
 const STILL_HAND := 1e9
 
 
-func test_a_rope_between_still_ends_settles_straight() -> void:
+func test_a_rope_between_still_ends_settles_along_the_chord() -> void:
 	var rope := RopeSim.new()
 	var dog := Vector3(1.0, 0.0, 0.0)
 	rope.reset(dog, HAND)
 	var none := RopeObstacles.from_solids([])
 	for _t in 240:
 		rope.step(dog, HAND, none)
-	check_near(rope.length, 4.0, 0.02, "length is the chord")
+	# Free chord mode keeps FREE_SLACK of spare length (its sag, Height).
+	check(
+		rope.length >= 3.99 and rope.length <= 4.0 * RopeSim.FREE_SLACK + 0.02,
+		"length is the chord plus its slack (%.3f)" % rope.length
+	)
 	check_eq(rope.contacts, 0, "touches nothing")
 	_check_finite(rope)
 

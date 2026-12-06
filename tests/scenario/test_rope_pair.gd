@@ -40,7 +40,7 @@ func test_a_lap_of_a_lamppost_wraps_it() -> void:
 	var h := w.humans[0]
 	h.start(Vector3(c.x - 3.0, SIDEWALK_Y, c.z + 1.0), [] as Array[Vector3])  # stands still
 	w.dogs[0].position = c + Vector3(0.0, 0.0, LAP_RADIUS)
-	w.ropes[0].reset(w.dogs[0].position, h.hand())
+	w.ropes[0].reset(w.dogs[0].collar(), h.hand())
 	var before := _turns_round(w.ropes[0], c)
 	var swept := 0.0
 	var last := _angle(w.dogs[0].position, c)
@@ -59,6 +59,29 @@ func test_a_lap_of_a_lamppost_wraps_it() -> void:
 	var wound := absf(_turns_round(w.ropes[0], c) - before)
 	check_near(wound, 1.0, 0.15, "one lap, one turn round the lamppost")
 	check(w.ropes[0].nearest_pole >= 0, "the rope holds a pole")
+
+
+## Rope height (backlog 15): the floor is the highest ground top under a
+## point, so a rope across the kerb never sinks into the sidewalk.
+func test_two_pairs_walking_the_street_keep_every_point_above_its_floor() -> void:
+	var w := _world(2)
+	var worst := INF
+	var where := Vector3.ZERO
+	for t in roundi(20.0 * SimClock.HZ):
+		var m := Vector2.from_angle(t * 0.011) * 0.8
+		w.step([InputFrame.make(m), InputFrame.make(-m, 1)])
+		if t % 12 != 0:
+			continue
+		for r in w.ropes:
+			for p in r.points:
+				var floor_y := Collide.floor_y(w.solids, Vector3(p.x, 100.0, p.z), 0.0)
+				if p.y - floor_y < worst:
+					worst = p.y - floor_y
+					where = p
+	check(
+		worst >= RopeSim.CLEARANCE - 0.005,
+		"lowest point %.3f m above its floor at (%.1f, %.1f)" % [worst, where.x, where.z]
+	)
 
 
 func test_the_rope_is_in_the_state_hash() -> void:

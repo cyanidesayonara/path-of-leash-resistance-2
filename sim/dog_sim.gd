@@ -9,6 +9,7 @@ const TURBO_MULT := 1.7
 const TURBO_ACCEL := 47.1  # m/s^2 (3200 px/s^2)
 const RADIUS := 0.3  # m, the body's collision circle
 const HEIGHT := 0.55  # m, for which solids the body overlaps
+const COLLAR_HEIGHT := 0.35  # m above the feet, where the leash clips on
 
 var position := Vector3.ZERO
 var velocity := Vector3.ZERO
@@ -33,6 +34,11 @@ func step(intent: InputFrame, dt: float) -> void:
 
 ## Pushes the body out of blocking solids, stands it on the floor, and drops
 ## the part of its velocity that ran into a wall.
+## Where the leash clips on: above her centre (docs/specs/rope.md, Height).
+func collar() -> Vector3:
+	return position + Vector3(0.0, COLLAR_HEIGHT, 0.0)
+
+
 func collide(solids: Array[Solid]) -> void:
 	var fixed := Collide.push_out(solids, position, RADIUS, HEIGHT)
 	var push := fixed - position

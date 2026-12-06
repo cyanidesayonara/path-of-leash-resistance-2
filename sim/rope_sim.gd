@@ -1,10 +1,10 @@
 class_name RopeSim
 extends RefCounted
-## The leash on the ground plane (docs/specs/rope.md): a verlet chain whose
-## points the obstacles physically hold, so the rope the player sees is the
-## constraint. Ported from the walk's leash.ts (PoLR 1 entities/leash.gd in
-## metres), constants unchanged; the walk tuned them at our 120 Hz. Points
-## keep y = 0 until rope height (backlog 15).
+## The leash (docs/specs/rope.md): a verlet chain whose points the obstacles
+## physically hold, so the rope the player sees is the constraint. Ported
+## from the walk's leash.ts (PoLR 1 entities/leash.gd in metres), constants
+## unchanged; the walk tuned them at our 120 Hz. Wrapping works on XZ;
+## Height adds gravity, the floor and the tops of things (backlog 15).
 
 const N := 24
 const REST := 5.0  # m, the reel
@@ -37,12 +37,22 @@ const COIL_NEAR := 0.3  # m: a point this close to a contact's obstacle continue
 const POLE_WINDING_REACH := 0.65  # m beyond a pole's radius
 const POLE_WINDING_MIN := 0.05  # rad
 const BROADPHASE_PAD := 1.0  # m
+const GRAVITY := 9.81  # m/s^2
+## Vertical velocity kept per step: a falling rope, not a feather (0.94 would
+## cap the fall at 1.4 m/s).
+const DAMPING_Y := 0.98
+## Free chord mode rests the rope at this much more than the chord: its sag.
+const FREE_SLACK := 1.04
+## Horizontal velocity a point resting on the floor loses per step.
+const GROUND_FRICTION := 0.3
 
 var points := PackedVector3Array()
 ## Each point's position a step ago (its velocity).
 var prev := PackedVector3Array()
 ## The obstacle each point touches this step, or -1.
 var touch := PackedInt32Array()
+## 1 where a point rests on the floor this step (never an obstacle contact).
+var grounded := PackedByteArray()
 var rest := REST
 ## Seconds left in which nothing grips the rope (after a fling, backlog 17).
 var free_slip := 0.0
@@ -67,6 +77,13 @@ var _near := PackedInt32Array()
 var _pole_ids := PackedInt32Array()
 var _pole_c := PackedVector2Array()
 var _pole_r := PackedFloat64Array()
+## Heights a near pole or box acts below: its top plus the clearance.
+var _pole_top := PackedFloat64Array()
+var _box_top := PackedFloat64Array()
+var _box_bottom := PackedFloat64Array()
+var _ground := PackedInt32Array()
+## Each point's floor plus the clearance, looked up once a step.
+var _floor := PackedFloat64Array()
 var _box_ids := PackedInt32Array()
 ## Near boxes' centres and bounding half sizes, for a cheap early out.
 var _box_c := PackedVector2Array()
@@ -77,33 +94,43 @@ var _box_e := PackedVector2Array()
 func reset(dog: Vector3, hand: Vector3) -> void:
 	points.resize(N)
 	for i in N:
-		points[i] = _flat(dog.lerp(hand, float(i) / (N - 1)))
+		points[i] = dog.lerp(hand, float(i) / (N - 1))
 	prev = points.duplicate()
 	_last = points.duplicate()
 	touch.resize(N)
 	touch.fill(-1)
+	grounded.resize(N)
+	grounded.fill(0)
 	_obs = null
 	_measure()
 
 
+## dog is her collar (DogSim.collar()), hand the human's (HumanSim.hand()).
 func step(dog: Vector3, hand: Vector3, obstacles: RopeObstacles) -> void:
 	_obs = obstacles
-	var d := _flat(dog)
-	var h := _flat(hand)
-	_near = obstacles.near(_lo(d, h), _hi(d, h), BROADPHASE_PAD)
+	var d := dog
+	var h := hand
+	var lo := _lo(d, h)
+	var hi := _hi(d, h)
+	_near = obstacles.near(lo, hi, BROADPHASE_PAD)
+	_ground = obstacles.near_ground(lo, hi, BROADPHASE_PAD)
 	_split_near()
 	var chord := d.distance_to(h)
 	var free := not whirl and contacts == 0 and free_slip <= 0.0 and not _near_line(d, h)
-	var seg := (minf(rest, chord) if free else rest) / (N - 1)
+	var seg := (minf(rest, chord * FREE_SLACK) if free else rest) / (N - 1)
 	if free_slip > 0.0:
 		free_slip -= SimClock.DT
 	_last = points.duplicate()
+	var fall := GRAVITY * SimClock.DT * SimClock.DT
 	for i in range(1, N - 1):
 		var p := points[i]
-		var v := (p - prev[i]) * DAMPING
+		var v := p - prev[i]
+		v = Vector3(v.x * DAMPING, v.y * DAMPING_Y - fall, v.z * DAMPING)
 		prev[i] = p
 		points[i] = p + v
 		touch[i] = -1
+		grounded[i] = 0
+	_find_floors()
 	for it in ITERATIONS:
 		points[0] = d
 		points[N - 1] = h
@@ -112,7 +139,7 @@ func step(dog: Vector3, hand: Vector3, obstacles: RopeObstacles) -> void:
 		_distance(seg)
 		_push_points()
 		_push_segments()
-	_measure()
+	_measure_length()
 	_stick_slip()
 	_measure()
 
@@ -150,10 +177,13 @@ func cap(dog_mass: float, human_mass: float) -> Array[Vector3]:
 func write_state(out: StreamPeerBuffer) -> void:
 	for i in N:
 		out.put_double(points[i].x)
+		out.put_double(points[i].y)
 		out.put_double(points[i].z)
 		out.put_double(prev[i].x)
+		out.put_double(prev[i].y)
 		out.put_double(prev[i].z)
 		out.put_32(touch[i])
+		out.put_u8(grounded[i])
 	out.put_double(rest)
 	out.put_double(free_slip)
 	out.put_u8(1 if whirl else 0)
@@ -163,6 +193,9 @@ func _split_near() -> void:
 	_pole_ids.clear()
 	_pole_c.clear()
 	_pole_r.clear()
+	_pole_top.clear()
+	_box_top.clear()
+	_box_bottom.clear()
 	_box_ids.clear()
 	_box_c.clear()
 	_box_e.clear()
@@ -171,8 +204,11 @@ func _split_near() -> void:
 			_pole_ids.append(o)
 			_pole_c.append(_obs.center[o])
 			_pole_r.append(_obs.radius[o] + CLEARANCE)
+			_pole_top.append(_obs.top[o] + CLEARANCE)
 		else:
 			_box_ids.append(o)
+			_box_top.append(_obs.top[o] + CLEARANCE)
+			_box_bottom.append(_obs.bottom[o] - CLEARANCE)
 			_box_c.append(_obs.center[o])
 			_box_e.append(_obs.extent[o])
 
@@ -239,32 +275,61 @@ func _distance(seg: float) -> void:
 		points[i + 1] = b - corr * (wb / ws)
 
 
+## The floor under each point where this step's move put it. Once a step,
+## not every iteration: a point moves millimetres within one, and floors only
+## change at a kerb.
+func _find_floors() -> void:
+	_floor.resize(N)
+	for i in range(1, N - 1):
+		var p := points[i]
+		_floor[i] = _obs.floor_at(_ground, Vector2(p.x, p.z)) + CLEARANCE
+
+
+## Each interior point out of the poles and boxes it is below the top of,
+## the shorter way (sideways, or up onto the top), then onto its floor.
 func _push_points() -> void:
 	var np := _pole_ids.size()
 	for i in range(1, N - 1):
 		var p := points[i]
 		var q := Vector2(p.x, p.z)
+		var y := p.y
 		var hit := -1
 		for k in np:
+			var top := _pole_top[k]
+			if y >= top:
+				continue
 			var d := q - _pole_c[k]
 			var want := _pole_r[k]
 			var d2 := d.length_squared()
 			if d2 < want * want:
 				var span := sqrt(d2)
-				q = _pole_c[k] + (d / span if span > 1e-5 else Vector2.RIGHT) * want
+				if top - y < want - span:
+					y = top
+				else:
+					q = _pole_c[k] + (d / span if span > 1e-5 else Vector2.RIGHT) * want
 				hit = _pole_ids[k]
 		for k in _box_ids.size():
+			var top := _box_top[k]
+			if y >= top or y <= _box_bottom[k]:
+				continue
 			var rel := q - _box_c[k]
 			var e := _box_e[k]
 			if absf(rel.x) >= e.x + CLEARANCE or absf(rel.y) >= e.y + CLEARANCE:
 				continue
 			var fixed := _obs.push_out(_box_ids[k], q, CLEARANCE)
 			if fixed != q:
-				q = fixed
+				if top - y < fixed.distance_to(q):
+					y = top
+				else:
+					q = fixed
 				hit = _box_ids[k]
+		if y <= _floor[i]:
+			y = _floor[i]
+			grounded[i] = 1
 		if hit >= 0:
 			touch[i] = hit
-			points[i] = Vector3(q.x, 0.0, q.y)
+		if hit >= 0 or y != p.y:
+			points[i] = Vector3(q.x, y, q.y)
 
 
 ## Vertices are 0.22 m apart and a bollard 0.2 m across, so a fast pull can
@@ -293,6 +358,8 @@ func _push_segments() -> void:
 			var t := rel.dot(e) / (span * span)
 			if t <= 0.0 or t >= 1.0:
 				continue  # the point pass handles the ends
+			if lerpf(a.y, b.y, t) >= _pole_top[k]:
+				continue  # crossing above its top
 			var s := rel.dot(n)
 			if absf(s) > min_d + span:
 				continue
@@ -338,8 +405,10 @@ func _stick_slip() -> void:
 		var p := points[i]
 		var o := touch[i]
 		if o < 0:
-			var k := 1.0 - TAUT_DAMP * taut
-			prev[i] = p - (p - prev[i]) * k
+			var v := (p - prev[i]) * (1.0 - TAUT_DAMP * taut)
+			if grounded[i] == 1:
+				v = Vector3(v.x * (1.0 - GROUND_FRICTION), v.y, v.z * (1.0 - GROUND_FRICTION))
+			prev[i] = p - v
 			continue
 		var g := _obs.grip[o]
 		var slip := 1.0
@@ -356,20 +425,25 @@ func _stick_slip() -> void:
 				var a1 := atan2(p.z - c.y, p.x - c.x)
 				var keep := a0 + wrapf(a1 - a0, -PI, PI) * slip
 				var r := Vector2(p.x - c.x, p.z - c.y).length()
-				p = Vector3(c.x + cos(keep) * r, 0.0, c.y + sin(keep) * r)
+				p = Vector3(c.x + cos(keep) * r, p.y, c.y + sin(keep) * r)
 			else:
 				p = prev[i] + (p - prev[i]) * slip
 			points[i] = p
 		prev[i] += (p - prev[i]) * CONTACT_FRICTION
 
 
-func _measure() -> void:
+## Length, stretch and tautness: all stick-slip reads.
+func _measure_length() -> void:
 	var span := 0.0
 	for i in N - 1:
 		span += points[i].distance_to(points[i + 1])
 	length = span
 	stretch = span / rest
 	taut = smoothstep(TAUT_START, TAUT_END, stretch)
+
+
+func _measure() -> void:
+	_measure_length()
 	var wind := 0.0
 	var end_wind := 0.0
 	for i in range(1, N - 1):
@@ -442,10 +516,6 @@ static func _turn(a: Vector3, b: Vector3, c: Vector3) -> float:
 	if u.length() < 1e-4 or v.length() < 1e-4:
 		return 0.0
 	return wrapf(v.angle() - u.angle(), -PI, PI)
-
-
-static func _flat(v: Vector3) -> Vector3:
-	return Vector3(v.x, 0.0, v.z)
 
 
 func _lo(d: Vector3, h: Vector3) -> Vector2:

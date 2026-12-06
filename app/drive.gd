@@ -150,7 +150,7 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 				if st.get("human_stop", false):
 					h.start(h.position, [] as Array[Vector3])
 				if p < s.world.ropes.size():
-					s.world.ropes[p].reset(s.world.dogs[p].position, h.hand())
+					s.world.ropes[p].reset(s.world.dogs[p].collar(), h.hand())
 			s.view.before_step()
 			s.rope_view.before_step()
 		"camera":
@@ -170,12 +170,15 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 				bodies.append({"human": [h.position.x, h.position.y, h.position.z]})
 			var ropes: Array = []
 			for r in s.world.ropes:
+				var above := _above_floor(s.world, r)
 				ropes.append(
 					{
 						"stretch": snappedf(r.stretch, 0.001),
 						"contacts": r.contacts,
 						"winding": snappedf(r.winding, 0.01),
-						"static_winding": snappedf(r.static_winding, 0.01)
+						"static_winding": snappedf(r.static_winding, 0.01),
+						"lowest": snappedf(above.x, 0.001),
+						"highest": snappedf(above.y, 0.001)
 					}
 				)
 			_states.append(
@@ -275,3 +278,15 @@ static func _flag(st: Dictionary, key: String, fallback: bool) -> bool:
 		var b: bool = v
 		return b
 	return fallback
+
+
+## The rope's lowest and highest interior point above the floor under it.
+static func _above_floor(world: SimWorld, rope: RopeSim) -> Vector2:
+	var lo := INF
+	var hi := -INF
+	for i in range(1, RopeSim.N - 1):
+		var p := rope.points[i]
+		var above := p.y - Collide.floor_y(world.solids, Vector3(p.x, 100.0, p.z), 0.0)
+		lo = minf(lo, above)
+		hi = maxf(hi, above)
+	return Vector2(lo, hi)

@@ -11,7 +11,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **Collide** `sim/collide.gd`: Bodies against the layout's solids, in the ground plane.
   `static floor_y(solids: Array[Solid], p: Vector3, fallback: float) -> float`; `static push_out(solids: Array[Solid], p: Vector3, radius: float, height: float) -> Vector3`
 - **DogSim** `sim/dog_sim.gd`: The dog's body on the ground plane: intent in, motion out.
-  `step(intent: InputFrame, dt: float) -> void`; `collide(solids: Array[Solid]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+  `step(intent: InputFrame, dt: float) -> void`; `collar() -> Vector3`; `collide(solids: Array[Solid]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **HumanSim** `sim/human_sim.gd`: Your human on autopilot: walks the route they want, point to point, eyes on the phone.
   `start(at: Vector3, wanted: Array[Vector3]) -> void`; `step(dt: float, solids: Array[Solid]) -> void`; `hand() -> Vector3`; `collide(solids: Array[Solid]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **InputFrame** `sim/input_frame.gd`: One player's intent for one sim tick: the only thing that crosses from devices into the sim.
@@ -28,9 +28,9 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `radius() -> float`; `top() -> float`; `bottom() -> float`; `static make(p_id: String, p_kind: KindRecord, p_district: String, p_center: Vector3, p_half: Vector3, p_yaw := 0.0) -> Solid`; `static along(p_id: String, p_kind: KindRecord, p_district: String, a: Vector2, b: Vector2, base_y: float, half_yz: Vector2) -> Solid`
 - **Replay** `sim/replay.gd`: A recorded session: the seed, the layout, and every player's InputFrame for every tick.
   `tick_count() -> int`; `record(inputs: Array[InputFrame]) -> void`; `maybe_checkpoint(world: SimWorld) -> void`; `inputs_at(tick: int) -> Array[InputFrame]`; `verify(world: SimWorld) -> int`; `to_bytes() -> PackedByteArray`; `static from_bytes(data: PackedByteArray) -> Replay`
-- **RopeObstacles** `sim/rope_obstacles.gd`: The solids the rope touches, flattened once per layout from their registry records (docs/specs/rope.md, Obstacles): poles it wraps, boxes it snags on or slides past.
-  `static from_solids(solids: Array[Solid]) -> RopeObstacles`; `size() -> int`; `is_pole(i: int) -> bool`; `near(lo: Vector2, hi: Vector2, pad: float) -> PackedInt32Array`; `distance(i: int, p: Vector2) -> float`; `segment_distance(i: int, a: Vector2, b: Vector2) -> float`; `push_out(i: int, p: Vector2, clear: float) -> Vector2`
-- **RopeSim** `sim/rope_sim.gd`: The leash on the ground plane (docs/specs/rope.md): a verlet chain whose points the obstacles physically hold, so the rope the player sees is the constraint.
+- **RopeObstacles** `sim/rope_obstacles.gd`: The solids the rope touches, flattened once per layout from their registry records (docs/specs/rope.md, Obstacles): poles it wraps, boxes it snags on or slides past, each with the height it stands to, and the ground slabs that give the rope its floor (Height).
+  `static from_solids(solids: Array[Solid]) -> RopeObstacles`; `size() -> int`; `is_pole(i: int) -> bool`; `near(lo: Vector2, hi: Vector2, pad: float) -> PackedInt32Array`; `near_ground(lo: Vector2, hi: Vector2, pad: float) -> PackedInt32Array`; `floor_at(slabs: PackedInt32Array, p: Vector2) -> float`; `distance(i: int, p: Vector2) -> float`; `segment_distance(i: int, a: Vector2, b: Vector2) -> float`; `push_out(i: int, p: Vector2, clear: float) -> Vector2`
+- **RopeSim** `sim/rope_sim.gd`: The leash (docs/specs/rope.md): a verlet chain whose points the obstacles physically hold, so the rope the player sees is the constraint.
   `reset(dog: Vector3, hand: Vector3) -> void`; `step(dog: Vector3, hand: Vector3, obstacles: RopeObstacles) -> void`; `static pole_slip(p_stretch: float) -> float`; `static snag_slip(p_stretch: float) -> float`; `ends() -> Array[Vector3]`; `cap(dog_mass: float, human_mass: float) -> Array[Vector3]`; `write_state(out: StreamPeerBuffer) -> void`
 - **SimClock** `sim/sim_clock.gd`: The sim's own fixed step (ARCHITECTURE.md rule 2).
   `advance(real_dt: float) -> int`; `alpha() -> float`
@@ -56,8 +56,8 @@ Reads the sim and draws it. Never writes to it.
 
 - **CapsuleView** `view/capsule_view.gd`: Stand-in bodies: a capsule per dog (lying along her facing) and per human (upright, a phone held out in front).
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `dog_position(index: int) -> Vector3`
-- **DebugOverlay** `view/debug_overlay.gd`: Lines drawn over the world for shots and debugging: every solid's footprint at its top, coloured by what it does to bodies, plus anchors and the human's route.
-  `build(layout: Layout) -> void`
+- **DebugOverlay** `view/debug_overlay.gd`: Lines drawn over the world for shots and debugging: every solid's footprint at its top, coloured by what it does to bodies, plus anchors, the human's route, and every rope point as a cross coloured by what it rests on (docs/specs/rope.md, Height).
+  `build(layout: Layout) -> void`; `draw_ropes(world: SimWorld) -> void`
 - **FollowCamera** `view/follow_camera.gd`: Placeholder until the camera spec (docs/specs/camera.md) is built in M2: a fixed-angle camera looking north (-z) that eases toward the middle of the dogs.
   `snap_to(target: Vector3) -> void`; `place(target: Vector3, offset: Vector3) -> void`; `follow(target: Vector3, dt: float) -> void`
 - **OcclusionFader** `view/occlusion_fader.gd`: Fades out anything the registry marks camera_fade while it stands between the camera and what it looks at.
@@ -106,4 +106,5 @@ Unit, scenario and tool tests.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
 - `tests/unit/test_replay.gd`: A recorded session replays to the identical world, survives bytes, and a tampered replay is caught at the right checkpoint.
 - `tests/unit/test_rope.gd`: RopeSim alone (docs/specs/rope.md, Tests): straight, wrap, unwrap, no tunnelling, grip, slack, a hard pull.
+- `tests/unit/test_rope_height.gd`: RopeSim with height (docs/specs/rope.md, Height): sag, the ground, a kerb, over and round a bollard, across a bench, and the heights in the state.
 - `tests/unit/test_sim_core.gd`: The sim's clock, RNG streams, input quantization and determinism.
