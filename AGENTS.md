@@ -11,7 +11,8 @@ leash is a real rope. This is the 3D sequel to Path of Leash Resistance
 3. `docs/ARCHITECTURE.md`: the layers and the rules, each enforced by a check;
    `docs/ART_DIRECTION.md` before anything a player sees;
    `docs/specs/camera.md` before any camera or movement change
-4. `docs/LESSONS.md`: what PoLR 1 and the portfolio walk taught
+4. `docs/PROCESS.md`: gates, limits and every process number;
+   `docs/LESSONS.md`: what PoLR 1 and the portfolio walk taught
 5. `docs/ROADMAP.md`: milestones; `docs/WORLD_MAP.md`: the barri network;
    `docs/IDEAS.md`: unscheduled ideas, add freely
 6. `docs/BACKLOG.md`: what to work on; take the top item you can

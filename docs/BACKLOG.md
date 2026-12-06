@@ -29,6 +29,12 @@ looks like; "Feel" lines are for Santtu.
    walker, coming soon on Steam): play its demo and note what to avoid and
    where we differ. Done when a short note is in `docs/research/`.
 
+3d. **Devlog.** On the portfolio site's blog: a "Building PoLR 2" series,
+   first post drafted (why a sequel, what PoLR 1 taught, the plan),
+   `draft: true` until Santtu approves. Done when the draft is up for review.
+3e. **Weekly play budget.** Santtu states how many hours a week he can play
+   builds; it sets the player-facing budget in PROCESS.md.
+
 ## M1. Foundations (no art, no content)
 
 4. **Godot project skeleton.** Godot 4.7, Forward+, Jolt set explicitly,

@@ -79,3 +79,10 @@ change one, add a new entry that supersedes it; never edit an old one.
    is proud of. Until then: private builds, itch.io restricted pages for
    friends if needed. The Steam page should go up 6-12 months before launch
    to gather wishlists, and a free demo is the main lever.
+16. **A devlog from the start, and a stricter process.** Santtu, 2026-12-06.
+   A development blog on the portfolio site from day one (drafts until
+   approved). The PoLR 1 review's process lessons become `docs/PROCESS.md`:
+   outside playtests as milestone gates, production paced by Santtu's play
+   time, content capped up front with a kill rule, readability clips,
+   golden-moment replays, adversarial review, no save wipes, weekly hygiene,
+   and every process number in one file.
