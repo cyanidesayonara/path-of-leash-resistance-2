@@ -1,0 +1,38 @@
+class_name DogSim
+extends RefCounted
+## The dog's body on the ground plane: intent in, motion out. Constants are
+## PoLR 1's settled feel (entities/dog.gd), converted at 68 px = 1 m.
+
+const SPEED := 4.85  # m/s (330 px/s)
+const ACCEL := 35.3  # m/s^2 (2400 px/s^2)
+const TURBO_MULT := 1.7
+const TURBO_ACCEL := 47.1  # m/s^2 (3200 px/s^2)
+const RADIUS := 0.3  # m, the body's collision circle
+
+var position := Vector3.ZERO
+var velocity := Vector3.ZERO
+var facing := Vector3.FORWARD
+var planted := false
+
+
+func step(intent: InputFrame, dt: float) -> void:
+	planted = intent.held(InputFrame.Act.PLANT)
+	if planted:
+		velocity = Vector3.ZERO
+		return
+	var sprint := intent.held(InputFrame.Act.SPRINT)
+	var top := SPEED * (TURBO_MULT if sprint else 1.0)
+	var accel := TURBO_ACCEL if sprint else ACCEL
+	var want := Vector3(intent.move.x, 0.0, intent.move.y) * top
+	velocity = velocity.move_toward(want, accel * dt)
+	position += velocity * dt
+	if velocity.length_squared() > 0.01:
+		facing = velocity.normalized()
+
+
+func write_state(out: StreamPeerBuffer) -> void:
+	for v: Vector3 in [position, velocity, facing]:
+		out.put_double(v.x)
+		out.put_double(v.y)
+		out.put_double(v.z)
+	out.put_u8(1 if planted else 0)

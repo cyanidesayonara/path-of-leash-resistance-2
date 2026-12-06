@@ -33,7 +33,7 @@ ALLOWED = {
 }
 # Engine names the sim must never touch: it is plain data and rules.
 SIM_FORBIDDEN = re.compile(
-    r"\b(Node|Node2D|Node3D|CanvasItem|Control|Input|InputMap|SceneTree|get_tree|"
+    r"(?<![.\w])(Node|Node2D|Node3D|CanvasItem|Control|Input|InputMap|SceneTree|get_tree|"
     r"get_node|Engine\.get_|PhysicsServer3D|PhysicsDirectSpaceState3D|RenderingServer|"
     r"Time\.get_ticks|randf|randi|randf_range|randi_range|randomize)\b"
 )

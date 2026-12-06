@@ -7,7 +7,7 @@ extends SceneTree
 const DEFAULT_DIR := "res://tests"
 
 
-func _init() -> void:
+func _initialize() -> void:
 	var filter := ""
 	var dir := DEFAULT_DIR
 	for arg in OS.get_cmdline_user_args():
@@ -25,7 +25,7 @@ func _init() -> void:
 		if filter != "" and not path.contains(filter):
 			continue
 		var script: GDScript = load(path)
-		if script == null:
+		if script == null or not script.can_instantiate():
 			print("FAIL  %s (did not load)" % path)
 			failed += 1
 			continue

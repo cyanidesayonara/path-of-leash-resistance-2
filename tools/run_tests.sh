@@ -19,7 +19,7 @@ python -m unittest discover -s tests/tools -q 2>&1 | tail -3
 [ -f .godot/global_script_class_cache.cfg ] || "${GODOT}" --headless --path . --import >/dev/null 2>&1
 
 log="$(mktemp)"
-"${GODOT}" --headless --path . -s tools/run_tests.gd -- ${FILTER:+--filter=$FILTER} 2>&1 | tee "${log}" | grep -vE '^Godot Engine|^$'
+timeout 600 "${GODOT}" --headless --path . -s tools/run_tests.gd -- ${FILTER:+--filter=$FILTER} 2>&1 | tee "${log}" | grep -vE '^Godot Engine|^$'
 rc=${PIPESTATUS[0]}
 if grep -qE 'SCRIPT ERROR|Parse Error|Failed to load script' "${log}"; then
   echo "FAIL  script errors in Godot output:"
