@@ -96,6 +96,34 @@ class FeelCardTest(unittest.TestCase):
         self.assertIn("out/playtest/", text)
 
 
+    def test_cached_exe_still_fetches_missing_sheets(self):
+        import json
+        import tempfile
+        from unittest import mock
+
+        root = Path(tempfile.mkdtemp())
+        dest = root / "play" / "pr-5-abcdef1"
+        dest.mkdir(parents=True)
+        (dest / play.EXE).write_bytes(b"exe")
+        calls = []
+
+        def fake_gh(*args):
+            calls.append(args)
+            if args[:2] == ("run", "list"):
+                return json.dumps([{"databaseId": 42, "status": "completed", "conclusion": "success"}])
+            if args[:2] == ("run", "download") and play.SHEETS in args:
+                sheets = dest / "sheets"
+                sheets.mkdir(exist_ok=True)
+                (sheets / "rope.jpg").write_bytes(b"jpg")
+            return ""
+
+        with mock.patch.object(play, "OUT", root), mock.patch.object(play, "gh", side_effect=fake_gh):
+            got = play.ci_build(5, "abcdef1234567")
+        self.assertEqual(got, dest / play.EXE)
+        self.assertTrue(any(play.SHEETS in c for c in calls))
+        self.assertFalse(any(play.ARTIFACT in c for c in calls))
+
+
 class ProofCommentTest(unittest.TestCase):
     def test_body_says_what_changed_and_points_at_the_sheets(self):
         found = [
@@ -118,9 +146,9 @@ class ProofCommentTest(unittest.TestCase):
         (root / "proof" / "street").mkdir(parents=True)
         Image.new("RGB", (3200, 900)).save(root / "proof" / "street" / "sheet.png")
         proof_comment.write_sheets(root / "proof", [("street", [])], root / "sheets")
-        out = Image.open(root / "sheets" / "street.jpg")
-        self.assertEqual(out.width, proof_comment.SHEET_WIDTH)
-        self.assertEqual(out.height, 450)
+        with Image.open(root / "sheets" / "street.jpg") as out:
+            self.assertEqual(out.width, proof_comment.SHEET_WIDTH)
+            self.assertEqual(out.height, 450)
 
     def test_nothing_changed(self):
         text = proof_comment.body("o/r", 1, "a" * 40, "b" * 40, [("s", [{"name": "01", "status": "same"}])])

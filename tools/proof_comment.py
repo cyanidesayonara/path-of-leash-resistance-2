@@ -97,12 +97,15 @@ def upsert_comment(repo: str, pr: int, text: str) -> None:
     ).stdout.split()
     with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as f:
         f.write(text)
-    if ids:
-        cmd = ["gh", "api", "-X", "PATCH", f"repos/{repo}/issues/comments/{ids[0]}", "-F", f"body=@{f.name}"]
-    else:
-        cmd = ["gh", "api", f"repos/{repo}/issues/{pr}/comments", "-F", f"body=@{f.name}"]
-    subprocess.run(cmd, check=True, capture_output=True)
-    os.unlink(f.name)
+    try:
+        if ids:
+            cmd = ["gh", "api", "-X", "PATCH", f"repos/{repo}/issues/comments/{ids[0]}", "-F", f"body=@{f.name}"]
+        else:
+            cmd = ["gh", "api", f"repos/{repo}/issues/{pr}/comments", "-F", f"body=@{f.name}"]
+        subprocess.run(cmd, check=True, capture_output=True)
+    finally:
+        if os.path.exists(f.name):
+            os.unlink(f.name)
 
 
 def main(argv: list[str]) -> int:
