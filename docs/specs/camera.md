@@ -1,6 +1,6 @@
 # Spec: the camera
 
-Status: draft 1, 2026-12-06 (DECISIONS.md 11). Numbers are starting points
+Status: draft 2, 2026-12-06 (DECISIONS.md 11; modes by situation added). Numbers are starting points
 to tune by playing. Sources are at the end; lines marked [inference] are
 our own design reasoning, not sourced practice.
 
@@ -111,6 +111,23 @@ Vertical: the pivot's height follows the ground smoothly and ignores hops.
 A second, high camera (pitch 55-65, no auto-yaw, zone yaw only) for players
 who prefer it and for the tilt-shift look at its strongest. One button
 switches. It is also co-op's shared camera.
+
+## Modes by situation, no default yet
+
+Santtu, 2026-12-06: the camera changes with the situation, and which mode
+is the default is left open until playing shows what works. The follow
+camera above is the first one built, not the chosen default. Candidates:
+
+- **Follow (chase):** the rig above, behind and above the pair.
+- **Over the shoulder:** the same rig, low and close behind the dog.
+- **Street:** the high camera below.
+- **Side-on:** a sidescroller view on a fixed plane, for vertical set
+  pieces such as climbing the Sagrada Familia scaffolding.
+
+A zone or set piece names its mode in data (the registry's camera field
+and layout zones), never in code. Every mode is switchable on a debug key
+and a launch flag, so modes can be compared by playing before one becomes
+the default; backlog 18 builds them that way.
 
 ## Input
 
