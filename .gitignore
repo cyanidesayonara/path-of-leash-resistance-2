@@ -1,0 +1,8 @@
+.godot/
+godot/
+build/
+*.zip
+.idea/
+.worktrees/
+__pycache__/
+shots/
