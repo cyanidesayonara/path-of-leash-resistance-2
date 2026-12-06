@@ -1,0 +1,184 @@
+# Spec: the camera
+
+Status: draft 1, 2026-12-06 (DECISIONS.md 11). Numbers are starting points
+to tune by playing. Sources are at the end; lines marked [inference] are
+our own design reasoning, not sourced practice.
+
+## What it must do
+
+1. **The dog, the human, the rope and how it is wound are always readable.**
+   Which side of the pole the rope is on, and how many coils, is the game.
+2. **Circling a pole is easy.** The camera never spins with the player and
+   never yanks the controls round.
+3. **Hazards are seen in time.** A scooter coming from behind is on screen
+   at least 1.5 s before it arrives.
+4. **It is never noticed.** Players notice cameras only when they fail.
+
+## The lessons it is built on
+
+- Auto-yaw follows the dog's actual velocity, never the stick, so it never
+  swings into a wall she is pushing against (Nesky #23).
+- **Never rotate toward nearby targets**, which causes constant spinning.
+  Move sideways or back instead (Nesky #31-32). A pole is a nearby target:
+  this is exactly the walk prototype's 794-degree spin.
+- Pitch, distance and FOV are driven together from one parameter, and FOV
+  stays fixed while distance changes, so nothing pulses in size (Nesky #16).
+- On rises, go up and over rather than around (#11). Thin things like poles
+  may pass through the view (#9).
+- Authored hints beat raycasts in tight spaces (#29); never take control
+  abruptly (#34).
+- Nintendo's parallel camera (3D Land, 3D World): a stable direction means
+  fewer lost players, and multiplayer framing is easier.
+- The walk prototype: recentre only while the dog runs away from the camera;
+  never in a whirl; hold the control frame while a direction is held; dither
+  away anything between camera and pair.
+
+## The rig
+
+A pivot following the framing point, a yaw and pitch arm, and a
+`SpringArm3D` (sphere 0.3 m, margin 0.1) that ignores the pair and every
+fadeable layer. Pull in instantly, ease out with a 0.4 s half-life. The
+camera logic is pure functions over sim and registry state in
+`view/camera/`, so it runs headless in tests. Only the final transform
+touches a node.
+
+## Framing
+
+- **Framing point:** the weighted centroid of the dog (1.0), the human (0.7)
+  and the rope's midpoint (0.5), plus look-ahead.
+- **Look-ahead:** the dog's velocity times 0.35 s, capped at 2.0 m, Y ignored,
+  smoothed with a 0.2 s half-life.
+- **Hazard pull:** hazards within 15 m with a predicted time to contact under
+  2.5 s join the group at weight 0.3. They pull the frame without
+  centring it.
+- **Dead zone:** 0.6 m round the framing point.
+- **Smoothing:** a critically damped spring, half-life 0.18 s (0.12 s while
+  sprinting).
+
+## Zoom: pitch, distance, FOV
+
+- FOV is fixed at a 58-degree vertical default (user range 50-75).
+- One zoom parameter t from 0 to 1 drives pitch from 38 to 58 degrees and
+  distance from 8 to 13 m.
+- t comes from the group's bounding radius r: distance needed =
+  (r + 1.5 m) / tan(fov / 2). A 5 m leash (r about 3 m) gives about 8.1 m.
+- Narrow-street zones add 0.3 to t: higher and further, not pushed in.
+
+## Yaw
+
+- Recentre behind the dog only while she runs away from the camera: a
+  cos-squared falloff, zero past 75 degrees, and only when she is faster than
+  1.5 m/s. At most 60 degrees per second, times the player's auto-centre
+  strength (0-1, default 0.6).
+- No recentre for 2.0 s after any manual camera input.
+- Never recentre while winding or whirling.
+- **Street hints:** in a street zone, ease toward the nearer of the two
+  street-axis directions at up to 30 degrees per second, only when within 60
+  degrees of it. Zones are authored in the layout data.
+
+## Pole modes
+
+- **Winding** when the rope has more than 0.5 wraps on a pole; **whirl**
+  when the human's angular speed round a pole exceeds 90 degrees per second.
+- In both: the pole joins the group at weight 1.5, the radius becomes the
+  leash length plus 1.5 m, pitch rises to 60-65 degrees so the coils read,
+  and yaw freezes. Blend in over 0.4 s.
+- **Fling:** follow the flung human at a weight that decays over 1.5 s, then
+  return. The art direction's slow-motion beat happens here.
+
+## Occlusion: in this order [inference]
+
+In a 6-10 m street with 14 m facades, pushing in would collapse the framing
+of a pair 5 m apart. So:
+
+1. Yaw toward the street axis (the zone hint).
+2. Raise the pitch (go over).
+3. Dither away what is still in the way. Each frame, capsule sweeps (radius
+   0.25 m) run from the camera to seven points: the dog's head and body, the
+   human's head and torso, and three points on the rope. Anything hit that
+   is not the pair or the rope fades to 15% in 0.12 s and back in 0.4 s.
+   Balconies, awnings and umbrellas sit on a fadeable layer and never push
+   the arm in. A facade within 1.5 m of the near plane is cut away fully.
+4. Push in, only as a last resort.
+
+Fallback: the pair and the rope draw a depth-fail silhouette in the player's
+colour when hidden (the Mario Odyssey approach).
+
+Vertical: the pivot's height follows the ground smoothly and ignores hops.
+
+## The street camera
+
+A second, high camera (pitch 55-65, no auto-yaw, zone yaw only) for players
+who prefer it and for the tilt-shift look at its strongest. One button
+switches. It is also co-op's shared camera.
+
+## Input
+
+- **Hold the control frame** while a direction is held (the walk's rule). On
+  a stick, hold it while the magnitude stays above 0.25. Re-lock when it
+  returns to the dead zone, or when its direction turns more than 70 degrees
+  in 0.2 s. Blend old to new over 0.25 s.
+- Mouse orbit 0.15 degrees per pixel. Stick: an S-curve (exponent 2), at most
+  150 degrees per second of yaw and 90 of pitch, easing to a stop over the
+  last 10 degrees before the pitch limits (20-70).
+
+## Co-op (two pairs)
+
+- **Shared street camera** while both pairs fit: pitch 55, no auto-yaw
+  (any yaw shifts the other player's controls), zone yaw only at up to 20
+  degrees per second, zoom fitting both groups.
+- **Dynamic split** (the Lego approach) once the pairs are more than 22 m
+  apart (3 m hysteresis): the split line is perpendicular to the line
+  between them, so where each one is stays readable. Each half runs the
+  single-player rig. Godot has an official MIT dynamic split-screen demo to
+  start from.
+- A fixed vertical split as an option.
+
+## Accessibility
+
+Camera speed 0.25-2x; auto-centre off or 0-100%; FOV slider; shake 0-100%
+(default 50); cut instead of blend into pole modes; a "street camera always"
+preset; a reduced-motion cap of 45 degrees per second on automatic camera
+motion; silhouette colour and strength; tilt-shift off, subtle or full.
+
+## Automated tests
+
+Scenario tests drive scripted input headless, write a per-frame trace (CSV)
+and assert. Golden traces are diffed on every camera change.
+
+| Scenario | Pass when |
+|---|---|
+| Circle a pole 5 times (keys, then stick) | total automatic yaw under 90 degrees (the walk managed 39); peak automatic yaw speed under 60 deg/s |
+| Whirl 3 s, then fling | no yaw change in the whirl; human and pole on screen every frame; flung human on screen within 0.5 s |
+| 90-degree corners in a 6 m street, both ways | the dog never hidden more than 0.25 s at a time; at least 97% of the seven sample points visible over the run |
+| Run under balconies | spring arm never below 70% of its target length |
+| A scooter from behind at 6 m/s | on screen at least 1.5 s before contact |
+| Two pairs split and merge | at most one split change per 2 s; each control frame turns at most 10 degrees during a merge |
+
+Global metrics on every scenario: angular velocity, acceleration and jerk
+(peak jerk under 2000 deg/s3 outside cuts); the share of frames with the
+dog, human or rope outside the inner 90% safe frame (under 1%); the longest
+continuous occlusion; control-frame turn while input is held.
+
+## Feel card (M2)
+
+1. Circle a lamppost five times with the keys, then with a pad: the view
+   stays calm and the coils read.
+2. Whirl your human and fling them: the camera frames the pole, then follows
+   the flight, then settles.
+3. Run a narrow street with balconies, turning corners: you never lose
+   sight of the dog, and the camera never jams into a wall.
+4. Switch to the street camera and back: which do you play in?
+5. Two pairs: walk apart until the screen splits and back together: does
+   the split ever confuse you?
+
+## Sources
+
+John Nesky, "50 Game Camera Mistakes", GDC 2014 (gdcvault.com/play/1020460;
+summaries habr.com/en/post/272401, habr.com/en/articles/272825); Itay Keren,
+"Scroll Back" (gamedeveloper.com); Iwata Asks, Super Mario 3D World;
+PlayStation Blog on Astro Bot (2019, 2024); Cinemachine position and group
+composer documentation; Haigh-Hutchinson, Real-Time Cameras (excerpt,
+gamedeveloper.com); the EuroCG 2018 fair Voronoi split-screen paper; the Godot
+dynamic split-screen demo (asset 2806); Godot 4.7 SpringArm3D documentation;
+Xbox Accessibility Guideline 117; gameaccessibilityguidelines.com.

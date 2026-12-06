@@ -6,9 +6,7 @@ looks like; "Feel" lines are for Santtu.
 
 ## M0. Plan (finishing)
 
-1. **Gràcia slice bounds.** Research done (`docs/research/2026-12-06-gracia-map.md`).
-   Santtu picks the core (three plazas) or the five-plaza loop. Done when
-   the choice is in DECISIONS.md.
+1. **Gràcia slice bounds.** Done: the five-plaza loop (DECISIONS.md 9).
 2. **Steam Deck class test device.** Santtu: a Deck, or a mini PC of similar
    performance, for M2 budgets. Done when one is available, or a
    substitute is decided.
@@ -16,6 +14,19 @@ looks like; "Feel" lines are for Santtu.
    fit with the diorama) the Quaternius City MegaKit, the Quaternius animals
    (the dog), Kenney city kits, and a CC0 or Mixamo human. Done when
    `docs/research/` has a note with preview renders and a pick per role.
+
+3a. **Reference board.** Gràcia photos (ideally from a walk of Santtu's own
+   through the five-plaza loop), tilt-shift time-lapse stills and game
+   references, each tagged with what to take and what to avoid
+   (ART_DIRECTION.md, Process 1). Done when the board exists and the
+   16-swatch world palette is sampled from it.
+3b. **Artist plan.** Santtu: a budget and a shortlist for a freelance
+   character artist and animator (dog, human, hero animations), and for
+   3-5 painted style frames. Done when the budget is decided, even if the
+   answer is "later".
+3c. **Competitor watch.** Ruffed Up (co-op dogs dragging an unconscious
+   walker, coming soon on Steam): play its demo and note what to avoid and
+   where we differ. Done when a short note is in `docs/research/`.
 
 ## M1. Foundations (no art, no content)
 
@@ -69,8 +80,12 @@ looks like; "Feel" lines are for Santtu.
 15. Rope height: gravity, ground and kerbs, then horizontal bars.
 16. Tug of war and the eased yank; the leash conversation.
 17. Whirl and fling.
-18. Follow and street cameras with the walk's rules; the fade.
+18. The camera to `docs/specs/camera.md`: follow and street cameras, pole
+    modes, occlusion order, held control frame, with its six scenario tests
+    and trace metrics in place before tuning.
 19. Grey-box plaza; cosmetic rigid props.
 20. Look test: lightmaps vs SDFGI, Forward+ vs Mobile, rope outline,
     tilt-shift compositor effect, measured on the Deck class device.
-21. Two-pair couch co-op on two pads.
+21. Two-pair couch co-op on two pads, shared street camera and dynamic split.
+22. The golden-scene preview: one corner of Plaça del Sol lit and post-processed
+    to the art direction with grey-box geometry, captured for comparison.

@@ -8,9 +8,12 @@ leash is a real rope. This is the 3D sequel to Path of Leash Resistance
 
 1. `docs/VISION.md`: the pillars and the open questions
 2. `docs/DECISIONS.md`: what is settled; never re-argue an entry
-3. `docs/ARCHITECTURE.md`: the layers and the rules, each enforced by a check
+3. `docs/ARCHITECTURE.md`: the layers and the rules, each enforced by a check;
+   `docs/ART_DIRECTION.md` before anything a player sees;
+   `docs/specs/camera.md` before any camera or movement change
 4. `docs/LESSONS.md`: what PoLR 1 and the portfolio walk taught
-5. `docs/ROADMAP.md`: milestones
+5. `docs/ROADMAP.md`: milestones; `docs/WORLD_MAP.md`: the barri network;
+   `docs/IDEAS.md`: unscheduled ideas, add freely
 6. `docs/BACKLOG.md`: what to work on; take the top item you can
 7. `docs/research/`: dated research notes (rendering, rope and characters,
    the port audit, AI game development); `docs/reference/`: recovered prior

@@ -41,3 +41,22 @@ change one, add a new entry that supersedes it; never edit an old one.
    (rollback or lockstep over Steam networking) is left for an update or PoLR
    3. The deterministic, replayable sim (ARCHITECTURE.md rule 2) keeps that
    door open at no extra cost.
+9. **Gràcia slice: the five-plaza loop.** Santtu, 2026-12-06. Pl. de la Vila,
+   del Sol, del Diamant, de la Virreina and de la Revolució, joined by the
+   narrow streets between (roughly lat 41.3995-41.4055, lon 2.1545-2.1605,
+   about 665 x 415 m real, squeezed to a barri of about 250 x 400 m with
+   streets kept at real width). Missions can make a circuit of plazas.
+10. **A distinct, polished look is a goal, not a nice-to-have.** Santtu,
+   2026-12-06. Players seeing footage should say "wow"; it must never read
+   as generic AI-made filler. Ambition over shovelware even if shovelware
+   sells. Art direction gets its own bible (`docs/ART_DIRECTION.md`), a
+   golden-scene quality bar, and no AI-generated art players see.
+11. **The camera is a first-class system.** Santtu, 2026-12-06. It must keep
+   everything readable and make circling poles easy. It gets its own spec
+   (`docs/specs/camera.md`), automated metrics and scenario tests, and is
+   checked before any other movement change.
+12. **The barris form a network from Sitges to Badalona.** Santtu,
+   2026-12-06. Barris link by realistic means (metro, Rodalies, FGC, tram,
+   bus, funiculars, cable cars, boats) and, where adjacent, on foot, so the
+   whole feels like an open world while each area stays focused on
+   missions. Extends decision 4. The network map is `docs/WORLD_MAP.md`.

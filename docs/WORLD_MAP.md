@@ -1,0 +1,129 @@
+# World map: the barri network
+
+Draft 1, 2026-12-06 (DECISIONS.md 4, 12). Barris are compact, dense,
+freely walkable areas, each focused on its missions. They are linked by
+realistic transit and, where adjacent, on foot, from Sitges to Badalona.
+The transit facts were researched in December 2026 and are flagged where
+uncertain. The game simplifies freely, but never invents a line where a
+real one would obviously go.
+
+## Principles
+
+- **A barri is a level, the network is the world.** Each barri is 1-3
+  minutes end to end, with 1-3 missions, a free walk and a Llista of
+  to-dos. The network makes the whole feel like an open city.
+- **Rides are short and playable.** A metro or train ride is an interior
+  scene of 20-40 seconds (sniff passengers, look out of the window, mind the
+  doors) that hides streaming. Never a black loading screen.
+- **Walking edges are real streets.** Two adjacent barris are joined by a
+  short connector street (a "passeig") you walk with your human. Later,
+  connectors may stitch neighbouring barris into one seamless cluster.
+- **Unlocks follow the lines.** A transit card collects stamps. Clearing a
+  barri's core opens its line segments. Special rides (cable cars,
+  funiculars, boats) are their own reward.
+- **Landmarks are visible from far away.** The Sagrada Família, Montjuïc,
+  Tibidabo, Torre Glòries and the sea orient the player in every barri,
+  and tie the world together.
+- **The map is a transit map.** The world menu is our own transit diagram:
+  the line colours and numbers people know, our own drawing and names.
+
+## Candidate barris (32)
+
+| # | Barri | Character for a dog walk | Terrain | Linked by |
+|---|---|---|---|---|
+| 1 | **Vila de Gràcia** | plaza after plaza, terraces, dogs everywhere | flat, gentle slope | L3 Fontana, L4 Joanic, FGC Gràcia; walk to 8, 9, 20 |
+| 2 | Barceloneta | beach, promenade, tight grid, fish smells | flat, beach | L4, V15 bus, Port cable car to 12; walk to 3, 6 |
+| 3 | Born | medieval alleys opening onto Ciutadella park | flat | L4 Jaume I, L1, tram T4; walk to 2, 4 |
+| 4 | Gòtic | a maze, pigeons, buskers, Pl. Reial | flat | L3 Liceu, L1/L3 Catalunya; walk to 3, 5, 6 |
+| 5 | Raval | gritty, lively, skaters at MACBA, the big cat | flat | L3, L2; walk to 4, 7 |
+| 6 | Port Vell | boats, Columbus column, Rambla de Mar | flat | L3 Drassanes, harbour boats; walk to 2, 4 |
+| 7 | Sant Antoni | the market, superilla streets, chamfered corners | flat | L2, L1; walk to 5, 11 |
+| 8 | Dreta de l'Eixample | modernista facades, boulevards | flat | L2/L3/L4 Pg. de Gràcia, FGC; walk to 1 |
+| 9 | Sagrada Família | crowds round a monument, two ponds | flat | L2/L5; walk to 1, 10, 25 |
+| 10 | Sant Pau | a pedestrian avenue to a modernista hospital | gentle slope | L5, L4; walk to 9 |
+| 11 | Poble-sec | Blai tapas street, stairs up the hill | flat to stairs | L3, L2/L3 plus funicular; walk to 7, 12 |
+| 12 | Montjuïc | gardens, castle, viewpoints, the fountain | steep | funicular, cable car, Port cable car, L1/L3 Espanya; walk to 11, 13 |
+| 13 | Sants | railway hub, a high street, Espanya Industrial park | flat | L3/L5, L1, Rodalies; walk to 12 |
+| 14 | Les Corts | wide avenues, campus lawns, a generic stadium | gentle | L3, tram T1-T3; walk to 16 |
+| 15 | Sarrià | a posh village core | hilly | FGC L6/S1/S2; walk to 16 |
+| 16 | Pedralbes | monastery, villas, a dragon gate | hilly | FGC L12, L3; walk to 14, 15 |
+| 17 | Tibidabo | the summit, a funfair, the church | mountain top | FGC, bus, Tibidabo funicular; trail to 18 |
+| 18 | Vallvidrera / Collserola | forest trails, a reservoir | forest | FGC funicular, FGC; trail to 17 |
+| 19 | Sant Cugat | a market town round a monastery | flat | FGC S1/S2 |
+| 20 | Park Güell / Vallcarca | mosaics, switchback paths, outdoor escalators | very steep | L3, bus 24; walk to 1, 21 |
+| 21 | El Carmel (the bunkers) | 360 degree panorama at sunset | steep | L5; walk to 20, 22 |
+| 22 | Horta | the hedge maze, an old village | hilly | L3, L5; walk to 21 |
+| 23 | Nou Barris | modern parks, a reservoir roof | hilly | L4/L11, L5, L3 |
+| 24 | Sant Andreu | a working-class village, an old factory | flat | L1, Rodalies |
+| 25 | Glòries / Encants | flea market under a mirrored roof, the tower | flat | L1, L2, tram T4-T6; walk to 9, 26 |
+| 26 | Poblenou | factories turned tech, the Rambla, a beach | flat | L4, tram T4; walk to 25, 27 |
+| 27 | Diagonal Mar / Fòrum | brutalist esplanade, solar pergola | flat, coast | L4, tram T4; walk to 26 |
+| 28 | L'Hospitalet | everyday city, Bellvitge | flat | L1, L5, L9 Sud, FGC L8, R2 |
+| 29 | El Prat | plane-spotting, delta lagoons | flat wetland | R2 Nord, L9 Sud |
+| 30 | Castelldefels | a long beach, a castle on a hill | beach | R2 Sud |
+| 31 | Sitges | whitewashed old town, the church on the rock | beach, small hill | R2 Sud (the excursion) |
+| 32 | Badalona | the pier, Pont del Petroli, seafront | beach | R1, L2, tram T5 (the portfolio walk's town) |
+
+## Transit, as it stands in 2026
+
+- **Metro:** L1 (red, the east-west spine), L2 (purple, to Badalona), L3
+  (green, through Gràcia, Liceu, Montjuïc's foot, Les Corts), L4 (yellow, to
+  Barceloneta and the coast), L5 (blue, Sagrada Família, Carmel, Horta), L9
+  Sud (to the airport), L10 Sud, L11. The L9/L10 central section is still
+  unfinished.
+- **FGC:** Pl. Catalunya to Gràcia, Sarrià, Av. Tibidabo, Les Planes, Sant
+  Cugat; L8 Espanya to L'Hospitalet; the Vallvidrera funicular.
+- **Rodalies:** R1 up the coast to Badalona and Montgat; R2 Sud to Gavà,
+  Castelldefels, Garraf, Sitges; R2 Nord to El Prat and the airport.
+  Frequent delays in 2026: a "train is late" joke.
+- **Tram:** Trambaix (T1-T3) along the Diagonal west; Trambesòs (T4-T6)
+  east, to Verdaguer since late 2024. The Diagonal link joining them is
+  expected around 2031: a late-game "the tram finally opens" event.
+- **Special rides:** the Montjuïc funicular and cable car; the Port cable
+  car from Barceloneta to Montjuïc (the first special ride); the Tibidabo
+  funicular; harbour boats from Drassanes; the Blue Tram up to Tibidabo,
+  closed since 2018 and due back after works (another late-game reopening).
+- **Bus and bike:** scenic bus routes (V15, 24, 150, 196, 111 [verify]),
+  the public bike share and segregated lanes as unbranded options.
+
+## Suggested order after Gràcia
+
+1. **Park Güell / Carmel:** walk up from Gràcia. Verticality. No transit.
+2. **Sagrada Família:** walk down, or the first metro ride (L5). Crowds.
+3. **Gòtic and Born:** the first long ride (L3 Fontana to Liceu). Mazes.
+4. **Barceloneta:** walk from Born. The first beach.
+5. **Montjuïc:** the Port cable car from Barceloneta. Gardens, the castle.
+6. **Poblenou / Glòries:** L4 and the tram. Industrial contrast.
+
+Then outward: Sants and Les Corts on L3; Sarrià, Tibidabo and Sant Cugat on
+FGC; the R2 Sud excursion to Castelldefels and Sitges; R1 to Badalona; R2
+Nord to El Prat.
+
+## Names and brands
+
+- Real public geography keeps its real names: streets, plazas, stations,
+  parks, landmarks.
+- Operators and products get parody names: no TMB, FGC, Renfe or Rodalies
+  logos, no red diamond "M", no official map artwork, no real ticket names,
+  no bike-share brand, no club branding. Working names: "Ferrocarrils de
+  la Gossa" (FGC), "Rodagossos" (Rodalies), the "T-Passeig" card,
+  "Orenetes" (the harbour boats). Line colours and numbers stay, in our own
+  diagram, perhaps slightly shifted in hue.
+- Landmarks are stylised. Gaudí's works are out of copyright, but some
+  names are enforced trademarks: our signage avoids those names or uses
+  descriptive ones. Torre Glòries is a living architect's work: stylise it.
+  Spain's freedom of panorama (LPI art. 35.2) may not cover games
+  [legal check before release].
+
+## Precedent
+
+Persona 5's subway map between small, dense districts; Spider-Man's subway
+fast travel; Animal Crossing's train ride as a loading screen; The World
+Ends With You's Shibuya zones opening over time; Mini Metro's diagrams as a
+readable menu style.
+
+## Not decided
+
+- How many barris ship at launch (the slice proves the cost of one).
+- Whether adjacent barris become seamless clusters.
+- Whether missions span barris (start in one, ride, finish in another).
