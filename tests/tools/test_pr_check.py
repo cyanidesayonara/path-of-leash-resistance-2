@@ -1,0 +1,67 @@
+"""tools/pr_check.py catches each missing ladder rung and accepts a rung
+skipped with a reason. Run: python -m unittest discover -s tests/tools"""
+
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import pr_check  # noqa: E402
+
+CARD = "## Feel card\n\n1. a\n2. b\n3. c\n\n## Checklist\n\n- [ ] x\n"
+FULL = CARD + (
+    "\n## Ladder\n\n- Spec: docs/specs/rope.md\n- Proof: tools/drives/rope.json\n"
+    "- Budget: high 2.1 ms, low 14.0 ms\n- Review: two findings, both fixed\n"
+)
+FEEL = (3, 5)
+EXISTS = {"docs/specs/rope.md", "tools/drives/rope.json"}.__contains__
+
+
+def run(body, changes):
+    return pr_check.check(body, changes, FEEL, EXISTS)
+
+
+class PrCheckTest(unittest.TestCase):
+    def test_docs_only_needs_just_the_card(self):
+        self.assertEqual(run(CARD, [("M", "docs/IDEAS.md")]), [])
+        self.assertTrue(any("feel card: 0" in p for p in run("", [("M", "docs/IDEAS.md")])))
+
+    def test_card_items_in_comments_do_not_count(self):
+        body = "## Feel card\n\n<!-- 1. a\n2. b\n3. c -->\n1. real\n"
+        self.assertTrue(any("feel card: 1" in p for p in run(body, [])))
+
+    def test_a_full_feature_passes(self):
+        changes = [("A", "sim/rope.gd"), ("M", "view/rope_view.gd"), ("A", "tests/scenario/test_rope.gd"),
+                   ("A", "changelog.d/x.md")]
+        self.assertEqual(run(FULL, changes), [])
+
+    def test_each_missing_rung_is_named(self):
+        changes = [("A", "sim/rope.gd"), ("M", "view/rope_view.gd")]
+        got = " ".join(run(CARD, changes))
+        for rung in ("tests:", "spec:", "proof:", "budget:", "review:", "changelog:"):
+            self.assertIn(rung, got)
+
+    def test_a_named_spec_or_drive_must_exist(self):
+        body = FULL.replace("rope.md", "nope.md").replace("rope.json", "nope.json")
+        changes = [("A", "sim/rope.gd"), ("M", "view/v.gd"), ("A", "tests/t.gd"), ("A", "changelog.d/x.md")]
+        got = " ".join(run(body, changes))
+        self.assertIn("spec:", got)
+        self.assertIn("proof:", got)
+
+    def test_skipped_with_a_reason_passes_but_bare_skipped_does_not(self):
+        changes = [("M", "tools/check.py")]
+        self.assertTrue(run(CARD, changes))
+        self.assertEqual(run(CARD + "\n- Skipped tests: a comment fix\n", changes), [])
+        self.assertTrue(run(CARD + "\n- Skipped tests:\n", changes))
+
+    def test_budget_needs_a_number_in_ms(self):
+        changes = [("M", "view/v.gd"), ("A", "tests/t.gd"), ("A", "changelog.d/x.md")]
+        body = FULL.replace("- Budget: high 2.1 ms, low 14.0 ms", "- Budget: fine")
+        self.assertTrue(any("budget:" in p for p in run(body, changes)))
+
+    def test_feel_range_reads_process(self):
+        self.assertEqual(pr_check.feel_range(pr_check.ROOT), (3, 5))
+
+
+if __name__ == "__main__":
+    unittest.main()

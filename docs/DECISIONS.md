@@ -117,3 +117,13 @@ change one, add a new entry that supersedes it; never edit an old one.
    perform differently, and tax every visual feature with a fallback. This
    keeps VISION's "no web build" and the Forward+ choice in ARCHITECTURE.md.
    Playtests are recorded per item and labelled (`docs/PROCESS.md`).
+21. **Steam waits for money and players found elsewhere.** Santtu,
+   2026-12-06. Amends decision 15: the Steam Direct fee is paid only once
+   PoLR 2 has earned some money and found a player base somewhere else, not
+   when the slice is ready. Where else is open (VISION.md, questions):
+   PoLR 2 itself has no browser build (decision 20), so CrazyGames carries
+   PoLR 1 as the free funnel; candidates for PoLR 2 are itch.io and the
+   Microsoft Store (decision 1 already puts Windows and the Store first),
+   and a Roblox spin-off is an idea (IDEAS.md). Remote Play Together
+   (decision 8) waits with Steam; couch co-op does not.
+

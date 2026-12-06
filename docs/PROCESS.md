@@ -1,6 +1,6 @@
 # Process
 
-How PoLR 2 is made, and the numbers that govern it. Draft 3, 2026-12-06,
+How PoLR 2 is made, and the numbers that govern it. Draft 4, 2026-12-06,
 from the PoLR 1 review (`docs/research/2026-12-06-polr1-review.md`) and
 LESSONS.md. **Every process number lives in this file and nowhere else**;
 other docs point here, and a lint (M1 item 13) fails any doc that states a
@@ -28,6 +28,41 @@ problems surface early, not to slow anything down.
 
 Changing a number takes a short note in the retro log at the end of this
 file (what happened, why it changes). Never a quiet edit.
+
+## Adding a feature: the ladder
+
+PoLR 1 was fun and vibe coded: features went in on "it seems to work" and
+each one brought bugs with it. In PoLR 2 a feature climbs a ladder, and
+each rung leaves something a check or a person can see. A pull request
+says which rungs it climbed in its Ladder section; `tools/pr_check.py`
+checks what files can show, on every pull request and before one is
+opened. A rung skipped on purpose says why, in the pull request, in one
+line. That is a decision on record, not a vibe.
+
+1. **Spec.** `docs/specs/<feature>.md` before code: what it does, its
+   tuning constants and their units, how it fails, which tests will prove
+   it, what it may cost a frame. A new file in `sim/` needs a spec.
+2. **Tests first.** Scenario tests from the spec, written to fail, then
+   the code that passes them. Game code changes come with test changes.
+3. **Sim, then view.** Rules in `sim/` (deterministic, replayable), the
+   look in `view/`. A bug report is a replay; a replay is a test.
+4. **Proof.** A drive in `tools/drives/` that shows the feature, so CI's
+   before and after comment shows it. Agents read the sheet.
+5. **Budget.** A visible change runs `bash tools/capture.sh` on both
+   targets (`--target low` on the integrated GPU) and puts the numbers in
+   the pull request. Over budget is a bug.
+6. **Review.** A reviewer agent with only the diff and the sheet (Adversarial
+   review, below). Every finding is fixed or answered in the pull request.
+7. **Feel card and playtest.** Santtu plays it (Playtesting every change);
+   merge after `playtested`.
+8. **Polish.** "Works" is not done. Before a feature is called finished:
+   its readability clip, its feedback (sound, animation, camera), its edge
+   cases from the playtest notes, and its golden replay if it made a great
+   moment. Polish can be its own pull request; the feature stays open on
+   the backlog until it lands.
+
+A bug Santtu finds after all that is a missing check: the fix starts with
+the check that would have caught it (skill `add-check`).
 
 ## Playtesting every change
 
@@ -144,6 +179,10 @@ recurring jobs; no handover files.
 
 ## Retro log
 
+- **2026-12-06, draft 4.** Santtu: no room for vibes this time; features
+  must be well tested, optimized and polished. Adds the feature ladder and
+  `tools/pr_check.py`, a red check on a pull request that skips a rung
+  without saying why.
 - **2026-12-06, draft 3.** Santtu: not playtesting every feature was PoLR
   1's big bottleneck. Every game change now gets a one-command Windows
   build, a before and after proof comment, and a recorded playtest with a

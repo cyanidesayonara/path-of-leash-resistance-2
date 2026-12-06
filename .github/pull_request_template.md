@@ -13,6 +13,20 @@
      A visible change adds or extends a drive in tools/drives/: CI then
      posts before and after shots of it on this pull request. -->
 
+## Ladder
+
+<!-- The rungs this climbed (docs/PROCESS.md, Adding a feature). CI's
+     PR check (tools/pr_check.py) reads these lines. A rung skipped on
+     purpose: "- Skipped <spec|tests|proof|budget|review>: <why>".
+     Run it before opening: python tools/pr_check.py --body-file <file> -->
+
+- Spec: docs/specs/
+- Tests:
+- Proof: tools/drives/
+- Budget: high ... ms, low ... ms (bash tools/capture.sh, both targets)
+- Review:
+- Polish left:
+
 ## Feel card
 
 <!-- 3-5 numbered items, each under a minute: one concrete thing to try and
