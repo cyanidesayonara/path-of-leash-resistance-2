@@ -4,8 +4,11 @@ You are the dog, your human walks on autopilot with their phone, and the
 leash is a real rope. This is the 3D sequel to Path of Leash Resistance
 (`../path-of-leash-resistance`), set in a living miniature Barcelona.
 
-**Status: M1 foundations** (branch `m1/foundations`): sim core, replays,
-layouts, capsule pair on a test street, the test API. Read in this order:
+**Status: M2, the toy.** M1 (sim core, replays, layouts, capsule pair,
+test API, the playtest kit) is done; M2 has the rope on the ground plane
+(backlog 14) merged and rope height (15) in review. `docs/BACKLOG.md` says
+what is next. `CLAUDE.md` and `GEMINI.md` only point here, so every agent
+reads the same rules. Read in this order:
 
 1. `docs/VISION.md`: the pillars and the open questions
 2. `docs/DECISIONS.md`: what is settled; never re-argue an entry
