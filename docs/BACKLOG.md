@@ -80,11 +80,11 @@ looks like; "Feel" lines are for Santtu.
    the windowed budget harness (draw calls and CPU/GPU time at fixed camera
    spots). Done when one command produces a contact sheet and a budget
    report for the test street.
-12. **Agent kit.** Per-folder `CLAUDE.md` for `sim/`, `view/`, `world/`,
+12. **Agent kit.** Done (m1/foundations): `docs/MAP.md` via `tools/gen_map.py`, folder notes, skills `port-mechanic` and `add-check`, strict-typing traps. Per-folder `CLAUDE.md` for `sim/`, `view/`, `world/`,
    `tools/`; `tools/gen_map` writing `docs/MAP.md`; skills for "port a
    mechanic" and "add a check"; the Godot 3 trap list grown. Done when a
    fresh session can find the rope sim from MAP.md alone.
-13. **Small CI.** Attribution check, lint, picks on a PR, everything weekly
+13. **Small CI.** Written (m1/foundations): `.github/workflows/ci.yml`; first real run on the M1 pull request. `pick_tests.py` waits until the suite outgrows 10 minutes. Attribution check, lint, picks on a PR, everything weekly
    and on a tag, following P1 `docs/ci-budget.md`. Done when a PR runs in
    under 10 runner-minutes.
 

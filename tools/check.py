@@ -3,7 +3,8 @@
     python tools/check.py            # all checks, nonzero exit on any failure
     python tools/check.py layers     # one check by name
 
-Checks: format, lint (incl. max-file-lines), layers, coords, emoji, scenes.
+Checks: format, lint (incl. max-file-lines), layers, coords, emoji, scenes,
+map (docs/MAP.md is current), process (no doc contradicts docs/PROCESS.md).
 Each check is a function returning a list of problems ("path:line: message"),
 so tests/tools/test_check.py can plant a violation and see it caught.
 """
@@ -179,6 +180,64 @@ def check_scenes(root: Path) -> list[str]:
     return problems
 
 
+def check_map(root: Path) -> list[str]:
+    r = subprocess.run(
+        [sys.executable, str(root / "tools" / "gen_map.py"), "--check"], capture_output=True, text=True
+    )
+    return [] if r.returncode == 0 else [r.stdout.strip() or "docs/MAP.md is stale"]
+
+
+# Process numbers live in docs/PROCESS.md only. Each pattern finds a number
+# another doc states; it must equal the value in PROCESS.md's table row.
+PROCESS_RULES = [
+    ("Open pull requests at once", re.compile(r"(\d+) (?:open )?pull requests (?:open )?at once", re.I)),
+    ("Pull requests per day", re.compile(r"(\d+) pull requests (?:a|per) day", re.I)),
+    ("File size cap", re.compile(r"(?:cap of|cap) (\d+) lines|(\d+)[- ]line (?:file )?cap", re.I)),
+    ("CI minutes per pull request", re.compile(r"(\d+) (?:CI |runner[- ])minutes (?:a|per) pull request", re.I)),
+    ("awaiting Santtu's acceptance", re.compile(r"WIP limit (?:of |is )?(?:about )?(\d+)", re.I)),
+]
+
+
+def process_values(root: Path) -> dict[str, str]:
+    out = {}
+    text = (root / "docs" / "PROCESS.md").read_text(encoding="utf-8")
+    for line in text.splitlines():
+        if line.startswith("|") and not line.startswith("|---"):
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if len(cells) == 2:
+                m = re.search(r"\d+", cells[1])
+                if m:
+                    out[cells[0]] = m.group(0)
+    return out
+
+
+def check_process(root: Path) -> list[str]:
+    problems = []
+    if not (root / "docs" / "PROCESS.md").exists():
+        return problems
+    values = process_values(root)
+    docs = [p for p in [root / "AGENTS.md", *sorted((root / "docs").rglob("*.md"))] if p.exists()]
+    for p in docs:
+        r = rel(root, p)
+        # PROCESS.md itself (its retro log names old numbers) and dated research notes are history
+        if r == "docs/PROCESS.md" or r.startswith("docs/research/") or r.startswith("docs/reference/"):
+            continue
+        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            for key, pattern in PROCESS_RULES:
+                want = next((v for k, v in values.items() if key.lower() in k.lower()), None)
+                for m in pattern.finditer(line):
+                    got = next(g for g in m.groups() if g)
+                    if want is not None and got != want:
+                        problems.append(f"{r}:{i}: says {got} for '{key}', docs/PROCESS.md says {want}")
+    lintrc = root / "gdlintrc"
+    cap = values.get("File size cap (lines of GDScript)")
+    if lintrc.exists() and cap:
+        m = re.search(r"max-file-lines:\s*(\d+)", lintrc.read_text(encoding="utf-8"))
+        if m and m.group(1) != cap:
+            problems.append(f"gdlintrc: max-file-lines {m.group(1)}, docs/PROCESS.md says {cap}")
+    return problems
+
+
 CHECKS = {
     "format": check_format,
     "lint": check_lint,
@@ -186,6 +245,8 @@ CHECKS = {
     "coords": check_coords,
     "emoji": check_emoji,
     "scenes": check_scenes,
+    "map": check_map,
+    "process": check_process,
 }
 
 

@@ -1,0 +1,105 @@
+name: CI
+
+# Small on purpose (docs/PROCESS.md; PoLR 1 docs/ci-budget.md):
+# - a ready pull request runs `attribution` and `tests` (the whole suite,
+#   a few minutes; a docs-only change skips the game). A draft runs nothing.
+# - a merge to main runs nothing again.
+# - a version tag, a weekly run when main moved, and a run by hand run
+#   everything.
+# Cost: about 5 runner-minutes a pull request. Test locally first
+# (bash tools/run_tests.sh); a push is for work believed done. Do not poll.
+# When the suite outgrows 10 minutes, a pull request runs picked tests
+# instead (tools/pick_tests.py, to be ported from PoLR 1).
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  schedule:
+    - cron: "41 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.head_ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Commits carry Santtu Nykänen's name only (AGENTS.md). A local hook does
+  # not travel with a clone, so the whole history is checked here.
+  attribution:
+    if: ${{ github.event_name != 'schedule' && !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: No co-author or tool attribution in any commit
+        run: |
+          pattern='^(co-authored-by|generated-by|assisted-by|made-with):|noreply@anthropic|cursoragent@'
+          if git log --format='%B' HEAD | grep -qiE "$pattern"; then
+            echo "Attribution trailers are not allowed in this repo:"
+            git log --format='%h %s' -i -E --grep="$pattern" HEAD
+            exit 1
+          fi
+
+  tests:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Does this change touch the game?
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE" ] && ! git diff --name-only "$BASE" HEAD | grep -qvE '\.md$|^\.github/(ISSUE_TEMPLATE|pull_request_template)'; then
+            echo "game=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "game=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python tools
+        run: pip install gdtoolkit==4.5.0 pillow
+
+      - name: Static checks (docs-only changes stop here)
+        if: ${{ steps.scope.outputs.game == 'no' }}
+        run: python tools/check.py emoji process map
+
+      # A GitHub release download can fail for minutes at a time (PoLR 1,
+      # 2026-11-08): keep the zip in the Actions cache and retry.
+      - name: Cache Godot
+        if: ${{ steps.scope.outputs.game == 'yes' }}
+        uses: actions/cache@v4
+        with:
+          path: godot.zip
+          key: godot-4.7-stable-linux-x86_64
+
+      - name: Download Godot
+        if: ${{ steps.scope.outputs.game == 'yes' }}
+        run: |
+          if [ ! -s godot.zip ]; then
+            curl -fsSL --retry 8 --retry-delay 15 --retry-all-errors -o godot.zip \
+              https://github.com/godotengine/godot/releases/download/4.7-stable/Godot_v4.7-stable_linux.x86_64.zip
+          fi
+          unzip -q godot.zip
+          chmod +x Godot_v4.7-stable_linux.x86_64
+
+      - name: Everything (checks, tool tests, GDScript tests, smoke runs)
+        if: ${{ steps.scope.outputs.game == 'yes' }}
+        run: |
+          ./Godot_v4.7-stable_linux.x86_64 --headless --path . --import > /dev/null 2>&1 || true
+          bash tools/run_tests.sh

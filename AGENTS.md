@@ -72,3 +72,25 @@ Godot 4.7 only: `await` not `yield`; `CharacterBody3D` not `KinematicBody`;
 `@export` and `@onready` annotations; `super()` not `.method()`; typed
 arrays `Array[T]`; `Callable` and `signal.connect(callable)`, not string
 connections. Add a trap to this list whenever you find one.
+
+## Strict-typing traps (warnings are errors here)
+
+Found while building M1; each one fails the parse:
+
+- `x as T` on a `Variant` is an unsafe cast. Assign to a typed variable
+  instead: `var d: Dictionary = v` after checking `typeof(v)`.
+- `float(v)`, `int(v)`, `bool(v)` on a `Variant` are unsafe arguments. Same
+  fix: `var f: float = v`.
+- A typed `Dictionary[K, V].get()` still returns `Variant`.
+- `a / b` on two ints warns (integer division). Say so:
+  `@warning_ignore("integer_division")`.
+- A local named like an inherited property (`basis`, `name`, `position` in a
+  `Node3D`) is shadowing.
+- An enum named like an engine class (`Button`) breaks parsing elsewhere.
+- Function arguments may not end in `_` (gdlint); use `p_name`.
+- Public `var`s come before private `_var`s (gdlint class order).
+- A script error inside `_init` of a `SceneTree` script means `quit()` never
+  runs and headless Godot hangs: use `_initialize()`, and always wrap
+  headless runs in `timeout`.
+- A new `class_name` is unknown to a headless run until the class cache is
+  rebuilt: `godot --headless --path . --import`.

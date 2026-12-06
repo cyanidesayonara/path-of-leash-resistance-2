@@ -19,6 +19,33 @@ class CheckTest(unittest.TestCase):
             p.write_text(text, encoding="utf-8")
         return d
 
+    PROCESS = (
+        "| Rule | Value |\n|---|---|\n"
+        "| Player-facing changes awaiting Santtu's acceptance | about 8 |\n"
+        "| Open pull requests at once | 2 |\n"
+        "| File size cap (lines of GDScript) | 600 |\n"
+    )
+
+    def test_process_catches_a_contradicting_doc(self):
+        root = self.tree({
+            "docs/PROCESS.md": self.PROCESS,
+            "docs/ROADMAP.md": "We keep a WIP limit of 4 and 3 open pull requests at once.\n",
+            "gdlintrc": "max-file-lines: 800\n",
+        })
+        problems = check.check_process(root)
+        self.assertTrue(any("says 4" in p for p in problems), problems)
+        self.assertTrue(any("says 3" in p for p in problems), problems)
+        self.assertTrue(any("gdlintrc" in p for p in problems), problems)
+
+    def test_process_passes_agreeing_docs_and_ignores_research(self):
+        root = self.tree({
+            "docs/PROCESS.md": self.PROCESS,
+            "docs/ROADMAP.md": "A WIP limit of about 8; a hard cap of 600 lines.\n",
+            "docs/research/old.md": "Back then the WIP limit was 5.\n",
+            "gdlintrc": "max-file-lines: 600\n",
+        })
+        self.assertEqual(check.check_process(root), [])
+
     def test_layers_catch_sim_using_a_view_class(self):
         root = self.tree({
             "view/painter.gd": "class_name Painter\nextends RefCounted\n",

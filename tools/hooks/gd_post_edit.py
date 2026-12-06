@@ -1,4 +1,5 @@
-"""Claude Code PostToolUse hook: format and lint every .gd an agent edits.
+"""Claude Code PostToolUse hook: format and lint every .gd an agent edits,
+and regenerate docs/MAP.md.
 
 Formats in place with gdformat, then lints; lint errors go back to the agent
 (exit 2), so a file over the size cap or a naming slip is fixed at once.
@@ -20,6 +21,8 @@ def main() -> int:
     if not path.endswith(".gd") or not Path(path).exists():
         return 0
     subprocess.run([sys.executable, "-m", "gdtoolkit.formatter", path], capture_output=True)
+    root = Path(__file__).resolve().parents[2]
+    subprocess.run([sys.executable, str(root / "tools" / "gen_map.py")], capture_output=True)
     lint = subprocess.run(
         [sys.executable, "-m", "gdtoolkit.linter", path], capture_output=True, text=True
     )
