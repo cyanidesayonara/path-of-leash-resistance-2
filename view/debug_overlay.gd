@@ -17,6 +17,7 @@ const LIFT := 0.03  # m above a surface, so a line never fights it
 const ROPE_FREE := Color("#ffffff")
 const ROPE_POLE := Color("#e5484d")
 const ROPE_BOX := Color("#f5a524")
+const ROPE_BAR := Color("#3ec1d3")
 const ROPE_GROUND := Color("#46a758")
 const CROSS := 0.04  # m, half the size of a rope point's cross
 
@@ -85,7 +86,12 @@ func draw_ropes(world: SimWorld) -> void:
 			var color := ROPE_FREE
 			var o := rope.touch[i]
 			if o >= 0:
-				color = ROPE_POLE if world.rope_obstacles.is_pole(o) else ROPE_BOX
+				if world.rope_obstacles.is_pole(o):
+					color = ROPE_POLE
+				elif world.rope_obstacles.is_bar(o):
+					color = ROPE_BAR
+				else:
+					color = ROPE_BOX
 			elif rope.grounded[i] == 1:
 				color = ROPE_GROUND
 			var p := rope.points[i]

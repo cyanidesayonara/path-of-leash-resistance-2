@@ -22,6 +22,7 @@ var rng_crowd: SimRng
 ## What bodies collide with; empty without a layout.
 var solids: Array[Solid] = []
 var rope_obstacles := RopeObstacles.new()
+var _bodies: Array[Vector4] = []
 
 
 ## Without a layout the dogs stand at the origin on an empty plane and there
@@ -57,9 +58,26 @@ func step(inputs: Array[InputFrame]) -> void:
 		dogs[i].collide(solids)
 	for h in humans:
 		h.step(SimClock.DT, solids)
+	_fill_bodies()
 	for i in ropes.size():
 		_step_rope(i)
 	tick += 1
+
+
+## Upright body cylinders Vector4(x, top_y, z, radius) for rope clearance:
+## dogs first (index matches pair i), then humans.
+func _fill_bodies() -> void:
+	_bodies.clear()
+	for d in dogs:
+		_bodies.append(
+			Vector4(d.position.x, d.position.y + DogSim.HEIGHT, d.position.z, RopeSim.DOG_BODY_RADIUS)
+		)
+	for h in humans:
+		_bodies.append(
+			Vector4(
+				h.position.x, h.position.y + HumanSim.HEIGHT, h.position.z, RopeSim.HUMAN_BODY_RADIUS
+			)
+		)
 
 
 ## The rope follows both ends, then holds them within its stretch cap.
@@ -67,7 +85,7 @@ func _step_rope(i: int) -> void:
 	var dog := dogs[i]
 	var human := humans[i]
 	var rope := ropes[i]
-	rope.step(dog.collar(), human.hand(), rope_obstacles)
+	rope.step(dog.collar(), human.hand(), rope_obstacles, _bodies, i)
 	var fix := rope.cap(DOG_MASS, HUMAN_MASS)
 	if fix[0] == Vector3.ZERO and fix[1] == Vector3.ZERO:
 		return

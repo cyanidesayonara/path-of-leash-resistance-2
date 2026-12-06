@@ -1,0 +1,25 @@
+{
+  "notes": "Horizontal bars and body clearance (docs/specs/rope.md, Bars and bodies): leash under the plaza handrail, pulled taut beneath it, and wrapping cleanly around the human's torso when the dog runs behind them.",
+  "steps": [
+    {"do": "teleport", "player": 0, "at": [36, 0.15, 12.6], "human": [36, 0.15, 9.4], "human_stop": true},
+    {"do": "hold", "move": [0, 0], "ticks": 240},
+    {"do": "camera", "at": [36, 0.7, 11.0], "offset": [2.4, 0.9, 2.8]},
+    {"do": "shot", "name": "01_under_rail", "note": "dog and human across the plaza handrail: slack leash passes cleanly underneath"},
+    {"do": "overlay", "on": true},
+    {"do": "shot", "name": "02_under_rail_points", "note": "overlay on: rope points stay below the handrail"},
+    {"do": "state", "name": "under_rail"},
+    {"do": "hold", "move": [0, 1], "ticks": 180},
+    {"do": "shot", "name": "03_taut_rail_points", "note": "dog pulls south: leash stays under the bar without tunneling"},
+    {"do": "state", "name": "taut_rail"},
+    {"do": "overlay", "on": false},
+    {"do": "budget", "name": "rope_bars", "frames": 120},
+    {"do": "teleport", "player": 0, "at": [25.5, 0.15, 9.3], "human": [28.0, 0.15, 9.5], "human_stop": true},
+    {"do": "hold", "move": [-1, 0], "ticks": 180},
+    {"do": "camera", "at": [27.0, 0.9, 9.4], "offset": [-0.6, 2.0, -2.6]},
+    {"do": "shot", "name": "04_body_clear", "note": "dog behind the human pulling taut: leash clears the human's torso"},
+    {"do": "overlay", "on": true},
+    {"do": "shot", "name": "05_body_clear_points", "note": "overlay on: rope points curve around the human body without entering it"},
+    {"do": "state", "name": "body_clear"},
+    {"do": "quit"}
+  ]
+}

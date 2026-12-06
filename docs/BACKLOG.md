@@ -111,10 +111,12 @@ looks like; "Feel" lines are for Santtu.
     bench), the collar end, the sim's sag replacing the drawn one (the PR 3
     playtest's clumsy slack), rope points in the debug overlay, drive
     `rope_height`.
-15b. Horizontal bars (the handrail): lying capsules, the wrap in the plane
-    across the bar, side memory by the sign of the offset in that plane.
-    Also a check that the rope never passes through the pair's own bodies
-    (it climbs to the hand behind the human now).
+15b. **Horizontal bars and body clearance.** Done (m2/rope-bars), spec
+    `docs/specs/rope.md`, Bars and bodies. Handrails as lying capsules with
+    side memory in the cross-section plane `(lz, dy)`, slip-only clearance
+    around dog and human bodies, cyan bar points in the debug overlay,
+    drive `rope_bars`, plus audit fixes (pole top-drop side memory, per-iter
+    `_on_top` reset, yawed-box and thin-pole unit tests, allocation cleanup).
 16. Tug of war and the eased yank; the leash conversation. PR 3 playtest:
     planting does nothing against the rope yet; plant grip lands here. Carries PoLR 1's
     guard against the "magnetic owner": a human stuck behind a coil is

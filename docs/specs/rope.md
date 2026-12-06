@@ -1,9 +1,9 @@
-# Spec: the rope (backlog 14, 15)
+# Spec: the rope (backlog 14, 15, 15b)
 
-Status: draft 2, 2026-12-06. Draft 1 was the rope on the ground plane
-(14); draft 2 gives it height: gravity, the ground and kerbs, the tops of
-things (15, Height below). Horizontal bars are 15b, tension and the yank
-16, the whirl 17. Sources: the
+Status: draft 3, 2026-12-06. Draft 1 was the rope on the ground plane
+(14); draft 2 gave it height: gravity, the ground and kerbs, the tops of
+things (15, Height below); draft 3 adds horizontal bars and body clearance
+(15b, Bars and bodies below). Tension and the yank are 16, the whirl 17. Sources: the
 walk's `leash.ts` and `ropeTube.ts` (`../portfolio-site/src/scripts/walk/`),
 itself PoLR 1's `entities/leash.gd` in metres; the port audit and the rope
 research in `docs/research/`.
@@ -134,6 +134,51 @@ on XZ inside their height).
 - **Debug overlay** (`--overlay=1`): every rope point as a small cross,
   white when free, red on a pole, orange on a box, green on the ground.
 
+## Bars and bodies (backlog 15b)
+
+Horizontal bars (such as handrails) and the characters' own bodies keep the
+rope honest in 3D without inventing a second solver.
+
+- **Horizontal bars** (`shape: bar`, `rope != none`). Stored in
+  `RopeObstacles` as lying capsules along local x, centered at `center`
+  with half-length `half.x` and radius `radius()` (0.04 m for a handrail).
+  - **Point push-out.** Transform each interior point into the bar's local
+    frame `(lx, dy, lz)`. Clamp `lx` to `[-half.x, half.x]`; if the point
+    lies within `radius + 0.035 m` of that closest centerline point, push
+    it radially outward to `radius + 0.035 m`, record the contact, and mark
+    any upward push as lifted so resting on top of a bar keeps no upward
+    velocity.
+  - **Segment side memory.** A handrail is 0.08 m across while segments are
+    0.22 m long, so segments use side memory in the 2D cross-section plane
+    `(lz, dy)` perpendicular to the bar. Skip segments whose crossing lies
+    past the bar's ends (`|lx| > half.x + radius + 0.035 m`). Trust last
+    step's side only when last step's segment also lay alongside the bar
+    within its length. Lock turns off in free slip and above 1.35 stretch.
+    Push is capped by the same `3 |delta| + 0.05` rule as poles, and any
+    upward push marks the point lifted.
+  - **Grip.** Read from the registry (`handrail` is `slip`, so the leash
+    slides freely along a handrail; a `snag` or `wrap` bar grips by
+    distance on XZ).
+  - **Free chord mode.** A bar near the dog-hand line (within 0.8 m in XZ
+    and overlapping `[min(d.y, h.y) - 0.5, max(d.y, h.y) + 0.5]` in y)
+    turns off free chord mode so the rope has its full reel to pass over or
+    under the bar.
+- **Body clearance.** The rope never passes through the dog's or human's
+  body (or another pair's bodies in co-op). `SimWorld` passes active bodies
+  into `RopeSim.step()` as upright cylinders `(x, top_y, z, radius)`:
+  - **Human:** centered at `human.position`, radius `0.28 m` (matching
+    `CapsuleView.HUMAN_RADIUS`, so `0.28 + 0.035 = 0.315 m` stays inside
+    `HumanSim.hand()` at 0.32 m), height `HumanSim.HEIGHT` (1.75 m).
+  - **Dog:** centered at `dog.position`, radius `0.22 m` (matching
+    `CapsuleView.DOG_RADIUS`), height `DogSim.HEIGHT` (0.55 m). Point 1
+    (immediately adjacent to the dog's collar at her center) is exempt from
+    her own body so the leash leaves the collar cleanly without jitter;
+    points 2..N-2 clear her body (sideways or over her back).
+  - **Slip-only, non-contact.** Like the ground, bodies never count in
+    `contacts`, never trigger `nearest_pole`, and never grip or lock coils,
+    so the leash slides smoothly around a waist or legs.
+- **Debug overlay** (`--overlay=1`): bar contacts draw cyan.
+
 ## Obstacles: what the rope touches
 
 Read from each solid's registry record (ARCHITECTURE.md rule 1), built once
@@ -141,13 +186,12 @@ per layout into a flat list the rope loops over:
 
 | `rope` | shapes | the rope |
 |---|---|---|
-| `wrap` | pole | circle push-out, side memory, pole grip |
-| `snag` | box | rectangle push-out, snag grip |
-| `slip` | box | rectangle push-out, no grip |
+| `wrap` | pole, bar | circle/capsule push-out, side memory, pole grip |
+| `snag` | box, bar | rectangle/capsule push-out, snag grip |
+| `slip` | box, bar | rectangle/capsule push-out, no grip (bars keep side memory) |
 | `none` | any | passes through |
 
-Bars (the handrail) are left to backlog 15b: lying capsules, wrapped in
-the plane across the bar. A box's push-out uses the solid's yawed footprint
+A box's push-out uses the solid's yawed footprint
 (`Collide`'s local frame) plus the 0.035 m clearance. Each step the list is
 cut to the obstacles within the rope's bounding box plus 1 m (the
 broadphase the research measured at a fifth of the cost).
@@ -228,18 +272,40 @@ Height (15):
 - **The street:** two pairs walking the test street for 20 s: no point
   below its floor; the cost test holds.
 
+Bars and bodies (15b):
+
+- **Draped over a bar:** a slack rope dropped across a horizontal bar rests
+  on top of it at `bar_top + clearance`, touches it, and comes to rest.
+- **Passes under a bar:** a rope between low ends below a handrail stays
+  under the bar and never jumps over it.
+- **No tunneling across a bar:** a rope pulled upward or downward rapidly
+  across a handrail stays on the side it started (side memory in `(lz, dy)`).
+- **Slips off a bar's end:** pulling a rope sideways past a handrail's end
+  frees it cleanly.
+- **Clears the human's body:** with the dog behind the human and pulling
+  taut, no interior rope point enters the human's torso cylinder (`0.28 m`),
+  and the body does not count as a contact.
+- **Clears the dog's body:** interior points `2..N-2` stay outside the dog's
+  body cylinder (`0.22 m`, below `DogSim.HEIGHT`).
+- **Yawed box and thin pole (audit):** a rope pulled against a 45-degree
+  yawed box stays outside its rotated footprint; a rope sprinting past a
+  0.04 m pole stays on its starting side via side memory; dropping a rope
+  from above a bollard settles on its top instead of snapping sideways.
+
 ## Proof
 
 A drive, `tools/drives/rope_wrap.json`: the dog winds round a lamppost and
 back, shots from a fixed camera at the start, one turn, and unwound; a
 budget sample with the rope wound. Height adds `tools/drives/rope_height.json`:
 side-on shots of the sag between dog and human, the rope over a kerb, over
-a bollard and across a bench. The proof comment shows the before (no
-rope) and after.
+a bollard and across a bench. Bars and bodies adds `tools/drives/rope_bars.json`:
+shots of the rope passing under and pulled taut beneath the plaza handrail, and
+wrapping cleanly around the human's body when the dog runs behind them. The
+proof comment shows the before and after.
 
 ## Out of scope here
 
-Horizontal bars (15b); the rope catching on a kerb's edge (it steps up
-and down with the floor); tension forces, plant
-grip, pulley, shield, the yank (16); the whirl and fling (17); the camera
-reacting to winding (18); the outline and the final rope material (20).
+The rope catching on a kerb's edge (it steps up and down with the floor);
+tension forces, plant grip, pulley, shield, the yank (16); the whirl and
+fling (17); the camera reacting to winding (18); the outline and the final
+rope material (20).

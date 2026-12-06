@@ -51,6 +51,9 @@ const NEAR_DROP := 0.5  # m
 ## The stretch cap moves bodies on the ground plane; a steep end needs a
 ## longer move to take out its overshoot, up to this many times longer.
 const CAP_STEEP_MAX := 4.0
+## Body cylinder radii for rope clearance (matching CapsuleView, 15b).
+const HUMAN_BODY_RADIUS := 0.28  # m
+const DOG_BODY_RADIUS := 0.22  # m
 
 var points := PackedVector3Array()
 ## Each point's position a step ago (its velocity).
@@ -95,9 +98,15 @@ var _floor := PackedFloat64Array()
 var _lifted := PackedByteArray()
 var _on_top := PackedByteArray()
 var _box_ids := PackedInt32Array()
-## Near boxes' centres and bounding half sizes, for a cheap early out.
 var _box_c := PackedVector2Array()
 var _box_e := PackedVector2Array()
+var _bar_ids := PackedInt32Array()
+## Near character bodies this step, flattened for scalar inner-loop checks.
+var _body_x := PackedFloat64Array()
+var _body_top := PackedFloat64Array()
+var _body_z := PackedFloat64Array()
+var _body_r := PackedFloat64Array()
+var _body_own := -1
 
 
 ## A straight rope from the dog to the hand (start, re-clip).
@@ -111,30 +120,48 @@ func reset(dog: Vector3, hand: Vector3) -> void:
 	touch.fill(-1)
 	grounded.resize(N)
 	grounded.fill(0)
+	_lifted.resize(N)
+	_on_top.resize(N)
+	_floor.resize(N)
 	_obs = null
 	_measure()
 
 
 ## dog is her collar (DogSim.collar()), hand the human's (HumanSim.hand()).
-func step(dog: Vector3, hand: Vector3, obstacles: RopeObstacles) -> void:
+## bodies are optional upright cylinders Vector4(x, top_y, z, radius); point 1
+## skips own_dog so the leash leaves her collar cleanly.
+func step(
+	dog: Vector3,
+	hand: Vector3,
+	obstacles: RopeObstacles,
+	bodies: Array[Vector4] = [],
+	own_dog := -1
+) -> void:
 	_obs = obstacles
 	var d := dog
 	var h := hand
 	var lo := _lo(d, h)
 	var hi := _hi(d, h)
-	_near = obstacles.near(lo, hi, BROADPHASE_PAD)
-	_ground = obstacles.near_ground(lo, hi, BROADPHASE_PAD)
+	obstacles.near_into(lo, hi, BROADPHASE_PAD, _near)
+	obstacles.near_ground_into(lo, hi, BROADPHASE_PAD, _ground)
 	_split_near()
+	_body_own = RopeObstacles.filter_bodies(
+		bodies, own_dog, lo, hi, BROADPHASE_PAD, CLEARANCE, _body_x, _body_top, _body_z, _body_r
+	)
 	var chord := d.distance_to(h)
 	var free := not whirl and contacts == 0 and free_slip <= 0.0 and not _near_line(d, h)
 	var seg := (minf(rest, chord * FREE_SLACK) if free else rest) / (N - 1)
 	if free_slip > 0.0:
 		free_slip -= SimClock.DT
-	_last = points.duplicate()
+	if _last.size() != N:
+		_last.resize(N)
+		_lifted.resize(N)
+		_on_top.resize(N)
+		_floor.resize(N)
+	for i in N:
+		_last[i] = points[i]
 	var fall := GRAVITY * SimClock.DT * SimClock.DT
-	_lifted.resize(N)
 	_lifted.fill(0)
-	_on_top.resize(N)
 	_on_top.fill(0)
 	for i in range(1, N - 1):
 		var p := points[i]
@@ -151,6 +178,10 @@ func step(dog: Vector3, hand: Vector3, obstacles: RopeObstacles) -> void:
 		if it == 0:
 			_bend(seg)
 		_distance(seg)
+		if _body_x.size() > 0 and (it == 4 or it == 8 or it == ITERATIONS - 1):
+			RopeObstacles.push_bodies(
+				points, _lifted, _body_x, _body_top, _body_z, _body_r, _body_own
+			)
 		_push_points()
 		_push_segments()
 	_measure_length()
@@ -221,12 +252,15 @@ func _split_near() -> void:
 	_box_ids.clear()
 	_box_c.clear()
 	_box_e.clear()
+	_bar_ids.clear()
 	for o in _near:
 		if _obs.is_pole(o):
 			_pole_ids.append(o)
 			_pole_c.append(_obs.center[o])
 			_pole_r.append(_obs.radius[o] + CLEARANCE)
 			_pole_top.append(_obs.top[o] + CLEARANCE)
+		elif _obs.is_bar(o):
+			_bar_ids.append(o)
 		else:
 			_box_ids.append(o)
 			_box_top.append(_obs.top[o] + CLEARANCE)
@@ -239,8 +273,11 @@ func _near_line(d: Vector3, h: Vector3) -> bool:
 	var a := Vector2(d.x, d.z)
 	var b := Vector2(h.x, h.z)
 	var low := minf(d.y, h.y) - NEAR_DROP
+	var high := maxf(d.y, h.y) + NEAR_DROP
 	for o in _near:
 		if _obs.top[o] < low:
+			continue
+		if _obs.is_bar(o) and _obs.bottom[o] > high:
 			continue
 		if _obs.segment_distance(o, a, b) < POLE_CLEARANCE:
 			return true
@@ -259,6 +296,9 @@ func _near_obstacle(p: Vector3, pad: float) -> bool:
 		if absf(rel.x) >= e.x + pad or absf(rel.y) >= e.y + pad:
 			continue
 		if _obs.distance(_box_ids[k], q) < pad:
+			return true
+	for k in _bar_ids.size():
+		if _obs.distance(_bar_ids[k], q) < pad:
 			return true
 	return false
 
@@ -312,39 +352,49 @@ func _find_floors() -> void:
 		_floor[i] = _obs.floor_at(_ground, Vector2(p.x, p.z)) + CLEARANCE
 
 
-## Each interior point out of the poles and boxes it is below the top of,
-## the shorter way (sideways, or up onto the top), then onto its floor.
+## Each interior point out of poles, boxes and bars, then onto its floor.
 func _push_points() -> void:
 	var np := _pole_ids.size()
+	var nb := _box_ids.size()
+	var nr := _bar_ids.size()
 	for i in range(1, N - 1):
 		var p := points[i]
-		var q := Vector2(p.x, p.z)
+		var qx := p.x
+		var qz := p.z
 		var y := p.y
 		var hit := -1
+		_on_top[i] = 0
 		for k in np:
 			var top := _pole_top[k]
 			if y >= top:
 				continue
-			var d := q - _pole_c[k]
+			var c := _pole_c[k]
+			var dx := qx - c.x
+			var dz := qz - c.y
 			var want := _pole_r[k]
-			var d2 := d.length_squared()
+			var d2 := dx * dx + dz * dz
 			if d2 < want * want:
 				var span := sqrt(d2)
 				if top - y < want - span:
 					y = top
 					_on_top[i] = 1
 					_lifted[i] = 1
+				elif span > 1e-5:
+					var sc := want / span
+					qx = c.x + dx * sc
+					qz = c.y + dz * sc
 				else:
-					q = _pole_c[k] + (d / span if span > 1e-5 else Vector2.RIGHT) * want
+					qx = c.x + want
 				hit = _pole_ids[k]
-		for k in _box_ids.size():
+		for k in nb:
 			var top := _box_top[k]
 			if y >= top or y <= _box_bottom[k]:
 				continue
-			var rel := q - _box_c[k]
-			var e := _box_e[k]
-			if absf(rel.x) >= e.x + CLEARANCE or absf(rel.y) >= e.y + CLEARANCE:
+			var bc := _box_c[k]
+			var be := _box_e[k]
+			if absf(qx - bc.x) >= be.x + CLEARANCE or absf(qz - bc.y) >= be.y + CLEARANCE:
 				continue
+			var q := Vector2(qx, qz)
 			var fixed := _obs.push_out(_box_ids[k], q, CLEARANCE)
 			if fixed != q:
 				if top - y < fixed.distance_to(q):
@@ -352,8 +402,19 @@ func _push_points() -> void:
 					_on_top[i] = 1
 					_lifted[i] = 1
 				else:
-					q = fixed
+					qx = fixed.x
+					qz = fixed.y
 				hit = _box_ids[k]
+		for k in nr:
+			var cur := Vector3(qx, y, qz)
+			var out := _obs.push_bar_point(_bar_ids[k], cur, CLEARANCE)
+			if out != cur:
+				if out.y > y:
+					_lifted[i] = 1
+				qx = out.x
+				y = out.y
+				qz = out.z
+				hit = _bar_ids[k]
 		grounded[i] = 0
 		if y <= _floor[i]:
 			y = _floor[i]
@@ -362,69 +423,26 @@ func _push_points() -> void:
 		if hit >= 0:
 			touch[i] = hit
 		if hit >= 0 or y != p.y:
-			points[i] = Vector3(q.x, y, q.y)
+			points[i] = Vector3(qx, y, qz)
 
 
-## Vertices are 0.22 m apart and a bollard 0.2 m across, so a fast pull can
-## carry a whole segment across a pole in one step. Push each segment back
-## to the side of the pole it was on last step.
+## Push segments back to the side of a pole or bar they were on last step.
 func _push_segments() -> void:
 	var np := _pole_ids.size()
-	if np == 0:
+	var nr := _bar_ids.size()
+	if np == 0 and nr == 0:
 		return
 	var lock := not whirl and free_slip <= 0.0 and stretch <= SIDE_LOCK_STRETCH
-	for i in N - 1:
-		var a := points[i]
-		var b := points[i + 1]
-		var e := Vector2(b.x - a.x, b.z - a.z)
-		var span := e.length()
-		if span < 1e-5:
-			continue
-		var n := Vector2(-e.y, e.x) / span
-		var la := _last[i]
-		var pe := Vector2(_last[i + 1].x - la.x, _last[i + 1].z - la.z)
-		var plen2 := pe.length_squared()
-		for k in np:
-			var c := _pole_c[k]
-			var min_d := _pole_r[k]
-			var rel := Vector2(c.x - a.x, c.y - a.z)
-			var t := rel.dot(e) / (span * span)
-			if t <= 0.0 or t >= 1.0:
-				continue  # the point pass handles the ends
-			if lerpf(a.y, b.y, t) >= _pole_top[k]:
-				continue  # crossing above its top
-			var s := rel.dot(n)
-			if absf(s) > min_d + span:
-				continue
-			var side := signf(s) if s != 0.0 else 1.0
-			if lock and plen2 > 1e-10:
-				var prel := Vector2(c.x - la.x, c.y - la.z)
-				var pt := prel.dot(pe) / plen2
-				var ps := pe.cross(prel) / sqrt(plen2)
-				# Trust last step's side only if the pole was alongside that segment too.
-				if pt > -0.25 and pt < 1.25 and absf(ps) > 1e-4:
-					side = signf(ps)
-			if s * side >= min_d:
-				continue
-			var delta := s - side * min_d
-			var wa := 0.0 if i == 0 else 1.0 - t
-			var wb := 0.0 if i + 1 == N - 1 else t
-			var den := wa * (1.0 - t) + wb * t
-			if den < 0.05:
-				continue  # both ends pinned, or nearly
-			# Capped, so a segment pinned at one end never flings its free end.
-			var push := (
-				signf(delta) * minf(absf(delta / den), PUSH_CAP_K * absf(delta) + PUSH_CAP_ADD)
-			)
-			var move := Vector3(n.x, 0.0, n.y) * push
-			if wa > 0.0:
-				a += move * wa
-				points[i] = a
-				touch[i] = _pole_ids[k]
-			if wb > 0.0:
-				b += move * wb
-				points[i + 1] = b
-				touch[i + 1] = _pole_ids[k]
+	if np > 0:
+		_obs.push_pole_segments(
+			points, _last, touch, _pole_ids, _pole_c, _pole_r, _pole_top,
+			lock, PUSH_CAP_K, PUSH_CAP_ADD
+		)
+	if nr > 0:
+		_obs.push_bar_segments(
+			points, _last, touch, _lifted, grounded, _floor, _bar_ids,
+			CLEARANCE, lock, PUSH_CAP_K, PUSH_CAP_ADD
+		)
 
 
 ## A point touching an obstacle keeps only part of its move this step: round
@@ -457,7 +475,7 @@ func _stick_slip() -> void:
 			)
 		if slip < 1.0:
 			var q := prev[i]
-			if g == RopeObstacles.Grip.POLE and _on_top[i] == 0:
+			if g == RopeObstacles.Grip.POLE and _obs.is_pole(o) and _on_top[i] == 0:
 				var c := _obs.center[o]
 				var a0 := atan2(q.z - c.y, q.x - c.x)
 				var a1 := atan2(p.z - c.y, p.x - c.x)
@@ -499,14 +517,18 @@ func _measure() -> void:
 		if o < 0:
 			continue
 		var coil: float = seen.get(o, 0.0)
-		var q := points[i + 1]
-		var c := _obs.center[o]
-		var q_near := (
-			i + 1 < N - 1 and Vector2(q.x - c.x, q.z - c.y).length() < _obs.reach[o] + COIL_NEAR
-		)
-		if touch[i + 1] == o or q_near:
-			var p := points[i]
-			coil += wrapf(atan2(q.z - c.y, q.x - c.x) - atan2(p.z - c.y, p.x - c.x), -PI, PI)
+		if not _obs.is_bar(o):
+			var q := points[i + 1]
+			var c := _obs.center[o]
+			var q_near := (
+				i + 1 < N - 1
+				and Vector2(q.x - c.x, q.z - c.y).length() < _obs.reach[o] + COIL_NEAR
+			)
+			if touch[i + 1] == o or q_near:
+				var p := points[i]
+				coil += wrapf(
+					atan2(q.z - c.y, q.x - c.x) - atan2(p.z - c.y, p.x - c.x), -PI, PI
+				)
 		seen[o] = coil
 	contacts = seen.size()
 	var sw := 0.0
