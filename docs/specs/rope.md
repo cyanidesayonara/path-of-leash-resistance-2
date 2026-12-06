@@ -25,8 +25,10 @@ research in `docs/research/`.
    human (masses 1 and 4).
 6. **Deterministic and cheap.** Part of the sim: fixed step, in the state
    hash, replayable. Two ropes cost about 0.5 ms a step on the high target
-   (measured 0.48-0.56 ms when built); the test prints the number and only
-   fails past 2 ms, so a slow CI runner does not go red on noise.
+   (0.48-0.56 ms on the ground plane; 0.54-0.69 ms with height, on a busy
+   machine); the test prints the number and only fails past 2 ms, so a
+   slow CI runner does not go red on noise. A C++ port is the route if
+   more ropes or a tighter budget need it.
 
 ## The model (ported from the walk, constants unchanged)
 
@@ -103,20 +105,31 @@ on XZ inside their height).
   horizontal velocity a step (friction), so a slack rope lies still on the
   pavement. The ground is not a rope obstacle: it never counts as a
   contact, never grips by stick-slip and never makes a winding.
+- **Lifts keep no speed.** A point lifted this step, onto its floor or a
+  top, keeps none of the lift as upward velocity (found in review: a slack
+  rope dragged over a kerb took the 0.15 m step as 18 m/s and flew).
+- **Slack buckles.** A compressed segment pushes its points apart on the
+  ground plane only, so spare length lies down or wiggles sideways instead
+  of standing up in humps against gravity.
 - **The tops of things.** A pole or box only acts on a point below its top
   plus the clearance; a rope above a bollard passes over it. A point
   inside one is moved out the shorter way: sideways (as on the ground
   plane) or up onto its top. A point resting on a top touches that
-  obstacle (it counts as a contact and grips as that obstacle grips), so a
-  leash dropped across a bench snags on it. Side memory skips a pole where
-  the segment crosses it above its top.
+  obstacle (it counts as a contact and grips as that obstacle grips, by
+  distance on the ground plane, even on a pole), so a leash dropped across
+  a bench snags on it. Stick-slip never changes a point's height. Side
+  memory skips a pole where the segment crosses it above its top. An
+  obstacle whose top is more than 0.5 m below the lower end does not count
+  as near the dog-hand line, so a rope high over a bollard keeps its sag.
 - **Slack.** Free chord mode rests segments at `min(rest, chord * 1.04) /
   23`, the chord now measured in 3D: just enough spare length that the
   rope sags between collar and hand, as the drawn sag of draft 1 did, but
   simulated. Near an obstacle the rope gets its whole reel, and the spare
   length lies on the pavement instead of in an S in the air.
-- **The stretch cap** moves the dog and the human on the ground plane only
-  (the end tangents flattened); bodies stand on their own floors.
+- **The stretch cap** moves the dog and the human on the ground plane only;
+  bodies stand on their own floors. The move is along the flattened end
+  tangent, lengthened by `1 / |tangent.xz|^2` (at most 4 times) so a steep
+  end still takes out its share of the overshoot.
 - **Measures** stay on XZ (winding, coils); `length` and `stretch` are 3D.
 - **Debug overlay** (`--overlay=1`): every rope point as a small cross,
   white when free, red on a pole, orange on a box, green on the ground.
@@ -200,8 +213,15 @@ Height (15):
   rests at the floor plus the clearance, none below.
 - **Kerb:** a rope from the road over a sidewalk: points over the sidewalk
   sit at its top plus the clearance, points over the road at the road's.
-- **Over a bollard:** a taut rope above a bollard's top crosses it without
-  touching; the same rope low down bends round it.
+- **Dragged over a kerb:** a slack rope pulled sideways over it at walking
+  speed never rises more than 0.15 m above the floor (within a segment of
+  the edge) and lies back down within a second.
+- **Over a bollard:** a slack rope sagging over a bollard, above its top,
+  crosses it without touching; the same rope at collar height bends round
+  it.
+- **On a thin pole's top:** a rope draped over a bollard stays on its top.
+- **A steep cap:** with the end 30 degrees up, the cap's ground-plane move
+  takes out the dog's share of the overshoot along the rope.
 - **Across a bench:** a slack rope dropped across a bench lies on its top
   and touches it.
 - **State:** the points' heights are in the state.

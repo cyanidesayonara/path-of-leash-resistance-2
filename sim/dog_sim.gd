@@ -32,13 +32,13 @@ func step(intent: InputFrame, dt: float) -> void:
 		facing = velocity.normalized()
 
 
-## Pushes the body out of blocking solids, stands it on the floor, and drops
-## the part of its velocity that ran into a wall.
 ## Where the leash clips on: above her centre (docs/specs/rope.md, Height).
 func collar() -> Vector3:
 	return position + Vector3(0.0, COLLAR_HEIGHT, 0.0)
 
 
+## Pushes the body out of blocking solids, stands it on the floor, and drops
+## the part of its velocity that ran into a wall.
 func collide(solids: Array[Solid]) -> void:
 	var fixed := Collide.push_out(solids, position, RADIUS, HEIGHT)
 	var push := fixed - position

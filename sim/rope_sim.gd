@@ -45,6 +45,12 @@ const DAMPING_Y := 0.98
 const FREE_SLACK := 1.04
 ## Horizontal velocity a point resting on the floor loses per step.
 const GROUND_FRICTION := 0.3
+## An obstacle whose top is this far below the rope's lower end is not near
+## its line: free chord mode keeps the sag over it.
+const NEAR_DROP := 0.5  # m
+## The stretch cap moves bodies on the ground plane; a steep end needs a
+## longer move to take out its overshoot, up to this many times longer.
+const CAP_STEEP_MAX := 4.0
 
 var points := PackedVector3Array()
 ## Each point's position a step ago (its velocity).
@@ -84,6 +90,10 @@ var _box_bottom := PackedFloat64Array()
 var _ground := PackedInt32Array()
 ## Each point's floor plus the clearance, looked up once a step.
 var _floor := PackedFloat64Array()
+## This step only: 1 where a point was lifted, onto its floor or a top, so it
+## never keeps the lift as upward speed; 1 where it rests on a top.
+var _lifted := PackedByteArray()
+var _on_top := PackedByteArray()
 var _box_ids := PackedInt32Array()
 ## Near boxes' centres and bounding half sizes, for a cheap early out.
 var _box_c := PackedVector2Array()
@@ -122,6 +132,10 @@ func step(dog: Vector3, hand: Vector3, obstacles: RopeObstacles) -> void:
 		free_slip -= SimClock.DT
 	_last = points.duplicate()
 	var fall := GRAVITY * SimClock.DT * SimClock.DT
+	_lifted.resize(N)
+	_lifted.fill(0)
+	_on_top.resize(N)
+	_on_top.fill(0)
 	for i in range(1, N - 1):
 		var p := points[i]
 		var v := p - prev[i]
@@ -171,7 +185,15 @@ func cap(dog_mass: float, human_mass: float) -> Array[Vector3]:
 	var inv_d := 1.0 / dog_mass
 	var inv_h := 1.0 / human_mass
 	var share := inv_d / (inv_d + inv_h)
-	return [e[0] * over * share, e[1] * over * (1.0 - share)]
+	return [_cap_move(e[0], over * share), _cap_move(e[1], over * (1.0 - share))]
+
+
+## A move on the ground plane along the end tangent t that shortens the rope
+## by about `by`: the flat part scaled by 1 / |t.xz|^2, at most CAP_STEEP_MAX.
+static func _cap_move(t: Vector3, by: float) -> Vector3:
+	var flat := Vector3(t.x, 0.0, t.z)
+	var h2 := maxf(flat.length_squared(), 1.0 / CAP_STEEP_MAX)
+	return flat * (by / h2)
 
 
 func write_state(out: StreamPeerBuffer) -> void:
@@ -216,7 +238,10 @@ func _split_near() -> void:
 func _near_line(d: Vector3, h: Vector3) -> bool:
 	var a := Vector2(d.x, d.z)
 	var b := Vector2(h.x, h.z)
+	var low := minf(d.y, h.y) - NEAR_DROP
 	for o in _near:
+		if _obs.top[o] < low:
+			continue
 		if _obs.segment_distance(o, a, b) < POLE_CLEARANCE:
 			return true
 	return false
@@ -271,6 +296,8 @@ func _distance(seg: float) -> void:
 		if ws == 0.0:
 			continue
 		var corr := dv * (diff / dist * (K_STRETCHED if diff > 0.0 else K_COMPRESSED))
+		if diff < 0.0:
+			corr.y = 0.0  # slack buckles; it never holds itself up against gravity
 		points[i] = a + corr * (wa / ws)
 		points[i + 1] = b - corr * (wb / ws)
 
@@ -305,6 +332,8 @@ func _push_points() -> void:
 				var span := sqrt(d2)
 				if top - y < want - span:
 					y = top
+					_on_top[i] = 1
+					_lifted[i] = 1
 				else:
 					q = _pole_c[k] + (d / span if span > 1e-5 else Vector2.RIGHT) * want
 				hit = _pole_ids[k]
@@ -320,12 +349,16 @@ func _push_points() -> void:
 			if fixed != q:
 				if top - y < fixed.distance_to(q):
 					y = top
+					_on_top[i] = 1
+					_lifted[i] = 1
 				else:
 					q = fixed
 				hit = _box_ids[k]
+		grounded[i] = 0
 		if y <= _floor[i]:
 			y = _floor[i]
 			grounded[i] = 1
+			_lifted[i] = 1
 		if hit >= 0:
 			touch[i] = hit
 		if hit >= 0 or y != p.y:
@@ -395,8 +428,10 @@ func _push_segments() -> void:
 
 
 ## A point touching an obstacle keeps only part of its move this step: round
-## a pole by angle, along a box by distance. Touching points lose half their
-## velocity; a taut rope touching nothing loses a little of its swing.
+## a pole by angle, along a box or over a top by distance, on the ground
+## plane (its height is where the pushes put it). Touching points lose half
+## their velocity; a taut rope touching nothing loses a little of its swing.
+## A lifted point keeps none of the lift as upward speed.
 func _stick_slip() -> void:
 	var all_free := whirl or free_slip > 0.0
 	var p_slip := pole_slip(stretch)
@@ -408,6 +443,8 @@ func _stick_slip() -> void:
 			var v := (p - prev[i]) * (1.0 - TAUT_DAMP * taut)
 			if grounded[i] == 1:
 				v = Vector3(v.x * (1.0 - GROUND_FRICTION), v.y, v.z * (1.0 - GROUND_FRICTION))
+			if _lifted[i] == 1:
+				v.y = minf(v.y, 0.0)
 			prev[i] = p - v
 			continue
 		var g := _obs.grip[o]
@@ -419,17 +456,20 @@ func _stick_slip() -> void:
 				else (s_slip if g == RopeObstacles.Grip.SNAG else 1.0)
 			)
 		if slip < 1.0:
-			if g == RopeObstacles.Grip.POLE:
+			var q := prev[i]
+			if g == RopeObstacles.Grip.POLE and _on_top[i] == 0:
 				var c := _obs.center[o]
-				var a0 := atan2(prev[i].z - c.y, prev[i].x - c.x)
+				var a0 := atan2(q.z - c.y, q.x - c.x)
 				var a1 := atan2(p.z - c.y, p.x - c.x)
 				var keep := a0 + wrapf(a1 - a0, -PI, PI) * slip
-				var r := Vector2(p.x - c.x, p.z - c.y).length()
-				p = Vector3(c.x + cos(keep) * r, p.y, c.y + sin(keep) * r)
+				var rad := Vector2(p.x - c.x, p.z - c.y).length()
+				p = Vector3(c.x + cos(keep) * rad, p.y, c.y + sin(keep) * rad)
 			else:
-				p = prev[i] + (p - prev[i]) * slip
+				p = Vector3(q.x + (p.x - q.x) * slip, p.y, q.z + (p.z - q.z) * slip)
 			points[i] = p
 		prev[i] += (p - prev[i]) * CONTACT_FRICTION
+		if _lifted[i] == 1:
+			prev[i].y = maxf(prev[i].y, p.y)
 
 
 ## Length, stretch and tautness: all stick-slip reads.

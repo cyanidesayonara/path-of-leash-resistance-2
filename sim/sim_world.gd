@@ -71,10 +71,10 @@ func _step_rope(i: int) -> void:
 	var fix := rope.cap(DOG_MASS, HUMAN_MASS)
 	if fix[0] == Vector3.ZERO and fix[1] == Vector3.ZERO:
 		return
-	# On the ground plane: bodies stand on their own floors.
-	dog.position += Vector3(fix[0].x, 0.0, fix[0].z)
+	# On the ground plane (RopeSim.cap): bodies stand on their own floors.
+	dog.position += fix[0]
 	dog.collide(solids)
-	human.position += Vector3(fix[1].x, 0.0, fix[1].z)
+	human.position += fix[1]
 	human.collide(solids)
 
 
