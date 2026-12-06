@@ -1,0 +1,266 @@
+class_name Layout
+extends RefCounted
+## A playable area parsed from a TownMapV2 document (docs/specs/layout.md):
+## every placed thing as a Solid with its registry record, and the named
+## anchors gameplay binds to. Validation follows validateTownMapV2 in
+## docs/reference/townmap-v2/schema.ts, plus PoLR 2's `props` extension.
+
+const FLOOR_HEIGHT := 3.2  # m per storey
+const SLAB := 0.2  # m, thickness of ground, road and sidewalk slabs
+const WALK_AROUND_CLEARANCE := 1.5  # m, as in schema.ts
+
+var world_bounds := Rect2()
+var ground_y := 0.0
+var sea_level := 0.0
+var district_bounds: Dictionary[String, Rect2] = {}
+var solids: Array[Solid] = []
+var anchors: Dictionary[String, Vector3] = {}
+var anchor_kinds: Dictionary[String, String] = {}
+## Parts of the document read but not built yet (crossings, grades).
+var notes: Array[String] = []
+
+var _ids: Dictionary[String, bool] = {}
+
+
+func solid(id: String) -> Solid:
+	for s in solids:
+		if s.id == id:
+			return s
+	return null
+
+
+func anchor(id: String) -> Vector3:
+	assert(anchors.has(id), "no anchor %s" % id)
+	return anchors.get(id, Vector3.ZERO)
+
+
+static func from_dict(doc: Dictionary, reg: Registry, r: DataReader) -> Layout:
+	var lay := Layout.new()
+	var m := r.obj(doc, "manifest", "layout")
+	if int(r.num(m, "version", "manifest")) != 2:
+		r.fail("manifest", "version must be 2")
+	if r.text(m, "units", "manifest") != "meters":
+		r.fail("manifest", "units must be meters")
+	lay.world_bounds = _bounds(r.obj(m, "worldBounds", "manifest"), "worldBounds", r)
+	lay.ground_y = r.num(m, "groundY", "manifest")
+	lay.sea_level = r.num(m, "seaLevel", "manifest")
+	for d in r.dicts(doc, "districts", "layout", true):
+		lay._district(d, reg, r)
+	return lay
+
+
+func _district(d: Dictionary, reg: Registry, r: DataReader) -> void:
+	var id := r.text(d, "id", "district")
+	var ctx := "district %s" % id
+	if district_bounds.has(id):
+		r.fail(ctx, "duplicate district id")
+	var b := _bounds(r.obj(d, "bounds", ctx), ctx + " bounds", r)
+	if not world_bounds.encloses(b):
+		r.fail(ctx, "bounds lie outside manifest.worldBounds")
+	for other: String in district_bounds:
+		if _overlaps(b, district_bounds[other]):
+			r.fail(ctx, "overlaps district %s" % other)
+	district_bounds[id] = b
+	for s in r.dicts(d, "surfaces", ctx):
+		_surface(s, id, b, reg, r)
+	for road in r.dicts(d, "roads", ctx):
+		_road(road, id, reg, r)
+	_parcels(r.dicts(d, "parcels", ctx), id, b, reg, r)
+	for bar in r.dicts(d, "barriers", ctx):
+		_barrier(bar, id, reg, r)
+	for p in r.dicts(d, "props", ctx):
+		_prop(p, id, b, reg, r)
+	for a in r.dicts(d, "anchors", ctx):
+		_anchor(a, id, b, r)
+	var crossings := r.dicts(d, "crossings", ctx)
+	if not crossings.is_empty():
+		notes.append("%s: %d crossings not built yet" % [ctx, crossings.size()])
+
+
+func _surface(s: Dictionary, district: String, b: Rect2, reg: Registry, r: DataReader) -> void:
+	var id := r.text(s, "id", "surface")
+	var ctx := "surface %s" % id
+	var rect := _bounds(s, ctx, r)
+	if not b.encloses(rect):
+		r.fail(ctx, "lies outside district %s bounds" % district)
+	var top := r.num(s, "elevation", ctx, ground_y, false)
+	if s.has("grade"):
+		var g := r.obj(s, "grade", ctx)
+		top = (r.num(g, "at0", ctx) + r.num(g, "at1", ctx)) * 0.5
+		notes.append("%s: grade drawn flat at its mean height" % ctx)
+	var c := Vector3(rect.get_center().x, top - SLAB * 0.5, rect.get_center().y)
+	var h := Vector3(rect.size.x * 0.5, SLAB * 0.5, rect.size.y * 0.5)
+	_add(Solid.make(id, reg.get_kind("ground"), district, c, h), r)
+
+
+func _road(road: Dictionary, district: String, reg: Registry, r: DataReader) -> void:
+	var id := r.text(road, "id", "road")
+	var ctx := "road %s" % id
+	var pts := r.points(road, "points", ctx)
+	var cw := r.num(road, "carriagewayWidth", ctx)
+	var left := r.num(road, "sidewalkLeft", ctx)
+	var right := r.num(road, "sidewalkRight", ctx)
+	var curb := r.num(road, "curbHeight", ctx)
+	if pts.size() < 2:
+		r.fail(ctx, "needs at least 2 points")
+	if cw <= 0.0:
+		r.fail(ctx, "carriagewayWidth must be positive")
+	if left < 0.0 or right < 0.0:
+		r.fail(ctx, "sidewalk widths cannot be negative")
+	var base := ground_y - SLAB
+	for i in maxi(pts.size() - 1, 0):
+		var a := pts[i]
+		var e := pts[i + 1]
+		var seg := "%s/%d" % [id, i]
+		var road_kind := reg.get_kind("road")
+		var walk_kind := reg.get_kind("sidewalk")
+		_add(Solid.along(seg, road_kind, district, a, e, base, Vector2(SLAB, cw) * 0.5), r)
+		# Left is the side a walker facing from a to b has on their left.
+		var n := (e - a).orthogonal().normalized()
+		var raised := Vector2(SLAB + curb, 0.0) * 0.5
+		if left > 0.0:
+			var o := n * (cw + left) * 0.5
+			var hl := raised + Vector2(0.0, left * 0.5)
+			_add(Solid.along(seg + "/left", walk_kind, district, a + o, e + o, base, hl), r)
+		if right > 0.0:
+			var o := -n * (cw + right) * 0.5
+			var hr := raised + Vector2(0.0, right * 0.5)
+			_add(Solid.along(seg + "/right", walk_kind, district, a + o, e + o, base, hr), r)
+
+
+func _parcels(
+	parcels: Array[Dictionary], district: String, b: Rect2, reg: Registry, r: DataReader
+) -> void:
+	var rects: Array[Rect2] = []
+	for p in parcels:
+		var id := r.text(p, "id", "parcel")
+		var ctx := "parcel %s" % id
+		var rect := _bounds(p, ctx, r)
+		rects.append(rect)
+		if not b.encloses(rect):
+			r.fail(ctx, "lies outside district %s bounds" % district)
+		var floors := r.num(p, "floors", ctx)
+		if floors <= 0.0:
+			r.fail(ctx, "floors must be positive")
+		var base := r.num(p, "baseY", ctx, ground_y, false)
+		var h := floors * FLOOR_HEIGHT
+		var c := Vector3(rect.get_center().x, base + h * 0.5, rect.get_center().y)
+		var half := Vector3(rect.size.x * 0.5, h * 0.5, rect.size.y * 0.5)
+		_add(Solid.make(id, reg.get_kind("building"), district, c, half), r)
+	for i in parcels.size():
+		for j in range(i + 1, parcels.size()):
+			var pair := "parcels %s and %s" % [parcels[i].get("id"), parcels[j].get("id")]
+			if _overlaps(rects[i], rects[j]):
+				r.fail(pair, "overlap")
+			elif parcels[i].get("walkAround", false) or parcels[j].get("walkAround", false):
+				if _gap(rects[i], rects[j]) < WALK_AROUND_CLEARANCE:
+					r.fail(
+						pair,
+						"closer than %.1f m around a walkAround parcel" % WALK_AROUND_CLEARANCE
+					)
+
+
+func _barrier(bar: Dictionary, district: String, reg: Registry, r: DataReader) -> void:
+	var id := r.text(bar, "id", "barrier")
+	var ctx := "barrier %s" % id
+	var kind := _kind(reg, r.text(bar, "kind", ctx), ctx, r)
+	var pts := r.points(bar, "points", ctx)
+	var h := r.num(bar, "height", ctx)
+	var base := r.num(bar, "baseY", ctx, ground_y, false)
+	if pts.size() < 2:
+		r.fail(ctx, "needs at least 2 points")
+	if h <= 0.0:
+		r.fail(ctx, "height must be positive")
+	if kind == null:
+		return
+	var t := kind.thickness if kind.thickness > 0.0 else 0.2
+	for i in maxi(pts.size() - 1, 0):
+		var seg := "%s/%d" % [id, i]
+		var half := Vector2(h, t) * 0.5
+		_add(Solid.along(seg, kind, district, pts[i], pts[i + 1], base, half), r)
+
+
+func _prop(p: Dictionary, district: String, b: Rect2, reg: Registry, r: DataReader) -> void:
+	var id := r.text(p, "id", "prop")
+	var ctx := "prop %s" % id
+	var kind := _kind(reg, r.text(p, "kind", ctx), ctx, r)
+	var at := Vector2(r.num(p, "x", ctx), r.num(p, "z", ctx))
+	if not _contains(b, at):
+		r.fail(ctx, "lies outside district %s bounds" % district)
+	if kind == null:
+		return
+	var base := r.num(p, "y", ctx, ground_y, false)
+	var yaw := deg_to_rad(r.num(p, "yaw", ctx, 0.0, false))
+	match kind.shape:
+		KindRecord.Shape.POLE:
+			var h := r.num(p, "height", ctx, kind.height, false)
+			var c := Vector3(at.x, base + h * 0.5, at.y)
+			_add(Solid.make(id, kind, district, c, Vector3(kind.radius, h * 0.5, kind.radius)), r)
+		KindRecord.Shape.BAR:
+			var to := DataReader.pair(p.get("to"))
+			if not to.is_finite():
+				r.fail(ctx, "a bar needs to: [x, z]")
+				return
+			var y := r.num(p, "height", ctx, kind.height, false)
+			var half := Vector2(kind.radius, kind.radius)
+			_add(Solid.along(id, kind, district, at, to, base + y - 2.0 * kind.radius, half), r)
+		KindRecord.Shape.BOX:
+			var s := kind.size
+			var c := Vector3(at.x, base + s.y * 0.5, at.y)
+			_add(Solid.make(id, kind, district, c, s * 0.5, yaw), r)
+		KindRecord.Shape.GROUND:
+			r.fail(ctx, "ground kinds are placed as surfaces, not props")
+
+
+func _anchor(a: Dictionary, district: String, b: Rect2, r: DataReader) -> void:
+	var id := r.text(a, "id", "anchor")
+	var ctx := "anchor %s" % id
+	var at := Vector2(r.num(a, "x", ctx), r.num(a, "z", ctx))
+	if not _contains(b, at):
+		r.fail(ctx, "lies outside district %s bounds" % district)
+	if anchors.has(id):
+		r.fail(ctx, "duplicate anchor id")
+	anchors[id] = Vector3(at.x, r.num(a, "y", ctx, ground_y, false), at.y)
+	anchor_kinds[id] = r.text(a, "kind", ctx)
+
+
+func _add(s: Solid, r: DataReader) -> void:
+	if s.kind == null:
+		r.fail("solid %s" % s.id, "has no registry record")
+		return
+	if _ids.has(s.id):
+		r.fail("solid %s" % s.id, "duplicate id")
+	_ids[s.id] = true
+	solids.append(s)
+
+
+static func _kind(reg: Registry, id: String, ctx: String, r: DataReader) -> KindRecord:
+	var k := reg.get_kind(id)
+	if k == null:
+		r.fail(ctx, "kind %s is not in the registry" % id)
+	return k
+
+
+## TownMapV2 bounds {x0, x1, z0, z1} as a Rect2 in the ground plane.
+static func _bounds(d: Dictionary, ctx: String, r: DataReader) -> Rect2:
+	var x0 := r.num(d, "x0", ctx)
+	var z0 := r.num(d, "z0", ctx)
+	var rect := Rect2(x0, z0, r.num(d, "x1", ctx) - x0, r.num(d, "z1", ctx) - z0)
+	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+		r.fail(ctx, "must have positive width and depth")
+	return rect
+
+
+static func _overlaps(a: Rect2, b: Rect2) -> bool:
+	var i := a.intersection(b)
+	return i.size.x > 0.0 and i.size.y > 0.0
+
+
+static func _gap(a: Rect2, b: Rect2) -> float:
+	var gx := maxf(maxf(a.position.x - b.end.x, b.position.x - a.end.x), 0.0)
+	var gz := maxf(maxf(a.position.y - b.end.y, b.position.y - a.end.y), 0.0)
+	return Vector2(gx, gz).length()
+
+
+static func _contains(b: Rect2, p: Vector2) -> bool:
+	return p.x >= b.position.x and p.x <= b.end.x and p.y >= b.position.y and p.y <= b.end.y

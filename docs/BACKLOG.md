@@ -37,27 +37,27 @@ looks like; "Feel" lines are for Santtu.
 
 ## M1. Foundations (no art, no content)
 
-4. **Godot project skeleton.** Godot 4.7, Forward+, Jolt set explicitly,
+4. **Godot project skeleton.** Done (m1/foundations). Godot 4.7, Forward+, Jolt set explicitly,
    GDScript warnings as errors (untyped declarations, unsafe access,
    unused), the folder layout from ARCHITECTURE.md, an `app/` boot scene.
    Done when `godot --headless --quit` exits clean with zero warnings, and
    the engine binary path is documented in AGENTS.md.
-5. **Checks.** gdtoolkit (gdformat, gdlint with `max-file-lines` 600), a
+5. **Checks.** Done (m1/foundations). gdtoolkit (gdformat, gdlint with `max-file-lines` 600), a
    layer-boundary checker (`sim/` imports no Node, Input or view),
    coordinate-literal and emoji lints, a `.tscn` linter. A Claude Code hook
    runs format and lint on every edited `.gd`. Done when each check fails on
    a planted violation in its own test.
-6. **Test runner.** Port P1 `tools/run_tests.sh`, `godot_ci.sh` (fail on
+6. **Test runner.** Done (m1/foundations); `pick_tests.py` moves to item 13. Port P1 `tools/run_tests.sh`, `godot_ci.sh` (fail on
    `SCRIPT ERROR`) and `pick_tests.py`. Done when an empty suite and one
    failing sample behave as expected.
-7. **Fixed-step sim core.** `sim/clock` (120 Hz accumulator), per-system
+7. **Fixed-step sim core.** Done (m1/foundations). `sim/clock` (120 Hz accumulator), per-system
    seeded RNG, named-action input per player per tick, a sim-state hash.
    Done when a headless test runs 10,000 ticks twice with the same seed and
    input and gets equal hashes.
-8. **Replay.** Record and play back the input stream, with a file format
+8. **Replay.** Done (m1/foundations) except `--replay=<file>` in the window, which lands with item 10. Record and play back the input stream, with a file format
    and version. Done when a recorded 60 s session replays to an identical
    hash in a test, and `--replay=<file>` plays one in the window.
-9. **World registry and layout loader.** A TownMapV2-compatible schema in
+9. **World registry and layout loader.** Done (m1/foundations); spec in `docs/specs/layout.md`. A TownMapV2-compatible schema in
    GDScript (`docs/reference/townmap-v2/`), registry records with rope,
    body, threat and camera behaviour, and shapes `pole`, `bar`, `box`,
    `ground`. A loader builds grey-box geometry and colliders from one JSON.
