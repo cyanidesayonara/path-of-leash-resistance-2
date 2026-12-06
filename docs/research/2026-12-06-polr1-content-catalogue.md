@@ -23,6 +23,28 @@ Each row has a **Proposal** and an empty **Call** column for Santtu:
 Write K, G, R, F or X (cut) in Call, or a note. Anything left blank defaults
 to the proposal.
 
+## Santtu's calls (2026-12-06, decision 19)
+
+Gone through in chat; blanks below take the proposal.
+
+- **Unlocks:** the story and barris open things (finishing missions opens the
+  next barri, dogs join through the story). Stars stay as a score, not a
+  gate.
+- **Training stats:** cut. Digs and skill goals pay bones.
+- **Bolt chases:** yes, a chase type: your human panics and drags you.
+- **Buttons:** separate buttons for dog business, as in PoLR 1, with an
+  on-screen prompt at spots where an action fits.
+- **Goals:** about 5-8 per mission, not fixed (more is fine). Main missions
+  and side quests are separate tracks.
+- **Excursions:** day trips by train, like Sitges.
+- **New 3D ideas:** all four groups wanted (height, real bodies, camera,
+  co-op).
+- **New bosses and chases:** the Park Güell salamander, the Sagrada
+  scaffolding and the runaway tram become candidates; the rooftop chase stays
+  an idea.
+- **Not discussed, so the proposal stands:** a 6-8 lesson tutorial taught by
+  doing, a minimal HUD, and dares (how many givers is open).
+
 ## Evidence, briefly
 
 - PoLR 1's playtesting was Santtu plus bots, so most rows have no outside
@@ -75,7 +97,7 @@ threat." Modelled on Crash Bandicoot boulder runs.
 | **Les Atraccions**, mascots | invented theme park, walk 40 | five foam mascots hand in glove, belly-flopping down lanes | the central "dog that is not a dog" as a mini-boss; rides overhead | Excursion (Costa Daurada) | Keep | |
 | **Montserrat**, wild goats | mountain ledge, walk 45 | goats kick boulders down the path and leap low obstacles | a real ledge and drop; leaping goats in height | Excursion (Montserrat) | Grow | |
 | **Festa de Gràcia**, correfoc devils | Gràcia at night, walk 50 | fire devils with sparklers and a fire dragon in the line | fire lighting a real decorated street; Gràcia is our first barri | B1 Gràcia | Grow | |
-| "Bolt", inverted chase (dev hook) | any walk (dev flag) | your human runs from something and drags you | a cheap extra mode: the leash pulls the other way | anywhere | ? | |
+| "Bolt", inverted chase (dev hook) | any walk (dev flag) | your human runs from something and drags you | a cheap extra mode: the leash pulls the other way | anywhere | ? | G: a chase type |
 
 ## 3. Set pieces (9)
 
@@ -159,13 +181,14 @@ carousel.
 
 Plus the four art detours (El Somni, L'Estel, El Colom, the Drac gallery):
 pocket rooms with a door in and out and their own bone. Proposal: Keep, as
-interiors off the street. Call: ___
+interiors off the street. Call: (proposal stands)
 
 **Gràcia gets a lot:** El Barri, the Festa (gegant, castellers, correfoc
 chase) and the tutorial all land in B1, which suits the slice.
 
 **Excursions:** nine walks sit outside the city network. Proposal: keep them
-as day-trip missions by train, like Sitges (decision 12 allows it). Call: ___
+as day-trip missions by train, like Sitges (decision 12 allows it). Call: K,
+day trips by train.
 
 ## 5. Gags and street events (79)
 
@@ -264,9 +287,9 @@ characters). The rows below say what 3D adds; mark any you would drop.
 | **Tito** (chihuahua) | tiny mass, squeezes through gaps, easily reeled | gap width is real | Keep | |
 | **Perla** (ratonero) | digs | | Keep | |
 | **Duna** (podenco) | leaps benches | a real jump | Keep | |
-| Unlock by stars | 0-65 of 165 stars | | Rework: unlock through the story or barris | |
+| Unlock by stars | 0-65 of 165 stars | | Rework: unlock through the story or barris | R: story and barris |
 | Skill goals, one per dog | e.g. "trip your human twice" | | Keep | |
-| Training stats and points | 5 stats, 5 levels | | ? (grind weight) | |
+| Training stats and points | 5 stats, 5 levels | | ? (grind weight) | X |
 | Cosmetics: collars, bandanas, coats | bought with bones | materials and attachments | Keep | |
 | Idle quirks | each dog's pose when still | part of the animation set | Keep | |
 | Brutus, the rival thief dog | steals balls and bones; bark makes him drop | | Keep | |
@@ -291,14 +314,15 @@ Plant, tug, wrap, whirl and fling, pole swing and vault, zoomies, teeter,
 grind; plus dog business: bark, sniff, mark, poop and bag, pick up, drink.
 Proposal: **Keep all** (the rope moves are the spine). Open question for M2:
 whether every dog-business verb earns its own button, or some share one
-context button (poop-and-bag was the heaviest chore). Call: ___
+context button (poop-and-bag was the heaviest chore). Call: separate
+buttons, with a prompt at spots where an action fits.
 
 ## 9. Systems and meta
 
 | Item | What it is | 3D version | Proposal | Call |
 |---|---|---|---|---|
-| Goals | 15 rows per walk, about 163 kinds | | Rework: fewer per mission, drawn from the world's own events | |
-| Stars | 3 per walk, gate walks and dogs | | ? | |
+| Goals | 15 rows per walk, about 163 kinds | | Rework: fewer per mission, drawn from the world's own events | R: about 5-8, flexible; main missions and side quests |
+| Stars | 3 per walk, gate walks and dogs | | ? | R: a score, not a gate |
 | Bones | score and currency | | Keep | |
 | Moods | happy, scared, barky, zoomies, tired; "weather, not a menu"; tired soothed by shade | grade plus handling | Keep | |
 | Combo and 17 tricks | trick chains in a 4 s window | | Keep | |
@@ -338,8 +362,8 @@ context button (poop-and-bag was the heaviest chore). Call: ___
 
 ## 12. New ideas that only work in 3D
 
-New, not already in IDEAS.md. Proposal for all: add to IDEAS.md for barris
-to claim. Mark any that excite you.
+Santtu wants all four groups; they are copied to IDEAS.md for barris to
+claim.
 
 ### Height
 | Idea | Call |
@@ -384,10 +408,10 @@ to claim. Mark any that excite you.
 ### New bosses and chases 3D enables (candidates)
 | Idea | Call |
 |---|---|
-| **The Park Güell salamander** (already in IDEAS.md) as a sixth boss, or folded into El Drac. | |
-| **Sagrada Família scaffolding**: a vertical boss stage, belaying your human up a crane. | |
-| **A runaway tram** down a sloping street, a chase toward the camera. | |
-| **Rooftop terrats chase** across Raval roofs through laundry lines. | |
+| **The Park Güell salamander** (already in IDEAS.md) as a sixth boss, or folded into El Drac. | candidate |
+| **Sagrada Família scaffolding**: a vertical boss stage, belaying your human up a crane. | candidate |
+| **A runaway tram** down a sloping street, a chase toward the camera. | candidate |
+| **Rooftop terrats chase** across Raval roofs through laundry lines. | idea |
 
 ## 13. Notes and risks
 

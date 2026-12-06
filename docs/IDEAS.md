@@ -76,3 +76,34 @@ when built; no real brands, clubs or transit logos.
 - Bystanders who film your chaos raise the score.
 - A clip button and slow-motion instant replay.
 - Photo mode with stickers.
+
+## Only in 3D (from the PoLR 1 catalogue, 2026-12-06; Santtu wants all four groups)
+
+- **Pulley over a railing:** loop the leash over a balcony or footbridge
+  railing and hoist your human.
+- **Footbridge yo-yo:** you above, your human on the road below, traffic
+  under the rope.
+- **Escalators going opposite ways** (Vallcarca, Carmel street escalators).
+- **Banister slides:** a taut leash over a stair rail.
+- **Wrap height matters:** ankles topple, waist spins; clothesline high,
+  trip low.
+- **Hop onto low things:** the dog above the human changes the rope angles.
+- **Terrace dominoes:** one snag clears a café terrace.
+- **Rolling downhill:** oranges, a skateboard, a wheelie bin, sometimes with
+  your human aboard.
+- **Laundry lines and awnings** that catch, tear and bounce.
+- **The human walks into lampposts** unless you steer them.
+- **Selfie photobombs** and an end-of-walk photo gallery.
+- **CCTV cutaways** when you do something outrageous.
+- **Tilt-shift reveal** pan as each barri opens.
+- **The maypole:** two pairs' leashes tangled round a lamppost.
+- **Texting humans** walking toward each other without looking up.
+- **Distract and wrap:** one dog holds a threat, the other wraps it.
+- **One lion each:** Els Lleons as the co-op boss template.
+- **Festa Major de Gràcia decorations** as an overhead layer to snag.
+- **Shade on a hot day** your human drifts toward.
+- **Night light:** a dark stretch lit by the phone screen.
+- Boss and chase candidates: the **Park Güell salamander**, the **Sagrada
+  scaffolding** boss, a **runaway tram** chase; an idea: a **rooftop terrats
+  chase**.
+

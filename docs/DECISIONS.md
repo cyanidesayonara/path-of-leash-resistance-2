@@ -101,3 +101,11 @@ change one, add a new entry that supersedes it; never edit an old one.
    ramps, real knock-over physics, the camera, co-op). The port audit
    (`docs/research/2026-12-06-port-audit.md`) covers mechanics; a content
    catalogue (backlog 3f) covers the rest.
+19. **Calls on the PoLR 1 catalogue.** Santtu, 2026-12-06. Progress opens
+   through the story and barris (stars are a score, not a gate); per-dog
+   training stats are cut; "bolt" chases (your human drags you) are a chase
+   type; dog business keeps separate buttons, with a prompt at spots where an
+   action fits; missions have about 5-8 goals, not fixed, with main missions
+   and side quests as separate tracks; walks outside the network become day
+   trips by train. Details in `docs/research/2026-12-06-polr1-content-catalogue.md`.
+

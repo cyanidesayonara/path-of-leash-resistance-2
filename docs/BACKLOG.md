@@ -35,7 +35,7 @@ looks like; "Feel" lines are for Santtu.
 3e. **Weekly play budget.** Santtu states how many hours a week he can play
    builds; it sets the player-facing budget in PROCESS.md.
 
-3f. **PoLR 1 content catalogue.** Drafted in `docs/research/2026-12-06-polr1-content-catalogue.md`; waiting for Santtu's marks. Every boss, chase, set piece, dog, goal
+3f. **PoLR 1 content catalogue.** Done: `docs/research/2026-12-06-polr1-content-catalogue.md`, Santtu's calls in decision 19. Every boss, chase, set piece, dog, goal
    type, gag and system in PoLR 1, each with: did it work (Santtu's call
    where it is not obvious), what it becomes in 3D, and which barri it
    could live in. Plus a list of new ideas that only work in 3D. Done when
