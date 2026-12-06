@@ -79,3 +79,33 @@ change one, add a new entry that supersedes it; never edit an old one.
    is proud of. Until then: private builds, itch.io restricted pages for
    friends if needed. The Steam page should go up 6-12 months before launch
    to gather wishlists, and a free demo is the main lever.
+16. **A devlog from the start, and a stricter process.** Santtu, 2026-12-06.
+   A development blog on the portfolio site from day one (drafts until
+   approved). The PoLR 1 review's process lessons become `docs/PROCESS.md`:
+   outside playtests as milestone gates, production paced by Santtu's play
+   time, content capped up front with a kill rule, readability clips,
+   golden-moment replays, adversarial review, no save wipes, weekly hygiene,
+   and every process number in one file.
+17. **Process rules are guides; content in quantity is a goal.** Santtu,
+   2026-12-06. Amends decision 16. Development never stops waiting for a
+   gate or limit; a skipped step becomes a backlog note. The WIP limit is
+   about 8. Santtu is the main human tester, so outside playtests are
+   optional. Many barris and missions are wanted ("more is more"); the
+   answer to PoLR 1's sameness is levels built as data from shared, tested
+   parts against one difficulty curve, not fewer levels. Numbers live in
+   `docs/PROCESS.md`.
+18. **Everything that worked in PoLR 1 comes over, then 3D adds more.**
+   Santtu, 2026-12-06. Bosses, chases, set pieces, dogs, goals, gags and
+   systems from PoLR 1 are all fair game to port: take what worked, rebuild
+   it for 3D, and add new ideas that only work in 3D (height, stairs and
+   ramps, real knock-over physics, the camera, co-op). The port audit
+   (`docs/research/2026-12-06-port-audit.md`) covers mechanics; a content
+   catalogue (backlog 3f) covers the rest.
+19. **Calls on the PoLR 1 catalogue.** Santtu, 2026-12-06. Progress opens
+   through the story and barris (stars are a score, not a gate); per-dog
+   training stats are cut; "bolt" chases (your human drags you) are a chase
+   type; dog business keeps separate buttons, with a prompt at spots where an
+   action fits; missions have about 5-8 goals, not fixed, with main missions
+   and side quests as separate tracks; walks outside the network become day
+   trips by train. Details in `docs/research/2026-12-06-polr1-content-catalogue.md`.
+

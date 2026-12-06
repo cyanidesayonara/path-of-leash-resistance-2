@@ -4,14 +4,16 @@ You are the dog, your human walks on autopilot with their phone, and the
 leash is a real rope. This is the 3D sequel to Path of Leash Resistance
 (`../path-of-leash-resistance`), set in a living miniature Barcelona.
 
-**Status: planning (M0).** There is no game code yet. Read in this order:
+**Status: M1 foundations** (branch `m1/foundations`): sim core, replays,
+layouts, capsule pair on a test street, the test API. Read in this order:
 
 1. `docs/VISION.md`: the pillars and the open questions
 2. `docs/DECISIONS.md`: what is settled; never re-argue an entry
 3. `docs/ARCHITECTURE.md`: the layers and the rules, each enforced by a check;
    `docs/ART_DIRECTION.md` before anything a player sees;
    `docs/specs/camera.md` before any camera or movement change
-4. `docs/LESSONS.md`: what PoLR 1 and the portfolio walk taught
+4. `docs/PROCESS.md`: gates, limits and every process number;
+   `docs/LESSONS.md`: what PoLR 1 and the portfolio walk taught
 5. `docs/ROADMAP.md`: milestones; `docs/WORLD_MAP.md`: the barri network;
    `docs/IDEAS.md`: unscheduled ideas, add freely
 6. `docs/BACKLOG.md`: what to work on; take the top item you can
@@ -21,6 +23,18 @@ leash is a real rope. This is the 3D sequel to Path of Leash Resistance
 
 Once code exists, `docs/MAP.md` (generated) says where things are. Read the
 map before you read code.
+
+## Running and seeing the game
+
+- `bash tools/run_tests.sh`: every check, test and a headless smoke run.
+  Must print ALL OK before a commit.
+- `godot/Godot_v4.7-stable_win64_console.exe --path . -- --players=2`: play.
+  Options are listed at the top of `app/session.gd`.
+- `bash tools/capture.sh [drive]`: plays `tools/drives/<drive>.json` in a
+  real window and writes shots, `sheet.png` and `budget.md` to
+  `out/capture/<drive>/`. Read the sheet before claiming a visual change
+  works. A drive is the test API: scripted input, teleports, fixed camera
+  spots, shots, state dumps and budget samples (`app/drive.gd`).
 
 ## GitHub
 
@@ -58,3 +72,25 @@ Godot 4.7 only: `await` not `yield`; `CharacterBody3D` not `KinematicBody`;
 `@export` and `@onready` annotations; `super()` not `.method()`; typed
 arrays `Array[T]`; `Callable` and `signal.connect(callable)`, not string
 connections. Add a trap to this list whenever you find one.
+
+## Strict-typing traps (warnings are errors here)
+
+Found while building M1; each one fails the parse:
+
+- `x as T` on a `Variant` is an unsafe cast. Assign to a typed variable
+  instead: `var d: Dictionary = v` after checking `typeof(v)`.
+- `float(v)`, `int(v)`, `bool(v)` on a `Variant` are unsafe arguments. Same
+  fix: `var f: float = v`.
+- A typed `Dictionary[K, V].get()` still returns `Variant`.
+- `a / b` on two ints warns (integer division). Say so:
+  `@warning_ignore("integer_division")`.
+- A local named like an inherited property (`basis`, `name`, `position` in a
+  `Node3D`) is shadowing.
+- An enum named like an engine class (`Button`) breaks parsing elsewhere.
+- Function arguments may not end in `_` (gdlint); use `p_name`.
+- Public `var`s come before private `_var`s (gdlint class order).
+- A script error inside `_init` of a `SceneTree` script means `quit()` never
+  runs and headless Godot hangs: use `_initialize()`, and always wrap
+  headless runs in `timeout`.
+- A new `class_name` is unknown to a headless run until the class cache is
+  rebuilt: `godot --headless --path . --import`.

@@ -6,3 +6,4 @@ build/
 .worktrees/
 __pycache__/
 shots/
+out/

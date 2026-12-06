@@ -1,0 +1,114 @@
+"""Each check in tools/check.py catches a planted violation and passes a
+clean tree. Run: python -m unittest discover -s tests/tools -t ."""
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import check  # noqa: E402
+
+
+class CheckTest(unittest.TestCase):
+    def tree(self, files: dict[str, str]) -> Path:
+        d = Path(tempfile.mkdtemp())
+        for name, text in files.items():
+            p = d / name
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text, encoding="utf-8")
+        return d
+
+    PROCESS = (
+        "| Rule | Value |\n|---|---|\n"
+        "| Player-facing changes awaiting Santtu's acceptance | about 8 |\n"
+        "| Open pull requests at once | 2 |\n"
+        "| File size cap (lines of GDScript) | 600 |\n"
+    )
+
+    def test_process_catches_a_contradicting_doc(self):
+        root = self.tree({
+            "docs/PROCESS.md": self.PROCESS,
+            "docs/ROADMAP.md": "We keep a WIP limit of 4 and 3 open pull requests at once.\n",
+            "gdlintrc": "max-file-lines: 800\n",
+        })
+        problems = check.check_process(root)
+        self.assertTrue(any("says 4" in p for p in problems), problems)
+        self.assertTrue(any("says 3" in p for p in problems), problems)
+        self.assertTrue(any("gdlintrc" in p for p in problems), problems)
+
+    def test_process_passes_agreeing_docs_and_ignores_research(self):
+        root = self.tree({
+            "docs/PROCESS.md": self.PROCESS,
+            "docs/ROADMAP.md": "A WIP limit of about 8; a hard cap of 600 lines.\n",
+            "docs/research/old.md": "Back then the WIP limit was 5.\n",
+            "gdlintrc": "max-file-lines: 600\n",
+        })
+        self.assertEqual(check.check_process(root), [])
+
+    def test_layers_catch_sim_using_a_view_class(self):
+        root = self.tree({
+            "view/painter.gd": "class_name Painter\nextends RefCounted\n",
+            "sim/rope.gd": "class_name Rope\nextends RefCounted\nvar p := Painter.new()\n",
+        })
+        problems = check.check_layers(root)
+        self.assertTrue(any("sim/ may not use Painter" in p for p in problems), problems)
+
+    def test_layers_catch_sim_touching_the_engine(self):
+        root = self.tree({"sim/rope.gd": "extends RefCounted\nfunc f() -> void:\n\tvar x := Input.is_action_pressed(\"a\")\n"})
+        self.assertTrue(any("may not use Input" in p for p in check.check_layers(root)))
+
+    def test_layers_catch_global_rng_in_sim(self):
+        root = self.tree({"sim/rope.gd": "extends RefCounted\nfunc f() -> float:\n\treturn randf()\n"})
+        self.assertTrue(any("randf" in p for p in check.check_layers(root)))
+
+    def test_layers_allow_downward_use_and_ignore_comments(self):
+        root = self.tree({
+            "sim/rope.gd": "class_name Rope\nextends RefCounted\n# a Node in a comment is fine\n",
+            "view/painter.gd": "extends Node3D\nvar r := Rope.new()\n",
+        })
+        self.assertEqual(check.check_layers(root), [])
+
+    def test_coords_catch_a_literal_and_allow_consts_and_escapes(self):
+        root = self.tree({"sim/a.gd": (
+            "const HOME := Vector3(1, 0, 2)\n"
+            "var a := Vector3(3.5, 0, 1)\n"
+            "var b := Vector3(0, 0, 0)\n"
+            "var c := Vector3(4, 0, 4)  # coord-ok\n"
+        )})
+        problems = check.check_coords(root)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("a.gd:2", problems[0])
+
+    def test_emoji_caught(self):
+        root = self.tree({"docs/a.md": "fine\nnot fine \U0001F436\n"})
+        self.assertEqual(len(check.check_emoji(root)), 1)
+
+    def test_scenes_catch_missing_resource_duplicate_id_and_bad_parent(self):
+        root = self.tree({"s.tscn": (
+            '[gd_scene format=3]\n'
+            '[ext_resource type="Script" path="res://nope.gd" id="1"]\n'
+            '[ext_resource type="Script" path="res://s.tscn" id="1"]\n'
+            '[node name="Root" type="Node"]\n'
+            '[node name="A" type="Node" parent="."]\n'
+            '[node name="B" type="Node" parent="Missing"]\n'
+        )})
+        problems = check.check_scenes(root)
+        self.assertTrue(any("missing resource" in p for p in problems), problems)
+        self.assertTrue(any("duplicate resource id" in p for p in problems), problems)
+        self.assertTrue(any("unknown parent Missing" in p for p in problems), problems)
+        self.assertFalse(any("node A" in p for p in problems), problems)
+
+    def test_lint_catches_an_oversized_file(self):
+        body = "extends RefCounted\n" + "".join(f"var v{i} := {i}\n" for i in range(650))
+        root = self.tree({"sim/big.gd": body})
+        (root / "gdlintrc").write_text((check.ROOT / "gdlintrc").read_text(encoding="utf-8"), encoding="utf-8")
+        self.assertTrue(any("max-file-lines" in p for p in check.check_lint(root)))
+
+    def test_format_catches_unformatted_code(self):
+        root = self.tree({"sim/ugly.gd": "extends RefCounted\nvar   a:=1\n"})
+        self.assertTrue(check.check_format(root))
+
+
+if __name__ == "__main__":
+    unittest.main()

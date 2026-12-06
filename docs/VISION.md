@@ -34,7 +34,7 @@ Proposed sixth, for the sequel:
 | World | 55 separate corridor walks | compact, dense, free-walking neighbourhoods (see below) with people, traffic, weather, day and night |
 | Camera | fixed top-down | follow camera that keeps the leash readable (proven on the portfolio walk), plus a high "street" view |
 | Physics comedy | scripted props | real rigid bodies: knock over a terrace, roll a melon down the market, topple a scooter row |
-| Set pieces | statue bosses, chases | everyday events grown big: delivery rush, storm runoff, a castell, a festa major correfoc |
+| Set pieces | statue bosses, chases, the correfoc and more | every PoLR 1 boss, chase and set piece that worked, rebuilt for 3D (height, real bodies, the camera), plus new ones only 3D allows (decision 18) |
 | Players | one pair | N pairs from day one; local couch co-op, online through Steam Remote Play Together |
 | Audio | synthesized | recorded CC0 effects with spatial sound, adaptive music by area and tension |
 | Content flow | a carousel of walks | missions anchored in each neighbourhood, plus free walks in the same streets |

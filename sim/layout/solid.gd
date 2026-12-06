@@ -1,0 +1,64 @@
+class_name Solid
+extends RefCounted
+## One placed thing in the world: a kind record and where it stands. Every
+## shape is an oriented box in the ground plane, so the rope, bodies and the
+## builder share one geometry: a pole is a vertical cylinder in that box, a
+## bar a cylinder along its local x, a box and ground fill it.
+
+var id := ""
+var kind: KindRecord
+var district := ""
+## Center of the box in world meters.
+var center := Vector3.ZERO
+## Half extents along the local axes; local x is turned by yaw about +y.
+var half := Vector3.ZERO
+var yaw := 0.0
+
+
+func radius() -> float:
+	if kind.shape == KindRecord.Shape.BAR:
+		return half.y
+	return half.x
+
+
+func top() -> float:
+	return center.y + half.y
+
+
+func bottom() -> float:
+	return center.y - half.y
+
+
+static func make(
+	p_id: String,
+	p_kind: KindRecord,
+	p_district: String,
+	p_center: Vector3,
+	p_half: Vector3,
+	p_yaw := 0.0
+) -> Solid:
+	var s := Solid.new()
+	s.id = p_id
+	s.kind = p_kind
+	s.district = p_district
+	s.center = p_center
+	s.half = p_half
+	s.yaw = p_yaw
+	return s
+
+
+## A box or bar laid along the segment a -> b in the ground plane.
+static func along(
+	p_id: String,
+	p_kind: KindRecord,
+	p_district: String,
+	a: Vector2,
+	b: Vector2,
+	base_y: float,
+	half_yz: Vector2
+) -> Solid:
+	var d := b - a
+	var mid := (a + b) * 0.5
+	var c := Vector3(mid.x, base_y + half_yz.x, mid.y)
+	var h := Vector3(d.length() * 0.5, half_yz.x, half_yz.y)
+	return make(p_id, p_kind, p_district, c, h, atan2(-d.y, d.x))

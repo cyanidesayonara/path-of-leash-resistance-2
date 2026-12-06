@@ -29,49 +29,62 @@ looks like; "Feel" lines are for Santtu.
    walker, coming soon on Steam): play its demo and note what to avoid and
    where we differ. Done when a short note is in `docs/research/`.
 
+3d. **Devlog.** On the portfolio site's blog: a "Building PoLR 2" series,
+   first post drafted (why a sequel, what PoLR 1 taught, the plan),
+   `draft: true` until Santtu approves. Done when the draft is up for review.
+3e. **Weekly play budget.** Santtu states how many hours a week he can play
+   builds; it sets the player-facing budget in PROCESS.md.
+
+3f. **PoLR 1 content catalogue.** Done: `docs/research/2026-12-06-polr1-content-catalogue.md`, Santtu's calls in decision 19. Every boss, chase, set piece, dog, goal
+   type, gag and system in PoLR 1, each with: did it work (Santtu's call
+   where it is not obvious), what it becomes in 3D, and which barri it
+   could live in. Plus a list of new ideas that only work in 3D. Done when
+   `docs/research/` has the catalogue and Santtu has marked keep or cut on
+   each entry (decision 18).
+
 ## M1. Foundations (no art, no content)
 
-4. **Godot project skeleton.** Godot 4.7, Forward+, Jolt set explicitly,
+4. **Godot project skeleton.** Done (m1/foundations). Godot 4.7, Forward+, Jolt set explicitly,
    GDScript warnings as errors (untyped declarations, unsafe access,
    unused), the folder layout from ARCHITECTURE.md, an `app/` boot scene.
    Done when `godot --headless --quit` exits clean with zero warnings, and
    the engine binary path is documented in AGENTS.md.
-5. **Checks.** gdtoolkit (gdformat, gdlint with `max-file-lines` 600), a
+5. **Checks.** Done (m1/foundations). gdtoolkit (gdformat, gdlint with `max-file-lines` 600), a
    layer-boundary checker (`sim/` imports no Node, Input or view),
    coordinate-literal and emoji lints, a `.tscn` linter. A Claude Code hook
    runs format and lint on every edited `.gd`. Done when each check fails on
    a planted violation in its own test.
-6. **Test runner.** Port P1 `tools/run_tests.sh`, `godot_ci.sh` (fail on
+6. **Test runner.** Done (m1/foundations); `pick_tests.py` moves to item 13. Port P1 `tools/run_tests.sh`, `godot_ci.sh` (fail on
    `SCRIPT ERROR`) and `pick_tests.py`. Done when an empty suite and one
    failing sample behave as expected.
-7. **Fixed-step sim core.** `sim/clock` (120 Hz accumulator), per-system
+7. **Fixed-step sim core.** Done (m1/foundations). `sim/clock` (120 Hz accumulator), per-system
    seeded RNG, named-action input per player per tick, a sim-state hash.
    Done when a headless test runs 10,000 ticks twice with the same seed and
    input and gets equal hashes.
-8. **Replay.** Record and play back the input stream, with a file format
+8. **Replay.** Done (m1/foundations). Record and play back the input stream, with a file format
    and version. Done when a recorded 60 s session replays to an identical
    hash in a test, and `--replay=<file>` plays one in the window.
-9. **World registry and layout loader.** A TownMapV2-compatible schema in
+9. **World registry and layout loader.** Done (m1/foundations); spec in `docs/specs/layout.md`. A TownMapV2-compatible schema in
    GDScript (`docs/reference/townmap-v2/`), registry records with rope,
    body, threat and camera behaviour, and shapes `pole`, `bar`, `box`,
    `ground`. A loader builds grey-box geometry and colliders from one JSON.
    Done when a test street JSON loads and an audit confirms every registry
    solid has geometry and every piece of geometry has a record.
-10. **Capsule pair.** Dog intent controller (ported constants) and a human
+10. **Capsule pair.** Done (m1/foundations), with a placeholder follow camera and occlusion fade until M2's camera. Dog intent controller (ported constants) and a human
    on a fixed route, as capsules on the test street, with no rope yet. Done
    when a scenario test drives the dog by actions and asserts her position,
    and the human walks the route to its end. Feel: WASD and a pad both
    move the dog.
-11. **Test API and capture.** A `--test-api` autoload (key, tick, teleport,
+11. **Test API and capture.** Done (m1/foundations): `Drive` (`--drive`), `DebugOverlay`, `bash tools/capture.sh`. A `--test-api` autoload (key, tick, teleport,
    state), Movie Maker capture to a contact sheet with debug overlays, and
    the windowed budget harness (draw calls and CPU/GPU time at fixed camera
    spots). Done when one command produces a contact sheet and a budget
    report for the test street.
-12. **Agent kit.** Per-folder `CLAUDE.md` for `sim/`, `view/`, `world/`,
+12. **Agent kit.** Done (m1/foundations): `docs/MAP.md` via `tools/gen_map.py`, folder notes, skills `port-mechanic` and `add-check`, strict-typing traps. Per-folder `CLAUDE.md` for `sim/`, `view/`, `world/`,
    `tools/`; `tools/gen_map` writing `docs/MAP.md`; skills for "port a
    mechanic" and "add a check"; the Godot 3 trap list grown. Done when a
    fresh session can find the rope sim from MAP.md alone.
-13. **Small CI.** Attribution check, lint, picks on a PR, everything weekly
+13. **Small CI.** Written (m1/foundations): `.github/workflows/ci.yml`; first real run on the M1 pull request. `pick_tests.py` waits until the suite outgrows 10 minutes. Attribution check, lint, picks on a PR, everything weekly
    and on a tag, following P1 `docs/ci-budget.md`. Done when a PR runs in
    under 10 runner-minutes.
 

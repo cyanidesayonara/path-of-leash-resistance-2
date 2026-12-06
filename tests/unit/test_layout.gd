@@ -1,0 +1,103 @@
+extends TestCase
+## The test street loads clean, builds, and passes the audit; planted
+## mistakes in a layout or a build are each caught.
+
+const STREET := "res://data/layouts/test_street.json"
+
+
+func test_test_street_loads_without_errors() -> void:
+	var r := DataReader.new()
+	var lay := LayoutFiles.load_layout(STREET, r)
+	check_eq(r.errors, [] as Array[String], "no load errors")
+	check(lay.solids.size() > 20, "solids built (%d)" % lay.solids.size())
+	check(lay.anchors.has("spawn_dog"), "dog spawn anchor")
+	check_eq(lay.anchor_kinds.get("route_2"), "poi", "anchor kind kept")
+
+
+func test_every_solid_has_geometry_and_every_geometry_a_solid() -> void:
+	var r := DataReader.new()
+	var lay := LayoutFiles.load_layout(STREET, r)
+	var root := GreyboxBuilder.build(lay)
+	check_eq(LayoutAudit.audit(lay, root), [] as Array[String], "audit clean")
+	root.free()
+
+
+func test_shapes_land_where_the_data_says() -> void:
+	var lay := LayoutFiles.load_layout(STREET, DataReader.new())
+	var lamp := lay.solid("lamp_n1")
+	check_eq(lamp.kind.shape, KindRecord.Shape.POLE, "a lamppost is a pole")
+	check_near(lamp.bottom(), 0.15, 1e-6, "stands on the sidewalk")
+	check_near(lamp.top(), 4.65, 1e-6, "registry height")
+	var rail := lay.solid("rail_plaza")
+	check_near(rail.half.x, 2.0, 1e-6, "bar spans its two points")
+	check_near(rail.top(), 0.15 + 0.9, 1e-6, "bar top at its height")
+	var walk := lay.solid("carrer_test/0/left")
+	check_near(walk.top(), 0.15, 1e-6, "sidewalk top at curb height")
+	check(walk.center.z < 0.0, "left of a road running +x is -z (up cross forward)")
+	check_near(lay.solid("north_b").top(), 5 * Layout.FLOOR_HEIGHT, 1e-6, "parcel floors")
+
+
+func test_walk_through_kinds_get_no_collider() -> void:
+	var lay := LayoutFiles.load_layout(STREET, DataReader.new())
+	check(not lay.solid("bed_plaza").kind.is_solid(), "a flower bed is walk-through")
+	check(lay.solid("hydrant_1").kind.is_solid(), "a hydrant is solid")
+
+
+func test_audit_catches_missing_and_orphan_geometry() -> void:
+	var lay := LayoutFiles.load_layout(STREET, DataReader.new())
+	var root := GreyboxBuilder.build(lay)
+	var hydrant := root.get_node("hydrant_1")
+	for c in hydrant.get_children():
+		if c is StaticBody3D:
+			c.free()
+	var orphan := MeshInstance3D.new()
+	orphan.set_meta(GreyboxBuilder.META, "ghost_bench")
+	root.add_child(orphan)
+	var problems := LayoutAudit.audit(lay, root)
+	check(_any(problems, "hydrant_1 (hydrant): 0 colliders"), "missing collider found")
+	check(_any(problems, "ghost_bench: geometry with no registry solid"), "orphan found")
+	root.free()
+
+
+func test_layout_mistakes_are_reported() -> void:
+	var r := DataReader.new()
+	var reg := LayoutFiles.load_registry(r)
+	var doc := LayoutFiles.read_json(STREET, r)
+	var districts: Array = doc["districts"]
+	var d: Dictionary = districts[0]
+	var props: Array = d["props"]
+	props.append({"id": "lamp_n1", "kind": "lamppost", "x": 1, "z": 1})
+	props.append({"id": "mystery", "kind": "unicorn", "x": 1, "z": 1})
+	props.append({"id": "far", "kind": "bollard", "x": 500, "z": 1})
+	var parcels: Array = d["parcels"]
+	var first: Dictionary = parcels[0]
+	var overlap := first.duplicate()
+	overlap["id"] = "overlap"
+	parcels.append(overlap)
+	Layout.from_dict(doc, reg, r)
+	check(_any(r.errors, "solid lamp_n1: duplicate id"), "duplicate id")
+	check(_any(r.errors, "kind unicorn is not in the registry"), "unknown kind")
+	check(_any(r.errors, "prop far: lies outside"), "out of bounds")
+	check(_any(r.errors, "overlap"), "parcel overlap")
+
+
+func test_registry_mistakes_are_reported() -> void:
+	var r := DataReader.new()
+	var doc := {
+		"version": 1,
+		"kinds":
+		[
+			{"id": "pole_x", "shape": "pole", "rope": "tangle", "body": "solid", "threat": "stops"},
+		]
+	}
+	Registry.from_dict(doc, r)
+	check(_any(r.errors, "rope tangle is not one of"), "bad enum word")
+	check(_any(r.errors, "a pole needs radius and height"), "missing pole size")
+	check(_any(r.errors, "kind building is required"), "required kind")
+
+
+func _any(lines: Array[String], needle: String) -> bool:
+	for line in lines:
+		if line.contains(needle):
+			return true
+	return false
