@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Runs everything a change must pass, the way CI runs it:
+#   bash tools/run_tests.sh [FILTER]
+# 1. static checks (tools/check.py), 2. Python tool tests, 3. the GDScript
+# tests in one headless Godot process. Any SCRIPT ERROR or Parse Error in
+# Godot's output fails the run even if every check passed: a runtime error in
+# code a test merely calls is only logged (PoLR 1 lesson, #32).
+set -uo pipefail
+cd "$(dirname "$0")/.."
+FILTER="${1:-}"
+GODOT="$(bash tools/godot.sh)" || exit 1
+status=0
+
+python tools/check.py || status=1
+python -m unittest discover -s tests/tools -q 2>&1 | tail -3
+[ "${PIPESTATUS[0]}" -eq 0 ] || status=1
+
+# the class cache (class_name) must exist before scripts load headless
+[ -f .godot/global_script_class_cache.cfg ] || "${GODOT}" --headless --path . --import >/dev/null 2>&1
+
+log="$(mktemp)"
+"${GODOT}" --headless --path . -s tools/run_tests.gd -- ${FILTER:+--filter=$FILTER} 2>&1 | tee "${log}" | grep -vE '^Godot Engine|^$'
+rc=${PIPESTATUS[0]}
+if grep -qE 'SCRIPT ERROR|Parse Error|Failed to load script' "${log}"; then
+  echo "FAIL  script errors in Godot output:"
+  grep -E 'SCRIPT ERROR|Parse Error|Failed to load script' "${log}" | sort | uniq -c
+  rc=1
+fi
+rm -f "${log}"
+[ "${rc}" -eq 0 ] || status=1
+[ "${status}" -eq 0 ] && echo "ALL OK" || echo "FAILED"
+exit "${status}"

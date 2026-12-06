@@ -1,0 +1,202 @@
+"""Static checks: every rule in docs/ARCHITECTURE.md that a machine can hold.
+
+    python tools/check.py            # all checks, nonzero exit on any failure
+    python tools/check.py layers     # one check by name
+
+Checks: format, lint (incl. max-file-lines), layers, coords, emoji, scenes.
+Each check is a function returning a list of problems ("path:line: message"),
+so tests/tools/test_check.py can plant a violation and see it caught.
+"""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SKIP_DIRS = {".git", ".godot", "godot", "build", "out", "shots", "__pycache__", "addons"}
+TEXT_SUFFIXES = {".gd", ".md", ".py", ".sh", ".json", ".tscn", ".tres", ".cfg", ".godot", ".yml", ".txt"}
+
+# Allowed imports point down: app -> ui, view, world -> sim -> data.
+# A layer may reference its own classes and the layers listed here.
+LAYERS = ("app", "ui", "view", "world", "sim", "tools", "tests")
+ALLOWED = {
+    "app": {"app", "ui", "view", "world", "sim"},
+    "ui": {"ui", "sim"},
+    "view": {"view", "world", "sim"},
+    "world": {"world", "sim"},
+    "sim": {"sim"},
+    "tools": set(LAYERS),
+    "tests": set(LAYERS),
+}
+# Engine names the sim must never touch: it is plain data and rules.
+SIM_FORBIDDEN = re.compile(
+    r"\b(Node|Node2D|Node3D|CanvasItem|Control|Input|InputMap|SceneTree|get_tree|"
+    r"get_node|Engine\.get_|PhysicsServer3D|PhysicsDirectSpaceState3D|RenderingServer|"
+    r"Time\.get_ticks|randf|randi|randf_range|randi_range|randomize)\b"
+)
+VECTOR_LITERAL = re.compile(r"Vector3\(\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*\)")
+ZERO_VECTOR = re.compile(r"Vector3\(\s*0(\.0+)?\s*,\s*0(\.0+)?\s*,\s*0(\.0+)?\s*\)")
+EMOJI = re.compile(
+    "[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F000-\U0001F2FF\U0001F900-\U0001F9FF]"
+)
+
+
+def files(root: Path, suffixes: set[str]) -> list[Path]:
+    out = []
+    for p in root.rglob("*"):
+        if p.is_file() and p.suffix in suffixes and not (set(p.relative_to(root).parts) & SKIP_DIRS):
+            out.append(p)
+    return sorted(out)
+
+
+def rel(root: Path, p: Path) -> str:
+    return p.relative_to(root).as_posix()
+
+
+def code_lines(p: Path) -> list[tuple[int, str]]:
+    """Lines with comments and string contents blanked, so prose is not code."""
+    out = []
+    for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+        line = re.sub(r'"(\\.|[^"\\])*"', '""', line)
+        line = line.split("#", 1)[0]
+        out.append((i, line))
+    return out
+
+
+def check_format(root: Path) -> list[str]:
+    gd = [str(p) for p in files(root, {".gd"})]
+    if not gd:
+        return []
+    r = subprocess.run(
+        [sys.executable, "-m", "gdtoolkit.formatter", "--check", *gd], capture_output=True, text=True
+    )
+    return [f"format: {line}" for line in r.stdout.splitlines() + r.stderr.splitlines() if "would reformat" in line]
+
+
+def check_lint(root: Path) -> list[str]:
+    gd = [str(p) for p in files(root, {".gd"})]
+    if not gd:
+        return []
+    r = subprocess.run(
+        [sys.executable, "-m", "gdtoolkit.linter", *gd], capture_output=True, text=True, cwd=root
+    )
+    return [line for line in (r.stdout + r.stderr).splitlines() if ": Error:" in line]
+
+
+def class_layers(root: Path) -> dict[str, str]:
+    """class_name -> the layer (top folder) that declares it."""
+    out = {}
+    for p in files(root, {".gd"}):
+        top = p.relative_to(root).parts[0]
+        if top not in LAYERS:
+            continue
+        m = re.search(r"^class_name\s+(\w+)", p.read_text(encoding="utf-8"), re.M)
+        if m:
+            out[m.group(1)] = top
+    return out
+
+
+def check_layers(root: Path) -> list[str]:
+    problems = []
+    owners = class_layers(root)
+    for p in files(root, {".gd"}):
+        layer = p.relative_to(root).parts[0]
+        if layer not in LAYERS:
+            continue
+        allowed = ALLOWED[layer]
+        for i, line in code_lines(p):
+            for name in re.findall(r"\b[A-Z]\w+\b", line):
+                owner = owners.get(name)
+                if owner and owner not in allowed:
+                    problems.append(f"{rel(root, p)}:{i}: {layer}/ may not use {name} from {owner}/")
+            for m in re.findall(r'res://(\w+)/', p.read_text(encoding="utf-8").splitlines()[i - 1]):
+                if m in LAYERS and m not in allowed:
+                    problems.append(f"{rel(root, p)}:{i}: {layer}/ may not load res://{m}/")
+            if layer == "sim":
+                m = SIM_FORBIDDEN.search(line)
+                if m:
+                    problems.append(f"{rel(root, p)}:{i}: sim/ may not use {m.group(0)} (plain data and rules only)")
+    return problems
+
+
+def check_coords(root: Path) -> list[str]:
+    """Positions live in data: no Vector3 literals in sim/ or world/ code
+    outside const declarations. Mark a deliberate one with `# coord-ok`."""
+    problems = []
+    for layer in ("sim", "world"):
+        base = root / layer
+        if not base.exists():
+            continue
+        for p in files(base, {".gd"}):
+            raw = p.read_text(encoding="utf-8").splitlines()
+            for i, line in code_lines(p):
+                if "coord-ok" in raw[i - 1] or re.match(r"\s*const\b", line):
+                    continue
+                for m in VECTOR_LITERAL.finditer(line):
+                    if not ZERO_VECTOR.fullmatch(m.group(0)):
+                        problems.append(f"{rel(root, p)}:{i}: coordinate literal {m.group(0)} (put it in data or a const)")
+    return problems
+
+
+def check_emoji(root: Path) -> list[str]:
+    problems = []
+    for p in files(root, TEXT_SUFFIXES):
+        for i, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            if EMOJI.search(line):
+                problems.append(f"{rel(root, p)}:{i}: emoji (none anywhere, AGENTS.md)")
+    return problems
+
+
+def check_scenes(root: Path) -> list[str]:
+    """A .tscn's ext_resources exist, its ids are unique, and every node's
+    parent is a node declared before it."""
+    problems = []
+    for p in files(root, {".tscn"}):
+        text = p.read_text(encoding="utf-8")
+        ids = re.findall(r'^\[(?:ext|sub)_resource [^\]]*\bid="([^"]+)"', text, re.M)
+        for dup in sorted({x for x in ids if ids.count(x) > 1}):
+            problems.append(f"{rel(root, p)}: duplicate resource id {dup}")
+        for path in re.findall(r'^\[ext_resource [^\]]*\bpath="res://([^"]+)"', text, re.M):
+            if not (root / path).exists():
+                problems.append(f"{rel(root, p)}: missing resource res://{path}")
+        known: set[str] = set()
+        for m in re.finditer(r'^\[node name="([^"]+)"([^\]]*)\]', text, re.M):
+            name, attrs = m.group(1), m.group(2)
+            pm = re.search(r'parent="([^"]+)"', attrs)
+            if pm is None:
+                known.add(".")
+                continue
+            parent = pm.group(1)
+            if parent not in known:
+                problems.append(f"{rel(root, p)}: node {name} has unknown parent {parent}")
+            known.add(name if parent == "." else f"{parent}/{name}")
+    return problems
+
+
+CHECKS = {
+    "format": check_format,
+    "lint": check_lint,
+    "layers": check_layers,
+    "coords": check_coords,
+    "emoji": check_emoji,
+    "scenes": check_scenes,
+}
+
+
+def main(argv: list[str]) -> int:
+    names = argv or list(CHECKS)
+    failed = 0
+    for name in names:
+        problems = CHECKS[name](ROOT)
+        print(f"{'ok  ' if not problems else 'FAIL'} {name}")
+        for p in problems:
+            print(f"     {p}")
+        failed += bool(problems)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
