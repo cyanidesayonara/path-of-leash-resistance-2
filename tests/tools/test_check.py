@@ -56,6 +56,22 @@ class CheckTest(unittest.TestCase):
         })
         self.assertEqual(check.check_process(root), [])
 
+    def test_workflows_catch_a_missing_or_ignored_local_action(self):
+        import subprocess
+        wf = "jobs:\n  a:\n    steps:\n      - uses: ./.github/actions/godot\n      - uses: ./.github/actions/gone\n"
+        root = self.tree({
+            ".github/workflows/ci.yml": wf,
+            ".github/actions/godot/action.yml": "name: g\n",
+            ".gitignore": "godot/\n",
+        })
+        subprocess.run(["git", "init", "-q", str(root)], check=True)
+        problems = check.check_workflows(root)
+        self.assertEqual(len(problems), 2, problems)
+        self.assertTrue(any("git-ignored" in p for p in problems), problems)
+        self.assertTrue(any("gone/action.yml does not exist" in p for p in problems), problems)
+        (root / ".gitignore").write_text("/godot/\n", encoding="utf-8")
+        self.assertEqual(len(check.check_workflows(root)), 1)
+
     def test_layers_catch_sim_using_a_view_class(self):
         root = self.tree({
             "view/painter.gd": "class_name Painter\nextends RefCounted\n",

@@ -1,5 +1,5 @@
 .godot/
-godot/
+/godot/
 build/
 *.zip
 .idea/
