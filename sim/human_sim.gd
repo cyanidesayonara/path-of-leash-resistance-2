@@ -1,11 +1,15 @@
 class_name HumanSim
 extends RefCounted
 ## Your human on autopilot: walks the route they want, point to point, eyes
-## on the phone. No leash yet (M2), so nothing pulls them off it.
+## on the phone. The leash can pull them off it (SimWorld); they walk back.
 
 const WALK_SPEED := 1.35  # m/s, PoLR 1's 92 px/s at 68 px = 1 m
 const RADIUS := 0.3  # m
 const HEIGHT := 1.75  # m
+## Where the leash hand is: ahead of the body, to the right, at hip height.
+const HAND_FORWARD := 0.25  # m
+const HAND_SIDE := 0.2  # m
+const HAND_HEIGHT := 0.9  # m
 
 var position := Vector3.ZERO
 var facing := Vector3.FORWARD
@@ -39,6 +43,18 @@ func step(dt: float, solids: Array[Solid]) -> void:
 			facing = to / dist
 			position += facing * budget
 			budget = 0.0
+	position.y = Collide.floor_y(solids, position, position.y)
+
+
+## The leash hand. Facing (x, z) turned a quarter right is (-z, x).
+func hand() -> Vector3:
+	var right := Vector3(-facing.z, 0.0, facing.x)
+	return position + facing * HAND_FORWARD + right * HAND_SIDE + Vector3(0.0, HAND_HEIGHT, 0.0)
+
+
+## Pushed out of what they were pulled into, and stood on the floor.
+func collide(solids: Array[Solid]) -> void:
+	position = Collide.push_out(solids, position, RADIUS, HEIGHT)
 	position.y = Collide.floor_y(solids, position, position.y)
 
 

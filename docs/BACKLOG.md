@@ -97,10 +97,18 @@ looks like; "Feel" lines are for Santtu.
 
 ## M2. The toy (outline; detailed when M1 ends)
 
-14. Rope on XZ from the walk, with `test_wrap` ported (needs 7, 9, 10).
-15. Rope height: gravity, ground and kerbs, then horizontal bars.
-16. Tug of war and the eased yank; the leash conversation.
-17. Whirl and fling.
+14. **Rope on XZ.** Done (m2/rope-xz), spec `docs/specs/rope.md`. The
+   walk's leash as `RopeSim` with obstacles from the registry
+   (`RopeObstacles`), a stretch cap holding the pair together, `RopeView`'s
+   tube, drive `rope_wrap`. Two ropes cost about 0.5 ms a step, the
+   budget; a C++ port is the route if more ropes are needed. Found on the
+   way: a route through a bin (the audit now checks routes).
+15. Rope height: gravity, ground and kerbs, then horizontal bars; the
+    debug overlay's rope points.
+16. Tug of war and the eased yank; the leash conversation. Carries PoLR 1's
+    guard against the "magnetic owner": a human stuck behind a coil is
+    stepped round the pole by the pull (`round_pole_dir`).
+17. Whirl and fling: the other way a coil comes off.
 18. The camera to `docs/specs/camera.md`: follow and street cameras, pole
     modes, occlusion order, held control frame, with its six scenario tests
     and trace metrics in place before tuning.

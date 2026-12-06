@@ -20,6 +20,7 @@ const SETTLE_DT := 2.0  # s, long enough for any eased value to arrive
 
 var world: SimWorld
 var view: CapsuleView
+var rope_view: RopeView
 var camera: FollowCamera
 var fader: OcclusionFader
 var clock := SimClock.new()
@@ -80,10 +81,13 @@ func _ready() -> void:
 	view = CapsuleView.new()
 	add_child(view)
 	view.bind(world)
+	rope_view = RopeView.new()
+	add_child(rope_view)
+	rope_view.bind(world)
 	camera = FollowCamera.new()
 	add_child(camera)
 	camera.make_current()
-	view.draw(1.0)
+	_draw(1.0)
 	camera.snap_to(focus())
 	overlay = DebugOverlay.new()
 	add_child(overlay)
@@ -108,6 +112,7 @@ func set_overlay(on: bool) -> void:
 ## One sim tick with these inputs: the only way the session advances the sim.
 func step_sim(inputs: Array[InputFrame]) -> void:
 	view.before_step()
+	rope_view.before_step()
 	world.step(inputs)
 	if recording != null:
 		recording.record(inputs)
@@ -122,14 +127,14 @@ func _process(delta: float) -> void:
 	if driver != null:
 		if not driver.done:
 			driver.frame(self)
-		view.draw(1.0)
+		_draw(1.0)
 	else:
 		for _i in clock.advance(delta):
 			var inputs := _next_inputs()
 			if inputs.is_empty():
 				break
 			step_sim(inputs)
-		view.draw(clock.alpha())
+		_draw(clock.alpha())
 	if follow_camera:
 		camera.follow(focus(), delta)
 	fader.update(camera, _bodies(), delta)
@@ -184,6 +189,11 @@ func _check_playback() -> void:
 	var expected: String = playback.checkpoints.get(world.tick, "")
 	if expected != "" and expected != world.state_hash():
 		printerr("replay drifted at tick %d" % world.tick)
+
+
+func _draw(alpha: float) -> void:
+	view.draw(alpha)
+	rope_view.draw(alpha)
 
 
 func _bodies() -> Array[Vector3]:

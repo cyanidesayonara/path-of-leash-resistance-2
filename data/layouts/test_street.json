@@ -41,7 +41,7 @@
         {"id": "bollard_2", "kind": "bollard", "x": 20, "z": 3.4, "y": 0.15},
         {"id": "bollard_3", "kind": "bollard", "x": 22, "z": 3.4, "y": 0.15},
         {"id": "hydrant_1", "kind": "hydrant", "x": 38, "z": -3.5, "y": 0.15},
-        {"id": "bin_1", "kind": "bin", "x": 44, "z": 4.8, "y": 0.15},
+        {"id": "bin_1", "kind": "bin", "x": 44, "z": 5.6, "y": 0.15},
         {"id": "tree_plaza", "kind": "tree", "x": 30, "z": 10, "y": 0.15},
         {"id": "bench_plaza", "kind": "bench", "x": 26, "z": 12, "y": 0.15},
         {"id": "rail_plaza", "kind": "handrail", "x": 34, "z": 11, "y": 0.15, "to": [38, 11]},

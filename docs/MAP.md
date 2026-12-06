@@ -13,7 +13,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **DogSim** `sim/dog_sim.gd`: The dog's body on the ground plane: intent in, motion out.
   `step(intent: InputFrame, dt: float) -> void`; `collide(solids: Array[Solid]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **HumanSim** `sim/human_sim.gd`: Your human on autopilot: walks the route they want, point to point, eyes on the phone.
-  `start(at: Vector3, wanted: Array[Vector3]) -> void`; `step(dt: float, solids: Array[Solid]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+  `start(at: Vector3, wanted: Array[Vector3]) -> void`; `step(dt: float, solids: Array[Solid]) -> void`; `hand() -> Vector3`; `collide(solids: Array[Solid]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **InputFrame** `sim/input_frame.gd`: One player's intent for one sim tick: the only thing that crosses from devices into the sim.
   `static make(move_xz: Vector2, button_bits: int = 0) -> InputFrame`; `held(act: Act) -> bool`; `to_bytes() -> PackedByteArray`; `static from_bytes(b: PackedByteArray, offset: int) -> InputFrame`
 - **DataReader** `sim/layout/data_reader.gd`: Typed reads from parsed JSON.
@@ -21,13 +21,17 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **KindRecord** `sim/layout/kind_record.gd`: One kind of placed thing, and everything every system needs to know about it (ARCHITECTURE.md rule 1).
   `is_solid() -> bool`; `static from_dict(d: Dictionary, r: DataReader) -> KindRecord`
 - **Layout** `sim/layout/layout.gd`: A playable area parsed from a TownMapV2 document (docs/specs/layout.md): every placed thing as a Solid with its registry record, and the named anchors gameplay binds to.
-  `solid(id: String) -> Solid`; `anchor(id: String) -> Vector3`; `route(prefix: String) -> Array[Vector3]`; `static from_dict(doc: Dictionary, reg: Registry, r: DataReader) -> Layout`
+  `solid(id: String) -> Solid`; `anchor(id: String) -> Vector3`; `route(prefix: String) -> Array[Vector3]`; `route_names() -> Array[String]`; `static from_dict(doc: Dictionary, reg: Registry, r: DataReader) -> Layout`
 - **Registry** `sim/layout/registry.gd`: Every kind of placed thing, by id (data/registry.json).
   `get_kind(id: String) -> KindRecord`; `static from_dict(doc: Dictionary, r: DataReader) -> Registry`
 - **Solid** `sim/layout/solid.gd`: One placed thing in the world: a kind record and where it stands.
   `radius() -> float`; `top() -> float`; `bottom() -> float`; `static make(p_id: String, p_kind: KindRecord, p_district: String, p_center: Vector3, p_half: Vector3, p_yaw := 0.0) -> Solid`; `static along(p_id: String, p_kind: KindRecord, p_district: String, a: Vector2, b: Vector2, base_y: float, half_yz: Vector2) -> Solid`
 - **Replay** `sim/replay.gd`: A recorded session: the seed, the layout, and every player's InputFrame for every tick.
   `tick_count() -> int`; `record(inputs: Array[InputFrame]) -> void`; `maybe_checkpoint(world: SimWorld) -> void`; `inputs_at(tick: int) -> Array[InputFrame]`; `verify(world: SimWorld) -> int`; `to_bytes() -> PackedByteArray`; `static from_bytes(data: PackedByteArray) -> Replay`
+- **RopeObstacles** `sim/rope_obstacles.gd`: The solids the rope touches, flattened once per layout from their registry records (docs/specs/rope.md, Obstacles): poles it wraps, boxes it snags on or slides past.
+  `static from_solids(solids: Array[Solid]) -> RopeObstacles`; `size() -> int`; `is_pole(i: int) -> bool`; `near(lo: Vector2, hi: Vector2, pad: float) -> PackedInt32Array`; `distance(i: int, p: Vector2) -> float`; `segment_distance(i: int, a: Vector2, b: Vector2) -> float`; `push_out(i: int, p: Vector2, clear: float) -> Vector2`
+- **RopeSim** `sim/rope_sim.gd`: The leash on the ground plane (docs/specs/rope.md): a verlet chain whose points the obstacles physically hold, so the rope the player sees is the constraint.
+  `reset(dog: Vector3, hand: Vector3) -> void`; `step(dog: Vector3, hand: Vector3, obstacles: RopeObstacles) -> void`; `static pole_slip(p_stretch: float) -> float`; `static snag_slip(p_stretch: float) -> float`; `ends() -> Array[Vector3]`; `cap(dog_mass: float, human_mass: float) -> Array[Vector3]`; `write_state(out: StreamPeerBuffer) -> void`
 - **SimClock** `sim/sim_clock.gd`: The sim's own fixed step (ARCHITECTURE.md rule 2).
   `advance(real_dt: float) -> int`; `alpha() -> float`
 - **SimRng** `sim/sim_rng.gd`: A seeded generator per system (ARCHITECTURE.md rule 2): the rope, the crowd and the weather each draw from their own stream, so adding a draw in one system never changes another's numbers.
@@ -42,7 +46,7 @@ Builds the 3D scene from data and the registry.
 - **GreyboxBuilder** `world/greybox_builder.gd`: Builds untextured geometry and colliders for a Layout: one mesh per solid, and a static collider for every solid whose record blocks bodies.
   `static build(layout: Layout) -> Node3D`
 - **LayoutAudit** `world/layout_audit.gd`: Checks a built layout against its registry records: every solid has exactly one mesh, every mesh and collider belongs to a solid, and a collider exists exactly where the record says bodies are blocked.
-  `static audit(layout: Layout, root: Node) -> Array[String]`
+  `static audit(layout: Layout, root: Node) -> Array[String]`; `static routes(layout: Layout) -> Array[String]`
 - **LayoutFiles** `world/layout_files.gd`: Reads the registry and a layout from data/ into sim data.
   `static read_json(path: String, r: DataReader) -> Dictionary`; `static load_registry(r: DataReader, path := REGISTRY_PATH) -> Registry`; `static load_layout(path: String, r: DataReader) -> Layout`
 
@@ -58,6 +62,8 @@ Reads the sim and draws it. Never writes to it.
   `snap_to(target: Vector3) -> void`; `place(target: Vector3, offset: Vector3) -> void`; `follow(target: Vector3, dt: float) -> void`
 - **OcclusionFader** `view/occlusion_fader.gd`: Fades out anything the registry marks camera_fade while it stands between the camera and what it looks at.
   `bind(greybox: Node, layout: Layout) -> void`; `update(camera: Camera3D, targets: Array[Vector3], dt: float) -> void`
+- **RopeView** `view/rope_view.gd`: Each leash as one tube mesh (docs/specs/rope.md, Drawing it), ported from the walk's ropeTube.ts: a Catmull-Rom curve through the rope's points, swept by a small ring with parallel-transport frames, rewritten every frame into one ArrayMesh surface.
+  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static ring_count(n: int) -> int`; `static tube_index(rings: int, sides: int) -> PackedInt32Array`; `static sample_catmull_rom(src: PackedVector3Array, out: PackedVector3Array) -> void`; `static write_tube(center: PackedVector3Array, radius: float, pos: PackedVector3Array, nor: PackedVector3Array) -> void`
 
 ## ui/
 
@@ -95,7 +101,9 @@ Unit, scenario and tool tests.
 
 - **TestCase** `tests/lib/test_case.gd`: Base for every GDScript test.
 - `tests/scenario/test_capsule_pair.gd`: The capsule pair on the test street: the dog goes where the actions say and stops at what the registry calls solid; the human walks the route.
+- `tests/scenario/test_rope_pair.gd`: The rope in the street (docs/specs/rope.md): each pair is joined, the stretch cap drags an idle dog after her human, a lap of a lamppost wraps it, the rope is in the state hash, and two ropes stay within budget.
 - `tests/unit/test_input_setup.gd`: Player 1 moves with WASD and with the arrow keys; player 2 has no keys.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
 - `tests/unit/test_replay.gd`: A recorded session replays to the identical world, survives bytes, and a tampered replay is caught at the right checkpoint.
+- `tests/unit/test_rope.gd`: RopeSim alone (docs/specs/rope.md, Tests): straight, wrap, unwrap, no tunnelling, grip, slack, a hard pull.
 - `tests/unit/test_sim_core.gd`: The sim's clock, RNG streams, input quantization and determinism.

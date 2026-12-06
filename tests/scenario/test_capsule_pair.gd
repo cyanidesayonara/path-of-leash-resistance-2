@@ -1,6 +1,8 @@
 extends TestCase
 ## The capsule pair on the test street: the dog goes where the actions say
 ## and stops at what the registry calls solid; the human walks the route.
+## Bodies only: the leash is taken off (the rope's own tests are
+## test_rope_pair.gd).
 
 const STREET := "res://data/layouts/test_street.json"
 const SIDEWALK_Y := 0.15
@@ -58,6 +60,7 @@ func test_curbs_raise_and_lower_her() -> void:
 func test_human_walks_the_route_to_its_end() -> void:
 	var lay := LayoutFiles.load_layout(STREET, DataReader.new())
 	var w := SimWorld.new(3, 1, lay)
+	w.ropes.clear()
 	var h := w.humans[0]
 	var route := lay.route("route")
 	check_eq(route.size(), 5, "five route points")
@@ -99,7 +102,9 @@ func _world(players: int) -> SimWorld:
 	var r := DataReader.new()
 	var lay := LayoutFiles.load_layout(STREET, r)
 	check_eq(r.errors, [] as Array[String], "layout loads")
-	return SimWorld.new(1, players, lay)
+	var w := SimWorld.new(1, players, lay)
+	w.ropes.clear()
+	return w
 
 
 func _drive(w: SimWorld, move: Vector2, bits: int, seconds: float) -> void:
