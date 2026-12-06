@@ -235,6 +235,12 @@ def check_process(root: Path) -> list[str]:
         m = re.search(r"max-file-lines:\s*(\d+)", lintrc.read_text(encoding="utf-8"))
         if m and m.group(1) != cap:
             problems.append(f"gdlintrc: max-file-lines {m.group(1)}, docs/PROCESS.md says {cap}")
+    keep = next((v for k, v in values.items() if k.lower().startswith("days ci keeps")), None)
+    for wf in sorted((root / ".github" / "workflows").glob("*.yml")) if keep else []:
+        for i, line in enumerate(wf.read_text(encoding="utf-8").splitlines(), 1):
+            m = re.search(r"retention-days:\s*(\d+)", line)
+            if m and m.group(1) != keep:
+                problems.append(f"{rel(root, wf)}:{i}: retention-days {m.group(1)}, docs/PROCESS.md says {keep}")
     return problems
 
 

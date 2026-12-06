@@ -7,4 +7,7 @@
 - Every session saves a replay on exit; `--replay=` plays one back. A bug
   report is a replay file.
 - `Drive` is the test API (`--drive=`). Add a step type there rather than a
-  one-off debug flag.
+  one-off debug flag. `--proof=1` is its fast mode for CI's proof shots;
+  a shot always calls `Session.settle_view` first.
+- `--card=` and `--save-replay=` serve `tools/play.py`; `BuildInfo` names
+  the build in the window title.

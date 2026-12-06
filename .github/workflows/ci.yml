@@ -1,15 +1,16 @@
 name: CI
 
 # Small on purpose (docs/PROCESS.md; PoLR 1 docs/ci-budget.md):
-# - a ready pull request runs `attribution` and `tests` (the whole suite,
-#   a few minutes; a docs-only change skips the game). A draft runs nothing.
+# - a ready pull request runs `attribution`, `tests` (the whole suite), and,
+#   when the game changed, `build` (a Windows build Santtu plays with
+#   `python tools/play.py <pr>`) and `proof` (before and after shots of every
+#   drive, posted on the pull request). A docs-only change runs the quick
+#   checks only. A draft runs nothing.
 # - a merge to main runs nothing again.
-# - a version tag, a weekly run when main moved, and a run by hand run
-#   everything.
-# Cost: about 5 runner-minutes a pull request. Test locally first
-# (bash tools/run_tests.sh); a push is for work believed done. Do not poll.
-# When the suite outgrows 10 minutes, a pull request runs picked tests
-# instead (tools/pick_tests.py, to be ported from PoLR 1).
+# - a version tag, a weekly run and a run by hand run tests and build.
+# Test locally first (bash tools/run_tests.sh); a push is for work believed
+# done. Do not poll. When the suite outgrows 10 minutes, a pull request runs
+# picked tests instead (tools/pick_tests.py, to be ported from PoLR 1).
 
 on:
   push:
@@ -48,17 +49,18 @@ jobs:
             exit 1
           fi
 
-  tests:
+  # Does this change touch the game, or only docs?
+  scope:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    outputs:
+      game: ${{ steps.scope.outputs.game }}
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-
-      - name: Does this change touch the game?
-        id: scope
+      - id: scope
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -68,38 +70,121 @@ jobs:
             echo "game=yes" >> "$GITHUB_OUTPUT"
           fi
 
+  tests:
+    needs: scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Python tools
         run: pip install gdtoolkit==4.5.0 pillow
-
       - name: Static checks (docs-only changes stop here)
-        if: ${{ steps.scope.outputs.game == 'no' }}
+        if: ${{ needs.scope.outputs.game == 'no' }}
         run: python tools/check.py emoji process map
+      - uses: ./.github/actions/godot
+        if: ${{ needs.scope.outputs.game == 'yes' }}
+      - name: Everything (checks, tool tests, GDScript tests, smoke runs)
+        if: ${{ needs.scope.outputs.game == 'yes' }}
+        run: bash tools/run_tests.sh
 
-      # A GitHub release download can fail for minutes at a time (PoLR 1,
-      # 2026-11-08): keep the zip in the Actions cache and retry.
-      - name: Cache Godot
-        if: ${{ steps.scope.outputs.game == 'yes' }}
+  # The build Santtu plays: `python tools/play.py <pr>` downloads this
+  # artifact. The window title and the feel card panel show the label.
+  build:
+    needs: scope
+    if: ${{ needs.scope.outputs.game == 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/godot
+        with:
+          templates: "true"
+      - name: Build label
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          what="${PR:+PR ${PR}}"
+          what="${what:-${GITHUB_REF_NAME}}"
+          echo "${what}, ${HEAD::7}, $(date -u +%Y-%m-%d)" > build_label.txt
+          cat build_label.txt
+      - name: Export Windows
+        run: |
+          mkdir -p build/win
+          ./Godot_v4.7-stable_linux.x86_64 --headless --path . --export-release "Windows Desktop" build/win/PathOfLeashResistance2.exe
+          test -s build/win/PathOfLeashResistance2.exe
+          ls -la build/win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: polr2-windows
+          path: build/win
+          retention-days: 14
+
+  # Before and after: every drive played on the base commit and on this one
+  # with software Vulkan (lavapipe), sheets pushed to the pr-media branch and
+  # one comment on the pull request kept up to date (tools/proof_comment.py).
+  # Proof, not a gate: a failure here never blocks a merge.
+  proof:
+    needs: scope
+    if: ${{ github.event_name == 'pull_request' && needs.scope.outputs.game == 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    continue-on-error: true
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Software Vulkan and a virtual display
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - uses: ./.github/actions/godot
+      # Pull requests on the same main share its before shots.
+      - id: before
         uses: actions/cache@v4
         with:
-          path: godot.zip
-          key: godot-4.7-stable-linux-x86_64
-
-      - name: Download Godot
-        if: ${{ steps.scope.outputs.game == 'yes' }}
+          path: out/proof/before
+          key: proof-before-${{ github.event.pull_request.base.sha }}
+      - name: The base commit beside this one
+        if: ${{ steps.before.outputs.cache-hit != 'true' }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [ ! -s godot.zip ]; then
-            curl -fsSL --retry 8 --retry-delay 15 --retry-all-errors -o godot.zip \
-              https://github.com/godotengine/godot/releases/download/4.7-stable/Godot_v4.7-stable_linux.x86_64.zip
-          fi
-          unzip -q godot.zip
-          chmod +x Godot_v4.7-stable_linux.x86_64
-
-      - name: Everything (checks, tool tests, GDScript tests, smoke runs)
-        if: ${{ steps.scope.outputs.game == 'yes' }}
+          git worktree add "${RUNNER_TEMP}/base" "${BASE}"
+          ./Godot_v4.7-stable_linux.x86_64 --headless --path "${RUNNER_TEMP}/base" --import > /dev/null 2>&1 || true
+      - name: Shots after
+        run: xvfb-run -a -s "-screen 0 1280x720x24" bash tools/proof.sh --out out/proof/after
+      - name: Shots before
+        if: ${{ steps.before.outputs.cache-hit != 'true' }}
+        continue-on-error: true
+        run: xvfb-run -a -s "-screen 0 1280x720x24" bash tools/proof.sh --project "${RUNNER_TEMP}/base" --out out/proof/before
+      - name: Sheets
         run: |
-          ./Godot_v4.7-stable_linux.x86_64 --headless --path . --import > /dev/null 2>&1 || true
-          bash tools/run_tests.sh
+          # never cache a failed before run
+          for d in out/proof/before/*/; do [ -f "${d}report.json" ] || rm -rf "$d"; done
+          rmdir out/proof/before 2>/dev/null || true
+          for d in out/proof/after/*/; do
+            python tools/contact_sheet.py "${d%/}" --before "out/proof/before/$(basename "$d")"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: proof
+          path: out/proof
+          retention-days: 14
+      - name: Post on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python tools/proof_comment.py --pr "${PR}" --head "${HEAD}" --base "${BASE}" --proof out/proof/after

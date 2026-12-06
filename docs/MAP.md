@@ -59,19 +59,28 @@ Reads the sim and draws it. Never writes to it.
 - **OcclusionFader** `view/occlusion_fader.gd`: Fades out anything the registry marks camera_fade while it stands between the camera and what it looks at.
   `bind(greybox: Node, layout: Layout) -> void`; `update(camera: Camera3D, targets: Array[Vector3], dt: float) -> void`
 
+## ui/
+
+Menus, HUD, text.
+
+- **FeelCardPanel** `ui/feel_card_panel.gd`: Playtest aid, never in a release: the feel card item being tried and the build it runs on, in the top-left corner (`--card=<file>`, written by tools/play.py).
+  `show_card(text: String) -> void`
+
 ## app/
 
 Boot, the frame loop, input, saves, the test API.
 
+- **BuildInfo** `app/build_info.gd`: Which build this is.
+  `static label() -> String`
 - **Drive** `app/drive.gd`: The test API: a JSON list of steps that drives a session in place of devices, so an agent or a tool can play the game, look at it and measure it without hands (`--drive=<file> --out=<dir>`).
-  `static open(path: String, out: String) -> Drive`; `frame(s: Session) -> void`; `finish(s: Session) -> void`
+  `static open(path: String, out: String, p_proof := false) -> Drive`; `frame(s: Session) -> void`; `finish(s: Session) -> void`
 - **InputSetup** `app/input_setup.gd`: Builds the InputMap from code: named actions per player (p1_, p2_).
   `static action_name(player: int, action: String) -> String`; `static install() -> void`
 - `app/main.gd`: Boot: maps input, then hands over to the session.
 - **ReplayFiles** `app/replay_files.gd`: Replay files on disk.
   `static save(replay: Replay, path := LAST) -> Error`; `static read(path: String) -> Replay`
 - **Session** `app/session.gd`: One play session: loads a layout, builds it, runs the sim on its fixed clock, draws it, and records every input.
-  `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`
+  `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`; `settle_view() -> void`; `focus() -> Vector3`
 
 ## tools/
 

@@ -16,14 +16,22 @@ extends RefCounted
 ##   quit
 ## Writes <out>/report.json when it ends. tools/capture.sh turns that into a
 ## contact sheet and a budget report.
+##
+## Proof mode (`--proof=1`, tools/proof.sh) is for slow software rendering
+## in CI: more ticks a frame and no budget samples. The sim and every state
+## stay the same; a shot first settles the view (Session.settle_view), in
+## both modes, so shots line up however many frames a drive took.
 
 const TICKS_PER_FRAME := 2  # 120 Hz sim, 60 rendered frames per second
 const SETTLE_FRAMES := 20  # frames a budget step waits before sampling
+const PROOF_TICKS_PER_FRAME := 24
+const SHOT_SETTLE_FRAMES := 10  # frames a shot waits: camera snap, occlusion fades
 
 var steps: Array[Dictionary] = []
 var out_dir := ""
 var report: Dictionary = {}
 var done := false
+var proof := false
 
 var _index := 0
 var _left := -1  # ticks or frames left in the current step
@@ -34,12 +42,13 @@ var _budgets: Array = []
 
 
 ## Null when the file is missing or malformed; errors are printed.
-static func open(path: String, out: String) -> Drive:
+static func open(path: String, out: String, p_proof := false) -> Drive:
 	var r := DataReader.new()
 	var doc := LayoutFiles.read_json(path, r)
 	var d := Drive.new()
 	d.steps = r.dicts(doc, "steps", path, true)
 	d.out_dir = out
+	d.proof = p_proof
 	for e in r.errors:
 		printerr("drive: ", e)
 	if not r.errors.is_empty():
@@ -52,6 +61,7 @@ static func open(path: String, out: String) -> Drive:
 		"adapter": RenderingServer.get_video_adapter_name(),
 		"window": "%dx%d" % [DisplayServer.window_get_size().x, DisplayServer.window_get_size().y],
 		"headless": DisplayServer.get_name() == "headless",
+		"proof": p_proof,
 	}
 	return d
 
@@ -64,12 +74,14 @@ func frame(s: Session) -> void:
 		if kind == "hold":
 			if _left < 0:
 				_left = _int(st, "ticks", 0)
-			var n := mini(_left, TICKS_PER_FRAME)
+			var n := mini(_left, PROOF_TICKS_PER_FRAME if proof else TICKS_PER_FRAME)
 			for _t in n:
 				s.step_sim(_inputs(st, s.world.dogs.size()))
 			_left -= n
 			if _left > 0:
 				return
+		elif kind == "budget" and proof:
+			pass
 		elif kind == "wait" or kind == "budget":
 			if _left < 0:
 				_left = _int(st, "frames", 60) + (SETTLE_FRAMES if kind == "budget" else 0)
@@ -84,6 +96,13 @@ func frame(s: Session) -> void:
 			if kind == "budget":
 				_budgets.append(_summarize(str(st.get("name", "budget")), _samples))
 		elif kind == "shot":
+			# the image is the last frame drawn: snap, let fades settle, then save
+			if _left < 0:
+				_left = SHOT_SETTLE_FRAMES
+			s.settle_view()
+			_left -= 1
+			if _left > 0:
+				return
 			_shot(s, st)
 		else:
 			_instant(s, st, kind)

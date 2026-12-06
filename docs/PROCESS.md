@@ -1,6 +1,6 @@
 # Process
 
-How PoLR 2 is made, and the numbers that govern it. Draft 2, 2026-12-06,
+How PoLR 2 is made, and the numbers that govern it. Draft 3, 2026-12-06,
 from the PoLR 1 review (`docs/research/2026-12-06-polr1-review.md`) and
 LESSONS.md. **Every process number lives in this file and nowhere else**;
 other docs point here, and a lint (M1 item 13) fails any doc that states a
@@ -23,9 +23,45 @@ problems surface early, not to slow anything down.
 | File size cap (lines of GDScript) | 600 |
 | CI minutes per pull request | 10 |
 | Outside playtesters per milestone check | none required; any friend is a bonus |
+| Feel card items per pull request | 3-5 |
+| Days CI keeps a pull request's build and proof | 14 |
 
 Changing a number takes a short note in the retro log at the end of this
 file (what happened, why it changes). Never a quiet edit.
+
+## Playtesting every change
+
+PoLR 1's biggest bottleneck: features merged that nobody had played. In
+PoLR 2 every change that touches the game is played before it counts as
+done, and playing it takes one command:
+
+1. **The pull request carries its feel card** (template): 3-5 numbered
+   items, each one concrete thing to try, what should happen, and the game
+   options in backticks that start the game right there
+   (`--players=2 --overlay=1`). Each item takes under a minute.
+2. **CI builds it and shows it.** A pull request that touches the game gets
+   a Windows build (`polr2-windows`) and a proof comment: every drive in
+   `tools/drives/` played before and after the change, side by side, with
+   the changed shots framed. A visible change adds or extends a drive so the
+   comment shows it. Agents read the sheet before asking for a playtest.
+3. **Santtu plays it:** `python tools/play.py <pr>` (or the desktop
+   shortcut) downloads the build and walks the card. Each item starts the
+   game with its options and shows the item in a corner (F1 hides it), then
+   asks pass, fail or skip and a note. Every try keeps its replay and log in
+   `out/playtest/`.
+4. **The result goes on the pull request** as a comment and a label:
+   `playtested` when every item passed, `needs-work` when one failed. A
+   failed item comes back with its replay: the fix starts with the missing
+   check (AGENTS.md), then the item is played again.
+5. **Merge after `playtested`.** A guide, not a lock: a change can merge
+   unplayed when waiting would block other work, and the pull request says
+   so; it then stays on the backlog until played. Open pull requests
+   labelled `player-facing` without `playtested` are the changes awaiting
+   acceptance, counted against the limit above.
+
+Old features rot too. `python tools/play.py --regression` deals random
+items from merged, playtested pull requests and plays them on main; a round
+before each milestone check, or whenever there is a spare ten minutes.
 
 ## Milestone checks
 
@@ -108,6 +144,11 @@ recurring jobs; no handover files.
 
 ## Retro log
 
+- **2026-12-06, draft 3.** Santtu: not playtesting every feature was PoLR
+  1's big bottleneck. Every game change now gets a one-command Windows
+  build, a before and after proof comment, and a recorded playtest with a
+  label (Playtesting every change). New numbers: 3-5 feel card items, 14
+  days of build and proof retention.
 - **2026-12-06, draft 2.** Santtu: the limits should not bottleneck
   development, and recruiting outside testers is not practical. The WIP
   limit goes from 4 to about 8; outside playtests are optional; milestone

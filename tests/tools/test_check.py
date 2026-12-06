@@ -1,5 +1,5 @@
 """Each check in tools/check.py catches a planted violation and passes a
-clean tree. Run: python -m unittest discover -s tests/tools -t ."""
+clean tree. Run: python -m unittest discover -s tests/tools"""
 
 import sys
 import tempfile
@@ -24,7 +24,17 @@ class CheckTest(unittest.TestCase):
         "| Player-facing changes awaiting Santtu's acceptance | about 8 |\n"
         "| Open pull requests at once | 2 |\n"
         "| File size cap (lines of GDScript) | 600 |\n"
+        "| Days CI keeps a pull request's build and proof | 14 |\n"
     )
+
+    def test_process_catches_a_workflow_keeping_builds_too_long(self):
+        root = self.tree({
+            "docs/PROCESS.md": self.PROCESS,
+            ".github/workflows/ci.yml": "      retention-days: 14\n      retention-days: 30\n",
+        })
+        problems = check.check_process(root)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("ci.yml:2", problems[0])
 
     def test_process_catches_a_contradicting_doc(self):
         root = self.tree({
