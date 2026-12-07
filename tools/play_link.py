@@ -81,7 +81,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import play  # noqa: E402
 
 ROOT = Path({str(root)!r})
-play.ROOT, play.OUT, play.EDITOR = ROOT, ROOT / "out", ROOT / "godot" / play.EDITOR.name
+play.ROOT, play.OUT, play.EDITOR = ROOT, ROOT / "out", play.find_editor(ROOT)
 sys.exit(play.entry(sys.argv[1:]))
 '''
 

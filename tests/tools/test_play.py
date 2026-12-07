@@ -215,6 +215,31 @@ class EnterTest(unittest.TestCase):
         self.assertEqual([(it.result, it.note) for it in items],
                          [("fail", "esc did nothing"), ("pass", "nice and tight")])
 
+    def test_a_worktree_finds_godot_in_the_main_checkout(self):
+        # Found in playtest: run from a worktree, play.py crashed looking for godot/.
+        import os
+        import subprocess
+        import tempfile
+        from unittest import mock
+        main = Path(tempfile.mkdtemp()) / "main"
+        subprocess.run(["git", "init", "-q", str(main)], check=True)
+        subprocess.run(["git", "-C", str(main), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q",
+                        "--allow-empty", "-m", "x"], check=True)
+        tree = main.parent / "tree"
+        subprocess.run(["git", "-C", str(main), "worktree", "add", "-q", "--detach", str(tree)], check=True)
+        (main / "godot").mkdir()
+        (main / "godot" / play.EDITOR_NAME).write_bytes(b"")
+        env = {k: v for k, v in os.environ.items() if k != "GODOT"}
+        with mock.patch.dict(os.environ, env, clear=True):
+            self.assertEqual(play.find_editor(tree).resolve(), (main / "godot" / play.EDITOR_NAME).resolve())
+            self.assertEqual(play.find_editor(main), main / "godot" / play.EDITOR_NAME)
+        with mock.patch.dict(os.environ, {"GODOT": "C:/g/Godot_v4.7-stable_win64_console.exe"}):
+            self.assertEqual(play.find_editor(tree).name, play.EDITOR_NAME, "the window build, not the console")
+        with mock.patch.object(play, "EDITOR", tree / "none.exe"):
+            with self.assertRaises(SystemExit) as stop:
+                play.need_editor()
+            self.assertIn("set GODOT", str(stop.exception))
+
     def test_only_a_letter_or_the_word_answers_a_note(self):
         # Found in review: a first-letter match read "fine" as a fail.
         for text, want in (("p", "pass"), (" F ", "fail"), ("skip", "skip"), ("r", "retry"),

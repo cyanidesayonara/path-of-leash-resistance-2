@@ -41,7 +41,28 @@ import play_link
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out"
-EDITOR = ROOT / "godot" / "Godot_v4.7-stable_win64.exe"
+EDITOR_NAME = "Godot_v4.7-stable_win64.exe"
+
+
+def find_editor(root: Path) -> Path:
+    """Godot for running from source: $GODOT, else godot/ here, else godot/
+    in the main checkout. A git worktree has no godot/ of its own (found in
+    playtest: run from a worktree, play.py crashed looking for it)."""
+    if os.environ.get("GODOT"):
+        return Path(os.environ["GODOT"].replace("_console.exe", ".exe"))
+    here = root / "godot" / EDITOR_NAME
+    if here.exists():
+        return here
+    try:
+        common = subprocess.run(["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                                capture_output=True, text=True, timeout=30).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        common = ""
+    main = Path(common).parent / "godot" / EDITOR_NAME if common else here
+    return main if main.exists() else here
+
+
+EDITOR = find_editor(ROOT)
 EXE = "PathOfLeashResistance2.exe"
 ARTIFACT = "polr2-windows"
 SHEETS = "proof-sheets"  # the before | after sheets, tools/proof_comment.py
@@ -322,8 +343,15 @@ def show_sheets(folder: Path) -> None:
         os.startfile(sheet)  # type: ignore[attr-defined]  # Windows only, like this tool
 
 
+def need_editor() -> None:
+    """Stops with what to do, not a traceback, when there is no Godot to run from source."""
+    if not EDITOR.exists():
+        raise SystemExit(f"No Godot at {EDITOR}: put Godot 4.7 in godot/ or set GODOT to its path.")
+
+
 def source_tree(ref: str, name: str) -> Path:
     """A worktree of `ref` in out/play/<name>, imported once."""
+    need_editor()
     tree = OUT / "play" / name
     subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=ROOT, capture_output=True)
     subprocess.run(["git", "worktree", "add", "--force", "--detach", str(tree), ref], cwd=ROOT,
@@ -580,6 +608,7 @@ def main(argv: list[str]) -> int:
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
     if a.here:
         items = [Item("free play")]
+        need_editor()
         game = [str(EDITOR), "--path", str(ROOT)]
         play_card(items, game, "This checkout", "source", OUT / "playtest" / f"here-{stamp}", a.console)
         return 0
