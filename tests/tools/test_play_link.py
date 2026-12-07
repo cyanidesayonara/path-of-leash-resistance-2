@@ -53,7 +53,14 @@ class BookmarkTest(unittest.TestCase):
 
     def test_bookmarklet_reads_the_pull_request_number(self):
         self.assertIn(r"\/pull\/(\d+)", play_link.BOOKMARKLET)
-        self.assertIn("polr2://pr/", play_link.BOOKMARKLET)
+        # a pull request page gives polr2://pr/<n>, any other page polr2:// (the picker)
+        self.assertIn("location.href='polr2://'+(m?'pr/'+m[1]:'')", play_link.BOOKMARKLET)
+        self.assertNotIn("alert(", play_link.BOOKMARKLET)
+
+    def test_clicking_the_button_on_the_setup_page_says_drag_it(self):
+        page = play_link.bookmark_page()
+        self.assertIn("return false;", page)
+        self.assertIn("Drag it, do not click it here", page)
 
 
 class LauncherTest(unittest.TestCase):

@@ -32,11 +32,11 @@ KEY = rf"Software\Classes\{SCHEME}"
 URL = re.compile(rf"^{SCHEME}:(?://)?(?P<path>[^?#]*)(?:[?#].*)?$", re.I)
 PR_PATH = re.compile(r"^pr/(?P<n>[1-9]\d{0,5})$", re.I)
 PICKER_PATHS = {"", "open", "pick"}
-# Reads the number from github.com/<owner>/<repo>/pull/<n>[/files...]
+# Reads the number from github.com/<owner>/<repo>/pull/<n>[/files...]; on
+# any other page it opens the picker.
 BOOKMARKLET = (
     "javascript:(()=>{const m=location.pathname.match(/\\/pull\\/(\\d+)/);"
-    f"if(m){{location.href='{SCHEME}://pr/'+m[1];}}"
-    "else{alert('Open a pull request page first.');}})()"
+    f"location.href='{SCHEME}://'+(m?'pr/'+m[1]:'');}})()"
 )
 
 
@@ -146,11 +146,13 @@ code {{ background: #eef; padding: 0 .3em; }}
 <h1>Play this PR</h1>
 <p>Drag this button to your browser's bookmarks bar
 (Ctrl+Shift+B shows the bar if it is hidden):</p>
-<p><a class="bm" href="{href}">Play this PR</a></p>
-<p>On any pull request page of the repository, click the bookmark. The
-browser asks once whether to open Python; allow it and tick "always". The
-playtest starts in a console window: the build, the sheets, then the feel
-card.</p>
+<p><a class="bm" href="{href}" onclick="document.getElementById('drag').hidden = false; return false;">Play this PR</a></p>
+<p id="drag" hidden><strong>Drag it, do not click it here:</strong> hold the
+button and drop it on the bookmarks bar.</p>
+<p>On a pull request page of the repository, click the bookmark to playtest
+that pull request; anywhere else it lets you pick one. The browser asks once
+whether to open Python; allow it and tick "always". The playtest starts in a
+console window: the build, the sheets, then the feel card.</p>
 <p>Without the bookmark: press Win+R and type <code>{SCHEME}://pr/7</code>
 (the pull request's number), or just <code>{SCHEME}://</code> to pick one.</p>
 </body></html>
