@@ -129,12 +129,21 @@ on XZ inside their height).
 - **The stretch cap** moves the dog and the human on the ground plane only;
   bodies stand on their own floors. The move is along the flattened end
   tangent, lengthened by `1 / |tangent.xz|^2` (at most 4 times) so a steep
-  end still takes out its share of the overshoot. A body the move pushes
-  into a solid passes what it could not take to the other end, so the cap
-  holds unless both ends are pinned. Where the rope wraps round the human's
+  end still takes out its share of the overshoot. Each end takes at most
+  its reach, the distance to the rope point its tangent aims at: a longer
+  move runs past that point and folds the rope. A body the move pushes
+  into a solid, or past its reach, passes the rest to the other end;
+  whirling, the dog takes it all first and only her leftover pulls the
+  human off the orbit. A dog whose move a solid takes back by more than
+  half loses her speed: circling the bollard her leash winds on, she would
+  wind it past its cap. What neither end could take (more than 0.05 m) is
+  stretch the grips hold between two contacts: the tension is past what
+  friction holds, so for the next step nothing grips (`let_go`, side
+  memory kept) and the rope slides. Where the rope wraps round the human's
   own body, the hand's tangent starts where it leaves the body
   (`RopeEnds`). A point snagged on a box that keeps part of its move round
-  a corner is pushed back out of the box.
+  a corner is pushed back out of the box, and a point a pole's side push
+  moves is left outside that pole.
 - **Measures** stay on XZ (winding, coils); `length` and `stretch` are 3D.
 - **Debug overlay** (`--overlay=1`): every rope point as a small cross,
   white when free, red on a pole, orange on a box, green on the ground.

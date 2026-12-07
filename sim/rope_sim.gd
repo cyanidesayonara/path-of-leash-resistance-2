@@ -47,6 +47,9 @@ const GROUND_FRICTION := 0.3
 ## An obstacle whose top is this far below the rope's lower end is not near
 ## its line: free chord mode keeps the sag over it.
 const NEAR_DROP := 0.5  # m
+## Overshoot (m) the stretch cap could not take that makes the grips let go
+## for a step (`let_go`, found by the soak).
+const LET_GO_OVER := 0.05
 ## Body cylinder radii for rope clearance (matching CapsuleView, 15b).
 const HUMAN_BODY_RADIUS := 0.28  # m
 const DOG_BODY_RADIUS := 0.22  # m
@@ -63,6 +66,9 @@ var rest := REST
 var free_slip := 0.0
 ## Set while the human whirls round a pole (backlog 17).
 var whirl := false
+## Set by SimWorld for one step when the stretch cap could not bring both
+## ends in: nothing grips, so the rope slides round what it is wound on.
+var let_go := false
 var length := 0.0
 var stretch := 1.0
 var taut := 0.0
@@ -140,7 +146,8 @@ func step(
 ) -> void:
 	_obs = obstacles
 	hand_body = (
-		bodies[own_human] if own_human >= 0 and own_human < bodies.size()
+		bodies[own_human]
+		if own_human >= 0 and own_human < bodies.size()
 		else Vector4(0.0, 0.0, 0.0, -1.0)
 	)
 	var d := dog
@@ -230,6 +237,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_double(rest)
 	out.put_double(free_slip)
 	out.put_u8(1 if whirl else 0)
+	out.put_u8(1 if let_go else 0)
 
 
 func _split_near() -> void:
@@ -437,7 +445,8 @@ func _push_segments() -> void:
 ## their velocity; a taut rope touching nothing loses a little of its swing.
 ## A lifted point keeps none of the lift as upward speed.
 func _stick_slip() -> void:
-	var all_free := whirl or free_slip > 0.0
+	var all_free := whirl or free_slip > 0.0 or let_go
+	let_go = false
 	var p_slip := pole_slip(stretch)
 	var s_slip := snag_slip(stretch)
 	for i in range(1, N - 1):

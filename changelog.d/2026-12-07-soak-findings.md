@@ -16,5 +16,12 @@
   the other end. Wrapped round the human's own body, the hand's direction ran
   along the wrap, so the cap and the tug slid the human round sideways; it now
   starts where the rope leaves the body (`RopeEnds`, split from `RopeSim`).
+- Fixed: whirled or flung with the leash round two bollards 2 m apart, it
+  stayed past its cap. The cap moved the dog up to 0.8 m a tick, past the
+  rope points it aimed at, and the bollards' grip held the stretch between
+  them. Each end now moves at most to its aim point, and a rope the cap could
+  not bring in lets go of its grips for a step and slides. A dog the cap
+  pins against a bollard stops there instead of winding the leash on round
+  it, and a rope point a bollard's side push moves stays outside it.
 - Fixed: a whirl that started during a yank kept the yank's shortened reel.
 - Fixed: a rope point snagged on a box corner could end a step inside the box.

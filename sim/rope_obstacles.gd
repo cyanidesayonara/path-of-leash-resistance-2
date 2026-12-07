@@ -391,13 +391,27 @@ func push_pole_segments(
 			var push := signf(delta) * minf(absf(delta / den), _CAP_K * absf(delta) + _CAP_ADD)
 			var move := Vector3(norm.x, 0.0, norm.y) * push
 			if wa > 0.0:
-				a += move * wa
+				a = _outside_pole(a + move * wa, c, min_d, pole_top[k])
 				points[i] = a
 				touch[i] = pole_ids[k]
 			if wb > 0.0:
-				b += move * wb
+				b = _outside_pole(b + move * wb, c, min_d, pole_top[k])
 				points[i + 1] = b
 				touch[i + 1] = pole_ids[k]
+
+
+## p moved out to `r` from a pole's axis at c when it lies inside it below
+## its top: a short segment's side push can shove an end into the pole it
+## keeps the segment off (found by the soak, docs/specs/soak.md).
+static func _outside_pole(p: Vector3, c: Vector2, r: float, top_y: float) -> Vector3:
+	if p.y >= top_y:
+		return p
+	var d := Vector2(p.x - c.x, p.z - c.y)
+	var span := d.length()
+	if span >= r:
+		return p
+	var out := c + (d / span if span > 1e-5 else Vector2.RIGHT) * r
+	return Vector3(out.x, p.y, out.y)
 
 
 ## Applies bar segment side-memory pushes across all segments and near bars.

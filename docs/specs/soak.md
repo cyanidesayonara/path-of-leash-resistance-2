@@ -59,19 +59,12 @@ now collides, with a regression test in `tests/unit/test_sim_core.gd`.
 ## Found by the first long soak (2026-12-07)
 
 50 seeds, 120 s, one and two pairs on the test street: 100 runs, 63 with a
-breach. These are bugs in the game, fixed in their own change (changelog
+breach. These were bugs in the game, fixed in their own change (changelog
 2026-12-07, Fixes for what the first long soak found): the camera losing the
-dog by a bollard and in co-op, the cap round a pole, a whirl keeping a yank's
-reel, and a rope point inside a box. Still open, so the weekly soak stays red
-(`bash tools/soak.sh` saves the replay of each):
+dog by a bollard and in co-op, the cap round a pole and in a whirl round two
+bollards, a whirl keeping a yank's reel, and a rope point inside a box. Each
+has a regression test; the long soak after them: 100 runs, 0 breaches.
 
-- **The cap does not hold in a whirl round two bollards** (5 of 50 runs with
-  two pairs, none with one): pair 1 starts between bollard_1 and bollard_2,
-  2 m apart. Whirled or flung with the rope round both, the rope stays at
-  1.2-1.35 times its reel for over 0.1 s: the dog-to-hand path round both
-  really is that long, and the cap's move (up to 0.8 m a tick for the dog
-  while the human is flung) outruns the rope points, so the rope does not
-  shorten. For example seed 38, two pairs, tick 2998 (rope 1).
 - **A risk, not yet seen:** a human whose route lies straight across a box
   face now stops against it (`HumanSim.step` collides but does not steer).
 

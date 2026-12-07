@@ -37,6 +37,16 @@ func test_a_soak_is_its_replay() -> void:
 	check_eq(w.state_hash(), a.final_hash, "and its replay plays it back")
 
 
+## The first long soak's last open finding: pair 1 starts between bollard_1
+## and bollard_2, a whirl winds the rope round both, and the leash stayed past
+## its cap (seed 38, two pairs, tick 2998). Played to just past that tick.
+func test_the_two_bollard_whirl_holds_the_leash() -> void:
+	var s := Soak.new(38, 2, 3010.0 / SimClock.HZ)
+	s.run(_layout(), "test_street")
+	check_eq(s.breaches, [] as Array[String], "seed 38, two pairs")
+	check(s.coverage["whirl"] > 0, "it whirled")
+
+
 func _layout() -> Layout:
 	var r := DataReader.new()
 	var lay := LayoutFiles.load_layout(STREET, r)

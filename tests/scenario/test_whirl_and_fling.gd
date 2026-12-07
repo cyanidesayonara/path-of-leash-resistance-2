@@ -131,6 +131,23 @@ func test_a_flung_human_is_held_by_the_leash_when_the_dog_is_pinned() -> void:
 	check(longest <= Soak.OVERSTRETCH_TICKS, "over the cap at most 0.1 s (%d ticks)" % longest)
 
 
+func test_a_dog_the_cap_pins_against_a_bollard_loses_her_speed() -> void:
+	var w := _world(1)
+	var b := _solid(w, "bollard_1")
+	var dog := w.dogs[0]
+	dog.position = Vector3(b.center.x + 0.42, SIDEWALK_Y, b.center.z)
+	dog.collide(w.solids)
+	dog.velocity = Vector3(0.0, 0.0, 2.0)
+	var into := Vector3.LEFT * 0.2
+	var got := w._cap_body(dog, null, into, 0.2)
+	check(got < 0.2 * SimWorld.CAP_HOLD_KEPT, "the bollard takes the move back (%.3f)" % got)
+	check(dog.velocity.length() < 1e-6, "she circles it no further")
+	dog.velocity = Vector3(0.0, 0.0, 2.0)
+	got = w._cap_body(dog, null, Vector3.RIGHT * 0.2, 0.2)
+	check(absf(got - 0.2) < 1e-6, "a free move takes it all (%.3f)" % got)
+	check(dog.velocity.length() > 1.9, "and keeps her speed")
+
+
 func _solid(w: SimWorld, id: String) -> Solid:
 	for s in w.solids:
 		if s.id == id:

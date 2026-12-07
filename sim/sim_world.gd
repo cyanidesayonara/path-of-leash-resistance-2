@@ -8,6 +8,9 @@ extends RefCounted
 const PAIR_OFFSET := Vector3(1.5, 0.0, 0.0)
 ## Pairs at most (two-pair couch co-op, ROADMAP M2).
 const MAX_PAIRS := 2
+## A dog whose cap move a solid takes back past this share loses her speed:
+## circling the bollard her leash winds on, she would wind it past its cap.
+const CAP_HOLD_KEPT := 0.5
 
 var tick := 0
 var world_seed := 0
@@ -107,19 +110,26 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 	var over := RopeEnds.over_cap(rope)
 	if over <= 0.0:
 		return
-	# On the ground plane (RopeEnds.cap): bodies stand on their own floors. A
-	# body its move pushes into a solid (a dog against the bollard her leash
-	# wraps) passes what it could not take to the other end, so the cap holds
+	# On the ground plane (RopeEnds.cap): bodies stand on their own floors.
+	# Each end takes at most its reach (RopeEnds.reach), and a body its move
+	# pushes into a solid (a dog against the bollard her leash wraps) takes
+	# less: what one end cannot take goes to the other, so the cap holds
 	# unless both ends are pinned (found by the soak, docs/specs/soak.md).
-	var human_free := whirl.state != WhirlSim.State.WHIRLING
-	var want_d := over * (RopeEnds.cap_share(d_mass, h_mass) if human_free else 1.0)
-	var left := want_d - _cap_body(dog, null, RopeEnds.cap_end(rope, 0, want_d), want_d)
-	if not human_free:
-		return
-	var want_h := over - want_d + left
-	left = want_h - _cap_body(null, human, RopeEnds.cap_end(rope, 1, want_h), want_h)
-	if left > 0.0:
-		_cap_body(dog, null, RopeEnds.cap_end(rope, 0, left), left)
+	# Whirling, the dog takes it all first; only what she cannot take pulls
+	# the human off the orbit, which the whirl closes again (WhirlSim).
+	var whirling := whirl.state == WhirlSim.State.WHIRLING
+	var share := 1.0 if whirling else RopeEnds.cap_share(d_mass, h_mass)
+	var reach_d := RopeEnds.reach(rope, 0)
+	var want_d := minf(over * share, reach_d)
+	var got_d := _cap_body(dog, null, RopeEnds.cap_end(rope, 0, want_d), want_d)
+	var want_h := minf(over - got_d, RopeEnds.reach(rope, 1))
+	var got_h := _cap_body(null, human, RopeEnds.cap_end(rope, 1, want_h), want_h)
+	var more := minf(over - got_d - got_h, reach_d - want_d)
+	if more > 0.0:
+		got_d += _cap_body(dog, null, RopeEnds.cap_end(rope, 0, more), more)
+	# What neither end could take is stretch the grips hold between them: the
+	# tension is past what friction holds, so next step the rope slides.
+	rope.let_go = over - got_d - got_h > RopeSim.LET_GO_OVER
 
 
 ## Moves one body (the dog or the human) by `move`, collides it, and returns
@@ -139,7 +149,11 @@ func _cap_body(dog: DogSim, human: HumanSim, move: Vector3, by: float) -> float:
 		human.collide(solids)
 		after = human.position
 	var moved := Vector3(after.x - before.x, 0.0, after.z - before.z)
-	return by * clampf(moved.dot(move) / m2, 0.0, 1.0)
+	var kept := clampf(moved.dot(move) / m2, 0.0, 1.0)
+	if dog != null and kept < CAP_HOLD_KEPT:
+		# Pinned by the leash against what it winds on, she goes no further.
+		dog.velocity = Vector3.ZERO
+	return by * kept
 
 
 ## SHA-256 over every piece of state in a fixed order. Equal hashes mean

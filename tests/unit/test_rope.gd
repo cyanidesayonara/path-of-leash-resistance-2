@@ -128,6 +128,57 @@ func test_the_cap_splits_by_inverse_mass() -> void:
 	check(fix[0].x < 0.0 and fix[1].x > 0.0, "towards each other")
 
 
+## Soak seed 38, two pairs, tick 2998: a 0.8 m cap move ran the dog past the
+## rope points it aimed at, folded the rope and took nothing off it.
+func test_an_end_reaches_only_as_far_as_the_point_it_aims_at() -> void:
+	var rope := RopeSim.new()
+	var dog := Vector3(4.0, 0.0, 0.0)
+	rope.reset(dog, HAND)
+	rope.step(dog, HAND, RopeObstacles.from_solids([]))
+	var aim := rope.points[RopeEnds.TANGENT_RUN].distance_to(rope.points[0])
+	check_near(RopeEnds.reach(rope, 0), aim, 1e-9, "the dog reaches her aim point")
+	rope.touch[1] = 0
+	check_near(
+		RopeEnds.reach(rope, 0),
+		rope.points[1].distance_to(rope.points[0]),
+		1e-9,
+		"one segment when the rope touches right at her end"
+	)
+
+
+## Soak seed 35, two pairs, tick 14015: wound round two bollards with both
+## ends pinned, the stretch sat in the grips between them for over 0.1 s.
+func test_a_rope_the_cap_could_not_bring_in_lets_go_of_a_pole() -> void:
+	var obs := RopeObstacles.from_solids([_pole("lamp", Vector3.ZERO, 0.08)])
+	var r := 0.08 + RopeSim.CLEARANCE
+	var kept: Array[float] = []
+	for let_go: bool in [false, true]:
+		var rope := RopeSim.new()
+		rope.reset(Vector3(2.0, 0.0, 0.0), HAND)
+		rope.step(Vector3(2.0, 0.0, 0.0), HAND, obs)
+		rope.prev[2] = Vector3(r, 0.2, 0.0)
+		rope.points[2] = Vector3(0.0, 0.2, r)
+		rope.touch[2] = 0
+		rope.stretch = 1.0
+		rope.let_go = let_go
+		rope._stick_slip()
+		kept.append(atan2(rope.points[2].z, rope.points[2].x) / (PI * 0.5))
+		check(not rope.let_go, "let_go lasts one step")
+	check(kept[0] < 0.5, "a pole grips (kept %.2f of the move)" % kept[0])
+	check_near(kept[1], 1.0, 1e-6, "and lets go when the cap could not hold")
+
+
+## Soak seed 34, one pair, tick 8947: a short segment's side push left its end
+## 0.06 m inside the bollard it kept the segment off.
+func test_a_side_pushed_point_ends_outside_the_pole() -> void:
+	var c := Vector2(1.0, 2.0)
+	var out := RopeObstacles._outside_pole(Vector3(1.03, 0.5, 2.01), c, 0.135, 1.085)
+	check_near(Vector2(out.x - c.x, out.z - c.y).length(), 0.135, 1e-6, "moved out to the pole")
+	check_near(out.y, 0.5, 1e-9, "at its height")
+	var over := RopeObstacles._outside_pole(Vector3(1.03, 1.2, 2.01), c, 0.135, 1.085)
+	check_eq(over, Vector3(1.03, 1.2, 2.01), "above its top it stays")
+
+
 func test_state_covers_every_field() -> void:
 	var a := RopeSim.new()
 	var b := RopeSim.new()
@@ -142,6 +193,7 @@ func test_state_covers_every_field() -> void:
 		"rest": func(r: RopeSim) -> void: r.rest += 0.1,
 		"free_slip": func(r: RopeSim) -> void: r.free_slip = 0.5,
 		"whirl": func(r: RopeSim) -> void: r.whirl = true,
+		"let_go": func(r: RopeSim) -> void: r.let_go = true,
 	}
 	for field: String in changes:
 		var c := RopeSim.new()

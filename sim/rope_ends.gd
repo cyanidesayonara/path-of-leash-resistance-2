@@ -64,25 +64,42 @@ static func hand_leave(rope: RopeSim) -> int:
 	var body := rope.hand_body
 	if body.w < 0.0 or rope.points.size() != n:
 		return n - 1
-	var reach := body.w + RopeSim.CLEARANCE + BODY_WRAP_PAD
+	var wrap_r := body.w + RopeSim.CLEARANCE + BODY_WRAP_PAD
 	var k := n - 2
 	while k > TANGENT_RUN:
 		var p := rope.points[k]
 		var dx := p.x - body.x
 		var dz := p.z - body.z
-		if p.y >= body.y + RopeSim.CLEARANCE or dx * dx + dz * dz >= reach * reach:
+		if p.y >= body.y + RopeSim.CLEARANCE or dx * dx + dz * dz >= wrap_r * wrap_r:
 			break
 		k -= 1
 	return n - 1 if k == n - 2 else k
 
 
-static func _tangent(rope: RopeSim, end: int, dir: int) -> Vector3:
-	var pts := rope.points
-	var j := end + dir * TANGENT_RUN
+## How much moving one end (0 the dog, 1 the hand) along its direction can
+## take off the rope this step: the distance to the point the direction aims
+## at. A longer move runs past that point and folds the rope instead (found
+## by the soak: a flung human dragged the dog 0.8 m a tick round two
+## bollards and the rope never shortened).
+static func reach(rope: RopeSim, end: int) -> float:
+	var from := 0 if end == 0 else hand_leave(rope)
+	var dir := 1 if end == 0 else -1
+	var j := _aim(rope, from, dir)
+	return rope.points[j].distance_to(rope.points[from])
+
+
+## The point an end's direction aims at: TANGENT_RUN segments along, or one
+## when the rope touches something right at that end.
+static func _aim(rope: RopeSim, end: int, dir: int) -> int:
 	for k in range(1, TANGENT_RUN + 1):
 		if rope.touch[end + dir * k] >= 0:
-			j = end + dir
-			break
+			return end + dir
+	return end + dir * TANGENT_RUN
+
+
+static func _tangent(rope: RopeSim, end: int, dir: int) -> Vector3:
+	var pts := rope.points
+	var j := _aim(rope, end, dir)
 	var v := pts[j] - pts[end]
 	if v.length() <= 1e-4:
 		v = pts[end + dir] - pts[end]
