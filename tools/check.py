@@ -280,7 +280,10 @@ def check_workflows(root: Path) -> list[str]:
     ci = root / ".github" / "workflows" / "ci.yml"
     if ci.exists():
         m = re.search(r"^  pull_request:\n(?:    .*\n)*?    types: \[([^\]]*)\]", ci.read_text(encoding="utf-8"), re.M)
-        if m and "edited" not in [t.strip() for t in m.group(1).split(",")]:
+        if not m and "pull_request:" in ci.read_text(encoding="utf-8"):
+            problems.append(".github/workflows/ci.yml: no one-line `types: [...]` under pull_request; "
+                            "write it that way so this check can see `edited`")
+        elif m and "edited" not in [t.strip() for t in m.group(1).split(",")]:
             problems.append(".github/workflows/ci.yml: pull_request types lack `edited`, "
                             "so a pull request retargeted onto main never runs the suite")
     return problems

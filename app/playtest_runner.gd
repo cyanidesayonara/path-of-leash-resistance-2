@@ -87,11 +87,7 @@ func submit(text: String) -> void:
 		return
 	var it := card.items[current]
 	if pending_note != "":
-		var which := PlaytestCard.pass_or_fail(text)
-		if which == "":
-			hub.show_which(it, pending_note)
-		else:
-			_record(which, pending_note)
+		_answer_note(PlaytestCard.note_result(text, not it.no_game))
 		return
 	var got := PlaytestCard.answer(text, not it.no_game)
 	if got[0] == "":
@@ -109,8 +105,8 @@ func submit(text: String) -> void:
 
 
 ## A pad button on the verdict line: no note. While a typed fail waits for
-## its note, any button keeps the fail; while a typed note waits for pass or
-## fail, A passes and X fails it, other buttons do nothing.
+## its note, any button keeps the fail; while a typed note waits for its
+## result, the button gives it one.
 func submit_pad(result: String) -> void:
 	if current == -1:
 		return
@@ -118,14 +114,25 @@ func submit_pad(result: String) -> void:
 		_record("fail", "")
 		return
 	if pending_note != "":
-		if result == "pass" or result == "fail":
-			_record(result, pending_note)
+		_answer_note(result if not (result == "retry" and card.items[current].no_game) else "")
 		return
 	if result == "retry":
 		if not card.items[current].no_game:
 			start_item(current)
 		return
 	_record(result, "")
+
+
+## The result for the note waiting in pending_note: "" asks again, retry
+## starts the item again (the note goes with the try it was about).
+func _answer_note(result: String) -> void:
+	var it := card.items[current]
+	if result == "":
+		hub.show_which(it, pending_note)
+	elif result == "retry":
+		start_item(current)
+	else:
+		_record(result, pending_note)
 
 
 func finish() -> void:

@@ -118,14 +118,15 @@ static func answer(text: String, retry := true) -> Array[String]:
 	return ["note", line]
 
 
-## "pass" or "fail" for a note typed on its own: p or f, "" for anything
-## else (Enter included, so a reflex never passes it).
-static func pass_or_fail(text: String) -> String:
-	var key := text.strip_edges().to_lower()
-	if key.begins_with("p"):
-		return "pass"
-	if key.begins_with("f"):
-		return "fail"
+## The result for a note typed on its own: exactly p, f, s or r, or the
+## whole word. "" for anything else, Enter included, so neither a reflex nor
+## a sentence answers it ("fine, it was the layout" is not a fail). Matches
+## play.py's note_result().
+static func note_result(text: String, retry := true) -> String:
+	var word := text.strip_edges().to_lower()
+	for result: String in ["pass", "fail", "skip", "retry"]:
+		if (word == result or word == result.left(1)) and (retry or result != "retry"):
+			return result
 	return ""
 
 

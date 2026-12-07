@@ -208,11 +208,20 @@ class EnterTest(unittest.TestCase):
         import tempfile
         from unittest import mock
         items = [play.Item("Do: a. Expect: b."), play.Item("Do: c.")]
-        answers = ["", "esc did nothing", "", "f", "", "nice and tight", "p", ""]
-        with mock.patch("builtins.input", side_effect=answers), mock.patch.object(play, "launch"),                 mock.patch("builtins.print"):
+        answers = ["", "esc did nothing", "", "fine, it was the layout", "f", "", "nice and tight", "pass", ""]
+        with mock.patch("builtins.input", side_effect=answers), mock.patch.object(play, "launch"), \
+                mock.patch("builtins.print"):
             play.walk(items, ["game"], "PR 1", "build", Path(tempfile.mkdtemp()))
         self.assertEqual([(it.result, it.note) for it in items],
                          [("fail", "esc did nothing"), ("pass", "nice and tight")])
+
+    def test_only_a_letter_or_the_word_answers_a_note(self):
+        # Found in review: a first-letter match read "fine" as a fail.
+        for text, want in (("p", "pass"), (" F ", "fail"), ("skip", "skip"), ("r", "retry"),
+                           ("", ""), ("fine", ""), ("fine, it was the layout", ""), ("pretty broken", ""),
+                           ("ok", "")):
+            self.assertEqual(play.note_result(text), want, repr(text))
+        self.assertEqual(play.note_result("r", retry=False), "")
 
 
 if __name__ == "__main__":

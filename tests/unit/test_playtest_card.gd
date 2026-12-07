@@ -81,11 +81,25 @@ func test_answers_match_play_py() -> void:
 
 
 ## A note alone never passes by itself: only p or f answers it.
-func test_pass_or_fail_for_a_note() -> void:
-	check_eq(PlaytestCard.pass_or_fail("p"), "pass", "p")
-	check_eq(PlaytestCard.pass_or_fail(" F "), "fail", "f")
-	check_eq(PlaytestCard.pass_or_fail(""), "", "Enter is not an answer")
-	check_eq(PlaytestCard.pass_or_fail("ok"), "", "nor is other text")
+## The same cases as tests/tools/test_play.py; found in review: a
+## first-letter match read "fine" as a fail.
+func test_only_a_letter_or_the_word_answers_a_note() -> void:
+	var cases: Array = [
+		["p", "pass"],
+		[" F ", "fail"],
+		["skip", "skip"],
+		["r", "retry"],
+		["", ""],
+		["fine", ""],
+		["fine, it was the layout", ""],
+		["pretty broken", ""],
+		["ok", ""],
+	]
+	for c: Array in cases:
+		var text: String = c[0]
+		var want: String = c[1]
+		check_eq(PlaytestCard.note_result(text), want, "note_result(%s)" % text)
+	check_eq(PlaytestCard.note_result("r", false), "", "no retry on offer")
 
 
 func test_cursor_follows_the_next_unplayed_item() -> void:

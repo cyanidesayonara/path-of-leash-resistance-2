@@ -33,7 +33,7 @@ const VERDICT_HELP := (
 	"Enter: pass.  p, f, s, r: pass, fail, skip, retry; a note may follow.\n"
 	+ "A note alone asks pass or fail.  Pad: A pass, X fail, Y skip, B retry."
 )
-const WHICH_HELP := "p: pass.  f: fail.  Pad: A pass, X fail."
+const WHICH_HELP := "p, f, s, r: pass, fail, skip, retry.  Pad: A pass, X fail, Y skip, B retry."
 const NOTE_HELP := "What felt wrong?  Enter keeps it (empty is fine)."
 const PAD_RESULTS: Dictionary[JoyButton, String] = {
 	JOY_BUTTON_A: "pass", JOY_BUTTON_X: "fail", JOY_BUTTON_Y: "skip", JOY_BUTTON_B: "retry"
@@ -127,9 +127,9 @@ func show_verdict(item: PlaytestCard.Item, asking_note := false) -> void:
 ## Pass or fail for `note`, typed on its own: no default, Enter asks again.
 func show_which(item: PlaytestCard.Item, note: String) -> void:
 	show_verdict(item)
-	_question.text = "%s\nYour note: %s\nPass or fail?" % [item.do_text, note]
+	_question.text = "%s\nYour note: %s\nPass, fail or skip?" % [item.do_text, note]
 	_verdict_help.text = WHICH_HELP
-	line.placeholder_text = "p or f"
+	line.placeholder_text = "p, f or s"
 
 
 ## Focus and editing both: a focused LineEdit that is not editing ignores

@@ -89,6 +89,9 @@ class CheckTest(unittest.TestCase):
         self.assertIn("retargeted", problems[0])
         (root / ".github/workflows/ci.yml").write_text(on % ", edited", encoding="utf-8")
         self.assertEqual(check.check_workflows(root), [])
+        block = "on:\n  pull_request:\n    types:\n      - opened\n      - edited\n"
+        (root / ".github/workflows/ci.yml").write_text(block, encoding="utf-8")
+        self.assertEqual(len(check.check_workflows(root)), 1, "a list it cannot read is not a pass")
 
     def test_layers_catch_sim_using_a_view_class(self):
         root = self.tree({

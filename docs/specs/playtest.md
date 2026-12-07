@@ -20,9 +20,11 @@ release, not translated.
 4. **The verdict line.** One text line with the same grammar as `play.py`'s
    terminal walk (`answer` in both): Enter alone passes; `p`, `f`, `s` or
    `r` alone or before a note pass, fail, skip or retry. Any other text is a
-   note alone, and it never passes by itself: the line asks pass or fail,
-   with no default (Enter asks again; `p` or `f`, or the pad's A or X,
-   answers). A note may say what went wrong, and a playtest once recorded
+   note alone, and it never passes by itself: the line asks for its result
+   with no default. Only `p`, `f`, `s` or `r` (or the whole word), or the
+   pad's A, X, Y or B, answers; Enter or a sentence asks again ("fine, it
+   was the layout" is not a fail). Retry starts the item again and drops
+   the note. A note may say what went wrong, and a playtest once recorded
    three of those as passes. A fail with no note asks once for what felt
    wrong (Enter again leaves it empty). A pad answers with A pass, X fail,
    Y skip, B retry, no note; at the note question any button keeps the

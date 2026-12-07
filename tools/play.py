@@ -228,9 +228,25 @@ def answer(text: str, retry: bool = True) -> tuple[str, str]:
     return "note", text
 
 
-def pass_or_fail(note: str) -> str:
-    """Pass or fail for a note typed on its own. No default: Enter asks again."""
-    return "pass" if ask(f'  "{note}": p = pass, f = fail? ', "pf").startswith("p") else "fail"
+def note_result(text: str, retry: bool = True) -> str:
+    """The result for a note typed on its own, from the answer to "pass or
+    fail?": exactly p, f, s or r, or the whole word. "" for anything else,
+    Enter included, so neither a reflex nor a sentence answers it ("fine,
+    it was the layout" is not a fail)."""
+    word = text.strip().lower()
+    for result in ("pass", "fail", "skip", "retry"):
+        if word in (result, result[0]) and (retry or result != "retry"):
+            return result
+    return ""
+
+
+def ask_note_result(note: str, retry: bool = True) -> str:
+    """Asks until note_result has an answer: no default."""
+    choices = "p = pass, f = fail, s = skip" + (", r = retry" if retry else "")
+    while True:
+        result = note_result(input(f'  "{note}": {choices}? '), retry)
+        if result:
+            return result
 
 
 def user_dir() -> Path:
@@ -437,11 +453,11 @@ def walk(items: list[Item], game: list[str], title: str, build: str, folder: Pat
                 print("  starting the game...")
                 launch(game, it, card, folder, n)
             while True:
-                a = input(f"{seen}\n  Enter = pass. f = fail, s = skip{retry}; a letter, a space and a note "
-                          "keeps the note: ")
+                a = input(f"{seen}\n  Enter = pass. p = pass, f = fail, s = skip{retry}; "
+                          "a note may follow the letter: ")
                 result, note = answer(a, retry=not it.no_game)
                 if result == "note":
-                    result = pass_or_fail(note)
+                    result = ask_note_result(note, retry=not it.no_game)
                 if result:
                     break
             if result != "retry":
