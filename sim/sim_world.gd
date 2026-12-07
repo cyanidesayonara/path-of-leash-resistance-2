@@ -68,6 +68,21 @@ func step(inputs: Array[InputFrame]) -> void:
 	tick += 1
 
 
+## Lays pair i's leash straight from collar to hand on its full reel and
+## calms its tug and whirl: after a teleport (the drive's test API). A yank's
+## eased reel and a whirl's free rope would otherwise outlive the moment that
+## set them (found by review of the soak branch).
+func reset_leash(i: int) -> void:
+	var rope := ropes[i]
+	rope.rest = tugs[i].base_rest if tugs[i].state == TugSim.Conv.YANK else rope.rest
+	rope.whirl = false
+	rope.free_slip = 0.0
+	rope.let_go = false
+	rope.reset(dogs[i].collar(), humans[i].hand())
+	tugs[i].reset(rope.rest)
+	whirls[i].reset()
+
+
 ## Upright body cylinders Vector4(x, top_y, z, radius) for rope clearance:
 ## dogs first (index matches pair i), then humans.
 func _fill_bodies() -> void:

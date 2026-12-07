@@ -59,6 +59,27 @@ func test_sustained_pull_triggers_yank_that_reels_the_dog_back() -> void:
 	)
 
 
+func test_a_leash_reset_mid_yank_or_mid_whirl_gets_its_full_reel_and_grip() -> void:
+	var w := _world(1)
+	var pull_west := InputFrame.make(Vector2(-1.0, 0.0))
+	var yank_ticks := 0
+	for _t in roundi(12.0 * SimClock.HZ):
+		w.step([pull_west])
+		if w.tugs[0].state == TugSim.Conv.YANK:
+			yank_ticks += 1
+			if yank_ticks >= roundi(0.15 * SimClock.HZ):
+				break
+	check(w.ropes[0].rest < RopeSim.REST - 0.1, "the yank eased the reel in")
+	w.ropes[0].whirl = true
+	w.ropes[0].free_slip = 0.5
+	w.reset_leash(0)
+	check(absf(w.ropes[0].rest - RopeSim.REST) < 1e-6, "full reel (%.3f)" % w.ropes[0].rest)
+	check(not w.ropes[0].whirl and w.ropes[0].free_slip == 0.0, "the rope grips again")
+	for _t in roundi(2.0 * SimClock.HZ):
+		w.step([InputFrame.make(Vector2.ZERO)])
+	check(absf(w.ropes[0].rest - RopeSim.REST) < 1e-6, "and keeps it")
+
+
 func test_yank_reels_a_planted_dog_back() -> void:
 	var w := _world(1)
 	var plant_bits: int = InputFrame.Act.PLANT

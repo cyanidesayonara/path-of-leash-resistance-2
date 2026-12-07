@@ -152,12 +152,7 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 				h.paused = false
 				if st.get("human_stop", false):
 					h.start(h.position, [] as Array[Vector3])
-				if p < s.world.ropes.size():
-					s.world.ropes[p].reset(s.world.dogs[p].collar(), h.hand())
-				if p < s.world.tugs.size():
-					s.world.tugs[p].reset(s.world.ropes[p].rest)
-				if p < s.world.whirls.size():
-					s.world.whirls[p].reset()
+				s.world.reset_leash(p)
 			s.view.before_step()
 			s.rope_view.before_step()
 		"camera":
