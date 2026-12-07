@@ -39,7 +39,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **SimRng** `sim/sim_rng.gd`: A seeded generator per system (ARCHITECTURE.md rule 2): the rope, the crowd and the weather each draw from their own stream, so adding a draw in one system never changes another's numbers.
   `static fnv1a(text: String, basis: int = FNV_BASIS) -> int`; `static for_system(world_seed: int, system: String) -> SimRng`; `next_float() -> float`; `range_float(lo: float, hi: float) -> float`; `range_int(lo: int, hi: int) -> int`; `get_state() -> int`; `set_state(s: int) -> void`
 - **SimWorld** `sim/sim_world.gd`: The whole simulation: pure data stepped at a fixed rate.
-  `step(inputs: Array[InputFrame]) -> void`; `state_hash() -> String`
+  `step(inputs: Array[InputFrame]) -> void`; `reset_leash(i: int) -> void`; `state_hash() -> String`
 - **TugSim** `sim/tug_sim.gd`: Tug of war, plant grip, pole shield/pulley, magnetic-owner guard, and the leash conversation with eased yank (docs/specs/tug.md).
   `reset(rest := RopeSim.REST) -> void`; `static pole_shield(contacts: int) -> float`; `static pulley_mult(static_winding: float) -> float`; `static round_pole_dir(dir: Vector3, human_pos: Vector3, obs: RopeObstacles, pole_id: int, coil: float) -> Vector3`; `step(dog: DogSim, human: HumanSim, rope: RopeSim, intent: InputFrame, obs: RopeObstacles, solids: Array[Solid], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **WhirlSim** `sim/whirl_sim.gd`: Whirl and fling around a pole (docs/specs/whirl.md): the other way a coil comes off a lamppost.

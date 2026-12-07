@@ -9,9 +9,9 @@ fooling around, before Santtu fools around (ARCHITECTURE.md, Verification:
 
 Each pair's dog is driven by a seeded monkey (`SimRng` stream `soak_p<i>`),
 so a soak is a replay: the same seed gives the same run. It switches
-behaviour every 0.3-3 s:
+behavior every 0.3-3 s:
 
-| Behaviour | Intent |
+| Behavior | Intent |
 |---|---|
 | wander | one random direction, sprint now and then |
 | circle | laps round the nearest pole, either way, 0.6-1.6 m out (wraps, whirls, flings) |
@@ -27,7 +27,7 @@ behaviour every 0.3-3 s:
 | rope outside solids | no rope point lies inside a pole's or box's footprint below its top and above its bottom | 0.05 m |
 | bodies outside solids | `Collide.push_out` leaves every dog and human where they are | 0.02 m |
 | the leash holds | rope `length` at most `RopeSim.STRETCH_CAP` times the reel; during a yank the reel is `TugSim.base_rest` | 0.05 of the reel; over it for 12 ticks (0.1 s) |
-| the dogs stay framed | while the screen is not split (one pair, or two pairs close together) the camera rig keeps every dog on screen, in the mode the game gives that many pairs (street for two); off screen at most 0.5 s at a time (sampled every drawn frame) | 0.5 s |
+| the dogs stay framed | the camera rig keeps every dog on screen, in the mode the game gives that many pairs (street for two, shared however far apart until the dynamic split is drawn, backlog 21); off screen at most 0.5 s at a time (sampled every drawn frame) | 0.5 s |
 | whirls end | a whirl leaves `WHIRLING` within `WhirlSim.WHIRL_TIMEOUT` (a guard on the timeout itself, which `WhirlSim` already enforces) | two ticks |
 | determinism | one run played twice gives the same final `state_hash` | none |
 

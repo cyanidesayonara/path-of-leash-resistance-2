@@ -25,3 +25,8 @@
   it, and a rope point a bollard's side push moves stays outside it.
 - Fixed: a whirl that started during a yank kept the yank's shortened reel.
 - Fixed: a rope point snagged on a box corner could end a step inside the box.
+- Fixed: the shared street camera framed only the first pair's whirl, fling
+  and pole, and looked ahead of the first dog only. Every pair now counts
+  alike.
+- Fixed: a drive teleport during a yank or a whirl kept the yank's short
+  reel or the whirl's free rope for the rest of the run.

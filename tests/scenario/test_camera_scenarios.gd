@@ -11,6 +11,8 @@ const STREET := "res://data/layouts/test_street.json"
 const SIDEWALK_Y := 0.15
 const ASPECT := 16.0 / 9.0
 const FRAME_DT := 1.0 / 60.0
+## How far the view turns when the split merges, in test 6.
+const MERGE_YAW_JUMP := 0.7  # rad, 40 degrees
 
 
 func test_1_circle_a_pole_five_times_keeps_yaw_calm() -> void:
@@ -250,6 +252,10 @@ func test_6_two_pairs_split_and_merge_stays_calm() -> void:
 		var yaw0_before := cf0.current_yaw()
 		var yaw1_before := cf1.current_yaw()
 		rig.step_world(w, FRAME_DT)
+		if prev_split and not rig.split:
+			# The halves' yaw is not the shared camera's: merging turns the view,
+			# and a held stick must keep its direction through it.
+			rig.yaw = wrapf(rig.yaw + MERGE_YAW_JUMP, -PI, PI)
 		cf0.to_world(Vector2(1.0, 0.0), rig.yaw, FRAME_DT)
 		cf1.to_world(Vector2(-1.0, 0.0), rig.yaw, FRAME_DT)
 		if rig.split != prev_split:
@@ -273,7 +279,7 @@ func test_6_two_pairs_split_and_merge_stays_calm() -> void:
 
 
 ## Soak seed 9, one pair, tick 10845: a bollard behind the pivot crossed the
-## arm's first metre, the arm pulled in to 1.5 m and the dog left the frame.
+## arm's first meter, the arm pulled in to 1.5 m and the dog left the frame.
 func test_a_bollard_by_the_pivot_never_pulls_the_arm_in() -> void:
 	var w := _world(1)
 	var b := _solid(w, "bollard_1")
@@ -333,6 +339,34 @@ func test_the_shared_street_camera_frames_pairs_apart_along_the_view() -> void:
 					off += 1
 	check(not rig.split, "one shared screen")
 	check_eq(off, 0, "both dogs on screen")
+
+
+## Review of the soak branch: the shared camera read pair 0 only, so pair 1's
+## whirl and fling never framed the pole or the flung human.
+func test_the_shared_camera_frames_the_second_pair_whirl_and_fling() -> void:
+	var w := _world(2)
+	var lamp := _solid(w, "lamp_s1")
+	var pole := -1
+	for k in w.rope_obstacles.size():
+		var o := w.rope_obstacles.center[k]
+		if o.distance_to(Vector2(lamp.center.x, lamp.center.z)) < 0.05:
+			pole = k
+	check(pole >= 0, "the lamppost is a rope obstacle")
+	var rig := CameraRig.new()
+	rig.set_mode(CameraRig.Mode.STREET)
+	rig.snap_world(w)
+	w.whirls[1].state = WhirlSim.State.WHIRLING
+	w.whirls[1].pole_id = pole
+	var info := rig._detect_pole_mode(w)
+	var active: bool = info["active"]
+	var whirling: bool = info["whirling"]
+	check(active and whirling, "pair 1's whirl is pole mode")
+	var at: Vector3 = info["pole"]
+	check(Vector2(at.x, at.z).distance_to(w.rope_obstacles.center[pole]) < 1e-4, "round its pole")
+	w.whirls[1].state = WhirlSim.State.FLUNG
+	rig._step_fling_weights(w, FRAME_DT)
+	check(rig._fling_weights[1] == 1.0, "pair 1's flung human weighs in")
+	check(rig._fling_weights[0] == 0.0, "pair 0's does not")
 
 
 func _solid(w: SimWorld, id: String) -> Solid:

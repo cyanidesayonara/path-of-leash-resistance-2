@@ -63,7 +63,7 @@ const COOP_FIT_TRIES := 12
 const COOP_FIT_ASPECT := 16.0 / 9.0
 
 var mode: Mode = Mode.FOLLOW
-var auto_centre := AUTO_YAW_DEFAULT
+var auto_center := AUTO_YAW_DEFAULT
 var pivot := Vector3.ZERO
 var position := Vector3.ZERO
 var yaw := 0.0  # rad, 0 looks north (-z)
@@ -80,7 +80,8 @@ var _yaw_acc := 0.0
 var _manual_timer := 0.0
 var _pole_blend := 0.0
 var _last_pole := Vector3.ZERO
-var _fling_weight := 0.0
+## Per pair: the flung human's extra framing weight, decaying after the fling.
+var _fling_weights := PackedFloat32Array()
 var _split_dwell := SPLIT_MIN_DWELL
 ## Last frame's target distance: the arm follows its growth at once and eases
 ## out only what an obstacle took (ARM_EASE_OUT_HALF_LIFE).
@@ -144,7 +145,8 @@ func snap_single(dog: Vector3, human: Vector3, rope_mid: Vector3) -> void:
 func snap_world(world: SimWorld) -> void:
 	if world.dogs.is_empty():
 		return
-	var g := _world_group(world, [] as Array[Vector4], 0.0)
+	_fling_weights.clear()
+	var g := _world_group(world, [] as Array[Vector4])
 	pivot = g["center"]
 	var rad: float = g["radius"]
 	var t := _zoom_t(rad)
@@ -159,7 +161,7 @@ func snap_world(world: SimWorld) -> void:
 	_yaw_vel = 0.0
 	_yaw_acc = 0.0
 	_pole_blend = 0.0
-	_fling_weight = 0.0
+	_fling_weights.clear()
 	_last_target = target_distance
 	_resolve_arm(world.solids, 10.0)
 	distance = arm_distance
@@ -176,19 +178,21 @@ func step_world(world: SimWorld, dt: float, hazards: Array[Vector4] = []) -> voi
 	var pole_info := _detect_pole_mode(world)
 	var in_pole: bool = pole_info["active"]
 	var whirling: bool = pole_info["whirling"]
-	var flung: bool = pole_info["flung"]
 	var blend_step := dt / POLE_BLEND_TIME
 	_pole_blend = clampf(_pole_blend + (blend_step if in_pole else -blend_step), 0.0, 1.0)
-	if flung:
-		_fling_weight = 1.0
-	else:
-		_fling_weight = maxf(0.0, _fling_weight - dt / FLING_DECAY_TIME)
-	var dog := world.dogs[0]
-	var raw_la := Vector3(dog.velocity.x, 0.0, dog.velocity.z) * LOOKAHEAD_TIME
+	_step_fling_weights(world, dt)
+	# Every pair alike (ARCHITECTURE rule 3): the mean of the dogs' velocities.
+	var vel := Vector3.ZERO
+	var sprinting := false
+	for d in world.dogs:
+		vel += d.velocity
+		sprinting = sprinting or d.velocity.length() > DogSim.SPEED * 1.1
+	vel /= maxf(1.0, float(world.dogs.size()))
+	var raw_la := Vector3(vel.x, 0.0, vel.z) * LOOKAHEAD_TIME
 	if raw_la.length() > LOOKAHEAD_CAP:
 		raw_la = raw_la.normalized() * LOOKAHEAD_CAP
 	_lookahead = _lookahead.lerp(raw_la, _hl(LOOKAHEAD_HALF_LIFE, dt))
-	var g := _world_group(world, hazards, _fling_weight)
+	var g := _world_group(world, hazards)
 	var want_pivot: Vector3 = g["center"] + _lookahead * (1.0 - _pole_blend)
 	var want_radius: float = g["radius"]
 	var base_w: float = g["wsum"]
@@ -198,7 +202,7 @@ func step_world(world: SimWorld, dt: float, hazards: Array[Vector4] = []) -> voi
 		want_pivot = want_pivot.lerp(
 			(want_pivot * base_w + _last_pole * POLE_WEIGHT) / (base_w + POLE_WEIGHT), _pole_blend
 		)
-		var reel: float = world.ropes[0].rest if not world.ropes.is_empty() else RopeSim.REST
+		var reel: float = pole_info["reel"]
 		want_radius = lerpf(want_radius, maxf(want_radius, reel + FRAME_PAD), _pole_blend)
 	# Dead zone on XZ; smooth ground height vertically.
 	var diff_xz := Vector2(want_pivot.x - pivot.x, want_pivot.z - pivot.z)
@@ -207,7 +211,7 @@ func step_world(world: SimWorld, dt: float, hazards: Array[Vector4] = []) -> voi
 		var excess := diff_xz - diff_xz.normalized() * DEAD_ZONE
 		move_target.x = pivot.x + excess.x
 		move_target.z = pivot.z + excess.y
-	var hl := SPRINT_HALF_LIFE if dog.velocity.length() > DogSim.SPEED * 1.1 else PIVOT_HALF_LIFE
+	var hl := SPRINT_HALF_LIFE if sprinting else PIVOT_HALF_LIFE
 	pivot = pivot.lerp(move_target, _hl(hl, dt))
 	_step_yaw(world, dt, in_pole or whirling)
 	var t := _zoom_t(want_radius)
@@ -299,7 +303,7 @@ func _step_yaw(world: SimWorld, dt: float, frozen: bool) -> void:
 		and world.dogs.size() == 1
 		and not frozen
 		and _manual_timer <= 0.0
-		and auto_centre > 0.0
+		and auto_center > 0.0
 	)
 	if allow_auto:
 		var v := world.dogs[0].velocity
@@ -311,18 +315,18 @@ func _step_yaw(world: SimWorld, dt: float, frozen: bool) -> void:
 			var ang := wrapf(target_yaw - yaw, -PI, PI)
 			if absf(ang) < deg_to_rad(AUTO_YAW_CUTOFF_DEG):
 				var c := cos(ang)
-				var cap := deg_to_rad(AUTO_YAW_MAX_DEG) * auto_centre
+				var cap := deg_to_rad(AUTO_YAW_MAX_DEG) * auto_center
 				want_vel = clampf(ang * 1.6 * c * c, -cap, cap)
 	var want_acc := (want_vel - _yaw_vel) * YAW_SMOOTH_RATE
 	_yaw_acc = move_toward(_yaw_acc, want_acc, YAW_JERK_MAX * dt)
 	_yaw_vel += _yaw_acc * dt
-	var max_v := deg_to_rad(AUTO_YAW_MAX_DEG) * maxf(auto_centre, 0.1)
+	var max_v := deg_to_rad(AUTO_YAW_MAX_DEG) * maxf(auto_center, 0.1)
 	_yaw_vel = clampf(_yaw_vel, -max_v, max_v)
 	yaw = wrapf(yaw + _yaw_vel * dt, -PI, PI)
 
 
 ## Pulls the arm in for a solid it cannot go over. A bollard, bench or bin
-## next to the pivot crosses the arm's first metre but hides nothing the
+## next to the pivot crosses the arm's first meter but hides nothing the
 ## camera above it needs: pulling in to 1.5 m for one lost the dog off screen
 ## for up to 1.8 s (found by the soak, docs/specs/soak.md).
 func _resolve_arm(solids: Array[Solid], dt: float) -> void:
@@ -373,29 +377,54 @@ func _update_split(world: SimWorld, dt: float) -> void:
 		_split_dwell = 0.0
 
 
+## Pole mode for the first pair whirling, else the first wound round a pole;
+## whirling and flung if any pair is. Every pair counts alike.
 func _detect_pole_mode(world: SimWorld) -> Dictionary:
-	var out := {"active": false, "whirling": false, "flung": false, "pole": Vector3.ZERO}
-	if world.ropes.is_empty():
-		return out
-	var r := world.ropes[0]
-	var whirling := not world.whirls.is_empty() and world.whirls[0].state == WhirlSim.State.WHIRLING
-	var flung := not world.whirls.is_empty() and world.whirls[0].state == WhirlSim.State.FLUNG
-	out["whirling"] = whirling
-	out["flung"] = flung
-	var wraps := maxf(absf(r.static_winding), absf(r.nearest_pole_coil) / TAU)
-	var pole_id := world.whirls[0].pole_id if whirling else r.nearest_pole
-	if (
-		(whirling or wraps > POLE_WRAP_MIN)
-		and pole_id >= 0
-		and pole_id < world.rope_obstacles.size()
-	):
-		var c := world.rope_obstacles.center[pole_id]
+	var out := {
+		"active": false,
+		"whirling": false,
+		"flung": false,
+		"pole": Vector3.ZERO,
+		"reel": RopeSim.REST
+	}
+	var pick := -1
+	var pick_pole := -1
+	var pick_whirl := false
+	for i in mini(world.ropes.size(), world.whirls.size()):
+		var r := world.ropes[i]
+		var wh := world.whirls[i]
+		var whirling := wh.state == WhirlSim.State.WHIRLING
+		out["whirling"] = out["whirling"] or whirling
+		out["flung"] = out["flung"] or wh.state == WhirlSim.State.FLUNG
+		var wraps := maxf(absf(r.static_winding), absf(r.nearest_pole_coil) / TAU)
+		var pole_id := wh.pole_id if whirling else r.nearest_pole
+		if pole_id < 0 or pole_id >= world.rope_obstacles.size():
+			continue
+		if not (whirling or wraps > POLE_WRAP_MIN):
+			continue
+		if pick < 0 or (whirling and not pick_whirl):
+			pick = i
+			pick_pole = pole_id
+			pick_whirl = whirling
+	if pick >= 0:
+		var c := world.rope_obstacles.center[pick_pole]
 		out["active"] = true
-		out["pole"] = Vector3(c.x, world.dogs[0].position.y, c.y)
+		out["pole"] = Vector3(c.x, world.dogs[pick].position.y, c.y)
+		out["reel"] = world.ropes[pick].rest
 	return out
 
 
-func _world_group(world: SimWorld, hazards: Array[Vector4], fling_w: float) -> Dictionary:
+## A flung human gets extra framing weight that decays over FLING_DECAY_TIME.
+func _step_fling_weights(world: SimWorld, dt: float) -> void:
+	_fling_weights.resize(world.whirls.size())
+	for i in world.whirls.size():
+		if world.whirls[i].state == WhirlSim.State.FLUNG:
+			_fling_weights[i] = 1.0
+		else:
+			_fling_weights[i] = maxf(0.0, _fling_weights[i] - dt / FLING_DECAY_TIME)
+
+
+func _world_group(world: SimWorld, hazards: Array[Vector4]) -> Dictionary:
 	var sum := Vector3.ZERO
 	var wsum := 0.0
 	var pts: Array[Vector3] = []
@@ -406,7 +435,7 @@ func _world_group(world: SimWorld, hazards: Array[Vector4], fling_w: float) -> D
 		pts.append(d)
 		if i < world.humans.size():
 			var h := world.humans[i].position
-			var hw := HUMAN_WEIGHT + (2.0 * fling_w if i == 0 else 0.0)
+			var hw := HUMAN_WEIGHT + (2.0 * _fling_weights[i] if i < _fling_weights.size() else 0.0)
 			sum += h * hw
 			wsum += hw
 			pts.append(h)
@@ -417,7 +446,7 @@ func _world_group(world: SimWorld, hazards: Array[Vector4], fling_w: float) -> D
 			pts.append(mid)
 	for hz in hazards:
 		var hp := Vector3(hz.x, hz.y, hz.z)
-		if hz.w <= HAZARD_TTC and hp.distance_to(world.dogs[0].position) <= HAZARD_RANGE:
+		if hz.w <= HAZARD_TTC and _nearest_dog(world, hp) <= HAZARD_RANGE:
 			sum += hp * HAZARD_WEIGHT
 			wsum += HAZARD_WEIGHT
 			pts.append(hp)
@@ -540,3 +569,10 @@ static func _segment_hits_solid(from: Vector3, to: Vector3, s: Solid) -> float:
 			if tmin > tmax:
 				return 1.0
 	return tmin if tmin >= 0.0 and tmin <= 1.0 else 1.0
+
+
+func _nearest_dog(world: SimWorld, p: Vector3) -> float:
+	var best := INF
+	for d in world.dogs:
+		best = minf(best, p.distance_to(d.position))
+	return best

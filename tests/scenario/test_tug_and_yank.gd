@@ -80,6 +80,27 @@ func test_a_leash_reset_mid_yank_or_mid_whirl_gets_its_full_reel_and_grip() -> v
 	check(absf(w.ropes[0].rest - RopeSim.REST) < 1e-6, "and keeps it")
 
 
+## The world's step splits the cap by inverse mass (RopeEnds.cap_share), as
+## RopeSim.cap does without a world (review of the soak branch).
+func test_the_world_step_splits_the_cap_by_inverse_mass() -> void:
+	var w := _world(1)
+	var h := w.humans[0]
+	h.start(h.position, [] as Array[Vector3])
+	h.velocity = Vector3.ZERO
+	var dog := w.dogs[0]
+	dog.position = h.position + Vector3(RopeSim.REST * (RopeSim.STRETCH_CAP + 0.1), 0.0, 0.0)
+	dog.velocity = Vector3.ZERO
+	w.ropes[0].reset(dog.collar(), h.hand())
+	var d0 := dog.position
+	var h0 := h.position
+	w.step([InputFrame.make(Vector2.ZERO)])
+	var share := RopeEnds.cap_share(w.tugs[0].dog_mass, w.tugs[0].human_mass)
+	var dog_in := d0.x - dog.position.x
+	var hand_in := h.position.x - h0.x
+	check(dog_in > 0.0 and hand_in > 0.0, "towards each other (%.3f, %.3f)" % [dog_in, hand_in])
+	check_near(dog_in / (dog_in + hand_in), share, 0.05, "the dog takes her share")
+
+
 func test_yank_reels_a_planted_dog_back() -> void:
 	var w := _world(1)
 	var plant_bits: int = InputFrame.Act.PLANT

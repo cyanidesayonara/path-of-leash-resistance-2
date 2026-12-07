@@ -91,11 +91,15 @@ States: `CALM`, `WAIT`, `WARN`, `YANK`, `GRACE`.
   `tension >= PATIENCE_HARD`, drain `patience` by `PATIENCE_DRAIN * dt` and
   enter `WAIT` (human pauses to see what the dog is doing) once `patience < 0.95`.
   Otherwise refill `patience` up to `1.0`.
-- `WAIT`: human pauses (`human.paused = true`) while `tension >= PATIENCE_HARD`
-  up to `WAIT_MAX`. If tension drops below `PATIENCE_HARD`, return to `CALM`.
+- `WAIT`: human pauses (`human.paused = true`) up to `WAIT_MAX` while the
+  dog holds them: planted on a taut leash (`stretch > 1.0`), or pulling with
+  `tension >= PATIENCE_HARD * 0.85` (hysteresis, `WAIT_RELEASE_MULT`). A
+  paused human stops pulling, so tension alone would let a planted dog off
+  at once. When she lets go, or the leash goes slack, return to `CALM`.
   If `patience <= WARN_PATIENCE` (or `state_timer >= WAIT_MAX`), enter `WARN`.
 - `WARN`: human pauses (`human.paused = true`) for `CORRECT_WARN` (0.8 s)
-  telegraphing the yank. If tension drops below `PATIENCE_HARD * 0.5`, cancel
+  telegraphing the yank. Held the same way, with tension at
+  `PATIENCE_HARD * 0.5`; when she lets go or the leash goes slack, cancel
   back to `CALM`. When `state_timer >= CORRECT_WARN`, enter `YANK`.
 - `YANK`: human braces (`human.paused = true`, `human_mass = YANK_HUMAN_MASS`)
   for `YANK_TIME` (0.4 s). `rope.rest` eases smoothly along a sine arch from

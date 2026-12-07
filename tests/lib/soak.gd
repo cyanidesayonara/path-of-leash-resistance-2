@@ -6,7 +6,7 @@ extends RefCounted
 ## plays back. Used by tests/scenario/test_soak.gd (short) and tools/soak.gd
 ## (long).
 
-enum Behaviour { WANDER, CIRCLE, TUG, SIT }
+enum Behavior { WANDER, CIRCLE, TUG, SIT }
 
 const FLOOR_TOL := 0.05  # m
 const SOLID_TOL := 0.05  # m
@@ -30,7 +30,7 @@ const COVERAGE: Array[String] = ["contact", "wrap", "whirl", "fling", "yank"]
 class Monkey:
 	extends RefCounted
 	var rng: SimRng
-	var behaviour := Behaviour.WANDER
+	var behavior := Behavior.WANDER
 	var left := 0.0  # s until the next switch
 	var dir := Vector2.RIGHT
 	var sprint := false
@@ -51,12 +51,12 @@ class Monkey:
 			bits |= InputFrame.Act.SPRINT
 		if plant:
 			bits |= InputFrame.Act.PLANT
-		match behaviour:
-			Behaviour.CIRCLE:
+		match behavior:
+			Behavior.CIRCLE:
 				return _circle(world, i, bits)
-			Behaviour.TUG:
+			Behavior.TUG:
 				return InputFrame.make(_away(world, i), bits)
-			Behaviour.SIT:
+			Behavior.SIT:
 				return InputFrame.make(Vector2.ZERO, bits)
 		return InputFrame.make(dir, bits)
 
@@ -84,12 +84,12 @@ class Monkey:
 
 	func _switch(world: SimWorld, i: int) -> void:
 		left = rng.range_float(SWITCH_MIN, SWITCH_MAX)
-		behaviour = rng.range_int(0, Behaviour.size() - 1) as Behaviour
+		behavior = rng.range_int(0, Behavior.size() - 1) as Behavior
 		var angle := rng.range_float(0.0, TAU)
 		dir = Vector2(cos(angle), sin(angle))
 		sprint = rng.next_float() < 0.3
-		plant = behaviour == Behaviour.TUG and rng.next_float() < 0.5
-		if behaviour == Behaviour.SIT:
+		plant = behavior == Behavior.TUG and rng.next_float() < 0.5
+		if behavior == Behavior.SIT:
 			plant = rng.next_float() < 0.3
 		spin = 1.0 if rng.next_float() < 0.5 else -1.0
 		circle_out = rng.range_float(CIRCLE_MIN, CIRCLE_MAX)
@@ -215,11 +215,10 @@ func check_world(world: SimWorld) -> void:
 		_coverage(world, i, rope)
 
 
-## The dogs framed: while the screen is not split (one pair, or two pairs
-## close together), each dog off screen at most OFFSCREEN_MAX at a time.
+## The dogs framed: each dog off screen at most OFFSCREEN_MAX at a time. The
+## game draws one shared camera however far apart the pairs are (the dynamic
+## split is backlog 21), so `rig.split` exempts nothing until it is drawn.
 func check_camera(world: SimWorld, rig: CameraRig, dt: float) -> void:
-	if rig.split:
-		return
 	for i in world.dogs.size():
 		if i >= _offscreen.size():
 			_offscreen.append(0.0)

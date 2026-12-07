@@ -219,7 +219,9 @@ func ends() -> Array[Vector3]:
 
 
 ## Moves that bring the rope back to STRETCH_CAP times its reel, split by
-## inverse mass: [for the dog, for the hand]. Zero when within it.
+## inverse mass: [for the dog, for the hand]. Zero when within it. Without a
+## world to collide with; SimWorld's step splits the same way, then clamps each
+## move to its reach and passes on what a solid takes.
 func cap(dog_mass: float, human_mass: float) -> Array[Vector3]:
 	return RopeEnds.cap(self, dog_mass, human_mass)
 
