@@ -54,10 +54,8 @@ def parse(url: str) -> int | None | bool:
 
 def python_exe() -> str:
     """The console Python: a playtest asks questions, so never pythonw."""
-    exe = Path(sys.executable)
-    if exe.name.lower() == "pythonw.exe":
-        exe = exe.with_name("python.exe")
-    return str(exe)
+    # by text, not Path: a Windows path read on Linux (CI) is one long name
+    return re.sub(r"pythonw\.exe$", "python.exe", sys.executable, flags=re.I)
 
 
 def command(play_py: Path) -> str:

@@ -12,8 +12,15 @@ GODOT="$(bash tools/godot.sh)" || exit 1
 status=0
 
 python tools/check.py || status=1
-python -m unittest discover -s tests/tools -q 2>&1 | tail -3
-[ "${PIPESTATUS[0]}" -eq 0 ] || status=1
+# the last lines when green; every line when not, so CI's log names the test
+py_log="$(mktemp)"
+if python -m unittest discover -s tests/tools -q > "${py_log}" 2>&1; then
+  tail -3 "${py_log}"
+else
+  cat "${py_log}"
+  status=1
+fi
+rm -f "${py_log}"
 
 # the class cache (class_name) must exist before scripts load headless
 [ -f .godot/global_script_class_cache.cfg ] || "${GODOT}" --headless --path . --import >/dev/null 2>&1
