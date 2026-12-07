@@ -83,11 +83,12 @@ done, and playing it takes one command:
    comment shows it. Agents read the sheet before asking for a playtest.
 3. **Santtu plays it:** the "Play this PR" bookmark on the pull request
    page, `polr2://pr/<n>`, `python tools/play.py <pr>` or the desktop
-   shortcut (set up once: `python tools/play.py --install`) downloads the build and the sheets, offers to open the sheets,
-   and walks the card. Each item starts the
-   game with its options and shows the item in a corner (F1 hides it), then
-   asks pass, fail or skip and a note. Every try keeps its replay and log in
-   `out/playtest/`.
+   shortcut (set up once: `python tools/play.py --install`) downloads the
+   build and the sheets, offers to open the sheets, and walks the card.
+   Each item starts the game with its options and shows the item in a
+   corner (F1 hides it), then asks pass, fail or skip and a note. It runs
+   mostly on Enter: Enter plays the next item and passes it, and a typed
+   line is a note. Every try keeps its replay and log in `out/playtest/`.
 4. **The result goes on the pull request** as a comment and a label:
    `playtested` when every item passed, `needs-work` when one failed. A
    failed item comes back with its replay: the fix starts with the missing

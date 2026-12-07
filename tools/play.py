@@ -185,12 +185,37 @@ def gh(*args: str) -> str:
                           capture_output=True, encoding="utf-8").stdout
 
 
-def ask(prompt: str, choices: str = "") -> str:
+def ask(prompt: str, choices: str = "", default: str = "") -> str:
+    """One of `choices` by its first letter; Enter gives `default`."""
     while True:
-        a = input(prompt).strip().lower()
+        a = input(prompt).strip().lower() or default
         if not choices or (a and a[0] in choices):
             return a
         print(f"  one of: {', '.join(choices)}")
+
+
+def yes(prompt: str, default: bool = True) -> bool:
+    """A y/n question; Enter takes the default, shown in capitals."""
+    hint = "(Y/n)" if default else "(y/N)"
+    return ask(f"{prompt} {hint} ", "yn", "y" if default else "n") == "y"
+
+
+RESULTS = {"p": "pass", "f": "fail", "s": "skip", "r": "retry"}
+
+
+def answer(text: str, retry: bool = True) -> tuple[str, str]:
+    """(result, note) from one line after a try. Enter passes; f, s, r alone
+    or before a note fail, skip or retry; any other text is a note on a pass.
+    ("", "") when r is not on offer."""
+    text = text.strip()
+    head, _, rest = text.partition(" ")
+    key = head.lower()
+    if key in RESULTS and (len(head) == 1):
+        result = RESULTS[key]
+        if result == "retry" and not retry:
+            return "", ""
+        return result, rest.strip()
+    return "pass", text
 
 
 def user_dir() -> Path:
@@ -202,12 +227,18 @@ def pick_pr() -> int | None:
     if not prs:
         print("No open pull requests.")
         return None
+    first = None
     for p in prs:
         labels = {lb["name"] for lb in p["labels"]}
         state = "playtested" if "playtested" in labels else ("needs work" if "needs-work" in labels else "to play")
         draft = ", draft" if p["isDraft"] else ""
+        if first is None and state == "to play" and not p["isDraft"]:
+            first = p["number"]
         print(f"  {p['number']:>4}  {p['title']}  [{state}{draft}]")
-    a = input("Pull request number (enter to quit): ").strip()
+    hint = f"Enter = {first}, q = quit" if first else "Enter = quit"
+    a = input(f"Pull request number ({hint}): ").strip().lower()
+    if a == "":
+        return first
     return int(a) if a.isdigit() else None
 
 
@@ -254,7 +285,7 @@ def ci_build(pr: int, head: str) -> Path | None:
 def show_sheets(folder: Path) -> None:
     """Opens the before | after sheets CI made, if the user wants them."""
     sheets = sorted(folder.glob("*.jpg"))
-    if not sheets or ask(f"Open the {len(sheets)} before | after sheets first? (y/n) ", "yn") != "y":
+    if not sheets or not yes(f"Open the {len(sheets)} before | after sheets first?", default=False):
         return
     for sheet in sheets:
         os.startfile(sheet)  # type: ignore[attr-defined]  # Windows only, like this tool
@@ -292,9 +323,9 @@ def walk(items: list[Item], game: list[str], title: str, build: str, folder: Pat
             where = "  (no game)" if it.no_game else ""
             print(f"  [{mark}] {i}. {it.do}{where}")
         nxt = next((i for i, it in enumerate(items, 1) if not it.result), None)
-        hint = f"enter = item {nxt}, " if nxt else ""
-        a = input(f"Play which item? ({hint}number, f = free play, q = done) ").strip().lower()
-        if a == "q":
+        hint = f"Enter = item {nxt}" if nxt else "Enter = done"
+        a = input(f"{hint}. Or a number, f = free play, q = done: ").strip().lower()
+        if a == "q" or (a == "" and nxt is None):
             return
         if a == "f":
             launch(game, Item("free play"), f"{title}\nFree play\n\n{CONTROLS}", folder, 0)
@@ -306,17 +337,21 @@ def walk(items: list[Item], game: list[str], title: str, build: str, folder: Pat
         card = card_text(title, n, len(items), it)
         print("\n" + "\n".join("  " + ln for ln in card.splitlines()[1:]))
         seen = f"  Did you see it? {it.expect}." if it.expect else "  Did it work?"
+        retry = "" if it.no_game else ", r = retry"
         while True:
-            if it.no_game:
-                r = ask(f"{seen}\n  (p)ass, (f)ail, (s)kip? ", "pfs")
+            if not it.no_game:
+                print("  starting the game...")
+                launch(game, it, card, folder, n)
+            while True:
+                a = input(f"{seen}\n  Enter = pass. f = fail, s = skip{retry}, or type a note to pass with it: ")
+                result, note = answer(a, retry=not it.no_game)
+                if result:
+                    break
+            if result != "retry":
                 break
-            input("  Enter starts the game...")
-            launch(game, it, card, folder, n)
-            r = ask(f"{seen}\n  (p)ass, (f)ail, (s)kip, (r)etry? ", "pfsr")
-            if r[0] != "r":
-                break
-        it.result = {"p": "pass", "f": "fail", "s": "skip"}[r[0]]
-        it.note = input("  note (" + ("what felt wrong" if it.result == "fail" else "optional") + "): ").strip()
+        if result == "fail" and not note:
+            note = input("  what felt wrong? ").strip()
+        it.result, it.note = result, note
 
 
 def post(pr: int, items: list[Item], text: str) -> None:
@@ -346,7 +381,7 @@ def finish(items: list[Item], title: str, build: str, folder: Path, pr: int | No
          for it in items], indent=2), encoding="utf-8")
     print("\n" + text)
     print(f"saved to {folder.relative_to(ROOT)}")
-    if pr is not None and ask(f"Post this on PR {pr} and set its label? (y/n) ", "yn") == "y":
+    if pr is not None and yes(f"Post this on PR {pr} and set its label?"):
         post(pr, items, text)
 
 
@@ -460,7 +495,7 @@ def main(argv: list[str]) -> int:
         game, build = [str(exe)], f"CI build of {head[:7]}"
         show_sheets(exe.parent / "sheets")
     else:
-        if not a.source and ask("Run it from source instead? (y/n) ", "yn") != "y":
+        if not a.source and not yes("Run it from source instead?"):
             return 0
         subprocess.run(["git", "fetch", "-q", "origin", f"pull/{pr}/head"], cwd=ROOT, check=True)
         tree = source_tree(head, f"src-pr-{pr}")
