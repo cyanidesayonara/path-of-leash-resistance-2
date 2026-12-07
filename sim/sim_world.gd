@@ -70,12 +70,17 @@ func _fill_bodies() -> void:
 	_bodies.clear()
 	for d in dogs:
 		_bodies.append(
-			Vector4(d.position.x, d.position.y + DogSim.HEIGHT, d.position.z, RopeSim.DOG_BODY_RADIUS)
+			Vector4(
+				d.position.x, d.position.y + DogSim.HEIGHT, d.position.z, RopeSim.DOG_BODY_RADIUS
+			)
 		)
 	for h in humans:
 		_bodies.append(
 			Vector4(
-				h.position.x, h.position.y + HumanSim.HEIGHT, h.position.z, RopeSim.HUMAN_BODY_RADIUS
+				h.position.x,
+				h.position.y + HumanSim.HEIGHT,
+				h.position.z,
+				RopeSim.HUMAN_BODY_RADIUS
 			)
 		)
 
