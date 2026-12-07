@@ -41,7 +41,28 @@ import play_link
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out"
-EDITOR = ROOT / "godot" / "Godot_v4.7-stable_win64.exe"
+EDITOR_NAME = "Godot_v4.7-stable_win64.exe"
+
+
+def find_editor(root: Path) -> Path:
+    """Godot for running from source: $GODOT, else godot/ here, else godot/
+    in the main checkout. A git worktree has no godot/ of its own (found in
+    playtest: run from a worktree, play.py crashed looking for it)."""
+    if os.environ.get("GODOT"):
+        return Path(os.environ["GODOT"].replace("_console.exe", ".exe"))
+    here = root / "godot" / EDITOR_NAME
+    if here.exists():
+        return here
+    try:
+        common = subprocess.run(["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                                capture_output=True, text=True, timeout=30).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        common = ""
+    main = Path(common).parent / "godot" / EDITOR_NAME if common else here
+    return main if main.exists() else here
+
+
+EDITOR = find_editor(ROOT)
 EXE = "PathOfLeashResistance2.exe"
 ARTIFACT = "polr2-windows"
 SHEETS = "proof-sheets"  # the before | after sheets, tools/proof_comment.py
@@ -210,10 +231,14 @@ RESULTS = {"p": "pass", "f": "fail", "s": "skip", "r": "retry"}
 
 
 def answer(text: str, retry: bool = True) -> tuple[str, str]:
-    """(result, note) from one line after a try. Enter passes; f, s, r alone
-    or before a note fail, skip or retry; any other text is a note on a pass.
-    ("", "") when r is not on offer."""
+    """(result, note) from one line after a try. Enter passes; p, f, s, r
+    alone or before a note pass, fail, skip or retry. Any other text is a
+    note without a result, ("note", text): a note may say what went wrong, so
+    it never passes by itself (in a playtest three failure notes were
+    recorded as passes). ("", "") when r is not on offer."""
     text = text.strip()
+    if not text:
+        return "pass", ""
     head, _, rest = text.partition(" ")
     key = head.lower()
     if key in RESULTS and (len(head) == 1):
@@ -221,7 +246,28 @@ def answer(text: str, retry: bool = True) -> tuple[str, str]:
         if result == "retry" and not retry:
             return "", ""
         return result, rest.strip()
-    return "pass", text
+    return "note", text
+
+
+def note_result(text: str, retry: bool = True) -> str:
+    """The result for a note typed on its own, from the answer to "pass or
+    fail?": exactly p, f, s or r, or the whole word. "" for anything else,
+    Enter included, so neither a reflex nor a sentence answers it ("fine,
+    it was the layout" is not a fail)."""
+    word = text.strip().lower()
+    for result in ("pass", "fail", "skip", "retry"):
+        if word in (result, result[0]) and (retry or result != "retry"):
+            return result
+    return ""
+
+
+def ask_note_result(note: str, retry: bool = True) -> str:
+    """Asks until note_result has an answer: no default."""
+    choices = "p = pass, f = fail, s = skip" + (", r = retry" if retry else "")
+    while True:
+        result = note_result(input(f'  "{note}": {choices}? '), retry)
+        if result:
+            return result
 
 
 def user_dir() -> Path:
@@ -297,8 +343,15 @@ def show_sheets(folder: Path) -> None:
         os.startfile(sheet)  # type: ignore[attr-defined]  # Windows only, like this tool
 
 
+def need_editor() -> None:
+    """Stops with what to do, not a traceback, when there is no Godot to run from source."""
+    if not EDITOR.exists():
+        raise SystemExit(f"No Godot at {EDITOR}: put Godot 4.7 in godot/ or set GODOT to its path.")
+
+
 def source_tree(ref: str, name: str) -> Path:
     """A worktree of `ref` in out/play/<name>, imported once."""
+    need_editor()
     tree = OUT / "play" / name
     subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=ROOT, capture_output=True)
     subprocess.run(["git", "worktree", "add", "--force", "--detach", str(tree), ref], cwd=ROOT,
@@ -388,9 +441,14 @@ def play_card(items: list[Item], game: list[str], title: str, build: str, folder
             left = sum(1 for it in items if not it.result)
             if not left:
                 return
-            print(f"{left} item(s) not played in the game; they can be played here (q when done).")
+            print(f"\n{left} item(s) were not played in the game.")
         else:
-            print("The game left no verdicts (closed early or crashed); the card plays here.")
+            print("\nThe game closed without a single verdict (closed early or crashed).")
+            print("In the game: Enter plays an item, Esc ends it and opens the verdict line, Q finishes.")
+        # The terminal walk cannot do what an in-game item may ask (Esc, the
+        # verdict line), so it is never a silent fallback.
+        if not yes("Play them here in the terminal instead?", default=False):
+            return
     walk(items, game, title, build, folder)
 
 
@@ -423,8 +481,11 @@ def walk(items: list[Item], game: list[str], title: str, build: str, folder: Pat
                 print("  starting the game...")
                 launch(game, it, card, folder, n)
             while True:
-                a = input(f"{seen}\n  Enter = pass. f = fail, s = skip{retry}, or type a note to pass with it: ")
+                a = input(f"{seen}\n  Enter = pass. p = pass, f = fail, s = skip{retry}; "
+                          "a note may follow the letter: ")
                 result, note = answer(a, retry=not it.no_game)
+                if result == "note":
+                    result = ask_note_result(note, retry=not it.no_game)
                 if result:
                     break
             if result != "retry":
@@ -547,6 +608,7 @@ def main(argv: list[str]) -> int:
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
     if a.here:
         items = [Item("free play")]
+        need_editor()
         game = [str(EDITOR), "--path", str(ROOT)]
         play_card(items, game, "This checkout", "source", OUT / "playtest" / f"here-{stamp}", a.console)
         return 0

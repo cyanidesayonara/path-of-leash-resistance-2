@@ -88,7 +88,7 @@ done, and playing it takes one command:
    which walks the card itself (`docs/specs/playtest.md`): each item runs
    with its options and shows in a corner (F1 hides it); Esc ends a try and
    asks pass, fail or skip and a note. It runs mostly on Enter: Enter plays
-   the next item and passes it, and a typed line is a note. Every try keeps
+   the next item and passes it; a note alone asks pass or fail. Every try keeps
    its replay and log in `out/playtest/`.
 4. **The result goes on the pull request** as a comment and a label:
    `playtested` when every item passed, `needs-work` when one failed. A

@@ -81,6 +81,18 @@ class CheckTest(unittest.TestCase):
         (root / ".gitignore").write_text("/godot/\n", encoding="utf-8")
         self.assertEqual(len(check.check_workflows(root)), 1)
 
+    def test_workflows_catch_a_retarget_that_runs_nothing(self):
+        on = "on:\n  pull_request:\n    branches: [main]\n    types: [opened, synchronize%s]\n"
+        root = self.tree({".github/workflows/ci.yml": on % ""})
+        problems = check.check_workflows(root)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("retargeted", problems[0])
+        (root / ".github/workflows/ci.yml").write_text(on % ", edited", encoding="utf-8")
+        self.assertEqual(check.check_workflows(root), [])
+        block = "on:\n  pull_request:\n    types:\n      - opened\n      - edited\n"
+        (root / ".github/workflows/ci.yml").write_text(block, encoding="utf-8")
+        self.assertEqual(len(check.check_workflows(root)), 1, "a list it cannot read is not a pass")
+
     def test_layers_catch_sim_using_a_view_class(self):
         root = self.tree({
             "view/painter.gd": "class_name Painter\nextends RefCounted\n",

@@ -100,11 +100,14 @@ static func parse_options(list: Array, problems: Array[String] = []) -> Dictiona
 	return out
 
 
-## [result, note] from one line after a try. Enter passes; f, s, r alone or
-## before a note fail, skip or retry; any other text is a note on a pass.
-## ["", ""] when retry is not on offer.
+## [result, note] from one line after a try. Enter passes; p, f, s, r alone
+## or before a note pass, fail, skip or retry. Any other text is a note
+## without a result, ["note", text]: a note may say what went wrong, so it
+## never passes by itself. ["", ""] when retry is not on offer.
 static func answer(text: String, retry := true) -> Array[String]:
 	var line := text.strip_edges()
+	if line == "":
+		return ["pass", ""]
 	var head := line.get_slice(" ", 0)
 	var key := head.to_lower()
 	if head.length() == 1 and LETTERS.has(key):
@@ -112,7 +115,19 @@ static func answer(text: String, retry := true) -> Array[String]:
 		if result == "retry" and not retry:
 			return ["", ""]
 		return [result, line.substr(1).strip_edges()]
-	return ["pass", line]
+	return ["note", line]
+
+
+## The result for a note typed on its own: exactly p, f, s or r, or the
+## whole word. "" for anything else, Enter included, so neither a reflex nor
+## a sentence answers it ("fine, it was the layout" is not a fail). Matches
+## play.py's note_result().
+static func note_result(text: String, retry := true) -> String:
+	var word := text.strip_edges().to_lower()
+	for result: String in ["pass", "fail", "skip", "retry"]:
+		if (word == result or word == result.left(1)) and (retry or result != "retry"):
+			return result
+	return ""
 
 
 ## Index of the first item without a result, or -1.

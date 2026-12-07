@@ -167,8 +167,9 @@ class EnterTest(unittest.TestCase):
         self.assertEqual(play.answer("f rope went through the bench"), ("fail", "rope went through the bench"))
         self.assertEqual(play.answer("s no pad here"), ("skip", "no pad here"))
         self.assertEqual(play.answer("r"), ("retry", ""))
-        self.assertEqual(play.answer("felt great"), ("pass", "felt great"))
-        self.assertEqual(play.answer("fine, a bit floaty"), ("pass", "fine, a bit floaty"))
+        self.assertEqual(play.answer("p felt great"), ("pass", "felt great"))
+        self.assertEqual(play.answer("felt great"), ("note", "felt great"))
+        self.assertEqual(play.answer("esc did nothing"), ("note", "esc did nothing"))
         self.assertEqual(play.answer("r", retry=False), ("", ""))
 
     def test_yes_takes_the_default_on_enter(self):
@@ -202,6 +203,50 @@ class EnterTest(unittest.TestCase):
         with mock.patch("builtins.input", side_effect=["", "f", "jitter at the pole", ""]),                 mock.patch.object(play, "launch"), mock.patch("builtins.print"):
             play.walk(items, ["game"], "PR 1", "build", Path(tempfile.mkdtemp()))
         self.assertEqual((items[0].result, items[0].note), ("fail", "jitter at the pole"))
+
+    def test_a_note_alone_asks_pass_or_fail_and_enter_does_not_pass(self):
+        import tempfile
+        from unittest import mock
+        items = [play.Item("Do: a. Expect: b."), play.Item("Do: c.")]
+        answers = ["", "esc did nothing", "", "fine, it was the layout", "f", "", "nice and tight", "pass", ""]
+        with mock.patch("builtins.input", side_effect=answers), mock.patch.object(play, "launch"), \
+                mock.patch("builtins.print"):
+            play.walk(items, ["game"], "PR 1", "build", Path(tempfile.mkdtemp()))
+        self.assertEqual([(it.result, it.note) for it in items],
+                         [("fail", "esc did nothing"), ("pass", "nice and tight")])
+
+    def test_a_worktree_finds_godot_in_the_main_checkout(self):
+        # Found in playtest: run from a worktree, play.py crashed looking for godot/.
+        import os
+        import subprocess
+        import tempfile
+        from unittest import mock
+        main = Path(tempfile.mkdtemp()) / "main"
+        subprocess.run(["git", "init", "-q", str(main)], check=True)
+        subprocess.run(["git", "-C", str(main), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q",
+                        "--allow-empty", "-m", "x"], check=True)
+        tree = main.parent / "tree"
+        subprocess.run(["git", "-C", str(main), "worktree", "add", "-q", "--detach", str(tree)], check=True)
+        (main / "godot").mkdir()
+        (main / "godot" / play.EDITOR_NAME).write_bytes(b"")
+        env = {k: v for k, v in os.environ.items() if k != "GODOT"}
+        with mock.patch.dict(os.environ, env, clear=True):
+            self.assertEqual(play.find_editor(tree).resolve(), (main / "godot" / play.EDITOR_NAME).resolve())
+            self.assertEqual(play.find_editor(main), main / "godot" / play.EDITOR_NAME)
+        with mock.patch.dict(os.environ, {"GODOT": "C:/g/Godot_v4.7-stable_win64_console.exe"}):
+            self.assertEqual(play.find_editor(tree).name, play.EDITOR_NAME, "the window build, not the console")
+        with mock.patch.object(play, "EDITOR", tree / "none.exe"):
+            with self.assertRaises(SystemExit) as stop:
+                play.need_editor()
+            self.assertIn("set GODOT", str(stop.exception))
+
+    def test_only_a_letter_or_the_word_answers_a_note(self):
+        # Found in review: a first-letter match read "fine" as a fail.
+        for text, want in (("p", "pass"), (" F ", "fail"), ("skip", "skip"), ("r", "retry"),
+                           ("", ""), ("fine", ""), ("fine, it was the layout", ""), ("pretty broken", ""),
+                           ("ok", "")):
+            self.assertEqual(play.note_result(text), want, repr(text))
+        self.assertEqual(play.note_result("r", retry=False), "")
 
 
 if __name__ == "__main__":
