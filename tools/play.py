@@ -7,10 +7,14 @@ as a comment, with a `playtested` or `needs-work` label (docs/PROCESS.md).
     python tools/play.py                 pick from the open pull requests
     python tools/play.py 3               pull request 3
     python tools/play.py 3 --source      run it from source (no CI build yet)
+    python tools/play.py 3 --console     walk the card in this terminal, not in the game
     python tools/play.py --here          this checkout from source, no PR
     python tools/play.py --regression 5  5 random items from merged, playtested
                                          pull requests, on main
     python tools/play.py --shortcut      put "Playtest PoLR 2" on the desktop
+    python tools/play.py --install       the shortcut, the polr2:// link and a
+                                         "Play this PR" bookmark (play_link.py)
+    python tools/play.py --uninstall     remove the polr2:// link
 
 Feel card items come from the pull request's "## Feel card" section, one
 per line: "Do: <one action>. Expect: <one thing to see>." Game options in
@@ -33,6 +37,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import play_link
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out"
 EDITOR = ROOT / "godot" / "Godot_v4.7-stable_win64.exe"
@@ -50,7 +56,8 @@ NEXT_HEADING = re.compile(r"^#{1,3}\s")
 ITEM = re.compile(r"^(?:\d+[.)]|[-*])[ \t]+(?:\[[ xX]\][ \t]+)?(.*\S)")  # top level only
 OPTION = re.compile(r"^--([a-z][\w-]*)=\S+$")
 # Game options a feel card may set (app/session.gd); output paths stay play.py's.
-ALLOWED = {"layout", "players", "seed", "replay", "overlay"}
+ALLOWED = {"layout", "players", "seed", "replay", "overlay", "camera"}
+PATH_OPTIONS = {"layout", "replay"}
 TICK = re.compile(r"`([^`]+)`")
 DO_EXPECT = re.compile(r"\bdo:\s*(?P<do>.*?)\s*\bexpect:\s*(?P<expect>.*)", re.I | re.S)
 NO_GAME = re.compile(r"^\(no game\)\s*", re.I)
@@ -135,8 +142,12 @@ def options(text: str) -> list[str]:
     for span in TICK.findall(text):
         for tok in span.split():
             m = OPTION.match(tok)
-            if m and m.group(1) in ALLOWED and tok not in out:
-                out.append(tok)
+            if not m or m.group(1) not in ALLOWED or tok in out:
+                continue
+            value = tok.split("=", 1)[1]
+            if m.group(1) in PATH_OPTIONS and not value.startswith(("res://", "user://")):
+                continue  # a card's paths stay in the game's folders (ui/playtest_card.gd)
+            out.append(tok)
     return out
 
 
@@ -180,12 +191,37 @@ def gh(*args: str) -> str:
                           capture_output=True, encoding="utf-8").stdout
 
 
-def ask(prompt: str, choices: str = "") -> str:
+def ask(prompt: str, choices: str = "", default: str = "") -> str:
+    """One of `choices` by its first letter; Enter gives `default`."""
     while True:
-        a = input(prompt).strip().lower()
+        a = input(prompt).strip().lower() or default
         if not choices or (a and a[0] in choices):
             return a
         print(f"  one of: {', '.join(choices)}")
+
+
+def yes(prompt: str, default: bool = True) -> bool:
+    """A y/n question; Enter takes the default, shown in capitals."""
+    hint = "(Y/n)" if default else "(y/N)"
+    return ask(f"{prompt} {hint} ", "yn", "y" if default else "n") == "y"
+
+
+RESULTS = {"p": "pass", "f": "fail", "s": "skip", "r": "retry"}
+
+
+def answer(text: str, retry: bool = True) -> tuple[str, str]:
+    """(result, note) from one line after a try. Enter passes; f, s, r alone
+    or before a note fail, skip or retry; any other text is a note on a pass.
+    ("", "") when r is not on offer."""
+    text = text.strip()
+    head, _, rest = text.partition(" ")
+    key = head.lower()
+    if key in RESULTS and (len(head) == 1):
+        result = RESULTS[key]
+        if result == "retry" and not retry:
+            return "", ""
+        return result, rest.strip()
+    return "pass", text
 
 
 def user_dir() -> Path:
@@ -197,12 +233,18 @@ def pick_pr() -> int | None:
     if not prs:
         print("No open pull requests.")
         return None
+    first = None
     for p in prs:
         labels = {lb["name"] for lb in p["labels"]}
         state = "playtested" if "playtested" in labels else ("needs work" if "needs-work" in labels else "to play")
         draft = ", draft" if p["isDraft"] else ""
+        if first is None and state == "to play" and not p["isDraft"]:
+            first = p["number"]
         print(f"  {p['number']:>4}  {p['title']}  [{state}{draft}]")
-    a = input("Pull request number (enter to quit): ").strip()
+    hint = f"Enter = {first}, q = quit" if first else "Enter = quit"
+    a = input(f"Pull request number ({hint}): ").strip().lower()
+    if a == "":
+        return first
     return int(a) if a.isdigit() else None
 
 
@@ -249,7 +291,7 @@ def ci_build(pr: int, head: str) -> Path | None:
 def show_sheets(folder: Path) -> None:
     """Opens the before | after sheets CI made, if the user wants them."""
     sheets = sorted(folder.glob("*.jpg"))
-    if not sheets or ask(f"Open the {len(sheets)} before | after sheets first? (y/n) ", "yn") != "y":
+    if not sheets or not yes(f"Open the {len(sheets)} before | after sheets first?", default=False):
         return
     for sheet in sheets:
         os.startfile(sheet)  # type: ignore[attr-defined]  # Windows only, like this tool
@@ -278,6 +320,80 @@ def launch(game: list[str], item: Item, card: str, folder: Path, n: int) -> None
         shutil.copy(log, folder / f"item-{n}.log")
 
 
+def plays_in_game(game: list[str], folder: Path) -> bool:
+    """Whether this build walks a card itself (docs/specs/playtest.md). It
+    is asked headless; a build before the in-game playtest just quits."""
+    folder.mkdir(parents=True, exist_ok=True)
+    answer_file = folder / "capabilities.json"
+    answer_file.unlink(missing_ok=True)
+    try:
+        # An old build ignores --capabilities and starts a session; a missing
+        # replay makes it quit before it records, so the player's last replay
+        # (user://replays/last.plr2) is not overwritten.
+        no_replay = (folder / "no-such-replay.plr2").as_posix()
+        subprocess.run([*game, "--headless", "--quit-after", "60", "--",
+                        f"--capabilities={answer_file.as_posix()}", f"--replay={no_replay}"],
+                       cwd=ROOT, capture_output=True, timeout=120)
+        return json.loads(answer_file.read_text(encoding="utf-8")).get("playtest", 0) >= 1
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return False
+
+
+def card_json(items: list[Item], title: str, build: str) -> str:
+    """The card the game walks: tools/play.py's items, game options only."""
+    return json.dumps({
+        "title": title,
+        "build": build,
+        "items": [{"do": it.do, "expect": it.expect, "no_game": it.no_game, "options": it.options}
+                  for it in items],
+    }, indent=2)
+
+
+def take_results(items: list[Item], text: str) -> bool:
+    """Folds the game's verdicts.json into the items; False if it is unreadable
+    or is not one entry per item."""
+    try:
+        got = json.loads(text)["items"]
+    except (ValueError, KeyError, TypeError):
+        return False
+    if not isinstance(got, list) or len(got) != len(items):
+        return False
+    for it, r in zip(items, got):
+        if isinstance(r, dict) and r.get("result") in ("pass", "fail", "skip"):
+            it.result = r["result"]
+            it.note = str(r.get("note", ""))
+    return True
+
+
+def walk_in_game(items: list[Item], game: list[str], title: str, build: str, folder: Path) -> bool:
+    """One game window walks the card. False when it left no verdicts."""
+    folder.mkdir(parents=True, exist_ok=True)
+    card = folder / "card.json"
+    card.write_text(card_json(items, title, build), encoding="utf-8", newline="\n")
+    results = folder / "verdicts.json"  # finish() writes results.json
+    results.unlink(missing_ok=True)
+    print("The game walks the card: Enter plays and passes, Esc ends a try.")
+    subprocess.run([*game, "--", f"--playtest={card.as_posix()}", f"--playtest-out={folder.as_posix()}"], cwd=ROOT)
+    log = user_dir() / "logs" / "godot.log"
+    if log.exists():
+        shutil.copy(log, folder / "session.log")
+    return results.exists() and take_results(items, results.read_text(encoding="utf-8"))
+
+
+def play_card(items: list[Item], game: list[str], title: str, build: str, folder: Path,
+              console: bool = False) -> None:
+    """In the game when the build can; else, or with --console, in this terminal."""
+    if not console and plays_in_game(game, folder):
+        if walk_in_game(items, game, title, build, folder):
+            left = sum(1 for it in items if not it.result)
+            if not left:
+                return
+            print(f"{left} item(s) not played in the game; they can be played here (q when done).")
+        else:
+            print("The game left no verdicts (closed early or crashed); the card plays here.")
+    walk(items, game, title, build, folder)
+
+
 def walk(items: list[Item], game: list[str], title: str, build: str, folder: Path) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     while True:
@@ -287,9 +403,9 @@ def walk(items: list[Item], game: list[str], title: str, build: str, folder: Pat
             where = "  (no game)" if it.no_game else ""
             print(f"  [{mark}] {i}. {it.do}{where}")
         nxt = next((i for i, it in enumerate(items, 1) if not it.result), None)
-        hint = f"enter = item {nxt}, " if nxt else ""
-        a = input(f"Play which item? ({hint}number, f = free play, q = done) ").strip().lower()
-        if a == "q":
+        hint = f"Enter = item {nxt}" if nxt else "Enter = done"
+        a = input(f"{hint}. Or a number, f = free play, q = done: ").strip().lower()
+        if a == "q" or (a == "" and nxt is None):
             return
         if a == "f":
             launch(game, Item("free play"), f"{title}\nFree play\n\n{CONTROLS}", folder, 0)
@@ -301,17 +417,21 @@ def walk(items: list[Item], game: list[str], title: str, build: str, folder: Pat
         card = card_text(title, n, len(items), it)
         print("\n" + "\n".join("  " + ln for ln in card.splitlines()[1:]))
         seen = f"  Did you see it? {it.expect}." if it.expect else "  Did it work?"
+        retry = "" if it.no_game else ", r = retry"
         while True:
-            if it.no_game:
-                r = ask(f"{seen}\n  (p)ass, (f)ail, (s)kip? ", "pfs")
+            if not it.no_game:
+                print("  starting the game...")
+                launch(game, it, card, folder, n)
+            while True:
+                a = input(f"{seen}\n  Enter = pass. f = fail, s = skip{retry}, or type a note to pass with it: ")
+                result, note = answer(a, retry=not it.no_game)
+                if result:
+                    break
+            if result != "retry":
                 break
-            input("  Enter starts the game...")
-            launch(game, it, card, folder, n)
-            r = ask(f"{seen}\n  (p)ass, (f)ail, (s)kip, (r)etry? ", "pfsr")
-            if r[0] != "r":
-                break
-        it.result = {"p": "pass", "f": "fail", "s": "skip"}[r[0]]
-        it.note = input("  note (" + ("what felt wrong" if it.result == "fail" else "optional") + "): ").strip()
+        if result == "fail" and not note:
+            note = input("  what felt wrong? ").strip()
+        it.result, it.note = result, note
 
 
 def post(pr: int, items: list[Item], text: str) -> None:
@@ -341,7 +461,7 @@ def finish(items: list[Item], title: str, build: str, folder: Path, pr: int | No
          for it in items], indent=2), encoding="utf-8")
     print("\n" + text)
     print(f"saved to {folder.relative_to(ROOT)}")
-    if pr is not None and ask(f"Post this on PR {pr} and set its label? (y/n) ", "yn") == "y":
+    if pr is not None and yes(f"Post this on PR {pr} and set its label?"):
         post(pr, items, text)
 
 
@@ -353,17 +473,54 @@ def regression(count: int) -> list[Item]:
     return pool[:count]
 
 
-def shortcut() -> int:
+def shortcut(script_path: Path | None = None) -> int:
     target = shutil.which("python") or sys.executable
+    run = script_path or ROOT / "tools" / "play.py"
     script = (
         "$s = (New-Object -ComObject WScript.Shell).CreateShortcut("
         "[Environment]::GetFolderPath('Desktop') + '\\Playtest PoLR 2.lnk'); "
-        f"$s.TargetPath = 'cmd.exe'; $s.Arguments = '/k \"\"{target}\" \"{ROOT / 'tools' / 'play.py'}\"\"'; "
+        f"$s.TargetPath = 'cmd.exe'; $s.Arguments = '/k \"\"{target}\" \"{run}\"\"'; "
         f"$s.WorkingDirectory = '{ROOT}'; $s.Save()"
     )
     subprocess.run(["powershell", "-NoProfile", "-Command", script], check=True)
     print("Desktop shortcut 'Playtest PoLR 2' created.")
     return 0
+
+
+def install() -> int:
+    here = Path(__file__).resolve().parent
+    launcher = play_link.copy_launcher(here, ROOT, play_link.launcher_dir())
+    print(f"Launcher copied to {launcher.parent}; run --install again after play.py changes.")
+    shortcut(launcher)
+    play_link.install(launcher)
+    print(f"{play_link.SCHEME}:// now runs: {play_link.installed_command()}")
+    page = OUT / "play" / "bookmark.html"
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(play_link.bookmark_page(), encoding="utf-8")
+    os.startfile(page)  # type: ignore[attr-defined]  # Windows only, like this tool
+    print(f"Opened {page.relative_to(ROOT)}: drag its button to the bookmarks bar.")
+    return 0
+
+
+def from_link(url: str) -> int:
+    """A polr2:// link from the browser or Win+R. The console window closes
+    when this returns, so it waits for Enter first."""
+    target = play_link.parse(url)
+    try:
+        if target is False:
+            print(f"Not a playtest link: {url!r}. Expected {play_link.SCHEME}://pr/<number>.")
+            return 2
+        return main([] if target is None else [str(target)])
+    except (KeyboardInterrupt, EOFError):
+        return 1
+    except Exception as e:  # the window must stay open long enough to read it
+        print(f"play.py stopped: {e!r}")
+        return 1
+    finally:
+        try:
+            input("\nEnter closes this window.")
+        except (KeyboardInterrupt, EOFError):
+            pass
 
 
 def main(argv: list[str]) -> int:
@@ -372,17 +529,26 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pr", nargs="?", type=int)
     ap.add_argument("--source", action="store_true", help="run the pull request from source")
+    ap.add_argument("--console", action="store_true", help="walk the card in this terminal, not the game")
     ap.add_argument("--here", action="store_true", help="this checkout from source, no pull request")
     ap.add_argument("--regression", type=int, nargs="?", const=5, help="random items from merged PRs")
     ap.add_argument("--shortcut", action="store_true")
+    ap.add_argument("--install", action="store_true", help="shortcut, polr2:// link and bookmark")
+    ap.add_argument("--uninstall", action="store_true", help="remove the polr2:// link")
     a = ap.parse_args(argv)
     if a.shortcut:
         return shortcut()
+    if a.install:
+        return install()
+    if a.uninstall:
+        play_link.uninstall()
+        print(f"{play_link.SCHEME}:// removed.")
+        return 0
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
     if a.here:
         items = [Item("free play")]
         game = [str(EDITOR), "--path", str(ROOT)]
-        walk(items, game, "This checkout", "source", OUT / "playtest" / f"here-{stamp}")
+        play_card(items, game, "This checkout", "source", OUT / "playtest" / f"here-{stamp}", a.console)
         return 0
     if a.regression is not None:
         items = regression(a.regression)
@@ -392,7 +558,8 @@ def main(argv: list[str]) -> int:
         subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=ROOT)
         tree = source_tree("origin/main", "src-main")
         folder = OUT / "playtest" / f"regression-{stamp}"
-        walk(items, [str(EDITOR), "--path", str(tree)], "Regression round", "main from source", folder)
+        play_card(items, [str(EDITOR), "--path", str(tree)], "Regression round", "main from source", folder,
+                  a.console)
         finish(items, "Regression round", "main from source", folder, None)
         return 0
     pr = a.pr if a.pr is not None else pick_pr()
@@ -410,16 +577,24 @@ def main(argv: list[str]) -> int:
         game, build = [str(exe)], f"CI build of {head[:7]}"
         show_sheets(exe.parent / "sheets")
     else:
-        if not a.source and ask("Run it from source instead? (y/n) ", "yn") != "y":
+        if not a.source and not yes("Run it from source instead?"):
             return 0
         subprocess.run(["git", "fetch", "-q", "origin", f"pull/{pr}/head"], cwd=ROOT, check=True)
         tree = source_tree(head, f"src-pr-{pr}")
         game, build = [str(EDITOR), "--path", str(tree)], f"source at {head[:7]}"
     folder = OUT / "playtest" / f"pr-{pr}-{head[:7]}-{stamp}"
-    walk(items, game, title, build, folder)
+    play_card(items, game, title, build, folder, a.console)
     finish(items, title, build, folder, pr)
     return 0
 
 
+def entry(argv: list[str]) -> int:
+    """The command line. A link is the whole of it: `--url <link>` and nothing
+    else, so a web page cannot slip options in."""
+    if argv[:1] == ["--url"]:
+        return from_link(argv[1]) if len(argv) == 2 else 2
+    return main(argv)
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(entry(sys.argv[1:]))

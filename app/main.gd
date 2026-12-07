@@ -1,9 +1,32 @@
 extends Node
-## Boot: maps input, then hands over to the session. The only scene file;
-## everything else is built from code and data (ARCHITECTURE.md rule 8).
+## Boot: maps input, then hands over to the session, or to a playtest of a
+## feel card (`--playtest=<card.json> --playtest-out=<dir>`, tools/play.py).
+## The only scene file; everything else is built from code and data
+## (ARCHITECTURE.md rule 8).
+
+## What this build can do, for tools/play.py (`--capabilities=<file>`).
+const CAPABILITIES := {"playtest": 1}
 
 
 func _ready() -> void:
 	InputSetup.install()
 	print("PoLR 2 %s" % ProjectSettings.get_setting("application/config/version"))
+	var opts := Session.command_line_options()
+	if opts.has("capabilities"):
+		var f := FileAccess.open(opts["capabilities"], FileAccess.WRITE)
+		if f != null:
+			f.store_string(JSON.stringify(CAPABILITIES))
+			f.close()
+		get_tree().quit()
+		return
+	if opts.has("playtest"):
+		var card := PlaytestCard.read(opts["playtest"])
+		for e in card.errors:
+			printerr("playtest: ", e)
+		if card.items.is_empty():
+			get_tree().quit(1)
+			return
+		var out_dir: String = opts.get("playtest-out", "")
+		add_child(PlaytestRunner.new(card, out_dir))
+		return
 	add_child(Session.new())

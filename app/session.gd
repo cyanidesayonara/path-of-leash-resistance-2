@@ -13,6 +13,11 @@ extends Node3D
 ##   --overlay=1                         debug overlay of solids, anchors and route
 ##   --card=<file>                       show a feel card item (tools/play.py)
 ##   --save-replay=<path>                also save this session's replay here
+## A playtest (PlaytestRunner) sets `options` instead of the command line.
+
+## A session that cannot start: a bad layout or replay. With `own_options`
+## (a playtest) the session reports it here; otherwise the game quits.
+signal failed(reason: String)
 
 const DEFAULT_LAYOUT := "res://data/layouts/test_street.json"
 const SHOT_FRAMES := 30
@@ -32,6 +37,10 @@ var driver: Drive
 var overlay: DebugOverlay
 ## False while a drive holds the camera at a fixed spot.
 var follow_camera := true
+## Set before the session enters the tree to use these instead of the
+## command line's options (PlaytestRunner).
+var options: Dictionary[String, String] = {}
+var own_options := false
 var _playback_done := false
 var _shot_path := ""
 var _save_replay := ""
@@ -39,7 +48,7 @@ var _frames := 0
 
 
 func _ready() -> void:
-	var opts := _options()
+	var opts := options if own_options else command_line_options()
 	_shot_path = opts.get("shot", "")
 	_save_replay = opts.get("save-replay", "")
 	get_window().title = "Path of Leash Resistance 2 (%s)" % BuildInfo.label()
@@ -52,7 +61,7 @@ func _ready() -> void:
 	if not r.errors.is_empty():
 		for e in r.errors:
 			printerr("layout: ", e)
-		get_tree().quit(1)
+		_fail("layout %s: %s" % [layout_path, r.errors[0]])
 		return
 	var greybox := GreyboxBuilder.build(layout)
 	add_child(greybox)
@@ -64,7 +73,7 @@ func _ready() -> void:
 		playback = ReplayFiles.read(opts["replay"])
 		if playback == null:
 			printerr("not a replay: ", opts["replay"])
-			get_tree().quit(1)
+			_fail("not a replay: %s" % opts["replay"])
 			return
 		world = SimWorld.new(playback.world_seed, playback.players, layout)
 		print("replay: %d ticks, %d players" % [playback.tick_count(), playback.players])
@@ -103,6 +112,13 @@ func _ready() -> void:
 			return
 		recording = null
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+
+
+func _fail(reason: String) -> void:
+	if own_options:
+		failed.emit(reason)
+	else:
+		get_tree().quit(1)
 
 
 func set_overlay(on: bool) -> void:
@@ -254,7 +270,7 @@ func _add_lighting() -> void:
 	add_child(we)
 
 
-static func _options() -> Dictionary[String, String]:
+static func command_line_options() -> Dictionary[String, String]:
 	var out: Dictionary[String, String] = {}
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--") and arg.contains("="):

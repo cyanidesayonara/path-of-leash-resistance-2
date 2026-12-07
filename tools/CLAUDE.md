@@ -14,7 +14,10 @@
   the `proof-sheets` artifact. Never pictures in git or comments.
 - `play.py`: Santtu's playtest launcher (PR build from CI, feel card walk,
   results and labels). Its card parser is tested in `test_play.py`; keep
-  it reading what the PR template asks for.
+  it reading what the PR template asks for. `play_link.py` is its
+  `polr2://` link (`--install`); a link carries a PR number or nothing,
+  never options, since any web page can open one. The link runs a copy of play.py
+  made by `--install`: rerun it after changing play.py.
 - `godot.sh` finds the Godot binary; call Godot through it.
 - Python here is stdlib plus gdtoolkit and Pillow. Tools may read any layer;
   game code never loads `res://tools/`.

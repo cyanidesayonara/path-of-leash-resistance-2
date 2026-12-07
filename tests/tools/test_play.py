@@ -136,6 +136,7 @@ class ProofCommentTest(unittest.TestCase):
         self.assertIn("no before run", text)
         self.assertIn("actions/runs/99", text)
         self.assertIn("python tools/play.py 7", text)
+        self.assertIn("`polr2://pr/7`", text)
         self.assertNotIn("![", text, "no images in comments")
         self.assertNotIn("pr-media", text)
 
@@ -153,6 +154,54 @@ class ProofCommentTest(unittest.TestCase):
     def test_nothing_changed(self):
         text = proof_comment.body("o/r", 1, "a" * 40, "b" * 40, [("s", [{"name": "01", "status": "same"}])])
         self.assertIn("nothing changed.", text)
+
+
+class EnterTest(unittest.TestCase):
+    """A playtest runs on Enter: every prompt has a default (Santtu, 2026-12-07)."""
+
+    def test_answers(self):
+        self.assertEqual(play.answer(""), ("pass", ""))
+        self.assertEqual(play.answer("  "), ("pass", ""))
+        self.assertEqual(play.answer("p"), ("pass", ""))
+        self.assertEqual(play.answer("F"), ("fail", ""))
+        self.assertEqual(play.answer("f rope went through the bench"), ("fail", "rope went through the bench"))
+        self.assertEqual(play.answer("s no pad here"), ("skip", "no pad here"))
+        self.assertEqual(play.answer("r"), ("retry", ""))
+        self.assertEqual(play.answer("felt great"), ("pass", "felt great"))
+        self.assertEqual(play.answer("fine, a bit floaty"), ("pass", "fine, a bit floaty"))
+        self.assertEqual(play.answer("r", retry=False), ("", ""))
+
+    def test_yes_takes_the_default_on_enter(self):
+        from unittest import mock
+        with mock.patch("builtins.input", return_value=""):
+            self.assertTrue(play.yes("Post?"))
+            self.assertFalse(play.yes("Sheets?", default=False))
+        with mock.patch("builtins.input", return_value="n"):
+            self.assertFalse(play.yes("Post?"))
+
+    def test_a_whole_card_on_enter_alone(self):
+        import tempfile
+        from unittest import mock
+        items = [play.Item("Do: a. Expect: b."), play.Item("(no game) Do: c. Expect: d."), play.Item("Do: e.")]
+        prompts = []
+
+        def enter(prompt=""):
+            prompts.append(prompt)
+            return ""
+
+        with mock.patch("builtins.input", side_effect=enter), mock.patch.object(play, "launch") as launch,                 mock.patch("builtins.print"):
+            play.walk(items, ["game"], "PR 1", "build", Path(tempfile.mkdtemp()))
+        self.assertEqual([it.result for it in items], ["pass", "pass", "pass"])
+        self.assertEqual(launch.call_count, 2, "the no-game item starts nothing")
+        self.assertEqual(len(prompts), 7, "one Enter to start each item, one to pass it, one to finish")
+
+    def test_a_failure_asks_what_felt_wrong(self):
+        import tempfile
+        from unittest import mock
+        items = [play.Item("Do: a. Expect: b.")]
+        with mock.patch("builtins.input", side_effect=["", "f", "jitter at the pole", ""]),                 mock.patch.object(play, "launch"), mock.patch("builtins.print"):
+            play.walk(items, ["game"], "PR 1", "build", Path(tempfile.mkdtemp()))
+        self.assertEqual((items[0].result, items[0].note), ("fail", "jitter at the pole"))
 
 
 if __name__ == "__main__":

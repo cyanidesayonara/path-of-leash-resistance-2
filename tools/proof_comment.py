@@ -69,6 +69,9 @@ def body(repo: str, pr: int, head: str, base: str, found: list[tuple[str, list[d
     where = f"[this run](https://github.com/{repo}/actions/runs/{run})" if run else "this run"
     lines += [
         "",
+        f"**Play it:** the \"Play this PR\" bookmark on this page, or Win+R and `polr2://pr/{pr}` "
+        "(set up once with `python tools/play.py --install`).",
+        "",
         f"**See and play it:** the sheets (orange frames mark changed shots) are the `{ARTIFACT}` "
         f"artifact of {where}. The \"Playtest PoLR 2\" desktop shortcut, or "
         f"`python tools/play.py {pr}` in the repository folder, downloads them with this commit's "

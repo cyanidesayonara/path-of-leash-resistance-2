@@ -81,12 +81,15 @@ done, and playing it takes one command:
    (`proof-sheets`); the comment on the pull request is text only and says
    which shots changed. A visible change adds or extends a drive so the
    comment shows it. Agents read the sheet before asking for a playtest.
-3. **Santtu plays it:** `python tools/play.py <pr>` (or the desktop
-   shortcut) downloads the build and the sheets, offers to open the sheets,
-   and walks the card. Each item starts the
-   game with its options and shows the item in a corner (F1 hides it), then
-   asks pass, fail or skip and a note. Every try keeps its replay and log in
-   `out/playtest/`.
+3. **Santtu plays it:** the "Play this PR" bookmark on the pull request
+   page, `polr2://pr/<n>`, `python tools/play.py <pr>` or the desktop
+   shortcut (set up once: `python tools/play.py --install`) downloads the
+   build and the sheets, offers to open the sheets, and starts the game,
+   which walks the card itself (`docs/specs/playtest.md`): each item runs
+   with its options and shows in a corner (F1 hides it); Esc ends a try and
+   asks pass, fail or skip and a note. It runs mostly on Enter: Enter plays
+   the next item and passes it, and a typed line is a note. Every try keeps
+   its replay and log in `out/playtest/`.
 4. **The result goes on the pull request** as a comment and a label:
    `playtested` when every item passed, `needs-work` when one failed. A
    failed item comes back with its replay: the fix starts with the missing
@@ -225,6 +228,11 @@ fragments; commits by Santtu only, no AI attribution; small CI; skills for
 recurring jobs; no handover files.
 
 ## Retro log
+
+- **2026-12-07, draft 7.** Santtu: make testing a priority; a playtest
+  should open with one click. A `polr2://` link and a "Play this PR"
+  bookmark start `play.py` from the pull request page (decision 22, BACKLOG
+  T1-T9). No number changes.
 
 - **2026-12-06, draft 6.** Santtu: careful with images and media on
   GitHub; PoLR 1 was briefly blocked. The proof stops pushing sheets to a
