@@ -26,7 +26,8 @@ func test_an_idle_dog_is_dragged_and_the_rope_never_overstretches() -> void:
 	for _t in roundi(15.0 * SimClock.HZ):
 		w.step([InputFrame.make(Vector2.ZERO)])
 		most = maxf(most, w.ropes[0].stretch)
-	check(most <= RopeSim.STRETCH_CAP + 0.02, "stretch stays at the cap (most %.3f)" % most)
+	# Body clearance bends the rope around the human's torso (~0.01 residual).
+	check(most <= RopeSim.STRETCH_CAP + 0.03, "stretch stays at the cap (most %.3f)" % most)
 	check(w.dogs[0].position.x - start.x > 5.0, "the dog was dragged east")
 	check(w.humans[0].position.x > w.dogs[0].position.x, "the human leads")
 
@@ -82,6 +83,30 @@ func test_two_pairs_walking_the_street_keep_every_point_above_its_floor() -> voi
 		worst >= RopeSim.CLEARANCE - 0.005,
 		"lowest point %.3f m above its floor at (%.1f, %.1f)" % [worst, where.x, where.z]
 	)
+
+
+func test_dog_behind_human_keeps_rope_outside_human_body() -> void:
+	var w := _world(1)
+	var h := w.humans[0]
+	var center := Vector3(28.0, SIDEWALK_Y, 10.0)
+	h.start(center, [] as Array[Vector3])
+	h.facing = Vector3(1.0, 0.0, 0.0)
+	# Dog starts behind the human; run west so the rope pulls taut past the torso.
+	w.dogs[0].position = center + Vector3(-2.5, 0.0, -0.15)
+	w.ropes[0].reset(w.dogs[0].collar(), h.hand())
+	for _t in roundi(2.0 * SimClock.HZ):
+		w.step([InputFrame.make(Vector2(-1.0, 0.0))])
+	var nearest := INF
+	for i in range(1, RopeSim.N - 1):
+		var p := w.ropes[0].points[i]
+		if p.y < h.position.y + HumanSim.HEIGHT:
+			var d := Vector2(p.x - h.position.x, p.z - h.position.z).length()
+			nearest = minf(nearest, d)
+	check(
+		nearest >= RopeSim.HUMAN_BODY_RADIUS + RopeSim.CLEARANCE - 0.015,
+		"rope clears human torso (nearest %.3f m)" % nearest
+	)
+	check_eq(w.ropes[0].contacts, 0, "human body is not an obstacle contact")
 
 
 func test_the_rope_is_in_the_state_hash() -> void:
