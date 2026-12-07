@@ -11,7 +11,7 @@ release, not translated.
    `--playtest=<card.json> --playtest-out=<dir>`.
 2. **The hub.** A list of the card's items with their results so far, the
    build's label and the controls. The cursor sits on the first unplayed
-   item. Enter or A starts it; Up and Down (or the pad) move the cursor; F
+   item. Enter or A starts it (not Space: it is also "plant"); Up and Down (or the pad) move the cursor; F
    starts free play; Q or the pad's Back finishes.
 3. **An item.** A fresh session with the item's options, the item's text in
    the corner (the feel card panel, F1 hides it). Esc or the pad's Start ends
@@ -22,13 +22,18 @@ release, not translated.
    alone or before a note fail, skip or retry; any other text is a note on a
    pass. A fail with no note asks once for what felt wrong (Enter again
    leaves it empty). A pad answers with A pass, X fail, Y skip, B retry, no
-   note. Retry starts the item again from scratch.
-5. After a verdict the session ends (its replay goes to
+   note; at the note question any button keeps the fail. Retry starts the
+   item again from scratch. The line keeps the keyboard however it is left
+   (Esc, a click elsewhere): typed text never goes nowhere.
+5. An item whose session cannot start (a bad layout or replay) is skipped
+   with the reason as its note, and the playtest goes on.
+6. After a verdict the session ends (its replay goes to
    `<dir>/item-<n>.plr2`), the results are written, and the hub comes back
    with the cursor on the next unplayed item. When every item has a result,
    Enter on the hub finishes.
-6. The game quits; `play.py` reads `results.json`, shows the summary and
-   asks to post it (Enter posts).
+7. The game quits; `play.py` reads `verdicts.json`. Items left unplayed (the
+   window closed, a crash) are offered in the terminal walk; then the
+   summary, `results.json` and the post (Enter posts).
 
 Free play has no verdict: Esc returns to the hub.
 
@@ -40,8 +45,8 @@ Free play has no verdict: Esc returns to the hub.
      "items": [{"do": "...", "expect": "...", "no_game": false,
                 "options": ["--players=2", "--overlay=1"]}]}
 
-`results.json`, written by the game after every verdict, so a crash keeps
-what was played:
+`verdicts.json`, written by the game after every verdict, so a crash keeps
+what was played (`play.py`'s own `results.json` goes beside it):
 
     {"items": [{"result": "pass", "note": "", "replay": "item-1.plr2"}, ...]}
 
@@ -51,25 +56,35 @@ item, in order.
 ## Rules
 
 - **Options are allow-listed in the game too:** `layout`, `players`, `seed`,
-  `overlay`, `camera`, `replay`. A card never sets an output path or a drive.
+  `overlay`, `camera`, `replay`. A card never sets an output path or a drive,
+  and `layout` and `replay` must be `res://` or `user://` paths, never a disk
+  or network path (in `play.py` as well).
 - **One window for the whole card.** A new session per try; the hub and the
   verdict line are a `CanvasLayer` above it.
 - **Old builds still play.** `play.py` asks a build whether it knows
   `--playtest` (`--capabilities=<file>`, headless, quits at once); a build
-  that does not gets the terminal walk. `play.py --console` forces it.
+  that does not gets the terminal walk. `play.py --console` forces it. The
+  probe also passes a missing `--replay`, so an old build quits before it
+  records over `user://replays/last.plr2`.
 - Tuning: font 18 px, panel width 640 px, selection in saffron.
 
 ## Tests
 
 - `tests/unit/test_playtest_card.gd`: reading a card and refusing a bad one;
   the option allow-list; the answer grammar (the same cases as
-  `tests/tools/test_play.py`); the cursor moving to the next unplayed item;
+  `tests/tools/test_play.py`); paths kept to the game's folders; the cursor moving to the next unplayed item;
   results written after each verdict and read back.
 - `tests/scenario/test_playtest_runner.gd`: a whole card played on Enter
   alone with stand-in sessions; retry starts a new session; a `(no game)`
-  item starts none; a fail asks for a note once.
-- `tests/tools/test_play.py`: `play.py` writes the card and folds the
-  results back into its items; an old build falls back to the terminal.
+  item starts none; a fail asks for a note once; the pad keeps a typed
+  fail; a session that cannot start skips its item.
+- `tools/playtest_keys.gd` (in `run_tests.sh`): a card played by real key
+  events, headless, including a second Esc on the verdict line and an item
+  whose layout is missing.
+- `tests/tools/test_play_in_game.py`: `play.py` writes the card and folds
+  the verdicts back into its items; unplayed items go to the terminal; an
+  old build falls back to the terminal; the probe cannot overwrite the last
+  replay.
 
 ## Cost
 

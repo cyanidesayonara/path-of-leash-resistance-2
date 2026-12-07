@@ -137,7 +137,8 @@ T2. **The playtest inside the game.** Done (tools/playtest-in-game), spec
     grammar (Enter passes) or pad buttons, results after every verdict.
     `play.py` asks the build first and gives an old build the terminal walk.
     `tools/playtest_keys.gd` plays a card by real key events in every test
-    run. Split off: the "flag this moment" key (T2b).
+    run. Split off: the "flag this moment" key (T2b). Known: a pad's A held
+    from the hub into a new session plants the dog for a moment.
 T2b. **Flag this moment.** A key in play keeps the last 20 s as a replay with
     a note, listed with the item's results. Needs a rolling replay buffer.
 T3. **The playtest queue.** One list of everything awaiting Santtu: open

@@ -15,6 +15,10 @@ extends Node3D
 ##   --save-replay=<path>                also save this session's replay here
 ## A playtest (PlaytestRunner) sets `options` instead of the command line.
 
+## A session that cannot start: a bad layout or replay. With `own_options`
+## (a playtest) the session reports it here; otherwise the game quits.
+signal failed(reason: String)
+
 const DEFAULT_LAYOUT := "res://data/layouts/test_street.json"
 const SHOT_FRAMES := 30
 const SETTLE_DT := 2.0  # s, long enough for any eased value to arrive
@@ -57,7 +61,7 @@ func _ready() -> void:
 	if not r.errors.is_empty():
 		for e in r.errors:
 			printerr("layout: ", e)
-		get_tree().quit(1)
+		_fail("layout %s: %s" % [layout_path, r.errors[0]])
 		return
 	var greybox := GreyboxBuilder.build(layout)
 	add_child(greybox)
@@ -69,7 +73,7 @@ func _ready() -> void:
 		playback = ReplayFiles.read(opts["replay"])
 		if playback == null:
 			printerr("not a replay: ", opts["replay"])
-			get_tree().quit(1)
+			_fail("not a replay: %s" % opts["replay"])
 			return
 		world = SimWorld.new(playback.world_seed, playback.players, layout)
 		print("replay: %d ticks, %d players" % [playback.tick_count(), playback.players])
@@ -108,6 +112,13 @@ func _ready() -> void:
 			return
 		recording = null
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+
+
+func _fail(reason: String) -> void:
+	if own_options:
+		failed.emit(reason)
+	else:
+		get_tree().quit(1)
 
 
 func set_overlay(on: bool) -> void:

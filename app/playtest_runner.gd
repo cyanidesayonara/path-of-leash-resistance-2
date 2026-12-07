@@ -2,10 +2,11 @@ class_name PlaytestRunner
 extends Node
 ## Plays a feel card in one window (docs/specs/playtest.md): the hub, a
 ## fresh Session per try with the item's options, the verdict line, and
-## results.json after every verdict. Started by `--playtest=<card.json>
+## verdicts.json after every verdict. Started by `--playtest=<card.json>
 ## --playtest-out=<dir>` from tools/play.py.
 
-const RESULTS_FILE := "results.json"
+## The game's verdicts; play.py writes its own results.json beside it.
+const RESULTS_FILE := "verdicts.json"
 
 var card: PlaytestCard
 var out_dir := ""
@@ -94,9 +95,13 @@ func submit(text: String) -> void:
 		_record(got[0], got[1])
 
 
-## A pad button on the verdict line: no note.
+## A pad button on the verdict line: no note. While a typed fail waits for
+## its note, any button keeps the fail.
 func submit_pad(result: String) -> void:
 	if current == -1:
+		return
+	if asking_note:
+		_record("fail", "")
 		return
 	if result == "retry":
 		if not card.items[current].no_game:
@@ -127,11 +132,26 @@ func _record(result: String, note: String) -> void:
 func _start_session(opts: Dictionary[String, String], text: String) -> void:
 	_end_session()
 	session = make_session.call(opts)
+	if session.has_signal("failed"):
+		session.connect("failed", _on_session_failed.bind(session), CONNECT_DEFERRED)
 	add_child(session)
 	sessions_started += 1
 	_panel = FeelCardPanel.new()
 	add_child(_panel)
 	_panel.show_card(text)
+
+
+## A session that could not start (a bad layout or replay in the card): the
+## item is skipped with the reason, and the playtest goes on.
+func _on_session_failed(reason: String, which: Node) -> void:
+	if which != session:
+		return
+	printerr("playtest: ", reason)
+	if current == -1:
+		_end_session()
+		hub.show_hub(card)
+	else:
+		_record("skip", "could not start: %s" % reason)
 
 
 ## Ends the try; the session saves its replay as it leaves the tree.

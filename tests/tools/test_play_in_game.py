@@ -46,10 +46,17 @@ class ResultsTest(unittest.TestCase):
         self.assertEqual([(it.result, it.note) for it in its], [("pass", "nice"), ("fail", "it does not"), ("", "")])
 
     def test_bad_results_change_nothing(self):
-        for text in ("", "[]", '{"items": 3}', '{"items": [{"result": "maybe"}]}'):
+        for text in ("", "[]", '{"items": 3}', '{"items": [{"result": "pass"}]}'):
             its = items()
-            play.take_results(its, text)
+            self.assertFalse(play.take_results(its, text), text)
             self.assertTrue(all(it.result == "" for it in its), text)
+        its = items()
+        self.assertTrue(play.take_results(its, '{"items": [{"result": "maybe"}, {}, {"result": "skip"}]}'))
+        self.assertEqual([it.result for it in its], ["", "", "skip"], "unknown results are ignored")
+
+    def test_card_paths_stay_in_the_game_folders(self):
+        text = "Do: x. `--replay=user://a.plr2 --layout=//host/share/x.json --replay=C:/x.plr2 --players=2`"
+        self.assertEqual(play.options(text), ["--replay=user://a.plr2", "--players=2"])
 
 
 class PlayCardTest(unittest.TestCase):
@@ -63,12 +70,37 @@ class PlayCardTest(unittest.TestCase):
 
     def test_a_new_build_walks_in_the_game(self):
         folder = Path(tempfile.mkdtemp())
+
+        def all_played(its, *args):
+            for it in its:
+                it.result = "pass"
+            return True
+
         with mock.patch.object(play, "plays_in_game", return_value=True), \
-                mock.patch.object(play, "walk_in_game", return_value=True) as in_game, \
+                mock.patch.object(play, "walk_in_game", side_effect=all_played) as in_game, \
                 mock.patch.object(play, "walk") as terminal:
             play.play_card(items(), ["game"], "t", "b", folder)
         in_game.assert_called_once()
         terminal.assert_not_called()
+
+    def test_unplayed_items_after_the_game_play_in_the_terminal(self):
+        folder = Path(tempfile.mkdtemp())
+        its = items()
+
+        def partly(its_, *args):
+            its_[0].result = "pass"
+            return True
+
+        with mock.patch.object(play, "plays_in_game", return_value=True),                 mock.patch.object(play, "walk_in_game", side_effect=partly),                 mock.patch.object(play, "walk") as terminal, mock.patch("builtins.print"):
+            play.play_card(its, ["game"], "t", "b", folder)
+        terminal.assert_called_once()
+
+    def test_the_probe_cannot_overwrite_the_last_replay(self):
+        with mock.patch.object(play.subprocess, "run") as run:
+            play.plays_in_game(["old.exe"], Path(tempfile.mkdtemp()))
+        cmd = run.call_args.args[0]
+        self.assertTrue(any(a.startswith("--replay=") and a.endswith("no-such-replay.plr2") for a in cmd),
+                        "an old build quits on a missing replay before it records")
 
     def test_no_results_from_the_game_finish_in_the_terminal(self):
         folder = Path(tempfile.mkdtemp())
@@ -92,7 +124,7 @@ class PlayCardTest(unittest.TestCase):
             card = Path(next(a for a in cmd if a.startswith("--playtest=")).split("=", 1)[1])
             out = Path(next(a for a in cmd if a.startswith("--playtest-out=")).split("=", 1)[1])
             n = len(json.loads(card.read_text(encoding="utf-8"))["items"])
-            (out / "results.json").write_text(json.dumps({"items": [{"result": "pass"}] * n}), encoding="utf-8")
+            (out / "verdicts.json").write_text(json.dumps({"items": [{"result": "pass"}] * n}), encoding="utf-8")
 
         with mock.patch.object(play.subprocess, "run", side_effect=game) as run, \
                 mock.patch.object(play, "user_dir", return_value=folder / "none"), mock.patch("builtins.print"):

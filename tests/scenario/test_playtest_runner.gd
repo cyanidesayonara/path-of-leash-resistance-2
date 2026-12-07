@@ -65,7 +65,7 @@ func test_a_whole_card_on_enter_alone() -> void:
 	check(runner.session == null, "back on the hub, no session")
 	_enter_on_hub(runner)
 	check(runner.has_meta("quit"), "Enter on a finished card quits")
-	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OUT + "/results.json"))
+	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OUT + "/verdicts.json"))
 	var items: Array = doc["items"]
 	var first: Dictionary = items[0]
 	check_eq(first["replay"], "item-1.plr2", "the replay is named")
@@ -141,4 +141,39 @@ func test_free_play_returns_to_the_hub() -> void:
 		not runner.card.items.any(func(it: PlaytestCard.Item) -> bool: return it.result != ""),
 		"no verdict"
 	)
+	runner.free()
+
+
+class FailingSession:
+	extends Node
+	signal failed(reason: String)
+
+	func fail(reason: String) -> void:
+		failed.emit(reason)
+
+
+func test_a_session_that_cannot_start_skips_its_item() -> void:
+	var runner := _runner(_card())
+	runner.make_session = func(_opts: Dictionary[String, String]) -> Node:
+		return FailingSession.new()
+	runner.start_item(0)
+	var s := runner.session
+	check(s.is_connected("failed", runner._on_session_failed), "the runner listens")
+	runner._on_session_failed("layout x: missing", s)
+	check_eq(runner.card.items[0].result, "skip", "skipped")
+	check_eq(runner.card.items[0].note, "could not start: layout x: missing", "with the reason")
+	check(runner.session == null, "and the hub is back")
+	runner.start_item(2)
+	runner._on_session_failed("late", s)
+	check(runner.session != null, "a stale failure from an old session is ignored")
+	runner.free()
+
+
+func test_the_pad_keeps_a_typed_fail() -> void:
+	var runner := _runner(_card())
+	runner.start_item(0)
+	runner.end_try()
+	runner.submit("f")
+	runner.submit_pad("pass")
+	check_eq(runner.card.items[0].result, "fail", "A at the note question keeps the fail")
 	runner.free()

@@ -56,7 +56,8 @@ NEXT_HEADING = re.compile(r"^#{1,3}\s")
 ITEM = re.compile(r"^(?:\d+[.)]|[-*])[ \t]+(?:\[[ xX]\][ \t]+)?(.*\S)")  # top level only
 OPTION = re.compile(r"^--([a-z][\w-]*)=\S+$")
 # Game options a feel card may set (app/session.gd); output paths stay play.py's.
-ALLOWED = {"layout", "players", "seed", "replay", "overlay"}
+ALLOWED = {"layout", "players", "seed", "replay", "overlay", "camera"}
+PATH_OPTIONS = {"layout", "replay"}
 TICK = re.compile(r"`([^`]+)`")
 DO_EXPECT = re.compile(r"\bdo:\s*(?P<do>.*?)\s*\bexpect:\s*(?P<expect>.*)", re.I | re.S)
 NO_GAME = re.compile(r"^\(no game\)\s*", re.I)
@@ -141,8 +142,12 @@ def options(text: str) -> list[str]:
     for span in TICK.findall(text):
         for tok in span.split():
             m = OPTION.match(tok)
-            if m and m.group(1) in ALLOWED and tok not in out:
-                out.append(tok)
+            if not m or m.group(1) not in ALLOWED or tok in out:
+                continue
+            value = tok.split("=", 1)[1]
+            if m.group(1) in PATH_OPTIONS and not value.startswith(("res://", "user://")):
+                continue  # a card's paths stay in the game's folders (ui/playtest_card.gd)
+            out.append(tok)
     return out
 
 
@@ -322,7 +327,12 @@ def plays_in_game(game: list[str], folder: Path) -> bool:
     answer_file = folder / "capabilities.json"
     answer_file.unlink(missing_ok=True)
     try:
-        subprocess.run([*game, "--headless", "--quit-after", "60", "--", f"--capabilities={answer_file.as_posix()}"],
+        # An old build ignores --capabilities and starts a session; a missing
+        # replay makes it quit before it records, so the player's last replay
+        # (user://replays/last.plr2) is not overwritten.
+        no_replay = (folder / "no-such-replay.plr2").as_posix()
+        subprocess.run([*game, "--headless", "--quit-after", "60", "--",
+                        f"--capabilities={answer_file.as_posix()}", f"--replay={no_replay}"],
                        cwd=ROOT, capture_output=True, timeout=120)
         return json.loads(answer_file.read_text(encoding="utf-8")).get("playtest", 0) >= 1
     except (OSError, ValueError, subprocess.TimeoutExpired):
@@ -340,12 +350,13 @@ def card_json(items: list[Item], title: str, build: str) -> str:
 
 
 def take_results(items: list[Item], text: str) -> bool:
-    """Folds the game's results.json into the items; False if it is unreadable."""
+    """Folds the game's verdicts.json into the items; False if it is unreadable
+    or is not one entry per item."""
     try:
         got = json.loads(text)["items"]
     except (ValueError, KeyError, TypeError):
         return False
-    if not isinstance(got, list):
+    if not isinstance(got, list) or len(got) != len(items):
         return False
     for it, r in zip(items, got):
         if isinstance(r, dict) and r.get("result") in ("pass", "fail", "skip"):
@@ -355,11 +366,11 @@ def take_results(items: list[Item], text: str) -> bool:
 
 
 def walk_in_game(items: list[Item], game: list[str], title: str, build: str, folder: Path) -> bool:
-    """One game window walks the whole card. False when it left no results."""
+    """One game window walks the card. False when it left no verdicts."""
     folder.mkdir(parents=True, exist_ok=True)
     card = folder / "card.json"
     card.write_text(card_json(items, title, build), encoding="utf-8", newline="\n")
-    results = folder / "results.json"
+    results = folder / "verdicts.json"  # finish() writes results.json
     results.unlink(missing_ok=True)
     print("The game walks the card: Enter plays and passes, Esc ends a try.")
     subprocess.run([*game, "--", f"--playtest={card.as_posix()}", f"--playtest-out={folder.as_posix()}"], cwd=ROOT)
@@ -374,8 +385,12 @@ def play_card(items: list[Item], game: list[str], title: str, build: str, folder
     """In the game when the build can; else, or with --console, in this terminal."""
     if not console and plays_in_game(game, folder):
         if walk_in_game(items, game, title, build, folder):
-            return
-        print("The game left no results (closed early or crashed); the rest plays here.")
+            left = sum(1 for it in items if not it.result)
+            if not left:
+                return
+            print(f"{left} item(s) not played in the game; they can be played here (q when done).")
+        else:
+            print("The game left no verdicts (closed early or crashed); the card plays here.")
     walk(items, game, title, build, folder)
 
 

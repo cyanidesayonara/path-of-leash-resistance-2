@@ -6,6 +6,8 @@ extends RefCounted
 
 ## Options a card may set; never an output path or a drive.
 const ALLOWED_OPTIONS: Array[String] = ["layout", "players", "seed", "overlay", "camera", "replay"]
+## Options naming a file: res:// or user:// only, never a disk or network path.
+const PATH_OPTIONS: Array[String] = ["layout", "replay"]
 ## One letter alone, or before a note, after a try. Matches play.py's answer().
 const LETTERS: Dictionary[String, String] = {"p": "pass", "f": "fail", "s": "skip", "r": "retry"}
 const PLAYED: Array[String] = ["pass", "fail", "skip"]
@@ -87,6 +89,12 @@ static func parse_options(list: Array, problems: Array[String] = []) -> Dictiona
 		var kv := opt.trim_prefix("--").split("=", true, 1)
 		if kv[0] not in ALLOWED_OPTIONS:
 			problems.append("option not allowed in a card: %s" % opt)
+			continue
+		if (
+			kv[0] in PATH_OPTIONS
+			and not (kv[1].begins_with("res://") or kv[1].begins_with("user://"))
+		):
+			problems.append("a card's paths stay in the game's folders: %s" % opt)
 			continue
 		out[kv[0]] = kv[1]
 	return out

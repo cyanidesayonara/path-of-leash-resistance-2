@@ -50,7 +50,7 @@ if [ -z "${FILTER}" ]; then
     echo "playtest keys failed" >> "${log}"
     grep -E '^FAIL|SCRIPT ERROR' "${keys_out}/godot.log" >> "${log}"
   fi
-  if grep -qE 'SCRIPT ERROR|Parse Error|Failed to load script|not a replay|drifted|drive report incomplete|playtest keys failed' "${log}" || ! grep -q '^replay: ' "${log}"; then
+  if grep -qE 'SCRIPT ERROR|Parse Error|Failed to load script|not a replay|drifted|drive report incomplete|playtest keys failed|^playtest: ' "${log}" || ! grep -q '^replay: ' "${log}"; then
     echo "FAIL  smoke run:"
     grep -vE '^Godot Engine|^$' "${log}" | head -20
     rc=1

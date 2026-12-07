@@ -72,6 +72,9 @@ func _init() -> void:
 	line.add_theme_font_size_override("font_size", FONT_SIZE)
 	line.placeholder_text = "Enter = pass"
 	line.text_submitted.connect(_on_submitted)
+	# Esc, a click elsewhere or a stray key must never leave the line deaf.
+	line.editing_toggled.connect(_on_editing_toggled)
+	line.focus_exited.connect(_keep_line)
 	_verdict_help = _label("", DIM)
 	box.add_child(_question)
 	box.add_child(line)
@@ -123,6 +126,8 @@ func show_verdict(item: PlaytestCard.Item, asking_note := false) -> void:
 ## Focus and editing both: a focused LineEdit that is not editing ignores
 ## typing until Enter.
 func _focus_line() -> void:
+	if mode != Mode.VERDICT or not line.is_inside_tree():
+		return
 	line.grab_focus()
 	line.edit()
 
@@ -160,7 +165,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			end_try.emit()
 		return
-	if _is_key(key, [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]) or _is_pad(pad, JOY_BUTTON_A):
+	if _is_key(key, [KEY_ENTER, KEY_KP_ENTER]) or _is_pad(pad, JOY_BUTTON_A):
 		if _card.all_played() and not _replaying:
 			finish.emit()
 		else:
@@ -187,10 +192,24 @@ func _move(step: int) -> void:
 func _input(event: InputEvent) -> void:
 	if mode != Mode.VERDICT:
 		return
+	var key := event as InputEventKey
+	if key != null and key.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()  # the line would stop editing
+		return
 	var pad := event as InputEventJoypadButton
 	if pad != null and pad.pressed and PAD_RESULTS.has(pad.button_index):
 		get_viewport().set_input_as_handled()
 		verdict_pad.emit(PAD_RESULTS[pad.button_index])
+
+
+func _on_editing_toggled(on: bool) -> void:
+	if not on:
+		_keep_line()
+
+
+func _keep_line() -> void:
+	if mode == Mode.VERDICT and line.is_inside_tree():
+		_focus_line.call_deferred()
 
 
 func _on_submitted(text: String) -> void:

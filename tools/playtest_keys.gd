@@ -13,6 +13,7 @@ const TIMEOUT_FRAMES := 600
 const STEPS: Array[String] = [
 	"enter",  # item 1 starts
 	"esc",  # done with it
+	"esc",  # a second Esc must not stop the line taking keys
 	"f",
 	"enter",  # fail, asks what felt wrong
 	"xy",
@@ -26,11 +27,12 @@ const STEPS: Array[String] = [
 	"enter",  # retry: a new session
 	"esc",
 	"enter",  # pass
+	"enter",  # item 4: its layout does not exist, so it is skipped with the reason
 	"enter",  # every item played: finish
 ]
 ## [result, note] per item, and the sessions started, once the card is done.
-const EXPECTED: Array = [["fail", "xy"], ["pass", "ni"], ["pass", ""]]
-const EXPECTED_SESSIONS := 3
+const EXPECTED: Array = [["fail", "xy"], ["pass", "ni"], ["pass", ""], ["skip", "could not start"]]
+const EXPECTED_SESSIONS := 4
 
 var runner: PlaytestRunner
 var finished := false
@@ -57,6 +59,11 @@ func _initialize() -> void:
 							{"do": "one", "expect": "", "options": []},
 							{"do": "two", "expect": "", "no_game": true},
 							{"do": "three", "expect": "", "options": []},
+							{
+								"do": "four",
+								"expect": "",
+								"options": ["--layout=res://no/such/layout.json"]
+							},
 						]
 					}
 				)
@@ -86,7 +93,11 @@ func _report() -> int:
 	for i in EXPECTED.size():
 		var it := runner.card.items[i]
 		var want: Array = EXPECTED[i]
-		if it.result != want[0] or it.note != want[1]:
+		var want_note: String = want[1]
+		var note_ok: bool = (
+			it.note == want_note if want_note == "" else it.note.begins_with(want_note)
+		)
+		if it.result != want[0] or not note_ok:
 			problems.append(
 				"item %d: %s [%s], expected %s [%s]" % [i + 1, it.result, it.note, want[0], want[1]]
 			)

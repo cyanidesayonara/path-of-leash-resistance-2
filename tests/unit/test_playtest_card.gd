@@ -43,6 +43,21 @@ func test_only_allowed_options() -> void:
 	)
 	check_eq(opts, {"players": "2"} as Dictionary[String, String], "only players passes")
 	check_eq(errors.size(), 5, "every other one is reported")
+	errors.clear()
+	opts = (
+		PlaytestCard
+		. parse_options(
+			[
+				"--replay=user://replays/last.plr2",
+				"--layout=res://data/layouts/test_street.json",
+				"--replay=//host/share/x.plr2",
+				"--layout=C:/Users/x.json",
+			],
+			errors
+		)
+	)
+	check_eq(opts.size(), 2, "game folders pass")
+	check_eq(errors.size(), 2, "disk and network paths do not")
 
 
 ## The same cases as tests/tools/test_play.py, EnterTest.test_answers.
