@@ -172,10 +172,7 @@ func test_a_yawed_box_pushes_the_rope_outside_its_rotated_footprint() -> void:
 		var p := rope.points[i]
 		if p.y < box.top():
 			var d := obs.distance(0, Vector2(p.x, p.z))
-			check(
-				d >= RopeSim.CLEARANCE - 0.01,
-				"point %d outside rotated box (d %.3f m)" % [i, d]
-			)
+			check(d >= RopeSim.CLEARANCE - 0.01, "point %d outside rotated box (d %.3f m)" % [i, d])
 	_check_finite(rope)
 
 
@@ -214,7 +211,12 @@ func test_a_yawed_wrap_bar_pushes_cleanly_without_xz_rotation_bug() -> void:
 	k.shape = KindRecord.Shape.BAR
 	k.rope = KindRecord.Rope.WRAP
 	var bar := Solid.along(
-		"wrap_rail", k, "", Vector2(-1.5, -1.5), Vector2(1.5, 1.5), BAR_Y - 2.0 * BAR_R,
+		"wrap_rail",
+		k,
+		"",
+		Vector2(-1.5, -1.5),
+		Vector2(1.5, 1.5),
+		BAR_Y - 2.0 * BAR_R,
 		Vector2(BAR_R, BAR_R)
 	)
 	var obs := RopeObstacles.from_solids([bar])

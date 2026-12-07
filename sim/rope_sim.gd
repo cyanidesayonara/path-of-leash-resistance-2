@@ -434,14 +434,10 @@ func _push_segments() -> void:
 		return
 	var lock := not whirl and free_slip <= 0.0 and stretch <= SIDE_LOCK_STRETCH
 	if np > 0:
-		_obs.push_pole_segments(
-			points, _last, touch, _pole_ids, _pole_c, _pole_r, _pole_top,
-			lock, PUSH_CAP_K, PUSH_CAP_ADD
-		)
+		_obs.push_pole_segments(points, _last, touch, _pole_ids, _pole_c, _pole_r, _pole_top, lock)
 	if nr > 0:
 		_obs.push_bar_segments(
-			points, _last, touch, _lifted, grounded, _floor, _bar_ids,
-			CLEARANCE, lock, PUSH_CAP_K, PUSH_CAP_ADD
+			points, _last, touch, _lifted, grounded, _floor, _bar_ids, CLEARANCE, lock
 		)
 
 
@@ -521,14 +517,11 @@ func _measure() -> void:
 			var q := points[i + 1]
 			var c := _obs.center[o]
 			var q_near := (
-				i + 1 < N - 1
-				and Vector2(q.x - c.x, q.z - c.y).length() < _obs.reach[o] + COIL_NEAR
+				i + 1 < N - 1 and Vector2(q.x - c.x, q.z - c.y).length() < _obs.reach[o] + COIL_NEAR
 			)
 			if touch[i + 1] == o or q_near:
 				var p := points[i]
-				coil += wrapf(
-					atan2(q.z - c.y, q.x - c.x) - atan2(p.z - c.y, p.x - c.x), -PI, PI
-				)
+				coil += wrapf(atan2(q.z - c.y, q.x - c.x) - atan2(p.z - c.y, p.x - c.x), -PI, PI)
 		seen[o] = coil
 	contacts = seen.size()
 	var sw := 0.0

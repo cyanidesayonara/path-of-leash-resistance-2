@@ -11,6 +11,9 @@ enum Shape { POLE, BOX, BAR }
 
 ## The floor where no ground slab lies.
 const FLOOR := 0.0  # m
+## Segment push caps, owned by RopeSim (its tuning).
+const _CAP_K := RopeSim.PUSH_CAP_K
+const _CAP_ADD := RopeSim.PUSH_CAP_ADD
 
 var grip := PackedInt32Array()
 var shape := PackedInt32Array()
@@ -201,8 +204,12 @@ func segment_distance(i: int, a: Vector2, b: Vector2) -> float:
 			la.distance_to(Geometry2D.get_closest_point_to_segment(la, ea, eb)),
 			lb.distance_to(Geometry2D.get_closest_point_to_segment(lb, ea, eb))
 		)
-		best_bar = minf(best_bar, ea.distance_to(Geometry2D.get_closest_point_to_segment(ea, la, lb)))
-		best_bar = minf(best_bar, eb.distance_to(Geometry2D.get_closest_point_to_segment(eb, la, lb)))
+		best_bar = minf(
+			best_bar, ea.distance_to(Geometry2D.get_closest_point_to_segment(ea, la, lb))
+		)
+		best_bar = minf(
+			best_bar, eb.distance_to(Geometry2D.get_closest_point_to_segment(eb, la, lb))
+		)
 		return maxf(best_bar - radius[i], 0.0)
 	var h := half[i]
 	var corners: Array[Vector2] = [h, Vector2(-h.x, h.y), -h, Vector2(h.x, -h.y)]
@@ -333,9 +340,7 @@ func push_pole_segments(
 	pole_c: PackedVector2Array,
 	pole_r: PackedFloat64Array,
 	pole_top: PackedFloat64Array,
-	lock: bool,
-	cap_k: float,
-	cap_add: float
+	lock: bool
 ) -> void:
 	var n := points.size()
 	var np := pole_ids.size()
@@ -383,7 +388,7 @@ func push_pole_segments(
 			var den := wa * (1.0 - t) + wb * t
 			if den < 0.05:
 				continue
-			var push := signf(delta) * minf(absf(delta / den), cap_k * absf(delta) + cap_add)
+			var push := signf(delta) * minf(absf(delta / den), _CAP_K * absf(delta) + _CAP_ADD)
 			var move := Vector3(norm.x, 0.0, norm.y) * push
 			if wa > 0.0:
 				a += move * wa
@@ -405,9 +410,7 @@ func push_bar_segments(
 	floor_y: PackedFloat64Array,
 	bar_ids: PackedInt32Array,
 	clear: float,
-	lock: bool,
-	cap_k: float,
-	cap_add: float
+	lock: bool
 ) -> void:
 	var n := points.size()
 	for i in n - 1:
@@ -417,9 +420,7 @@ func push_bar_segments(
 		var lb := last[i + 1]
 		for k in bar_ids.size():
 			var id := bar_ids[k]
-			var r := bar_segment_push(
-				id, a, b, la, lb, clear, lock, cap_k, cap_add, i == 0, i + 1 == n - 1
-			)
+			var r := bar_segment_push(id, a, b, la, lb, clear, lock, i == 0, i + 1 == n - 1)
 			if r.w == 0.0:
 				continue
 			var move := Vector3(r.x, r.y, r.z)
@@ -455,8 +456,6 @@ func bar_segment_push(
 	lb: Vector3,
 	clear: float,
 	lock: bool,
-	cap_k: float,
-	cap_add: float,
 	wa_zero: bool,
 	wb_zero: bool
 ) -> Vector4:
@@ -472,9 +471,7 @@ func bar_segment_push(
 	if span < 1e-5:
 		return Vector4.ZERO
 	var t := (-u).dot(e) / (span * span)
-	if t <= 0.0 or t >= 1.0:
-		return Vector4.ZERO
-	if absf(lerpf(l_a.x, l_b.x, t)) > hl:
+	if t <= 0.0 or t >= 1.0 or absf(lerpf(l_a.x, l_b.x, t)) > hl:
 		return Vector4.ZERO
 	var n := Vector2(-e.y, e.x) / span
 	var s := (-u).dot(n)
@@ -502,7 +499,7 @@ func bar_segment_push(
 	var den := wa * (1.0 - t) + wb * t
 	if den < 0.05:
 		return Vector4.ZERO
-	var push := signf(delta) * minf(absf(delta / den), cap_k * absf(delta) + cap_add)
+	var push := signf(delta) * minf(absf(delta / den), _CAP_K * absf(delta) + _CAP_ADD)
 	var nz := n.x * push
 	var ny := n.y * push
 	return Vector4(sin_yaw[i] * nz, ny, cos_yaw[i] * nz, t)
