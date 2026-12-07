@@ -11,6 +11,9 @@ as a comment, with a `playtested` or `needs-work` label (docs/PROCESS.md).
     python tools/play.py --regression 5  5 random items from merged, playtested
                                          pull requests, on main
     python tools/play.py --shortcut      put "Playtest PoLR 2" on the desktop
+    python tools/play.py --install       the shortcut, the polr2:// link and a
+                                         "Play this PR" bookmark (play_link.py)
+    python tools/play.py --uninstall     remove the polr2:// link
 
 Feel card items come from the pull request's "## Feel card" section, one
 per line: "Do: <one action>. Expect: <one thing to see>." Game options in
@@ -32,6 +35,8 @@ import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+
+import play_link
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out"
@@ -366,6 +371,39 @@ def shortcut() -> int:
     return 0
 
 
+def install() -> int:
+    shortcut()
+    play_link.install(Path(__file__).resolve())
+    print(f"{play_link.SCHEME}:// now runs: {play_link.installed_command()}")
+    page = OUT / "play" / "bookmark.html"
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(play_link.bookmark_page(), encoding="utf-8")
+    os.startfile(page)  # type: ignore[attr-defined]  # Windows only, like this tool
+    print(f"Opened {page.relative_to(ROOT)}: drag its button to the bookmarks bar.")
+    return 0
+
+
+def from_link(url: str) -> int:
+    """A polr2:// link from the browser or Win+R. The console window closes
+    when this returns, so it waits for Enter first."""
+    target = play_link.parse(url)
+    try:
+        if target is False:
+            print(f"Not a playtest link: {url!r}. Expected {play_link.SCHEME}://pr/<number>.")
+            return 2
+        return main([] if target is None else [str(target)])
+    except (KeyboardInterrupt, EOFError):
+        return 1
+    except Exception as e:  # the window must stay open long enough to read it
+        print(f"play.py stopped: {e!r}")
+        return 1
+    finally:
+        try:
+            input("\nEnter closes this window.")
+        except (KeyboardInterrupt, EOFError):
+            pass
+
+
 def main(argv: list[str]) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -375,9 +413,17 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--here", action="store_true", help="this checkout from source, no pull request")
     ap.add_argument("--regression", type=int, nargs="?", const=5, help="random items from merged PRs")
     ap.add_argument("--shortcut", action="store_true")
+    ap.add_argument("--install", action="store_true", help="shortcut, polr2:// link and bookmark")
+    ap.add_argument("--uninstall", action="store_true", help="remove the polr2:// link")
     a = ap.parse_args(argv)
     if a.shortcut:
         return shortcut()
+    if a.install:
+        return install()
+    if a.uninstall:
+        play_link.uninstall()
+        print(f"{play_link.SCHEME}:// removed.")
+        return 0
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
     if a.here:
         items = [Item("free play")]
@@ -422,4 +468,8 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    # A link is the whole command line: `--url <link>` and nothing else, so a
+    # web page cannot slip options in.
+    if sys.argv[1:2] == ["--url"]:
+        sys.exit(from_link(sys.argv[2]) if len(sys.argv) == 3 else 2)
     sys.exit(main(sys.argv[1:]))

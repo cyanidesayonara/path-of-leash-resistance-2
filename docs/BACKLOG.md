@@ -118,6 +118,45 @@ looks like; "Feel" lines are for Santtu.
     and trace metrics in place before tuning. Modes by situation, no
     default chosen yet: each mode on a debug key and a launch flag so
     playtests can compare them (over the shoulder and side-on included).
+## Testing foundation (decision 22: ahead of the rest of M2)
+
+Playtesting that takes one click and automated checks strong enough that
+Santtu only ever finds feel. In this order; T1-T3 first, so the playtest of
+15-18 is their first real use.
+
+T1. **Play from a pull request.** Done (tools/play-link). `python tools/play.py
+    --install` registers `polr2://` for this Windows user, makes the desktop
+    shortcut and offers a "Play this PR" bookmark; the bookmark on a pull
+    request page, Win+R `polr2://pr/<n>` or `polr2://` (the picker) start the
+    playtest. The proof comment names the link. GitHub keeps only http and
+    https links clickable in comments, hence the bookmark.
+T2. **The playtest inside the game.** The game walks the feel card itself:
+    pick an item, the session restarts in the same window with its options,
+    pass, fail or skip and a note from keys or pad; a "flag this moment" key
+    keeps the last 20 s as a replay with a note. `play.py` shrinks to fetch,
+    launch and post. Done when a whole card is played without touching the
+    console.
+T3. **The playtest queue.** One list of everything awaiting Santtu: open
+    pull requests (CI builds) and local branches ahead of main (from source).
+    Done when 15-18 are playable from one list in one sitting.
+T4. **A failed item becomes a test.** `tools/replay_to_test.py` turns a
+    failed item's or a flagged moment's replay into a regression test in
+    `tests/replays/` (the replay, its hash, and the state it should reach).
+T5. **One setup command.** `tools/doctor` checks and installs the pinned
+    Godot, gdtoolkit, gh and Pillow, so a local run is CI's run.
+T6. **Soak runs.** Seeded random input on every layout with invariants each
+    tick (no NaN, no rope point under its floor, no tunnelling through
+    solids, the length cap, both pairs in view); short in every run, long
+    weekly (ARCHITECTURE.md).
+T7. **Golden replays.** Recorded replays with stored hashes and key
+    numbers; a change that moves one fails until re-blessed with a reason
+    (PROCESS.md, Golden moments).
+T8. **Budgets and determinism.** The sim's step time asserted against each
+    spec's budget (two ropes are about 0.77 ms against the rope spec's 0.5);
+    a weekly check that replay hashes match on Windows and Linux.
+T9. **Fast and full tiers.** A run under 30 s for every edit, the full suite
+    before a commit.
+
 19. Grey-box plaza; cosmetic rigid props.
 20. Look test: lightmaps vs SDFGI, Forward+ vs Mobile, rope outline,
     tilt-shift compositor effect, measured on both laptop GPUs.

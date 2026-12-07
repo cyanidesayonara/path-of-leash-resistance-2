@@ -136,6 +136,7 @@ class ProofCommentTest(unittest.TestCase):
         self.assertIn("no before run", text)
         self.assertIn("actions/runs/99", text)
         self.assertIn("python tools/play.py 7", text)
+        self.assertIn("`polr2://pr/7`", text)
         self.assertNotIn("![", text, "no images in comments")
         self.assertNotIn("pr-media", text)
 

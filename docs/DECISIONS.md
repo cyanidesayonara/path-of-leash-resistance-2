@@ -126,4 +126,10 @@ change one, add a new entry that supersedes it; never edit an old one.
    Microsoft Store (decision 1 already puts Windows and the Store first),
    and a Roblox spin-off is an idea (IDEAS.md). Remote Play Together
    (decision 8) waits with Steam; couch co-op does not.
+22. **Testing comes first now.** Santtu, 2026-12-07. A solid base before
+   the project takes off: a playtest that starts in one click and runs
+   through the feel card without fuss, and rugged automated tests behind
+   it. The testing foundation (BACKLOG.md, T1-T9) goes ahead of the rest of
+   M2. Decision 20 stands: the one click is a `polr2://` link on Santtu's
+   laptop that plays the Windows build, not a browser build.
 
