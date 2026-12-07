@@ -206,13 +206,28 @@ def pick_pr() -> int | None:
     return int(a) if a.isdigit() else None
 
 
+def _download_sheets(run_id: str, dest: Path) -> None:
+    try:
+        gh("run", "download", run_id, "-n", SHEETS, "-D", str(dest / "sheets"))
+    except subprocess.CalledProcessError:
+        print("No proof sheets in that run (the proof job failed or is still running).")
+
+
 def ci_build(pr: int, head: str) -> Path | None:
     """The CI build of this commit, downloaded once into out/play/."""
     dest = OUT / "play" / f"pr-{pr}-{head[:7]}"
-    if (dest / EXE).exists():
+    have_exe = (dest / EXE).exists()
+    have_sheets = any((dest / "sheets").glob("*.jpg")) if (dest / "sheets").exists() else False
+    if have_exe and have_sheets:
         return dest / EXE
     runs = json.loads(gh("run", "list", "--workflow", "CI", "--commit", head, "--limit", "20",
                          "--json", "databaseId,status,conclusion"))
+    if have_exe:
+        for run in runs:
+            _download_sheets(str(run["databaseId"]), dest)
+            if any((dest / "sheets").glob("*.jpg")):
+                break
+        return dest / EXE
     if not runs:
         print("CI has not run on this commit (a draft, or not pushed yet).")
         return None
@@ -225,10 +240,7 @@ def ci_build(pr: int, head: str) -> Path | None:
             shutil.rmtree(dest, ignore_errors=True)
             continue
         if (dest / EXE).exists():
-            try:
-                gh("run", "download", str(run["databaseId"]), "-n", SHEETS, "-D", str(dest / "sheets"))
-            except subprocess.CalledProcessError:
-                print("No proof sheets in that run (the proof job failed or is still running).")
+            _download_sheets(str(run["databaseId"]), dest)
             return dest / EXE
     print("No Windows build for this commit yet (still building, failed, or a docs-only change).")
     return None

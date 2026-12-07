@@ -74,7 +74,11 @@ def check_format(root: Path) -> list[str]:
     r = subprocess.run(
         [sys.executable, "-m", "gdtoolkit.formatter", "--check", *gd], capture_output=True, text=True
     )
-    return [f"format: {line}" for line in r.stdout.splitlines() + r.stderr.splitlines() if "would reformat" in line]
+    out = [f"format: {line}" for line in r.stdout.splitlines() + r.stderr.splitlines() if "would reformat" in line]
+    if r.returncode != 0 and not out:
+        msg = (r.stderr or r.stdout or f"exit {r.returncode}").strip().splitlines()[-1]
+        return [f"format: {msg}"]
+    return out
 
 
 def check_lint(root: Path) -> list[str]:
@@ -84,7 +88,11 @@ def check_lint(root: Path) -> list[str]:
     r = subprocess.run(
         [sys.executable, "-m", "gdtoolkit.linter", *gd], capture_output=True, text=True, cwd=root
     )
-    return [line for line in (r.stdout + r.stderr).splitlines() if ": Error:" in line]
+    out = [line for line in (r.stdout + r.stderr).splitlines() if ": Error:" in line]
+    if r.returncode != 0 and not out:
+        msg = (r.stderr or r.stdout or f"exit {r.returncode}").strip().splitlines()[-1]
+        return [f"lint: {msg}"]
+    return out
 
 
 def class_layers(root: Path) -> dict[str, str]:
