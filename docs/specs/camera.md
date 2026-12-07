@@ -92,7 +92,9 @@ In a 6-10 m street with 14 m facades, pushing in would collapse the framing
 of a pair 5 m apart. So:
 
 1. Yaw toward the street axis (the zone hint).
-2. Raise the pitch (go over).
+2. Raise the pitch (go over). The arm goes over any solid whose top is
+   0.4 m or more below its end: a bollard, bench or bin by the pivot never
+   pulls it in (the soak found the dog lost for 1.8 s that way).
 3. Dither away what is still in the way. Each frame, capsule sweeps (radius
    0.25 m) run from the camera to seven points: the dog's head and body, the
    human's head and torso, and three points on the rope. Anything hit that
@@ -143,7 +145,10 @@ the default; backlog 18 builds them that way.
 
 - **Shared street camera** while both pairs fit: pitch 55, no auto-yaw
   (any yaw shifts the other player's controls), zone yaw only at up to 20
-  degrees per second, zoom fitting both groups.
+  degrees per second, zoom fitting both groups: far enough that every dog
+  projects inside 85% of the frame, and never so short that one leaves it.
+  The arm follows a growing zoom at once; its 0.4 s ease-out is only for
+  what an obstacle took.
 - **Dynamic split** (the Lego approach) once the pairs are more than 22 m
   apart (3 m hysteresis): the split line is perpendicular to the line
   between them, so where each one is stays readable. Each half runs the

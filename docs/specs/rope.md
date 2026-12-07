@@ -129,7 +129,12 @@ on XZ inside their height).
 - **The stretch cap** moves the dog and the human on the ground plane only;
   bodies stand on their own floors. The move is along the flattened end
   tangent, lengthened by `1 / |tangent.xz|^2` (at most 4 times) so a steep
-  end still takes out its share of the overshoot.
+  end still takes out its share of the overshoot. A body the move pushes
+  into a solid passes what it could not take to the other end, so the cap
+  holds unless both ends are pinned. Where the rope wraps round the human's
+  own body, the hand's tangent starts where it leaves the body
+  (`RopeEnds`). A point snagged on a box that keeps part of its move round
+  a corner is pushed back out of the box.
 - **Measures** stay on XZ (winding, coils); `length` and `stretch` are 3D.
 - **Debug overlay** (`--overlay=1`): every rope point as a small cross,
   white when free, red on a pole, orange on a box, green on the ground.

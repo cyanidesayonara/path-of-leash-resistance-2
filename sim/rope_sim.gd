@@ -32,7 +32,6 @@ const TAUT_END := 1.05
 const TAUT_DAMP := 0.1
 const CONTACT_FRICTION := 0.5
 const END_SEGMENTS := 8  # human_end_winding's reach
-const TANGENT_RUN := 3  # segments an end tangent looks along
 const COIL_NEAR := 0.3  # m: a point this close to a contact's obstacle continues its coil
 const POLE_WINDING_REACH := 0.65  # m beyond a pole's radius
 const POLE_WINDING_MIN := 0.05  # rad
@@ -48,9 +47,6 @@ const GROUND_FRICTION := 0.3
 ## An obstacle whose top is this far below the rope's lower end is not near
 ## its line: free chord mode keeps the sag over it.
 const NEAR_DROP := 0.5  # m
-## The stretch cap moves bodies on the ground plane; a steep end needs a
-## longer move to take out its overshoot, up to this many times longer.
-const CAP_STEEP_MAX := 4.0
 ## Body cylinder radii for rope clearance (matching CapsuleView, 15b).
 const HUMAN_BODY_RADIUS := 0.28  # m
 const DOG_BODY_RADIUS := 0.22  # m
@@ -76,6 +72,9 @@ var contacts := 0  # distinct obstacles touched
 var static_winding := 0.0  # turns round touched obstacles
 var nearest_pole := -1  # the contact nearest the hand, if a pole
 var nearest_pole_coil := 0.0  # rad wound round it
+## The hand's own body Vector4(x, top_y, z, radius) this step, w < 0 without
+## one: the hand end's direction looks past it (RopeEnds).
+var hand_body := Vector4(0.0, 0.0, 0.0, -1.0)
 
 ## Last step's resting positions, for which side of a pole each segment was.
 var _last := PackedVector3Array()
@@ -129,15 +128,21 @@ func reset(dog: Vector3, hand: Vector3) -> void:
 
 ## dog is her collar (DogSim.collar()), hand the human's (HumanSim.hand()).
 ## bodies are optional upright cylinders Vector4(x, top_y, z, radius); point 1
-## skips own_dog so the leash leaves her collar cleanly.
+## skips own_dog so the leash leaves her collar cleanly; own_human is the
+## body the hand belongs to, which the hand end's tangent looks past.
 func step(
 	dog: Vector3,
 	hand: Vector3,
 	obstacles: RopeObstacles,
 	bodies: Array[Vector4] = [],
-	own_dog := -1
+	own_dog := -1,
+	own_human := -1
 ) -> void:
 	_obs = obstacles
+	hand_body = (
+		bodies[own_human] if own_human >= 0 and own_human < bodies.size()
+		else Vector4(0.0, 0.0, 0.0, -1.0)
+	)
 	var d := dog
 	var h := hand
 	var lo := _lo(d, h)
@@ -200,31 +205,16 @@ static func snag_slip(p_stretch: float) -> float:
 	return SNAG_SLIP_MIN + (1.0 - SNAG_SLIP_MIN) * t
 
 
-## Unit directions along the rope at each end: [from the dog, from the hand].
-## One segment only when the rope touches something right at that end.
+## Unit directions along the rope at each end: [from the dog, from the hand]
+## (RopeEnds.of).
 func ends() -> Array[Vector3]:
-	return [_tangent(0, 1), _tangent(N - 1, -1)]
+	return RopeEnds.of(self)
 
 
 ## Moves that bring the rope back to STRETCH_CAP times its reel, split by
 ## inverse mass: [for the dog, for the hand]. Zero when within it.
 func cap(dog_mass: float, human_mass: float) -> Array[Vector3]:
-	var over := length - rest * STRETCH_CAP
-	if over <= 0.0:
-		return [Vector3.ZERO, Vector3.ZERO]
-	var e := ends()
-	var inv_d := 1.0 / dog_mass
-	var inv_h := 1.0 / human_mass
-	var share := inv_d / (inv_d + inv_h)
-	return [_cap_move(e[0], over * share), _cap_move(e[1], over * (1.0 - share))]
-
-
-## A move on the ground plane along the end tangent t that shortens the rope
-## by about `by`: the flat part scaled by 1 / |t.xz|^2, at most CAP_STEEP_MAX.
-static func _cap_move(t: Vector3, by: float) -> Vector3:
-	var flat := Vector3(t.x, 0.0, t.z)
-	var h2 := maxf(flat.length_squared(), 1.0 / CAP_STEEP_MAX)
-	return flat * (by / h2)
+	return RopeEnds.cap(self, dog_mass, human_mass)
 
 
 func write_state(out: StreamPeerBuffer) -> void:
@@ -480,6 +470,16 @@ func _stick_slip() -> void:
 				p = Vector3(c.x + cos(keep) * rad, p.y, c.y + sin(keep) * rad)
 			else:
 				p = Vector3(q.x + (p.x - q.x) * slip, p.y, q.z + (p.z - q.z) * slip)
+				if (
+					not _obs.is_bar(o)
+					and _on_top[i] == 0
+					and p.y < _obs.top[o] + CLEARANCE
+					and p.y > _obs.bottom[o] - CLEARANCE
+				):
+					# Last step's spot and this one can lie on two faces of a box:
+					# the chord between them cuts the corner (found by the soak).
+					var out := _obs.push_out(o, Vector2(p.x, p.z), CLEARANCE)
+					p = Vector3(out.x, p.y, out.y)
 			points[i] = p
 		prev[i] += (p - prev[i]) * CONTACT_FRICTION
 		if _lifted[i] == 1:
@@ -550,18 +550,6 @@ func _pole_winding(o: int) -> float:
 			continue
 		total += _turn(points[i - 1], p, points[i + 1])
 	return 0.0 if absf(total) < POLE_WINDING_MIN else total
-
-
-func _tangent(end: int, dir: int) -> Vector3:
-	var j := end + dir * TANGENT_RUN
-	for k in range(1, TANGENT_RUN + 1):
-		if touch[end + dir * k] >= 0:
-			j = end + dir
-			break
-	var v := points[j] - points[end]
-	if v.length() <= 1e-4:
-		v = points[end + dir] - points[end]
-	return v.normalized() if v.length() > 1e-9 else Vector3.ZERO
 
 
 ## Signed turn (rad) at b between segments a-b and b-c; 0 if either is tiny.

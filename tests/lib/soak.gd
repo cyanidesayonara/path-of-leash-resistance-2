@@ -154,6 +154,10 @@ func run(layout: Layout, layout_id := "") -> void:
 		_whirl_time.append(0.0)
 		_was_flung.append(false)
 	var rig := CameraRig.new()
+	# The camera the game gives this many pairs (app/session.gd): two share
+	# the street camera, which zooms to fit both.
+	if players > 1:
+		rig.set_mode(CameraRig.Mode.STREET)
 	rig.snap_world(world)
 	for t in roundi(seconds * SimClock.HZ):
 		var inputs: Array[InputFrame] = []

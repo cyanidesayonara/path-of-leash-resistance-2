@@ -52,6 +52,15 @@ const SPLIT_DIST := 22.0  # m
 const SPLIT_HYST := 1.5  # m each side (3 m band)
 const SPLIT_MIN_DWELL := 2.0  # s
 const FRAME_PAD := 1.5  # m
+## The arm goes over a solid whose top is this far below the camera's end
+## (spec Occlusion, step 2); only one it cannot clear pushes it in (step 4).
+const ARM_OVER_PAD := 0.4  # m: SpringArm3D sphere 0.3 plus margin 0.1
+## The shared street camera keeps every dog this far inside the frame (NDC).
+const COOP_FIT_NDC := 0.85
+const COOP_FIT_STEP := 1.1  # distance factor per try
+const COOP_FIT_TRIES := 12
+## The aspect the co-op fit assumes; the narrowest the game runs at.
+const COOP_FIT_ASPECT := 16.0 / 9.0
 
 var mode: Mode = Mode.FOLLOW
 var auto_centre := AUTO_YAW_DEFAULT
@@ -73,6 +82,9 @@ var _pole_blend := 0.0
 var _last_pole := Vector3.ZERO
 var _fling_weight := 0.0
 var _split_dwell := SPLIT_MIN_DWELL
+## Last frame's target distance: the arm follows its growth at once and eases
+## out only what an obstacle took (ARM_EASE_OUT_HALF_LIFE).
+var _last_target := FOLLOW_DIST_MIN
 
 
 static func parse_mode(text: String) -> Mode:
@@ -138,12 +150,17 @@ func snap_world(world: SimWorld) -> void:
 	var t := _zoom_t(rad)
 	pitch_deg = _mode_pitch(t)
 	target_distance = _mode_dist(t)
+	if world.dogs.size() > 1 and mode == Mode.STREET:
+		target_distance = _fit_dogs(
+			world, maxf(target_distance, _needed_dist(rad)), pitch_deg, COOP_FIT_NDC
+		)
 	arm_distance = target_distance
 	_lookahead = Vector3.ZERO
 	_yaw_vel = 0.0
 	_yaw_acc = 0.0
 	_pole_blend = 0.0
 	_fling_weight = 0.0
+	_last_target = target_distance
 	_resolve_arm(world.solids, 10.0)
 	distance = arm_distance
 	_update_position()
@@ -197,11 +214,17 @@ func step_world(world: SimWorld, dt: float, hazards: Array[Vector4] = []) -> voi
 	var base_pitch := _mode_pitch(t)
 	var want_pitch := lerpf(base_pitch, POLE_PITCH, _pole_blend)
 	var want_dist := _mode_dist(t)
-	if world.dogs.size() > 1 and mode == Mode.STREET:
-		want_dist = maxf(want_dist, _needed_dist(want_radius))
+	var coop := world.dogs.size() > 1 and mode == Mode.STREET
+	if coop:
+		want_dist = _fit_dogs(
+			world, maxf(want_dist, _needed_dist(want_radius)), want_pitch, COOP_FIT_NDC
+		)
 	var k := _hl(PIVOT_HALF_LIFE, dt)
 	pitch_deg = lerpf(pitch_deg, want_pitch, k)
 	target_distance = lerpf(target_distance, want_dist, k)
+	if coop:
+		# The smoothed zoom may trail, but never so far that a dog leaves.
+		target_distance = _fit_dogs(world, target_distance, pitch_deg, 1.0)
 	_resolve_arm(world.solids, dt)
 	distance = arm_distance
 	_update_position()
@@ -298,6 +321,10 @@ func _step_yaw(world: SimWorld, dt: float, frozen: bool) -> void:
 	yaw = wrapf(yaw + _yaw_vel * dt, -PI, PI)
 
 
+## Pulls the arm in for a solid it cannot go over. A bollard, bench or bin
+## next to the pivot crosses the arm's first metre but hides nothing the
+## camera above it needs: pulling in to 1.5 m for one lost the dog off screen
+## for up to 1.8 s (found by the soak, docs/specs/soak.md).
 func _resolve_arm(solids: Array[Solid], dt: float) -> void:
 	var dir := _arm_dir()
 	var want := target_distance
@@ -309,13 +336,19 @@ func _resolve_arm(solids: Array[Solid], dt: float) -> void:
 			continue
 		if not s.kind.is_solid():
 			continue
+		if s.center.y + s.half.y + ARM_OVER_PAD <= to.y:
+			continue
 		var frac := _segment_hits_solid(from, to, s)
 		if frac < 1.0:
 			blocked = minf(blocked, maxf(1.5, want * frac - 0.3))
+	var grow := maxf(0.0, target_distance - _last_target)
+	_last_target = target_distance
 	if blocked < arm_distance:
 		arm_distance = blocked  # pull in instantly
 	else:
-		arm_distance = lerpf(arm_distance, blocked, _hl(ARM_EASE_OUT_HALF_LIFE, dt))
+		arm_distance = minf(
+			blocked, lerpf(arm_distance + grow, blocked, _hl(ARM_EASE_OUT_HALF_LIFE, dt))
+		)
 
 
 func _update_split(world: SimWorld, dt: float) -> void:
@@ -392,6 +425,39 @@ static func _group_radius(center: Vector3, pts: Array[Vector3]) -> float:
 	for p in pts:
 		r = maxf(r, Vector2(p.x - center.x, p.z - center.z).length())
 	return r
+
+
+## The shortest distance from `start` up, in COOP_FIT_STEP steps, at which
+## every dog projects inside `ndc`. A ground circle round the group
+## is not the frame: tilted 55-65 degrees, the near half of the street drops
+## off the bottom of the screen (found by the soak, docs/specs/soak.md).
+func _fit_dogs(world: SimWorld, start: float, pitch: float, ndc: float) -> float:
+	var p := deg_to_rad(pitch)
+	var cp := cos(p)
+	var dir := Vector3(sin(yaw) * cp, sin(p), cos(yaw) * cp)
+	var fwd := -dir
+	var right := fwd.cross(Vector3.UP).normalized()
+	var up := right.cross(fwd).normalized()
+	var tan_half := tan(deg_to_rad(fov_deg * 0.5))
+	var dist := start
+	for _k in COOP_FIT_TRIES:
+		var cam := pivot + dir * dist
+		var fits := true
+		for d in world.dogs:
+			var rel := d.position - cam
+			var depth := rel.dot(fwd)
+			if depth <= 0.1:
+				fits = false
+				break
+			var ny := rel.dot(up) / (depth * tan_half)
+			var nx := rel.dot(right) / (depth * tan_half * COOP_FIT_ASPECT)
+			if absf(nx) > ndc or absf(ny) > ndc:
+				fits = false
+				break
+		if fits:
+			return dist
+		dist *= COOP_FIT_STEP
+	return dist
 
 
 func _needed_dist(radius: float) -> float:

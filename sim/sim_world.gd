@@ -94,7 +94,7 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 	var rope := ropes[i]
 	var tug := tugs[i]
 	var whirl := whirls[i]
-	rope.step(dog.collar(), human.hand(), rope_obstacles, _bodies, i)
+	rope.step(dog.collar(), human.hand(), rope_obstacles, _bodies, i, dogs.size() + i)
 	whirl.step(human, rope, tug, rope_obstacles, solids, SimClock.DT)
 	if not whirl.is_active():
 		tug.step(dog, human, rope, intent, rope_obstacles, solids, SimClock.DT)
@@ -104,15 +104,42 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 		if not whirl.is_active()
 		else (1e6 if whirl.state == WhirlSim.State.WHIRLING else TugSim.YANK_HUMAN_MASS)
 	)
-	var fix := rope.cap(d_mass, h_mass)
-	if fix[0] == Vector3.ZERO and fix[1] == Vector3.ZERO:
+	var over := RopeEnds.over_cap(rope)
+	if over <= 0.0:
 		return
-	# On the ground plane (RopeSim.cap): bodies stand on their own floors.
-	dog.position += fix[0]
-	dog.collide(solids)
-	if whirl.state != WhirlSim.State.WHIRLING:
-		human.position += fix[1]
+	# On the ground plane (RopeEnds.cap): bodies stand on their own floors. A
+	# body its move pushes into a solid (a dog against the bollard her leash
+	# wraps) passes what it could not take to the other end, so the cap holds
+	# unless both ends are pinned (found by the soak, docs/specs/soak.md).
+	var human_free := whirl.state != WhirlSim.State.WHIRLING
+	var want_d := over * (RopeEnds.cap_share(d_mass, h_mass) if human_free else 1.0)
+	var left := want_d - _cap_body(dog, null, RopeEnds.cap_end(rope, 0, want_d), want_d)
+	if not human_free:
+		return
+	var want_h := over - want_d + left
+	left = want_h - _cap_body(null, human, RopeEnds.cap_end(rope, 1, want_h), want_h)
+	if left > 0.0:
+		_cap_body(dog, null, RopeEnds.cap_end(rope, 0, left), left)
+
+
+## Moves one body (the dog or the human) by `move`, collides it, and returns
+## how much of `by` the move still takes off the rope after the collision.
+func _cap_body(dog: DogSim, human: HumanSim, move: Vector3, by: float) -> float:
+	var m2 := move.length_squared()
+	if m2 < 1e-12:
+		return 0.0
+	var before := dog.position if dog != null else human.position
+	var after := before + move
+	if dog != null:
+		dog.position = after
+		dog.collide(solids)
+		after = dog.position
+	else:
+		human.position = after
 		human.collide(solids)
+		after = human.position
+	var moved := Vector3(after.x - before.x, 0.0, after.z - before.z)
+	return by * clampf(moved.dot(move) / m2, 0.0, 1.0)
 
 
 ## SHA-256 over every piece of state in a fixed order. Equal hashes mean

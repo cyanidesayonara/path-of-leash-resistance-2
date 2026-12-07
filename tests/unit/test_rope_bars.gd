@@ -127,6 +127,27 @@ func test_rope_clears_a_human_body_without_counting_as_a_contact() -> void:
 	_check_finite(rope)
 
 
+## Soak seed 35, one pair, tick 5156: wrapped round the human's own body,
+## the hand's tangent ran along the wrap, so the stretch cap and the tug moved
+## the human sideways and the rope stayed at 1.2 times its reel.
+func test_the_hand_end_points_past_a_wrap_round_its_own_body() -> void:
+	var none := RopeObstacles.from_solids([])
+	var dog := Vector3(-2.0, 0.35, -1.4)
+	var hand := Vector3(0.25, 0.9, 0.2)
+	var bodies: Array[Vector4] = [Vector4(0.0, HumanSim.HEIGHT, 0.0, HUMAN_R)]
+	var to_dog := Vector2(dog.x - hand.x, dog.z - hand.z).normalized()
+	var aim: Array[float] = []
+	for own: int in [-1, 0]:
+		var rope := RopeSim.new()
+		rope.reset(dog, hand)
+		for _t in SETTLE:
+			rope.step(dog, hand, none, bodies, -1, own)
+		var e := rope.ends()[1]
+		aim.append(Vector2(e.x, e.z).normalized().dot(to_dog))
+	check(aim[0] < 0.8, "the wrap itself turns away from the dog (%.2f)" % aim[0])
+	check(aim[1] > 0.95, "the hand end points at the dog past the wrap (%.2f)" % aim[1])
+
+
 func test_rope_clears_the_dogs_own_body_except_collar_neighbor() -> void:
 	var none := RopeObstacles.from_solids([])
 	var rope := RopeSim.new()

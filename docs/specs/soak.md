@@ -27,7 +27,7 @@ behaviour every 0.3-3 s:
 | rope outside solids | no rope point lies inside a pole's or box's footprint below its top and above its bottom | 0.05 m |
 | bodies outside solids | `Collide.push_out` leaves every dog and human where they are | 0.02 m |
 | the leash holds | rope `length` at most `RopeSim.STRETCH_CAP` times the reel; during a yank the reel is `TugSim.base_rest` | 0.05 of the reel; over it for 12 ticks (0.1 s) |
-| the dogs stay framed | while the screen is not split (one pair, or two pairs close together) the camera rig keeps every dog on screen; off screen at most 0.5 s at a time (sampled every drawn frame) | 0.5 s |
+| the dogs stay framed | while the screen is not split (one pair, or two pairs close together) the camera rig keeps every dog on screen, in the mode the game gives that many pairs (street for two); off screen at most 0.5 s at a time (sampled every drawn frame) | 0.5 s |
 | whirls end | a whirl leaves `WHIRLING` within `WhirlSim.WHIRL_TIMEOUT` (a guard on the timeout itself, which `WhirlSim` already enforces) | two ticks |
 | determinism | one run played twice gives the same final `state_hash` | none |
 
@@ -59,23 +59,19 @@ now collides, with a regression test in `tests/unit/test_sim_core.gd`.
 ## Found by the first long soak (2026-12-07)
 
 50 seeds, 120 s, one and two pairs on the test street: 100 runs, 63 with a
-breach. These are bugs in the game, left for their own change, so the
-weekly soak stays red until they are fixed (`bash tools/soak.sh` saves the
-replay of each):
+breach. These are bugs in the game, fixed in their own change (changelog
+2026-12-07, Fixes for what the first long soak found): the camera losing the
+dog by a bollard and in co-op, the cap round a pole, a whirl keeping a yank's
+reel, and a rope point inside a box. Still open, so the weekly soak stays red
+(`bash tools/soak.sh` saves the replay of each):
 
-- **The camera loses the dog** (60 runs: 15 with one pair, 45 with two):
-  off screen for up to 1.8 s, every time with the follow distance at its
-  1.5 m minimum, mostly round bollard_1 and the plaza (x 18-27). For
-  example seed 9, one pair, tick 10845.
-- **The cap does not hold round a pole** (11 runs): wound round a lamppost
-  while the human walks on, the rope stays at 1.20-1.32 times the reel for
-  seconds. For example seed 35, one pair, tick 5156.
-- **A whirl that starts during a yank keeps the yank's reel** (seed 14, one
-  pair, tick 6721): `WhirlSim` arms without looking at the tug, calls
-  `tug.reset`, which leaves `rope.rest` eased in, and the next `tug.step`
-  copies it into `base_rest`: the leash stays at 0.7 of its length.
-- **A rope point inside a wall** (seed 15, two pairs, tick 11194): 0.13 m
-  inside obstacle 20 at (46.0, 0.5, -4.5).
+- **The cap does not hold in a whirl round two bollards** (5 of 50 runs with
+  two pairs, none with one): pair 1 starts between bollard_1 and bollard_2,
+  2 m apart. Whirled or flung with the rope round both, the rope stays at
+  1.2-1.35 times its reel for over 0.1 s: the dog-to-hand path round both
+  really is that long, and the cap's move (up to 0.8 m a tick for the dog
+  while the human is flung) outruns the rope points, so the rope does not
+  shorten. For example seed 38, two pairs, tick 2998 (rope 1).
 - **A risk, not yet seen:** a human whose route lies straight across a box
   face now stops against it (`HumanSim.step` collides but does not steer).
 

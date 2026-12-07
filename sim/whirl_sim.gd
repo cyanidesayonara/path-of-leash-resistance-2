@@ -136,6 +136,9 @@ func _step_idle(
 	rope.whirl = true
 	human.paused = true
 	human.velocity = Vector3.ZERO
+	# A whirl can start mid-yank: the yank eases rope.rest in and keeps the
+	# full reel in base_rest, so the reel comes back before the tug forgets.
+	rope.rest = tug.base_rest
 	tug.reset(tug.base_rest)
 
 

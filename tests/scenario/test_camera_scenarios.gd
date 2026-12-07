@@ -267,6 +267,67 @@ func test_6_two_pairs_split_and_merge_stays_calm() -> void:
 	)
 
 
+## Soak seed 9, one pair, tick 10845: a bollard behind the pivot crossed the
+## arm's first metre, the arm pulled in to 1.5 m and the dog left the frame.
+func test_a_bollard_by_the_pivot_never_pulls_the_arm_in() -> void:
+	var w := _world(1)
+	var b := _solid(w, "bollard_1")
+	var dog := Vector3(b.center.x - 0.6, SIDEWALK_Y, b.center.z - 0.35)
+	w.dogs[0].position = dog
+	w.humans[0].start(Vector3(b.center.x + 0.8, SIDEWALK_Y, b.center.z - 0.35), [] as Array[Vector3])
+	w.ropes[0].reset(w.dogs[0].collar(), w.humans[0].hand())
+	var rig := CameraRig.new()
+	rig.set_mode(CameraRig.Mode.FOLLOW)
+	rig.snap_world(w)
+	var min_ratio := INF
+	var off := 0
+	for t in roundi(1.0 * SimClock.HZ):
+		w.step([InputFrame.make(Vector2.ZERO)])
+		if t % 2 == 0:
+			rig.step_world(w, FRAME_DT)
+			min_ratio = minf(min_ratio, rig.arm_distance / rig.target_distance)
+			if not rig.on_screen(w.dogs[0].position, ASPECT):
+				off += 1
+	check(min_ratio >= 0.95, "the arm goes over the bollard (%.2f of its length)" % min_ratio)
+	check_eq(off, 0, "the dog stays on screen")
+
+
+## Soak seed 47, two pairs, tick 11613: one dog walking off down the view,
+## the street camera's zoom fitted a ground circle and the near dog dropped
+## below the frame.
+func test_the_shared_street_camera_frames_pairs_apart_along_the_view() -> void:
+	var w := _world(2)
+	var spots: Array[Vector3] = [
+		Vector3(26.2, SIDEWALK_Y, -5.7),
+		Vector3(22.2, SIDEWALK_Y, 7.0),
+		Vector3(25.5, 0.0, -4.0),
+		Vector3(22.5, 0.0, 6.5),
+	]
+	for i in 2:
+		w.dogs[i].position = spots[i]
+		w.humans[i].start(spots[2 + i], [] as Array[Vector3])
+		w.ropes[i].reset(w.dogs[i].collar(), w.humans[i].hand())
+	var rig := CameraRig.new()
+	rig.set_mode(CameraRig.Mode.STREET)
+	rig.snap_world(w)
+	var off := 0
+	# Dog 1 walks on down the view, towards the camera, until 19 m apart.
+	var inputs: Array[InputFrame] = [
+		InputFrame.make(Vector2.ZERO), InputFrame.make(Vector2(0.0, 0.3))
+	]
+	for t in roundi(4.0 * SimClock.HZ):
+		if w.dogs[1].position.z > w.dogs[0].position.z + 19.0:
+			inputs[1] = InputFrame.make(Vector2.ZERO)
+		w.step(inputs)
+		if t % 2 == 0:
+			rig.step_world(w, FRAME_DT)
+			for d in w.dogs:
+				if not rig.on_screen(d.position, ASPECT):
+					off += 1
+	check(not rig.split, "one shared screen")
+	check_eq(off, 0, "both dogs on screen")
+
+
 func _solid(w: SimWorld, id: String) -> Solid:
 	for s in w.solids:
 		if s.id == id:

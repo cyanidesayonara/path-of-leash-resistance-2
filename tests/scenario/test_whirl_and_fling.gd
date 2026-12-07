@@ -94,6 +94,43 @@ func test_whirl_and_fling_replays_to_the_same_hash() -> void:
 	check_eq(again.state_hash(), w.state_hash(), "identical world after whirl and fling replay")
 
 
+## Soak seed 42, one pair, tick 5124: flung while the dog stood against the
+## bollard her leash wrapped, the cap gave the dog most of its move, the
+## bollard took it back, and the rope stayed at 1.2-1.3 times its reel.
+func test_a_flung_human_is_held_by_the_leash_when_the_dog_is_pinned() -> void:
+	var w := _world(1)
+	var b := _solid(w, "bollard_1")
+	var c := Vector2(b.center.x, b.center.z)
+	var h := w.humans[0]
+	var dog := w.dogs[0]
+	dog.position = Vector3(c.x + 0.42, SIDEWALK_Y, c.y)
+	h.start(Vector3(c.x - 4.0, SIDEWALK_Y, c.y - 0.6), [] as Array[Vector3])
+	h.facing = Vector3.LEFT
+	var rope := w.ropes[0]
+	rope.reset(dog.collar(), h.hand())
+	# A turn and a quarter round the bollard from her collar, then to the hand.
+	var coil := 10
+	var hug := b.half.x + RopeSim.CLEARANCE
+	for k in range(1, coil + 1):
+		var a := -TAU * 1.25 * float(k) / coil
+		rope.points[k] = Vector3(c.x + cos(a) * hug, 0.5, c.y + sin(a) * hug)
+	var from := rope.points[coil]
+	for k in range(coil + 1, RopeSim.N):
+		rope.points[k] = from.lerp(h.hand(), float(k - coil) / (RopeSim.N - 1 - coil))
+	rope.prev = rope.points.duplicate()
+	var whirl := w.whirls[0]
+	whirl.state = WhirlSim.State.FLUNG
+	whirl.fling_vel = Vector3.LEFT * WhirlSim.FLING_MAX
+	var cap := RopeSim.REST * (RopeSim.STRETCH_CAP + Soak.STRETCH_TOL)
+	var over := 0
+	var longest := 0
+	for _t in roundi(0.5 * SimClock.HZ):
+		w.step([InputFrame.make(Vector2.ZERO)])
+		over = over + 1 if rope.length > cap else 0
+		longest = maxi(longest, over)
+	check(longest <= Soak.OVERSTRETCH_TICKS, "over the cap at most 0.1 s (%d ticks)" % longest)
+
+
 func _solid(w: SimWorld, id: String) -> Solid:
 	for s in w.solids:
 		if s.id == id:

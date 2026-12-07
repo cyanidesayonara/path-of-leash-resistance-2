@@ -100,6 +100,30 @@ func test_thick_pole_uses_clear_orbit_and_cooldown_blocks_rearm() -> void:
 	check_eq(whirl.state, WhirlSim.State.COOLDOWN, "cooldown blocks early re-arm")
 
 
+## Soak seed 14, one pair, tick 6721: a whirl armed during a yank kept the
+## yank's eased reel, and the next tug step made it the leash's length.
+func test_whirl_armed_mid_yank_gives_the_reel_back() -> void:
+	var pole := _pole("lamp", Vector3.ZERO, 0.08)
+	var obs := RopeObstacles.from_solids([pole])
+	var whirl := WhirlSim.new()
+	var human := HumanSim.new()
+	var rope := RopeSim.new()
+	var tug := TugSim.new()
+	human.start(Vector3(-0.8, 0.0, 0.0), [] as Array[Vector3])
+	rope.reset(Vector3(3.0, 0.35, 0.0), human.hand())
+	rope.nearest_pole = 0
+	rope.nearest_pole_coil = TAU * 0.8
+	tug.state = TugSim.Conv.YANK
+	tug.base_rest = RopeSim.REST
+	rope.rest = RopeSim.REST * TugSim.YANK_SHORTEN
+	tug.tension = 15.0
+	for _t in roundi(0.3 * SimClock.HZ):
+		whirl.step(human, rope, tug, obs, [] as Array[Solid], SimClock.DT)
+	check_eq(whirl.state, WhirlSim.State.WHIRLING, "armed during the yank")
+	check_near(rope.rest, RopeSim.REST, 1e-9, "the reel is back")
+	check_near(tug.base_rest, RopeSim.REST, 1e-9, "and the tug keeps it")
+
+
 func test_whirl_state_covers_every_field() -> void:
 	var a := WhirlSim.new()
 	var b := WhirlSim.new()
