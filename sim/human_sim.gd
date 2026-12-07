@@ -47,7 +47,9 @@ func step(dt: float, solids: Array[Solid]) -> void:
 			facing = to / dist
 			position += facing * budget
 			budget = 0.0
-	position.y = Collide.floor_y(solids, position, position.y)
+	# A human pulled off their route walks straight back to it, so the walk
+	# goes round what is in the way (found by the soak: through a bollard).
+	collide(solids)
 
 
 ## The leash hand. Facing (x, z) turned a quarter right is (-z, x).

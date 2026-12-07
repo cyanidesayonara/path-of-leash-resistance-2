@@ -109,16 +109,19 @@ Audits, capture, map generation, the test runner.
 - `tools/bench/rope_step_bench.gd`: (no doc comment)
 - `tools/playtest_keys.gd`: Plays a feel card in the game with real key events, frame by frame, the way Santtu's keyboard does (docs/specs/playtest.md).
 - `tools/run_tests.gd`: Headless test runner: one Godot process runs every tests/**/test_*.gd (fixtures/ excluded).
+- `tools/soak.gd`: The long soak (docs/specs/soak.md, Sizes): every layout, a range of seeds, one and two pairs.
 
 ## tests/
 
 Unit, scenario and tool tests.
 
+- **Soak** `tests/lib/soak.gd`: One soak run (docs/specs/soak.md): seeded random play on a layout with the game's promises checked every tick.
 - **TestCase** `tests/lib/test_case.gd`: Base for every GDScript test.
 - `tests/scenario/test_camera_scenarios.gd`: The six camera scenario tests from docs/specs/camera.md (Automated tests): 1.
 - `tests/scenario/test_capsule_pair.gd`: The capsule pair on the test street: the dog goes where the actions say and stops at what the registry calls solid; the human walks the route.
 - `tests/scenario/test_playtest_runner.gd`: A feel card played in the game (docs/specs/playtest.md) with stand-in sessions: Enter alone plays a whole card, retry starts a new session, a (no game) item starts none, and a bare fail asks once for a note.
 - `tests/scenario/test_rope_pair.gd`: The rope in the street (docs/specs/rope.md): each pair is joined, the stretch cap drags an idle dog after her human, a lap of a lamppost wraps it, the rope is in the state hash, and two ropes stay within budget.
+- `tests/scenario/test_soak.gd`: The short soak (docs/specs/soak.md, Sizes): seeded random play on the test street with every invariant checked every tick.
 - `tests/scenario/test_tug_and_yank.gd`: Tug of war, plant grip, and the eased yank in the street (docs/specs/tug.md).
 - `tests/scenario/test_whirl_and_fling.gd`: Whirl and fling in the street (docs/specs/whirl.md): wrapping a lamppost and pulling taut whirls the human around it, flings them off, frees the coil, and replays deterministically.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
@@ -130,5 +133,6 @@ Unit, scenario and tool tests.
 - `tests/unit/test_rope_bars.gd`: Horizontal bars, body clearance, and audit regression guards (docs/specs/rope.md, Bars and bodies).
 - `tests/unit/test_rope_height.gd`: RopeSim with height (docs/specs/rope.md, Height): sag, the ground, a kerb, over and round a bollard, across a bench, and the heights in the state.
 - `tests/unit/test_sim_core.gd`: The sim's clock, RNG streams, input quantization and determinism.
+- `tests/unit/test_soak.gd`: The soak's checks (docs/specs/soak.md): each invariant catches a planted fault, a clean world passes, the tolerances let through what the spec says they let through, and the monkey is deterministic.
 - `tests/unit/test_tug.gd`: TugSim alone (docs/specs/tug.md): shield and pulley curves, round_pole_dir, the leash conversation state machine (CALM -> WAIT -> WARN -> YANK -> GRACE), slack cancel during WARN, and write_state coverage.
 - `tests/unit/test_whirl.gd`: WhirlSim alone (docs/specs/whirl.md): arming, orbiting, fling speed and free_slip, timeout safety, cooldown, and write_state coverage.

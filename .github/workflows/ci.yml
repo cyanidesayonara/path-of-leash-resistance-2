@@ -7,7 +7,8 @@ name: CI
 #   drive: a text comment on the pull request, the sheets as an artifact). A docs-only change runs the quick
 #   checks only. A draft runs nothing.
 # - a merge to main runs nothing again.
-# - a version tag, a weekly run and a run by hand run tests and build.
+# - a version tag, a weekly run and a run by hand run tests and build; the
+#   weekly run and a run by hand also run the long soak (tools/soak.sh).
 # Test locally first (bash tools/run_tests.sh); a push is for work believed
 # done. Do not poll. No pictures in git or comments; artifacts are kept 5
 # days and only for a branch's latest push (docs/PROCESS.md, What we ask of
@@ -95,6 +96,26 @@ jobs:
       - name: Everything (checks, tool tests, GDScript tests, smoke runs)
         if: ${{ needs.scope.outputs.game == 'yes' }}
         run: bash tools/run_tests.sh
+
+  # The long soak (docs/specs/soak.md): seeded random play, every invariant
+  # every tick, weekly and by hand only. A breach fails the run and keeps
+  # its replays (small) as the `soak-replays` artifact for 5 days.
+  soak:
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/godot
+      # a private repository's runner has 2 cores: about 25 minutes
+      - name: Soak (50 seeds, 120 s, one and two pairs, one process a core)
+        run: bash tools/soak.sh 50 120 "$(nproc)"
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: soak-replays
+          path: out/soak
+          retention-days: 5
 
   # The build Santtu plays: `python tools/play.py <pr>` downloads this
   # artifact. The window title and the feel card panel show the label.
