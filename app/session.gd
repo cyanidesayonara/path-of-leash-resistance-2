@@ -194,6 +194,8 @@ func _check_playback() -> void:
 func _draw(alpha: float) -> void:
 	view.draw(alpha)
 	rope_view.draw(alpha)
+	if overlay != null and overlay.visible:
+		overlay.draw_ropes(world)
 
 
 func _bodies() -> Array[Vector3]:

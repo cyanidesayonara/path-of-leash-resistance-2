@@ -105,9 +105,16 @@ looks like; "Feel" lines are for Santtu.
    tube, drive `rope_wrap`. Two ropes cost about 0.5 ms a step, the
    budget; a C++ port is the route if more ropes are needed. Found on the
    way: a route through a bin (the audit now checks routes).
-15. Rope height: gravity, ground and kerbs, then horizontal bars; the
-    debug overlay's rope points. PR 3 playtest: slack sags but looks and
-    moves clumsy; the sag is drawn, not simulated, until this item.
+15. **Rope height.** Done (m2/rope-height), spec `docs/specs/rope.md`,
+    Height. Gravity, the floor and kerbs from the layout's ground slabs,
+    poles and boxes acting only below their tops (over a bollard, across a
+    bench), the collar end, the sim's sag replacing the drawn one (the PR 3
+    playtest's clumsy slack), rope points in the debug overlay, drive
+    `rope_height`.
+15b. Horizontal bars (the handrail): lying capsules, the wrap in the plane
+    across the bar, side memory by the sign of the offset in that plane.
+    Also a check that the rope never passes through the pair's own bodies
+    (it climbs to the hand behind the human now).
 16. Tug of war and the eased yank; the leash conversation. PR 3 playtest:
     planting does nothing against the rope yet; plant grip lands here. Carries PoLR 1's
     guard against the "magnetic owner": a human stuck behind a coil is

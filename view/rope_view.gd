@@ -4,20 +4,18 @@ extends Node3D
 ## the walk's ropeTube.ts: a Catmull-Rom curve through the rope's points,
 ## swept by a small ring with parallel-transport frames, rewritten every
 ## frame into one ArrayMesh surface. Reads the sim and never writes it.
-## Heights until rope height (backlog 15): collar to hand, sagging by slack.
+## Heights are the sim's (backlog 15); only the collar end is moved, out to
+## the collar's place ahead of the dog.
 
 const SIDES := 6
 const RADIUS := 0.018  # m
 const RINGS_PER_SEGMENT := 2
 const COLORS: Array[Color] = [Color("#ffb020"), Color("#1fc9b7")]  # saffron, turquoise
-## The collar: ahead of the dog's centre along her facing, and up.
+## The collar sits this far ahead of the dog's centre along her facing; the
+## sim clips the rope on above her centre (DogSim.collar()).
 const COLLAR_FORWARD := 0.3  # m
-const COLLAR_HEIGHT := 0.35  # m
 ## Points from the dog end that bend out from her centre to her collar.
 const COLLAR_BEND := 6
-const SAG_BASE := 0.15  # m of sag in a rope just short of taut
-const SAG_SLACK := 0.32  # extra sag per metre of slack
-const GROUND_LIFT := 0.02  # m
 
 var _world: SimWorld
 var _meshes: Array[MeshInstance3D] = []
@@ -25,8 +23,6 @@ var _prev: Array[PackedVector3Array] = []
 var _prev_dog: PackedVector3Array = []
 var _prev_facing: PackedVector3Array = []
 var _prev_hand: PackedVector3Array = []
-var _prev_taut: PackedFloat64Array = []
-var _prev_stretch: PackedFloat64Array = []
 ## The surface arrays, built once; only the vertex and normal arrays change.
 var _arrays := []
 var _index := PackedInt32Array()
@@ -64,15 +60,11 @@ func before_step() -> void:
 	_prev_dog.clear()
 	_prev_facing.clear()
 	_prev_hand.clear()
-	_prev_taut.clear()
-	_prev_stretch.clear()
 	for i in _world.ropes.size():
 		_prev.append(_world.ropes[i].points.duplicate())
-		_prev_dog.append(_world.dogs[i].position)
+		_prev_dog.append(_world.dogs[i].collar())
 		_prev_facing.append(_world.dogs[i].facing)
 		_prev_hand.append(_world.humans[i].hand())
-		_prev_taut.append(_world.ropes[i].taut)
-		_prev_stretch.append(_world.ropes[i].stretch)
 
 
 func draw(alpha: float) -> void:
@@ -82,29 +74,20 @@ func draw(alpha: float) -> void:
 
 func _draw_rope(i: int, alpha: float) -> void:
 	var rope := _world.ropes[i]
-	var dog := _prev_dog[i].lerp(_world.dogs[i].position, alpha)
+	var clip := _prev_dog[i].lerp(_world.dogs[i].collar(), alpha)
 	var facing := _prev_facing[i].slerp(_world.dogs[i].facing, alpha)
 	var hand := _prev_hand[i].lerp(_world.humans[i].hand(), alpha)
-	var taut := lerpf(_prev_taut[i], rope.taut, alpha)
-	var collar := dog + facing * COLLAR_FORWARD + Vector3.UP * COLLAR_HEIGHT
-	var slack := clampf(1.0 - lerpf(_prev_stretch[i], rope.stretch, alpha), 0.0, 1.0)
+	var out := facing * COLLAR_FORWARD
 	var last := RopeSim.N - 1
 	for k in RopeSim.N:
-		var t := float(k) / last
 		var p := _prev[i][k].lerp(rope.points[k], alpha)
-		var to_collar := 1.0 - float(k) / COLLAR_BEND if k < COLLAR_BEND else 0.0
-		var x := p.x + (collar.x - dog.x) * to_collar
-		var z := p.z + (collar.z - dog.z) * to_collar
 		if k == 0:
-			x = collar.x
-			z = collar.z
+			p = clip + out
 		elif k == last:
-			x = hand.x
-			z = hand.z
-		var base := lerpf(collar.y, hand.y, t)
-		var sag := sin(PI * t) * (SAG_BASE + slack * rope.rest * SAG_SLACK) * (1.0 - taut)
-		var ground := lerpf(dog.y, _world.humans[i].position.y, t) + GROUND_LIFT
-		_ctl[k] = Vector3(x, maxf(ground, base - sag), z)
+			p = hand
+		elif k < COLLAR_BEND:
+			p += Vector3(out.x, 0.0, out.z) * (1.0 - float(k) / COLLAR_BEND)
+		_ctl[k] = p
 	sample_catmull_rom(_ctl, _center)
 	write_tube(_center, RADIUS, _pos, _nor)
 	_arrays[Mesh.ARRAY_VERTEX] = _pos

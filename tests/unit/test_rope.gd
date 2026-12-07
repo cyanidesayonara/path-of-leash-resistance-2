@@ -9,14 +9,18 @@ const CIRCLE := 1.2  # m, how far from the pole the dog runs round it
 const STILL_HAND := 1e9
 
 
-func test_a_rope_between_still_ends_settles_straight() -> void:
+func test_a_rope_between_still_ends_settles_along_the_chord() -> void:
 	var rope := RopeSim.new()
 	var dog := Vector3(1.0, 0.0, 0.0)
 	rope.reset(dog, HAND)
 	var none := RopeObstacles.from_solids([])
 	for _t in 240:
 		rope.step(dog, HAND, none)
-	check_near(rope.length, 4.0, 0.02, "length is the chord")
+	# Free chord mode keeps FREE_SLACK of spare length (its sag, Height).
+	check(
+		rope.length >= 3.99 and rope.length <= 4.0 * RopeSim.FREE_SLACK + 0.02,
+		"length is the chord plus its slack (%.3f)" % rope.length
+	)
 	check_eq(rope.contacts, 0, "touches nothing")
 	_check_finite(rope)
 
@@ -118,8 +122,9 @@ func test_the_cap_splits_by_inverse_mass() -> void:
 	rope.step(dog, HAND, none)
 	var over := rope.length - rope.rest * RopeSim.STRETCH_CAP
 	var fix := rope.cap(1.0, 4.0)
-	check_near(fix[0].length(), over * 0.8, 1e-6, "the dog moves four fifths")
-	check_near(fix[1].length(), over * 0.2, 1e-6, "the hand one fifth")
+	# The ends lie a clearance off the floor, so the moves are a hair longer.
+	check_near(fix[0].length(), over * 0.8, over * 0.01, "the dog moves four fifths")
+	check_near(fix[1].length(), over * 0.2, over * 0.01, "the hand one fifth")
 	check(fix[0].x < 0.0 and fix[1].x > 0.0, "towards each other")
 
 

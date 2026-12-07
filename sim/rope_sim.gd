@@ -1,10 +1,10 @@
 class_name RopeSim
 extends RefCounted
-## The leash on the ground plane (docs/specs/rope.md): a verlet chain whose
-## points the obstacles physically hold, so the rope the player sees is the
-## constraint. Ported from the walk's leash.ts (PoLR 1 entities/leash.gd in
-## metres), constants unchanged; the walk tuned them at our 120 Hz. Points
-## keep y = 0 until rope height (backlog 15).
+## The leash (docs/specs/rope.md): a verlet chain whose points the obstacles
+## physically hold, so the rope the player sees is the constraint. Ported
+## from the walk's leash.ts (PoLR 1 entities/leash.gd in metres), constants
+## unchanged; the walk tuned them at our 120 Hz. Wrapping works on XZ;
+## Height adds gravity, the floor and the tops of things (backlog 15).
 
 const N := 24
 const REST := 5.0  # m, the reel
@@ -37,12 +37,28 @@ const COIL_NEAR := 0.3  # m: a point this close to a contact's obstacle continue
 const POLE_WINDING_REACH := 0.65  # m beyond a pole's radius
 const POLE_WINDING_MIN := 0.05  # rad
 const BROADPHASE_PAD := 1.0  # m
+const GRAVITY := 9.81  # m/s^2
+## Vertical velocity kept per step: a falling rope, not a feather (0.94 would
+## cap the fall at 1.4 m/s).
+const DAMPING_Y := 0.98
+## Free chord mode rests the rope at this much more than the chord: its sag.
+const FREE_SLACK := 1.04
+## Horizontal velocity a point resting on the floor loses per step.
+const GROUND_FRICTION := 0.3
+## An obstacle whose top is this far below the rope's lower end is not near
+## its line: free chord mode keeps the sag over it.
+const NEAR_DROP := 0.5  # m
+## The stretch cap moves bodies on the ground plane; a steep end needs a
+## longer move to take out its overshoot, up to this many times longer.
+const CAP_STEEP_MAX := 4.0
 
 var points := PackedVector3Array()
 ## Each point's position a step ago (its velocity).
 var prev := PackedVector3Array()
 ## The obstacle each point touches this step, or -1.
 var touch := PackedInt32Array()
+## 1 where a point rests on the floor this step (never an obstacle contact).
+var grounded := PackedByteArray()
 var rest := REST
 ## Seconds left in which nothing grips the rope (after a fling, backlog 17).
 var free_slip := 0.0
@@ -67,6 +83,17 @@ var _near := PackedInt32Array()
 var _pole_ids := PackedInt32Array()
 var _pole_c := PackedVector2Array()
 var _pole_r := PackedFloat64Array()
+## Heights a near pole or box acts below: its top plus the clearance.
+var _pole_top := PackedFloat64Array()
+var _box_top := PackedFloat64Array()
+var _box_bottom := PackedFloat64Array()
+var _ground := PackedInt32Array()
+## Each point's floor plus the clearance, looked up once a step.
+var _floor := PackedFloat64Array()
+## This step only: 1 where a point was lifted, onto its floor or a top, so it
+## never keeps the lift as upward speed; 1 where it rests on a top.
+var _lifted := PackedByteArray()
+var _on_top := PackedByteArray()
 var _box_ids := PackedInt32Array()
 ## Near boxes' centres and bounding half sizes, for a cheap early out.
 var _box_c := PackedVector2Array()
@@ -77,33 +104,47 @@ var _box_e := PackedVector2Array()
 func reset(dog: Vector3, hand: Vector3) -> void:
 	points.resize(N)
 	for i in N:
-		points[i] = _flat(dog.lerp(hand, float(i) / (N - 1)))
+		points[i] = dog.lerp(hand, float(i) / (N - 1))
 	prev = points.duplicate()
 	_last = points.duplicate()
 	touch.resize(N)
 	touch.fill(-1)
+	grounded.resize(N)
+	grounded.fill(0)
 	_obs = null
 	_measure()
 
 
+## dog is her collar (DogSim.collar()), hand the human's (HumanSim.hand()).
 func step(dog: Vector3, hand: Vector3, obstacles: RopeObstacles) -> void:
 	_obs = obstacles
-	var d := _flat(dog)
-	var h := _flat(hand)
-	_near = obstacles.near(_lo(d, h), _hi(d, h), BROADPHASE_PAD)
+	var d := dog
+	var h := hand
+	var lo := _lo(d, h)
+	var hi := _hi(d, h)
+	_near = obstacles.near(lo, hi, BROADPHASE_PAD)
+	_ground = obstacles.near_ground(lo, hi, BROADPHASE_PAD)
 	_split_near()
 	var chord := d.distance_to(h)
 	var free := not whirl and contacts == 0 and free_slip <= 0.0 and not _near_line(d, h)
-	var seg := (minf(rest, chord) if free else rest) / (N - 1)
+	var seg := (minf(rest, chord * FREE_SLACK) if free else rest) / (N - 1)
 	if free_slip > 0.0:
 		free_slip -= SimClock.DT
 	_last = points.duplicate()
+	var fall := GRAVITY * SimClock.DT * SimClock.DT
+	_lifted.resize(N)
+	_lifted.fill(0)
+	_on_top.resize(N)
+	_on_top.fill(0)
 	for i in range(1, N - 1):
 		var p := points[i]
-		var v := (p - prev[i]) * DAMPING
+		var v := p - prev[i]
+		v = Vector3(v.x * DAMPING, v.y * DAMPING_Y - fall, v.z * DAMPING)
 		prev[i] = p
 		points[i] = p + v
 		touch[i] = -1
+		grounded[i] = 0
+	_find_floors()
 	for it in ITERATIONS:
 		points[0] = d
 		points[N - 1] = h
@@ -112,7 +153,7 @@ func step(dog: Vector3, hand: Vector3, obstacles: RopeObstacles) -> void:
 		_distance(seg)
 		_push_points()
 		_push_segments()
-	_measure()
+	_measure_length()
 	_stick_slip()
 	_measure()
 
@@ -144,16 +185,27 @@ func cap(dog_mass: float, human_mass: float) -> Array[Vector3]:
 	var inv_d := 1.0 / dog_mass
 	var inv_h := 1.0 / human_mass
 	var share := inv_d / (inv_d + inv_h)
-	return [e[0] * over * share, e[1] * over * (1.0 - share)]
+	return [_cap_move(e[0], over * share), _cap_move(e[1], over * (1.0 - share))]
+
+
+## A move on the ground plane along the end tangent t that shortens the rope
+## by about `by`: the flat part scaled by 1 / |t.xz|^2, at most CAP_STEEP_MAX.
+static func _cap_move(t: Vector3, by: float) -> Vector3:
+	var flat := Vector3(t.x, 0.0, t.z)
+	var h2 := maxf(flat.length_squared(), 1.0 / CAP_STEEP_MAX)
+	return flat * (by / h2)
 
 
 func write_state(out: StreamPeerBuffer) -> void:
 	for i in N:
 		out.put_double(points[i].x)
+		out.put_double(points[i].y)
 		out.put_double(points[i].z)
 		out.put_double(prev[i].x)
+		out.put_double(prev[i].y)
 		out.put_double(prev[i].z)
 		out.put_32(touch[i])
+		out.put_u8(grounded[i])
 	out.put_double(rest)
 	out.put_double(free_slip)
 	out.put_u8(1 if whirl else 0)
@@ -163,6 +215,9 @@ func _split_near() -> void:
 	_pole_ids.clear()
 	_pole_c.clear()
 	_pole_r.clear()
+	_pole_top.clear()
+	_box_top.clear()
+	_box_bottom.clear()
 	_box_ids.clear()
 	_box_c.clear()
 	_box_e.clear()
@@ -171,8 +226,11 @@ func _split_near() -> void:
 			_pole_ids.append(o)
 			_pole_c.append(_obs.center[o])
 			_pole_r.append(_obs.radius[o] + CLEARANCE)
+			_pole_top.append(_obs.top[o] + CLEARANCE)
 		else:
 			_box_ids.append(o)
+			_box_top.append(_obs.top[o] + CLEARANCE)
+			_box_bottom.append(_obs.bottom[o] - CLEARANCE)
 			_box_c.append(_obs.center[o])
 			_box_e.append(_obs.extent[o])
 
@@ -180,7 +238,10 @@ func _split_near() -> void:
 func _near_line(d: Vector3, h: Vector3) -> bool:
 	var a := Vector2(d.x, d.z)
 	var b := Vector2(h.x, h.z)
+	var low := minf(d.y, h.y) - NEAR_DROP
 	for o in _near:
+		if _obs.top[o] < low:
+			continue
 		if _obs.segment_distance(o, a, b) < POLE_CLEARANCE:
 			return true
 	return false
@@ -235,36 +296,73 @@ func _distance(seg: float) -> void:
 		if ws == 0.0:
 			continue
 		var corr := dv * (diff / dist * (K_STRETCHED if diff > 0.0 else K_COMPRESSED))
+		if diff < 0.0:
+			corr.y = 0.0  # slack buckles; it never holds itself up against gravity
 		points[i] = a + corr * (wa / ws)
 		points[i + 1] = b - corr * (wb / ws)
 
 
+## The floor under each point where this step's move put it. Once a step,
+## not every iteration: a point moves millimetres within one, and floors only
+## change at a kerb.
+func _find_floors() -> void:
+	_floor.resize(N)
+	for i in range(1, N - 1):
+		var p := points[i]
+		_floor[i] = _obs.floor_at(_ground, Vector2(p.x, p.z)) + CLEARANCE
+
+
+## Each interior point out of the poles and boxes it is below the top of,
+## the shorter way (sideways, or up onto the top), then onto its floor.
 func _push_points() -> void:
 	var np := _pole_ids.size()
 	for i in range(1, N - 1):
 		var p := points[i]
 		var q := Vector2(p.x, p.z)
+		var y := p.y
 		var hit := -1
 		for k in np:
+			var top := _pole_top[k]
+			if y >= top:
+				continue
 			var d := q - _pole_c[k]
 			var want := _pole_r[k]
 			var d2 := d.length_squared()
 			if d2 < want * want:
 				var span := sqrt(d2)
-				q = _pole_c[k] + (d / span if span > 1e-5 else Vector2.RIGHT) * want
+				if top - y < want - span:
+					y = top
+					_on_top[i] = 1
+					_lifted[i] = 1
+				else:
+					q = _pole_c[k] + (d / span if span > 1e-5 else Vector2.RIGHT) * want
 				hit = _pole_ids[k]
 		for k in _box_ids.size():
+			var top := _box_top[k]
+			if y >= top or y <= _box_bottom[k]:
+				continue
 			var rel := q - _box_c[k]
 			var e := _box_e[k]
 			if absf(rel.x) >= e.x + CLEARANCE or absf(rel.y) >= e.y + CLEARANCE:
 				continue
 			var fixed := _obs.push_out(_box_ids[k], q, CLEARANCE)
 			if fixed != q:
-				q = fixed
+				if top - y < fixed.distance_to(q):
+					y = top
+					_on_top[i] = 1
+					_lifted[i] = 1
+				else:
+					q = fixed
 				hit = _box_ids[k]
+		grounded[i] = 0
+		if y <= _floor[i]:
+			y = _floor[i]
+			grounded[i] = 1
+			_lifted[i] = 1
 		if hit >= 0:
 			touch[i] = hit
-			points[i] = Vector3(q.x, 0.0, q.y)
+		if hit >= 0 or y != p.y:
+			points[i] = Vector3(q.x, y, q.y)
 
 
 ## Vertices are 0.22 m apart and a bollard 0.2 m across, so a fast pull can
@@ -293,6 +391,8 @@ func _push_segments() -> void:
 			var t := rel.dot(e) / (span * span)
 			if t <= 0.0 or t >= 1.0:
 				continue  # the point pass handles the ends
+			if lerpf(a.y, b.y, t) >= _pole_top[k]:
+				continue  # crossing above its top
 			var s := rel.dot(n)
 			if absf(s) > min_d + span:
 				continue
@@ -328,8 +428,10 @@ func _push_segments() -> void:
 
 
 ## A point touching an obstacle keeps only part of its move this step: round
-## a pole by angle, along a box by distance. Touching points lose half their
-## velocity; a taut rope touching nothing loses a little of its swing.
+## a pole by angle, along a box or over a top by distance, on the ground
+## plane (its height is where the pushes put it). Touching points lose half
+## their velocity; a taut rope touching nothing loses a little of its swing.
+## A lifted point keeps none of the lift as upward speed.
 func _stick_slip() -> void:
 	var all_free := whirl or free_slip > 0.0
 	var p_slip := pole_slip(stretch)
@@ -338,8 +440,12 @@ func _stick_slip() -> void:
 		var p := points[i]
 		var o := touch[i]
 		if o < 0:
-			var k := 1.0 - TAUT_DAMP * taut
-			prev[i] = p - (p - prev[i]) * k
+			var v := (p - prev[i]) * (1.0 - TAUT_DAMP * taut)
+			if grounded[i] == 1:
+				v = Vector3(v.x * (1.0 - GROUND_FRICTION), v.y, v.z * (1.0 - GROUND_FRICTION))
+			if _lifted[i] == 1:
+				v.y = minf(v.y, 0.0)
+			prev[i] = p - v
 			continue
 		var g := _obs.grip[o]
 		var slip := 1.0
@@ -350,26 +456,34 @@ func _stick_slip() -> void:
 				else (s_slip if g == RopeObstacles.Grip.SNAG else 1.0)
 			)
 		if slip < 1.0:
-			if g == RopeObstacles.Grip.POLE:
+			var q := prev[i]
+			if g == RopeObstacles.Grip.POLE and _on_top[i] == 0:
 				var c := _obs.center[o]
-				var a0 := atan2(prev[i].z - c.y, prev[i].x - c.x)
+				var a0 := atan2(q.z - c.y, q.x - c.x)
 				var a1 := atan2(p.z - c.y, p.x - c.x)
 				var keep := a0 + wrapf(a1 - a0, -PI, PI) * slip
-				var r := Vector2(p.x - c.x, p.z - c.y).length()
-				p = Vector3(c.x + cos(keep) * r, 0.0, c.y + sin(keep) * r)
+				var rad := Vector2(p.x - c.x, p.z - c.y).length()
+				p = Vector3(c.x + cos(keep) * rad, p.y, c.y + sin(keep) * rad)
 			else:
-				p = prev[i] + (p - prev[i]) * slip
+				p = Vector3(q.x + (p.x - q.x) * slip, p.y, q.z + (p.z - q.z) * slip)
 			points[i] = p
 		prev[i] += (p - prev[i]) * CONTACT_FRICTION
+		if _lifted[i] == 1:
+			prev[i].y = maxf(prev[i].y, p.y)
 
 
-func _measure() -> void:
+## Length, stretch and tautness: all stick-slip reads.
+func _measure_length() -> void:
 	var span := 0.0
 	for i in N - 1:
 		span += points[i].distance_to(points[i + 1])
 	length = span
 	stretch = span / rest
 	taut = smoothstep(TAUT_START, TAUT_END, stretch)
+
+
+func _measure() -> void:
+	_measure_length()
 	var wind := 0.0
 	var end_wind := 0.0
 	for i in range(1, N - 1):
@@ -442,10 +556,6 @@ static func _turn(a: Vector3, b: Vector3, c: Vector3) -> float:
 	if u.length() < 1e-4 or v.length() < 1e-4:
 		return 0.0
 	return wrapf(v.angle() - u.angle(), -PI, PI)
-
-
-static func _flat(v: Vector3) -> Vector3:
-	return Vector3(v.x, 0.0, v.z)
 
 
 func _lo(d: Vector3, h: Vector3) -> Vector2:

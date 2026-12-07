@@ -1,8 +1,10 @@
 class_name DebugOverlay
 extends Node3D
 ## Lines drawn over the world for shots and debugging: every solid's
-## footprint at its top, coloured by what it does to bodies, plus anchors
-## and the human's route. Drawn on top of everything (no depth test).
+## footprint at its top, coloured by what it does to bodies, plus anchors,
+## the human's route, and every rope point as a cross coloured by what it
+## rests on (docs/specs/rope.md, Height). Drawn on top of everything (no
+## depth test).
 
 const SOLID := Color("#e5484d")
 const LOW := Color("#f5a524")
@@ -12,6 +14,13 @@ const ROUTE := Color("#3ec1d3")
 const CIRCLE_SIDES := 16
 const ANCHOR_HEIGHT := 2.0  # m, height of an anchor's marker post
 const LIFT := 0.03  # m above a surface, so a line never fights it
+const ROPE_FREE := Color("#ffffff")
+const ROPE_POLE := Color("#e5484d")
+const ROPE_BOX := Color("#f5a524")
+const ROPE_GROUND := Color("#46a758")
+const CROSS := 0.04  # m, half the size of a rope point's cross
+
+var _ropes := ImmediateMesh.new()
 
 
 func build(layout: Layout) -> void:
@@ -56,6 +65,34 @@ func build(layout: Layout) -> void:
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
+	var ropes := MeshInstance3D.new()
+	ropes.mesh = _ropes
+	ropes.material_override = m
+	ropes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ropes)
+
+
+## Every rope point at the last tick (not interpolated: this is for reading
+## the sim), white when free, red on a pole, orange on a box, green on the
+## ground.
+func draw_ropes(world: SimWorld) -> void:
+	_ropes.clear_surfaces()
+	if world.ropes.is_empty():
+		return
+	_ropes.surface_begin(Mesh.PRIMITIVE_LINES)
+	for rope in world.ropes:
+		for i in RopeSim.N:
+			var color := ROPE_FREE
+			var o := rope.touch[i]
+			if o >= 0:
+				color = ROPE_POLE if world.rope_obstacles.is_pole(o) else ROPE_BOX
+			elif rope.grounded[i] == 1:
+				color = ROPE_GROUND
+			var p := rope.points[i]
+			_line(_ropes, p - Vector3(CROSS, 0.0, 0.0), p + Vector3(CROSS, 0.0, 0.0), color)
+			_line(_ropes, p - Vector3(0.0, CROSS, 0.0), p + Vector3(0.0, CROSS, 0.0), color)
+			_line(_ropes, p - Vector3(0.0, 0.0, CROSS), p + Vector3(0.0, 0.0, CROSS), color)
+	_ropes.surface_end()
 
 
 static func _color(body: KindRecord.Body) -> Color:

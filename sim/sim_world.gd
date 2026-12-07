@@ -46,7 +46,7 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 		h.start(layout.anchor("spawn_human") + PAIR_OFFSET * i, wanted)
 		humans.append(h)
 		var rope := RopeSim.new()
-		rope.reset(dogs[i].position, h.hand())
+		rope.reset(dogs[i].collar(), h.hand())
 		ropes.append(rope)
 
 
@@ -67,10 +67,11 @@ func _step_rope(i: int) -> void:
 	var dog := dogs[i]
 	var human := humans[i]
 	var rope := ropes[i]
-	rope.step(dog.position, human.hand(), rope_obstacles)
+	rope.step(dog.collar(), human.hand(), rope_obstacles)
 	var fix := rope.cap(DOG_MASS, HUMAN_MASS)
 	if fix[0] == Vector3.ZERO and fix[1] == Vector3.ZERO:
 		return
+	# On the ground plane (RopeSim.cap): bodies stand on their own floors.
 	dog.position += fix[0]
 	dog.collide(solids)
 	human.position += fix[1]
