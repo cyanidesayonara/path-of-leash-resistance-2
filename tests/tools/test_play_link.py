@@ -56,6 +56,26 @@ class BookmarkTest(unittest.TestCase):
         self.assertIn("polr2://pr/", play_link.BOOKMARKLET)
 
 
+class LauncherTest(unittest.TestCase):
+    def test_the_copied_launcher_runs_outside_the_checkout(self):
+        import subprocess
+        import tempfile
+        tools = Path(__file__).resolve().parents[2] / "tools"
+        root = Path(tempfile.mkdtemp()) / "Nykänen repo"
+        dest = Path(tempfile.mkdtemp()) / "launcher"
+        entry = play_link.copy_launcher(tools, root, dest)
+        self.assertEqual(sorted(p.name for p in dest.iterdir()), ["launch.py", "play.py", "play_link.py"])
+        compile(entry.read_text(encoding="utf-8"), str(entry), "exec")
+        self.assertIn(repr(str(root)), entry.read_text(encoding="utf-8"))
+        run = subprocess.run([sys.executable, str(entry), "--url", "polr2://pr/7&calc"], input="\n",
+                             text=True, capture_output=True, cwd=dest.parent, timeout=60)
+        self.assertEqual(run.returncode, 2, run.stderr)
+        self.assertIn("Not a playtest link", run.stdout)
+        extra = subprocess.run([sys.executable, str(entry), "--url", "polr2://pr/7", "--here"],
+                               text=True, capture_output=True, timeout=60)
+        self.assertEqual(extra.returncode, 2, extra.stderr)
+
+
 class FromLinkTest(unittest.TestCase):
     def run_link(self, url):
         with mock.patch.object(play, "main", return_value=0) as main, \

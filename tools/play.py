@@ -358,12 +358,13 @@ def regression(count: int) -> list[Item]:
     return pool[:count]
 
 
-def shortcut() -> int:
+def shortcut(script_path: Path | None = None) -> int:
     target = shutil.which("python") or sys.executable
+    run = script_path or ROOT / "tools" / "play.py"
     script = (
         "$s = (New-Object -ComObject WScript.Shell).CreateShortcut("
         "[Environment]::GetFolderPath('Desktop') + '\\Playtest PoLR 2.lnk'); "
-        f"$s.TargetPath = 'cmd.exe'; $s.Arguments = '/k \"\"{target}\" \"{ROOT / 'tools' / 'play.py'}\"\"'; "
+        f"$s.TargetPath = 'cmd.exe'; $s.Arguments = '/k \"\"{target}\" \"{run}\"\"'; "
         f"$s.WorkingDirectory = '{ROOT}'; $s.Save()"
     )
     subprocess.run(["powershell", "-NoProfile", "-Command", script], check=True)
@@ -372,8 +373,11 @@ def shortcut() -> int:
 
 
 def install() -> int:
-    shortcut()
-    play_link.install(Path(__file__).resolve())
+    here = Path(__file__).resolve().parent
+    launcher = play_link.copy_launcher(here, ROOT, play_link.launcher_dir())
+    print(f"Launcher copied to {launcher.parent}; run --install again after play.py changes.")
+    shortcut(launcher)
+    play_link.install(launcher)
     print(f"{play_link.SCHEME}:// now runs: {play_link.installed_command()}")
     page = OUT / "play" / "bookmark.html"
     page.parent.mkdir(parents=True, exist_ok=True)
@@ -467,9 +471,13 @@ def main(argv: list[str]) -> int:
     return 0
 
 
+def entry(argv: list[str]) -> int:
+    """The command line. A link is the whole of it: `--url <link>` and nothing
+    else, so a web page cannot slip options in."""
+    if argv[:1] == ["--url"]:
+        return from_link(argv[1]) if len(argv) == 2 else 2
+    return main(argv)
+
+
 if __name__ == "__main__":
-    # A link is the whole command line: `--url <link>` and nothing else, so a
-    # web page cannot slip options in.
-    if sys.argv[1:2] == ["--url"]:
-        sys.exit(from_link(sys.argv[2]) if len(sys.argv) == 3 else 2)
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(entry(sys.argv[1:]))
