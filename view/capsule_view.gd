@@ -67,7 +67,8 @@ func draw(alpha: float) -> void:
 			if ws == WhirlSim.State.WHIRLING:
 				col = WHIRL_COLOR
 				_humans[k].basis = (
-					_humans[k].basis * Basis(Vector3.FORWARD, -WHIRL_LEAN * _world.whirls[k].spin_dir)
+					_humans[k].basis
+					* Basis(Vector3.FORWARD, -WHIRL_LEAN * _world.whirls[k].spin_dir)
 				)
 			else:
 				col = FLUNG_COLOR

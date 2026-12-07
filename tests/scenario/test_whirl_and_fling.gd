@@ -74,8 +74,12 @@ func test_whirl_and_fling_replays_to_the_same_hash() -> void:
 			var to := w.dogs[0].position - c
 			var flat := Vector2(to.x, to.z)
 			move = (
-				Vector2(-to.z, to.x).normalized() + flat.normalized() * (LAP_RADIUS - flat.length())
-			).limit_length(1.0)
+				(
+					Vector2(-to.z, to.x).normalized()
+					+ flat.normalized() * (LAP_RADIUS - flat.length())
+				)
+				. limit_length(1.0)
+			)
 		var inputs: Array[InputFrame] = [InputFrame.make(move)]
 		replay.record(inputs)
 		w.step(inputs)

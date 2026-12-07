@@ -130,8 +130,8 @@ func step(
 			dog_pull_vel = Vector3.ZERO
 		else:
 			dog_pull_vel += dog_dir * (tension * dog_share * dt)
-		var pull_h := tension * human_share * pole_shield(rope.contacts) * pulley_mult(
-			rope.static_winding
+		var pull_h := (
+			tension * human_share * pole_shield(rope.contacts) * pulley_mult(rope.static_winding)
 		)
 		human.velocity += human_dir * (pull_h * dt)
 	if dog.planted:

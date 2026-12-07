@@ -52,7 +52,10 @@ func test_control_frame_holds_yaw_while_direction_held_and_relocks_on_release() 
 		cam_yaw += deg_to_rad(1.0)
 		var w := cf.to_world(Vector2(0.0, -1.0), cam_yaw, dt)
 		max_turn = maxf(max_turn, absf(first.angle_to(w)))
-	check(max_turn < deg_to_rad(1.0), "held direction stays locked (turn %.2f deg)" % rad_to_deg(max_turn))
+	check(
+		max_turn < deg_to_rad(1.0),
+		"held direction stays locked (turn %.2f deg)" % rad_to_deg(max_turn)
+	)
 	# Release stick into dead zone: re-locks and blends to new camera yaw over 0.25 s.
 	for _f in 20:
 		cf.to_world(Vector2.ZERO, cam_yaw, dt)

@@ -36,8 +36,9 @@ func test_1_circle_a_pole_five_times_keeps_yaw_calm() -> void:
 		var to := w.dogs[0].position - c
 		var flat := Vector2(to.x, to.z)
 		var move := (
-			Vector2(-to.z, to.x).normalized() + flat.normalized() * (1.0 - flat.length()) * 2.0
-		).limit_length(1.0)
+			(Vector2(-to.z, to.x).normalized() + flat.normalized() * (1.0 - flat.length()) * 2.0)
+			. limit_length(1.0)
+		)
 		w.step([InputFrame.make(move)])
 		ticks += 1
 		var now_ang := atan2(w.dogs[0].position.z - c.z, w.dogs[0].position.x - c.x)
@@ -96,8 +97,12 @@ func test_2_whirl_freezes_yaw_and_keeps_pole_and_flung_human_on_screen() -> void
 			var to := w.dogs[0].position - c
 			var flat := Vector2(to.x, to.z)
 			move = (
-				Vector2(-to.z, to.x).normalized() + flat.normalized() * (1.0 - flat.length()) * 2.0
-			).limit_length(1.0)
+				(
+					Vector2(-to.z, to.x).normalized()
+					+ flat.normalized() * (1.0 - flat.length()) * 2.0
+				)
+				. limit_length(1.0)
+			)
 		w.step([InputFrame.make(move)])
 		var now_ang := atan2(w.dogs[0].position.z - c.z, w.dogs[0].position.x - c.x)
 		swept += wrapf(now_ang - last_ang, -PI, PI)
@@ -274,7 +279,9 @@ func test_a_bollard_by_the_pivot_never_pulls_the_arm_in() -> void:
 	var b := _solid(w, "bollard_1")
 	var dog := Vector3(b.center.x - 0.6, SIDEWALK_Y, b.center.z - 0.35)
 	w.dogs[0].position = dog
-	w.humans[0].start(Vector3(b.center.x + 0.8, SIDEWALK_Y, b.center.z - 0.35), [] as Array[Vector3])
+	w.humans[0].start(
+		Vector3(b.center.x + 0.8, SIDEWALK_Y, b.center.z - 0.35), [] as Array[Vector3]
+	)
 	w.ropes[0].reset(w.dogs[0].collar(), w.humans[0].hand())
 	var rig := CameraRig.new()
 	rig.set_mode(CameraRig.Mode.FOLLOW)

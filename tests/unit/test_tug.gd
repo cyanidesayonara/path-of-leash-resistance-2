@@ -31,9 +31,7 @@ func test_round_pole_dir_steps_human_around_a_blocking_pole() -> void:
 	check(neg_coil.z < -0.7, "negative coil rotates to -z (%s)" % neg_coil)
 	check_near(pos_coil.length(), 1.0, 1e-5, "unit direction")
 	# Zero coil chooses the tangent side matching the pull's lean.
-	var lean := TugSim.round_pole_dir(
-		Vector3(0.9, 0.0, -0.4), Vector3(-0.5, 0.0, 0.0), obs, 0, 0.0
-	)
+	var lean := TugSim.round_pole_dir(Vector3(0.9, 0.0, -0.4), Vector3(-0.5, 0.0, 0.0), obs, 0, 0.0)
 	check(lean.z < -0.7, "zero coil follows pull lean (%s)" % lean)
 	# Pulling straight west (away from the pole) or far from pole stays unchanged.
 	var away := TugSim.round_pole_dir(Vector3(-1.0, 0.0, 0.0), Vector3(-0.5, 0.0, 0.0), obs, 0, 1.0)

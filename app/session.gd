@@ -239,7 +239,9 @@ func _sample_points() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for i in world.dogs.size():
 		if i < world.humans.size() and i < world.ropes.size():
-			out.append_array(CameraRig.sample_points(world.dogs[i], world.humans[i], world.ropes[i]))
+			out.append_array(
+				CameraRig.sample_points(world.dogs[i], world.humans[i], world.ropes[i])
+			)
 		else:
 			out.append(view.dog_position(i) + Vector3(0.0, 0.35, 0.0))
 	return out

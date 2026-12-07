@@ -356,10 +356,13 @@ func _update_split(world: SimWorld, dt: float) -> void:
 	if world.dogs.size() < 2:
 		split = false
 		return
-	var d := Vector2(
-		world.dogs[0].position.x - world.dogs[1].position.x,
-		world.dogs[0].position.z - world.dogs[1].position.z
-	).length()
+	var d := (
+		Vector2(
+			world.dogs[0].position.x - world.dogs[1].position.x,
+			world.dogs[0].position.z - world.dogs[1].position.z
+		)
+		. length()
+	)
 	if _split_dwell < SPLIT_MIN_DWELL:
 		return
 	if not split and d > SPLIT_DIST + SPLIT_HYST:
@@ -375,15 +378,17 @@ func _detect_pole_mode(world: SimWorld) -> Dictionary:
 	if world.ropes.is_empty():
 		return out
 	var r := world.ropes[0]
-	var whirling := (
-		not world.whirls.is_empty() and world.whirls[0].state == WhirlSim.State.WHIRLING
-	)
+	var whirling := not world.whirls.is_empty() and world.whirls[0].state == WhirlSim.State.WHIRLING
 	var flung := not world.whirls.is_empty() and world.whirls[0].state == WhirlSim.State.FLUNG
 	out["whirling"] = whirling
 	out["flung"] = flung
 	var wraps := maxf(absf(r.static_winding), absf(r.nearest_pole_coil) / TAU)
 	var pole_id := world.whirls[0].pole_id if whirling else r.nearest_pole
-	if (whirling or wraps > POLE_WRAP_MIN) and pole_id >= 0 and pole_id < world.rope_obstacles.size():
+	if (
+		(whirling or wraps > POLE_WRAP_MIN)
+		and pole_id >= 0
+		and pole_id < world.rope_obstacles.size()
+	):
 		var c := world.rope_obstacles.center[pole_id]
 		out["active"] = true
 		out["pole"] = Vector3(c.x, world.dogs[0].position.y, c.y)

@@ -60,12 +60,7 @@ func reset() -> void:
 
 
 func step(
-	human: HumanSim,
-	rope: RopeSim,
-	tug: TugSim,
-	obs: RopeObstacles,
-	solids: Array[Solid],
-	dt: float
+	human: HumanSim, rope: RopeSim, tug: TugSim, obs: RopeObstacles, solids: Array[Solid], dt: float
 ) -> void:
 	match state:
 		State.IDLE:
@@ -99,9 +94,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_double(fling_vel.z)
 
 
-func _step_idle(
-	human: HumanSim, rope: RopeSim, tug: TugSim, obs: RopeObstacles, dt: float
-) -> void:
+func _step_idle(human: HumanSim, rope: RopeSim, tug: TugSim, obs: RopeObstacles, dt: float) -> void:
 	var turns := maxf(absf(rope.nearest_pole_coil) / TAU, absf(rope.static_winding))
 	var ready := (
 		rope.nearest_pole >= 0

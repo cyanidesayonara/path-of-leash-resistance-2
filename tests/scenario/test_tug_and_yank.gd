@@ -19,13 +19,17 @@ func test_a_planted_dog_holds_her_human_back_far_more_than_an_idle_dog() -> void
 	var plant_human_walk := planted.humans[0].position.x - start_human
 	check(
 		plant_dog_drag < idle_dog_drag - 1.0,
-		"planted dog skids much less (planted %.2f m vs idle %.2f m)"
-		% [plant_dog_drag, idle_dog_drag]
+		(
+			"planted dog skids much less (planted %.2f m vs idle %.2f m)"
+			% [plant_dog_drag, idle_dog_drag]
+		)
 	)
 	check(
 		plant_human_walk < idle_human_walk - 1.0,
-		"planted dog holds human back (planted %.2f m vs idle %.2f m)"
-		% [plant_human_walk, idle_human_walk]
+		(
+			"planted dog holds human back (planted %.2f m vs idle %.2f m)"
+			% [plant_human_walk, idle_human_walk]
+		)
 	)
 
 
