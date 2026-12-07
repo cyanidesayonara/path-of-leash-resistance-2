@@ -11,3 +11,7 @@
   a shot always calls `Session.settle_view` first.
 - `--card=` and `--save-replay=` serve `tools/play.py`; `BuildInfo` names
   the build in the window title.
+- `--playtest=<card.json> --playtest-out=<dir>` hands boot to
+  `PlaytestRunner` (docs/specs/playtest.md): one window, a fresh `Session`
+  per try with `Session.options` set instead of the command line.
+  `--capabilities=<file>` tells play.py what this build can do.

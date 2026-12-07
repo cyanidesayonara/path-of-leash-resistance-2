@@ -7,6 +7,7 @@ as a comment, with a `playtested` or `needs-work` label (docs/PROCESS.md).
     python tools/play.py                 pick from the open pull requests
     python tools/play.py 3               pull request 3
     python tools/play.py 3 --source      run it from source (no CI build yet)
+    python tools/play.py 3 --console     walk the card in this terminal, not in the game
     python tools/play.py --here          this checkout from source, no PR
     python tools/play.py --regression 5  5 random items from merged, playtested
                                          pull requests, on main
@@ -314,6 +315,70 @@ def launch(game: list[str], item: Item, card: str, folder: Path, n: int) -> None
         shutil.copy(log, folder / f"item-{n}.log")
 
 
+def plays_in_game(game: list[str], folder: Path) -> bool:
+    """Whether this build walks a card itself (docs/specs/playtest.md). It
+    is asked headless; a build before the in-game playtest just quits."""
+    folder.mkdir(parents=True, exist_ok=True)
+    answer_file = folder / "capabilities.json"
+    answer_file.unlink(missing_ok=True)
+    try:
+        subprocess.run([*game, "--headless", "--quit-after", "60", "--", f"--capabilities={answer_file.as_posix()}"],
+                       cwd=ROOT, capture_output=True, timeout=120)
+        return json.loads(answer_file.read_text(encoding="utf-8")).get("playtest", 0) >= 1
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return False
+
+
+def card_json(items: list[Item], title: str, build: str) -> str:
+    """The card the game walks: tools/play.py's items, game options only."""
+    return json.dumps({
+        "title": title,
+        "build": build,
+        "items": [{"do": it.do, "expect": it.expect, "no_game": it.no_game, "options": it.options}
+                  for it in items],
+    }, indent=2)
+
+
+def take_results(items: list[Item], text: str) -> bool:
+    """Folds the game's results.json into the items; False if it is unreadable."""
+    try:
+        got = json.loads(text)["items"]
+    except (ValueError, KeyError, TypeError):
+        return False
+    if not isinstance(got, list):
+        return False
+    for it, r in zip(items, got):
+        if isinstance(r, dict) and r.get("result") in ("pass", "fail", "skip"):
+            it.result = r["result"]
+            it.note = str(r.get("note", ""))
+    return True
+
+
+def walk_in_game(items: list[Item], game: list[str], title: str, build: str, folder: Path) -> bool:
+    """One game window walks the whole card. False when it left no results."""
+    folder.mkdir(parents=True, exist_ok=True)
+    card = folder / "card.json"
+    card.write_text(card_json(items, title, build), encoding="utf-8", newline="\n")
+    results = folder / "results.json"
+    results.unlink(missing_ok=True)
+    print("The game walks the card: Enter plays and passes, Esc ends a try.")
+    subprocess.run([*game, "--", f"--playtest={card.as_posix()}", f"--playtest-out={folder.as_posix()}"], cwd=ROOT)
+    log = user_dir() / "logs" / "godot.log"
+    if log.exists():
+        shutil.copy(log, folder / "session.log")
+    return results.exists() and take_results(items, results.read_text(encoding="utf-8"))
+
+
+def play_card(items: list[Item], game: list[str], title: str, build: str, folder: Path,
+              console: bool = False) -> None:
+    """In the game when the build can; else, or with --console, in this terminal."""
+    if not console and plays_in_game(game, folder):
+        if walk_in_game(items, game, title, build, folder):
+            return
+        print("The game left no results (closed early or crashed); the rest plays here.")
+    walk(items, game, title, build, folder)
+
+
 def walk(items: list[Item], game: list[str], title: str, build: str, folder: Path) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     while True:
@@ -449,6 +514,7 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pr", nargs="?", type=int)
     ap.add_argument("--source", action="store_true", help="run the pull request from source")
+    ap.add_argument("--console", action="store_true", help="walk the card in this terminal, not the game")
     ap.add_argument("--here", action="store_true", help="this checkout from source, no pull request")
     ap.add_argument("--regression", type=int, nargs="?", const=5, help="random items from merged PRs")
     ap.add_argument("--shortcut", action="store_true")
@@ -467,7 +533,7 @@ def main(argv: list[str]) -> int:
     if a.here:
         items = [Item("free play")]
         game = [str(EDITOR), "--path", str(ROOT)]
-        walk(items, game, "This checkout", "source", OUT / "playtest" / f"here-{stamp}")
+        play_card(items, game, "This checkout", "source", OUT / "playtest" / f"here-{stamp}", a.console)
         return 0
     if a.regression is not None:
         items = regression(a.regression)
@@ -477,7 +543,8 @@ def main(argv: list[str]) -> int:
         subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=ROOT)
         tree = source_tree("origin/main", "src-main")
         folder = OUT / "playtest" / f"regression-{stamp}"
-        walk(items, [str(EDITOR), "--path", str(tree)], "Regression round", "main from source", folder)
+        play_card(items, [str(EDITOR), "--path", str(tree)], "Regression round", "main from source", folder,
+                  a.console)
         finish(items, "Regression round", "main from source", folder, None)
         return 0
     pr = a.pr if a.pr is not None else pick_pr()
@@ -501,7 +568,7 @@ def main(argv: list[str]) -> int:
         tree = source_tree(head, f"src-pr-{pr}")
         game, build = [str(EDITOR), "--path", str(tree)], f"source at {head[:7]}"
     folder = OUT / "playtest" / f"pr-{pr}-{head[:7]}-{stamp}"
-    walk(items, game, title, build, folder)
+    play_card(items, game, title, build, folder, a.console)
     finish(items, title, build, folder, pr)
     return 0
 

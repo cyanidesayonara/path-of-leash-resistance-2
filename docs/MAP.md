@@ -71,6 +71,10 @@ Menus, HUD, text.
 
 - **FeelCardPanel** `ui/feel_card_panel.gd`: Playtest aid, never in a release: the feel card item being tried and the build it runs on, in the top-left corner (`--card=<file>`, written by tools/play.py).
   `show_card(text: String) -> void`
+- **PlaytestCard** `ui/playtest_card.gd`: A feel card played inside the game (docs/specs/playtest.md): its items, their results so far and the cursor on the hub.
+  `static read(path: String) -> PlaytestCard`; `static parse(text: String) -> PlaytestCard`; `static parse_options(list: Array, problems: Array[String] = []) -> Dictionary[String, String]`; `static answer(text: String, retry := true) -> Array[String]`; `next_unplayed() -> int`; `all_played() -> bool`; `move_cursor(step: int) -> void`; `record(index: int, result: String, note: String, replay := "") -> void`; `results_json() -> String`; `write_results(path: String) -> Error`
+- **PlaytestHub** `ui/playtest_hub.gd`: The playtest's screens over the game (docs/specs/playtest.md): the hub (the card's items and their results) and the verdict line after a try.
+  `show_hub(card: PlaytestCard) -> void`; `show_playing(free := false) -> void`; `show_verdict(item: PlaytestCard.Item, asking_note := false) -> void`
 
 ## app/
 
@@ -82,17 +86,20 @@ Boot, the frame loop, input, saves, the test API.
   `static open(path: String, out: String, p_proof := false) -> Drive`; `frame(s: Session) -> void`; `finish(s: Session) -> void`
 - **InputSetup** `app/input_setup.gd`: Builds the InputMap from code: named actions per player (p1_, p2_).
   `static action_name(player: int, action: String) -> String`; `static install() -> void`
-- `app/main.gd`: Boot: maps input, then hands over to the session.
+- `app/main.gd`: Boot: maps input, then hands over to the session, or to a playtest of a feel card (`--playtest=<card.json> --playtest-out=<dir>`, tools/play.py).
+- **PlaytestRunner** `app/playtest_runner.gd`: Plays a feel card in one window (docs/specs/playtest.md): the hub, a fresh Session per try with the item's options, the verdict line, and results.json after every verdict.
+  `start_item(index: int) -> void`; `start_free_play() -> void`; `end_try() -> void`; `submit(text: String) -> void`; `submit_pad(result: String) -> void`; `finish() -> void`
 - **ReplayFiles** `app/replay_files.gd`: Replay files on disk.
   `static save(replay: Replay, path := LAST) -> Error`; `static read(path: String) -> Replay`
 - **Session** `app/session.gd`: One play session: loads a layout, builds it, runs the sim on its fixed clock, draws it, and records every input.
-  `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`; `settle_view() -> void`; `focus() -> Vector3`
+  `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`; `settle_view() -> void`; `focus() -> Vector3`; `static command_line_options() -> Dictionary[String, String]`
 
 ## tools/
 
 Audits, capture, map generation, the test runner.
 
 - `tools/bench/rope_step_bench.gd`: (no doc comment)
+- `tools/playtest_keys.gd`: Plays a feel card in the game with real key events, frame by frame, the way Santtu's keyboard does (docs/specs/playtest.md).
 - `tools/run_tests.gd`: Headless test runner: one Godot process runs every tests/**/test_*.gd (fixtures/ excluded).
 
 ## tests/
@@ -101,9 +108,11 @@ Unit, scenario and tool tests.
 
 - **TestCase** `tests/lib/test_case.gd`: Base for every GDScript test.
 - `tests/scenario/test_capsule_pair.gd`: The capsule pair on the test street: the dog goes where the actions say and stops at what the registry calls solid; the human walks the route.
+- `tests/scenario/test_playtest_runner.gd`: A feel card played in the game (docs/specs/playtest.md) with stand-in sessions: Enter alone plays a whole card, retry starts a new session, a (no game) item starts none, and a bare fail asks once for a note.
 - `tests/scenario/test_rope_pair.gd`: The rope in the street (docs/specs/rope.md): each pair is joined, the stretch cap drags an idle dog after her human, a lap of a lamppost wraps it, the rope is in the state hash, and two ropes stay within budget.
 - `tests/unit/test_input_setup.gd`: Player 1 moves with WASD and with the arrow keys; player 2 has no keys.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
+- `tests/unit/test_playtest_card.gd`: The feel card inside the game (docs/specs/playtest.md): reading card.json, the option allow-list, the answer grammar shared with tools/play.py, the hub's cursor, and results.json.
 - `tests/unit/test_replay.gd`: A recorded session replays to the identical world, survives bytes, and a tampered replay is caught at the right checkpoint.
 - `tests/unit/test_rope.gd`: RopeSim alone (docs/specs/rope.md, Tests): straight, wrap, unwrap, no tunnelling, grip, slack, a hard pull.
 - `tests/unit/test_sim_core.gd`: The sim's clock, RNG streams, input quantization and determinism.

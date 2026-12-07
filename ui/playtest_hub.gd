@@ -1,0 +1,228 @@
+class_name PlaytestHub
+extends CanvasLayer
+## The playtest's screens over the game (docs/specs/playtest.md): the hub
+## (the card's items and their results) and the verdict line after a try.
+## It only shows and listens; PlaytestRunner decides what happens. Developer
+## text, so not translated.
+
+signal start_item(index: int)
+signal free_play
+signal finish
+signal end_try
+## A typed line from the verdict line, Enter included.
+signal verdict_text(text: String)
+## A pad button on the verdict line: pass, fail, skip or retry.
+signal verdict_pad(result: String)
+
+enum Mode { HUB, PLAYING, FREE, VERDICT }
+
+const FONT_SIZE := 18
+const WIDTH := 640
+const MARGIN := 16
+const BACKGROUND := Color(0.08, 0.08, 0.1, 0.9)
+const SAFFRON := Color("#f4a259")
+const DIM := Color(0.75, 0.75, 0.78)
+const MARKS: Dictionary[String, String] = {
+	"pass": "pass", "fail": "FAIL", "skip": "skip", "": "    "
+}
+const HUB_HELP := "Enter or A: play.  Up, Down: choose.  F: free play.  Q or Back: finish."
+const HUB_DONE := "Every item has a result.  Enter or A: finish.  Up, Down: play one again."
+const PLAY_HELP := "Esc or Start: done with this item."
+const FREE_HELP := "Free play.  Esc or Start: back to the list."
+const VERDICT_HELP := (
+	"Enter: pass.  f, s, r: fail, skip, retry; a note may follow.\n"
+	+ "Other text: a note on a pass.  Pad: A pass, X fail, Y skip, B retry."
+)
+const NOTE_HELP := "What felt wrong?  Enter keeps it (empty is fine)."
+const PAD_RESULTS: Dictionary[JoyButton, String] = {
+	JOY_BUTTON_A: "pass", JOY_BUTTON_X: "fail", JOY_BUTTON_Y: "skip", JOY_BUTTON_B: "retry"
+}
+
+var mode := Mode.HUB
+var line: LineEdit
+
+var _card: PlaytestCard
+var _backdrop: ColorRect
+var _hub: PanelContainer
+var _hub_text: VBoxContainer
+var _verdict: PanelContainer
+var _question: Label
+var _verdict_help: Label
+## True once the cursor was moved after every item had a result: Enter then
+## plays the chosen item again instead of finishing.
+var _replaying := false
+
+
+func _init() -> void:
+	layer = 10
+	_backdrop = ColorRect.new()
+	_backdrop.color = Color(0.05, 0.06, 0.09)
+	_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_backdrop)
+	_hub = _panel()
+	_hub.position = Vector2(MARGIN * 4, MARGIN * 4)
+	_hub_text = VBoxContainer.new()
+	_hub.add_child(_hub_text)
+	_verdict = _panel()
+	var box := VBoxContainer.new()
+	_question = _label("", Color.WHITE)
+	line = LineEdit.new()
+	# Enter ends a LineEdit's editing by default; the next answer must still type.
+	line.keep_editing_on_text_submit = true
+	line.add_theme_font_size_override("font_size", FONT_SIZE)
+	line.placeholder_text = "Enter = pass"
+	line.text_submitted.connect(_on_submitted)
+	_verdict_help = _label("", DIM)
+	box.add_child(_question)
+	box.add_child(line)
+	box.add_child(_verdict_help)
+	_verdict.add_child(box)
+	_verdict.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_verdict.position = Vector2(-WIDTH / 2.0, -MARGIN * 14)
+
+
+func show_hub(card: PlaytestCard) -> void:
+	_card = card
+	mode = Mode.HUB
+	_replaying = false
+	_backdrop.visible = true
+	_hub.visible = true
+	_verdict.visible = false
+	if line.is_inside_tree():
+		line.release_focus()
+	_draw_hub()
+
+
+func show_playing(free := false) -> void:
+	mode = Mode.FREE if free else Mode.PLAYING
+	_backdrop.visible = false
+	_hub.visible = false
+	_verdict.visible = false
+
+
+## The verdict line for `item`; `asking_note` after a fail without a note.
+func show_verdict(item: PlaytestCard.Item, asking_note := false) -> void:
+	mode = Mode.VERDICT
+	_hub.visible = false
+	_verdict.visible = true
+	_backdrop.visible = item.no_game
+	if asking_note:
+		_question.text = "Failed: %s" % item.do_text
+		_verdict_help.text = NOTE_HELP
+		line.placeholder_text = "what felt wrong"
+	else:
+		var seen := "Did you see it? %s" % item.expect if item.expect != "" else "Did it work?"
+		_question.text = "%s\n%s" % [item.do_text, seen]
+		_verdict_help.text = VERDICT_HELP
+		line.placeholder_text = "Enter = pass"
+	line.text = ""
+	if line.is_inside_tree():
+		_focus_line.call_deferred()
+
+
+## Focus and editing both: a focused LineEdit that is not editing ignores
+## typing until Enter.
+func _focus_line() -> void:
+	line.grab_focus()
+	line.edit()
+
+
+func _draw_hub() -> void:
+	for c in _hub_text.get_children():
+		_hub_text.remove_child(c)
+		c.queue_free()
+	_hub_text.add_child(_label(_card.title, Color.WHITE))
+	_hub_text.add_child(_label(_card.build, DIM))
+	_hub_text.add_child(_label("", DIM))
+	for i in _card.items.size():
+		var it := _card.items[i]
+		var where := "  (no game)" if it.no_game else ""
+		var pointer := ">" if i == _card.cursor else " "
+		var text := (
+			"%s [%s] %d. %s%s" % [pointer, MARKS.get(it.result, "    "), i + 1, it.do_text, where]
+		)
+		var colour := SAFFRON if i == _card.cursor else (DIM if it.result != "" else Color.WHITE)
+		_hub_text.add_child(_label(text, colour))
+	_hub_text.add_child(_label("", DIM))
+	_hub_text.add_child(_label(HUB_DONE if _card.all_played() else HUB_HELP, DIM))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if mode == Mode.VERDICT:
+		return  # the line takes keys; pads are read in _input
+	var key := event as InputEventKey
+	var pad := event as InputEventJoypadButton
+	var pressed := (key != null and key.pressed and not key.echo) or (pad != null and pad.pressed)
+	if not pressed:
+		return
+	if mode == Mode.PLAYING or mode == Mode.FREE:
+		if _is_key(key, [KEY_ESCAPE]) or _is_pad(pad, JOY_BUTTON_START):
+			get_viewport().set_input_as_handled()
+			end_try.emit()
+		return
+	if _is_key(key, [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]) or _is_pad(pad, JOY_BUTTON_A):
+		if _card.all_played() and not _replaying:
+			finish.emit()
+		else:
+			start_item.emit(_card.cursor)
+	elif _is_key(key, [KEY_UP, KEY_W]) or _is_pad(pad, JOY_BUTTON_DPAD_UP):
+		_move(-1)
+	elif _is_key(key, [KEY_DOWN, KEY_S]) or _is_pad(pad, JOY_BUTTON_DPAD_DOWN):
+		_move(1)
+	elif _is_key(key, [KEY_F]):
+		free_play.emit()
+	elif _is_key(key, [KEY_Q]) or _is_pad(pad, JOY_BUTTON_BACK):
+		finish.emit()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _move(step: int) -> void:
+	_card.move_cursor(step)
+	_replaying = _card.all_played()
+	_draw_hub()
+
+
+func _input(event: InputEvent) -> void:
+	if mode != Mode.VERDICT:
+		return
+	var pad := event as InputEventJoypadButton
+	if pad != null and pad.pressed and PAD_RESULTS.has(pad.button_index):
+		get_viewport().set_input_as_handled()
+		verdict_pad.emit(PAD_RESULTS[pad.button_index])
+
+
+func _on_submitted(text: String) -> void:
+	verdict_text.emit(text)
+
+
+func _panel() -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(WIDTH, 0)
+	var box := StyleBoxFlat.new()
+	box.bg_color = BACKGROUND
+	box.set_content_margin_all(14)
+	box.set_corner_radius_all(6)
+	panel.add_theme_stylebox_override("panel", box)
+	panel.visible = false
+	add_child(panel)
+	return panel
+
+
+func _label(text: String, colour: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size = Vector2(WIDTH - 28, 0)
+	label.add_theme_font_size_override("font_size", FONT_SIZE)
+	label.add_theme_color_override("font_color", colour)
+	return label
+
+
+static func _is_key(key: InputEventKey, keys: Array[Key]) -> bool:
+	return key != null and key.keycode in keys
+
+
+static func _is_pad(pad: InputEventJoypadButton, button: JoyButton) -> bool:
+	return pad != null and pad.button_index == button

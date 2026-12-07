@@ -13,6 +13,7 @@ extends Node3D
 ##   --overlay=1                         debug overlay of solids, anchors and route
 ##   --card=<file>                       show a feel card item (tools/play.py)
 ##   --save-replay=<path>                also save this session's replay here
+## A playtest (PlaytestRunner) sets `options` instead of the command line.
 
 const DEFAULT_LAYOUT := "res://data/layouts/test_street.json"
 const SHOT_FRAMES := 30
@@ -32,6 +33,10 @@ var driver: Drive
 var overlay: DebugOverlay
 ## False while a drive holds the camera at a fixed spot.
 var follow_camera := true
+## Set before the session enters the tree to use these instead of the
+## command line's options (PlaytestRunner).
+var options: Dictionary[String, String] = {}
+var own_options := false
 var _playback_done := false
 var _shot_path := ""
 var _save_replay := ""
@@ -39,7 +44,7 @@ var _frames := 0
 
 
 func _ready() -> void:
-	var opts := _options()
+	var opts := options if own_options else command_line_options()
 	_shot_path = opts.get("shot", "")
 	_save_replay = opts.get("save-replay", "")
 	get_window().title = "Path of Leash Resistance 2 (%s)" % BuildInfo.label()
@@ -252,7 +257,7 @@ func _add_lighting() -> void:
 	add_child(we)
 
 
-static func _options() -> Dictionary[String, String]:
+static func command_line_options() -> Dictionary[String, String]:
 	var out: Dictionary[String, String] = {}
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--") and arg.contains("="):

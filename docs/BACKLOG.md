@@ -130,12 +130,16 @@ T1. **Play from a pull request.** Done (tools/play-link). `python tools/play.py
     request page, Win+R `polr2://pr/<n>` or `polr2://` (the picker) start the
     playtest. The proof comment names the link. GitHub keeps only http and
     https links clickable in comments, hence the bookmark.
-T2. **The playtest inside the game.** The game walks the feel card itself:
-    pick an item, the session restarts in the same window with its options,
-    pass, fail or skip and a note from keys or pad; a "flag this moment" key
-    keeps the last 20 s as a replay with a note. `play.py` shrinks to fetch,
-    launch and post. Done when a whole card is played without touching the
-    console.
+T2. **The playtest inside the game.** Done (tools/playtest-in-game), spec
+    `docs/specs/playtest.md`. The game walks the feel card itself
+    (`PlaytestRunner`, `PlaytestHub`, `PlaytestCard`): a hub, a fresh
+    session per try with the item's options, a verdict line with play.py's
+    grammar (Enter passes) or pad buttons, results after every verdict.
+    `play.py` asks the build first and gives an old build the terminal walk.
+    `tools/playtest_keys.gd` plays a card by real key events in every test
+    run. Split off: the "flag this moment" key (T2b).
+T2b. **Flag this moment.** A key in play keeps the last 20 s as a replay with
+    a note, listed with the item's results. Needs a rolling replay buffer.
 T3. **The playtest queue.** One list of everything awaiting Santtu: open
     pull requests (CI builds) and local branches ahead of main (from source).
     Done when 15-18 are playable from one list in one sitting.
