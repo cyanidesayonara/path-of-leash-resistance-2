@@ -91,7 +91,10 @@ class PlayCardTest(unittest.TestCase):
             its_[0].result = "pass"
             return True
 
-        with mock.patch.object(play, "plays_in_game", return_value=True),                 mock.patch.object(play, "walk_in_game", side_effect=partly),                 mock.patch.object(play, "walk") as terminal, mock.patch("builtins.print"):
+        with mock.patch.object(play, "plays_in_game", return_value=True), \
+                mock.patch.object(play, "walk_in_game", side_effect=partly), \
+                mock.patch.object(play, "walk") as terminal, mock.patch("builtins.print"), \
+                mock.patch("builtins.input", return_value="y"):
             play.play_card(its, ["game"], "t", "b", folder)
         terminal.assert_called_once()
 
@@ -102,13 +105,17 @@ class PlayCardTest(unittest.TestCase):
         self.assertTrue(any(a.startswith("--replay=") and a.endswith("no-such-replay.plr2") for a in cmd),
                         "an old build quits on a missing replay before it records")
 
-    def test_no_results_from_the_game_finish_in_the_terminal(self):
-        folder = Path(tempfile.mkdtemp())
-        with mock.patch.object(play, "plays_in_game", return_value=True), \
-                mock.patch.object(play, "walk_in_game", return_value=False), \
-                mock.patch.object(play, "walk") as terminal, mock.patch("builtins.print"):
-            play.play_card(items(), ["game"], "t", "b", folder)
-        terminal.assert_called_once()
+    def test_no_results_from_the_game_never_fall_back_silently(self):
+        # Found in playtest: the game closed early, the terminal walk took
+        # over, and its items (Esc, the verdict line) could not be done there.
+        for reply, walked in (("", False), ("n", False), ("y", True)):
+            with mock.patch.object(play, "plays_in_game", return_value=True), \
+                    mock.patch.object(play, "walk_in_game", return_value=False), \
+                    mock.patch.object(play, "walk") as terminal, mock.patch("builtins.print"), \
+                    mock.patch("builtins.input", return_value=reply) as asked:
+                play.play_card(items(), ["game"], "t", "b", Path(tempfile.mkdtemp()))
+            asked.assert_called_once()
+            self.assertEqual(terminal.called, walked, f"reply {reply!r}")
 
     def test_console_skips_the_game(self):
         with mock.patch.object(play, "plays_in_game") as asked, mock.patch.object(play, "walk") as terminal:

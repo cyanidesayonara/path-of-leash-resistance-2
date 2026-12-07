@@ -167,8 +167,9 @@ class EnterTest(unittest.TestCase):
         self.assertEqual(play.answer("f rope went through the bench"), ("fail", "rope went through the bench"))
         self.assertEqual(play.answer("s no pad here"), ("skip", "no pad here"))
         self.assertEqual(play.answer("r"), ("retry", ""))
-        self.assertEqual(play.answer("felt great"), ("pass", "felt great"))
-        self.assertEqual(play.answer("fine, a bit floaty"), ("pass", "fine, a bit floaty"))
+        self.assertEqual(play.answer("p felt great"), ("pass", "felt great"))
+        self.assertEqual(play.answer("felt great"), ("note", "felt great"))
+        self.assertEqual(play.answer("esc did nothing"), ("note", "esc did nothing"))
         self.assertEqual(play.answer("r", retry=False), ("", ""))
 
     def test_yes_takes_the_default_on_enter(self):
@@ -202,6 +203,16 @@ class EnterTest(unittest.TestCase):
         with mock.patch("builtins.input", side_effect=["", "f", "jitter at the pole", ""]),                 mock.patch.object(play, "launch"), mock.patch("builtins.print"):
             play.walk(items, ["game"], "PR 1", "build", Path(tempfile.mkdtemp()))
         self.assertEqual((items[0].result, items[0].note), ("fail", "jitter at the pole"))
+
+    def test_a_note_alone_asks_pass_or_fail_and_enter_does_not_pass(self):
+        import tempfile
+        from unittest import mock
+        items = [play.Item("Do: a. Expect: b."), play.Item("Do: c.")]
+        answers = ["", "esc did nothing", "", "f", "", "nice and tight", "p", ""]
+        with mock.patch("builtins.input", side_effect=answers), mock.patch.object(play, "launch"),                 mock.patch("builtins.print"):
+            play.walk(items, ["game"], "PR 1", "build", Path(tempfile.mkdtemp()))
+        self.assertEqual([(it.result, it.note) for it in items],
+                         [("fail", "esc did nothing"), ("pass", "nice and tight")])
 
 
 if __name__ == "__main__":

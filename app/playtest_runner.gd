@@ -17,6 +17,8 @@ var session: Node
 var current := -1
 ## True while the verdict line asks what felt wrong after a bare fail.
 var asking_note := false
+## A note typed on its own, waiting for pass or fail; "" when none.
+var pending_note := ""
 ## Builds a session from options; tests swap in a stand-in.
 var make_session: Callable
 ## Called to end the program; tests swap in a stand-in.
@@ -48,6 +50,7 @@ func start_item(index: int) -> void:
 		return
 	current = index
 	asking_note = false
+	pending_note = ""
 	var it := card.items[index]
 	if it.no_game:
 		hub.show_verdict(it)
@@ -83,11 +86,21 @@ func submit(text: String) -> void:
 		_record("fail", text.strip_edges())
 		return
 	var it := card.items[current]
+	if pending_note != "":
+		var which := PlaytestCard.pass_or_fail(text)
+		if which == "":
+			hub.show_which(it, pending_note)
+		else:
+			_record(which, pending_note)
+		return
 	var got := PlaytestCard.answer(text, not it.no_game)
 	if got[0] == "":
 		hub.show_verdict(it)
 	elif got[0] == "retry":
 		start_item(current)
+	elif got[0] == "note":
+		pending_note = got[1]
+		hub.show_which(it, pending_note)
 	elif got[0] == "fail" and got[1] == "":
 		asking_note = true
 		hub.show_verdict(it, true)
@@ -96,12 +109,17 @@ func submit(text: String) -> void:
 
 
 ## A pad button on the verdict line: no note. While a typed fail waits for
-## its note, any button keeps the fail.
+## its note, any button keeps the fail; while a typed note waits for pass or
+## fail, A passes and X fails it, other buttons do nothing.
 func submit_pad(result: String) -> void:
 	if current == -1:
 		return
 	if asking_note:
 		_record("fail", "")
+		return
+	if pending_note != "":
+		if result == "pass" or result == "fail":
+			_record(result, pending_note)
 		return
 	if result == "retry":
 		if not card.items[current].no_game:
@@ -125,6 +143,7 @@ func _record(result: String, note: String) -> void:
 	card.record(current, result, note, replay)
 	current = -1
 	asking_note = false
+	pending_note = ""
 	_write_results()
 	hub.show_hub(card)
 

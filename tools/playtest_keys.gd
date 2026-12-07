@@ -20,7 +20,10 @@ const STEPS: Array[String] = [
 	"enter",  # note
 	"enter",  # item 2, no game: the verdict line opens
 	"ni",
-	"enter",  # a note on a pass
+	"enter",  # a note alone: asks pass or fail
+	"enter",  # Enter is not an answer; asks again
+	"p",
+	"enter",  # passes with the note
 	"enter",  # item 3 starts
 	"esc",
 	"r",

@@ -210,10 +210,14 @@ RESULTS = {"p": "pass", "f": "fail", "s": "skip", "r": "retry"}
 
 
 def answer(text: str, retry: bool = True) -> tuple[str, str]:
-    """(result, note) from one line after a try. Enter passes; f, s, r alone
-    or before a note fail, skip or retry; any other text is a note on a pass.
-    ("", "") when r is not on offer."""
+    """(result, note) from one line after a try. Enter passes; p, f, s, r
+    alone or before a note pass, fail, skip or retry. Any other text is a
+    note without a result, ("note", text): a note may say what went wrong, so
+    it never passes by itself (in a playtest three failure notes were
+    recorded as passes). ("", "") when r is not on offer."""
     text = text.strip()
+    if not text:
+        return "pass", ""
     head, _, rest = text.partition(" ")
     key = head.lower()
     if key in RESULTS and (len(head) == 1):
@@ -221,7 +225,12 @@ def answer(text: str, retry: bool = True) -> tuple[str, str]:
         if result == "retry" and not retry:
             return "", ""
         return result, rest.strip()
-    return "pass", text
+    return "note", text
+
+
+def pass_or_fail(note: str) -> str:
+    """Pass or fail for a note typed on its own. No default: Enter asks again."""
+    return "pass" if ask(f'  "{note}": p = pass, f = fail? ', "pf").startswith("p") else "fail"
 
 
 def user_dir() -> Path:
@@ -388,9 +397,14 @@ def play_card(items: list[Item], game: list[str], title: str, build: str, folder
             left = sum(1 for it in items if not it.result)
             if not left:
                 return
-            print(f"{left} item(s) not played in the game; they can be played here (q when done).")
+            print(f"\n{left} item(s) were not played in the game.")
         else:
-            print("The game left no verdicts (closed early or crashed); the card plays here.")
+            print("\nThe game closed without a single verdict (closed early or crashed).")
+            print("In the game: Enter plays an item, Esc ends it and opens the verdict line, Q finishes.")
+        # The terminal walk cannot do what an in-game item may ask (Esc, the
+        # verdict line), so it is never a silent fallback.
+        if not yes("Play them here in the terminal instead?", default=False):
+            return
     walk(items, game, title, build, folder)
 
 
@@ -423,8 +437,11 @@ def walk(items: list[Item], game: list[str], title: str, build: str, folder: Pat
                 print("  starting the game...")
                 launch(game, it, card, folder, n)
             while True:
-                a = input(f"{seen}\n  Enter = pass. f = fail, s = skip{retry}, or type a note to pass with it: ")
+                a = input(f"{seen}\n  Enter = pass. f = fail, s = skip{retry}; a letter, a space and a note "
+                          "keeps the note: ")
                 result, note = answer(a, retry=not it.no_game)
+                if result == "note":
+                    result = pass_or_fail(note)
                 if result:
                     break
             if result != "retry":

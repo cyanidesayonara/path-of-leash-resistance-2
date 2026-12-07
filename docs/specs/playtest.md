@@ -18,11 +18,15 @@ release, not translated.
    the try: the session pauses and the verdict line opens over it.
    A `(no game)` item opens the verdict line straight from the hub.
 4. **The verdict line.** One text line with the same grammar as `play.py`'s
-   terminal walk (`answer` in both): Enter alone passes; `f`, `s` or `r`
-   alone or before a note fail, skip or retry; any other text is a note on a
-   pass. A fail with no note asks once for what felt wrong (Enter again
-   leaves it empty). A pad answers with A pass, X fail, Y skip, B retry, no
-   note; at the note question any button keeps the fail. Retry starts the
+   terminal walk (`answer` in both): Enter alone passes; `p`, `f`, `s` or
+   `r` alone or before a note pass, fail, skip or retry. Any other text is a
+   note alone, and it never passes by itself: the line asks pass or fail,
+   with no default (Enter asks again; `p` or `f`, or the pad's A or X,
+   answers). A note may say what went wrong, and a playtest once recorded
+   three of those as passes. A fail with no note asks once for what felt
+   wrong (Enter again leaves it empty). A pad answers with A pass, X fail,
+   Y skip, B retry, no note; at the note question any button keeps the
+   fail. Retry starts the
    item again from scratch. The line keeps the keyboard however it is left
    (Esc, a click elsewhere): typed text never goes nowhere.
 5. An item whose session cannot start (a bad layout or replay) is skipped
@@ -32,7 +36,10 @@ release, not translated.
    with the cursor on the next unplayed item. When every item has a result,
    Enter on the hub finishes.
 7. The game quits; `play.py` reads `verdicts.json`. Items left unplayed (the
-   window closed, a crash) are offered in the terminal walk; then the
+   window closed, a crash) are offered in the terminal walk, and only on a
+   yes (Enter is no): an item may ask for what the terminal walk cannot do,
+   such as Esc or the verdict line, so it is never a silent fallback. A
+   game that closes without a verdict says how the game is played. Then the
    summary, `results.json` and the post (Enter posts).
 
 Free play has no verdict: Esc returns to the hub.
@@ -77,14 +84,17 @@ item, in order.
 - `tests/scenario/test_playtest_runner.gd`: a whole card played on Enter
   alone with stand-in sessions; retry starts a new session; a `(no game)`
   item starts none; a fail asks for a note once; the pad keeps a typed
-  fail; a session that cannot start skips its item.
+  fail; a note alone waits for pass or fail; a session that cannot start
+  skips its item.
 - `tools/playtest_keys.gd` (in `run_tests.sh`): a card played by real key
   events, headless, including a second Esc on the verdict line and an item
   whose layout is missing.
 - `tests/tools/test_play_in_game.py`: `play.py` writes the card and folds
-  the verdicts back into its items; unplayed items go to the terminal; an
-  old build falls back to the terminal; the probe cannot overwrite the last
-  replay.
+  the verdicts back into its items; unplayed items go to the terminal only
+  on a yes, and a game with no verdicts never falls back by itself; an old
+  build falls back to the terminal; the probe cannot overwrite the last
+  replay. `tests/tools/test_play.py`: a note alone asks pass or fail, and
+  Enter is not an answer.
 
 ## Cost
 

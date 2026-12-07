@@ -118,6 +118,29 @@ func test_a_bare_fail_asks_for_a_note_once() -> void:
 	runner.free()
 
 
+## Found in playtest: notes saying what went wrong were recorded as passes.
+func test_a_note_alone_waits_for_pass_or_fail() -> void:
+	var runner := _runner(_card())
+	runner.start_item(0)
+	runner.end_try()
+	runner.submit("esc did nothing")
+	check_eq(runner.card.items[0].result, "", "a note alone records nothing")
+	runner.submit("")
+	check_eq(runner.card.items[0].result, "", "Enter does not pass it")
+	runner.submit_pad("skip")
+	check_eq(runner.card.items[0].result, "", "nor does the pad's Y")
+	runner.submit("f")
+	check_eq(runner.card.items[0].result, "fail", "f fails it")
+	check_eq(runner.card.items[0].note, "esc did nothing", "with the note")
+	check_eq(runner.pending_note, "", "the question is over")
+	runner.start_item(1)
+	runner.submit("tight and quick")
+	runner.submit_pad("pass")
+	check_eq(runner.card.items[1].result, "pass", "the pad's A passes it")
+	check_eq(runner.card.items[1].note, "tight and quick", "with the note")
+	runner.free()
+
+
 func test_no_retry_without_a_game_and_pad_answers() -> void:
 	var runner := _runner(_card())
 	runner.start_item(1)

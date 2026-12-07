@@ -30,9 +30,10 @@ const HUB_DONE := "Every item has a result.  Enter or A: finish.  Up, Down: play
 const PLAY_HELP := "Esc or Start: done with this item."
 const FREE_HELP := "Free play.  Esc or Start: back to the list."
 const VERDICT_HELP := (
-	"Enter: pass.  f, s, r: fail, skip, retry; a note may follow.\n"
-	+ "Other text: a note on a pass.  Pad: A pass, X fail, Y skip, B retry."
+	"Enter: pass.  p, f, s, r: pass, fail, skip, retry; a note may follow.\n"
+	+ "A note alone asks pass or fail.  Pad: A pass, X fail, Y skip, B retry."
 )
+const WHICH_HELP := "p: pass.  f: fail.  Pad: A pass, X fail."
 const NOTE_HELP := "What felt wrong?  Enter keeps it (empty is fine)."
 const PAD_RESULTS: Dictionary[JoyButton, String] = {
 	JOY_BUTTON_A: "pass", JOY_BUTTON_X: "fail", JOY_BUTTON_Y: "skip", JOY_BUTTON_B: "retry"
@@ -121,6 +122,14 @@ func show_verdict(item: PlaytestCard.Item, asking_note := false) -> void:
 	line.text = ""
 	if line.is_inside_tree():
 		_focus_line.call_deferred()
+
+
+## Pass or fail for `note`, typed on its own: no default, Enter asks again.
+func show_which(item: PlaytestCard.Item, note: String) -> void:
+	show_verdict(item)
+	_question.text = "%s\nYour note: %s\nPass or fail?" % [item.do_text, note]
+	_verdict_help.text = WHICH_HELP
+	line.placeholder_text = "p or f"
 
 
 ## Focus and editing both: a focused LineEdit that is not editing ignores

@@ -275,6 +275,14 @@ def check_workflows(root: Path) -> list[str]:
             elif subprocess.run(["git", "-C", str(root), "check-ignore", "-q", action],
                                 capture_output=True).returncode == 0:
                 problems.append(f"{where}: {action} is git-ignored, so CI never gets it")
+    # PR 7 was retargeted onto main, which is an `edited` event, and merged
+    # without the suite ever running on it.
+    ci = root / ".github" / "workflows" / "ci.yml"
+    if ci.exists():
+        m = re.search(r"^  pull_request:\n(?:    .*\n)*?    types: \[([^\]]*)\]", ci.read_text(encoding="utf-8"), re.M)
+        if m and "edited" not in [t.strip() for t in m.group(1).split(",")]:
+            problems.append(".github/workflows/ci.yml: pull_request types lack `edited`, "
+                            "so a pull request retargeted onto main never runs the suite")
     return problems
 
 

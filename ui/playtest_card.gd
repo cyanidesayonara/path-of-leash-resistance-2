@@ -100,11 +100,14 @@ static func parse_options(list: Array, problems: Array[String] = []) -> Dictiona
 	return out
 
 
-## [result, note] from one line after a try. Enter passes; f, s, r alone or
-## before a note fail, skip or retry; any other text is a note on a pass.
-## ["", ""] when retry is not on offer.
+## [result, note] from one line after a try. Enter passes; p, f, s, r alone
+## or before a note pass, fail, skip or retry. Any other text is a note
+## without a result, ["note", text]: a note may say what went wrong, so it
+## never passes by itself. ["", ""] when retry is not on offer.
 static func answer(text: String, retry := true) -> Array[String]:
 	var line := text.strip_edges()
+	if line == "":
+		return ["pass", ""]
 	var head := line.get_slice(" ", 0)
 	var key := head.to_lower()
 	if head.length() == 1 and LETTERS.has(key):
@@ -112,7 +115,18 @@ static func answer(text: String, retry := true) -> Array[String]:
 		if result == "retry" and not retry:
 			return ["", ""]
 		return [result, line.substr(1).strip_edges()]
-	return ["pass", line]
+	return ["note", line]
+
+
+## "pass" or "fail" for a note typed on its own: p or f, "" for anything
+## else (Enter included, so a reflex never passes it).
+static func pass_or_fail(text: String) -> String:
+	var key := text.strip_edges().to_lower()
+	if key.begins_with("p"):
+		return "pass"
+	if key.begins_with("f"):
+		return "fail"
+	return ""
 
 
 ## Index of the first item without a result, or -1.

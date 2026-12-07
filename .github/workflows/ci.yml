@@ -19,7 +19,10 @@ on:
     tags: ["v*"]
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
+    # edited: a pull request retargeted onto main runs the suite (PR 7 was
+    # opened against another branch, retargeted, and merged untested). An
+    # edit to the title or description runs nothing (the `if` on attribution and scope).
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   schedule:
     - cron: "41 3 * * 1"
   workflow_dispatch:
@@ -28,14 +31,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && github.head_ref || github.run_id }}
+  # A title or description edit gets a group of its own, so it never cancels a real run.
+  group: ci-${{ github.event_name == 'pull_request' && (github.event.action != 'edited' || github.event.changes.base) && github.head_ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Commits carry Santtu Nykänen's name only (AGENTS.md). A local hook does
   # not travel with a clone, so the whole history is checked here.
   attribution:
-    if: ${{ github.event_name != 'schedule' && !github.event.pull_request.draft }}
+    if: ${{ github.event_name != 'schedule' && !github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -53,7 +57,7 @@ jobs:
 
   # Does this change touch the game, or only docs?
   scope:
-    if: ${{ !github.event.pull_request.draft }}
+    if: ${{ !github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:

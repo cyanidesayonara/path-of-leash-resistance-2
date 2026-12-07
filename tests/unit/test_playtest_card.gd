@@ -70,13 +70,22 @@ func test_answers_match_play_py() -> void:
 		["f rope went through the bench", "fail", "rope went through the bench"],
 		["s no pad here", "skip", "no pad here"],
 		["r", "retry", ""],
-		["felt great", "pass", "felt great"],
-		["fine, a bit floaty", "pass", "fine, a bit floaty"],
+		["p felt great", "pass", "felt great"],
+		["felt great", "note", "felt great"],
+		["esc did nothing", "note", "esc did nothing"],
 	]
 	for c: Array in cases:
 		var text: String = c[0]
 		check_eq(PlaytestCard.answer(text), [c[1], c[2]] as Array[String], "answer(%s)" % text)
 	check_eq(PlaytestCard.answer("r", false), ["", ""] as Array[String], "no retry on offer")
+
+
+## A note alone never passes by itself: only p or f answers it.
+func test_pass_or_fail_for_a_note() -> void:
+	check_eq(PlaytestCard.pass_or_fail("p"), "pass", "p")
+	check_eq(PlaytestCard.pass_or_fail(" F "), "fail", "f")
+	check_eq(PlaytestCard.pass_or_fail(""), "", "Enter is not an answer")
+	check_eq(PlaytestCard.pass_or_fail("ok"), "", "nor is other text")
 
 
 func test_cursor_follows_the_next_unplayed_item() -> void:
