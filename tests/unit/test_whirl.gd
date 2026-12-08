@@ -150,7 +150,9 @@ func test_a_coil_pulled_taut_without_the_dog_straining_never_arms() -> void:
 func test_a_light_wrap_or_a_soft_pull_never_arms() -> void:
 	var pole := _pole("lamp", Vector3.ZERO, 0.08)
 	var obs := RopeObstacles.from_solids([pole])
-	for case: Vector2 in [Vector2(0.8, TugSim.TENSION_CAP), Vector2(2.0, 15.0)]:
+	var light := WhirlSim.ARM_TURNS - 0.15
+	var soft := WhirlSim.ARM_TENSION - 1.0
+	for case: Vector2 in [Vector2(light, TugSim.TENSION_CAP), Vector2(2.0, soft)]:
 		var whirl := WhirlSim.new()
 		var human := HumanSim.new()
 		var rope := RopeSim.new()
@@ -186,7 +188,56 @@ func test_the_dog_strains_only_pulling_away_from_her_rope() -> void:
 	check(not WhirlSim.dog_strains(dog, InputFrame.make(Vector2(-0.4, 0.0)), rope), "a dawdle: no")
 	check(not WhirlSim.dog_strains(dog, InputFrame.make(Vector2.ZERO), rope), "standing: no")
 	dog.planted = true
-	check(WhirlSim.dog_strains(dog, InputFrame.make(Vector2.ZERO), rope), "planted: strains")
+	check(
+		not WhirlSim.dog_strains(dog, InputFrame.make(Vector2(-1.0, 0.0)), rope),
+		"planted: she holds, the human pulls"
+	)
+
+
+## On a wound post the rope leaves the collar towards the post, not towards
+## the human: straining is away from that first stretch.
+func test_the_dog_strains_against_where_the_rope_leaves_her() -> void:
+	var dog := DogSim.new()
+	dog.position = Vector3.ZERO
+	var rope := RopeSim.new()
+	rope.reset(dog.collar(), Vector3(4.0, 0.9, 0.0))
+	var collar := dog.collar()
+	for k in range(1, 4):
+		rope.points[k] = collar + Vector3(0.0, 0.0, -0.2 * k)
+	check(
+		WhirlSim.dog_strains(dog, InputFrame.make(Vector2(0.0, 1.0)), rope),
+		"rope leaves north, she moves south: strains"
+	)
+	check(
+		not WhirlSim.dog_strains(dog, InputFrame.make(Vector2(-1.0, 0.0)), rope),
+		"away from the human but across her rope: no"
+	)
+
+
+func test_a_pull_that_eases_off_a_little_keeps_arming() -> void:
+	var pole := _pole("lamp", Vector3.ZERO, 0.08)
+	var obs := RopeObstacles.from_solids([pole])
+	var whirl := WhirlSim.new()
+	var human := HumanSim.new()
+	var rope := RopeSim.new()
+	var tug := TugSim.new()
+	human.start(Vector3(-0.8, 0.0, 0.0), [] as Array[Vector3])
+	rope.reset(Vector3(3.0, 0.35, 0.0), human.hand())
+	rope.nearest_pole = 0
+	rope.nearest_pole_coil = TAU * 1.5
+	var between := (WhirlSim.ARM_TENSION + WhirlSim.ARM_TENSION_HOLD) * 0.5
+	tug.tension = between
+	for _t in roundi(1.0 * SimClock.HZ):
+		whirl.step(human, rope, tug, true, obs, [] as Array[Solid], SimClock.DT)
+	check_eq(whirl.state, WhirlSim.State.IDLE, "a pull that never got hard does not start arming")
+	tug.tension = WhirlSim.ARM_TENSION
+	whirl.step(human, rope, tug, true, obs, [] as Array[Solid], SimClock.DT)
+	tug.tension = between
+	for _t in roundi(WhirlSim.ARM_TIME * SimClock.HZ):
+		whirl.step(human, rope, tug, true, obs, [] as Array[Solid], SimClock.DT)
+	check_eq(
+		whirl.state, WhirlSim.State.WHIRLING, "a hard pull easing to %.1f still arms" % between
+	)
 
 
 func test_whirl_state_covers_every_field() -> void:

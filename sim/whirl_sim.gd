@@ -6,10 +6,11 @@ extends RefCounted
 enum State { IDLE, WHIRLING, FLUNG, COOLDOWN }
 
 # Arming is deliberate (playtest of PR 12: a loop past a post whirled by
-# accident): a full wrap, a hard pull and the dog herself straining, held.
+# accident): a wrap, a hard pull and the dog herself straining, held.
 const ARM_TIME := 0.6  # s
-const ARM_TURNS := 1.0  # turns
-const ARM_TENSION := 18.0  # m/s^2, of TugSim.TENSION_CAP 23.5
+const ARM_TURNS := 0.75  # measured turns; about a lap and a quarter run round the post
+const ARM_TENSION := 18.0  # m/s^2 to start arming, of TugSim.TENSION_CAP 23.5
+const ARM_TENSION_HOLD := 15.0  # m/s^2 to keep arming once started
 const STRAIN_INPUT := 0.6  # move magnitude that counts as pulling
 const STRAIN_DOT := 0.5  # cos of the largest angle between move and away-from-rope
 const STRAIN_REACH := 0.3  # m from the collar to the rope point that gives the pull direction
@@ -64,12 +65,13 @@ func reset() -> void:
 	fling_vel = Vector3.ZERO
 
 
-## True while the dog pulls against the leash herself: planted, or moving
-## away from where the rope leaves her collar. A human walking off with a
-## coiled leash is not a whirl.
+## True while the dog pulls against the leash herself: moving away from
+## where the rope leaves her collar. A human walking off with a coiled
+## leash is not a whirl, and neither is a planted dog: she holds, the
+## human pulls.
 static func dog_strains(dog: DogSim, intent: InputFrame, rope: RopeSim) -> bool:
 	if dog.planted:
-		return true
+		return false
 	if intent.move.length() < STRAIN_INPUT or rope.points.size() < 2:
 		return false
 	var collar := rope.points[0]
@@ -134,11 +136,11 @@ func _step_idle(
 		and rope.nearest_pole < obs.size()
 		and obs.is_pole(rope.nearest_pole)
 		and turns >= ARM_TURNS
-		and tug.tension >= ARM_TENSION
+		and tug.tension >= (ARM_TENSION if arm_timer <= 0.0 else ARM_TENSION_HOLD)
 		and strain
 	)
 	if not ready:
-		arm_timer = maxf(0.0, arm_timer - dt * 2.0)
+		arm_timer = maxf(0.0, arm_timer - dt)
 		return
 	arm_timer += dt
 	if arm_timer < ARM_TIME:

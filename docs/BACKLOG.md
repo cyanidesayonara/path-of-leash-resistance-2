@@ -125,8 +125,8 @@ looks like; "Feel" lines are for Santtu.
     tension/telegraph feedback in `RopeView` and `CapsuleView`, drive
     `tug_and_yank`.
 17. **Whirl and fling.** Done (m2/whirl-and-fling), spec
-    `docs/specs/whirl.md`. `WhirlSim` per pair: arms on a full turn, a hard
-    pull and the dog straining, held `0.6 s` (tuned after the PR 12
+    `docs/specs/whirl.md`. `WhirlSim` per pair: arms on a wrap, a hard pull
+    and the dog straining, held `0.6 s` (tuned after the PR 12
     playtest found it too easy by accident), orbits in the unwinding
     direction up to `12 rad/s` with `rope.whirl = true`, launches
     tangentially at `2.5-7.0 m/s` with `rope.free_slip = 1.2 s`, slides to

@@ -7,15 +7,19 @@ PoLR 1 (`main.gd` arming, `human.gd` whirl/fling), ported via
 
 ## What it must do
 
-1. **Arming.** When the leash is wound a full turn round a pole
-   (`nearest_pole >= 0`, `ARM_TURNS`), pulled hard (`tension >=
-   ARM_TENSION`) and the dog herself strains against it, all held for
-   `ARM_TIME` (`0.6 s`), the human begins whirling round that pole. The
-   dog strains when she is planted, or moving (`|move| >= STRAIN_INPUT`)
-   within 60 degrees of straight away from where the rope leaves her
-   collar (`WhirlSim.dog_strains`). A dog that loops a post in passing
-   while her human walks on is pulled taut by the human, not by her, and
-   never whirls (PR 12 playtest: "way too easy to do even accidentally").
+1. **Arming.** When the leash is wound round a pole (`nearest_pole >= 0`,
+   `ARM_TURNS` measured, about a lap and a quarter run round it), pulled
+   hard (`tension >= ARM_TENSION` to start, `ARM_TENSION_HOLD` to keep
+   going) and the dog herself strains against it, for `ARM_TIME`
+   (`0.6 s`; a gap counts back down at the same rate), the human begins
+   whirling round that pole. The dog strains when she moves
+   (`|move| >= STRAIN_INPUT`) within 60 degrees of straight away from
+   where the rope leaves her collar (`WhirlSim.dog_strains`). A planted
+   dog holds and does not strain: the human pulls. A dog that loops a
+   post in passing while her human walks on is pulled taut by the human,
+   not by her, and never whirls (PR 12 playtest: "way too easy to do even
+   accidentally"). From the lap's end a whirl arms in about 0.75-1.75 s:
+   the pull takes up the slack, then `ARM_TIME`.
 2. **Orbiting (`WHIRLING`).** The human orbits the pole on the ground plane
    at `max(pole.radius + HumanSim.RADIUS + 0.15, 0.56 m)`, accelerating up
    to `12 rad/s` in the unwinding direction, with `rope.whirl = true` so
@@ -23,7 +27,7 @@ PoLR 1 (`main.gd` arming, `human.gd` whirl/fling), ported via
 3. **Flinging (`FLUNG`).** After spinning through the turn budget
    (`0.6` to `2.5` turns, scaled by the initial wrap) or hitting the `3.5 s`
    timeout, the human launches tangentially at `2.5` to `7.0 m/s` (a
-   stumble of about two metres, not a launch), sets
+   stumble of about two meters, not a launch), sets
    `rope.free_slip = 1.2 s` so the remaining leash slides free, and glides
    to a damped stop (colliding cleanly with solids).
 4. **Cooldown (`COOLDOWN`).** After the fling ends, `0.9 s` elapses before
@@ -37,8 +41,9 @@ PoLR 1 (`main.gd` arming, `human.gd` whirl/fling), ported via
 | Constant | Value | Units / meaning |
 |---|---|---|
 | `ARM_TIME` | `0.6` | s, sustained coil + tension + strain needed to start whirling |
-| `ARM_TURNS` | `1.0` | turns, minimum wrap round `nearest_pole` |
-| `ARM_TENSION` | `18.0` | m/s^2, minimum tug tension to arm (cap `23.5`) |
+| `ARM_TURNS` | `0.75` | measured turns round `nearest_pole` (a lap and a quarter run reads about 0.7-1.1) |
+| `ARM_TENSION` | `18.0` | m/s^2, tug tension to start arming (cap `23.5`) |
+| `ARM_TENSION_HOLD` | `15.0` | m/s^2, tug tension to keep arming once started |
 | `STRAIN_INPUT` | `0.6` | move magnitude that counts as the dog pulling |
 | `STRAIN_DOT` | `0.5` | cos of the widest angle between her move and straight away from her rope |
 | `STRAIN_REACH` | `0.3` | m from the collar to the rope point that gives the pull direction |
@@ -87,9 +92,16 @@ PoLR 1 (`main.gd` arming, `human.gd` whirl/fling), ported via
   tangentially at `[FLING_MIN, FLING_MAX]`, sets `rope.free_slip > 0`, and
   slides the human cleanly to a stop before entering `COOLDOWN`.
 - **Not by accident:** a coil at the cap without the dog straining never
-  arms; neither does a light wrap or a soft pull; a strain shorter than
-  `ARM_TIME` does not; and looping `lamp_s1` 0.75 to 1.5 times while the
-  human walks on, then standing or trotting after them, never whirls.
+  arms; neither does a planted dog, a light wrap or a soft pull; a strain
+  shorter than `ARM_TIME` does not; and looping `lamp_s1` 0.75 to 2.5
+  times while the human walks on, then standing or trotting after them,
+  never whirls. The 2.5-lap trot would arm without the strain gate, and
+  the test says so.
+- **On purpose:** a lap and a half round `lamp_s1` with the human
+  standing, then pulling straight out from the post or away east, arms
+  within `ARM_TIME + 0.5 s` of the lap's end; a pull that eases from
+  `ARM_TENSION` to above `ARM_TENSION_HOLD` keeps arming; straining is
+  judged against where the rope leaves the collar, not the human.
 - **Timeout guard:** a whirl with `WHIRL_TIMEOUT` always terminates in
   `FLUNG` and never loops forever.
 - **Determinism:** every `WhirlSim` field is in `write_state()` and a full
