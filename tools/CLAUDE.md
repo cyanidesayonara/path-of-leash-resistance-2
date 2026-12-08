@@ -28,6 +28,9 @@
   a report, summary.json and per-tick CSVs in out/leash/
   (docs/specs/leash.md, Measuring it). The promises are asserted in
   `tests/scenario/test_leash_matrix.gd`.
+- `replay_to_test.py` + `replay_case.gd`: a failed playtest item's replay
+  kept as a case in `tests/replays/` (README.md there); the case runner is
+  `tests/lib/replay_case.gd`, the test `tests/scenario/test_replays.gd`.
 - `godot.sh` finds the Godot binary; call Godot through it.
 - Python here is stdlib plus gdtoolkit and Pillow. Tools may read any layer;
   game code never loads `res://tools/`.

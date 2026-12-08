@@ -9,7 +9,8 @@ designed around the moves listed here; a move not listed is not promised.
 ## The promises
 
 Each is a check in `tests/scenario/test_leash_matrix.gd`, over every
-scripted scenario (Measuring it, below).
+scripted scenario (Measuring it, below), with its limit in `LeashProbe`. A
+playtest replay kept as a test (`tests/replays/`) can hold the same limits.
 
 1. **The leash never ties up the human holding it.** The hand follows the
    leash round the body (`HumanSim.follow_leash`): held out 0.45 m from the
