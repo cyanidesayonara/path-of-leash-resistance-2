@@ -1,0 +1,98 @@
+{
+  "replay": "drape-on-the-other-human.plr2",
+  "sha256": "709b3f4d0838d8d349e0da0befc878e986d40115057a5080a81f19605d7aad2c",
+  "moment": "Two pairs: one dog runs round the other human a couple of times; the leash drapes on them and slides off.",
+  "source": {
+    "pr": "15",
+    "build": "4245e74",
+    "item": 5,
+    "text": "Do: `--players=2`, run one dog round the other human a couple of times. Expect: the leash drapes on them and slides off as you leave.",
+    "result": "pass",
+    "note": ""
+  },
+  "recorded": {
+    "seed": 1,
+    "players": 2,
+    "layout": "test_street",
+    "version": "0.0.1",
+    "ticks": 3743
+  },
+  "expect": [
+    "other_wrap_time > 2",
+    "whirls == 0",
+    "flings == 0"
+  ],
+  "pin": {
+    "platform": "Windows",
+    "hashes": {
+      "600": "8e4876ffa3cb17a4604c05caa13b755caf401d24fc280829f8f28a813e67ceaf",
+      "1200": "3eefa9f8d24fe445eeee085ddadbcacd0925ca14b5cfec74bf3472fba3d4f545",
+      "1800": "dfd1ec0d039867a0ca0fc35f16f9a54078c82bde0239e7b99052fc35d62e8929",
+      "2400": "ba9cb5a71de1533a8f4da10bdbd3fe53b37031c4c348a944a0412a0b702dfbaf",
+      "3000": "a6bd525d3f7f044bb27ae2c84da71189496fda89a20d7b29fad62fadda582c4e",
+      "3600": "9a47a7228b1d76c4c4a132bd08638ef4aef4a88c25cb82e071033a8ea013ebc8",
+      "3743": "a830f071758ce2dea0b58117d73f7c039d1143b2f0420d08c890d58e18ce05c2"
+    },
+    "numbers": [
+      {
+        "coil_max": 0.2,
+        "contact_share": 0.0,
+        "dog_dragged": 15.89,
+        "dog_held": 10.1,
+        "dog_pulled_back": 0.0,
+        "dog_yanked": 0.0,
+        "fling_speed_max": 0.0,
+        "flings": 0,
+        "hard_share": 0.16,
+        "human_dragged": 3.55,
+        "other_wrap_max": 0.9,
+        "other_wrap_time": 5.5,
+        "own_wrap_max": 0.64,
+        "own_wrap_time": 0.11,
+        "reach_lost_max": 1.99,
+        "reach_lost_time": 0.34,
+        "seconds": 31.19,
+        "stretch_max": 1.16,
+        "tension_max": 23.5,
+        "tension_mean": 3.94,
+        "untangle_worst": 0.0,
+        "whirls": 0,
+        "yanks": 0
+      },
+      {
+        "coil_max": 0.0,
+        "contact_share": 0.0,
+        "dog_dragged": 32.36,
+        "dog_held": 0.0,
+        "dog_pulled_back": 0.0,
+        "dog_yanked": 0.0,
+        "fling_speed_max": 0.0,
+        "flings": 0,
+        "hard_share": 0.03,
+        "human_dragged": 0.08,
+        "other_wrap_max": 0.72,
+        "other_wrap_time": 7.48,
+        "own_wrap_max": 0.04,
+        "own_wrap_time": 0.0,
+        "reach_lost_max": 0.03,
+        "reach_lost_time": 0.07,
+        "seconds": 31.19,
+        "stretch_max": 1.17,
+        "tension_max": 23.5,
+        "tension_mean": 7.72,
+        "untangle_worst": 0.0,
+        "whirls": 0,
+        "yanks": 0
+      }
+    ]
+  },
+  "blessings": [
+    {
+      "date": "2026-12-08",
+      "commit": "2b29d5d+",
+      "platform": "Windows",
+      "reason": "added: Two pairs: one dog runs round the other human a couple of times; the leash drapes on them and slides off.",
+      "final": "a830f071758ce2dea0b58117d73f7c039d1143b2f0420d08c890d58e18ce05c2"
+    }
+  ]
+}

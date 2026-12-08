@@ -181,7 +181,12 @@ double as trailer and devlog material.
 10-20 recorded replays of the best emergent moments (a perfect fling, a
 triple wrap, a chain reaction) are kept as regression tests: the replay must
 still play out the same way, or the change explains why it should not.
-Refactors and tuning cannot quietly kill the feel.
+Refactors and tuning cannot quietly kill the feel. `python tools/golden.py
+add <pr> <item> --name ... --moment ...` keeps one in `tests/goldens/`;
+a change that moves one fails `tests/scenario/test_goldens.gd` until
+`python tools/golden.py bless <name> --reason ...` pins it again, and the
+reason stays in the golden for the pull request to show (README.md
+there).
 
 ## Adversarial review
 

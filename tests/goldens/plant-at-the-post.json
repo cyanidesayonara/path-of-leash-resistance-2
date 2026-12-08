@@ -1,0 +1,79 @@
+{
+  "replay": "plant-at-the-post.plr2",
+  "sha256": "1db0d88095f67f8b9125c3a1210931d649843ffea6c8186aaf34ebf5e3c45fa2",
+  "moment": "Wrapped once round a lamppost, the dog plants while the human walks on: the human stops at the leash's end and the dog holds.",
+  "source": {
+    "pr": "15",
+    "build": "4245e74",
+    "item": 4,
+    "text": "Do: wrap a lamppost once and hold Plant while your human walks on. Expect: they stop at the leash's end and you do not move.",
+    "result": "pass",
+    "note": ""
+  },
+  "recorded": {
+    "seed": 1,
+    "players": 1,
+    "layout": "test_street",
+    "version": "0.0.1",
+    "ticks": 2135
+  },
+  "expect": [
+    "whirls/0 == 0",
+    "flings/0 == 0",
+    "yanks/0 == 1",
+    "own_wrap_max/0 <= 0.2",
+    "dog_held/0 <= 0.3"
+  ],
+  "pin": {
+    "platform": "Windows",
+    "hashes": {
+      "600": "bee5086165ffa12a3fcdb62ec0f2c9e8b5411dbebb26caaa30b9a19d4e6ab26e",
+      "1200": "dcc2476e5b98a3e92de7943d7f30f9415007aae705630f9f41a2bd26e15851f7",
+      "1800": "b44a84281127d7b363a3de97106cfc3a7b6496883c4bcaf9f7b659df7dbc3f7b",
+      "2135": "af3ca0ad431899c749d52b70395646aa20396ef9304d522d12b83d145b6ba397"
+    },
+    "numbers": [
+      {
+        "coil_max": 1.18,
+        "contact_share": 0.64,
+        "dog_dragged": 5.65,
+        "dog_held": 0.11,
+        "dog_pulled_back": 0.0,
+        "dog_yanked": 0.0,
+        "fling_speed_max": 0.0,
+        "flings": 0,
+        "hard_share": 0.11,
+        "human_dragged": 1.5,
+        "other_wrap_max": 0.0,
+        "other_wrap_time": 0.0,
+        "own_wrap_max": 0.09,
+        "own_wrap_time": 0.0,
+        "reach_lost_max": 4.06,
+        "reach_lost_time": 6.14,
+        "seconds": 17.79,
+        "stretch_max": 1.15,
+        "tension_max": 23.5,
+        "tension_mean": 4.59,
+        "untangle_worst": 0.0,
+        "whirls": 0,
+        "yanks": 1
+      }
+    ]
+  },
+  "blessings": [
+    {
+      "date": "2026-12-08",
+      "commit": "2b29d5d+",
+      "platform": "Windows",
+      "reason": "added: Wrapped once round a lamppost, the dog plants while the human walks on: the human stops at the leash's end and the dog holds.",
+      "final": "af3ca0ad431899c749d52b70395646aa20396ef9304d522d12b83d145b6ba397"
+    },
+    {
+      "date": "2026-12-09",
+      "commit": "f8c4621+",
+      "platform": "Windows",
+      "reason": "hold the plant itself off Windows: the leash stays off the human's waist and the dog barely moves (review of PR 18, finding 5)",
+      "final": "af3ca0ad431899c749d52b70395646aa20396ef9304d522d12b83d145b6ba397"
+    }
+  ]
+}

@@ -31,6 +31,10 @@
 - `replay_to_test.py` + `replay_case.gd`: a failed playtest item's replay
   kept as a case in `tests/replays/` (README.md there); the case runner is
   `tests/lib/replay_case.gd`, the test `tests/scenario/test_replays.gd`.
+- `golden.py`: golden replays in `tests/goldens/` (README.md there): `add`
+  pins a moment, `bless --reason` pins it again after a change that should
+  move it. Played by `replay_case.gd --golden`; the golden is
+  `tests/lib/golden.gd`, the test `tests/scenario/test_goldens.gd`.
 - `doctor.py`: checks a machine against CI (pins in `requirements.txt`,
   which CI installs; Godot 4.7; Git Bash; gh) and with `--fix` installs
   the packages and Godot. Bump a package pin in `requirements.txt` only.

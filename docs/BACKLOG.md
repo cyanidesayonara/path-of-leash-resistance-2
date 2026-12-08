@@ -208,14 +208,31 @@ T6. **Soak runs.** Done (tests/soak, PR 12), spec `docs/specs/soak.md`.
     length cap, both pairs in view); short in every run, long weekly
     (ARCHITECTURE.md). Every finding of the first long soak is fixed with
     its test.
-T7. **Golden replays.** Recorded replays with stored hashes and key
-    numbers; a change that moves one fails until re-blessed with a reason
-    (PROCESS.md, Golden moments).
+T7. **Golden replays.** Done (tests/goldens), how-to in
+    `tests/goldens/README.md`. `python tools/golden.py add <pr> <item>
+    --name ... --moment ...` keeps a moment's replay with its pin (the state
+    hash every 600 ticks and at the end, every pair's leash numbers) and
+    expectations (by default each pair's whirls, flings and yanks);
+    `tests/scenario/test_goldens.gd` fails when a change moves the pin, until
+    `golden.py bless <name> --reason ...` pins it again and keeps the reason
+    in the golden. First four from PR 15's accepted playtest (4245e74). The
+    pin holds on the platform it was blessed on (Windows) only; see T8.
 T8. **Budgets and determinism.** The sim's step time asserted against each
     spec's budget (two ropes are about 0.77 ms against the rope spec's 0.5);
-    a weekly check that replay hashes match on Windows and Linux.
+    replay hashes the same on Windows and Linux, checked weekly. Found in T7:
+    they are not. PR 15's playtest replays leave each other at tick 3, in
+    the last bit of `HumanSim.hand_dir` (`follow_leash`: `Vector2.angle_to`
+    and `rotated`, the C library's trigonometry), and are centimeters and
+    whole leash numbers apart within seconds (`dog_pulled_back` 0.34 against
+    0.05 m over 52 s); whirls, flings and yanks matched. The sim has 42
+    such calls (`sin` 14, `cos` 13, `atan2` 6, `angle_to` 3, `exp` 3,
+    `angle` 2, `rotated` 1).
+    Replace them with sim functions built on + - * / and sqrt, which IEEE
+    makes the same everywhere, then hold the golden pins on every platform.
 T9. **Fast and full tiers.** A run under 30 s for every edit, the full suite
-    before a commit.
+    before a commit. The goldens (T7) belong in the full tier: four add
+    about 35 s on Windows, and 10-20 would add minutes inside the GDScript
+    suite's one `timeout 600` in `run_tests.sh`.
 
 19. Grey-box plaza; cosmetic rigid props.
 20. Look test: lightmaps vs SDFGI, Forward+ vs Mobile, rope outline,

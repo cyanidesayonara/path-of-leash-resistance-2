@@ -289,6 +289,19 @@ def check_workflows(root: Path) -> list[str]:
     return problems
 
 
+def check_goldens(root: Path) -> list[str]:
+    """Golden replays (tests/goldens/README.md): every blessing has a reason,
+    the pin is the one last blessed, and a changed pin, expectation or
+    replay has a new blessing, against HEAD (an edit not yet committed) and
+    the merge base with origin/main (one committed on this branch).
+    tools/pr_check.py holds the same against every pull request's base."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import golden  # noqa: E402
+
+    found = golden.audit_tree(root, golden.merge_base(root)) + golden.audit_tree(root, "HEAD")
+    return list(dict.fromkeys(found))
+
+
 CHECKS = {
     "format": check_format,
     "lint": check_lint,
@@ -299,6 +312,7 @@ CHECKS = {
     "map": check_map,
     "process": check_process,
     "workflows": check_workflows,
+    "goldens": check_goldens,
 }
 
 
