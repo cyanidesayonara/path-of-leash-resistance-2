@@ -11,6 +11,9 @@ enum Shape { POLE, BOX, BAR }
 
 ## The floor where no ground slab lies.
 const FLOOR := 0.0  # m
+# A body this tall above a point's floor is a person, with feet a leash slides under.
+const LEG_ROOM_FROM := 1.0  # m
+const FEET_GAP := 0.25  # m above a point's floor a person's body leaves free
 ## Segment push caps, owned by RopeSim (its tuning).
 const _CAP_K := RopeSim.PUSH_CAP_K
 const _CAP_ADD := RopeSim.PUSH_CAP_ADD
@@ -290,10 +293,15 @@ static func filter_bodies(
 	return own
 
 
-## Slip-only, non-contact push out of nearby upright character bodies.
+## Slip-only, non-contact push out of nearby upright character bodies. A
+## body taller than LEG_ROOM_FROM above a point's floor (a person, not the
+## dog) leaves the bottom FEET_GAP of it free: a leash on the pavement
+## slides under a person's shoes instead of ringing their feet (PR 13
+## playtest: slack after a fling cinched round the human's legs).
 static func push_bodies(
 	points: PackedVector3Array,
 	lifted: PackedByteArray,
+	floors: PackedFloat64Array,
 	bx: PackedFloat64Array,
 	btop: PackedFloat64Array,
 	bz: PackedFloat64Array,
@@ -311,6 +319,12 @@ static func push_bodies(
 		for i in range(first, n - 1):
 			var p := points[i]
 			if p.y >= top_y:
+				continue
+			if (
+				i < floors.size()
+				and top_y - floors[i] > LEG_ROOM_FROM
+				and p.y - floors[i] < FEET_GAP
+			):
 				continue
 			var dx := p.x - cx
 			if absf(dx) >= want:

@@ -6,6 +6,9 @@ extends TestCase
 const STREET := "res://data/layouts/test_street.json"
 const SIDEWALK_Y := 0.15
 const LAP_RADIUS := 1.0
+const HUG_REACH := 0.45  # m round the human's axis: body 0.28 plus the leash's clearance
+const HUG_MAX := 0.3  # turns of leash round the body that read as a tangle
+const CLEAR_OF_POST := 1.0  # m from the post's axis, a second after the cooldown
 
 
 func test_wrapping_a_lamppost_and_pulling_taut_whirls_and_flings_the_human() -> void:
@@ -102,10 +105,12 @@ func test_whirl_and_fling_replays_to_the_same_hash() -> void:
 ## loops a lamppost while her human walks on, then stands or trots after
 ## them, pulls the coil taut by the human's walk, not her own: no whirl.
 ## The long loop with a trot winds and pulls past every threshold but the
-## strain gate: the test shows that gate is what holds it.
+## strain gate: the test shows that gate is what holds it. (3.5 laps: since
+## a leash on the pavement slides under the human's shoes, 2.5 no longer
+## winds enough.)
 func test_looping_a_lamppost_in_passing_does_not_whirl() -> void:
-	for laps: float in [0.75, 1.0, 1.5, 2.5]:
-		for trot: float in [0.0, 1.0]:
+	for laps: float in [0.75, 1.5, 3.5]:
+		for trot: float in [0.0, 0.6, 1.0]:
 			var w := _world(1)
 			var lamp := _solid(w, "lamp_s1")
 			var c := Vector3(lamp.center.x, SIDEWALK_Y, lamp.center.z)
@@ -152,10 +157,13 @@ func test_looping_a_lamppost_in_passing_does_not_whirl() -> void:
 				ungated_most = maxf(ungated_most, ungated)
 				whirled = whirled or w.whirls[0].state != WhirlSim.State.IDLE
 			check(not whirled, "%.2f laps, trot %.1f: no whirl" % [laps, trot])
-			if laps > 2.0 and trot > 0.0:
+			if laps > 3.0 and trot > 0.0:
 				check(
 					ungated_most >= WhirlSim.ARM_TIME,
-					"2.5 laps and a trot would arm without the strain gate (%.2f s)" % ungated_most
+					(
+						"3.5 laps, trot %.1f, would arm without the strain gate (%.2f s)"
+						% [trot, ungated_most]
+					)
 				)
 
 
@@ -203,6 +211,99 @@ func test_a_wrap_and_a_pull_away_whirls_promptly() -> void:
 		check(
 			after <= WhirlSim.ARM_TIME + 0.5, "pull %s: armed %.2f s after the lap" % [pull, after]
 		)
+
+
+## Playtest of PR 13: "the human gets tangled on the leash while spinning
+## and ends up in a tangle". Wound either way round lamp_s1 and pulled out
+## or east: the leash never wraps the human's body in the whirl or the
+## fling, and a second after the cooldown the human is clear of the post,
+## the coil is off it and no second whirl has started.
+func test_a_whirl_ends_with_the_human_clear_of_the_post_and_the_leash() -> void:
+	for way: float in [1.0, -1.0]:
+		for pull: String in ["out", "east"]:
+			var case := "%s lap, pull %s" % ["ccw" if way > 0.0 else "cw", pull]
+			var w := _world(1)
+			var lamp := _solid(w, "lamp_s1")
+			var c := Vector3(lamp.center.x, SIDEWALK_Y, lamp.center.z)
+			var h := w.humans[0]
+			h.start(Vector3(c.x - 3.0, SIDEWALK_Y, c.z + 1.0), [] as Array[Vector3])
+			var dog := w.dogs[0]
+			dog.position = c + Vector3(0.0, 0.0, LAP_RADIUS)
+			w.ropes[0].reset(dog.collar(), h.hand())
+			var swept := 0.0
+			var last := atan2(dog.position.z - c.z, dog.position.x - c.x)
+			var lapping := true
+			var whirls := 0
+			var was := WhirlSim.State.IDLE
+			var hug_most := 0.0
+			var after := -1
+			for _t in roundi(12.0 * SimClock.HZ):
+				var to := dog.position - c
+				var flat := Vector2(to.x, to.z)
+				var move := flat.normalized() if pull == "out" else Vector2(1.0, 0.0)
+				lapping = lapping and absf(swept) < TAU * 1.5
+				if lapping:
+					move = (
+						(
+							Vector2(-to.z, to.x).normalized() * way
+							+ flat.normalized() * (LAP_RADIUS - flat.length()) * 2.0
+						)
+						. limit_length(1.0)
+					)
+				w.step([InputFrame.make(move)])
+				var now := atan2(dog.position.z - c.z, dog.position.x - c.x)
+				swept += wrapf(now - last, -PI, PI)
+				last = now
+				var st := w.whirls[0].state
+				if st == WhirlSim.State.WHIRLING and was != WhirlSim.State.WHIRLING:
+					whirls += 1
+				if st == WhirlSim.State.WHIRLING or st == WhirlSim.State.FLUNG:
+					hug_most = maxf(hug_most, absf(_hug(w.ropes[0], h)))
+				if whirls > 0 and st == WhirlSim.State.IDLE and was == WhirlSim.State.COOLDOWN:
+					after = 0
+				was = st
+				if after >= 0:
+					after += 1
+					if after >= roundi(1.0 * SimClock.HZ):
+						break
+			check(whirls >= 1, "%s: whirled" % case)
+			check(after >= 0, "%s: the whirl ended" % case)
+			check(whirls == 1, "%s: one whirl, not a second one off the same post" % case)
+			check(
+				hug_most < HUG_MAX,
+				"%s: the leash never wraps the human (%.2f turns)" % [case, hug_most]
+			)
+			var off := Vector2(h.position.x - c.x, h.position.z - c.z).length()
+			check(off >= CLEAR_OF_POST, "%s: the human is clear of the post (%.2f m)" % [case, off])
+			check(
+				absf(w.ropes[0].static_winding) < 0.5,
+				"%s: the coil is off the post (%.2f turns)" % [case, w.ropes[0].static_winding]
+			)
+			check(
+				absf(_hug(w.ropes[0], h)) < HUG_MAX,
+				"%s: and off the human (%.2f turns)" % [case, _hug(w.ropes[0], h)]
+			)
+
+
+## Turns the leash sweeps round the human's body axis, from the hand along
+## the points that stay within HUG_REACH of it and above the feet (on the
+## pavement it passes under the shoes, RopeObstacles.FEET_GAP). A leash
+## leaving the hand sweeps a little; a leash round the waist sweeps half a
+## turn or more.
+func _hug(rope: RopeSim, h: HumanSim) -> float:
+	var c := Vector2(h.position.x, h.position.z)
+	var sweep := 0.0
+	var k := RopeSim.N - 1
+	var prev := Vector2(rope.points[k].x, rope.points[k].z) - c
+	while k > 0:
+		k -= 1
+		var p := Vector2(rope.points[k].x, rope.points[k].z) - c
+		var feet := h.position.y + RopeSim.CLEARANCE + RopeObstacles.FEET_GAP
+		if p.length() > HUG_REACH or rope.points[k].y < feet:
+			break
+		sweep += prev.angle_to(p)
+		prev = p
+	return sweep / TAU
 
 
 ## Soak seed 42, one pair, tick 5124: flung while the dog stood against the

@@ -188,6 +188,11 @@ rope honest in 3D without inventing a second solver.
     (immediately adjacent to the dog's collar at her center) is exempt from
     her own body so the leash leaves the collar cleanly without jitter;
     points 2..N-2 clear her body (sideways or over her back).
+  - **Feet:** a body more than `LEG_ROOM_FROM` (1 m) above a rope point's
+    floor (a person, not the dog) leaves the bottom `FEET_GAP` (0.25 m) of
+    it free, so a leash on the pavement slides under the shoes instead of
+    ringing the feet (PR 13 playtest: slack after a fling cinched round the
+    human's legs).
   - **Slip-only, non-contact.** Like the ground, bodies never count in
     `contacts`, never trigger `nearest_pole`, and never grip or lock coils,
     so the leash slides smoothly around a waist or legs.
