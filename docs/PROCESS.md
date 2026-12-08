@@ -102,7 +102,10 @@ done, and playing it takes one command:
 4. **The result goes on the pull request** as a comment and a label:
    `playtested` when every item passed, `needs-work` when one failed. A
    failed item comes back with its replay: the fix starts with the missing
-   check (AGENTS.md), then the item is played again.
+   check (AGENTS.md), then the item is played again. When the failure is
+   something a number can say (a tangle, a breach), the check is the
+   replay itself: `python tools/replay_to_test.py <pr> <item>` keeps it in
+   `tests/replays/` with what it should reach (README.md there).
 5. **Merge after `playtested`.** A guide, not a lock: a change can merge
    unplayed when waiting would block other work, and the pull request says
    so; it then stays on the backlog until played. Open pull requests

@@ -1,0 +1,23 @@
+{
+  "replay": "pr15-8968644-item1.plr2",
+  "sha256": "1e8d0fbefbed497e81ba319fc134fc62221e90b1db27a2f5fcbc8a26f3bba08a",
+  "source": {
+    "pr": "15",
+    "build": "8968644",
+    "item": 1,
+    "text": "Do: run a lap and a half round a lamppost one way, then run straight away from it and keep pulling. Expect: the human whirls off the post with no leash round them.",
+    "result": "fail",
+    "note": "well its a bit better now but the owner still gets tangled in different unpredictable ways. it looks funny but its not really usable as a gameplay mechanic that's supposed to be predictable"
+  },
+  "recorded": {
+    "seed": 1,
+    "players": 1,
+    "layout": "test_street",
+    "version": "0.0.1",
+    "ticks": 13097
+  },
+  "expect": [
+    "own_wrap_time <= 0.1",
+    "untangle_worst <= 0.5"
+  ]
+}

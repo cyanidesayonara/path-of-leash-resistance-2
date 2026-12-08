@@ -4,15 +4,10 @@ extends TestCase
 ## never drags the dog back except in a yank, and the whirl stays a move the
 ## dog makes, not one made to her. tools/leash_lab.sh prints the same numbers.
 
-## Seconds a run may show the leash round its own human's body: one tick or
-## so while the hand catches up with a dog cutting behind.
-const OWN_WRAP_TIME := 0.1
-## Meters a run may pull the dog backwards against her input outside a yank.
-const PULL_BACK := 0.15
-## Turns round anyone else's body: under one, so it always slides off.
-const OTHER_WRAP := 1.0
-## Seconds after a fling until the human is clear of leash and coil.
-const UNTANGLE := 0.5
+const OWN_WRAP_TIME := LeashProbe.OWN_WRAP_TIME
+const PULL_BACK := LeashProbe.PULL_BACK
+const OTHER_WRAP := LeashProbe.OTHER_WRAP
+const UNTANGLE := LeashProbe.UNTANGLE
 
 var _runs: Dictionary[String, Dictionary] = {}
 

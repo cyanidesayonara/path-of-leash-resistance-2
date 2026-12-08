@@ -181,9 +181,18 @@ T3. **The playtest queue.** Done (tools/playtest-queue). `python
     comes back with what was played this sitting. 15-18 merged in PR 12
     before this landed, so its first sitting is PR 13 and whatever branches
     are waiting.
-T4. **A failed item becomes a test.** `tools/replay_to_test.py` turns a
-    failed item's or a flagged moment's replay into a regression test in
-    `tests/replays/` (the replay, its hash, and the state it should reach).
+T4. **A failed item becomes a test.** Done (tools/replay-to-test), how-to in
+    `tests/replays/README.md`. `python tools/replay_to_test.py <pr> <item>`
+    plays a failed item's replay into today's sim and prints every pair's
+    leash numbers; with `--expect "metric op number"` (or `--promises`) it
+    keeps the replay, its sha256 and what it should reach in
+    `tests/replays/`, and `tests/scenario/test_replays.gd` holds every case
+    with the soak's invariants each tick. A `.plr2` path works too, for T2b's
+    flagged moments. First cases: PR 15's two tangle items from 8968644,
+    which wound the leash round the human for 20 s and 66 s on that build
+    and 0 s now. A case tests the same input, not the same moment, once the
+    sim changes; a free-play replay is too loose for every leash promise
+    (README.md there).
 T5. **One setup command.** `tools/doctor` checks and installs the pinned
     Godot, gdtoolkit, gh and Pillow, so a local run is CI's run.
 T6. **Soak runs.** Done (tests/soak, PR 12), spec `docs/specs/soak.md`.

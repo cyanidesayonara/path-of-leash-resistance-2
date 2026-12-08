@@ -1,0 +1,23 @@
+{
+  "replay": "pr15-8968644-item2.plr2",
+  "sha256": "9919eacd30df6ff9d6cc8c4efed55244b2ca33ce83bfe3cb3c7c73778ba6151a",
+  "source": {
+    "pr": "15",
+    "build": "8968644",
+    "item": 2,
+    "text": "Do: run a lap and a half round a lamppost the other way, then run straight away from it and keep pulling. Expect: the human whirls off the post with no leash round them.",
+    "result": "fail",
+    "note": "human does still kinda get tangled, not as badly but in various unpredictable ways"
+  },
+  "recorded": {
+    "seed": 1,
+    "players": 1,
+    "layout": "test_street",
+    "version": "0.0.1",
+    "ticks": 11052
+  },
+  "expect": [
+    "own_wrap_time <= 0.1",
+    "untangle_worst <= 0.5"
+  ]
+}

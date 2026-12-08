@@ -113,6 +113,7 @@ Audits, capture, map generation, the test runner.
 - `tools/bench/rope_step_bench.gd`: (no doc comment)
 - `tools/leash_lab.gd`: The leash lab (docs/specs/leash.md, Measuring it): every LeashScenario, measured.
 - `tools/playtest_keys.gd`: Plays a feel card in the game with real key events, frame by frame, the way Santtu's keyboard does (docs/specs/playtest.md).
+- `tools/replay_case.gd`: Runs replay cases (tests/lib/replay_case.gd) and prints each as one line of JSON: its failures today, every pair's leash numbers, and where today's sim leaves the recording.
 - `tools/run_tests.gd`: Headless test runner: one Godot process runs every tests/**/test_*.gd (fixtures/ excluded).
 - `tools/soak.gd`: The long soak (docs/specs/soak.md, Sizes): every layout, a range of seeds, one and two pairs.
 
@@ -122,12 +123,14 @@ Unit, scenario and tool tests.
 
 - **LeashProbe** `tests/lib/leash_probe.gd`: Measures how a leash behaves, tick by tick, for one pair in any scripted world (docs/specs/leash.md, Measuring it): what the leash does to the dog against her will, what it winds on, what it costs her in reach, and how the whirl and the tug go.
 - **LeashScenario** `tests/lib/leash_scenario.gd`: Scripted leash play on the test street (docs/specs/leash.md, Measuring it): each scenario sets up one or two pairs and steers the dogs tick by tick from the world's state, the way a player would, while a LeashProbe per pair measures what the leash does.
+- **ReplayCase** `tests/lib/replay_case.gd`: A playtest replay kept as a regression test (backlog T4, tests/replays/README.md): the recorded input played into today's sim, the soak's invariants checked every tick, and every pair's leash numbers (LeashProbe) held to the case's expectations.
 - **Soak** `tests/lib/soak.gd`: One soak run (docs/specs/soak.md): seeded random play on a layout with the game's promises checked every tick.
 - **TestCase** `tests/lib/test_case.gd`: Base for every GDScript test.
 - `tests/scenario/test_camera_scenarios.gd`: The six camera scenario tests from docs/specs/camera.md (Automated tests): 1.
 - `tests/scenario/test_capsule_pair.gd`: The capsule pair on the test street: the dog goes where the actions say and stops at what the registry calls solid; the human walks the route.
 - `tests/scenario/test_leash_matrix.gd`: The leash's promises (docs/specs/leash.md), held across every scripted scenario in LeashScenario: the leash never ties up the human holding it, never drags the dog back except in a yank, and the whirl stays a move the dog makes, not one made to her.
 - `tests/scenario/test_playtest_runner.gd`: A feel card played in the game (docs/specs/playtest.md) with stand-in sessions: Enter alone plays a whole card, retry starts a new session, a (no game) item starts none, and a bare fail asks once for a note.
+- `tests/scenario/test_replays.gd`: Every replay case in tests/replays/ (README.md there): a playtest's failed moment played into today's sim, the soak's invariants held every tick and the case's expectations met.
 - `tests/scenario/test_rope_pair.gd`: The rope in the street (docs/specs/rope.md): each pair is joined, the stretch cap drags an idle dog after her human, a lap of a lamppost wraps it, the rope is in the state hash, and two ropes stay within budget.
 - `tests/scenario/test_soak.gd`: The short soak (docs/specs/soak.md, Sizes): seeded random play on the test street with every invariant checked every tick.
 - `tests/scenario/test_tug_and_yank.gd`: Tug of war, plant grip, and the eased yank in the street (docs/specs/tug.md).

@@ -19,6 +19,17 @@ const CLEAR_OF_POST := 1.0
 const TAUT := 2.0
 ## Reach lost below this (m) is the leash's own sag, not a wrap.
 const REACH_SLACK := 0.25
+## The leash's promises as limits on the summary (docs/specs/leash.md): the
+## matrix test and every replay case hold them.
+## s a run may show the leash round its own human: a tick or so while the
+## hand catches up with a dog cutting behind.
+const OWN_WRAP_TIME := 0.1
+## m a run may pull the dog backwards against her input outside a yank.
+const PULL_BACK := 0.15
+## Turns round anyone else's body: under one, so it always slides off.
+const OTHER_WRAP := 1.0
+## s after a fling until the human is clear of leash, coil and post.
+const UNTANGLE := 0.5
 const TRACE_HEAD := (
 	"tick,dog_x,dog_z,move_x,move_z,drag,held,back,human_x,human_z,human_drag,"
 	+ "tension,length,stretch,reach_lost,contacts,coil,own_wrap,other_wrap,whirl,tug"
@@ -253,6 +264,16 @@ func _other_wrap(world: SimWorld) -> float:
 			most, _round(rope, h.position, RopeSim.HUMAN_BODY_RADIUS, RopeObstacles.FEET_GAP)
 		)
 	return most
+
+
+## The promises as expectations a ReplayCase reads ("metric op limit").
+static func promises() -> Array[String]:
+	return [
+		"own_wrap_time <= %s" % OWN_WRAP_TIME,
+		"dog_pulled_back <= %s" % PULL_BACK,
+		"other_wrap_max < %s" % OTHER_WRAP,
+		"untangle_worst <= %s" % UNTANGLE,
+	]
 
 
 ## Turns the leash sweeps round its own human from the hand, above the feet
