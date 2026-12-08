@@ -149,7 +149,7 @@ Santtu only ever finds feel. In this order; T1-T3 first, so the playtest of
 T1. **Play from a pull request.** Done (tools/play-link). `python tools/play.py
     --install` registers `polr2://` for this Windows user, makes the desktop
     shortcut and offers a "Play this PR" bookmark; the bookmark on a pull
-    request page, Win+R `polr2://pr/<n>` or `polr2://` (the picker) start the
+    request page, Win+R `polr2://pr/<n>` or `polr2://` (the queue) start the
     playtest. The proof comment names the link. GitHub keeps only http and
     https links clickable in comments, hence the bookmark.
 T2. **The playtest inside the game.** Done (tools/playtest-in-game), spec
@@ -163,9 +163,14 @@ T2. **The playtest inside the game.** Done (tools/playtest-in-game), spec
     from the hub into a new session plants the dog for a moment.
 T2b. **Flag this moment.** A key in play keeps the last 20 s as a replay with
     a note, listed with the item's results. Needs a rolling replay buffer.
-T3. **The playtest queue.** One list of everything awaiting Santtu: open
-    pull requests (CI builds) and local branches ahead of main (from source).
-    Done when 15-18 are playable from one list in one sitting.
+T3. **The playtest queue.** Done (tools/playtest-queue). `python
+    tools/play.py` with no number (also the shortcut and a bare
+    `polr2://`) lists every open pull request (CI build) and every local
+    branch ahead of main with no pull request (from source, its feel card
+    from a commit message), next up first; Enter plays it and the list
+    comes back with what was played this sitting. 15-18 merged in PR 12
+    before this landed, so its first sitting is PR 13 and whatever branches
+    are waiting.
 T4. **A failed item becomes a test.** `tools/replay_to_test.py` turns a
     failed item's or a flagged moment's replay into a regression test in
     `tests/replays/` (the replay, its hash, and the state it should reach).

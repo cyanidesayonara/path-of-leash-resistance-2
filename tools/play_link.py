@@ -7,7 +7,7 @@ on the desktop and opens a page with a "Play this PR" bookmark to drag to the br
 bookmarks bar. Then:
 
     polr2://pr/7     playtest pull request 7 (CI build, sheets, feel card)
-    polr2://         pick from the open pull requests
+    polr2://         the playtest queue (play_queue.py)
 
 work from the bookmark on any pull request page, from Win+R, or from a
 browser's address bar. GitHub does not make `polr2://` clickable in comments
@@ -31,9 +31,9 @@ SCHEME = "polr2"
 KEY = rf"Software\Classes\{SCHEME}"
 URL = re.compile(rf"^{SCHEME}:(?://)?(?P<path>[^?#]*)(?:[?#].*)?$", re.I)
 PR_PATH = re.compile(r"^pr/(?P<n>[1-9]\d{0,5})$", re.I)
-PICKER_PATHS = {"", "open", "pick"}
+QUEUE_PATHS = {"", "open", "pick"}
 # Reads the number from github.com/<owner>/<repo>/pull/<n>[/files...]; on
-# any other page it opens the picker.
+# any other page it opens the playtest queue.
 BOOKMARKLET = (
     "javascript:(()=>{const m=location.pathname.match(/\\/pull\\/(\\d+)/);"
     f"location.href='{SCHEME}://'+(m?'pr/'+m[1]:'');}})()"
@@ -41,12 +41,12 @@ BOOKMARKLET = (
 
 
 def parse(url: str) -> int | None | bool:
-    """A pull request number, None for the picker, False for a link to refuse."""
+    """A pull request number, None for the queue, False for a link to refuse."""
     m = URL.match(url.strip())
     if not m:
         return False
     path = m.group("path").strip("/")
-    if path.lower() in PICKER_PATHS:
+    if path.lower() in QUEUE_PATHS:
         return None
     pr = PR_PATH.match(path)
     return int(pr.group("n")) if pr else False
@@ -87,9 +87,9 @@ sys.exit(play.entry(sys.argv[1:]))
 
 
 def copy_launcher(tools: Path, root: Path, dest: Path) -> Path:
-    """Copies play.py and this file to `dest` with an entry script; returns it."""
+    """Copies play.py, its queue and this file to `dest` with an entry script; returns it."""
     dest.mkdir(parents=True, exist_ok=True)
-    for name in ("play.py", "play_link.py"):
+    for name in ("play.py", "play_queue.py", "play_link.py"):
         shutil.copyfile(tools / name, dest / name)
     entry = dest / "launch.py"
     entry.write_text(launcher_source(root), encoding="utf-8", newline="\n")
