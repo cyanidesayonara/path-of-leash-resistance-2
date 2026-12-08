@@ -87,9 +87,9 @@ sys.exit(play.entry(sys.argv[1:]))
 
 
 def copy_launcher(tools: Path, root: Path, dest: Path) -> Path:
-    """Copies play.py and this file to `dest` with an entry script; returns it."""
+    """Copies play.py, its queue and this file to `dest` with an entry script; returns it."""
     dest.mkdir(parents=True, exist_ok=True)
-    for name in ("play.py", "play_link.py"):
+    for name in ("play.py", "play_queue.py", "play_link.py"):
         shutil.copyfile(tools / name, dest / name)
     entry = dest / "launch.py"
     entry.write_text(launcher_source(root), encoding="utf-8", newline="\n")

@@ -4,7 +4,9 @@ then walk its feel card item by item, recording pass or fail, a note, and
 the replay of every try. At the end the results can go on the pull request
 as a comment, with a `playtested` or `needs-work` label (docs/PROCESS.md).
 
-    python tools/play.py                 pick from the open pull requests
+    python tools/play.py                 the playtest queue: open pull requests
+                                         and local branches ahead of main
+                                         (play_queue.py)
     python tools/play.py 3               pull request 3
     python tools/play.py 3 --source      run it from source (no CI build yet)
     python tools/play.py 3 --console     walk the card in this terminal, not in the game
@@ -274,26 +276,6 @@ def user_dir() -> Path:
     return Path(os.environ.get("APPDATA", "")) / "Godot" / "app_userdata" / APP_NAME
 
 
-def pick_pr() -> int | None:
-    prs = json.loads(gh("pr", "list", "--state", "open", "--json", "number,title,labels,isDraft"))
-    if not prs:
-        print("No open pull requests.")
-        return None
-    first = None
-    for p in prs:
-        labels = {lb["name"] for lb in p["labels"]}
-        state = "playtested" if "playtested" in labels else ("needs work" if "needs-work" in labels else "to play")
-        draft = ", draft" if p["isDraft"] else ""
-        if first is None and state == "to play" and not p["isDraft"]:
-            first = p["number"]
-        print(f"  {p['number']:>4}  {p['title']}  [{state}{draft}]")
-    hint = f"Enter = {first}, q = quit" if first else "Enter = quit"
-    a = input(f"Pull request number ({hint}): ").strip().lower()
-    if a == "":
-        return first
-    return int(a) if a.isdigit() else None
-
-
 def _download_sheets(run_id: str, dest: Path) -> None:
     try:
         gh("run", "download", run_id, "-n", SHEETS, "-D", str(dest / "sheets"))
@@ -509,11 +491,12 @@ def post(pr: int, items: list[Item], text: str) -> None:
     print(f"posted on PR {pr} ({verdict})")
 
 
-def finish(items: list[Item], title: str, build: str, folder: Path, pr: int | None) -> None:
+def finish(items: list[Item], title: str, build: str, folder: Path, pr: int | None) -> str:
+    """Saves and offers to post the results; returns the verdict, "" if nothing was played."""
     played = [it for it in items if it.result]
     if not played:
         print("Nothing played; nothing saved.")
-        return
+        return ""
     when = datetime.date.today().isoformat()
     text = results_markdown(title, build, items, when)
     (folder / "results.md").write_text(text, encoding="utf-8")
@@ -524,6 +507,53 @@ def finish(items: list[Item], title: str, build: str, folder: Path, pr: int | No
     print(f"saved to {folder.relative_to(ROOT)}")
     if pr is not None and yes(f"Post this on PR {pr} and set its label?"):
         post(pr, items, text)
+    return summary(items)
+
+
+def play_pr(pr: int, source: bool = False, console: bool = False) -> str:
+    """One pull request's feel card, from its CI build or from source."""
+    info = json.loads(gh("pr", "view", str(pr), "--json", "number,title,body,headRefOid"))
+    head = info["headRefOid"]
+    items = feel_card(info["body"])
+    if not items:
+        print("This pull request has no feel card items; free play only.")
+        items = [Item("free play")]
+    title = f"PR {pr}: {info['title']}"
+    exe = None if source else ci_build(pr, head)
+    if exe is not None:
+        game, build = [str(exe)], f"CI build of {head[:7]}"
+        show_sheets(exe.parent / "sheets")
+    else:
+        if not source and not yes("Run it from source instead?"):
+            return ""
+        subprocess.run(["git", "fetch", "-q", "origin", f"pull/{pr}/head"], cwd=ROOT, check=True)
+        tree = source_tree(head, f"src-pr-{pr}")
+        game, build = [str(EDITOR), "--path", str(tree)], f"source at {head[:7]}"
+    folder = OUT / "playtest" / f"pr-{pr}-{head[:7]}-{stamp()}"
+    play_card(items, game, title, build, folder, console)
+    return finish(items, title, build, folder, pr)
+
+
+def play_branch(branch: str, subject: str, card: str, console: bool = False) -> str:
+    """A local branch from source, its feel card from its commit messages
+    (play_queue.py). Results stay in out/playtest/: there is no PR to post on."""
+    head = subprocess.run(["git", "rev-parse", f"refs/heads/{branch}"], cwd=ROOT, check=True,
+                          capture_output=True, text=True).stdout.strip()
+    items = feel_card(card)
+    if not items:
+        print("This branch has no feel card in its commit messages; free play only.")
+        items = [Item("free play")]
+    title = f"Branch {branch}: {subject}"
+    safe = re.sub(r"[^\w.-]+", "-", branch)
+    tree = source_tree(head, f"src-branch-{safe}")
+    build = f"source at {head[:7]}"
+    folder = OUT / "playtest" / f"branch-{safe}-{head[:7]}-{stamp()}"
+    play_card(items, [str(EDITOR), "--path", str(tree)], title, build, folder, console)
+    return finish(items, title, build, folder, None)
+
+
+def stamp() -> str:
+    return datetime.datetime.now().strftime("%Y%m%d-%H%M")
 
 
 def regression(count: int) -> list[Item]:
@@ -605,12 +635,11 @@ def main(argv: list[str]) -> int:
         play_link.uninstall()
         print(f"{play_link.SCHEME}:// removed.")
         return 0
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
     if a.here:
         items = [Item("free play")]
         need_editor()
         game = [str(EDITOR), "--path", str(ROOT)]
-        play_card(items, game, "This checkout", "source", OUT / "playtest" / f"here-{stamp}", a.console)
+        play_card(items, game, "This checkout", "source", OUT / "playtest" / f"here-{stamp()}", a.console)
         return 0
     if a.regression is not None:
         items = regression(a.regression)
@@ -619,34 +648,16 @@ def main(argv: list[str]) -> int:
             return 0
         subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=ROOT)
         tree = source_tree("origin/main", "src-main")
-        folder = OUT / "playtest" / f"regression-{stamp}"
+        folder = OUT / "playtest" / f"regression-{stamp()}"
         play_card(items, [str(EDITOR), "--path", str(tree)], "Regression round", "main from source", folder,
                   a.console)
         finish(items, "Regression round", "main from source", folder, None)
         return 0
-    pr = a.pr if a.pr is not None else pick_pr()
-    if pr is None:
-        return 0
-    info = json.loads(gh("pr", "view", str(pr), "--json", "number,title,body,headRefOid"))
-    head = info["headRefOid"]
-    items = feel_card(info["body"])
-    if not items:
-        print("This pull request has no feel card items; free play only.")
-        items = [Item("free play")]
-    title = f"PR {pr}: {info['title']}"
-    exe = None if a.source else ci_build(pr, head)
-    if exe is not None:
-        game, build = [str(exe)], f"CI build of {head[:7]}"
-        show_sheets(exe.parent / "sheets")
-    else:
-        if not a.source and not yes("Run it from source instead?"):
-            return 0
-        subprocess.run(["git", "fetch", "-q", "origin", f"pull/{pr}/head"], cwd=ROOT, check=True)
-        tree = source_tree(head, f"src-pr-{pr}")
-        game, build = [str(EDITOR), "--path", str(tree)], f"source at {head[:7]}"
-    folder = OUT / "playtest" / f"pr-{pr}-{head[:7]}-{stamp}"
-    play_card(items, game, title, build, folder, a.console)
-    finish(items, title, build, folder, pr)
+    if a.pr is None:
+        import play_queue  # imports this module; kept out of the top to avoid a cycle
+
+        return play_queue.run(a.console)
+    play_pr(a.pr, a.source, a.console)
     return 0
 
 

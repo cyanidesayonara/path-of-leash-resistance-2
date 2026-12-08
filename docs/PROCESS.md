@@ -89,7 +89,14 @@ done, and playing it takes one command:
    with its options and shows in a corner (F1 hides it); Esc ends a try and
    asks pass, fail or skip and a note. It runs mostly on Enter: Enter plays
    the next item and passes it; a note alone asks pass or fail. Every try keeps
-   its replay and log in `out/playtest/`.
+   its replay and log in `out/playtest/`. With no number (`python
+   tools/play.py`, the shortcut or a bare `polr2://`) it opens **the
+   queue**: every open pull request and every local branch ahead of main,
+   next up first; Enter plays it and the list comes back, so a sitting
+   clears the queue. A local branch plays from source, its feel card the
+   newest commit message on it with a `Feel card:` heading, in the pull
+   request's format; its results stay in `out/playtest/`. Agents with a
+   playable local branch and no pull request yet put the card there.
 4. **The result goes on the pull request** as a comment and a label:
    `playtested` when every item passed, `needs-work` when one failed. A
    failed item comes back with its replay: the fix starts with the missing

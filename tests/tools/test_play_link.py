@@ -71,7 +71,12 @@ class LauncherTest(unittest.TestCase):
         root = Path(tempfile.mkdtemp()) / "Nykänen repo"
         dest = Path(tempfile.mkdtemp()) / "launcher"
         entry = play_link.copy_launcher(tools, root, dest)
-        self.assertEqual(sorted(p.name for p in dest.iterdir()), ["launch.py", "play.py", "play_link.py"])
+        self.assertEqual(sorted(p.name for p in dest.iterdir()),
+                         ["launch.py", "play.py", "play_link.py", "play_queue.py"])
+        # a bare polr2:// link opens the queue, so the copy must import it alone
+        probe = subprocess.run([sys.executable, "-c", "import play_queue"], cwd=dest, capture_output=True,
+                               text=True, timeout=60)
+        self.assertEqual(probe.returncode, 0, probe.stderr)
         compile(entry.read_text(encoding="utf-8"), str(entry), "exec")
         self.assertIn(repr(str(root)), entry.read_text(encoding="utf-8"))
         run = subprocess.run([sys.executable, str(entry), "--url", "polr2://pr/7&calc"], input="\n",
