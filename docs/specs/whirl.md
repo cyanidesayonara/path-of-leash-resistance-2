@@ -1,23 +1,30 @@
 # Spec: whirl and fling (backlog 17)
 
-Status: draft 1, 2026-12-06. The other way a coil comes off a pole (after
-`round_pole_dir` in backlog 16). Sources: PoLR 1 (`main.gd` arming,
-`human.gd` whirl/fling), ported via `docs/research/2026-12-06-port-audit.md`
-at 68 px = 1 m.
+Status: draft 2, 2026-12-08, tuned after the PR 12 playtest. The other way
+a coil comes off a pole (after `round_pole_dir` in backlog 16). Sources:
+PoLR 1 (`main.gd` arming, `human.gd` whirl/fling), ported via
+`docs/research/2026-12-06-port-audit.md` at 68 px = 1 m.
 
 ## What it must do
 
-1. **Arming.** When the leash is wound at least `0.55` turns round a pole
-   (`nearest_pole >= 0`) and pulled taut (`tension >= ARM_TENSION`) for
-   `0.25 s`, the human begins whirling round that pole.
+1. **Arming.** When the leash is wound a full turn round a pole
+   (`nearest_pole >= 0`, `ARM_TURNS`), pulled hard (`tension >=
+   ARM_TENSION`) and the dog herself strains against it, all held for
+   `ARM_TIME` (`0.6 s`), the human begins whirling round that pole. The
+   dog strains when she is planted, or moving (`|move| >= STRAIN_INPUT`)
+   within 60 degrees of straight away from where the rope leaves her
+   collar (`WhirlSim.dog_strains`). A dog that loops a post in passing
+   while her human walks on is pulled taut by the human, not by her, and
+   never whirls (PR 12 playtest: "way too easy to do even accidentally").
 2. **Orbiting (`WHIRLING`).** The human orbits the pole on the ground plane
    at `max(pole.radius + HumanSim.RADIUS + 0.15, 0.56 m)`, accelerating up
-   to `20 rad/s` in the unwinding direction, with `rope.whirl = true` so
+   to `12 rad/s` in the unwinding direction, with `rope.whirl = true` so
    the coil slips smoothly off the pole.
 3. **Flinging (`FLUNG`).** After spinning through the turn budget
-   (`0.6` to `4.0` turns, scaled by the initial wrap) or hitting the `3.5 s`
-   timeout, the human launches tangentially at `5.3` to `14.0 m/s`, sets
-   `rope.free_slip = 0.8 s` so the remaining leash slides free, and glides
+   (`0.6` to `2.5` turns, scaled by the initial wrap) or hitting the `3.5 s`
+   timeout, the human launches tangentially at `2.5` to `7.0 m/s` (a
+   stumble of about two metres, not a launch), sets
+   `rope.free_slip = 1.2 s` so the remaining leash slides free, and glides
    to a damped stop (colliding cleanly with solids).
 4. **Cooldown (`COOLDOWN`).** After the fling ends, `0.9 s` elapses before
    the human can arm another whirl, preventing immediate re-whirl loops.
@@ -29,22 +36,25 @@ at 68 px = 1 m.
 
 | Constant | Value | Units / meaning |
 |---|---|---|
-| `ARM_TIME` | `0.25` | s, sustained coil + tension needed to start whirling |
-| `ARM_TURNS` | `0.55` | turns, minimum wrap round `nearest_pole` |
-| `ARM_TENSION` | `8.0` | m/s^2, minimum tug tension to arm |
+| `ARM_TIME` | `0.6` | s, sustained coil + tension + strain needed to start whirling |
+| `ARM_TURNS` | `1.0` | turns, minimum wrap round `nearest_pole` |
+| `ARM_TENSION` | `18.0` | m/s^2, minimum tug tension to arm (cap `23.5`) |
+| `STRAIN_INPUT` | `0.6` | move magnitude that counts as the dog pulling |
+| `STRAIN_DOT` | `0.5` | cos of the widest angle between her move and straight away from her rope |
+| `STRAIN_REACH` | `0.3` | m from the collar to the rope point that gives the pull direction |
 | `REARM_TIME` | `0.9` | s, cooldown after a fling |
 | `ORBIT_RADIUS` | `0.56` | m (38 px), minimum orbit radius round pole |
 | `ORBIT_PAD` | `0.15` | m, clearance beyond `pole.radius + HumanSim.RADIUS` |
-| `OMEGA_START` | `6.0` | rad/s, initial angular speed |
-| `OMEGA_ACCEL` | `18.0` | rad/s^2, angular acceleration while whirling |
-| `OMEGA_MAX` | `20.0` | rad/s, maximum angular speed |
-| `FLING_MIN` | `5.3` | m/s (360 px/s), minimum tangential launch speed |
-| `FLING_MAX` | `14.0` | m/s (950 px/s), maximum tangential launch speed |
+| `OMEGA_START` | `5.0` | rad/s, initial angular speed |
+| `OMEGA_ACCEL` | `10.0` | rad/s^2, angular acceleration while whirling |
+| `OMEGA_MAX` | `12.0` | rad/s, maximum angular speed |
+| `FLING_MIN` | `2.5` | m/s, minimum tangential launch speed |
+| `FLING_MAX` | `7.0` | m/s, maximum tangential launch speed (PoLR 1's 14.0 read as violent) |
 | `TURN_BUDGET_MIN` | `0.6` | turns, minimum spin before fling |
-| `TURN_BUDGET_MAX` | `4.0` | turns, maximum spin before fling |
+| `TURN_BUDGET_MAX` | `2.5` | turns, maximum spin before fling |
 | `WHIRL_TIMEOUT` | `3.5` | s, safety cap on orbit duration |
-| `FREE_SLIP_TIME` | `0.8` | s, `rope.free_slip` granted on launch |
-| `FLING_DAMP` | `3.2` | 1/s, damping on fling slide velocity |
+| `FREE_SLIP_TIME` | `1.2` | s, `rope.free_slip` granted on launch (a slower fling needs longer) |
+| `FLING_DAMP` | `3.5` | 1/s, damping on fling slide velocity |
 | `FLING_STOP_SPEED` | `0.5` | m/s, speed below which fling ends |
 | `FLING_MAX_TIME` | `2.0` | s, safety cap on fling slide duration |
 
@@ -60,18 +70,26 @@ at 68 px = 1 m.
 - **Clipping into thick poles (trees):** prevented by
   `orbit_r = max(ORBIT_RADIUS, pole.radius + HumanSim.RADIUS + ORBIT_PAD)`.
 - **Immediate re-whirl:** prevented by `COOLDOWN` (`0.9 s`) and
-  `rope.free_slip = 0.8 s` clearing the coil.
+  `rope.free_slip = 1.2 s` clearing the coil.
+- **Accidental whirl:** a loop round a post in passing, then standing or
+  trotting after the human, winds over a turn and the human's walk pulls
+  it to the cap. Prevented by the strain gate: the human pulling is not
+  the dog pulling.
 - **Tug fighting the whirl:** `TugSim` is reset on whirl entry and skipped
   while `WhirlSim.is_active()` (`WHIRLING` or `FLUNG`).
 
 ## Tests (before the code)
 
 - **Arming and orbit:** wrapping a lamppost and pulling taut arms after
-  `0.25 s`, enters `WHIRLING`, sets `rope.whirl = true`, and orbits outside
+  `ARM_TIME`, enters `WHIRLING`, sets `rope.whirl = true`, and orbits outside
   the pole's clearance.
 - **Fling and free slip:** completing the turn budget launches the human
   tangentially at `[FLING_MIN, FLING_MAX]`, sets `rope.free_slip > 0`, and
   slides the human cleanly to a stop before entering `COOLDOWN`.
+- **Not by accident:** a coil at the cap without the dog straining never
+  arms; neither does a light wrap or a soft pull; a strain shorter than
+  `ARM_TIME` does not; and looping `lamp_s1` 0.75 to 1.5 times while the
+  human walks on, then standing or trotting after them, never whirls.
 - **Timeout guard:** a whirl with `WHIRL_TIMEOUT` always terminates in
   `FLUNG` and never loops forever.
 - **Determinism:** every `WhirlSim` field is in `write_state()` and a full

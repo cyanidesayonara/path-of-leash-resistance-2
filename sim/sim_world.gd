@@ -113,7 +113,8 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 	var tug := tugs[i]
 	var whirl := whirls[i]
 	rope.step(dog.collar(), human.hand(), rope_obstacles, _bodies, i, dogs.size() + i)
-	whirl.step(human, rope, tug, rope_obstacles, solids, SimClock.DT)
+	var strain := WhirlSim.dog_strains(dog, intent, rope)
+	whirl.step(human, rope, tug, strain, rope_obstacles, solids, SimClock.DT)
 	if not whirl.is_active():
 		tug.step(dog, human, rope, intent, rope_obstacles, solids, SimClock.DT)
 	var d_mass := tug.dog_mass if not whirl.is_active() else TugSim.DOG_MASS
