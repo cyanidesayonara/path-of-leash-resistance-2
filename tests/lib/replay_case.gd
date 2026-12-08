@@ -27,6 +27,9 @@ var breaches: Array[String] = []
 ## One LeashProbe summary per pair.
 var summaries: Array[Dictionary] = []
 var final_hash := ""
+## Today's state hash at every Replay.CHECKPOINT_TICKS and at the last
+## tick, keyed by the tick as text (what a golden replay pins).
+var hashes: Dictionary[String, String] = {}
 ## The first checkpoint (every Replay.CHECKPOINT_TICKS) where today's sim
 ## differs from the recording, -1 if none does.
 var drifts_at := -1
@@ -148,13 +151,16 @@ func run() -> void:
 		soak.check_world(world)
 		for p in probes:
 			p.sample(world, inputs[p.pair])
+		if world.tick % Replay.CHECKPOINT_TICKS == 0:
+			hashes[str(world.tick)] = world.state_hash()
 		var expected: String = replay.checkpoints.get(world.tick, "")
-		if drifts_at < 0 and expected != "" and expected != world.state_hash():
+		if drifts_at < 0 and expected != "" and expected != hashes.get(str(world.tick), ""):
 			drifts_at = world.tick
 	breaches = soak.breaches
 	for p in probes:
 		summaries.append(p.summary())
 	final_hash = world.state_hash()
+	hashes[str(world.tick)] = final_hash
 	ran = true
 
 

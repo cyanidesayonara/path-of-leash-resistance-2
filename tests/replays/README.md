@@ -51,6 +51,7 @@ the fix lands. The fix starts with the check (AGENTS.md).
   PR 15 items with `dog_pulled_back` at 0.34 m over five whirls and
   `own_wrap_time` at 0.11 s with two pairs crossing. Hold the number the
   failure was about, with the matrix's limit or a looser one.
-- A case is not a golden replay (T7): it never pins a state hash.
+- A case is not a golden replay (`tests/goldens/`): it never pins a state
+  hash. A failure becomes a case; a great moment becomes a golden.
 - A replay over 1 MiB is refused; play the moment again in a shorter
   session.

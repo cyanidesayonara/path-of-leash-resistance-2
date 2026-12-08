@@ -148,14 +148,17 @@ def check_expects(expects: list[str], players: int = 1) -> list[str]:
 SCRIPT_ERROR = re.compile(r"SCRIPT ERROR|Parse Error|Failed to load script")
 
 
-def run_cases(folder: Path, case: str = "") -> list[dict]:
-    """Plays the cases in `folder` (tools/replay_case.gd) and returns each
-    one's line: failures, numbers per pair, drift. A script error, a timeout
-    or a run that stops before its last line is a case that never ran."""
+def run_cases(folder: Path, case: str = "", golden: bool = False) -> list[dict]:
+    """Plays the cases in `folder` (tools/replay_case.gd; golden replays with
+    `golden`) and returns each one's line: failures, numbers per pair, drift,
+    hashes. A script error, a timeout or a run that stops before its last
+    line is a case that never ran."""
     cmd = [str(godot()), "--headless", "--path", str(ROOT), "-s", "tools/replay_case.gd", "--",
            f"--dir={folder.resolve().as_posix()}"]
     if case:
         cmd.append(f"--case={case}")
+    if golden:
+        cmd.append("--golden")
     try:
         out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
                              timeout=300)

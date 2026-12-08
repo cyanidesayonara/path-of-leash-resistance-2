@@ -1,0 +1,73 @@
+{
+  "replay": "two-whirls-and-circles.plr2",
+  "sha256": "af6bf3f3c513df697e8a2294052282daf530f354d15599e9c6b3ecc841155eae",
+  "moment": "Two whirls in a row, then circles round the human: no tangle builds up.",
+  "source": {
+    "pr": "15",
+    "build": "4245e74",
+    "item": 3,
+    "text": "Do: whirl twice in a row, then run circles round your human. Expect: no tangle builds up.",
+    "result": "pass",
+    "note": ""
+  },
+  "recorded": {
+    "seed": 1,
+    "players": 1,
+    "layout": "test_street",
+    "version": "0.0.1",
+    "ticks": 3984
+  },
+  "expect": [
+    "whirls/0 == 2",
+    "flings/0 == 2",
+    "yanks/0 == 1"
+  ],
+  "pin": {
+    "platform": "Windows",
+    "hashes": {
+      "600": "a9edd8dc68438245f1785a80609eaede530ec5394637b6f3e43a67a7e9118f99",
+      "1200": "ae4f32dfea1a608da310d9c642908f65c799073f09394283a548ffabd68a17b7",
+      "1800": "63a19787732ad69fc99b06c3bc622afc11520fb1c3de7817c715dd35dafa3891",
+      "2400": "bf4d307e81fae9ae7df971d0205861c5a72d0135e69229f016aca91b1be8a742",
+      "3000": "ba294e05a8102c1a90604c4081548df248196a9e090f77ebd7877399195532b2",
+      "3600": "164e85bb3e4f610e77f0d7fc7fe88aeddd0bbfcbb0be865eec3c945d0864e534",
+      "3984": "8ca3031fe846076bf62ded9eb0e816c1df5b704dfc9a1820c3f6286245934c37"
+    },
+    "numbers": [
+      {
+        "coil_max": 1.84,
+        "contact_share": 0.34,
+        "dog_dragged": 36.76,
+        "dog_held": 27.66,
+        "dog_pulled_back": 0.03,
+        "dog_yanked": 1.55,
+        "fling_speed_max": 7.0,
+        "flings": 2,
+        "hard_share": 0.29,
+        "human_dragged": 28.78,
+        "other_wrap_max": 0.0,
+        "other_wrap_time": 0.0,
+        "own_wrap_max": 0.31,
+        "own_wrap_time": 0.01,
+        "reach_lost_max": 3.61,
+        "reach_lost_time": 6.78,
+        "seconds": 33.2,
+        "stretch_max": 1.23,
+        "tension_max": 23.5,
+        "tension_mean": 7.74,
+        "untangle_worst": 0.1,
+        "whirls": 2,
+        "yanks": 1
+      }
+    ]
+  },
+  "blessings": [
+    {
+      "date": "2026-12-08",
+      "commit": "2b29d5d+",
+      "platform": "Windows",
+      "reason": "added: Two whirls in a row, then circles round the human: no tangle builds up.",
+      "final": "8ca3031fe846076bf62ded9eb0e816c1df5b704dfc9a1820c3f6286245934c37"
+    }
+  ]
+}

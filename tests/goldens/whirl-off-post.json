@@ -1,0 +1,77 @@
+{
+  "replay": "whirl-off-post.plr2",
+  "sha256": "80a7a28205dfe35cedc3dfd6019a93c2dbd8bdfb32b3a15428293836a22c2dd8",
+  "moment": "A lap and a half round a lamppost each way, then a straight run away: the human whirls off the post and comes clear, leash in hand.",
+  "source": {
+    "pr": "15",
+    "build": "4245e74",
+    "item": 2,
+    "text": "Do: run a lap and a half round a lamppost, then run straight away and keep pulling; then the same the other way round. Expect: you hold your ground through the whirl and the fling, and nothing pulls you back to the post.",
+    "result": "pass",
+    "note": ""
+  },
+  "recorded": {
+    "seed": 1,
+    "players": 1,
+    "layout": "test_street",
+    "version": "0.0.1",
+    "ticks": 6297
+  },
+  "expect": [
+    "whirls/0 == 5",
+    "flings/0 == 5",
+    "yanks/0 == 1"
+  ],
+  "pin": {
+    "platform": "Windows",
+    "hashes": {
+      "600": "522853bacf9fc2be37075ee5f92c962cfd3fe56c5d633bb931e6d7e77f648eb6",
+      "1200": "840becbb403b7621813d4a7df75e183cbafbcdcde5bb19a7fca1758098aebd0b",
+      "1800": "4c6f973ddac6926c411cb168fd2317f209d97b19b34f58575319ed00223063e2",
+      "2400": "d46ca6fbbce676d59d96fa4c77bcddd7fc4d36ab84e96f6cc894125fb767ee07",
+      "3000": "84c011dc090fb53a6f172ba1ef4af2d873b89e9172e5c07c61465b0cbd7654af",
+      "3600": "5fd3854b8b40c856fb31ea1cc2cb487c4918cd021babb1d85b52b83a9dadb251",
+      "4200": "d3d7b953eb5f214d2bc76e4e18e36db41ca1099d698fea8330c147ed4285c58b",
+      "4800": "432854457b8726ce02028b01b99fb82b7bb0faca582181d84d429aa26bcdb1d3",
+      "5400": "6a20b5b506d3eb347ad44c1947573261d4e4e99eb9c4172f48b12c8254bb4596",
+      "6000": "3e263f5a8432cd461831d9ee344a223cfa7ee5452e9726266710a14a419ee0d9",
+      "6297": "79dc36ded4c0ae03532cf2df062c9c7defac2dc07bde90f430d86e0da1ce3185"
+    },
+    "numbers": [
+      {
+        "coil_max": 1.67,
+        "contact_share": 0.32,
+        "dog_dragged": 86.42,
+        "dog_held": 70.69,
+        "dog_pulled_back": 0.34,
+        "dog_yanked": 1.51,
+        "fling_speed_max": 7.0,
+        "flings": 5,
+        "hard_share": 0.46,
+        "human_dragged": 69.38,
+        "other_wrap_max": 0.0,
+        "other_wrap_time": 0.0,
+        "own_wrap_max": 0.23,
+        "own_wrap_time": 0.0,
+        "reach_lost_max": 3.48,
+        "reach_lost_time": 8.68,
+        "seconds": 52.48,
+        "stretch_max": 1.22,
+        "tension_max": 23.5,
+        "tension_mean": 11.18,
+        "untangle_worst": 0.0,
+        "whirls": 5,
+        "yanks": 1
+      }
+    ]
+  },
+  "blessings": [
+    {
+      "date": "2026-12-08",
+      "commit": "2b29d5d+",
+      "platform": "Windows",
+      "reason": "added: A lap and a half round a lamppost each way, then a straight run away: the human whirls off the post and comes clear, leash in hand.",
+      "final": "79dc36ded4c0ae03532cf2df062c9c7defac2dc07bde90f430d86e0da1ce3185"
+    }
+  ]
+}
