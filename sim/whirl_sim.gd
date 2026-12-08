@@ -5,23 +5,29 @@ extends RefCounted
 
 enum State { IDLE, WHIRLING, FLUNG, COOLDOWN }
 
-const ARM_TIME := 0.25  # s
-const ARM_TURNS := 0.55  # turns
-const ARM_TENSION := 8.0  # m/s^2
+# Arming is deliberate (playtest of PR 12: a loop past a post whirled by
+# accident): a wrap, a hard pull and the dog herself straining, held.
+const ARM_TIME := 0.6  # s
+const ARM_TURNS := 0.75  # measured turns; about a lap and a quarter run round the post
+const ARM_TENSION := 18.0  # m/s^2 to start arming, of TugSim.TENSION_CAP 23.5
+const ARM_TENSION_HOLD := 15.0  # m/s^2 to keep arming once started
+const STRAIN_INPUT := 0.6  # move magnitude that counts as pulling
+const STRAIN_DOT := 0.5  # cos of the largest angle between move and away-from-rope
+const STRAIN_REACH := 0.3  # m from the collar to the rope point that gives the pull direction
 const REARM_TIME := 0.9  # s
 const ORBIT_RADIUS := 0.56  # m (PoLR 1 38 px at 68 px = 1 m)
 const ORBIT_PAD := 0.15  # m beyond pole.radius + HumanSim.RADIUS
-const OMEGA_START := 6.0  # rad/s
-const OMEGA_ACCEL := 18.0  # rad/s^2
-const OMEGA_MAX := 20.0  # rad/s
-const FLING_MIN := 5.3  # m/s (360 px/s)
-const FLING_MAX := 14.0  # m/s (950 px/s)
+const OMEGA_START := 5.0  # rad/s
+const OMEGA_ACCEL := 10.0  # rad/s^2
+const OMEGA_MAX := 12.0  # rad/s
+const FLING_MIN := 2.5  # m/s
+const FLING_MAX := 7.0  # m/s
 const TURN_BUDGET_MIN := 0.6  # turns
-const TURN_BUDGET_MAX := 4.0  # turns
+const TURN_BUDGET_MAX := 2.5  # turns
 const TURN_BUDGET_SCALE := 1.4
 const WHIRL_TIMEOUT := 3.5  # s
-const FREE_SLIP_TIME := 0.8  # s
-const FLING_DAMP := 3.2  # 1/s
+const FREE_SLIP_TIME := 1.2  # s, a slower fling needs longer to slide the coil off
+const FLING_DAMP := 3.5  # 1/s
 const FLING_STOP_SPEED := 0.5  # m/s
 const FLING_MAX_TIME := 2.0  # s
 const ORBIT_PULL_SPEED := 12.0  # m/s cap on pull into orbit (0.1 m/tick < HumanSim.RADIUS)
@@ -59,12 +65,39 @@ func reset() -> void:
 	fling_vel = Vector3.ZERO
 
 
+## True while the dog pulls against the leash herself: moving away from
+## where the rope leaves her collar. A human walking off with a coiled
+## leash is not a whirl, and neither is a planted dog: she holds, the
+## human pulls.
+static func dog_strains(dog: DogSim, intent: InputFrame, rope: RopeSim) -> bool:
+	if dog.planted:
+		return false
+	if intent.move.length() < STRAIN_INPUT or rope.points.size() < 2:
+		return false
+	var collar := rope.points[0]
+	var pull := Vector2.ZERO
+	for k in range(1, rope.points.size()):
+		var d := rope.points[k] - collar
+		pull = Vector2(d.x, d.z)
+		if pull.length() >= STRAIN_REACH:
+			break
+	if pull.length_squared() < 1e-6:
+		return false
+	return intent.move.normalized().dot(-pull.normalized()) >= STRAIN_DOT
+
+
 func step(
-	human: HumanSim, rope: RopeSim, tug: TugSim, obs: RopeObstacles, solids: Array[Solid], dt: float
+	human: HumanSim,
+	rope: RopeSim,
+	tug: TugSim,
+	strain: bool,
+	obs: RopeObstacles,
+	solids: Array[Solid],
+	dt: float
 ) -> void:
 	match state:
 		State.IDLE:
-			_step_idle(human, rope, tug, obs, dt)
+			_step_idle(human, rope, tug, strain, obs, dt)
 		State.WHIRLING:
 			_step_whirling(human, rope, solids, dt)
 		State.FLUNG:
@@ -94,17 +127,20 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_double(fling_vel.z)
 
 
-func _step_idle(human: HumanSim, rope: RopeSim, tug: TugSim, obs: RopeObstacles, dt: float) -> void:
+func _step_idle(
+	human: HumanSim, rope: RopeSim, tug: TugSim, strain: bool, obs: RopeObstacles, dt: float
+) -> void:
 	var turns := maxf(absf(rope.nearest_pole_coil) / TAU, absf(rope.static_winding))
 	var ready := (
 		rope.nearest_pole >= 0
 		and rope.nearest_pole < obs.size()
 		and obs.is_pole(rope.nearest_pole)
 		and turns >= ARM_TURNS
-		and tug.tension >= ARM_TENSION
+		and tug.tension >= (ARM_TENSION if arm_timer <= 0.0 else ARM_TENSION_HOLD)
+		and strain
 	)
 	if not ready:
-		arm_timer = maxf(0.0, arm_timer - dt * 2.0)
+		arm_timer = maxf(0.0, arm_timer - dt)
 		return
 	arm_timer += dt
 	if arm_timer < ARM_TIME:

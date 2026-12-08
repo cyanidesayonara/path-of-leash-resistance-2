@@ -125,12 +125,13 @@ looks like; "Feel" lines are for Santtu.
     tension/telegraph feedback in `RopeView` and `CapsuleView`, drive
     `tug_and_yank`.
 17. **Whirl and fling.** Done (m2/whirl-and-fling), spec
-    `docs/specs/whirl.md`. `WhirlSim` per pair: arms on `0.55` turns +
-    tension for `0.25 s`, orbits in the unwinding direction up to `20 rad/s`
-    with `rope.whirl = true`, launches tangentially at `5.3-14.0 m/s` with
-    `rope.free_slip = 0.8 s`, slides to a damped stop into `0.9 s` cooldown,
-    lean/color telegraphs in `CapsuleView` and `RopeView`, drive
-    `whirl_and_fling`.
+    `docs/specs/whirl.md`. `WhirlSim` per pair: arms on a wrap, a hard pull
+    and the dog straining, held `0.6 s` (tuned after the PR 12
+    playtest found it too easy by accident), orbits in the unwinding
+    direction up to `12 rad/s` with `rope.whirl = true`, launches
+    tangentially at `2.5-7.0 m/s` with `rope.free_slip = 1.2 s`, slides to
+    a damped stop into `0.9 s` cooldown, lean/color telegraphs in
+    `CapsuleView` and `RopeView`, drive `whirl_and_fling`.
 18. **The camera to `docs/specs/camera.md`.** Done (m2/camera). Pure
     `CameraRig` and `ControlFrame` in `view/camera/`: `follow`, `shoulder`,
     `street`, and `side` modes on `--camera=<mode>` and debug key `C` (no
@@ -170,10 +171,12 @@ T4. **A failed item becomes a test.** `tools/replay_to_test.py` turns a
     `tests/replays/` (the replay, its hash, and the state it should reach).
 T5. **One setup command.** `tools/doctor` checks and installs the pinned
     Godot, gdtoolkit, gh and Pillow, so a local run is CI's run.
-T6. **Soak runs.** Seeded random input on every layout with invariants each
-    tick (no NaN, no rope point under its floor, no tunnelling through
-    solids, the length cap, both pairs in view); short in every run, long
-    weekly (ARCHITECTURE.md).
+T6. **Soak runs.** Done (tests/soak, PR 12), spec `docs/specs/soak.md`.
+    Seeded random input on every layout with invariants each tick (no NaN,
+    no rope point under its floor, no tunnelling through solids, the
+    length cap, both pairs in view); short in every run, long weekly
+    (ARCHITECTURE.md). Every finding of the first long soak is fixed with
+    its test.
 T7. **Golden replays.** Recorded replays with stored hashes and key
     numbers; a change that moves one fails until re-blessed with a reason
     (PROCESS.md, Golden moments).

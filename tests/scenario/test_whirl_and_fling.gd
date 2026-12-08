@@ -98,6 +98,113 @@ func test_whirl_and_fling_replays_to_the_same_hash() -> void:
 	check_eq(again.state_hash(), w.state_hash(), "identical world after whirl and fling replay")
 
 
+## Playtest of PR 12: "way too easy to do even accidentally". A dog that
+## loops a lamppost while her human walks on, then stands or trots after
+## them, pulls the coil taut by the human's walk, not her own: no whirl.
+## The long loop with a trot winds and pulls past every threshold but the
+## strain gate: the test shows that gate is what holds it.
+func test_looping_a_lamppost_in_passing_does_not_whirl() -> void:
+	for laps: float in [0.75, 1.0, 1.5, 2.5]:
+		for trot: float in [0.0, 1.0]:
+			var w := _world(1)
+			var lamp := _solid(w, "lamp_s1")
+			var c := Vector3(lamp.center.x, SIDEWALK_Y, lamp.center.z)
+			var h := w.humans[0]
+			var walk: Array[Vector3] = [Vector3(c.x + 20.0, SIDEWALK_Y, c.z + 1.0)]
+			h.start(Vector3(c.x - 3.0, SIDEWALK_Y, c.z + 1.0), walk)
+			var dog := w.dogs[0]
+			dog.position = c + Vector3(0.0, 0.0, 0.8)
+			w.ropes[0].reset(dog.collar(), h.hand())
+			var swept := 0.0
+			var last := atan2(dog.position.z - c.z, dog.position.x - c.x)
+			var looping := true
+			var whirled := false
+			var ungated := 0.0
+			var ungated_most := 0.0
+			for _t in roundi(8.0 * SimClock.HZ):
+				var to := dog.position - c
+				var flat := Vector2(to.x, to.z)
+				var move: Vector2
+				looping = looping and absf(swept) < TAU * laps
+				if looping:
+					move = (
+						(
+							Vector2(-to.z, to.x).normalized()
+							+ flat.normalized() * (0.8 - flat.length()) * 2.0
+						)
+						. limit_length(1.0)
+					)
+				else:
+					var after := h.position - dog.position
+					move = Vector2(after.x, after.z).normalized() * trot
+				w.step([InputFrame.make(move)])
+				var now := atan2(dog.position.z - c.z, dog.position.x - c.x)
+				swept += wrapf(now - last, -PI, PI)
+				last = now
+				# WhirlSim's arm timer as it would run without the strain gate.
+				var rope := w.ropes[0]
+				var turns := maxf(absf(rope.nearest_pole_coil) / TAU, absf(rope.static_winding))
+				var bar := WhirlSim.ARM_TENSION if ungated <= 0.0 else WhirlSim.ARM_TENSION_HOLD
+				if turns >= WhirlSim.ARM_TURNS and w.tugs[0].tension >= bar:
+					ungated += SimClock.DT
+				else:
+					ungated = maxf(0.0, ungated - SimClock.DT)
+				ungated_most = maxf(ungated_most, ungated)
+				whirled = whirled or w.whirls[0].state != WhirlSim.State.IDLE
+			check(not whirled, "%.2f laps, trot %.1f: no whirl" % [laps, trot])
+			if laps > 2.0 and trot > 0.0:
+				check(
+					ungated_most >= WhirlSim.ARM_TIME,
+					"2.5 laps and a trot would arm without the strain gate (%.2f s)" % ungated_most
+				)
+
+
+## The other side of the gate: a lap and a half round lamp_s1, the human
+## standing, then pulling straight out from the post arms the whirl soon
+## after the leash comes taut, and so does a pull away east.
+func test_a_wrap_and_a_pull_away_whirls_promptly() -> void:
+	for pull: String in ["out", "east"]:
+		var w := _world(1)
+		var lamp := _solid(w, "lamp_s1")
+		var c := Vector3(lamp.center.x, SIDEWALK_Y, lamp.center.z)
+		var h := w.humans[0]
+		h.start(Vector3(c.x - 3.0, SIDEWALK_Y, c.z + 1.0), [] as Array[Vector3])
+		var dog := w.dogs[0]
+		dog.position = c + Vector3(0.0, 0.0, LAP_RADIUS)
+		w.ropes[0].reset(dog.collar(), h.hand())
+		var swept := 0.0
+		var last := atan2(dog.position.z - c.z, dog.position.x - c.x)
+		var lap_end := -1
+		var armed := -1
+		for t in roundi(6.0 * SimClock.HZ):
+			var to := dog.position - c
+			var flat := Vector2(to.x, to.z)
+			var move := flat.normalized() if pull == "out" else Vector2(1.0, 0.0)
+			if lap_end < 0 and absf(swept) < TAU * 1.5:
+				move = (
+					(
+						Vector2(-to.z, to.x).normalized()
+						+ flat.normalized() * (LAP_RADIUS - flat.length()) * 2.0
+					)
+					. limit_length(1.0)
+				)
+			elif lap_end < 0:
+				lap_end = t
+			w.step([InputFrame.make(move)])
+			var now := atan2(dog.position.z - c.z, dog.position.x - c.x)
+			swept += wrapf(now - last, -PI, PI)
+			last = now
+			if w.whirls[0].state == WhirlSim.State.WHIRLING:
+				armed = t
+				break
+		check(armed >= 0, "pull %s: whirled" % pull)
+		# ARM_TIME held, after the pull takes the slack up (about 0.3 s).
+		var after := float(armed - lap_end) * SimClock.DT
+		check(
+			after <= WhirlSim.ARM_TIME + 0.5, "pull %s: armed %.2f s after the lap" % [pull, after]
+		)
+
+
 ## Soak seed 42, one pair, tick 5124: flung while the dog stood against the
 ## bollard her leash wrapped, the cap gave the dog most of its move, the
 ## bollard took it back, and the rope stayed at 1.2-1.3 times its reel.

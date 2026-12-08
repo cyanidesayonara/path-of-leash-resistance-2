@@ -43,7 +43,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **TugSim** `sim/tug_sim.gd`: Tug of war, plant grip, pole shield/pulley, magnetic-owner guard, and the leash conversation with eased yank (docs/specs/tug.md).
   `reset(rest := RopeSim.REST) -> void`; `static pole_shield(contacts: int) -> float`; `static pulley_mult(static_winding: float) -> float`; `static round_pole_dir(dir: Vector3, human_pos: Vector3, obs: RopeObstacles, pole_id: int, coil: float) -> Vector3`; `step(dog: DogSim, human: HumanSim, rope: RopeSim, intent: InputFrame, obs: RopeObstacles, solids: Array[Solid], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **WhirlSim** `sim/whirl_sim.gd`: Whirl and fling around a pole (docs/specs/whirl.md): the other way a coil comes off a lamppost.
-  `is_active() -> bool`; `reset() -> void`; `step(human: HumanSim, rope: RopeSim, tug: TugSim, obs: RopeObstacles, solids: Array[Solid], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+  `is_active() -> bool`; `reset() -> void`; `static dog_strains(dog: DogSim, intent: InputFrame, rope: RopeSim) -> bool`; `step(human: HumanSim, rope: RopeSim, tug: TugSim, strain: bool, obs: RopeObstacles, solids: Array[Solid], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 
 ## world/
 
