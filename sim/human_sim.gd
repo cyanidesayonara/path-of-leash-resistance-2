@@ -6,14 +6,32 @@ extends RefCounted
 const WALK_SPEED := 1.35  # m/s, PoLR 1's 92 px/s at 68 px = 1 m
 const RADIUS := 0.3  # m
 const HEIGHT := 1.75  # m
-## Where the leash hand is: ahead of the body, to the right, at hip height.
+## Where the leash hand starts: ahead of the body, to the right, at hip
+## height. From there it follows the leash (follow_leash).
 const HAND_FORWARD := 0.25  # m
 const HAND_SIDE := 0.2  # m
 const HAND_HEIGHT := 0.9  # m
+## The hand is held out this far from the body's axis, clear of the body
+## (RopeSim.HUMAN_BODY_RADIUS 0.28 and the rope's clearance): a leash from it
+## runs straight out, never round the waist (PR 15 playtest: tangles).
+const HAND_OUT := 0.45  # m
+## Fastest the hand goes round the body after the leash. A dog circling at
+## full speed on a short leash turns about 3 rad/s round her human, but a
+## whirl orbits at up to 12 rad/s and a coil leaving the post mid-whirl
+## swings the leash's side by half a turn at once (review of PR 15): the
+## hand catches up within about a tenth of a second.
+const HAND_TURN := 30.0  # rad/s
+## Where the leash has left the body: past this from the axis.
+const LEAVE_REACH := 0.6  # m
 
 var position := Vector3.ZERO
 var velocity := Vector3.ZERO
 var facing := Vector3.FORWARD
+## Unit direction on the ground plane from the body's axis to the hand.
+var hand_dir := Vector3.FORWARD
+## The hand from the body's axis on the ground plane: hand_dir held out,
+## stopped short of anything solid at its height (fit_hand).
+var hand_off := Vector3.ZERO
 var route: Array[Vector3] = []
 var next := 0
 var arrived := false
@@ -27,6 +45,14 @@ func start(at: Vector3, wanted: Array[Vector3]) -> void:
 	next = 0
 	arrived = route.is_empty()
 	paused = false
+	reset_hand()
+
+
+## The hand back ahead and to the right of facing.
+func reset_hand() -> void:
+	var right := Vector3(-facing.z, 0.0, facing.x)
+	hand_dir = (facing * HAND_FORWARD + right * HAND_SIDE).normalized()
+	hand_off = hand_dir * HAND_OUT
 
 
 func step(dt: float, solids: Array[Solid]) -> void:
@@ -52,10 +78,101 @@ func step(dt: float, solids: Array[Solid]) -> void:
 	collide(solids)
 
 
-## The leash hand. Facing (x, z) turned a quarter right is (-z, x).
+## The leash hand, held out on the side the leash goes.
 func hand() -> Vector3:
-	var right := Vector3(-facing.z, 0.0, facing.x)
-	return position + facing * HAND_FORWARD + right * HAND_SIDE + Vector3(0.0, HAND_HEIGHT, 0.0)
+	return position + hand_off + Vector3(0.0, HAND_HEIGHT, 0.0)
+
+
+## The hand goes round the body after the leash, as a person turns or passes
+## the leash round behind them: from the hand along the rope until it has left
+## the body (past LEAVE_REACH, or down past the shoes, which it slides under),
+## and by however much the rope swept round the body on the way, so a leash
+## wound round the waist unwinds rather than settling a turn short. `points`
+## run from the dog's collar to the hand.
+func follow_leash(points: PackedVector3Array, dt: float) -> void:
+	var n := points.size()
+	if n < 2:
+		return
+	var c := Vector2(position.x, position.z)
+	var feet := position.y + RopeSim.CLEARANCE + RopeObstacles.FEET_GAP
+	var from := Vector2(hand_dir.x, hand_dir.z)
+	var last := from
+	var sweep := 0.0
+	for k in range(n - 2, -1, -1):
+		var p := Vector2(points[k].x, points[k].z) - c
+		if p.length_squared() < 1e-8:
+			break
+		sweep += last.angle_to(p)
+		last = p
+		if p.length() > LEAVE_REACH or points[k].y < feet:
+			break
+	var d := from.rotated(clampf(sweep, -HAND_TURN * dt, HAND_TURN * dt))
+	hand_dir = Vector3(d.x, 0.0, d.y).normalized()
+
+
+## The hand held out along hand_dir, stopped short of whatever the rope
+## wraps or snags at its height: a person by a lamppost holds the leash on
+## their side of it, not inside or beyond it (found by the soak and review
+## of PR 15: a radial push out of a post put the hand on its far side, and
+## a fence thinner than the reach let it straight through).
+func fit_hand(obs: RopeObstacles) -> void:
+	var y := position.y + HAND_HEIGHT
+	var from := Vector2(position.x, position.z)
+	var dir := Vector2(hand_dir.x, hand_dir.z)
+	var reach := HAND_OUT
+	var tip := from + dir * HAND_OUT
+	for o in obs.near(from.min(tip), from.max(tip), RopeSim.CLEARANCE):
+		if obs.is_bar(o) or y >= obs.top[o] or y <= obs.bottom[o]:
+			continue
+		reach = minf(reach, _entry(obs, o, from, dir, reach))
+	hand_off = Vector3(dir.x, 0.0, dir.y) * reach
+
+
+## The hand pointed at `at` on the ground plane (after a teleport: the leash
+## is laid straight from the hand, so it must start on the leash's side).
+func aim_hand(at: Vector3) -> void:
+	var d := Vector3(at.x - position.x, 0.0, at.z - position.z)
+	if d.length_squared() > 1e-8:
+		hand_dir = d.normalized()
+
+
+## How far along the ray from `from` (a unit `dir`) obstacle o begins, with
+## the rope's clearance round it; `most` when it does not within that.
+static func _entry(obs: RopeObstacles, o: int, from: Vector2, dir: Vector2, most: float) -> float:
+	var clear := RopeSim.CLEARANCE
+	if obs.shape[o] == RopeObstacles.Shape.POLE:
+		var d := from - obs.center[o]
+		var r := obs.radius[o] + clear
+		var b := d.dot(dir)
+		var c := d.dot(d) - r * r
+		if c <= 0.0:
+			return 0.0
+		var disc := b * b - c
+		if disc < 0.0:
+			return most
+		var t := -b - sqrt(disc)
+		return t if t >= 0.0 and t < most else most
+	# A box: the slab test in its own frame (RopeObstacles._local's turn).
+	var cy := obs.cos_yaw[o]
+	var sy := obs.sin_yaw[o]
+	var rel := from - obs.center[o]
+	var p := Vector2(rel.x * cy - rel.y * sy, rel.x * sy + rel.y * cy)
+	var v := Vector2(dir.x * cy - dir.y * sy, dir.x * sy + dir.y * cy)
+	var h := obs.half[o] + Vector2(clear, clear)
+	var near_t := -INF
+	var far_t := INF
+	for axis in 2:
+		if absf(v[axis]) < 1e-9:
+			if absf(p[axis]) >= h[axis]:
+				return most
+			continue
+		var t0 := (-h[axis] - p[axis]) / v[axis]
+		var t1 := (h[axis] - p[axis]) / v[axis]
+		near_t = maxf(near_t, minf(t0, t1))
+		far_t = minf(far_t, maxf(t0, t1))
+	if near_t > far_t or far_t < 0.0:
+		return most
+	return clampf(near_t, 0.0, most)
 
 
 ## Pushed out of what they were pulled into, and stood on the floor.
@@ -65,7 +182,7 @@ func collide(solids: Array[Solid]) -> void:
 
 
 func write_state(out: StreamPeerBuffer) -> void:
-	for v: Vector3 in [position, velocity, facing]:
+	for v: Vector3 in [position, velocity, facing, hand_dir, hand_off]:
 		out.put_double(v.x)
 		out.put_double(v.y)
 		out.put_double(v.z)

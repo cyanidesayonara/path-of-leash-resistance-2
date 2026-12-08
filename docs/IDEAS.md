@@ -65,6 +65,10 @@ when built; no real brands, clubs or transit logos.
 
 ## Mechanics and modes
 
+- **Leash on moving things** (Santtu, 2026-12-08): hook the leash round
+  something that rolls, a runaway pram or a market trolley heading for the
+  road, and stop it with a snub (docs/specs/leash.md). Needs a movable prop
+  the rope wraps as a pole and the tug can move.
 - Leash types as play styles: retractable, bungee (fling multiplier), double
   (two dogs, one human: a co-op mode), chain (no stretch), glow-in-the-dark.
 - Breeds as play styles: dachshund, greyhound, mastiff.

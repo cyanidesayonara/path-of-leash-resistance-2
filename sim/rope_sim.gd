@@ -192,7 +192,7 @@ func step(
 		_distance(seg)
 		if _body_x.size() > 0 and (it == 4 or it == 8 or it == ITERATIONS - 1):
 			RopeObstacles.push_bodies(
-				points, _lifted, _body_x, _body_top, _body_z, _body_r, _body_own
+				points, _lifted, _floor, _body_x, _body_top, _body_z, _body_r, _body_own
 			)
 		_push_points()
 		_push_segments()

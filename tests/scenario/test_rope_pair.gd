@@ -91,6 +91,7 @@ func test_dog_behind_human_keeps_rope_outside_human_body() -> void:
 	var center := Vector3(28.0, SIDEWALK_Y, 10.0)
 	h.start(center, [] as Array[Vector3])
 	h.facing = Vector3(1.0, 0.0, 0.0)
+	h.reset_hand()
 	# Dog starts behind the human; run west so the rope pulls taut past the torso.
 	w.dogs[0].position = center + Vector3(-2.5, 0.0, -0.15)
 	w.ropes[0].reset(w.dogs[0].collar(), h.hand())

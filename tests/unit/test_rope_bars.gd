@@ -127,6 +127,45 @@ func test_rope_clears_a_human_body_without_counting_as_a_contact() -> void:
 	_check_finite(rope)
 
 
+## PR 13 playtest: slack after a fling lay in a ring round the human's
+## feet and cinched round the legs when the dog pulled. A leash on the
+## pavement slides under a person's shoes; above the feet, and round the
+## dog at any height, the body still pushes it out.
+func test_a_leash_on_the_pavement_slides_under_a_persons_feet_not_a_dogs() -> void:
+	var floor_y := 0.15 + RopeSim.CLEARANCE
+	var on_ground := Vector3(0.1, floor_y, 0.0)
+	var at_knee := Vector3(0.1, floor_y + RopeObstacles.FEET_GAP + 0.05, 0.0)
+	var person := Vector4(
+		0.0, 0.15 + HumanSim.HEIGHT + RopeSim.CLEARANCE, 0.0, HUMAN_R + RopeSim.CLEARANCE
+	)
+	var dog := Vector4(0.0, 0.15 + DogSim.HEIGHT + RopeSim.CLEARANCE, 0.0, 0.22 + RopeSim.CLEARANCE)
+	for case: Array in [
+		[person, on_ground, false], [person, at_knee, true], [dog, on_ground, true]
+	]:
+		var body: Vector4 = case[0]
+		var p: Vector3 = case[1]
+		var pushed: bool = case[2]
+		var points := PackedVector3Array([Vector3(-3.0, 1.0, 0.0), p, Vector3(3.0, 1.0, 0.0)])
+		var lifted := PackedByteArray([0, 0, 0])
+		var floors := PackedFloat64Array([floor_y, floor_y, floor_y])
+		RopeObstacles.push_bodies(
+			points,
+			lifted,
+			floors,
+			PackedFloat64Array([body.x]),
+			PackedFloat64Array([body.y]),
+			PackedFloat64Array([body.z]),
+			PackedFloat64Array([body.w]),
+			-1
+		)
+		var out := Vector2(points[1].x, points[1].z).length()
+		var what := "%s at %.2f m" % ["a person" if body == person else "the dog", p.y]
+		if pushed:
+			check(out >= body.w - 1e-6, "%s: pushed out to %.3f m" % [what, out])
+		else:
+			check_near(out, 0.1, 1e-6, "%s: left under the feet" % what)
+
+
 ## Soak seed 35, one pair, tick 5156: wrapped round the human's own body,
 ## the hand's tangent ran along the wrap, so the stretch cap and the tug moved
 ## the human sideways and the rope stayed at 1.2 times its reel.
