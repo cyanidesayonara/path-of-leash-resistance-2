@@ -1,0 +1,4 @@
+# The Python packages the tools need, pinned: CI installs this file and
+# tools/doctor.py checks it (backlog T5). Bump a pin here, nowhere else.
+gdtoolkit==4.5.0
+pillow==12.3.0

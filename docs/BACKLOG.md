@@ -193,8 +193,15 @@ T4. **A failed item becomes a test.** Done (tools/replay-to-test), how-to in
     and 0 s now. A case tests the same input, not the same moment, once the
     sim changes; a free-play replay is too loose for every leash promise
     (README.md there).
-T5. **One setup command.** `tools/doctor` checks and installs the pinned
-    Godot, gdtoolkit, gh and Pillow, so a local run is CI's run.
+T5. **One setup command.** Done (tools/doctor). `python tools/doctor.py`
+    looks through the bash the tests run in: Git Bash with GNU `timeout`
+    (WSL's bash named as such), the `python` that bash runs and the
+    packages pinned in `tools/requirements.txt` (which CI installs too), the
+    Godot 4.7 `tools/godot.sh` finds, the project imported, git and gh
+    signed in. `--fix` installs the packages into that python, downloads
+    Godot from the engine's release checked against its SHA512-SUMS.txt,
+    and imports. Git, Git Bash and gh are installed by hand; the doctor
+    says how.
 T6. **Soak runs.** Done (tests/soak, PR 12), spec `docs/specs/soak.md`.
     Seeded random input on every layout with invariants each tick (no NaN,
     no rope point under its floor, no tunnelling through solids, the

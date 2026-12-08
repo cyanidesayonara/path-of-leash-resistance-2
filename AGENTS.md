@@ -29,6 +29,9 @@ map before you read code.
 
 ## Running and seeing the game
 
+- `python tools/doctor.py [--fix]`: is this machine set up as CI is
+  (Python, pinned packages, Godot 4.7, Git Bash, gh); `--fix` installs
+  what it can. Run it first on a new machine or worktree.
 - `bash tools/run_tests.sh`: every check, test and a headless smoke run.
   Must print ALL OK before a commit.
 - `godot/Godot_v4.7-stable_win64_console.exe --path . -- --players=2`: play.
