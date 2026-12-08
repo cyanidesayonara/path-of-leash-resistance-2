@@ -13,7 +13,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **DogSim** `sim/dog_sim.gd`: The dog's body on the ground plane: intent in, motion out.
   `step(intent: InputFrame, dt: float) -> void`; `collar() -> Vector3`; `collide(solids: Array[Solid]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **HumanSim** `sim/human_sim.gd`: Your human on autopilot: walks the route they want, point to point, eyes on the phone.
-  `start(at: Vector3, wanted: Array[Vector3]) -> void`; `step(dt: float, solids: Array[Solid]) -> void`; `hand() -> Vector3`; `collide(solids: Array[Solid]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+  `start(at: Vector3, wanted: Array[Vector3]) -> void`; `reset_hand() -> void`; `step(dt: float, solids: Array[Solid]) -> void`; `hand() -> Vector3`; `follow_leash(points: PackedVector3Array, dt: float) -> void`; `fit_hand(obs: RopeObstacles) -> void`; `collide(solids: Array[Solid]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **InputFrame** `sim/input_frame.gd`: One player's intent for one sim tick: the only thing that crosses from devices into the sim.
   `static make(move_xz: Vector2, button_bits: int = 0) -> InputFrame`; `held(act: Act) -> bool`; `to_bytes() -> PackedByteArray`; `static from_bytes(b: PackedByteArray, offset: int) -> InputFrame`
 - **DataReader** `sim/layout/data_reader.gd`: Typed reads from parsed JSON.
@@ -34,6 +34,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `static from_solids(solids: Array[Solid]) -> RopeObstacles`; `size() -> int`; `is_pole(i: int) -> bool`; `is_bar(i: int) -> bool`; `near(lo: Vector2, hi: Vector2, pad: float) -> PackedInt32Array`; `near_into(lo: Vector2, hi: Vector2, pad: float, out: PackedInt32Array) -> void`; `near_ground(lo: Vector2, hi: Vector2, pad: float) -> PackedInt32Array`; `near_ground_into(lo: Vector2, hi: Vector2, pad: float, out: PackedInt32Array) -> void`; `floor_at(slabs: PackedInt32Array, p: Vector2) -> float`; `distance(i: int, p: Vector2) -> float`; `segment_distance(i: int, a: Vector2, b: Vector2) -> float`; `push_bar_point(i: int, p: Vector3, clear: float) -> Vector3`; `static filter_bodies(bodies: Array[Vector4], own_dog: int, lo: Vector2, hi: Vector2, pad: float, clear: float, bx: PackedFloat64Array, btop: PackedFloat64Array, bz: PackedFloat64Array, br: PackedFloat64Array) -> int`; `static push_bodies(points: PackedVector3Array, lifted: PackedByteArray, floors: PackedFloat64Array, bx: PackedFloat64Array, btop: PackedFloat64Array, bz: PackedFloat64Array, br: PackedFloat64Array, own_dog: int) -> void`; `push_pole_segments(points: PackedVector3Array, last: PackedVector3Array, touch: PackedInt32Array, pole_ids: PackedInt32Array, pole_c: PackedVector2Array, pole_r: PackedFloat64Array, pole_top: PackedFloat64Array, lock: bool) -> void`; `push_bar_segments(points: PackedVector3Array, last: PackedVector3Array, touch: PackedInt32Array, lifted: PackedByteArray, grounded: PackedByteArray, floor_y: PackedFloat64Array, bar_ids: PackedInt32Array, clear: float, lock: bool) -> void`; `bar_segment_push(i: int, a: Vector3, b: Vector3, la: Vector3, lb: Vector3, clear: float, lock: bool, wa_zero: bool, wb_zero: bool) -> Vector4`; `push_out(i: int, p: Vector2, clear: float) -> Vector2`
 - **RopeSim** `sim/rope_sim.gd`: The leash (docs/specs/rope.md): a verlet chain whose points the obstacles physically hold, so the rope the player sees is the constraint.
   `reset(dog: Vector3, hand: Vector3) -> void`; `step(dog: Vector3, hand: Vector3, obstacles: RopeObstacles, bodies: Array[Vector4] = [], own_dog := -1, own_human := -1) -> void`; `static pole_slip(p_stretch: float) -> float`; `static snag_slip(p_stretch: float) -> float`; `ends() -> Array[Vector3]`; `cap(dog_mass: float, human_mass: float) -> Array[Vector3]`; `write_state(out: StreamPeerBuffer) -> void`
+- **RopeWrap** `sim/rope_wrap.gd`: How far a rope winds round an upright axis: a person's body, a dog's, a post (docs/specs/leash.md).
+  `static about(pts: PackedVector3Array, c: Vector2, reach: float, y_min: float) -> float`
 - **SimClock** `sim/sim_clock.gd`: The sim's own fixed step (ARCHITECTURE.md rule 2).
   `advance(real_dt: float) -> int`; `alpha() -> float`
 - **SimRng** `sim/sim_rng.gd`: A seeded generator per system (ARCHITECTURE.md rule 2): the rope, the crowd and the weather each draw from their own stream, so adding a draw in one system never changes another's numbers.
@@ -109,6 +111,7 @@ Boot, the frame loop, input, saves, the test API.
 Audits, capture, map generation, the test runner.
 
 - `tools/bench/rope_step_bench.gd`: (no doc comment)
+- `tools/leash_lab.gd`: The leash lab (docs/specs/leash.md, Measuring it): every LeashScenario, measured.
 - `tools/playtest_keys.gd`: Plays a feel card in the game with real key events, frame by frame, the way Santtu's keyboard does (docs/specs/playtest.md).
 - `tools/run_tests.gd`: Headless test runner: one Godot process runs every tests/**/test_*.gd (fixtures/ excluded).
 - `tools/soak.gd`: The long soak (docs/specs/soak.md, Sizes): every layout, a range of seeds, one and two pairs.
@@ -117,10 +120,13 @@ Audits, capture, map generation, the test runner.
 
 Unit, scenario and tool tests.
 
+- **LeashProbe** `tests/lib/leash_probe.gd`: Measures how a leash behaves, tick by tick, for one pair in any scripted world (docs/specs/leash.md, Measuring it): what the leash does to the dog against her will, what it winds on, what it costs her in reach, and how the whirl and the tug go.
+- **LeashScenario** `tests/lib/leash_scenario.gd`: Scripted leash play on the test street (docs/specs/leash.md, Measuring it): each scenario sets up one or two pairs and steers the dogs tick by tick from the world's state, the way a player would, while a LeashProbe per pair measures what the leash does.
 - **Soak** `tests/lib/soak.gd`: One soak run (docs/specs/soak.md): seeded random play on a layout with the game's promises checked every tick.
 - **TestCase** `tests/lib/test_case.gd`: Base for every GDScript test.
 - `tests/scenario/test_camera_scenarios.gd`: The six camera scenario tests from docs/specs/camera.md (Automated tests): 1.
 - `tests/scenario/test_capsule_pair.gd`: The capsule pair on the test street: the dog goes where the actions say and stops at what the registry calls solid; the human walks the route.
+- `tests/scenario/test_leash_matrix.gd`: The leash's promises (docs/specs/leash.md), held across every scripted scenario in LeashScenario: the leash never ties up the human holding it, never drags the dog back except in a yank, and the whirl stays a move the dog makes, not one made to her.
 - `tests/scenario/test_playtest_runner.gd`: A feel card played in the game (docs/specs/playtest.md) with stand-in sessions: Enter alone plays a whole card, retry starts a new session, a (no game) item starts none, and a bare fail asks once for a note.
 - `tests/scenario/test_rope_pair.gd`: The rope in the street (docs/specs/rope.md): each pair is joined, the stretch cap drags an idle dog after her human, a lap of a lamppost wraps it, the rope is in the state hash, and two ropes stay within budget.
 - `tests/scenario/test_soak.gd`: The short soak (docs/specs/soak.md, Sizes): seeded random play on the test street with every invariant checked every tick.

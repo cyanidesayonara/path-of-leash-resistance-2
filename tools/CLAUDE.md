@@ -23,6 +23,11 @@
 - `soak.sh` + `soak.gd`: the long soak (docs/specs/soak.md), seeds split
   over processes, the replay of every breach in out/soak/. The checks live
   in `tests/lib/soak.gd`; the short soak is a scenario test.
+- `leash_lab.sh` + `leash_lab.gd`: every scripted leash scenario
+  (`tests/lib/leash_scenario.gd`) measured by `tests/lib/leash_probe.gd`;
+  a report, summary.json and per-tick CSVs in out/leash/
+  (docs/specs/leash.md, Measuring it). The promises are asserted in
+  `tests/scenario/test_leash_matrix.gd`.
 - `godot.sh` finds the Godot binary; call Godot through it.
 - Python here is stdlib plus gdtoolkit and Pillow. Tools may read any layer;
   game code never loads `res://tools/`.

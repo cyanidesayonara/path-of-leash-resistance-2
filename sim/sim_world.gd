@@ -48,6 +48,7 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 			wanted.append(p + PAIR_OFFSET * i)
 		h.start(layout.anchor("spawn_human") + PAIR_OFFSET * i, wanted)
 		humans.append(h)
+		h.fit_hand(rope_obstacles)
 		var rope := RopeSim.new()
 		rope.reset(dogs[i].collar(), h.hand())
 		ropes.append(rope)
@@ -78,6 +79,7 @@ func reset_leash(i: int) -> void:
 	rope.whirl = false
 	rope.free_slip = 0.0
 	rope.let_go = false
+	humans[i].fit_hand(rope_obstacles)
 	rope.reset(dogs[i].collar(), humans[i].hand())
 	tugs[i].reset(rope.rest)
 	whirls[i].reset()
@@ -112,17 +114,13 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 	var rope := ropes[i]
 	var tug := tugs[i]
 	var whirl := whirls[i]
+	human.follow_leash(rope.points, SimClock.DT)
+	human.fit_hand(rope_obstacles)
 	rope.step(dog.collar(), human.hand(), rope_obstacles, _bodies, i, dogs.size() + i)
 	var strain := WhirlSim.dog_strains(dog, intent, rope)
 	whirl.step(human, rope, tug, strain, rope_obstacles, solids, SimClock.DT)
 	if not whirl.is_active():
 		tug.step(dog, human, rope, intent, rope_obstacles, solids, SimClock.DT)
-	var d_mass := tug.dog_mass if not whirl.is_active() else TugSim.DOG_MASS
-	var h_mass := (
-		tug.human_mass
-		if not whirl.is_active()
-		else (1e6 if whirl.state == WhirlSim.State.WHIRLING else TugSim.YANK_HUMAN_MASS)
-	)
 	var over := RopeEnds.over_cap(rope)
 	if over <= 0.0:
 		return
@@ -131,16 +129,20 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 	# pushes into a solid (a dog against the bollard her leash wraps) takes
 	# less: what one end cannot take goes to the other, so the cap holds
 	# unless both ends are pinned (found by the soak, docs/specs/soak.md).
-	# Whirling, the dog takes it all first; only what she cannot take pulls
-	# the human off the orbit, which the whirl closes again (WhirlSim).
-	var whirling := whirl.state == WhirlSim.State.WHIRLING
-	var share := 1.0 if whirling else RopeEnds.cap_share(d_mass, h_mass)
+	# Whirling or flung, the human takes it all first: the dog is the anchor
+	# the human swings from, and the whirl closes its orbit again (WhirlSim).
+	# Were it the dog, each lap would reel her in by the orbit's swing in rope
+	# length, faster than she can run it back, and a fling away from her would
+	# drag her after it (PR 15 playtest: pulled back to the post).
+	var share := 0.0 if whirl.is_active() else RopeEnds.cap_share(tug.dog_mass, tug.human_mass)
 	var reach_d := RopeEnds.reach(rope, 0)
 	var want_d := minf(over * share, reach_d)
 	var got_d := _cap_body(dog, null, RopeEnds.cap_end(rope, 0, want_d), want_d)
 	var want_h := minf(over - got_d, RopeEnds.reach(rope, 1))
 	var got_h := _cap_body(null, human, RopeEnds.cap_end(rope, 1, want_h), want_h)
-	var more := minf(over - got_d - got_h, reach_d - want_d)
+	# An anchor stays put: what the swinging human cannot take, the rope
+	# slides off (let_go), never the dog.
+	var more := 0.0 if whirl.is_active() else minf(over - got_d - got_h, reach_d - want_d)
 	if more > 0.0:
 		got_d += _cap_body(dog, null, RopeEnds.cap_end(rope, 0, more), more)
 	# What neither end could take is stretch the grips hold between them: the

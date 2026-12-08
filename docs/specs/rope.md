@@ -40,7 +40,9 @@ A `RopeSim` per pair. Everything in this section works on XZ; Height
 below adds y:
 
 - **24 points**, the first at the dog's collar, the last at the human's hand
-  (`HumanSim.hand()`: ahead of them, to their right, at hip height). Each point keeps its previous position (verlet) and the obstacle
+  (`HumanSim.hand()`: at hip height, held out 0.45 m from the body's axis
+  on the side the leash leaves, following it round the body; `leash.md`).
+  Each point keeps its previous position (verlet) and the obstacle
   it touches, if any.
 - **Reel length** `rest` 5 m. `length` is the sum of segment lengths,
   `stretch = length / rest`, `taut = smoothstep(1.00, 1.05, stretch)`.
@@ -181,8 +183,10 @@ rope honest in 3D without inventing a second solver.
   body (or another pair's bodies in co-op). `SimWorld` passes active bodies
   into `RopeSim.step()` as upright cylinders `(x, top_y, z, radius)`:
   - **Human:** centered at `human.position`, radius `0.28 m` (matching
-    `CapsuleView.HUMAN_RADIUS`, so `0.28 + 0.035 = 0.315 m` stays inside
-    `HumanSim.hand()` at 0.32 m), height `HumanSim.HEIGHT` (1.75 m).
+    `CapsuleView.HUMAN_RADIUS`; `0.28 + 0.035 = 0.315 m` stays inside
+    the hand, held out at `HumanSim.HAND_OUT` 0.45 m and moved out of any
+    post it would be inside, `HumanSim.fit_hand`), height
+    `HumanSim.HEIGHT` (1.75 m).
   - **Dog:** centered at `dog.position`, radius `0.22 m` (matching
     `CapsuleView.DOG_RADIUS`), height `DogSim.HEIGHT` (0.55 m). Point 1
     (immediately adjacent to the dog's collar at her center) is exempt from

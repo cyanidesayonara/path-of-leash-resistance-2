@@ -53,7 +53,10 @@ func test_seed_38_runs_clean() -> void:
 ## past bollard_2, then a pull east whirls the human with the leash on both
 ## bollards; the soak's checks hold every tick.
 func test_the_two_bollard_whirl_holds_the_leash() -> void:
-	for hx: float in [19.0, 21.5]:
+	# Human spots where the whirl's orbit carries the leash onto bollard_2 as
+	# well (PR 15: with the hand following the leash, nearer spots no longer do).
+	for spot: Vector2 in [Vector2(21.5, 4.8), Vector2(22.0, 4.4)]:
+		var hx := spot.x
 		var w := SimWorld.new(1, 1, _layout())
 		var b1: Solid = null
 		for solid in w.solids:
@@ -61,7 +64,7 @@ func test_the_two_bollard_whirl_holds_the_leash() -> void:
 				b1 = solid
 		var c := Vector3(b1.center.x, 0.15, b1.center.z)
 		var h := w.humans[0]
-		h.start(Vector3(hx, 0.15, 4.4), [] as Array[Vector3])
+		h.start(Vector3(hx, 0.15, spot.y), [] as Array[Vector3])
 		var dog := w.dogs[0]
 		dog.position = c + Vector3(0.0, 0.0, 0.9)
 		w.ropes[0].reset(dog.collar(), h.hand())

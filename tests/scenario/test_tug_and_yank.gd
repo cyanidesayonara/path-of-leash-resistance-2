@@ -132,11 +132,13 @@ func test_a_session_with_tug_plant_and_yank_replays_to_the_same_hash() -> void:
 	var w := SimWorld.new(replay.world_seed, replay.players, lay)
 	var plant_bits: int = InputFrame.Act.PLANT
 	var saw_yank := false
+	# Planted while the human walks off, then pulling across the street: a
+	# pull west ends on the barrier with the tension fading (PR 15).
 	for t in roundi(11.0 * SimClock.HZ):
 		var frame := (
 			InputFrame.make(Vector2.ZERO, plant_bits)
 			if t < 600
-			else InputFrame.make(Vector2(-1.0, 0.0))
+			else InputFrame.make(Vector2(0.0, -1.0))
 		)
 		var inputs: Array[InputFrame] = [frame]
 		replay.record(inputs)

@@ -132,6 +132,13 @@ looks like; "Feel" lines are for Santtu.
     tangentially at `2.5-7.0 m/s` with `rope.free_slip = 1.2 s`, slides to
     a damped stop into `0.9 s` cooldown, lean/color telegraphs in
     `CapsuleView` and `RopeView`, drive `whirl_and_fling`.
+17b. **Leash polish.** Done (fix/whirl-tangle, PR 15), spec
+    `docs/specs/leash.md`. After the PR 13 and PR 15 playtests (tangles, the
+    dog reeled back to the post): the leash hand follows the leash round
+    the body, the dog is the whirl's and the fling's anchor, a leash on the
+    pavement slides under shoes. The leash lab (`tools/leash_lab.sh`,
+    `LeashProbe`, `LeashScenario`) measures every scripted move; the
+    matrix test holds the leash's four promises.
 18. **The camera to `docs/specs/camera.md`.** Done (m2/camera). Pure
     `CameraRig` and `ControlFrame` in `view/camera/`: `follow`, `shoulder`,
     `street`, and `side` modes on `--camera=<mode>` and debug key `C` (no

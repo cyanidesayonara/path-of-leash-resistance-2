@@ -26,8 +26,6 @@ const FLING_MAX := 7.0  # m/s
 # clears the post instead of skimming round it (PR 13 playtest: a tangle).
 const FLING_OUT := deg_to_rad(35.0)
 const WRAP_REACH := 0.45  # m round the human's axis: body 0.28 plus the leash's clearance
-const UNTANGLE_FROM := 0.25  # turns of leash round the body that make the human turn out of it
-const UNTANGLE_RATE := 8.0  # rad/s the human turns to unwind it
 const TURN_BUDGET_MIN := 0.6  # turns
 const TURN_BUDGET_MAX := 2.5  # turns
 const TURN_BUDGET_SCALE := 1.4
@@ -109,7 +107,6 @@ func step(
 		State.FLUNG:
 			_step_flung(human, solids, dt)
 		State.COOLDOWN:
-			_untangle(human, rope, dt)
 			timer += dt
 			if timer >= REARM_TIME:
 				state = State.IDLE
@@ -190,7 +187,6 @@ func _step_whirling(human: HumanSim, rope: RopeSim, solids: Array[Solid], dt: fl
 		pole_center.x + cos(angle) * orbit_r, human.position.y, pole_center.y + sin(angle) * orbit_r
 	)
 	human.position = human.position.move_toward(target, ORBIT_PULL_SPEED * dt)
-	_hand_to_pole(human)
 	human.collide(solids)
 	if turns_done >= turn_budget or timer >= WHIRL_TIMEOUT:
 		var frac := clampf((omega - OMEGA_START) / (OMEGA_MAX - OMEGA_START), 0.0, 1.0)
@@ -208,7 +204,6 @@ func _step_flung(human: HumanSim, solids: Array[Solid], dt: float) -> void:
 	human.paused = true
 	var want := human.position + fling_vel * dt
 	human.position = want
-	_hand_to_pole(human)
 	human.collide(solids)
 	var push := Vector2(human.position.x - want.x, human.position.z - want.z)
 	if push.length_squared() > 1e-6:
@@ -226,30 +221,6 @@ func _step_flung(human: HumanSim, solids: Array[Solid], dt: float) -> void:
 		human.paused = false
 		state = State.COOLDOWN
 		timer = 0.0
-
-
-## The leash hand (on the human's right) faces the pole through the whirl
-## and the fling, so the leash runs straight in and never round the body,
-## whichever way the orbit turns (PR 13 playtest: a tangle). Right of
-## facing (x, z) is (-z, x), so facing is (in.z, -in.x).
-func _hand_to_pole(human: HumanSim) -> void:
-	var inward := Vector2(pole_center.x - human.position.x, pole_center.y - human.position.z)
-	if inward.length_squared() > 1e-6:
-		inward = inward.normalized()
-		human.facing = Vector3(inward.y, 0.0, -inward.x)
-
-
-## From where the fling ends and through the cooldown, a human with the
-## leash round their body turns the way that unwinds it, carrying the hand
-## round after the leash (PR 13 playtest: a tangle after the whirl).
-func _untangle(human: HumanSim, rope: RopeSim, dt: float) -> void:
-	var wound := body_wrap(rope, human)
-	if absf(wound) < UNTANGLE_FROM:
-		return
-	# The hand follows the leash round the body: counterclockwise on (x, z)
-	# for a positive wrap, which is a negative angle about UP.
-	var turn := signf(wound) * minf(UNTANGLE_RATE * dt, absf(wound) * TAU)
-	human.facing = human.facing.rotated(Vector3.UP, -turn)
 
 
 ## Turns the leash sweeps round the human's body axis, from the hand along

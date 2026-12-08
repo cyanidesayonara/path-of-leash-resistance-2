@@ -105,11 +105,11 @@ func test_whirl_and_fling_replays_to_the_same_hash() -> void:
 ## loops a lamppost while her human walks on, then stands or trots after
 ## them, pulls the coil taut by the human's walk, not her own: no whirl.
 ## The long loop with a trot winds and pulls past every threshold but the
-## strain gate: the test shows that gate is what holds it. (3.5 laps: since
-## a leash on the pavement slides under the human's shoes, 2.5 no longer
-## winds enough.)
+## strain gate: the test shows that gate is what holds it. (4.5 laps: a
+## leash on the pavement slides under the human's shoes, and since PR 15 the
+## hand follows the leash, so shorter loops no longer wind enough.)
 func test_looping_a_lamppost_in_passing_does_not_whirl() -> void:
-	for laps: float in [0.75, 1.5, 3.5]:
+	for laps: float in [0.75, 1.5, 4.5]:
 		for trot: float in [0.0, 0.6, 1.0]:
 			var w := _world(1)
 			var lamp := _solid(w, "lamp_s1")
@@ -157,11 +157,11 @@ func test_looping_a_lamppost_in_passing_does_not_whirl() -> void:
 				ungated_most = maxf(ungated_most, ungated)
 				whirled = whirled or w.whirls[0].state != WhirlSim.State.IDLE
 			check(not whirled, "%.2f laps, trot %.1f: no whirl" % [laps, trot])
-			if laps > 3.0 and trot > 0.0:
+			if laps > 4.0 and trot > 0.0:
 				check(
 					ungated_most >= WhirlSim.ARM_TIME,
 					(
-						"3.5 laps, trot %.1f, would arm without the strain gate (%.2f s)"
+						"4.5 laps, trot %.1f, would arm without the strain gate (%.2f s)"
 						% [trot, ungated_most]
 					)
 				)
@@ -318,6 +318,7 @@ func test_a_flung_human_is_held_by_the_leash_when_the_dog_is_pinned() -> void:
 	dog.position = Vector3(c.x + 0.42, SIDEWALK_Y, c.y)
 	h.start(Vector3(c.x - 4.0, SIDEWALK_Y, c.y - 0.6), [] as Array[Vector3])
 	h.facing = Vector3.LEFT
+	h.reset_hand()
 	var rope := w.ropes[0]
 	rope.reset(dog.collar(), h.hand())
 	# A turn and a quarter round the bollard from her collar, then to the hand.
