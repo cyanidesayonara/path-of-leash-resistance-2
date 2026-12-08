@@ -81,6 +81,18 @@ class CheckTest(unittest.TestCase):
         (root / ".gitignore").write_text("/godot/\n", encoding="utf-8")
         self.assertEqual(len(check.check_workflows(root)), 1)
 
+    def test_goldens_catch_a_pin_not_last_blessed(self):
+        import json
+        pin = {"platform": "Windows", "hashes": {"600": "a", "720": "b"}, "numbers": [{"whirls": 0}]}
+        bless = {"date": "2026-12-08", "commit": "x", "platform": "Windows", "reason": "added", "final": "b"}
+        doc = {"replay": "g.plr2", "sha256": "s", "expect": ["whirls == 0"], "pin": pin, "blessings": [bless]}
+        root = self.tree({"tests/goldens/g.json": json.dumps(doc)})
+        self.assertEqual(check.check_goldens(root), [])
+        pin["hashes"]["720"] = "c"
+        (root / "tests/goldens/g.json").write_text(json.dumps(doc), encoding="utf-8")
+        problems = check.check_goldens(root)
+        self.assertTrue(any("not the one last blessed" in p for p in problems), problems)
+
     def test_workflows_catch_a_retarget_that_runs_nothing(self):
         on = "on:\n  pull_request:\n    branches: [main]\n    types: [opened, synchronize%s]\n"
         root = self.tree({".github/workflows/ci.yml": on % ""})

@@ -80,7 +80,10 @@ func failures() -> Array[String]:
 	if moved >= 0:
 		out.append(
 			(
-				"%s moved at tick %d (%.1f s): if it should, bless it again with the reason"
+				(
+					"%s moved by tick %d (%.1f s), the first checkpoint that differs: "
+					+ "if it should, bless it again with the reason"
+				)
 				% [name, moved, moved * SimClock.DT]
 			)
 		)
@@ -88,7 +91,9 @@ func failures() -> Array[String]:
 	return out
 
 
-## The first pinned tick whose hash differs today, -1 if none does.
+## The first pinned tick (a checkpoint every Replay.CHECKPOINT_TICKS, or the
+## last tick) whose hash differs today, -1 if none does. The sim may have
+## moved at any tick before it.
 func moved_at() -> int:
 	var ticks: Array[int] = []
 	for t: String in pin_hashes:

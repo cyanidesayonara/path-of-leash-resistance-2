@@ -224,12 +224,15 @@ T8. **Budgets and determinism.** The sim's step time asserted against each
     the last bit of `HumanSim.hand_dir` (`follow_leash`: `Vector2.angle_to`
     and `rotated`, the C library's trigonometry), and are centimeters and
     whole leash numbers apart within seconds (`dog_pulled_back` 0.34 against
-    0.05 m over 52 s); whirls, flings and yanks matched. The sim has about 30
-    such calls (`sin`, `cos`, `atan2`, `angle_to`, `rotated`, `pow`).
+    0.05 m over 52 s); whirls, flings and yanks matched. The sim has 42
+    such calls (`sin` 14, `cos` 13, `atan2` 6, `angle_to` 3, `exp` 3,
+    `angle` 2, `rotated` 1).
     Replace them with sim functions built on + - * / and sqrt, which IEEE
     makes the same everywhere, then hold the golden pins on every platform.
 T9. **Fast and full tiers.** A run under 30 s for every edit, the full suite
-    before a commit.
+    before a commit. The goldens (T7) belong in the full tier: four add
+    about 35 s on Windows, and 10-20 would add minutes inside the GDScript
+    suite's one `timeout 600` in `run_tests.sh`.
 
 19. Grey-box plaza; cosmetic rigid props.
 20. Look test: lightmaps vs SDFGI, Forward+ vs Mobile, rope outline,

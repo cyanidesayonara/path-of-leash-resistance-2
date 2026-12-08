@@ -20,7 +20,9 @@
   "expect": [
     "whirls/0 == 0",
     "flings/0 == 0",
-    "yanks/0 == 1"
+    "yanks/0 == 1",
+    "own_wrap_max/0 <= 0.2",
+    "dog_held/0 <= 0.3"
   ],
   "pin": {
     "platform": "Windows",
@@ -64,6 +66,13 @@
       "commit": "2b29d5d+",
       "platform": "Windows",
       "reason": "added: Wrapped once round a lamppost, the dog plants while the human walks on: the human stops at the leash's end and the dog holds.",
+      "final": "af3ca0ad431899c749d52b70395646aa20396ef9304d522d12b83d145b6ba397"
+    },
+    {
+      "date": "2026-12-09",
+      "commit": "f8c4621+",
+      "platform": "Windows",
+      "reason": "hold the plant itself off Windows: the leash stays off the human's waist and the dog barely moves (review of PR 18, finding 5)",
       "final": "af3ca0ad431899c749d52b70395646aa20396ef9304d522d12b83d145b6ba397"
     }
   ]

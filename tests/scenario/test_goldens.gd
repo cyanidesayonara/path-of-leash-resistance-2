@@ -43,7 +43,7 @@ func test_a_moved_pin_fails_until_blessed() -> void:
 	hashes["600"] = "0".repeat(64)
 	_write("moved", doc)
 	var why := _failures("moved")
-	check(_says(why, "moved at tick 600"), "the first moved tick: %s" % [why])
+	check(_says(why, "moved by tick 600"), "the first moved checkpoint: %s" % [why])
 	doc = _blessed()
 	pin = doc["pin"]
 	var numbers: Array = pin["numbers"]
@@ -58,24 +58,35 @@ func test_a_moved_pin_fails_until_blessed() -> void:
 
 ## A golden file that was not blessed properly fails before it plays.
 func test_a_badly_blessed_golden_fails() -> void:
+	_write("control", _blessed())
+	var control := Golden.open("control", SCRATCH)
+	check_eq(control.problems + control.case.problems, [] as Array[String], "an undamaged file")
+	# Each damage, with the problem it must raise: checked on the file's
+	# problems, since an unplayed golden fails anyway ("did not play").
 	var cases := {
-		"no reason": func(d: Dictionary) -> void: _last(d)["reason"] = "  ",
-		"hand edit": func(d: Dictionary) -> void: _last(d)["final"] = "f".repeat(64),
-		"never blessed": func(d: Dictionary) -> void: d["blessings"] = [],
-		"no moment": func(d: Dictionary) -> void: d.erase("moment"),
-		"no pin": func(d: Dictionary) -> void: d.erase("pin"),
-		"platform": func(d: Dictionary) -> void: _last(d)["platform"] = "Elsewhere",
-		"no expect": func(d: Dictionary) -> void: d["expect"] = [],
+		"no reason": [func(d: Dictionary) -> void: _last(d)["reason"] = "  ", "without a reason"],
+		"hand edit":
+		[
+			func(d: Dictionary) -> void: _last(d)["final"] = "f".repeat(64),
+			"not the one last blessed"
+		],
+		"never blessed": [func(d: Dictionary) -> void: d["blessings"] = [], "never blessed"],
+		"no moment": [func(d: Dictionary) -> void: d.erase("moment"), "no moment"],
+		"no pin": [func(d: Dictionary) -> void: d.erase("pin"), "no pin"],
+		"platform":
+		[func(d: Dictionary) -> void: _last(d)["platform"] = "Elsewhere", "platform is not"],
+		"no expect": [func(d: Dictionary) -> void: d["expect"] = [], "expect is not"],
 	}
 	for label: String in cases:
 		var doc := _blessed()
-		var damage: Callable = cases[label]
+		var damage: Callable = cases[label][0]
+		var want: String = cases[label][1]
 		damage.call(doc)
 		var golden_name := label.replace(" ", "_")
 		_write(golden_name, doc)
-		# Judged without playing: a bad file fails whatever the run says.
 		var g := Golden.open(golden_name, SCRATCH)
-		check(not g.failures().is_empty(), "%s: fails" % label)
+		var said := g.problems + g.case.problems
+		check(_says(said, want), "%s: says '%s' in %s" % [label, want, said])
 
 
 ## Pinned on another platform: the hashes are not held here (backlog T8),

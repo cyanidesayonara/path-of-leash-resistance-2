@@ -22,6 +22,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import platform
 import re
 import shutil
 import struct
@@ -37,6 +38,9 @@ GOLDENS = ROOT / "tests" / "goldens"
 SCRATCH = ROOT / "out" / "golden"
 COUNTS = ("whirls", "flings", "yanks")
 HZ = 120  # sim/sim_clock.gd, HZ
+# Where goldens are blessed until backlog T8 makes Windows and Linux play a
+# replay alike: the platform every change is tested on before its commit.
+PIN_PLATFORM = "Windows"
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 
@@ -94,8 +98,8 @@ def blessing(line: dict, reason: str, on: str, today: str = "") -> dict:
 
 
 def changes(doc: dict, line: dict) -> list[str]:
-    """What moved since the pin, in words: the first tick whose hash differs,
-    then every number. Empty when nothing did or the pin is from elsewhere."""
+    """What moved since the pin, in words: the first checkpoint whose hash
+    differs, then every number. Empty when nothing did."""
     old = doc.get("pin") or {}
     if old.get("platform") != line["platform"]:
         return [f"pinned on {old.get('platform') or 'nothing'}, played on {line['platform']}: "
@@ -105,7 +109,7 @@ def changes(doc: dict, line: dict) -> list[str]:
     ticks = sorted(set(was) | set(line["hashes"]), key=int)
     moved = next((t for t in ticks if was.get(t) != line["hashes"].get(t)), None)
     if moved is not None:
-        out.append(f"moved at tick {moved} ({int(moved) / HZ:.1f} s)")
+        out.append(f"moved by tick {moved} ({int(moved) / HZ:.1f} s), the first checkpoint that differs")
     pinned = old.get("numbers") or []
     if len(pinned) != len(line["pairs"]):
         out.append(f"{len(pinned)} pairs pinned, {len(line['pairs'])} played")
@@ -115,6 +119,71 @@ def changes(doc: dict, line: dict) -> list[str]:
             if a.get(k) != b.get(k):
                 out.append(f"pair {i}: {k} {a.get(k, '-')} -> {b.get(k, '-')}")
     return out
+
+
+def audit(new: dict, old: dict | None = None) -> list[str]:
+    """What is wrong with a golden file as committed, against `old`, the same
+    golden at the merge base (None when it is new): every blessing has a
+    reason, the newest is of this pin, the pin is on PIN_PLATFORM, and a
+    changed pin, expectation or replay comes with a new blessing appended to
+    the old ones. tools/check.py runs this, also on CI."""
+    out = []
+    blessings = new.get("blessings") or []
+    pinned = new.get("pin") or {}
+    if not blessings:
+        return ["never blessed"]
+    if any(not str(b.get("reason", "")).strip() for b in blessings):
+        out.append("a blessing without a reason")
+    if pinned.get("platform") != PIN_PLATFORM:
+        out.append(f"pinned on {pinned.get('platform')}, not {PIN_PLATFORM} (backlog T8)")
+    last = blessings[-1]
+    if last.get("final") != final_hash(pinned.get("hashes") or {}) or last.get("platform") != pinned.get("platform"):
+        out.append("the pin is not the one last blessed")
+    if old is None:
+        return out
+    before = old.get("blessings") or []
+    if blessings[:len(before)] != before:
+        out.append("an earlier blessing was changed or removed")
+    keys = ("pin", "expect", "replay", "sha256")
+    if any(new.get(k) != old.get(k) for k in keys) and len(blessings) <= len(before):
+        out.append("its pin, expectations or replay changed without a new blessing: "
+                   "python tools/golden.py bless <name> --reason \"...\"")
+    return out
+
+
+def audit_tree(root: Path, base: str | None) -> list[str]:
+    """audit() for every golden in root/tests/goldens/, each against its file
+    at `base` (a commit; None audits the files alone)."""
+    out = []
+    for path in sorted((root / "tests" / "goldens").glob("*.json")):
+        rel = path.relative_to(root).as_posix()
+        try:
+            new = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError as e:
+            out.append(f"{rel}: not JSON ({e})")
+            continue
+        old = None
+        if base:
+            shown = subprocess.run(["git", "-C", str(root), "show", f"{base}:{rel}"], capture_output=True,
+                                   text=True, encoding="utf-8", timeout=30)
+            if shown.returncode == 0:
+                try:
+                    old = json.loads(shown.stdout)
+                except ValueError:
+                    old = None
+        out += [f"{rel}: {p}" for p in audit(new, old)]
+    return out
+
+
+def merge_base(root: Path, other: str = "origin/main") -> str | None:
+    """Where this branch left `other`, or None without that history (a
+    shallow clone)."""
+    try:
+        r = subprocess.run(["git", "-C", str(root), "merge-base", "HEAD", other], capture_output=True, text=True,
+                           timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return r.stdout.strip() or None if r.returncode == 0 else None
 
 
 def add(args: argparse.Namespace) -> int:
@@ -144,6 +213,9 @@ def add(args: argparse.Namespace) -> int:
     except (ValueError, struct.error) as e:
         raise SystemExit(f"{replay}: {e}") from e
     expects = rt.check_expects(args.expect, head["players"])
+    here = platform.system()
+    if here != PIN_PLATFORM:
+        raise SystemExit(f"Goldens are pinned on {PIN_PLATFORM} until backlog T8; this is {here}.")
     doc = {
         "replay": f"{args.name}.plr2",
         "sha256": hashlib.sha256(data).hexdigest(),
@@ -156,6 +228,10 @@ def add(args: argparse.Namespace) -> int:
     if not line["pairs"]:
         raise SystemExit("It did not play:\n" + "\n".join(line["case_failures"]))
     doc["expect"] = expects or default_expects(line["pairs"])
+    if not expects and not any(p.get(k) for p in line["pairs"] for k in COUNTS):
+        print(rt.report(line))
+        raise SystemExit(f"No whirl, fling or yank in it, so the default expectations say nothing about the "
+                         f"moment off {PIN_PLATFORM}: hold what it is about with --expect, from the numbers above.")
     doc["pin"] = pin(line)
     doc["blessings"] = [blessing(line, f"added: {doc['moment']}", commit())]
     line = play(args.name, data, doc)
@@ -175,6 +251,9 @@ def bless(args: argparse.Namespace) -> int:
     if not names:
         raise SystemExit("Which goldens? python tools/golden.py bless <name>... (or --all) --reason \"...\"")
     reason = (args.reason or "").strip()
+    here = platform.system()
+    if here != PIN_PLATFORM:
+        raise SystemExit(f"Goldens are pinned on {PIN_PLATFORM} until backlog T8; this is {here}.")
     refused = moved = 0
     for name in names:
         path = GOLDENS / f"{name}.json"
@@ -182,6 +261,7 @@ def bless(args: argparse.Namespace) -> int:
             raise SystemExit(f"No golden {name} in tests/goldens/.")
         doc = json.loads(path.read_text(encoding="utf-8"))
         data = (GOLDENS / str(doc.get("replay", f"{name}.plr2"))).read_bytes()
+        expect_was = doc.get("expect")
         if args.expect:
             doc["expect"] = rt.check_expects(args.expect, rt.header(data)["players"])
         line = play(name, data, doc)
@@ -191,6 +271,8 @@ def bless(args: argparse.Namespace) -> int:
             print("  Fix the change, or say what it should reach now with --expect.")
             continue
         what = changes(doc, line)
+        if doc.get("expect") != expect_was:
+            what.append(f"expectations {expect_was} -> {doc['expect']}")
         if not what and not line["file_problems"]:
             print(f"{name}: nothing moved.")
             continue

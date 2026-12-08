@@ -35,6 +35,7 @@ ITEM_CHARS = 240  # one action and one thing to see fit in two lines
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import play  # noqa: E402  (one card parser for the check and the playtest)
+import golden  # noqa: E402  (a golden's pin changes only with a blessing)
 
 
 def feel_range(root: Path) -> tuple[int, int]:
@@ -120,6 +121,7 @@ def main(argv: list[str]) -> int:
         base = base or pr.get("base", {}).get("sha")
     problems = check(body, changed_files(base or "origin/main"), feel_range(ROOT),
                      lambda p: (ROOT / p).exists())
+    problems += golden.audit_tree(ROOT, base or "origin/main")
     for p in problems:
         print(f"MISSING  {p}")
     if not problems:

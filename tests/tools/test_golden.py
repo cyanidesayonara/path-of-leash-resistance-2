@@ -3,6 +3,7 @@ again only with a reason. Godot is replaced by a fake runner that plays
 "today's sim" from a dict. Run: python -m unittest discover -s tests/tools"""
 
 import io
+import subprocess
 import json
 import sys
 import tempfile
@@ -48,6 +49,7 @@ class GoldenTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.today = Today()
+        self.here = "Windows"
         for patch in [
             mock.patch.object(golden, "GOLDENS", self.root / "goldens"),
             mock.patch.object(golden, "SCRATCH", self.root / "scratch"),
@@ -55,6 +57,7 @@ class GoldenTest(unittest.TestCase):
             mock.patch.object(rt, "run_cases",
                               lambda folder, case="", golden=False: self.today.run_cases(folder, case, golden)),
             mock.patch("sys.stdout", new_callable=io.StringIO),
+            mock.patch.object(golden.platform, "system", lambda: self.here),
         ]:
             patch.start()
             self.addCleanup(patch.stop)
@@ -98,6 +101,12 @@ class AddTest(GoldenTest):
         with self.assertRaises(SystemExit):
             self.add()
         self.assertEqual(self.add("--force"), 0)
+
+    def test_a_moment_with_no_events_needs_its_own_expectation(self) -> None:
+        self.today.pairs = [{"whirls": 0, "flings": 0, "yanks": 0, "dog_held": 0.1}]
+        with self.assertRaises(SystemExit):
+            self.add()
+        self.assertEqual(self.add("--expect", "dog_held <= 0.3"), 0)
 
     def test_a_golden_that_fails_today_is_not_written(self) -> None:
         self.today.case_failures = ["pair 0: whirls is 2.0, expected == 3"]
@@ -143,6 +152,23 @@ class BlessTest(GoldenTest):
                                       "--expect", "whirls/0 == 3"]), 0)
         self.assertEqual(self.doc()["expect"], ["whirls/0 == 3"])
 
+    def test_new_expectations_alone_are_blessed(self) -> None:
+        self.assertEqual(golden.main(["bless", "whirl-off-post", "--reason", "hold the plant too",
+                                      "--expect", "dog_held/0 <= 4"]), 0)
+        doc = self.doc()
+        self.assertEqual(doc["expect"], ["dog_held/0 <= 4"])
+        self.assertEqual(doc["blessings"][-1]["reason"], "hold the plant too")
+        self.assertEqual(golden.audit(doc, self.before), [])
+
+    def test_goldens_are_blessed_and_added_on_windows_only(self) -> None:
+        self.here = "Linux"
+        self.today.hashes["1200"] = "c" * 64
+        with self.assertRaises(SystemExit):
+            golden.main(["bless", "--all", "--reason", "tuning"])
+        with self.assertRaises(SystemExit):
+            self.add("--force")
+        self.assertEqual(self.doc(), self.before)
+
     def test_an_unknown_golden_is_refused(self) -> None:
         with self.assertRaises(SystemExit):
             golden.main(["bless", "nope", "--reason", "x"])
@@ -158,7 +184,8 @@ class ChangesTest(unittest.TestCase):
         doc = {"pin": golden.pin(self.line())}
         self.assertEqual(golden.changes(doc, self.line()), [])
         moved = golden.changes(doc, self.line(hashes={"600": "a", "1200": "x"}, pairs=[{"whirls": 2}]))
-        self.assertEqual(moved, ["moved at tick 1200 (10.0 s)", "pair 0: whirls 1 -> 2"])
+        self.assertEqual(moved, ["moved by tick 1200 (10.0 s), the first checkpoint that differs",
+                                 "pair 0: whirls 1 -> 2"])
         self.assertIn("pinned on Windows, played on Linux", golden.changes(doc, self.line(platform="Linux"))[0])
         self.assertIn("1 pairs pinned, 2 played",
                       golden.changes(doc, self.line(pairs=[{"whirls": 1}, {"whirls": 1}]))[-1])
@@ -168,6 +195,69 @@ class ChangesTest(unittest.TestCase):
                                                  {"whirls": 4}]),
                          ["whirls/0 == 0", "flings/0 == 1", "yanks/0 == 2", "whirls/1 == 4"])
         self.assertEqual(golden.final_hash({"600": "a", "1320": "c", "1200": "b"}), "c")
+
+
+class AuditTest(unittest.TestCase):
+    """A golden file changes its pin, expectations or replay only with a new
+    blessing (tools/check.py and tools/pr_check.py run audit_tree)."""
+
+    def blessed(self) -> dict:
+        line = {"platform": "Windows", "hashes": {"600": "a", "1200": "b"}, "pairs": [{"whirls": 1}]}
+        return {"replay": "x.plr2", "sha256": "s", "expect": ["whirls/0 == 1"], "pin": golden.pin(line),
+                "blessings": [golden.blessing(line, "added", "abc", "2026-12-08")]}
+
+    def test_a_blessed_golden_passes(self) -> None:
+        self.assertEqual(golden.audit(self.blessed()), [])
+        self.assertEqual(golden.audit(self.blessed(), self.blessed()), [])
+
+    def test_a_hand_edit_fails_even_with_final_matched(self) -> None:
+        old = self.blessed()
+        new = self.blessed()
+        new["pin"]["hashes"]["1200"] = "c"
+        new["blessings"][-1]["final"] = "c"
+        self.assertIn("without a new blessing", " ".join(golden.audit(new, old)))
+        loosened = self.blessed()
+        loosened["expect"] = ["whirls/0 >= 0"]
+        self.assertIn("without a new blessing", " ".join(golden.audit(loosened, old)))
+
+    def test_a_proper_blessing_passes_and_history_is_kept(self) -> None:
+        old = self.blessed()
+        new = self.blessed()
+        line = {"platform": "Windows", "hashes": {"600": "a", "1200": "c"}, "pairs": [{"whirls": 1}]}
+        new["pin"] = golden.pin(line)
+        new["blessings"].append(golden.blessing(line, "slower hand", "def", "2026-12-09"))
+        self.assertEqual(golden.audit(new, old), [])
+        new["blessings"][0]["reason"] = "rewritten"
+        self.assertIn("earlier blessing", " ".join(golden.audit(new, old)))
+
+    def test_each_rule_on_its_own(self) -> None:
+        cases = {
+            "never blessed": lambda d: d.update(blessings=[]),
+            "without a reason": lambda d: d["blessings"][-1].update(reason=" "),
+            "not Windows": lambda d: d["pin"].update(platform="Linux"),
+            "last blessed": lambda d: d["blessings"][-1].update(final="z"),
+        }
+        for want, damage in cases.items():
+            doc = self.blessed()
+            damage(doc)
+            self.assertIn(want, " ".join(golden.audit(doc)), want)
+
+    def test_audit_tree_reads_the_base_from_git(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "tests" / "goldens").mkdir(parents=True)
+            path = root / "tests" / "goldens" / "g.json"
+            golden.write_json(path, self.blessed())
+            git = ["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false"]
+            subprocess.run(["git", "-C", tmp, "init", "-q"], check=True)
+            subprocess.run(git + ["add", "-A"], check=True)
+            subprocess.run(git + ["commit", "-qm", "base"], check=True)
+            edited = self.blessed()
+            edited["pin"]["hashes"]["1200"] = "c"
+            edited["blessings"][-1]["final"] = "c"
+            golden.write_json(path, edited)
+            self.assertEqual(golden.audit_tree(root, None), [])
+            self.assertIn("without a new blessing", " ".join(golden.audit_tree(root, "HEAD")))
 
 
 class RepoGoldensTest(unittest.TestCase):
