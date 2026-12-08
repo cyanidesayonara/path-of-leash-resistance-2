@@ -4,12 +4,16 @@ playtest, played in one sitting.
     python tools/play.py                 the queue (also a bare polr2:// link)
 
 Open pull requests play from their CI build, as `play.py <pr>` does. Local
-branches ahead of origin/main with no open pull request play from source;
+branches ahead of origin/main play from source, unless they are an open
+pull request's head, a merged or closed one's (a squash merge leaves the
+branch "ahead" for good) or their upstream is gone;
 their feel card is the newest commit message on the branch with a "Feel
 card" heading (`## Feel card` or a line `Feel card:`), in the pull request
 format. Their results stay in out/playtest/: there is nothing to post them
 on. After each playtest the list comes back with what was played this
-sitting; Enter takes the next one not yet played.
+sitting; Enter takes the next one not yet played, oldest first. A play
+that fails (no network, no Godot, a branch gone) is marked and the list
+comes back. Offline the queue still lists the local branches.
 """
 
 from __future__ import annotations
@@ -41,6 +45,10 @@ class Entry:
     def name(self) -> str:
         return f"PR {self.key}" if self.kind == "pr" else self.key
 
+    @property
+    def number(self) -> int:
+        return int(self.key) if self.kind == "pr" else 0
+
 
 def pr_state(labels: set[str]) -> str:
     if "playtested" in labels:
@@ -66,19 +74,22 @@ def branch_card(messages: list[str]) -> str:
 
 def from_branches(branches: list[tuple[str, list[str]]], pr_heads: set[str]) -> list[Entry]:
     """Local branches (name, commit messages ahead of main, newest first)
-    that are not main, not another session's and not an open pull request."""
+    that are not main, not another session's and not a pull request's head.
+    The title is the oldest message's subject: what the branch set out to do."""
     out: list[Entry] = []
     for name, messages in branches:
         if SKIP_BRANCH.match(name) or name in pr_heads or not messages:
             continue
-        subject = messages[0].strip().splitlines()[0] if messages[0].strip() else name
+        first = messages[-1].strip()
+        subject = first.splitlines()[0] if first else name
         out.append(Entry("branch", name, subject, "to play", card=branch_card(messages)))
     return out
 
 
 def ordered(entries: list[Entry]) -> list[Entry]:
-    """To play first, then needs work, then played; drafts last; PRs before branches."""
-    return sorted(entries, key=lambda e: (e.draft, ORDER[e.state], e.kind != "pr"))
+    """To play first, then needs work, then played; drafts last; PRs before
+    branches; the oldest pull request first (gh lists the newest first)."""
+    return sorted(entries, key=lambda e: (e.draft, ORDER[e.state], e.kind != "pr", e.number))
 
 
 def listing(entries: list[Entry]) -> str:
@@ -116,29 +127,64 @@ def pick(entries: list[Entry], answer: str) -> Entry | None:
 
 def git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=play.ROOT, check=True, capture_output=True, text=True,
-                          encoding="utf-8").stdout
+                          encoding="utf-8", errors="replace").stdout
 
 
-def open_prs() -> list[dict]:
-    return json.loads(play.gh("pr", "list", "--state", "open", "--json",
-                              "number,title,labels,isDraft,headRefName"))
+def all_prs() -> list[dict]:
+    """Open pull requests and the recent merged and closed ones (for their heads)."""
+    return json.loads(play.gh("pr", "list", "--state", "all", "--limit", "200", "--json",
+                              "number,title,labels,isDraft,headRefName,state"))
+
+
+def base() -> str:
+    """origin/main, or main when there is no remote copy (never fetched, offline)."""
+    ok = subprocess.run(["git", "rev-parse", "--verify", "-q", "refs/remotes/origin/main"], cwd=play.ROOT,
+                        capture_output=True)
+    return "origin/main" if ok.returncode == 0 else "main"
 
 
 def local_branches() -> list[tuple[str, list[str]]]:
-    subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=play.ROOT)
+    """(name, messages ahead of main, newest first); branches whose upstream
+    is gone (deleted after a merge) are left out."""
+    subprocess.run(["git", "fetch", "-q", "--prune", "origin"], cwd=play.ROOT, capture_output=True)
+    since = base()
     out: list[tuple[str, list[str]]] = []
-    for name in git("for-each-ref", "refs/heads", "--format=%(refname:short)").split():
-        if SKIP_BRANCH.match(name):
+    for line in git("for-each-ref", "refs/heads", "--format=%(refname:lstrip=2)%09%(upstream:track)").splitlines():
+        name, _, track = line.partition("\t")
+        if not name or SKIP_BRANCH.match(name) or "gone" in track:
             continue
-        log = git("log", f"origin/main..refs/heads/{name}", "--format=%B%x00")
+        log = git("log", f"{since}..refs/heads/{name}", "--format=%B%x00")
         out.append((name, [m.strip() for m in log.split("\x00") if m.strip()]))
     return out
 
 
 def gather() -> list[Entry]:
-    prs = open_prs()
+    try:
+        prs = all_prs()
+    except (subprocess.CalledProcessError, OSError, ValueError):
+        print("GitHub unreachable: local branches only.")
+        prs = []
+    open_prs = [p for p in prs if p.get("state", "OPEN") == "OPEN"]
     heads = {p["headRefName"] for p in prs}
-    return ordered(from_prs(prs) + from_branches(local_branches(), heads))
+    try:
+        branches = local_branches()
+    except (subprocess.CalledProcessError, OSError) as e:
+        print(f"Could not read the local branches: {e}")
+        branches = []
+    return ordered(from_prs(open_prs) + from_branches(branches, heads))
+
+
+def play_one(choice: Entry, console: bool) -> str:
+    """Plays one entry; a failure is reported and marked, never the end of the sitting."""
+    try:
+        if choice.kind == "pr":
+            verdict = play.play_pr(int(choice.key), console=console)
+        else:
+            verdict = play.play_branch(choice.key, choice.title, choice.card, console=console)
+    except (subprocess.CalledProcessError, OSError, SystemExit) as e:
+        print(f"{choice.name} could not be played: {e}")
+        return "error"
+    return verdict or "skipped"
 
 
 def run(console: bool = False) -> int:
@@ -156,8 +202,4 @@ def run(console: bool = False) -> int:
         choice = pick(entries, input(f"Play which ({hint}): "))
         if choice is None:
             return 0
-        if choice.kind == "pr":
-            verdict = play.play_pr(int(choice.key), console=console)
-        else:
-            verdict = play.play_branch(choice.key, choice.title, choice.card, console=console)
-        played[choice.kind + ":" + choice.key] = verdict or "not played"
+        played[choice.kind + ":" + choice.key] = play_one(choice, console)

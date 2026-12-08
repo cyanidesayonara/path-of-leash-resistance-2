@@ -148,7 +148,7 @@ Santtu only ever finds feel. In this order; T1-T3 first, so the playtest of
 T1. **Play from a pull request.** Done (tools/play-link). `python tools/play.py
     --install` registers `polr2://` for this Windows user, makes the desktop
     shortcut and offers a "Play this PR" bookmark; the bookmark on a pull
-    request page, Win+R `polr2://pr/<n>` or `polr2://` (the picker) start the
+    request page, Win+R `polr2://pr/<n>` or `polr2://` (the queue) start the
     playtest. The proof comment names the link. GitHub keeps only http and
     https links clickable in comments, hence the bookmark.
 T2. **The playtest inside the game.** Done (tools/playtest-in-game), spec

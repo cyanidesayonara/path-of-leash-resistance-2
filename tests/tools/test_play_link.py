@@ -19,7 +19,7 @@ class ParseTest(unittest.TestCase):
             self.assertEqual(play_link.parse(url), 7, url)
         self.assertEqual(play_link.parse("polr2://pr/123456"), 123456)
 
-    def test_the_picker(self):
+    def test_the_queue(self):
         for url in ("polr2://", "polr2:", "polr2://open", "polr2:///", "polr2://pick/"):
             self.assertIsNone(play_link.parse(url), url)
 
@@ -53,7 +53,7 @@ class BookmarkTest(unittest.TestCase):
 
     def test_bookmarklet_reads_the_pull_request_number(self):
         self.assertIn(r"\/pull\/(\d+)", play_link.BOOKMARKLET)
-        # a pull request page gives polr2://pr/<n>, any other page polr2:// (the picker)
+        # a pull request page gives polr2://pr/<n>, any other page polr2:// (the queue)
         self.assertIn("location.href='polr2://'+(m?'pr/'+m[1]:'')", play_link.BOOKMARKLET)
         self.assertNotIn("alert(", play_link.BOOKMARKLET)
 
@@ -101,7 +101,7 @@ class FromLinkTest(unittest.TestCase):
         self.assertEqual(rc, 0)
         main.assert_called_once_with(["7"])
 
-    def test_the_bare_link_opens_the_picker(self):
+    def test_the_bare_link_opens_the_queue(self):
         _, main = self.run_link("polr2://")
         main.assert_called_once_with([])
 

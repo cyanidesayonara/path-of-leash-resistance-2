@@ -654,7 +654,7 @@ def main(argv: list[str]) -> int:
         finish(items, "Regression round", "main from source", folder, None)
         return 0
     if a.pr is None:
-        import play_queue  # imports this module; kept out of the top to avoid a cycle
+        import play_queue  # it imports `play`; kept out of the top to avoid a cycle
 
         return play_queue.run(a.console)
     play_pr(a.pr, a.source, a.console)
@@ -670,4 +670,8 @@ def entry(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(entry(sys.argv[1:]))
+    # Run as `play`, the module play_queue imports, not as a second copy
+    # under __main__ (launch.py does the same).
+    import play
+
+    sys.exit(play.entry(sys.argv[1:]))

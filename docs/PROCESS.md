@@ -91,9 +91,11 @@ done, and playing it takes one command:
    the next item and passes it; a note alone asks pass or fail. Every try keeps
    its replay and log in `out/playtest/`. With no number (`python
    tools/play.py`, the shortcut or a bare `polr2://`) it opens **the
-   queue**: every open pull request and every local branch ahead of main,
-   next up first; Enter plays it and the list comes back, so a sitting
-   clears the queue. A local branch plays from source, its feel card the
+   queue**: every open pull request and every local branch ahead of main
+   that is not a pull request's head, oldest pull request first; Enter
+   plays it and the list comes back, so a sitting clears the queue. A play
+   that fails is marked and the sitting goes on; offline it lists the
+   local branches. A local branch plays from source, its feel card the
    newest commit message on it with a `Feel card:` heading, in the pull
    request's format; its results stay in `out/playtest/`. Agents with a
    playable local branch and no pull request yet put the card there.
