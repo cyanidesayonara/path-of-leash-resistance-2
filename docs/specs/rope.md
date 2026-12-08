@@ -184,8 +184,8 @@ rope honest in 3D without inventing a second solver.
   into `RopeSim.step()` as upright cylinders `(x, top_y, z, radius)`:
   - **Human:** centered at `human.position`, radius `0.28 m` (matching
     `CapsuleView.HUMAN_RADIUS`; `0.28 + 0.035 = 0.315 m` stays inside
-    the hand, held out at `HumanSim.HAND_OUT` 0.45 m and moved out of any
-    post it would be inside, `HumanSim.fit_hand`), height
+    the hand, held out at `HumanSim.HAND_OUT` 0.45 m and stopped on the
+    human's side of anything at its height, `HumanSim.fit_hand`), height
     `HumanSim.HEIGHT` (1.75 m).
   - **Dog:** centered at `dog.position`, radius `0.22 m` (matching
     `CapsuleView.DOG_RADIUS`), height `DogSim.HEIGHT` (0.55 m). Point 1

@@ -37,34 +37,37 @@ func test_sustained_pull_triggers_yank_that_reels_the_dog_back() -> void:
 	var w := _world(1)
 	var saw_warn := false
 	var saw_yank := false
-	var dog_at_yank := 0.0
-	var dog_after_yank := 0.0
-	var pull_west := InputFrame.make(Vector2(-1.0, 0.0))
+	var gap_at_yank := 0.0
+	var gap_after_yank := 0.0
+	# Across the street: a pull west from the spawn ends on the barrier with
+	# the tension fading just as the warning runs out (PR 15).
+	var pull := InputFrame.make(Vector2(0.0, -1.0))
 	for _t in roundi(12.0 * SimClock.HZ):
-		w.step([pull_west])
+		w.step([pull])
 		var st := w.tugs[0].state
+		var gap := w.dogs[0].position.distance_to(w.humans[0].position)
 		if st == TugSim.Conv.WARN:
 			saw_warn = true
 		elif st == TugSim.Conv.YANK and not saw_yank:
 			saw_yank = true
-			dog_at_yank = w.dogs[0].position.x
+			gap_at_yank = gap
 		elif st == TugSim.Conv.GRACE and saw_yank:
-			dog_after_yank = w.dogs[0].position.x
+			gap_after_yank = gap
 			break
 	check(saw_warn, "human telegraphed WARN")
 	check(saw_yank, "human executed YANK")
 	check(
-		dog_after_yank > dog_at_yank + 0.3,
-		"yank reeled the dog eastward toward human (%.2f -> %.2f)" % [dog_at_yank, dog_after_yank]
+		gap_after_yank < gap_at_yank - 0.3,
+		"yank reeled the dog in towards the human (%.2f -> %.2f m)" % [gap_at_yank, gap_after_yank]
 	)
 
 
 func test_a_leash_reset_mid_yank_or_mid_whirl_gets_its_full_reel_and_grip() -> void:
 	var w := _world(1)
-	var pull_west := InputFrame.make(Vector2(-1.0, 0.0))
+	var pull := InputFrame.make(Vector2(0.0, -1.0))
 	var yank_ticks := 0
 	for _t in roundi(12.0 * SimClock.HZ):
-		w.step([pull_west])
+		w.step([pull])
 		if w.tugs[0].state == TugSim.Conv.YANK:
 			yank_ticks += 1
 			if yank_ticks >= roundi(0.15 * SimClock.HZ):

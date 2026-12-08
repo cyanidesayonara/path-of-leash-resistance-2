@@ -15,9 +15,12 @@ const HAND_HEIGHT := 0.9  # m
 ## (RopeSim.HUMAN_BODY_RADIUS 0.28 and the rope's clearance): a leash from it
 ## runs straight out, never round the waist (PR 15 playtest: tangles).
 const HAND_OUT := 0.45  # m
-## Fastest the hand goes round the body after the leash: a dog circling at
-## full speed on a short leash turns about 3 rad/s round her human.
-const HAND_TURN := 12.0  # rad/s
+## Fastest the hand goes round the body after the leash. A dog circling at
+## full speed on a short leash turns about 3 rad/s round her human, but a
+## whirl orbits at up to 12 rad/s and a coil leaving the post mid-whirl
+## swings the leash's side by half a turn at once (review of PR 15): the
+## hand catches up within about a tenth of a second.
+const HAND_TURN := 30.0  # rad/s
 ## Where the leash has left the body: past this from the axis.
 const LEAVE_REACH := 0.6  # m
 
@@ -27,7 +30,7 @@ var facing := Vector3.FORWARD
 ## Unit direction on the ground plane from the body's axis to the hand.
 var hand_dir := Vector3.FORWARD
 ## The hand from the body's axis on the ground plane: hand_dir held out,
-## then moved out of anything solid at its height (fit_hand).
+## stopped short of anything solid at its height (fit_hand).
 var hand_off := Vector3.ZERO
 var route: Array[Vector3] = []
 var next := 0
@@ -107,18 +110,69 @@ func follow_leash(points: PackedVector3Array, dt: float) -> void:
 	hand_dir = Vector3(d.x, 0.0, d.y).normalized()
 
 
-## The hand held out along hand_dir, and out of whatever the rope wraps or
-## snags at its height: a person by a lamppost holds the leash beside it,
-## not inside it (found by the soak).
+## The hand held out along hand_dir, stopped short of whatever the rope
+## wraps or snags at its height: a person by a lamppost holds the leash on
+## their side of it, not inside or beyond it (found by the soak and review
+## of PR 15: a radial push out of a post put the hand on its far side, and
+## a fence thinner than the reach let it straight through).
 func fit_hand(obs: RopeObstacles) -> void:
-	hand_off = hand_dir * HAND_OUT
 	var y := position.y + HAND_HEIGHT
-	var p := Vector2(position.x + hand_off.x, position.z + hand_off.z)
-	for o in obs.near(p, p, RopeSim.CLEARANCE):
+	var from := Vector2(position.x, position.z)
+	var dir := Vector2(hand_dir.x, hand_dir.z)
+	var reach := HAND_OUT
+	var tip := from + dir * HAND_OUT
+	for o in obs.near(from.min(tip), from.max(tip), RopeSim.CLEARANCE):
 		if obs.is_bar(o) or y >= obs.top[o] or y <= obs.bottom[o]:
 			continue
-		p = obs.push_out(o, p, RopeSim.CLEARANCE)
-	hand_off = Vector3(p.x - position.x, 0.0, p.y - position.z)
+		reach = minf(reach, _entry(obs, o, from, dir, reach))
+	hand_off = Vector3(dir.x, 0.0, dir.y) * reach
+
+
+## The hand pointed at `at` on the ground plane (after a teleport: the leash
+## is laid straight from the hand, so it must start on the leash's side).
+func aim_hand(at: Vector3) -> void:
+	var d := Vector3(at.x - position.x, 0.0, at.z - position.z)
+	if d.length_squared() > 1e-8:
+		hand_dir = d.normalized()
+
+
+## How far along the ray from `from` (a unit `dir`) obstacle o begins, with
+## the rope's clearance round it; `most` when it does not within that.
+static func _entry(obs: RopeObstacles, o: int, from: Vector2, dir: Vector2, most: float) -> float:
+	var clear := RopeSim.CLEARANCE
+	if obs.shape[o] == RopeObstacles.Shape.POLE:
+		var d := from - obs.center[o]
+		var r := obs.radius[o] + clear
+		var b := d.dot(dir)
+		var c := d.dot(d) - r * r
+		if c <= 0.0:
+			return 0.0
+		var disc := b * b - c
+		if disc < 0.0:
+			return most
+		var t := -b - sqrt(disc)
+		return t if t >= 0.0 and t < most else most
+	# A box: the slab test in its own frame (RopeObstacles._local's turn).
+	var cy := obs.cos_yaw[o]
+	var sy := obs.sin_yaw[o]
+	var rel := from - obs.center[o]
+	var p := Vector2(rel.x * cy - rel.y * sy, rel.x * sy + rel.y * cy)
+	var v := Vector2(dir.x * cy - dir.y * sy, dir.x * sy + dir.y * cy)
+	var h := obs.half[o] + Vector2(clear, clear)
+	var near_t := -INF
+	var far_t := INF
+	for axis in 2:
+		if absf(v[axis]) < 1e-9:
+			if absf(p[axis]) >= h[axis]:
+				return most
+			continue
+		var t0 := (-h[axis] - p[axis]) / v[axis]
+		var t1 := (h[axis] - p[axis]) / v[axis]
+		near_t = maxf(near_t, minf(t0, t1))
+		far_t = minf(far_t, maxf(t0, t1))
+	if near_t > far_t or far_t < 0.0:
+		return most
+	return clampf(near_t, 0.0, most)
 
 
 ## Pushed out of what they were pulled into, and stood on the floor.

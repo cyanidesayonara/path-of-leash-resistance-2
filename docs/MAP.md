@@ -13,7 +13,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **DogSim** `sim/dog_sim.gd`: The dog's body on the ground plane: intent in, motion out.
   `step(intent: InputFrame, dt: float) -> void`; `collar() -> Vector3`; `collide(solids: Array[Solid]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **HumanSim** `sim/human_sim.gd`: Your human on autopilot: walks the route they want, point to point, eyes on the phone.
-  `start(at: Vector3, wanted: Array[Vector3]) -> void`; `reset_hand() -> void`; `step(dt: float, solids: Array[Solid]) -> void`; `hand() -> Vector3`; `follow_leash(points: PackedVector3Array, dt: float) -> void`; `fit_hand(obs: RopeObstacles) -> void`; `collide(solids: Array[Solid]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+  `start(at: Vector3, wanted: Array[Vector3]) -> void`; `reset_hand() -> void`; `step(dt: float, solids: Array[Solid]) -> void`; `hand() -> Vector3`; `follow_leash(points: PackedVector3Array, dt: float) -> void`; `fit_hand(obs: RopeObstacles) -> void`; `aim_hand(at: Vector3) -> void`; `collide(solids: Array[Solid]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **InputFrame** `sim/input_frame.gd`: One player's intent for one sim tick: the only thing that crosses from devices into the sim.
   `static make(move_xz: Vector2, button_bits: int = 0) -> InputFrame`; `held(act: Act) -> bool`; `to_bytes() -> PackedByteArray`; `static from_bytes(b: PackedByteArray, offset: int) -> InputFrame`
 - **DataReader** `sim/layout/data_reader.gd`: Typed reads from parsed JSON.
@@ -45,7 +45,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **TugSim** `sim/tug_sim.gd`: Tug of war, plant grip, pole shield/pulley, magnetic-owner guard, and the leash conversation with eased yank (docs/specs/tug.md).
   `reset(rest := RopeSim.REST) -> void`; `static pole_shield(contacts: int) -> float`; `static pulley_mult(static_winding: float) -> float`; `static round_pole_dir(dir: Vector3, human_pos: Vector3, obs: RopeObstacles, pole_id: int, coil: float) -> Vector3`; `step(dog: DogSim, human: HumanSim, rope: RopeSim, intent: InputFrame, obs: RopeObstacles, solids: Array[Solid], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **WhirlSim** `sim/whirl_sim.gd`: Whirl and fling around a pole (docs/specs/whirl.md): the other way a coil comes off a lamppost.
-  `is_active() -> bool`; `reset() -> void`; `static dog_strains(dog: DogSim, intent: InputFrame, rope: RopeSim) -> bool`; `step(human: HumanSim, rope: RopeSim, tug: TugSim, strain: bool, obs: RopeObstacles, solids: Array[Solid], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`; `static body_wrap(rope: RopeSim, human: HumanSim) -> float`
+  `is_active() -> bool`; `reset() -> void`; `static dog_strains(dog: DogSim, intent: InputFrame, rope: RopeSim) -> bool`; `step(human: HumanSim, rope: RopeSim, tug: TugSim, strain: bool, obs: RopeObstacles, solids: Array[Solid], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 
 ## world/
 
@@ -135,6 +135,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_input_setup.gd`: Player 1 moves with WASD and with the arrow keys; player 2 has no keys.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
+- `tests/unit/test_leash_hand.gd`: The leash hand (docs/specs/leash.md, promise 1): it follows the leash round the body and stays on the human's side of whatever stands at its height.
 - `tests/unit/test_playtest_card.gd`: The feel card inside the game (docs/specs/playtest.md): reading card.json, the option allow-list, the answer grammar shared with tools/play.py, the hub's cursor, and results.json.
 - `tests/unit/test_replay.gd`: A recorded session replays to the identical world, survives bytes, and a tampered replay is caught at the right checkpoint.
 - `tests/unit/test_rope.gd`: RopeSim alone (docs/specs/rope.md, Tests): straight, wrap, unwrap, no tunnelling, grip, slack, a hard pull.

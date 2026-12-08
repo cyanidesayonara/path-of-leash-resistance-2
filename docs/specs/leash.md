@@ -13,23 +13,29 @@ scripted scenario (Measuring it, below).
 
 1. **The leash never ties up the human holding it.** The hand follows the
    leash round the body (`HumanSim.follow_leash`): held out 0.45 m from the
-   body's axis on the side the leash leaves, turning after it at up to
-   12 rad/s, by however far the leash has swept round the body, so a
-   leash wound round the waist unwinds instead of settling a turn short.
+   body's axis (`HAND_OUT`) on the side the leash leaves, turning after it
+   at up to 30 rad/s (`HAND_TURN`: a whirl's coil leaving the post swings
+   the leash's side by half a turn at once), by however far the leash sweeps round
+   the body before it has left it (past `LEAVE_REACH`, 0.6 m from the
+   axis, or down under the shoes), so a leash wound round the waist
+   unwinds instead of settling a turn short. Against a post or a fence the
+   hand stops on the human's side of it (`HumanSim.fit_hand`).
    On the pavement the leash slides under the shoes (`rope.md`, Feet).
    Limit: 0.1 s a run with the leash a third of a turn round its own human.
 2. **The leash pulls the dog back only in a yank.** Tension holds her back
    (a dog dragging her human along goes slower, as she should), but it never
    moves her backwards against where she is going, except in the human's
-   yank, which is meant to. In the whirl and the fling she is the anchor
+   yank, which is meant to. Only the backward movement the leash accounts
+   for counts: a dog turning round carries on backwards a third of a meter
+   on her own momentum. In the whirl and the fling she is the anchor
    and the human swings from her: the stretch cap moves the human, never
-   her (`SimWorld._step_rope`). Limit: 0.5 m a run outside a yank.
+   her (`SimWorld._step_rope`). Limit: 0.15 m a run outside a yank.
 3. **A leash never coils round anyone else.** Another pair's human or dog
    can catch it, but under a full turn, so it slides off as they move.
 4. **The whirl is a move the dog makes, not one made to her.** It needs a
    wrap, a hard pull and her own straining (`whirl.md`); looping a post in
    passing does not whirl, and after the fling the human is clear of the
-   leash and the post within 0.5 s.
+   leash, the coil and the post (1 m from its axis) within 0.5 s.
 
 ## The moves
 
@@ -109,12 +115,19 @@ scenario here and, if it is a promise, a check in the matrix test.
 
 ### PR 15 before and after
 
+PR 15's first commit (8968644) against the branch after review, measured
+with the same probe and scenarios.
+
 | Scenario | dog pulled back (m) | s round own human |
 |---|---|---|
-| heel | 0 -> 0 | 12.0 -> 0.01 |
-| circle_human | 0 -> 0 | 7.9 -> 0.01 |
+| heel | 0 -> 0 | 12.0 -> 0 |
+| circle_human | 0 -> 0 | 7.9 -> 0 |
+| circle_human_still | 0 -> 0 | 3.5 -> 0 |
+| lamp_pass | 0 -> 0 | 8.1 -> 0 |
 | whirl_ccw | 4.8 -> 0 | 0 -> 0 |
-| whirl_cw | 3.7 -> 0.3 | 0 -> 0 |
-| whirl_then_play | 5.1 -> 0.1 | 0 -> 0 |
+| whirl_cw | 3.4 -> 0.01 | 0 -> 0 |
+| whirl_then_play | 4.8 -> 0 | 0 -> 0 |
 | whirl_twice | 9.7 -> 0 | 0 -> 0 |
-| pair_cross (each) | 0.7 -> 0.1 | 4.5 and 11.7 -> 0.04 and 0 |
+| bollard_weave | 0 -> 0 | 2.1 -> 0 |
+| snub_lamp | 0 -> 0 | 7.8 -> 0 |
+| pair_cross (each pair) | 0.7 and 0 -> 0.01 and 0 | 3.7 and 11.7 -> 0 and 0 |

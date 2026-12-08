@@ -129,7 +129,8 @@ looks like; "Feel" lines are for Santtu.
     and the dog straining, held `0.6 s` (tuned after the PR 12
     playtest found it too easy by accident), orbits in the unwinding
     direction up to `12 rad/s` with `rope.whirl = true`, launches
-    tangentially at `2.5-7.0 m/s` with `rope.free_slip = 1.2 s`, slides to
+    35 degrees outward of the tangent at `2.5-7.0 m/s` with
+    `rope.free_slip = 1.2 s`, slides to
     a damped stop into `0.9 s` cooldown, lean/color telegraphs in
     `CapsuleView` and `RopeView`, drive `whirl_and_fling`.
 17b. **Leash polish.** Done (fix/whirl-tangle, PR 15), spec
@@ -138,7 +139,9 @@ looks like; "Feel" lines are for Santtu.
     the body, the dog is the whirl's and the fling's anchor, a leash on the
     pavement slides under shoes. The leash lab (`tools/leash_lab.sh`,
     `LeashProbe`, `LeashScenario`) measures every scripted move; the
-    matrix test holds the leash's four promises.
+    matrix test holds the leash's four promises over the scripted
+    scenarios (for the whirl: when it happens, and the human clear of
+    leash, coil and post within 0.5 s of the fling's end).
 18. **The camera to `docs/specs/camera.md`.** Done (m2/camera). Pure
     `CameraRig` and `ControlFrame` in `view/camera/`: `follow`, `shoulder`,
     `street`, and `side` modes on `--camera=<mode>` and debug key `C` (no

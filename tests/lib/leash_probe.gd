@@ -6,10 +6,15 @@ extends RefCounted
 ## the whirl and the tug go. `sample` after every world step; `summary` for
 ## the numbers a scenario asserts on; `trace` for the CSV a person reads.
 
+## m round the human's axis the leash is followed from the hand: the body
+## (RopeSim.HUMAN_BODY_RADIUS 0.28) and a little.
+const WRAP_REACH := 0.45
 ## Turns of leash round a person's body that read as a tangle.
 const TANGLE := 0.3
 ## Input at least this long counts as the dog going somewhere.
 const INTENT := 0.5
+## m from the post's axis a flung human stands once clear of it.
+const CLEAR_OF_POST := 1.0
 ## Tension (m/s^2) at which the leash is pulling, not lying slack.
 const TAUT := 2.0
 ## Reach lost below this (m) is the leash's own sag, not a wrap.
@@ -52,8 +57,9 @@ var whirls := 0
 var flings := 0
 var fling_speed_max := 0.0
 var yanks := 0
-## Seconds from a fling's end until the human is clear of their own leash
-## and the coil is off; -1 while one never cleared.
+## Seconds from a fling's end until the human is clear of their own leash,
+## the coil is off and they stand CLEAR_OF_POST from the post; the wait so
+## far when a run ends before that.
 var untangle_worst := 0.0
 var trace := PackedStringArray()
 
@@ -62,6 +68,7 @@ var _human_last := Vector3.ZERO
 var _whirl_last := WhirlSim.State.IDLE
 var _tug_last := TugSim.Conv.CALM
 var _since_fling := -1.0
+var _post := Vector2.ZERO
 var _keep_trace := false
 
 
@@ -96,7 +103,9 @@ func sample(world: SimWorld, intent: InputFrame) -> void:
 	if intent.move.length() >= INTENT and not dog.planted:
 		var want := intent.move.normalized()
 		against = maxf(0.0, -drag.dot(want))
-		back = maxf(0.0, -moved.dot(want))
+		# Only the part of going backwards the leash accounts for: a dog
+		# turning round carries on backwards a third of a meter by herself.
+		back = minf(maxf(0.0, -moved.dot(want)), against)
 	dog_dragged += drag.length()
 	dog_held += against
 	if tug.state == TugSim.Conv.YANK:
@@ -109,7 +118,7 @@ func sample(world: SimWorld, intent: InputFrame) -> void:
 	human_dragged += h_drag
 	_dog_last = dog.position
 	_human_last = human.position
-	var own_wrap := absf(WhirlSim.body_wrap(rope, human))
+	var own_wrap := absf(body_wrap(rope, human))
 	own_wrap_max = maxf(own_wrap_max, own_wrap)
 	if own_wrap >= TANGLE:
 		own_wrap_time += dt
@@ -131,7 +140,8 @@ func sample(world: SimWorld, intent: InputFrame) -> void:
 	coil_max = maxf(coil_max, absf(rope.static_winding))
 	if rope.contacts > 0:
 		contact_time += dt
-	_events(whirl, tug, rope, own_wrap, dt)
+	var from_post := _flat(human.position).distance_to(_post)
+	_events(whirl, tug, rope, own_wrap, from_post, dt)
 	if not _keep_trace:
 		return
 	var nums: Array[float] = [
@@ -198,7 +208,9 @@ func summary() -> Dictionary:
 	}
 
 
-func _events(whirl: WhirlSim, tug: TugSim, rope: RopeSim, own_wrap: float, dt: float) -> void:
+func _events(
+	whirl: WhirlSim, tug: TugSim, rope: RopeSim, own_wrap: float, from_post: float, dt: float
+) -> void:
 	var st := whirl.state
 	if st != _whirl_last:
 		if st == WhirlSim.State.WHIRLING:
@@ -208,12 +220,13 @@ func _events(whirl: WhirlSim, tug: TugSim, rope: RopeSim, own_wrap: float, dt: f
 			fling_speed_max = maxf(fling_speed_max, whirl.fling_vel.length())
 		elif _whirl_last == WhirlSim.State.FLUNG:
 			_since_fling = 0.0
+			_post = whirl.pole_center
 	_whirl_last = st
 	if tug.state != _tug_last and tug.state == TugSim.Conv.YANK:
 		yanks += 1
 	_tug_last = tug.state
 	if _since_fling >= 0.0:
-		if own_wrap < TANGLE and absf(rope.static_winding) < 0.25:
+		if own_wrap < TANGLE and absf(rope.static_winding) < 0.25 and from_post >= CLEAR_OF_POST:
 			untangle_worst = maxf(untangle_worst, _since_fling)
 			_since_fling = -1.0
 		else:
@@ -240,6 +253,16 @@ func _other_wrap(world: SimWorld) -> float:
 			most, _round(rope, h.position, RopeSim.HUMAN_BODY_RADIUS, RopeObstacles.FEET_GAP)
 		)
 	return most
+
+
+## Turns the leash sweeps round its own human from the hand, above the feet
+## (on the pavement it passes under the shoes, RopeObstacles.FEET_GAP), up to
+## where it rests on a post (a coil round a post the human stands by is the
+## post's).
+static func body_wrap(rope: RopeSim, human: HumanSim) -> float:
+	var feet := human.position.y + RopeSim.CLEARANCE + RopeObstacles.FEET_GAP
+	var c := Vector2(human.position.x, human.position.z)
+	return RopeWrap.from_end(rope.points, c, WRAP_REACH, feet, rope.touch)
 
 
 static func _round(rope: RopeSim, at: Vector3, radius: float, gap: float) -> float:

@@ -72,7 +72,6 @@ PoLR 1 (`main.gd` arming, `human.gd` whirl/fling), ported via
 | `FREE_SLIP_TIME` | `1.2` | s, `rope.free_slip` granted on launch (a slower fling needs longer) |
 | `FLING_DAMP` | `3.5` | 1/s, damping on fling slide velocity |
 | `FLING_OUT` | `35` | degrees the fling turns outward of the orbit's tangent |
-| `WRAP_REACH` | `0.45` | m round the human's axis that `body_wrap` follows the leash |
 | `FLING_STOP_SPEED` | `0.5` | m/s, speed below which fling ends |
 | `FLING_MAX_TIME` | `2.0` | s, safety cap on fling slide duration |
 
@@ -98,8 +97,8 @@ PoLR 1 (`main.gd` arming, `human.gd` whirl/fling), ported via
   orbit put the hand outside it one way round, so the leash wrapped the
   body; a tangential fling skimmed the post and the dog's pull wound the
   human back onto it; slack from the landing ringed the feet and cinched.
-  Prevented by the hand to the pole, the outward fling, the feet gap and
-  the untangling turn.
+  Prevented by the hand following the leash (`HumanSim.follow_leash`,
+  `leash.md`), the outward fling and the feet gap.
 - **Tug fighting the whirl:** `TugSim` is reset on whirl entry and skipped
   while `WhirlSim.is_active()` (`WHIRLING` or `FLUNG`).
 
@@ -109,17 +108,19 @@ PoLR 1 (`main.gd` arming, `human.gd` whirl/fling), ported via
   `ARM_TIME`, enters `WHIRLING`, sets `rope.whirl = true`, and orbits outside
   the pole's clearance.
 - **Fling and free slip:** completing the turn budget launches the human
-  tangentially at `[FLING_MIN, FLING_MAX]`, sets `rope.free_slip > 0`, and
+  `FLING_OUT` (35 degrees) outward of the orbit's tangent at
+  `[FLING_MIN, FLING_MAX]`, sets `rope.free_slip > 0`, and
   slides the human cleanly to a stop before entering `COOLDOWN`.
 - **Not by accident:** a coil at the cap without the dog straining never
   arms; neither does a planted dog, a light wrap or a soft pull; a strain
-  shorter than `ARM_TIME` does not; and looping `lamp_s1` 0.75 to 3.5
+  shorter than `ARM_TIME` does not; and looping `lamp_s1` 0.75 to 4.5
   times while the human walks on, then standing or trotting after them,
-  never whirls. The 3.5-lap trot would arm without the strain gate, and
+  never whirls. The 4.5-lap trot would arm without the strain gate, and
   the test says so.
 - **No tangle:** wound either way round `lamp_s1` and pulled out or east,
-  the leash never wraps the human (`body_wrap` under 0.3 turns) in the
-  whirl or the fling; a second after the cooldown the human is at least
+  the leash never wraps the human (`LeashProbe.body_wrap` under 0.3
+  turns) in the whirl or the fling, and the human faces along the orbit
+  and then the throw (the capsule's lean); a second after the cooldown the human is at least
   1 m from the post, the coil is off it, the leash is off the human, and
   there has been one whirl.
 - **On purpose:** a lap and a half round `lamp_s1` with the human

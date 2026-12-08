@@ -25,7 +25,6 @@ const FLING_MAX := 7.0  # m/s
 # The fling leaves the orbit this far outward of its tangent, so the human
 # clears the post instead of skimming round it (PR 13 playtest: a tangle).
 const FLING_OUT := deg_to_rad(35.0)
-const WRAP_REACH := 0.45  # m round the human's axis: body 0.28 plus the leash's clearance
 const TURN_BUDGET_MIN := 0.6  # turns
 const TURN_BUDGET_MAX := 2.5  # turns
 const TURN_BUDGET_SCALE := 1.4
@@ -165,6 +164,8 @@ func _step_idle(
 	omega = OMEGA_START
 	timer = 0.0
 	arm_timer = 0.0
+	var along := Vector2(-sin(angle), cos(angle)) * spin_dir
+	human.facing = Vector3(along.x, 0.0, along.y)
 	state = State.WHIRLING
 	rope.whirl = true
 	human.paused = true
@@ -187,6 +188,10 @@ func _step_whirling(human: HumanSim, rope: RopeSim, solids: Array[Solid], dt: fl
 		pole_center.x + cos(angle) * orbit_r, human.position.y, pole_center.y + sin(angle) * orbit_r
 	)
 	human.position = human.position.move_toward(target, ORBIT_PULL_SPEED * dt)
+	# Facing runs along the orbit (CapsuleView leans the human out of it);
+	# the hand follows the leash, not the facing (HumanSim.follow_leash).
+	var along := Vector2(-sin(angle), cos(angle)) * spin_dir
+	human.facing = Vector3(along.x, 0.0, along.y)
 	human.collide(solids)
 	if turns_done >= turn_budget or timer >= WHIRL_TIMEOUT:
 		var frac := clampf((omega - OMEGA_START) / (OMEGA_MAX - OMEGA_START), 0.0, 1.0)
@@ -194,6 +199,7 @@ func _step_whirling(human: HumanSim, rope: RopeSim, solids: Array[Solid], dt: fl
 		var out := Vector2(cos(angle), sin(angle))
 		var heading := (tangent * cos(FLING_OUT) + out * sin(FLING_OUT)).normalized()
 		fling_vel = Vector3(heading.x, 0.0, heading.y) * lerpf(FLING_MIN, FLING_MAX, frac)
+		human.facing = Vector3(heading.x, 0.0, heading.y)
 		rope.whirl = false
 		rope.free_slip = FREE_SLIP_TIME
 		state = State.FLUNG
@@ -214,6 +220,8 @@ func _step_flung(human: HumanSim, solids: Array[Solid], dt: float) -> void:
 			v -= n * into
 		v *= 0.5
 		fling_vel = Vector3(v.x, 0.0, v.y)
+	if fling_vel.length_squared() > 1e-6:
+		human.facing = fling_vel.normalized()
 	fling_vel *= exp(-FLING_DAMP * dt)
 	timer += dt
 	if fling_vel.length() < FLING_STOP_SPEED or timer >= FLING_MAX_TIME:
@@ -221,26 +229,3 @@ func _step_flung(human: HumanSim, solids: Array[Solid], dt: float) -> void:
 		human.paused = false
 		state = State.COOLDOWN
 		timer = 0.0
-
-
-## Turns the leash sweeps round the human's body axis, from the hand along
-## the points within WRAP_REACH of it and above the feet (on the pavement it
-## passes under the shoes, RopeObstacles.FEET_GAP): a leash leaving the hand
-## sweeps a little, a leash round the waist half a turn or more. Positive is
-## counterclockwise on (x, z), from +x towards +z.
-static func body_wrap(rope: RopeSim, human: HumanSim) -> float:
-	var c := Vector2(human.position.x, human.position.z)
-	var feet := human.position.y + RopeSim.CLEARANCE + RopeObstacles.FEET_GAP
-	var sweep := 0.0
-	var k := rope.points.size() - 1
-	if k < 1:
-		return 0.0
-	var prev := Vector2(rope.points[k].x, rope.points[k].z) - c
-	while k > 0:
-		k -= 1
-		var p := Vector2(rope.points[k].x, rope.points[k].z) - c
-		if p.length() > WRAP_REACH or rope.points[k].y < feet:
-			break
-		sweep += prev.angle_to(p)
-		prev = p
-	return sweep / TAU

@@ -69,8 +69,9 @@ func step(inputs: Array[InputFrame]) -> void:
 	tick += 1
 
 
-## Lays pair i's leash straight from collar to hand on its full reel and
-## calms its tug and whirl: after a teleport (the drive's test API). A yank's
+## Lays pair i's leash straight from collar to hand on its full reel, the
+## hand turned towards the dog so the leash does not start through the
+## human, and calms its tug and whirl: after a teleport (the drive's test API). A yank's
 ## eased reel and a whirl's free rope would otherwise outlive the moment that
 ## set them (found by review of the soak branch).
 func reset_leash(i: int) -> void:
@@ -79,6 +80,7 @@ func reset_leash(i: int) -> void:
 	rope.whirl = false
 	rope.free_slip = 0.0
 	rope.let_go = false
+	humans[i].aim_hand(dogs[i].position)
 	humans[i].fit_hand(rope_obstacles)
 	rope.reset(dogs[i].collar(), humans[i].hand())
 	tugs[i].reset(rope.rest)

@@ -8,7 +8,7 @@ extends TestCase
 ## so while the hand catches up with a dog cutting behind.
 const OWN_WRAP_TIME := 0.1
 ## Meters a run may pull the dog backwards against her input outside a yank.
-const PULL_BACK := 0.5
+const PULL_BACK := 0.15
 ## Turns round anyone else's body: under one, so it always slides off.
 const OTHER_WRAP := 1.0
 ## Seconds after a fling until the human is clear of leash and coil.

@@ -6,7 +6,6 @@ extends TestCase
 const STREET := "res://data/layouts/test_street.json"
 const SIDEWALK_Y := 0.15
 const LAP_RADIUS := 1.0
-const HUG_REACH := 0.45  # m round the human's axis: body 0.28 plus the leash's clearance
 const HUG_MAX := 0.3  # turns of leash round the body that read as a tangle
 const CLEAR_OF_POST := 1.0  # m from the post's axis, a second after the cooldown
 
@@ -236,6 +235,7 @@ func test_a_whirl_ends_with_the_human_clear_of_the_post_and_the_leash() -> void:
 			var whirls := 0
 			var was := WhirlSim.State.IDLE
 			var hug_most := 0.0
+			var facing_worst := 1.0
 			var after := -1
 			for _t in roundi(12.0 * SimClock.HZ):
 				var to := dog.position - c
@@ -259,6 +259,14 @@ func test_a_whirl_ends_with_the_human_clear_of_the_post_and_the_leash() -> void:
 					whirls += 1
 				if st == WhirlSim.State.WHIRLING or st == WhirlSim.State.FLUNG:
 					hug_most = maxf(hug_most, absf(_hug(w.ropes[0], h)))
+				if st == WhirlSim.State.WHIRLING:
+					# Facing runs along the orbit: CapsuleView leans the human out of it.
+					var wh := w.whirls[0]
+					var along := Vector2(-sin(wh.angle), cos(wh.angle)) * wh.spin_dir
+					facing_worst = minf(facing_worst, along.dot(Vector2(h.facing.x, h.facing.z)))
+				elif st == WhirlSim.State.FLUNG and w.whirls[0].fling_vel.length() > 0.1:
+					var fv := w.whirls[0].fling_vel.normalized()
+					facing_worst = minf(facing_worst, fv.dot(h.facing))
 				if whirls > 0 and st == WhirlSim.State.IDLE and was == WhirlSim.State.COOLDOWN:
 					after = 0
 				was = st
@@ -273,6 +281,10 @@ func test_a_whirl_ends_with_the_human_clear_of_the_post_and_the_leash() -> void:
 				hug_most < HUG_MAX,
 				"%s: the leash never wraps the human (%.2f turns)" % [case, hug_most]
 			)
+			check(
+				facing_worst > 0.9,
+				"%s: faces along the orbit and the throw (worst dot %.2f)" % [case, facing_worst]
+			)
 			var off := Vector2(h.position.x - c.x, h.position.z - c.z).length()
 			check(off >= CLEAR_OF_POST, "%s: the human is clear of the post (%.2f m)" % [case, off])
 			check(
@@ -285,25 +297,9 @@ func test_a_whirl_ends_with_the_human_clear_of_the_post_and_the_leash() -> void:
 			)
 
 
-## Turns the leash sweeps round the human's body axis, from the hand along
-## the points that stay within HUG_REACH of it and above the feet (on the
-## pavement it passes under the shoes, RopeObstacles.FEET_GAP). A leash
-## leaving the hand sweeps a little; a leash round the waist sweeps half a
-## turn or more.
+## Turns of leash round the human's body (LeashProbe.body_wrap).
 func _hug(rope: RopeSim, h: HumanSim) -> float:
-	var c := Vector2(h.position.x, h.position.z)
-	var sweep := 0.0
-	var k := RopeSim.N - 1
-	var prev := Vector2(rope.points[k].x, rope.points[k].z) - c
-	while k > 0:
-		k -= 1
-		var p := Vector2(rope.points[k].x, rope.points[k].z) - c
-		var feet := h.position.y + RopeSim.CLEARANCE + RopeObstacles.FEET_GAP
-		if p.length() > HUG_REACH or rope.points[k].y < feet:
-			break
-		sweep += prev.angle_to(p)
-		prev = p
-	return sweep / TAU
+	return LeashProbe.body_wrap(rope, h)
 
 
 ## Soak seed 42, one pair, tick 5124: flung while the dog stood against the

@@ -55,7 +55,7 @@ func test_seed_38_runs_clean() -> void:
 func test_the_two_bollard_whirl_holds_the_leash() -> void:
 	# Human spots where the whirl's orbit carries the leash onto bollard_2 as
 	# well (PR 15: with the hand following the leash, nearer spots no longer do).
-	for spot: Vector2 in [Vector2(21.5, 4.8), Vector2(22.0, 4.4)]:
+	for spot: Vector2 in [Vector2(21.5, 4.4), Vector2(22.0, 4.4)]:
 		var hx := spot.x
 		var w := SimWorld.new(1, 1, _layout())
 		var b1: Solid = null
