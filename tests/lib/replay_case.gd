@@ -12,6 +12,9 @@ const LAYOUTS := "res://data/layouts"
 ## An expectation that stands for LeashProbe.promises().
 const PROMISES := "leash promises"
 const OPS: Array[String] = ["<=", ">=", "==", "<", ">"]
+## The grammar tools/replay_to_test.py checks (EXPECT there): a lower-case
+## metric, an optional /pair, an operator and a plain number.
+const GRAMMAR := r"^([a-z_]+)(?:/(\d+))? (<=|>=|==|<|>) (-?\d+(?:\.\d+)?)$"
 
 var name := ""
 var replay_path := ""
@@ -27,6 +30,10 @@ var final_hash := ""
 ## The first checkpoint (every Replay.CHECKPOINT_TICKS) where today's sim
 ## differs from the recording, -1 if none does.
 var drifts_at := -1
+## Pairs in the replay, once read.
+var players := 0
+## True once run() has played every tick and summed every pair.
+var ran := false
 
 
 ## Every case name in DIR, sorted.
@@ -49,32 +56,36 @@ static func open(case_name: String, dir := DIR) -> ReplayCase:
 		c.problems.append("%s is not a JSON object" % path)
 		return c
 	var d: Dictionary = parsed
-	var file: String = d.get("replay", case_name + ".plr2")
-	c.replay_path = dir.path_join(file)
-	c.sha256 = d.get("sha256", "")
+	var file: Variant = d.get("replay", case_name + ".plr2")
+	var sum: Variant = d.get("sha256", "")
 	var list: Variant = d.get("expect", [])
+	if typeof(file) != TYPE_STRING:
+		c.problems.append("%s: replay is not a file name" % path)
+	else:
+		var file_name: String = file
+		c.replay_path = dir.path_join(file_name)
+	if typeof(sum) != TYPE_STRING or str(sum).length() != 64:
+		c.problems.append("%s: no sha256 of the replay" % path)
+	else:
+		c.sha256 = sum
 	if typeof(list) == TYPE_ARRAY:
 		var items: Array = list
 		for e: Variant in items:
 			c.expects.append(str(e))
+	if c.expects.is_empty():
+		c.problems.append("%s: expect is not a list of expectations" % path)
 	return c
 
 
 ## Splits "metric op value" or "metric/pair op value". Returns
 ## [metric, pair or -1, op, value], or [] for anything else.
 static func parse(text: String) -> Array:
-	var bits := text.strip_edges().split(" ", false)
-	if bits.size() != 3 or not (bits[1] in OPS) or not bits[2].is_valid_float():
+	var re := RegEx.create_from_string(GRAMMAR)
+	var m := re.search(text)
+	if m == null:
 		return []
-	var metric := bits[0]
-	var pair := -1
-	if "/" in metric:
-		var tail := metric.get_slice("/", 1)
-		if not tail.is_valid_int():
-			return []
-		pair = tail.to_int()
-		metric = metric.get_slice("/", 0)
-	return [metric, pair, bits[1], bits[2].to_float()]
+	var pair := -1 if m.get_string(2) == "" else m.get_string(2).to_int()
+	return [m.get_string(1), pair, m.get_string(3), m.get_string(4).to_float()]
 
 
 static func holds(got: float, op: String, limit: float) -> bool:
@@ -111,7 +122,7 @@ func run() -> void:
 		problems.append("no replay at %s" % replay_path)
 		return
 	var sum := FileAccess.get_sha256(replay_path)
-	if sha256 != "" and sum != sha256:
+	if sum != sha256:
 		problems.append("%s changed: sha256 %s, the case says %s" % [replay_path, sum, sha256])
 		return
 	var replay := ReplayFiles.read(replay_path)
@@ -123,6 +134,7 @@ func run() -> void:
 	if not r.errors.is_empty():
 		problems.append("layout %s: %s" % [replay.layout_id, r.errors[0]])
 		return
+	players = replay.players
 	var world := SimWorld.new(replay.world_seed, replay.players, layout)
 	var soak := Soak.new(replay.world_seed, replay.players, 0.0)
 	var probes: Array[LeashProbe] = []
@@ -143,6 +155,7 @@ func run() -> void:
 	for p in probes:
 		summaries.append(p.summary())
 	final_hash = world.state_hash()
+	ran = true
 
 
 ## Every way the case fails today: problems, breaches, unmet expectations.
@@ -150,6 +163,10 @@ func failures() -> Array[String]:
 	var out: Array[String] = []
 	out.append_array(problems)
 	out.append_array(breaches)
+	if problems.is_empty() and (not ran or summaries.size() != players or players < 1):
+		out.append("%s did not play to the end" % name)
+	if not out.is_empty():
+		return out
 	for e in expanded():
 		var p := parse(e)
 		if p.is_empty():
@@ -159,6 +176,9 @@ func failures() -> Array[String]:
 		var only: int = p[1]
 		var op: String = p[2]
 		var limit: float = p[3]
+		if only >= summaries.size():
+			out.append("'%s': the replay has no pair %d" % [e, only])
+			continue
 		for i in summaries.size():
 			if only >= 0 and i != only:
 				continue

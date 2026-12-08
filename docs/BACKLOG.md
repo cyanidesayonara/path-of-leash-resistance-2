@@ -189,7 +189,7 @@ T4. **A failed item becomes a test.** Done (tools/replay-to-test), how-to in
     `tests/replays/`, and `tests/scenario/test_replays.gd` holds every case
     with the soak's invariants each tick. A `.plr2` path works too, for T2b's
     flagged moments. First cases: PR 15's two tangle items from 8968644,
-    which wound the leash round the human for 20 s and 66 s on that build
+    which wound the leash around the human for 20 s and 66 s on that build
     and 0 s now. A case tests the same input, not the same moment, once the
     sim changes; a free-play replay is too loose for every leash promise
     (README.md there).

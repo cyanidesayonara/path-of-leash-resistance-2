@@ -1,7 +1,8 @@
 extends SceneTree
 ## Runs replay cases (tests/lib/replay_case.gd) and prints each as one line
 ## of JSON: its failures today, every pair's leash numbers, and where today's
-## sim leaves the recording. tools/replay_to_test.py reads the lines.
+## sim leaves the recording. tools/replay_to_test.py reads the lines and
+## takes a missing line or a script error as a case that never ran.
 ##   godot --headless --path . -s tools/replay_case.gd -- [--dir=<dir>] [--case=<name>]
 ## Exit code 1 when a case fails.
 
@@ -37,4 +38,5 @@ func _initialize() -> void:
 			"final_hash": c.final_hash,
 		}
 		print("CASE " + JSON.stringify(line))
+	print("CASES DONE %d" % names.size())
 	quit(1 if failed > 0 else 0)

@@ -12,10 +12,13 @@ unchanged (its sha256), the soak's invariants hold every tick
 
     python tools/replay_to_test.py <pr> <item>
 
-With no expectations this writes nothing. It plays the replay and prints
-every pair's numbers (`LeashProbe.summary`: `own_wrap_time`,
-`dog_pulled_back`, `whirls` and the rest, columns in
-`docs/specs/leash.md`). Pick what the failure was about and write it as an
+A PR number picks that pull request's newest playtest where the item
+failed; the tool names the run and the item's card line before it plays,
+since item numbers differ between cards. With no expectations it writes
+nothing: it plays the replay and prints every pair's numbers
+(`LeashProbe.summary`: `own_wrap_time`, `dog_pulled_back`, `whirls` and
+the rest, columns in `docs/specs/leash.md`) and which leash promises the
+run breaks. Pick what the failure was about and write it as an
 expectation:
 
     python tools/replay_to_test.py 15 1 --expect "own_wrap_time <= 0.1"
@@ -23,7 +26,14 @@ expectation:
 An expectation is `metric op number` (`<=`, `<`, `>=`, `>`, `==`), held by
 every pair, or by one pair as `metric/1 op number`. `--promises` adds
 `leash promises`, every limit the leash matrix test holds, which tightens
-as the matrix does.
+as the matrix does. An item that did not fail is kept only with
+`--any-result`; a case of the same name is replaced only with `--force`.
+
+The tool plays the case before it writes anything to this folder, and
+takes a script error, a timeout or an unfinished run as a case that never
+ran. A case file without the replay's sha256 or without an expectation,
+an expectation for a pair the replay does not have, and a run that stops
+early all fail: a case never passes by holding nothing.
 
 Write the case before the fix, on the branch that fixes it: it fails until
 the fix lands. The fix starts with the check (AGENTS.md).

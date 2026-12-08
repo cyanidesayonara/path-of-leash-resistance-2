@@ -21,12 +21,12 @@ const TAUT := 2.0
 const REACH_SLACK := 0.25
 ## The leash's promises as limits on the summary (docs/specs/leash.md): the
 ## matrix test and every replay case hold them.
-## s a run may show the leash round its own human: a tick or so while the
+## s a run may show the leash around its own human: a tick or so while the
 ## hand catches up with a dog cutting behind.
 const OWN_WRAP_TIME := 0.1
 ## m a run may pull the dog backwards against her input outside a yank.
 const PULL_BACK := 0.15
-## Turns round anyone else's body: under one, so it always slides off.
+## Turns around anyone else's body: under one, so it always slides off.
 const OTHER_WRAP := 1.0
 ## s after a fling until the human is clear of leash, coil and post.
 const UNTANGLE := 0.5
