@@ -219,6 +219,32 @@ func test_the_cap_takes_out_the_overshoot_when_the_end_is_steep() -> void:
 	check_near(along, over * 0.8, over * 0.05, "the dog's share of the overshoot, along the rope")
 
 
+## Soak seed 15, two pairs, tick 11194: a point snagged on a cafe chair kept
+## part of its move round the chair's corner, and the chord between last
+## step's face and this one's left it 0.13 m inside.
+func test_a_point_snagged_round_a_box_corner_stays_outside_it() -> void:
+	var chair := _box("cafe_chair", Vector3(0.0, 0.425, 0.0), Vector3(0.225, 0.425, 0.225))
+	var obs := RopeObstacles.from_solids([chair])
+	var rope := RopeSim.new()
+	var dog := Vector3(-1.5, 0.5, 0.0)
+	var hand := Vector3(1.5, 0.5, -1.5)
+	rope.reset(dog, hand)
+	rope.step(dog, hand, obs)
+	# Last step on the west face, this step on the north face: keeping a
+	# snag's share of the move cuts the corner.
+	var face := 0.225 + RopeSim.CLEARANCE
+	rope.prev[2] = Vector3(-face, 0.5, -0.12)
+	rope.points[2] = Vector3(-0.12, 0.5, -face)
+	rope.touch[2] = 0
+	rope.stretch = 1.0
+	rope._stick_slip()
+	var p := rope.points[2]
+	check(
+		obs.distance(0, Vector2(p.x, p.z)) >= RopeSim.CLEARANCE - 1e-6,
+		"the point stays outside (%.3f m)" % obs.distance(0, Vector2(p.x, p.z))
+	)
+
+
 func test_heights_are_in_the_state() -> void:
 	var a := RopeSim.new()
 	var b := RopeSim.new()

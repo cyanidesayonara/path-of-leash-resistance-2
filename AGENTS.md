@@ -108,3 +108,6 @@ Found while building M1; each one fails the parse:
   headless runs in `timeout`.
 - A new `class_name` is unknown to a headless run until the class cache is
   rebuilt: `godot --headless --path . --import`.
+- A copy of a `class_name` script anywhere under the project, `out/`
+  included, can take over that class at the next import, silently: keep
+  scratch copies of scripts outside the project or strip their `class_name`.

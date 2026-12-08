@@ -1,0 +1,1 @@
+- Added tug of war, plant grip (`PLANT_GRIP = 14`), pole shield and pulley multipliers, magnetic-owner guard (`round_pole_dir`), and the leash conversation (`CALM -> WAIT -> WARN -> YANK -> GRACE`) with eased yank and visual telegraphs (backlog 16).

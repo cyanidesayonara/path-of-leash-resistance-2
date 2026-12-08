@@ -12,6 +12,7 @@ extends RefCounted
 ##             together); human_stop: true leaves the human standing there.
 ##             The pair's rope is re-clipped straight between them.
 ##   camera    anchor or at [x, y, z] to look at, offset [x, y, z]; or follow: true
+##   camera_mode  mode: follow | shoulder | street | side (switches CameraRig mode)
 ##   overlay   on: true / false (debug overlay of solids, anchors, route)
 ##   wait      frames to render without stepping the sim
 ##   shot      name, note: saves <out>/<name>.png
@@ -147,10 +148,11 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 					var away := Vector3(h.position.x - dog.x, 0.0, h.position.z - dog.z)
 					h.position = dog + away.normalized() * RopeSim.REST * FOLLOW_REACH
 					h.collide(s.world.solids)
+				h.velocity = Vector3.ZERO
+				h.paused = false
 				if st.get("human_stop", false):
 					h.start(h.position, [] as Array[Vector3])
-				if p < s.world.ropes.size():
-					s.world.ropes[p].reset(s.world.dogs[p].collar(), h.hand())
+				s.world.reset_leash(p)
 			s.view.before_step()
 			s.rope_view.before_step()
 		"camera":
@@ -160,6 +162,10 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 				s.follow_camera = false
 				var offset := _vec(st.get("offset"), FollowCamera.OFFSET)
 				s.camera.place(_point(s, st), offset)
+		"camera_mode":
+			s.follow_camera = true
+			s.camera.set_mode(CameraRig.parse_mode(str(st.get("mode", "follow"))))
+			s.camera.snap_world(s.world)
 		"overlay":
 			s.set_overlay(_flag(st, "on", true))
 		"state":
@@ -169,18 +175,28 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 			for h in s.world.humans:
 				bodies.append({"human": [h.position.x, h.position.y, h.position.z]})
 			var ropes: Array = []
-			for r in s.world.ropes:
+			for ri in s.world.ropes.size():
+				var r := s.world.ropes[ri]
 				var above := _above_floor(s.world, r)
-				ropes.append(
-					{
-						"stretch": snappedf(r.stretch, 0.001),
-						"contacts": r.contacts,
-						"winding": snappedf(r.winding, 0.01),
-						"static_winding": snappedf(r.static_winding, 0.01),
-						"lowest": snappedf(above.x, 0.001),
-						"highest": snappedf(above.y, 0.001)
-					}
-				)
+				var entry := {
+					"rest": snappedf(r.rest, 0.001),
+					"stretch": snappedf(r.stretch, 0.001),
+					"contacts": r.contacts,
+					"winding": snappedf(r.winding, 0.01),
+					"static_winding": snappedf(r.static_winding, 0.01),
+					"lowest": snappedf(above.x, 0.001),
+					"highest": snappedf(above.y, 0.001),
+				}
+				if ri < s.world.tugs.size():
+					var t := s.world.tugs[ri]
+					entry["tension"] = snappedf(t.tension, 0.01)
+					entry["conv"] = t.state
+					entry["patience"] = snappedf(t.patience, 0.01)
+				if ri < s.world.whirls.size():
+					var w := s.world.whirls[ri]
+					entry["whirl"] = w.state
+					entry["whirl_turns"] = snappedf(w.turns_done, 0.01)
+				ropes.append(entry)
 			_states.append(
 				{
 					"name": str(st.get("name", "state")),

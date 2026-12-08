@@ -18,6 +18,9 @@
   `polr2://` link (`--install`); a link carries a PR number or nothing,
   never options, since any web page can open one. The link runs a copy of play.py
   made by `--install`: rerun it after changing play.py.
+- `soak.sh` + `soak.gd`: the long soak (docs/specs/soak.md), seeds split
+  over processes, the replay of every breach in out/soak/. The checks live
+  in `tests/lib/soak.gd`; the short soak is a scenario test.
 - `godot.sh` finds the Godot binary; call Godot through it.
 - Python here is stdlib plus gdtoolkit and Pillow. Tools may read any layer;
   game code never loads `res://tools/`.

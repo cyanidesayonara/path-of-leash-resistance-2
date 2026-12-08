@@ -117,16 +117,28 @@ looks like; "Feel" lines are for Santtu.
     around dog and human bodies, cyan bar points in the debug overlay,
     drive `rope_bars`, plus audit fixes (pole top-drop side memory, per-iter
     `_on_top` reset, yawed-box and thin-pole unit tests, allocation cleanup).
-16. Tug of war and the eased yank; the leash conversation. PR 3 playtest:
-    planting does nothing against the rope yet; plant grip lands here. Carries PoLR 1's
-    guard against the "magnetic owner": a human stuck behind a coil is
-    stepped round the pole by the pull (`round_pole_dir`).
-17. Whirl and fling: the other way a coil comes off.
-18. The camera to `docs/specs/camera.md`: follow and street cameras, pole
-    modes, occlusion order, held control frame, with its six scenario tests
-    and trace metrics in place before tuning. Modes by situation, no
-    default chosen yet: each mode on a debug key and a launch flag so
-    playtests can compare them (over the shoulder and side-on included).
+16. **Tug of war and the eased yank; the leash conversation.** Done
+    (m2/tug-and-yank), spec `docs/specs/tug.md`. Spring tension, plant grip
+    (`PLANT_GRIP = 14`, addressing the PR 3 playtest note), pole shield and
+    pulley multipliers, `round_pole_dir` magnetic-owner guard, `CALM -> WAIT
+    -> WARN -> YANK -> GRACE` state machine with sine-eased reel shortening,
+    tension/telegraph feedback in `RopeView` and `CapsuleView`, drive
+    `tug_and_yank`.
+17. **Whirl and fling.** Done (m2/whirl-and-fling), spec
+    `docs/specs/whirl.md`. `WhirlSim` per pair: arms on `0.55` turns +
+    tension for `0.25 s`, orbits in the unwinding direction up to `20 rad/s`
+    with `rope.whirl = true`, launches tangentially at `5.3-14.0 m/s` with
+    `rope.free_slip = 0.8 s`, slides to a damped stop into `0.9 s` cooldown,
+    lean/color telegraphs in `CapsuleView` and `RopeView`, drive
+    `whirl_and_fling`.
+18. **The camera to `docs/specs/camera.md`.** Done (m2/camera). Pure
+    `CameraRig` and `ControlFrame` in `view/camera/`: `follow`, `shoulder`,
+    `street`, and `side` modes on `--camera=<mode>` and debug key `C` (no
+    default chosen yet), pole/whirl/fling framing with frozen yaw, 7-point
+    occlusion fade, jerk-limited auto-yaw, co-op split hysteresis, the six
+    automated scenario tests (`tests/scenario/test_camera_scenarios.gd`),
+    and drive `camera_modes`.
+
 ## Testing foundation (decision 22: ahead of the rest of M2)
 
 Playtesting that takes one click and automated checks strong enough that

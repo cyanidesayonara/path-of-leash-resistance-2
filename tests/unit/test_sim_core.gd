@@ -71,3 +71,24 @@ func _run(input_seed: int) -> String:
 			inputs.append(InputFrame.make(m, r.range_int(0, 3)))
 		w.step(inputs)
 	return w.state_hash()
+
+
+func test_human_walking_back_goes_round_a_bollard() -> void:
+	# Found by the soak (seed 1, two pairs): pulled off the route, the human
+	# walked straight back through bollard_1.
+	var k := KindRecord.new()
+	k.id = "bollard"
+	k.shape = KindRecord.Shape.POLE
+	k.rope = KindRecord.Rope.WRAP
+	var bollard := Solid.make("b", k, "", Vector3(2.0, 0.45, 0.0), Vector3(0.1, 0.45, 0.1))
+	var solids: Array[Solid] = [bollard]
+	var h := HumanSim.new()
+	var wanted: Array[Vector3] = [Vector3(4.0, 0.0, 0.2)]
+	h.start(Vector3(0.0, 0.0, 0.2), wanted)
+	var deepest := 0.0
+	for _t in 480:
+		h.step(SimClock.DT, solids)
+		var gap := Vector2(h.position.x - 2.0, h.position.z).length() - 0.1 - HumanSim.RADIUS
+		deepest = minf(deepest, gap)
+	check(deepest > -1e-4, "never inside the bollard (deepest %.3f m)" % deepest)
+	check(h.arrived, "and still gets where they were going")

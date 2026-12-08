@@ -8,9 +8,9 @@ extends RefCounted
 const PAIR_OFFSET := Vector3(1.5, 0.0, 0.0)
 ## Pairs at most (two-pair couch co-op, ROADMAP M2).
 const MAX_PAIRS := 2
-## How the rope's stretch cap shares its correction (PoLR 1 tug masses).
-const DOG_MASS := 1.0
-const HUMAN_MASS := 4.0
+## A dog whose cap move a solid takes back past this share loses her speed:
+## circling the bollard her leash winds on, she would wind it past its cap.
+const CAP_HOLD_KEPT := 0.5
 
 var tick := 0
 var world_seed := 0
@@ -18,6 +18,8 @@ var dogs: Array[DogSim] = []
 var humans: Array[HumanSim] = []
 ## One per human: ropes[i] joins dogs[i] to humans[i].
 var ropes: Array[RopeSim] = []
+var tugs: Array[TugSim] = []
+var whirls: Array[WhirlSim] = []
 var rng_crowd: SimRng
 ## What bodies collide with; empty without a layout.
 var solids: Array[Solid] = []
@@ -49,6 +51,8 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 		var rope := RopeSim.new()
 		rope.reset(dogs[i].collar(), h.hand())
 		ropes.append(rope)
+		tugs.append(TugSim.new())
+		whirls.append(WhirlSim.new())
 
 
 ## One fixed step. `inputs[i]` is player i's intent for this tick.
@@ -60,8 +64,23 @@ func step(inputs: Array[InputFrame]) -> void:
 		h.step(SimClock.DT, solids)
 	_fill_bodies()
 	for i in ropes.size():
-		_step_rope(i)
+		_step_rope(i, inputs[i])
 	tick += 1
+
+
+## Lays pair i's leash straight from collar to hand on its full reel and
+## calms its tug and whirl: after a teleport (the drive's test API). A yank's
+## eased reel and a whirl's free rope would otherwise outlive the moment that
+## set them (found by review of the soak branch).
+func reset_leash(i: int) -> void:
+	var rope := ropes[i]
+	rope.rest = tugs[i].base_rest if tugs[i].state == TugSim.Conv.YANK else rope.rest
+	rope.whirl = false
+	rope.free_slip = 0.0
+	rope.let_go = false
+	rope.reset(dogs[i].collar(), humans[i].hand())
+	tugs[i].reset(rope.rest)
+	whirls[i].reset()
 
 
 ## Upright body cylinders Vector4(x, top_y, z, radius) for rope clearance:
@@ -85,20 +104,71 @@ func _fill_bodies() -> void:
 		)
 
 
-## The rope follows both ends, then holds them within its stretch cap.
-func _step_rope(i: int) -> void:
+## The rope follows both ends, whirl or tug runs, then the stretch cap holds
+## both ends within reach using effective masses.
+func _step_rope(i: int, intent: InputFrame) -> void:
 	var dog := dogs[i]
 	var human := humans[i]
 	var rope := ropes[i]
-	rope.step(dog.collar(), human.hand(), rope_obstacles, _bodies, i)
-	var fix := rope.cap(DOG_MASS, HUMAN_MASS)
-	if fix[0] == Vector3.ZERO and fix[1] == Vector3.ZERO:
+	var tug := tugs[i]
+	var whirl := whirls[i]
+	rope.step(dog.collar(), human.hand(), rope_obstacles, _bodies, i, dogs.size() + i)
+	whirl.step(human, rope, tug, rope_obstacles, solids, SimClock.DT)
+	if not whirl.is_active():
+		tug.step(dog, human, rope, intent, rope_obstacles, solids, SimClock.DT)
+	var d_mass := tug.dog_mass if not whirl.is_active() else TugSim.DOG_MASS
+	var h_mass := (
+		tug.human_mass
+		if not whirl.is_active()
+		else (1e6 if whirl.state == WhirlSim.State.WHIRLING else TugSim.YANK_HUMAN_MASS)
+	)
+	var over := RopeEnds.over_cap(rope)
+	if over <= 0.0:
 		return
-	# On the ground plane (RopeSim.cap): bodies stand on their own floors.
-	dog.position += fix[0]
-	dog.collide(solids)
-	human.position += fix[1]
-	human.collide(solids)
+	# On the ground plane (RopeEnds.cap): bodies stand on their own floors.
+	# Each end takes at most its reach (RopeEnds.reach), and a body its move
+	# pushes into a solid (a dog against the bollard her leash wraps) takes
+	# less: what one end cannot take goes to the other, so the cap holds
+	# unless both ends are pinned (found by the soak, docs/specs/soak.md).
+	# Whirling, the dog takes it all first; only what she cannot take pulls
+	# the human off the orbit, which the whirl closes again (WhirlSim).
+	var whirling := whirl.state == WhirlSim.State.WHIRLING
+	var share := 1.0 if whirling else RopeEnds.cap_share(d_mass, h_mass)
+	var reach_d := RopeEnds.reach(rope, 0)
+	var want_d := minf(over * share, reach_d)
+	var got_d := _cap_body(dog, null, RopeEnds.cap_end(rope, 0, want_d), want_d)
+	var want_h := minf(over - got_d, RopeEnds.reach(rope, 1))
+	var got_h := _cap_body(null, human, RopeEnds.cap_end(rope, 1, want_h), want_h)
+	var more := minf(over - got_d - got_h, reach_d - want_d)
+	if more > 0.0:
+		got_d += _cap_body(dog, null, RopeEnds.cap_end(rope, 0, more), more)
+	# What neither end could take is stretch the grips hold between them: the
+	# tension is past what friction holds, so next step the rope slides.
+	rope.let_go = over - got_d - got_h > RopeSim.LET_GO_OVER
+
+
+## Moves one body (the dog or the human) by `move`, collides it, and returns
+## how much of `by` the move still takes off the rope after the collision.
+func _cap_body(dog: DogSim, human: HumanSim, move: Vector3, by: float) -> float:
+	var m2 := move.length_squared()
+	if m2 < 1e-12:
+		return 0.0
+	var before := dog.position if dog != null else human.position
+	var after := before + move
+	if dog != null:
+		dog.position = after
+		dog.collide(solids)
+		after = dog.position
+	else:
+		human.position = after
+		human.collide(solids)
+		after = human.position
+	var moved := Vector3(after.x - before.x, 0.0, after.z - before.z)
+	var kept := clampf(moved.dot(move) / m2, 0.0, 1.0)
+	if dog != null and kept < CAP_HOLD_KEPT:
+		# Pinned by the leash against what it winds on, she goes no further.
+		dog.velocity = Vector3.ZERO
+	return by * kept
 
 
 ## SHA-256 over every piece of state in a fixed order. Equal hashes mean
@@ -113,6 +183,10 @@ func state_hash() -> String:
 		h.write_state(buf)
 	for r in ropes:
 		r.write_state(buf)
+	for t in tugs:
+		t.write_state(buf)
+	for w in whirls:
+		w.write_state(buf)
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(buf.data_array)

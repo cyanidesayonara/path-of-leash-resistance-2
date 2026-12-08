@@ -1,0 +1,17 @@
+{
+  "notes": "Camera modes by situation (docs/specs/camera.md): follow, over the shoulder, street, and side-on framing the same walk so modes can be compared side by side.",
+  "steps": [
+    {"do": "hold", "move": [1, 0], "ticks": 180},
+    {"do": "camera_mode", "mode": "follow"},
+    {"do": "shot", "name": "01_follow", "note": "follow (chase) mode: behind and above the pair, pitch 38-58 deg"},
+    {"do": "state", "name": "follow"},
+    {"do": "budget", "name": "camera_follow", "frames": 120},
+    {"do": "camera_mode", "mode": "shoulder"},
+    {"do": "shot", "name": "02_shoulder", "note": "over the shoulder mode: low and close behind the dog"},
+    {"do": "camera_mode", "mode": "street"},
+    {"do": "shot", "name": "03_street", "note": "street mode: high diorama view, pitch 55-65 deg, no auto-yaw"},
+    {"do": "camera_mode", "mode": "side"},
+    {"do": "shot", "name": "04_side", "note": "side-on mode: low fixed plane view for vertical set pieces"},
+    {"do": "quit"}
+  ]
+}

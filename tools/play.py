@@ -83,7 +83,7 @@ TICK = re.compile(r"`([^`]+)`")
 DO_EXPECT = re.compile(r"\bdo:\s*(?P<do>.*?)\s*\bexpect:\s*(?P<expect>.*)", re.I | re.S)
 NO_GAME = re.compile(r"^\(no game\)\s*", re.I)
 # app/input_setup.gd
-CONTROLS = "WASD, arrows or left stick: move. Shift or RB: sprint. Space or A: plant."
+CONTROLS = "WASD, arrows or left stick: move. Shift or RB: sprint. Space or A: plant. C: camera."
 
 
 @dataclass

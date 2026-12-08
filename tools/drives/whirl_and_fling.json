@@ -1,0 +1,32 @@
+{
+  "notes": "Whirl and fling (docs/specs/whirl.md): dog laps lamp_s1, pulls east to arm and whirl the human around the lamppost, then flings them tangentially down the street.",
+  "steps": [
+    {"do": "teleport", "player": 0, "at": [10, 0.15, 4.6], "human": [7, 0.15, 5.0], "human_stop": true},
+    {"do": "camera", "at": [10.0, 0.8, 3.8], "offset": [0, 3.8, 4.8]},
+    {"do": "hold", "move": [-0.4619, -0.1913], "ticks": 38},
+    {"do": "hold", "move": [-0.1913, -0.4619], "ticks": 38},
+    {"do": "hold", "move": [0.1913, -0.4619], "ticks": 38},
+    {"do": "hold", "move": [0.4619, -0.1913], "ticks": 38},
+    {"do": "hold", "move": [0.4619, 0.1913], "ticks": 38},
+    {"do": "hold", "move": [0.1913, 0.4619], "ticks": 38},
+    {"do": "hold", "move": [-0.1913, 0.4619], "ticks": 38},
+    {"do": "hold", "move": [-0.4619, 0.1913], "ticks": 38},
+    {"do": "hold", "move": [-0.4619, -0.1913], "ticks": 38},
+    {"do": "hold", "move": [-0.1913, -0.4619], "ticks": 38},
+    {"do": "hold", "move": [0.1913, -0.4619], "ticks": 38},
+    {"do": "hold", "move": [0.4619, -0.1913], "ticks": 38},
+    {"do": "shot", "name": "01_wound", "note": "one and a half laps around lamp_s1: rope coiled and ready"},
+    {"do": "state", "name": "wound"},
+    {"do": "hold", "move": [1, 0], "ticks": 110},
+    {"do": "shot", "name": "02_whirling", "note": "dog pulls east: human leans outward (violet) and whirls around the lamppost (cyan leash)"},
+    {"do": "state", "name": "whirling"},
+    {"do": "budget", "name": "whirl_and_fling", "frames": 120},
+    {"do": "hold", "move": [1, 0], "ticks": 85},
+    {"do": "shot", "name": "03_flung", "note": "human launches tangentially (magenta) and free_slip releases the coil"},
+    {"do": "state", "name": "flung"},
+    {"do": "hold", "move": [0, 0], "ticks": 120},
+    {"do": "shot", "name": "04_after_fling", "note": "human slides to a stop in cooldown, leash free of the lamppost"},
+    {"do": "state", "name": "after_fling"},
+    {"do": "quit"}
+  ]
+}

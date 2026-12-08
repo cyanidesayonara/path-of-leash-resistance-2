@@ -4,9 +4,10 @@ extends Node
 ## the camera and what it looks at. Placeholder for the camera spec's dither
 ## step (docs/specs/camera.md): per-instance transparency, eased.
 
-const FADED := 0.9  # GeometryInstance3D.transparency when in the way
-const EASE := 10.0  # 1/s
-const TARGET_LIFT := 0.5  # m, aim at the body, not the feet
+const FADED := 0.85  # 15% visible when in the way (docs/specs/camera.md)
+const FADE_IN_TIME := 0.12  # s
+const FADE_OUT_TIME := 0.4  # s
+const NEAR_CUT := 1.5  # m, facade within this of near plane cuts away fully
 
 var _meshes: Array[MeshInstance3D] = []
 
@@ -24,13 +25,16 @@ func bind(greybox: Node, layout: Layout) -> void:
 
 
 func update(camera: Camera3D, targets: Array[Vector3], dt: float) -> void:
-	var k := 1.0 - exp(-EASE * dt)
+	var k_in := clampf(dt / FADE_IN_TIME, 0.0, 1.0)
+	var k_out := clampf(dt / FADE_OUT_TIME, 0.0, 1.0)
 	var from := camera.global_position
 	for m in _meshes:
 		var box := m.global_transform * m.get_aabb()
 		var blocking := false
+		var near := box.grow(NEAR_CUT).has_point(from)
 		for t in targets:
-			if box.intersects_segment(from, t + Vector3.UP * TARGET_LIFT):
+			if box.intersects_segment(from, t):
 				blocking = true
 				break
-		m.transparency = lerpf(m.transparency, FADED if blocking else 0.0, k)
+		var want := 1.0 if near else (FADED if blocking else 0.0)
+		m.transparency = lerpf(m.transparency, want, k_in if want > m.transparency else k_out)

@@ -28,16 +28,22 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `radius() -> float`; `top() -> float`; `bottom() -> float`; `static make(p_id: String, p_kind: KindRecord, p_district: String, p_center: Vector3, p_half: Vector3, p_yaw := 0.0) -> Solid`; `static along(p_id: String, p_kind: KindRecord, p_district: String, a: Vector2, b: Vector2, base_y: float, half_yz: Vector2) -> Solid`
 - **Replay** `sim/replay.gd`: A recorded session: the seed, the layout, and every player's InputFrame for every tick.
   `tick_count() -> int`; `record(inputs: Array[InputFrame]) -> void`; `maybe_checkpoint(world: SimWorld) -> void`; `inputs_at(tick: int) -> Array[InputFrame]`; `verify(world: SimWorld) -> int`; `to_bytes() -> PackedByteArray`; `static from_bytes(data: PackedByteArray) -> Replay`
+- **RopeEnds** `sim/rope_ends.gd`: Where the rope leaves each end, and the stretch cap's moves along those directions (docs/specs/rope.md, The stretch cap).
+  `static of(rope: RopeSim) -> Array[Vector3]`; `static cap(rope: RopeSim, dog_mass: float, human_mass: float) -> Array[Vector3]`; `static over_cap(rope: RopeSim) -> float`; `static cap_share(dog_mass: float, human_mass: float) -> float`; `static cap_end(rope: RopeSim, end: int, by: float) -> Vector3`; `static cap_move(t: Vector3, by: float) -> Vector3`; `static hand_leave(rope: RopeSim) -> int`; `static reach(rope: RopeSim, end: int) -> float`
 - **RopeObstacles** `sim/rope_obstacles.gd`: The solids the rope touches, flattened once per layout from their registry records (docs/specs/rope.md, Obstacles): poles it wraps, boxes it snags on or slides past, bars it drapes over or hooks under, each with the height it stands to, and the ground slabs that give the rope its floor.
   `static from_solids(solids: Array[Solid]) -> RopeObstacles`; `size() -> int`; `is_pole(i: int) -> bool`; `is_bar(i: int) -> bool`; `near(lo: Vector2, hi: Vector2, pad: float) -> PackedInt32Array`; `near_into(lo: Vector2, hi: Vector2, pad: float, out: PackedInt32Array) -> void`; `near_ground(lo: Vector2, hi: Vector2, pad: float) -> PackedInt32Array`; `near_ground_into(lo: Vector2, hi: Vector2, pad: float, out: PackedInt32Array) -> void`; `floor_at(slabs: PackedInt32Array, p: Vector2) -> float`; `distance(i: int, p: Vector2) -> float`; `segment_distance(i: int, a: Vector2, b: Vector2) -> float`; `push_bar_point(i: int, p: Vector3, clear: float) -> Vector3`; `static filter_bodies(bodies: Array[Vector4], own_dog: int, lo: Vector2, hi: Vector2, pad: float, clear: float, bx: PackedFloat64Array, btop: PackedFloat64Array, bz: PackedFloat64Array, br: PackedFloat64Array) -> int`; `static push_bodies(points: PackedVector3Array, lifted: PackedByteArray, bx: PackedFloat64Array, btop: PackedFloat64Array, bz: PackedFloat64Array, br: PackedFloat64Array, own_dog: int) -> void`; `push_pole_segments(points: PackedVector3Array, last: PackedVector3Array, touch: PackedInt32Array, pole_ids: PackedInt32Array, pole_c: PackedVector2Array, pole_r: PackedFloat64Array, pole_top: PackedFloat64Array, lock: bool) -> void`; `push_bar_segments(points: PackedVector3Array, last: PackedVector3Array, touch: PackedInt32Array, lifted: PackedByteArray, grounded: PackedByteArray, floor_y: PackedFloat64Array, bar_ids: PackedInt32Array, clear: float, lock: bool) -> void`; `bar_segment_push(i: int, a: Vector3, b: Vector3, la: Vector3, lb: Vector3, clear: float, lock: bool, wa_zero: bool, wb_zero: bool) -> Vector4`; `push_out(i: int, p: Vector2, clear: float) -> Vector2`
 - **RopeSim** `sim/rope_sim.gd`: The leash (docs/specs/rope.md): a verlet chain whose points the obstacles physically hold, so the rope the player sees is the constraint.
-  `reset(dog: Vector3, hand: Vector3) -> void`; `step(dog: Vector3, hand: Vector3, obstacles: RopeObstacles, bodies: Array[Vector4] = [], own_dog := -1) -> void`; `static pole_slip(p_stretch: float) -> float`; `static snag_slip(p_stretch: float) -> float`; `ends() -> Array[Vector3]`; `cap(dog_mass: float, human_mass: float) -> Array[Vector3]`; `write_state(out: StreamPeerBuffer) -> void`
+  `reset(dog: Vector3, hand: Vector3) -> void`; `step(dog: Vector3, hand: Vector3, obstacles: RopeObstacles, bodies: Array[Vector4] = [], own_dog := -1, own_human := -1) -> void`; `static pole_slip(p_stretch: float) -> float`; `static snag_slip(p_stretch: float) -> float`; `ends() -> Array[Vector3]`; `cap(dog_mass: float, human_mass: float) -> Array[Vector3]`; `write_state(out: StreamPeerBuffer) -> void`
 - **SimClock** `sim/sim_clock.gd`: The sim's own fixed step (ARCHITECTURE.md rule 2).
   `advance(real_dt: float) -> int`; `alpha() -> float`
 - **SimRng** `sim/sim_rng.gd`: A seeded generator per system (ARCHITECTURE.md rule 2): the rope, the crowd and the weather each draw from their own stream, so adding a draw in one system never changes another's numbers.
   `static fnv1a(text: String, basis: int = FNV_BASIS) -> int`; `static for_system(world_seed: int, system: String) -> SimRng`; `next_float() -> float`; `range_float(lo: float, hi: float) -> float`; `range_int(lo: int, hi: int) -> int`; `get_state() -> int`; `set_state(s: int) -> void`
 - **SimWorld** `sim/sim_world.gd`: The whole simulation: pure data stepped at a fixed rate.
-  `step(inputs: Array[InputFrame]) -> void`; `state_hash() -> String`
+  `step(inputs: Array[InputFrame]) -> void`; `reset_leash(i: int) -> void`; `state_hash() -> String`
+- **TugSim** `sim/tug_sim.gd`: Tug of war, plant grip, pole shield/pulley, magnetic-owner guard, and the leash conversation with eased yank (docs/specs/tug.md).
+  `reset(rest := RopeSim.REST) -> void`; `static pole_shield(contacts: int) -> float`; `static pulley_mult(static_winding: float) -> float`; `static round_pole_dir(dir: Vector3, human_pos: Vector3, obs: RopeObstacles, pole_id: int, coil: float) -> Vector3`; `step(dog: DogSim, human: HumanSim, rope: RopeSim, intent: InputFrame, obs: RopeObstacles, solids: Array[Solid], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+- **WhirlSim** `sim/whirl_sim.gd`: Whirl and fling around a pole (docs/specs/whirl.md): the other way a coil comes off a lamppost.
+  `is_active() -> bool`; `reset() -> void`; `step(human: HumanSim, rope: RopeSim, tug: TugSim, obs: RopeObstacles, solids: Array[Solid], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 
 ## world/
 
@@ -54,12 +60,16 @@ Builds the 3D scene from data and the registry.
 
 Reads the sim and draws it. Never writes to it.
 
+- **CameraRig** `view/camera/camera_rig.gd`: Pure camera logic (docs/specs/camera.md): modes by situation (follow, street, over the shoulder, side-on), weighted framing with look-ahead and hazard pull, pole/whirl/fling modes, occlusion order, and co-op split state.
+  `static parse_mode(text: String) -> Mode`; `static mode_name(m: Mode) -> String`; `static next_mode(m: Mode) -> Mode`; `set_mode(m: Mode) -> void`; `snap_single(dog: Vector3, human: Vector3, rope_mid: Vector3) -> void`; `snap_world(world: SimWorld) -> void`; `step_world(world: SimWorld, dt: float, hazards: Array[Vector4] = []) -> void`; `static sample_points(dog: DogSim, human: HumanSim, rope: RopeSim) -> Array[Vector3]`; `static occluded_by_solid(from: Vector3, to: Vector3, solids: Array[Solid]) -> bool`; `project_ndc(world_pos: Vector3, aspect: float) -> Vector3`; `on_screen(world_pos: Vector3, aspect: float, margin := 1.0) -> bool`
+- **ControlFrame** `view/camera/control_frame.gd`: Held control frame (docs/specs/camera.md, Input): holds the control yaw while a direction is held so camera motion never yanks player steering.
+  `reset(yaw := 0.0) -> void`; `current_yaw() -> float`; `to_world(screen_move: Vector2, camera_yaw: float, dt: float) -> Vector2`
 - **CapsuleView** `view/capsule_view.gd`: Stand-in bodies: a capsule per dog (lying along her facing) and per human (upright, a phone held out in front).
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `dog_position(index: int) -> Vector3`
 - **DebugOverlay** `view/debug_overlay.gd`: Lines drawn over the world for shots and debugging: every solid's footprint at its top, coloured by what it does to bodies, plus anchors, the human's route, and every rope point as a cross coloured by what it rests on (docs/specs/rope.md, Height).
   `build(layout: Layout) -> void`; `draw_ropes(world: SimWorld) -> void`
-- **FollowCamera** `view/follow_camera.gd`: Placeholder until the camera spec (docs/specs/camera.md) is built in M2: a fixed-angle camera looking north (-z) that eases toward the middle of the dogs.
-  `snap_to(target: Vector3) -> void`; `place(target: Vector3, offset: Vector3) -> void`; `follow(target: Vector3, dt: float) -> void`
+- **FollowCamera** `view/follow_camera.gd`: Node wrapper over CameraRig (docs/specs/camera.md): applies the pure rig's transform to this Camera3D, plus fixed placement for Drive shots.
+  `set_mode(m: CameraRig.Mode) -> void`; `cycle_mode() -> String`; `snap_world(world: SimWorld) -> void`; `follow_world(world: SimWorld, dt: float) -> void`; `snap_to(target: Vector3) -> void`; `place(target: Vector3, offset: Vector3) -> void`; `follow(target: Vector3, dt: float) -> void`
 - **OcclusionFader** `view/occlusion_fader.gd`: Fades out anything the registry marks camera_fade while it stands between the camera and what it looks at.
   `bind(greybox: Node, layout: Layout) -> void`; `update(camera: Camera3D, targets: Array[Vector3], dt: float) -> void`
 - **RopeView** `view/rope_view.gd`: Each leash as one tube mesh (docs/specs/rope.md, Drawing it), ported from the walk's ropeTube.ts: a Catmull-Rom curve through the rope's points, swept by a small ring with parallel-transport frames, rewritten every frame into one ArrayMesh surface.
@@ -101,15 +111,22 @@ Audits, capture, map generation, the test runner.
 - `tools/bench/rope_step_bench.gd`: (no doc comment)
 - `tools/playtest_keys.gd`: Plays a feel card in the game with real key events, frame by frame, the way Santtu's keyboard does (docs/specs/playtest.md).
 - `tools/run_tests.gd`: Headless test runner: one Godot process runs every tests/**/test_*.gd (fixtures/ excluded).
+- `tools/soak.gd`: The long soak (docs/specs/soak.md, Sizes): every layout, a range of seeds, one and two pairs.
 
 ## tests/
 
 Unit, scenario and tool tests.
 
+- **Soak** `tests/lib/soak.gd`: One soak run (docs/specs/soak.md): seeded random play on a layout with the game's promises checked every tick.
 - **TestCase** `tests/lib/test_case.gd`: Base for every GDScript test.
+- `tests/scenario/test_camera_scenarios.gd`: The six camera scenario tests from docs/specs/camera.md (Automated tests): 1.
 - `tests/scenario/test_capsule_pair.gd`: The capsule pair on the test street: the dog goes where the actions say and stops at what the registry calls solid; the human walks the route.
 - `tests/scenario/test_playtest_runner.gd`: A feel card played in the game (docs/specs/playtest.md) with stand-in sessions: Enter alone plays a whole card, retry starts a new session, a (no game) item starts none, and a bare fail asks once for a note.
 - `tests/scenario/test_rope_pair.gd`: The rope in the street (docs/specs/rope.md): each pair is joined, the stretch cap drags an idle dog after her human, a lap of a lamppost wraps it, the rope is in the state hash, and two ropes stay within budget.
+- `tests/scenario/test_soak.gd`: The short soak (docs/specs/soak.md, Sizes): seeded random play on the test street with every invariant checked every tick.
+- `tests/scenario/test_tug_and_yank.gd`: Tug of war, plant grip, and the eased yank in the street (docs/specs/tug.md).
+- `tests/scenario/test_whirl_and_fling.gd`: Whirl and fling in the street (docs/specs/whirl.md): wrapping a lamppost and pulling taut whirls the human around it, flings them off, frees the coil, and replays deterministically.
+- `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_input_setup.gd`: Player 1 moves with WASD and with the arrow keys; player 2 has no keys.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
 - `tests/unit/test_playtest_card.gd`: The feel card inside the game (docs/specs/playtest.md): reading card.json, the option allow-list, the answer grammar shared with tools/play.py, the hub's cursor, and results.json.
@@ -118,3 +135,6 @@ Unit, scenario and tool tests.
 - `tests/unit/test_rope_bars.gd`: Horizontal bars, body clearance, and audit regression guards (docs/specs/rope.md, Bars and bodies).
 - `tests/unit/test_rope_height.gd`: RopeSim with height (docs/specs/rope.md, Height): sag, the ground, a kerb, over and round a bollard, across a bench, and the heights in the state.
 - `tests/unit/test_sim_core.gd`: The sim's clock, RNG streams, input quantization and determinism.
+- `tests/unit/test_soak.gd`: The soak's checks (docs/specs/soak.md): each invariant catches a planted fault, a clean world passes, the tolerances let through what the spec says they let through, and the monkey is deterministic.
+- `tests/unit/test_tug.gd`: TugSim alone (docs/specs/tug.md): shield and pulley curves, round_pole_dir, the leash conversation state machine (CALM -> WAIT -> WARN -> YANK -> GRACE), slack cancel during WARN, and write_state coverage.
+- `tests/unit/test_whirl.gd`: WhirlSim alone (docs/specs/whirl.md): arming, orbiting, fling speed and free_slip, timeout safety, cooldown, and write_state coverage.

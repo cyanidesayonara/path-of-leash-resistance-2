@@ -7,14 +7,22 @@ extends Node3D
 
 const DOG_COLORS: Array[Color] = [Color("#b0713f"), Color("#3f3a36")]
 const HUMAN_COLORS: Array[Color] = [Color("#3f6b8a"), Color("#8a3f5c")]
+const WARN_COLOR := Color("#f5a524")
+const YANK_COLOR := Color("#e5484d")
+const WHIRL_COLOR := Color("#9b5de5")
+const FLUNG_COLOR := Color("#f15bb5")
+const WHIRL_LEAN := 0.45  # rad outward lean while whirling
+const FLUNG_LEAN := 0.55  # rad forward lean while flung
 const PHONE_COLOR := Color("#e8eef2")
 const DOG_RADIUS := 0.22
 const DOG_LENGTH := 0.75
+const DOG_PLANT_DROP := 0.07  # m, crouch when planted
 const HUMAN_RADIUS := 0.28
 
 var _world: SimWorld
 var _dogs: Array[Node3D] = []
 var _humans: Array[Node3D] = []
+var _human_mats: Array[StandardMaterial3D] = []
 var _prev: PackedVector3Array = []
 var _prev_facing: PackedVector3Array = []
 
@@ -44,11 +52,34 @@ func draw(alpha: float) -> void:
 	var i := 0
 	for k in _world.dogs.size():
 		var d := _world.dogs[k]
-		_place(_dogs[k], _prev[i].lerp(d.position, alpha), _prev_facing[i].slerp(d.facing, alpha))
+		var pos := _prev[i].lerp(d.position, alpha)
+		if d.planted:
+			pos.y -= DOG_PLANT_DROP
+		_place(_dogs[k], pos, _prev_facing[i].slerp(d.facing, alpha))
 		i += 1
 	for k in _world.humans.size():
 		var h := _world.humans[k]
 		_place(_humans[k], _prev[i].lerp(h.position, alpha), _prev_facing[i].slerp(h.facing, alpha))
+		var base := HUMAN_COLORS[k % HUMAN_COLORS.size()]
+		var col := base
+		if k < _world.whirls.size() and _world.whirls[k].is_active():
+			var ws := _world.whirls[k].state
+			if ws == WhirlSim.State.WHIRLING:
+				col = WHIRL_COLOR
+				_humans[k].basis = (
+					_humans[k].basis
+					* Basis(Vector3.FORWARD, -WHIRL_LEAN * _world.whirls[k].spin_dir)
+				)
+			else:
+				col = FLUNG_COLOR
+				_humans[k].basis = _humans[k].basis * Basis(Vector3.RIGHT, -FLUNG_LEAN)
+		elif k < _world.tugs.size():
+			var st := _world.tugs[k].state
+			if st == TugSim.Conv.YANK:
+				col = YANK_COLOR
+			elif st == TugSim.Conv.WARN:
+				col = WARN_COLOR
+		_human_mats[k].albedo_color = col
 		i += 1
 
 
@@ -94,7 +125,9 @@ func _human_body(color: Color) -> Node3D:
 	cap.radius = HUMAN_RADIUS
 	cap.height = HumanSim.HEIGHT
 	body.mesh = cap
-	body.material_override = _material(color)
+	var body_mat := _material(color)
+	body.material_override = body_mat
+	_human_mats.append(body_mat)
 	body.position = Vector3.UP * HumanSim.HEIGHT * 0.5
 	root.add_child(body)
 	var phone := MeshInstance3D.new()
