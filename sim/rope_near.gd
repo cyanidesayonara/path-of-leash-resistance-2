@@ -18,9 +18,10 @@ var box_ids := PackedInt32Array()
 var box_c := PackedVector2Array()
 var box_e := PackedVector2Array()
 var bar_ids := PackedInt32Array()
-## Where a near pole or box can push a point: min x, min z, max x, max z,
-## padded by REACH_SLACK. A point outside it meets only its floor and bars.
-var reach := Vector4.ZERO
+## Where a near pole, box or bar can push a point: min x, min z, max x,
+## max z, padded by REACH_SLACK; everywhere when a bar is near, nowhere when
+## nothing is. A point outside it meets only its floor.
+var reach := PackedFloat64Array([INF, INF, -INF, -INF])
 
 
 ## Splits the broadphase's near obstacles by shape.
@@ -49,17 +50,36 @@ func split(obs: RopeObstacles, near: PackedInt32Array) -> void:
 			box_bottom.append(obs.bottom[o] - RopeSim.CLEARANCE)
 			box_c.append(obs.center[o])
 			box_e.append(obs.extent[o])
-	var lo := Vector2(INF, INF)
-	var hi := Vector2(-INF, -INF)
+	# In floats, not Vector2: those hold 32 bits, and REACH_SLACK would cover
+	# their rounding only within a few km of the origin.
+	var x0 := INF
+	var z0 := INF
+	var x1 := -INF
+	var z1 := -INF
 	for k in pole_ids.size():
-		var r := Vector2(pole_r[k], pole_r[k])
-		lo = lo.min(pole_c[k] - r)
-		hi = hi.max(pole_c[k] + r)
+		var c := pole_c[k]
+		var r := pole_r[k]
+		x0 = minf(x0, c.x - r)
+		z0 = minf(z0, c.y - r)
+		x1 = maxf(x1, c.x + r)
+		z1 = maxf(z1, c.y + r)
 	for k in box_ids.size():
-		var e := box_e[k] + Vector2(RopeSim.CLEARANCE, RopeSim.CLEARANCE)
-		lo = lo.min(box_c[k] - e)
-		hi = hi.max(box_c[k] + e)
-	reach = Vector4(lo.x - REACH_SLACK, lo.y - REACH_SLACK, hi.x + REACH_SLACK, hi.y + REACH_SLACK)
+		var c := box_c[k]
+		var e := box_e[k]
+		x0 = minf(x0, c.x - (e.x + RopeSim.CLEARANCE))
+		z0 = minf(z0, c.y - (e.y + RopeSim.CLEARANCE))
+		x1 = maxf(x1, c.x + (e.x + RopeSim.CLEARANCE))
+		z1 = maxf(z1, c.y + (e.y + RopeSim.CLEARANCE))
+	if not bar_ids.is_empty():
+		# A bar's push is not bounded by a box here: every point may meet it.
+		x0 = -INF
+		z0 = -INF
+		x1 = INF
+		z1 = INF
+	reach[0] = x0 - REACH_SLACK
+	reach[1] = z0 - REACH_SLACK
+	reach[2] = x1 + REACH_SLACK
+	reach[3] = z1 + REACH_SLACK
 
 
 ## Whether p lies within pad of a near obstacle's surface.

@@ -8,6 +8,16 @@ const SETTLE := 360  # ticks, 3 s
 const STILL := 0.001  # m a step
 const HUMAN_R := 0.28  # m, CapsuleView.HUMAN_RADIUS
 const DOG_R := 0.22  # m, CapsuleView.DOG_RADIUS
+## SHA-256 over a rope's state every step for 3 s round a handrail, from
+## the code before backlog T8b's optimizations: dropped onto it, ends
+## pulled up past it, and crossing it on the diagonal. A speed-up must keep
+## them; one that skipped the bar's point push changed the last two
+## (found by review).
+const BAR_PINS: Array[String] = [
+	"a31a82b2003e2dcb65cce5c13f29720341090c31a1c6ab078e3feeb312369c7b",
+	"7d97869909e88c7d6437301dde7e8e39c0db02c6d322f84e93b3ab767641ca4b",
+	"93621058b5a0191261da8b86c7e8204ad318872b68eae20a64721f59706b5d8c",
+]
 
 
 func test_a_slack_rope_dropped_across_a_handrail_rests_on_it() -> void:
@@ -334,6 +344,37 @@ func test_point_one_clears_another_pairs_dog_body() -> void:
 	var clear_xz := Vector2(p1.x - 0.22, p1.z).length() >= DOG_R + RopeSim.CLEARANCE - 0.015
 	var clear_y := p1.y >= DogSim.HEIGHT + RopeSim.CLEARANCE - 0.015
 	check(clear_xz or clear_y, "point 1 clears the other dog's body (%s)" % p1)
+
+
+func test_a_rope_round_a_handrail_moves_as_it_did_before_the_speed_ups() -> void:
+	var bar := _bar("rail", Vector2(-2.0, 0.0), Vector2(2.0, 0.0), BAR_Y, BAR_R)
+	var obs := RopeObstacles.from_solids([bar])
+	for scene in BAR_PINS.size():
+		var rope := RopeSim.new()
+		var a := Vector3(0.0, 0.35, -2.1)
+		var b := Vector3(0.0, 0.35, 2.1)
+		if scene == 1:
+			a = Vector3(0.0, 0.5, -2.0)
+			b = Vector3(0.0, 0.5, 2.0)
+		elif scene == 2:
+			a = Vector3(-1.0, 0.85, -1.0)
+			b = Vector3(1.0, 0.85, 1.0)
+		rope.reset(a, b)
+		if scene == 0:
+			for i in range(1, RopeSim.N - 1):
+				rope.points[i].y = 1.4
+				rope.prev[i].y = 1.4
+		var ctx := HashingContext.new()
+		ctx.start(HashingContext.HASH_SHA256)
+		for t in SETTLE:
+			if scene == 1 and t < 60:
+				a.y += 2.2 * SimClock.DT
+				b.y += 2.2 * SimClock.DT
+			rope.step(a, b, obs)
+			var buf := StreamPeerBuffer.new()
+			rope.write_state(buf)
+			ctx.update(buf.data_array)
+		check_eq(ctx.finish().hex_encode(), BAR_PINS[scene], "handrail scene %d" % scene)
 
 
 func _check_finite(rope: RopeSim) -> void:

@@ -25,7 +25,9 @@ research in `docs/research/`.
    human (masses 1 and 4).
 6. **Deterministic and cheap.** Part of the sim: fixed step, in the state
    hash, replayable. Two ropes cost at most 0.55 ms a step on the high
-   target (0.53 ms in December 2026, backlog T8b). The test takes the
+   target, two dogs circling apart on the open test street (0.53 ms in
+   December 2026, backlog T8b): a guard against slowing down, not a
+   measure of a rope wound round a handrail. The test takes the
    fastest of four identical runs, which repeats to about 1%, and scales
    the budget up on a machine that runs a fixed reference loop slower
    (a CI runner), never down. This is about as far as GDScript goes: each

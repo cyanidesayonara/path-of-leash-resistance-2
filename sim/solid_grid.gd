@@ -11,6 +11,7 @@ const CELL := 4.0
 ## Footprints grow by this much, so rounding never leaves out a solid that
 ## just touches.
 const PAD := 0.01
+const QUERY_WRAP := 1 << 30
 
 var solids: Array[Solid] = []
 ## Per solid: 1 where it blocks bodies (not ground, and solid to bodies).
@@ -69,6 +70,10 @@ func _init(p_solids: Array[Solid] = []) -> void:
 func near(x: float, z: float, half: float, reach: float, out: PackedInt32Array) -> void:
 	out.clear()
 	_query += 1
+	if _query >= QUERY_WRAP:
+		# _mark holds 32 bits: start the count again before it would overflow.
+		_mark.fill(0)
+		_query = 1
 	var r := half + reach
 	for cx in range(_cell(x - r), _cell(x + r) + 1):
 		for cz in range(_cell(z - r), _cell(z + r) + 1):

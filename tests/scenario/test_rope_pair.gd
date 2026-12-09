@@ -181,6 +181,9 @@ func test_two_ropes_stay_within_budget() -> void:
 			% [rope_ms, with_ropes, ref_ms, budget]
 		)
 	)
+	# The two minimums come from separate runs: noise could make the
+	# difference meaningless, so it must at least be a cost.
+	check(rope_ms > 0.0, "two ropes cost something (%.3f ms)" % rope_ms)
 	check(rope_ms < budget, "two ropes %.3f ms under %.3f ms" % [rope_ms, budget])
 
 

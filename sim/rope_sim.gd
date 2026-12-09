@@ -251,15 +251,14 @@ func _near_line(d: Vector3, h: Vector3) -> bool:
 ## obstacle, so the rope can hug a pole.
 func _bend(seg: float) -> void:
 	var min_d := BEND_MIN * seg
-	# Within BEND_NEAR of a pole or box means inside the reach box grown by it.
-	var r := _nb.reach + Vector4(-BEND_NEAR, -BEND_NEAR, BEND_NEAR, BEND_NEAR)
-	if _nb.bar_ids.size() > 0:
-		r = Vector4(-INF, -INF, INF, INF)
-	elif _nb.pole_ids.size() + _nb.box_ids.size() == 0:
-		r = Vector4(INF, INF, -INF, -INF)
+	# Within BEND_NEAR of a near obstacle means inside the reach box grown by it.
+	var x0 := _nb.reach[0] - BEND_NEAR
+	var z0 := _nb.reach[1] - BEND_NEAR
+	var x1 := _nb.reach[2] + BEND_NEAR
+	var z1 := _nb.reach[3] + BEND_NEAR
 	for i in N - 2:
 		var q := points[i + 1]
-		if q.x > r.x and q.x < r.z and q.z > r.y and q.z < r.w and _nb.touches(_obs, q, BEND_NEAR):
+		if q.x > x0 and q.x < x1 and q.z > z0 and q.z < z1 and _nb.touches(_obs, q, BEND_NEAR):
 			continue
 		var a := points[i]
 		var c := points[i + 2]
@@ -275,9 +274,10 @@ func _bend(seg: float) -> void:
 
 ## Stiff when stretched, soft when compressed, so slack drapes: slack
 ## buckles, never holding itself up against gravity. The end segments move
-## only their inner point; the rest split the move evenly (corr * 0.5 is
-## exactly corr * (1 / 2)). Unrolled and inline: this is the rope's
-## hottest loop, and a call or a branch a segment costs a fifth of it.
+## only their inner point; the rest split the move evenly. Halving is exact
+## (outside subnormals), so dv * (k * 0.5) is (dv * k) * (1 / 2) bit for bit
+## in this single-precision build's Vector3, as in a double one. Unrolled and
+## inline: the rope's hottest loop, where a call a segment cost a fifth more.
 func _distance(seg: float) -> void:
 	var a := points[0]
 	var b := points[1]
@@ -336,12 +336,10 @@ func _push_points() -> void:
 	if np == 0 and nb == 0 and nr == 0:
 		RopePoints.push_onto_floors(points, _floor, grounded, _lifted, _on_top)
 		return
-	var rx0 := _nb.reach.x
-	var rz0 := _nb.reach.y
-	var rx1 := _nb.reach.z
-	var rz1 := _nb.reach.w
-	if nr > 0:
-		rx0 = INF  # a bar can reach any point: none is beyond
+	var rx0 := _nb.reach[0]
+	var rz0 := _nb.reach[1]
+	var rx1 := _nb.reach[2]
+	var rz1 := _nb.reach[3]
 	_on_top.fill(0)
 	grounded.fill(0)
 	for i in range(1, N - 1):
