@@ -34,7 +34,8 @@ Allowed imports point down: `app -> ui, view, world -> sim -> data`.
 2. **Fixed step, seeded, replayable.** The sim ticks at 120 Hz on its own
    clock. Each system has its own seeded RNG. The only input is a stream of
    named actions per player per tick. Recording a stream and replaying it
-   gives a byte-identical sim state hash, on every platform: the sim's
+   gives a byte-identical sim state hash, on Windows and Linux (x86-64;
+   docs/specs/determinism.md says what is not measured): the sim's
    trigonometry is `SimMath`, never the C library's
    (`docs/specs/determinism.md`). Engine rigid bodies (falling props)
    are presentation, or are replaced by our own simple bodies wherever they

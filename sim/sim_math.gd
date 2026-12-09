@@ -100,16 +100,16 @@ static func cos(x: float) -> float:
 	return _ksin(r)
 
 
-## atan2(y, x) in (-PI, PI], as the built-in.
+## atan2(y, x) in [-PI, PI], as the C library, signed zeros included: y of
+## -0 with x negative or -0 is -PI, and the result has the sign of y.
 static func atan2(y: float, x: float) -> float:
-	if x == 0.0:
-		if y > 0.0:
-			return ATAN_HI[3] + ATAN_LO[3]
-		if y < 0.0:
-			return -(ATAN_HI[3] + ATAN_LO[3])
-		return 0.0
 	if y == 0.0:
-		return 0.0 if x > 0.0 else PI
+		var x_neg := x < 0.0 or (x == 0.0 and 1.0 / x < 0.0)
+		if not x_neg:
+			return y
+		return -PI if 1.0 / y < 0.0 else PI
+	if x == 0.0:
+		return ATAN_HI[3] + ATAN_LO[3] if y > 0.0 else -(ATAN_HI[3] + ATAN_LO[3])
 	var z := _atan(absf(y / x))
 	if x > 0.0:
 		return z if y > 0.0 else -z

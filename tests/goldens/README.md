@@ -9,9 +9,9 @@ today's sim (`tests/lib/golden.gd`). It holds when:
 
 - the replay is unchanged (its sha256) and the soak's invariants hold every
   tick, as for a replay case (`tests/replays/`);
-- its expectations are met, on every platform: by default each pair's
+- its expectations are met: by default each pair's
   whirls, flings and yanks, the events the moment is made of;
-- the pin is met, exactly and on every platform (docs/specs/determinism.md):
+- the pin is met, exactly, on Windows and Linux (docs/specs/determinism.md):
   the state hash every 600 ticks and at the last tick, and every pair's
   leash numbers (`tests/lib/leash_probe.gd`, summary).
 
@@ -59,19 +59,33 @@ that against HEAD and against the merge base with origin/main, and
 fails there even where the pin is not played. A golden added on a branch
 has no base to hold it against until it merges.
 
-## Every platform
+## Windows and Linux
 
 The sim plays a replay to the same bits on Windows and Linux
 (`docs/specs/determinism.md`, backlog T8), so a golden blessed on one
 holds its pin exactly on the other: CI's Linux run checks every pin on
-every pull request. A blessing records the platform it was made on.
+every pull request. A blessing records the platform it was made on. Other
+platforms (ARM) are not measured yet.
 
 ## A long replay is fragile
 
 Any change to the sim, down to the last bit of a float, can move a pin,
-and in a long free-play replay that grows into a different moment: the
-recorded input stops fitting where the bodies now are. T8 itself turned
+and the leash numbers are chaotic at single precision: a turn of the hand
+one float32 ulp larger swings a golden's `reach_lost_max` by half a meter.
+In a long free-play replay that grows into a different moment, the
+recorded input no longer fitting where the bodies now are. T8 turned
 `whirl-off-post`'s five whirls into three, its first three on the same
 ticks and the last two gone, because by 21 s the human stood 0.3 m from
-where the recorded laps expected. Keep goldens short, a few seconds round
-the moment, so the moment is most of what they hold.
+where the recorded laps expected.
+
+Keep goldens short, a few seconds round the moment, so the moment is most
+of what they hold. `trim` cuts one after its moment and pins it again:
+
+    python tools/golden.py trim whirl-off-post --seconds 23.5 --reason "..."
+
+Without `--expect` it takes today's whirls, flings and yanks as the
+expectations; it refuses a cut that fails them. Play the cut replay on
+`main` too (`tools/replay_case.gd --golden` in a worktree of it): if the
+counts agree there, the expectations hold what the moment was, not what
+one change made of it. `whirl-off-post` was cut at 23.5 s, after its third
+whirl, where main and T8 both whirl and fling three times.

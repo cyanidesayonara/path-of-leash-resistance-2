@@ -1,6 +1,6 @@
 {
   "replay": "whirl-off-post.plr2",
-  "sha256": "80a7a28205dfe35cedc3dfd6019a93c2dbd8bdfb32b3a15428293836a22c2dd8",
+  "sha256": "a1034fac0efba03302bc89496c571a5830e96c806596124689e792b8c01f2dff",
   "moment": "A lap and a half round a lamppost each way, then a straight run away: the human whirls off the post and comes clear, leash in hand.",
   "source": {
     "pr": "15",
@@ -15,12 +15,12 @@
     "players": 1,
     "layout": "test_street",
     "version": "0.0.1",
-    "ticks": 6297
+    "ticks": 2820
   },
   "expect": [
     "whirls/0 == 3",
     "flings/0 == 3",
-    "yanks/0 == 1"
+    "yanks/0 == 0"
   ],
   "pin": {
     "platform": "Windows",
@@ -29,39 +29,33 @@
       "1200": "cc4ecdd90388eb279263202061eae578adfa4356a827da6df4eae4c47223af14",
       "1800": "a830918eceeec0b346edc0f7256e535196a6c7f001f890e14f6375cdc30c9dac",
       "2400": "c887e7a0d2f5daff67042523dc3a6b5779083e35fba36f16957454c80d916ce0",
-      "3000": "224ffaba8d47c5f751cd2cfb587d82a222a4a6981bdda116fcad34060e71e0a6",
-      "3600": "39bee96e61d1a8f25b1d781e8b96750287cd9f530b20553caaaa870de91ec97a",
-      "4200": "6c831e70d70e54b11beb66c898941c3ac51ea7cbb6dde22af1e50c26d09c65a9",
-      "4800": "bd38f00381a2eb6721142d04e7530ef5642441ff952b726e9fedf4595e02c789",
-      "5400": "728eb2f9e59e6991ef6c7345e9685edb93c9e71bc724a5feff94eec0c59f9ad0",
-      "6000": "0c05fe8c869b189cf66676d80455059b379443e38e6100a866c376e88cb3fffb",
-      "6297": "57d218291b18dfd181c1a2b0d218d2a9da001991e927915fb3ff9447b46ec12d"
+      "2820": "ea8aee7320237c1c8131345bc9a614b70497997edba94bc5b48c43eafcb2a8f0"
     },
     "numbers": [
       {
         "coil_max": 1.68,
-        "contact_share": 0.3,
-        "dog_dragged": 89.52,
-        "dog_held": 74.12,
-        "dog_pulled_back": 0.67,
-        "dog_yanked": 1.79,
+        "contact_share": 0.41,
+        "dog_dragged": 13.59,
+        "dog_held": 9.03,
+        "dog_pulled_back": 0.05,
+        "dog_yanked": 0.0,
         "fling_speed_max": 7.0,
         "flings": 3,
-        "hard_share": 0.46,
-        "human_dragged": 44.4,
+        "hard_share": 0.19,
+        "human_dragged": 31.86,
         "other_wrap_max": 0.0,
         "other_wrap_time": 0.0,
         "own_wrap_max": 0.18,
         "own_wrap_time": 0.0,
         "reach_lost_max": 3.49,
-        "reach_lost_time": 4.74,
-        "seconds": 52.48,
+        "reach_lost_time": 4.59,
+        "seconds": 23.5,
         "stretch_max": 1.22,
         "tension_max": 23.5,
-        "tension_mean": 11.1,
+        "tension_mean": 5.09,
         "untangle_worst": 0.0,
         "whirls": 3,
-        "yanks": 1
+        "yanks": 0
       }
     ]
   },
@@ -79,6 +73,13 @@
       "platform": "Windows",
       "reason": "The sim's sin, cos, atan2 and exp now come from SimMath, the same bits on Windows and Linux, and its angles are worked in double precision, not single: every pin moves in the last bits from tick 2 (backlog T8, docs/specs/determinism.md). This replay is 52 s of free play: its first three whirls start within three ticks of where they did, but by 21.5 s the human is 0.3 m from where the recorded laps expect, so the fourth and fifth laps no longer whirl (whirls and flings 5 -> 3)",
       "final": "57d218291b18dfd181c1a2b0d218d2a9da001991e927915fb3ff9447b46ec12d"
+    },
+    {
+      "date": "2026-12-09",
+      "commit": "e8b148a+",
+      "platform": "Windows",
+      "reason": "Cut at 23.5 s, after the third whirl comes clear: the rest of the 52 s was free play, whose leash numbers are chaotic at single precision (a turn of the hand one float32 ulp larger swings them visibly), so any change to the sim drifts it into other moments; T8 turned its five whirls into three. What is left whirls three times and flings three, the same on main and since T8.",
+      "final": "ea8aee7320237c1c8131345bc9a614b70497997edba94bc5b48c43eafcb2a8f0"
     }
   ]
 }

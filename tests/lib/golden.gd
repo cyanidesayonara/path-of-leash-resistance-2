@@ -9,8 +9,8 @@ extends RefCounted
 ## tools/golden.py blesses the golden again with a reason, which is kept in
 ## its blessings.
 ##
-## The sim plays a replay to the same bits on every platform
-## (docs/specs/determinism.md), so the pin holds everywhere; its platform only
+## The sim plays a replay to the same bits on Windows and Linux
+## (docs/specs/determinism.md), so the pin holds on both; its platform only
 ## records where it was blessed.
 
 const DIR := "res://tests/goldens"

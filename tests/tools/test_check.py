@@ -88,6 +88,11 @@ var c := exp(-k)
 var d := u.rotated(0.1)
 var e := Basis()
 var f := atan2(y, x)
+var g := x ** 1.5
+var h := u.angle_to_point(w)
+var i := db_to_linear(v)
+var j := linear_to_db(v)
+var k := sin (t)
 """
         good = """var a := SimMath.sin(t)
 var b := SimMath.angle_to(v, w)
@@ -99,7 +104,7 @@ var g := is_sin(t)
         root = self.tree({"sim/bad.gd": bad, "sim/good.gd": good, "sim/sim_math.gd": "return sin(x)",
                           "view/look.gd": "var a := sin(t)"})
         problems = check.check_determinism(root)
-        self.assertEqual(len(problems), 6, problems)
+        self.assertEqual(len(problems), 11, problems)
         self.assertTrue(all(p.startswith("sim/bad.gd") for p in problems), problems)
 
     def test_goldens_catch_a_pin_not_last_blessed(self):

@@ -139,10 +139,11 @@ def check_layers(root: Path) -> list[str]:
 # SimMath for them instead. Built-ins by name, engine methods after a dot.
 SIM_LIBM = re.compile(
     r"(?<![\w.])(sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|exp|log|pow|ease|lerp_angle|"
-    r"angle_difference|rotate_toward|randfn)\("
-    r"|(?<!SimMath)\.(angle|angle_to|rotated|from_angle|slerp|slerpni|signed_angle_to|"
-    r"cubic_interpolate_angle|get_euler|from_euler)\("
+    r"angle_difference|rotate_toward|randfn|db_to_linear|linear_to_db)\s*\("
+    r"|(?<!SimMath)\.(angle|angle_to|angle_to_point|rotated|from_angle|slerp|slerpni|"
+    r"signed_angle_to|cubic_interpolate_angle|get_euler|from_euler)\s*\("
     r"|\b(Basis|Quaternion|Transform2D|Transform3D)\b"
+    r"|\*\*"
 )
 
 

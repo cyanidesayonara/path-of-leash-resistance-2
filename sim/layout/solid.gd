@@ -12,9 +12,13 @@ var district := ""
 var center := Vector3.ZERO
 ## Half extents along the local axes; local x is turned by yaw about +y.
 var half := Vector3.ZERO
-var yaw := 0.0
-## cos and sin of yaw, worked out once in make(): bodies test against a box
-## many times a step, and a solid never turns.
+## Setting it works out cos_yaw and sin_yaw, which bodies read many times a
+## step in place of calling SimMath for each test against the box.
+var yaw := 0.0:
+	set(value):
+		yaw = value
+		cos_yaw = SimMath.cos(value)
+		sin_yaw = SimMath.sin(value)
 var cos_yaw := 1.0
 var sin_yaw := 0.0
 
@@ -48,8 +52,6 @@ static func make(
 	s.center = p_center
 	s.half = p_half
 	s.yaw = p_yaw
-	s.cos_yaw = SimMath.cos(p_yaw)
-	s.sin_yaw = SimMath.sin(p_yaw)
 	return s
 
 

@@ -216,7 +216,7 @@ T7. **Golden replays.** Done (tests/goldens), how-to in
     `tests/scenario/test_goldens.gd` fails when a change moves the pin, until
     `golden.py bless <name> --reason ...` pins it again and keeps the reason
     in the golden. First four from PR 15's accepted playtest (4245e74). The
-    pins hold on every platform since T8.
+    pins hold on Windows and Linux since T8.
 T8. **Determinism.** Done (sim/determinism), spec `docs/specs/determinism.md`.
     T7 found Windows and Linux playing a replay apart from tick 3, by the
     last bit of the C library's trigonometry, and centimeters and whole leash
@@ -226,12 +226,15 @@ T8. **Determinism.** Done (sim/determinism), spec `docs/specs/determinism.md`.
     measured plays to the same hash at every checkpoint on both, so CI's
     Linux run holds the goldens' Windows pins exactly on every pull request
     (the weekly check this item asked for, every time instead), and
-    `tests/unit/test_sim_math.gd` pins SimMath's own bits. Godot reads a
-    float literal only to within an ulp, so SimMath's constants are exact
-    integer-over-power-of-two expressions (AGENTS.md, strict-typing
-    traps). Cost-neutral: each solid's cos and sin of its yaw are worked
-    out once (`Solid.cos_yaw`), which bodies used to recompute about 160
-    times a step.
+    `tests/unit/test_sim_math.gd` pins SimMath's 44 constants to fdlibm's
+    bits and a table of its outputs. Godot reads a float literal only to
+    within an ulp, so the constants are exact integer-over-power-of-two
+    expressions (AGENTS.md, strict-typing traps). Measured on x86-64 only;
+    ARM is not. Cost-neutral: each solid's cos and sin of its yaw are
+    worked out when it is set (`Solid.cos_yaw`), which bodies used to
+    recompute about 160 times a step. `golden.py trim` cuts a golden after
+    its moment; `whirl-off-post` is cut to 23.5 s, its free-play tail
+    having drifted from five whirls to three.
 T8b. **Budgets.** The sim's step time asserted against each spec's budget.
     Two ropes measured 0.74-1.53 ms a step on the same Windows machine
     within one day (`tests/scenario/test_rope_pair.gd`, which fails only

@@ -171,6 +171,51 @@ class BlessTest(GoldenTest):
             golden.main(["bless", "nope", "--reason", "x"])
 
 
+class TrimTest(GoldenTest):
+    def setUp(self) -> None:
+        self.ticks = 1300
+        super().setUp()
+        self.replay.write_bytes(replay_bytes(players=1, ticks=self.ticks))
+        self.add()
+        self.before = self.doc()
+
+    def test_cut_keeps_the_start_and_the_checkpoints_inside_it(self) -> None:
+        data = replay_bytes(players=2, ticks=self.ticks)
+        short = golden.cut(data, 700)
+        self.assertEqual(rt.header(short)["ticks"], 700)
+        self.assertEqual(rt.header(short)["players"], 2)
+        # 700 keeps the checkpoint at 600 (tick, length, 64 hex); 500 drops it.
+        self.assertEqual(len(golden.cut(data, 500)), len(short) - 200 * 2 * 3 - (4 + 4 + 64))
+
+    def test_a_cut_outside_the_replay_is_refused(self) -> None:
+        for ticks in (0, self.ticks, self.ticks + 1):
+            with self.assertRaises(SystemExit):
+                golden.cut(replay_bytes(players=1, ticks=self.ticks), ticks)
+
+    def test_trim_needs_a_reason(self) -> None:
+        with self.assertRaises(SystemExit):
+            golden.main(["trim", "whirl-off-post", "--seconds", "5"])
+        self.assertEqual(self.doc(), self.before)
+
+    def test_trim_cuts_pins_and_keeps_the_reason(self) -> None:
+        self.today.hashes = {"600": "a" * 64}
+        self.today.pairs[0]["whirls"] = 1
+        self.assertEqual(golden.main(["trim", "whirl-off-post", "--seconds", "5", "--reason", "the moment"]), 0)
+        doc = self.doc()
+        data = (self.root / "goldens" / "whirl-off-post.plr2").read_bytes()
+        self.assertEqual(rt.header(data)["ticks"], 600)
+        self.assertEqual(doc["recorded"]["ticks"], 600)
+        self.assertIn("whirls/0 == 1", doc["expect"])
+        self.assertEqual(doc["blessings"][-1]["reason"], "the moment")
+        self.assertEqual(golden.audit(doc, self.before), [])
+
+    def test_a_trim_that_loses_the_moment_writes_nothing(self) -> None:
+        self.today.case_failures = ["pair 0: whirls is 0.0, expected == 2"]
+        with self.assertRaises(SystemExit):
+            golden.main(["trim", "whirl-off-post", "--seconds", "5", "--reason", "x", "--expect", "whirls/0 == 2"])
+        self.assertEqual(self.doc(), self.before)
+
+
 class ChangesTest(unittest.TestCase):
     def line(self, **kw) -> dict:
         base = {"platform": "Windows", "hashes": {"600": "a", "1200": "b"}, "pairs": [{"whirls": 1}]}

@@ -6,15 +6,18 @@ tests/goldens/README.md, docs/PROCESS.md Golden moments).
     python tools/golden.py add <file.plr2> --name <name> --moment "..."
     python tools/golden.py bless <name>... --reason "..."
     python tools/golden.py bless --all --reason "..."
+    python tools/golden.py trim <name> --seconds <s> --reason "..."
 
 `add` keeps a playtest item's replay (or any .plr2) in tests/goldens/ with
 its pin: the state hash every 600 ticks and at the last tick, and every
-pair's leash numbers, as today's sim plays it, the same on every platform
+pair's leash numbers, as today's sim plays it, the same on Windows and Linux
 (docs/specs/determinism.md). Its expectations, which must hold to bless it
 again, default to each pair's whirls, flings and yanks; --expect replaces
 them. tests/scenario/test_goldens.gd fails when a change moves the
 pin, until `bless` pins it again with the reason, kept in the golden's
-blessings. `bless` without --reason only shows what moved.
+blessings. `bless` without --reason only shows what moved. `trim` cuts
+a golden's replay after its moment and pins it again: a short golden holds
+its moment, where a long one's tail drifts into another (README.md).
 """
 
 from __future__ import annotations
@@ -278,6 +281,63 @@ def bless(args: argparse.Namespace) -> int:
     return 2 if moved and not reason else 0
 
 
+def cut(data: bytes, ticks: int) -> bytes:
+    """The replay's first `ticks` ticks, with the checkpoints inside them
+    (sim/replay.gd, to_bytes)."""
+    head = rt.header(data)
+    if not 0 < ticks < head["ticks"]:
+        raise SystemExit(f"Cut it inside its {head['ticks']} ticks ({head['ticks'] / HZ:.1f} s).")
+    at = 6 + 9
+    for _ in range(2):
+        (n,) = struct.unpack_from("<I", data, at)
+        at += 4 + n
+    start = at
+    (checks,) = struct.unpack_from("<I", data, at)
+    at += 4
+    kept = []
+    for _ in range(checks):
+        (t,) = struct.unpack_from("<I", data, at)
+        (n,) = struct.unpack_from("<I", data, at + 4)
+        if t <= ticks:
+            kept.append(data[at:at + 8 + n])
+        at += 8 + n
+    size = ticks * head["players"] * 3  # InputFrame.BYTES
+    frames = data[at + 4:at + 4 + size]
+    return data[:start] + struct.pack("<I", len(kept)) + b"".join(kept) + struct.pack("<I", size) + frames
+
+
+def trim(args: argparse.Namespace) -> int:
+    reason = (args.reason or "").strip()
+    if not reason:
+        raise SystemExit("Say why: --reason \"keep it to the moment\".")
+    path = GOLDENS / f"{args.name}.json"
+    if not path.is_file():
+        raise SystemExit(f"No golden {args.name} in tests/goldens/.")
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    replay = GOLDENS / str(doc.get("replay", f"{args.name}.plr2"))
+    data = cut(replay.read_bytes(), round(args.seconds * HZ))
+    doc["sha256"] = hashlib.sha256(data).hexdigest()
+    doc["recorded"] = rt.header(data)
+    if args.expect:
+        doc["expect"] = rt.check_expects(args.expect, doc["recorded"]["players"])
+    else:
+        line = play(args.name, data, {**doc, "expect": ["seconds >= 0"]})
+        if not line["pairs"]:
+            raise SystemExit("It did not play:\n" + "\n".join(line["case_failures"]))
+        doc["expect"] = default_expects(line["pairs"])
+    line = play(args.name, data, doc)
+    if line["case_failures"]:
+        raise SystemExit("Not trimmed, the moment fails:\n  " + "\n  ".join(line["case_failures"]))
+    doc["pin"] = pin(line)
+    doc.setdefault("blessings", []).append(blessing(line, reason, commit()))
+    replay.write_bytes(data)
+    write_json(path, doc)
+    print(f"Trimmed {args.name} to {doc['recorded']['ticks']} ticks: {reason}")
+    print(rt.report(line))
+    print("Expectations: " + ", ".join(doc["expect"]))
+    return 0
+
+
 def listing() -> int:
     for path in sorted(GOLDENS.glob("*.json")):
         doc = json.loads(path.read_text(encoding="utf-8"))
@@ -302,11 +362,18 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--all", action="store_true")
     b.add_argument("--reason", default="", help="why the change should move them")
     b.add_argument("--expect", action="append", default=[], help="replace the expectations")
+    t = sub.add_parser("trim", help="cut a golden's replay after its moment, pinned again")
+    t.add_argument("name")
+    t.add_argument("--seconds", type=float, required=True, help="where to cut")
+    t.add_argument("--reason", default="", help="why")
+    t.add_argument("--expect", action="append", default=[], help="replace the expectations")
     args = ap.parse_args(argv)
     if args.cmd == "add":
         return add(args)
     if args.cmd == "bless":
         return bless(args)
+    if args.cmd == "trim":
+        return trim(args)
     return listing()
 
 
