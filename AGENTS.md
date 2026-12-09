@@ -86,7 +86,10 @@ Godot 4.7 only: `await` not `yield`; `CharacterBody3D` not `KinematicBody`;
 `set_shader_parameter` not `set_shader_param`; `FileAccess` not `File`;
 `@export` and `@onready` annotations; `super()` not `.method()`; typed
 arrays `Array[T]`; `Callable` and `signal.connect(callable)`, not string
-connections. Add a trap to this list whenever you find one.
+connections. Physics interpolation (`physics/common/physics_interpolation`)
+stays off: the view moves nodes in `_process`, and the engine would draw
+them up to a physics tick late by the wall clock. Add a trap to this list
+whenever you find one.
 
 ## Strict-typing traps (warnings are errors here)
 

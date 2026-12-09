@@ -168,9 +168,12 @@ func _process(delta: float) -> void:
 				break
 			step_sim(inputs)
 		_draw(clock.alpha())
+	# a drive's frame is a fixed slice of sim time, never the wall clock, so
+	# a shot of the same drive is the same image however fast frames came
+	var view_dt := Drive.FRAME_DT if driver != null else delta
 	if follow_camera:
-		camera.follow_world(world, delta)
-	fader.update(camera, _sample_points(), delta)
+		camera.follow_world(world, view_dt)
+	fader.update(camera, _sample_points(), view_dt)
 	_frames += 1
 	if _shot_path != "" and _frames == SHOT_FRAMES:
 		await RenderingServer.frame_post_draw
