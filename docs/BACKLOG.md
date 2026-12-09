@@ -248,16 +248,18 @@ T8b. **Budgets.** Done: two ropes asserted at 0.55 ms a step on the high
     (docs/specs/rope.md, Cost). Under 0.5 ms needs the C++ port.
 T9. **Fast and full tiers.** Done (tools/test-tiers). `bash
     tools/run_tests.sh --fast` runs the checks, the Python tool tests and
-    the GDScript tests side by side in about 19 s, against a 30 s budget
+    the GDScript tests side by side in about 16-19 s; past 30 s it warns
     (docs/PROCESS.md, `check.py process`). It leaves out the files marked
     `const TIER := "full"` (goldens, replays, soak, rope budget, whirl and
     fling, leash matrix), the Python tests marked `@full_tier` (a drive
     played twice, git repos built) and the smoke runs. The full tier runs
     before every commit, the full-tier GDScript files in a Godot process
-    with its own 900 s timeout. `check.py` went from 17 s to 4 s: it
+    with its own 300 s timeout (the two together the old 600 s). A failed
+    or timed-out Godot process is named by its tier. `check.py` went from 17 s to 4 s: it
     walked a stale worktree in `.claude/worktrees` (now skipped, as is any
     nested checkout), re-read each file per line in `layers`, and ran its
-    checks one at a time.
+    checks one at a time. New check `uids`: every script has its `.uid`
+    (`sim/solid_grid.gd`'s was never committed).
 
 19. Grey-box plaza; cosmetic rigid props.
 20. Look test: lightmaps vs SDFGI, Forward+ vs Mobile, rope outline,

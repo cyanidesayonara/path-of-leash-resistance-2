@@ -106,5 +106,25 @@ class PythonTierTest(unittest.TestCase):
         self.assertNotIn("skipped", self.run_planted(""))
 
 
+
+class RunTestsArgsTest(unittest.TestCase):
+    """run_tests.sh refuses what it cannot run as asked, before it starts:
+    `rope --fast` once ran the full tier with the filter rope."""
+
+    def run_sh(self, *args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["bash", "tools/run_tests.sh", *args], cwd=ROOT,
+                              capture_output=True, text=True, timeout=60)
+
+    def test_an_unknown_option_stops_the_run(self):
+        r = self.run_sh("--quick")
+        self.assertEqual(r.returncode, 2, r.stdout)
+        self.assertIn("unknown option --quick", r.stdout)
+
+    def test_two_filters_stop_the_run(self):
+        r = self.run_sh("rope", "whirl")
+        self.assertEqual(r.returncode, 2, r.stdout)
+        self.assertIn("one FILTER only", r.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

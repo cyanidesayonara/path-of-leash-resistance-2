@@ -249,9 +249,11 @@ recurring jobs; no handover files.
 
 - **2026-12-09, draft 8.** The full suite had grown to over two minutes,
   too long to run after every edit (BACKLOG T9). `run_tests.sh --fast`
-  runs everything but the goldens, replays, soak, budgets and smoke runs,
-  side by side. New number: 30 seconds for the fast tier, held to
-  `FAST_BUDGET` in `run_tests.sh` by `check.py process`. The full tier
+  runs, side by side, everything but the tests marked full (goldens,
+  replays, soak, rope budget, whirl and fling, leash matrix, and the
+  Python tests that play a drive or build git repos) and the smoke runs.
+  New number: 30 seconds for the fast tier, a warning when exceeded, held
+  to `FAST_BUDGET` in `run_tests.sh` by `check.py process`. The full tier
   still runs before every commit.
 - **2026-12-07, draft 7.** Santtu: make testing a priority; a playtest
   should open with one click. A `polr2://` link and a "Play this PR"

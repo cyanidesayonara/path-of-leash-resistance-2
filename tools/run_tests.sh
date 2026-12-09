@@ -16,8 +16,14 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 FAST_BUDGET=30
 FAST=0
-if [ "${1:-}" = "--fast" ]; then FAST=1; shift; fi
-FILTER="${1:-}"
+FILTER=""
+for arg in "$@"; do
+  case "${arg}" in
+    --fast) FAST=1 ;;
+    -*) echo "unknown option ${arg} (run_tests.sh [--fast] [FILTER])"; exit 2 ;;
+    *) [ -z "${FILTER}" ] || { echo "one FILTER only (run_tests.sh [--fast] [FILTER])"; exit 2; }; FILTER="${arg}" ;;
+  esac
+done
 GODOT="$(bash tools/godot.sh)" || exit 1
 export GODOT  # tests/tools/test_drive_repeat.py plays a drive
 status=0
@@ -34,9 +40,21 @@ script_errors() {
   fi
 }
 
+# Names a Godot test process that failed by its exit code: a timeout or a
+# crash prints no FAIL line of its own.
+godot_failed() {
+  local why="exit $2"
+  [ "$2" -eq 124 ] && why="timed out after $3 s"
+  echo "FAIL  GDScript tests, tier $1 (${why})"
+}
+
 if [ "${FAST}" -eq 1 ]; then
   start=${SECONDS}
   d="$(mktemp -d)"
+  p_check="" p_py="" p_gd=""
+  # background jobs ignore Ctrl-C without job control: stop them with the run
+  trap 'kill ${p_check} ${p_py} ${p_gd} 2>/dev/null; rm -rf "${d}"' EXIT
+  trap 'exit 130' INT TERM
   python tools/check.py > "${d}/check" 2>&1 &
   p_check=$!
   POLR2_TIER=fast python -m unittest discover -s tests/tools -q > "${d}/py" 2>&1 &
@@ -46,13 +64,14 @@ if [ "${FAST}" -eq 1 ]; then
   wait "${p_check}" || status=1
   cat "${d}/check"
   if wait "${p_py}"; then tail -3 "${d}/py"; else cat "${d}/py"; status=1; fi
-  wait "${p_gd}" || status=1
+  wait "${p_gd}"
+  rc_gd=$?
   grep -vE '^Godot Engine|^$' "${d}/gd"
+  [ "${rc_gd}" -eq 0 ] || { godot_failed fast "${rc_gd}" 300; status=1; }
   script_errors "${d}/gd" || status=1
-  rm -rf "${d}"
   took=$((SECONDS - start))
   if [ "${took}" -gt "${FAST_BUDGET}" ]; then
-    echo "slow  the fast tier took ${took} s (budget ${FAST_BUDGET} s): the slow lines above say what to move"
+    echo "slow  the fast tier took ${took} s (budget ${FAST_BUDGET} s, a warning): the slow lines above say what to move"
   else
     echo "ok    fast tier in ${took} s (budget ${FAST_BUDGET} s)"
   fi
@@ -63,7 +82,8 @@ fi
 python tools/check.py || status=1
 # the last lines when green; every line when not, so CI's log names the test
 py_log="$(mktemp)"
-if python -m unittest discover -s tests/tools -q > "${py_log}" 2>&1; then
+# POLR2_TIER=full: an exported fast would skip the @full_tier tests here
+if POLR2_TIER=full python -m unittest discover -s tests/tools -q > "${py_log}" 2>&1; then
   tail -3 "${py_log}"
 else
   cat "${py_log}"
@@ -74,10 +94,12 @@ rm -f "${py_log}"
 log="$(mktemp)"
 rc=0
 # the fast-tier files, then the full-tier ones (goldens, replays, soak,
-# budgets), each process with its own timeout
-for tier in fast:300 slow:900; do
+# budgets), each process with its own timeout: together the old 600 s, inside
+# CI's 15-minute job
+for tier in fast:300 slow:300; do
   timeout "${tier#*:}" "${GODOT}" --headless --path . -s tools/run_tests.gd -- --tier="${tier%%:*}" ${FILTER:+--filter=$FILTER} 2>&1 | tee "${log}" | grep -vE '^Godot Engine|^$|^slow  '
-  [ "${PIPESTATUS[0]}" -eq 0 ] || rc=1
+  rc_t=${PIPESTATUS[0]}
+  [ "${rc_t}" -eq 0 ] || { godot_failed "${tier%%:*}" "${rc_t}" "${tier#*:}"; rc=1; }
   script_errors "${log}" || rc=1
 done
 # 4. smoke: the game boots headless, plays, saves its replay, and that

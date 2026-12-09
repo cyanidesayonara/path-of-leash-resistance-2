@@ -4,7 +4,8 @@
     python tools/check.py layers     # one check by name
 
 Checks: format, lint (incl. max-file-lines), layers, coords, emoji, scenes,
-map (docs/MAP.md is current), process (no doc contradicts docs/PROCESS.md).
+map (docs/MAP.md is current), process (no doc contradicts docs/PROCESS.md),
+uids (every script has its .uid).
 Each check is a function returning a list of problems ("path:line: message"),
 so tests/tools/test_check.py can plant a violation and see it caught.
 """
@@ -290,9 +291,12 @@ def check_process(root: Path) -> list[str]:
         problems.append(f"tools/proof_comment.py: KEEP_DAYS {m.group(1)}, docs/PROCESS.md says {keep}")
     fast = next((v for k, v in values.items() if k.lower().startswith("seconds for the fast test tier")), None)
     runner = root / "tools" / "run_tests.sh"
-    m = re.search(r"^FAST_BUDGET=(\d+)", runner.read_text(encoding="utf-8"), re.M) if fast and runner.exists() else None
-    if m and m.group(1) != fast:
-        problems.append(f"tools/run_tests.sh: FAST_BUDGET {m.group(1)}, docs/PROCESS.md says {fast}")
+    if runner.exists():
+        m = re.search(r"^FAST_BUDGET=(\d+)", runner.read_text(encoding="utf-8"), re.M)
+        if not m or not fast:
+            problems.append("tools/run_tests.sh: FAST_BUDGET and docs/PROCESS.md's fast test tier row must both exist")
+        elif m.group(1) != fast:
+            problems.append(f"tools/run_tests.sh: FAST_BUDGET {m.group(1)}, docs/PROCESS.md says {fast}")
     return problems
 
 
@@ -342,6 +346,17 @@ def check_goldens(root: Path) -> list[str]:
     return list(dict.fromkeys(found))
 
 
+def check_uids(root: Path) -> list[str]:
+    """Every script has the .uid file Godot 4.7 makes for it: a script
+    committed without one gets a new uid on every machine that imports it,
+    and anything referring to it by uid breaks."""
+    return [
+        f"{rel(root, p)}: no {p.name}.uid (run godot --headless --path . --import and commit it)"
+        for p in files(root, {".gd"})
+        if not p.with_name(p.name + ".uid").exists()
+    ]
+
+
 CHECKS = {
     "format": check_format,
     "lint": check_lint,
@@ -354,7 +369,16 @@ CHECKS = {
     "workflows": check_workflows,
     "goldens": check_goldens,
     "determinism": check_determinism,
+    "uids": check_uids,
 }
+
+
+def run_one(name: str) -> list[str]:
+    """A check that crashes fails as itself, so the others still report."""
+    try:
+        return CHECKS[name](ROOT)
+    except Exception as e:  # noqa: BLE001
+        return [f"{name}: crashed: {type(e).__name__}: {e}"]
 
 
 def main(argv: list[str]) -> int:
@@ -363,7 +387,7 @@ def main(argv: list[str]) -> int:
     # format and lint wait on gdtoolkit processes, so the checks overlap;
     # results print in CHECKS order
     with ThreadPoolExecutor(max_workers=len(names)) as pool:
-        results = list(pool.map(lambda n: CHECKS[n](ROOT), names))
+        results = list(pool.map(run_one, names))
     for name, problems in zip(names, results):
         print(f"{'ok  ' if not problems else 'FAIL'} {name}")
         for p in problems:
