@@ -15,7 +15,8 @@ extends RefCounted
 ##   camera_mode  mode: follow | shoulder | street | side (switches CameraRig mode)
 ##   overlay   on: true / false (debug overlay of solids, anchors, route)
 ##   wait      frames to render without stepping the sim
-##   shot      name, note: saves <out>/<name>.png
+##   shot      name, note: saves <out>/<name>.png; its report entry has the
+##             camera pose the image was drawn from
 ##   state     name: records tick, hash, every body's position and each
 ##             rope's stretch, contacts and winding
 ##   budget    name, frames: samples frame time, GPU and CPU render time, draw calls
@@ -26,9 +27,12 @@ extends RefCounted
 ## Proof mode (`--proof=1`, tools/proof.sh) is for slow software rendering
 ## in CI: more ticks a frame and no budget samples. The sim and every state
 ## stay the same; a shot first settles the view (Session.settle_view), in
-## both modes, so shots line up however many frames a drive took.
+## both modes, so shots line up however many frames a drive took. Under a
+## drive the camera and fades step by FRAME_DT, not the frame's real time,
+## so the same drive on the same code gives the same image every run.
 
 const TICKS_PER_FRAME := 2  # 120 Hz sim, 60 rendered frames per second
+const FRAME_DT := TICKS_PER_FRAME * SimClock.DT  # s, view time a drive frame stands for
 const SETTLE_FRAMES := 20  # frames a budget step waits before sampling
 const PROOF_TICKS_PER_FRAME := 24
 ## A teleport leaves a far human this share of the reel from the dog.
@@ -214,7 +218,13 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 
 func _shot(s: Session, st: Dictionary) -> void:
 	var name := str(st.get("name", "shot_%d" % _shots.size()))
-	var entry := {"name": name, "note": str(st.get("note", "")), "tick": s.world.tick, "file": ""}
+	var entry := {
+		"name": name,
+		"note": str(st.get("note", "")),
+		"tick": s.world.tick,
+		"file": "",
+		"camera": _pose(s.camera),
+	}
 	if not report["headless"]:
 		var img := s.get_viewport().get_texture().get_image()
 		if img != null:
@@ -222,6 +232,18 @@ func _shot(s: Session, st: Dictionary) -> void:
 			entry["file"] = file
 			img.save_png(out_dir.path_join(file))
 	_shots.append(entry)
+
+
+## Where the camera is drawn from and what it faces, rounded for the report:
+## the interpolated transform, so engine-side smoothing shows here too.
+static func _pose(cam: Camera3D) -> Array[float]:
+	var out: Array[float] = []
+	var drawn := cam.get_global_transform_interpolated()
+	var at := drawn.origin
+	var ahead := -drawn.basis.z
+	for f: float in [at.x, at.y, at.z, ahead.x, ahead.y, ahead.z, cam.fov]:
+		out.append(snappedf(f, 0.0001))
+	return out
 
 
 func _sample(s: Session) -> Dictionary:

@@ -9,6 +9,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 FILTER="${1:-}"
 GODOT="$(bash tools/godot.sh)" || exit 1
+export GODOT  # tests/tools/test_drive_repeat.py plays a drive
 status=0
 
 python tools/check.py || status=1

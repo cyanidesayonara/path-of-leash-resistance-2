@@ -8,7 +8,10 @@
   report is a replay file.
 - `Drive` is the test API (`--drive=`). Add a step type there rather than a
   one-off debug flag. `--proof=1` is its fast mode for CI's proof shots;
-  a shot always calls `Session.settle_view` first.
+  a shot always calls `Session.settle_view` first. Under a drive nothing
+  in the view reads the wall clock: the camera and fades step by
+  `Drive.FRAME_DT`, so the same drive gives the same shots every run
+  (`tests/tools/test_drive_repeat.py`).
 - `--card=` and `--save-replay=` serve `tools/play.py`; `BuildInfo` names
   the build in the window title.
 - `--playtest=<card.json> --playtest-out=<dir>` hands boot to
