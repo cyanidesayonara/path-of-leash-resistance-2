@@ -87,7 +87,7 @@ func test_human_walking_back_goes_round_a_bollard() -> void:
 	h.start(Vector3(0.0, 0.0, 0.2), wanted)
 	var deepest := 0.0
 	for _t in 480:
-		h.step(SimClock.DT, solids)
+		h.step(SimClock.DT, SolidGrid.new(solids))
 		var gap := Vector2(h.position.x - 2.0, h.position.z).length() - 0.1 - HumanSim.RADIUS
 		deepest = minf(deepest, gap)
 	check(deepest > -1e-4, "never inside the bollard (deepest %.3f m)" % deepest)

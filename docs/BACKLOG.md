@@ -241,13 +241,11 @@ T8. **Determinism.** Done (sim/determinism), spec `docs/specs/determinism.md`.
     recompute about 160 times a step. `golden.py trim` cuts a golden after
     its moment; `whirl-off-post` is cut to 23.5 s, its free-play tail
     having drifted from five whirls to three.
-T8b. **Budgets.** The sim's step time asserted against each spec's budget.
-    Two ropes measured 0.74-1.53 ms a step on the same Windows machine
-    within one day (`tests/scenario/test_rope_pair.gd`, which fails only
-    past 2 ms), against the rope spec's 0.5 ms. Asserting the spec needs a
-    faster rope (the spec names a C++ port as the route) or a new budget,
-    and a measure steadier than wall time on a busy machine: a decision
-    for Santtu.
+T8b. **Budgets.** Done: two ropes asserted at 0.55 ms a step on the high
+    target, the fastest of four identical runs, scaled on slower machines
+    by a reference loop (`tests/scenario/test_rope_pair.gd`). Optimized from
+    about 1.0 ms to 0.53 ms with the arithmetic unchanged
+    (docs/specs/rope.md, Cost). Under 0.5 ms needs the C++ port.
 T9. **Fast and full tiers.** A run under 30 s for every edit, the full suite
     before a commit. The goldens (T7) belong in the full tier: four add
     about 35 s on Windows, and 10-20 would add minutes inside the GDScript

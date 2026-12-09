@@ -46,7 +46,7 @@ func test_light_pull_accumulates_without_deadzone_loss() -> void:
 	var human := HumanSim.new()
 	var rope := RopeSim.new()
 	var none := RopeObstacles.from_solids([])
-	var empty_solids: Array[Solid] = []
+	var empty_solids := SolidGrid.new()
 	human.start(Vector3.ZERO, [] as Array[Vector3])
 	dog.position = Vector3(-5.05, 0.0, 0.0)
 	rope.reset(dog.collar(), human.hand())
@@ -64,7 +64,7 @@ func test_hard_pull_drains_patience_through_wait_warn_yank_and_grace() -> void:
 	var human := HumanSim.new()
 	var rope := RopeSim.new()
 	var none := RopeObstacles.from_solids([])
-	var empty_solids: Array[Solid] = []
+	var empty_solids := SolidGrid.new()
 	human.start(Vector3(0.0, 0.0, 0.0), [Vector3(50.0, 0.0, 0.0)] as Array[Vector3])
 	dog.position = Vector3(-5.6, 0.0, 0.0)
 	rope.reset(dog.collar(), human.hand())
@@ -113,7 +113,7 @@ func test_giving_slack_during_warn_cancels_the_yank() -> void:
 	var human := HumanSim.new()
 	var rope := RopeSim.new()
 	var none := RopeObstacles.from_solids([])
-	var empty_solids: Array[Solid] = []
+	var empty_solids := SolidGrid.new()
 	human.start(Vector3.ZERO, [Vector3(50.0, 0.0, 0.0)] as Array[Vector3])
 	dog.position = Vector3(-5.7, 0.0, 0.0)
 	rope.reset(dog.collar(), human.hand())

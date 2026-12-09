@@ -17,6 +17,8 @@ const FEET_GAP := 0.25  # m above a point's floor a person's body leaves free
 ## Segment push caps, owned by RopeSim (its tuning).
 const _CAP_K := RopeSim.PUSH_CAP_K
 const _CAP_ADD := RopeSim.PUSH_CAP_ADD
+## Meters of slack on push_pole_segments' quick reject, far beyond rounding.
+const NEAR_SLACK := 0.001
 
 var grip := PackedInt32Array()
 var shape := PackedInt32Array()
@@ -177,6 +179,19 @@ func floor_at(slabs: PackedInt32Array, p: Vector2) -> float:
 	return best if best > -INF else FLOOR
 
 
+## floor_at under each interior point, plus clear, into out (its size kept).
+func floors_into(
+	slabs: PackedInt32Array, points: PackedVector3Array, clear: float, out: PackedFloat64Array
+) -> void:
+	if slabs.is_empty():
+		for i in range(1, points.size() - 1):
+			out[i] = FLOOR + clear
+		return
+	for i in range(1, points.size() - 1):
+		var p := points[i]
+		out[i] = floor_at(slabs, Vector2(p.x, p.z)) + clear
+
+
 ## Distance from p to the obstacle's surface on XZ; negative inside it.
 func distance(i: int, p: Vector2) -> float:
 	if shape[i] == Shape.POLE:
@@ -255,96 +270,6 @@ func push_bar_point(i: int, p: Vector3, clear: float) -> Vector3:
 	return Vector3(w.x, bar_y + ndy, w.y)
 
 
-## Filters character bodies to those near the rope's XZ box; returns own_dog's
-## index in the filtered arrays (or -1).
-static func filter_bodies(
-	bodies: Array[Vector4],
-	own_dog: int,
-	lo: Vector2,
-	hi: Vector2,
-	pad: float,
-	clear: float,
-	bx: PackedFloat64Array,
-	btop: PackedFloat64Array,
-	bz: PackedFloat64Array,
-	br: PackedFloat64Array
-) -> int:
-	bx.clear()
-	btop.clear()
-	bz.clear()
-	br.clear()
-	var own := -1
-	for k in bodies.size():
-		var b := bodies[k]
-		var want := b.w + clear
-		if (
-			b.x + want < lo.x - pad
-			or b.x - want > hi.x + pad
-			or b.z + want < lo.y - pad
-			or b.z - want > hi.y + pad
-		):
-			continue
-		if k == own_dog:
-			own = bx.size()
-		bx.append(b.x)
-		btop.append(b.y + clear)
-		bz.append(b.z)
-		br.append(want)
-	return own
-
-
-## Slip-only, non-contact push out of nearby upright character bodies. A
-## body taller than LEG_ROOM_FROM above a point's floor (a person, not the
-## dog) leaves the bottom FEET_GAP of it free: a leash on the pavement
-## slides under a person's shoes instead of ringing their feet (PR 13
-## playtest: slack after a fling cinched round the human's legs).
-static func push_bodies(
-	points: PackedVector3Array,
-	lifted: PackedByteArray,
-	floors: PackedFloat64Array,
-	bx: PackedFloat64Array,
-	btop: PackedFloat64Array,
-	bz: PackedFloat64Array,
-	br: PackedFloat64Array,
-	own_dog: int
-) -> void:
-	var n := points.size()
-	for k in bx.size():
-		var cx := bx[k]
-		var top_y := btop[k]
-		var cz := bz[k]
-		var want := br[k]
-		var want2 := want * want
-		var first := 2 if k == own_dog else 1
-		for i in range(first, n - 1):
-			var p := points[i]
-			if p.y >= top_y:
-				continue
-			if (
-				i < floors.size()
-				and top_y - floors[i] > LEG_ROOM_FROM
-				and p.y - floors[i] < FEET_GAP
-			):
-				continue
-			var dx := p.x - cx
-			if absf(dx) >= want:
-				continue
-			var dz := p.z - cz
-			if absf(dz) >= want:
-				continue
-			var d2 := dx * dx + dz * dz
-			if d2 < want2:
-				var span := sqrt(d2)
-				if top_y - p.y < want - span:
-					points[i] = Vector3(p.x, top_y, p.z)
-					lifted[i] = 1
-				elif span > 1e-5:
-					var sc := want / span
-					points[i] = Vector3(cx + dx * sc, p.y, cz + dz * sc)
-				else:
-					points[i] = Vector3(cx + want, p.y, cz)
-
-
 ## Applies pole segment side-memory pushes across all segments and near poles.
 func push_pole_segments(
 	points: PackedVector3Array,
@@ -358,21 +283,26 @@ func push_pole_segments(
 ) -> void:
 	var n := points.size()
 	var np := pole_ids.size()
+	var b := points[0]
 	for i in n - 1:
-		var a := points[i]
-		var b := points[i + 1]
+		var a := b
+		b = points[i + 1]
 		var e := Vector2(b.x - a.x, b.z - a.z)
-		var span := e.length()
-		if span < 1e-5:
-			continue
-		var norm := Vector2(-e.y, e.x) / span
-		var la := last[i]
-		var lb := last[i + 1]
-		var pe := Vector2(lb.x - la.x, lb.z - la.z)
-		var plen2 := pe.length_squared()
+		# At least the segment's length, without its square root.
+		var span_max := absf(e.x) + absf(e.y)
 		for k in np:
 			var c := pole_c[k]
 			var min_d := pole_r[k]
+			# Past this on either axis the pole's axis lies beyond the
+			# segment's ends or farther from it than min_d + span, which
+			# the tests below skip anyway (NEAR_SLACK covers rounding).
+			var limit := min_d + 2.0 * span_max + NEAR_SLACK
+			if absf(c.x - a.x) > limit or absf(c.y - a.z) > limit:
+				continue
+			var span := e.length()
+			if span < 1e-5:
+				continue
+			var norm := Vector2(-e.y, e.x) / span
 			var rel := Vector2(c.x - a.x, c.y - a.z)
 			var t := rel.dot(e) / (span * span)
 			if t <= 0.0 or t >= 1.0:
@@ -383,6 +313,10 @@ func push_pole_segments(
 			if absf(s) > min_d + span:
 				continue
 			var side := signf(s) if s != 0.0 else 1.0
+			var la := last[i]
+			var lb := last[i + 1]
+			var pe := Vector2(lb.x - la.x, lb.z - la.z)
+			var plen2 := pe.length_squared()
 			if lock and plen2 > 1e-10:
 				var prel := Vector2(c.x - la.x, c.y - la.z)
 				var pt := prel.dot(pe) / plen2

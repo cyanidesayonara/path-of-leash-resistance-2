@@ -24,11 +24,13 @@ research in `docs/research/`.
    its length; past that it moves both ends back, the dog more than the
    human (masses 1 and 4).
 6. **Deterministic and cheap.** Part of the sim: fixed step, in the state
-   hash, replayable. Two ropes cost about 0.5 ms a step on the high target
-   (0.48-0.56 ms on the ground plane; 0.54-0.69 ms with height, on a busy
-   machine); the test prints the number and only fails past 2 ms, so a
-   slow CI runner does not go red on noise. A C++ port is the route if
-   more ropes or a tighter budget need it.
+   hash, replayable. Two ropes cost at most 0.55 ms a step on the high
+   target (0.53 ms in December 2026, backlog T8b). The test takes the
+   fastest of four identical runs, which repeats to about 1%, and scales
+   the budget up on a machine that runs a fixed reference loop slower
+   (a CI runner), never down. This is about as far as GDScript goes: each
+   last change gained 1-3%. A C++ port is the route to 0.5 ms or to more
+   ropes.
 
 ## The model (ported from the walk, constants unchanged)
 
@@ -268,8 +270,8 @@ alone or the pair through `SimWorld`:
   back about a fifth as much.
 - **Determinism:** the rope is in `state_hash`; a recorded session with
   wraps replays to the same hash.
-- **Cost:** two ropes, 1,000 steps on the test street, mean step time under
-  the budget (generous on CI).
+- **Cost:** two ropes, 1,000 steps on the test street, the fastest of four
+  runs under the budget (scaled on a slower machine, item 6).
 
 Height (15):
 
@@ -332,3 +334,15 @@ The rope catching on a kerb's edge (it steps up and down with the floor);
 tension forces, plant grip, pulley, shield, the yank (16); the whirl and
 fling (17); the camera reacting to winding (18); the outline and the final
 rope material (20).
+
+## Cost (T8b)
+
+Bodies collided against every solid in the street, about 40 microseconds a
+call, and the tug and the stretch cap collide both ends every step:
+`SolidGrid` hands `Collide` only the solids near a body (4 m cells), the
+same answers bit for bit (`tests/unit/test_solid_grid.gd`). In the rope's
+inner loops, a point outside the box round every near pole and box meets
+only its floor, a segment skips a pole beyond its reach before any square
+root, and the distance pass is unrolled. Every change keeps the
+arithmetic: the goldens and replays did not move. Two ropes went from
+about 1.0 ms a step to 0.53 ms.

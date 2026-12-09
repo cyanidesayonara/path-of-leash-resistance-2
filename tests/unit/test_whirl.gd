@@ -6,7 +6,7 @@ extends TestCase
 func test_coiled_pole_with_tension_arms_whirls_flings_and_cools_down() -> void:
 	var pole := _pole("lamp", Vector3.ZERO, 0.08)
 	var obs := RopeObstacles.from_solids([pole])
-	var empty_solids: Array[Solid] = []
+	var empty_solids := SolidGrid.new()
 	var whirl := WhirlSim.new()
 	var human := HumanSim.new()
 	var rope := RopeSim.new()
@@ -65,7 +65,7 @@ func test_whirl_timeout_always_ends_in_fling() -> void:
 	whirl.turn_budget = 999.0  # force timeout instead of turn budget
 	whirl.omega = 0.5
 	for _t in roundi((WhirlSim.WHIRL_TIMEOUT + 0.1) * SimClock.HZ):
-		whirl.step(human, rope, tug, true, obs, [] as Array[Solid], SimClock.DT)
+		whirl.step(human, rope, tug, true, obs, SolidGrid.new(), SimClock.DT)
 		if whirl.state == WhirlSim.State.FLUNG:
 			break
 	check_eq(whirl.state, WhirlSim.State.FLUNG, "timeout forces fling")
@@ -84,7 +84,7 @@ func test_thick_pole_uses_clear_orbit_and_cooldown_blocks_rearm() -> void:
 	rope.nearest_pole_coil = -TAU * 1.5
 	tug.tension = 20.0
 	for _t in roundi((WhirlSim.ARM_TIME + 0.05) * SimClock.HZ):
-		whirl.step(human, rope, tug, true, obs, [] as Array[Solid], SimClock.DT)
+		whirl.step(human, rope, tug, true, obs, SolidGrid.new(), SimClock.DT)
 	check_eq(whirl.state, WhirlSim.State.WHIRLING, "armed on negative coil")
 	check_near(whirl.spin_dir, 1.0, 1e-6, "negative coil unwinds in +1 direction")
 	check(
@@ -96,7 +96,7 @@ func test_thick_pole_uses_clear_orbit_and_cooldown_blocks_rearm() -> void:
 	whirl.timer = 0.0
 	tug.tension = 20.0
 	for _t in roundi(0.5 * SimClock.HZ):
-		whirl.step(human, rope, tug, true, obs, [] as Array[Solid], SimClock.DT)
+		whirl.step(human, rope, tug, true, obs, SolidGrid.new(), SimClock.DT)
 	check_eq(whirl.state, WhirlSim.State.COOLDOWN, "cooldown blocks early re-arm")
 
 
@@ -118,7 +118,7 @@ func test_whirl_armed_mid_yank_gives_the_reel_back() -> void:
 	rope.rest = RopeSim.REST * TugSim.YANK_SHORTEN
 	tug.tension = 20.0
 	for _t in roundi((WhirlSim.ARM_TIME + 0.05) * SimClock.HZ):
-		whirl.step(human, rope, tug, true, obs, [] as Array[Solid], SimClock.DT)
+		whirl.step(human, rope, tug, true, obs, SolidGrid.new(), SimClock.DT)
 	check_eq(whirl.state, WhirlSim.State.WHIRLING, "armed during the yank")
 	check_near(rope.rest, RopeSim.REST, 1e-9, "the reel is back")
 	check_near(tug.base_rest, RopeSim.REST, 1e-9, "and the tug keeps it")
@@ -137,13 +137,13 @@ func test_a_coil_pulled_taut_without_the_dog_straining_never_arms() -> void:
 	rope.nearest_pole_coil = TAU * 2.0
 	tug.tension = TugSim.TENSION_CAP
 	for _t in roundi(2.0 * SimClock.HZ):
-		whirl.step(human, rope, tug, false, obs, [] as Array[Solid], SimClock.DT)
+		whirl.step(human, rope, tug, false, obs, SolidGrid.new(), SimClock.DT)
 	check_eq(whirl.state, WhirlSim.State.IDLE, "two turns at the cap, dog not pulling: idle")
 	for _t in roundi((WhirlSim.ARM_TIME - 0.1) * SimClock.HZ):
-		whirl.step(human, rope, tug, true, obs, [] as Array[Solid], SimClock.DT)
+		whirl.step(human, rope, tug, true, obs, SolidGrid.new(), SimClock.DT)
 	check_eq(whirl.state, WhirlSim.State.IDLE, "a strain shorter than ARM_TIME: idle")
 	for _t in roundi(0.2 * SimClock.HZ):
-		whirl.step(human, rope, tug, true, obs, [] as Array[Solid], SimClock.DT)
+		whirl.step(human, rope, tug, true, obs, SolidGrid.new(), SimClock.DT)
 	check_eq(whirl.state, WhirlSim.State.WHIRLING, "held past ARM_TIME: whirling")
 
 
@@ -163,7 +163,7 @@ func test_a_light_wrap_or_a_soft_pull_never_arms() -> void:
 		rope.nearest_pole_coil = TAU * case.x
 		tug.tension = case.y
 		for _t in roundi(2.0 * SimClock.HZ):
-			whirl.step(human, rope, tug, true, obs, [] as Array[Solid], SimClock.DT)
+			whirl.step(human, rope, tug, true, obs, SolidGrid.new(), SimClock.DT)
 		check_eq(whirl.state, WhirlSim.State.IDLE, "%.1f turns at %.1f: idle" % [case.x, case.y])
 
 
@@ -228,13 +228,13 @@ func test_a_pull_that_eases_off_a_little_keeps_arming() -> void:
 	var between := (WhirlSim.ARM_TENSION + WhirlSim.ARM_TENSION_HOLD) * 0.5
 	tug.tension = between
 	for _t in roundi(1.0 * SimClock.HZ):
-		whirl.step(human, rope, tug, true, obs, [] as Array[Solid], SimClock.DT)
+		whirl.step(human, rope, tug, true, obs, SolidGrid.new(), SimClock.DT)
 	check_eq(whirl.state, WhirlSim.State.IDLE, "a pull that never got hard does not start arming")
 	tug.tension = WhirlSim.ARM_TENSION
-	whirl.step(human, rope, tug, true, obs, [] as Array[Solid], SimClock.DT)
+	whirl.step(human, rope, tug, true, obs, SolidGrid.new(), SimClock.DT)
 	tug.tension = between
 	for _t in roundi(WhirlSim.ARM_TIME * SimClock.HZ):
-		whirl.step(human, rope, tug, true, obs, [] as Array[Solid], SimClock.DT)
+		whirl.step(human, rope, tug, true, obs, SolidGrid.new(), SimClock.DT)
 	check_eq(
 		whirl.state, WhirlSim.State.WHIRLING, "a hard pull easing to %.1f still arms" % between
 	)

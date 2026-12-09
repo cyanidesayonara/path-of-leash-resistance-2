@@ -6,8 +6,14 @@ extends TestCase
 const STREET := "res://data/layouts/test_street.json"
 const SIDEWALK_Y := 0.15
 const LAP_RADIUS := 1.0  # m round the lamppost
-## Generous so a slow CI runner passes; the measured number goes in the PR.
-const BUDGET_MS := 2.0
+## Two ropes' cost a step on the high target (docs/specs/rope.md, item 6).
+const BUDGET_MS := 0.55
+## _reference_ms() on the high target when BUDGET_MS was set. A machine that
+## runs the reference slower gets a budget that much larger, never smaller.
+const REFERENCE_MS := 0.030
+## Identical runs from a fresh world; the fastest is the one least disturbed.
+const TRIALS := 4
+const TRIAL_STEPS := 1000
 
 
 func test_each_pair_has_a_rope_from_dog_to_hand() -> void:
@@ -158,22 +164,56 @@ func test_a_recorded_wrap_replays_to_the_same_hash() -> void:
 
 
 func test_two_ropes_stay_within_budget() -> void:
-	var with_ropes := _mean_step_ms(_world(2))
-	var bare := _world(2)
-	bare.ropes.clear()
-	var rope_ms := with_ropes - _mean_step_ms(bare)
-	print("    two ropes: %.3f ms a step (world %.3f ms)" % [rope_ms, with_ropes])
-	check(rope_ms < BUDGET_MS, "two ropes %.3f ms under %.1f ms" % [rope_ms, BUDGET_MS])
+	var with_ropes := INF
+	var bare_ms := INF
+	var ref_ms := INF
+	for _k in TRIALS:
+		ref_ms = minf(ref_ms, _reference_ms())
+		with_ropes = minf(with_ropes, _step_ms(_world(2)))
+		var bare := _world(2)
+		bare.ropes.clear()
+		bare_ms = minf(bare_ms, _step_ms(bare))
+	var rope_ms := with_ropes - bare_ms
+	var budget := BUDGET_MS * maxf(1.0, ref_ms / REFERENCE_MS)
+	print(
+		(
+			"    two ropes: %.3f ms a step (world %.3f ms; reference %.3f ms, budget %.3f ms)"
+			% [rope_ms, with_ropes, ref_ms, budget]
+		)
+	)
+	check(rope_ms < budget, "two ropes %.3f ms under %.3f ms" % [rope_ms, budget])
 
 
-func _mean_step_ms(w: SimWorld) -> float:
-	var steps := 1000
+## One trial: the same walk, two dogs circling apart, from the world's start.
+func _step_ms(w: SimWorld) -> float:
 	var t0 := Time.get_ticks_usec()
-	for t in steps:
+	for t in TRIAL_STEPS:
 		var m := Vector2.from_angle(t * 0.02)
 		var inputs: Array[InputFrame] = [InputFrame.make(m), InputFrame.make(-m)]
 		w.step(inputs)
-	return (Time.get_ticks_usec() - t0) / 1000.0 / steps
+	return (Time.get_ticks_usec() - t0) / 1000.0 / TRIAL_STEPS
+
+
+## A fixed GDScript workload that stands for the machine's speed: a chain
+## like the rope's relaxed as the rope is. Frozen: never tune it to the sim.
+static func _reference_ms() -> float:
+	var pts := PackedVector3Array()
+	pts.resize(24)
+	for i in 24:
+		pts[i] = Vector3(i * 0.3, float(i % 3) * 0.1, float(i % 5) * 0.1)
+	var rounds := 1000
+	var t0 := Time.get_ticks_usec()
+	for _r in rounds:
+		for _it in 11:
+			for i in 23:
+				var a := pts[i]
+				var b := pts[i + 1]
+				var dv := b - a
+				var d := maxf(dv.length(), 1e-5)
+				var c := dv * ((d - 0.2) / d * 0.5)
+				pts[i] = a + c
+				pts[i + 1] = b - c
+	return (Time.get_ticks_usec() - t0) / 1000.0 / rounds
 
 
 func _turns_round(rope: RopeSim, center: Vector3) -> float:

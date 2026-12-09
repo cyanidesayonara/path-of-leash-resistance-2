@@ -148,7 +148,7 @@ func test_a_leash_on_the_pavement_slides_under_a_persons_feet_not_a_dogs() -> vo
 		var points := PackedVector3Array([Vector3(-3.0, 1.0, 0.0), p, Vector3(3.0, 1.0, 0.0)])
 		var lifted := PackedByteArray([0, 0, 0])
 		var floors := PackedFloat64Array([floor_y, floor_y, floor_y])
-		RopeObstacles.push_bodies(
+		RopePoints.push_bodies(
 			points,
 			lifted,
 			floors,

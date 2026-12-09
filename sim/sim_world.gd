@@ -24,6 +24,8 @@ var rng_crowd: SimRng
 ## What bodies collide with; empty without a layout.
 var solids: Array[Solid] = []
 var rope_obstacles := RopeObstacles.new()
+## The solids by where they stand, for bodies' collisions (Collide).
+var solid_grid := SolidGrid.new()
 var _bodies: Array[Vector4] = []
 
 
@@ -39,6 +41,7 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 		return
 	solids = layout.solids
 	rope_obstacles = RopeObstacles.from_solids(solids)
+	solid_grid = SolidGrid.new(solids)
 	var route := layout.route("route")
 	for i in players:
 		dogs[i].position = layout.anchor("spawn_dog") + PAIR_OFFSET * i
@@ -60,9 +63,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 func step(inputs: Array[InputFrame]) -> void:
 	for i in dogs.size():
 		dogs[i].step(inputs[i], SimClock.DT)
-		dogs[i].collide(solids)
+		dogs[i].collide(solid_grid)
 	for h in humans:
-		h.step(SimClock.DT, solids)
+		h.step(SimClock.DT, solid_grid)
 	_fill_bodies()
 	for i in ropes.size():
 		_step_rope(i, inputs[i])
@@ -120,9 +123,9 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 	human.fit_hand(rope_obstacles)
 	rope.step(dog.collar(), human.hand(), rope_obstacles, _bodies, i, dogs.size() + i)
 	var strain := WhirlSim.dog_strains(dog, intent, rope)
-	whirl.step(human, rope, tug, strain, rope_obstacles, solids, SimClock.DT)
+	whirl.step(human, rope, tug, strain, rope_obstacles, solid_grid, SimClock.DT)
 	if not whirl.is_active():
-		tug.step(dog, human, rope, intent, rope_obstacles, solids, SimClock.DT)
+		tug.step(dog, human, rope, intent, rope_obstacles, solid_grid, SimClock.DT)
 	var over := RopeEnds.over_cap(rope)
 	if over <= 0.0:
 		return
@@ -162,11 +165,11 @@ func _cap_body(dog: DogSim, human: HumanSim, move: Vector3, by: float) -> float:
 	var after := before + move
 	if dog != null:
 		dog.position = after
-		dog.collide(solids)
+		dog.collide(solid_grid)
 		after = dog.position
 	else:
 		human.position = after
-		human.collide(solids)
+		human.collide(solid_grid)
 		after = human.position
 	var moved := Vector3(after.x - before.x, 0.0, after.z - before.z)
 	var kept := clampf(moved.dot(move) / m2, 0.0, 1.0)
