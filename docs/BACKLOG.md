@@ -171,8 +171,14 @@ T2. **The playtest inside the game.** Done (tools/playtest-in-game), spec
     `tools/playtest_keys.gd` plays a card by real key events in every test
     run. Split off: the "flag this moment" key (T2b). Known: a pad's A held
     from the hub into a new session plants the dog for a moment.
-T2b. **Flag this moment.** A key in play keeps the last 20 s as a replay with
-    a note, listed with the item's results. Needs a rolling replay buffer.
+T2b. **Flag this moment.** Done (tools/flag-moment), spec
+    `docs/specs/playtest.md`, Flagging a moment. In a playtest try or free
+    play, M pauses and asks what happened (the pad's Back flags without a
+    note) and keeps the session so far as `item-<n>-flag-<k>.plr2`,
+    listed with the item's results in `verdicts.json`, play.py's results
+    and its post. No rolling buffer: a replay cannot start mid-session, so
+    a flag keeps the whole try and marks its last 20 s. `python
+    tools/golden.py add <run> <item> --flag <k>` keeps one as a golden.
 T3. **The playtest queue.** Done (tools/playtest-queue). `python
     tools/play.py` with no number (also the shortcut and a bare
     `polr2://`) lists every open pull request (CI build) and every local

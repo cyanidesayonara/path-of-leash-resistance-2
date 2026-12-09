@@ -18,6 +18,7 @@ today's sim (`tests/lib/golden.gd`). It holds when:
 ## Keeping a moment
 
     python tools/golden.py add <pr> <item> --name whirl-off-post --moment "..."
+    python tools/golden.py add <pr> <item> --flag <n> --name ... --moment "..."
     python tools/golden.py add <file.plr2> --name ... --moment "..."
 
 A PR number takes its newest playtest in `out/playtest/`; the item may have
@@ -30,6 +31,12 @@ counts would all be zero and say nothing about it. The tool plays the
 golden before it writes anything here. Aim for 10-20 short
 moments: a perfect fling, a triple wrap, a chain reaction. `python
 tools/golden.py` lists them.
+
+`--flag <n>` takes the item's nth flagged moment instead of its whole try:
+the replay Santtu kept with M while playing, which ends at the flag
+(`docs/specs/playtest.md`, Flagging a moment). The golden's source keeps
+the flag and its note. A moment flagged in free play is
+`free-flag-<n>.plr2` in the run's folder: add it as a file.
 
 ## When a change moves one
 

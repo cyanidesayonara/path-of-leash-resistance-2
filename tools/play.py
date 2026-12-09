@@ -95,6 +95,8 @@ class Item:
     result: str = ""  # pass, fail, skip
     note: str = ""
     source: str = ""  # "PR 3" for regression items
+    # moments flagged in the game: replay (file name), tick, seconds, from, note
+    flags: list[dict] = field(default_factory=list)
 
     @property
     def no_game(self) -> bool:
@@ -184,7 +186,29 @@ def summary(items: list[Item]) -> str:
     return "partial"
 
 
-def results_markdown(title: str, build: str, items: list[Item], when: str) -> str:
+def clock(seconds: float) -> str:
+    """83.4 s as 1:23, as the game shows it (PlaytestHub.clock)."""
+    whole = int(seconds)
+    return f"{whole // 60}:{whole % 60:02d}"
+
+
+def flag_lines(items: list[Item], free: list[dict]) -> list[str]:
+    """The flagged moments as a table, items first, then free play."""
+    rows = [(f"{i}", f) for i, it in enumerate(items, 1) for f in it.flags] + [("free play", f) for f in free]
+    if not rows:
+        return []
+    lines = ["", "### Flagged moments", "", "| Item | At | Note | Replay |", "|---|---|---|---|"]
+    for where, f in rows:
+        at = clock(float(f.get("seconds", 0)))
+        note = str(f.get("note", "")).replace("|", "/")
+        lines.append(f"| {where} | {at} (from {clock(float(f.get('from', 0)))}) | {note} | {f.get('replay', '')} |")
+    lines += ["", "Each replay plays the try up to the flag; the moment is its last 20 s. They are in "
+              "`out/playtest/` on the playtest machine: `python tools/golden.py add <folder> <item> --flag <n>` "
+              "keeps one as a golden."]
+    return lines
+
+
+def results_markdown(title: str, build: str, items: list[Item], when: str, free: list[dict] | None = None) -> str:
     verdict = {"pass": "every item passed", "fail": "needs work", "partial": "partly played"}[summary(items)]
     lines = [
         PLAYTEST_MARKER,
@@ -203,6 +227,7 @@ def results_markdown(title: str, build: str, items: list[Item], when: str) -> st
     if failed:
         lines += ["", "Replays and logs of the failed items are in `out/playtest/` on the playtest machine; "
                   "a failure is a missing check first (AGENTS.md)."]
+    lines += flag_lines(items, free or [])
     return "\n".join(lines) + "\n"
 
 
@@ -384,23 +409,38 @@ def card_json(items: list[Item], title: str, build: str) -> str:
     }, indent=2)
 
 
-def take_results(items: list[Item], text: str) -> bool:
-    """Folds the game's verdicts.json into the items; False if it is unreadable
-    or is not one entry per item."""
+def take_results(items: list[Item], text: str, free: list[dict] | None = None) -> bool:
+    """Folds the game's verdicts.json into the items, and its free-play flags
+    into `free`; False if it is unreadable or is not one entry per item."""
     try:
-        got = json.loads(text)["items"]
+        doc = json.loads(text)
+        got = doc["items"]
     except (ValueError, KeyError, TypeError):
         return False
     if not isinstance(got, list) or len(got) != len(items):
         return False
     for it, r in zip(items, got):
-        if isinstance(r, dict) and r.get("result") in ("pass", "fail", "skip"):
+        if not isinstance(r, dict):
+            continue
+        if r.get("result") in ("pass", "fail", "skip"):
             it.result = r["result"]
             it.note = str(r.get("note", ""))
+        it.flags = _flags(r.get("flags"))
+    if free is not None:
+        free[:] = _flags(doc.get("free_flags"))
     return True
 
 
-def walk_in_game(items: list[Item], game: list[str], title: str, build: str, folder: Path) -> bool:
+def _flags(raw: object) -> list[dict]:
+    """The well-formed flags of a verdicts.json list; anything else is dropped."""
+    if not isinstance(raw, list):
+        return []
+    return [f for f in raw if isinstance(f, dict) and isinstance(f.get("replay"), str)
+            and isinstance(f.get("seconds"), (int, float))]
+
+
+def walk_in_game(items: list[Item], game: list[str], title: str, build: str, folder: Path,
+                 free: list[dict] | None = None) -> bool:
     """One game window walks the card. False when it left no verdicts."""
     folder.mkdir(parents=True, exist_ok=True)
     card = folder / "card.json"
@@ -412,14 +452,14 @@ def walk_in_game(items: list[Item], game: list[str], title: str, build: str, fol
     log = user_dir() / "logs" / "godot.log"
     if log.exists():
         shutil.copy(log, folder / "session.log")
-    return results.exists() and take_results(items, results.read_text(encoding="utf-8"))
+    return results.exists() and take_results(items, results.read_text(encoding="utf-8"), free)
 
 
 def play_card(items: list[Item], game: list[str], title: str, build: str, folder: Path,
-              console: bool = False) -> None:
+              console: bool = False, free: list[dict] | None = None) -> None:
     """In the game when the build can; else, or with --console, in this terminal."""
     if not console and plays_in_game(game, folder):
-        if walk_in_game(items, game, title, build, folder):
+        if walk_in_game(items, game, title, build, folder, free):
             left = sum(1 for it in items if not it.result)
             if not left:
                 return
@@ -491,18 +531,22 @@ def post(pr: int, items: list[Item], text: str) -> None:
     print(f"posted on PR {pr} ({verdict})")
 
 
-def finish(items: list[Item], title: str, build: str, folder: Path, pr: int | None) -> str:
+def finish(items: list[Item], title: str, build: str, folder: Path, pr: int | None,
+           free: list[dict] | None = None) -> str:
     """Saves and offers to post the results; returns the verdict, "" if nothing was played."""
     played = [it for it in items if it.result]
-    if not played:
+    flagged = any(it.flags for it in items) or bool(free)
+    if not played and not flagged:
         print("Nothing played; nothing saved.")
         return ""
     when = datetime.date.today().isoformat()
-    text = results_markdown(title, build, items, when)
+    text = results_markdown(title, build, items, when, free)
     (folder / "results.md").write_text(text, encoding="utf-8")
     (folder / "results.json").write_text(json.dumps(
-        [{"text": it.text, "options": it.options, "result": it.result, "note": it.note, "source": it.source}
-         for it in items], indent=2), encoding="utf-8")
+        [{"text": it.text, "options": it.options, "result": it.result, "note": it.note, "source": it.source,
+          "flags": it.flags} for it in items], indent=2), encoding="utf-8")
+    if free:
+        (folder / "free_flags.json").write_text(json.dumps(free, indent=2), encoding="utf-8")
     print("\n" + text)
     print(f"saved to {folder.relative_to(ROOT)}")
     if pr is not None and yes(f"Post this on PR {pr} and set its label?"):
@@ -530,8 +574,9 @@ def play_pr(pr: int, source: bool = False, console: bool = False) -> str:
         tree = source_tree(head, f"src-pr-{pr}")
         game, build = [str(EDITOR), "--path", str(tree)], f"source at {head[:7]}"
     folder = OUT / "playtest" / f"pr-{pr}-{head[:7]}-{stamp()}"
-    play_card(items, game, title, build, folder, console)
-    return finish(items, title, build, folder, pr)
+    free: list[dict] = []
+    play_card(items, game, title, build, folder, console, free)
+    return finish(items, title, build, folder, pr, free)
 
 
 def play_branch(branch: str, subject: str, card: str, console: bool = False) -> str:
@@ -548,8 +593,9 @@ def play_branch(branch: str, subject: str, card: str, console: bool = False) -> 
     tree = source_tree(head, f"src-branch-{safe}")
     build = f"source at {head[:7]}"
     folder = OUT / "playtest" / f"branch-{safe}-{head[:7]}-{stamp()}"
-    play_card(items, [str(EDITOR), "--path", str(tree)], title, build, folder, console)
-    return finish(items, title, build, folder, None)
+    free: list[dict] = []
+    play_card(items, [str(EDITOR), "--path", str(tree)], title, build, folder, console, free)
+    return finish(items, title, build, folder, None, free)
 
 
 def stamp() -> str:
@@ -639,7 +685,11 @@ def main(argv: list[str]) -> int:
         items = [Item("free play")]
         need_editor()
         game = [str(EDITOR), "--path", str(ROOT)]
-        play_card(items, game, "This checkout", "source", OUT / "playtest" / f"here-{stamp()}", a.console)
+        folder = OUT / "playtest" / f"here-{stamp()}"
+        free: list[dict] = []
+        play_card(items, game, "This checkout", "source", folder, a.console, free)
+        if any(it.flags for it in items) or free:  # the moments flagged in free play
+            finish(items, "This checkout", "source", folder, None, free)
         return 0
     if a.regression is not None:
         items = regression(a.regression)
@@ -649,9 +699,10 @@ def main(argv: list[str]) -> int:
         subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=ROOT)
         tree = source_tree("origin/main", "src-main")
         folder = OUT / "playtest" / f"regression-{stamp()}"
+        free = []
         play_card(items, [str(EDITOR), "--path", str(tree)], "Regression round", "main from source", folder,
-                  a.console)
-        finish(items, "Regression round", "main from source", folder, None)
+                  a.console, free)
+        finish(items, "Regression round", "main from source", folder, None, free)
         return 0
     if a.pr is None:
         import play_queue  # it imports `play`; kept out of the top to avoid a cycle

@@ -84,6 +84,25 @@ class AddTest(GoldenTest):
         self.assertTrue((self.root / "goldens" / "whirl-off-post.plr2").is_file())
         self.assertEqual(len(self.today.played), 2, "played once to pin, once as the golden it writes")
 
+    def test_a_flagged_moment_becomes_a_golden(self) -> None:
+        folder = self.root / "pr-21-abc1234-20261209-1200"
+        folder.mkdir()
+        flag = {"replay": "item-2-flag-1.plr2", "tick": 600, "seconds": 5.0, "from": 0.0, "note": "it spun"}
+        (folder / "results.json").write_text(json.dumps([
+            {"text": "Do: one.", "result": "pass", "note": ""},
+            {"text": "Do: two.", "result": "pass", "note": "", "flags": [flag]},
+        ]), encoding="utf-8")
+        (folder / "item-2.plr2").write_bytes(replay_bytes(players=1, ticks=9))
+        (folder / "item-2-flag-1.plr2").write_bytes(replay_bytes(players=1, ticks=4))
+        self.assertEqual(golden.main(["add", str(folder), "2", "--flag", "1", "--name", "spin",
+                                      "--moment", "it spun"]), 0)
+        doc = json.loads((self.root / "goldens" / "spin.json").read_text(encoding="utf-8"))
+        self.assertEqual(doc["recorded"]["ticks"], 4, "the flag's replay, not the try's")
+        self.assertEqual(doc["source"]["flag"], flag)
+        self.assertEqual(doc["source"]["pr"], "21")
+        with self.assertRaises(SystemExit):  # no such flag
+            golden.main(["add", str(folder), "2", "--flag", "2", "--name", "spin2", "--moment", "x"])
+
     def test_expect_replaces_the_counts(self) -> None:
         self.add("--expect", "dog_held <= 4")
         self.assertEqual(self.doc()["expect"], ["dog_held <= 4"])

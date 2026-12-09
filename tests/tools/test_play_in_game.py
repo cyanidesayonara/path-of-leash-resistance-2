@@ -45,6 +45,43 @@ class ResultsTest(unittest.TestCase):
         self.assertTrue(ok)
         self.assertEqual([(it.result, it.note) for it in its], [("pass", "nice"), ("fail", "it does not"), ("", "")])
 
+    def test_flags_fold_into_their_items_and_free_play(self):
+        its = items()
+        flag = {"replay": "item-2-flag-1.plr2", "tick": 3000, "seconds": 25.0, "from": 5.0, "note": "spun"}
+        free: list[dict] = []
+        ok = play.take_results(its, json.dumps({"items": [
+            {"result": "pass", "note": "", "replay": ""},
+            {"result": "fail", "note": "x", "replay": "", "flags": [flag, {"note": "no replay named"}, 3]},
+            {"result": "", "note": "", "replay": "", "flags": "nonsense"},
+        ], "free_flags": [dict(flag, replay="free-flag-1.plr2")]}), free)
+        self.assertTrue(ok)
+        self.assertEqual([len(it.flags) for it in its], [0, 1, 0], "malformed flags are dropped")
+        self.assertEqual(its[1].flags[0]["note"], "spun")
+        self.assertEqual([f["replay"] for f in free], ["free-flag-1.plr2"])
+        text = play.results_markdown("PR 3: x", "source", its, "2026-12-09", free)
+        self.assertIn("### Flagged moments", text)
+        self.assertIn("| 2 | 0:25 (from 0:05) | spun | item-2-flag-1.plr2 |", text)
+        self.assertIn("| free play | 0:25 (from 0:05) | spun | free-flag-1.plr2 |", text)
+        self.assertIn("--flag", text)
+        self.assertNotIn("Flagged moments", play.results_markdown("PR 3: x", "source", items(), "2026-12-09"))
+
+    def test_a_flag_alone_is_saved(self):
+        (play.ROOT / "out").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=play.ROOT / "out") as tmp, mock.patch("sys.stdout"):
+            folder = Path(tmp)
+            free = [{"replay": "free-flag-1.plr2", "tick": 120, "seconds": 1.0, "from": 0.0, "note": "look"}]
+            self.assertEqual(play.finish([play.Item("free play")], "This checkout", "source", folder, None, free),
+                             "partial")
+            self.assertIn("free-flag-1.plr2", (folder / "results.md").read_text(encoding="utf-8"))
+            self.assertEqual(json.loads((folder / "free_flags.json").read_text(encoding="utf-8")), free)
+            self.assertEqual(play.finish([play.Item("free play")], "t", "source", folder / "none", None, []), "")
+
+    def test_an_old_build_without_flags_still_reads(self):
+        its = items()
+        free = [{"replay": "stale.plr2", "seconds": 1}]
+        self.assertTrue(play.take_results(its, json.dumps({"items": [{"result": "pass"}, {}, {}]}), free))
+        self.assertEqual((its[0].flags, free), ([], []))
+
     def test_bad_results_change_nothing(self):
         for text in ("", "[]", '{"items": 3}', '{"items": [{"result": "pass"}]}'):
             its = items()

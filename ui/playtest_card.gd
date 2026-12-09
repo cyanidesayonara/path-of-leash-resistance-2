@@ -22,6 +22,9 @@ class Item:
 	var result := ""  # pass, fail, skip; "" not played
 	var note := ""
 	var replay := ""  # file name in the results folder
+	## Moments flagged during its tries, kept across retries: replay (file
+	## name), tick, seconds, from (seconds, where the last 20 s start), note.
+	var flags: Array[Dictionary] = []
 
 
 var title := ""
@@ -29,6 +32,8 @@ var build := ""
 var items: Array[Item] = []
 var errors: Array[String] = []
 var cursor := 0
+## Moments flagged in free play, as Item.flags.
+var free_flags: Array[Dictionary] = []
 
 
 static func read(path: String) -> PlaytestCard:
@@ -159,11 +164,26 @@ func record(index: int, result: String, note: String, replay := "") -> void:
 	cursor = nxt if nxt != -1 else index
 
 
+## A flagged moment for item `index`, or for free play when it is -1.
+func add_flag(index: int, flag: Dictionary) -> void:
+	if index == -1:
+		free_flags.append(flag)
+	elif index >= 0 and index < items.size():
+		items[index].flags.append(flag)
+
+
+## How many moments item `index` (or free play, -1) has flagged.
+func flag_count(index: int) -> int:
+	if index == -1:
+		return free_flags.size()
+	return items[index].flags.size() if index >= 0 and index < items.size() else 0
+
+
 func results_json() -> String:
 	var out: Array[Dictionary] = []
 	for it in items:
-		out.append({"result": it.result, "note": it.note, "replay": it.replay})
-	return JSON.stringify({"items": out}, "  ")
+		out.append({"result": it.result, "note": it.note, "replay": it.replay, "flags": it.flags})
+	return JSON.stringify({"items": out, "free_flags": free_flags}, "  ")
 
 
 func write_results(path: String) -> Error:

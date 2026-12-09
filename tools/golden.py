@@ -3,6 +3,7 @@ tests/goldens/README.md, docs/PROCESS.md Golden moments).
 
     python tools/golden.py                      list the goldens
     python tools/golden.py add <run> <item> --name <name> --moment "..."
+    python tools/golden.py add <run> <item> --flag <n> --name <name> --moment "..."
     python tools/golden.py add <file.plr2> --name <name> --moment "..."
     python tools/golden.py bless <name>... --reason "..."
     python tools/golden.py bless --all --reason "..."
@@ -181,6 +182,17 @@ def merge_base(root: Path, other: str = "origin/main") -> str | None:
     return r.stdout.strip() or None if r.returncode == 0 else None
 
 
+def flag_of(folder: Path, item: int, replay: str) -> dict:
+    """The flag in results.json whose replay is `replay` (docs/specs/playtest.md,
+    Flagging a moment); {} when results.json does not list it."""
+    try:
+        results = json.loads((folder / "results.json").read_text(encoding="utf-8"))
+        flags = results[item - 1].get("flags") or []
+    except (OSError, ValueError, IndexError, AttributeError):
+        return {}
+    return next((f for f in flags if isinstance(f, dict) and f.get("replay") == replay), {})
+
+
 def add(args: argparse.Namespace) -> int:
     if not NAME.match(args.name or ""):
         raise SystemExit("Name it: --name with lower-case letters, digits and dashes (whirl-off-post).")
@@ -198,6 +210,10 @@ def add(args: argparse.Namespace) -> int:
         replay = folder / f"item-{args.item}.plr2"
         src = rt.item_of(folder, args.item)
         print(f"{folder.name}, item {args.item} ({src['result'] or 'not played'}): {src['text']}")
+        if args.flag:
+            replay = folder / f"item-{args.item}-flag-{args.flag}.plr2"
+            src["flag"] = flag_of(folder, args.item, replay.name)
+            print(f"flagged at {src['flag'].get('seconds', '?')} s: {src['flag'].get('note') or '(no note)'}")
     if not replay.is_file():
         raise SystemExit(f"No replay at {replay}.")
     data = replay.read_bytes()
@@ -357,6 +373,7 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--moment", required=True, help="what makes it golden")
     a.add_argument("--expect", action="append", default=[], help="'metric op number', repeatable")
     a.add_argument("--force", action="store_true", help="replace a golden of the same name")
+    a.add_argument("--flag", type=int, default=0, help="the item's flagged moment, from 1, instead of its try")
     b = sub.add_parser("bless", help="pin goldens again, with the reason")
     b.add_argument("names", nargs="*")
     b.add_argument("--all", action="store_true")

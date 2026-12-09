@@ -7,6 +7,9 @@ extends Node
 
 ## The game's verdicts; play.py writes its own results.json beside it.
 const RESULTS_FILE := "verdicts.json"
+## A flag keeps the session from its start, since a replay cannot start
+## mid-session; the moment is its last FLAG_WINDOW seconds.
+const FLAG_WINDOW := 20.0
 
 var card: PlaytestCard
 var out_dir := ""
@@ -27,6 +30,8 @@ var quit: Callable
 var sessions_started := 0
 
 var _panel: FeelCardPanel
+## The session so far, flagged and waiting for its note.
+var _flagged: Replay
 
 
 func _init(p_card: PlaytestCard, p_out_dir: String) -> void:
@@ -42,6 +47,8 @@ func _init(p_card: PlaytestCard, p_out_dir: String) -> void:
 	hub.end_try.connect(end_try)
 	hub.verdict_text.connect(submit)
 	hub.verdict_pad.connect(submit_pad)
+	hub.flag.connect(flag_moment)
+	hub.flag_note.connect(keep_flag)
 	hub.show_hub(card)
 
 
@@ -76,6 +83,54 @@ func end_try() -> void:
 	if session != null:
 		session.process_mode = Node.PROCESS_MODE_DISABLED
 	hub.show_verdict(card.items[current])
+
+
+## M (or the pad's Back) in play: keep the session so far as a replay. M
+## pauses and asks for a note; the pad keeps it without one and plays on.
+func flag_moment(quick: bool) -> void:
+	if session == null or not session.has_method("flag"):
+		return
+	var got: Variant = session.call("flag")
+	if not got is Replay:
+		hub.show_flagged("Nothing to flag yet.")
+		return
+	_flagged = got
+	if quick:
+		keep_flag("")
+		return
+	session.process_mode = Node.PROCESS_MODE_DISABLED
+	hub.show_flag(_flagged.tick_count() / float(SimClock.HZ))
+
+
+## The note for the flagged moment: its replay is saved and play goes on.
+func keep_flag(note: String) -> void:
+	if _flagged == null:
+		return
+	var ticks := _flagged.tick_count()
+	var seconds := ticks / float(SimClock.HZ)
+	var k := card.flag_count(current) + 1
+	var file := (
+		"free-flag-%d.plr2" % k if current == -1 else "item-%d-flag-%d.plr2" % [current + 1, k]
+	)
+	var err := ReplayFiles.save(_flagged, out_dir.path_join(file)) if out_dir != "" else FAILED
+	if err != OK:
+		printerr("playtest: could not save the flagged moment (%s)" % error_string(err))
+		file = ""
+	var flag := {
+		"replay": file,
+		"tick": ticks,
+		"seconds": snappedf(seconds, 0.01),
+		"from": snappedf(maxf(0.0, seconds - FLAG_WINDOW), 0.01),
+		"note": note.strip_edges(),
+	}
+	card.add_flag(current, flag)
+	_flagged = null
+	_write_results()
+	if session != null:
+		session.process_mode = Node.PROCESS_MODE_INHERIT
+	if hub.mode == PlaytestHub.Mode.FLAG:
+		hub.show_playing(hub.flag_from == PlaytestHub.Mode.FREE)
+	hub.show_flagged("Flagged at %s." % PlaytestHub.clock(seconds))
 
 
 ## A typed line from the verdict line.

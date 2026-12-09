@@ -12,6 +12,9 @@ const TIMEOUT_FRAMES := 600
 ## [what to press or type, then] in order; "enter" and "esc" are keys.
 const STEPS: Array[String] = [
 	"enter",  # item 1 starts
+	"m",  # flag this moment: the game pauses and asks what happened
+	"spun",
+	"enter",  # keeps the flag with its note and plays on
 	"esc",  # done with it
 	"esc",  # a second Esc must not stop the line taking keys
 	"f",
@@ -25,6 +28,8 @@ const STEPS: Array[String] = [
 	"p",
 	"enter",  # passes with the note
 	"enter",  # item 3 starts
+	"m",
+	"esc",  # Esc on the flag line keeps the flag too, and plays on
 	"esc",
 	"r",
 	"enter",  # retry: a new session
@@ -36,6 +41,8 @@ const STEPS: Array[String] = [
 ## [result, note] per item, and the sessions started, once the card is done.
 const EXPECTED: Array = [["fail", "xy"], ["pass", "ni"], ["pass", ""], ["skip", "could not start"]]
 const EXPECTED_SESSIONS := 4
+## Flags per item, [count, first note].
+const EXPECTED_FLAGS: Array = [[1, "spun"], [0, ""], [1, ""], [0, ""]]
 
 var runner: PlaytestRunner
 var finished := false
@@ -103,6 +110,17 @@ func _report() -> int:
 		if it.result != want[0] or not note_ok:
 			problems.append(
 				"item %d: %s [%s], expected %s [%s]" % [i + 1, it.result, it.note, want[0], want[1]]
+			)
+	for i in EXPECTED_FLAGS.size():
+		var flags := runner.card.items[i].flags
+		var want_flags: Array = EXPECTED_FLAGS[i]
+		var first_note: String = flags[0]["note"] if not flags.is_empty() else ""
+		if flags.size() != want_flags[0] or first_note != want_flags[1]:
+			problems.append(
+				(
+					"item %d: %d flags [%s], expected %d [%s]"
+					% [i + 1, flags.size(), first_note, want_flags[0], want_flags[1]]
+				)
 			)
 	if runner.sessions_started != EXPECTED_SESSIONS:
 		problems.append(
