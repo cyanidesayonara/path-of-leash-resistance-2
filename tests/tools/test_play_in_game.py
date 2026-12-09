@@ -51,7 +51,9 @@ class ResultsTest(unittest.TestCase):
         free: list[dict] = []
         ok = play.take_results(its, json.dumps({"items": [
             {"result": "pass", "note": "", "replay": ""},
-            {"result": "fail", "note": "x", "replay": "", "flags": [flag, {"note": "no replay named"}, 3]},
+            {"result": "fail", "note": "x", "replay": "", "flags": [
+                flag, {"note": "no replay named"}, 3, dict(flag, **{"from": None}), dict(flag, seconds="25"),
+                dict(flag, note=7), dict(flag, seconds=True)]},
             {"result": "", "note": "", "replay": "", "flags": "nonsense"},
         ], "free_flags": [dict(flag, replay="free-flag-1.plr2")]}), free)
         self.assertTrue(ok)
@@ -75,6 +77,19 @@ class ResultsTest(unittest.TestCase):
             self.assertIn("free-flag-1.plr2", (folder / "results.md").read_text(encoding="utf-8"))
             self.assertEqual(json.loads((folder / "free_flags.json").read_text(encoding="utf-8")), free)
             self.assertEqual(play.finish([play.Item("free play")], "t", "source", folder / "none", None, []), "")
+
+    def test_a_replay_name_cannot_break_the_table(self):
+        it = play.Item("x", result="pass", flags=[{"replay": "a|b.plr2", "seconds": 1, "from": 0, "note": "c|d"}])
+        self.assertIn("| c/d | a/b.plr2 |", play.results_markdown("t", "b", [it], "2026-12-09"))
+
+    def test_flags_alone_are_posted_without_touching_the_label(self):
+        (play.ROOT / "out").mkdir(exist_ok=True)
+        free = [{"replay": "free-flag-1.plr2", "tick": 120, "seconds": 1.0, "from": 0.0, "note": "look"}]
+        with tempfile.TemporaryDirectory(dir=play.ROOT / "out") as tmp, mock.patch("sys.stdout"),                 mock.patch.object(play, "yes", return_value=True), mock.patch.object(play, "gh") as gh:
+            play.finish([play.Item("free play")], "PR 9: x", "source", Path(tmp), 9, free)
+        calls = [c.args for c in gh.call_args_list]
+        self.assertEqual(len(calls), 1, calls)
+        self.assertEqual(calls[0][:3], ("pr", "comment", "9"))
 
     def test_an_old_build_without_flags_still_reads(self):
         its = items()

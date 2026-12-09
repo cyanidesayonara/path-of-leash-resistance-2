@@ -201,7 +201,8 @@ def flag_lines(items: list[Item], free: list[dict]) -> list[str]:
     for where, f in rows:
         at = clock(float(f.get("seconds", 0)))
         note = str(f.get("note", "")).replace("|", "/")
-        lines.append(f"| {where} | {at} (from {clock(float(f.get('from', 0)))}) | {note} | {f.get('replay', '')} |")
+        replay = str(f.get("replay", "")).replace("|", "/")
+        lines.append(f"| {where} | {at} (from {clock(float(f.get('from', 0)))}) | {note} | {replay} |")
     lines += ["", "Each replay plays the try up to the flag; the moment is its last 20 s. They are in "
               "`out/playtest/` on the playtest machine: `python tools/golden.py add <folder> <item> --flag <n>` "
               "keeps one as a golden."]
@@ -435,8 +436,11 @@ def _flags(raw: object) -> list[dict]:
     """The well-formed flags of a verdicts.json list; anything else is dropped."""
     if not isinstance(raw, list):
         return []
+    number = (int, float)
     return [f for f in raw if isinstance(f, dict) and isinstance(f.get("replay"), str)
-            and isinstance(f.get("seconds"), (int, float))]
+            and isinstance(f.get("seconds"), number) and not isinstance(f.get("seconds"), bool)
+            and isinstance(f.get("from", 0), number) and not isinstance(f.get("from", 0), bool)
+            and isinstance(f.get("note", ""), str)]
 
 
 def walk_in_game(items: list[Item], game: list[str], title: str, build: str, folder: Path,
@@ -549,7 +553,12 @@ def finish(items: list[Item], title: str, build: str, folder: Path, pr: int | No
         (folder / "free_flags.json").write_text(json.dumps(free, indent=2), encoding="utf-8")
     print("\n" + text)
     print(f"saved to {folder.relative_to(ROOT)}")
-    if pr is not None and yes(f"Post this on PR {pr} and set its label?"):
+    if pr is not None and not played:
+        # flags alone are no verdict: posting them must not take away a label
+        if yes(f"Post the flagged moments on PR {pr}? Its label stays as it is."):
+            gh("pr", "comment", str(pr), "--body", text)
+            print(f"posted on PR {pr}, label unchanged")
+    elif pr is not None and yes(f"Post this on PR {pr} and set its label?"):
         post(pr, items, text)
     return summary(items)
 

@@ -200,6 +200,8 @@ def add(args: argparse.Namespace) -> int:
         raise SystemExit("Say what makes it golden: --moment \"the human whirls clear of the post\".")
     if (GOLDENS / f"{args.name}.json").exists() and not args.force:
         raise SystemExit(f"tests/goldens/{args.name}.json exists: --force replaces it, --name picks another.")
+    if args.flag is not None and (args.flag < 1 or args.run.endswith(".plr2")):
+        raise SystemExit("--flag <n> picks a run's item's flag, from 1; a .plr2 file is played as it is.")
     if args.run.endswith(".plr2"):
         replay = Path(args.run)
         src: dict = {"file": replay.name}
@@ -210,9 +212,11 @@ def add(args: argparse.Namespace) -> int:
         replay = folder / f"item-{args.item}.plr2"
         src = rt.item_of(folder, args.item)
         print(f"{folder.name}, item {args.item} ({src['result'] or 'not played'}): {src['text']}")
-        if args.flag:
+        if args.flag is not None:
             replay = folder / f"item-{args.item}-flag-{args.flag}.plr2"
             src["flag"] = flag_of(folder, args.item, replay.name)
+            if not src["flag"]:
+                raise SystemExit(f"{folder.name}: results.json lists no flag {args.flag} on item {args.item}.")
             print(f"flagged at {src['flag'].get('seconds', '?')} s: {src['flag'].get('note') or '(no note)'}")
     if not replay.is_file():
         raise SystemExit(f"No replay at {replay}.")
@@ -224,6 +228,8 @@ def add(args: argparse.Namespace) -> int:
     except (ValueError, struct.error) as e:
         raise SystemExit(f"{replay}: {e}") from e
     expects = rt.check_expects(args.expect, head["players"])
+    print(f"{head['ticks']} ticks ({head['ticks'] / HZ:.1f} s), played on every test run: keep goldens short "
+          "(trim cuts one after its moment).")
     doc = {
         "replay": f"{args.name}.plr2",
         "sha256": hashlib.sha256(data).hexdigest(),
@@ -373,7 +379,7 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--moment", required=True, help="what makes it golden")
     a.add_argument("--expect", action="append", default=[], help="'metric op number', repeatable")
     a.add_argument("--force", action="store_true", help="replace a golden of the same name")
-    a.add_argument("--flag", type=int, default=0, help="the item's flagged moment, from 1, instead of its try")
+    a.add_argument("--flag", type=int, help="the item's flagged moment, from 1, instead of its try")
     b = sub.add_parser("bless", help="pin goldens again, with the reason")
     b.add_argument("names", nargs="*")
     b.add_argument("--all", action="store_true")

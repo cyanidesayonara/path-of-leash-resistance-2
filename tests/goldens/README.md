@@ -35,7 +35,11 @@ tools/golden.py` lists them.
 `--flag <n>` takes the item's nth flagged moment instead of its whole try:
 the replay Santtu kept with M while playing, which ends at the flag
 (`docs/specs/playtest.md`, Flagging a moment). The golden's source keeps
-the flag and its note. A moment flagged in free play is
+the flag and its note. It is still the try from its start, since a replay
+cannot start mid-session: a flag five minutes in is a five-minute golden,
+which adds about 25 s to every test run, and its whirl, fling and yank
+counts are the whole try's, not the flagged 20 s. `add` prints the
+length. Prefer moments flagged early in a try. A moment flagged in free play is
 `free-flag-<n>.plr2` in the run's folder: add it as a file.
 
 ## When a change moves one

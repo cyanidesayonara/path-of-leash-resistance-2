@@ -51,11 +51,13 @@ Free play has no verdict: Esc returns to the hub.
 
 Something worth keeping happens, good or bad, in the middle of a try:
 press M. The game pauses and one line asks what happened; Enter keeps the
-flag with whatever was typed (empty is fine) and play goes on. Esc or a
-pad button on that line keeps it too: typed text never goes nowhere. The
-pad's Back flags without the line and without a pause, showing
-"Flagged at 0:42." at the top for two seconds. Flags are kept across
-retries; a session that has not ticked yet has nothing to flag.
+flag with whatever was typed (empty is fine) and play goes on. Esc keeps
+it too, and so does a pad button on its release, so the press never
+reaches play as a plant: typed text never goes nowhere. M held long
+enough to repeat types nothing into the line. The pad's Back flags
+without the line and without a pause, showing "Flagged at 0:42." at the
+top for two seconds. Flags are kept across retries; a session that has
+not ticked yet has nothing to flag.
 
 A flag saves the session so far as a replay beside the item's own:
 `item-<n>-flag-<k>.plr2`, or `free-flag-<k>.plr2` in free play. A replay
@@ -64,8 +66,10 @@ the seed and layout alone and nothing else can be saved, so the moment is
 the last 20 s of the replay (`from` in the flag) rather than a replay of
 20 s. Three bytes a player a tick: a ten-minute try is 216 KB a player.
 
-The flag is in `verdicts.json` at once, with the item (`free_flags` for
-free play):
+The flag and its replay are written the moment M is pressed, before the
+note, so a crash with the line open keeps them; the note is filled in
+when the line closes. In `verdicts.json` it is with its item
+(`free_flags` for free play):
 
     {"replay": "item-2-flag-1.plr2", "tick": 5040, "seconds": 42.0,
      "from": 22.0, "note": "the human spun twice"}
@@ -73,6 +77,8 @@ free play):
 `play.py` lists every flag under the results ("Flagged moments", with the
 item, the time, the note and the file) in `results.md`, `results.json` and
 the post, and saves a run with only flags (free play with `--here`).
+Flags alone are no verdict: their post leaves the pull request's labels
+as they are.
 `python tools/golden.py add <run> <item> --flag <k>` keeps one as a golden
 (`tests/goldens/README.md`). Outside a playtest there is no flag: plain
 play has no results folder to put one in.
@@ -123,19 +129,24 @@ item, in order.
   fail; a note alone waits for pass or fail; a session that cannot start
   skips its item. A flag pauses, asks, saves the session so far and lists
   it at once; the pad flags without a note; flags outlast a retry; free
-  play flags apart from the items; nothing to flag before the first tick.
+  play flags apart from the items; nothing to flag before the first tick;
+  the flag is in verdicts.json before its note; the "Flagged at" line is
+  gone once the hub is back.
 - `tests/unit/test_replay.gd`: a replay cut at a tick plays to the same
   state as the whole one at that tick.
 - `tools/playtest_keys.gd` (in `run_tests.sh`): a card played by real key
   events, headless, including a second Esc on the verdict line, an item
-  whose layout is missing, a flag with a typed note and one left with Esc.
+  whose layout is missing, a flag with a typed note and one left with Esc,
+  M held long enough to repeat (no m typed), and a pad A on the flag line
+  that keeps the flag on release and never reaches play as a plant.
 - `tests/tools/test_play_in_game.py`: `play.py` writes the card and folds
   the verdicts back into its items; unplayed items go to the terminal only
   on a yes, and a game with no verdicts never falls back by itself; an old
   build falls back to the terminal; the probe cannot overwrite the last
-  replay; flags fold into their items and free play, malformed ones are
-  dropped, an old build's verdicts still read, and a run with only flags
-  is saved. `tests/tools/test_golden.py`: a flagged moment becomes a
+  replay; flags fold into their items and free play, flags with a missing
+  or mistyped field are dropped, an old build's verdicts still read, a
+  run with only flags is saved and its post leaves the labels alone, and
+  a `|` in a name cannot break the table. `tests/tools/test_golden.py`: a flagged moment becomes a
   golden. `tests/tools/test_play.py`: a note alone asks pass or fail, and
   Enter is not an answer.
 

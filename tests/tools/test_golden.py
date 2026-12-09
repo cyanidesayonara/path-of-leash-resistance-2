@@ -100,8 +100,16 @@ class AddTest(GoldenTest):
         self.assertEqual(doc["recorded"]["ticks"], 4, "the flag's replay, not the try's")
         self.assertEqual(doc["source"]["flag"], flag)
         self.assertEqual(doc["source"]["pr"], "21")
-        with self.assertRaises(SystemExit):  # no such flag
-            golden.main(["add", str(folder), "2", "--flag", "2", "--name", "spin2", "--moment", "x"])
+        for bad in (["2", "--flag", "2"], ["2", "--flag", "0"]):  # no such flag; flags count from 1
+            with self.assertRaises(SystemExit):
+                golden.main(["add", str(folder), *bad, "--name", "spin2", "--moment", "x"])
+        (folder / "item-1-flag-1.plr2").write_bytes(replay_bytes(players=1, ticks=4))
+        with self.assertRaises(SystemExit):  # the file is there, but results.json lists no such flag
+            golden.main(["add", str(folder), "1", "--flag", "1", "--name", "spin3", "--moment", "x"])
+        with self.assertRaises(SystemExit):  # a file is played as it is
+            golden.main(["add", str(folder / "item-2-flag-1.plr2"), "--flag", "1", "--name", "spin4",
+                         "--moment", "x"])
+        self.assertFalse(any((self.root / "goldens" / f"spin{n}.json").exists() for n in (2, 3, 4)))
 
     def test_expect_replaces_the_counts(self) -> None:
         self.add("--expect", "dog_held <= 4")

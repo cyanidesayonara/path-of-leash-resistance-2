@@ -235,7 +235,9 @@ func _flagging_runner() -> PlaytestRunner:
 		var s := RecordingSession.new()
 		s.ticks = 3000
 		return s
-	for f: String in ["item-1-flag-1.plr2", "item-1-flag-2.plr2", "free-flag-1.plr2"]:
+	for f: String in [
+		"item-1-flag-1.plr2", "item-1-flag-2.plr2", "free-flag-1.plr2", "free-flag-2.plr2"
+	]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(OUT.path_join(f)))
 	return runner
 
@@ -246,6 +248,11 @@ func test_a_flag_pauses_asks_and_keeps_the_moment() -> void:
 	runner.flag_moment(false)
 	check_eq(runner.hub.mode, PlaytestHub.Mode.FLAG, "the flag line opens")
 	check_eq(runner.session.process_mode, Node.PROCESS_MODE_DISABLED, "over the paused game")
+	var early: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OUT + "/verdicts.json"))
+	var early_items: Array = early["items"]
+	var early_first: Dictionary = early_items[0]
+	var early_flags: Array = early_first["flags"]
+	check_eq(early_flags.size(), 1, "saved before the note, so a crash on the line keeps it")
 	runner.keep_flag("  the human spun twice ")
 	check_eq(runner.hub.mode, PlaytestHub.Mode.PLAYING, "then play goes on")
 	check_eq(runner.session.process_mode, Node.PROCESS_MODE_INHERIT, "unpaused")
@@ -288,12 +295,19 @@ func test_free_play_flags_and_nothing_to_flag_yet() -> void:
 	runner.keep_flag("")
 	check_eq(runner.hub.mode, PlaytestHub.Mode.FREE, "and goes back to free play")
 	check_eq(runner.card.free_flags.size(), 1, "kept apart from the items")
+	runner.flag_moment(true)
+	check(runner.hub.flagged_showing(), "the pad's flag says so in play")
+	runner.end_try()
+	check(not runner.hub.flagged_showing(), "and the line is gone once the hub is back")
+	runner.start_free_play()
 	check_eq(runner.card.free_flags[0]["replay"], "free-flag-1.plr2", "as free-flag-1")
+	check_eq(runner.card.free_flags[1]["replay"], "free-flag-2.plr2", "the next as free-flag-2")
 	var s: RecordingSession = runner.session
 	s.ticks = 0
 	runner.flag_moment(false)
 	check_eq(runner.hub.mode, PlaytestHub.Mode.FREE, "a session with no ticks has nothing to flag")
-	check_eq(runner.card.free_flags.size(), 1, "and keeps nothing")
+	check_eq(runner.card.free_flags.size(), 2, "and keeps nothing")
 	runner.keep_flag("stray")
-	check_eq(runner.card.free_flags.size(), 1, "a note with no flag waiting keeps nothing")
+	check_eq(runner.card.free_flags.size(), 2, "a note with no flag waiting keeps nothing")
+	check_eq(runner.card.free_flags[1]["note"], "", "nor changes the last one")
 	runner.free()
