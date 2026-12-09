@@ -12,7 +12,15 @@ var district := ""
 var center := Vector3.ZERO
 ## Half extents along the local axes; local x is turned by yaw about +y.
 var half := Vector3.ZERO
-var yaw := 0.0
+## Setting it works out cos_yaw and sin_yaw, which bodies read many times a
+## step in place of calling SimMath for each test against the box.
+var yaw := 0.0:
+	set(value):
+		yaw = value
+		cos_yaw = SimMath.cos(value)
+		sin_yaw = SimMath.sin(value)
+var cos_yaw := 1.0
+var sin_yaw := 0.0
 
 
 func radius() -> float:
@@ -61,4 +69,4 @@ static func along(
 	var mid := (a + b) * 0.5
 	var c := Vector3(mid.x, base_y + half_yz.x, mid.y)
 	var h := Vector3(d.length() * 0.5, half_yz.x, half_yz.y)
-	return make(p_id, p_kind, p_district, c, h, atan2(-d.y, d.x))
+	return make(p_id, p_kind, p_district, c, h, SimMath.atan2(-d.y, d.x))

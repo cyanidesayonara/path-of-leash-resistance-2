@@ -1,7 +1,7 @@
 extends TestCase
 ## Every golden replay in tests/goldens/ (README.md there) still plays out
-## the way it was last blessed: on the pin's platform the same hashes and
-## leash numbers, everywhere its expectations and the soak's invariants.
+## the way it was last blessed: the same hashes and leash numbers on every
+## platform, its expectations met and the soak's invariants held.
 ## The other tests plant goldens of their own in user://.
 
 const SCRATCH := "user://golden_test"
@@ -29,7 +29,6 @@ func test_a_planted_golden_holds_as_blessed() -> void:
 	var g := Golden.open("good", SCRATCH)
 	g.run()
 	check_eq(g.failures(), [] as Array[String], "the planted golden holds")
-	check(g.pinned_here(), "pinned on this platform")
 	check_eq(g.moved_at(), -1, "nothing moved")
 	check_eq(g.case.hashes.keys(), ["600", "720"], "a hash per checkpoint and the last tick")
 
@@ -89,22 +88,18 @@ func test_a_badly_blessed_golden_fails() -> void:
 		check(_says(said, want), "%s: says '%s' in %s" % [label, want, said])
 
 
-## Pinned on another platform: the hashes are not held here (backlog T8),
-## the expectations still are.
-func test_a_pin_from_elsewhere_holds_only_its_expectations() -> void:
+## Blessed on another platform: the sim is the same everywhere
+## (docs/specs/determinism.md), so its pin holds here too.
+func test_a_pin_blessed_elsewhere_holds_here_too() -> void:
 	var doc := _blessed()
 	_elsewhere(doc)
+	_write("elsewhere", doc)
+	check_eq(_failures("elsewhere"), [] as Array[String], "held as blessed")
 	var pin: Dictionary = doc["pin"]
 	var hashes: Dictionary = pin["hashes"]
 	hashes["600"] = "0".repeat(64)
-	_write("elsewhere", doc)
-	var g := Golden.open("elsewhere", SCRATCH)
-	g.run()
-	check(not g.pinned_here(), "not pinned here")
-	check_eq(g.failures(), [] as Array[String], "its hashes are not held here")
-	doc["expect"] = ["whirls == 1"]
-	_write("elsewhere_unmet", doc)
-	check(_says(_failures("elsewhere_unmet"), "whirls is"), "its expectations are")
+	_write("elsewhere_moved", doc)
+	check(_says(_failures("elsewhere_moved"), "moved by tick 600"), "and fails when it moves")
 
 
 func _failures(golden_name: String) -> Array[String]:

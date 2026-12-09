@@ -2,17 +2,16 @@ class_name Golden
 extends RefCounted
 ## A golden replay (backlog T7, tests/goldens/README.md): a great moment
 ## kept so that tuning and refactors cannot quietly kill it. It is a replay
-## case (ReplayCase: the replay, its sha256, expectations held on every
-## platform) plus a pin: the state hash at every Replay.CHECKPOINT_TICKS and
+## case (ReplayCase: the replay, its sha256, expectations that must hold to
+## bless it again) plus a pin: the state hash at every Replay.CHECKPOINT_TICKS and
 ## at the last tick, and every pair's leash numbers, as the sim played it
 ## when the golden was last blessed. A change that moves the pin fails until
 ## tools/golden.py blesses the golden again with a reason, which is kept in
 ## its blessings.
 ##
-## The sim's floats differ by the last bit between the Windows and Linux
-## builds of Godot from tick 3 of a free-play replay (backlog T8), so the pin
-## holds on the platform it was blessed on; elsewhere only the expectations
-## and the soak's invariants do.
+## The sim plays a replay to the same bits on Windows and Linux
+## (docs/specs/determinism.md), so the pin holds on both; its platform only
+## records where it was blessed.
 
 const DIR := "res://tests/goldens"
 
@@ -21,7 +20,7 @@ var name := ""
 var case := ReplayCase.new()
 ## What makes the moment worth keeping, in the words of whoever kept it.
 var moment := ""
-## OS.get_name() where the pin was blessed.
+## OS.get_name() where the pin was blessed: a record, held everywhere.
 var platform := ""
 ## The pinned state hashes, keyed by tick as text.
 var pin_hashes: Dictionary[String, String] = {}
@@ -57,11 +56,6 @@ static func open(golden_name: String, dir := DIR) -> Golden:
 	return g
 
 
-## True when the pin was blessed on this platform, so it holds here.
-func pinned_here() -> bool:
-	return platform == OS.get_name()
-
-
 ## Plays the replay even when the golden file has problems, so that
 ## tools/golden.py can bless a damaged pin again from today's run.
 func run() -> void:
@@ -69,12 +63,12 @@ func run() -> void:
 
 
 ## Every way the golden fails today: a bad file, the case's failures and,
-## on the pin's platform, the first tick it moved and every number it moved.
+## the first checkpoint the pin moved by and every number it moved.
 func failures() -> Array[String]:
 	var out: Array[String] = []
 	out.append_array(problems)
 	out.append_array(case.failures())
-	if not out.is_empty() or not pinned_here():
+	if not out.is_empty():
 		return out
 	var moved := moved_at()
 	if moved >= 0:

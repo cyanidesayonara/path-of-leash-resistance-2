@@ -6,14 +6,18 @@ tests/goldens/README.md, docs/PROCESS.md Golden moments).
     python tools/golden.py add <file.plr2> --name <name> --moment "..."
     python tools/golden.py bless <name>... --reason "..."
     python tools/golden.py bless --all --reason "..."
+    python tools/golden.py trim <name> --seconds <s> --reason "..."
 
 `add` keeps a playtest item's replay (or any .plr2) in tests/goldens/ with
 its pin: the state hash every 600 ticks and at the last tick, and every
-pair's leash numbers, as today's sim plays it. Its expectations, held on
-every platform, default to each pair's whirls, flings and yanks; --expect
-replaces them. tests/scenario/test_goldens.gd fails when a change moves the
+pair's leash numbers, as today's sim plays it, the same on Windows and Linux
+(docs/specs/determinism.md). Its expectations, which must hold to bless it
+again, default to each pair's whirls, flings and yanks; --expect replaces
+them. tests/scenario/test_goldens.gd fails when a change moves the
 pin, until `bless` pins it again with the reason, kept in the golden's
-blessings. `bless` without --reason only shows what moved.
+blessings. `bless` without --reason only shows what moved. `trim` cuts
+a golden's replay after its moment and pins it again: a short golden holds
+its moment, where a long one's tail drifts into another (README.md).
 """
 
 from __future__ import annotations
@@ -22,7 +26,6 @@ import argparse
 import datetime
 import hashlib
 import json
-import platform
 import re
 import shutil
 import struct
@@ -38,9 +41,6 @@ GOLDENS = ROOT / "tests" / "goldens"
 SCRATCH = ROOT / "out" / "golden"
 COUNTS = ("whirls", "flings", "yanks")
 HZ = 120  # sim/sim_clock.gd, HZ
-# Where goldens are blessed until backlog T8 makes Windows and Linux play a
-# replay alike: the platform every change is tested on before its commit.
-PIN_PLATFORM = "Windows"
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 
@@ -62,9 +62,9 @@ def write_json(path: Path, doc: dict) -> None:
 
 
 def default_expects(pairs: list[dict]) -> list[str]:
-    """Each pair's whirls, flings and yanks as they are today: what a moment
-    is made of, and the same on Windows and Linux in every replay measured
-    (the leash numbers in seconds and meters are not)."""
+    """Each pair's whirls, flings and yanks as they are today: the events a
+    moment is made of, which outlast a small change in the sim that moves its
+    pin (the leash numbers in seconds and meters do not)."""
     return [f"{k}/{i} == {p[k]}" for i, p in enumerate(pairs) for k in COUNTS if k in p]
 
 
@@ -101,9 +101,6 @@ def changes(doc: dict, line: dict) -> list[str]:
     """What moved since the pin, in words: the first checkpoint whose hash
     differs, then every number. Empty when nothing did."""
     old = doc.get("pin") or {}
-    if old.get("platform") != line["platform"]:
-        return [f"pinned on {old.get('platform') or 'nothing'}, played on {line['platform']}: "
-                "blessing here pins it here"]
     out = []
     was = old.get("hashes") or {}
     ticks = sorted(set(was) | set(line["hashes"]), key=int)
@@ -124,7 +121,7 @@ def changes(doc: dict, line: dict) -> list[str]:
 def audit(new: dict, old: dict | None = None) -> list[str]:
     """What is wrong with a golden file as committed, against `old`, the same
     golden at the merge base (None when it is new): every blessing has a
-    reason, the newest is of this pin, the pin is on PIN_PLATFORM, and a
+    reason, the newest is of this pin, and a
     changed pin, expectation or replay comes with a new blessing appended to
     the old ones. tools/check.py runs this, also on CI."""
     out = []
@@ -134,8 +131,6 @@ def audit(new: dict, old: dict | None = None) -> list[str]:
         return ["never blessed"]
     if any(not str(b.get("reason", "")).strip() for b in blessings):
         out.append("a blessing without a reason")
-    if pinned.get("platform") != PIN_PLATFORM:
-        out.append(f"pinned on {pinned.get('platform')}, not {PIN_PLATFORM} (backlog T8)")
     last = blessings[-1]
     if last.get("final") != final_hash(pinned.get("hashes") or {}) or last.get("platform") != pinned.get("platform"):
         out.append("the pin is not the one last blessed")
@@ -213,9 +208,6 @@ def add(args: argparse.Namespace) -> int:
     except (ValueError, struct.error) as e:
         raise SystemExit(f"{replay}: {e}") from e
     expects = rt.check_expects(args.expect, head["players"])
-    here = platform.system()
-    if here != PIN_PLATFORM:
-        raise SystemExit(f"Goldens are pinned on {PIN_PLATFORM} until backlog T8; this is {here}.")
     doc = {
         "replay": f"{args.name}.plr2",
         "sha256": hashlib.sha256(data).hexdigest(),
@@ -230,8 +222,9 @@ def add(args: argparse.Namespace) -> int:
     doc["expect"] = expects or default_expects(line["pairs"])
     if not expects and not any(p.get(k) for p in line["pairs"] for k in COUNTS):
         print(rt.report(line))
-        raise SystemExit(f"No whirl, fling or yank in it, so the default expectations say nothing about the "
-                         f"moment off {PIN_PLATFORM}: hold what it is about with --expect, from the numbers above.")
+        raise SystemExit("No whirl, fling or yank in it, so the default expectations say nothing about the "
+                         "moment once a change moves its pin: hold what it is about with --expect, from the "
+                         "numbers above.")
     doc["pin"] = pin(line)
     doc["blessings"] = [blessing(line, f"added: {doc['moment']}", commit())]
     line = play(args.name, data, doc)
@@ -242,7 +235,7 @@ def add(args: argparse.Namespace) -> int:
     write_json(GOLDENS / f"{args.name}.json", doc)
     print(f"Wrote tests/goldens/{args.name}.json and its replay, pinned on {line['platform']}.")
     print(rt.report(line))
-    print("Expectations on every platform: " + ", ".join(doc["expect"]))
+    print("Expectations, which outlast a blessing: " + ", ".join(doc["expect"]))
     return 0
 
 
@@ -251,9 +244,6 @@ def bless(args: argparse.Namespace) -> int:
     if not names:
         raise SystemExit("Which goldens? python tools/golden.py bless <name>... (or --all) --reason \"...\"")
     reason = (args.reason or "").strip()
-    here = platform.system()
-    if here != PIN_PLATFORM:
-        raise SystemExit(f"Goldens are pinned on {PIN_PLATFORM} until backlog T8; this is {here}.")
     refused = moved = 0
     for name in names:
         path = GOLDENS / f"{name}.json"
@@ -291,6 +281,63 @@ def bless(args: argparse.Namespace) -> int:
     return 2 if moved and not reason else 0
 
 
+def cut(data: bytes, ticks: int) -> bytes:
+    """The replay's first `ticks` ticks, with the checkpoints inside them
+    (sim/replay.gd, to_bytes)."""
+    head = rt.header(data)
+    if not 0 < ticks < head["ticks"]:
+        raise SystemExit(f"Cut it inside its {head['ticks']} ticks ({head['ticks'] / HZ:.1f} s).")
+    at = 6 + 9
+    for _ in range(2):
+        (n,) = struct.unpack_from("<I", data, at)
+        at += 4 + n
+    start = at
+    (checks,) = struct.unpack_from("<I", data, at)
+    at += 4
+    kept = []
+    for _ in range(checks):
+        (t,) = struct.unpack_from("<I", data, at)
+        (n,) = struct.unpack_from("<I", data, at + 4)
+        if t <= ticks:
+            kept.append(data[at:at + 8 + n])
+        at += 8 + n
+    size = ticks * head["players"] * 3  # InputFrame.BYTES
+    frames = data[at + 4:at + 4 + size]
+    return data[:start] + struct.pack("<I", len(kept)) + b"".join(kept) + struct.pack("<I", size) + frames
+
+
+def trim(args: argparse.Namespace) -> int:
+    reason = (args.reason or "").strip()
+    if not reason:
+        raise SystemExit("Say why: --reason \"keep it to the moment\".")
+    path = GOLDENS / f"{args.name}.json"
+    if not path.is_file():
+        raise SystemExit(f"No golden {args.name} in tests/goldens/.")
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    replay = GOLDENS / str(doc.get("replay", f"{args.name}.plr2"))
+    data = cut(replay.read_bytes(), round(args.seconds * HZ))
+    doc["sha256"] = hashlib.sha256(data).hexdigest()
+    doc["recorded"] = rt.header(data)
+    if args.expect:
+        doc["expect"] = rt.check_expects(args.expect, doc["recorded"]["players"])
+    else:
+        line = play(args.name, data, {**doc, "expect": ["seconds >= 0"]})
+        if not line["pairs"]:
+            raise SystemExit("It did not play:\n" + "\n".join(line["case_failures"]))
+        doc["expect"] = default_expects(line["pairs"])
+    line = play(args.name, data, doc)
+    if line["case_failures"]:
+        raise SystemExit("Not trimmed, the moment fails:\n  " + "\n  ".join(line["case_failures"]))
+    doc["pin"] = pin(line)
+    doc.setdefault("blessings", []).append(blessing(line, reason, commit()))
+    replay.write_bytes(data)
+    write_json(path, doc)
+    print(f"Trimmed {args.name} to {doc['recorded']['ticks']} ticks: {reason}")
+    print(rt.report(line))
+    print("Expectations: " + ", ".join(doc["expect"]))
+    return 0
+
+
 def listing() -> int:
     for path in sorted(GOLDENS.glob("*.json")):
         doc = json.loads(path.read_text(encoding="utf-8"))
@@ -315,11 +362,18 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--all", action="store_true")
     b.add_argument("--reason", default="", help="why the change should move them")
     b.add_argument("--expect", action="append", default=[], help="replace the expectations")
+    t = sub.add_parser("trim", help="cut a golden's replay after its moment, pinned again")
+    t.add_argument("name")
+    t.add_argument("--seconds", type=float, required=True, help="where to cut")
+    t.add_argument("--reason", default="", help="why")
+    t.add_argument("--expect", action="append", default=[], help="replace the expectations")
     args = ap.parse_args(argv)
     if args.cmd == "add":
         return add(args)
     if args.cmd == "bless":
         return bless(args)
+    if args.cmd == "trim":
+        return trim(args)
     return listing()
 
 

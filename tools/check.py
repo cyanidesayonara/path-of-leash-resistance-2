@@ -134,6 +134,35 @@ def check_layers(root: Path) -> list[str]:
     return problems
 
 
+# The C library's transcendental functions round differently on Windows and
+# Linux, so a replay drifts apart (docs/specs/determinism.md): the sim calls
+# SimMath for them instead. Built-ins by name, engine methods after a dot.
+SIM_LIBM = re.compile(
+    r"(?<![\w.])(sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|exp|log|pow|ease|lerp_angle|"
+    r"angle_difference|rotate_toward|randfn|db_to_linear|linear_to_db)\s*\("
+    r"|(?<!SimMath)\.(angle|angle_to|angle_to_point|rotated|from_angle|slerp|slerpni|"
+    r"signed_angle_to|cubic_interpolate_angle|get_euler|from_euler)\s*\("
+    r"|\b(Basis|Quaternion|Transform2D|Transform3D)\b"
+    r"|\*\*"
+)
+
+
+def check_determinism(root: Path) -> list[str]:
+    """sim/ calls SimMath, never the C library's trigonometry, exp, log or
+    pow, directly or through an engine method that does."""
+    problems = []
+    for p in files(root, {".gd"}):
+        r = rel(root, p)
+        if not r.startswith("sim/") or r == "sim/sim_math.gd":
+            continue
+        for i, line in code_lines(p):
+            m = SIM_LIBM.search(line)
+            if m:
+                problems.append(f"{r}:{i}: {m.group(0).rstrip('(')} differs by platform; use SimMath "
+                                "(docs/specs/determinism.md)")
+    return problems
+
+
 def check_coords(root: Path) -> list[str]:
     """Positions live in data: no Vector3 literals in sim/ or world/ code
     outside const declarations. Mark a deliberate one with `# coord-ok`."""
@@ -313,6 +342,7 @@ CHECKS = {
     "process": check_process,
     "workflows": check_workflows,
     "goldens": check_goldens,
+    "determinism": check_determinism,
 }
 
 

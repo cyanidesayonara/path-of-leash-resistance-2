@@ -1,6 +1,6 @@
 {
   "replay": "whirl-off-post.plr2",
-  "sha256": "80a7a28205dfe35cedc3dfd6019a93c2dbd8bdfb32b3a15428293836a22c2dd8",
+  "sha256": "a1034fac0efba03302bc89496c571a5830e96c806596124689e792b8c01f2dff",
   "moment": "A lap and a half round a lamppost each way, then a straight run away: the human whirls off the post and comes clear, leash in hand.",
   "source": {
     "pr": "15",
@@ -15,53 +15,47 @@
     "players": 1,
     "layout": "test_street",
     "version": "0.0.1",
-    "ticks": 6297
+    "ticks": 2820
   },
   "expect": [
-    "whirls/0 == 5",
-    "flings/0 == 5",
-    "yanks/0 == 1"
+    "whirls/0 == 3",
+    "flings/0 == 3",
+    "yanks/0 == 0"
   ],
   "pin": {
     "platform": "Windows",
     "hashes": {
-      "600": "522853bacf9fc2be37075ee5f92c962cfd3fe56c5d633bb931e6d7e77f648eb6",
-      "1200": "840becbb403b7621813d4a7df75e183cbafbcdcde5bb19a7fca1758098aebd0b",
-      "1800": "4c6f973ddac6926c411cb168fd2317f209d97b19b34f58575319ed00223063e2",
-      "2400": "d46ca6fbbce676d59d96fa4c77bcddd7fc4d36ab84e96f6cc894125fb767ee07",
-      "3000": "84c011dc090fb53a6f172ba1ef4af2d873b89e9172e5c07c61465b0cbd7654af",
-      "3600": "5fd3854b8b40c856fb31ea1cc2cb487c4918cd021babb1d85b52b83a9dadb251",
-      "4200": "d3d7b953eb5f214d2bc76e4e18e36db41ca1099d698fea8330c147ed4285c58b",
-      "4800": "432854457b8726ce02028b01b99fb82b7bb0faca582181d84d429aa26bcdb1d3",
-      "5400": "6a20b5b506d3eb347ad44c1947573261d4e4e99eb9c4172f48b12c8254bb4596",
-      "6000": "3e263f5a8432cd461831d9ee344a223cfa7ee5452e9726266710a14a419ee0d9",
-      "6297": "79dc36ded4c0ae03532cf2df062c9c7defac2dc07bde90f430d86e0da1ce3185"
+      "600": "feee1f2e129756229fd1e169441fa6cd18a4093eb2ff762f1617f1e6ff1ef25d",
+      "1200": "cc4ecdd90388eb279263202061eae578adfa4356a827da6df4eae4c47223af14",
+      "1800": "a830918eceeec0b346edc0f7256e535196a6c7f001f890e14f6375cdc30c9dac",
+      "2400": "c887e7a0d2f5daff67042523dc3a6b5779083e35fba36f16957454c80d916ce0",
+      "2820": "ea8aee7320237c1c8131345bc9a614b70497997edba94bc5b48c43eafcb2a8f0"
     },
     "numbers": [
       {
-        "coil_max": 1.67,
-        "contact_share": 0.32,
-        "dog_dragged": 86.42,
-        "dog_held": 70.69,
-        "dog_pulled_back": 0.34,
-        "dog_yanked": 1.51,
+        "coil_max": 1.68,
+        "contact_share": 0.41,
+        "dog_dragged": 13.59,
+        "dog_held": 9.03,
+        "dog_pulled_back": 0.05,
+        "dog_yanked": 0.0,
         "fling_speed_max": 7.0,
-        "flings": 5,
-        "hard_share": 0.46,
-        "human_dragged": 69.38,
+        "flings": 3,
+        "hard_share": 0.19,
+        "human_dragged": 31.86,
         "other_wrap_max": 0.0,
         "other_wrap_time": 0.0,
-        "own_wrap_max": 0.23,
+        "own_wrap_max": 0.18,
         "own_wrap_time": 0.0,
-        "reach_lost_max": 3.48,
-        "reach_lost_time": 8.68,
-        "seconds": 52.48,
+        "reach_lost_max": 3.49,
+        "reach_lost_time": 4.59,
+        "seconds": 23.5,
         "stretch_max": 1.22,
         "tension_max": 23.5,
-        "tension_mean": 11.18,
+        "tension_mean": 5.09,
         "untangle_worst": 0.0,
-        "whirls": 5,
-        "yanks": 1
+        "whirls": 3,
+        "yanks": 0
       }
     ]
   },
@@ -72,6 +66,20 @@
       "platform": "Windows",
       "reason": "added: A lap and a half round a lamppost each way, then a straight run away: the human whirls off the post and comes clear, leash in hand.",
       "final": "79dc36ded4c0ae03532cf2df062c9c7defac2dc07bde90f430d86e0da1ce3185"
+    },
+    {
+      "date": "2026-12-09",
+      "commit": "6a6977a+",
+      "platform": "Windows",
+      "reason": "The sim's sin, cos, atan2 and exp now come from SimMath, the same bits on Windows and Linux, and its angles are worked in double precision, not single: every pin moves in the last bits from tick 2 (backlog T8, docs/specs/determinism.md). This replay is 52 s of free play: its first three whirls start within three ticks of where they did, but by 21.5 s the human is 0.3 m from where the recorded laps expect, so the fourth and fifth laps no longer whirl (whirls and flings 5 -> 3)",
+      "final": "57d218291b18dfd181c1a2b0d218d2a9da001991e927915fb3ff9447b46ec12d"
+    },
+    {
+      "date": "2026-12-09",
+      "commit": "e8b148a+",
+      "platform": "Windows",
+      "reason": "Cut at 23.5 s, after the third whirl comes clear: the rest of the 52 s was free play, whose leash numbers are chaotic at single precision (a turn of the hand one float32 ulp larger swings them visibly), so any change to the sim drifts it into other moments; T8 turned its five whirls into three. What is left whirls three times and flings three, the same on main and since T8.",
+      "final": "ea8aee7320237c1c8131345bc9a614b70497997edba94bc5b48c43eafcb2a8f0"
     }
   ]
 }

@@ -109,6 +109,9 @@ Found while building M1; each one fails the parse:
 - A script error inside `_init` of a `SceneTree` script means `quit()` never
   runs and headless Godot hangs: use `_initialize()`, and always wrap
   headless runs in `timeout`.
+- A float literal is read to within an ulp, not exactly (`1.57079632673412561417`
+  comes out one bit off). Where the bits matter (`sim/sim_math.gd`), write
+  the constant as an integer over a power of two: `1686629713 / float(1 << 30)`.
 - A new `class_name` is unknown to a headless run until the class cache is
   rebuilt: `godot --headless --path . --import`.
 - A copy of a `class_name` script anywhere under the project, `out/`

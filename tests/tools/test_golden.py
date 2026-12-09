@@ -49,7 +49,6 @@ class GoldenTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.today = Today()
-        self.here = "Windows"
         for patch in [
             mock.patch.object(golden, "GOLDENS", self.root / "goldens"),
             mock.patch.object(golden, "SCRATCH", self.root / "scratch"),
@@ -57,7 +56,6 @@ class GoldenTest(unittest.TestCase):
             mock.patch.object(rt, "run_cases",
                               lambda folder, case="", golden=False: self.today.run_cases(folder, case, golden)),
             mock.patch("sys.stdout", new_callable=io.StringIO),
-            mock.patch.object(golden.platform, "system", lambda: self.here),
         ]:
             patch.start()
             self.addCleanup(patch.stop)
@@ -160,18 +158,62 @@ class BlessTest(GoldenTest):
         self.assertEqual(doc["blessings"][-1]["reason"], "hold the plant too")
         self.assertEqual(golden.audit(doc, self.before), [])
 
-    def test_goldens_are_blessed_and_added_on_windows_only(self) -> None:
-        self.here = "Linux"
+    def test_a_blessing_records_where_it_was_made(self) -> None:
+        self.today.platform = "Linux"
         self.today.hashes["1200"] = "c" * 64
-        with self.assertRaises(SystemExit):
-            golden.main(["bless", "--all", "--reason", "tuning"])
-        with self.assertRaises(SystemExit):
-            self.add("--force")
-        self.assertEqual(self.doc(), self.before)
+        self.assertEqual(golden.main(["bless", "--all", "--reason", "tuning"]), 0)
+        doc = self.doc()
+        self.assertEqual((doc["pin"]["platform"], doc["blessings"][-1]["platform"]), ("Linux", "Linux"))
+        self.assertEqual(golden.audit(doc, self.before), [])
 
     def test_an_unknown_golden_is_refused(self) -> None:
         with self.assertRaises(SystemExit):
             golden.main(["bless", "nope", "--reason", "x"])
+
+
+class TrimTest(GoldenTest):
+    def setUp(self) -> None:
+        self.ticks = 1300
+        super().setUp()
+        self.replay.write_bytes(replay_bytes(players=1, ticks=self.ticks))
+        self.add()
+        self.before = self.doc()
+
+    def test_cut_keeps_the_start_and_the_checkpoints_inside_it(self) -> None:
+        data = replay_bytes(players=2, ticks=self.ticks)
+        short = golden.cut(data, 700)
+        self.assertEqual(rt.header(short)["ticks"], 700)
+        self.assertEqual(rt.header(short)["players"], 2)
+        # 700 keeps the checkpoint at 600 (tick, length, 64 hex); 500 drops it.
+        self.assertEqual(len(golden.cut(data, 500)), len(short) - 200 * 2 * 3 - (4 + 4 + 64))
+
+    def test_a_cut_outside_the_replay_is_refused(self) -> None:
+        for ticks in (0, self.ticks, self.ticks + 1):
+            with self.assertRaises(SystemExit):
+                golden.cut(replay_bytes(players=1, ticks=self.ticks), ticks)
+
+    def test_trim_needs_a_reason(self) -> None:
+        with self.assertRaises(SystemExit):
+            golden.main(["trim", "whirl-off-post", "--seconds", "5"])
+        self.assertEqual(self.doc(), self.before)
+
+    def test_trim_cuts_pins_and_keeps_the_reason(self) -> None:
+        self.today.hashes = {"600": "a" * 64}
+        self.today.pairs[0]["whirls"] = 1
+        self.assertEqual(golden.main(["trim", "whirl-off-post", "--seconds", "5", "--reason", "the moment"]), 0)
+        doc = self.doc()
+        data = (self.root / "goldens" / "whirl-off-post.plr2").read_bytes()
+        self.assertEqual(rt.header(data)["ticks"], 600)
+        self.assertEqual(doc["recorded"]["ticks"], 600)
+        self.assertIn("whirls/0 == 1", doc["expect"])
+        self.assertEqual(doc["blessings"][-1]["reason"], "the moment")
+        self.assertEqual(golden.audit(doc, self.before), [])
+
+    def test_a_trim_that_loses_the_moment_writes_nothing(self) -> None:
+        self.today.case_failures = ["pair 0: whirls is 0.0, expected == 2"]
+        with self.assertRaises(SystemExit):
+            golden.main(["trim", "whirl-off-post", "--seconds", "5", "--reason", "x", "--expect", "whirls/0 == 2"])
+        self.assertEqual(self.doc(), self.before)
 
 
 class ChangesTest(unittest.TestCase):
@@ -186,7 +228,7 @@ class ChangesTest(unittest.TestCase):
         moved = golden.changes(doc, self.line(hashes={"600": "a", "1200": "x"}, pairs=[{"whirls": 2}]))
         self.assertEqual(moved, ["moved by tick 1200 (10.0 s), the first checkpoint that differs",
                                  "pair 0: whirls 1 -> 2"])
-        self.assertIn("pinned on Windows, played on Linux", golden.changes(doc, self.line(platform="Linux"))[0])
+        self.assertEqual(golden.changes(doc, self.line(platform="Linux")), [], "the same sim everywhere")
         self.assertIn("1 pairs pinned, 2 played",
                       golden.changes(doc, self.line(pairs=[{"whirls": 1}, {"whirls": 1}]))[-1])
 
@@ -234,7 +276,6 @@ class AuditTest(unittest.TestCase):
         cases = {
             "never blessed": lambda d: d.update(blessings=[]),
             "without a reason": lambda d: d["blessings"][-1].update(reason=" "),
-            "not Windows": lambda d: d["pin"].update(platform="Linux"),
             "last blessed": lambda d: d["blessings"][-1].update(final="z"),
         }
         for want, damage in cases.items():
