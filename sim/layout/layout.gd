@@ -14,6 +14,9 @@ var ground_y := 0.0
 var sea_level := 0.0
 var district_bounds: Dictionary[String, Rect2] = {}
 var solids: Array[Solid] = []
+## Loose props (KindRecord.loose): drawn and knocked about by the view's
+## physics, never part of the sim, so never in `solids`.
+var loose: Array[Solid] = []
 var anchors: Dictionary[String, Vector3] = {}
 var anchor_kinds: Dictionary[String, String] = {}
 ## Parts of the document read but not built yet (crossings, grades).
@@ -249,7 +252,10 @@ func _add(s: Solid, r: DataReader) -> void:
 	if _ids.has(s.id):
 		r.fail("solid %s" % s.id, "duplicate id")
 	_ids[s.id] = true
-	solids.append(s)
+	if s.kind.loose:
+		loose.append(s)
+	else:
+		solids.append(s)
 
 
 static func _kind(reg: Registry, id: String, ctx: String, r: DataReader) -> KindRecord:

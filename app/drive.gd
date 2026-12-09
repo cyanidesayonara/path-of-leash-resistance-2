@@ -18,9 +18,10 @@ extends RefCounted
 ##   shot      name, note: saves <out>/<name>.png; its report entry has the
 ##             camera pose the image was drawn from
 ##   state     name: records tick, hash, every body's position and each
-##             rope's stretch, contacts and winding
+##             rope's stretch, contacts and winding; where each loose prop is
 ##   budget    name, frames: samples frame time, GPU and CPU render time, draw calls
 ##   quit
+## A top-level "layout" names the layout to play (default: the session's).
 ## Writes <out>/report.json when it ends. tools/capture.sh turns that into a
 ## contact sheet and a budget report.
 ##
@@ -30,6 +31,14 @@ extends RefCounted
 ## both modes, so shots line up however many frames a drive took. Under a
 ## drive the camera and fades step by FRAME_DT, not the frame's real time,
 ## so the same drive on the same code gives the same image every run.
+## Loose props are engine physics, which steps by the frame's time: run a
+## drive with Godot's --fixed-fps N and the session option --fps=N (Godot
+## keeps its own options from scripts; tools/capture.sh and tools/proof.sh
+## pass both). pace_physics() then has each frame run that frame's sim
+## time as physics steps of PHYSICS_DT: one in play-speed drives, twelve
+## in proof. In proof the dog's stand-in still jumps a frame's ticks at
+## once, so props there are pushed more coarsely than in play. A budget's
+## frame time is the wall clock's, since --fixed-fps fixes the engine's.
 
 const TICKS_PER_FRAME := 2  # 120 Hz sim, 60 rendered frames per second
 const FRAME_DT := TICKS_PER_FRAME * SimClock.DT  # s, view time a drive frame stands for
@@ -38,6 +47,8 @@ const PROOF_TICKS_PER_FRAME := 24
 ## A teleport leaves a far human this share of the reel from the dog.
 const FOLLOW_REACH := 0.8
 const SHOT_SETTLE_FRAMES := 10  # frames a shot waits: camera snap, occlusion fades
+const PACED_FPS := 60.0  # assumed without --fps
+const PHYSICS_DT := 1.0 / 60.0  # s, each physics step a drive runs
 
 var steps: Array[Dictionary] = []
 var out_dir := ""
@@ -51,6 +62,43 @@ var _samples: Array[Dictionary] = []
 var _shots: Array = []
 var _states: Array = []
 var _budgets: Array = []
+var _frame_usec := 0
+var _frame_ms := 0.0
+
+
+## The layout a drive file names, or `fallback`; a bad file is reported
+## later, by open().
+static func layout_of(path: String, fallback: String) -> String:
+	if not FileAccess.file_exists(path):
+		return fallback
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(doc) != TYPE_DICTIONARY:
+		return fallback
+	var d: Dictionary = doc
+	var named: Variant = d.get("layout")
+	if typeof(named) != TYPE_STRING:
+		return fallback
+	var text: String = named
+	return text
+
+
+## Engine physics (loose props) runs as much time a frame as the sim does,
+## in steps of PHYSICS_DT, at `fps` frames a second (Godot's --fixed-fps).
+## Godot picks the step count from unscaled time and scales each step's
+## delta, so the tick rate rises with the scale: steps a frame are the
+## frame's ticks over two, each one PHYSICS_DT long.
+func pace_physics(fps: float) -> void:
+	var ticks := PROOF_TICKS_PER_FRAME if proof else TICKS_PER_FRAME
+	var scale := ticks * SimClock.DT * fps
+	Engine.time_scale = scale
+	Engine.physics_ticks_per_second = roundi(scale / PHYSICS_DT)
+	var most := ceili(ticks * SimClock.DT / PHYSICS_DT) + 1
+	Engine.max_physics_steps_per_frame = maxi(Engine.max_physics_steps_per_frame, most)
+
+
+## The session option --fps, or PACED_FPS when it is missing or not a rate.
+static func paced_fps(text: String) -> float:
+	return text.to_float() if text.is_valid_float() and text.to_float() > 0.0 else PACED_FPS
 
 
 ## Null when the file is missing or malformed; errors are printed.
@@ -80,6 +128,9 @@ static func open(path: String, out: String, p_proof := false) -> Drive:
 
 ## Runs this frame's share of the drive against the session.
 func frame(s: Session) -> void:
+	var now := Time.get_ticks_usec()
+	_frame_ms = (now - _frame_usec) / 1000.0 if _frame_usec > 0 else 0.0
+	_frame_usec = now
 	while not done and _index < steps.size():
 		var st := steps[_index]
 		var kind := str(st.get("do", ""))
@@ -159,6 +210,7 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 				s.world.reset_leash(p)
 			s.view.before_step()
 			s.rope_view.before_step()
+			s.pushers.snap()
 		"camera":
 			if st.get("follow", false):
 				s.follow_camera = true
@@ -207,6 +259,7 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 					"tick": s.world.tick,
 					"hash": s.world.state_hash(),
 					"bodies": bodies,
+					"loose": _loose_spots(s),
 					"ropes": ropes
 				}
 			)
@@ -249,7 +302,7 @@ static func _pose(cam: Camera3D) -> Array[float]:
 func _sample(s: Session) -> Dictionary:
 	var rid := s.get_viewport().get_viewport_rid()
 	return {
-		"frame_ms": s.get_process_delta_time() * 1000.0,
+		"frame_ms": _frame_ms,  # the wall clock's: --fixed-fps fixes the engine's delta
 		"cpu_ms": RenderingServer.viewport_get_measured_render_time_cpu(rid),
 		"gpu_ms": RenderingServer.viewport_get_measured_render_time_gpu(rid),
 		"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
@@ -273,6 +326,19 @@ static func _summarize(name: String, samples: Array[Dictionary]) -> Dictionary:
 			"p95": values[int(values.size() * 0.95)] if not values.is_empty() else 0.0,
 			"max": values[-1] if not values.is_empty() else 0.0,
 		}
+	return out
+
+
+## Each loose prop's spot, by id, to the millimeter: engine physics, not
+## the sim, so not in the hash.
+static func _loose_spots(s: Session) -> Dictionary:
+	var out := {}
+	for n in s.greybox.get_children():
+		if n is RigidBody3D and n.has_meta(GreyboxBuilder.LOOSE_META):
+			var p := (n as RigidBody3D).global_position
+			out[str(n.get_meta(GreyboxBuilder.LOOSE_META))] = [
+				snappedf(p.x, 0.001), snappedf(p.y, 0.001), snappedf(p.z, 0.001)
+			]
 	return out
 
 

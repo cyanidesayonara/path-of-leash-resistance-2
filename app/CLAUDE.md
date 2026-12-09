@@ -12,6 +12,11 @@
   in the view reads the wall clock: the camera and fades step by
   `Drive.FRAME_DT`, so the same drive gives the same shots every run
   (`tests/tools/test_drive_repeat.py`).
+- A drive may name its `"layout"`. Engine physics (loose props) steps by
+  frame time, so drives run with Godot's `--fixed-fps N` plus the session
+  option `--fps=N`, and `Drive.pace_physics` runs each frame's ticks as
+  1/60 s physics steps; a budget's frame time is the wall clock's. A
+  teleport snaps the prop stand-ins (`PropPushers.snap`).
 - `--card=` and `--save-replay=` serve `tools/play.py`; `BuildInfo` names
   the build in the window title.
 - `--playtest=<card.json> --playtest-out=<dir>` hands boot to

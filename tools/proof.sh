@@ -33,8 +33,8 @@ for f in "${PROJECT}"/tools/drives/*.json; do
   rm -rf "${dest}"
   mkdir -p "${dest}"
   start=$(date +%s)
-  timeout 900 "${GODOT}" --path "${PROJECT}" --resolution "${SIZE}" -- \
-    --drive="res://tools/drives/${name}.json" --out="${dest}" --proof=1 > "${dest}/godot.log" 2>&1
+  timeout 900 "${GODOT}" --path "${PROJECT}" --fixed-fps 60 --resolution "${SIZE}" -- \
+    --drive="res://tools/drives/${name}.json" --out="${dest}" --proof=1 --fps=60 > "${dest}/godot.log" 2>&1
   if [ -f "${dest}/report.json" ]; then
     echo "ok    ${name} ($(( $(date +%s) - start )) s)"
   else

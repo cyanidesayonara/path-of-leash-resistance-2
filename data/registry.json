@@ -18,6 +18,13 @@
     {"id": "bench", "shape": "box", "rope": "snag", "body": "low", "threat": "plowable", "camera_fade": false, "color": "#7a5a3c", "size": [1.8, 0.85, 0.6]},
     {"id": "bin", "shape": "box", "rope": "slip", "body": "solid", "threat": "plowable", "camera_fade": false, "color": "#4f6b3e", "size": [0.6, 1.0, 0.6]},
     {"id": "cafe_chair", "shape": "box", "rope": "snag", "body": "low", "threat": "breakable", "camera_fade": false, "color": "#c08a4a", "size": [0.45, 0.85, 0.45]},
-    {"id": "flower_bed", "shape": "box", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": false, "color": "#5e8a4a", "size": [2.0, 0.25, 1.0]}
+    {"id": "flower_bed", "shape": "box", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": false, "color": "#5e8a4a", "size": [2.0, 0.25, 1.0]},
+    {"id": "cafe_table", "shape": "box", "rope": "snag", "body": "low", "threat": "breakable", "camera_fade": false, "color": "#9a9a92", "size": [0.7, 0.75, 0.7]},
+    {"id": "kiosk", "shape": "box", "rope": "slip", "body": "solid", "threat": "stops", "camera_fade": true, "color": "#5c6e7a", "size": [2.4, 2.6, 1.6]},
+    {"id": "cup", "shape": "pole", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": false, "color": "#efe9dc", "radius": 0.04, "height": 0.1, "loose": true, "mass": 0.15},
+    {"id": "bottle", "shape": "pole", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": false, "color": "#3f6b4a", "radius": 0.035, "height": 0.28, "loose": true, "mass": 0.4},
+    {"id": "flower_pot", "shape": "pole", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": false, "color": "#b5643c", "radius": 0.18, "height": 0.4, "loose": true, "mass": 4.0},
+    {"id": "traffic_cone", "shape": "pole", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": false, "color": "#e0662a", "radius": 0.13, "height": 0.5, "loose": true, "mass": 1.0},
+    {"id": "cardboard_box", "shape": "box", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": false, "color": "#b08a5a", "size": [0.5, 0.4, 0.4], "loose": true, "mass": 1.5}
   ]
 }

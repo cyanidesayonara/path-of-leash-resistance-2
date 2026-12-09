@@ -55,8 +55,37 @@ PoLR 2 adds one list per district: `props`, the street furniture.
 overrides a pole's height or a bar's top. A bar needs `to`. Other TownMapV2
 readers ignore `props`.
 
+## Loose props
+
+A kind with `"loose": true` and a `mass` (kg) is a loose thing: a cup, a
+bottle, a flower pot, a box, a cone. It is placed in `props` like any other
+(`y` puts a cup on a table's top), but it is never a sim solid: `Layout`
+keeps it in `loose`, not `solids`, and the registry refuses a loose kind
+that is not `walk_through` with rope `none`, so nothing loose can reach the
+sim, its hash, a replay or a golden. `GreyboxBuilder` makes each one an
+engine rigid body (ARCHITECTURE.md rule 2: presentation), on its own
+physics layer, asleep until touched; `PropPushers` (view/) moves
+kinematic stand-ins for every dog, human and leash point to where the sim
+has them each frame, and those knock the props about. A prop never pushes
+back: the dog walks through a fallen pot.
+
+A layout with no loose props gets no stand-ins. A teleport (a drive's)
+and the start snap the stand-ins: they touch nothing for the step that
+carries them, or a jump of metres would fire a prop off the map.
+
+Engine physics steps by the frame's time, so a drive runs Godot with
+`--fixed-fps N` and the session option `--fps=N` (Godot keeps its own
+options from scripts; `tools/capture.sh` and `tools/proof.sh` pass both).
+`Drive.pace_physics` then runs each frame's sim time as physics steps of
+1/60 s: one a frame in a play-speed drive, twelve in proof. The same drive
+puts the props in the same spots at any frame rate, which a drive's
+`state` records and `tests/tools/test_drive_repeat.py` checks. In proof
+the stand-ins still jump a frame's ticks at once, so props there are
+pushed more coarsely than in play. In play, and in a replay, the props are
+not reproduced exactly; nothing depends on them.
+
 ## Validation
 
 Everything `validateTownMapV2` checks, plus: kinds exist, ids are unique
-across all solids, props lie inside their district. Every error is
+across all solids and loose props, props lie inside their district. Every error is
 collected with its context, so one load reports all of them.
