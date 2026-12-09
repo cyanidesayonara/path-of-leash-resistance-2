@@ -1,5 +1,10 @@
 # tools/: checks, capture, the test runner
 
+- `run_tests.sh --fast`: the fast tier after every edit; over the 30 s
+  in docs/PROCESS.md (`FAST_BUDGET`) it warns and names the slow files. Files marked
+  `const TIER := "full"` (GDScript) or `@full_tier` (Python,
+  `tests/tools/tiers.py`) run only in the full tier. `run_tests.gd
+  --tier=fast|slow` is the split.
 - `run_tests.sh`: everything a change must pass (checks, Python tool tests,
   GDScript tests, smoke runs). ALL OK before a commit.
 - `check.py`: every machine-checkable rule. A new rule gets a check here and

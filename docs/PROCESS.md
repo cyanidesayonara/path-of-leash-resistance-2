@@ -25,6 +25,7 @@ problems surface early, not to slow anything down.
 | Outside playtesters per milestone check | none required; any friend is a bonus |
 | Feel card items per pull request | 3-5 |
 | Days CI keeps a pull request's build and proof | 5 |
+| Seconds for the fast test tier (run_tests.sh --fast) | 30 |
 
 Changing a number takes a short note in the retro log at the end of this
 file (what happened, why it changes). Never a quiet edit.
@@ -246,6 +247,14 @@ recurring jobs; no handover files.
 
 ## Retro log
 
+- **2026-12-09, draft 8.** The full suite had grown to over two minutes,
+  too long to run after every edit (BACKLOG T9). `run_tests.sh --fast`
+  runs, side by side, everything but the tests marked full (goldens,
+  replays, soak, rope budget, whirl and fling, leash matrix, and the
+  Python tests that play a drive or build git repos) and the smoke runs.
+  New number: 30 seconds for the fast tier, a warning when exceeded, held
+  to `FAST_BUDGET` in `run_tests.sh` by `check.py process`. The full tier
+  still runs before every commit.
 - **2026-12-07, draft 7.** Santtu: make testing a priority; a playtest
   should open with one click. A `polr2://` link and a "Play this PR"
   bookmark start `play.py` from the pull request page (decision 22, BACKLOG

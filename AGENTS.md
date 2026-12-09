@@ -32,8 +32,14 @@ map before you read code.
 - `python tools/doctor.py [--fix]`: is this machine set up as CI is
   (Python, pinned packages, Godot 4.7, Git Bash, gh); `--fix` installs
   what it can. Run it first on a new machine or worktree.
-- `bash tools/run_tests.sh`: every check, test and a headless smoke run.
-  Must print ALL OK before a commit.
+- `bash tools/run_tests.sh --fast`: the fast tier after every edit:
+  checks, and every test not marked full, side by side. It warns when it
+  takes over 30 s, naming the slow files.
+- `bash tools/run_tests.sh`: the full tier: every check, test (goldens,
+  replays, soak and budgets included) and a headless smoke run. Must print
+  ALL OK before a commit. A test that takes over a few seconds, or plays a
+  drive or the game from Python, goes in the full tier: `const TIER := "full"` in a
+  GDScript test file, `@full_tier` (`tests/tools/tiers.py`) in Python.
 - `godot/Godot_v4.7-stable_win64_console.exe --path . -- --players=2`: play.
   Options are listed at the top of `app/session.gd`.
 - `python tools/play.py <pr>`: how Santtu playtests a pull request. It

@@ -4,6 +4,8 @@ extends TestCase
 ## platform, its expectations met and the soak's invariants held.
 ## The other tests plant goldens of their own in user://.
 
+const TIER := "full"  # run_tests.sh --fast skips this file
+
 const SCRATCH := "user://golden_test"
 const STREET := "res://data/layouts/test_street.json"
 ## Long enough for one checkpoint (Replay.CHECKPOINT_TICKS) and a last tick.

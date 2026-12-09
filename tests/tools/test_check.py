@@ -1,10 +1,13 @@
 """Each check in tools/check.py catches a planted violation and passes a
 clean tree. Run: python -m unittest discover -s tests/tools"""
 
+import io
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import check  # noqa: E402
@@ -25,7 +28,43 @@ class CheckTest(unittest.TestCase):
         "| Open pull requests at once | 2 |\n"
         "| File size cap (lines of GDScript) | 600 |\n"
         "| Days CI keeps a pull request's build and proof | 14 |\n"
+        "| Seconds for the fast test tier (run_tests.sh --fast) | 30 |\n"
     )
+
+    def test_process_catches_the_fast_tier_budget_drifting(self):
+        root = self.tree({"docs/PROCESS.md": self.PROCESS, "tools/run_tests.sh": "FAST=0\nFAST_BUDGET=45\n"})
+        problems = check.check_process(root)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("FAST_BUDGET 45", problems[0])
+        root = self.tree({"docs/PROCESS.md": self.PROCESS, "tools/run_tests.sh": "FAST_BUDGET=30\n"})
+        self.assertEqual(check.check_process(root), [])
+
+    def test_process_catches_either_side_of_the_fast_budget_missing(self):
+        root = self.tree({"docs/PROCESS.md": self.PROCESS, "tools/run_tests.sh": "BUDGET=30\n"})
+        self.assertTrue(any("must both exist" in p for p in check.check_process(root)))
+        no_row = self.PROCESS.replace("| Seconds for the fast test tier (run_tests.sh --fast) | 30 |\n", "")
+        root = self.tree({"docs/PROCESS.md": no_row, "tools/run_tests.sh": "FAST_BUDGET=30\n"})
+        self.assertTrue(any("must both exist" in p for p in check.check_process(root)))
+
+    def test_uids_catch_a_script_without_its_uid(self):
+        root = self.tree({
+            "sim/a.gd": "extends RefCounted\n", "sim/a.gd.uid": "uid://abc\n",
+            "tests/unit/test_b.gd": "extends RefCounted\n",
+        })
+        problems = check.check_uids(root)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("tests/unit/test_b.gd: no test_b.gd.uid", problems[0])
+
+    def test_a_crashing_check_fails_as_itself_and_the_others_still_report(self):
+        def boom(_root: Path) -> list[str]:
+            raise RuntimeError("no origin/main")
+        with mock.patch.dict(check.CHECKS, {"goldens": boom, "emoji": lambda _r: []}):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = check.main(["emoji", "goldens"])
+        self.assertEqual(code, 1)
+        self.assertIn("ok   emoji", out.getvalue())
+        self.assertIn("goldens: crashed: RuntimeError: no origin/main", out.getvalue())
 
     def test_process_catches_a_workflow_keeping_builds_too_long(self):
         root = self.tree({
@@ -168,6 +207,18 @@ var g := is_sin(t)
     def test_emoji_caught(self):
         root = self.tree({"docs/a.md": "fine\nnot fine \U0001F436\n"})
         self.assertEqual(len(check.check_emoji(root)), 1)
+
+    def test_a_nested_checkout_is_not_checked_but_the_rest_of_claude_is(self):
+        # a worktree under .claude/worktrees is another checkout, often stale
+        root = self.tree({
+            ".claude/worktrees/old/.git": "gitdir: elsewhere\n",
+            ".claude/worktrees/old/docs/a.md": "not fine \U0001F436\n",
+            ".claude/skills/s.md": "not fine \U0001F436\n",
+            "docs/b.md": "fine\n",
+        })
+        problems = check.check_emoji(root)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn(".claude/skills/s.md", problems[0])
 
     def test_scenes_catch_missing_resource_duplicate_id_and_bad_parent(self):
         root = self.tree({"s.tscn": (

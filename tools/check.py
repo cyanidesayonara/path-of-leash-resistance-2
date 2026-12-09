@@ -4,16 +4,19 @@
     python tools/check.py layers     # one check by name
 
 Checks: format, lint (incl. max-file-lines), layers, coords, emoji, scenes,
-map (docs/MAP.md is current), process (no doc contradicts docs/PROCESS.md).
+map (docs/MAP.md is current), process (no doc contradicts docs/PROCESS.md),
+uids (every script has its .uid).
 Each check is a function returning a list of problems ("path:line: message"),
 so tests/tools/test_check.py can plant a violation and see it caught.
 """
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,10 +49,13 @@ EMOJI = re.compile(
 
 
 def files(root: Path, suffixes: set[str]) -> list[Path]:
+    """Files under root with these suffixes, skipping SKIP_DIRS and any nested
+    checkout (a folder with its own .git, such as a worktree in
+    .claude/worktrees): another checkout's files are not this one's."""
     out = []
-    for p in root.rglob("*"):
-        if p.is_file() and p.suffix in suffixes and not (set(p.relative_to(root).parts) & SKIP_DIRS):
-            out.append(p)
+    for here, dirs, names in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not (Path(here, d) / ".git").exists()]
+        out.extend(Path(here, n) for n in names if Path(n).suffix in suffixes)
     return sorted(out)
 
 
@@ -116,12 +122,13 @@ def check_layers(root: Path) -> list[str]:
         if layer not in LAYERS:
             continue
         allowed = ALLOWED[layer]
+        raws = p.read_text(encoding="utf-8").splitlines()
         for i, line in code_lines(p):
             for name in re.findall(r"\b[A-Z]\w+\b", line):
                 owner = owners.get(name)
                 if owner and owner not in allowed:
                     problems.append(f"{rel(root, p)}:{i}: {layer}/ may not use {name} from {owner}/")
-            raw = p.read_text(encoding="utf-8").splitlines()[i - 1]
+            raw = raws[i - 1]
             if raw.lstrip().startswith("#"):
                 raw = ""  # a comment may name any path
             for m in re.findall(r'res://(\w+)/', raw):
@@ -282,6 +289,14 @@ def check_process(root: Path) -> list[str]:
     m = re.search(r"^KEEP_DAYS = (\d+)", proof.read_text(encoding="utf-8"), re.M) if keep and proof.exists() else None
     if m and m.group(1) != keep:
         problems.append(f"tools/proof_comment.py: KEEP_DAYS {m.group(1)}, docs/PROCESS.md says {keep}")
+    fast = next((v for k, v in values.items() if k.lower().startswith("seconds for the fast test tier")), None)
+    runner = root / "tools" / "run_tests.sh"
+    if runner.exists():
+        m = re.search(r"^FAST_BUDGET=(\d+)", runner.read_text(encoding="utf-8"), re.M)
+        if not m or not fast:
+            problems.append("tools/run_tests.sh: FAST_BUDGET and docs/PROCESS.md's fast test tier row must both exist")
+        elif m.group(1) != fast:
+            problems.append(f"tools/run_tests.sh: FAST_BUDGET {m.group(1)}, docs/PROCESS.md says {fast}")
     return problems
 
 
@@ -331,6 +346,17 @@ def check_goldens(root: Path) -> list[str]:
     return list(dict.fromkeys(found))
 
 
+def check_uids(root: Path) -> list[str]:
+    """Every script has the .uid file Godot 4.7 makes for it: a script
+    committed without one gets a new uid on every machine that imports it,
+    and anything referring to it by uid breaks."""
+    return [
+        f"{rel(root, p)}: no {p.name}.uid (run godot --headless --path . --import and commit it)"
+        for p in files(root, {".gd"})
+        if not p.with_name(p.name + ".uid").exists()
+    ]
+
+
 CHECKS = {
     "format": check_format,
     "lint": check_lint,
@@ -343,14 +369,26 @@ CHECKS = {
     "workflows": check_workflows,
     "goldens": check_goldens,
     "determinism": check_determinism,
+    "uids": check_uids,
 }
+
+
+def run_one(name: str) -> list[str]:
+    """A check that crashes fails as itself, so the others still report."""
+    try:
+        return CHECKS[name](ROOT)
+    except Exception as e:  # noqa: BLE001
+        return [f"{name}: crashed: {type(e).__name__}: {e}"]
 
 
 def main(argv: list[str]) -> int:
     names = argv or list(CHECKS)
     failed = 0
-    for name in names:
-        problems = CHECKS[name](ROOT)
+    # format and lint wait on gdtoolkit processes, so the checks overlap;
+    # results print in CHECKS order
+    with ThreadPoolExecutor(max_workers=len(names)) as pool:
+        results = list(pool.map(run_one, names))
+    for name, problems in zip(names, results):
         print(f"{'ok  ' if not problems else 'FAIL'} {name}")
         for p in problems:
             print(f"     {p}")
