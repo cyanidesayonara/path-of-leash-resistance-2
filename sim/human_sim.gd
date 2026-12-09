@@ -55,7 +55,7 @@ func reset_hand() -> void:
 	hand_off = hand_dir * HAND_OUT
 
 
-func step(dt: float, solids: Array[Solid]) -> void:
+func step(dt: float, grid: SolidGrid) -> void:
 	if arrived or paused:
 		return
 	var budget := WALK_SPEED * dt
@@ -75,7 +75,7 @@ func step(dt: float, solids: Array[Solid]) -> void:
 			budget = 0.0
 	# A human pulled off their route walks straight back to it, so the walk
 	# goes round what is in the way (found by the soak: through a bollard).
-	collide(solids)
+	collide(grid)
 
 
 ## The leash hand, held out on the side the leash goes.
@@ -176,9 +176,9 @@ static func _entry(obs: RopeObstacles, o: int, from: Vector2, dir: Vector2, most
 
 
 ## Pushed out of what they were pulled into, and stood on the floor.
-func collide(solids: Array[Solid]) -> void:
-	position = Collide.push_out(solids, position, RADIUS, HEIGHT)
-	position.y = Collide.floor_y(solids, position, position.y)
+func collide(grid: SolidGrid) -> void:
+	position = Collide.push_out_near(grid, position, RADIUS, HEIGHT)
+	position.y = Collide.floor_near(grid, position, position.y)
 
 
 func write_state(out: StreamPeerBuffer) -> void:

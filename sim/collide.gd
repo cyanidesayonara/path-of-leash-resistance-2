@@ -8,6 +8,12 @@ extends RefCounted
 ## Anything whose top is at most this far above the feet is stepped onto.
 const STEP_UP := 0.2  # m
 const ITERATIONS := 3
+## How far push_out_near's pushes may carry a body before it falls back to
+## every solid: its query covers this much round the body's start.
+const NEAR_MARGIN := 1.0  # m
+
+## Scratch for the grid's answers; the sim runs on one thread.
+static var _near := PackedInt32Array()
 
 
 ## The top of the highest ground solid under p that the feet can reach.
@@ -39,6 +45,48 @@ static func push_out(solids: Array[Solid], p: Vector3, radius: float, height: fl
 			if fixed != out:
 				out = fixed
 				moved = true
+		if not moved:
+			break
+	return out
+
+
+## floor_y over the grid's solids near p: the same answer, from the few
+## that can be under it.
+static func floor_near(grid: SolidGrid, p: Vector3, fallback: float) -> float:
+	grid.near(p.x, p.z, 0.0, 0.0, _near)
+	var best := -INF
+	for i in _near:
+		if grid.ground[i] == 0:
+			continue
+		var t := grid.top[i]
+		if t > p.y + STEP_UP or t <= best:
+			continue
+		var s := grid.solids[i]
+		var l := _local(s, p)
+		if absf(l.x) <= s.half.x and absf(l.y) <= s.half.z:
+			best = t
+	return best if best > -INF else fallback
+
+
+## push_out over the grid's solids near p: the same answer, bit for bit, as
+## the solids it leaves out could never move the body. A push that carries
+## the body past NEAR_MARGIN starts again over every solid.
+static func push_out_near(grid: SolidGrid, p: Vector3, radius: float, height: float) -> Vector3:
+	grid.near(p.x, p.z, NEAR_MARGIN, radius, _near)
+	var out := p
+	for _i in ITERATIONS:
+		var moved := false
+		for i in _near:
+			if grid.blocker[i] == 0:
+				continue
+			if grid.top[i] <= out.y + STEP_UP or grid.bottom[i] >= out.y + height:
+				continue
+			var fixed := _push_one(grid.solids[i], out, radius)
+			if fixed != out:
+				out = fixed
+				moved = true
+				if absf(out.x - p.x) > NEAR_MARGIN or absf(out.z - p.z) > NEAR_MARGIN:
+					return push_out(grid.solids, p, radius, height)
 		if not moved:
 			break
 	return out

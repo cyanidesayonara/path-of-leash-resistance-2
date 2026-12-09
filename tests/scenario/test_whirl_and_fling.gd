@@ -345,7 +345,7 @@ func test_a_dog_the_cap_pins_against_a_bollard_loses_her_speed() -> void:
 	var b := _solid(w, "bollard_1")
 	var dog := w.dogs[0]
 	dog.position = Vector3(b.center.x + 0.42, SIDEWALK_Y, b.center.z)
-	dog.collide(w.solids)
+	dog.collide(w.solid_grid)
 	dog.velocity = Vector3(0.0, 0.0, 2.0)
 	var into := Vector3.LEFT * 0.2
 	var got := w._cap_body(dog, null, into, 0.2)

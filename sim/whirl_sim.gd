@@ -95,16 +95,16 @@ func step(
 	tug: TugSim,
 	strain: bool,
 	obs: RopeObstacles,
-	solids: Array[Solid],
+	grid: SolidGrid,
 	dt: float
 ) -> void:
 	match state:
 		State.IDLE:
 			_step_idle(human, rope, tug, strain, obs, dt)
 		State.WHIRLING:
-			_step_whirling(human, rope, solids, dt)
+			_step_whirling(human, rope, grid, dt)
 		State.FLUNG:
-			_step_flung(human, solids, dt)
+			_step_flung(human, grid, dt)
 		State.COOLDOWN:
 			timer += dt
 			if timer >= REARM_TIME:
@@ -176,7 +176,7 @@ func _step_idle(
 	tug.reset(tug.base_rest)
 
 
-func _step_whirling(human: HumanSim, rope: RopeSim, solids: Array[Solid], dt: float) -> void:
+func _step_whirling(human: HumanSim, rope: RopeSim, grid: SolidGrid, dt: float) -> void:
 	rope.whirl = true
 	human.paused = true
 	omega = minf(OMEGA_MAX, omega + OMEGA_ACCEL * dt)
@@ -194,7 +194,7 @@ func _step_whirling(human: HumanSim, rope: RopeSim, solids: Array[Solid], dt: fl
 	# the hand follows the leash, not the facing (HumanSim.follow_leash).
 	var along := Vector2(-SimMath.sin(angle), SimMath.cos(angle)) * spin_dir
 	human.facing = Vector3(along.x, 0.0, along.y)
-	human.collide(solids)
+	human.collide(grid)
 	if turns_done >= turn_budget or timer >= WHIRL_TIMEOUT:
 		var frac := clampf((omega - OMEGA_START) / (OMEGA_MAX - OMEGA_START), 0.0, 1.0)
 		var tangent := Vector2(-SimMath.sin(angle), SimMath.cos(angle)) * spin_dir
@@ -210,11 +210,11 @@ func _step_whirling(human: HumanSim, rope: RopeSim, solids: Array[Solid], dt: fl
 		timer = 0.0
 
 
-func _step_flung(human: HumanSim, solids: Array[Solid], dt: float) -> void:
+func _step_flung(human: HumanSim, grid: SolidGrid, dt: float) -> void:
 	human.paused = true
 	var want := human.position + fling_vel * dt
 	human.position = want
-	human.collide(solids)
+	human.collide(grid)
 	var push := Vector2(human.position.x - want.x, human.position.z - want.z)
 	if push.length_squared() > 1e-6:
 		var n := push.normalized()

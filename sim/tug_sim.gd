@@ -96,7 +96,7 @@ func step(
 	rope: RopeSim,
 	intent: InputFrame,
 	obs: RopeObstacles,
-	solids: Array[Solid],
+	grid: SolidGrid,
 	dt: float
 ) -> void:
 	if state != Conv.YANK:
@@ -139,13 +139,13 @@ func step(
 	elif tension > 0.0 or dog_pull_vel.length_squared() > 1e-6:
 		dog_pull_vel *= SimMath.exp(-DOG_PULL_DAMP * dt)
 		dog.position += dog_pull_vel * dt
-		dog.collide(solids)
+		dog.collide(grid)
 	else:
 		dog_pull_vel = Vector3.ZERO
 	if tension > 0.0 or human.velocity.length_squared() > 1e-6:
 		human.velocity *= SimMath.exp(-HUMAN_PULL_DAMP * dt)
 		human.position += human.velocity * dt
-		human.collide(solids)
+		human.collide(grid)
 	else:
 		human.velocity = Vector3.ZERO
 

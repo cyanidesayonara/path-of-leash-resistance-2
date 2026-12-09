@@ -39,8 +39,8 @@ func collar() -> Vector3:
 
 ## Pushes the body out of blocking solids, stands it on the floor, and drops
 ## the part of its velocity that ran into a wall.
-func collide(solids: Array[Solid]) -> void:
-	var fixed := Collide.push_out(solids, position, RADIUS, HEIGHT)
+func collide(grid: SolidGrid) -> void:
+	var fixed := Collide.push_out_near(grid, position, RADIUS, HEIGHT)
 	var push := fixed - position
 	if push.length_squared() > 0.0:
 		var n := push.normalized()
@@ -48,7 +48,7 @@ func collide(solids: Array[Solid]) -> void:
 		if into < 0.0:
 			velocity -= n * into
 	position = fixed
-	position.y = Collide.floor_y(solids, position, position.y)
+	position.y = Collide.floor_near(grid, position, position.y)
 
 
 func write_state(out: StreamPeerBuffer) -> void:

@@ -86,15 +86,8 @@ var hand_body := Vector4(0.0, 0.0, 0.0, -1.0)
 var _last := PackedVector3Array()
 var _obs: RopeObstacles
 var _near := PackedInt32Array()
-## This step's near obstacles split by shape; poles with their centres and
-## the distance the rope keeps from their axis, read in the inner loops.
-var _pole_ids := PackedInt32Array()
-var _pole_c := PackedVector2Array()
-var _pole_r := PackedFloat64Array()
-## Heights a near pole or box acts below: its top plus the clearance.
-var _pole_top := PackedFloat64Array()
-var _box_top := PackedFloat64Array()
-var _box_bottom := PackedFloat64Array()
+## This step's near obstacles split by shape (RopeNear).
+var _nb := RopeNear.new()
 var _ground := PackedInt32Array()
 ## Each point's floor plus the clearance, looked up once a step.
 var _floor := PackedFloat64Array()
@@ -102,10 +95,6 @@ var _floor := PackedFloat64Array()
 ## never keeps the lift as upward speed; 1 where it rests on a top.
 var _lifted := PackedByteArray()
 var _on_top := PackedByteArray()
-var _box_ids := PackedInt32Array()
-var _box_c := PackedVector2Array()
-var _box_e := PackedVector2Array()
-var _bar_ids := PackedInt32Array()
 ## Near character bodies this step, flattened for scalar inner-loop checks.
 var _body_x := PackedFloat64Array()
 var _body_top := PackedFloat64Array()
@@ -152,12 +141,13 @@ func step(
 	)
 	var d := dog
 	var h := hand
-	var lo := _lo(d, h)
-	var hi := _hi(d, h)
+	var box := _bounds(d, h)
+	var lo := Vector2(box.x, box.y)
+	var hi := Vector2(box.z, box.w)
 	obstacles.near_into(lo, hi, BROADPHASE_PAD, _near)
 	obstacles.near_ground_into(lo, hi, BROADPHASE_PAD, _ground)
-	_split_near()
-	_body_own = RopeObstacles.filter_bodies(
+	_nb.split(_obs, _near)
+	_body_own = RopePoints.filter_bodies(
 		bodies, own_dog, lo, hi, BROADPHASE_PAD, CLEARANCE, _body_x, _body_top, _body_z, _body_r
 	)
 	var chord := d.distance_to(h)
@@ -191,7 +181,7 @@ func step(
 			_bend(seg)
 		_distance(seg)
 		if _body_x.size() > 0 and (it == 4 or it == 8 or it == ITERATIONS - 1):
-			RopeObstacles.push_bodies(
+			RopePoints.push_bodies(
 				points, _lifted, _floor, _body_x, _body_top, _body_z, _body_r, _body_own
 			)
 		_push_points()
@@ -242,33 +232,6 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_u8(1 if let_go else 0)
 
 
-func _split_near() -> void:
-	_pole_ids.clear()
-	_pole_c.clear()
-	_pole_r.clear()
-	_pole_top.clear()
-	_box_top.clear()
-	_box_bottom.clear()
-	_box_ids.clear()
-	_box_c.clear()
-	_box_e.clear()
-	_bar_ids.clear()
-	for o in _near:
-		if _obs.is_pole(o):
-			_pole_ids.append(o)
-			_pole_c.append(_obs.center[o])
-			_pole_r.append(_obs.radius[o] + CLEARANCE)
-			_pole_top.append(_obs.top[o] + CLEARANCE)
-		elif _obs.is_bar(o):
-			_bar_ids.append(o)
-		else:
-			_box_ids.append(o)
-			_box_top.append(_obs.top[o] + CLEARANCE)
-			_box_bottom.append(_obs.bottom[o] - CLEARANCE)
-			_box_c.append(_obs.center[o])
-			_box_e.append(_obs.extent[o])
-
-
 func _near_line(d: Vector3, h: Vector3) -> bool:
 	var a := Vector2(d.x, d.z)
 	var b := Vector2(h.x, h.z)
@@ -284,31 +247,18 @@ func _near_line(d: Vector3, h: Vector3) -> bool:
 	return false
 
 
-func _near_obstacle(p: Vector3, pad: float) -> bool:
-	var q := Vector2(p.x, p.z)
-	for k in _pole_ids.size():
-		var reach := _pole_r[k] - CLEARANCE + pad
-		if q.distance_squared_to(_pole_c[k]) < reach * reach:
-			return true
-	for k in _box_ids.size():
-		var rel := q - _box_c[k]
-		var e := _box_e[k]
-		if absf(rel.x) >= e.x + pad or absf(rel.y) >= e.y + pad:
-			continue
-		if _obs.distance(_box_ids[k], q) < pad:
-			return true
-	for k in _bar_ids.size():
-		if _obs.distance(_bar_ids[k], q) < pad:
-			return true
-	return false
-
-
 ## Points two apart stay at least BEND_MIN segments apart, except near an
 ## obstacle, so the rope can hug a pole.
 func _bend(seg: float) -> void:
 	var min_d := BEND_MIN * seg
+	# Within BEND_NEAR of a near obstacle means inside the reach box grown by it.
+	var x0 := _nb.reach[0] - BEND_NEAR
+	var z0 := _nb.reach[1] - BEND_NEAR
+	var x1 := _nb.reach[2] + BEND_NEAR
+	var z1 := _nb.reach[3] + BEND_NEAR
 	for i in N - 2:
-		if _near_obstacle(points[i + 1], BEND_NEAR):
+		var q := points[i + 1]
+		if q.x > x0 and q.x < x1 and q.z > z0 and q.z < z1 and _nb.touches(_obs, q, BEND_NEAR):
 			continue
 		var a := points[i]
 		var c := points[i + 2]
@@ -322,56 +272,99 @@ func _bend(seg: float) -> void:
 				points[i + 2] = c + corr
 
 
-## Stiff when stretched, soft when compressed, so slack drapes.
+## Stiff when stretched, soft when compressed, so slack drapes: slack
+## buckles, never holding itself up against gravity. The end segments move
+## only their inner point; the rest split the move evenly. Halving is exact
+## (outside subnormals), so dv * (k * 0.5) is (dv * k) * (1 / 2) bit for bit
+## in this single-precision build's Vector3, as in a double one. Unrolled and
+## inline: the rope's hottest loop, where a call a segment cost a fifth more.
 func _distance(seg: float) -> void:
-	for i in N - 1:
-		var a := points[i]
-		var b := points[i + 1]
-		var dv := b - a
-		var dist := maxf(dv.length(), 1e-5)
-		var diff := dist - seg
-		var wa := 0.0 if i == 0 else 1.0
-		var wb := 0.0 if i + 1 == N - 1 else 1.0
-		var ws := wa + wb
-		if ws == 0.0:
-			continue
-		var corr := dv * (diff / dist * (K_STRETCHED if diff > 0.0 else K_COMPRESSED))
+	var a := points[0]
+	var b := points[1]
+	var dv := b - a
+	var dist := maxf(dv.length(), 1e-5)
+	var diff := dist - seg
+	var corr := dv * (diff / dist * (K_STRETCHED if diff > 0.0 else K_COMPRESSED))
+	if diff < 0.0:
+		corr.y = 0.0
+	points[0] = a + corr * 0.0
+	a = b - corr
+	# Each segment's far end is written by the next segment, as its near end.
+	for i in range(1, N - 2):
+		b = points[i + 1]
+		dv = b - a
+		dist = maxf(dv.length(), 1e-5)
+		diff = dist - seg
+		corr = dv * (diff / dist * (K_STRETCHED if diff > 0.0 else K_COMPRESSED) * 0.5)
 		if diff < 0.0:
-			corr.y = 0.0  # slack buckles; it never holds itself up against gravity
-		points[i] = a + corr * (wa / ws)
-		points[i + 1] = b - corr * (wb / ws)
+			corr.y = 0.0
+		points[i] = a + corr
+		a = b - corr
+	b = points[N - 1]
+	dv = b - a
+	dist = maxf(dv.length(), 1e-5)
+	diff = dist - seg
+	corr = dv * (diff / dist * (K_STRETCHED if diff > 0.0 else K_COMPRESSED))
+	if diff < 0.0:
+		corr.y = 0.0
+	points[N - 2] = a + corr
+	points[N - 1] = b - corr * 0.0
 
 
 ## The floor under each point where this step's move put it. Once a step,
 ## not every iteration: a point moves millimetres within one, and floors only
 ## change at a kerb.
 func _find_floors() -> void:
-	_floor.resize(N)
-	for i in range(1, N - 1):
-		var p := points[i]
-		_floor[i] = _obs.floor_at(_ground, Vector2(p.x, p.z)) + CLEARANCE
+	_obs.floors_into(_ground, points, CLEARANCE, _floor)
 
 
 ## Each interior point out of poles, boxes and bars, then onto its floor.
 func _push_points() -> void:
-	var np := _pole_ids.size()
-	var nb := _box_ids.size()
-	var nr := _bar_ids.size()
+	var np := _nb.pole_ids.size()
+	var nb := _nb.box_ids.size()
+	var nr := _nb.bar_ids.size()
+	var pole_top := _nb.pole_top
+	var pole_c := _nb.pole_c
+	var pole_r := _nb.pole_r
+	var pole_ids := _nb.pole_ids
+	var box_top := _nb.box_top
+	var box_bottom := _nb.box_bottom
+	var box_c := _nb.box_c
+	var box_e := _nb.box_e
+	var box_ids := _nb.box_ids
+	var bar_ids := _nb.bar_ids
+	if np == 0 and nb == 0 and nr == 0:
+		RopePoints.push_onto_floors(points, _floor, grounded, _lifted, _on_top)
+		return
+	var rx0 := _nb.reach[0]
+	var rz0 := _nb.reach[1]
+	var rx1 := _nb.reach[2]
+	var rz1 := _nb.reach[3]
+	_on_top.fill(0)
+	grounded.fill(0)
 	for i in range(1, N - 1):
 		var p := points[i]
+		if p.x <= rx0 or p.x >= rx1 or p.z <= rz0 or p.z >= rz1:
+			# Beyond every pole and box: what the loops below leave of it.
+			var f := _floor[i]
+			if p.y <= f:
+				grounded[i] = 1
+				_lifted[i] = 1
+				if f != p.y:
+					points[i] = Vector3(p.x, f, p.z)
+			continue
 		var qx := p.x
 		var qz := p.z
 		var y := p.y
 		var hit := -1
-		_on_top[i] = 0
 		for k in np:
-			var top := _pole_top[k]
+			var top := pole_top[k]
 			if y >= top:
 				continue
-			var c := _pole_c[k]
+			var c := pole_c[k]
 			var dx := qx - c.x
 			var dz := qz - c.y
-			var want := _pole_r[k]
+			var want := pole_r[k]
 			var d2 := dx * dx + dz * dz
 			if d2 < want * want:
 				var span := sqrt(d2)
@@ -385,17 +378,17 @@ func _push_points() -> void:
 					qz = c.y + dz * sc
 				else:
 					qx = c.x + want
-				hit = _pole_ids[k]
+				hit = pole_ids[k]
 		for k in nb:
-			var top := _box_top[k]
-			if y >= top or y <= _box_bottom[k]:
+			var top := box_top[k]
+			if y >= top or y <= box_bottom[k]:
 				continue
-			var bc := _box_c[k]
-			var be := _box_e[k]
+			var bc := box_c[k]
+			var be := box_e[k]
 			if absf(qx - bc.x) >= be.x + CLEARANCE or absf(qz - bc.y) >= be.y + CLEARANCE:
 				continue
 			var q := Vector2(qx, qz)
-			var fixed := _obs.push_out(_box_ids[k], q, CLEARANCE)
+			var fixed := _obs.push_out(box_ids[k], q, CLEARANCE)
 			if fixed != q:
 				if top - y < fixed.distance_to(q):
 					y = top
@@ -404,18 +397,17 @@ func _push_points() -> void:
 				else:
 					qx = fixed.x
 					qz = fixed.y
-				hit = _box_ids[k]
+				hit = box_ids[k]
 		for k in nr:
 			var cur := Vector3(qx, y, qz)
-			var out := _obs.push_bar_point(_bar_ids[k], cur, CLEARANCE)
+			var out := _obs.push_bar_point(bar_ids[k], cur, CLEARANCE)
 			if out != cur:
 				if out.y > y:
 					_lifted[i] = 1
 				qx = out.x
 				y = out.y
 				qz = out.z
-				hit = _bar_ids[k]
-		grounded[i] = 0
+				hit = bar_ids[k]
 		if y <= _floor[i]:
 			y = _floor[i]
 			grounded[i] = 1
@@ -428,16 +420,18 @@ func _push_points() -> void:
 
 ## Push segments back to the side of a pole or bar they were on last step.
 func _push_segments() -> void:
-	var np := _pole_ids.size()
-	var nr := _bar_ids.size()
+	var np := _nb.pole_ids.size()
+	var nr := _nb.bar_ids.size()
 	if np == 0 and nr == 0:
 		return
 	var lock := not whirl and free_slip <= 0.0 and stretch <= SIDE_LOCK_STRETCH
 	if np > 0:
-		_obs.push_pole_segments(points, _last, touch, _pole_ids, _pole_c, _pole_r, _pole_top, lock)
+		_obs.push_pole_segments(
+			points, _last, touch, _nb.pole_ids, _nb.pole_c, _nb.pole_r, _nb.pole_top, lock
+		)
 	if nr > 0:
 		_obs.push_bar_segments(
-			points, _last, touch, _lifted, grounded, _floor, _bar_ids, CLEARANCE, lock
+			points, _last, touch, _lifted, grounded, _floor, _nb.bar_ids, CLEARANCE, lock
 		)
 
 
@@ -572,15 +566,10 @@ static func _turn(a: Vector3, b: Vector3, c: Vector3) -> float:
 	return SimMath.turn(u.x, u.y, v.x, v.y)
 
 
-func _lo(d: Vector3, h: Vector3) -> Vector2:
-	var lo := Vector2(minf(d.x, h.x), minf(d.z, h.z))
+## The rope's and both ends' footprint on the ground plane: min x, min z,
+## max x, max z.
+func _bounds(d: Vector3, h: Vector3) -> Vector4:
+	var b := Vector4(minf(d.x, h.x), minf(d.z, h.z), maxf(d.x, h.x), maxf(d.z, h.z))
 	for p in points:
-		lo = Vector2(minf(lo.x, p.x), minf(lo.y, p.z))
-	return lo
-
-
-func _hi(d: Vector3, h: Vector3) -> Vector2:
-	var hi := Vector2(maxf(d.x, h.x), maxf(d.z, h.z))
-	for p in points:
-		hi = Vector2(maxf(hi.x, p.x), maxf(hi.y, p.z))
-	return hi
+		b = Vector4(minf(b.x, p.x), minf(b.y, p.z), maxf(b.z, p.x), maxf(b.w, p.z))
+	return b

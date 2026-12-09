@@ -147,7 +147,7 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 				elif Vector2(h.position.x - dog.x, h.position.z - dog.z).length() > RopeSim.REST:
 					var away := Vector3(h.position.x - dog.x, 0.0, h.position.z - dog.z)
 					h.position = dog + away.normalized() * RopeSim.REST * FOLLOW_REACH
-					h.collide(s.world.solids)
+					h.collide(s.world.solid_grid)
 				h.velocity = Vector3.ZERO
 				h.paused = false
 				if st.get("human_stop", false):
