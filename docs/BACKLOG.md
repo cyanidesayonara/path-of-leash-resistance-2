@@ -216,19 +216,29 @@ T7. **Golden replays.** Done (tests/goldens), how-to in
     `tests/scenario/test_goldens.gd` fails when a change moves the pin, until
     `golden.py bless <name> --reason ...` pins it again and keeps the reason
     in the golden. First four from PR 15's accepted playtest (4245e74). The
-    pin holds on the platform it was blessed on (Windows) only; see T8.
-T8. **Budgets and determinism.** The sim's step time asserted against each
-    spec's budget (two ropes are about 0.77 ms against the rope spec's 0.5);
-    replay hashes the same on Windows and Linux, checked weekly. Found in T7:
-    they are not. PR 15's playtest replays leave each other at tick 3, in
-    the last bit of `HumanSim.hand_dir` (`follow_leash`: `Vector2.angle_to`
-    and `rotated`, the C library's trigonometry), and are centimeters and
-    whole leash numbers apart within seconds (`dog_pulled_back` 0.34 against
-    0.05 m over 52 s); whirls, flings and yanks matched. The sim has 42
-    such calls (`sin` 14, `cos` 13, `atan2` 6, `angle_to` 3, `exp` 3,
-    `angle` 2, `rotated` 1).
-    Replace them with sim functions built on + - * / and sqrt, which IEEE
-    makes the same everywhere, then hold the golden pins on every platform.
+    pins hold on every platform since T8.
+T8. **Determinism.** Done (sim/determinism), spec `docs/specs/determinism.md`.
+    T7 found Windows and Linux playing a replay apart from tick 3, by the
+    last bit of the C library's trigonometry, and centimeters and whole leash
+    numbers apart within seconds. The sim now calls `SimMath` (fdlibm's
+    sin, cos, atan2 and exp in + - * / and floor) for all 42 of those
+    calls; `tools/check.py determinism` refuses a new one. Every replay
+    measured plays to the same hash at every checkpoint on both, so CI's
+    Linux run holds the goldens' Windows pins exactly on every pull request
+    (the weekly check this item asked for, every time instead), and
+    `tests/unit/test_sim_math.gd` pins SimMath's own bits. Godot reads a
+    float literal only to within an ulp, so SimMath's constants are exact
+    integer-over-power-of-two expressions (AGENTS.md, strict-typing
+    traps). Cost-neutral: each solid's cos and sin of its yaw are worked
+    out once (`Solid.cos_yaw`), which bodies used to recompute about 160
+    times a step.
+T8b. **Budgets.** The sim's step time asserted against each spec's budget.
+    Two ropes measured 0.74-1.53 ms a step on the same Windows machine
+    within one day (`tests/scenario/test_rope_pair.gd`, which fails only
+    past 2 ms), against the rope spec's 0.5 ms. Asserting the spec needs a
+    faster rope (the spec names a C++ port as the route) or a new budget,
+    and a measure steadier than wall time on a busy machine: a decision
+    for Santtu.
 T9. **Fast and full tiers.** A run under 30 s for every edit, the full suite
     before a commit. The goldens (T7) belong in the full tier: four add
     about 35 s on Windows, and 10-20 would add minutes inside the GDScript

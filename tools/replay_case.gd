@@ -51,7 +51,6 @@ func _initialize() -> void:
 			"platform": OS.get_name(),
 		}
 		if golden:
-			line["pinned_here"] = g.pinned_here()
 			line["file_problems"] = g.problems
 			line["case_failures"] = c.failures()
 			line["moved_at"] = g.moved_at() if c.ran else -1

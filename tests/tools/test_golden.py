@@ -49,7 +49,6 @@ class GoldenTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.today = Today()
-        self.here = "Windows"
         for patch in [
             mock.patch.object(golden, "GOLDENS", self.root / "goldens"),
             mock.patch.object(golden, "SCRATCH", self.root / "scratch"),
@@ -57,7 +56,6 @@ class GoldenTest(unittest.TestCase):
             mock.patch.object(rt, "run_cases",
                               lambda folder, case="", golden=False: self.today.run_cases(folder, case, golden)),
             mock.patch("sys.stdout", new_callable=io.StringIO),
-            mock.patch.object(golden.platform, "system", lambda: self.here),
         ]:
             patch.start()
             self.addCleanup(patch.stop)
@@ -160,14 +158,13 @@ class BlessTest(GoldenTest):
         self.assertEqual(doc["blessings"][-1]["reason"], "hold the plant too")
         self.assertEqual(golden.audit(doc, self.before), [])
 
-    def test_goldens_are_blessed_and_added_on_windows_only(self) -> None:
-        self.here = "Linux"
+    def test_a_blessing_records_where_it_was_made(self) -> None:
+        self.today.platform = "Linux"
         self.today.hashes["1200"] = "c" * 64
-        with self.assertRaises(SystemExit):
-            golden.main(["bless", "--all", "--reason", "tuning"])
-        with self.assertRaises(SystemExit):
-            self.add("--force")
-        self.assertEqual(self.doc(), self.before)
+        self.assertEqual(golden.main(["bless", "--all", "--reason", "tuning"]), 0)
+        doc = self.doc()
+        self.assertEqual((doc["pin"]["platform"], doc["blessings"][-1]["platform"]), ("Linux", "Linux"))
+        self.assertEqual(golden.audit(doc, self.before), [])
 
     def test_an_unknown_golden_is_refused(self) -> None:
         with self.assertRaises(SystemExit):
@@ -186,7 +183,7 @@ class ChangesTest(unittest.TestCase):
         moved = golden.changes(doc, self.line(hashes={"600": "a", "1200": "x"}, pairs=[{"whirls": 2}]))
         self.assertEqual(moved, ["moved by tick 1200 (10.0 s), the first checkpoint that differs",
                                  "pair 0: whirls 1 -> 2"])
-        self.assertIn("pinned on Windows, played on Linux", golden.changes(doc, self.line(platform="Linux"))[0])
+        self.assertEqual(golden.changes(doc, self.line(platform="Linux")), [], "the same sim everywhere")
         self.assertIn("1 pairs pinned, 2 played",
                       golden.changes(doc, self.line(pairs=[{"whirls": 1}, {"whirls": 1}]))[-1])
 
@@ -234,7 +231,6 @@ class AuditTest(unittest.TestCase):
         cases = {
             "never blessed": lambda d: d.update(blessings=[]),
             "without a reason": lambda d: d["blessings"][-1].update(reason=" "),
-            "not Windows": lambda d: d["pin"].update(platform="Linux"),
             "last blessed": lambda d: d["blessings"][-1].update(final="z"),
         }
         for want, damage in cases.items():

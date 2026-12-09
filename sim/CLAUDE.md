@@ -7,6 +7,10 @@ for what each file owns.
   physics, rendering or `Time` (tools/check.py `layers` fails the build).
 - Randomness only from a `SimRng` stream owned by the system that draws
   (`SimRng.for_system(seed, "name")`). Never `randf()` or `randi()`.
+- Trigonometry, exp and angles through `SimMath` (`sin`, `cos`, `atan2`,
+  `exp`, `angle`, `angle_to`, `turn`, `rotated`), never the built-ins or
+  `Vector2.angle_to`/`rotated`: the C library rounds differently on Windows
+  and Linux (`docs/specs/determinism.md`; tools/check.py `determinism`).
 - Every piece of state goes into `write_state` / `SimWorld.state_hash()` in a
   fixed order, or replays and determinism tests silently stop covering it.
 - Positions come from data (layout anchors, registry records). A coordinate

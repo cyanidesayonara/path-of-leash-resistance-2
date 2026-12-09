@@ -79,12 +79,12 @@ static func _push_one(s: Solid, p: Vector3, radius: float) -> Vector3:
 static func _local(s: Solid, p: Vector3) -> Vector2:
 	var dx := p.x - s.center.x
 	var dz := p.z - s.center.z
-	var c := cos(s.yaw)
-	var n := sin(s.yaw)
+	var c := s.cos_yaw
+	var n := s.sin_yaw
 	return Vector2(dx * c - dz * n, dx * n + dz * c)
 
 
 static func _world_dir(s: Solid, v: Vector2) -> Vector2:
-	var c := cos(s.yaw)
-	var n := sin(s.yaw)
+	var c := s.cos_yaw
+	var n := s.sin_yaw
 	return Vector2(v.x * c + v.y * n, -v.x * n + v.y * c)

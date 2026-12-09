@@ -102,11 +102,11 @@ func follow_leash(points: PackedVector3Array, dt: float) -> void:
 		var p := Vector2(points[k].x, points[k].z) - c
 		if p.length_squared() < 1e-8:
 			break
-		sweep += last.angle_to(p)
+		sweep += SimMath.angle_to(last, p)
 		last = p
 		if p.length() > LEAVE_REACH or points[k].y < feet:
 			break
-	var d := from.rotated(clampf(sweep, -HAND_TURN * dt, HAND_TURN * dt))
+	var d := SimMath.rotated(from, clampf(sweep, -HAND_TURN * dt, HAND_TURN * dt))
 	hand_dir = Vector3(d.x, 0.0, d.y).normalized()
 
 

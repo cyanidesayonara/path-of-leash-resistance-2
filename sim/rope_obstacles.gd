@@ -75,8 +75,8 @@ static func from_solids(solids: Array[Solid]) -> RopeObstacles:
 		o.center.append(Vector2(s.center.x, s.center.z))
 		o.radius.append(s.radius())
 		o.half.append(Vector2(s.half.x, s.half.z))
-		o.cos_yaw.append(cos(s.yaw))
-		o.sin_yaw.append(sin(s.yaw))
+		o.cos_yaw.append(s.cos_yaw)
+		o.sin_yaw.append(s.sin_yaw)
 		o.top.append(s.top())
 		o.bottom.append(s.bottom())
 		if sh == Shape.POLE:
@@ -85,8 +85,8 @@ static func from_solids(solids: Array[Solid]) -> RopeObstacles:
 			o.reach.append(s.half.x + s.radius())
 		else:
 			o.reach.append(Vector2(s.half.x, s.half.z).length())
-		var c := absf(cos(s.yaw))
-		var n := absf(sin(s.yaw))
+		var c := absf(s.cos_yaw)
+		var n := absf(s.sin_yaw)
 		if sh == Shape.POLE:
 			o.extent.append(Vector2(s.radius(), s.radius()))
 		else:
@@ -97,10 +97,10 @@ static func from_solids(solids: Array[Solid]) -> RopeObstacles:
 func _add_ground(s: Solid) -> void:
 	ground_center.append(Vector2(s.center.x, s.center.z))
 	ground_half.append(Vector2(s.half.x, s.half.z))
-	ground_cos.append(cos(s.yaw))
-	ground_sin.append(sin(s.yaw))
+	ground_cos.append(s.cos_yaw)
+	ground_sin.append(s.sin_yaw)
 	ground_top.append(s.top())
-	ground_extent.append(_aabb(s, absf(cos(s.yaw)), absf(sin(s.yaw))))
+	ground_extent.append(_aabb(s, absf(s.cos_yaw), absf(s.sin_yaw)))
 
 
 static func _aabb(s: Solid, c: float, n: float) -> Vector2:

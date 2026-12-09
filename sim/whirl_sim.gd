@@ -151,7 +151,7 @@ func _step_idle(
 	pole_id = rope.nearest_pole
 	pole_center = obs.center[pole_id]
 	orbit_r = maxf(ORBIT_RADIUS, obs.radius[pole_id] + HumanSim.RADIUS + ORBIT_PAD)
-	angle = atan2(human.position.z - pole_center.y, human.position.x - pole_center.x)
+	angle = SimMath.atan2(human.position.z - pole_center.y, human.position.x - pole_center.x)
 	# Unwind direction: opposite whichever measure carried the larger coil.
 	var coil := (
 		rope.nearest_pole_coil
@@ -164,7 +164,7 @@ func _step_idle(
 	omega = OMEGA_START
 	timer = 0.0
 	arm_timer = 0.0
-	var along := Vector2(-sin(angle), cos(angle)) * spin_dir
+	var along := Vector2(-SimMath.sin(angle), SimMath.cos(angle)) * spin_dir
 	human.facing = Vector3(along.x, 0.0, along.y)
 	state = State.WHIRLING
 	rope.whirl = true
@@ -185,19 +185,23 @@ func _step_whirling(human: HumanSim, rope: RopeSim, solids: Array[Solid], dt: fl
 	turns_done += d_ang / TAU
 	timer += dt
 	var target := Vector3(
-		pole_center.x + cos(angle) * orbit_r, human.position.y, pole_center.y + sin(angle) * orbit_r
+		pole_center.x + SimMath.cos(angle) * orbit_r,
+		human.position.y,
+		pole_center.y + SimMath.sin(angle) * orbit_r
 	)
 	human.position = human.position.move_toward(target, ORBIT_PULL_SPEED * dt)
 	# Facing runs along the orbit (CapsuleView leans the human out of it);
 	# the hand follows the leash, not the facing (HumanSim.follow_leash).
-	var along := Vector2(-sin(angle), cos(angle)) * spin_dir
+	var along := Vector2(-SimMath.sin(angle), SimMath.cos(angle)) * spin_dir
 	human.facing = Vector3(along.x, 0.0, along.y)
 	human.collide(solids)
 	if turns_done >= turn_budget or timer >= WHIRL_TIMEOUT:
 		var frac := clampf((omega - OMEGA_START) / (OMEGA_MAX - OMEGA_START), 0.0, 1.0)
-		var tangent := Vector2(-sin(angle), cos(angle)) * spin_dir
-		var out := Vector2(cos(angle), sin(angle))
-		var heading := (tangent * cos(FLING_OUT) + out * sin(FLING_OUT)).normalized()
+		var tangent := Vector2(-SimMath.sin(angle), SimMath.cos(angle)) * spin_dir
+		var out := Vector2(SimMath.cos(angle), SimMath.sin(angle))
+		var heading := (
+			(tangent * SimMath.cos(FLING_OUT) + out * SimMath.sin(FLING_OUT)).normalized()
+		)
 		fling_vel = Vector3(heading.x, 0.0, heading.y) * lerpf(FLING_MIN, FLING_MAX, frac)
 		human.facing = Vector3(heading.x, 0.0, heading.y)
 		rope.whirl = false
@@ -222,7 +226,7 @@ func _step_flung(human: HumanSim, solids: Array[Solid], dt: float) -> void:
 		fling_vel = Vector3(v.x, 0.0, v.y)
 	if fling_vel.length_squared() > 1e-6:
 		human.facing = fling_vel.normalized()
-	fling_vel *= exp(-FLING_DAMP * dt)
+	fling_vel *= SimMath.exp(-FLING_DAMP * dt)
 	timer += dt
 	if fling_vel.length() < FLING_STOP_SPEED or timer >= FLING_MAX_TIME:
 		fling_vel = Vector3.ZERO

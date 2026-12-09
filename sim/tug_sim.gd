@@ -137,13 +137,13 @@ func step(
 	if dog.planted:
 		dog_pull_vel = Vector3.ZERO
 	elif tension > 0.0 or dog_pull_vel.length_squared() > 1e-6:
-		dog_pull_vel *= exp(-DOG_PULL_DAMP * dt)
+		dog_pull_vel *= SimMath.exp(-DOG_PULL_DAMP * dt)
 		dog.position += dog_pull_vel * dt
 		dog.collide(solids)
 	else:
 		dog_pull_vel = Vector3.ZERO
 	if tension > 0.0 or human.velocity.length_squared() > 1e-6:
-		human.velocity *= exp(-HUMAN_PULL_DAMP * dt)
+		human.velocity *= SimMath.exp(-HUMAN_PULL_DAMP * dt)
 		human.position += human.velocity * dt
 		human.collide(solids)
 	else:
@@ -203,7 +203,7 @@ func _step_conversation(dog: DogSim, human: HumanSim, rope: RopeSim, dt: float) 
 			human.paused = true
 			state_timer += dt
 			var u := clampf(state_timer / YANK_TIME, 0.0, 1.0)
-			rope.rest = base_rest * (1.0 - (1.0 - YANK_SHORTEN) * sin(PI * u))
+			rope.rest = base_rest * (1.0 - (1.0 - YANK_SHORTEN) * SimMath.sin(PI * u))
 			if state_timer >= YANK_TIME:
 				rope.rest = base_rest
 				patience = 1.0

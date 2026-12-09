@@ -21,7 +21,7 @@ static func about(pts: PackedVector3Array, c: Vector2, reach: float, y_min: floa
 			sweep = 0.0
 			continue
 		if have:
-			sweep += last.angle_to(p)
+			sweep += SimMath.angle_to(last, p)
 			if absf(sweep) > absf(best):
 				best = sweep
 		last = p
@@ -50,6 +50,6 @@ static func from_end(
 			break
 		if k < touch.size() and touch[k] >= 0:
 			break
-		sweep += last.angle_to(p)
+		sweep += SimMath.angle_to(last, p)
 		last = p
 	return sweep / TAU

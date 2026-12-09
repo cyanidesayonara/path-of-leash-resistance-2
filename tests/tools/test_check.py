@@ -81,6 +81,27 @@ class CheckTest(unittest.TestCase):
         (root / ".gitignore").write_text("/godot/\n", encoding="utf-8")
         self.assertEqual(len(check.check_workflows(root)), 1)
 
+    def test_determinism_catches_the_c_librarys_maths_in_sim(self):
+        bad = """var a := sin(t)
+var b := v.angle_to(w)
+var c := exp(-k)
+var d := u.rotated(0.1)
+var e := Basis()
+var f := atan2(y, x)
+"""
+        good = """var a := SimMath.sin(t)
+var b := SimMath.angle_to(v, w)
+var c := v.length()
+# sin(x) in a comment
+var s := "cos(x)"
+var g := is_sin(t)
+"""
+        root = self.tree({"sim/bad.gd": bad, "sim/good.gd": good, "sim/sim_math.gd": "return sin(x)",
+                          "view/look.gd": "var a := sin(t)"})
+        problems = check.check_determinism(root)
+        self.assertEqual(len(problems), 6, problems)
+        self.assertTrue(all(p.startswith("sim/bad.gd") for p in problems), problems)
+
     def test_goldens_catch_a_pin_not_last_blessed(self):
         import json
         pin = {"platform": "Windows", "hashes": {"600": "a", "720": "b"}, "numbers": [{"whirls": 0}]}

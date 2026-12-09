@@ -27,14 +27,14 @@
   "pin": {
     "platform": "Windows",
     "hashes": {
-      "600": "bee5086165ffa12a3fcdb62ec0f2c9e8b5411dbebb26caaa30b9a19d4e6ab26e",
-      "1200": "dcc2476e5b98a3e92de7943d7f30f9415007aae705630f9f41a2bd26e15851f7",
-      "1800": "b44a84281127d7b363a3de97106cfc3a7b6496883c4bcaf9f7b659df7dbc3f7b",
-      "2135": "af3ca0ad431899c749d52b70395646aa20396ef9304d522d12b83d145b6ba397"
+      "600": "7b1a8f6535d79dbd19fb9be0f3fef15831c674c7b6f2421125a033347fbc343f",
+      "1200": "d1cbea14130d312427e876e6fea4f4a91d16ca3d5c39f6b80df135b5c7fb20a0",
+      "1800": "6719c8750d40dad9c11efe6b080cfd2ffd91dce47598221dd27663047d3047ff",
+      "2135": "7c9e5ad825430c0e8e9da87f99200202cb45d95eb01271c43ffe17606809b04f"
     },
     "numbers": [
       {
-        "coil_max": 1.18,
+        "coil_max": 1.22,
         "contact_share": 0.64,
         "dog_dragged": 5.65,
         "dog_held": 0.11,
@@ -42,18 +42,18 @@
         "dog_yanked": 0.0,
         "fling_speed_max": 0.0,
         "flings": 0,
-        "hard_share": 0.11,
-        "human_dragged": 1.5,
+        "hard_share": 0.12,
+        "human_dragged": 1.51,
         "other_wrap_max": 0.0,
         "other_wrap_time": 0.0,
         "own_wrap_max": 0.09,
         "own_wrap_time": 0.0,
-        "reach_lost_max": 4.06,
-        "reach_lost_time": 6.14,
+        "reach_lost_max": 4.08,
+        "reach_lost_time": 6.21,
         "seconds": 17.79,
         "stretch_max": 1.15,
         "tension_max": 23.5,
-        "tension_mean": 4.59,
+        "tension_mean": 4.63,
         "untangle_worst": 0.0,
         "whirls": 0,
         "yanks": 1
@@ -74,6 +74,13 @@
       "platform": "Windows",
       "reason": "hold the plant itself off Windows: the leash stays off the human's waist and the dog barely moves (review of PR 18, finding 5)",
       "final": "af3ca0ad431899c749d52b70395646aa20396ef9304d522d12b83d145b6ba397"
+    },
+    {
+      "date": "2026-12-09",
+      "commit": "6a6977a+",
+      "platform": "Windows",
+      "reason": "The sim's sin, cos, atan2 and exp now come from SimMath, the same bits on Windows and Linux, and its angles are worked in double precision, not single: every pin moves in the last bits from tick 2 (backlog T8, docs/specs/determinism.md)",
+      "final": "7c9e5ad825430c0e8e9da87f99200202cb45d95eb01271c43ffe17606809b04f"
     }
   ]
 }

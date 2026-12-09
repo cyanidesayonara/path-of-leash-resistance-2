@@ -11,10 +11,9 @@ today's sim (`tests/lib/golden.gd`). It holds when:
   tick, as for a replay case (`tests/replays/`);
 - its expectations are met, on every platform: by default each pair's
   whirls, flings and yanks, the events the moment is made of;
-- on Windows, where goldens are blessed (One platform, for now, below), the
-  pin is met: the state hash every 600 ticks and at the last tick, and
-  every pair's leash numbers (`tests/lib/leash_probe.gd`, summary),
-  exactly.
+- the pin is met, exactly and on every platform (docs/specs/determinism.md):
+  the state hash every 600 ticks and at the last tick, and every pair's
+  leash numbers (`tests/lib/leash_probe.gd`, summary).
 
 ## Keeping a moment
 
@@ -60,17 +59,19 @@ that against HEAD and against the merge base with origin/main, and
 fails there even where the pin is not played. A golden added on a branch
 has no base to hold it against until it merges.
 
-## One platform, for now
+## Every platform
 
-The pin holds only where it was blessed. The Windows and Linux builds of
-Godot 4.7 differ by the last bit of a float from tick 3 of PR 15's
-playtest replays (`HumanSim.follow_leash`: `Vector2.angle_to` and
-`rotated`, which call the C library's trigonometry), and a free-play
-replay grows that into
-centimeters and different leash numbers within seconds. The whirls,
-flings and yanks matched in every replay measured. So goldens are blessed
-on Windows, where every change is tested before its commit
-(`tools/run_tests.sh`), and CI's Linux run holds their expectations and
-invariants only. `golden.py` refuses to add or bless anywhere else, and the
-check refuses a pin from anywhere else. Backlog T8 makes the sim the same
-on both; then every platform holds the pin.
+The sim plays a replay to the same bits on Windows and Linux
+(`docs/specs/determinism.md`, backlog T8), so a golden blessed on one
+holds its pin exactly on the other: CI's Linux run checks every pin on
+every pull request. A blessing records the platform it was made on.
+
+## A long replay is fragile
+
+Any change to the sim, down to the last bit of a float, can move a pin,
+and in a long free-play replay that grows into a different moment: the
+recorded input stops fitting where the bodies now are. T8 itself turned
+`whirl-off-post`'s five whirls into three, its first three on the same
+ticks and the last two gone, because by 21 s the human stood 0.3 m from
+where the recorded laps expected. Keep goldens short, a few seconds round
+the moment, so the moment is most of what they hold.

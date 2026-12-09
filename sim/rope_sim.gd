@@ -474,11 +474,11 @@ func _stick_slip() -> void:
 			var q := prev[i]
 			if g == RopeObstacles.Grip.POLE and _obs.is_pole(o) and _on_top[i] == 0:
 				var c := _obs.center[o]
-				var a0 := atan2(q.z - c.y, q.x - c.x)
-				var a1 := atan2(p.z - c.y, p.x - c.x)
+				var a0 := SimMath.atan2(q.z - c.y, q.x - c.x)
+				var a1 := SimMath.atan2(p.z - c.y, p.x - c.x)
 				var keep := a0 + wrapf(a1 - a0, -PI, PI) * slip
 				var rad := Vector2(p.x - c.x, p.z - c.y).length()
-				p = Vector3(c.x + cos(keep) * rad, p.y, c.y + sin(keep) * rad)
+				p = Vector3(c.x + SimMath.cos(keep) * rad, p.y, c.y + SimMath.sin(keep) * rad)
 			else:
 				p = Vector3(q.x + (p.x - q.x) * slip, p.y, q.z + (p.z - q.z) * slip)
 				if (
@@ -532,7 +532,7 @@ func _measure() -> void:
 			)
 			if touch[i + 1] == o or q_near:
 				var p := points[i]
-				coil += wrapf(atan2(q.z - c.y, q.x - c.x) - atan2(p.z - c.y, p.x - c.x), -PI, PI)
+				coil += SimMath.turn(p.x - c.x, p.z - c.y, q.x - c.x, q.z - c.y)
 		seen[o] = coil
 	contacts = seen.size()
 	var sw := 0.0
@@ -569,7 +569,7 @@ static func _turn(a: Vector3, b: Vector3, c: Vector3) -> float:
 	var v := Vector2(c.x - b.x, c.z - b.z)
 	if u.length() < 1e-4 or v.length() < 1e-4:
 		return 0.0
-	return wrapf(v.angle() - u.angle(), -PI, PI)
+	return SimMath.turn(u.x, u.y, v.x, v.y)
 
 
 func _lo(d: Vector3, h: Vector3) -> Vector2:
