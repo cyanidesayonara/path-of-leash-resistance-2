@@ -1,6 +1,10 @@
-"""The GDScript runner reports a planted failure and exits nonzero."""
+"""The GDScript runner reports a planted failure and exits nonzero, and its
+tiers split the files by their TIER constant."""
 
+import os
 import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -28,6 +32,78 @@ class RunnerTest(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0, r.stdout)
         self.assertIn("1 passed, 1 failed", r.stdout)
         self.assertIn("planted failure", r.stdout)
+
+
+def run_tiers(*args: str) -> subprocess.CompletedProcess:
+    g = godot()
+    if g is None:
+        raise unittest.SkipTest("no Godot binary")
+    return subprocess.run(
+        [g, "--headless", "--path", ".", "-s", "tools/run_tests.gd", "--",
+         "--dir=res://tests/fixtures/tiers", *args],
+        cwd=ROOT, capture_output=True, text=True, timeout=120,
+    )
+
+
+class TierTest(unittest.TestCase):
+    def test_no_tier_runs_every_file(self):
+        r = run_tiers()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("2 passed, 0 failed", r.stdout)
+
+    def test_the_fast_tier_skips_a_file_marked_full(self):
+        r = run_tiers("--tier=fast", "--filter=full")
+        self.assertIn("0 passed, 0 failed", r.stdout)
+        r = run_tiers("--tier=fast", "--filter=fast")
+        self.assertIn("1 passed, 0 failed", r.stdout)
+
+    def test_the_slow_tier_runs_only_files_marked_full(self):
+        r = run_tiers("--tier=slow", "--filter=fast")
+        self.assertIn("0 passed, 0 failed", r.stdout)
+        r = run_tiers("--tier=slow", "--filter=full")
+        self.assertIn("1 passed, 0 failed", r.stdout)
+
+    def test_an_unknown_tier_fails(self):
+        r = run_tiers("--tier=quick")
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertIn("unknown --tier=quick", r.stdout)
+
+
+
+PLANTED = """import unittest
+from tiers import full_tier
+
+
+class Planted(unittest.TestCase):
+    def test_fast(self):
+        pass
+
+    @full_tier
+    def test_full(self):
+        pass
+"""
+
+
+class PythonTierTest(unittest.TestCase):
+    """@full_tier (tests/tools/tiers.py) skips under run_tests.sh --fast."""
+
+    def run_planted(self, tier: str) -> str:
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "test_planted.py").write_text(PLANTED, encoding="utf-8")
+            env = dict(os.environ, POLR2_TIER=tier, PYTHONPATH=str(ROOT / "tests" / "tools"))
+            r = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", d, "-v"],
+                               capture_output=True, text=True, env=env, timeout=60)
+            return r.stderr
+
+    def test_fast_skips_a_full_tier_test(self):
+        out = self.run_planted("fast")
+        self.assertIn("test_full", out)
+        self.assertIn("skipped", out)
+        self.assertIn("OK (skipped=1)", out)
+
+    def test_otherwise_it_runs(self):
+        self.assertIn("Ran 2 tests", self.run_planted(""))
+        self.assertNotIn("skipped", self.run_planted(""))
 
 
 if __name__ == "__main__":

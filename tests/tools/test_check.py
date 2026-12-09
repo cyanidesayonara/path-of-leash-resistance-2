@@ -25,7 +25,16 @@ class CheckTest(unittest.TestCase):
         "| Open pull requests at once | 2 |\n"
         "| File size cap (lines of GDScript) | 600 |\n"
         "| Days CI keeps a pull request's build and proof | 14 |\n"
+        "| Seconds for the fast test tier (run_tests.sh --fast) | 30 |\n"
     )
+
+    def test_process_catches_the_fast_tier_budget_drifting(self):
+        root = self.tree({"docs/PROCESS.md": self.PROCESS, "tools/run_tests.sh": "FAST=0\nFAST_BUDGET=45\n"})
+        problems = check.check_process(root)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("FAST_BUDGET 45", problems[0])
+        root = self.tree({"docs/PROCESS.md": self.PROCESS, "tools/run_tests.sh": "FAST_BUDGET=30\n"})
+        self.assertEqual(check.check_process(root), [])
 
     def test_process_catches_a_workflow_keeping_builds_too_long(self):
         root = self.tree({
@@ -168,6 +177,18 @@ var g := is_sin(t)
     def test_emoji_caught(self):
         root = self.tree({"docs/a.md": "fine\nnot fine \U0001F436\n"})
         self.assertEqual(len(check.check_emoji(root)), 1)
+
+    def test_a_nested_checkout_is_not_checked_but_the_rest_of_claude_is(self):
+        # a worktree under .claude/worktrees is another checkout, often stale
+        root = self.tree({
+            ".claude/worktrees/old/.git": "gitdir: elsewhere\n",
+            ".claude/worktrees/old/docs/a.md": "not fine \U0001F436\n",
+            ".claude/skills/s.md": "not fine \U0001F436\n",
+            "docs/b.md": "fine\n",
+        })
+        problems = check.check_emoji(root)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn(".claude/skills/s.md", problems[0])
 
     def test_scenes_catch_missing_resource_duplicate_id_and_bad_parent(self):
         root = self.tree({"s.tscn": (

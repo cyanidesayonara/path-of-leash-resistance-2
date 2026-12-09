@@ -3,6 +3,8 @@ extends TestCase
 ## pulling taut whirls the human around it, flings them off, frees the coil,
 ## and replays deterministically.
 
+const TIER := "full"  # run_tests.sh --fast skips this file
+
 const STREET := "res://data/layouts/test_street.json"
 const SIDEWALK_Y := 0.15
 const LAP_RADIUS := 1.0

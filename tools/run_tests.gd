@@ -3,18 +3,31 @@ extends SceneTree
 ## (fixtures/ excluded). Run through tools/run_tests.sh, which also fails on
 ## any SCRIPT ERROR the checks themselves cannot see.
 ##   godot --headless --path . -s tools/run_tests.gd -- [--filter=rope] [--dir=res://tests]
+##     [--tier=fast|slow]
+## A file that declares `const TIER := "full"` runs only in the full tier:
+## --tier=fast skips it, --tier=slow runs only such files, no --tier runs all.
+## The fast tier names any file of its that takes longer than SLOW_FILE_MS.
 
 const DEFAULT_DIR := "res://tests"
+const FULL := "full"
+const SLOW_FILE_MS := 3000
 
 
 func _initialize() -> void:
 	var filter := ""
 	var dir := DEFAULT_DIR
+	var tier := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--filter="):
 			filter = arg.trim_prefix("--filter=")
 		elif arg.begins_with("--dir="):
 			dir = arg.trim_prefix("--dir=")
+		elif arg.begins_with("--tier="):
+			tier = arg.trim_prefix("--tier=")
+	if tier not in ["", "fast", "slow"]:
+		print("FAIL  unknown --tier=%s (fast or slow)" % tier)
+		quit(1)
+		return
 	var paths: Array[String] = []
 	_collect(dir, paths, dir != DEFAULT_DIR)
 	paths.sort()
@@ -24,10 +37,15 @@ func _initialize() -> void:
 	for path in paths:
 		if filter != "" and not path.contains(filter):
 			continue
+		var t_file := Time.get_ticks_msec()
 		var script: GDScript = load(path)
 		if script == null or not script.can_instantiate():
 			print("FAIL  %s (did not load)" % path)
 			failed += 1
+			continue
+		var marked: Variant = script.get_script_constant_map().get("TIER", "")
+		var full_only: bool = typeof(marked) == TYPE_STRING and marked == FULL
+		if (tier == "fast" and full_only) or (tier == "slow" and not full_only):
 			continue
 		var case: TestCase = script.new()
 		for method in script.get_script_method_list():
@@ -44,6 +62,9 @@ func _initialize() -> void:
 				print("FAIL  %s" % case.current)
 				for i in range(before, case.failures.size()):
 					print("      %s" % case.failures[i])
+		var took := Time.get_ticks_msec() - t_file
+		if tier == "fast" and took > SLOW_FILE_MS:
+			print("slow  %s took %d ms: speed it up or give it TIER full" % [path, took])
 	print("%d passed, %d failed (%d ms)" % [passed, failed, Time.get_ticks_msec() - t0])
 	quit(1 if failed > 0 else 0)
 

@@ -5,6 +5,8 @@ extends TestCase
 ## The other tests here plant cases of their own in user://, so they hold
 ## whether or not tests/replays/ has any.
 
+const TIER := "full"  # run_tests.sh --fast skips this file
+
 const SCRATCH := "user://replay_case_test"
 const STREET := "res://data/layouts/test_street.json"
 

@@ -4,6 +4,8 @@ extends TestCase
 ## never drags the dog back except in a yank, and the whirl stays a move the
 ## dog makes, not one made to her. tools/leash_lab.sh prints the same numbers.
 
+const TIER := "full"  # run_tests.sh --fast skips this file
+
 const OWN_WRAP_TIME := LeashProbe.OWN_WRAP_TIME
 const PULL_BACK := LeashProbe.PULL_BACK
 const OTHER_WRAP := LeashProbe.OTHER_WRAP

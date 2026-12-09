@@ -3,6 +3,8 @@ extends TestCase
 ## street with every invariant checked every tick. A failure names the seed
 ## and the tick; `bash tools/soak.sh` saves the replay of a breach.
 
+const TIER := "full"  # run_tests.sh --fast skips this file
+
 const STREET := "res://data/layouts/test_street.json"
 const SECONDS := 15.0
 ## [seed, pairs]

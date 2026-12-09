@@ -12,6 +12,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import play  # noqa: E402
 import play_queue  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from tiers import full_tier  # noqa: E402
+
 
 def pr(number, title, labels=(), draft=False, head="b", state="OPEN"):
     return {"number": number, "title": title, "labels": [{"name": n} for n in labels], "isDraft": draft,
@@ -178,6 +181,7 @@ def git(repo, *args):
                           encoding="utf-8").stdout
 
 
+@full_tier
 class BranchesInARepoTest(unittest.TestCase):
     """local_branches and play_branch against a real repository."""
 

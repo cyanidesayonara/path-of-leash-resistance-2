@@ -11,9 +11,11 @@ so tests/tools/test_check.py can plant a violation and see it caught.
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,10 +48,13 @@ EMOJI = re.compile(
 
 
 def files(root: Path, suffixes: set[str]) -> list[Path]:
+    """Files under root with these suffixes, skipping SKIP_DIRS and any nested
+    checkout (a folder with its own .git, such as a worktree in
+    .claude/worktrees): another checkout's files are not this one's."""
     out = []
-    for p in root.rglob("*"):
-        if p.is_file() and p.suffix in suffixes and not (set(p.relative_to(root).parts) & SKIP_DIRS):
-            out.append(p)
+    for here, dirs, names in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not (Path(here, d) / ".git").exists()]
+        out.extend(Path(here, n) for n in names if Path(n).suffix in suffixes)
     return sorted(out)
 
 
@@ -116,12 +121,13 @@ def check_layers(root: Path) -> list[str]:
         if layer not in LAYERS:
             continue
         allowed = ALLOWED[layer]
+        raws = p.read_text(encoding="utf-8").splitlines()
         for i, line in code_lines(p):
             for name in re.findall(r"\b[A-Z]\w+\b", line):
                 owner = owners.get(name)
                 if owner and owner not in allowed:
                     problems.append(f"{rel(root, p)}:{i}: {layer}/ may not use {name} from {owner}/")
-            raw = p.read_text(encoding="utf-8").splitlines()[i - 1]
+            raw = raws[i - 1]
             if raw.lstrip().startswith("#"):
                 raw = ""  # a comment may name any path
             for m in re.findall(r'res://(\w+)/', raw):
@@ -282,6 +288,11 @@ def check_process(root: Path) -> list[str]:
     m = re.search(r"^KEEP_DAYS = (\d+)", proof.read_text(encoding="utf-8"), re.M) if keep and proof.exists() else None
     if m and m.group(1) != keep:
         problems.append(f"tools/proof_comment.py: KEEP_DAYS {m.group(1)}, docs/PROCESS.md says {keep}")
+    fast = next((v for k, v in values.items() if k.lower().startswith("seconds for the fast test tier")), None)
+    runner = root / "tools" / "run_tests.sh"
+    m = re.search(r"^FAST_BUDGET=(\d+)", runner.read_text(encoding="utf-8"), re.M) if fast and runner.exists() else None
+    if m and m.group(1) != fast:
+        problems.append(f"tools/run_tests.sh: FAST_BUDGET {m.group(1)}, docs/PROCESS.md says {fast}")
     return problems
 
 
@@ -349,8 +360,11 @@ CHECKS = {
 def main(argv: list[str]) -> int:
     names = argv or list(CHECKS)
     failed = 0
-    for name in names:
-        problems = CHECKS[name](ROOT)
+    # format and lint wait on gdtoolkit processes, so the checks overlap;
+    # results print in CHECKS order
+    with ThreadPoolExecutor(max_workers=len(names)) as pool:
+        results = list(pool.map(lambda n: CHECKS[n](ROOT), names))
+    for name, problems in zip(names, results):
         print(f"{'ok  ' if not problems else 'FAIL'} {name}")
         for p in problems:
             print(f"     {p}")
