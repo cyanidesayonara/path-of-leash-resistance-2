@@ -13,8 +13,13 @@ signal end_try
 signal verdict_text(text: String)
 ## A pad button on the verdict line: pass, fail, skip or retry.
 signal verdict_pad(result: String)
+## M in play: flag this moment and ask for a note. `quick` is the pad's
+## Back, which flags without one.
+signal flag(quick: bool)
+## The note for the moment just flagged, typed on the flag line.
+signal flag_note(text: String)
 
-enum Mode { HUB, PLAYING, FREE, VERDICT }
+enum Mode { HUB, PLAYING, FREE, VERDICT, FLAG }
 
 const FONT_SIZE := 18
 const WIDTH := 640
@@ -27,8 +32,11 @@ const MARKS: Dictionary[String, String] = {
 }
 const HUB_HELP := "Enter or A: play.  Up, Down: choose.  F: free play.  Q or Back: finish."
 const HUB_DONE := "Every item has a result.  Enter or A: finish.  Up, Down: play one again."
-const PLAY_HELP := "Esc or Start: done with this item."
-const FREE_HELP := "Free play.  Esc or Start: back to the list."
+const PLAY_HELP := "Esc or Start: done with this item.  M or Back: flag this moment."
+const FREE_HELP := "Free play.  Esc or Start: back to the list.  M or Back: flag this moment."
+const FLAG_HELP := "What happened?  Enter keeps the flag (empty is fine) and plays on."
+## How long a flag's note shows in play after the pad's Back.
+const FLAGGED_SECONDS := 2.0
 const VERDICT_HELP := (
 	"Enter: pass.  p, f, s, r: pass, fail, skip, retry; a note may follow.\n"
 	+ "A note alone asks pass or fail.  Pad: A pass, X fail, Y skip, B retry."
@@ -41,6 +49,8 @@ const PAD_RESULTS: Dictionary[JoyButton, String] = {
 
 var mode := Mode.HUB
 var line: LineEdit
+## The mode the flag line returns to.
+var flag_from := Mode.PLAYING
 
 var _card: PlaytestCard
 var _backdrop: ColorRect
@@ -49,6 +59,14 @@ var _hub_text: VBoxContainer
 var _verdict: PanelContainer
 var _question: Label
 var _verdict_help: Label
+var _flagged: Label
+## Counts "Flagged at" lines shown, so an old line's timer leaves a new one.
+var _flagged_shown := 0
+## M is down since it opened the flag line: its repeats must not type m's.
+var _m_held := false
+## The pad button pressed on the flag line; it keeps the flag on release,
+## so the press never reaches play as a held plant or sprint. -1 when none.
+var _pad_down := -1
 ## True once the cursor was moved after every item had a result: Enter then
 ## plays the chosen item again instead of finishing.
 var _replaying := false
@@ -83,9 +101,16 @@ func _init() -> void:
 	_verdict.add_child(box)
 	_verdict.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_verdict.position = Vector2(-WIDTH / 2.0, -MARGIN * 14)
+	_flagged = _label("", SAFFRON)
+	_flagged.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_flagged.position = Vector2(-WIDTH / 2.0, MARGIN)
+	_flagged.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_flagged.visible = false
+	add_child(_flagged)
 
 
 func show_hub(card: PlaytestCard) -> void:
+	_hide_flagged()
 	_card = card
 	mode = Mode.HUB
 	_replaying = false
@@ -102,10 +127,56 @@ func show_playing(free := false) -> void:
 	_backdrop.visible = false
 	_hub.visible = false
 	_verdict.visible = false
+	if line.is_inside_tree():
+		line.release_focus()
+
+
+## The flag line over the paused game: what happened at `seconds`.
+func show_flag(seconds: float) -> void:
+	_hide_flagged()
+	_pad_down = -1
+	flag_from = mode
+	mode = Mode.FLAG
+	_hub.visible = false
+	_verdict.visible = true
+	_backdrop.visible = false
+	_question.text = "Flagged at %s." % clock(seconds)
+	_verdict_help.text = FLAG_HELP
+	line.placeholder_text = "Enter = keep it"
+	line.text = ""
+	if line.is_inside_tree():
+		_focus_line.call_deferred()
+
+
+## A line at the top of play for a moment, as the pad's flag has no line.
+func show_flagged(text: String) -> void:
+	_flagged_shown += 1
+	_flagged.text = text
+	_flagged.visible = true
+	if is_inside_tree():
+		get_tree().create_timer(FLAGGED_SECONDS).timeout.connect(_hide_flagged.bind(_flagged_shown))
+
+
+## Whether the "Flagged at" line shows, for tests.
+func flagged_showing() -> bool:
+	return _flagged.visible
+
+
+func _hide_flagged(shown: int = -1) -> void:
+	if shown == -1 or shown == _flagged_shown:
+		_flagged.visible = false
+
+
+## 83.4 s as "1:23".
+static func clock(seconds: float) -> String:
+	var whole := int(seconds)
+	@warning_ignore("integer_division")
+	return "%d:%02d" % [whole / 60, whole % 60]
 
 
 ## The verdict line for `item`; `asking_note` after a fail without a note.
 func show_verdict(item: PlaytestCard.Item, asking_note := false) -> void:
+	_hide_flagged()
 	mode = Mode.VERDICT
 	_hub.visible = false
 	_verdict.visible = true
@@ -135,7 +206,7 @@ func show_which(item: PlaytestCard.Item, note: String) -> void:
 ## Focus and editing both: a focused LineEdit that is not editing ignores
 ## typing until Enter.
 func _focus_line() -> void:
-	if mode != Mode.VERDICT or not line.is_inside_tree():
+	if not _line_open() or not line.is_inside_tree():
 		return
 	line.grab_focus()
 	line.edit()
@@ -161,8 +232,12 @@ func _draw_hub() -> void:
 	_hub_text.add_child(_label(HUB_DONE if _card.all_played() else HUB_HELP, DIM))
 
 
+func _line_open() -> bool:
+	return mode == Mode.VERDICT or mode == Mode.FLAG
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if mode == Mode.VERDICT:
+	if _line_open():
 		return  # the line takes keys; pads are read in _input
 	var key := event as InputEventKey
 	var pad := event as InputEventJoypadButton
@@ -173,6 +248,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _is_key(key, [KEY_ESCAPE]) or _is_pad(pad, JOY_BUTTON_START):
 			get_viewport().set_input_as_handled()
 			end_try.emit()
+		elif _is_key(key, [KEY_M]) or _is_pad(pad, JOY_BUTTON_BACK):
+			get_viewport().set_input_as_handled()
+			_m_held = key != null
+			flag.emit(pad != null)
 		return
 	if _is_key(key, [KEY_ENTER, KEY_KP_ENTER]) or _is_pad(pad, JOY_BUTTON_A):
 		if _card.all_played() and not _replaying:
@@ -199,13 +278,28 @@ func _move(step: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if mode != Mode.VERDICT:
-		return
 	var key := event as InputEventKey
+	if _m_held and key != null and key.keycode == KEY_M:
+		get_viewport().set_input_as_handled()  # repeats of the M that flagged
+		_m_held = key.pressed
+		return
+	if not _line_open():
+		return
 	if key != null and key.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()  # the line would stop editing
+		if mode == Mode.FLAG and key.pressed and not key.echo:
+			flag_note.emit(line.text)  # typed text never goes nowhere
 		return
 	var pad := event as InputEventJoypadButton
+	if mode == Mode.FLAG:
+		if pad != null:
+			get_viewport().set_input_as_handled()
+			if pad.pressed:
+				_pad_down = pad.button_index
+			elif pad.button_index == _pad_down:
+				_pad_down = -1
+				flag_note.emit(line.text)
+		return
 	if pad != null and pad.pressed and PAD_RESULTS.has(pad.button_index):
 		get_viewport().set_input_as_handled()
 		verdict_pad.emit(PAD_RESULTS[pad.button_index])
@@ -217,12 +311,15 @@ func _on_editing_toggled(on: bool) -> void:
 
 
 func _keep_line() -> void:
-	if mode == Mode.VERDICT and line.is_inside_tree():
+	if _line_open() and line.is_inside_tree():
 		_focus_line.call_deferred()
 
 
 func _on_submitted(text: String) -> void:
-	verdict_text.emit(text)
+	if mode == Mode.FLAG:
+		flag_note.emit(text)
+	else:
+		verdict_text.emit(text)
 
 
 func _panel() -> PanelContainer:

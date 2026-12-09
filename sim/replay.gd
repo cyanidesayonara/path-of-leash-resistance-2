@@ -43,6 +43,23 @@ func inputs_at(tick: int) -> Array[InputFrame]:
 	return out
 
 
+## The first `ticks` ticks, with the checkpoints inside them: a replay of
+## the session so far. A replay always starts at tick 0, since the world it
+## starts from is made from the seed and layout alone.
+func cut(ticks: int) -> Replay:
+	var r := Replay.new()
+	r.world_seed = world_seed
+	r.players = players
+	r.layout_id = layout_id
+	r.game_version = game_version
+	var keep := clampi(ticks, 0, tick_count())
+	r.frames = frames.slice(0, keep * players * InputFrame.BYTES)
+	for t: int in checkpoints:
+		if t <= keep:
+			r.checkpoints[t] = checkpoints[t]
+	return r
+
+
 ## Plays the whole replay into a fresh world. Returns the first tick whose
 ## checkpoint disagrees, or -1 when every checkpoint matches.
 func verify(world: SimWorld) -> int:

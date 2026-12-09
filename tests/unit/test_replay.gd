@@ -58,3 +58,28 @@ func _record(ticks: int) -> Array:
 		world.step(inputs)
 		replay.maybe_checkpoint(world)
 	return [replay, world.state_hash()]
+
+
+func test_a_cut_plays_to_the_same_state_as_the_whole() -> void:
+	var lay := LayoutFiles.load_layout("res://data/layouts/test_street.json", DataReader.new())
+	var world := SimWorld.new(3, 2, lay)
+	var rec := Replay.new()
+	rec.world_seed = 3
+	rec.players = 2
+	rec.layout_id = "test_street"
+	for t in 1500:
+		var m := Vector2.from_angle(t * 0.01)
+		var inputs: Array[InputFrame] = [InputFrame.make(m), InputFrame.make(-m)]
+		world.step(inputs)
+		rec.record(inputs)
+		rec.maybe_checkpoint(world)
+		if t + 1 == 700:
+			var cut := rec.cut(700)
+			check_eq(cut.tick_count(), 700, "700 ticks")
+			check_eq(cut.checkpoints.keys(), [600], "the checkpoint inside it, none after")
+			var again := SimWorld.new(3, 2, lay)
+			check_eq(cut.verify(again), -1, "it plays to its checkpoint")
+			check_eq(again.state_hash(), world.state_hash(), "and to the state at the cut")
+	check_eq(rec.cut(5000).tick_count(), 1500, "a cut past the end is the whole")
+	check_eq(rec.cut(-1).tick_count(), 0, "a cut before the start is empty")
+	check_eq(rec.tick_count(), 1500, "cutting leaves the recording whole")

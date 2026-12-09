@@ -129,6 +129,15 @@ func _fail(reason: String) -> void:
 		get_tree().quit(1)
 
 
+## The session so far as a replay, for a flagged moment (PlaytestRunner);
+## null when it records nothing (a replay played back, a drive) or has not
+## ticked yet.
+func flag() -> Replay:
+	if recording == null or recording.tick_count() == 0:
+		return null
+	return recording.cut(recording.tick_count())
+
+
 func set_overlay(on: bool) -> void:
 	overlay.visible = on
 

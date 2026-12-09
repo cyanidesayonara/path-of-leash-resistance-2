@@ -213,3 +213,101 @@ func test_the_pad_keeps_a_typed_fail() -> void:
 	runner.submit_pad("pass")
 	check_eq(runner.card.items[0].result, "fail", "A at the note question keeps the fail")
 	runner.free()
+
+
+class RecordingSession:
+	extends Node
+	var ticks := 0
+
+	func flag() -> Replay:
+		if ticks == 0:
+			return null
+		var r := Replay.new()
+		r.players = 1
+		for _i in ticks:
+			r.record([InputFrame.make(Vector2.RIGHT)])
+		return r
+
+
+func _flagging_runner() -> PlaytestRunner:
+	var runner := _runner(_card())
+	runner.make_session = func(_opts: Dictionary[String, String]) -> Node:
+		var s := RecordingSession.new()
+		s.ticks = 3000
+		return s
+	for f: String in [
+		"item-1-flag-1.plr2", "item-1-flag-2.plr2", "free-flag-1.plr2", "free-flag-2.plr2"
+	]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(OUT.path_join(f)))
+	return runner
+
+
+func test_a_flag_pauses_asks_and_keeps_the_moment() -> void:
+	var runner := _flagging_runner()
+	runner.start_item(0)
+	runner.flag_moment(false)
+	check_eq(runner.hub.mode, PlaytestHub.Mode.FLAG, "the flag line opens")
+	check_eq(runner.session.process_mode, Node.PROCESS_MODE_DISABLED, "over the paused game")
+	var early: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OUT + "/verdicts.json"))
+	var early_items: Array = early["items"]
+	var early_first: Dictionary = early_items[0]
+	var early_flags: Array = early_first["flags"]
+	check_eq(early_flags.size(), 1, "saved before the note, so a crash on the line keeps it")
+	runner.keep_flag("  the human spun twice ")
+	check_eq(runner.hub.mode, PlaytestHub.Mode.PLAYING, "then play goes on")
+	check_eq(runner.session.process_mode, Node.PROCESS_MODE_INHERIT, "unpaused")
+	var flags := runner.card.items[0].flags
+	check_eq(flags.size(), 1, "one flag on the item")
+	check_eq(flags[0]["replay"], "item-1-flag-1.plr2", "its replay named")
+	check_eq(flags[0]["note"], "the human spun twice", "its note")
+	check_eq(flags[0]["seconds"], 25.0, "at 25 s")
+	check_eq(flags[0]["from"], 5.0, "the moment is the last 20 s")
+	var saved := ReplayFiles.read(OUT.path_join("item-1-flag-1.plr2"))
+	check(saved != null and saved.tick_count() == 3000, "the session so far is saved")
+	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OUT + "/verdicts.json"))
+	var items: Array = doc["items"]
+	var first: Dictionary = items[0]
+	var listed: Array = first["flags"]
+	check_eq(listed.size(), 1, "and listed with the item's results at once")
+	runner.free()
+
+
+func test_the_pad_flags_without_a_note_and_flags_outlast_a_retry() -> void:
+	var runner := _flagging_runner()
+	runner.start_item(0)
+	runner.flag_moment(true)
+	check_eq(runner.hub.mode, PlaytestHub.Mode.PLAYING, "no line: play goes on")
+	runner.end_try()
+	runner.submit("r")
+	runner.flag_moment(true)
+	var flags := runner.card.items[0].flags
+	check_eq(flags.size(), 2, "the retry's flag adds to the first")
+	check_eq(flags[1]["replay"], "item-1-flag-2.plr2", "under its own name")
+	check_eq(flags[0]["note"], "", "no note from the pad")
+	runner.free()
+
+
+func test_free_play_flags_and_nothing_to_flag_yet() -> void:
+	var runner := _flagging_runner()
+	runner.start_free_play()
+	runner.flag_moment(false)
+	check_eq(runner.hub.mode, PlaytestHub.Mode.FLAG, "free play flags too")
+	runner.keep_flag("")
+	check_eq(runner.hub.mode, PlaytestHub.Mode.FREE, "and goes back to free play")
+	check_eq(runner.card.free_flags.size(), 1, "kept apart from the items")
+	runner.flag_moment(true)
+	check(runner.hub.flagged_showing(), "the pad's flag says so in play")
+	runner.end_try()
+	check(not runner.hub.flagged_showing(), "and the line is gone once the hub is back")
+	runner.start_free_play()
+	check_eq(runner.card.free_flags[0]["replay"], "free-flag-1.plr2", "as free-flag-1")
+	check_eq(runner.card.free_flags[1]["replay"], "free-flag-2.plr2", "the next as free-flag-2")
+	var s: RecordingSession = runner.session
+	s.ticks = 0
+	runner.flag_moment(false)
+	check_eq(runner.hub.mode, PlaytestHub.Mode.FREE, "a session with no ticks has nothing to flag")
+	check_eq(runner.card.free_flags.size(), 2, "and keeps nothing")
+	runner.keep_flag("stray")
+	check_eq(runner.card.free_flags.size(), 2, "a note with no flag waiting keeps nothing")
+	check_eq(runner.card.free_flags[1]["note"], "", "nor changes the last one")
+	runner.free()
