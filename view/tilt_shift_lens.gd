@@ -31,12 +31,6 @@ const MAX_BLUR_PX := 8.0
 const LINES := 1080.0
 ## SUBTLE's share of FULL.
 const SUBTLE := 0.5
-## The camera's pitch sets the strength (deg): none at PITCH_OFF or lower
-## (over the shoulder, side-on), a third at PITCH_THIRD (the follow camera),
-## all of it at PITCH_FULL (the street camera).
-const PITCH_OFF := 20.0
-const PITCH_THIRD := 40.0
-const PITCH_FULL := 60.0
 ## The grade at full strength: saturation and contrast lifted by these.
 const SATURATION := 0.2
 const CONTRAST := 0.08
@@ -47,7 +41,7 @@ var band_half := BAND_HALF
 ## The sharp depth range (m along the view).
 var near := 0.0
 var far := INF
-## 0 (no lens) to 1 (full): the setting times the pitch's share.
+## 0 (no lens) to 1 (full): the setting times the view's share.
 var strength := 0.0
 
 
@@ -68,15 +62,6 @@ static func next_setting(s: Setting) -> Setting:
 	return ((s + 1) % Setting.size()) as Setting
 
 
-## The share of the lens a camera pitched `pitch_deg` down gets.
-static func pitch_share(pitch_deg: float) -> float:
-	if pitch_deg <= PITCH_OFF:
-		return 0.0
-	if pitch_deg <= PITCH_THIRD:
-		return (pitch_deg - PITCH_OFF) / (PITCH_THIRD - PITCH_OFF) / 3.0
-	return minf(1.0, 1.0 / 3.0 + (pitch_deg - PITCH_THIRD) / (PITCH_FULL - PITCH_THIRD) * 2.0 / 3.0)
-
-
 static func setting_share(s: Setting) -> float:
 	match s:
 		Setting.SUBTLE:
@@ -87,10 +72,11 @@ static func setting_share(s: Setting) -> float:
 
 
 ## Frames the band round `sharp` (each x: NDC y, y: depth in m; points
-## behind the camera left out by the caller) for a camera pitched
-## `pitch_deg` down.
-func frame(sharp: PackedVector2Array, setting: Setting, pitch_deg: float) -> void:
-	strength = setting_share(setting) * pitch_share(pitch_deg)
+## behind the camera left out by the caller), for a view that gets `share`
+## of the lens: none in play, all of it zoomed out (Overview.share,
+## DECISIONS.md 23).
+func frame(sharp: PackedVector2Array, setting: Setting, share: float) -> void:
+	strength = setting_share(setting) * clampf(share, 0.0, 1.0)
 	if sharp.is_empty():
 		focus_y = 0.0
 		band_half = BAND_HALF

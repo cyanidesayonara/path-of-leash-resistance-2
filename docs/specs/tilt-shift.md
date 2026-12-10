@@ -14,8 +14,8 @@ together:
 4. movement that reads slightly fast and stiff, like toys.
 
 A blur alone, from a low camera behind the dog, reads as ordinary depth of
-field, not as a miniature. So the lens is strongest in the high street camera
-and gentler in the follow camera.
+field, not as a miniature. So the lens belongs to the high, zoomed-out
+views, and play stays sharp (DECISIONS.md 23).
 
 ## How (Godot 4.7)
 
@@ -54,8 +54,9 @@ screen and spans all of them, so none of them is ever blurred, whatever the
 camera does (the sim's positions, up to a tick from the drawn ones: the
 padding covers that). That is the audit the rules below ask for, as a test
 (`tests/unit/test_tilt_shift.gd`). The strength is the setting's share
-(subtle 0.5, full 1) times the pitch's: none at 20 degrees or lower, a third
-at 40, all of it at 60.
+(subtle 0.5, full 1) times the view's: none in play, all of it in the
+overview, eased in and out with the zoom (`Overview.share`; DECISIONS.md
+23). The setting defaults to full, so zooming out shows it.
 
 The grade is the environment's adjustment, saturation +20% and contrast +8%
 at full strength. The lens draws on Forward+ only (`look.md`, The lens on
@@ -66,19 +67,22 @@ Mobile).
 - Never blur gameplay. Anything the player must react to (a telegraph, a
   threat, a goal marker, the rope, the pair) is in focus or carries an
   in-focus marker. An audit checks this from fixed camera spots.
-- The strength follows the camera's pitch: full at street-camera height,
-  about a third at the follow camera, off in tight interiors.
+- Only in cutscenes and zoomed-out views of the barri (DECISIONS.md 23):
+  for now the overview (V). Every camera the dog is played from stays sharp.
+  Play goes on under the overview, so before a threat or telegraph exists
+  it pauses play there or keeps that sharp too (`camera.md`, Overview).
 - It is a setting (off, subtle, full), and it is full in a photo mode.
 - Budget: at most 1.0 ms on the low-end target, the integrated GPU at
   1280 x 800 (DECISIONS.md 14). This said 1080p, written before that
-  decision set the low end at 800p; at 1080p the lens takes 1.2 to 1.5 ms.
-  At 800p it takes 0.5 to 0.8 ms on average, with a 95th percentile up to
-  2.7 ms (`look.md`).
+  decision set the low end at 800p; at 1080p the lens takes 1.0 to 1.35 ms.
+  At 800p it takes 0.5 to 0.6 ms on average, with a 95th percentile of 0.5
+  to 1.4 ms (2.7 ms in the first run; `look.md`).
 
 ## Numbers to tune in play
 
 Band height (start at 30% of the screen), maximum blur radius (start at 8 px
-at 1080p), falloff curve, saturation boost, pitch-to-strength curve.
+at 1080p), falloff curve, saturation boost, where the band sits in the
+overview (round the pair, or the plaza's middle).
 
 ## How it can fail
 
@@ -94,10 +98,11 @@ at 1080p), falloff curve, saturation boost, pitch-to-strength curve.
 
 ## Feel card (for the M2 look test)
 
-1. Street camera, lens full: does the plaza read as a miniature model?
-2. Follow camera, lens a third: does it still feel like a diorama, or just
-   blurry?
-3. A threat (a scooter) coming from the blurred top of the screen: is it
-   seen in time?
-4. Circle a lamppost five times: is the rope always sharp?
-5. The lens off and back on: which do you prefer after five minutes?
+Rewritten for DECISIONS.md 23: the lens only zoomed out.
+
+1. Zoom out (V), lens full (`--view=overview`): does the plaza read as a
+   miniature model?
+2. Zoom in and out while the dog runs: does the drop back to play feel
+   good, and is play sharp at once?
+3. Zoomed out, the lens off and back on (L): which do you prefer?
+4. Play from every camera (C) for five minutes: is anything ever blurred?

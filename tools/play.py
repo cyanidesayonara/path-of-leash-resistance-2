@@ -79,7 +79,7 @@ NEXT_HEADING = re.compile(r"^#{1,3}\s")
 ITEM = re.compile(r"^(?:\d+[.)]|[-*])[ \t]+(?:\[[ xX]\][ \t]+)?(.*\S)")  # top level only
 OPTION = re.compile(r"^--([a-z][\w-]*)=\S+$")
 # Game options a feel card may set (app/session.gd); output paths stay play.py's.
-ALLOWED = {"layout", "players", "seed", "replay", "overlay", "camera", "lens", "gi", "outline"}
+ALLOWED = {"layout", "players", "seed", "replay", "overlay", "camera", "lens", "gi", "outline", "view"}
 PATH_OPTIONS = {"layout", "replay"}
 TICK = re.compile(r"`([^`]+)`")
 DO_EXPECT = re.compile(r"\bdo:\s*(?P<do>.*?)\s*\bexpect:\s*(?P<expect>.*)", re.I | re.S)
@@ -87,7 +87,7 @@ NO_GAME = re.compile(r"^\(no game\)\s*", re.I)
 # app/input_setup.gd
 CONTROLS = (
     "WASD, arrows or left stick: move. Shift or RB: sprint. Space or A: plant. C: camera. "
-    "L: lens. G: light. O: outline."
+    "V: zoom out. L: lens. G: light. O: outline."
 )
 
 

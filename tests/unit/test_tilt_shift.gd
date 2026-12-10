@@ -1,6 +1,6 @@
 extends TestCase
 ## TiltShiftLens (docs/specs/tilt-shift.md, backlog 20): the band framed
-## round what must stay sharp, the strength by setting and pitch, and the
+## round what must stay sharp, the strength by setting and view, and the
 ## rule that gameplay is never blurred, from real camera spots.
 
 const PLAZA := "res://data/layouts/placa_del_sol.json"
@@ -19,19 +19,19 @@ func test_settings_parse_cycle_and_scale() -> void:
 	check_eq(TiltShiftLens.setting_share(TiltShiftLens.Setting.FULL), 1.0, "full is all")
 
 
-func test_the_strength_follows_the_pitch() -> void:
-	check_eq(TiltShiftLens.pitch_share(CameraRig.SIDE_PITCH), 0.0, "side-on: none")
-	check(
-		TiltShiftLens.pitch_share(CameraRig.SHOULDER_PITCH_MAX) < 1.0 / 3.0,
-		"over the shoulder: less than the follow camera"
-	)
-	check_near(TiltShiftLens.pitch_share(TiltShiftLens.PITCH_THIRD), 1.0 / 3.0, 1e-6, "a third")
-	check_eq(TiltShiftLens.pitch_share(CameraRig.STREET_PITCH_MAX), 1.0, "street: all")
-	var last := -1.0
-	for deg in range(0, 91, 5):
-		var share := TiltShiftLens.pitch_share(deg)
-		check(share >= last, "never falls as the camera pitches down (%d)" % deg)
-		last = share
+func test_the_strength_is_the_setting_times_the_view() -> void:
+	var lens := TiltShiftLens.new()
+	var one := PackedVector2Array([Vector2(0.0, 20.0)])
+	lens.frame(one, TiltShiftLens.Setting.FULL, 0.0)
+	check_eq(lens.strength, 0.0, "in play: none, whatever the setting (DECISIONS.md 23)")
+	lens.frame(one, TiltShiftLens.Setting.FULL, 1.0)
+	check_eq(lens.strength, 1.0, "zoomed out: all of it")
+	lens.frame(one, TiltShiftLens.Setting.SUBTLE, 1.0)
+	check_eq(lens.strength, TiltShiftLens.SUBTLE, "subtle zoomed out")
+	lens.frame(one, TiltShiftLens.Setting.FULL, 0.5)
+	check_eq(lens.strength, 0.5, "halfway through the zoom: half")
+	lens.frame(one, TiltShiftLens.Setting.FULL, 3.0)
+	check_eq(lens.strength, 1.0, "never more than all")
 
 
 func test_a_sharp_point_never_blurs() -> void:
@@ -42,14 +42,14 @@ func test_a_sharp_point_never_blurs() -> void:
 		var sharp := PackedVector2Array()
 		for _i in rng.randi_range(1, 30):
 			sharp.append(Vector2(rng.randf_range(-1.0, 1.0), rng.randf_range(2.0, 60.0)))
-		lens.frame(sharp, TiltShiftLens.Setting.FULL, 65.0)
+		lens.frame(sharp, TiltShiftLens.Setting.FULL, 1.0)
 		for p in sharp:
 			check_eq(lens.weight(p.x, p.y), 0.0, "sharp point at %s" % p)
 
 
 func test_outside_the_band_and_off_the_depth_it_blurs() -> void:
 	var lens := TiltShiftLens.new()
-	lens.frame(PackedVector2Array([Vector2(0.0, 20.0)]), TiltShiftLens.Setting.FULL, 65.0)
+	lens.frame(PackedVector2Array([Vector2(0.0, 20.0)]), TiltShiftLens.Setting.FULL, 1.0)
 	check_eq(lens.band_half, TiltShiftLens.BAND_HALF, "a lone point gets the least band")
 	var edge := TiltShiftLens.BAND_HALF + TiltShiftLens.FALLOFF
 	check_near(lens.weight(edge, 20.0), 1.0, 1e-6, "full blur a falloff past the band")
@@ -57,20 +57,21 @@ func test_outside_the_band_and_off_the_depth_it_blurs() -> void:
 	check(lens.weight(0.0, 80.0) > 0.0, "far behind, inside the band: softened")
 	check(lens.weight(0.0, 80.0) <= TiltShiftLens.IN_BAND_DEPTH, "but only a little")
 	check(lens.weight(0.0, 5.0) > 0.0, "near in front: softened")
-	lens.frame(PackedVector2Array([Vector2(0.0, 20.0)]), TiltShiftLens.Setting.OFF, 65.0)
+	lens.frame(PackedVector2Array([Vector2(0.0, 20.0)]), TiltShiftLens.Setting.OFF, 1.0)
 	check_eq(lens.weight(edge, 80.0), 0.0, "off blurs nothing")
 
 
 func test_a_wide_pair_widens_the_band() -> void:
 	var lens := TiltShiftLens.new()
 	var sharp := PackedVector2Array([Vector2(-0.6, 10.0), Vector2(0.5, 14.0)])
-	lens.frame(sharp, TiltShiftLens.Setting.FULL, 65.0)
+	lens.frame(sharp, TiltShiftLens.Setting.FULL, 1.0)
 	check_near(lens.focus_y, -0.05, 1e-6, "centered between them")
 	check_near(lens.band_half, 0.55 + TiltShiftLens.BAND_PAD, 1e-6, "spans both, padded")
 
 
-## The rule from camera spots: every mode's rig framing the pair on the
-## plaza, a leash between them, projected as the lens frames it.
+## The rule from camera spots, at full strength as if zoomed out: every
+## mode's rig framing the pair on the plaza, a leash between them, projected
+## as the lens frames it.
 func test_from_every_camera_the_pair_and_leash_stay_sharp() -> void:
 	var lay := LayoutFiles.load_layout(PLAZA, DataReader.new())
 	var world := SimWorld.new(1, 1, lay)
@@ -95,7 +96,7 @@ func test_from_every_camera_the_pair_and_leash_stay_sharp() -> void:
 			var ndc := rig.project_ndc(p, ASPECT)
 			sharp.append(Vector2(ndc.y, ndc.z))
 		var lens := TiltShiftLens.new()
-		lens.frame(sharp, TiltShiftLens.Setting.FULL, rig.pitch_deg)
+		lens.frame(sharp, TiltShiftLens.Setting.FULL, 1.0)
 		var name_m := CameraRig.mode_name(m as CameraRig.Mode)
 		for p in sharp:
 			check_eq(lens.weight(p.x, p.y), 0.0, "%s: sharp at %s" % [name_m, p])

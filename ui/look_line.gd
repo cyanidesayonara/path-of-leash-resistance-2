@@ -31,7 +31,7 @@ func _ready() -> void:
 func show_line(text: String) -> void:
 	if _label == null:
 		return
-	_label.text = text + "    (L lens, G light, O outline)"
+	_label.text = text + "    (V zoom out, L lens, G light, O outline)"
 	_panel.reset_size()
 	var screen := get_viewport().get_visible_rect().size
 	_panel.position = Vector2(MARGIN, screen.y - _panel.size.y - MARGIN)

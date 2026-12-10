@@ -59,8 +59,10 @@ func test_only_allowed_options() -> void:
 	check_eq(opts.size(), 2, "game folders pass")
 	check_eq(errors.size(), 2, "disk and network paths do not")
 	errors.clear()
-	opts = PlaytestCard.parse_options(["--lens=full", "--gi=ssil", "--outline=1"], errors)
-	check_eq(opts.size(), 3, "the look's options pass (backlog 20)")
+	opts = PlaytestCard.parse_options(
+		["--lens=full", "--gi=ssil", "--outline=1", "--view=overview"], errors
+	)
+	check_eq(opts.size(), 4, "the look's options pass (backlog 20)")
 	check_eq(errors.size(), 0, "none refused")
 
 

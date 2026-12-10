@@ -101,6 +101,11 @@ when built; no real brands, clubs or transit logos.
 - **Selfie photobombs** and an end-of-walk photo gallery.
 - **CCTV cutaways** when you do something outrageous.
 - **Tilt-shift reveal** pan as each barri opens.
+- **Barris as dioramas floating in a void** (Santtu, 2026-12-10): each
+  level a model on its own plinth in the dark, joined to the next for a
+  real display-case look. Only the one you are in, and the one you travel
+  to, are lit; the others have their lights off or stand as shadowy grey
+  boxes. The overview (DECISIONS.md 23) zooms out to it.
 - **The maypole:** two pairs' leashes tangled round a lamppost.
 - **Texting humans** walking toward each other without looking up.
 - **Distract and wrap:** one dog holds a threat, the other wraps it.

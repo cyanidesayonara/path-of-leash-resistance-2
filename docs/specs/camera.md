@@ -111,8 +111,24 @@ Vertical: the pivot's height follows the ground smoothly and ignores hops.
 ## The street camera
 
 A second, high camera (pitch 55-65, no auto-yaw, zone yaw only) for players
-who prefer it and for the tilt-shift look at its strongest. One button
-switches. It is also co-op's shared camera.
+who prefer it. One button switches. It is also co-op's shared camera. Like
+every camera the dog is played from it stays sharp: the tilt-shift lens is
+for the overview (DECISIONS.md 23).
+
+## Overview
+
+V zooms out from play to the whole layout and back (`Overview`,
+`--view=overview`): over 1.2 s, eased at both ends, the camera rises to
+look down at 52 degrees from the side play faced when it zoomed out, held
+there while play's camera turns underneath, close enough that the view's
+half-height spans 0.8 of the layout's half diagonal (its corners may leave
+the frame), and the tilt-shift lens eases in with it. Zooming in drops back
+to the dog the same way. Play goes on underneath and the controls keep
+play's yaw; only the pair and the leash are kept sharp, so before anything
+else that moves matters (a threat, a telegraph), the overview either pauses
+play or keeps it sharp too (`tilt-shift.md`, Rules). Once there are barris it
+frames the current one, and the trip to the next (IDEAS.md, dioramas
+floating in a void).
 
 ## Modes by situation, no default yet
 

@@ -3,8 +3,10 @@ extends Node3D
 ## The look under test (backlog 20, docs/specs/look.md): the sun and sky,
 ## the global illumination, the tilt-shift lens and the leash's outline,
 ## each switchable in play so Santtu picks by playing: L cycles the lens,
-## G the illumination, O the outline. Options, after `--`:
-##   --lens=off|subtle|full   --gi=none|ssao|ssil|sdfgi   --outline=1
+## G the illumination, O the outline. The lens draws only in the zoomed-out
+## overview (V, Overview; DECISIONS.md 23); play stays sharp. Options,
+## after `--`:
+##   --lens=off|subtle|full (full)   --gi=none|ssao|ssil|sdfgi   --outline=1
 ## The renderer is Godot's own option, before `--`: --rendering-method mobile.
 
 signal changed(text: String)
@@ -16,7 +18,7 @@ const GI_NAMES: Array[String] = ["none", "ssao", "ssil", "sdfgi"]
 const OUTLINE_GROW := 0.008  # m
 const OUTLINE_COLOR := Color("#2b2118")
 
-var lens_setting := TiltShiftLens.Setting.OFF
+var lens_setting := TiltShiftLens.Setting.FULL
 var gi := Gi.SSAO
 var outline := false
 var lens := TiltShiftLens.new()
@@ -58,7 +60,7 @@ func setup(opts: Dictionary[String, String], ropes: RopeView) -> void:
 	we.environment = env
 	we.compositor = comp
 	add_child(we)
-	var lens_arg: String = opts.get("lens", "off")
+	var lens_arg: String = opts.get("lens", "full")
 	var gi_arg: String = opts.get("gi", "ssao")
 	var outline_arg: String = opts.get("outline", "")
 	set_lens(TiltShiftLens.parse(lens_arg))
@@ -87,8 +89,10 @@ func set_outline(on: bool) -> void:
 
 
 ## Frames the lens round `sharp` (world points that must stay in focus)
-## as `camera` sees them, and grades the picture to its strength.
-func update(camera: Camera3D, sharp: Array[Vector3]) -> void:
+## as `camera` sees them, for a view that gets `share` of the lens (none in
+## play, all of it zoomed out: DECISIONS.md 23), and grades the picture to
+## its strength.
+func update(camera: Camera3D, sharp: Array[Vector3], share: float) -> void:
 	var to_view := camera.global_transform.affine_inverse()
 	var size := camera.get_viewport().get_visible_rect().size
 	_sharp.clear()
@@ -98,8 +102,7 @@ func update(camera: Camera3D, sharp: Array[Vector3]) -> void:
 			continue
 		var px := camera.unproject_position(p)
 		_sharp.append(Vector2(1.0 - 2.0 * px.y / size.y, depth))
-	var pitch := -rad_to_deg(camera.global_rotation.x)
-	lens.frame(_sharp, lens_setting, pitch)
+	lens.frame(_sharp, lens_setting, share)
 	effect.show_lens(lens)
 	if not _told_refused and lens.strength > 0.0 and not effect.can_draw():
 		_told_refused = true

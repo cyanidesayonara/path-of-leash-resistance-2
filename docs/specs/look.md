@@ -1,7 +1,8 @@
 # Spec: the look test
 
-Status: built (backlog 20, m2/look-test); waiting on Santtu's pick, which
-becomes a decision. The art direction is `docs/ART_DIRECTION.md`; the lens
+Status: built (backlog 20, m2/look-test). The lens is picked for zoomed-out
+views only (DECISIONS.md 23); the light, the outline and the renderer wait
+on play. The art direction is `docs/ART_DIRECTION.md`; the lens
 is `tilt-shift.md`.
 
 ## What it is
@@ -12,20 +13,21 @@ each pick on both of the laptop's GPUs (DECISIONS.md 14).
 
 | Switch | Key | Option | Settings |
 |---|---|---|---|
-| The tilt-shift lens (`tilt-shift.md`) | L | `--lens=` | off, subtle, full |
+| The overview (`camera.md`, Overview) | V | `--view=overview` | play, zoomed out |
+| The tilt-shift lens (`tilt-shift.md`), zoomed out only | L | `--lens=` | full (default), off, subtle |
 | Global illumination | G | `--gi=` | ssao (as before), ssil, sdfgi, none |
 | The leash's outline | O | `--outline=1` | off, on |
 | The renderer | (restart) | Godot's `--rendering-method mobile`, before `--` | Forward+, Mobile |
 
 A line in the bottom-left corner names the look for four seconds after
-each switch (`LookLine`; never in a drive's shots). Nothing changes unless
-switched: the defaults are the look before backlog 20.
+each switch (`LookLine`; never in a drive's shots). Play looks as it did
+before backlog 20 unless switched: the lens draws only zoomed out.
 
 - **The lens** is `TiltShiftLens` (the numbers, pure and tested) drawn by
   `TiltShiftEffect`, a compositor effect: the picture halved, blurred
   across and down by each pixel's weight, and laid back where the weight is
   above 0. The band is framed round each dog, each human and every leash
-  point, so those are never blurred, from any camera
+  point, so those are never blurred, from any camera, even zoomed out
   (`tests/unit/test_tilt_shift.gd`). Saturation and contrast lift with its
   strength through the environment's adjustments.
 - **SSIL** is screen-space indirect light on top of SSAO; **SDFGI** is
@@ -44,46 +46,57 @@ anyway; measuring it there costs one capture.
 
 ## What each option costs
 
-`tools/drives/look_test.json`: the pair by the terrace from the street
-camera, a budget sample (120 frames) for each look. GPU time is the whole
-frame's; the lens column is the lens's own passes, from GPU timestamps.
-Measured 2026-12-10 on the laptop; the integrated GPU's numbers move by a
-millisecond or two between runs. The lens is given as mean / 95th
-percentile, at 800p from two runs (this one and the reviewer's).
+`tools/drives/look_test.json`: the pair by the terrace in play from the
+street camera (the first row), then the plaza zoomed out to the overview
+for every other row, a budget sample (120 frames) for each look. GPU time
+is the whole frame's, mean / 95th percentile; the lens column is the
+lens's own passes, from GPU timestamps. Measured 2026-12-10 on the laptop;
+the integrated GPU's numbers move by a millisecond or two between runs.
 
 | Look | Integrated, 1280x800 | Integrated, 1920x1080 | Discrete, 2560x1440 |
 |---|---|---|---|
-| SSAO (as before) | 7.4 ms | 17.6 ms | 1.9 ms |
-| SSAO, lens full | 9.4 (lens 0.76 / 2.69; 0.70 / 1.98) | 18.4 (lens 1.20 / 1.37) | 2.3 (lens 0.30 / 0.30) |
-| SSAO, lens, outline | 8.0 (lens 0.47 / 0.61; 0.66 / 2.05) | 20.1 (lens 1.30 / 2.26) | 2.3 (lens 0.28 / 0.29) |
-| No AO, lens, outline | 7.2 (lens 0.60 / 0.64; 0.59 / 1.73) | 13.3 (lens 1.30 / 2.16) | 1.8 (lens 0.27 / 0.29) |
-| SSIL, lens, outline | 12.2 (lens 0.53 / 0.64; 0.60 / 1.52) | 29.6 (lens 1.48 / 2.66) | 3.7 (lens 0.30 / 0.91) |
-| SDFGI, lens, outline | 25.7, p95 48 | 47.7, p95 56 | 5.5 |
+| Play, SSAO (as before) | 7.4 / 8.9 | 17.0 / 22.7 | 1.9 / 3.2 |
+| Overview, SSAO, lens full | 6.4 / 7.9 (lens 0.55 / 1.24) | 13.0 / 16.9 (lens 1.34 / 3.13) | 1.8 / 2.9 (lens 0.26 / 0.27) |
+| Overview, SSAO, lens, outline | 7.8 / 11.8 (lens 0.60 / 1.16) | 11.8 / 14.4 (lens 1.01 / 1.44) | 1.9 / 3.9 (lens 0.26 / 0.26) |
+| Overview, no AO, lens, outline | 4.8 / 6.7 (lens 0.50 / 0.99) | 9.4 / 16.0 (lens 1.35 / 2.75) | 1.3 / 1.3 (lens 0.28 / 0.27) |
+| Overview, SSIL, lens, outline | 9.6 / 11.5 (lens 0.47 / 0.52) | 20.7 / 31.1 (lens 1.31 / 2.25) | 3.0 / 5.8 (lens 0.25 / 0.26) |
+| Overview, SDFGI, lens, outline | 15.5 / 20.6 (lens 0.54 / 1.39) | 27.0 / 47.2 (lens 1.18 / 2.24) | 2.9 / 5.0 (lens 0.25 / 0.27) |
 
-On the Mobile renderer the integrated GPU draws the plaza in 3.4 to 3.5 ms
-at 800p whatever is switched: Mobile has no SSAO, SSIL or SDFGI, and the
+On the Mobile renderer the integrated GPU draws it in 2.3 to 3.0 ms at
+800p whatever is switched: Mobile has no SSAO, SSIL or SDFGI, and the
 lens cannot draw there (below).
+
+The first run of this drive, before DECISIONS.md 23, had the lens on in
+play from the street camera: on the integrated GPU at 800p it took 0.5 to
+0.8 ms on average, with a 95th percentile up to 2.7 ms, and SDFGI took
+26 ms (p95 48 ms) there, against 15.5 ms zoomed out.
 
 What the table says:
 
 - **The lens fits on average, not in every frame.** On the integrated GPU
-  at 800p, the low-end target (DECISIONS.md 14), it takes 0.5 to 0.8 ms
-  on average against the 1.0 ms budget, but its 95th percentile ran 0.6
-  to 2.7 ms: over budget in one frame in twenty on a noisy run. On the
-  discrete GPU at 1440p it is 0.3 ms. At 1080p on the integrated GPU it is
-  1.2 to 1.5 ms on average; the low-end target never runs there. If the
-  lens is picked, the next step is a cheaper one (a narrower widest blur,
-  or the weight worked out once at half size) and a lens verdict in the
-  budget report.
+  at 800p, the low-end target (DECISIONS.md 14), it takes 0.5 to 0.6 ms
+  on average against the 1.0 ms budget, and its 95th percentile ran 0.5
+  to 1.4 ms (2.7 ms in the first run): over budget in some frames. On the
+  discrete GPU at 1440p it is 0.26 ms. At 1080p on the integrated GPU it
+  is 1.0 to 1.35 ms on average; the low-end target never runs there.
+  It draws only zoomed out, which is not yet a place the player reacts
+  from. The next step, when the
+  overview is dressed: a cheaper lens (a narrower widest blur, or the
+  weight worked out once at half size) and a lens verdict in the budget
+  report.
 - **The outline costs next to nothing**: one more draw call; its rows
   differ from the rows without it by less than the runs differ.
-- **SDFGI does not fit the low end**: 26 ms at 800p, p95 48 ms, against
-  33 ms. On the discrete GPU it costs 3.5 ms; it can only be a High
-  setting, as the rendering research expected.
-- **SSIL costs about 5 ms at 800p on the integrated GPU**, still inside
-  30 fps with room for the slice's art; on the discrete GPU 2 ms.
-- **Mobile halves the integrated GPU's frame** but drops SSAO, SSIL and
-  SDFGI, and the lens as built.
+- **SDFGI does not fit the low end in play**: 26 ms at 800p from the
+  street camera, p95 48 ms, against 33 ms; zoomed out 15.5 ms. On the
+  discrete GPU it costs about 1 to 3.5 ms; it can only be a High setting,
+  as the rendering research expected.
+- **SSIL costs about 2 ms at 800p on the integrated GPU** zoomed out, set
+  against the same view with SSAO alone (5 ms from the street camera in
+  the first run), inside 30 fps with room for the slice's art; on the
+  discrete GPU about 1 ms. The discrete GPU's lens times sit so tight that
+  a 95th percentile can read under the mean.
+- **Mobile halves the integrated GPU's frame or better** but drops SSAO,
+  SSIL and SDFGI, and the lens as built.
 
 ## The lens on Mobile
 

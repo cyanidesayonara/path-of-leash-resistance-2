@@ -16,6 +16,7 @@ extends Node3D
 ##   --card=<file>                       show a feel card item (tools/play.py)
 ##   --save-replay=<path>                also save this session's replay here
 ##   --lens=off|subtle|full --gi=none|ssao|ssil|sdfgi --outline=1   the look (Look)
+##   --view=overview                     start zoomed out (Overview; V zooms in and out)
 ## A playtest (PlaytestRunner) sets `options` instead of the command line.
 
 ## A session that cannot start: a bad layout or replay. With `own_options`
@@ -117,6 +118,9 @@ func _ready() -> void:
 	camera = FollowCamera.new()
 	add_child(camera)
 	camera.make_current()
+	camera.frame_overview(layout.world_bounds, layout.ground_y)
+	if opts.get("view", "") == "overview":
+		camera.set_overview(true, true)
 	if opts.has("camera"):
 		camera.set_mode(CameraRig.parse_mode(opts["camera"]))
 	elif world.dogs.size() > 1:
@@ -195,7 +199,7 @@ func _process(delta: float) -> void:
 	if follow_camera:
 		camera.follow_world(world, view_dt)
 	fader.update(camera, _sample_points(), view_dt)
-	look.update(camera, _sharp_points())
+	look.update(camera, _sharp_points(), _lens_share())
 	_frames += 1
 	if _shot_path != "" and _frames == SHOT_FRAMES:
 		await RenderingServer.frame_post_draw
@@ -229,6 +233,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		var k: InputEventKey = event
 		if k.pressed and not k.echo and k.keycode == KEY_C and camera != null:
 			print("camera: %s" % camera.cycle_mode())
+		elif k.pressed and not k.echo and k.keycode == KEY_V and camera != null:
+			camera.toggle_overview()
+			print("view: %s" % ("overview" if camera.overview.on else "play"))
 		elif k.pressed and not k.echo and look != null:
 			look.handle_key(k.keycode)
 
@@ -284,6 +291,12 @@ func _sample_points() -> Array[Vector3]:
 	return out
 
 
+## How much of the lens this frame gets: the overview's share, and none for
+## a drive's fixed camera, whatever the overview was left at.
+func _lens_share() -> float:
+	return camera.overview.share() if follow_camera else 0.0
+
+
 ## What the lens never blurs (docs/specs/tilt-shift.md): each dog and each
 ## human from feet to head, and every point of every leash.
 func _sharp_points() -> Array[Vector3]:
@@ -305,7 +318,7 @@ func settle_view() -> void:
 	if follow_camera:
 		camera.snap_world(world)
 	fader.update(camera, _sample_points(), SETTLE_DT)
-	look.update(camera, _sharp_points())
+	look.update(camera, _sharp_points(), _lens_share())
 
 
 ## The point the follow camera looks at: the middle of every dog.

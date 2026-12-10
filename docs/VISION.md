@@ -81,3 +81,8 @@ Online multiplayer, a web build, mobile, procedural missions, voice acting.
    (DECISIONS.md 21)? itch.io, the Microsoft Store, PoLR 1 on CrazyGames as
    the funnel, a Roblox spin-off, something else. Paid from day one, or a
    free demo first?
+8. The gameplay camera (DECISIONS.md 23): stationary cameras, a
+   traditional GTA-style third-person view, or both? The recommendation is
+   the third-person follow camera (`docs/specs/camera.md`), perhaps with a
+   right-stick orbit: a cut between fixed cameras flips which way the dog
+   turns mid-wrap, and two pairs share one screen.

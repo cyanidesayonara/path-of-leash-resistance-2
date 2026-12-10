@@ -13,9 +13,9 @@ func test_options_set_the_look() -> void:
 	look.free()
 
 
-func test_no_options_keep_the_look_as_it_was() -> void:
+func test_no_options_keep_play_as_it_was() -> void:
 	var look := _look({})
-	check_eq(look.lens_setting, TiltShiftLens.Setting.OFF, "no lens")
+	check_eq(look.lens_setting, TiltShiftLens.Setting.FULL, "the lens full, for the overview")
 	check_eq(look.gi, Look.Gi.SSAO, "SSAO, as before backlog 20")
 	check(not look.outline, "no outline")
 	check_eq(Look.parse_gi("nonsense"), Look.Gi.SSAO, "an unknown light is the old one")
@@ -27,7 +27,7 @@ func test_keys_cycle_each_switch() -> void:
 	var said: Array[String] = []
 	look.changed.connect(func(text: String) -> void: said.append(text))
 	check(look.handle_key(KEY_L), "L is the lens")
-	check_eq(look.lens_setting, TiltShiftLens.Setting.SUBTLE, "off to subtle")
+	check_eq(look.lens_setting, TiltShiftLens.Setting.OFF, "full to off")
 	check(look.handle_key(KEY_G), "G is the light")
 	check_eq(look.gi, Look.Gi.SSIL, "SSAO to SSIL")
 	look.handle_key(KEY_G)

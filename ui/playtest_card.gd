@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Options a card may set; never an output path or a drive.
 const ALLOWED_OPTIONS: Array[String] = [
-	"layout", "players", "seed", "overlay", "camera", "replay", "lens", "gi", "outline"
+	"layout", "players", "seed", "overlay", "camera", "replay", "lens", "gi", "outline", "view"
 ]
 ## Options naming a file: res:// or user:// only, never a disk or network path.
 const PATH_OPTIONS: Array[String] = ["layout", "replay"]

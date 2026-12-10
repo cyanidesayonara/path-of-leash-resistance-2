@@ -54,8 +54,8 @@ class FeelCardTest(unittest.TestCase):
         self.assertEqual(play.options(text), ["--players=2", r"--layout=res://a\b.json"])
 
     def test_the_look_options_pass(self):
-        text = "`--lens=full --gi=sdfgi --outline=1 --rendering-method=mobile`"
-        self.assertEqual(play.options(text), ["--lens=full", "--gi=sdfgi", "--outline=1"])
+        text = "`--lens=full --gi=sdfgi --outline=1 --view=overview --rendering-method=mobile`"
+        self.assertEqual(play.options(text), ["--lens=full", "--gi=sdfgi", "--outline=1", "--view=overview"])
 
     def test_no_card_and_empty_body(self):
         self.assertEqual(play.feel_card("## What\n\n1. not a card item\n"), [])

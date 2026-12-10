@@ -291,13 +291,17 @@ T9. **Fast and full tiers.** Done (tools/test-tiers). `bash
     the flagged replay). The case now holds 1.5 m and 5 s where it held
     4.5 m and 15 s (its file says what is left of them); a walk back is not
     asked of the gap, which is narrower than the dog.
-20. **Look test.** Built (m2/look-test), spec `docs/specs/look.md`; waiting
-    on Santtu's pick, which becomes a decision. The tilt-shift lens
-    (`TiltShiftEffect`), SSAO, SSIL, SDFGI, the leash's stencil outline and
-    Forward+ against Mobile, each switchable in play (L, G, O) and priced
-    on both laptop GPUs by `tools/drives/look_test.json`. The lens costs
-    0.5 to 0.8 ms on average on the integrated GPU at 800p, with a 95th
-    percentile up to 2.7 ms against its 1.0 ms; SDFGI does not fit there;
+20. **Look test.** Built (m2/look-test), spec `docs/specs/look.md`. The
+    lens is picked for zoomed-out views only (DECISIONS.md 23): V zooms
+    out to the whole plaza (`Overview`) and the lens eases in; play stays
+    sharp. The light, the outline and the renderer wait on play. The
+    tilt-shift lens (`TiltShiftEffect`), SSAO, SSIL, SDFGI, the leash's
+    stencil outline and Forward+ against Mobile, each switchable in play
+    (V, L, G, O) and priced on both laptop GPUs by
+    `tools/drives/look_test.json`. The lens costs
+    0.5 to 0.6 ms on average on the integrated GPU at 800p, with a 95th
+    percentile up to 1.4 ms (2.7 ms in the first run) against its 1.0 ms;
+    SDFGI does not fit there in play;
     the lens does not draw on Mobile. Lightmaps moved to 22: Godot bakes
     them only from the editor.
 21. Two-pair couch co-op on two pads, shared street camera and dynamic split.
