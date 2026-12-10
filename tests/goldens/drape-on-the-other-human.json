@@ -25,13 +25,13 @@
   "pin": {
     "platform": "Windows",
     "hashes": {
-      "600": "d92b7b6ca1b295cbf6e4b6ca4cba941a2f4a9cbbe483d7a6275e92687eb52f38",
-      "1200": "fbd8e41bbfe929edb9324ea73fdbbd86b2e1a7d88de459d1e0482f797232f5b6",
-      "1800": "80be32387f3923b74e480a13c7bfb5596e4fe2da2e2ce31d1071d1107865082e",
-      "2400": "b553c3d79ef2deee2b6efc1f818891a62145199cc03ee7d0f2072a6fdb923d5a",
-      "3000": "2291cb18478c089e4fc17e4f19aee5fee1dee801d6374e364679bc3a423f79c7",
-      "3600": "b0171eced8bf409edf77de1fd84a4fa2bdd577b0a731f1845694eb2202d5f45f",
-      "3743": "2b5240a2fd58162504de7b564e016bfc1efab0a1ba4b5ea30cba3be805497b5c"
+      "600": "d3f273a4a731b2fcaaa20a2c9d6bfaa0a5df3238081a61277eb9405aa79ff543",
+      "1200": "98ad863a07561aaba79c505f23d2725b5ef4783404b8037997e91a11756827bc",
+      "1800": "a08c0b0c81a52e330292ae121841b930a9e226f7b95f0532ab157c5b7dd3bd20",
+      "2400": "4b79fdbae6fce16aab5a5cb96e8120b97c0ce52930d6a1e79aa2acce5909252a",
+      "3000": "f4ad7e66dcb9db47fcfb3326ee00c99a45073a105323741d39bd3bc572f080bf",
+      "3600": "2dfaf77fbacf164ee4f1b4d3cc1e3848c3e67d5f6fb32781c3ceaf565d684cf0",
+      "3743": "8ae21550494e4b7e76a00b0598727d5c6b3954fca20bfbe539f2ad2f60322c3c"
     },
     "numbers": [
       {
@@ -100,6 +100,13 @@
       "platform": "Windows",
       "reason": "The sim's sin, cos, atan2 and exp now come from SimMath, the same bits on Windows and Linux, and its angles are worked in double precision, not single: every pin moves in the last bits from tick 2 (backlog T8, docs/specs/determinism.md)",
       "final": "2b5240a2fd58162504de7b564e016bfc1efab0a1ba4b5ea30cba3be805497b5c"
+    },
+    {
+      "date": "2026-12-10",
+      "commit": "b43b2af+",
+      "platform": "Windows",
+      "reason": "RopeSim's state gains heave and lift (backlog 19b, the leash a chair holds); with them left out every checkpoint matches the old pin, so nothing in the moment moved",
+      "final": "8ae21550494e4b7e76a00b0598727d5c6b3954fca20bfbe539f2ad2f60322c3c"
     }
   ]
 }

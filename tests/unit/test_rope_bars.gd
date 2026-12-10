@@ -12,11 +12,12 @@ const DOG_R := 0.22  # m, CapsuleView.DOG_RADIUS
 ## the code before backlog T8b's optimizations: dropped onto it, ends
 ## pulled up past it, and crossing it on the diagonal. A speed-up must keep
 ## them; one that skipped the bar's point push changed the last two
-## (found by review).
+## (found by review). Pinned again when the rope's state gained heave and
+## lift (backlog 19b): without those two fields the old pins still held.
 const BAR_PINS: Array[String] = [
-	"a31a82b2003e2dcb65cce5c13f29720341090c31a1c6ab078e3feeb312369c7b",
-	"7d97869909e88c7d6437301dde7e8e39c0db02c6d322f84e93b3ab767641ca4b",
-	"93621058b5a0191261da8b86c7e8204ad318872b68eae20a64721f59706b5d8c",
+	"f564ad07d5fe9194704804180b7990bb22c0f5cdbf59c35d2c391e0cafa40654",
+	"56b6e82f849601ef2b458ab7b6c76f5dc7110784ca344ed17f4026388ceb8ba6",
+	"697a638b2f6c3e3ae9030e912d5e80f64294003f5036e784ed825621a6f33b32",
 ]
 
 

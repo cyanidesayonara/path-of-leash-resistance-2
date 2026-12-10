@@ -52,6 +52,7 @@ shows it (the leash lab's column, below).
 | Weave | Run round several posts | Shortens her leash so the human follows close behind her path | Reach and patience (`bollard_weave`: one yank) |
 | Whirl and fling | Wrap a post, strain away | Swings the human round the post and flings them up to 7 m/s, about two meters | A lap and a half, a second's hard pull; 0.9 s before the next |
 | Drape and hook | Over or under a bar | A handrail lets the leash slide along it; a bar drapes it or hooks it from below (`rope.md`) | Not measured yet |
+| Heave | Strain away while the leash is caught round a chair, table or bench | The leash rides over it and lets go (`rope.md`, Riding over a low snag box; `terrace_snag`) | 0.8 s of hard pull: the human stops to wait |
 
 ## The drawbacks, on purpose
 
@@ -111,7 +112,9 @@ read a run tick by tick.
 Scenarios: `heel`, `circle_human` (and `_still`, the human standing),
 `lamp_pass`, `whirl_ccw`, `whirl_cw`, `whirl_then_play`, `whirl_twice`,
 `bollard_weave`, `snub_lamp`, `pair_cross` (two pairs, one dog circling the
-other human). A new move or a playtest finding about the leash gets a
+other human), and on the plaza `terrace_snag` (the PR 24 trap: the leash
+round a cafe chair from both ends, the dog straining away) and `pull_far`
+(a dog dragging her human across open paving 55 m out). A new move or a playtest finding about the leash gets a
 scenario here and, if it is a promise, a check in the matrix test.
 
 ### PR 15 before and after

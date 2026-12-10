@@ -30,6 +30,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `tick_count() -> int`; `record(inputs: Array[InputFrame]) -> void`; `maybe_checkpoint(world: SimWorld) -> void`; `inputs_at(tick: int) -> Array[InputFrame]`; `cut(ticks: int) -> Replay`; `verify(world: SimWorld) -> int`; `to_bytes() -> PackedByteArray`; `static from_bytes(data: PackedByteArray) -> Replay`
 - **RopeEnds** `sim/rope_ends.gd`: Where the rope leaves each end, and the stretch cap's moves along those directions (docs/specs/rope.md, The stretch cap).
   `static of(rope: RopeSim) -> Array[Vector3]`; `static cap(rope: RopeSim, dog_mass: float, human_mass: float) -> Array[Vector3]`; `static over_cap(rope: RopeSim) -> float`; `static cap_share(dog_mass: float, human_mass: float) -> float`; `static cap_end(rope: RopeSim, end: int, by: float) -> Vector3`; `static cap_move(t: Vector3, by: float) -> Vector3`; `static hand_leave(rope: RopeSim) -> int`; `static reach(rope: RopeSim, end: int) -> float`
+- **RopeLift** `sim/rope_lift.gd`: A leash pulled the same way from both ends round a low snag box (a cafe chair, its table, a bench) has nothing to slide off by: in the PR 24 playtest a chair held it through the gap to its table, and neither the dog nor her human could go on (backlog 19b).
+  `static step(rope: RopeSim, obs: RopeObstacles, pulling: bool) -> void`; `static ride_top(rope: RopeSim, d: Vector3, h: Vector3) -> float`; `static caught_turn(rope: RopeSim, obs: RopeObstacles) -> float`
 - **RopeNear** `sim/rope_near.gd`: The obstacles near a rope this step, split by shape and flattened for RopeSim's inner loops, and the box round them a point must be inside to meet a pole or a box.
   `split(obs: RopeObstacles, near: PackedInt32Array) -> void`; `touches(obs: RopeObstacles, p: Vector3, pad: float) -> bool`
 - **RopeObstacles** `sim/rope_obstacles.gd`: The solids the rope touches, flattened once per layout from their registry records (docs/specs/rope.md, Obstacles): poles it wraps, boxes it snags on or slides past, bars it drapes over or hooks under, each with the height it stands to, and the ground slabs that give the rope its floor.
@@ -158,6 +160,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_rope.gd`: RopeSim alone (docs/specs/rope.md, Tests): straight, wrap, unwrap, no tunnelling, grip, slack, a hard pull.
 - `tests/unit/test_rope_bars.gd`: Horizontal bars, body clearance, and audit regression guards (docs/specs/rope.md, Bars and bodies).
 - `tests/unit/test_rope_height.gd`: RopeSim with height (docs/specs/rope.md, Height): sag, the ground, a kerb, over and round a bollard, across a bench, and the heights in the state.
+- `tests/unit/test_rope_lift.gd`: RopeLift (backlog 19b): a determined pull held while the leash is caught round a low snag box lifts it over low snag boxes, and nothing else does.
 - `tests/unit/test_sim_core.gd`: The sim's clock, RNG streams, input quantization and determinism.
 - `tests/unit/test_sim_math.gd`: SimMath (docs/specs/determinism.md): the C library's sin, cos, atan2 and exp to within a last bit, and the very same bits on every platform.
 - `tests/unit/test_soak.gd`: The soak's checks (docs/specs/soak.md): each invariant catches a planted fault, a clean world passes, the tolerances let through what the spec says they let through, and the monkey is deterministic.

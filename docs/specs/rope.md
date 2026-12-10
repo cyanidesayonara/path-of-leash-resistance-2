@@ -144,10 +144,14 @@ on XZ inside their height).
   its reach, the distance to the rope point its tangent aims at: a longer
   move runs past that point and folds the rope. A body the move pushes
   into a solid, or past its reach, passes the rest to the other end;
-  whirling, the dog takes it all first and only her leftover pulls the
-  human off the orbit. A dog whose move a solid takes back by more than
-  half loses her speed: circling the bollard her leash winds on, she would
-  wind it past its cap. What neither end could take (more than 0.05 m) is
+  whirling, or riding over a snag box (below), the human takes it all
+  first: the dog is the anchor. A dog whose move a solid takes back by
+  more than half loses her speed: circling the bollard her leash winds on,
+  she would wind it past its cap. Only a move of 1 mm or more counts
+  (`CAP_HOLD_MIN`): 50 m out a single-precision position keeps about 4
+  micrometers, so a move of one rounded away and read as taken back
+  whole, which took her speed every few steps of a hard pull and pulled
+  her back 1 m in four seconds (backlog 19b, the `pull_far` scenario). What neither end could take (more than 0.05 m) is
   stretch the grips hold between two contacts: the tension is past what
   friction holds, so for the next step nothing grips (`let_go`, side
   memory kept) and the rope slides. Where the rope wraps round the human's
@@ -227,6 +231,25 @@ A box's push-out uses the solid's yawed footprint
 (`Collide`'s local frame) plus the 0.035 m clearance. Each step the list is
 cut to the obstacles within the rope's bounding box plus 1 m (the
 broadphase the research measured at a fifth of the cost).
+
+**Riding over a low snag box (backlog 19b, `RopeLift`).** A leash pulled
+the same way from both ends round a snag box has nothing to slide off by:
+in the PR 24 playtest a terrace chair held it through the 0.175 m gap to
+its table, and neither the dog nor her human could go on. A determined
+pull lets it go: the dog straining against the leash
+(`WhirlSim.dog_strains`) at `TugSim.PATIENCE_HARD` or more, held 0.8 s
+while the rope winds a quarter turn or more round one low snag box (past
+that, both ends pull on the same side of it; counted as the rope counts a
+coil), lifts the rope over every low snag box for 0.6 s. A leash that
+brushes a row of chairs while the dog drags her human past them winds
+little round each and keeps their grip. Low is a top at most 0.1 m above
+the rope's higher end: cafe chairs, tables and benches, and a rail fence
+that low; never a pole, a bar or a slip box. While lifted, the push-out
+stands a point inside such a box on its top instead of pushing it out
+sideways, snag boxes stop gripping, and the stretch cap moves the human
+first, so the release does not pull back the dog it frees. A pole keeps
+its grip and holds a wrap, which the whirl needs. A snag box taller than
+the hand still holds a leash caught round it.
 
 ## Drawing it
 

@@ -19,8 +19,10 @@
     "ticks": 10526
   },
   "expect": [
-    "dog_pulled_back <= 4.5",
-    "reach_lost_time <= 15"
+    "reach_lost_time <= 5",
+    "dog_pulled_back <= 1.5",
+    "own_wrap_time <= 0.1",
+    "other_wrap_max < 1"
   ],
-  "why": "A no-worse ceiling until backlog 19b (The leash never traps you), which tightens it to the leash promises."
+  "why": "Backlog 19b: the leash a terrace chair held from both ends. Before the fix the dog lost reach to the wrap for 13.1 s and was pulled back 3.94 m; with only the stretch-cap fix 11 s and 1.58 m; with the lift too 3.3 s (a bollard she wraps later) and 1.06 m (dragged along the east wall she presses into). The trap itself is held by the leash matrix's terrace_snag; this holds what the failure cost, loosely, as the README asks of a free-play replay."
 }

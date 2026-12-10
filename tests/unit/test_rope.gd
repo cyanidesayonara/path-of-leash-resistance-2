@@ -194,6 +194,8 @@ func test_state_covers_every_field() -> void:
 		"free_slip": func(r: RopeSim) -> void: r.free_slip = 0.5,
 		"whirl": func(r: RopeSim) -> void: r.whirl = true,
 		"let_go": func(r: RopeSim) -> void: r.let_go = true,
+		"heave": func(r: RopeSim) -> void: r.heave = 0.5,
+		"lift": func(r: RopeSim) -> void: r.lift = 0.5,
 	}
 	for field: String in changes:
 		var c := RopeSim.new()

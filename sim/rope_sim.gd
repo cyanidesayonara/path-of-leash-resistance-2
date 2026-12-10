@@ -69,6 +69,10 @@ var whirl := false
 ## Set by SimWorld for one step when the stretch cap could not bring both
 ## ends in: nothing grips, so the rope slides round what it is wound on.
 var let_go := false
+## Seconds of determined pull against a low snag box so far (RopeLift).
+var heave := 0.0
+## Seconds left in which the rope rides over low snag boxes.
+var lift := 0.0
 var length := 0.0
 var stretch := 1.0
 var taut := 0.0
@@ -95,6 +99,8 @@ var _floor := PackedFloat64Array()
 ## never keeps the lift as upward speed; 1 where it rests on a top.
 var _lifted := PackedByteArray()
 var _on_top := PackedByteArray()
+## The highest top a snag box may have to be ridden over this step.
+var _lift_top := -INF
 ## Near character bodies this step, flattened for scalar inner-loop checks.
 var _body_x := PackedFloat64Array()
 var _body_top := PackedFloat64Array()
@@ -150,6 +156,7 @@ func step(
 	_body_own = RopePoints.filter_bodies(
 		bodies, own_dog, lo, hi, BROADPHASE_PAD, CLEARANCE, _body_x, _body_top, _body_z, _body_r
 	)
+	_lift_top = RopeLift.ride_top(self, d, h)
 	var chord := d.distance_to(h)
 	var free := not whirl and contacts == 0 and free_slip <= 0.0 and not _near_line(d, h)
 	var seg := (minf(rest, chord * FREE_SLACK) if free else rest) / (N - 1)
@@ -230,6 +237,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_double(free_slip)
 	out.put_u8(1 if whirl else 0)
 	out.put_u8(1 if let_go else 0)
+	out.put_double(heave)
+	out.put_double(lift)
 
 
 func _near_line(d: Vector3, h: Vector3) -> bool:
@@ -383,6 +392,7 @@ func _push_points() -> void:
 			var top := box_top[k]
 			if y >= top or y <= box_bottom[k]:
 				continue
+			var ride := top <= _lift_top and _obs.grip[box_ids[k]] == RopeObstacles.Grip.SNAG
 			var bc := box_c[k]
 			var be := box_e[k]
 			if absf(qx - bc.x) >= be.x + CLEARANCE or absf(qz - bc.y) >= be.y + CLEARANCE:
@@ -390,7 +400,7 @@ func _push_points() -> void:
 			var q := Vector2(qx, qz)
 			var fixed := _obs.push_out(box_ids[k], q, CLEARANCE)
 			if fixed != q:
-				if top - y < fixed.distance_to(q):
+				if ride or top - y < fixed.distance_to(q):
 					y = top
 					_on_top[i] = 1
 					_lifted[i] = 1
@@ -444,7 +454,8 @@ func _stick_slip() -> void:
 	var all_free := whirl or free_slip > 0.0 or let_go
 	let_go = false
 	var p_slip := pole_slip(stretch)
-	var s_slip := snag_slip(stretch)
+	# Riding over snag boxes (RopeLift) they stop gripping; a pole keeps its grip.
+	var s_slip := 1.0 if lift > 0.0 else snag_slip(stretch)
 	for i in range(1, N - 1):
 		var p := points[i]
 		var o := touch[i]

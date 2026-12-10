@@ -67,6 +67,19 @@ func test_a_snub_round_a_post_holds_the_human_without_moving_the_dog() -> void:
 	check(moved < 0.1, "snub: planted dog moved %.2f m" % moved)
 
 
+func test_a_leash_a_chair_holds_lets_go_to_a_determined_pull() -> void:
+	# Backlog 19b: the PR 24 playtest's trap, the leash down the gap between a
+	# chair and its table, pulled round the chair from both ends.
+	var sc := LeashScenario.new("terrace_snag")
+	sc.run()
+	var due := RopeLift.HEAVE_TIME + 0.7
+	check(sc.lifted_at > 0.0, "the leash rode over the chair")
+	check(sc.lifted_at <= due, "within %.1f s of straining (%.2f s)" % [due, sc.lifted_at])
+	var lay := LayoutFiles.load_layout(LeashScenario.PLAZA, DataReader.new())
+	var walked := sc.world.humans[0].position.x - lay.solid("chair_1b").center.x
+	check(walked >= 6.0, "the human walked on east, not back to the chair (%.1f m)" % walked)
+
+
 func _all() -> Array[String]:
 	var out: Array[String] = []
 	for scenario_name in LeashScenario.ALL:
