@@ -636,7 +636,7 @@ def shortcut(script_path: Path | None = None) -> int:
 def install() -> int:
     here = Path(__file__).resolve().parent
     launcher = play_link.copy_launcher(here, ROOT, play_link.launcher_dir())
-    print(f"Launcher copied to {launcher.parent}; run --install again after play.py changes.")
+    print(f"Launcher copied to {launcher.parent}; it takes main's play.py at each launch.")
     shortcut(launcher)
     play_link.install(launcher)
     print(f"{play_link.SCHEME}:// now runs: {play_link.installed_command()}")

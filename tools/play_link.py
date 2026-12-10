@@ -16,6 +16,11 @@ request's number from the page instead.
 
 Any web page can ask the browser to open a `polr2://` link, so the link is
 parsed strictly: a pull request number or nothing, never options.
+
+The copy keeps itself current: each launch first takes main's version of
+each launcher file that differs (launch.py does it with its own code,
+`launcher_source`), and says so when it cannot read main. The PR 24 playtest ran a copy from before flags existed, and
+the flag it made never reached the results or the post.
 """
 
 from __future__ import annotations
@@ -32,6 +37,13 @@ KEY = rf"Software\Classes\{SCHEME}"
 URL = re.compile(rf"^{SCHEME}:(?://)?(?P<path>[^?#]*)(?:[?#].*)?$", re.I)
 PR_PATH = re.compile(r"^pr/(?P<n>[1-9]\d{0,5})$", re.I)
 QUEUE_PATHS = {"", "open", "pick"}
+LAUNCHER_FILES = ("play.py", "play_queue.py", "play_link.py")
+# The launcher follows main: the remote's when fetched, else the local
+# branch. Full names, so no tag or stray branch called main can stand in.
+MAIN_REFS = ("refs/remotes/origin/main", "refs/heads/main")
+# Raise it whenever LAUNCHER_FILES or the template below changes: an
+# installed launch.py renews itself from main's when main's is higher.
+LAUNCHER_VERSION = 1
 # Reads the number from github.com/<owner>/<repo>/pull/<n>[/files...]; on
 # any other page it opens the playtest queue.
 BOOKMARKLET = (
@@ -70,17 +82,87 @@ def launcher_dir() -> Path:
 
 
 def launcher_source(root: Path) -> str:
-    """The launcher's entry: the copied play.py, pointed back at the checkout."""
-    return f'''"""Written by `python tools/play.py --install`; run it again after play.py
-changes. Plays from the checkout below, with the play.py copied beside this."""
+    """The launcher's entry, launch.py: before play.py runs it takes main's
+    copy of each of LAUNCHER_FILES (from MAIN_REFS only, never a branch,
+    tag or pull request), and it renews itself when main's play_link.py
+    has a newer LAUNCHER_VERSION. It imports nothing of this file to do
+    that, so an older or newer main can never break it."""
+    return (LAUNCHER_TEMPLATE.replace("@ROOT@", repr(str(root)))
+            .replace("@FILES@", repr(LAUNCHER_FILES))
+            .replace("@REFS@", repr(MAIN_REFS))
+            .replace("@VERSION@", str(LAUNCHER_VERSION)))
+
+
+# launch.py as written by --install; @NAMES@ are filled in by launcher_source.
+LAUNCHER_TEMPLATE = r'''"""Written by `python tools/play.py --install`. Plays from the checkout
+below with the play.py beside this, first brought up to main's. It holds
+its own code on purpose: it has to work whatever main's play_link.py is
+(tools/play_link.py, the launcher)."""
 
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+HERE = Path(__file__).resolve().parent
+ROOT = Path(@ROOT@)
+FILES = @FILES@
+REFS = @REFS@
+VERSION = @VERSION@
+
+
+def main_file(name):
+    import subprocess
+
+    for ref in REFS:
+        got = subprocess.run(["git", "-C", str(ROOT), "show", ref + ":tools/" + name],
+                             capture_output=True, timeout=30)
+        if got.returncode == 0:
+            return got.stdout
+    raise LookupError("no tools/%s on main in %s" % (name, ROOT))
+
+
+def follow_main():
+    """Takes main's copy of each of FILES that differs; returns their names."""
+    wanted = {name: main_file(name) for name in FILES}
+    changed = []
+    for name, want in wanted.items():
+        have = HERE / name
+        old = have.read_bytes() if have.is_file() else b""
+        if old.replace(b"\r\n", b"\n") != want.replace(b"\r\n", b"\n"):
+            have.write_bytes(want)
+            changed.append(name)
+    return changed
+
+
+def copy_date():
+    import time
+
+    try:
+        return time.strftime("%Y-%m-%d", time.localtime((HERE / "play.py").stat().st_mtime))
+    except OSError:
+        return "an unknown day"
+
+
+try:
+    taken = follow_main()
+    if taken:
+        print("launcher: took main's " + ", ".join(taken))
+except Exception as e:  # a playtest never stops over this: say so, play the copy
+    print("launcher: could not read main's tools/ (%s); playing the copy from %s" % (e, copy_date()))
+
+sys.path.insert(0, str(HERE))
+try:
+    import play_link  # noqa: E402
+
+    if getattr(play_link, "LAUNCHER_VERSION", 0) > VERSION:
+        (HERE / "launch.py").write_text(play_link.launcher_source(ROOT), encoding="utf-8", newline="\n")
+        print("launcher: renewed launch.py")
+        import runpy
+
+        runpy.run_path(str(HERE / "launch.py"), run_name="__main__")
+except Exception as e:
+    print("launcher: could not renew launch.py (%s)" % e)
 import play  # noqa: E402
 
-ROOT = Path({str(root)!r})
 play.ROOT, play.OUT, play.EDITOR = ROOT, ROOT / "out", play.find_editor(ROOT)
 sys.exit(play.entry(sys.argv[1:]))
 '''
@@ -89,7 +171,7 @@ sys.exit(play.entry(sys.argv[1:]))
 def copy_launcher(tools: Path, root: Path, dest: Path) -> Path:
     """Copies play.py, its queue and this file to `dest` with an entry script; returns it."""
     dest.mkdir(parents=True, exist_ok=True)
-    for name in ("play.py", "play_queue.py", "play_link.py"):
+    for name in LAUNCHER_FILES:
         shutil.copyfile(tools / name, dest / name)
     entry = dest / "launch.py"
     entry.write_text(launcher_source(root), encoding="utf-8", newline="\n")

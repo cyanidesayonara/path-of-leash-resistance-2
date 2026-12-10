@@ -275,6 +275,16 @@ T9. **Fast and full tiers.** Done (tools/test-tiers). `bash
     (1/60 s steps, as many as the frame's ticks need), so the new drive
     `placa_del_sol` puts the props in the same spots at any frame rate. A short soak on
     the plaza runs in the full tier; the long soak plays it too.
+19b. **The leash never traps you.** Found in the PR 24 playtest (item 2,
+    flagged): the leash wedged between a terrace chair and its table and the
+    dog could not get free without a restart. Played into today's sim the
+    moment pulls the dog back 3.94 m (the promise is 0.15) and leaves it
+    short of where it is heading for 13 s. Done when a snag between two
+    close solids always lets go to a determined pull or a walk back, the
+    case `tests/replays/pr24-c26a4b2-item2-flag1` holds the leash promises
+    (today it only holds a no-worse ceiling: 4.5 m, 15 s), and a scripted
+    chair-and-table scenario joins the leash matrix. Feel: wedge the leash
+    under a terrace table on purpose and walk out of it.
 20. Look test: lightmaps vs SDFGI, Forward+ vs Mobile, rope outline,
     tilt-shift compositor effect, measured on both laptop GPUs.
 21. Two-pair couch co-op on two pads, shared street camera and dynamic split.

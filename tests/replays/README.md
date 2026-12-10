@@ -38,6 +38,11 @@ early all fail: a case never passes by holding nothing.
 Write the case before the fix, on the branch that fixes it: it fails until
 the fix lands. The fix starts with the check (AGENTS.md).
 
+A moment found long before its fix (a flag on an item that passed) may be
+kept sooner as a no-worse ceiling: expectations just above today's numbers,
+a `why` in its file naming the backlog item, which tightens them to the
+real limit when it lands.
+
 ## What a case can and cannot say
 
 - The replay is the dog's input, tick by tick. Today's sim may answer it
