@@ -10,6 +10,7 @@ extends Node3D
 ##   --shot=user://shot.png              save one frame after SHOT_FRAMES, then quit
 ##   --drive=res://tools/drives/test_street.json --out=<dir>   the test API (Drive)
 ##   --proof=1                           with --drive: fast shots for CI (Drive)
+##   --fps=60                            with --drive: Godot's --fixed-fps, to pace physics
 ##   --overlay=1                         debug overlay of solids, anchors and route
 ##   --camera=follow|street|shoulder|side  camera mode (C cycles in play)
 ##   --card=<file>                       show a feel card item (tools/play.py)
@@ -27,6 +28,8 @@ const SETTLE_DT := 2.0  # s, long enough for any eased value to arrive
 var world: SimWorld
 var view: CapsuleView
 var rope_view: RopeView
+var pushers: PropPushers
+var greybox: Node3D
 var camera: FollowCamera
 var fader: OcclusionFader
 var clock := SimClock.new()
@@ -58,6 +61,8 @@ func _ready() -> void:
 		_show_card(opts["card"])
 	var r := DataReader.new()
 	var layout_path: String = opts.get("layout", DEFAULT_LAYOUT)
+	if opts.has("drive") and not opts.has("layout"):
+		layout_path = Drive.layout_of(opts["drive"], DEFAULT_LAYOUT)
 	layout = LayoutFiles.load_layout(layout_path, r)
 	layout_id = layout_path.get_file().get_basename()
 	if not r.errors.is_empty():
@@ -65,7 +70,7 @@ func _ready() -> void:
 			printerr("layout: ", e)
 		_fail("layout %s: %s" % [layout_path, r.errors[0]])
 		return
-	var greybox := GreyboxBuilder.build(layout)
+	greybox = GreyboxBuilder.build(layout)
 	add_child(greybox)
 	fader = OcclusionFader.new()
 	add_child(fader)
@@ -95,6 +100,9 @@ func _ready() -> void:
 	rope_view = RopeView.new()
 	add_child(rope_view)
 	rope_view.bind(world)
+	pushers = PropPushers.new()
+	add_child(pushers)
+	pushers.bind(world, layout)
 	camera = FollowCamera.new()
 	add_child(camera)
 	camera.make_current()
@@ -120,6 +128,8 @@ func _ready() -> void:
 			return
 		recording = null
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		var fps_arg: String = opts.get("fps", "")
+		driver.pace_physics(Drive.paced_fps(fps_arg))
 
 
 func _fail(reason: String) -> void:
@@ -243,6 +253,7 @@ func _check_playback() -> void:
 func _draw(alpha: float) -> void:
 	view.draw(alpha)
 	rope_view.draw(alpha)
+	pushers.update()
 	if overlay != null and overlay.visible:
 		overlay.draw_ropes(world)
 

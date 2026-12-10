@@ -22,6 +22,8 @@ from tiers import full_tier  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 # follow camera shots of a moving dog: where wall-clock easing showed
 DRIVE = "res://tools/drives/test_street.json"
+# loose props knocked about by the dog
+PLAZA = "res://tools/drives/placa_del_sol.json"
 
 
 def godot() -> str:
@@ -43,9 +45,9 @@ def from_root(g: str) -> str:
     return str(ROOT / g)
 
 
-def play(exe: str, out: Path, fps: int) -> dict:
+def play(exe: str, out: Path, fps: int, drive: str = DRIVE) -> dict:
     cmd = [exe, "--headless", "--fixed-fps", str(fps), "--path", str(ROOT), "--",
-           f"--drive={DRIVE}", f"--out={out}", "--proof=1"]
+           f"--drive={drive}", f"--out={out}", "--proof=1", f"--fps={fps}"]
     try:
         run = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
                              errors="replace", timeout=120)
@@ -71,6 +73,19 @@ class DriveRepeatTest(unittest.TestCase):
             self.assertEqual(a["name"], b["name"])
             self.assertIn("camera", a)
             self.assertEqual(a["camera"], b["camera"], f"shot {a['name']} moved with frame time")
+
+    def test_loose_props_do_not_depend_on_frame_time(self):
+        """Engine physics paced by --fps: the same steps at any frame rate,
+        so the props land in the same spots, and the dog's run moved one."""
+        exe = godot()
+        with tempfile.TemporaryDirectory() as tmp:
+            fast = play(exe, Path(tmp) / "fast", 60, PLAZA)
+            faster = play(exe, Path(tmp) / "faster", 1000, PLAZA)
+        loose = fast["states"][0]["loose"]
+        self.assertTrue(loose)
+        self.assertEqual(loose, faster["states"][0]["loose"])
+        x, _, z = loose["pot_2"]
+        self.assertGreater(abs(x - 44.0) + abs(z - 22.0), 0.05, f"pot_2 still at {loose['pot_2']}")
 
 
 

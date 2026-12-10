@@ -61,7 +61,7 @@ Builds the 3D scene from data and the registry.
 
 - **GreyboxBuilder** `world/greybox_builder.gd`: Builds untextured geometry and colliders for a Layout: one mesh per solid, and a static collider for every solid whose record blocks bodies.
   `static build(layout: Layout) -> Node3D`
-- **LayoutAudit** `world/layout_audit.gd`: Checks a built layout against its registry records: every solid has exactly one mesh, every mesh and collider belongs to a solid, and a collider exists exactly where the record says bodies are blocked.
+- **LayoutAudit** `world/layout_audit.gd`: Checks a built layout against its registry records: every solid has exactly one mesh, every mesh and collider belongs to a solid, and a collider exists exactly where the record says bodies are blocked; every loose prop is one rigid body with one mesh.
   `static audit(layout: Layout, root: Node) -> Array[String]`; `static routes(layout: Layout) -> Array[String]`
 - **LayoutFiles** `world/layout_files.gd`: Reads the registry and a layout from data/ into sim data.
   `static read_json(path: String, r: DataReader) -> Dictionary`; `static load_registry(r: DataReader, path := REGISTRY_PATH) -> Registry`; `static load_layout(path: String, r: DataReader) -> Layout`
@@ -82,6 +82,8 @@ Reads the sim and draws it. Never writes to it.
   `set_mode(m: CameraRig.Mode) -> void`; `cycle_mode() -> String`; `snap_world(world: SimWorld) -> void`; `follow_world(world: SimWorld, dt: float) -> void`; `snap_to(target: Vector3) -> void`; `place(target: Vector3, offset: Vector3) -> void`; `follow(target: Vector3, dt: float) -> void`
 - **OcclusionFader** `view/occlusion_fader.gd`: Fades out anything the registry marks camera_fade while it stands between the camera and what it looks at.
   `bind(greybox: Node, layout: Layout) -> void`; `update(camera: Camera3D, targets: Array[Vector3], dt: float) -> void`
+- **PropPushers** `view/prop_pushers.gd`: Kinematic stand-ins for the dog, the human and every leash point, on the pusher physics layer, so loose props (GreyboxBuilder) get knocked about by what the player sees.
+  `bind(world: SimWorld, layout: Layout) -> void`; `update() -> void`; `snap() -> void`; `positions() -> PackedVector3Array`; `is_snapping() -> bool`
 - **RopeView** `view/rope_view.gd`: Each leash as one tube mesh (docs/specs/rope.md, Drawing it), ported from the walk's ropeTube.ts: a Catmull-Rom curve through the rope's points, swept by a small ring with parallel-transport frames, rewritten every frame into one ArrayMesh surface.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static ring_count(n: int) -> int`; `static tube_index(rings: int, sides: int) -> PackedInt32Array`; `static sample_catmull_rom(src: PackedVector3Array, out: PackedVector3Array) -> void`; `static write_tube(center: PackedVector3Array, radius: float, pos: PackedVector3Array, nor: PackedVector3Array) -> void`
 
@@ -103,7 +105,7 @@ Boot, the frame loop, input, saves, the test API.
 - **BuildInfo** `app/build_info.gd`: Which build this is.
   `static label() -> String`
 - **Drive** `app/drive.gd`: The test API: a JSON list of steps that drives a session in place of devices, so an agent or a tool can play the game, look at it and measure it without hands (`--drive=<file> --out=<dir>`).
-  `static open(path: String, out: String, p_proof := false) -> Drive`; `frame(s: Session) -> void`; `finish(s: Session) -> void`
+  `static layout_of(path: String, fallback: String) -> String`; `pace_physics(fps: float) -> void`; `static paced_fps(text: String) -> float`; `static open(path: String, out: String, p_proof := false) -> Drive`; `frame(s: Session) -> void`; `finish(s: Session) -> void`
 - **InputSetup** `app/input_setup.gd`: Builds the InputMap from code: named actions per player (p1_, p2_).
   `static action_name(player: int, action: String) -> String`; `static install() -> void`
 - `app/main.gd`: Boot: maps input, then hands over to the session, or to a playtest of a feel card (`--playtest=<card.json> --playtest-out=<dir>`, tools/play.py).
@@ -140,6 +142,7 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_goldens.gd`: Every golden replay in tests/goldens/ (README.md there) still plays out the way it was last blessed: the same hashes and leash numbers on every platform, its expectations met and the soak's invariants held.
 - `tests/scenario/test_leash_matrix.gd`: The leash's promises (docs/specs/leash.md), held across every scripted scenario in LeashScenario: the leash never ties up the human holding it, never drags the dog back except in a yank, and the whirl stays a move the dog makes, not one made to her.
 - `tests/scenario/test_playtest_runner.gd`: A feel card played in the game (docs/specs/playtest.md) with stand-in sessions: Enter alone plays a whole card, retry starts a new session, a (no game) item starts none, and a bare fail asks once for a note.
+- `tests/scenario/test_plaza_soak.gd`: The short soak on the grey-box Placa del Sol: seeded random play among the terrace, the bollards and the stair rails with every invariant checked every tick (docs/specs/soak.md).
 - `tests/scenario/test_replays.gd`: Every replay case in tests/replays/ (README.md there): a playtest's failed moment played into today's sim, the soak's invariants held every tick and the case's expectations met.
 - `tests/scenario/test_rope_pair.gd`: The rope in the street (docs/specs/rope.md): each pair is joined, the stretch cap drags an idle dog after her human, a lap of a lamppost wraps it, the rope is in the state hash, and two ropes stay within budget.
 - `tests/scenario/test_soak.gd`: The short soak (docs/specs/soak.md, Sizes): seeded random play on the test street with every invariant checked every tick.
@@ -150,6 +153,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
 - `tests/unit/test_leash_hand.gd`: The leash hand (docs/specs/leash.md, promise 1): it follows the leash round the body and stays on the human's side of whatever stands at its height.
 - `tests/unit/test_playtest_card.gd`: The feel card inside the game (docs/specs/playtest.md): reading card.json, the option allow-list, the answer grammar shared with tools/play.py, the hub's cursor, and results.json.
+- `tests/unit/test_plaza.gd`: The grey-box Placa del Sol (backlog 19) and its loose props: the plaza loads clean and passes the audit, loose kinds stay out of the sim, the pushers stand where the sim's bodies are, and a drive names its layout.
 - `tests/unit/test_replay.gd`: A recorded session replays to the identical world, survives bytes, and a tampered replay is caught at the right checkpoint.
 - `tests/unit/test_rope.gd`: RopeSim alone (docs/specs/rope.md, Tests): straight, wrap, unwrap, no tunnelling, grip, slack, a hard pull.
 - `tests/unit/test_rope_bars.gd`: Horizontal bars, body clearance, and audit regression guards (docs/specs/rope.md, Bars and bodies).

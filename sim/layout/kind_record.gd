@@ -34,6 +34,11 @@ var height := 0.0
 var size := Vector3.ZERO
 ## Wall thickness for kinds drawn along a barrier polyline.
 var thickness := 0.0
+## A loose thing (a cup, a pot, a box): a presentation rigid body the dog,
+## the human and the leash knock about. The sim never sees it, so it must be
+## walk-through and leave the rope alone (docs/specs/layout.md, Loose props).
+var loose := false
+var mass := 0.0  # kg, loose kinds only
 
 
 ## Blocks bodies, and so has a collider.
@@ -62,7 +67,22 @@ static func from_dict(d: Dictionary, r: DataReader) -> KindRecord:
 		r.fail(ctx, "a pole needs radius and height")
 	if k.shape == Shape.BAR and k.radius <= 0.0:
 		r.fail(ctx, "a bar needs radius")
+	k.loose = r.flag(d, "loose", ctx)
+	if k.loose:
+		_check_loose(k, d, r, ctx)
 	return k
+
+
+static func _check_loose(k: KindRecord, d: Dictionary, r: DataReader, ctx: String) -> void:
+	k.mass = r.num(d, "mass", ctx)
+	if k.mass <= 0.0:
+		r.fail(ctx, "a loose kind needs a positive mass")
+	if k.body != Body.WALK_THROUGH or k.rope != Rope.NONE:
+		r.fail(ctx, "a loose kind is walk_through and rope none: the sim never sees it")
+	if k.shape != Shape.POLE and k.shape != Shape.BOX:
+		r.fail(ctx, "a loose kind is a pole or a box")
+	if k.shape == Shape.BOX and k.size == Vector3.ZERO:
+		r.fail(ctx, "a loose box needs size")
 
 
 static func _pick(

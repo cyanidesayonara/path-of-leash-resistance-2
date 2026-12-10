@@ -24,8 +24,8 @@ GODOT="$(bash tools/godot.sh)" || exit 1
 OUT="$(pwd)/out/capture/${DRIVE}"
 rm -rf "${OUT}"
 mkdir -p "${OUT}"
-timeout 300 "${GODOT}" --path . "${GPU[@]}" --resolution "${SIZE}" -- \
-  --drive="res://tools/drives/${DRIVE}.json" --out="${OUT}" 2>&1 \
+timeout 300 "${GODOT}" --path . --fixed-fps 60 "${GPU[@]}" --resolution "${SIZE}" -- \
+  --drive="res://tools/drives/${DRIVE}.json" --out="${OUT}" --fps=60 2>&1 \
   | grep -E 'Vulkan|Using Device|drive|SCRIPT ERROR|Parse Error' || true
 [ -f "${OUT}/report.json" ] || { echo "FAIL  no report.json in ${OUT}"; exit 1; }
 python tools/contact_sheet.py "${OUT}" --target "${TARGET}"

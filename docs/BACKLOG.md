@@ -261,7 +261,20 @@ T9. **Fast and full tiers.** Done (tools/test-tiers). `bash
     checks one at a time. New check `uids`: every script has its `.uid`
     (`sim/solid_grid.gd`'s was never committed).
 
-19. Grey-box plaza; cosmetic rigid props.
+19. **Grey-box plaza; cosmetic rigid props.** Done (m2/greybox-plaza),
+    spec `docs/specs/layout.md`, Loose props. `data/layouts/placa_del_sol.json`:
+    a grey-box Plaça del Sol about 52 x 31 m with three street mouths, the
+    kerb down to Carrer de Maspons and its bollards, two rows of trees,
+    lamps, benches, a kiosk, stair rails and a nine-table terrace; the
+    human walks a lap of it (`--layout=res://data/layouts/placa_del_sol.json`;
+    the test street stays the default). Loose props (cups and bottles on
+    the tables, flower pots, boxes by the kiosk, cones on the road) are
+    engine rigid bodies the sim never sees, knocked about by stand-ins for
+    the dog, the human and every leash point (`PropPushers`). Drives name
+    their layout and run at `--fixed-fps` and `--fps` with paced physics
+    (1/60 s steps, as many as the frame's ticks need), so the new drive
+    `placa_del_sol` puts the props in the same spots at any frame rate. A short soak on
+    the plaza runs in the full tier; the long soak plays it too.
 20. Look test: lightmaps vs SDFGI, Forward+ vs Mobile, rope outline,
     tilt-shift compositor effect, measured on both laptop GPUs.
 21. Two-pair couch co-op on two pads, shared street camera and dynamic split.

@@ -1,0 +1,23 @@
+{
+  "notes": "The grey-box Placa del Sol (backlog 19): the whole plaza from above, then the dog barging through the terrace's flower pots and into the boxes by the kiosk, which are loose props (engine rigid bodies the sim never sees).",
+  "layout": "res://data/layouts/placa_del_sol.json",
+  "steps": [
+    {"do": "camera", "at": [32, 0.15, 24], "offset": [0, 34, 26]},
+    {"do": "shot", "name": "01_plaza", "note": "the whole plaza: trees, lamps, benches, the kerb and its bollards, the stair rails, the kiosk and the terrace"},
+    {"do": "teleport", "player": 0, "at": [40.5, 0.15, 22], "human": [37.5, 0.15, 22], "human_stop": true},
+    {"do": "camera", "at": [45, 0.15, 23], "offset": [0, 4.5, 6.5]},
+    {"do": "shot", "name": "02_terrace_before", "note": "the terrace set: cups and bottles on the tables, a row of flower pots in front"},
+    {"do": "hold", "move": [1, 0], "ticks": 150},
+    {"do": "wait", "frames": 90},
+    {"do": "shot", "name": "03_terrace_after", "note": "the dog ran east through the pots: at least one knocked over or shoved aside"},
+    {"do": "state", "name": "terrace"},
+    {"do": "teleport", "player": 0, "at": [19.6, 0.15, 22.7], "human": [16, 0.15, 22.7], "human_stop": true},
+    {"do": "camera", "at": [21.5, 0.15, 23.2], "offset": [0, 3.5, 5.5]},
+    {"do": "shot", "name": "04_boxes_before", "note": "two boxes stacked by the kiosk and one beside them"},
+    {"do": "hold", "move": [1, 0], "ticks": 120},
+    {"do": "wait", "frames": 90},
+    {"do": "shot", "name": "05_boxes_after", "note": "the dog ran into the stack: the top box is down"},
+    {"do": "budget", "name": "plaza", "frames": 120},
+    {"do": "quit"}
+  ]
+}
