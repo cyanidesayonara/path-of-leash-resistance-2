@@ -27,12 +27,17 @@ research in `docs/research/`.
    hash, replayable. Two ropes cost at most 0.55 ms a step on the high
    target, two dogs circling apart on the open test street (0.53 ms in
    December 2026, backlog T8b): a guard against slowing down, not a
-   measure of a rope wound round a handrail. The test takes the
-   fastest of four identical runs, which repeats to about 1%, and scales
-   the budget up on a machine that runs a fixed reference loop slower
-   (a CI runner), never down. This is about as far as GDScript goes: each
-   last change gained 1-3%. A C++ port is the route to 0.5 ms or to more
-   ropes.
+   measure of a rope wound round a handrail. The target stays 0.55 ms;
+   the test asserts 0.60 ms, because the fixed reference loop that scales
+   the budget up on a slower machine (a CI runner), never down, tracks the
+   rope only to about 10%. On a hybrid laptop CPU the rope costs about
+   17.5 times the loop in its fast state and 19-21 times in its slow one,
+   against 18.3 at 0.55 ms. The walk is timed in ten chunks, each with the
+   loop and the bare world beside it, and the fastest of each chunk over
+   four runs repeats to about 2.5% (0.51-0.53 ms, December 2026). Up to
+   three such estimates; a planted 20% slowdown (0.61-0.63 ms) fails
+   every one. This is about as far as GDScript goes: each last change
+   gained 1-3%. A C++ port is the route to 0.5 ms or to more ropes.
 
 ## The model (ported from the walk, constants unchanged)
 
@@ -272,8 +277,9 @@ alone or the pair through `SimWorld`:
   back about a fifth as much.
 - **Determinism:** the rope is in `state_hash`; a recorded session with
   wraps replays to the same hash.
-- **Cost:** two ropes, 1,000 steps on the test street, the fastest of four
-  runs under the budget (scaled on a slower machine, item 6).
+- **Cost:** two ropes, 1,000 steps on the test street in ten chunks, the
+  fastest of each chunk over four runs, under 0.60 ms (scaled on a slower
+  machine, item 6).
 
 Height (15):
 
