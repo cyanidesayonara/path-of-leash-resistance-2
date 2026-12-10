@@ -126,7 +126,10 @@ anything else:
 - **Stands alone.** No "item 3", no "as above": regression rounds deal
   items out of order, months later.
 - **In the game where possible.** A check outside the game (a PR comment,
-  a tool) starts `(no game)`; play.py asks it without launching.
+  a tool) starts `(no game)`; play.py asks it without launching. It runs
+  in Santtu's checkout, not the build, so play.py first offers to put the
+  checkout at the pull request's commit, and back after; declined, each
+  such result says where it ran.
 - **Options in backticks** get there fastest; the controls are shown with
   every item, so the item does not repeat them.
 - **Under 240 characters.** `tools/pr_check.py` flags items that break the
