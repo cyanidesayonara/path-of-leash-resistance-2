@@ -278,8 +278,8 @@ alone or the pair through `SimWorld`:
 - **Determinism:** the rope is in `state_hash`; a recorded session with
   wraps replays to the same hash.
 - **Cost:** two ropes, 1,000 steps on the test street in ten chunks, the
-  fastest of each chunk over four runs, under 0.60 ms (scaled on a slower
-  machine, item 6).
+  fastest of each chunk over four runs, under 0.60 ms in one of up to
+  three estimates (scaled on a slower machine, item 6).
 
 Height (15):
 

@@ -8,12 +8,14 @@ const TIER := "full"  # run_tests.sh --fast skips this file
 const STREET := "res://data/layouts/test_street.json"
 const SIDEWALK_Y := 0.15
 const LAP_RADIUS := 1.0  # m round the lamppost
-## Two ropes' cost a step on the high target (docs/specs/rope.md, item 6).
+## Two ropes' cost a step on the high target (docs/specs/rope.md, item 6):
+## the target, not what is asserted. The reference's scaling and ASSERT_MS
+## are read against it.
 const BUDGET_MS := 0.55
 ## What the test asserts: the target plus room for the reference loop's
 ## tracking error (about 10% on a hybrid laptop CPU). A 20% slowdown from
 ## the measured 0.51-0.53 ms still fails it.
-const ASSERT_MS := 0.60
+const ASSERT_MS := BUDGET_MS + 0.05
 ## _reference_ms() a round on the high target when BUDGET_MS was set. A
 ## machine that runs the reference slower gets a budget that much larger,
 ## never smaller.
