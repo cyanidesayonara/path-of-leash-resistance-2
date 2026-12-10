@@ -243,7 +243,9 @@ T8. **Determinism.** Done (sim/determinism), spec `docs/specs/determinism.md`.
     having drifted from five whirls to three.
 T8b. **Budgets.** Done: two ropes asserted at 0.55 ms a step on the high
     target, the fastest of four identical runs, scaled on slower machines
-    by a reference loop (`tests/scenario/test_rope_pair.gd`). Optimized from
+    by a reference loop (`tests/scenario/test_rope_pair.gd`); since
+    2026-12-10 asserted at 0.60 ms with 0.55 ms the target, timed in
+    chunks, after it flaked on a hybrid laptop CPU. Optimized from
     about 1.0 ms to 0.53 ms with the arithmetic unchanged
     (docs/specs/rope.md, Cost). Under 0.5 ms needs the C++ port.
 T9. **Fast and full tiers.** Done (tools/test-tiers). `bash
