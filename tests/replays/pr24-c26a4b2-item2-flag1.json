@@ -1,0 +1,26 @@
+{
+  "replay": "pr24-c26a4b2-item2-flag1.plr2",
+  "sha256": "f6f9f74870d1e5d014dbaaee0a52112cc9ab36fa896b070287e08eef65acc175",
+  "source": {
+    "pr": "24",
+    "build": "c26a4b2",
+    "item": 2,
+    "text": "Do: get the human on one side of a terrace table and the dog on the other, then pull the leash across the tabletop. Expect: the cups and bottles go flying.",
+    "result": "pass",
+    "flag": 1,
+    "file": "item-2-flag-1.plr2",
+    "note": "now im stuck with the leash between chair and table tho"
+  },
+  "recorded": {
+    "seed": 1,
+    "players": 1,
+    "layout": "placa_del_sol",
+    "version": "0.0.1",
+    "ticks": 10526
+  },
+  "expect": [
+    "dog_pulled_back <= 4.5",
+    "reach_lost_time <= 15"
+  ],
+  "why": "A no-worse ceiling until backlog 19b (The leash never traps you), which tightens it to the leash promises."
+}

@@ -22,7 +22,9 @@
   it reading what the PR template asks for. `play_link.py` is its
   `polr2://` link (`--install`); a link carries a PR number or nothing,
   never options, since any web page can open one. The link runs a copy of play.py
-  made by `--install`: rerun it after changing play.py. `play_queue.py`
+  made by `--install`, which takes main's play.py, play_queue.py and
+  play_link.py at each launch (`play_link.launcher_source`; raise
+  `LAUNCHER_VERSION` when its file list or template changes). `play_queue.py`
   is what `play.py` with no number opens: open pull requests and local
   branches ahead of main in one list (tested in `test_play_queue.py`).
 - `soak.sh` + `soak.gd`: the long soak (docs/specs/soak.md), seeds split

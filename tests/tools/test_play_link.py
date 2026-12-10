@@ -3,7 +3,11 @@ nothing, never options, and play.py's link mode refuses anything else.
 Run: python -m unittest discover -s tests/tools"""
 
 import html
+import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -11,6 +15,11 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import play  # noqa: E402
 import play_link  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from tiers import full_tier  # noqa: E402
+
+TOOLS = Path(__file__).resolve().parents[2] / "tools"
 
 
 class ParseTest(unittest.TestCase):
@@ -86,6 +95,103 @@ class LauncherTest(unittest.TestCase):
         extra = subprocess.run([sys.executable, str(entry), "--url", "polr2://pr/7", "--here"],
                                text=True, capture_output=True, timeout=60)
         self.assertEqual(extra.returncode, 2, extra.stderr)
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True,
+                          encoding="utf-8").stdout
+
+
+@full_tier
+class FollowMainTest(unittest.TestCase):
+    """The installed launch.py takes main's launcher files before it plays:
+    the PR 24 playtest ran a copy from before flags, and the flag it made
+    was never posted. It holds its own code, so no main can break it."""
+
+    def setUp(self):
+        self.repo = self.tmp() / "Nykänen repo"
+        self.dest = self.tmp() / "launcher"
+        (self.repo / "tools").mkdir(parents=True)
+        git(self.repo, "init", "-q", "-b", "main")
+        git(self.repo, "config", "user.email", "t@example.com")
+        git(self.repo, "config", "user.name", "T")
+        git(self.repo, "config", "core.autocrlf", "false")
+        self.commit_main(play_extra="\nNEWER_THAN_THE_COPY = 1\n")
+        self.entry = play_link.copy_launcher(TOOLS, self.repo, self.dest)
+
+    def tmp(self):
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        return d
+
+    def commit_main(self, play_extra="", link=None):
+        for name in play_link.LAUNCHER_FILES:
+            shutil.copyfile(TOOLS / name, self.repo / "tools" / name)
+        with open(self.repo / "tools" / "play.py", "a", encoding="utf-8", newline="\n") as f:
+            f.write(play_extra)
+        if link is not None:
+            (self.repo / "tools" / "play_link.py").write_text(link, encoding="utf-8", newline="\n")
+        git(self.repo, "add", "tools")
+        git(self.repo, "commit", "-q", "--allow-empty", "-m", "main's tools")
+
+    def launch(self, env=None):
+        run = subprocess.run([sys.executable, str(self.entry), "--url", "polr2://pr/7&calc"], input="\n",
+                             text=True, capture_output=True, cwd=self.dest.parent, timeout=60, env=env)
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        self.assertEqual(run.stdout.count("Not a playtest link"), 1, run.stdout)
+        return run.stdout
+
+    def copy(self, name="play.py"):
+        return (self.dest / name).read_text(encoding="utf-8")
+
+    def test_a_stale_copy_takes_mains_files_once(self):
+        self.assertIn("launcher: took main's play.py", self.launch())
+        self.assertIn("NEWER_THAN_THE_COPY", self.copy())
+        self.assertNotIn("launcher:", self.launch())
+
+    def test_line_endings_alone_are_no_change(self):
+        for name in play_link.LAUNCHER_FILES:
+            blob = git(self.repo, "show", f"refs/heads/main:tools/{name}").encode("utf-8")
+            (self.dest / name).write_bytes(blob.replace(b"\n", b"\r\n"))
+        self.assertNotIn("launcher:", self.launch())
+
+    def test_a_main_without_the_launcher_version_never_breaks_it(self):
+        old = (TOOLS / "play_link.py").read_text(encoding="utf-8")
+        old = old.replace("LAUNCHER_VERSION = ", "OLDER_NAME = ")
+        self.commit_main(link=old)
+        launch_py = self.entry.read_text(encoding="utf-8")
+        self.assertIn("took main's", self.launch())
+        self.assertIn("OLDER_NAME", self.copy("play_link.py"))
+        self.launch()
+        self.assertEqual(self.entry.read_text(encoding="utf-8"), launch_py, "launch.py was not downgraded")
+
+    def test_a_newer_launcher_on_main_renews_launch_py(self):
+        newer = (TOOLS / "play_link.py").read_text(encoding="utf-8")
+        newer = newer.replace(f"LAUNCHER_VERSION = {play_link.LAUNCHER_VERSION}\n",
+                              f"LAUNCHER_VERSION = {play_link.LAUNCHER_VERSION + 1}\n")
+        self.commit_main(link=newer)
+        self.assertIn("launcher: renewed launch.py", self.launch())
+        self.assertIn(f"VERSION = {play_link.LAUNCHER_VERSION + 1}", self.entry.read_text(encoding="utf-8"))
+        self.assertNotIn("renewed", self.launch())
+
+    def test_only_main_counts_never_a_branch_or_a_tag(self):
+        git(self.repo, "switch", "-q", "-c", "side")
+        (self.repo / "tools" / "play.py").write_text("FROM_A_BRANCH = (\n", encoding="utf-8")
+        git(self.repo, "commit", "-q", "-am", "a branch with a broken play.py")
+        git(self.repo, "tag", "main")
+        git(self.repo, "branch", "origin/main")
+        self.launch()
+        self.assertIn("NEWER_THAN_THE_COPY", self.copy())
+
+    def test_without_git_it_says_so_and_plays_the_copy(self):
+        env = {**os.environ, "PATH": str(self.tmp())}
+        out = self.launch(env)
+        self.assertIn("launcher: could not read main's tools/", out)
+        self.assertNotIn("NEWER_THAN_THE_COPY", self.copy())
+
+    def test_without_main_it_says_so_and_plays_the_copy(self):
+        git(self.repo, "branch", "-m", "main", "trunk")
+        self.assertIn("could not read main's tools/ (no tools/play.py on main", self.launch())
 
 
 class FromLinkTest(unittest.TestCase):
