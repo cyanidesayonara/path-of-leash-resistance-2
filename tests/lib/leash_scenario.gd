@@ -7,10 +7,15 @@ extends RefCounted
 ## numbers; tools/leash_lab.gd prints them and writes the traces.
 
 const STREET := "res://data/layouts/test_street.json"
+## The terrace scenarios' layout, for its cafe tables and chairs.
+const PLAZA := "res://data/layouts/placa_del_sol.json"
 const SIDEWALK_Y := 0.15
 const LAP_RADIUS := 1.0  # m round a post
 const ORBIT := 1.6  # m round a person
 const HEEL := Vector3(-1.2, 0.0, 0.8)  # m from the human, behind and to the right
+## The gap between table_1 and chair_1b, from the chair's center: 0.175 m
+## between their faces, narrower than the dog (backlog 19b).
+const TERRACE_GAP := Vector3(-0.3125, 0.0, 0.0)
 ## Every scenario, in report order.
 const ALL: Array[String] = [
 	"heel",
@@ -24,12 +29,21 @@ const ALL: Array[String] = [
 	"bollard_weave",
 	"snub_lamp",
 	"pair_cross",
+	"terrace_snag",
+	"pull_far",
 ]
+## The plaza scenarios.
+const ON_PLAZA: Array[String] = ["terrace_snag", "pull_far"]
+## Open paving 55 m out on the plaza, where single precision is coarse.
+const OPEN_PLAZA := Vector3(57.5, 0.15, 13.0)  # coord-ok
 
 var name := ""
 var seconds := 10.0
 var world: SimWorld
 var probes: Array[LeashProbe] = []
+## Seconds into the run when pair 0's rope first rode over a snag box
+## (RopeLift), or -1.
+var lifted_at := -1.0
 var _layout: Layout
 var _phase := 0
 var _swept := 0.0
@@ -40,7 +54,7 @@ var _center := Vector3.ZERO
 
 func _init(p_name: String, keep_trace := false) -> void:
 	name = p_name
-	_layout = LayoutFiles.load_layout(STREET, DataReader.new())
+	_layout = LayoutFiles.load_layout(PLAZA if name in ON_PLAZA else STREET, DataReader.new())
 	var pairs := 2 if name == "pair_cross" else 1
 	world = SimWorld.new(7, pairs, _layout)
 	for i in pairs:
@@ -57,6 +71,8 @@ func run() -> void:
 		_clock += SimClock.DT
 		for i in probes.size():
 			probes[i].sample(world, inputs[i])
+		if lifted_at < 0.0 and world.ropes[0].lift > 0.0:
+			lifted_at = _clock
 
 
 func _setup() -> void:
@@ -94,6 +110,29 @@ func _setup() -> void:
 			for p in walk:
 				walk1.append(p + Vector3(2.5, 0.0, 0.0))
 			_place(1, other, walk1, other + Vector3(0.0, 0.0, -ORBIT))
+		"terrace_snag":
+			# The PR 24 playtest's trap, as the flagged replay had it: the dog north
+			# of the chair, the leash down the gap between the chair and its table
+			# and under the chair to the human, east, who walks on east while the
+			# dog strains north-east: both ends pull it round the chair one way.
+			seconds = 8.0
+			var chair := _post("chair_1b")
+			var gap := chair + TERRACE_GAP
+			var human_at := chair + Vector3(4.1, 0.0, -2.0)
+			var walk_to: Array[Vector3] = [human_at + Vector3(10.0, 0.0, 0.0)]
+			_place(0, human_at, walk_to, chair + Vector3(-0.15, 0.0, 0.52))
+			var path: Array[Vector3] = [
+				gap + Vector3(0.0, 0.0, 0.3),
+				gap + Vector3(0.0, 0.0, -0.26),
+				chair + Vector3(0.0, 0.0, -0.3),
+			]
+			_thread(0, path)
+		"pull_far":
+			# A dog dragging her standing human north-west across open paving, far
+			# enough out that a cap move of a micrometer rounds away (backlog
+			# 19b: such a move read as a solid holding her, and took her speed).
+			seconds = 4.0
+			_place(0, OPEN_PLAZA, [] as Array[Vector3], OPEN_PLAZA + Vector3(-1.0, 0.0, 1.0))
 		_:
 			push_error("no leash scenario %s" % name)
 	_last = _angle(world.dogs[0].position, _center)
@@ -138,6 +177,10 @@ func _inputs() -> Array[InputFrame]:
 			out[0] = InputFrame.make(_twice(dog))
 		"bollard_weave":
 			out[0] = InputFrame.make(_weave(dog, human))
+		"terrace_snag":
+			out[0] = InputFrame.make(Vector2(0.7, 0.7))
+		"pull_far":
+			out[0] = InputFrame.make(Vector2(-0.7, 0.7))
 	return out
 
 
@@ -213,6 +256,35 @@ func _place(i: int, human_at: Vector3, route: Array[Vector3], dog_at: Vector3) -
 	world.humans[i].start(human_at, route)
 	world.dogs[i].position = dog_at
 	world.ropes[i].reset(world.dogs[i].collar(), world.humans[i].hand())
+
+
+## Lays pair i's rope from the collar through `via` (ground points) to the
+## hand, evenly by length, its height running from one end's to the other's.
+func _thread(i: int, via: Array[Vector3]) -> void:
+	var rope := world.ropes[i]
+	var a := world.dogs[i].collar()
+	var b := world.humans[i].hand()
+	var line: Array[Vector3] = [a]
+	for v in via:
+		line.append(Vector3(v.x, 0.0, v.z))
+	line.append(b)
+	var total := 0.0
+	for k in line.size() - 1:
+		total += _flat(line[k + 1] - line[k]).length()
+	for j in RopeSim.N:
+		var want := total * j / (RopeSim.N - 1)
+		var k := 0
+		var seg := _flat(line[1] - line[0]).length()
+		while k < line.size() - 2 and want > seg:
+			want -= seg
+			k += 1
+			seg = _flat(line[k + 1] - line[k]).length()
+		var f := clampf(want / maxf(seg, 1e-6), 0.0, 1.0)
+		var at := line[k].lerp(line[k + 1], f)
+		rope.points[j] = Vector3(at.x, lerpf(a.y, b.y, float(j) / (RopeSim.N - 1)), at.z)
+	rope.points[0] = a
+	rope.points[RopeSim.N - 1] = b
+	rope.prev = rope.points.duplicate()
 
 
 func _walk_east() -> Array[Vector3]:

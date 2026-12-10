@@ -25,11 +25,11 @@
   "pin": {
     "platform": "Windows",
     "hashes": {
-      "600": "feee1f2e129756229fd1e169441fa6cd18a4093eb2ff762f1617f1e6ff1ef25d",
-      "1200": "cc4ecdd90388eb279263202061eae578adfa4356a827da6df4eae4c47223af14",
-      "1800": "a830918eceeec0b346edc0f7256e535196a6c7f001f890e14f6375cdc30c9dac",
-      "2400": "c887e7a0d2f5daff67042523dc3a6b5779083e35fba36f16957454c80d916ce0",
-      "2820": "ea8aee7320237c1c8131345bc9a614b70497997edba94bc5b48c43eafcb2a8f0"
+      "600": "21b90f17e7bc023b57a5c313d16f3cdebe18cd6497a5c4d8abc910c14b0fe6a7",
+      "1200": "c99782577e5200edc47c04bfb3de1f7044e279da6774ae455f9a73db6fa33eb7",
+      "1800": "5c49362e240928b2e21fbdb044ad95d6d01b62fc2ff1f0b7a82cc389bb49536c",
+      "2400": "978d15220523de32c13a062753b24c6b2c415bb6337a8336f2d05925c21c4162",
+      "2820": "fc10d6dc2afd1b3bc4bf97e09c632a1746b87d0c5a76adacf6cb599d6f1629e5"
     },
     "numbers": [
       {
@@ -80,6 +80,13 @@
       "platform": "Windows",
       "reason": "Cut at 23.5 s, after the third whirl comes clear: the rest of the 52 s was free play, whose leash numbers are chaotic at single precision (a turn of the hand one float32 ulp larger swings them visibly), so any change to the sim drifts it into other moments; T8 turned its five whirls into three. What is left whirls three times and flings three, the same on main and since T8.",
       "final": "ea8aee7320237c1c8131345bc9a614b70497997edba94bc5b48c43eafcb2a8f0"
+    },
+    {
+      "date": "2026-12-10",
+      "commit": "b43b2af+",
+      "platform": "Windows",
+      "reason": "RopeSim's state gains heave and lift (backlog 19b, the leash a chair holds); with them left out every checkpoint matches the old pin, so nothing in the moment moved",
+      "final": "fc10d6dc2afd1b3bc4bf97e09c632a1746b87d0c5a76adacf6cb599d6f1629e5"
     }
   ]
 }

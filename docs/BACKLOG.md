@@ -277,16 +277,20 @@ T9. **Fast and full tiers.** Done (tools/test-tiers). `bash
     (1/60 s steps, as many as the frame's ticks need), so the new drive
     `placa_del_sol` puts the props in the same spots at any frame rate. A short soak on
     the plaza runs in the full tier; the long soak plays it too.
-19b. **The leash never traps you.** Found in the PR 24 playtest (item 2,
-    flagged): the leash wedged between a terrace chair and its table and the
-    dog could not get free without a restart. Played into today's sim the
-    moment pulls the dog back 3.94 m (the promise is 0.15) and leaves it
-    short of where it is heading for 13 s. Done when a snag between two
-    close solids always lets go to a determined pull or a walk back, the
-    case `tests/replays/pr24-c26a4b2-item2-flag1` holds the leash promises
-    (today it only holds a no-worse ceiling: 4.5 m, 15 s), and a scripted
-    chair-and-table scenario joins the leash matrix. Feel: wedge the leash
-    under a terrace table on purpose and walk out of it.
+19b. **The leash never traps you.** Done (m2/leash-untrap), spec
+    `docs/specs/rope.md`, Riding over a low snag box. Found in the PR 24
+    playtest (item 2, flagged): a terrace chair held the leash through the
+    gap to its table, pulled round it from both ends, and neither the dog
+    nor her human could move. A determined pull with the leash caught a
+    quarter turn round a chair, table or bench now lifts it over them
+    (`RopeLift`); the leash matrix's `terrace_snag` sets the
+    trap and frees it in under a second, where before the chair held it
+    and the dog hauled her human back to it. The stretch cap no longer
+    takes the dog's speed for a move too small to measure (`pull_far`:
+    pulled back 1 m in four seconds of open paving, most of the 3.94 m in
+    the flagged replay). The case now holds 1.5 m and 5 s where it held
+    4.5 m and 15 s (its file says what is left of them); a walk back is not
+    asked of the gap, which is narrower than the dog.
 20. Look test: lightmaps vs SDFGI, Forward+ vs Mobile, rope outline,
     tilt-shift compositor effect, measured on both laptop GPUs.
 21. Two-pair couch co-op on two pads, shared street camera and dynamic split.

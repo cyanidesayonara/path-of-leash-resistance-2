@@ -11,6 +11,12 @@ const MAX_PAIRS := 2
 ## A dog whose cap move a solid takes back past this share loses her speed:
 ## circling the bollard her leash winds on, she would wind it past its cap.
 const CAP_HOLD_KEPT := 0.5
+## A cap move shorter than this can say nothing of a solid: 50 m out a
+## single-precision position keeps about 4 micrometers, so a move of one
+## rounds away and read as taken back whole, which took the dog's speed every
+## few steps of a hard pull (backlog 19b, the `pull_far` scenario: pulled
+## back 1 m in four seconds). 1 mm stays hundreds of steps of rounding clear.
+const CAP_HOLD_MIN := 0.001  # m
 
 var tick := 0
 var world_seed := 0
@@ -83,6 +89,8 @@ func reset_leash(i: int) -> void:
 	rope.whirl = false
 	rope.free_slip = 0.0
 	rope.let_go = false
+	rope.heave = 0.0
+	rope.lift = 0.0
 	humans[i].aim_hand(dogs[i].position)
 	humans[i].fit_hand(rope_obstacles)
 	rope.reset(dogs[i].collar(), humans[i].hand())
@@ -126,6 +134,13 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 	whirl.step(human, rope, tug, strain, rope_obstacles, solid_grid, SimClock.DT)
 	if not whirl.is_active():
 		tug.step(dog, human, rope, intent, rope_obstacles, solid_grid, SimClock.DT)
+	_hold_cap(dog, human, rope, tug, whirl)
+	var pulling := strain and not whirl.is_active() and tug.tension >= TugSim.PATIENCE_HARD
+	RopeLift.step(rope, rope_obstacles, pulling)
+
+
+## The stretch cap holds both ends within reach using effective masses.
+func _hold_cap(dog: DogSim, human: HumanSim, rope: RopeSim, tug: TugSim, whirl: WhirlSim) -> void:
 	var over := RopeEnds.over_cap(rope)
 	if over <= 0.0:
 		return
@@ -139,7 +154,11 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 	# Were it the dog, each lap would reel her in by the orbit's swing in rope
 	# length, faster than she can run it back, and a fling away from her would
 	# drag her after it (PR 15 playtest: pulled back to the post).
-	var share := 0.0 if whirl.is_active() else RopeEnds.cap_share(tug.dog_mass, tug.human_mass)
+	# Riding over a snag box (RopeSim.lift) the rope's path grows by the box's
+	# height at once: the human takes that too, or the release would pull
+	# back the dog it frees.
+	var first_human := whirl.is_active() or rope.lift > 0.0
+	var share := 0.0 if first_human else RopeEnds.cap_share(tug.dog_mass, tug.human_mass)
 	var reach_d := RopeEnds.reach(rope, 0)
 	var want_d := minf(over * share, reach_d)
 	var got_d := _cap_body(dog, null, RopeEnds.cap_end(rope, 0, want_d), want_d)
@@ -147,7 +166,7 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 	var got_h := _cap_body(null, human, RopeEnds.cap_end(rope, 1, want_h), want_h)
 	# An anchor stays put: what the swinging human cannot take, the rope
 	# slides off (let_go), never the dog.
-	var more := 0.0 if whirl.is_active() else minf(over - got_d - got_h, reach_d - want_d)
+	var more := 0.0 if first_human else minf(over - got_d - got_h, reach_d - want_d)
 	if more > 0.0:
 		got_d += _cap_body(dog, null, RopeEnds.cap_end(rope, 0, more), more)
 	# What neither end could take is stretch the grips hold between them: the
@@ -173,7 +192,7 @@ func _cap_body(dog: DogSim, human: HumanSim, move: Vector3, by: float) -> float:
 		after = human.position
 	var moved := Vector3(after.x - before.x, 0.0, after.z - before.z)
 	var kept := clampf(moved.dot(move) / m2, 0.0, 1.0)
-	if dog != null and kept < CAP_HOLD_KEPT:
+	if dog != null and kept < CAP_HOLD_KEPT and m2 >= CAP_HOLD_MIN * CAP_HOLD_MIN:
 		# Pinned by the leash against what it winds on, she goes no further.
 		dog.velocity = Vector3.ZERO
 	return by * kept
