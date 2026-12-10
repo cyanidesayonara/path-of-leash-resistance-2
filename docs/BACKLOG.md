@@ -291,8 +291,18 @@ T9. **Fast and full tiers.** Done (tools/test-tiers). `bash
     the flagged replay). The case now holds 1.5 m and 5 s where it held
     4.5 m and 15 s (its file says what is left of them); a walk back is not
     asked of the gap, which is narrower than the dog.
-20. Look test: lightmaps vs SDFGI, Forward+ vs Mobile, rope outline,
-    tilt-shift compositor effect, measured on both laptop GPUs.
+20. **Look test.** Built (m2/look-test), spec `docs/specs/look.md`; waiting
+    on Santtu's pick, which becomes a decision. The tilt-shift lens
+    (`TiltShiftEffect`), SSAO, SSIL, SDFGI, the leash's stencil outline and
+    Forward+ against Mobile, each switchable in play (L, G, O) and priced
+    on both laptop GPUs by `tools/drives/look_test.json`. The lens costs
+    0.5 to 0.8 ms on average on the integrated GPU at 800p, with a 95th
+    percentile up to 2.7 ms against its 1.0 ms; SDFGI does not fit there;
+    the lens does not draw on Mobile. Lightmaps moved to 22: Godot bakes
+    them only from the editor.
 21. Two-pair couch co-op on two pads, shared street camera and dynamic split.
 22. The golden-scene preview: one corner of Plaça del Sol lit and post-processed
     to the art direction with grey-box geometry, captured for comparison.
+    It includes the lightmap the look test could not bake (`look.md`,
+    Lightmaps are not in it): the corner saved as a scene, baked in the
+    editor, and priced by a capture on both GPUs.

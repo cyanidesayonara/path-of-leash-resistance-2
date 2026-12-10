@@ -1,6 +1,7 @@
 # Spec: the tilt-shift lens
 
-Status: draft, to prove in M2 (DECISIONS.md 7).
+Status: built for the look test (backlog 20, `look.md`); its numbers wait
+on play (DECISIONS.md 7).
 
 ## What it is
 
@@ -31,6 +32,35 @@ and gentler in the follow camera.
   little, plus a colour grade (+15-25% saturation, a slight S-curve). Built
   in-house; see `docs/research/2026-12-06-rendering.md`.
 
+## As built (backlog 20)
+
+`view/tilt_shift_lens.gd` holds the numbers and `view/tilt_shift_effect.gd`
+draws them, a `CompositorEffect` after transparent geometry, through
+`view/shaders/tilt_shift.glsl`:
+
+1. the picture is halved (one linear read per half texel),
+2. blurred across and then down at half size, each pixel by its weight
+   times the widest blur, Gaussian taps read in pairs,
+3. laid back over the full picture where the weight is above 0, mixed in
+   under 2 pixels of blur and replacing it above.
+
+A pixel's weight is the larger of the band's (0 inside the band, rising
+smoothly to 1 one falloff past its edge) and a share of the depth's (0
+inside the sharp depth range, rising to 1 half its near edge nearer or one
+and a half times its far edge farther), times the strength. The band and
+the depth range are framed every frame round each dog, each human from feet
+to head, and every leash point, padded: the band is at least 30% of the
+screen and spans all of them, so none of them is ever blurred, whatever the
+camera does (the sim's positions, up to a tick from the drawn ones: the
+padding covers that). That is the audit the rules below ask for, as a test
+(`tests/unit/test_tilt_shift.gd`). The strength is the setting's share
+(subtle 0.5, full 1) times the pitch's: none at 20 degrees or lower, a third
+at 40, all of it at 60.
+
+The grade is the environment's adjustment, saturation +20% and contrast +8%
+at full strength. The lens draws on Forward+ only (`look.md`, The lens on
+Mobile).
+
 ## Rules
 
 - Never blur gameplay. Anything the player must react to (a telegraph, a
@@ -39,7 +69,11 @@ and gentler in the follow camera.
 - The strength follows the camera's pitch: full at street-camera height,
   about a third at the follow camera, off in tight interiors.
 - It is a setting (off, subtle, full), and it is full in a photo mode.
-- Budget: at most 1.0 ms at 1080p on the low-end target.
+- Budget: at most 1.0 ms on the low-end target, the integrated GPU at
+  1280 x 800 (DECISIONS.md 14). This said 1080p, written before that
+  decision set the low end at 800p; at 1080p the lens takes 1.2 to 1.5 ms.
+  At 800p it takes 0.5 to 0.8 ms on average, with a 95th percentile up to
+  2.7 ms (`look.md`).
 
 ## Numbers to tune in play
 
@@ -51,6 +85,10 @@ at 1080p), falloff curve, saturation boost, pitch-to-strength curve.
 - It hides things the player needs to see. The audit and the in-focus
   markers guard against this.
 - It makes some players feel ill or tires their eyes, so the setting exists.
+- A sharp thing's color bleeds a few pixels into the blur round it: its
+  own pixels are never touched, but the blur beside it reads them. Against
+  a far wall inside the band (depth alone, up to 3 px) the dog can look
+  haloed.
 - Text drawn into the world (shop signs, street names) is unreadable when
   blurred. Signs the player needs are placed in the band or drawn as UI.
 

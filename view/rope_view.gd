@@ -57,6 +57,19 @@ func bind(world: SimWorld) -> void:
 	before_step()
 
 
+## Outlines every leash (Look, backlog 20): its tube grown by `grow` (m) in
+## `color` where nothing nearer covers it; 0 for none.
+func set_outline(grow: float, color: Color) -> void:
+	for mi in _meshes:
+		var m := mi.material_override as StandardMaterial3D
+		if grow > 0.0:
+			m.stencil_mode = BaseMaterial3D.STENCIL_MODE_OUTLINE
+			m.stencil_outline_thickness = grow
+			m.stencil_color = color
+		else:
+			m.stencil_mode = BaseMaterial3D.STENCIL_MODE_DISABLED
+
+
 ## Call before each sim step: remembers where every rope was.
 func before_step() -> void:
 	_prev.clear()

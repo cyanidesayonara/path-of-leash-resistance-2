@@ -15,6 +15,7 @@ extends Node3D
 ##   --camera=follow|street|shoulder|side  camera mode (C cycles in play)
 ##   --card=<file>                       show a feel card item (tools/play.py)
 ##   --save-replay=<path>                also save this session's replay here
+##   --lens=off|subtle|full --gi=none|ssao|ssil|sdfgi --outline=1   the look (Look)
 ## A playtest (PlaytestRunner) sets `options` instead of the command line.
 
 ## A session that cannot start: a bad layout or replay. With `own_options`
@@ -24,6 +25,7 @@ signal failed(reason: String)
 const DEFAULT_LAYOUT := "res://data/layouts/test_street.json"
 const SHOT_FRAMES := 30
 const SETTLE_DT := 2.0  # s, long enough for any eased value to arrive
+const DOG_TOP := 0.6  # m, over her position: the lens keeps her sharp to here
 
 var world: SimWorld
 var view: CapsuleView
@@ -32,6 +34,7 @@ var pushers: PropPushers
 var greybox: Node3D
 var camera: FollowCamera
 var fader: OcclusionFader
+var look: Look
 var clock := SimClock.new()
 var recording: Replay
 var playback: Replay
@@ -75,7 +78,6 @@ func _ready() -> void:
 	fader = OcclusionFader.new()
 	add_child(fader)
 	fader.bind(greybox, layout)
-	_add_lighting()
 	if opts.has("replay"):
 		playback = ReplayFiles.read(opts["replay"])
 		if playback == null:
@@ -100,6 +102,15 @@ func _ready() -> void:
 	rope_view = RopeView.new()
 	add_child(rope_view)
 	rope_view.bind(world)
+	look = Look.new()
+	add_child(look)
+	look.setup(opts, rope_view)
+	look.changed.connect(func(text: String) -> void: print("look: ", text))
+	if not opts.has("drive") and not opts.has("shot"):
+		# Never in a drive's shots or a --shot frame: they stay comparable.
+		var line := LookLine.new()
+		add_child(line)
+		look.changed.connect(line.show_line)
 	pushers = PropPushers.new()
 	add_child(pushers)
 	pushers.bind(world, layout)
@@ -184,6 +195,7 @@ func _process(delta: float) -> void:
 	if follow_camera:
 		camera.follow_world(world, view_dt)
 	fader.update(camera, _sample_points(), view_dt)
+	look.update(camera, _sharp_points())
 	_frames += 1
 	if _shot_path != "" and _frames == SHOT_FRAMES:
 		await RenderingServer.frame_post_draw
@@ -217,6 +229,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var k: InputEventKey = event
 		if k.pressed and not k.echo and k.keycode == KEY_C and camera != null:
 			print("camera: %s" % camera.cycle_mode())
+		elif k.pressed and not k.echo and look != null:
+			look.handle_key(k.keycode)
 
 
 ## Converts device input through each player's held ControlFrame.
@@ -270,6 +284,20 @@ func _sample_points() -> Array[Vector3]:
 	return out
 
 
+## What the lens never blurs (docs/specs/tilt-shift.md): each dog and each
+## human from feet to head, and every point of every leash.
+func _sharp_points() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for i in world.dogs.size():
+		var d := view.dog_position(i)
+		out.append_array([d, d + Vector3(0.0, DOG_TOP, 0.0)])
+	for h in world.humans:
+		out.append_array([h.position, h.position + Vector3(0.0, HumanSim.HEIGHT, 0.0)])
+	for r in world.ropes:
+		out.append_array(Array(r.points))
+	return out
+
+
 ## Snaps everything that eases by real time (a following camera, occlusion
 ## fades) to where it is heading, so a drive's shot does not depend on how
 ## fast frames were drawn.
@@ -277,6 +305,7 @@ func settle_view() -> void:
 	if follow_camera:
 		camera.snap_world(world)
 	fader.update(camera, _sample_points(), SETTLE_DT)
+	look.update(camera, _sharp_points())
 
 
 ## The point the follow camera looks at: the middle of every dog.
@@ -294,29 +323,6 @@ func _show_card(path: String) -> void:
 	var panel := FeelCardPanel.new()
 	add_child(panel)
 	panel.show_card(FileAccess.get_file_as_string(path).strip_edges())
-
-
-func _add_lighting() -> void:
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-55.0, -35.0, 0.0)
-	sun.shadow_enabled = true
-	sun.light_energy = 1.1
-	add_child(sun)
-	var sky := ProceduralSkyMaterial.new()
-	sky.sky_top_color = Color("#7fa6c9")
-	sky.sky_horizon_color = Color("#e8d9c0")
-	sky.ground_horizon_color = Color("#e8d9c0")
-	sky.ground_bottom_color = Color("#c9b99a")
-	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	env.sky = Sky.new()
-	env.sky.sky_material = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.ssao_enabled = true
-	var we := WorldEnvironment.new()
-	we.environment = env
-	add_child(we)
 
 
 static func command_line_options() -> Dictionary[String, String]:

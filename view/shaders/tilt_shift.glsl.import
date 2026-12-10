@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://b2s42ja1w7tcw"
+path="res://.godot/imported/tilt_shift.glsl-e4a1305743d781b160e8d15502bd719c.res"
+
+[deps]
+
+source_file="res://view/shaders/tilt_shift.glsl"
+dest_files=["res://.godot/imported/tilt_shift.glsl-e4a1305743d781b160e8d15502bd719c.res"]
+
+[params]
+
