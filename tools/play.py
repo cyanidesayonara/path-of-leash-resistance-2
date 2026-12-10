@@ -584,8 +584,13 @@ def play_pr(pr: int, source: bool = False, console: bool = False) -> str:
         game, build = [str(EDITOR), "--path", str(tree)], f"source at {head[:7]}"
     folder = OUT / "playtest" / f"pr-{pr}-{head[:7]}-{stamp()}"
     free: list[dict] = []
-    play_card(items, game, title, build, folder, console, free)
-    return finish(items, title, build, folder, pr, free)
+    mark, back = at_head(items, head, f"pull/{pr}/head")
+    try:
+        play_card(items, game, title, build, folder, console, free)
+        marked(items, mark)
+        return finish(items, title, build, folder, pr, free)
+    finally:
+        go_back(back)
 
 
 def play_branch(branch: str, subject: str, card: str, console: bool = False) -> str:
@@ -603,8 +608,74 @@ def play_branch(branch: str, subject: str, card: str, console: bool = False) -> 
     build = f"source at {head[:7]}"
     folder = OUT / "playtest" / f"branch-{safe}-{head[:7]}-{stamp()}"
     free: list[dict] = []
-    play_card(items, [str(EDITOR), "--path", str(tree)], title, build, folder, console, free)
-    return finish(items, title, build, folder, None, free)
+    mark, back = at_head(items, head, "")
+    try:
+        play_card(items, [str(EDITOR), "--path", str(tree)], title, build, folder, console, free)
+        marked(items, mark)
+        return finish(items, title, build, folder, None, free)
+    finally:
+        go_back(back)
+
+
+def git_out(*args: str) -> str:
+    """A git command's output in the checkout, "" when it fails."""
+    got = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+    return got.stdout.strip() if got.returncode == 0 else ""
+
+
+def at_head(items: list[Item], head: str, fetch_ref: str) -> tuple[str, str]:
+    """A "(no game)" item runs in this checkout, not in the build: offers to
+    put the checkout at `head` first. Returns the mark for those items'
+    notes ("" when they run on `head` alone) and the branch or commit to go
+    back to after ("" for none). Uncommitted edits ride along a switch and
+    go in the mark."""
+    if not any(it.no_game for it in items):
+        return "", ""
+    here = git_out("rev-parse", "HEAD")
+    edits = " with local changes" if git_out("status", "--porcelain", "--untracked-files=no") else ""
+    if here == head:
+        if edits:
+            print("\n(no game) items run in this checkout, which has local changes.")
+        return f"checkout at {head[:7]}{edits}" if edits else "", ""
+    branch = git_out("branch", "--show-current")
+    where = f"{branch} at {here[:7]}" if branch else (here[:7] or "an unknown commit")
+    print(f"\n(no game) items run in this checkout, which is on {where}{edits}, not {head[:7]}.")
+    if yes(f"Switch the checkout to {head[:7]} for them (and back after)?"):
+        if fetch_ref:
+            got = subprocess.run(["git", "fetch", "-q", "origin", fetch_ref], cwd=ROOT,
+                                 capture_output=True, text=True)
+            if got.returncode != 0:
+                print(f"Could not fetch {fetch_ref}: {got.stderr.strip()}")
+        got = subprocess.run(["git", "switch", "-q", "--detach", head], cwd=ROOT, capture_output=True, text=True)
+        if got.returncode == 0:
+            back = branch or here
+            print(f"Checkout at {head[:7]}; if this stops early, go back with: git switch "
+                  f"{'' if branch else '--detach '}{back}")
+            return f"checkout at {head[:7]}{edits}" if edits else "", back
+        print(f"Could not switch: {got.stderr.strip()}")
+    return f"checkout on {where}{edits}, not {head[:7]}", ""
+
+
+def marked(items: list[Item], mark: str) -> None:
+    """Says on each played "(no game)" item where it really ran."""
+    if not mark:
+        return
+    for it in items:
+        if it.no_game and it.result:
+            it.note = f"({mark}) {it.note}".strip()
+
+
+def go_back(back: str) -> None:
+    """Returns the checkout to where at_head found it."""
+    if not back:
+        return
+    commit = re.fullmatch(r"[0-9a-f]{40}", back) is not None
+    got = subprocess.run(["git", "switch", "-q", *(["--detach"] if commit else []), back],
+                         cwd=ROOT, capture_output=True, text=True)
+    if got.returncode == 0:
+        print(f"Checkout back on {back[:7] if commit else back}.")
+    else:
+        print(f"Could not switch back to {back}: {got.stderr.strip()}")
 
 
 def stamp() -> str:

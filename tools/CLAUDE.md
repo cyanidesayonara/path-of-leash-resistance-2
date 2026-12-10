@@ -17,16 +17,19 @@
 - `proof.sh` + `contact_sheet.py --before` + `proof_comment.py`: the
   before and after proof on a pull request: a text comment, the sheets as
   the `proof-sheets` artifact. Never pictures in git or comments.
-- `play.py`: Santtu's playtest launcher (PR build from CI, feel card walk,
-  results and labels). Its card parser is tested in `test_play.py`; keep
-  it reading what the PR template asks for. `play_link.py` is its
-  `polr2://` link (`--install`); a link carries a PR number or nothing,
-  never options, since any web page can open one. The link runs a copy of play.py
-  made by `--install`, which takes main's play.py, play_queue.py and
+- `play.py`: Santtu's playtest launcher (PR build from CI, feel card
+  walk, results and labels). Its card parser is tested in
+  `test_play.py`; keep it reading what the PR template asks for.
+  `play_link.py` is its `polr2://` link (`--install`); a link carries a
+  PR number or nothing, never options, since any web page can open one.
+  Before "(no game)" items it offers to put the checkout at the PR's
+  commit (`at_head`). The link runs a copy of play.py made by
+  `--install`, which takes main's play.py, play_queue.py and
   play_link.py at each launch (`play_link.launcher_source`; raise
-  `LAUNCHER_VERSION` when its file list or template changes). `play_queue.py`
-  is what `play.py` with no number opens: open pull requests and local
-  branches ahead of main in one list (tested in `test_play_queue.py`).
+  `LAUNCHER_VERSION` when its file list or template changes).
+  `play_queue.py` is what `play.py` with no number opens: open pull
+  requests and local branches ahead of main in one list (tested in
+  `test_play_queue.py`).
 - `soak.sh` + `soak.gd`: the long soak (docs/specs/soak.md), seeds split
   over processes, the replay of every breach in out/soak/. The checks live
   in `tests/lib/soak.gd`; the short soak is a scenario test.

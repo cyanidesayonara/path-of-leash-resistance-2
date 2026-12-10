@@ -249,5 +249,105 @@ class EnterTest(unittest.TestCase):
         self.assertEqual(play.note_result("r", retry=False), "")
 
 
+class AtHeadTest(unittest.TestCase):
+    """A "(no game)" item runs in this checkout, not the build: PR 26's
+    playtest ran main's rope test and failed a change that held."""
+
+    def setUp(self):
+        import shutil
+        import subprocess
+        import tempfile
+        from unittest import mock
+        self.repo = Path(tempfile.mkdtemp()) / "Nykänen repo"
+        self.addCleanup(shutil.rmtree, self.repo.parent, ignore_errors=True)
+        self.repo.mkdir()
+
+        def git(*args):
+            return subprocess.run(["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                                  check=True, capture_output=True, text=True).stdout.strip()
+        git("init", "-q", "-b", "main")
+        git("commit", "-q", "--allow-empty", "-m", "main")
+        git("switch", "-q", "-c", "pr")
+        git("commit", "-q", "--allow-empty", "-m", "the pull request")
+        self.head = git("rev-parse", "HEAD")
+        git("switch", "-q", "main")
+        self.git = git
+        patch = mock.patch.object(play, "ROOT", self.repo)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.items = [play.Item("(no game) Do: run the tests. Expect: ALL OK."), play.Item("Do: play. Expect: fun.")]
+
+    def answer(self, yes):
+        from unittest import mock
+        return mock.patch.object(play, "yes", return_value=yes)
+
+    def test_a_card_without_no_game_items_asks_nothing(self):
+        with self.answer(True) as asked:
+            self.assertEqual(play.at_head([play.Item("Do: play.")], self.head, ""), ("", ""))
+        asked.assert_not_called()
+
+    def test_at_the_head_already_asks_nothing(self):
+        self.git("switch", "-q", "pr")
+        with self.answer(True) as asked:
+            self.assertEqual(play.at_head(self.items, self.head, ""), ("", ""))
+        asked.assert_not_called()
+
+    def test_switching_runs_them_at_the_head_and_comes_back(self):
+        with self.answer(True):
+            mark, back = play.at_head(self.items, self.head, "")
+        self.assertEqual((mark, back), ("", "main"))
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.head)
+        play.go_back(back)
+        self.assertEqual(self.git("branch", "--show-current"), "main")
+
+    def test_declining_marks_where_they_really_ran(self):
+        with self.answer(False):
+            mark, back = play.at_head(self.items, self.head, "")
+        self.assertEqual(back, "")
+        self.assertIn("checkout on main at", mark)
+        self.assertIn(f"not {self.head[:7]}", mark)
+        self.items[0].result, self.items[0].note = "fail", "rope budget"
+        self.items[1].result = "pass"
+        play.marked(self.items, mark)
+        self.assertEqual(self.items[0].note, f"({mark}) rope budget")
+        self.assertEqual(self.items[1].note, "", "an in-game item ran the build")
+
+    def test_local_changes_go_in_the_mark(self):
+        (self.repo / "runner.sh").write_text("a\n", encoding="utf-8")
+        self.git("add", "runner.sh")
+        self.git("commit", "-q", "-m", "runner")
+        self.git("switch", "-q", "pr")
+        self.git("merge", "-q", "main")
+        head = self.git("rev-parse", "HEAD")
+        (self.repo / "runner.sh").write_text("edited\n", encoding="utf-8")
+        mark, back = play.at_head(self.items, head, "")
+        self.assertEqual((mark, back), (f"checkout at {head[:7]} with local changes", ""))
+        self.git("switch", "-q", "main")
+        with self.answer(True):
+            mark, back = play.at_head(self.items, head, "")
+        self.assertEqual((mark, back), (f"checkout at {head[:7]} with local changes", "main"))
+        self.assertEqual(self.git("rev-parse", "HEAD"), head)
+        self.assertEqual((self.repo / "runner.sh").read_text(encoding="utf-8"), "edited\n", "the edit is kept")
+
+    def test_a_detached_start_goes_back_to_its_commit(self):
+        start = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "--detach", start)
+        with self.answer(True):
+            mark, back = play.at_head(self.items, self.head, "")
+        self.assertEqual((mark, back), ("", start))
+        play.go_back(back)
+        self.assertEqual(self.git("rev-parse", "HEAD"), start)
+        self.assertEqual(self.git("branch", "--show-current"), "")
+
+    def test_a_switch_that_fails_says_so_and_marks(self):
+        start = self.git("rev-parse", "HEAD")
+        with self.answer(True):
+            mark, back = play.at_head(self.items, "0" * 40, "")
+        self.assertEqual(back, "")
+        self.assertIn("not 0000000", mark)
+        self.assertEqual(self.git("rev-parse", "HEAD"), start)
+        self.assertEqual(self.git("branch", "--show-current"), "main")
+
+
 if __name__ == "__main__":
     unittest.main()
