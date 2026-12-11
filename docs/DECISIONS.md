@@ -140,3 +140,15 @@ change one, add a new entry that supersedes it; never edit an old one.
    and dressed, a bit like GTA V's character switch but not as zoomed out.
    Which gameplay camera (stationary cameras, or a traditional third-person
    view like the follow camera) is open: VISION.md, Questions for Santtu.
+24. **The Roblox version is a separate project, after M2.** Santtu,
+   2026-12-11. Amends decision 21's "a Roblox spin-off is an idea": it is
+   its own game and project (Luau, Roblox Studio), not part of PoLR 2 and
+   not a PoLR 2 milestone. Its build work starts only after PoLR 2's M2
+   check (the toy is fun, PROCESS.md, Milestone checks) passes: if the rope
+   is not fun here, a laggier networked copy will not be. Account admin
+   (age check, ID, 2FA, a title search) may happen before. It may read this
+   repo, so it builds from the 3D specs and sim rather than PoLR 1's 2D
+   leash; nothing flows the other way except design notes. It uses no
+   special or commissioned art, so none of the character designs from
+   decision 13. Its play sessions come out of the same play time as
+   PoLR 2's (PROCESS.md, The numbers).

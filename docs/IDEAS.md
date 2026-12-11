@@ -119,11 +119,11 @@ when built; no real brands, clubs or transit logos.
 
 ## Reach and money (2026-12-06)
 
-- **A Roblox spin-off.** Roblox has rope constraints built in, and its
-  audience likes pets and playing together, so a leash co-op toy fits. It
-  is a second game (Luau, Roblox Studio): only the design and the look
-  carry over. Worth a time-boxed experiment (one plaza, two dogs, the rope)
-  once M2 shows the toy is fun.
+- **A Roblox spin-off.** Decided (DECISIONS.md 24): a separate project,
+  not part of PoLR 2, built only after the M2 check passes. Roblox's
+  audience likes pets and playing together, so a leash co-op toy fits; its
+  built-in rope constraint only limits distance, so the leash would be a
+  custom Luau rope. Only the design and the specs carry over.
 - **PoLR 1 as the funnel.** The CrazyGames and itch versions of PoLR 1 end
   with a pointer to PoLR 2.
 
