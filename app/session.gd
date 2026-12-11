@@ -243,7 +243,6 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Converts device input through each player's held ControlFrame.
 func _read_devices() -> Array[InputFrame]:
 	var out: Array[InputFrame] = []
-	var cam_yaw := camera.rig.yaw if camera != null else 0.0
 	for p in world.dogs.size():
 		var raw := Input.get_vector(
 			InputSetup.action_name(p, "move_left"),
@@ -251,11 +250,9 @@ func _read_devices() -> Array[InputFrame]:
 			InputSetup.action_name(p, "move_up"),
 			InputSetup.action_name(p, "move_down")
 		)
-		var move := (
-			_control_frames[p].to_world(raw, cam_yaw, SimClock.DT)
-			if p < _control_frames.size()
-			else raw
-		)
+		var move := raw
+		if camera != null and p < _control_frames.size():
+			move = camera.steer(_control_frames[p], raw, SimClock.DT)
 		var bits := 0
 		if Input.is_action_pressed(InputSetup.action_name(p, "sprint")):
 			bits |= InputFrame.Act.SPRINT

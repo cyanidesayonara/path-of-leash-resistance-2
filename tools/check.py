@@ -42,6 +42,7 @@ SIM_FORBIDDEN = re.compile(
     r"Time\.get_ticks|randf|randi|randf_range|randi_range|randomize)\b"
 )
 VECTOR_LITERAL = re.compile(r"Vector3\(\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*\)")
+CAMERA_YAW = re.compile(r"\b(rig|overview)\.yaw\b|\.to_world\(")
 ZERO_VECTOR = re.compile(r"Vector3\(\s*0(\.0+)?\s*,\s*0(\.0+)?\s*,\s*0(\.0+)?\s*\)")
 EMOJI = re.compile(
     "[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F000-\U0001F2FF\U0001F900-\U0001F9FF]"
@@ -186,6 +187,25 @@ def check_coords(root: Path) -> list[str]:
                 for m in VECTOR_LITERAL.finditer(line):
                     if not ZERO_VECTOR.fullmatch(m.group(0)):
                         problems.append(f"{rel(root, p)}:{i}: coordinate literal {m.group(0)} (put it in data or a const)")
+    return problems
+
+
+def check_control_yaw(root: Path) -> list[str]:
+    """Input turns by the camera as drawn, through `FollowCamera.steer`: app/
+    and ui/ never read the rig's or the overview's yaw (the rig keeps turning
+    under the overview) or call `ControlFrame.to_world` themselves
+    (docs/specs/camera.md, Input)."""
+    problems = []
+    for layer in ("app", "ui"):
+        base = root / layer
+        if not base.exists():
+            continue
+        for p in files(base, {".gd"}):
+            for i, line in code_lines(p):
+                m = CAMERA_YAW.search(line)
+                if m:
+                    problems.append(f"{rel(root, p)}:{i}: {m.group(0).rstrip('(')} is not the drawn camera; "
+                                    "steer input with camera.steer() (docs/specs/camera.md, Input)")
     return problems
 
 
@@ -362,6 +382,7 @@ CHECKS = {
     "lint": check_lint,
     "layers": check_layers,
     "coords": check_coords,
+    "control-yaw": check_control_yaw,
     "emoji": check_emoji,
     "scenes": check_scenes,
     "map": check_map,

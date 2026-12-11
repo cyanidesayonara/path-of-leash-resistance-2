@@ -123,8 +123,8 @@ look down at 52 degrees from the side play faced when it zoomed out, held
 there while play's camera turns underneath, close enough that the view's
 half-height spans 0.8 of the layout's half diagonal (its corners may leave
 the frame), and the tilt-shift lens eases in with it. Zooming in drops back
-to the dog the same way. Play goes on underneath and the controls keep
-play's yaw; only the pair and the leash are kept sharp, so before anything
+to the dog the same way. Play goes on underneath, steered from the side
+the overview looks from (Input, below); only the pair and the leash are kept sharp, so before anything
 else that moves matters (a threat, a telegraph), the overview either pauses
 play or keeps it sharp too (`tilt-shift.md`, Rules). Once there are barris it
 frames the current one, and the trip to the next (IDEAS.md, dioramas
@@ -149,6 +149,16 @@ the default; backlog 18 builds them that way.
 
 ## Input
 
+- **Steer by the picture.** Up on the keys or stick is where the camera on
+  screen looks: in play, zoomed out and on the zoom either way, not by
+  play's rig, which keeps turning under the overview
+  (`FollowCamera.control_yaw`, applied by `FollowCamera.steer`). The hold
+  below comes first: a direction held through a zoom keeps its heading
+  until it is let go. Santtu's PR 29 playtest found the keys on play's yaw
+  while zoomed out; `tests/unit/test_overview.gd` presses up through a zoom
+  out and back from every camera, and `check.py control-yaw` fails `app/`
+  or `ui/` code that reads the rig's or the overview's yaw or turns input
+  itself.
 - **Hold the control frame** while a direction is held (the walk's rule). On
   a stick, hold it while the magnitude stays above 0.25. Re-lock when it
   returns to the dead zone, or when its direction turns more than 70 degrees

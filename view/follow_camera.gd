@@ -84,5 +84,23 @@ func _apply_rig() -> void:
 		at = at.lerp(zoomed[0], e)
 		look = look.lerp(zoomed[1], e)
 	position = at
-	if position.distance_squared_to(look) > 1e-4:
-		look_at(look, Vector3.UP)
+	if at.distance_squared_to(look) > 1e-4:
+		basis = Basis.looking_at(look - at, Vector3.UP)
+
+
+## The yaw the keys and stick turn by (rad, as CameraRig.yaw): the side this
+## camera looks from as drawn, so up on the keys is up on screen in the
+## overview too, where play's yaw keeps turning out of sight.
+func control_yaw() -> float:
+	# Forward and up lean the same way over the ground, so their sum keeps a
+	# level part from looking straight ahead to looking straight down.
+	var h := basis.y - basis.z
+	if Vector2(h.x, h.z).length_squared() < 1e-8:
+		return rig.yaw
+	return atan2(-h.x, -h.z)
+
+
+## A player's keys or stick (`raw`, screen-relative) as a world move, through
+## their held `frame`, by this camera's `control_yaw`.
+func steer(frame: ControlFrame, raw: Vector2, dt: float) -> Vector2:
+	return frame.to_world(raw, control_yaw(), dt)
