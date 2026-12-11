@@ -89,8 +89,9 @@ shadow, 5% accents.
   tiles. Soft specular highlights and a touch of subsurface scattering sell
   "small".
 - **Tilt-shift:** depth-based, with a different falloff in front of and
-  behind the focus plane, never a flat screen band alone; strongest from the
-  street camera; tunable and switchable (`docs/specs/tilt-shift.md`).
+  behind the focus plane, never a flat screen band alone; on the zoomed-out
+  overview and in cutscenes, never on a camera the dog is played from
+  (DECISIONS.md 23); tunable and switchable (`docs/specs/tilt-shift.md`).
   Saturation and contrast are lifted slightly, as in tilt-shift time-lapse
   photography. Transparent objects (glass, foliage cards) are not blurred
   by depth: plan for it.

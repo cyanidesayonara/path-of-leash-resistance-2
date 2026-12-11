@@ -55,12 +55,6 @@ func follow_world(world: SimWorld, dt: float) -> void:
 	_apply_rig()
 
 
-func snap_to(target: Vector3) -> void:
-	_target = target
-	position = _target + OFFSET
-	look_at(_target, Vector3.UP)
-
-
 ## A fixed view: look at `target` from `target + offset`.
 func place(target: Vector3, offset: Vector3) -> void:
 	_target = target
