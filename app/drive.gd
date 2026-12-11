@@ -14,6 +14,10 @@ extends RefCounted
 ##   camera    anchor or at [x, y, z] to look at, offset [x, y, z]; or follow: true
 ##   camera_mode  mode: follow | shoulder | street | side (switches CameraRig mode)
 ##   overlay   on: true / false (debug overlay of solids, anchors, route)
+##   look      lens: off | subtle | full, gi: none | ssao | ssil | sdfgi,
+##             outline: true / false; each optional (Look, backlog 20)
+##   overview  on: true / false: zooms out to the whole layout, or back to
+##             play, at once; the camera follows again (Overview)
 ##   wait      frames to render without stepping the sim
 ##   shot      name, note: saves <out>/<name>.png; its report entry has the
 ##             camera pose the image was drawn from
@@ -224,6 +228,17 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 			s.camera.snap_world(s.world)
 		"overlay":
 			s.set_overlay(_flag(st, "on", true))
+		"overview":
+			s.follow_camera = true
+			s.camera.set_overview(_flag(st, "on", true), true)
+			s.camera.snap_world(s.world)
+		"look":
+			if st.has("lens"):
+				s.look.set_lens(TiltShiftLens.parse(str(st.get("lens"))))
+			if st.has("gi"):
+				s.look.set_gi(Look.parse_gi(str(st.get("gi"))))
+			if st.has("outline"):
+				s.look.set_outline(_flag(st, "outline", false))
 		"state":
 			var bodies: Array = []
 			for d in s.world.dogs:
@@ -307,12 +322,13 @@ func _sample(s: Session) -> Dictionary:
 		"gpu_ms": RenderingServer.viewport_get_measured_render_time_gpu(rid),
 		"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		"primitives": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+		"lens_ms": maxf(0.0, s.look.effect.gpu_ms()),  # the lens's own passes (Look)
 	}
 
 
 static func _summarize(name: String, samples: Array[Dictionary]) -> Dictionary:
 	var out := {"name": name, "frames": samples.size()}
-	for key: String in ["frame_ms", "cpu_ms", "gpu_ms", "draw_calls", "primitives"]:
+	for key: String in ["frame_ms", "cpu_ms", "gpu_ms", "draw_calls", "primitives", "lens_ms"]:
 		var values: Array[float] = []
 		for smp in samples:
 			var x: float = smp[key]

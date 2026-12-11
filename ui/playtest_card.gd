@@ -5,7 +5,9 @@ extends RefCounted
 ## as card.json; the results go back as results.json after every verdict.
 
 ## Options a card may set; never an output path or a drive.
-const ALLOWED_OPTIONS: Array[String] = ["layout", "players", "seed", "overlay", "camera", "replay"]
+const ALLOWED_OPTIONS: Array[String] = [
+	"layout", "players", "seed", "overlay", "camera", "replay", "lens", "gi", "outline", "view"
+]
 ## Options naming a file: res:// or user:// only, never a disk or network path.
 const PATH_OPTIONS: Array[String] = ["layout", "replay"]
 ## One letter alone, or before a note, after a try. Matches play.py's answer().

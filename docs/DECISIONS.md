@@ -132,4 +132,11 @@ change one, add a new entry that supersedes it; never edit an old one.
    it. The testing foundation (BACKLOG.md, T1-T9) goes ahead of the rest of
    M2. Decision 20 stands: the one click is a `polr2://` link on Santtu's
    laptop that plays the Windows build, not a browser build.
-
+23. **The diorama look is for zooming out; play stays sharp.** Santtu,
+   2026-12-10, after the look test (backlog 20, PR 29). Amends decision 7:
+   the tilt-shifted diorama look is for cutscenes and zoomed-out views of
+   the barri; gameplay has the normal, sharper third-person look. Zooming
+   out from play gives the "wow" diorama look once the levels are designed
+   and dressed, a bit like GTA V's character switch but not as zoomed out.
+   Which gameplay camera (stationary cameras, or a traditional third-person
+   view like the follow camera) is open: VISION.md, Questions for Santtu.

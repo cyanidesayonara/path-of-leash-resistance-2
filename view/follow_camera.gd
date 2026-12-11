@@ -1,13 +1,35 @@
 class_name FollowCamera
 extends Camera3D
 ## Node wrapper over CameraRig (docs/specs/camera.md): applies the pure rig's
-## transform to this Camera3D, plus fixed placement for Drive shots.
+## transform to this Camera3D, plus fixed placement for Drive shots, and
+## the zoomed-out Overview blended over it (V).
 
 const OFFSET := Vector3(0.0, 11.0, 8.0)  # m, default offset for fixed Drive camera
 const EASE := 4.0  # 1/s
 
 var rig := CameraRig.new()
+var overview := Overview.new()
 var _target := Vector3.ZERO
+var _bounds := Rect2()
+var _ground_y := 0.0
+
+
+## What the overview frames: the layout's bounds (x and z) at its ground.
+func frame_overview(bounds: Rect2, ground_y: float) -> void:
+	_bounds = bounds
+	_ground_y = ground_y
+
+
+## Zooms out to the overview, or back in to play; `snap` arrives at once.
+func set_overview(on: bool, snap := false) -> void:
+	overview.set_on(on, rig.yaw)
+	if snap:
+		overview.snap()
+
+
+## V: zooms out, or back in.
+func toggle_overview() -> void:
+	overview.toggle(rig.yaw)
 
 
 func set_mode(m: CameraRig.Mode) -> void:
@@ -23,11 +45,13 @@ func cycle_mode() -> String:
 
 func snap_world(world: SimWorld) -> void:
 	rig.snap_world(world)
+	overview.snap()
 	_apply_rig()
 
 
 func follow_world(world: SimWorld, dt: float) -> void:
 	rig.step_world(world, dt)
+	overview.step(dt)
 	_apply_rig()
 
 
@@ -52,6 +76,13 @@ func follow(target: Vector3, dt: float) -> void:
 
 func _apply_rig() -> void:
 	fov = rig.fov_deg
-	position = rig.position
-	if position.distance_squared_to(rig.pivot) > 1e-4:
-		look_at(rig.pivot, Vector3.UP)
+	var at := rig.position
+	var look := rig.pivot
+	var e := overview.eased()
+	if e > 0.0 and _bounds.has_area():
+		var zoomed := Overview.pose(_bounds, _ground_y, overview.yaw, rig.fov_deg)
+		at = at.lerp(zoomed[0], e)
+		look = look.lerp(zoomed[1], e)
+	position = at
+	if position.distance_squared_to(look) > 1e-4:
+		look_at(look, Vector3.UP)

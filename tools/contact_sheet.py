@@ -139,6 +139,14 @@ def compare(folder: Path, report: dict, before_dir: Path) -> tuple[Path | None, 
     return path, changes
 
 
+def lens_cell(b: dict) -> str:
+    """The tilt-shift lens's own GPU time (Look), or a dash where it was off."""
+    lens = b.get("lens_ms")
+    if not lens or lens["max"] <= 0:
+        return "-"
+    return f"{lens['mean']:.2f} / {lens['p95']:.2f}"
+
+
 def budget(folder: Path, report: dict, target: str) -> Path:
     limit = TARGETS[target]
     lines = [
@@ -147,20 +155,20 @@ def budget(folder: Path, report: dict, target: str) -> Path:
         f"Adapter: {report.get('adapter', '?')}. Window: {report.get('window', '?')}. "
         f"Version {report.get('version', '?')}.",
         "",
-        "| Spot | Frame ms mean / p95 | GPU ms mean / p95 | CPU render ms mean | Draw calls | Primitives | Verdict |",
-        "|---|---|---|---|---|---|---|",
+        "| Spot | Frame ms mean / p95 | GPU ms mean / p95 | CPU render ms mean | Draw calls | Primitives | Lens ms mean / p95 | Verdict |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     if report.get("headless"):
-        lines.append("| (headless run: no rendering, nothing measured) | | | | | | |")
+        lines.append("| (headless run: no rendering, nothing measured) | | | | | | | |")
     if report.get("proof"):
-        lines.append("| (proof run: software rendering, nothing measured) | | | | | | |")
+        lines.append("| (proof run: software rendering, nothing measured) | | | | | | | |")
     for b in report.get("budgets", []):
         f, g, c = b["frame_ms"], b["gpu_ms"], b["cpu_ms"]
         ok = f["p95"] <= limit and g["p95"] <= limit
         lines.append(
             f"| {b['name']} | {f['mean']:.2f} / {f['p95']:.2f} | {g['mean']:.2f} / {g['p95']:.2f} "
             f"| {c['mean']:.2f} | {b['draw_calls']['max']:.0f} | {b['primitives']['max']:.0f} "
-            f"| {'ok' if ok else 'OVER'} |"
+            f"| {lens_cell(b)} | {'ok' if ok else 'OVER'} |"
         )
     path = folder / "budget.md"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
