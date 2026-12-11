@@ -304,7 +304,9 @@ T9. **Fast and full tiers.** Done (tools/test-tiers). `bash
     percentile up to 1.4 ms (2.7 ms in the first run) against its 1.0 ms;
     SDFGI does not fit there in play;
     the lens does not draw on Mobile. Lightmaps moved to 22: Godot bakes
-    them only from the editor.
+    them only from the editor. Santtu's playtest found the keys steering by
+    play's turning yaw while zoomed out; they now steer by the camera on
+    screen (`FollowCamera.steer`, `check.py control-yaw`).
 21. Two-pair couch co-op on two pads, shared street camera and dynamic split.
 22. The golden-scene preview: one corner of Plaça del Sol lit and post-processed
     to the art direction with grey-box geometry, captured for comparison.

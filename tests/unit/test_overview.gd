@@ -80,6 +80,60 @@ func test_every_camera_zooms_out_still_and_comes_back_sharp() -> void:
 		check_eq(lens.strength, 0.0, "%s: no lens in play" % name_m)
 
 
+## Santtu, PR 29's playtest: zoomed out, the keys followed play's camera
+## turning out of sight. Up is pressed afresh every half second while the
+## dog runs a curve through a zoom out and back in; once the held frame has
+## settled, the dog heads straight up the picture as drawn at the press (the
+## hold wins until release). Follow and shoulder carry the regression, since
+## their yaw turns underneath; street and side hold yaw 0 and are coverage.
+func test_the_keys_follow_the_camera_on_screen() -> void:
+	var lay := LayoutFiles.load_layout(PLAZA, DataReader.new())
+	var dt := 1.0 / STEPS
+	@warning_ignore("integer_division")
+	var period := STEPS / 2
+	var settle := ceili(ControlFrame.BLEND_TIME / dt) + 1
+	for m: int in [
+		CameraRig.Mode.FOLLOW, CameraRig.Mode.STREET, CameraRig.Mode.SHOULDER, CameraRig.Mode.SIDE
+	]:
+		var world := SimWorld.new(1, 1, lay)
+		var cam := FollowCamera.new()
+		cam.frame_overview(lay.world_bounds, lay.ground_y)
+		cam.set_mode(m as CameraRig.Mode)
+		cam.snap_world(world)
+		var frame := ControlFrame.new()
+		frame.reset(cam.control_yaw())
+		var pressed := cam.basis
+		var worst := 0.0
+		var samples := 0
+		for t in 6 * STEPS:
+			if t == STEPS or t == 4 * STEPS:
+				cam.toggle_overview()
+			_run_curve(world, t * dt, dt)
+			cam.follow_world(world, dt)
+			var phase := t % period
+			if phase == 2:
+				pressed = cam.basis
+			var keys := Vector2.ZERO if phase < 2 else Vector2(0.0, -1.0)
+			var move := cam.steer(frame, keys, dt)
+			if phase == 2 + settle:
+				worst = maxf(worst, _off_screen_up(pressed, move))
+				samples += 1
+		var name_m := CameraRig.mode_name(m as CameraRig.Mode)
+		check(samples >= 10, "%s: pressed often enough" % name_m)
+		check(
+			worst < deg_to_rad(1.0),
+			"%s: up on the keys is up on screen (off by %.1f deg)" % [name_m, rad_to_deg(worst)]
+		)
+		cam.free()
+
+
+## How far (rad) the world move `move` strays from straight up in a
+## picture drawn with camera basis `b`.
+func _off_screen_up(b: Basis, move: Vector2) -> float:
+	var seen := b.inverse() * Vector3(move.x, 0.0, move.y)
+	return absf(atan2(seen.x, seen.y))
+
+
 ## Moves the dog along a curve through the plaza's middle at time `t`.
 func _run_curve(world: SimWorld, t: float, dt: float) -> void:
 	var c := Vector3(35.0, 0.15, 22.0)  # coord-ok

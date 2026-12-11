@@ -204,6 +204,21 @@ var g := is_sin(t)
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("a.gd:2", problems[0])
 
+    def test_control_yaw_catches_input_turned_by_the_rig(self):
+        root = self.tree({
+            "app/bad.gd": ("var cam_yaw := camera.rig.yaw if camera != null else 0.0\n"
+                           "var y := camera.overview.yaw\n"
+                           "var m := frame.to_world(raw, y, dt)\n"),
+            "ui/bad.gd": "var m := f.to_world(raw, camera.rig.yaw, dt)\n",
+            "app/good.gd": ("var move := camera.steer(frame, raw, dt)\n"
+                            "# not camera.rig.yaw\n"
+                            "var s := \"rig.yaw\"\n"),
+            "view/follow_camera.gd": "overview.toggle(rig.yaw)\nreturn frame.to_world(raw, y, dt)\n",
+        })
+        problems = check.check_control_yaw(root)
+        self.assertEqual(len(problems), 4, problems)
+        self.assertEqual(sorted(p.split(":")[0] for p in problems), ["app/bad.gd"] * 3 + ["ui/bad.gd"])
+
     def test_emoji_caught(self):
         root = self.tree({"docs/a.md": "fine\nnot fine \U0001F436\n"})
         self.assertEqual(len(check.check_emoji(root)), 1)
