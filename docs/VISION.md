@@ -79,7 +79,8 @@ Online multiplayer, a web build, mobile, procedural missions, voice acting.
 6. ~~Look~~: decided, toy-town diorama with the Trencadis palette (DECISIONS.md 7).
 7. Where does PoLR 2 find its first players and money before Steam
    (DECISIONS.md 21)? itch.io, the Microsoft Store, PoLR 1 on CrazyGames as
-   the funnel, a Roblox spin-off, something else. Paid from day one, or a
+   the funnel, a Roblox spin-off (a separate project, DECISIONS.md 24),
+   something else. Paid from day one, or a
    free demo first?
 8. The gameplay camera (DECISIONS.md 23): stationary cameras, a
    traditional GTA-style third-person view, or both? The recommendation is

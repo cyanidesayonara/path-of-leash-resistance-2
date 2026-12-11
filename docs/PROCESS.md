@@ -16,8 +16,8 @@ problems surface early, not to slow anything down.
 | Rule | Value |
 |---|---|
 | Player-facing changes awaiting Santtu's acceptance | about 8 |
-| Santtu's play time per week (sets the budget below) | to be stated by Santtu |
-| Player-facing changes started per week | roughly what Santtu can play that week |
+| Santtu's play time (sets the budget below) | about 15 minutes a day, shared across all his games |
+| Player-facing changes started per week | roughly what PoLR 2's share of that time can play |
 | Open pull requests at once | 2 |
 | Pull requests per day | 6 |
 | File size cap (lines of GDScript) | 600 |
@@ -250,6 +250,12 @@ recurring jobs; no handover files.
 
 ## Retro log
 
+- **2026-12-11, draft 9.** Santtu stated his play time (BACKLOG 3e): about
+  15 minutes a day, shared across all his games, PoLR 1 and the Roblox
+  project (DECISIONS.md 24) included. Changes started per week now follow
+  PoLR 2's share of it. The WIP limit (decision 17) and the feel card size
+  are not tied to the play time and stay as they are, though at a few
+  minutes a card a full queue is now several days of play.
 - **2026-12-09, draft 8.** The full suite had grown to over two minutes,
   too long to run after every edit (BACKLOG T9). `run_tests.sh --fast`
   runs, side by side, everything but the tests marked full (goldens,

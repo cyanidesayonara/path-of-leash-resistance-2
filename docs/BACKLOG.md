@@ -32,8 +32,9 @@ looks like; "Feel" lines are for Santtu.
 3d. **Devlog.** On the portfolio site's blog: a "Building PoLR 2" series,
    first post drafted (why a sequel, what PoLR 1 taught, the plan),
    `draft: true` until Santtu approves. Done when the draft is up for review.
-3e. **Weekly play budget.** Santtu states how many hours a week he can play
-   builds; it sets the player-facing budget in PROCESS.md.
+3e. **Weekly play budget.** Done (2026-12-11): Santtu set his play time,
+   a daily figure shared across all his games, in PROCESS.md (The numbers);
+   it sets how many player-facing changes start each week.
 
 3f. **PoLR 1 content catalogue.** Done: `docs/research/2026-12-06-polr1-content-catalogue.md`, Santtu's calls in decision 19. Every boss, chase, set piece, dog, goal
    type, gag and system in PoLR 1, each with: did it work (Santtu's call
