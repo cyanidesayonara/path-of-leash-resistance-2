@@ -36,9 +36,12 @@
      backticks start the game with them. A check outside the game starts
      "(no game)" and play.py asks it without launching. Santtu plays them
      with `python tools/play.py <pr>` (docs/PROCESS.md, Writing a feel card).
-     Tooling and docs PRs get one too. -->
+     Tooling and docs PRs get one too. End the card with the unnumbered
+     line below; fill in the number and the reason after play. -->
 
 1. Do: . Expect: .
+
+Fun 1-5, and why:
 
 ## Checklist
 

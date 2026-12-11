@@ -307,6 +307,12 @@ T9. **Fast and full tiers.** Done (tools/test-tiers). `bash
     them only from the editor. Santtu's playtest found the keys steering by
     play's turning yaw while zoomed out; they now steer by the camera on
     screen (`FollowCamera.steer`, `check.py control-yaw`).
+20c. **M2 exit: is it still fun.** Not run. Script: `docs/play/m2-toy.md`.
+    One command onto Plaça del Sol, feel-card prompts for that sitting, and
+    a result to fill in, Fun 1-5 and why included. Done when that result is
+    written: whether he still wants to keep going, what was fun, where it
+    dragged, what read badly (ROADMAP.md M2, PROCESS.md Milestone checks).
+    If it is not fun, its fixes go above 21.
 21. Two-pair couch co-op on two pads, shared street camera and dynamic split.
 22. The golden-scene preview: one corner of Plaça del Sol lit and post-processed
     to the art direction with grey-box geometry, captured for comparison.
