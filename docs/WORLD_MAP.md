@@ -122,6 +122,41 @@ fast travel; Animal Crossing's train ride as a loading screen; The World
 Ends With You's Shibuya zones opening over time; Mini Metro's diagrams as a
 readable menu style.
 
+## Level shape for the diorama look (proposed)
+
+Santtu, 2026-12-11, not yet a decision:
+
+- Each level is a squared area about 2-3 blocks across.
+- No buildings or other blockages in its front (south) part.
+- The front shows a busy street or plaza with nice buildings or
+  attractions behind it.
+- Side and back streets may be hidden from the overview angle.
+
+It goes with an earlier idea of his (2026-12-10, IDEAS.md): each level a
+diorama floating in a void, only the current and destination levels lit,
+the others dark or grey boxes.
+
+Open, and our notes:
+
+- **Size:** 2-3 blocks is about 250 m (decision 4's barri) to 380 m at the
+  Eixample's pitch (a 113 m block plus a 20 m street); the game-scale
+  squeeze is still to choose, and Gràcia's blocks are smaller and
+  irregular.
+- **Level or barri:** is a level a whole barri or part of one? The Gràcia
+  slice (decision 9) is about 250 x 400 m, a loop of five plazas: as levels
+  it might be two or three, each with a plaza at its front.
+- **The overview's side:** it now looks from the side play faced when it
+  zoomed out (camera.md, Overview). Adopting this shape means it looks from
+  the level's front instead.
+- **South:** must the front be south (the overview looking north at
+  sunlit, south-facing facades), or can it be chosen per level?
+- **Hidden streets:** plainer dressing there would be cheaper, but the
+  play camera still sees them (VISION.md question 8).
+- **Layouts:** once decided, `docs/specs/layout.md` gains the rules a check
+  can hold: the square's size, the front named in the layout, and no
+  `building` parcel in its front band; and, if option A of the camera is
+  chosen, camera placements as a TownMapV2 extension like `props`.
+
 ## Not decided
 
 - How many barris ship at launch (the slice proves the cost of one).

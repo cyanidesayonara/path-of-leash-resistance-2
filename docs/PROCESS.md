@@ -74,7 +74,8 @@ done, and playing it takes one command:
 1. **The pull request carries its feel card** (template): 3-5 numbered
    items, each one concrete thing to try, what should happen, and the game
    options in backticks that start the game right there
-   (`--players=2 --overlay=1`). Each item takes under a minute.
+   (`--players=2 --overlay=1`). Each item takes under a minute. The card
+   ends with `Fun 1-5, and why:`.
 2. **CI builds it and shows it.** A pull request that touches the game gets
    a Windows build (`polr2-windows`) and a proof: every drive in
    `tools/drives/` played before and after the change, side by side, with
@@ -121,6 +122,8 @@ anything else:
 
     1. Do: run both dogs into the lamppost. Expect: they stop cleanly, no jitter. `--players=2`
 
+    Fun 1-5, and why:
+
 - **One action, one thing to see.** Two checks are two items; a pass or
   fail on a compound item says nothing.
 - **Stands alone.** No "item 3", no "as above": regression rounds deal
@@ -134,6 +137,11 @@ anything else:
   every item, so the item does not repeat them.
 - **Under 240 characters.** `tools/pr_check.py` flags items that break the
   shape, refer to another item, or run long.
+- **Fun 1-5, and why.** The card ends with that line, unnumbered, and
+  Santtu fills in the number and the reason after he plays. It is not an
+  item: a pass or a fail does not say whether it was fun. On a pull
+  request the reason goes in the playtest note; a milestone check writes
+  it on its script.
 
 The first playtest (PR 2) taught this: four of five items were not things
 to do in the game, one pointed at the wrong item, and one asked for a

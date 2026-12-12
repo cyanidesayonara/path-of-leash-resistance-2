@@ -1,8 +1,9 @@
 # Spec: the camera
 
-Status: draft 2, 2026-12-06 (DECISIONS.md 11; modes by situation added). Numbers are starting points
-to tune by playing. Sources are at the end; lines marked [inference] are
-our own design reasoning, not sourced practice.
+Status: draft 3, 2026-12-12 (DECISIONS.md 11; surveillance mode added as
+a candidate). Numbers are starting points to tune by playing. Sources are
+at the end; lines marked [inference] are our own design reasoning, not
+sourced practice.
 
 ## What it must do
 
@@ -141,6 +142,11 @@ camera above is the first one built, not the chosen default. Candidates:
 - **Street:** the high camera below.
 - **Side-on:** a sidescroller view on a fixed plane, for vertical set
   pieces such as climbing the Sagrada Familia scaffolding.
+- **Surveillance:** cameras placed round the level that swivel and zoom to
+  keep everything in view, the game picking which one (VISION.md question
+  8, option A). Cuts never land while winding or whirling, the held
+  control frame carries across a cut, and cameras change with hysteresis
+  [inference].
 
 A zone or set piece names its mode in data (the registry's camera field
 and layout zones), never in code. Every mode is switchable on a debug key

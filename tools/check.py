@@ -3,9 +3,10 @@
     python tools/check.py            # all checks, nonzero exit on any failure
     python tools/check.py layers     # one check by name
 
-Checks: format, lint (incl. max-file-lines), layers, coords, emoji, scenes,
-map (docs/MAP.md is current), process (no doc contradicts docs/PROCESS.md),
-uids (every script has its .uid).
+Checks: format, lint (incl. max-file-lines), layers, writes (view/ and ui/
+never assign through the sim), autoloads (no [autoload] singleton), coords,
+control-yaw, emoji, scenes, map (docs/MAP.md is current), process (no doc
+contradicts docs/PROCESS.md), determinism, uids (every script has its .uid).
 Each check is a function returning a list of problems ("path:line: message"),
 so tests/tools/test_check.py can plant a violation and see it caught.
 """
@@ -44,6 +45,12 @@ SIM_FORBIDDEN = re.compile(
 VECTOR_LITERAL = re.compile(r"Vector3\(\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*\)")
 CAMERA_YAW = re.compile(r"\b(rig|overview)\.yaw\b|\.to_world\(")
 ZERO_VECTOR = re.compile(r"Vector3\(\s*0(\.0+)?\s*,\s*0(\.0+)?\s*,\s*0(\.0+)?\s*\)")
+# An assignment through the sim the view is reading (world or _world),
+# not a read, a comparison, or storing the reference (_world = world).
+SIM_ASSIGN = re.compile(
+    r"(?<![\w.])_?world(?:\.\w+|\[[^\]]*\])+\s*"
+    r"(?:\+=|-=|\*=|/=|%=|&=|\|=|\^=|<<=|>>=|:=|(?<![<>!=])=(?!=))"
+)
 EMOJI = re.compile(
     "[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F000-\U0001F2FF\U0001F900-\U0001F9FF]"
 )
@@ -188,6 +195,36 @@ def check_coords(root: Path) -> list[str]:
                     if not ZERO_VECTOR.fullmatch(m.group(0)):
                         problems.append(f"{rel(root, p)}:{i}: coordinate literal {m.group(0)} (put it in data or a const)")
     return problems
+
+
+def check_writes(root: Path) -> list[str]:
+    """view/ and ui/ read the sim and never write it (ARCHITECTURE.md,
+    Layers). An assignment through world or _world is the obvious case;
+    a call that happens to mutate is not this check."""
+    problems = []
+    for layer in ("view", "ui"):
+        base = root / layer
+        if not base.is_dir():
+            continue
+        for p in files(base, {".gd"}):
+            for i, line in code_lines(p):
+                if SIM_ASSIGN.search(line):
+                    problems.append(f"{rel(root, p)}:{i}: {layer}/ assigns through world "
+                                    "(ARCHITECTURE.md: the view never writes to the sim)")
+    return problems
+
+
+def check_autoloads(root: Path) -> list[str]:
+    """Rule 3: no singleton for the player. An [autoload] in project.godot
+    is one (ARCHITECTURE.md)."""
+    p = root / "project.godot"
+    if not p.exists():
+        return []
+    return [
+        f"project.godot:{i}: autoload (ARCHITECTURE.md rule 3: no singletons)"
+        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+        if line.strip() == "[autoload]"
+    ]
 
 
 def check_control_yaw(root: Path) -> list[str]:
@@ -381,6 +418,8 @@ CHECKS = {
     "format": check_format,
     "lint": check_lint,
     "layers": check_layers,
+    "writes": check_writes,
+    "autoloads": check_autoloads,
     "coords": check_coords,
     "control-yaw": check_control_yaw,
     "emoji": check_emoji,

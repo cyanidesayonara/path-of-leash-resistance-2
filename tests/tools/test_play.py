@@ -9,6 +9,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import play  # noqa: E402
 import proof_comment  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scratch_git  # noqa: E402
+
 BODY = """## What
 
 Something.
@@ -222,15 +225,14 @@ class EnterTest(unittest.TestCase):
     def test_a_worktree_finds_godot_in_the_main_checkout(self):
         # Found in playtest: run from a worktree, play.py crashed looking for godot/.
         import os
-        import subprocess
         import tempfile
         from unittest import mock
         main = Path(tempfile.mkdtemp()) / "main"
-        subprocess.run(["git", "init", "-q", str(main)], check=True)
-        subprocess.run(["git", "-C", str(main), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q",
-                        "--allow-empty", "-m", "x"], check=True)
+        main.mkdir()
+        scratch_git.run(main, "init", "-q")
+        scratch_git.run(main, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x")
         tree = main.parent / "tree"
-        subprocess.run(["git", "-C", str(main), "worktree", "add", "-q", "--detach", str(tree)], check=True)
+        scratch_git.run(main, "worktree", "add", "-q", "--detach", str(tree))
         (main / "godot").mkdir()
         (main / "godot" / play.EDITOR_NAME).write_bytes(b"")
         env = {k: v for k, v in os.environ.items() if k != "GODOT"}
@@ -259,7 +261,6 @@ class AtHeadTest(unittest.TestCase):
 
     def setUp(self):
         import shutil
-        import subprocess
         import tempfile
         from unittest import mock
         self.repo = Path(tempfile.mkdtemp()) / "Nykänen repo"
@@ -267,8 +268,7 @@ class AtHeadTest(unittest.TestCase):
         self.repo.mkdir()
 
         def git(*args):
-            return subprocess.run(["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@t", *args],
-                                  check=True, capture_output=True, text=True).stdout.strip()
+            return scratch_git.run(self.repo, "-c", "user.name=t", "-c", "user.email=t@t", *args).strip()
         git("init", "-q", "-b", "main")
         git("commit", "-q", "--allow-empty", "-m", "main")
         git("switch", "-q", "-c", "pr")

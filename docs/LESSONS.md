@@ -10,7 +10,7 @@ lines) taught, so PoLR 2 does not relearn them. Sources: PoLR 1
 
 - **Giant orchestrators happen by default.** PoLR 1's `main.gd` reached 13,700
   lines; the walk's `game3d.ts` 3,233. Agents spend their budget finding their
-  way round them. Start split; a file over ~800 lines fails a check.
+  way round them. Start split; a file over the 600-line cap fails a check.
 - **One world registry.** In PoLR 1, what counts as solid lived in a dozen
   lists that drifted apart (chase threats passed through 91 things). Every
   object is one record that physics, rope, routing, threats, audits and

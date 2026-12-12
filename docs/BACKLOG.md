@@ -307,14 +307,20 @@ T9. **Fast and full tiers.** Done (tools/test-tiers). `bash
     them only from the editor. Santtu's playtest found the keys steering by
     play's turning yaw while zoomed out; they now steer by the camera on
     screen (`FollowCamera.steer`, `check.py control-yaw`).
-20d. **The first temptation and the first sounds.** Built
-    (m2/first-temptation), spec `docs/specs/pigeons.md`. A flock of
-    pigeons pecks on Plaça del Sol off your human's route, bursts when the
-    dog charges it and lands on the spot farthest from everyone, so chasing
-    it means dragging your human off their way. Grey-box sounds made in
-    code: the flutter, a coo, and a thump when the leash snaps taut.
-    Recorded CC0 sounds replace them in M3. Done when Santtu has played it
-    and says whether chasing the flock adds to the ten minutes (20c).
+20c. **M2 exit: is it still fun.** Not run. Script: `docs/play/m2-toy.md`.
+    One command onto Plaça del Sol, feel-card prompts for that sitting, and
+    a result to fill in, Fun 1-5 and why included. Done when that result is
+    written: whether he still wants to keep going, what was fun, where it
+    dragged, what read badly (ROADMAP.md M2, PROCESS.md Milestone checks).
+    If it is not fun, its fixes go above 21.
+20d. **The first temptation and the first sounds.** Done
+    (m2/first-temptation, playtested on PR 35), spec `docs/specs/pigeons.md`.
+    A flock of pigeons pecks on Plaça del Sol off your human's route, bursts
+    when the dog charges it and lands on the spot farthest from everyone, so
+    chasing it means dragging your human off their way. Grey-box sounds made
+    in code: the flutter, a coo, and a thump when the leash snaps taut.
+    Recorded CC0 sounds replace them in M3. Whether chasing the flock adds
+    to the ten minutes is for 20c to say.
 21. Two-pair couch co-op on two pads, shared street camera and dynamic split.
 22. The golden-scene preview: one corner of Plaça del Sol lit and post-processed
     to the art direction with grey-box geometry, captured for comparison.
