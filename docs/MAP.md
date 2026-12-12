@@ -26,6 +26,12 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `get_kind(id: String) -> KindRecord`; `static from_dict(doc: Dictionary, r: DataReader) -> Registry`
 - **Solid** `sim/layout/solid.gd`: One placed thing in the world: a kind record and where it stands.
   `radius() -> float`; `top() -> float`; `bottom() -> float`; `static make(p_id: String, p_kind: KindRecord, p_district: String, p_center: Vector3, p_half: Vector3, p_yaw := 0.0) -> Solid`; `static along(p_id: String, p_kind: KindRecord, p_district: String, a: Vector2, b: Vector2, base_y: float, half_yz: Vector2) -> Solid`
+- **Mission** `sim/mission.gd`: A mission record (docs/specs/missions.md): its layout, start, route, goals and how many cracks a phone takes, resolved against the layout.
+  `static from_dict(doc: Dictionary, layout: Layout, ctx: String, r: DataReader) -> Mission`
+- **MissionGoal** `sim/mission_goal.gd`: One goal of a mission (docs/specs/missions.md, item 3): what to do and where, resolved against the layout when the mission loads.
+  `static from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader) -> MissionGoal`
+- **MissionSim** `sim/mission_sim.gd`: A mission being played (docs/specs/missions.md): which goals are done, each phone's cracks, and whether it is playing, finished or failed.
+  `step(world: SimWorld) -> void`; `goals_done() -> int`; `stars() -> int`; `write_state(out: StreamPeerBuffer) -> void`; `static turns_round(rope: RopeSim, center: Vector3) -> float`
 - **PigeonSim** `sim/pigeon_sim.gd`: A flock of pigeons, the first temptation (docs/specs/pigeons.md): it pecks on one of the layout's flock spots, bursts when a dog charges it or a human walks into it, and flies to the spot farthest from everyone.
   `static spots_of(layout: Layout) -> Array[Vector3]`; `step(dogs: Array[DogSim], humans: Array[HumanSim], dt: float) -> void`; `airborne(i: int) -> bool`; `write_state(out: StreamPeerBuffer) -> void`
 - **Replay** `sim/replay.gd`: A recorded session: the seed, the layout, and every player's InputFrame for every tick.
@@ -53,7 +59,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **SimRng** `sim/sim_rng.gd`: A seeded generator per system (ARCHITECTURE.md rule 2): the rope, the crowd and the weather each draw from their own stream, so adding a draw in one system never changes another's numbers.
   `static fnv1a(text: String, basis: int = FNV_BASIS) -> int`; `static for_system(world_seed: int, system: String) -> SimRng`; `next_float() -> float`; `range_float(lo: float, hi: float) -> float`; `range_int(lo: int, hi: int) -> int`; `get_state() -> int`
 - **SimWorld** `sim/sim_world.gd`: The whole simulation: pure data stepped at a fixed rate.
-  `step(inputs: Array[InputFrame]) -> void`; `reset_leash(i: int) -> void`; `state_hash() -> String`
+  `step(inputs: Array[InputFrame]) -> void`; `start_mission(m: Mission) -> void`; `reset_leash(i: int) -> void`; `state_hash() -> String`
 - **SolidGrid** `sim/solid_grid.gd`: The layout's solids by where they stand, for Collide: a body tests the solids near it, not every solid in the barri.
   `near(x: float, z: float, half: float, reach: float, out: PackedInt32Array) -> void`
 - **TugSim** `sim/tug_sim.gd`: Tug of war, plant grip, pole shield/pulley, magnetic-owner guard, and the leash conversation with eased yank (docs/specs/tug.md).
@@ -71,6 +77,8 @@ Builds the 3D scene from data and the registry.
   `static audit(layout: Layout, root: Node) -> Array[String]`; `static routes(layout: Layout) -> Array[String]`
 - **LayoutFiles** `world/layout_files.gd`: Reads the registry and a layout from data/ into sim data.
   `static read_json(path: String, r: DataReader) -> Dictionary`; `static load_registry(r: DataReader, path := REGISTRY_PATH) -> Registry`; `static load_layout(path: String, r: DataReader) -> Layout`
+- **MissionFiles** `world/mission_files.gd`: Reads a mission (docs/specs/missions.md) and the layout it names from data/missions/.
+  `static load_mission(path: String, r: DataReader) -> Array`; `static layout_of(path: String, fallback: String) -> String`
 
 ## view/
 
@@ -123,6 +131,8 @@ Menus, HUD, text.
   `show_card(text: String) -> void`
 - **LookLine** `ui/look_line.gd`: Developer text, never in a release: what the look is switched to (Look, backlog 20), in the bottom-left corner for a few seconds after each switch, so a look test can name what it saw.
   `show_line(text: String) -> void`
+- **MissionHud** `ui/mission_hud.gd`: The mission's minimal HUD (docs/specs/missions.md, item 8): its title, each goal and whether it is done, each phone's state, and at the end the stars or the broken phone.
+  `bind(world: SimWorld) -> void`; `static describe(m: MissionSim) -> String`; `static phone(cracks: int, most: int) -> String`
 - **PlaytestCard** `ui/playtest_card.gd`: A feel card played inside the game (docs/specs/playtest.md): its items, their results so far and the cursor on the hub.
   `static read(path: String) -> PlaytestCard`; `static parse(text: String) -> PlaytestCard`; `static parse_options(list: Array, problems: Array[String] = []) -> Dictionary[String, String]`; `static answer(text: String, retry := true) -> Array[String]`; `static note_result(text: String, retry := true) -> String`; `next_unplayed() -> int`; `all_played() -> bool`; `move_cursor(step: int) -> void`; `record(index: int, result: String, note: String, replay := "") -> void`; `add_flag(index: int, flag: Dictionary) -> void`; `flag_count(index: int) -> int`; `results_json() -> String`; `write_results(path: String) -> Error`
 - **PlaytestHub** `ui/playtest_hub.gd`: The playtest's screens over the game (docs/specs/playtest.md): the hub (the card's items and their results) and the verdict line after a try.
@@ -135,7 +145,7 @@ Boot, the frame loop, input, saves, the test API.
 - **BuildInfo** `app/build_info.gd`: Which build this is.
   `static label() -> String`
 - **Drive** `app/drive.gd`: The test API: a JSON list of steps that drives a session in place of devices, so an agent or a tool can play the game, look at it and measure it without hands (`--drive=<file> --out=<dir>`).
-  `static players_of(path: String, fallback: int) -> int`; `static layout_of(path: String, fallback: String) -> String`; `pace_physics(fps: float) -> void`; `static paced_fps(text: String) -> float`; `static open(path: String, out: String, p_proof := false) -> Drive`; `frame(s: Session) -> void`; `finish(s: Session) -> void`
+  `static players_of(path: String, fallback: int) -> int`; `static mission_of(path: String) -> String`; `static layout_of(path: String, fallback: String) -> String`; `pace_physics(fps: float) -> void`; `static paced_fps(text: String) -> float`; `static open(path: String, out: String, p_proof := false) -> Drive`; `frame(s: Session) -> void`; `finish(s: Session) -> void`
 - **InputSetup** `app/input_setup.gd`: Builds the InputMap from code: named actions per player (p1_, p2_).
   `static action_name(player: int, action: String) -> String`; `static pads_for(players: int, pads: Array[int]) -> Array[int]`; `static install(players := 1, pads: Array[int] = []) -> void`
 - `app/main.gd`: Boot: maps input, then hands over to the session, or to a playtest of a feel card (`--playtest=<card.json> --playtest-out=<dir>`, tools/play.py).
@@ -144,7 +154,7 @@ Boot, the frame loop, input, saves, the test API.
 - **ReplayFiles** `app/replay_files.gd`: Replay files on disk.
   `static save(replay: Replay, path := LAST) -> Error`; `static read(path: String) -> Replay`
 - **Session** `app/session.gd`: One play session: loads a layout, builds it, runs the sim on its fixed clock, draws it, and records every input.
-  `flag() -> Replay`; `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`; `settle_view() -> void`; `focus() -> Vector3`; `static command_line_options() -> Dictionary[String, String]`
+  `restart() -> void`; `flag() -> Replay`; `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`; `settle_view() -> void`; `focus() -> Vector3`; `static command_line_options() -> Dictionary[String, String]`
 
 ## tools/
 
@@ -172,6 +182,7 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_goldens.gd`: Every golden replay in tests/goldens/ (README.md there) still plays out the way it was last blessed: the same hashes and leash numbers on every platform, its expectations met and the soak's invariants held.
 - `tests/scenario/test_leash_matrix.gd`: The leash's promises (docs/specs/leash.md), held across every scripted scenario in LeashScenario: the leash never ties up the human holding it, never drags the dog back except in a yank, and the whirl stays a move the dog makes, not one made to her.
 - `tests/scenario/test_leash_on_leash.gd`: Leash on leash (backlog 23 and 23b, docs/specs/rope.md, Leash on leash), in the plaza: two pairs get a cross and one pair none; two dogs circling each other or sprinting round each other meet leashes without either ever passing through the other; and two dogs circling the centre lamp wind both leashes round it together, braided where they press on each other, then circling back unwind both.
+- `tests/scenario/test_mission_plaza.gd`: The test mission on the plaza (docs/specs/missions.md, Tests): played with inputs from the start to three stars, teleporting the pair to the goals that sit off the route, and a replay of a mission session plays back to the same hashes.
 - `tests/scenario/test_playtest_runner.gd`: A feel card played in the game (docs/specs/playtest.md) with stand-in sessions: Enter alone plays a whole card, retry starts a new session, a (no game) item starts none, and a bare fail asks once for a note.
 - `tests/scenario/test_plaza_soak.gd`: The short soak on the grey-box Placa del Sol: seeded random play among the terrace, the bollards and the stair rails with every invariant checked every tick (docs/specs/soak.md).
 - `tests/scenario/test_replays.gd`: Every replay case in tests/replays/ (README.md there): a playtest's failed moment played into today's sim, the soak's invariants held every tick and the case's expectations met.
@@ -185,6 +196,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_leash_hand.gd`: The leash hand (docs/specs/leash.md, promise 1): it follows the leash round the body and stays on the human's side of whatever stands at its height.
 - `tests/unit/test_light_preset.gd`: The light presets (LightPreset, backlog 22): names round-trip, K cycles both, and golden hour is low, warm and hazy where day is not.
 - `tests/unit/test_look.gd`: Look (backlog 20): options and keys switch the lens, the light and the outline, and each switch reaches what it drives.
+- `tests/unit/test_mission.gd`: Missions as data (docs/specs/missions.md): a mission loads and is checked against its layout, its goals are met from the sim's own state, a yank cracks the phone and the third breaks it, a finish scores stars, and the mission is in the state hash.
 - `tests/unit/test_overview.gd`: Overview (DECISIONS.md 23): the zoom out to the whole layout and back, eased, and a pose that frames the layout from the side play faces.
 - `tests/unit/test_pigeon_layout.gd`: Every flock spot in every layout (docs/specs/pigeons.md, How it fails): clear of solids by the flock's spread, so no bird lands in a bench, and off the human's route, so the human never bursts it walking by.
 - `tests/unit/test_pigeon_sim.gd`: The pigeons (docs/specs/pigeons.md): pecking, what bursts the flock, where it flies, and that it lands.

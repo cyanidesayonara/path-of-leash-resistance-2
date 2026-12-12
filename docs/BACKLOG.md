@@ -386,12 +386,13 @@ agent cannot finish alone.
     (Santtu, 2026-12-12), so two dogs circling each other wrap each other
     and it slides off over a back; it does not braid the leashes. Fixed
     on the way: a contact beside a fixed end threw a point metres.
-24. **Missions as data.** A mission is a JSON record: a start, the route
-    your human wants, 5-8 goals (decision 19), a finish, the soft failure
-    (the phone breaks: an instant retry, no game over) and stars as a
-    score, not a gate. A minimal HUD (the goals and the phone's state).
-    Spec `docs/specs/missions.md` first. Done when a test mission on the
-    plaza plays from start to stars in a scenario test and a drive.
+24. **Missions as data.** Done (docs/specs/missions.md): a mission is a
+    JSON record in `data/missions/` checked against its layout, with
+    visit, wrap, scatter and whirl goals, a finish scored in stars, and
+    the phone that cracks on each yank and breaks on the third (R
+    restarts at once). A text HUD, `--mission=`, replays that carry the
+    mission (format 2), and the plaza's test lap played to three stars
+    (`tests/scenario/test_mission_plaza.gd`, drive `mission`).
 25. **Dog business.** Sniff, mark and dig on their own buttons, with an
     on-screen prompt where one fits (decision 19), as goal types for 24.
     Keyboard keys chosen so the feel card stays keyboard-playable.

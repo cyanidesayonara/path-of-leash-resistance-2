@@ -205,6 +205,20 @@ func test_a_session_that_cannot_start_skips_its_item() -> void:
 	runner.free()
 
 
+func test_a_restarted_mission_keeps_the_try_going() -> void:
+	var runner := _runner(_card())
+	runner.make_session = func(_opts: Dictionary[String, String]) -> Node:
+		return RestartingSession.new()
+	runner.start_item(0)
+	var old := runner.session
+	var fresh := RestartingSession.new()
+	runner.add_child(fresh)
+	(old as RestartingSession).restart(fresh)
+	check(runner.session == fresh, "the runner follows R to the fresh session")
+	check(fresh.is_connected("restarted", runner._on_restarted), "and listens to it")
+	runner.free()
+
+
 func test_the_pad_keeps_a_typed_fail() -> void:
 	var runner := _runner(_card())
 	runner.start_item(0)
@@ -311,3 +325,11 @@ func test_free_play_flags_and_nothing_to_flag_yet() -> void:
 	check_eq(runner.card.free_flags.size(), 2, "a note with no flag waiting keeps nothing")
 	check_eq(runner.card.free_flags[1]["note"], "", "nor changes the last one")
 	runner.free()
+
+
+class RestartingSession:
+	extends Node
+	signal restarted(fresh: Node)
+
+	func restart(fresh: Node) -> void:
+		restarted.emit(fresh)

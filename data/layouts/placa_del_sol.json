@@ -157,6 +157,8 @@
         {"id": "pigeons_b", "kind": "flock", "label": "Pigeons under the trees", "x": 26, "z": 13, "y": 0.15},
         {"id": "pigeons_c", "kind": "flock", "label": "Pigeons by the benches", "x": 44, "z": 31.5, "y": 0.15},
         {"id": "pigeons_d", "kind": "flock", "label": "Pigeons by the bin", "x": 8, "z": 33, "y": 0.15},
+        {"id": "spot_terrace", "kind": "spot", "label": "Under the terrace tables", "x": 43.5, "z": 24, "y": 0.15},
+        {"id": "spot_bin", "kind": "spot", "label": "The bin", "x": 9.5, "z": 31.5, "y": 0.15},
         {"id": "cam_nw", "kind": "camera", "label": "Camera on the north-west corner", "x": 7, "z": 9, "y": 8},
         {"id": "cam_n", "kind": "camera", "label": "Camera over Carrer del Sol", "x": 29, "z": 2, "y": 9},
         {"id": "cam_ne", "kind": "camera", "label": "Camera on the north-east corner", "x": 57, "z": 9, "y": 8},

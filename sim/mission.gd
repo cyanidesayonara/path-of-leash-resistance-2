@@ -1,0 +1,47 @@
+class_name Mission
+extends RefCounted
+## A mission record (docs/specs/missions.md): its layout, start, route,
+## goals and how many cracks a phone takes, resolved against the layout.
+## MissionFiles (world/) reads the file; MissionSim plays it.
+
+const CRACKS := 3
+
+var id := ""
+var title := ""
+## The layout's path, as a session loads it.
+var layout_path := ""
+var start_human := Vector3.ZERO
+var start_dog := Vector3.ZERO
+var route: Array[Vector3] = []
+var goals: Array[MissionGoal] = []
+var cracks := CRACKS
+
+
+## A mission from its record and its loaded layout. Check `r.errors`.
+static func from_dict(doc: Dictionary, layout: Layout, ctx: String, r: DataReader) -> Mission:
+	var m := Mission.new()
+	m.id = r.text(doc, "id", ctx)
+	m.title = r.text(doc, "title", ctx)
+	m.layout_path = r.text(doc, "layout", ctx)
+	m.start_human = _anchor(layout, r.text(doc, "start_human", ctx, "spawn_human", false), ctx, r)
+	m.start_dog = _anchor(layout, r.text(doc, "start_dog", ctx, "spawn_dog", false), ctx, r)
+	var prefix := r.text(doc, "route", ctx, "route", false)
+	m.route = layout.route(prefix)
+	if m.route.is_empty():
+		r.fail(ctx, "no route %s_0 in the layout" % prefix)
+	m.cracks = maxi(1, roundi(r.num(doc, "cracks", ctx, CRACKS, false)))
+	var records := r.dicts(doc, "goals", ctx, true)
+	if records.is_empty():
+		r.fail(ctx, "goals must list at least one goal")
+	for d in records:
+		var g := MissionGoal.from_dict(d, layout, ctx, r)
+		if g != null:
+			m.goals.append(g)
+	return m
+
+
+static func _anchor(layout: Layout, anchor: String, ctx: String, r: DataReader) -> Vector3:
+	if not layout.anchors.has(anchor):
+		r.fail(ctx, "no anchor %s in the layout" % anchor)
+		return Vector3.ZERO
+	return layout.anchors[anchor]

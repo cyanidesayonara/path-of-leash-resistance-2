@@ -1,0 +1,129 @@
+class_name MissionSim
+extends RefCounted
+## A mission being played (docs/specs/missions.md): which goals are done,
+## each phone's cracks, and whether it is playing, finished or failed.
+## Steps last in SimWorld.step and is in the state hash.
+
+enum State { PLAYING, FINISHED, FAILED }
+
+var mission: Mission
+var state: State = State.PLAYING
+## Per goal, 1 once done.
+var done := PackedByteArray()
+## Per human, the cracks their phone has taken.
+var cracks := PackedInt32Array()
+## The tick it finished or failed on, -1 while playing.
+var ended := -1
+## Whirls begun since the start, over every pair.
+var whirls := 0
+var _bursts_at_start := 0
+## Per pair, last step's tug and whirl states: a yank or a whirl counts
+## when it begins.
+var _tug_was := PackedByteArray()
+var _whirl_was := PackedByteArray()
+
+
+func _init(m: Mission, world: SimWorld) -> void:
+	mission = m
+	done.resize(m.goals.size())
+	cracks.resize(world.humans.size())
+	_tug_was.resize(world.tugs.size())
+	_whirl_was.resize(world.whirls.size())
+	for i in world.tugs.size():
+		_tug_was[i] = world.tugs[i].state
+		_whirl_was[i] = world.whirls[i].state
+	_bursts_at_start = world.flock.bursts if world.flock != null else 0
+
+
+func step(world: SimWorld) -> void:
+	if state != State.PLAYING:
+		return
+	for i in world.tugs.size():
+		var tug := world.tugs[i].state
+		if tug == TugSim.Conv.YANK and _tug_was[i] != TugSim.Conv.YANK:
+			cracks[i] += 1
+		_tug_was[i] = tug
+		var whirl := world.whirls[i].state
+		if whirl == WhirlSim.State.WHIRLING and _whirl_was[i] != WhirlSim.State.WHIRLING:
+			whirls += 1
+		_whirl_was[i] = whirl
+	for g in mission.goals.size():
+		if done[g] == 0 and _met(mission.goals[g], world):
+			done[g] = 1
+	for c in cracks:
+		if c >= mission.cracks:
+			_end(State.FAILED, world.tick)
+			return
+	# Arrived with a route: a human told to stand still (an empty route, as
+	# a drive's teleport does) has not walked home.
+	var home := true
+	for h in world.humans:
+		home = home and h.arrived and not h.route.is_empty()
+	if home:
+		_end(State.FINISHED, world.tick)
+
+
+func goals_done() -> int:
+	return done.count(1)
+
+
+## One star for finishing, two with at least half the goals done (rounded
+## up), three with all of them; none unless finished.
+func stars() -> int:
+	if state != State.FINISHED:
+		return 0
+	var n := goals_done()
+	var total := done.size()
+	if n >= total:
+		return 3
+	# At least half, rounded up: 3 of 5, 2 of 4.
+	return 2 if n * 2 >= total else 1
+
+
+func write_state(out: StreamPeerBuffer) -> void:
+	out.put_u8(state)
+	out.put_data(done)
+	for c in cracks:
+		out.put_32(c)
+	out.put_64(ended)
+	out.put_32(whirls)
+	out.put_32(_bursts_at_start)
+	out.put_data(_tug_was)
+	out.put_data(_whirl_was)
+
+
+func _end(s: State, tick: int) -> void:
+	state = s
+	ended = tick
+
+
+func _met(g: MissionGoal, world: SimWorld) -> bool:
+	match g.kind:
+		MissionGoal.Kind.VISIT:
+			for d in world.dogs:
+				var off := d.position - g.at
+				if Vector2(off.x, off.z).length() <= g.radius:
+					return true
+		MissionGoal.Kind.WRAP:
+			for rope in world.ropes:
+				if absf(turns_round(rope, g.at)) >= g.amount:
+					return true
+		MissionGoal.Kind.SCATTER:
+			var bursts := world.flock.bursts if world.flock != null else 0
+			return bursts - _bursts_at_start >= g.amount
+		MissionGoal.Kind.WHIRL:
+			return whirls >= g.amount
+	return false
+
+
+## Turns the leash makes round `center` on the ground plane, dog to hand.
+static func turns_round(rope: RopeSim, center: Vector3) -> float:
+	var total := 0.0
+	var p := rope.points
+	for i in RopeSim.N - 1:
+		var ax := p[i].x - center.x
+		var az := p[i].z - center.z
+		var bx := p[i + 1].x - center.x
+		var bz := p[i + 1].z - center.z
+		total += SimMath.turn(ax, az, bx, bz)
+	return total / TAU

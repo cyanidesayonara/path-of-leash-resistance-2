@@ -7,12 +7,15 @@ extends RefCounted
 ## become tests (ARCHITECTURE.md rule 2). File IO lives in app/ReplayFiles.
 
 const MAGIC := "PLR2"
-const VERSION := 1
+## 2 adds the mission's path after the frames; version 1 files still read.
+const VERSION := 2
 const CHECKPOINT_TICKS := 600
 
 var world_seed := 0
 var players := 1
 var layout_id := ""
+## The mission's path (docs/specs/missions.md), empty for a free walk.
+var mission_id := ""
 var game_version := ""
 var frames := PackedByteArray()
 ## tick -> state hash, taken after that tick's step.
@@ -51,6 +54,7 @@ func cut(ticks: int) -> Replay:
 	r.world_seed = world_seed
 	r.players = players
 	r.layout_id = layout_id
+	r.mission_id = mission_id
 	r.game_version = game_version
 	var keep := clampi(ticks, 0, tick_count())
 	r.frames = frames.slice(0, keep * players * InputFrame.BYTES)
@@ -85,6 +89,7 @@ func to_bytes() -> PackedByteArray:
 		buf.put_utf8_string(checkpoints[t])
 	buf.put_u32(frames.size())
 	buf.put_data(frames)
+	buf.put_utf8_string(mission_id)
 	return buf.data_array
 
 
@@ -95,7 +100,8 @@ static func from_bytes(data: PackedByteArray) -> Replay:
 	var buf := StreamPeerBuffer.new()
 	buf.data_array = data
 	buf.seek(4)
-	if buf.get_u16() != VERSION:
+	var version := buf.get_u16()
+	if version < 1 or version > VERSION:
 		return null
 	var r := Replay.new()
 	r.world_seed = buf.get_64()
@@ -110,4 +116,6 @@ static func from_bytes(data: PackedByteArray) -> Replay:
 	if got[0] != OK:
 		return null
 	r.frames = got[1]
+	if version >= 2:
+		r.mission_id = buf.get_utf8_string()
 	return r
