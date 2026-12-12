@@ -14,8 +14,9 @@ extends RefCounted
 ##   camera    anchor or at [x, y, z] to look at, offset [x, y, z]; or follow: true
 ##   camera_mode  mode: follow | shoulder | street | side (switches CameraRig mode)
 ##   overlay   on: true / false (debug overlay of solids, anchors, route)
-##   look      lens: off | subtle | full, gi: none | ssao | ssil | sdfgi,
-##             outline: true / false; each optional (Look, backlog 20)
+##   look      light: day | golden, lens: off | subtle | full,
+##             gi: none | ssao | ssil | sdfgi, outline: true / false; each
+##             optional (Look, backlog 20 and 22)
 ##   overview  on: true / false: zooms out to the whole layout, or back to
 ##             play, at once; the camera follows again (Overview)
 ##   wait      frames to render without stepping the sim
@@ -249,6 +250,8 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 			s.camera.set_overview(_flag(st, "on", true), true)
 			s.camera.snap_world(s.world)
 		"look":
+			if st.has("light"):
+				s.look.set_light(LightPreset.parse(str(st.get("light"))))
 			if st.has("lens"):
 				s.look.set_lens(TiltShiftLens.parse(str(st.get("lens"))))
 			if st.has("gi"):

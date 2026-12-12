@@ -1,0 +1,25 @@
+{
+  "notes": "The golden-scene preview (backlog 22, docs/specs/look.md, The light): the terrace corner of Plaça del Sol from three fixed bookmarks and from play, in the look test's day light and in the golden-hour light, with a budget sample for each light.",
+  "layout": "res://data/layouts/placa_del_sol.json",
+  "steps": [
+    {"do": "teleport", "player": 0, "at": [42.5, 0.15, 22.5], "human": [40, 0.15, 21], "human_stop": true},
+    {"do": "hold", "move": [0, 0], "ticks": 60},
+    {"do": "look", "light": "day", "lens": "full", "gi": "ssao", "outline": false},
+    {"do": "camera", "at": [47, 0.15, 23.5], "offset": [-9, 5, 9]},
+    {"do": "shot", "name": "01_day_terrace", "note": "bookmark 1, day: the terrace from the southwest, the pair by the flower pots"},
+    {"do": "budget", "name": "day", "frames": 120},
+    {"do": "look", "light": "golden"},
+    {"do": "wait", "frames": 5},
+    {"do": "shot", "name": "02_golden_terrace", "note": "bookmark 1, golden: low warm sun from the west, long shadows across the terrace, navy-leaning shade"},
+    {"do": "budget", "name": "golden", "frames": 120},
+    {"do": "camera", "at": [49, 0.15, 20], "offset": [6, 3, -9]},
+    {"do": "shot", "name": "03_golden_into_sun", "note": "bookmark 2, golden: from the northeast looking back into the sun, rim light and haze"},
+    {"do": "camera", "at": [48, 0.15, 24], "offset": [0, 22, 14]},
+    {"do": "shot", "name": "04_golden_high", "note": "bookmark 3, golden: high over the corner, the shadow pattern of trees, lamp and tables"},
+    {"do": "camera", "follow": true},
+    {"do": "camera_mode", "mode": "street"},
+    {"do": "wait", "frames": 30},
+    {"do": "shot", "name": "05_golden_play", "note": "play's street camera in the golden light: the pair and the leash still read"},
+    {"do": "quit"}
+  ]
+}

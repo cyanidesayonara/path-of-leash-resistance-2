@@ -16,6 +16,7 @@ extends Node3D
 ##   --card=<file>                       show a feel card item (tools/play.py)
 ##   --save-replay=<path>                also save this session's replay here
 ##   --lens=off|subtle|full --gi=none|ssao|ssil|sdfgi --outline=1   the look (Look)
+##   --light=day|golden                  the light (LightPreset; K cycles in play)
 ##   --view=overview                     start zoomed out (Overview; V zooms in and out)
 ## A playtest (PlaytestRunner) sets `options` instead of the command line.
 

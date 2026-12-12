@@ -323,7 +323,8 @@ T9. **Fast and full tiers.** Done (tools/test-tiers). `bash
     in code: the flutter, a coo, and a thump when the leash snaps taut.
     Recorded CC0 sounds replace them in M3. Whether chasing the flock adds
     to the ten minutes is for 20c to say.
-21. **Two-pair couch co-op.** Built (m2/couch-coop), spec
+21. **Two-pair couch co-op.** Done (m2/couch-coop, playtested on PR 36 by
+    Santtu alone, a hand on each side of the keyboard), spec
     `docs/specs/camera.md`, Co-op. `--players=2`: two at one keyboard
     (WASD, left Shift, Space; the arrows, right Shift, right Ctrl), or pads
     in order of connection, with a single pad going to player 2 so the
@@ -333,10 +334,19 @@ T9. **Fast and full tiers.** Done (tools/test-tiers). `bash
     a `PairSlice`, pair 2's half drawn through a SubViewport, the cut
     perpendicular to the line between them, both halves on the shared yaw
     so nobody's controls turn. Drive `coop`. Split, the integrated GPU at
-    800p runs about 18 ms a frame against 11 joined. Done when Santtu has
-    played it with someone.
-22. The golden-scene preview: one corner of Plaça del Sol lit and post-processed
-    to the art direction with grey-box geometry, captured for comparison.
-    It includes the lightmap the look test could not bake (`look.md`,
-    Lightmaps are not in it): the corner saved as a scene, baked in the
-    editor, and priced by a capture on both GPUs.
+    800p runs about 18 ms a frame against 11 joined. Still to see: a
+    sitting with a second person.
+22. **The golden-scene preview.** Built (m2/golden-scene), spec
+    `docs/specs/look.md`, The light. A golden-hour light on the grey box
+    (`LightPreset`: a low warm sun from the west, navy-leaning shade, haze,
+    glow, AgX), K switching it with the look test's day light in play
+    (`--light=golden`), and drive `golden_corner`: the terrace corner from
+    three bookmarks and from play, priced on both GPUs (golden adds about
+    2.3 ms of GPU on the integrated one). Done when Santtu has picked a
+    light by playing.
+22b. **The lightmap bake.** The terrace corner saved as a scene with
+    unwrapped meshes (a second UV set), a `LightmapGI` baked in the editor
+    (Godot bakes only from there: a click of Santtu's), loaded in place of
+    the run-time grey box for that corner, and priced by `golden_corner`
+    on both GPUs (`look.md`, Lightmaps are not in it). Needs: Santtu at
+    the editor, and a scene file the scene linter accepts.
