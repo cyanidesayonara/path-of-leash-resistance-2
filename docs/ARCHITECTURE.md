@@ -13,7 +13,7 @@ sim/       pure rules on a fixed step: rope, pairs, moods, goals, threats,
 world/     builds the 3D scene from data/ and the registry: merged chunks,
            colliders, streaming, stand-ins
 view/      reads sim state and draws it: characters, rope tube, effects,
-           camera, audio. Never writes to sim.
+           camera, audio. Never writes to sim (tools/check.py writes).
 ui/        menus, HUD, text (i18n from day one)
 app/       boot, the frame loop, input mapping to named actions, saves
 tools/     audits, bots, capture, perf, lint, map generation
@@ -41,7 +41,8 @@ Allowed imports point down: `app -> ui, view, world -> sim -> data`.
    are presentation, or are replaced by our own simple bodies wherever they
    affect gameplay.
 3. **N pairs.** The dog, human and rope always come in as arguments. There
-   are no singletons for "the player".
+   are no singletons for "the player" (`tools/check.py autoloads` fails an
+   `[autoload]` in `project.godot`).
 4. **Levels and missions are data.** A mission is a resource: barri, start,
    the route your human wants, goals, events, time and weather. It may have
    one small script for its signature event. Shared code has no per-mission
@@ -77,7 +78,8 @@ What "done" means:
   JSONL out for agents, Markdown and a screenshot per step for Santtu)
 - capture: Movie Maker at a fixed fps into contact sheets (from PoLR 1's
   shot sweep), with debug overlays for rope, colliders and grid
-- linters: file size, layer boundaries, scene, coordinate literals, text voice
+- linters: file size, layer boundaries, scene, coordinate literals (text
+  voice is a person's call, not a pattern)
 - a windowed perf benchmark over fixed camera paths
 - a stress soak: random input from many spots, checking for NaN and leaving
   bounds (the walk threw its version away)

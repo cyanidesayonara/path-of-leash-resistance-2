@@ -17,6 +17,7 @@ import play  # noqa: E402
 import play_link  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scratch_git  # noqa: E402
 from tiers import full_tier  # noqa: E402
 
 TOOLS = Path(__file__).resolve().parents[2] / "tools"
@@ -98,8 +99,7 @@ class LauncherTest(unittest.TestCase):
 
 
 def git(repo, *args):
-    return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True,
-                          encoding="utf-8").stdout
+    return scratch_git.run(repo, *args)
 
 
 @full_tier

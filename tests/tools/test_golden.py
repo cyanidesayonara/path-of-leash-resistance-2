@@ -3,7 +3,6 @@ again only with a reason. Godot is replaced by a fake runner that plays
 "today's sim" from a dict. Run: python -m unittest discover -s tests/tools"""
 
 import io
-import subprocess
 import json
 import sys
 import tempfile
@@ -15,6 +14,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import golden  # noqa: E402
 import replay_to_test as rt  # noqa: E402
 from test_replay_to_test import replay_bytes  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scratch_git  # noqa: E402
 
 PAIR = {"whirls": 2, "flings": 2, "yanks": 1, "dog_held": 3.45, "seconds": 10.0}
 
@@ -316,10 +318,10 @@ class AuditTest(unittest.TestCase):
             (root / "tests" / "goldens").mkdir(parents=True)
             path = root / "tests" / "goldens" / "g.json"
             golden.write_json(path, self.blessed())
-            git = ["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false"]
-            subprocess.run(["git", "-C", tmp, "init", "-q"], check=True)
-            subprocess.run(git + ["add", "-A"], check=True)
-            subprocess.run(git + ["commit", "-qm", "base"], check=True)
+            root_git = ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false"]
+            scratch_git.run(root, "init", "-q")
+            scratch_git.run(root, *root_git, "add", "-A")
+            scratch_git.run(root, *root_git, "commit", "-qm", "base")
             edited = self.blessed()
             edited["pin"]["hashes"]["1200"] = "c"
             edited["blessings"][-1]["final"] = "c"

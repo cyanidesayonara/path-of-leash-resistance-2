@@ -35,9 +35,10 @@ Answer "is the rope fun in 3D?" with grey boxes.
 - Tug of war, the leash conversation, the whirl and fling.
 - The follow camera and street camera from the walk's rules.
 - A grey-box plaza with poles, benches, a terrace, a kerb, a few rigid props.
-- The look test: the same plaza lit as a diorama, with the tilt-shift lens
-  on and off in both cameras, and a frame-time check on low-end hardware.
-  Santtu picks by playing it (`docs/specs/tilt-shift.md`).
+- The look test: the same plaza lit as a diorama. The tilt-shift lens is
+  for the zoomed-out view; play stays sharp (DECISIONS.md 23), with a
+  frame-time check on low-end hardware. Santtu picks the light by playing
+  it (`docs/specs/tilt-shift.md`).
 
 Done when: Santtu plays it and the rope is fun to fool around with for ten
 minutes with no goals. If not, fix this before anything else.

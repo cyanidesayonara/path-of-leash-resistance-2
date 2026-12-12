@@ -186,6 +186,40 @@ var g := is_sin(t)
         root = self.tree({"sim/rope.gd": "extends RefCounted\nfunc f() -> float:\n\treturn randf()\n"})
         self.assertTrue(any("randf" in p for p in check.check_layers(root)))
 
+    def test_writes_catch_an_assignment_into_the_sim(self):
+        root = self.tree({
+            "view/draw.gd": (
+                "_world = world\n"
+                "var x := world.dogs[0].position\n"
+                "if world.dogs.size() == 1:\n"
+                "\tpass\n"
+                "world.dogs[0].position = Vector3.ZERO\n"
+                "_world.ropes[i].rest += 1.0\n"
+                "# world.x = 1\n"
+                "var s := \"world.x = 1\"\n"
+                "return frame.to_world(raw, y, dt)\n"
+            ),
+            "ui/menu.gd": "world.score = 1\n",
+            "sim/rope.gd": "world.dogs[0].position = Vector3.ZERO\n",
+        })
+        problems = check.check_writes(root)
+        self.assertEqual(len(problems), 3, problems)
+        self.assertTrue(any("view/draw.gd:5" in p for p in problems), problems)
+        self.assertTrue(any("view/draw.gd:6" in p for p in problems), problems)
+        self.assertTrue(any("ui/menu.gd:1" in p for p in problems), problems)
+        clean = self.tree({"view/draw.gd": "_world = world\nvar x := world.dogs[0].position\n"})
+        self.assertEqual(check.check_writes(clean), [])
+
+    def test_autoloads_catch_a_singleton(self):
+        root = self.tree({"project.godot": "config_version=5\n\n[autoload]\nTestApi=\"*res://app/x.gd\"\n"})
+        problems = check.check_autoloads(root)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("project.godot:3", problems[0])
+        clean = self.tree({"project.godot": "config_version=5\n\n[application]\nconfig/name=\"x\"\n"})
+        self.assertEqual(check.check_autoloads(clean), [])
+        noted = self.tree({"project.godot": "; not an autoload section\n"})
+        self.assertEqual(check.check_autoloads(noted), [])
+
     def test_layers_allow_downward_use_and_ignore_comments(self):
         root = self.tree({
             "sim/rope.gd": "class_name Rope\nextends RefCounted\n# a Node in a comment is fine\n",

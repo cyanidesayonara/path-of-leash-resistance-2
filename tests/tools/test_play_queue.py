@@ -13,6 +13,7 @@ import play  # noqa: E402
 import play_queue  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scratch_git  # noqa: E402
 from tiers import full_tier  # noqa: E402
 
 
@@ -176,9 +177,8 @@ class PlayPathTest(unittest.TestCase):
         tree.assert_not_called()
 
 
-def git(repo, *args):
-    return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True,
-                          encoding="utf-8").stdout
+def git(repo, *args, input=None):
+    return scratch_git.run(repo, *args, input=input)
 
 
 @full_tier
@@ -193,8 +193,7 @@ class BranchesInARepoTest(unittest.TestCase):
         git(self.repo, "commit", "-q", "--allow-empty", "-m", "base")
         git(self.repo, "switch", "-q", "-c", "tools/queue")
         git(self.repo, "commit", "-q", "--allow-empty", "-m", "Add the queue\n\nWhy.\n\nMore why.")
-        subprocess.run(["git", "-C", str(self.repo), "commit", "-q", "--allow-empty", "-F", "-"],
-                       input=CARD_COMMIT, text=True, check=True, capture_output=True)
+        git(self.repo, "commit", "-q", "--allow-empty", "-F", "-", input=CARD_COMMIT)
         git(self.repo, "switch", "-q", "-c", "claude/session", "main")
         git(self.repo, "commit", "-q", "--allow-empty", "-m", "theirs")
         git(self.repo, "switch", "-q", "main")

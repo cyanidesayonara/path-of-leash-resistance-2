@@ -38,7 +38,3 @@ func range_int(lo: int, hi: int) -> int:
 
 func get_state() -> int:
 	return _rng.state
-
-
-func set_state(s: int) -> void:
-	_rng.state = s
