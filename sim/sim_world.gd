@@ -27,6 +27,8 @@ var ropes: Array[RopeSim] = []
 var tugs: Array[TugSim] = []
 var whirls: Array[WhirlSim] = []
 var rng_crowd: SimRng
+## The layout's pigeons (docs/specs/pigeons.md); null when it has no flock spots.
+var flock: PigeonSim
 ## What bodies collide with; empty without a layout.
 var solids: Array[Solid] = []
 var rope_obstacles := RopeObstacles.new()
@@ -48,6 +50,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	solids = layout.solids
 	rope_obstacles = RopeObstacles.from_solids(solids)
 	solid_grid = SolidGrid.new(solids)
+	var spots := PigeonSim.spots_of(layout)
+	if not spots.is_empty():
+		flock = PigeonSim.new(spots, SimRng.for_system(seed_value, "pigeons"))
 	var route := layout.route("route")
 	for i in players:
 		dogs[i].position = layout.anchor("spawn_dog") + PAIR_OFFSET * i
@@ -72,6 +77,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		dogs[i].collide(solid_grid)
 	for h in humans:
 		h.step(SimClock.DT, solid_grid)
+	if flock != null:
+		flock.step(dogs, humans, SimClock.DT)
 	_fill_bodies()
 	for i in ropes.size():
 		_step_rope(i, inputs[i])
@@ -214,6 +221,8 @@ func state_hash() -> String:
 		t.write_state(buf)
 	for w in whirls:
 		w.write_state(buf)
+	if flock != null:
+		flock.write_state(buf)
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(buf.data_array)
