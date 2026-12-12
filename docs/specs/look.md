@@ -14,6 +14,7 @@ each pick on both of the laptop's GPUs (DECISIONS.md 14).
 | Switch | Key | Option | Settings |
 |---|---|---|---|
 | The overview (`camera.md`, Overview) | V | `--view=overview` | play, zoomed out |
+| The light (`LightPreset`, below) | K | `--light=` | day (default), golden |
 | The tilt-shift lens (`tilt-shift.md`), zoomed out only | L | `--lens=` | full (default), off, subtle |
 | Global illumination | G | `--gi=` | ssao (as before), ssil, sdfgi, none |
 | The leash's outline | O | `--outline=1` | off, on |
@@ -35,6 +36,33 @@ before backlog 20 unless switched: the lens draws only zoomed out.
 - **The outline** is the leash material's stencil outline, 8 mm round the
   tube (36 mm across), drawn where nothing nearer covers the leash.
 
+## The light
+
+Backlog 22, the golden-scene preview: the art direction's golden hour on
+the grey box, beside the look test's plain day light, switchable with K so
+Santtu picks by playing. `tools/drives/golden_corner.json` shows the
+terrace corner from three fixed bookmarks and from play in each light.
+
+- **Day** is the look test's noon: a white sun at 55 degrees, the sky as
+  ambient, the filmic tone mapper.
+- **Golden** (`LightPreset.GOLDEN_*`): a warm sun (`#ffc27e`) 16 degrees
+  up from the west-northwest, so the trees, lamps and tables throw long
+  shadows across the terrace; ambient light mostly a lifted navy
+  (`#3d5aa8`, the palette's shadow tint) so shade reads blue, never grey;
+  a warm haze, a soft glow, the AgX tone mapper, and saturation and
+  contrast lifted a little under whatever the overview lens adds.
+
+Measured 2026-12-12 at the terrace bookmark, GPU mean / 95th percentile:
+
+| Light | High (RTX 3500, 1600x900) | Low (integrated, 1280x800) |
+|---|---|---|
+| day | 0.41 / 0.42 ms | 7.53 / 8.94 ms |
+| golden | 0.55 / 0.56 ms | 9.80 / 11.88 ms |
+
+Known: in golden shade the saffron leash darkens with everything else; the
+art direction wants it the most saturated thing on screen, which is the
+leash's own material (or the outline, O), not the light's job.
+
 ## Lightmaps are not in it
 
 Godot 4.7 bakes a `LightmapGI` only from the editor: there is no bake call
@@ -42,7 +70,8 @@ a script or a drive can make, and the grey box is built at run time, with
 no second UV set to bake into. A lightmap needs the plaza saved as a scene
 with unwrapped meshes and a bake clicked in the editor. That belongs with
 the golden-scene preview (backlog 22), which builds one lit corner by hand
-anyway; measuring it there costs one capture.
+anyway; measuring it there costs one capture. Backlog 22 built the light
+without it; the bake is 22b, which needs Santtu's hands in the editor.
 
 ## What each option costs
 
