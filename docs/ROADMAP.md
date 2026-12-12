@@ -41,7 +41,8 @@ Answer "is the rope fun in 3D?" with grey boxes.
   it (`docs/specs/tilt-shift.md`).
 
 Done when: Santtu plays it and the rope is fun to fool around with for ten
-minutes with no goals. If not, fix this before anything else.
+minutes with no goals. If not, fix this before anything else. Passed
+2026-12-12 (backlog 20c, `docs/play/m2-toy.md`).
 
 ## M3. Vertical slice (about 4-8 weeks)
 

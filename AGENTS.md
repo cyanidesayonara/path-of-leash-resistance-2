@@ -4,10 +4,12 @@ You are the dog, your human walks on autopilot with their phone, and the
 leash is a real rope. This is the 3D sequel to Path of Leash Resistance
 (`../path-of-leash-resistance`), set in a living miniature Barcelona.
 
-**Status: M2, the toy.** M1 (sim core, replays, layouts, capsule pair,
-test API, the playtest kit) is done. M2 has 14-19 done (rope, tug, whirl,
-camera modes, the grey-box plaza, the leash untrap) and the look test
-(20) built. `docs/BACKLOG.md` says what is next. `CLAUDE.md` and `GEMINI.md` only point here, so every agent
+**Status: M2 done, M3 proposed.** M1 (sim core, replays, layouts, capsule
+pair, test API, the playtest kit) is done. M2's fun check passed on
+2026-12-12: the rope, tug, whirl, camera modes, grey-box plaza, pigeons,
+couch co-op and the look are in; the lightmap bake (22b) waits on Santtu at
+the editor. M3, the Gràcia slice, is proposed in the backlog for Santtu
+to reorder. `docs/BACKLOG.md` says what is next. `CLAUDE.md` and `GEMINI.md` only point here, so every agent
 reads the same rules. Read in this order:
 
 1. `docs/VISION.md`: the pillars and the open questions
