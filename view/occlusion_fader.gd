@@ -24,17 +24,22 @@ func bind(greybox: Node, layout: Layout) -> void:
 			_meshes.append(n as MeshInstance3D)
 
 
-func update(camera: Camera3D, targets: Array[Vector3], dt: float) -> void:
+## Eases each fadeable mesh towards faded while it stands between `camera`
+## (and `second`, the other half's camera in a split screen) and any target.
+func update(camera: Camera3D, targets: Array[Vector3], dt: float, second: Camera3D = null) -> void:
 	var k_in := clampf(dt / FADE_IN_TIME, 0.0, 1.0)
 	var k_out := clampf(dt / FADE_OUT_TIME, 0.0, 1.0)
-	var from := camera.global_position
+	var eyes: Array[Vector3] = [camera.global_position]
+	if second != null:
+		eyes.append(second.global_position)
 	for m in _meshes:
 		var box := m.global_transform * m.get_aabb()
 		var blocking := false
-		var near := box.grow(NEAR_CUT).has_point(from)
-		for t in targets:
-			if box.intersects_segment(from, t):
-				blocking = true
-				break
+		var near := false
+		for from in eyes:
+			near = near or box.grow(NEAR_CUT).has_point(from)
+			for t in targets:
+				if not blocking and box.intersects_segment(from, t):
+					blocking = true
 		var want := 1.0 if near else (FADED if blocking else 0.0)
 		m.transparency = lerpf(m.transparency, want, k_in if want > m.transparency else k_out)

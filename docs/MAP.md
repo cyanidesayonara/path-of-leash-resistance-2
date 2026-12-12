@@ -80,6 +80,8 @@ Reads the sim and draws it. Never writes to it.
   `reset(yaw := 0.0) -> void`; `current_yaw() -> float`; `to_world(screen_move: Vector2, camera_yaw: float, dt: float) -> Vector2`
 - **Overview** `view/camera/overview.gd`: The zoomed-out view (DECISIONS.md 23, docs/specs/camera.md, Overview): the camera pulls up and back from play until the whole layout sits in frame like a model on a table, the tilt-shift lens easing in as it goes, and drops back down to the dog the same way.
   `toggle(from_yaw: float) -> void`; `set_on(p_on: bool, from_yaw: float) -> void`; `step(dt: float) -> void`; `snap() -> void`; `eased() -> float`; `share() -> float`; `static pose(bounds: Rect2, ground_y: float, from_yaw: float, fov_deg: float) -> Array[Vector3]`
+- **PairSlice** `view/camera/pair_slice.gd`: One pair of a SimWorld seen as a world of its own, for a split-screen half's camera rig (docs/specs/camera.md, Co-op): the same dog, human, rope, tug and whirl objects and the same solids, nothing copied.
+  `fill(source: SimWorld, i: int) -> SimWorld`
 - **CapsuleView** `view/capsule_view.gd`: Stand-in bodies: a capsule per dog (lying along her facing) and per human (upright, a phone held out in front).
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `dog_position(index: int) -> Vector3`
 - **DebugOverlay** `view/debug_overlay.gd`: Lines drawn over the world for shots and debugging: every solid's footprint at its top, coloured by what it does to bodies, plus anchors, the human's route, and every rope point as a cross coloured by what it rests on (docs/specs/rope.md, Height).
@@ -91,7 +93,7 @@ Reads the sim and draws it. Never writes to it.
 - **Look** `view/look.gd`: The look under test (backlog 20, docs/specs/look.md): the sun and sky, the global illumination, the tilt-shift lens and the leash's outline, each switchable in play so Santtu picks by playing: L cycles the lens, G the illumination, O the outline.
   `static parse_gi(text: String) -> Gi`; `setup(opts: Dictionary[String, String], ropes: RopeView) -> void`; `set_lens(s: TiltShiftLens.Setting) -> void`; `set_gi(g: Gi) -> void`; `set_outline(on: bool) -> void`; `update(camera: Camera3D, sharp: Array[Vector3], share: float) -> void`; `handle_key(keycode: Key) -> bool`; `describe() -> String`
 - **OcclusionFader** `view/occlusion_fader.gd`: Fades out anything the registry marks camera_fade while it stands between the camera and what it looks at.
-  `bind(greybox: Node, layout: Layout) -> void`; `update(camera: Camera3D, targets: Array[Vector3], dt: float) -> void`
+  `bind(greybox: Node, layout: Layout) -> void`; `update(camera: Camera3D, targets: Array[Vector3], dt: float, second: Camera3D = null) -> void`
 - **PigeonView** `view/pigeon_view.gd`: The flock drawn (docs/specs/pigeons.md): grey-box birds a little over life size so they read from the play camera, a body, a head and a pair of wings each, one MultiMesh per part so the flock costs three draw calls; the flutter when it bursts and a coo now and then while it pecks.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float, dt: float) -> void`
 - **PropPushers** `view/prop_pushers.gd`: Kinematic stand-ins for the dog, the human and every leash point, on the pusher physics layer, so loose props (GreyboxBuilder) get knocked about by what the player sees.
@@ -100,6 +102,8 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `set_outline(grow: float, color: Color) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static ring_count(n: int) -> int`; `static tube_index(rings: int, sides: int) -> PackedInt32Array`; `static sample_catmull_rom(src: PackedVector3Array, out: PackedVector3Array) -> void`; `static write_tube(center: PackedVector3Array, radius: float, pos: PackedVector3Array, nor: PackedVector3Array) -> void`
 - **SoundSynth** `view/sound/sound_synth.gd`: Grey-box sounds made in code (docs/specs/pigeons.md, The first sounds): no audio file in git and nothing downloaded.
   `static flutter() -> AudioStreamWAV`; `static coo() -> AudioStreamWAV`; `static taut() -> AudioStreamWAV`
+- **SplitScreen** `view/split_screen.gd`: The co-op dynamic split (docs/specs/camera.md, Co-op): while the shared camera's rig says the pairs are too far apart, each pair gets its own street-camera rig over a `PairSlice`, and the screen is cut by a line perpendicular to the line between them, so each half sits on the side its pair is on.
+  `bind(root: Viewport) -> void`; `camera_for(p: int, main: FollowCamera) -> FollowCamera`; `update(world: SimWorld, main: FollowCamera, dt: float, holding: bool) -> void`; `snap(world: SimWorld, main: FollowCamera) -> void`
 - **TiltShiftEffect** `view/tilt_shift_effect.gd`: The tilt-shift lens drawn (docs/specs/tilt-shift.md): after transparent geometry the picture is halved, blurred across then down by each pixel's TiltShiftLens.weight, and laid back over the picture where that weight is above 0, through view/shaders/tilt_shift.glsl.
   `show_lens(lens: TiltShiftLens) -> void`; `gpu_ms() -> float`; `can_draw() -> bool`
 - **TiltShiftLens** `view/tilt_shift_lens.gd`: The tilt-shift lens's numbers (docs/specs/tilt-shift.md): where the band in focus lies and how much a pixel blurs.
@@ -125,9 +129,9 @@ Boot, the frame loop, input, saves, the test API.
 - **BuildInfo** `app/build_info.gd`: Which build this is.
   `static label() -> String`
 - **Drive** `app/drive.gd`: The test API: a JSON list of steps that drives a session in place of devices, so an agent or a tool can play the game, look at it and measure it without hands (`--drive=<file> --out=<dir>`).
-  `static layout_of(path: String, fallback: String) -> String`; `pace_physics(fps: float) -> void`; `static paced_fps(text: String) -> float`; `static open(path: String, out: String, p_proof := false) -> Drive`; `frame(s: Session) -> void`; `finish(s: Session) -> void`
+  `static players_of(path: String, fallback: int) -> int`; `static layout_of(path: String, fallback: String) -> String`; `pace_physics(fps: float) -> void`; `static paced_fps(text: String) -> float`; `static open(path: String, out: String, p_proof := false) -> Drive`; `frame(s: Session) -> void`; `finish(s: Session) -> void`
 - **InputSetup** `app/input_setup.gd`: Builds the InputMap from code: named actions per player (p1_, p2_).
-  `static action_name(player: int, action: String) -> String`; `static install() -> void`
+  `static action_name(player: int, action: String) -> String`; `static pads_for(players: int, pads: Array[int]) -> Array[int]`; `static install(players := 1, pads: Array[int] = []) -> void`
 - `app/main.gd`: Boot: maps input, then hands over to the session, or to a playtest of a feel card (`--playtest=<card.json> --playtest-out=<dir>`, tools/play.py).
 - **PlaytestRunner** `app/playtest_runner.gd`: Plays a feel card in one window (docs/specs/playtest.md): the hub, a fresh Session per try with the item's options, the verdict line, and verdicts.json after every verdict.
   `start_item(index: int) -> void`; `start_free_play() -> void`; `end_try() -> void`; `flag_moment(quick: bool) -> void`; `keep_flag(note: String) -> void`; `submit(text: String) -> void`; `submit_pad(result: String) -> void`; `finish() -> void`
@@ -169,7 +173,7 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_tug_and_yank.gd`: Tug of war, plant grip, and the eased yank in the street (docs/specs/tug.md).
 - `tests/scenario/test_whirl_and_fling.gd`: Whirl and fling in the street (docs/specs/whirl.md): wrapping a lamppost and pulling taut whirls the human around it, flings them off, frees the coil, and replays deterministically.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
-- `tests/unit/test_input_setup.gd`: Player 1 moves with WASD and with the arrow keys; player 2 has no keys.
+- `tests/unit/test_input_setup.gd`: Alone, player 1 moves with WASD and the arrows.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
 - `tests/unit/test_leash_hand.gd`: The leash hand (docs/specs/leash.md, promise 1): it follows the leash round the body and stays on the human's side of whatever stands at its height.
 - `tests/unit/test_look.gd`: Look (backlog 20): options and keys switch the lens, the light and the outline, and each switch reaches what it drives.
@@ -188,6 +192,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_soak.gd`: The soak's checks (docs/specs/soak.md): each invariant catches a planted fault, a clean world passes, the tolerances let through what the spec says they let through, and the monkey is deterministic.
 - `tests/unit/test_solid_grid.gd`: SolidGrid gives Collide the same answers as every solid, bit for bit: bodies collide through it, so a solid it left out would move a replay.
 - `tests/unit/test_sound_synth.gd`: The grey-box sounds (docs/specs/pigeons.md, The first sounds): each is mono 16-bit, as long as it says, never silent and never clipped.
+- `tests/unit/test_split_screen.gd`: The co-op split screen (SplitScreen, PairSlice; docs/specs/camera.md, Co-op): it cuts when the pairs are far apart, the cut faces from one pair to the other, neither player's controls turn, and it joins again.
 - `tests/unit/test_tilt_shift.gd`: TiltShiftLens (docs/specs/tilt-shift.md, backlog 20): the band framed round what must stay sharp, the strength by setting and view, and the rule that gameplay is never blurred, from real camera spots.
 - `tests/unit/test_tug.gd`: TugSim alone (docs/specs/tug.md): shield and pulley curves, round_pole_dir, the leash conversation state machine (CALM -> WAIT -> WARN -> YANK -> GRACE), slack cancel during WARN, and write_state coverage.
 - `tests/unit/test_whirl.gd`: WhirlSim alone (docs/specs/whirl.md): arming, orbiting, fling speed and free_slip, timeout safety, cooldown, and write_state coverage.

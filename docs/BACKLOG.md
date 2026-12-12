@@ -307,7 +307,9 @@ T9. **Fast and full tiers.** Done (tools/test-tiers). `bash
     them only from the editor. Santtu's playtest found the keys steering by
     play's turning yaw while zoomed out; they now steer by the camera on
     screen (`FollowCamera.steer`, `check.py control-yaw`).
-20c. **M2 exit: is it still fun.** Not run. Script: `docs/play/m2-toy.md`.
+20c. **M2 exit: is it still fun.** Done (2026-12-12): passed, fun enough
+    to keep building on, nothing glitchy noticed; the result is in
+    `docs/play/m2-toy.md`. The script:
     One command onto Plaça del Sol, feel-card prompts for that sitting, and
     a result to fill in, Fun 1-5 and why included. Done when that result is
     written: whether he still wants to keep going, what was fun, where it
@@ -321,7 +323,18 @@ T9. **Fast and full tiers.** Done (tools/test-tiers). `bash
     in code: the flutter, a coo, and a thump when the leash snaps taut.
     Recorded CC0 sounds replace them in M3. Whether chasing the flock adds
     to the ten minutes is for 20c to say.
-21. Two-pair couch co-op on two pads, shared street camera and dynamic split.
+21. **Two-pair couch co-op.** Built (m2/couch-coop), spec
+    `docs/specs/camera.md`, Co-op. `--players=2`: two at one keyboard
+    (WASD, left Shift, Space; the arrows, right Shift, right Ctrl), or pads
+    in order of connection, with a single pad going to player 2 so the
+    other keeps the keys (`InputSetup.pads_for`; re-mapped when a pad comes
+    or goes). The shared street camera frames both pairs; past 23.5 m apart
+    the screen cuts (`SplitScreen`): each pair gets its own street rig over
+    a `PairSlice`, pair 2's half drawn through a SubViewport, the cut
+    perpendicular to the line between them, both halves on the shared yaw
+    so nobody's controls turn. Drive `coop`. Split, the integrated GPU at
+    800p runs about 18 ms a frame against 11 joined. Done when Santtu has
+    played it with someone.
 22. The golden-scene preview: one corner of Plaça del Sol lit and post-processed
     to the art direction with grey-box geometry, captured for comparison.
     It includes the lightmap the look test could not bake (`look.md`,

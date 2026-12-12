@@ -1,0 +1,25 @@
+{
+  "notes": "Two-pair couch co-op (backlog 21, docs/specs/camera.md, Co-op): both pairs under the shared street camera, the screen cut in two when they are far apart across it and up it, and joined again when they come back.",
+  "layout": "res://data/layouts/placa_del_sol.json",
+  "players": 2,
+  "steps": [
+    {"do": "hold", "move": [0, 0], "ticks": 60},
+    {"do": "shot", "name": "01_together", "note": "both pairs at the spawn, one shared street camera framing both dogs"},
+    {"do": "teleport", "player": 0, "at": [12, 0.15, 21], "human": [10, 0.15, 21], "human_stop": true},
+    {"do": "teleport", "player": 1, "at": [42, 0.15, 21], "human": [44, 0.15, 21], "human_stop": true},
+    {"do": "hold", "move": [0, 0], "ticks": 60},
+    {"do": "shot", "name": "02_split_across", "note": "30 m apart across the screen: cut down the middle, pair 1 (left) and pair 2 (right) each centered in their half"},
+    {"do": "state", "name": "split_across"},
+    {"do": "budget", "name": "coop_split", "frames": 120},
+    {"do": "teleport", "player": 0, "at": [22, 0.15, 29], "human": [20, 0.15, 29], "human_stop": true},
+    {"do": "teleport", "player": 1, "at": [27, 0.15, 4], "human": [29, 0.15, 4], "human_stop": true},
+    {"do": "hold", "move": [0, 0], "ticks": 60},
+    {"do": "shot", "name": "03_split_up", "note": "25 m apart up the screen: the cut turns to lie across, pair 1 at the bottom"},
+    {"do": "teleport", "player": 1, "at": [26, 0.15, 24], "human": [28, 0.15, 24], "human_stop": true},
+    {"do": "hold", "move": [0, 0], "ticks": 360},
+    {"do": "shot", "name": "04_joined", "note": "back within 20 m: one screen again, the shared camera framing both"},
+    {"do": "state", "name": "joined"},
+    {"do": "budget", "name": "coop_joined", "frames": 120},
+    {"do": "quit"}
+  ]
+}

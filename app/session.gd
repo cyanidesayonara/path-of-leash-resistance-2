@@ -36,6 +36,8 @@ var leash_sound: LeashSound
 var pushers: PropPushers
 var greybox: Node3D
 var camera: FollowCamera
+## The co-op split screen; null with one pair.
+var split: SplitScreen
 var fader: OcclusionFader
 var look: Look
 var clock := SimClock.new()
@@ -92,6 +94,8 @@ func _ready() -> void:
 		print("replay: %d ticks, %d players" % [playback.tick_count(), playback.players])
 	else:
 		var players_arg: String = opts.get("players", "1")
+		if opts.has("drive") and not opts.has("players"):
+			players_arg = str(Drive.players_of(opts["drive"], 1))
 		var seed_arg: String = opts.get("seed", "1")
 		var players := clampi(players_arg.to_int(), 1, InputSetup.PLAYERS)
 		world = SimWorld.new(seed_arg.to_int(), players, layout)
@@ -134,8 +138,15 @@ func _ready() -> void:
 		camera.set_mode(CameraRig.parse_mode(opts["camera"]))
 	elif world.dogs.size() > 1:
 		camera.set_mode(CameraRig.Mode.STREET)
+	if world.dogs.size() > 1:
+		split = SplitScreen.new()
+		add_child(split)
+		split.bind(get_viewport())
 	for _i in world.dogs.size():
 		_control_frames.append(ControlFrame.new())
+	_map_input()
+	if not Input.joy_connection_changed.is_connected(_on_joy_changed):
+		Input.joy_connection_changed.connect(_on_joy_changed)
 	_draw(1.0)
 	camera.snap_world(world)
 	overlay = DebugOverlay.new()
@@ -210,7 +221,9 @@ func _process(delta: float) -> void:
 	leash_sound.update(view_dt)
 	if follow_camera:
 		camera.follow_world(world, view_dt)
-	fader.update(camera, _sample_points(), view_dt)
+	if split != null:
+		split.update(world, camera, view_dt, follow_camera)
+	fader.update(camera, _sample_points(), view_dt, _second_camera())
 	look.update(camera, _sharp_points(), _lens_share())
 	_frames += 1
 	if _shot_path != "" and _frames == SHOT_FRAMES:
@@ -264,7 +277,8 @@ func _read_devices() -> Array[InputFrame]:
 		)
 		var move := raw
 		if camera != null and p < _control_frames.size():
-			move = camera.steer(_control_frames[p], raw, SimClock.DT)
+			var cam := split.camera_for(p, camera) if split != null else camera
+			move = cam.steer(_control_frames[p], raw, SimClock.DT)
 		var bits := 0
 		if Input.is_action_pressed(InputSetup.action_name(p, "sprint")):
 			bits |= InputFrame.Act.SPRINT
@@ -272,6 +286,21 @@ func _read_devices() -> Array[InputFrame]:
 			bits |= InputFrame.Act.PLANT
 		out.append(InputFrame.make(move, bits))
 	return out
+
+
+## Maps the keys and pads for this session's players (InputSetup).
+func _map_input() -> void:
+	InputSetup.install(world.dogs.size(), Input.get_connected_joypads())
+
+
+func _on_joy_changed(_device: int, _connected: bool) -> void:
+	if world != null:
+		_map_input()
+
+
+## Pair 1's camera while the screen is split, else null.
+func _second_camera() -> Camera3D:
+	return split.second if split != null and split.active else null
 
 
 func _check_playback() -> void:
@@ -327,7 +356,10 @@ func _sharp_points() -> Array[Vector3]:
 func settle_view() -> void:
 	if follow_camera:
 		camera.snap_world(world)
-	fader.update(camera, _sample_points(), SETTLE_DT)
+	if split != null:
+		split.update(world, camera, 0.0, follow_camera)
+		split.snap(world, camera)
+	fader.update(camera, _sample_points(), SETTLE_DT, _second_camera())
 	look.update(camera, _sharp_points(), _lens_share())
 
 

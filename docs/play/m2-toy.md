@@ -38,20 +38,22 @@ Fun 1-5, and why:
 
 ## Result
 
-Date:
+Date: 2026-12-12
 
-Fun 1-5, and why:
+Fun 1-5, and why: not scored. Santtu's words, in short: the leash already
+works well enough to be fun, though it will need more polish, both in how
+it moves and how it looks.
 
-Still want to keep going:
+Still want to keep going: yes, fun enough to keep building on.
 
-What was fun:
+What was fun: the leash itself.
 
-Where it dragged:
+Where it dragged: nothing named.
 
-What read badly:
+What read badly: nothing wrong or glitchy noticed.
 
-A friend nearby, and did they laugh:
+A friend nearby, and did they laugh: not recorded.
 
-Replay:
+Replay: not kept.
 
-Screen capture:
+Screen capture: not kept.
