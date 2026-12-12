@@ -30,6 +30,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `static spots_of(layout: Layout) -> Array[Vector3]`; `step(dogs: Array[DogSim], humans: Array[HumanSim], dt: float) -> void`; `airborne(i: int) -> bool`; `write_state(out: StreamPeerBuffer) -> void`
 - **Replay** `sim/replay.gd`: A recorded session: the seed, the layout, and every player's InputFrame for every tick.
   `tick_count() -> int`; `record(inputs: Array[InputFrame]) -> void`; `maybe_checkpoint(world: SimWorld) -> void`; `inputs_at(tick: int) -> Array[InputFrame]`; `cut(ticks: int) -> Replay`; `verify(world: SimWorld) -> int`; `to_bytes() -> PackedByteArray`; `static from_bytes(data: PackedByteArray) -> Replay`
+- **RopeCross** `sim/rope_cross.gd`: Leash on leash (backlog 23, docs/specs/rope.md, Leash on leash): every pair of ropes keeps their segments MIN_SEP apart, so two pairs' leashes catch, wind round each other and unwind, and never pass through each other.
+  `step(ropes: Array[RopeSim]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **RopeEnds** `sim/rope_ends.gd`: Where the rope leaves each end, and the stretch cap's moves along those directions (docs/specs/rope.md, The stretch cap).
   `static of(rope: RopeSim) -> Array[Vector3]`; `static cap(rope: RopeSim, dog_mass: float, human_mass: float) -> Array[Vector3]`; `static over_cap(rope: RopeSim) -> float`; `static cap_share(dog_mass: float, human_mass: float) -> float`; `static cap_end(rope: RopeSim, end: int, by: float) -> Vector3`; `static cap_move(t: Vector3, by: float) -> Vector3`; `static hand_leave(rope: RopeSim) -> int`; `static reach(rope: RopeSim, end: int) -> float`
 - **RopeLift** `sim/rope_lift.gd`: A leash pulled the same way from both ends round a low snag box (a cafe chair, its table, a bench) has nothing to slide off by: in the PR 24 playtest a chair held it through the gap to its table, and neither the dog nor her human could go on (backlog 19b).
@@ -169,6 +171,7 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_capsule_pair.gd`: The capsule pair on the test street: the dog goes where the actions say and stops at what the registry calls solid; the human walks the route.
 - `tests/scenario/test_goldens.gd`: Every golden replay in tests/goldens/ (README.md there) still plays out the way it was last blessed: the same hashes and leash numbers on every platform, its expectations met and the soak's invariants held.
 - `tests/scenario/test_leash_matrix.gd`: The leash's promises (docs/specs/leash.md), held across every scripted scenario in LeashScenario: the leash never ties up the human holding it, never drags the dog back except in a yank, and the whirl stays a move the dog makes, not one made to her.
+- `tests/scenario/test_leash_on_leash.gd`: Leash on leash (backlog 23, docs/specs/rope.md, Leash on leash), in the plaza: two pairs get a cross and one pair none, and two dogs circling each other or sprinting round each other meet leashes without either ever passing through the other.
 - `tests/scenario/test_playtest_runner.gd`: A feel card played in the game (docs/specs/playtest.md) with stand-in sessions: Enter alone plays a whole card, retry starts a new session, a (no game) item starts none, and a bare fail asks once for a note.
 - `tests/scenario/test_plaza_soak.gd`: The short soak on the grey-box Placa del Sol: seeded random play among the terrace, the bollards and the stair rails with every invariant checked every tick (docs/specs/soak.md).
 - `tests/scenario/test_replays.gd`: Every replay case in tests/replays/ (README.md there): a playtest's failed moment played into today's sim, the soak's invariants held every tick and the case's expectations met.
@@ -190,6 +193,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_replay.gd`: A recorded session replays to the identical world, survives bytes, and a tampered replay is caught at the right checkpoint.
 - `tests/unit/test_rope.gd`: RopeSim alone (docs/specs/rope.md, Tests): straight, wrap, unwrap, no tunnelling, grip, slack, a hard pull.
 - `tests/unit/test_rope_bars.gd`: Horizontal bars, body clearance, and audit regression guards (docs/specs/rope.md, Bars and bodies).
+- `tests/unit/test_rope_cross.gd`: Leash on leash, two ropes alone (RopeCross, docs/specs/rope.md, Leash on leash): a slack leash over a taut one drapes on it, pulled down it drags the other down instead of passing through, lifted it lets go, and the cross is in the state hash.
 - `tests/unit/test_rope_height.gd`: RopeSim with height (docs/specs/rope.md, Height): sag, the ground, a kerb, over and round a bollard, across a bench, and the heights in the state.
 - `tests/unit/test_rope_lift.gd`: RopeLift (backlog 19b): a determined pull held while the leash is caught round a low snag box lifts it over low snag boxes, and nothing else does.
 - `tests/unit/test_sim_core.gd`: The sim's clock, RNG streams, input quantization and determinism.

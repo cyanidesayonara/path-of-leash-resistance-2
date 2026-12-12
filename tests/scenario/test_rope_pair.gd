@@ -10,11 +10,13 @@ const SIDEWALK_Y := 0.15
 const LAP_RADIUS := 1.0  # m round the lamppost
 ## Two ropes' cost a step on the high target (docs/specs/rope.md, item 6):
 ## the target, not what is asserted. The reference's scaling and ASSERT_MS
-## are read against it.
-const BUDGET_MS := 0.55
+## are read against it. 0.55 ms for the ropes alone (T8b), and 0.05 ms for
+## leash on leash (RopeCross, backlog 23): in this walk the two leashes are
+## within reach of each other about half the time.
+const BUDGET_MS := 0.60
 ## What the test asserts: the target plus room for the reference loop's
 ## tracking error (about 10% on a hybrid laptop CPU). A 20% slowdown from
-## the measured 0.51-0.53 ms still fails it.
+## the measured 0.56-0.60 ms (December 2026) still fails it.
 const ASSERT_MS := BUDGET_MS + 0.05
 ## _reference_ms() a round on the high target when BUDGET_MS was set. A
 ## machine that runs the reference slower gets a budget that much larger,
