@@ -105,7 +105,15 @@ when built; no real brands, clubs or transit logos.
   level a model on its own plinth in the dark, joined to the next for a
   real display-case look. Only the one you are in, and the one you travel
   to, are lit; the others have their lights off or stand as shadowy grey
-  boxes. The overview (DECISIONS.md 23) zooms out to it.
+  boxes. The overview (DECISIONS.md 23) zooms out to it. Santtu's level
+  shape for it (2026-12-11), proposed in `docs/WORLD_MAP.md`: a square
+  about 2-3 blocks across, its front open onto a busy street or plaza with
+  nice buildings or attractions behind, and side and back streets free to
+  hide.
+- **Surveillance cameras** (Santtu, 2026-12-11): play seen from cameras
+  placed round the level that swivel and zoom to show everything you need
+  to see. Option A of VISION.md question 8, weighed there against the
+  camera spec. See also CCTV cutaways.
 - **The maypole:** two pairs' leashes tangled round a lamppost.
 - **Texting humans** walking toward each other without looking up.
 - **Distract and wrap:** one dog holds a threat, the other wraps it.
