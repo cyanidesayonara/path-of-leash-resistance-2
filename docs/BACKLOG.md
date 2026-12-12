@@ -357,3 +357,97 @@ T9. **Fast and full tiers.** Done (tools/test-tiers). `bash
     zoomed onto them, cutting with hysteresis and never mid-wrap; C cycles
     to it, `--camera=surveillance` starts in it. Drive `surveillance`.
     Done when Santtu has compared it with follow by playing.
+
+## M3. Vertical slice (proposed 2026-12-12, for Santtu to reorder)
+
+The roadmap's M3: Gràcia at full quality, with art, animation, people,
+sound, two or three missions, one set piece, a free walk and co-op for two
+pairs. Done when Santtu would show it to strangers, budgets hold on both
+GPUs (DECISIONS.md 14) and every mechanic has a spec, scenario tests and a
+feel card. Proposed order: the systems a mission is made of first, on the
+grey-box plaza where they can be played at once, then the barri and the
+content built from them, with art and sound alongside once the
+characters' route to 3D is chosen. "Needs Santtu" marks the items an
+agent cannot finish alone.
+
+### Systems, on the plaza
+
+23. **Leash on leash.** Two pairs' leashes tangle: rope-on-rope contact
+    in `RopeSim` (segment against segment, with the same stick-slip as a
+    pole), so a lamppost maypole and a co-op wrap are possible. The
+    catalogue's best-evidenced fun in PoLR 1 (rope-on-rope tangles with
+    other pairs). Done when a scenario winds pair 1's leash round pair 2's
+    and both unwind honestly, and the two-rope budget still holds.
+24. **Missions as data.** A mission is a JSON record: a start, the route
+    your human wants, 5-8 goals (decision 19), a finish, the soft failure
+    (the phone breaks: an instant retry, no game over) and stars as a
+    score, not a gate. A minimal HUD (the goals and the phone's state).
+    Spec `docs/specs/missions.md` first. Done when a test mission on the
+    plaza plays from start to stars in a scenario test and a drive.
+25. **Dog business.** Sniff, mark and dig on their own buttons, with an
+    on-screen prompt where one fits (decision 19), as goal types for 24.
+    Keyboard keys chosen so the feel card stays keyboard-playable.
+26. **The human, telegraphed.** PoLR 1's autopilot events, each
+    telegraphed 0.8 s ahead (a stop to text, a turn, a selfie, walking
+    into a lamppost unless steered; IDEAS.md), and the phone that breaks
+    in a hard fall. Pillar 3: dumb, heavy, predictable, never unfair.
+27. **Hazards.** Scooters, bikes and a delivery van on Carrer de Maspons
+    and the street mouths, as sim bodies on routes, fed to the camera's
+    hazard pull (`camera.md`, a scooter from behind on screen 1.5 s
+    before contact). A near miss is a goal type; a hit is a soft failure.
+28. **People.** Pedestrians and other dog walkers crossing the plaza on
+    routes, as bodies the leash catches and slides round; their leashes
+    tangle with yours once 23 is in. Budget: twenty walkers on the
+    integrated GPU.
+
+### The barri
+
+29. **The Gràcia block-out.** The five-plaza loop (decision 9: Vila,
+    Sol, Diamant, Virreina, Revolució and the streets between, about
+    250 x 400 m, streets at real width) as layout data in grey box, from
+    OpenStreetMap through the TownMapV2 schema (`docs/reference/`),
+    with the diorama level shape (WORLD_MAP.md). Done when the human walks
+    the loop, the audit and the soak pass on it, and the overview frames
+    it. Real places, parody businesses.
+30. **The barri's budgets.** Occlusion, visibility ranges and LODs so the
+    whole loop holds 30 fps on the integrated GPU at 800p, measured by a
+    drive at fixed spots in each plaza on both GPUs.
+31. **Surveillance mounts for the barri,** only if Santtu's comparison
+    (22c) keeps the mode: mounts in each plaza and street, and a
+    coverage check that some mount sees every walkable point.
+
+### Content
+
+32. **The first walk.** PoLR 1's tutorial reworked to 6-8 lessons taught
+    by doing (decision 19), through two plazas of the loop.
+33. **El Barri.** PoLR 1's walk 1 (petanca in a plaza), as a mission
+    built from 24-28.
+34. **A third mission,** chosen by Santtu from the catalogue's Gràcia
+    rows or a new one, and the free walk: the whole loop with no goal.
+35. **The set piece: the Festa de Gràcia.** The gegant first (Keep in
+    the catalogue: dodge it, snatch a rosette, wrap its legs), with the
+    decorated streets as an overhead layer the leash snags; the correfoc
+    chase and the castellers after, if the slice has room.
+
+### Art, animation and sound
+
+36. **The characters.** Needs Santtu: the design sheets (3b) and the
+    route to 3D. Then the dog and the human rigged and animated, with
+    physical animation blended over clips for the stagger, the yank and
+    the fling (VISION.md), replacing the capsules.
+37. **The barri dressed.** In-house facades and street furniture from
+    code and Blender scripts to the art direction (ART_DIRECTION.md), the
+    reference board (3a) first. Needs Santtu: the board.
+38. **The golden scene.** One corner finished to ship quality: the
+    lightmap bake (22b, needs Santtu at the editor), ambient life (five
+    things moving in every frame), the light picked for it, post and
+    sound. The bar nothing ships below.
+39. **Sound.** Recorded CC0 effects with spatial sound in place of the
+    grey-box synth (20d), and adaptive music by area and tension.
+
+### The slice
+
+40. **Show it to strangers.** A build of the loop with the three missions
+    and the set piece, the golden scene captured as trailer footage, and
+    Santtu's milestone check (PROCESS.md, Milestone checks), outside
+    players a bonus (decision 17). Then M4 decides.
