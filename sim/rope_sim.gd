@@ -82,6 +82,9 @@ var contacts := 0  # distinct obstacles touched
 var static_winding := 0.0  # turns round touched obstacles
 var nearest_pole := -1  # the contact nearest the hand, if a pole
 var nearest_pole_coil := 0.0  # rad wound round it
+## Segment pairs near another pair's leash last step (RopeCross, which keeps
+## it in the state hash): the leash is not free while another is near it.
+var crossing := 0
 ## The hand's own body Vector4(x, top_y, z, radius) this step, w < 0 without
 ## one: the hand end's direction looks past it (RopeEnds).
 var hand_body := Vector4(0.0, 0.0, 0.0, -1.0)
@@ -158,7 +161,8 @@ func step(
 	)
 	_lift_top = RopeLift.ride_top(self, d, h)
 	var chord := d.distance_to(h)
-	var free := not whirl and contacts == 0 and free_slip <= 0.0 and not _near_line(d, h)
+	var free := not whirl and contacts == 0 and crossing == 0 and free_slip <= 0.0
+	free = free and not _near_line(d, h)
 	var seg := (minf(rest, chord * FREE_SLACK) if free else rest) / (N - 1)
 	if free_slip > 0.0:
 		free_slip -= SimClock.DT

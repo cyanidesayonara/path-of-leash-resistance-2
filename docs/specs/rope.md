@@ -24,19 +24,20 @@ research in `docs/research/`.
    its length; past that it moves both ends back, the dog more than the
    human (masses 1 and 4).
 6. **Deterministic and cheap.** Part of the sim: fixed step, in the state
-   hash, replayable. Two ropes cost at most 0.55 ms a step on the high
-   target, two dogs circling apart on the open test street (0.53 ms in
-   December 2026, backlog T8b): a guard against slowing down, not a
-   measure of a rope wound round a handrail. The target stays 0.55 ms;
-   the test asserts 0.60 ms, because the fixed reference loop that scales
+   hash, replayable. Two ropes cost at most 0.60 ms a step on the high
+   target, two dogs circling apart on the open test street: 0.55 ms for
+   the ropes (0.53 ms in December 2026, backlog T8b) and 0.05 ms for
+   leash on leash (backlog 23), the leashes being in reach of each other
+   about half the walk. A guard against slowing down, not a measure of a
+   rope wound round a handrail. The test asserts 0.65 ms, because the fixed reference loop that scales
    the budget up on a slower machine (a CI runner), never down, tracks the
    rope only to about 10%. On a hybrid laptop CPU the rope costs about
    17.5 times the loop in its fast state and 19-21 times in its slow one,
    against 18.3 at 0.55 ms. The walk is timed in ten chunks, each with the
    loop and the bare world beside it, and the fastest of each chunk over
    four runs repeats to about 2.5% (0.51-0.53 ms, December 2026). Up to
-   three such estimates; a planted 20% slowdown (0.61-0.63 ms) fails
-   every one. This is about as far as GDScript goes: each last change
+   three such estimates; a planted 20% slowdown (0.61-0.63 ms, before
+   leash on leash) fails every one. This is about as far as GDScript goes: each last change
    gained 1-3%. A C++ port is the route to 0.5 ms or to more ropes.
 
 ## The model (ported from the walk, constants unchanged)
@@ -250,6 +251,53 @@ sideways, snag boxes stop gripping, and the stretch cap moves the human
 first, so the release does not pull back the dog it frees. A pole keeps
 its grip and holds a wrap, which the whirl needs. A snag box taller than
 the hand still holds a leash caught round it.
+
+## Leash on leash (backlog 23)
+
+Two pairs' leashes touch: one catches on the other, drags it, drapes over
+it, and never passes through it. `RopeCross` runs once a step after every
+rope has stepped (`SimWorld.step`), for every pair of ropes; with one pair
+there is none.
+
+- **Contact.** Each segment of one leash is held `MIN_SEP` (5 cm) from
+  each segment of the other, centerline to centerline: two 18 mm tubes and
+  a gap. The closest points of the two segments part along the line
+  between them, each of the four points moving by its share (position
+  based, as the rope's own constraints); a rope's end points are the dog
+  and the hand, and never move here. Up to three passes, another only
+  while the last one moved something.
+- **Sides.** A leash is thinner than a sprinting point moves in a step,
+  so contact alone would let one pass through the other. Each segment pair
+  within `MEMORY_RADIUS` (15 cm) remembers which side of the other it lies
+  on (the sign along the cross product of the two segments), as a coil
+  remembers its side of a pole; a step that carries it to the other side
+  is pushed back. Only a crossing inside both segments has a side: near an
+  end, or with the two near parallel, it has none and is forgotten. The
+  sides are state, in the hash.
+- **Caught.** Within `CATCH` (10 cm) of the other leash, a leash counts as
+  caught (`RopeSim.crossing`): it drops free chord mode and hangs on its
+  full reel, as it does near a pole, so a slack leash drapes over the
+  other instead of hanging stiffly above it.
+- **What it is not yet.** No friction: a crossing slides freely along both
+  leashes. No side at the ends: the collar end is a point, and dog bodies
+  are slip-only for the rope (15b), so a twist made by two dogs circling
+  each other slides off over a dog's back instead of tightening. Winding
+  one pair's leash round the other's, and the stick-slip that would hold
+  it, are backlog 23b.
+- **Cost.** A quick test on the ends rejects two leashes that cannot reach
+  each other (every point of a leash lies within half its length of the
+  middle of its ends); then boxes round runs of four segments, then the
+  segments' own boxes, find the few segment pairs close enough to test.
+  About 0.05 ms a step in the budget walk, where the leashes are in reach
+  half the time; two leashes lying side by side along their whole length
+  are the worst case, about 0.2 ms.
+- **Tests.** `tests/unit/test_rope_cross.gd`: a slack leash drapes over a
+  taut one (and, without the cross, sags through it); pulled down, it
+  drags the other down with it; lifted, it lets go; the sides are in the
+  hash. `tests/scenario/test_leash_on_leash.gd`: on the plaza, two dogs
+  circling each other and twenty seconds of two dogs sprinting round each
+  other meet leashes and never pass one through the other
+  (`RopeCross.slips`, a segment pair found on the wrong side, stays 0).
 
 ## Drawing it
 

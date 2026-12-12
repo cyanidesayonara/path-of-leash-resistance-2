@@ -372,12 +372,21 @@ agent cannot finish alone.
 
 ### Systems, on the plaza
 
-23. **Leash on leash.** Two pairs' leashes tangle: rope-on-rope contact
-    in `RopeSim` (segment against segment, with the same stick-slip as a
-    pole), so a lamppost maypole and a co-op wrap are possible. The
-    catalogue's best-evidenced fun in PoLR 1 (rope-on-rope tangles with
-    other pairs). Done when a scenario winds pair 1's leash round pair 2's
-    and both unwind honestly, and the two-rope budget still holds.
+23. **Leash on leash.** Done in part (docs/specs/rope.md, Leash on
+    leash): two pairs' leashes touch, segment against segment in
+    `RopeCross`; one catches on the other, drags it, drapes over it and
+    never passes through it, each crossing remembering its side. The
+    two-rope budget moved from 0.55 to 0.60 ms for it, the leashes being
+    in reach of each other half the budget walk. Frictionless, and a twist
+    slides off over a dog's back: the winding is 23b.
+23b. **Leashes that wind.** The rest of 23: stick-slip at a crossing, as
+    at a pole, and a side at the collar end (the dog's body holds a twist
+    instead of letting it slip over its back), so two dogs circling each
+    other braid their leashes, and a dog can wind its leash round the
+    other pair's and unwind it. The catalogue's best-evidenced fun in
+    PoLR 1 (rope-on-rope tangles with other pairs). Done when a scenario
+    winds pair 1's leash round pair 2's and both unwind honestly, and the
+    two-rope budget still holds.
 24. **Missions as data.** A mission is a JSON record: a start, the route
     your human wants, 5-8 goals (decision 19), a finish, the soft failure
     (the phone breaks: an instant retry, no game over) and stars as a

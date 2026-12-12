@@ -1,0 +1,19 @@
+{
+  "notes": "Leash on leash (backlog 23, docs/specs/rope.md, Leash on leash): pair 2 stands with its leash lying across the plaza; pair 1's dog runs across it and its leash catches on the other and drags it, then comes back over it.",
+  "layout": "res://data/layouts/placa_del_sol.json",
+  "players": 2,
+  "steps": [
+    {"do": "teleport", "player": 1, "at": [40, 0.15, 24.5], "human": [40, 0.15, 20], "human_stop": true},
+    {"do": "teleport", "player": 0, "at": [38.5, 0.15, 23], "human": [37.5, 0.15, 23], "human_stop": true},
+    {"do": "camera", "at": [38, 0.15, 23], "offset": [0, 4.5, 6]},
+    {"do": "hold", "move": [0, 0], "ticks": 90},
+    {"do": "shot", "name": "01_apart", "note": "pair 2's leash lies across the way, from its human (north) to its dog (south); pair 1 west of it"},
+    {"do": "hold", "player": 0, "move": [1, 0], "ticks": 150},
+    {"do": "shot", "name": "02_caught", "note": "pair 1's dog has run east past pair 2's leash: its taut leash caught the other and lifts a kink into it where they cross"},
+    {"do": "state", "name": "caught"},
+    {"do": "hold", "player": 0, "move": [-1, 0], "ticks": 170},
+    {"do": "shot", "name": "03_back", "note": "back west: the leash came off the other, which stays bent where it was dragged"},
+    {"do": "budget", "name": "leash_on_leash", "frames": 120},
+    {"do": "quit"}
+  ]
+}

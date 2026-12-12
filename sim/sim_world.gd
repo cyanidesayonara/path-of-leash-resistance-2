@@ -26,6 +26,8 @@ var humans: Array[HumanSim] = []
 var ropes: Array[RopeSim] = []
 var tugs: Array[TugSim] = []
 var whirls: Array[WhirlSim] = []
+## Leash on leash (RopeCross): null with fewer than two ropes.
+var cross: RopeCross
 var rng_crowd: SimRng
 ## The layout's pigeons (docs/specs/pigeons.md); null when it has no flock spots.
 var flock: PigeonSim
@@ -68,6 +70,8 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 		ropes.append(rope)
 		tugs.append(TugSim.new())
 		whirls.append(WhirlSim.new())
+	if ropes.size() > 1:
+		cross = RopeCross.new(ropes.size())
 
 
 ## One fixed step. `inputs[i]` is player i's intent for this tick.
@@ -82,6 +86,8 @@ func step(inputs: Array[InputFrame]) -> void:
 	_fill_bodies()
 	for i in ropes.size():
 		_step_rope(i, inputs[i])
+	if cross != null:
+		cross.step(ropes)
 	tick += 1
 
 
@@ -223,6 +229,8 @@ func state_hash() -> String:
 		w.write_state(buf)
 	if flock != null:
 		flock.write_state(buf)
+	if cross != null:
+		cross.write_state(buf)
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(buf.data_array)
