@@ -152,3 +152,14 @@ change one, add a new entry that supersedes it; never edit an old one.
    special or commissioned art, so none of the character designs from
    decision 13. Its play sessions come out of the same play time as
    PoLR 2's (PROCESS.md, The numbers).
+25. **Day light for play; golden hour stays on K.** Santtu, 2026-12-12,
+   after the golden-scene preview's playtest (backlog 22, PR 37): of the
+   two lights on the grey-box plaza he prefers the plain day light, so it
+   stays the default; the golden-hour light stays switchable (K,
+   `--light=golden`) for a later look, a time of day or a cutscene.
+26. **The gameplay camera is B, with A built to compare.** Santtu,
+   2026-12-12, answering VISION.md question 8: play uses the GTA-style
+   follow camera (`docs/specs/camera.md`), and the surveillance cameras
+   (option A) are built as one more camera mode on C and
+   `--camera=surveillance`, so the two are compared by playing. A becomes
+   more than a mode only if playing says so.
