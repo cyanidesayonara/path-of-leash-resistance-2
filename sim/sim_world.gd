@@ -28,6 +28,8 @@ var tugs: Array[TugSim] = []
 var whirls: Array[WhirlSim] = []
 ## Leash on leash (RopeCross): null with fewer than two ropes.
 var cross: RopeCross
+## The mission being played (start_mission); null in a free walk.
+var mission: MissionSim
 var rng_crowd: SimRng
 ## The layout's pigeons (docs/specs/pigeons.md); null when it has no flock spots.
 var flock: PigeonSim
@@ -89,6 +91,22 @@ func step(inputs: Array[InputFrame]) -> void:
 	if cross != null:
 		cross.step(ropes)
 	tick += 1
+	if mission != null:
+		mission.step(self)
+
+
+## Starts `m` at tick 0: every pair at the mission's start, side by side,
+## each human wanting its route (docs/specs/missions.md).
+func start_mission(m: Mission) -> void:
+	for i in dogs.size():
+		var wanted: Array[Vector3] = []
+		for p in m.route:
+			wanted.append(p + PAIR_OFFSET * i)
+		humans[i].start(m.start_human + PAIR_OFFSET * i, wanted)
+		dogs[i].position = m.start_dog + PAIR_OFFSET * i
+		dogs[i].velocity = Vector3.ZERO
+		reset_leash(i)
+	mission = MissionSim.new(m, self)
 
 
 ## Lays pair i's leash straight from collar to hand on its full reel, the
@@ -231,6 +249,8 @@ func state_hash() -> String:
 		flock.write_state(buf)
 	if cross != null:
 		cross.write_state(buf)
+	if mission != null:
+		mission.write_state(buf)
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(buf.data_array)

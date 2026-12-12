@@ -18,11 +18,16 @@ extends Node3D
 ##   --lens=off|subtle|full --gi=none|ssao|ssil|sdfgi --outline=1   the look (Look)
 ##   --light=day|golden                  the light (LightPreset; K cycles in play)
 ##   --view=overview                     start zoomed out (Overview; V zooms in and out)
+##   --mission=res://data/missions/plaza_lap.json  play a mission (its layout;
+##                                       R restarts it; docs/specs/missions.md)
 ## A playtest (PlaytestRunner) sets `options` instead of the command line.
 
 ## A session that cannot start: a bad layout or replay. With `own_options`
 ## (a playtest) the session reports it here; otherwise the game quits.
 signal failed(reason: String)
+## R in a mission: a fresh session with the same options took this one's
+## place in the tree (a PlaytestRunner follows it).
+signal restarted(fresh: Node)
 
 const DEFAULT_LAYOUT := "res://data/layouts/test_street.json"
 const SHOT_FRAMES := 30
@@ -48,6 +53,10 @@ var layout: Layout
 var layout_id := ""
 var driver: Drive
 var overlay: DebugOverlay
+## The mission's HUD; null in a free walk.
+var hud: MissionHud
+## The mission's path, "" in a free walk.
+var mission_path := ""
 ## False while a drive holds the camera at a fixed spot.
 var follow_camera := true
 ## Set before the session enters the tree to use these instead of the
@@ -69,11 +78,25 @@ func _ready() -> void:
 	get_window().title = "Path of Leash Resistance 2 (%s)" % BuildInfo.label()
 	if opts.has("card"):
 		_show_card(opts["card"])
+	if opts.has("replay"):
+		playback = ReplayFiles.read(opts["replay"])
+		if playback == null:
+			printerr("not a replay: ", opts["replay"])
+			_fail("not a replay: %s" % opts["replay"])
+			return
+	mission_path = _mission_path(opts)
 	var r := DataReader.new()
 	var layout_path: String = opts.get("layout", DEFAULT_LAYOUT)
 	if opts.has("drive") and not opts.has("layout"):
 		layout_path = Drive.layout_of(opts["drive"], DEFAULT_LAYOUT)
-	layout = LayoutFiles.load_layout(layout_path, r)
+	var mission: Mission = null
+	if mission_path != "":
+		var got := MissionFiles.load_mission(mission_path, r)
+		mission = got[0]
+		layout = got[1]
+		layout_path = mission.layout_path if mission != null else mission_path
+	else:
+		layout = LayoutFiles.load_layout(layout_path, r)
 	layout_id = layout_path.get_file().get_basename()
 	if not r.errors.is_empty():
 		for e in r.errors:
@@ -85,12 +108,7 @@ func _ready() -> void:
 	fader = OcclusionFader.new()
 	add_child(fader)
 	fader.bind(greybox, layout)
-	if opts.has("replay"):
-		playback = ReplayFiles.read(opts["replay"])
-		if playback == null:
-			printerr("not a replay: ", opts["replay"])
-			_fail("not a replay: %s" % opts["replay"])
-			return
+	if playback != null:
 		world = SimWorld.new(playback.world_seed, playback.players, layout)
 		print("replay: %d ticks, %d players" % [playback.tick_count(), playback.players])
 	else:
@@ -104,7 +122,13 @@ func _ready() -> void:
 		recording.world_seed = world.world_seed
 		recording.players = players
 		recording.layout_id = layout_id
+		recording.mission_id = mission_path
 		recording.game_version = str(ProjectSettings.get_setting("application/config/version"))
+	if mission != null:
+		world.start_mission(mission)
+		hud = MissionHud.new()
+		add_child(hud)
+		hud.bind(world)
 	view = CapsuleView.new()
 	add_child(view)
 	view.bind(world)
@@ -167,6 +191,28 @@ func _ready() -> void:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		var fps_arg: String = opts.get("fps", "")
 		driver.pace_physics(Drive.paced_fps(fps_arg))
+
+
+## The mission to play: --mission, else a drive's, else a replay's.
+func _mission_path(opts: Dictionary[String, String]) -> String:
+	if opts.has("mission"):
+		return opts["mission"]
+	if opts.has("drive"):
+		return Drive.mission_of(opts["drive"])
+	if playback != null:
+		return playback.mission_id
+	return ""
+
+
+## Starts the mission again at once (docs/specs/missions.md, item 5): a
+## fresh session with the same options takes this one's place.
+func restart() -> void:
+	var fresh := Session.new()
+	fresh.options = options
+	fresh.own_options = own_options
+	get_parent().add_child(fresh)
+	restarted.emit(fresh)
+	queue_free()
 
 
 func _fail(reason: String) -> void:
@@ -260,11 +306,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		var k: InputEventKey = event
 		if k.pressed and not k.echo and k.keycode == KEY_C and camera != null:
 			print("camera: %s" % camera.cycle_mode())
+		elif k.pressed and not k.echo and k.keycode == KEY_R and _can_restart():
+			restart()
 		elif k.pressed and not k.echo and k.keycode == KEY_V and camera != null:
 			camera.toggle_overview()
 			print("view: %s" % ("overview" if camera.overview.on else "play"))
 		elif k.pressed and not k.echo and look != null:
 			look.handle_key(k.keycode)
+
+
+## R restarts a mission played live: never a drive or a replay.
+func _can_restart() -> bool:
+	return world != null and world.mission != null and driver == null and playback == null
 
 
 ## Converts device input through each player's held ControlFrame.

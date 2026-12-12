@@ -217,13 +217,25 @@ func _record(result: String, note: String) -> void:
 func _start_session(opts: Dictionary[String, String], text: String) -> void:
 	_end_session()
 	session = make_session.call(opts)
-	if session.has_signal("failed"):
-		session.connect("failed", _on_session_failed.bind(session), CONNECT_DEFERRED)
+	_watch(session)
 	add_child(session)
 	sessions_started += 1
 	_panel = FeelCardPanel.new()
 	add_child(_panel)
 	_panel.show_card(text)
+
+
+func _watch(s: Node) -> void:
+	if s.has_signal("failed"):
+		s.connect("failed", _on_session_failed.bind(s), CONNECT_DEFERRED)
+	if s.has_signal("restarted"):
+		s.connect("restarted", _on_restarted)
+
+
+## R in a mission: the fresh session the old one left in its place.
+func _on_restarted(fresh: Node) -> void:
+	session = fresh
+	_watch(fresh)
 
 
 ## A session that could not start (a bad layout or replay in the card): the

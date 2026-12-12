@@ -1,0 +1,126 @@
+{
+  "notes": "Missions as data (backlog 24, docs/specs/missions.md): the test mission on the plaza, its HUD at the start, after two goals, and at the finish with the stars. Teleports keep the human on the route; the last one puts them on its final leg, so the walk home is short.",
+  "mission": "res://data/missions/plaza_lap.json",
+  "steps": [
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 60
+    },
+    {
+      "do": "shot",
+      "name": "01_start",
+      "note": "the HUD top left: the title, five goals undone, the phone whole"
+    },
+    {
+      "do": "teleport",
+      "player": 0,
+      "anchor": "spot_terrace",
+      "human": [
+        45.5,
+        0.15,
+        24
+      ]
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 30
+    },
+    {
+      "do": "teleport",
+      "player": 0,
+      "anchor": "spot_bin",
+      "human": [
+        11.5,
+        0.15,
+        31.5
+      ]
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 30
+    },
+    {
+      "do": "shot",
+      "name": "02_two_goals",
+      "note": "by the bin: the terrace and the bin ticked off"
+    },
+    {
+      "do": "state",
+      "name": "two_goals"
+    },
+    {
+      "do": "teleport",
+      "player": 0,
+      "anchor": "pigeons_a",
+      "human": [
+        33,
+        0.15,
+        27
+      ]
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 120
+    },
+    {
+      "do": "state",
+      "name": "pigeons"
+    },
+    {
+      "do": "teleport",
+      "player": 0,
+      "at": [
+        12,
+        0.15,
+        26.5
+      ],
+      "human": [
+        13,
+        0.15,
+        27.5
+      ],
+      "route_next": 11
+    },
+    {
+      "do": "hold",
+      "move": [
+        -0.6,
+        -0.3
+      ],
+      "ticks": 1500
+    },
+    {
+      "do": "shot",
+      "name": "03_home",
+      "note": "walked home along the last leg, the dog pulling once (Phone: cracked once): Home, 2 stars of 3"
+    },
+    {
+      "do": "state",
+      "name": "home"
+    },
+    {
+      "do": "budget",
+      "name": "mission",
+      "frames": 120
+    },
+    {
+      "do": "quit"
+    }
+  ]
+}

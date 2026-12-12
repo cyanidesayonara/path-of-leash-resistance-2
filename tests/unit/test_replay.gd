@@ -37,6 +37,23 @@ func test_tampering_is_caught_at_the_next_checkpoint() -> void:
 	check_eq(tick, 1200, "the first checkpoint after tick 1000 disagrees")
 
 
+func test_a_replay_keeps_its_mission_and_reads_version_1() -> void:
+	var replay: Replay = _record(120)[0]
+	replay.mission_id = "res://data/missions/plaza_lap.json"
+	var back := Replay.from_bytes(replay.to_bytes())
+	check(back != null and back.mission_id == replay.mission_id, "the mission kept")
+	# A version 1 file: the same bytes without the mission, version 1.
+	replay.mission_id = ""
+	var old := replay.to_bytes()
+	old = old.slice(0, old.size() - 4)  # the empty mission string's length
+	old.encode_u16(4, 1)
+	var v1 := Replay.from_bytes(old)
+	check(v1 != null, "a version 1 replay still reads")
+	if v1 != null:
+		check_eq(v1.frames, replay.frames, "its frames")
+		check_eq(v1.mission_id, "", "and no mission")
+
+
 func test_garbage_is_not_a_replay() -> void:
 	check(Replay.from_bytes(PackedByteArray([1, 2, 3, 4, 5, 6, 7])) == null, "rejected")
 

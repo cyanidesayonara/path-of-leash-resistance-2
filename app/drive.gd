@@ -9,7 +9,8 @@ extends RefCounted
 ##   teleport  player, anchor or at [x, y, z]; human [x, y, z] moves their
 ##             human too (without it, a human farther than the reel follows
 ##             to within reach, so the stretch cap never snaps the pair
-##             together); human_stop: true leaves the human standing there.
+##             together); human_stop: true leaves the human standing there;
+##             route_next: n has them walk on from route point n.
 ##             The pair's rope is re-clipped straight between them.
 ##   camera    anchor or at [x, y, z] to look at, offset [x, y, z]; or follow: true
 ##   camera_mode  mode: follow | shoulder | street | side (switches CameraRig mode)
@@ -87,6 +88,21 @@ static func players_of(path: String, fallback: int) -> int:
 		return fallback
 	var n: float = named
 	return int(n)
+
+
+## The mission a drive plays (a top-level "mission"), or "" for none.
+static func mission_of(path: String) -> String:
+	if not FileAccess.file_exists(path):
+		return ""
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(doc) != TYPE_DICTIONARY:
+		return ""
+	var d: Dictionary = doc
+	var named: Variant = d.get("mission")
+	if typeof(named) != TYPE_STRING:
+		return ""
+	var text: String = named
+	return text
 
 
 static func layout_of(path: String, fallback: String) -> String:
@@ -228,6 +244,9 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 				h.paused = false
 				if st.get("human_stop", false):
 					h.start(h.position, [] as Array[Vector3])
+				elif st.has("route_next"):
+					h.next = clampi(_int(st, "route_next", 0), 0, h.route.size() - 1)
+					h.arrived = false
 				s.world.reset_leash(p)
 			s.view.before_step()
 			s.rope_view.before_step()
@@ -298,6 +317,14 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 			var f := s.world.flock
 			if f != null:
 				state["flock"] = {"state": f.state, "spot": f.spot, "bursts": f.bursts}
+			var m := s.world.mission
+			if m != null:
+				state["mission"] = {
+					"state": m.state,
+					"done": Array(m.done),
+					"cracks": Array(m.cracks),
+					"stars": m.stars()
+				}
 			_states.append(state)
 		"quit":
 			finish(s)

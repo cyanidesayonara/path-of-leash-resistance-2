@@ -1,0 +1,15 @@
+{
+  "id": "plaza_lap",
+  "title": "A lap of the plaza",
+  "notes": "The test mission (backlog 24, docs/specs/missions.md): your human's usual lap of Placa del Sol, and five things worth doing on the way.",
+  "layout": "res://data/layouts/placa_del_sol.json",
+  "route": "route",
+  "cracks": 3,
+  "goals": [
+    {"id": "terrace", "kind": "visit", "label": "Sniff under the terrace tables", "anchor": "spot_terrace"},
+    {"id": "bin", "kind": "visit", "label": "Inspect the bin", "anchor": "spot_bin"},
+    {"id": "lamp", "kind": "wrap", "label": "Wind the leash round the big lamp", "solid": "lamp_centre", "turns": 1},
+    {"id": "pigeons", "kind": "scatter", "label": "Scatter the pigeons", "count": 1},
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a lamppost", "count": 1}
+  ]
+}
