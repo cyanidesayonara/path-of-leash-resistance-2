@@ -1,0 +1,20 @@
+{
+  "notes": "The pigeons, the first temptation (docs/specs/pigeons.md): the flock pecking by the centre lamp, the dog charging it, the flock in the air, and the flock landed on the spot farthest from her.",
+  "layout": "res://data/layouts/placa_del_sol.json",
+  "steps": [
+    {"do": "teleport", "player": 0, "at": [24, 0.15, 27], "human": [21.5, 0.15, 27], "human_stop": true},
+    {"do": "camera", "at": [28, 0.15, 27], "offset": [0, 4, 6.5]},
+    {"do": "shot", "name": "01_pecking", "note": "seven grey birds pecking by the centre lamp, the dog a few meters off"},
+    {"do": "state", "name": "pecking"},
+    {"do": "hold", "move": [1, 0], "ticks": 70},
+    {"do": "camera", "at": [29, 0.15, 25], "offset": [0, 8, 12]},
+    {"do": "shot", "name": "02_burst", "note": "the dog ran at them: the flock is up in the air, wings out"},
+    {"do": "state", "name": "burst"},
+    {"do": "hold", "move": [0, 0], "ticks": 600},
+    {"do": "camera", "at": [32, 0.15, 24], "offset": [0, 34, 26]},
+    {"do": "shot", "name": "03_landed", "note": "the whole plaza: the flock has landed on the spot farthest from the dog and her human"},
+    {"do": "state", "name": "landed"},
+    {"do": "budget", "name": "pigeons", "frames": 120},
+    {"do": "quit"}
+  ]
+}

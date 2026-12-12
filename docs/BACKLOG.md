@@ -313,6 +313,14 @@ T9. **Fast and full tiers.** Done (tools/test-tiers). `bash
     written: whether he still wants to keep going, what was fun, where it
     dragged, what read badly (ROADMAP.md M2, PROCESS.md Milestone checks).
     If it is not fun, its fixes go above 21.
+20d. **The first temptation and the first sounds.** Done
+    (m2/first-temptation, playtested on PR 35), spec `docs/specs/pigeons.md`.
+    A flock of pigeons pecks on Plaça del Sol off your human's route, bursts
+    when the dog charges it and lands on the spot farthest from everyone, so
+    chasing it means dragging your human off their way. Grey-box sounds made
+    in code: the flutter, a coo, and a thump when the leash snaps taut.
+    Recorded CC0 sounds replace them in M3. Whether chasing the flock adds
+    to the ten minutes is for 20c to say.
 21. Two-pair couch co-op on two pads, shared street camera and dynamic split.
 22. The golden-scene preview: one corner of Plaça del Sol lit and post-processed
     to the art direction with grey-box geometry, captured for comparison.

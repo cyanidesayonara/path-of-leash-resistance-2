@@ -152,7 +152,11 @@
         {"id": "route_8", "kind": "poi", "label": "Along the kerb", "x": 30, "z": 37.8, "y": 0.15},
         {"id": "route_9", "kind": "poi", "label": "Route 9", "x": 14, "z": 37.8, "y": 0.15},
         {"id": "route_10", "kind": "poi", "label": "Route 10", "x": 14, "z": 28, "y": 0.15},
-        {"id": "route_11", "kind": "poi", "label": "Back to the street", "x": 3, "z": 23, "y": 0.15}
+        {"id": "route_11", "kind": "poi", "label": "Back to the street", "x": 3, "z": 23, "y": 0.15},
+        {"id": "pigeons_a", "kind": "flock", "label": "Pigeons by the lamp", "x": 30, "z": 27, "y": 0.15},
+        {"id": "pigeons_b", "kind": "flock", "label": "Pigeons under the trees", "x": 26, "z": 13, "y": 0.15},
+        {"id": "pigeons_c", "kind": "flock", "label": "Pigeons by the benches", "x": 44, "z": 31.5, "y": 0.15},
+        {"id": "pigeons_d", "kind": "flock", "label": "Pigeons by the bin", "x": 8, "z": 33, "y": 0.15}
       ]
     }
   ]

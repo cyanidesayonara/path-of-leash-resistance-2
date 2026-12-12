@@ -31,6 +31,8 @@ const DOG_TOP := 0.6  # m, over her position: the lens keeps her sharp to here
 var world: SimWorld
 var view: CapsuleView
 var rope_view: RopeView
+var pigeons: PigeonView
+var leash_sound: LeashSound
 var pushers: PropPushers
 var greybox: Node3D
 var camera: FollowCamera
@@ -54,6 +56,7 @@ var _shot_path := ""
 var _save_replay := ""
 var _frames := 0
 var _control_frames: Array[ControlFrame] = []
+var _view_dt := 0.0
 
 
 func _ready() -> void:
@@ -103,6 +106,12 @@ func _ready() -> void:
 	rope_view = RopeView.new()
 	add_child(rope_view)
 	rope_view.bind(world)
+	pigeons = PigeonView.new()
+	add_child(pigeons)
+	pigeons.bind(world)
+	leash_sound = LeashSound.new()
+	add_child(leash_sound)
+	leash_sound.bind(world)
 	look = Look.new()
 	add_child(look)
 	look.setup(opts, rope_view)
@@ -171,6 +180,7 @@ func set_overlay(on: bool) -> void:
 func step_sim(inputs: Array[InputFrame]) -> void:
 	view.before_step()
 	rope_view.before_step()
+	pigeons.before_step()
 	world.step(inputs)
 	if recording != null:
 		recording.record(inputs)
@@ -182,6 +192,9 @@ func step_sim(inputs: Array[InputFrame]) -> void:
 func _process(delta: float) -> void:
 	if world == null:
 		return
+	# a drive's frame is a fixed slice of sim time, never the wall clock, so
+	# a shot of the same drive is the same image however fast frames came
+	_view_dt = Drive.FRAME_DT if driver != null else delta
 	if driver != null:
 		if not driver.done:
 			driver.frame(self)
@@ -193,9 +206,8 @@ func _process(delta: float) -> void:
 				break
 			step_sim(inputs)
 		_draw(clock.alpha())
-	# a drive's frame is a fixed slice of sim time, never the wall clock, so
-	# a shot of the same drive is the same image however fast frames came
-	var view_dt := Drive.FRAME_DT if driver != null else delta
+	var view_dt := _view_dt
+	leash_sound.update(view_dt)
 	if follow_camera:
 		camera.follow_world(world, view_dt)
 	fader.update(camera, _sample_points(), view_dt)
@@ -271,6 +283,7 @@ func _check_playback() -> void:
 func _draw(alpha: float) -> void:
 	view.draw(alpha)
 	rope_view.draw(alpha)
+	pigeons.draw(alpha, _view_dt)
 	pushers.update()
 	if overlay != null and overlay.visible:
 		overlay.draw_ropes(world)

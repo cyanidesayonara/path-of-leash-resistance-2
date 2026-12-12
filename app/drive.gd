@@ -268,16 +268,18 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 					entry["whirl"] = w.state
 					entry["whirl_turns"] = snappedf(w.turns_done, 0.01)
 				ropes.append(entry)
-			_states.append(
-				{
-					"name": str(st.get("name", "state")),
-					"tick": s.world.tick,
-					"hash": s.world.state_hash(),
-					"bodies": bodies,
-					"loose": _loose_spots(s),
-					"ropes": ropes
-				}
-			)
+			var state := {
+				"name": str(st.get("name", "state")),
+				"tick": s.world.tick,
+				"hash": s.world.state_hash(),
+				"bodies": bodies,
+				"loose": _loose_spots(s),
+				"ropes": ropes
+			}
+			var f := s.world.flock
+			if f != null:
+				state["flock"] = {"state": f.state, "spot": f.spot, "bursts": f.bursts}
+			_states.append(state)
 		"quit":
 			finish(s)
 		_:
