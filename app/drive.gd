@@ -25,7 +25,8 @@ extends RefCounted
 ##             rope's stretch, contacts and winding; where each loose prop is
 ##   budget    name, frames: samples frame time, GPU and CPU render time, draw calls
 ##   quit
-## A top-level "layout" names the layout to play (default: the session's).
+## A top-level "layout" names the layout to play (default: the session's),
+## and "players" how many pairs (default 1; the command line's wins).
 ## Writes <out>/report.json when it ends. tools/capture.sh turns that into a
 ## contact sheet and a budget report.
 ##
@@ -72,6 +73,21 @@ var _frame_ms := 0.0
 
 ## The layout a drive file names, or `fallback`; a bad file is reported
 ## later, by open().
+## The drive's top-level "players", or `fallback`.
+static func players_of(path: String, fallback: int) -> int:
+	if not FileAccess.file_exists(path):
+		return fallback
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(doc) != TYPE_DICTIONARY:
+		return fallback
+	var d: Dictionary = doc
+	var named: Variant = d.get("players")
+	if typeof(named) != TYPE_FLOAT and typeof(named) != TYPE_INT:
+		return fallback
+	var n: float = named
+	return int(n)
+
+
 static func layout_of(path: String, fallback: String) -> String:
 	if not FileAccess.file_exists(path):
 		return fallback

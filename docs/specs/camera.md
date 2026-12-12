@@ -186,7 +186,18 @@ the default; backlog 18 builds them that way.
   between them, so where each one is stays readable. Each half runs the
   single-player rig. Godot has an official MIT dynamic split-screen demo to
   start from.
-- A fixed vertical split as an option.
+- A fixed vertical split as an option (not built).
+- As built (backlog 21, `SplitScreen`, `PairSlice`): each half is a
+  street-mode rig over one pair, on the shared camera's yaw when the cut
+  happens, so neither player's controls turn at the cut or the join. Pair
+  1 is the main camera, pair 2 a SubViewport drawn over it with a
+  shader that keeps its side of the cut and draws the line. Over 0.35 s
+  after the cut each half slides its pair to the middle of its half. No
+  split in the overview (V) or while a drive holds the camera. Occlusion
+  fades look from both cameras.
+- Keys: two at one keyboard, player 1 has WASD, left Shift, Space and
+  player 2 the arrows, right Shift, right Ctrl. Pads go to players in order
+  of connection; one pad with two players is player 2's.
 
 ## Accessibility
 
