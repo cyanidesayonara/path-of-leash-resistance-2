@@ -12,6 +12,8 @@ const B0 := Vector3(0.0, 2.8, -2.48)
 const B1 := Vector3(0.0, 2.8, 2.48)
 const A_HALF := 1.5  # m
 const A_Y := 2.85  # m
+const CARRY := 1.0  # m along B
+const CARRY_STEPS := 180
 
 
 func _ropes() -> Array[RopeSim]:
@@ -86,6 +88,39 @@ func test_pulled_down_it_drags_the_other_instead_of_passing() -> void:
 	# B is near taut (4.96 m of a 5 m reel), so it gives only a little.
 	check(m[1].y < b_before - 0.03, "B dragged down (%.2f from %.2f)" % [m[1].y, b_before])
 	check_eq(cross.slips, 0, "nothing passed through")
+
+
+## A draped on B, then A's ends carried 1 m along B over a second and a
+## half and held there five seconds; A's point over B's line, along B.
+## Free, the crossing slides along B until B's sag (it is lowest near its
+## middle) holds it back; gripping, it stays nearer where it was.
+func _carried(grip: bool) -> float:
+	var ropes := _ropes()
+	var cross := RopeCross.new(2)
+	cross.grip = grip
+	_steps(ropes, cross, STEPS, A_Y)
+	var obs := RopeObstacles.new()
+	for k in CARRY_STEPS + STEPS:
+		var z := CARRY * minf(1.0, (k + 1) / float(CARRY_STEPS))
+		ropes[0].step(Vector3(-A_HALF, A_Y, z), Vector3(A_HALF, A_Y, z), obs)
+		ropes[1].step(B0, B1, obs)
+		cross.step(ropes)
+	return _meeting(ropes)[0].z
+
+
+func test_a_crossing_grips_like_a_pole() -> void:
+	var gripped := _carried(true)
+	var slid := _carried(false)
+	check(slid > 0.4, "without grip the crossing slides after A's ends (%.2f m)" % slid)
+	check(gripped < 0.25, "with grip it holds near where it was (%.2f m)" % gripped)
+
+
+func test_a_taut_crossing_slips() -> void:
+	var slack := RopeCross.slip_of(1.0, 1.0, false)
+	var taut := RopeCross.slip_of(1.0, 1.15, false)
+	check_near(slack, RopeSim.pole_slip(1.0), 1e-9, "slack: a pole's grip")
+	check_near(taut, RopeSim.pole_slip(1.15), 1e-9, "the tauter one rules")
+	check_eq(RopeCross.slip_of(1.0, 1.0, true), 1.0, "in free slip or a whirl, no grip")
 
 
 func test_lifted_away_it_lets_go() -> void:

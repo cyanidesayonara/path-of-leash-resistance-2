@@ -252,10 +252,11 @@ first, so the release does not pull back the dog it frees. A pole keeps
 its grip and holds a wrap, which the whirl needs. A snag box taller than
 the hand still holds a leash caught round it.
 
-## Leash on leash (backlog 23)
+## Leash on leash (backlog 23, 23b)
 
 Two pairs' leashes touch: one catches on the other, drags it, drapes over
-it, and never passes through it. `RopeCross` runs once a step after every
+it, grips it where they cross, and never passes through it; round a lamp
+they wind together and unwind. `RopeCross` runs once a step after every
 rope has stepped (`SimWorld.step`), for every pair of ropes; with one pair
 there is none.
 
@@ -265,7 +266,11 @@ there is none.
   between them, each of the four points moving by its share (position
   based, as the rope's own constraints); a rope's end points are the dog
   and the hand, and never move here. Up to three passes, another only
-  while the last one moved something.
+  while the last one moved something. Near a fixed end only a small share
+  is left to move, and dividing the correction by its square would throw
+  that point metres: the shares' squares are floored at `MIN_DEN` (0.25),
+  so no point moves more than four times its share (found winding a
+  maypole, where a coil next to the collar snapped through the pole).
 - **Sides.** A leash is thinner than a sprinting point moves in a step,
   so contact alone would let one pass through the other. Each segment pair
   within `MEMORY_RADIUS` (15 cm) remembers which side of the other it lies
@@ -278,12 +283,22 @@ there is none.
   caught (`RopeSim.crossing`): it drops free chord mode and hangs on its
   full reel, as it does near a pole, so a slack leash drapes over the
   other instead of hanging stiffly above it.
-- **What it is not yet.** No friction: a crossing slides freely along both
-  leashes. No side at the ends: the collar end is a point, and dog bodies
-  are slip-only for the rope (15b), so a twist made by two dogs circling
-  each other slides off over a dog's back instead of tightening. Winding
-  one pair's leash round the other's, and the stick-slip that would hold
-  it, are backlog 23b.
+- **Grip** (23b). Where two segments touch (within `TOUCH`, 1 cm, of
+  `MIN_SEP`), the crossing keeps only part of its slide along both leashes
+  this step, as a coil keeps part of its slide round a pole: the pole's
+  curve, `RopeSim.pole_slip`, of the tauter leash's stretch (0.15 slack,
+  rising to 1 as it tightens), and no grip while either leash whirls or is
+  in free slip. The two contact points move back together across the
+  contact, never toward or away from each other, by at most `GRIP_CAP`
+  (2 cm) a step; a point touching an obstacle keeps that obstacle's own
+  grip and is not moved. Moving the points and not `prev` takes the same
+  share off the velocity they carry into the next step.
+- **What winds.** Round a pole: two dogs circling the centre lamp wind both
+  leashes round it, the second coiling over the first where they cross,
+  and circling back unwinds both. Not round a dog: two dogs circling each
+  other wrap each other's bodies, and bodies are slip-only (15b), so the
+  wrap slides off over a back instead of braiding the leashes (Santtu,
+  2026-12-12: grip at crossings only, bodies stay slip-only).
 - **Cost.** A quick test on the ends rejects two leashes that cannot reach
   each other (every point of a leash lies within half its length of the
   middle of its ends); then boxes round runs of four segments, then the
@@ -293,11 +308,16 @@ there is none.
   are the worst case, about 0.2 ms.
 - **Tests.** `tests/unit/test_rope_cross.gd`: a slack leash drapes over a
   taut one (and, without the cross, sags through it); pulled down, it
-  drags the other down with it; lifted, it lets go; the sides are in the
-  hash. `tests/scenario/test_leash_on_leash.gd`: on the plaza, two dogs
-  circling each other and twenty seconds of two dogs sprinting round each
-  other meet leashes and never pass one through the other
-  (`RopeCross.slips`, a segment pair found on the wrong side, stays 0).
+  drags the other down with it; lifted, it lets go; carried along the
+  other, a gripping crossing stays within 0.25 m of where it was where a
+  free one slides 0.4 m or more; a taut crossing slips; the sides are in
+  the hash. `tests/scenario/test_leash_on_leash.gd`: on the plaza, two
+  dogs circling each other and twenty seconds of two dogs sprinting round
+  each other meet leashes and never pass one through the other
+  (`RopeCross.slips`, a segment pair found on the wrong side, stays 0);
+  two dogs circling the centre lamp wind both leashes more than 1.5 turns
+  round it, pressing on each other, and circling back brings both under
+  0.3 turns.
 
 ## Drawing it
 

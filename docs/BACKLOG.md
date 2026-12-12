@@ -377,16 +377,15 @@ agent cannot finish alone.
     `RopeCross`; one catches on the other, drags it, drapes over it and
     never passes through it, each crossing remembering its side. The
     two-rope budget moved from 0.55 to 0.60 ms for it, the leashes being
-    in reach of each other half the budget walk. Frictionless, and a twist
-    slides off over a dog's back: the winding is 23b.
-23b. **Leashes that wind.** The rest of 23: stick-slip at a crossing, as
-    at a pole, and a side at the collar end (the dog's body holds a twist
-    instead of letting it slip over its back), so two dogs circling each
-    other braid their leashes, and a dog can wind its leash round the
-    other pair's and unwind it. The catalogue's best-evidenced fun in
-    PoLR 1 (rope-on-rope tangles with other pairs). Done when a scenario
-    winds pair 1's leash round pair 2's and both unwind honestly, and the
-    two-rope budget still holds.
+    in reach of each other half the budget walk. The grip and the winding
+    are 23b.
+23b. **Leashes that wind.** Done (docs/specs/rope.md, Leash on leash):
+    a crossing grips with a pole's stick-slip, and two dogs circling the
+    centre lamp wind both leashes round it together and unwind them
+    (`tests/scenario/test_leash_on_leash.gd`). Bodies stay slip-only
+    (Santtu, 2026-12-12), so two dogs circling each other wrap each other
+    and it slides off over a back; it does not braid the leashes. Fixed
+    on the way: a contact beside a fixed end threw a point metres.
 24. **Missions as data.** A mission is a JSON record: a start, the route
     your human wants, 5-8 goals (decision 19), a finish, the soft failure
     (the phone breaks: an instant retry, no game over) and stars as a

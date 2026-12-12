@@ -22,6 +22,16 @@ const INTERIOR := 0.02
 ## Below this the two segments are near parallel: their normal is noise.
 const PARALLEL := 1e-6
 const SEGS := RopeSim.N - 1
+## Within this of MIN_SEP after the passes, two segments touch and grip.
+const TOUCH := 0.01  # m
+## m: the most a crossing's grip moves it in a step, so a fast slide is
+## slowed, never thrown back.
+const GRIP_CAP := 0.02
+## Floor on the sum of squared weights a correction is shared by. Near a
+## fixed end only a small weight is left, and dividing by its square would
+## throw that point metres (1 / weight times the move): with the floor no
+## point moves more than four times its share of it.
+const MIN_DEN := 0.25
 ## m added to each rope's reach in the quick test that two are apart.
 const SPHERE_PAD := 1.0
 ## Segments per coarse box in the candidate search.
@@ -39,6 +49,9 @@ var held := PackedInt32Array()
 ## remembered: a leash through a leash. Never counted in the hash; the
 ## tests and the soak hold it at zero.
 var slips := 0
+## Stick-slip at a crossing (backlog 23b). Off only in tests that measure
+## what it holds.
+var grip := true
 
 ## Per rope pair: the keys whose side is set, so forgetting is cheap.
 var _live: Array[PackedInt32Array] = []
@@ -115,22 +128,80 @@ func _pair(a: RopeSim, b: RopeSim, k: int, ia: int, ib: int) -> void:
 		return
 	# Another pass only while the last one moved something.
 	var close := 0
+	var touching := PackedInt32Array()
 	for _it in ITERATIONS:
 		var moved := false
 		close = 0
+		touching.clear()
 		for key in near:
 			var r := _hold(pa, pb, key, side)
 			close += mini(r, 1)
-			moved = moved or r > 1
+			moved = moved or r == 3
+			if r >= 2:
+				touching.append(key)
 		if not moved:
 			break
 	held[ia] += close
 	held[ib] += close
+	var free := a.whirl or b.whirl or a.free_slip > 0.0 or b.free_slip > 0.0
+	var slip := slip_of(a.stretch, b.stretch, free) if grip else 1.0
+	if slip < 1.0:
+		for key in touching:
+			_grip(a, b, key, 1.0 - slip)
 	var live := PackedInt32Array()
 	for key in near:
 		if side[key] != 0:
 			live.append(key)
 	_live[k] = live
+
+
+## How much of a crossing's slide along both leashes it keeps, as a pole
+## keeps of a coil's (RopeSim.pole_slip): the tauter leash rules, and a
+## leash in free slip or a whirl does not grip.
+static func slip_of(stretch_a: float, stretch_b: float, free: bool) -> float:
+	if free:
+		return 1.0
+	return RopeSim.pole_slip(maxf(stretch_a, stretch_b))
+
+
+## Where segment pair `key` touches, takes back `hold` of the two leashes'
+## sliding past each other this step, at most GRIP_CAP: the contact points
+## move back together across the contact, the move they make toward or
+## away from each other untouched. Moving the points and not `prev` takes
+## the same share off the velocity each carries into the next step. A point
+## touching an obstacle has its own grip there (RopeSim) and stays put.
+static func _grip(a: RopeSim, b: RopeSim, key: int, hold: float) -> void:
+	@warning_ignore("integer_division")
+	var s := key / SEGS
+	var t := key % SEGS
+	var pa := a.points
+	var pb := b.points
+	var uv := _closest(pa[s], pa[s + 1], pb[t], pb[t + 1])
+	var u := uv.x
+	var v := uv.y
+	var d := pa[s].lerp(pa[s + 1], u) - pb[t].lerp(pb[t + 1], v)
+	var dist := d.length()
+	if dist < 1e-9:
+		return
+	var n := d / dist
+	var va := (pa[s] - a.prev[s]).lerp(pa[s + 1] - a.prev[s + 1], u)
+	var vb := (pb[t] - b.prev[t]).lerp(pb[t + 1] - b.prev[t + 1], v)
+	var rel := va - vb
+	var move := -(rel - n * n.dot(rel)) * hold
+	if move.length_squared() > GRIP_CAP * GRIP_CAP:
+		move = move.normalized() * GRIP_CAP
+	var w_a0 := 0.0 if s == 0 or a.touch[s] >= 0 else 1.0 - u
+	var w_a1 := 0.0 if s + 1 == RopeSim.N - 1 or a.touch[s + 1] >= 0 else u
+	var w_b0 := 0.0 if t == 0 or b.touch[t] >= 0 else 1.0 - v
+	var w_b1 := 0.0 if t + 1 == RopeSim.N - 1 or b.touch[t + 1] >= 0 else v
+	var den := w_a0 * w_a0 + w_a1 * w_a1 + w_b0 * w_b0 + w_b1 * w_b1
+	if den < 1e-9:
+		return
+	var l := move / maxf(den, MIN_DEN)
+	pa[s] += l * w_a0
+	pa[s + 1] += l * w_a1
+	pb[t] -= l * w_b0
+	pb[t + 1] -= l * w_b1
 
 
 ## Whether two ropes cannot touch: every point of a rope lies within half
@@ -185,7 +256,7 @@ func _candidates(pa: PackedVector3Array, pb: PackedVector3Array) -> PackedInt32A
 ## Pushes segment pair `key` (s of `pa`, t of `pb`) apart if they are
 ## closer than MIN_SEP or on the wrong side of the one remembered, and
 ## remembers the side they end on. 0 when they lie past CATCH, 1 within
-## it, 2 pushed.
+## it, 2 touching (within TOUCH of MIN_SEP), 3 pushed.
 func _hold(pa: PackedVector3Array, pb: PackedVector3Array, key: int, side: PackedByteArray) -> int:
 	@warning_ignore("integer_division")
 	var s := key / SEGS
@@ -232,6 +303,8 @@ func _hold(pa: PackedVector3Array, pb: PackedVector3Array, key: int, side: Packe
 	else:
 		side[key] = 0
 	if gap > 0.0:
+		return 3
+	if dist < MIN_SEP + TOUCH:
 		return 2
 	return 1 if dist < CATCH else 0
 
@@ -254,7 +327,7 @@ static func _push(
 	var den := w_a0 * w_a0 + w_a1 * w_a1 + w_b0 * w_b0 + w_b1 * w_b1
 	if den < 1e-9:
 		return
-	var l := move / den
+	var l := move / maxf(den, MIN_DEN)
 	pa[s] += l * w_a0
 	pa[s + 1] += l * w_a1
 	pb[t] -= l * w_b0

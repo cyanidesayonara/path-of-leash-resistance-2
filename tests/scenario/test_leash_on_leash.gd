@@ -1,10 +1,11 @@
 extends TestCase
-## Leash on leash (backlog 23, docs/specs/rope.md, Leash on leash), in the
-## plaza: two pairs get a cross and one pair none, and two dogs circling
+## Leash on leash (backlog 23 and 23b, docs/specs/rope.md, Leash on leash),
+## in the plaza: two pairs get a cross and one pair none; two dogs circling
 ## each other or sprinting round each other meet leashes without either
-## ever passing through the other. A circling twist does not hold: the
-## crossing slides off over a dog's back (bodies are slip-only), as
-## tests/unit/test_rope_cross.gd and the spec say.
+## ever passing through the other; and two dogs circling the centre lamp
+## wind both leashes round it together, braided where they press on each
+## other, then circling back unwind both. Circling each other does not
+## braid: each leash wraps the other dog, and bodies are slip-only (15b).
 
 const TIER := "full"  # run_tests.sh --fast skips this file
 
@@ -17,6 +18,12 @@ const HUMAN_1 := Vector3(42.0, Y, 19.0)  # coord-ok: open paving
 const CENTER := Vector3(38.0, Y, 19.0)  # coord-ok: halfway
 const ORBIT := 1.0  # m
 const LAPS := 2
+## The maypole: the centre lamp, the humans 4 m either side of it and their
+## dogs circling it 1.2 m out for a little over two laps each way.
+const LAMP := Vector3(32.0, Y, 22.0)  # coord-ok: lamp_centre
+const MAYPOLE_HOME := Vector3(-4.0, 0.0, 0.0)
+const MAYPOLE_DOG := Vector3(1.2, 0.0, 0.0)
+const MAYPOLE_TICKS := 1000
 
 
 func _world() -> SimWorld:
@@ -65,6 +72,58 @@ func test_dogs_circling_each_other_catch_and_never_pass_through() -> void:
 		last = now
 	check(w.tick < limit, "the laps end in time (%d ticks)" % w.tick)
 	check(touched > 0, "the leashes met")
+	check_eq(w.cross.slips, 0, "no leash passed through the other")
+
+
+func _maypole() -> SimWorld:
+	var w := SimWorld.new(1, 2, LayoutFiles.load_layout(PLAZA, DataReader.new()))
+	var homes: Array[Vector3] = [LAMP + MAYPOLE_HOME, LAMP - MAYPOLE_HOME]
+	for i in 2:
+		w.humans[i].start(homes[i], [] as Array[Vector3])
+		w.dogs[i].position = LAMP + (MAYPOLE_DOG if i == 1 else -MAYPOLE_DOG)
+		w.reset_leash(i)
+	return w
+
+
+## Both dogs orbiting LAMP at MAYPOLE_DOG's distance, opposite each other.
+static func _round_lamp(w: SimWorld, sense: float) -> Array[InputFrame]:
+	var out: Array[InputFrame] = []
+	for d in w.dogs:
+		var to := Vector2(d.position.x - LAMP.x, d.position.z - LAMP.z)
+		var tangent := Vector2(-to.y, to.x).normalized() * sense
+		var radial := to.normalized() * (MAYPOLE_DOG.length() - to.length())
+		out.append(InputFrame.make((tangent + radial * 2.0).limit_length(1.0)))
+	return out
+
+
+## Turns a leash makes round the lamp, dog to hand, touching the pole or
+## lying on the other leash's coils.
+static func _turns_round(rope: RopeSim) -> float:
+	var total := 0.0
+	for i in RopeSim.N - 1:
+		var a := Vector2(rope.points[i].x - LAMP.x, rope.points[i].z - LAMP.z)
+		var b := Vector2(rope.points[i + 1].x - LAMP.x, rope.points[i + 1].z - LAMP.z)
+		total += wrapf(b.angle() - a.angle(), -PI, PI)
+	return total / TAU
+
+
+func test_a_maypole_winds_both_leashes_and_unwinds_them() -> void:
+	var w := _maypole()
+	var pressed := 0
+	for _t in MAYPOLE_TICKS:
+		w.step(_round_lamp(w, 1.0))
+		pressed = maxi(pressed, w.ropes[0].crossing)
+	for i in 2:
+		var wound := absf(_turns_round(w.ropes[i]))
+		check(wound > 1.5, "leash %d wound round the lamp (%.2f turns)" % [i, wound])
+	check(pressed > 0, "the two leashes press on each other on the pole")
+	var least: Array[float] = [INF, INF]
+	for _t in MAYPOLE_TICKS:
+		w.step(_round_lamp(w, -1.0))
+		for i in 2:
+			least[i] = minf(least[i], absf(_turns_round(w.ropes[i])))
+	for i in 2:
+		check(least[i] < 0.3, "leash %d unwound again (%.2f turns)" % [i, least[i]])
 	check_eq(w.cross.slips, 0, "no leash passed through the other")
 
 
