@@ -336,17 +336,24 @@ T9. **Fast and full tiers.** Done (tools/test-tiers). `bash
     so nobody's controls turn. Drive `coop`. Split, the integrated GPU at
     800p runs about 18 ms a frame against 11 joined. Still to see: a
     sitting with a second person.
-22. **The golden-scene preview.** Built (m2/golden-scene), spec
+22. **The golden-scene preview.** Done (m2/golden-scene, playtested on PR
+    37; Santtu picked the day light, DECISIONS.md 25), spec
     `docs/specs/look.md`, The light. A golden-hour light on the grey box
     (`LightPreset`: a low warm sun from the west, navy-leaning shade, haze,
     glow, AgX), K switching it with the look test's day light in play
     (`--light=golden`), and drive `golden_corner`: the terrace corner from
     three bookmarks and from play, priced on both GPUs (golden adds about
-    2.3 ms of GPU on the integrated one). Done when Santtu has picked a
-    light by playing.
+    2.3 ms of GPU on the integrated one).
 22b. **The lightmap bake.** The terrace corner saved as a scene with
     unwrapped meshes (a second UV set), a `LightmapGI` baked in the editor
     (Godot bakes only from there: a click of Santtu's), loaded in place of
     the run-time grey box for that corner, and priced by `golden_corner`
     on both GPUs (`look.md`, Lightmaps are not in it). Needs: Santtu at
     the editor, and a scene file the scene linter accepts.
+22c. **Surveillance cameras to compare.** Built (m2/surveillance-camera),
+    spec `docs/specs/camera.md`, Surveillance; DECISIONS.md 26. Camera
+    mounts round Plaça del Sol (layout anchors of kind `camera`) and
+    `SurveillanceRig`: the mount that sees the pair best, swivelled and
+    zoomed onto them, cutting with hysteresis and never mid-wrap; C cycles
+    to it, `--camera=surveillance` starts in it. Drive `surveillance`.
+    Done when Santtu has compared it with follow by playing.

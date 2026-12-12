@@ -133,6 +133,7 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	camera.frame_overview(layout.world_bounds, layout.ground_y)
+	camera.set_mounts(SurveillanceRig.spots_of(layout))
 	if opts.get("view", "") == "overview":
 		camera.set_overview(true, true)
 	if opts.has("camera"):

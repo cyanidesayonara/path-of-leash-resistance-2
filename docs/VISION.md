@@ -82,7 +82,9 @@ Online multiplayer, a web build, mobile, procedural missions, voice acting.
    the funnel, a Roblox spin-off (a separate project, DECISIONS.md 24),
    something else. Paid from day one, or a
    free demo first?
-8. The gameplay camera (DECISIONS.md 23): A, B or both? Santtu's two
+8. ~~The gameplay camera~~: decided, B for play with A built as a mode to
+   compare (DECISIONS.md 26). The question as it was (DECISIONS.md 23):
+   A, B or both? Santtu's two
    options, as he defined them on 2026-12-11:
    - **A. Stationary (surveillance) cameras:** views as if from
      surveillance cameras placed strategically round the level, which can

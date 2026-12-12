@@ -1,0 +1,24 @@
+{
+  "notes": "The surveillance camera mode (docs/specs/camera.md, Surveillance; VISION.md question 8, option A, built to compare with follow by playing): the pair at four spots of the plaza, each seen from the mount that sees them best, and the same walk in follow mode for comparison.",
+  "layout": "res://data/layouts/placa_del_sol.json",
+  "steps": [
+    {"do": "camera_mode", "mode": "surveillance"},
+    {"do": "teleport", "player": 0, "at": [50, 0.15, 16], "human": [48, 0.15, 16], "human_stop": true},
+    {"do": "hold", "move": [0, 0], "ticks": 30},
+    {"do": "shot", "name": "01_terrace", "note": "by the terrace: seen from a north-east mount, swivelled and zoomed onto the pair"},
+    {"do": "state", "name": "terrace"},
+    {"do": "teleport", "player": 0, "at": [30, 0.15, 24], "human": [28, 0.15, 24], "human_stop": true},
+    {"do": "hold", "move": [0, 0], "ticks": 30},
+    {"do": "shot", "name": "02_centre", "note": "by the centre lamp, from whichever mount sees the pair best"},
+    {"do": "teleport", "player": 0, "at": [12, 0.15, 33], "human": [10, 0.15, 33], "human_stop": true},
+    {"do": "hold", "move": [0, 0], "ticks": 30},
+    {"do": "shot", "name": "03_south_west", "note": "south-west by the lamp, from a south-west mount"},
+    {"do": "teleport", "player": 0, "at": [29, 0.15, 10], "human": [29, 0.15, 12], "human_stop": true},
+    {"do": "hold", "move": [0, 0], "ticks": 30},
+    {"do": "shot", "name": "04_north_mouth", "note": "at the mouth of Carrer del Sol, under the trees"},
+    {"do": "budget", "name": "surveillance", "frames": 120},
+    {"do": "camera_mode", "mode": "follow"},
+    {"do": "shot", "name": "05_follow_same_spot", "note": "the same spot in follow mode, for comparison"},
+    {"do": "quit"}
+  ]
+}

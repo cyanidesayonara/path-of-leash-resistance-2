@@ -146,7 +146,20 @@ camera above is the first one built, not the chosen default. Candidates:
   keep everything in view, the game picking which one (VISION.md question
   8, option A). Cuts never land while winding or whirling, the held
   control frame carries across a cut, and cameras change with hysteresis
-  [inference].
+  [inference]. Built to compare with follow (DECISIONS.md 26):
+  `SurveillanceRig`, on C and `--camera=surveillance`. Mounts are layout
+  anchors of kind `camera` (y is the mount height; Plaça del Sol has six,
+  on its corners and over two street mouths). The pick is the mount that
+  sees the most of the seven sample points per pair (solids it cannot
+  fade hide them), less 0.08 a meter of distance and more past 30 m. A
+  cut needs a score 1.5 better, 2 s since the last cut, and no leash wound
+  past half a turn and no human whirling or flung. The mount swivels to
+  the pairs (look half-life 0.25 s) and zooms by field of view to fit them
+  with 2.5 m to spare (24-58 degrees, half-life 0.6 s). The keys steer by
+  the picture, so a cut turns them once a direction is let go; held, they
+  keep their heading through it (ControlFrame). Without mounts the mode
+  draws as follow. Known: a lamppost between a mount and the pair still
+  counts as seeing round it (a thin pole hides little of the samples).
 
 A zone or set piece names its mode in data (the registry's camera field
 and layout zones), never in code. Every mode is switchable on a debug key

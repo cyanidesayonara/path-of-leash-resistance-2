@@ -2,13 +2,16 @@ class_name FollowCamera
 extends Camera3D
 ## Node wrapper over CameraRig (docs/specs/camera.md): applies the pure rig's
 ## transform to this Camera3D, plus fixed placement for Drive shots, and
-## the zoomed-out Overview blended over it (V).
+## the zoomed-out Overview blended over it (V). In surveillance mode the
+## pose is SurveillanceRig's, from the layout's camera mounts; without
+## mounts that mode draws as follow.
 
 const OFFSET := Vector3(0.0, 11.0, 8.0)  # m, default offset for fixed Drive camera
 const EASE := 4.0  # 1/s
 
 var rig := CameraRig.new()
 var overview := Overview.new()
+var surveillance := SurveillanceRig.new()
 var _target := Vector3.ZERO
 var _bounds := Rect2()
 var _ground_y := 0.0
@@ -34,23 +37,33 @@ func toggle_overview() -> void:
 
 func set_mode(m: CameraRig.Mode) -> void:
 	rig.set_mode(m)
+	surveillance.current = -1  # a fresh pick when it is next drawn
 	fov = rig.fov_deg
 
 
 func cycle_mode() -> String:
-	rig.set_mode(CameraRig.next_mode(rig.mode))
-	fov = rig.fov_deg
+	set_mode(CameraRig.next_mode(rig.mode))
 	return CameraRig.mode_name(rig.mode)
+
+
+## The layout's surveillance mounts (SurveillanceRig.spots_of).
+func set_mounts(spots: Array[Vector3]) -> void:
+	surveillance.spots = spots
+	surveillance.current = -1
 
 
 func snap_world(world: SimWorld) -> void:
 	rig.snap_world(world)
+	if _surveilling():
+		surveillance.snap(world)
 	overview.snap()
 	_apply_rig()
 
 
 func follow_world(world: SimWorld, dt: float) -> void:
 	rig.step_world(world, dt)
+	if _surveilling():
+		surveillance.step(world, dt)
 	overview.step(dt)
 	_apply_rig()
 
@@ -68,10 +81,18 @@ func follow(target: Vector3, dt: float) -> void:
 	look_at(_target, Vector3.UP)
 
 
+func _surveilling() -> bool:
+	return rig.mode == CameraRig.Mode.SURVEILLANCE and surveillance.has_spots()
+
+
 func _apply_rig() -> void:
 	fov = rig.fov_deg
 	var at := rig.position
 	var look := rig.pivot
+	if _surveilling() and surveillance.current >= 0:
+		fov = surveillance.fov_deg
+		at = surveillance.position
+		look = surveillance.look
 	var e := overview.eased()
 	if e > 0.0 and _bounds.has_area():
 		var zoomed := Overview.pose(_bounds, _ground_y, overview.yaw, rig.fov_deg)

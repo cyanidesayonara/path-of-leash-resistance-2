@@ -1,11 +1,12 @@
 class_name CameraRig
 extends RefCounted
 ## Pure camera logic (docs/specs/camera.md): modes by situation (follow,
-## street, over the shoulder, side-on), weighted framing with look-ahead and
-## hazard pull, pole/whirl/fling modes, occlusion order, and co-op split state.
+## street, over the shoulder, side-on; surveillance is SurveillanceRig's),
+## weighted framing with look-ahead and hazard pull, pole/whirl/fling
+## modes, occlusion order, and co-op split state.
 ## No Node3D dependencies so all six scenario tests run headless.
 
-enum Mode { FOLLOW, SHOULDER, STREET, SIDE }
+enum Mode { FOLLOW, SHOULDER, STREET, SIDE, SURVEILLANCE }
 
 const FOV_DEG := 58.0
 const DOG_WEIGHT := 1.0
@@ -96,6 +97,8 @@ static func parse_mode(text: String) -> Mode:
 			return Mode.SHOULDER
 		"side", "side_on", "side-on":
 			return Mode.SIDE
+		"surveillance", "cctv":
+			return Mode.SURVEILLANCE
 		_:
 			return Mode.FOLLOW
 
@@ -108,12 +111,14 @@ static func mode_name(m: Mode) -> String:
 			return "shoulder"
 		Mode.SIDE:
 			return "side"
+		Mode.SURVEILLANCE:
+			return "surveillance"
 		_:
 			return "follow"
 
 
 static func next_mode(m: Mode) -> Mode:
-	return ((int(m) + 1) % 4) as Mode
+	return ((int(m) + 1) % Mode.size()) as Mode
 
 
 func set_mode(m: Mode) -> void:
