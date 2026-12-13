@@ -157,6 +157,8 @@ Menus, HUD, text.
   `show_line(text: String) -> void`
 - **MissionHud** `ui/mission_hud.gd`: The mission's minimal HUD (docs/specs/missions.md, item 8): its title, each goal and whether it is done, each phone's state, and at the end the stars or the broken phone.
   `bind(world: SimWorld) -> void`; `static describe(m: MissionSim) -> String`; `static phone(cracks: int, most: int) -> String`
+- **MissionMenu** `ui/mission_menu.gd`: Minimal Gracia walk switcher (backlog 34): press M to pick any of the slice's missions or Free Walk (no goals, full five-plaza loop).
+  `toggle() -> void`; `handle_key(keycode: Key) -> bool`
 - **PlaytestCard** `ui/playtest_card.gd`: A feel card played inside the game (docs/specs/playtest.md): its items, their results so far and the cursor on the hub.
   `static read(path: String) -> PlaytestCard`; `static parse(text: String) -> PlaytestCard`; `static parse_options(list: Array, problems: Array[String] = []) -> Dictionary[String, String]`; `static answer(text: String, retry := true) -> Array[String]`; `static note_result(text: String, retry := true) -> String`; `next_unplayed() -> int`; `all_played() -> bool`; `move_cursor(step: int) -> void`; `record(index: int, result: String, note: String, replay := "") -> void`; `add_flag(index: int, flag: Dictionary) -> void`; `flag_count(index: int) -> int`; `results_json() -> String`; `write_results(path: String) -> Error`
 - **PlaytestHub** `ui/playtest_hub.gd`: The playtest's screens over the game (docs/specs/playtest.md): the hub (the card's items and their results) and the verdict line after a try.
@@ -178,7 +180,7 @@ Boot, the frame loop, input, saves, the test API.
 - **ReplayFiles** `app/replay_files.gd`: Replay files on disk.
   `static save(replay: Replay, path := LAST) -> Error`; `static read(path: String) -> Replay`
 - **Session** `app/session.gd`: One play session: loads a layout, builds it, runs the sim on its fixed clock, draws it, and records every input.
-  `restart() -> void`; `flag() -> Replay`; `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`; `settle_view() -> void`; `focus() -> Vector3`; `static command_line_options() -> Dictionary[String, String]`
+  `restart() -> void`; `switch_walk(next_mission: String) -> void`; `flag() -> Replay`; `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`; `settle_view() -> void`; `focus() -> Vector3`; `static command_line_options() -> Dictionary[String, String]`
 
 ## tools/
 
@@ -256,4 +258,5 @@ Unit, scenario and tool tests.
 - `tests/unit/test_surveillance_rig.gd`: The surveillance camera mode (SurveillanceRig, docs/specs/camera.md, Surveillance): it reads the plaza's mounts, picks one that sees the pair, holds a pick for MIN_HOLD, never cuts while a leash is wound, and cuts when another mount is clearly better.
 - `tests/unit/test_tilt_shift.gd`: TiltShiftLens (docs/specs/tilt-shift.md, backlog 20): the band framed round what must stay sharp, the strength by setting and view, and the rule that gameplay is never blurred, from real camera spots.
 - `tests/unit/test_tug.gd`: TugSim alone (docs/specs/tug.md): shield and pulley curves, round_pole_dir, the leash conversation state machine (CALM -> WAIT -> WARN -> YANK -> GRACE), slack cancel during WARN, and write_state coverage.
+- `tests/unit/test_volta_de_gracia.gd`: Third mission (La Volta de Gracia), live Gracia crowd/hazards, Free Walk and MissionMenu switcher (backlog 34).
 - `tests/unit/test_whirl.gd`: WhirlSim alone (docs/specs/whirl.md): arming, orbiting, fling speed and free_slip, timeout safety, cooldown, and write_state coverage.

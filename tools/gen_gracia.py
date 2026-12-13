@@ -207,6 +207,38 @@ def build() -> dict:
     ]
     for i, (rx, rz, label) in enumerate(festa_pts):
         anchors.append({"id": f"festa_{i}", "kind": "poi", "label": label, "x": rx, "z": rz, "y": Y})
+
+    # Live traffic hazards along Travessera de Gracia and Carrer de la Virtut (backlog 34)
+    hazards = [
+        ("hazard_scooter_0", "Scooter west", 25, 313.5, 0.0),
+        ("hazard_scooter_1", "Scooter east", 215, 313.5, 0.0),
+        ("hazard_van_0", "Delivery van east", 215, 317.5, 0.0),
+        ("hazard_van_1", "Delivery van west", 25, 317.5, 0.0),
+        ("hazard_bike_0", "Bike Vila to Sol west", 48, 272.5, Y),
+        ("hazard_bike_1", "Bike Vila to Sol east", 184, 272.5, Y),
+    ]
+    for hid, label, hx, hz, hy in hazards:
+        anchors.append({"id": hid, "kind": "hazard", "label": label, "x": hx, "z": hz, "y": hy})
+
+    # Live pedestrians and NPC dog walkers across the five plazas (backlog 34)
+    crowd = [
+        ("crowd_ped_a_0", "Vila walkers west", 48, 282),
+        ("crowd_ped_a_1", "Vila walkers east", 82, 282),
+        ("crowd_ped_b_0", "Sol walkers west", 148, 282),
+        ("crowd_ped_b_1", "Sol walkers east", 182, 282),
+        ("crowd_ped_c_0", "Diamant walkers west", 162, 169),
+        ("crowd_ped_c_1", "Diamant walkers east", 192, 169),
+        ("crowd_ped_d_0", "Virreina walkers west", 104, 82),
+        ("crowd_ped_d_1", "Virreina walkers east", 138, 82),
+        ("crowd_ped_e_0", "Revolucio walkers west", 48, 169),
+        ("crowd_ped_e_1", "Revolucio walkers east", 78, 169),
+        ("crowd_walker_a_0", "Dog walker Vila", 50, 279),
+        ("crowd_walker_a_1", "Dog walker Sol", 80, 279),
+        ("crowd_walker_b_0", "Dog walker Virreina west", 104, 62),
+        ("crowd_walker_b_1", "Dog walker Virreina east", 136, 62),
+    ]
+    for cid, label, cx, cz in crowd:
+        anchors.append({"id": cid, "kind": "crowd", "label": label, "x": cx, "z": cz, "y": Y})
     return {
         "manifest": {
             "version": 2,

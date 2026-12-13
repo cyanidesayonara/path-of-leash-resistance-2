@@ -449,8 +449,11 @@ agent cannot finish alone.
     Virreina (`PetancaSim`, `PetancaView`), rolling boule you can boop off
     course, `boop` mission goal kind, and `data/missions/el_barri.json`
     (`tests/unit/test_petanca.gd`, drive `el_barri`).
-34. **A third mission,** chosen by Santtu from the catalogue's Gràcia
-    rows or a new one, and the free walk: the whole loop with no goal.
+34. **A third mission and the free walk.** Done: `data/missions/volta_de_gracia.json`
+    (full five-plaza loop with live traffic hazards, pedestrians and NPC dog
+    walkers in `gracia_loop.json`), `--mission=free` Free Walk mode, and an
+    in-game `M` walk switcher (`ui/mission_menu.gd`,
+    `tests/unit/test_volta_de_gracia.gd`).
 35. **The set piece: the Festa de Gràcia.** Done (docs/specs/festa-de-gracia.md):
     El Gegant patrolling and twirling in Plaça de la Vila (`GegantSim`,
     `GegantView`: dodge twirl, snatch dropped rosette, wrap its legs),
