@@ -181,6 +181,8 @@ Menus, HUD, text.
   `show_hub(card: PlaytestCard) -> void`; `show_playing(free := false) -> void`; `show_flag(seconds: float) -> void`; `show_flagged(text: String) -> void`; `flagged_showing() -> bool`; `static clock(seconds: float) -> String`; `show_verdict(item: PlaytestCard.Item, asking_note := false) -> void`; `show_which(item: PlaytestCard.Item, note: String) -> void`
 - **ResultsCard** `ui/results_card.gd`: End-of-walk results card (backlog 40, "Show it to strangers"): pops up when a mission finishes or fails, showing stars, goals, phone cracks, a dry dog-POV quip, and one-click/one-key Replay (R) or Walks (M).
   `show_result(finished: bool, title: String, star_count: int, done: int, total: int, cracks: int, limit: int) -> void`; `hide_card() -> void`; `static format_stars(star_count: int) -> String`; `static quip_for(finished: bool, star_count: int) -> String`
+- **TransitMap** `ui/transit_map.gd`: Barcelona Metro transit diagram world map (docs/WORLD_MAP.md Principle 6): press T to open our own Barcelona transit map with real line colors (L1 red, L3 green, L4 yellow, L5 blue, FGC orange), Vila de Gracia highlighted as the unlocked barri, and clickable buttons to launch any Gracia walk.
+  `toggle() -> bool`; `handle_key(keycode: Key) -> bool`
 
 ## app/
 
@@ -198,7 +200,7 @@ Boot, the frame loop, input, saves, the test API.
 - **ReplayFiles** `app/replay_files.gd`: Replay files on disk.
   `static save(replay: Replay, path := LAST) -> Error`; `static read(path: String) -> Replay`
 - **Session** `app/session.gd`: One play session: loads a layout, builds it, runs the sim on its fixed clock, draws it, and records every input.
-  `restart() -> void`; `switch_walk(next_mission: String) -> void`; `flag() -> Replay`; `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`; `settle_view() -> void`; `focus() -> Vector3`; `static command_line_options() -> Dictionary[String, String]`
+  `restart() -> void`; `switch_walk(next_mission: String) -> void`; `flag() -> Replay`; `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`; `handle_unhandled_key(k: InputEventKey) -> bool`; `settle_view() -> void`; `focus() -> Vector3`; `static command_line_options() -> Dictionary[String, String]`
 
 ## tools/
 
@@ -283,6 +285,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_split_screen.gd`: The co-op split screen (SplitScreen, PairSlice; docs/specs/camera.md, Co-op): it cuts when the pairs are far apart, the cut faces from one pair to the other, neither player's controls turn, and it joins again.
 - `tests/unit/test_surveillance_rig.gd`: The surveillance camera mode (SurveillanceRig, docs/specs/camera.md, Surveillance): it reads the plaza's mounts, picks one that sees the pair, holds a pick for MIN_HOLD, never cuts while a leash is wound, and cuts when another mount is clearly better.
 - `tests/unit/test_tilt_shift.gd`: TiltShiftLens (docs/specs/tilt-shift.md, backlog 20): the band framed round what must stay sharp, the strength by setting and view, and the rule that gameplay is never blurred, from real camera spots.
+- `tests/unit/test_transit_map.gd`: Barcelona Metro transit map overlay (docs/WORLD_MAP.md Principle 6).
 - `tests/unit/test_tug.gd`: TugSim alone (docs/specs/tug.md): shield and pulley curves, round_pole_dir, the leash conversation state machine (CALM -> WAIT -> WARN -> YANK -> GRACE), slack cancel during WARN, and write_state coverage.
 - `tests/unit/test_volta_de_gracia.gd`: Third mission (La Volta de Gracia), live Gracia crowd/hazards, Free Walk and MissionMenu switcher (backlog 34).
 - `tests/unit/test_weather.gd`: Dynamic Barcelona rain shower ("El Diluvi", J key / --weather=rain).

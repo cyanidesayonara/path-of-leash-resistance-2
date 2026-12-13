@@ -62,22 +62,15 @@ var layout: Layout
 var layout_id := ""
 var driver: Drive
 var overlay: DebugOverlay
-## The mission's HUD; null in a free walk.
 var hud: MissionHud
-## In-game walk switcher (M); null during drives, replays and shots.
 var mission_menu: MissionMenu
-## 3D plaza/street nameplates and top-center current-place plaque.
 var place_labels: PlaceLabels
 var place_banner: PlaceBanner
-## Toggleable controls legend (H) and end-of-walk results card.
 var controls_legend: ControlsLegend
 var results_card: ResultsCard
-## The mission's path, "" in a free walk.
+var transit_map: TransitMap
 var mission_path := ""
-## False while a drive holds the camera at a fixed spot.
 var follow_camera := true
-## Set before the session enters the tree to use these instead of the
-## command line's options (PlaytestRunner).
 var options: Dictionary[String, String] = {}
 var own_options := false
 var _playback_done := false
@@ -219,6 +212,9 @@ func _ready() -> void:
 			add_child(results_card)
 			results_card.replay_requested.connect(restart)
 			results_card.menu_requested.connect(func() -> void: mission_menu.toggle())
+			transit_map = TransitMap.new()
+			add_child(transit_map)
+			transit_map.walk_selected.connect(switch_walk)
 	pushers = PropPushers.new()
 	add_child(pushers)
 	pushers.bind(world, layout)
@@ -400,27 +396,40 @@ func _next_inputs() -> Array[InputFrame]:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var k: InputEventKey = event
-		if not k.pressed or k.echo:
-			return
-		if mission_menu != null and k.keycode == KEY_M:
-			mission_menu.toggle()
-		elif mission_menu != null and mission_menu.handle_key(k.keycode):
-			return
-		elif controls_legend != null and k.keycode == KEY_H:
-			controls_legend.toggle()
-		elif k.keycode == KEY_C and camera != null:
-			print("camera: %s" % camera.cycle_mode())
-		elif k.keycode == KEY_R and _can_restart():
-			restart()
-		elif k.keycode == KEY_N and barri_audio != null:
-			print("audio: %s" % ("muted" if barri_audio.toggle_mute() else "on"))
-		elif k.keycode == KEY_J and weather != null:
-			print("weather: %s" % ("rain" if weather.toggle() else "clear"))
-		elif k.keycode == KEY_V and camera != null:
-			camera.toggle_overview()
-			print("view: %s" % ("overview" if camera.overview.on else "play"))
-		elif look != null:
-			look.handle_key(k.keycode)
+		if handle_unhandled_key(k) and get_viewport() != null:
+			get_viewport().set_input_as_handled()
+
+
+## Returns true when an overlay consumed the key so outer listeners (like
+## PlaytestHub on Esc) do not also act on it.
+func handle_unhandled_key(k: InputEventKey) -> bool:
+	if not k.pressed or k.echo:
+		return false
+	if mission_menu != null and k.keycode == KEY_M:
+		mission_menu.toggle()
+	elif mission_menu != null and mission_menu.handle_key(k.keycode):
+		return true
+	elif transit_map != null and k.keycode == KEY_T:
+		transit_map.toggle()
+		return true
+	elif transit_map != null and transit_map.handle_key(k.keycode):
+		return true
+	elif controls_legend != null and k.keycode == KEY_H:
+		controls_legend.toggle()
+	elif k.keycode == KEY_C and camera != null:
+		print("camera: %s" % camera.cycle_mode())
+	elif k.keycode == KEY_R and _can_restart():
+		restart()
+	elif k.keycode == KEY_N and barri_audio != null:
+		print("audio: %s" % ("muted" if barri_audio.toggle_mute() else "on"))
+	elif k.keycode == KEY_J and weather != null:
+		print("weather: %s" % ("rain" if weather.toggle() else "clear"))
+	elif k.keycode == KEY_V and camera != null:
+		camera.toggle_overview()
+		print("view: %s" % ("overview" if camera.overview.on else "play"))
+	elif look != null:
+		look.handle_key(k.keycode)
+	return false
 
 
 ## Each dog's business keys as this keyboard labels them, for the prompt.
