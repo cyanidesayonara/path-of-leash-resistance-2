@@ -1580,6 +1580,166 @@
           "x": 65,
           "z": 228,
           "y": 9.0
+        },
+        {
+          "id": "hazard_scooter_0",
+          "kind": "hazard",
+          "label": "Scooter west",
+          "x": 25,
+          "z": 313.5,
+          "y": 0.0
+        },
+        {
+          "id": "hazard_scooter_1",
+          "kind": "hazard",
+          "label": "Scooter east",
+          "x": 215,
+          "z": 313.5,
+          "y": 0.0
+        },
+        {
+          "id": "hazard_van_0",
+          "kind": "hazard",
+          "label": "Delivery van east",
+          "x": 215,
+          "z": 317.5,
+          "y": 0.0
+        },
+        {
+          "id": "hazard_van_1",
+          "kind": "hazard",
+          "label": "Delivery van west",
+          "x": 25,
+          "z": 317.5,
+          "y": 0.0
+        },
+        {
+          "id": "hazard_bike_0",
+          "kind": "hazard",
+          "label": "Bike Travessera west",
+          "x": 25,
+          "z": 311.5,
+          "y": 0.0
+        },
+        {
+          "id": "hazard_bike_1",
+          "kind": "hazard",
+          "label": "Bike Travessera east",
+          "x": 215,
+          "z": 311.5,
+          "y": 0.0
+        },
+        {
+          "id": "crowd_ped_a_0",
+          "kind": "crowd",
+          "label": "Vila walkers west",
+          "x": 48,
+          "z": 282,
+          "y": 0.15
+        },
+        {
+          "id": "crowd_ped_a_1",
+          "kind": "crowd",
+          "label": "Vila walkers east",
+          "x": 82,
+          "z": 282,
+          "y": 0.15
+        },
+        {
+          "id": "crowd_ped_b_0",
+          "kind": "crowd",
+          "label": "Sol walkers west",
+          "x": 148,
+          "z": 282,
+          "y": 0.15
+        },
+        {
+          "id": "crowd_ped_b_1",
+          "kind": "crowd",
+          "label": "Sol walkers east",
+          "x": 182,
+          "z": 282,
+          "y": 0.15
+        },
+        {
+          "id": "crowd_ped_c_0",
+          "kind": "crowd",
+          "label": "Diamant walkers west",
+          "x": 162,
+          "z": 169,
+          "y": 0.15
+        },
+        {
+          "id": "crowd_ped_c_1",
+          "kind": "crowd",
+          "label": "Diamant walkers east",
+          "x": 192,
+          "z": 169,
+          "y": 0.15
+        },
+        {
+          "id": "crowd_ped_d_0",
+          "kind": "crowd",
+          "label": "Virreina walkers west",
+          "x": 104,
+          "z": 82,
+          "y": 0.15
+        },
+        {
+          "id": "crowd_ped_d_1",
+          "kind": "crowd",
+          "label": "Virreina walkers east",
+          "x": 138,
+          "z": 82,
+          "y": 0.15
+        },
+        {
+          "id": "crowd_ped_e_0",
+          "kind": "crowd",
+          "label": "Revolucio walkers west",
+          "x": 48,
+          "z": 169,
+          "y": 0.15
+        },
+        {
+          "id": "crowd_ped_e_1",
+          "kind": "crowd",
+          "label": "Revolucio walkers east",
+          "x": 78,
+          "z": 169,
+          "y": 0.15
+        },
+        {
+          "id": "crowd_walker_a_0",
+          "kind": "crowd",
+          "label": "Dog walker Vila",
+          "x": 50,
+          "z": 279,
+          "y": 0.15
+        },
+        {
+          "id": "crowd_walker_a_1",
+          "kind": "crowd",
+          "label": "Dog walker Sol",
+          "x": 80,
+          "z": 279,
+          "y": 0.15
+        },
+        {
+          "id": "crowd_walker_b_0",
+          "kind": "crowd",
+          "label": "Dog walker Virreina west",
+          "x": 104,
+          "z": 62,
+          "y": 0.15
+        },
+        {
+          "id": "crowd_walker_b_1",
+          "kind": "crowd",
+          "label": "Dog walker Virreina east",
+          "x": 136,
+          "z": 62,
+          "y": 0.15
         }
       ]
     }
