@@ -1,0 +1,1 @@
+- Added spatial 3D SFX for lamppost bonks, phone breaks, telegraphs, dog business, petanca boule clinks, near-misses, and mission goals, plus a two-layer adaptive Mediterranean music bed toggled with `N` (`view/sound/barri_audio.gd`, `view/sound/sound_synth.gd`, backlog 39).
