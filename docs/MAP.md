@@ -178,7 +178,7 @@ Menus, HUD, text.
 - **MissionHud** `ui/mission_hud.gd`: The mission's minimal HUD (docs/specs/missions.md, item 8): its title, each goal and whether it is done, each phone's state, and at the end the stars or the broken phone.
   `bind(world: SimWorld) -> void`; `static describe(m: MissionSim) -> String`; `static phone(cracks: int, most: int) -> String`
 - **MissionMenu** `ui/mission_menu.gd`: Minimal Gracia walk switcher (backlog 34): press M to pick any of the slice's missions or Free Walk (no goals, full five-plaza loop).
-  `toggle() -> void`; `handle_key(keycode: Key) -> bool`
+  `set_progress(stars_by_walk: Dictionary[String, int]) -> void`; `static star_badge(stars: int) -> String`; `toggle() -> void`; `handle_key(keycode: Key) -> bool`
 - **PlaceBanner** `ui/place_banner.gd`: Top-center Catalan street/plaza plaque showing the current plaza or street as the dog walks through the barri.
   `set_place(place_name: String) -> void`
 - **PlaytestCard** `ui/playtest_card.gd`: A feel card played inside the game (docs/specs/playtest.md): its items, their results so far and the cursor on the hub.
@@ -186,7 +186,7 @@ Menus, HUD, text.
 - **PlaytestHub** `ui/playtest_hub.gd`: The playtest's screens over the game (docs/specs/playtest.md): the hub (the card's items and their results) and the verdict line after a try.
   `show_hub(card: PlaytestCard) -> void`; `show_playing(free := false) -> void`; `show_flag(seconds: float) -> void`; `show_flagged(text: String) -> void`; `flagged_showing() -> bool`; `static clock(seconds: float) -> String`; `show_verdict(item: PlaytestCard.Item, asking_note := false) -> void`; `show_which(item: PlaytestCard.Item, note: String) -> void`
 - **ResultsCard** `ui/results_card.gd`: End-of-walk results card (backlog 40, "Show it to strangers"): pops up when a mission finishes or fails, showing stars, goals, phone cracks, a dry dog-POV quip, and one-click/one-key Replay (R) or Walks (M).
-  `show_result(finished: bool, title: String, star_count: int, done: int, total: int, cracks: int, limit: int) -> void`; `hide_card() -> void`; `static format_stars(star_count: int) -> String`; `static quip_for(finished: bool, star_count: int) -> String`
+  `show_mission(m: MissionSim) -> void`; `show_result(finished: bool, title: String, star_count: int, done: int, total: int, cracks: int, limit: int) -> void`; `hide_card() -> void`; `static format_stars(star_count: int) -> String`; `static quip_for(finished: bool, star_count: int) -> String`
 - **TitleScreen** `ui/title_screen.gd`: Live-diorama title screen for default launches (no --mission/--layout/--drive) and --title=1.
   `open() -> void`; `close() -> void`; `static should_show(opts: Dictionary[String, String], own_options: bool) -> bool`
 - **TransitMap** `ui/transit_map.gd`: Barcelona Metro transit diagram world map (docs/WORLD_MAP.md Principle 6): press T to open our own Barcelona transit map with real line colors (L1 red, L3 green, L4 yellow, L5 blue, FGC orange), Vila de Gracia highlighted as the unlocked barri, and clickable buttons to launch any Gracia walk.
@@ -207,6 +207,8 @@ Boot, the frame loop, input, saves, the test API.
   `start_item(index: int) -> void`; `start_free_play() -> void`; `end_try() -> void`; `flag_moment(quick: bool) -> void`; `keep_flag(note: String) -> void`; `submit(text: String) -> void`; `submit_pad(result: String) -> void`; `finish() -> void`
 - **ReplayFiles** `app/replay_files.gd`: Replay files on disk.
   `static save(replay: Replay, path := LAST) -> Error`; `static read(path: String) -> Replay`
+- **SaveProgress** `app/save_progress.gd`: Versioned player progress save (docs/PROCESS.md, Saves are a promise).
+  `static load_save(path := DEFAULT_PATH) -> SaveProgress`; `static from_dict(raw: Dictionary) -> SaveProgress`; `to_dict() -> Dictionary`; `save_to(path := DEFAULT_PATH) -> Error`; `save_breed(breed: String, path := DEFAULT_PATH) -> void`; `record_walk(mission_path: String, stars: int) -> bool`; `stars_for(mission_path: String) -> int`; `total_stars() -> int`
 - **Session** `app/session.gd`: One play session: loads a layout, builds it, runs the sim on its fixed clock, draws it, and records every input.
   `restart() -> void`; `switch_walk(next_mission: String, players := 0) -> void`; `flag() -> Replay`; `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`; `handle_unhandled_key(k: InputEventKey) -> bool`; `settle_view() -> void`; `focus() -> Vector3`; `static command_line_options() -> Dictionary[String, String]`
 
@@ -286,6 +288,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_rope_cross.gd`: Leash on leash, two ropes alone (RopeCross, docs/specs/rope.md, Leash on leash): a slack leash over a taut one drapes on it, pulled down it drags the other down instead of passing through, lifted it lets go, and the cross is in the state hash.
 - `tests/unit/test_rope_height.gd`: RopeSim with height (docs/specs/rope.md, Height): sag, the ground, a kerb, over and round a bollard, across a bench, and the heights in the state.
 - `tests/unit/test_rope_lift.gd`: RopeLift (backlog 19b): a determined pull held while the leash is caught round a low snag box lifts it over low snag boxes, and nothing else does.
+- `tests/unit/test_save_progress.gd`: Versioned SaveProgress persistence, fixture loading, and non-regressing stars.
 - `tests/unit/test_sim_core.gd`: The sim's clock, RNG streams, input quantization and determinism.
 - `tests/unit/test_sim_math.gd`: SimMath (docs/specs/determinism.md): the C library's sin, cos, atan2 and exp to within a last bit, and the very same bits on every platform.
 - `tests/unit/test_skyline_landmarks.gd`: Distant Barcelona skyline landmarks (docs/WORLD_MAP.md Principle 5): Tibidabo/Collserola, Sagrada Familia, Torre Glories, Montjuic & the sea.

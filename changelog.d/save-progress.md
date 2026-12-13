@@ -1,0 +1,1 @@
+- Added versioned `SaveProgress` (`user://save.json`) to persist earned walk stars and preferred dog breed across sessions, with star badges in the `M` walk switcher and a `tests/fixtures/saves/v1_sample.json` migration fixture.
