@@ -41,7 +41,7 @@ const STATIONS: Array[Dictionary] = [
 	},
 	{"id": "horta", "name": "Horta", "pt": Vector2(0.76, 0.18), "line": "L5", "open": false},
 	{"id": "eixample", "name": "Eixample", "pt": Vector2(0.46, 0.58), "line": "L3", "open": false},
-	{"id": "gotic", "name": "Gotic / Born", "pt": Vector2(0.54, 0.72), "line": "L3", "open": false},
+	{"id": "gotic", "name": "Gotic / Born", "pt": Vector2(0.54, 0.72), "line": "L3", "open": true},
 	{"id": "raval", "name": "Raval", "pt": Vector2(0.38, 0.72), "line": "L3", "open": false},
 	{"id": "montjuic", "name": "Montjuic", "pt": Vector2(0.24, 0.84), "line": "L3", "open": false},
 	{

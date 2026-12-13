@@ -1,0 +1,14 @@
+{
+  "id": "gotic_walk",
+  "title": "Laberint del Gotic",
+  "notes": "M5 Season 1: third playable barri on Metro L3 (Placa Reial courtyard, Gaudi lampposts, medieval alleys & La Rambla).",
+  "layout": "res://data/layouts/gotic.json",
+  "cracks": 3,
+  "goals": [
+    {"id": "wrap_gaudi", "kind": "wrap", "label": "Wrap Gaudi's west lamp in Placa Reial", "solid": "gaudi_lamp_w", "turns": 1},
+    {"id": "scatter_reial", "kind": "scatter", "label": "Scatter the Placa Reial pigeons", "count": 1},
+    {"id": "sniff_cafe", "kind": "sniff", "label": "Sniff a Placa Reial terrace table", "solid": "reial_cafe_t1"},
+    {"id": "mark_palm", "kind": "mark", "label": "Mark a Placa Reial palm", "solid": "palm_reial_nw"},
+    {"id": "visit_ferran", "kind": "visit", "label": "Visit Carrer de Ferran", "anchor": "place_ferran", "radius": 8.0}
+  ]
+}

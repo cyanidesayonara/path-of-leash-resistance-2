@@ -1,0 +1,17 @@
+{
+  "notes": "Barri Gotic & Placa Reial (M5 Season 1): overview diorama plus courtyard fountain and medieval alley views.",
+  "layout": "res://data/layouts/gotic.json",
+  "steps": [
+    {"do": "overview", "on": true},
+    {"do": "hold", "move": [0, 0], "ticks": 12},
+    {"do": "shot", "name": "01_gotic_overview", "note": "zoomed-out diorama overview of Barri Gotic & Placa Reial"},
+    {"do": "overview", "on": false},
+    {"do": "camera", "at": [80, 1.5, 71], "offset": [0, 11, 24]},
+    {"do": "shot", "name": "02_placa_reial", "note": "Placa Reial arcaded courtyard, fountain, Gaudi lamps & palms"},
+    {"do": "camera", "at": [80, 1.5, 29], "offset": [16, 8, 12]},
+    {"do": "shot", "name": "03_carrer_ferran", "note": "Narrow medieval Carrer de Ferran behind Placa Reial"},
+    {"do": "state", "name": "gotic"},
+    {"do": "budget", "name": "gotic_reial", "frames": 120},
+    {"do": "quit"}
+  ]
+}
