@@ -61,6 +61,7 @@ func test_human_walks_the_route_to_its_end() -> void:
 	var lay := LayoutFiles.load_layout(STREET, DataReader.new())
 	var w := SimWorld.new(3, 1, lay)
 	w.ropes.clear()
+	w.autopilots[0].enabled = false
 	var h := w.humans[0]
 	var route := lay.route("route")
 	check_eq(route.size(), 5, "five route points")

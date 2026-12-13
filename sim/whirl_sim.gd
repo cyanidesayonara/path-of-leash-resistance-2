@@ -47,6 +47,8 @@ var omega := 0.0
 var turn_budget := TURN_BUDGET_MIN
 var turns_done := 0.0
 var fling_vel := Vector3.ZERO
+## Set for one tick when a fling slams into a solid at >= HARD_FALL_SPEED.
+var hard_hit := false
 
 
 func is_active() -> bool:
@@ -66,6 +68,7 @@ func reset() -> void:
 	turn_budget = TURN_BUDGET_MIN
 	turns_done = 0.0
 	fling_vel = Vector3.ZERO
+	hard_hit = false
 
 
 ## True while the dog pulls against the leash herself: moving away from
@@ -98,6 +101,7 @@ func step(
 	grid: SolidGrid,
 	dt: float
 ) -> void:
+	hard_hit = false
 	match state:
 		State.IDLE:
 			_step_idle(human, rope, tug, strain, obs, dt)
@@ -220,6 +224,13 @@ func _step_flung(human: HumanSim, grid: SolidGrid, dt: float) -> void:
 		var n := push.normalized()
 		var v := Vector2(fling_vel.x, fling_vel.z)
 		var into := v.dot(n)
+		if into < -HumanAutopilot.HARD_FALL_SPEED:
+			hard_hit = true
+			fling_vel = Vector3.ZERO
+			human.paused = false
+			state = State.COOLDOWN
+			timer = 0.0
+			return
 		if into < 0.0:
 			v -= n * into
 		v *= 0.5

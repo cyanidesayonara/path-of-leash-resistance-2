@@ -1,0 +1,17 @@
+{
+  "id": "first_walk",
+  "title": "The first walk",
+  "notes": "Backlog 32 (decision 19): seven lessons taught by doing across Placa de la Vila and Placa del Sol.",
+  "layout": "res://data/layouts/gracia_loop.json",
+  "route": "first_walk",
+  "cracks": 3,
+  "goals": [
+    {"id": "sniff_vila", "kind": "sniff", "label": "Sniff the kiosk in Vila (hold E)", "solid": "vila_clock_kiosk"},
+    {"id": "mark_vila", "kind": "mark", "label": "Mark Vila's big lamp (hold Q)", "solid": "vila_lamp_c"},
+    {"id": "dig_vila", "kind": "dig", "label": "Dig at a tree pit (hold F)", "solid": "vila_tree_s1"},
+    {"id": "pigeons", "kind": "scatter", "label": "Charge a flock of pigeons", "count": 1},
+    {"id": "visit_sol", "kind": "visit", "label": "Follow your human into Placa del Sol", "anchor": "plaza_sol", "radius": 8.0},
+    {"id": "wrap_sol", "kind": "wrap", "label": "Wind your leash round Sol's big lamp", "solid": "sol_lamp_c", "turns": 1},
+    {"id": "whirl_sol", "kind": "whirl", "label": "Pull taut to whirl your human", "count": 1}
+  ]
+}

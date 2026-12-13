@@ -1,0 +1,1 @@
+- The first walk (backlog 32): `data/missions/first_walk.json`, seven lessons taught by doing (sniff, mark, dig, scatter pigeons, follow into Plaça del Sol, wrap and whirl) across Plaça de la Vila and Plaça del Sol on `gracia_loop.json`.

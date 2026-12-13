@@ -11,9 +11,20 @@ const WARN_COLOR := Color("#f5a524")
 const YANK_COLOR := Color("#e5484d")
 const WHIRL_COLOR := Color("#9b5de5")
 const FLUNG_COLOR := Color("#f15bb5")
+const FALLEN_COLOR := Color("#c94a57")
+const TELEGRAPH_COLOR := Color("#ffd166")
 const WHIRL_LEAN := 0.45  # rad outward lean while whirling
 const FLUNG_LEAN := 0.55  # rad forward lean while flung
+const HUNCH_LEAN := 0.18  # rad forward lean over the phone
+const STUMBLE_LEAN := -0.35  # rad backward stagger on a bonk
 const PHONE_COLOR := Color("#e8eef2")
+const BUBBLE_HEIGHT := 2.3  # m above the human's feet
+const BUBBLE_FONT := 42
+const BUBBLE_OUTLINE := 12
+const BUBBLE_PIXEL := 0.008
+const BUBBLE_COLOR := Color("#f6f2e8")
+const BUBBLE_WARN := Color("#ffd166")
+const BUBBLE_OUTLINE_COLOR := Color("#12151f")
 const DOG_RADIUS := 0.22
 const DOG_LENGTH := 0.75
 const DOG_PLANT_DROP := 0.07  # m, crouch when planted
@@ -29,6 +40,9 @@ var _dogs: Array[Node3D] = []
 var _dog_tails: Array[Node3D] = []
 var _humans: Array[Node3D] = []
 var _human_mats: Array[StandardMaterial3D] = []
+var _human_phones: Array[MeshInstance3D] = []
+var _phone_mats: Array[StandardMaterial3D] = []
+var _human_bubbles: Array[Label3D] = []
 var _prev: PackedVector3Array = []
 var _prev_facing: PackedVector3Array = []
 var _gait := 0.0
@@ -92,8 +106,79 @@ func draw(alpha: float) -> void:
 				col = YANK_COLOR
 			elif st == TugSim.Conv.WARN:
 				col = WARN_COLOR
+		if k < _world.autopilots.size():
+			col = _draw_autopilot(k, _world.autopilots[k], col)
 		_human_mats[k].albedo_color = col
 		i += 1
+
+
+func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
+	var phone := _human_phones[k]
+	var pmat := _phone_mats[k]
+	var base_phone := Vector3.UP * 1.3 + Vector3.FORWARD * (HUMAN_RADIUS + 0.12)
+	phone.position = base_phone
+	pmat.albedo_color = YANK_COLOR if ap.phone_broken else PHONE_COLOR
+	if ap.is_telegraphing() or ap.bump_warn:
+		phone.position = base_phone + Vector3.UP * 0.18
+		pmat.albedo_color = TELEGRAPH_COLOR
+	match ap.state:
+		HumanAutopilot.State.STOP, HumanAutopilot.State.CALL:
+			_humans[k].basis = _humans[k].basis * Basis(Vector3.RIGHT, HUNCH_LEAN)
+		HumanAutopilot.State.SELFIE, HumanAutopilot.State.SIGNAL:
+			phone.position = Vector3.UP * 1.9 + Vector3.FORWARD * (HUMAN_RADIUS + 0.16)
+		HumanAutopilot.State.STUMBLE:
+			_humans[k].basis = _humans[k].basis * Basis(Vector3.RIGHT, STUMBLE_LEAN)
+			col = WARN_COLOR
+		HumanAutopilot.State.FALLEN:
+			_humans[k].position.y += HUMAN_RADIUS
+			_humans[k].basis = _humans[k].basis * Basis(Vector3.RIGHT, PI * 0.5)
+			col = FALLEN_COLOR
+	var bubble := _human_bubbles[k]
+	var text := callout_of(ap)
+	bubble.visible = text != ""
+	if bubble.visible:
+		bubble.text = text
+		var warn := ap.is_telegraphing() or ap.bump_warn or ap.state == HumanAutopilot.State.STUMBLE
+		bubble.modulate = YANK_COLOR if ap.is_fallen() else (BUBBLE_WARN if warn else BUBBLE_COLOR)
+		bubble.position = _humans[k].position + Vector3.UP * BUBBLE_HEIGHT
+	return col
+
+
+static func callout_of(ap: HumanAutopilot) -> String:
+	if ap.is_fallen():
+		return "Phone broken!"
+	if ap.state == HumanAutopilot.State.STUMBLE:
+		return "Bonk!"
+	if ap.bump_warn:
+		return "Watch out!"
+	if ap.is_telegraphing():
+		match ap.pending:
+			HumanAutopilot.State.STOP:
+				return "Ring-ring..."
+			HumanAutopilot.State.TURN:
+				return "Typing..."
+			HumanAutopilot.State.SELFIE:
+				return "Selfie time..."
+			HumanAutopilot.State.DASH:
+				return "Ooh..."
+			HumanAutopilot.State.SIGNAL:
+				return "No signal..."
+			HumanAutopilot.State.CALL:
+				return "Hello?..."
+	match ap.state:
+		HumanAutopilot.State.STOP:
+			return "Texting"
+		HumanAutopilot.State.TURN:
+			return "Typing"
+		HumanAutopilot.State.SELFIE:
+			return "Selfie!"
+		HumanAutopilot.State.DASH:
+			return "Ooh!"
+		HumanAutopilot.State.SIGNAL:
+			return "No signal"
+		HumanAutopilot.State.CALL:
+			return "On a call"
+	return ""
 
 
 static func _pose(n: Node3D, act: int) -> void:
@@ -263,6 +348,19 @@ func _human_body(color: Color) -> Node3D:
 	phone.position = Vector3.UP * 1.28 + Vector3.FORWARD * (HUMAN_RADIUS + 0.14)
 	phone.rotation.x = -0.35
 	root.add_child(phone)
+	_human_phones.append(phone)
+	_phone_mats.append(pmat)
+	var bubble := Label3D.new()
+	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	bubble.no_depth_test = true
+	bubble.font_size = BUBBLE_FONT
+	bubble.outline_size = BUBBLE_OUTLINE
+	bubble.pixel_size = BUBBLE_PIXEL
+	bubble.modulate = BUBBLE_COLOR
+	bubble.outline_modulate = BUBBLE_OUTLINE_COLOR
+	bubble.visible = false
+	add_child(bubble)
+	_human_bubbles.append(bubble)
 	add_child(root)
 	return root
 

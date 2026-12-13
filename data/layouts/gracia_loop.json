@@ -1,0 +1,1411 @@
+{
+  "manifest": {
+    "version": 2,
+    "units": "meters",
+    "worldBounds": {
+      "x0": 0,
+      "x1": 240,
+      "z0": 0,
+      "z1": 330
+    },
+    "seaLevel": -2,
+    "groundY": 0,
+    "tracks": [],
+    "districtRefs": []
+  },
+  "districts": [
+    {
+      "id": "gracia_loop",
+      "label": "Vila de Gracia (five-plaza loop)",
+      "bounds": {
+        "x0": 0,
+        "x1": 240,
+        "z0": 0,
+        "z1": 330
+      },
+      "surfaces": [
+        {
+          "id": "plaza_vila",
+          "kind": "paving",
+          "x0": 35,
+          "x1": 95,
+          "z0": 245,
+          "z1": 300,
+          "elevation": 0.15
+        },
+        {
+          "id": "plaza_sol",
+          "kind": "paving",
+          "x0": 135,
+          "x1": 195,
+          "z0": 240,
+          "z1": 295,
+          "elevation": 0.15
+        },
+        {
+          "id": "plaza_diamant",
+          "kind": "paving",
+          "x0": 150,
+          "x1": 205,
+          "z0": 140,
+          "z1": 195,
+          "elevation": 0.15
+        },
+        {
+          "id": "plaza_virreina",
+          "kind": "paving",
+          "x0": 90,
+          "x1": 150,
+          "z0": 40,
+          "z1": 95,
+          "elevation": 0.15
+        },
+        {
+          "id": "plaza_revolucio",
+          "kind": "paving",
+          "x0": 35,
+          "x1": 90,
+          "z0": 140,
+          "z1": 195,
+          "elevation": 0.15
+        },
+        {
+          "id": "carrer_virtut",
+          "kind": "paving",
+          "x0": 95,
+          "x1": 135,
+          "z0": 265,
+          "z1": 275,
+          "elevation": 0.15
+        },
+        {
+          "id": "carrer_asturies",
+          "kind": "paving",
+          "x0": 165,
+          "x1": 175,
+          "z0": 195,
+          "z1": 240,
+          "elevation": 0.15
+        },
+        {
+          "id": "carrer_torrijos_s",
+          "kind": "paving",
+          "x0": 140,
+          "x1": 150,
+          "z0": 95,
+          "z1": 165,
+          "elevation": 0.15
+        },
+        {
+          "id": "carrer_torrijos_e",
+          "kind": "paving",
+          "x0": 140,
+          "x1": 150,
+          "z0": 155,
+          "z1": 165,
+          "elevation": 0.15
+        },
+        {
+          "id": "carrer_lor",
+          "kind": "paving",
+          "x0": 90,
+          "x1": 100,
+          "z0": 95,
+          "z1": 165,
+          "elevation": 0.15
+        },
+        {
+          "id": "carrer_verdi",
+          "kind": "paving",
+          "x0": 60,
+          "x1": 70,
+          "z0": 195,
+          "z1": 245,
+          "elevation": 0.15
+        },
+        {
+          "id": "carrer_terol",
+          "kind": "paving",
+          "x0": 90,
+          "x1": 150,
+          "z0": 162,
+          "z1": 172,
+          "elevation": 0.15
+        },
+        {
+          "id": "front_promenade",
+          "kind": "paving",
+          "x0": 15,
+          "x1": 225,
+          "z0": 295,
+          "z1": 310,
+          "elevation": 0.15
+        }
+      ],
+      "roads": [
+        {
+          "id": "travessera_gracia",
+          "name": "Travessera de Gracia",
+          "points": [
+            [
+              15,
+              315
+            ],
+            [
+              225,
+              315
+            ]
+          ],
+          "carriagewayWidth": 7,
+          "sidewalkLeft": 0,
+          "sidewalkRight": 3,
+          "curbHeight": 0.15
+        }
+      ],
+      "parcels": [
+        {
+          "id": "virreina_church",
+          "x0": 95,
+          "x1": 145,
+          "z0": 15,
+          "z1": 40,
+          "floors": 5,
+          "color": "#d8be98",
+          "faces": [
+            "+z"
+          ]
+        },
+        {
+          "id": "north_w_block",
+          "x0": 15,
+          "x1": 90,
+          "z0": 15,
+          "z1": 95,
+          "floors": 4,
+          "color": "#cfa67e",
+          "faces": [
+            "+x",
+            "+z"
+          ]
+        },
+        {
+          "id": "north_e_block",
+          "x0": 150,
+          "x1": 225,
+          "z0": 15,
+          "z1": 95,
+          "floors": 4,
+          "color": "#dfc39c",
+          "faces": [
+            "-x",
+            "+z"
+          ]
+        },
+        {
+          "id": "mid_nw_block",
+          "x0": 15,
+          "x1": 90,
+          "z0": 95,
+          "z1": 140,
+          "floors": 4,
+          "color": "#d9b48f",
+          "faces": [
+            "+z",
+            "+x"
+          ]
+        },
+        {
+          "id": "mid_center_n",
+          "x0": 100,
+          "x1": 140,
+          "z0": 95,
+          "z1": 162,
+          "floors": 5,
+          "color": "#e0c29b",
+          "faces": [
+            "+z",
+            "-x",
+            "+x"
+          ]
+        },
+        {
+          "id": "mid_ne_block",
+          "x0": 150,
+          "x1": 225,
+          "z0": 95,
+          "z1": 140,
+          "floors": 4,
+          "color": "#cfa07a",
+          "faces": [
+            "+z",
+            "-x"
+          ]
+        },
+        {
+          "id": "west_rev_block",
+          "x0": 15,
+          "x1": 35,
+          "z0": 140,
+          "z1": 295,
+          "floors": 4,
+          "color": "#d6ab83",
+          "faces": [
+            "+x"
+          ]
+        },
+        {
+          "id": "east_dia_block",
+          "x0": 205,
+          "x1": 225,
+          "z0": 140,
+          "z1": 295,
+          "floors": 4,
+          "color": "#dfc097",
+          "faces": [
+            "-x"
+          ]
+        },
+        {
+          "id": "low_w_block",
+          "x0": 35,
+          "x1": 60,
+          "z0": 195,
+          "z1": 245,
+          "floors": 4,
+          "color": "#d9b48f",
+          "faces": [
+            "+x",
+            "+z",
+            "-z"
+          ]
+        },
+        {
+          "id": "low_center_block",
+          "x0": 70,
+          "x1": 165,
+          "z0": 172,
+          "z1": 240,
+          "floors": 5,
+          "color": "#e3c9a0",
+          "faces": [
+            "-z",
+            "+z",
+            "-x",
+            "+x"
+          ]
+        },
+        {
+          "id": "low_e_block",
+          "x0": 175,
+          "x1": 205,
+          "z0": 195,
+          "z1": 240,
+          "floors": 4,
+          "color": "#cfa07a",
+          "faces": [
+            "-x",
+            "+z",
+            "-z"
+          ]
+        },
+        {
+          "id": "vila_sol_n",
+          "x0": 95,
+          "x1": 135,
+          "z0": 240,
+          "z1": 265,
+          "floors": 4,
+          "color": "#dcba92",
+          "faces": [
+            "+z",
+            "-x",
+            "+x"
+          ]
+        },
+        {
+          "id": "vila_sol_s",
+          "x0": 95,
+          "x1": 135,
+          "z0": 275,
+          "z1": 295,
+          "floors": 3,
+          "color": "#d4ad86",
+          "faces": [
+            "-z",
+            "+z",
+            "-x",
+            "+x"
+          ]
+        }
+      ],
+      "barriers": [
+        {
+          "id": "edge_south",
+          "kind": "perimeter",
+          "points": [
+            [
+              15,
+              321.5
+            ],
+            [
+              225,
+              321.5
+            ]
+          ],
+          "height": 1.0
+        },
+        {
+          "id": "edge_west",
+          "kind": "perimeter",
+          "points": [
+            [
+              15,
+              295
+            ],
+            [
+              15,
+              321.5
+            ]
+          ],
+          "height": 1.0
+        },
+        {
+          "id": "edge_east",
+          "kind": "perimeter",
+          "points": [
+            [
+              225,
+              295
+            ],
+            [
+              225,
+              321.5
+            ]
+          ],
+          "height": 1.0
+        }
+      ],
+      "crossings": [],
+      "props": [
+        {
+          "id": "vila_lamp_c",
+          "kind": "lamppost",
+          "x": 65,
+          "z": 272,
+          "y": 0.15,
+          "height": 6.0
+        },
+        {
+          "id": "vila_lamp_nw",
+          "kind": "lamppost",
+          "x": 45.0,
+          "z": 255.0,
+          "y": 0.15
+        },
+        {
+          "id": "vila_lamp_ne",
+          "kind": "lamppost",
+          "x": 85.0,
+          "z": 255.0,
+          "y": 0.15
+        },
+        {
+          "id": "vila_lamp_sw",
+          "kind": "lamppost",
+          "x": 45.0,
+          "z": 289.0,
+          "y": 0.15
+        },
+        {
+          "id": "vila_lamp_se",
+          "kind": "lamppost",
+          "x": 85.0,
+          "z": 289.0,
+          "y": 0.15
+        },
+        {
+          "id": "vila_tree_n1",
+          "kind": "tree",
+          "x": 55.0,
+          "z": 255.0,
+          "y": 0.15
+        },
+        {
+          "id": "vila_tree_n2",
+          "kind": "tree",
+          "x": 75.0,
+          "z": 255.0,
+          "y": 0.15
+        },
+        {
+          "id": "vila_tree_s1",
+          "kind": "tree",
+          "x": 55.0,
+          "z": 289.0,
+          "y": 0.15
+        },
+        {
+          "id": "vila_tree_s2",
+          "kind": "tree",
+          "x": 75.0,
+          "z": 289.0,
+          "y": 0.15
+        },
+        {
+          "id": "vila_bench_1",
+          "kind": "bench",
+          "x": 55.0,
+          "z": 258.5,
+          "y": 0.15
+        },
+        {
+          "id": "vila_bench_2",
+          "kind": "bench",
+          "x": 75.0,
+          "z": 285.5,
+          "y": 0.15
+        },
+        {
+          "id": "vila_bin_1",
+          "kind": "bin",
+          "x": 46.0,
+          "z": 267.0,
+          "y": 0.15
+        },
+        {
+          "id": "vila_bed_1",
+          "kind": "flower_bed",
+          "x": 82.0,
+          "z": 268.0,
+          "y": 0.15
+        },
+        {
+          "id": "sol_lamp_c",
+          "kind": "lamppost",
+          "x": 165,
+          "z": 267,
+          "y": 0.15,
+          "height": 6.0
+        },
+        {
+          "id": "sol_lamp_nw",
+          "kind": "lamppost",
+          "x": 145.0,
+          "z": 250.0,
+          "y": 0.15
+        },
+        {
+          "id": "sol_lamp_ne",
+          "kind": "lamppost",
+          "x": 185.0,
+          "z": 250.0,
+          "y": 0.15
+        },
+        {
+          "id": "sol_lamp_sw",
+          "kind": "lamppost",
+          "x": 145.0,
+          "z": 284.0,
+          "y": 0.15
+        },
+        {
+          "id": "sol_lamp_se",
+          "kind": "lamppost",
+          "x": 185.0,
+          "z": 284.0,
+          "y": 0.15
+        },
+        {
+          "id": "sol_tree_n1",
+          "kind": "tree",
+          "x": 155.0,
+          "z": 250.0,
+          "y": 0.15
+        },
+        {
+          "id": "sol_tree_n2",
+          "kind": "tree",
+          "x": 175.0,
+          "z": 250.0,
+          "y": 0.15
+        },
+        {
+          "id": "sol_tree_s1",
+          "kind": "tree",
+          "x": 155.0,
+          "z": 284.0,
+          "y": 0.15
+        },
+        {
+          "id": "sol_tree_s2",
+          "kind": "tree",
+          "x": 175.0,
+          "z": 284.0,
+          "y": 0.15
+        },
+        {
+          "id": "sol_bench_1",
+          "kind": "bench",
+          "x": 155.0,
+          "z": 253.5,
+          "y": 0.15
+        },
+        {
+          "id": "sol_bench_2",
+          "kind": "bench",
+          "x": 175.0,
+          "z": 280.5,
+          "y": 0.15
+        },
+        {
+          "id": "sol_bin_1",
+          "kind": "bin",
+          "x": 146.0,
+          "z": 262.0,
+          "y": 0.15
+        },
+        {
+          "id": "sol_bed_1",
+          "kind": "flower_bed",
+          "x": 182.0,
+          "z": 263.0,
+          "y": 0.15
+        },
+        {
+          "id": "diamant_lamp_c",
+          "kind": "lamppost",
+          "x": 177,
+          "z": 167,
+          "y": 0.15,
+          "height": 6.0
+        },
+        {
+          "id": "diamant_lamp_nw",
+          "kind": "lamppost",
+          "x": 159.0,
+          "z": 150.0,
+          "y": 0.15
+        },
+        {
+          "id": "diamant_lamp_ne",
+          "kind": "lamppost",
+          "x": 195.0,
+          "z": 150.0,
+          "y": 0.15
+        },
+        {
+          "id": "diamant_lamp_sw",
+          "kind": "lamppost",
+          "x": 159.0,
+          "z": 184.0,
+          "y": 0.15
+        },
+        {
+          "id": "diamant_lamp_se",
+          "kind": "lamppost",
+          "x": 195.0,
+          "z": 184.0,
+          "y": 0.15
+        },
+        {
+          "id": "diamant_tree_n1",
+          "kind": "tree",
+          "x": 168.0,
+          "z": 150.0,
+          "y": 0.15
+        },
+        {
+          "id": "diamant_tree_n2",
+          "kind": "tree",
+          "x": 186.0,
+          "z": 150.0,
+          "y": 0.15
+        },
+        {
+          "id": "diamant_tree_s1",
+          "kind": "tree",
+          "x": 168.0,
+          "z": 184.0,
+          "y": 0.15
+        },
+        {
+          "id": "diamant_tree_s2",
+          "kind": "tree",
+          "x": 186.0,
+          "z": 184.0,
+          "y": 0.15
+        },
+        {
+          "id": "diamant_bench_1",
+          "kind": "bench",
+          "x": 168.0,
+          "z": 153.5,
+          "y": 0.15
+        },
+        {
+          "id": "diamant_bench_2",
+          "kind": "bench",
+          "x": 186.0,
+          "z": 180.5,
+          "y": 0.15
+        },
+        {
+          "id": "diamant_bin_1",
+          "kind": "bin",
+          "x": 160.0,
+          "z": 162.0,
+          "y": 0.15
+        },
+        {
+          "id": "diamant_bed_1",
+          "kind": "flower_bed",
+          "x": 192.0,
+          "z": 163.0,
+          "y": 0.15
+        },
+        {
+          "id": "virreina_lamp_c",
+          "kind": "lamppost",
+          "x": 120,
+          "z": 67,
+          "y": 0.15,
+          "height": 6.0
+        },
+        {
+          "id": "virreina_lamp_nw",
+          "kind": "lamppost",
+          "x": 100.0,
+          "z": 50.0,
+          "y": 0.15
+        },
+        {
+          "id": "virreina_lamp_ne",
+          "kind": "lamppost",
+          "x": 140.0,
+          "z": 50.0,
+          "y": 0.15
+        },
+        {
+          "id": "virreina_lamp_sw",
+          "kind": "lamppost",
+          "x": 100.0,
+          "z": 84.0,
+          "y": 0.15
+        },
+        {
+          "id": "virreina_lamp_se",
+          "kind": "lamppost",
+          "x": 140.0,
+          "z": 84.0,
+          "y": 0.15
+        },
+        {
+          "id": "virreina_tree_n1",
+          "kind": "tree",
+          "x": 110.0,
+          "z": 50.0,
+          "y": 0.15
+        },
+        {
+          "id": "virreina_tree_n2",
+          "kind": "tree",
+          "x": 130.0,
+          "z": 50.0,
+          "y": 0.15
+        },
+        {
+          "id": "virreina_tree_s1",
+          "kind": "tree",
+          "x": 110.0,
+          "z": 84.0,
+          "y": 0.15
+        },
+        {
+          "id": "virreina_tree_s2",
+          "kind": "tree",
+          "x": 130.0,
+          "z": 84.0,
+          "y": 0.15
+        },
+        {
+          "id": "virreina_bench_1",
+          "kind": "bench",
+          "x": 110.0,
+          "z": 53.5,
+          "y": 0.15
+        },
+        {
+          "id": "virreina_bench_2",
+          "kind": "bench",
+          "x": 130.0,
+          "z": 80.5,
+          "y": 0.15
+        },
+        {
+          "id": "virreina_bin_1",
+          "kind": "bin",
+          "x": 101.0,
+          "z": 62.0,
+          "y": 0.15
+        },
+        {
+          "id": "virreina_bed_1",
+          "kind": "flower_bed",
+          "x": 137.0,
+          "z": 63.0,
+          "y": 0.15
+        },
+        {
+          "id": "rev_lamp_c",
+          "kind": "lamppost",
+          "x": 62,
+          "z": 167,
+          "y": 0.15,
+          "height": 6.0
+        },
+        {
+          "id": "rev_lamp_nw",
+          "kind": "lamppost",
+          "x": 44.0,
+          "z": 150.0,
+          "y": 0.15
+        },
+        {
+          "id": "rev_lamp_ne",
+          "kind": "lamppost",
+          "x": 80.0,
+          "z": 150.0,
+          "y": 0.15
+        },
+        {
+          "id": "rev_lamp_sw",
+          "kind": "lamppost",
+          "x": 44.0,
+          "z": 184.0,
+          "y": 0.15
+        },
+        {
+          "id": "rev_lamp_se",
+          "kind": "lamppost",
+          "x": 80.0,
+          "z": 184.0,
+          "y": 0.15
+        },
+        {
+          "id": "rev_tree_n1",
+          "kind": "tree",
+          "x": 53.0,
+          "z": 150.0,
+          "y": 0.15
+        },
+        {
+          "id": "rev_tree_n2",
+          "kind": "tree",
+          "x": 71.0,
+          "z": 150.0,
+          "y": 0.15
+        },
+        {
+          "id": "rev_tree_s1",
+          "kind": "tree",
+          "x": 53.0,
+          "z": 184.0,
+          "y": 0.15
+        },
+        {
+          "id": "rev_tree_s2",
+          "kind": "tree",
+          "x": 71.0,
+          "z": 184.0,
+          "y": 0.15
+        },
+        {
+          "id": "rev_bench_1",
+          "kind": "bench",
+          "x": 53.0,
+          "z": 153.5,
+          "y": 0.15
+        },
+        {
+          "id": "rev_bench_2",
+          "kind": "bench",
+          "x": 71.0,
+          "z": 180.5,
+          "y": 0.15
+        },
+        {
+          "id": "rev_bin_1",
+          "kind": "bin",
+          "x": 45.0,
+          "z": 162.0,
+          "y": 0.15
+        },
+        {
+          "id": "rev_bed_1",
+          "kind": "flower_bed",
+          "x": 77.0,
+          "z": 163.0,
+          "y": 0.15
+        },
+        {
+          "id": "vila_clock_kiosk",
+          "kind": "kiosk",
+          "x": 65,
+          "z": 266,
+          "y": 0.15
+        },
+        {
+          "id": "rev_kiosk",
+          "kind": "kiosk",
+          "x": 58,
+          "z": 162,
+          "y": 0.15
+        },
+        {
+          "id": "sol_table_1",
+          "kind": "cafe_table",
+          "x": 178,
+          "z": 268,
+          "y": 0.15
+        },
+        {
+          "id": "sol_table_2",
+          "kind": "cafe_table",
+          "x": 182,
+          "z": 268,
+          "y": 0.15
+        },
+        {
+          "id": "sol_table_3",
+          "kind": "cafe_table",
+          "x": 186,
+          "z": 268,
+          "y": 0.15
+        },
+        {
+          "id": "front_bollard_1",
+          "kind": "bollard",
+          "x": 30,
+          "z": 309.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_bollard_2",
+          "kind": "bollard",
+          "x": 42,
+          "z": 309.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_bollard_3",
+          "kind": "bollard",
+          "x": 54,
+          "z": 309.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_bollard_4",
+          "kind": "bollard",
+          "x": 66,
+          "z": 309.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_bollard_5",
+          "kind": "bollard",
+          "x": 78,
+          "z": 309.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_bollard_6",
+          "kind": "bollard",
+          "x": 90,
+          "z": 309.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_bollard_7",
+          "kind": "bollard",
+          "x": 102,
+          "z": 309.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_bollard_8",
+          "kind": "bollard",
+          "x": 114,
+          "z": 309.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_bollard_9",
+          "kind": "bollard",
+          "x": 126,
+          "z": 309.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_bollard_10",
+          "kind": "bollard",
+          "x": 138,
+          "z": 309.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_bollard_11",
+          "kind": "bollard",
+          "x": 150,
+          "z": 309.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_bollard_12",
+          "kind": "bollard",
+          "x": 162,
+          "z": 309.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_bollard_13",
+          "kind": "bollard",
+          "x": 174,
+          "z": 309.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_bollard_14",
+          "kind": "bollard",
+          "x": 186,
+          "z": 309.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_bollard_15",
+          "kind": "bollard",
+          "x": 198,
+          "z": 309.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_bollard_16",
+          "kind": "bollard",
+          "x": 210,
+          "z": 309.5,
+          "y": 0.15
+        },
+        {
+          "id": "festa_garland_1",
+          "kind": "garland",
+          "x": 104,
+          "z": 265.5,
+          "y": 0.15,
+          "to": [
+            104,
+            274.5
+          ]
+        },
+        {
+          "id": "festa_garland_2",
+          "kind": "garland",
+          "x": 115,
+          "z": 265.5,
+          "y": 0.15,
+          "to": [
+            115,
+            274.5
+          ]
+        },
+        {
+          "id": "festa_garland_3",
+          "kind": "garland",
+          "x": 126,
+          "z": 265.5,
+          "y": 0.15,
+          "to": [
+            126,
+            274.5
+          ]
+        }
+      ],
+      "anchors": [
+        {
+          "id": "spawn_dog",
+          "kind": "spawn",
+          "label": "Dog start (Vila)",
+          "x": 52,
+          "z": 284,
+          "y": 0.15
+        },
+        {
+          "id": "spawn_human",
+          "kind": "spawn",
+          "label": "Human start (Vila)",
+          "x": 55,
+          "z": 282,
+          "y": 0.15
+        },
+        {
+          "id": "route_0",
+          "kind": "poi",
+          "label": "Placa de la Vila (Cafe del Rellotge)",
+          "x": 55,
+          "z": 282,
+          "y": 0.15
+        },
+        {
+          "id": "route_1",
+          "kind": "poi",
+          "label": "Placa de la Vila east",
+          "x": 88,
+          "z": 270,
+          "y": 0.15
+        },
+        {
+          "id": "route_2",
+          "kind": "poi",
+          "label": "Placa del Sol (Bar La Terrasseta)",
+          "x": 142,
+          "z": 270,
+          "y": 0.15
+        },
+        {
+          "id": "route_3",
+          "kind": "poi",
+          "label": "Placa del Sol north",
+          "x": 170,
+          "z": 255,
+          "y": 0.15
+        },
+        {
+          "id": "route_4",
+          "kind": "poi",
+          "label": "Placa del Diamant (Vermuteria El Diamantet)",
+          "x": 170,
+          "z": 167,
+          "y": 0.15
+        },
+        {
+          "id": "route_5",
+          "kind": "poi",
+          "label": "Carrer de Torrijos south",
+          "x": 144,
+          "z": 167,
+          "y": 0.15
+        },
+        {
+          "id": "route_6",
+          "kind": "poi",
+          "label": "Placa de la Virreina east",
+          "x": 144,
+          "z": 78,
+          "y": 0.15
+        },
+        {
+          "id": "route_7",
+          "kind": "poi",
+          "label": "Placa de la Virreina (Gelateria Virreina)",
+          "x": 120,
+          "z": 78,
+          "y": 0.15
+        },
+        {
+          "id": "route_8",
+          "kind": "poi",
+          "label": "Carrer de l'Or north",
+          "x": 94,
+          "z": 78,
+          "y": 0.15
+        },
+        {
+          "id": "route_9",
+          "kind": "poi",
+          "label": "Placa de la Revolucio east",
+          "x": 94,
+          "z": 167,
+          "y": 0.15
+        },
+        {
+          "id": "route_10",
+          "kind": "poi",
+          "label": "Placa de la Revolucio (Llibreria Revolucio)",
+          "x": 65,
+          "z": 167,
+          "y": 0.15
+        },
+        {
+          "id": "route_11",
+          "kind": "poi",
+          "label": "Carrer de Verdi south",
+          "x": 65,
+          "z": 252,
+          "y": 0.15
+        },
+        {
+          "id": "route_12",
+          "kind": "poi",
+          "label": "Back at Placa de la Vila",
+          "x": 55,
+          "z": 282,
+          "y": 0.15
+        },
+        {
+          "id": "first_walk_0",
+          "kind": "poi",
+          "label": "Start in Placa de la Vila",
+          "x": 55,
+          "z": 282,
+          "y": 0.15
+        },
+        {
+          "id": "first_walk_1",
+          "kind": "poi",
+          "label": "Leave Vila by Carrer de la Virtut",
+          "x": 88,
+          "z": 270,
+          "y": 0.15
+        },
+        {
+          "id": "first_walk_2",
+          "kind": "poi",
+          "label": "Enter Placa del Sol",
+          "x": 142,
+          "z": 270,
+          "y": 0.15
+        },
+        {
+          "id": "first_walk_3",
+          "kind": "poi",
+          "label": "Cross Placa del Sol",
+          "x": 165,
+          "z": 276,
+          "y": 0.15
+        },
+        {
+          "id": "first_walk_4",
+          "kind": "poi",
+          "label": "Finish by Bar La Terrasseta",
+          "x": 184,
+          "z": 276,
+          "y": 0.15
+        },
+        {
+          "id": "flock_vila",
+          "kind": "flock",
+          "label": "Pigeons in Placa de la Vila",
+          "x": 50,
+          "z": 260,
+          "y": 0.15
+        },
+        {
+          "id": "flock_sol",
+          "kind": "flock",
+          "label": "Pigeons in Placa del Sol",
+          "x": 152,
+          "z": 255,
+          "y": 0.15
+        },
+        {
+          "id": "flock_diamant",
+          "kind": "flock",
+          "label": "Pigeons in Placa del Diamant",
+          "x": 185,
+          "z": 155,
+          "y": 0.15
+        },
+        {
+          "id": "flock_virreina",
+          "kind": "flock",
+          "label": "Pigeons in Placa de la Virreina",
+          "x": 108,
+          "z": 56,
+          "y": 0.15
+        },
+        {
+          "id": "flock_rev",
+          "kind": "flock",
+          "label": "Pigeons in Placa de la Revolucio",
+          "x": 48,
+          "z": 178,
+          "y": 0.15
+        },
+        {
+          "id": "plaza_vila",
+          "kind": "poi",
+          "label": "Placa de la Vila de Gracia",
+          "x": 65,
+          "z": 278,
+          "y": 0.15
+        },
+        {
+          "id": "plaza_sol",
+          "kind": "poi",
+          "label": "Placa del Sol",
+          "x": 165,
+          "z": 274,
+          "y": 0.15
+        },
+        {
+          "id": "plaza_diamant",
+          "kind": "poi",
+          "label": "Placa del Diamant",
+          "x": 177,
+          "z": 174,
+          "y": 0.15
+        },
+        {
+          "id": "plaza_virreina",
+          "kind": "poi",
+          "label": "Placa de la Virreina",
+          "x": 120,
+          "z": 74,
+          "y": 0.15
+        },
+        {
+          "id": "plaza_revolucio",
+          "kind": "poi",
+          "label": "Placa de la Revolucio",
+          "x": 62,
+          "z": 174,
+          "y": 0.15
+        },
+        {
+          "id": "petanca_0",
+          "kind": "petanca",
+          "label": "Petanca throw",
+          "x": 106,
+          "z": 72,
+          "y": 0.15
+        },
+        {
+          "id": "petanca_1",
+          "kind": "petanca",
+          "label": "Petanca jack",
+          "x": 116,
+          "z": 72,
+          "y": 0.15
+        },
+        {
+          "id": "el_barri_0",
+          "kind": "poi",
+          "label": "Start in Placa de la Revolucio",
+          "x": 65,
+          "z": 167,
+          "y": 0.15
+        },
+        {
+          "id": "el_barri_1",
+          "kind": "poi",
+          "label": "Turn north onto Carrer de l'Or",
+          "x": 94,
+          "z": 167,
+          "y": 0.15
+        },
+        {
+          "id": "el_barri_2",
+          "kind": "poi",
+          "label": "Enter Placa de la Virreina",
+          "x": 94,
+          "z": 78,
+          "y": 0.15
+        },
+        {
+          "id": "el_barri_3",
+          "kind": "poi",
+          "label": "Pass the petanca court",
+          "x": 120,
+          "z": 78,
+          "y": 0.15
+        },
+        {
+          "id": "el_barri_4",
+          "kind": "poi",
+          "label": "Leave by Carrer de Torrijos",
+          "x": 144,
+          "z": 78,
+          "y": 0.15
+        },
+        {
+          "id": "el_barri_5",
+          "kind": "poi",
+          "label": "Arrive by Placa del Diamant",
+          "x": 144,
+          "z": 167,
+          "y": 0.15
+        },
+        {
+          "id": "el_barri_6",
+          "kind": "poi",
+          "label": "Finish in Placa del Diamant",
+          "x": 170,
+          "z": 167,
+          "y": 0.15
+        },
+        {
+          "id": "el_barri_start_dog",
+          "kind": "spawn",
+          "label": "El Barri dog start",
+          "x": 62,
+          "z": 169,
+          "y": 0.15
+        },
+        {
+          "id": "el_barri_start_human",
+          "kind": "spawn",
+          "label": "El Barri human start",
+          "x": 65,
+          "z": 167,
+          "y": 0.15
+        },
+        {
+          "id": "gegant_0",
+          "kind": "gegant",
+          "label": "El Gegant west",
+          "x": 52,
+          "z": 274,
+          "y": 0.15
+        },
+        {
+          "id": "gegant_1",
+          "kind": "gegant",
+          "label": "El Gegant east",
+          "x": 78,
+          "z": 274,
+          "y": 0.15
+        },
+        {
+          "id": "festa_0",
+          "kind": "poi",
+          "label": "Start in Placa de la Vila",
+          "x": 55,
+          "z": 282,
+          "y": 0.15
+        },
+        {
+          "id": "festa_1",
+          "kind": "poi",
+          "label": "Enter decorated Carrer de la Virtut",
+          "x": 88,
+          "z": 270,
+          "y": 0.15
+        },
+        {
+          "id": "festa_2",
+          "kind": "poi",
+          "label": "Arrive in Placa del Sol",
+          "x": 142,
+          "z": 270,
+          "y": 0.15
+        },
+        {
+          "id": "festa_3",
+          "kind": "poi",
+          "label": "Finish in Placa del Sol",
+          "x": 172,
+          "z": 274,
+          "y": 0.15
+        }
+      ]
+    }
+  ]
+}

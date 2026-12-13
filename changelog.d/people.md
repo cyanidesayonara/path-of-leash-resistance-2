@@ -1,0 +1,1 @@
+- People (backlog 28): pedestrians and other dog walkers crossing Plaça del Sol (`CrowdSim`, `CrowdView`, 20 walkers drawn in two MultiMeshes), as bodies the leash catches and slides round, with NPC walker leashes that tangle with yours via `RopeCross`.

@@ -18,6 +18,12 @@ const LAYER_LOOSE := 2
 const LAYER_PUSHER := 4
 const LOOSE_FRICTION := 0.8
 const LOOSE_BOUNCE := 0.15
+## Visibility ranges (backlog 30, docs/specs/gracia.md): buildings and ground
+## stay visible for the overview; props cull by size across the barri.
+const RANGE_LARGE := 140.0  # m (kiosk, tree, lamppost)
+const RANGE_SMALL := 75.0  # m (bench, bin, bollard, terrace, flower bed)
+const RANGE_LOOSE := 45.0  # m (cups, bottles, boxes, cones)
+const RANGE_MARGIN := 10.0  # m fade/hysteresis band
 
 
 static func build(layout: Layout) -> Node3D:
@@ -35,8 +41,15 @@ static func build(layout: Layout) -> Node3D:
 		mesh.material_override = mat
 		mesh.transform = _shape_offset(s)
 		mesh.set_meta(META, s.id)
+		_apply_visibility(mesh, visibility_range_of(s))
 		node.add_child(mesh)
 		BarcelonaDressing.dress_solid(node, s, materials)
+		if s.kind.id == "building":
+			var occ := OccluderInstance3D.new()
+			var box_occ := BoxOccluder3D.new()
+			box_occ.size = s.half * 2.0
+			occ.occluder = box_occ
+			node.add_child(occ)
 		if s.kind.is_solid():
 			var body := StaticBody3D.new()
 			body.set_meta(META, s.id)
@@ -70,11 +83,28 @@ static func _loose(s: Solid, mat: Material, physics: PhysicsMaterial) -> RigidBo
 	mesh.mesh = _mesh(s)
 	mesh.material_override = mat
 	mesh.set_meta(LOOSE_META, s.id)
+	_apply_visibility(mesh, RANGE_LOOSE)
 	body.add_child(mesh)
 	var col := CollisionShape3D.new()
 	col.shape = _collider(s)
 	body.add_child(col)
 	return body
+
+
+static func visibility_range_of(s: Solid) -> float:
+	if s.kind.shape == KindRecord.Shape.GROUND or s.kind.id == "building":
+		return 0.0
+	if s.kind.id in ["kiosk", "tree", "lamppost"]:
+		return RANGE_LARGE
+	return RANGE_SMALL
+
+
+static func _apply_visibility(mesh: MeshInstance3D, end_dist: float) -> void:
+	if end_dist <= 0.0:
+		return
+	mesh.visibility_range_end = end_dist
+	mesh.visibility_range_end_margin = RANGE_MARGIN
+	mesh.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 
 static func _material(
