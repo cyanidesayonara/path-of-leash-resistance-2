@@ -1,0 +1,1 @@
+- Added distant Barcelona skyline landmarks (`view/skyline_landmarks.gd`): Tibidabo & Collserola to the north-west, Sagrada Família and Torre Glòries to the east, and Montjuïc & the Mediterranean Sea to the south (`WORLD_MAP.md` Principle 5).
