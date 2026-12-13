@@ -247,7 +247,8 @@ A development blog from the start, on the portfolio site
 (`portfolio-site`, its blog, drafts until Santtu approves each post). One
 post per milestone or notable discovery: what we tried, what we learned,
 with clips. It doubles as the marketing trail a Steam page will need. The
-game's repository stays private; the devlog shows what Santtu chooses.
+game's repository is public and ships a project page via GitHub Pages; the
+devlog shows what Santtu chooses.
 
 ## Carried from PoLR 1
 

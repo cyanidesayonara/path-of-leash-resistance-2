@@ -154,7 +154,7 @@ func draw(alpha: float) -> void:
 			Vector2(h.position.x - _prev[i].x, h.position.z - _prev[i].z).length() / SimClock.DT
 		)
 		if hspd > 0.15:
-			_human_phase[k] += hspd * 0.09
+			_human_phase[k] += hspd * 0.048
 		if k < _human_legs.size():
 			_animate_human_limbs(k, hspd)
 		var base := HUMAN_COLORS[k % HUMAN_COLORS.size()]
