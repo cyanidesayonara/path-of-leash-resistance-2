@@ -1,23 +1,29 @@
 class_name PlaceLabels
 extends Node3D
 ## 3D Catalan street and plaza nameplates floating cleanly above named POI
-## anchors ("plaza_*" and "street_*"), plus nearest-place lookup for the HUD
-## banner so players always know which plaza or street they are in.
+## anchors ("plaza_*" and "street_*"), scaling up above the rooftops when the
+## zoomed-out V Overview opens so every plaza and street is legible from above.
 
-const PLAZA_Y := 7.0  # m above ground
-const STREET_Y := 5.5  # m above ground
+const PLAZA_Y := 7.0  # m above ground in play view
+const STREET_Y := 5.5  # m above ground in play view
+const OVERVIEW_Y := 18.0  # m above ground in zoomed-out overview (above roofs)
 const PLAZA_FONT := 38
 const STREET_FONT := 28
-const PIXEL_SIZE := 0.018
+const PLAY_PIXEL_SIZE := 0.018
+const OVERVIEW_PIXEL_SIZE := 0.24  # ~9 m tall for plazas, readable from 280 m up
 const TEXT_COLOR := Color("#fff8eb")
 const OUTLINE_COLOR := Color("#14203d")
 const MAX_PLACE_DIST := 42.0  # m for current-place banner lookup
 
 var places: Array[Dictionary] = []
+var _labels: Array[Label3D] = []
+var _base_y: PackedFloat64Array = []
+var _ground_y := 0.0
 
 
 func bind(layout: Layout, show_3d := true) -> void:
 	places = places_of(layout)
+	_ground_y = layout.ground_y
 	if not show_3d:
 		return
 	for p in places:
@@ -27,13 +33,29 @@ func bind(layout: Layout, show_3d := true) -> void:
 		lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		lbl.font_size = PLAZA_FONT if is_plaza else STREET_FONT
 		lbl.outline_size = 10
-		lbl.pixel_size = PIXEL_SIZE
+		lbl.pixel_size = PLAY_PIXEL_SIZE
 		lbl.modulate = TEXT_COLOR
 		lbl.outline_modulate = OUTLINE_COLOR
 		lbl.no_depth_test = false
 		var pos: Vector3 = p["pos"]
-		lbl.position = Vector3(pos.x, layout.ground_y + (PLAZA_Y if is_plaza else STREET_Y), pos.z)
+		var by := layout.ground_y + (PLAZA_Y if is_plaza else STREET_Y)
+		lbl.position = Vector3(pos.x, by, pos.z)
 		add_child(lbl)
+		_labels.append(lbl)
+		_base_y.append(by)
+
+
+## Scales and lifts 3D labels as `overview_share` blends 0 (play) -> 1 (V overview).
+func update(overview_share: float) -> void:
+	var s := clampf(overview_share, 0.0, 1.0)
+	var px := lerpf(PLAY_PIXEL_SIZE, OVERVIEW_PIXEL_SIZE, s)
+	var on_top := s > 0.25
+	var top_y := _ground_y + OVERVIEW_Y
+	for i in _labels.size():
+		var lbl := _labels[i]
+		lbl.pixel_size = px
+		lbl.no_depth_test = on_top
+		lbl.position.y = lerpf(_base_y[i], top_y, s)
 
 
 ## Extracts every named plaza_* and street_* POI anchor from `layout`.

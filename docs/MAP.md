@@ -134,8 +134,8 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **PigeonView** `view/pigeon_view.gd`: The flock drawn (docs/specs/pigeons.md): grey-box birds a little over life size so they read from the play camera, a body, a head and a pair of wings each, one MultiMesh per part so the flock costs three draw calls; the flutter when it bursts and a coo now and then while it pecks.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float, dt: float) -> void`
-- **PlaceLabels** `view/place_labels.gd`: 3D Catalan street and plaza nameplates floating cleanly above named POI anchors ("plaza_*" and "street_*"), plus nearest-place lookup for the HUD banner so players always know which plaza or street they are in.
-  `bind(layout: Layout, show_3d := true) -> void`; `static places_of(layout: Layout) -> Array[Dictionary]`; `nearest_label(at: Vector3) -> String`
+- **PlaceLabels** `view/place_labels.gd`: 3D Catalan street and plaza nameplates floating cleanly above named POI anchors ("plaza_*" and "street_*"), scaling up above the rooftops when the zoomed-out V Overview opens so every plaza and street is legible from above.
+  `bind(layout: Layout, show_3d := true) -> void`; `update(overview_share: float) -> void`; `static places_of(layout: Layout) -> Array[Dictionary]`; `nearest_label(at: Vector3) -> String`
 - **PropPushers** `view/prop_pushers.gd`: Kinematic stand-ins for the dog, the human and every leash point, on the pusher physics layer, so loose props (GreyboxBuilder) get knocked about by what the player sees.
   `bind(world: SimWorld, layout: Layout) -> void`; `update() -> void`; `snap() -> void`; `positions() -> PackedVector3Array`; `is_snapping() -> bool`
 - **RopeView** `view/rope_view.gd`: Each leash as one tube mesh (docs/specs/rope.md, Drawing it), ported from the walk's ropeTube.ts: a Catmull-Rom curve through the rope's points, swept by a small ring with parallel-transport frames, rewritten every frame into one ArrayMesh surface.

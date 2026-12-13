@@ -28,3 +28,19 @@ func test_gracia_labels_cover_all_five_plazas_and_streets() -> void:
 		"identifies Carrer de la Virtut"
 	)
 	labels.free()
+
+
+func test_overview_scales_labels_for_high_altitude_readability() -> void:
+	var lay := LayoutFiles.load_layout(GRACIA, DataReader.new())
+	var labels := PlaceLabels.new()
+	labels.bind(lay, true)
+	labels.update(1.0)
+	check(labels._labels.size() >= 11, "created 3D labels")
+	for lbl in labels._labels:
+		var world_h := lbl.pixel_size * float(lbl.font_size)
+		check(world_h >= 5.0, "overview label >= 5 m tall for 280 m altitude (got %.2f)" % world_h)
+		check(lbl.no_depth_test, "overview label draws cleanly over roofs")
+		check(lbl.position.y >= 16.0, "overview label sits above rooftops")
+	labels.update(0.0)
+	check(not labels._labels[0].no_depth_test, "play view restores depth test")
+	labels.free()

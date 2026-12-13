@@ -469,6 +469,8 @@ func _draw(alpha: float) -> void:
 		overlay.draw_ropes(world)
 	if place_labels != null and place_banner != null and not world.dogs.is_empty():
 		place_banner.set_place(place_labels.nearest_label(world.dogs[0].position))
+	if place_labels != null and camera != null:
+		place_labels.update(camera.overview.share())
 
 
 func _sample_points() -> Array[Vector3]:
