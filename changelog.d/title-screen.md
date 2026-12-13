@@ -1,0 +1,1 @@
+- Added a live-diorama `TitleScreen` on default launches (no `--mission`/`--layout`/`--drive`) and `--title=1`, over golden-hour Vila de Gràcia with quick launch for The First Walk, Free Walk, 2-Player Co-op, and all walks.

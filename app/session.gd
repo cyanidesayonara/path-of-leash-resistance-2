@@ -71,6 +71,7 @@ var place_banner: PlaceBanner
 var controls_legend: ControlsLegend
 var results_card: ResultsCard
 var transit_map: TransitMap
+var title_screen: TitleScreen
 var mission_path := ""
 var follow_camera := true
 var options: Dictionary[String, String] = {}
@@ -96,9 +97,15 @@ func _ready() -> void:
 			printerr("not a replay: ", opts["replay"])
 			_fail("not a replay: %s" % opts["replay"])
 			return
+	var show_title := TitleScreen.should_show(opts, own_options)
+	if show_title and not opts.has("light"):
+		opts = opts.duplicate()
+		opts["light"] = "golden"
 	mission_path = _mission_path(opts)
 	var r := DataReader.new()
-	var layout_path: String = opts.get("layout", DEFAULT_LAYOUT)
+	var layout_path: String = opts.get(
+		"layout", "res://data/layouts/gracia_loop.json" if show_title else DEFAULT_LAYOUT
+	)
 	if mission_path == "free":
 		mission_path = ""
 		layout_path = "res://data/layouts/gracia_loop.json"
@@ -203,17 +210,22 @@ func _ready() -> void:
 		add_child(place_banner)
 		if playback == null:
 			mission_menu = MissionMenu.new()
-			add_child(mission_menu)
-			mission_menu.selected.connect(switch_walk)
 			controls_legend = ControlsLegend.new()
-			add_child(controls_legend)
 			results_card = ResultsCard.new()
-			add_child(results_card)
+			transit_map = TransitMap.new()
+			for ui_node: Node in [mission_menu, controls_legend, results_card, transit_map]:
+				add_child(ui_node)
+			mission_menu.selected.connect(switch_walk)
 			results_card.replay_requested.connect(restart)
 			results_card.menu_requested.connect(func() -> void: mission_menu.toggle())
-			transit_map = TransitMap.new()
-			add_child(transit_map)
 			transit_map.walk_selected.connect(switch_walk)
+			if show_title:
+				title_screen = TitleScreen.new()
+				add_child(title_screen)
+				title_screen.start_walk.connect(switch_walk)
+				title_screen.open_walks.connect(func() -> void: mission_menu.toggle())
+				title_screen.quit_requested.connect(func() -> void: get_tree().quit())
+				title_screen.open()
 	pushers = PropPushers.new()
 	add_child(pushers)
 	pushers.bind(world, layout)
@@ -280,9 +292,12 @@ func restart() -> void:
 
 
 ## Switches live play to another mission (or "" for Free Walk on Gracia).
-func switch_walk(next_mission: String) -> void:
+func switch_walk(next_mission: String, players := 0) -> void:
 	var base := options if own_options else command_line_options()
 	var next_opts: Dictionary[String, String] = base.duplicate()
+	next_opts.erase("title")
+	if players > 0:
+		next_opts["players"] = str(players)
 	if next_mission == "":
 		next_opts.erase("mission")
 		next_opts["layout"] = "res://data/layouts/gracia_loop.json"
@@ -304,9 +319,7 @@ func _fail(reason: String) -> void:
 		get_tree().quit(1)
 
 
-## The session so far as a replay, for a flagged moment (PlaytestRunner);
-## null when it records nothing (a replay played back, a drive) or has not
-## ticked yet.
+## Replay for a flagged moment (PlaytestRunner), or null if nothing recorded.
 func flag() -> Replay:
 	if recording == null or recording.tick_count() == 0:
 		return null
@@ -548,9 +561,7 @@ func _sharp_points() -> Array[Vector3]:
 	return out
 
 
-## Snaps everything that eases by real time (a following camera, occlusion
-## fades) to where it is heading, so a drive's shot does not depend on how
-## fast frames were drawn.
+## Snaps eased camera and fades so drive shots are frame-rate independent.
 func settle_view() -> void:
 	if follow_camera:
 		camera.snap_world(world)
