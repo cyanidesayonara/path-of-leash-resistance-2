@@ -6,8 +6,11 @@ const FIXTURE := "res://tests/fixtures/saves/v1_sample.json"
 
 func test_loads_v1_fixture_and_preserves_highest_stars() -> void:
 	var sp := SaveProgress.load_save(FIXTURE)
-	check_eq(sp.version, SaveProgress.VERSION, "version is current")
+	check_eq(sp.version, SaveProgress.VERSION, "v1 fixture migrated to current version")
 	check_eq(sp.dog_breed, "galgo", "restores saved breed")
+	check(not sp.muted, "v1 migration defaults muted to false")
+	check_eq(sp.light, "", "v1 migration defaults light to empty")
+	check_eq(sp.camera_mode, "", "v1 migration defaults camera_mode to empty")
 	check_eq(sp.stars_for("res://data/missions/first_walk.json"), 3, "first_walk 3 stars")
 	check_eq(sp.stars_for("res://data/missions/el_barri.json"), 2, "el_barri 2 stars")
 	check_eq(sp.total_stars(), 5, "total stars is 5")
@@ -29,11 +32,17 @@ func test_round_trip_disk_save_and_v0_migration() -> void:
 	)
 	check_eq(legacy.stars_for("res://data/missions/festa_de_gracia.json"), 2, "v0 int stars kept")
 	check_eq(legacy.dog_breed, "corgi", "v0 breed kept")
+	legacy.muted = true
+	legacy.light = "golden"
+	legacy.camera_mode = "street"
 	var tmp := "user://test_save_progress.json"
 	check_eq(legacy.save_to(tmp), OK, "save_to succeeds")
 	var loaded := SaveProgress.load_save(tmp)
 	check_eq(loaded.stars_for("res://data/missions/festa_de_gracia.json"), 2, "disk round-trip")
 	check_eq(loaded.dog_breed, "corgi", "disk round-trip breed")
+	check(loaded.muted, "disk round-trip muted")
+	check_eq(loaded.light, "golden", "disk round-trip light")
+	check_eq(loaded.camera_mode, "street", "disk round-trip camera_mode")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
 
 

@@ -200,6 +200,9 @@ func _ready() -> void:
 	)
 	leash_sound.bind(world)
 	barri_audio.bind(world, not opts.has("drive") and not opts.has("shot"))
+	if progress != null and progress.light != "" and not opts.has("light") and not show_title:
+		opts = opts.duplicate()
+		opts["light"] = progress.light
 	look = Look.new()
 	add_child(look)
 	look.light_blended.connect(func(t: float) -> void: BarcelonaDressing.set_evening(greybox, t))
@@ -231,6 +234,7 @@ func _ready() -> void:
 		camera.set_mode(CameraRig.parse_mode(opts["camera"]))
 	elif world.dogs.size() > 1:
 		camera.set_mode(CameraRig.Mode.STREET)
+	SessionUi.apply_saved_audio_and_camera(self, opts)
 	if world.dogs.size() > 1:
 		split = SplitScreen.new()
 		add_child(split)
@@ -419,7 +423,10 @@ func handle_unhandled_key(k: InputEventKey) -> bool:
 	elif controls_legend != null and k.keycode == KEY_H:
 		controls_legend.toggle()
 	elif k.keycode == KEY_C and camera != null:
-		print("camera: %s" % camera.cycle_mode())
+		var mode := camera.cycle_mode()
+		print("camera: %s" % mode)
+		if progress != null:
+			progress.save_camera(mode)
 	elif k.keycode == KEY_B and view != null:
 		var breed := view.cycle_breed()
 		print("dog: %s" % breed)
@@ -428,7 +435,10 @@ func handle_unhandled_key(k: InputEventKey) -> bool:
 	elif k.keycode == KEY_R and _can_restart():
 		restart()
 	elif k.keycode == KEY_N and barri_audio != null:
-		print("audio: %s" % ("muted" if barri_audio.toggle_mute() else "on"))
+		var is_muted := barri_audio.toggle_mute()
+		print("audio: %s" % ("muted" if is_muted else "on"))
+		if progress != null:
+			progress.save_muted(is_muted)
 	elif k.keycode == KEY_J and weather != null:
 		print("weather: %s" % ("rain" if weather.toggle() else "clear"))
 	elif k.keycode == KEY_V and camera != null:
@@ -521,15 +531,7 @@ func _draw(alpha: float) -> void:
 		place_banner.set_place(place_labels.nearest_label(world.dogs[0].position))
 	if place_labels != null and camera != null:
 		place_labels.update(camera.overview.share())
-	if results_card != null and not results_card.shown and world.mission != null:
-		var m := world.mission
-		if m.state != MissionSim.State.PLAYING:
-			results_card.show_mission(m)
-			if m.state == MissionSim.State.FINISHED and progress != null:
-				if progress.record_walk(mission_path, m.stars()):
-					progress.save_to()
-					if mission_menu != null:
-						mission_menu.set_progress(progress.walks)
+	SessionUi.check_mission_done(self)
 
 
 func _sample_points() -> Array[Vector3]:

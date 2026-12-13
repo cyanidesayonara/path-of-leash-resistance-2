@@ -1,0 +1,1 @@
+- Bumped `SaveProgress` to v2 (with v1->v2 migration) to persist Audio Mute (`N`), Camera Mode (`C`), and Light Preset (`K`), and added the T-Passeig star counter to `TitleScreen` and `TransitMap`.
