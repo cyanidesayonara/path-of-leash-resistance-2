@@ -113,7 +113,7 @@ Reads the sim and draws it. Never writes to it.
 - **SurveillanceRig** `view/camera/surveillance_rig.gd`: The surveillance camera mode (docs/specs/camera.md, Surveillance; VISION.md question 8, option A, built to compare with the follow camera by playing): cameras mounted round the level at the layout's anchors of kind "camera" (their y is the mount height).
   `static spots_of(layout: Layout) -> Array[Vector3]`; `has_spots() -> bool`; `snap(world: SimWorld) -> void`; `step(world: SimWorld, dt: float) -> void`; `static busy(world: SimWorld) -> bool`
 - **CapsuleView** `view/capsule_view.gd`: Stand-in bodies: a capsule per dog (lying along her facing) and per human (upright, a phone held out in front).
-  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static callout_of(ap: HumanAutopilot) -> String`; `dog_position(index: int) -> Vector3`
+  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static callout_of(ap: HumanAutopilot) -> String`; `dog_position(index: int) -> Vector3`; `set_breed(bname: String, pair_idx := 0) -> String`; `cycle_breed(pair_idx := 0) -> String`
 - **CastellersView** `view/castellers_view.gd`: Renders the Castellers human tower (CastellersSim): a burgundy-shirted pinya base, three rising tiers, the red-helmeted enxaneta raising one hand at the summit, wobble sway, and a crisp "Aleta!" / "Equilibri!" callout.
   `bind(world: SimWorld) -> void`; `draw(dt: float) -> void`
 - **CrowdView** `view/crowd_view.gd`: Grey-box pedestrians and NPC dog walkers (docs/specs/people.md): all human bodies in one MultiMesh and all NPC dogs in a second MultiMesh (two draw calls for 20 walkers), plus one tube mesh per NPC walker leash.
@@ -251,6 +251,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_castellers.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35).
 - `tests/unit/test_character_animation.gd`: Animated character gaits (backlog 36 procedural pass): dog four-leg trot and ear bounce, plus human walking stride and arm swing.
 - `tests/unit/test_clock_tower.gd`: Vila de Gracia's Torre del Rellotge clock tower and rooftop architectural dressing (cornices + chimneys), passing LayoutAudit cleanly.
+- `tests/unit/test_dog_breeds.gd`: Five Barcelona dog breeds / coats (B key / --dog=): mutt, corgi, galgo, bichon, podenco.
 - `tests/unit/test_dog_business.gd`: Dog business (docs/specs/dog-business.md) on DogBusiness alone: the spots from the registry, each act's time, once per dog per spot, letting go or being dragged, reach, the bladder, holding stops the dog, the hash.
 - `tests/unit/test_dog_vfx.gd`: Tactile dog & impact VFX (DogVfx): sprint dust puffs, dig dirt bursts, and impact sparks emitted in a single pooled MultiMesh.
 - `tests/unit/test_first_walk.gd`: The first walk (backlog 32, decision 19): seven lessons taught by doing across Placa de la Vila and Placa del Sol on gracia_loop.json.

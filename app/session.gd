@@ -167,6 +167,8 @@ func _ready() -> void:
 	for child: Node in views:
 		add_child(child)
 	view.bind(world)
+	if opts.has("dog"):
+		view.set_breed(opts["dog"])
 	rope_view.bind(world)
 	pigeons.bind(world)
 	hazard_view.bind(world)
@@ -413,6 +415,8 @@ func handle_unhandled_key(k: InputEventKey) -> bool:
 		controls_legend.toggle()
 	elif k.keycode == KEY_C and camera != null:
 		print("camera: %s" % camera.cycle_mode())
+	elif k.keycode == KEY_B and view != null:
+		print("dog: %s" % view.cycle_breed())
 	elif k.keycode == KEY_R and _can_restart():
 		restart()
 	elif k.keycode == KEY_N and barri_audio != null:
