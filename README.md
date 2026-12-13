@@ -127,3 +127,7 @@ bash tools/capture.sh plaza_look
 - [`docs/WORLD_MAP.md`](docs/WORLD_MAP.md) -- The Barcelona barri network
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) -- Milestones from M0 through M4
 - [`docs/MAP.md`](docs/MAP.md) -- Generated map of every script in the repo
+
+## License
+
+Copyright (c) 2026 Santtu Nykänen. All rights reserved. See [`LICENSE`](LICENSE).
