@@ -42,6 +42,7 @@ var hazard_view: HazardView
 var crowd_view: CrowdView
 var petanca_view: PetancaView
 var gegant_view: GegantView
+var ambient_life: AmbientLife
 var leash_sound: LeashSound
 var pushers: PropPushers
 var greybox: Node3D
@@ -163,6 +164,9 @@ func _ready() -> void:
 	gegant_view = GegantView.new()
 	add_child(gegant_view)
 	gegant_view.bind(world)
+	ambient_life = AmbientLife.new()
+	add_child(ambient_life)
+	ambient_life.bind(layout)
 	leash_sound = LeashSound.new()
 	add_child(leash_sound)
 	leash_sound.bind(world)
@@ -318,6 +322,7 @@ func _process(delta: float) -> void:
 		_draw(clock.alpha())
 	var view_dt := _view_dt
 	leash_sound.update(view_dt)
+	ambient_life.update(view_dt)
 	if follow_camera:
 		camera.follow_world(world, view_dt)
 	if split != null:

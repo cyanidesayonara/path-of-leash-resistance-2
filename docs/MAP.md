@@ -98,6 +98,8 @@ Builds the 3D scene from data and the registry.
 
 Reads the sim and draws it. Never writes to it.
 
+- **AmbientLife** `view/ambient_life.gd`: Golden-scene ambient life (backlog 38, docs/ART_DIRECTION.md): circling Mediterranean swifts high over the plazas and sunlit plane-tree pollen motes drifting through the air.
+  `bind(layout: Layout) -> void`; `update(dt: float) -> void`; `swift_position(i: int) -> Vector3`
 - **CameraRig** `view/camera/camera_rig.gd`: Pure camera logic (docs/specs/camera.md): modes by situation (follow, street, over the shoulder, side-on; surveillance is SurveillanceRig's), weighted framing with look-ahead and hazard pull, pole/whirl/fling modes, occlusion order, and co-op split state.
   `static parse_mode(text: String) -> Mode`; `static mode_name(m: Mode) -> String`; `static next_mode(m: Mode) -> Mode`; `set_mode(m: Mode) -> void`; `snap_single(dog: Vector3, human: Vector3, rope_mid: Vector3) -> void`; `snap_world(world: SimWorld) -> void`; `step_world(world: SimWorld, dt: float, hazards: Array[Vector4] = []) -> void`; `static sample_points(dog: DogSim, human: HumanSim, rope: RopeSim) -> Array[Vector3]`; `static occluded_by_solid(from: Vector3, to: Vector3, solids: Array[Solid]) -> bool`; `project_ndc(world_pos: Vector3, aspect: float) -> Vector3`; `on_screen(world_pos: Vector3, aspect: float, margin := 1.0) -> bool`
 - **ControlFrame** `view/camera/control_frame.gd`: Held control frame (docs/specs/camera.md, Input): holds the control yaw while a direction is held so camera motion never yanks player steering.
@@ -221,6 +223,7 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_soak.gd`: The short soak (docs/specs/soak.md, Sizes): seeded random play on the test street with every invariant checked every tick.
 - `tests/scenario/test_tug_and_yank.gd`: Tug of war, plant grip, and the eased yank in the street (docs/specs/tug.md).
 - `tests/scenario/test_whirl_and_fling.gd`: Whirl and fling in the street (docs/specs/whirl.md): wrapping a lamppost and pulling taut whirls the human around it, flings them off, frees the coil, and replays deterministically.
+- `tests/unit/test_ambient_life.gd`: Barri dressing (terrace umbrellas, garland pennants) and golden-scene ambient life (circling swifts, floating dust motes) (backlogs 37-38).
 - `tests/unit/test_barcelona_look.gd`: Barcelona look pass (docs/ART_DIRECTION.md): Panot de flor paving, Catalan facade shader, asphalt road shader, sculpted trees/furniture and diorama plinth all pass LayoutAudit cleanly.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_character_animation.gd`: Animated character gaits (backlog 36 procedural pass): dog four-leg trot and ear bounce, plus human walking stride and arm swing.
