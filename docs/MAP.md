@@ -83,6 +83,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 
 Builds the 3D scene from data and the registry.
 
+- **BarcelonaDressing** `world/barcelona_dressing.gd`: Stylized toy-town Barcelona materials, sculpted street furniture details and diorama tabletop plinth (docs/ART_DIRECTION.md).
+  `static material_for(cache: Dictionary[String, Material], s: Solid) -> Material`; `static dress_solid(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static add_diorama_plinth(root: Node3D, layout: Layout) -> void`
 - **GreyboxBuilder** `world/greybox_builder.gd`: Builds untextured geometry and colliders for a Layout: one mesh per solid, and a static collider for every solid whose record blocks bodies.
   `static build(layout: Layout) -> Node3D`; `static visibility_range_of(s: Solid) -> float`
 - **LayoutAudit** `world/layout_audit.gd`: Checks a built layout against its registry records: every solid has exactly one mesh, every mesh and collider belongs to a solid, and a collider exists exactly where the record says bodies are blocked; every loose prop is one rigid body with one mesh.
@@ -133,7 +135,7 @@ Reads the sim and draws it. Never writes to it.
 - **PropPushers** `view/prop_pushers.gd`: Kinematic stand-ins for the dog, the human and every leash point, on the pusher physics layer, so loose props (GreyboxBuilder) get knocked about by what the player sees.
   `bind(world: SimWorld, layout: Layout) -> void`; `update() -> void`; `snap() -> void`; `positions() -> PackedVector3Array`; `is_snapping() -> bool`
 - **RopeView** `view/rope_view.gd`: Each leash as one tube mesh (docs/specs/rope.md, Drawing it), ported from the walk's ropeTube.ts: a Catmull-Rom curve through the rope's points, swept by a small ring with parallel-transport frames, rewritten every frame into one ArrayMesh surface.
-  `bind(world: SimWorld) -> void`; `set_outline(grow: float, color: Color) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static ring_count(n: int) -> int`; `static tube_index(rings: int, sides: int) -> PackedInt32Array`; `static sample_catmull_rom(src: PackedVector3Array, out: PackedVector3Array) -> void`; `static write_tube(center: PackedVector3Array, radius: float, pos: PackedVector3Array, nor: PackedVector3Array) -> void`
+  `bind(world: SimWorld) -> void`; `set_outline(grow: float, color: Color) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static ring_count(n: int) -> int`; `static tube_uv(rings: int, sides: int) -> PackedVector2Array`; `static tube_index(rings: int, sides: int) -> PackedInt32Array`; `static sample_catmull_rom(src: PackedVector3Array, out: PackedVector3Array) -> void`; `static write_tube(center: PackedVector3Array, radius: float, pos: PackedVector3Array, nor: PackedVector3Array) -> void`
 - **SoundSynth** `view/sound/sound_synth.gd`: Grey-box sounds made in code (docs/specs/pigeons.md, The first sounds): no audio file in git and nothing downloaded.
   `static flutter() -> AudioStreamWAV`; `static coo() -> AudioStreamWAV`; `static taut() -> AudioStreamWAV`
 - **SplitScreen** `view/split_screen.gd`: The co-op dynamic split (docs/specs/camera.md, Co-op): while the shared camera's rig says the pairs are too far apart, each pair gets its own street-camera rig over a `PairSlice`, and the screen is cut by a line perpendicular to the line between them, so each half sits on the side its pair is on.
@@ -217,6 +219,7 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_soak.gd`: The short soak (docs/specs/soak.md, Sizes): seeded random play on the test street with every invariant checked every tick.
 - `tests/scenario/test_tug_and_yank.gd`: Tug of war, plant grip, and the eased yank in the street (docs/specs/tug.md).
 - `tests/scenario/test_whirl_and_fling.gd`: Whirl and fling in the street (docs/specs/whirl.md): wrapping a lamppost and pulling taut whirls the human around it, flings them off, frees the coil, and replays deterministically.
+- `tests/unit/test_barcelona_look.gd`: Barcelona look pass (docs/ART_DIRECTION.md): Panot de flor paving, Catalan facade shader, asphalt road shader, sculpted trees/furniture and diorama plinth all pass LayoutAudit cleanly.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_dog_business.gd`: Dog business (docs/specs/dog-business.md) on DogBusiness alone: the spots from the registry, each act's time, once per dog per spot, letting go or being dragged, reach, the bladder, holding stops the dog, the hash.
 - `tests/unit/test_first_walk.gd`: The first walk (backlog 32, decision 19): seven lessons taught by doing across Placa de la Vila and Placa del Sol on gracia_loop.json.

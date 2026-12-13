@@ -29,9 +29,9 @@ const RANGE_MARGIN := 10.0  # m fade/hysteresis band
 static func build(layout: Layout) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Greybox"
-	var materials: Dictionary[String, StandardMaterial3D] = {}
+	var materials: Dictionary[String, Material] = {}
 	for s in layout.solids:
-		var mat := _material(materials, s)
+		var mat := BarcelonaDressing.material_for(materials, s)
 		var node := Node3D.new()
 		node.name = s.id.validate_node_name()
 		node.transform = Transform3D(Basis(Vector3.UP, s.yaw), s.center)
@@ -43,6 +43,7 @@ static func build(layout: Layout) -> Node3D:
 		mesh.set_meta(META, s.id)
 		_apply_visibility(mesh, visibility_range_of(s))
 		node.add_child(mesh)
+		BarcelonaDressing.dress_solid(node, s, materials)
 		if s.kind.id == "building":
 			var occ := OccluderInstance3D.new()
 			var box_occ := BoxOccluder3D.new()
@@ -58,11 +59,12 @@ static func build(layout: Layout) -> Node3D:
 			body.add_child(col)
 			node.add_child(body)
 		root.add_child(node)
+	BarcelonaDressing.add_diorama_plinth(root, layout)
 	var physics := PhysicsMaterial.new()
 	physics.friction = LOOSE_FRICTION
 	physics.bounce = LOOSE_BOUNCE
 	for s in layout.loose:
-		root.add_child(_loose(s, _material(materials, s), physics))
+		root.add_child(_loose(s, BarcelonaDressing.material_for(materials, s), physics))
 	return root
 
 
