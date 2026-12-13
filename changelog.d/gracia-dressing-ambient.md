@@ -1,0 +1,1 @@
+- Added terrace café umbrellas and Festa de Gràcia garland pennants in `world/barcelona_dressing.gd`, plus circling Mediterranean swifts and sunlit drifting dust motes in `view/ambient_life.gd` (backlogs 37–38).

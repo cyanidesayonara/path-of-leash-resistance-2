@@ -1,0 +1,124 @@
+class_name AmbientLife
+extends Node3D
+## Golden-scene ambient life (backlog 38, docs/ART_DIRECTION.md): circling
+## Mediterranean swifts high over the plazas and sunlit plane-tree pollen motes
+## drifting through the air. Pure view-layer MultiMesh (2 draw calls total).
+
+const SWIFT_COUNT := 12
+const MOTE_COUNT := 48
+const SWIFT_MIN_Y := 11.5  # m
+const SWIFT_MAX_Y := 17.5  # m
+const MOTE_MIN_Y := 0.8  # m
+const MOTE_MAX_Y := 4.5  # m
+
+var _t := 0.0
+var _bounds := Rect2(0.0, 0.0, 60.0, 50.0)
+var _ground_y := 0.0
+var _swifts: MultiMesh
+var _motes: MultiMesh
+var _swift_centers: PackedVector2Array = []
+var _swift_radii: PackedFloat32Array = []
+var _swift_heights: PackedFloat32Array = []
+var _swift_speeds: PackedFloat32Array = []
+var _swift_phases: PackedFloat32Array = []
+var _mote_origins: PackedVector3Array = []
+var _mote_phases: PackedFloat32Array = []
+
+
+func bind(layout: Layout) -> void:
+	_bounds = layout.world_bounds
+	_ground_y = layout.ground_y
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261213
+	_setup_swifts(rng)
+	_setup_motes(rng)
+	update(0.0)
+
+
+func update(dt: float) -> void:
+	_t += dt
+	if _swifts != null:
+		for i in SWIFT_COUNT:
+			var ang := _swift_phases[i] + _t * _swift_speeds[i]
+			var pos := swift_position(i)
+			var dir := Vector3(-sin(ang), 0.0, cos(ang)).normalized()
+			var b := Basis.looking_at(dir, Vector3.UP)
+			b = b * Basis(Vector3.FORWARD, 0.28)
+			_swifts.set_instance_transform(i, Transform3D(b, pos))
+	if _motes != null:
+		for i in MOTE_COUNT:
+			var o := _mote_origins[i]
+			var ph := _mote_phases[i]
+			var pos := Vector3(
+				o.x + sin(_t * 0.45 + ph) * 1.4,
+				o.y + sin(_t * 0.7 + ph * 1.7) * 0.45,
+				o.z + cos(_t * 0.38 + ph * 1.3) * 1.4
+			)
+			_motes.set_instance_transform(i, Transform3D(Basis.IDENTITY, pos))
+
+
+## World position of swift `i` at the current time (pure, testable headless).
+func swift_position(i: int) -> Vector3:
+	var ang := _swift_phases[i] + _t * _swift_speeds[i]
+	var r := _swift_radii[i]
+	var cx := _swift_centers[i].x
+	var cz := _swift_centers[i].y
+	return Vector3(
+		cx + cos(ang) * r, _ground_y + _swift_heights[i] + sin(ang * 2.0) * 0.8, cz + sin(ang) * r
+	)
+
+
+func _setup_swifts(rng: RandomNumberGenerator) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.instance_count = SWIFT_COUNT
+	var wing := PrismMesh.new()
+	wing.size = Vector3(0.75, 0.06, 0.32)
+	mm.mesh = wing
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("#1e2330")
+	mat.roughness = 0.85
+	mmi.material_override = mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	add_child(mmi)
+	_swifts = mm
+	for _i in SWIFT_COUNT:
+		var cx := rng.randf_range(_bounds.position.x + 12.0, _bounds.end.x - 12.0)
+		var cz := rng.randf_range(_bounds.position.y + 12.0, _bounds.end.y - 12.0)
+		_swift_centers.append(Vector2(cx, cz))
+		_swift_radii.append(rng.randf_range(7.0, 16.0))
+		_swift_heights.append(rng.randf_range(SWIFT_MIN_Y, SWIFT_MAX_Y))
+		_swift_speeds.append(rng.randf_range(0.45, 0.85) * (1.0 if rng.randf() < 0.5 else -1.0))
+		_swift_phases.append(rng.randf_range(0.0, TAU))
+
+
+func _setup_motes(rng: RandomNumberGenerator) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.instance_count = MOTE_COUNT
+	var dot := SphereMesh.new()
+	dot.radius = 0.032
+	dot.height = 0.064
+	dot.radial_segments = 6
+	dot.rings = 3
+	mm.mesh = dot
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("#fff2cc")
+	mat.emission_enabled = true
+	mat.emission = Color("#ffe5a3")
+	mat.emission_energy_multiplier = 1.3
+	mmi.material_override = mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.visibility_range_end = 60.0
+	add_child(mmi)
+	_motes = mm
+	for _i in MOTE_COUNT:
+		var px := rng.randf_range(_bounds.position.x + 6.0, _bounds.end.x - 6.0)
+		var pz := rng.randf_range(_bounds.position.y + 6.0, _bounds.end.y - 6.0)
+		var py := _ground_y + rng.randf_range(MOTE_MIN_Y, MOTE_MAX_Y)
+		_mote_origins.append(Vector3(px, py, pz))
+		_mote_phases.append(rng.randf_range(0.0, TAU))

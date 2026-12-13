@@ -31,6 +31,7 @@ const AWNING_COLOR := Color("#ffb020")
 const TERRACOTTA := Color("#b85d3b")
 const PLINTH_WOOD := Color("#6e4f35")
 const TREE_PIT_SIZE := Vector3(1.15, 0.08, 1.15)
+const PENNANT_SIZE := Vector3(0.42, 0.48, 0.04)
 const FLOWER_COLORS: Array[Color] = [Color("#e5487a"), Color("#ffb020"), Color("#f4f1ea")]
 
 
@@ -90,6 +91,10 @@ static func dress_solid(node: Node3D, s: Solid, cache: Dictionary[String, Materi
 			_dress_hydrant(node, s, cache)
 		"flower_bed":
 			_dress_flower_bed(node, s, cache)
+		"cafe_table":
+			_dress_cafe_table(node, s, cache)
+		"garland":
+			_dress_garland(node, s, cache)
 
 
 ## Adds a warm wooden diorama tabletop plinth underneath the layout's bounds.
@@ -253,3 +258,54 @@ static func _dress_flower_bed(node: Node3D, s: Solid, cache: Dictionary[String, 
 		var oz := 0.16 if (k % 2 == 0) else -0.16
 		tuft.position = Vector3(ox, s.half.y + 0.1, oz)
 		node.add_child(tuft)
+
+
+static func _dress_cafe_table(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
+	var h: int = absi(s.id.hash())
+	if h % 2 != 0:
+		return
+	var pole := MeshInstance3D.new()
+	var pc := CylinderMesh.new()
+	pc.top_radius = 0.03
+	pc.bottom_radius = 0.03
+	pc.height = 1.65
+	pole.mesh = pc
+	pole.material_override = _std(cache, "_umb_pole", Color("#5e4430"), 0.8)
+	pole.position = Vector3(0.0, s.half.y + 0.82, 0.0)
+	pole.visibility_range_end = 75.0
+	node.add_child(pole)
+	var canopy := MeshInstance3D.new()
+	var cc := CylinderMesh.new()
+	cc.top_radius = 0.06
+	cc.bottom_radius = 1.05
+	cc.height = 0.36
+	cc.radial_segments = 8
+	canopy.mesh = cc
+	var palette: Array[Color] = [Color("#f2e4c8"), Color("#c95d3e"), Color("#3c6e5c")]
+	var idx: int = h % palette.size()
+	canopy.material_override = _std(cache, "_umb_%d" % idx, palette[idx], 0.85)
+	canopy.position = Vector3(0.0, s.half.y + 1.62, 0.0)
+	canopy.visibility_range_end = 75.0
+	node.add_child(canopy)
+
+
+static func _dress_garland(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
+	var colors: Array[Color] = [
+		Color("#ffb020"),
+		Color("#e5484d"),
+		Color("#1fc9b7"),
+		Color("#f5ead6"),
+	]
+	var span := s.half.x * 1.8
+	for k in 7:
+		var flag := MeshInstance3D.new()
+		var pr := PrismMesh.new()
+		pr.size = PENNANT_SIZE
+		flag.mesh = pr
+		var ci := k % colors.size()
+		flag.material_override = _std(cache, "_pennant_%d" % ci, colors[ci], 0.75)
+		var ox := -span * 0.5 + float(k) * (span / 6.0)
+		flag.position = Vector3(ox, s.half.y - 0.32, 0.0)
+		flag.rotation.z = PI
+		flag.visibility_range_end = 120.0
+		node.add_child(flag)

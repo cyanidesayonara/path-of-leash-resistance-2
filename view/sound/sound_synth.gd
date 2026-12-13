@@ -1,9 +1,8 @@
 class_name SoundSynth
 extends RefCounted
-## Grey-box sounds made in code (docs/specs/pigeons.md, The first sounds):
-## no audio file in git and nothing downloaded. Recorded CC0 effects replace
-## them in M3. Each is mono 16-bit PCM, made from a fixed seed so it sounds
-## the same every session.
+## Procedural audio synthesis (docs/specs/pigeons.md, backlog 39): mono 16-bit
+## PCM SFX and seamless looping adaptive Mediterranean music stems, each made
+## from a fixed seed so it sounds the same every session.
 
 const RATE := 22050  # Hz
 const PEAK := 0.8  # of full scale, so nothing clips
@@ -15,6 +14,16 @@ const COO_LOW := 240.0  # Hz
 const COO_WARBLE := 7.0  # Hz
 const TAUT_TIME := 0.18  # s
 const TAUT_PITCH := 95.0  # Hz
+const BONK_TIME := 0.28  # s
+const CRACK_TIME := 0.42  # s
+const TELEGRAPH_TIME := 0.22  # s
+const BUSINESS_TIME := 0.24  # s
+const BOULE_TIME := 0.34  # s
+const WHOOSH_TIME := 0.32  # s
+const GOAL_TIME := 0.45  # s
+const MUSIC_BARS := 4
+const MUSIC_BEAT := 0.5  # s (120 BPM)
+const MUSIC_TIME := 8.0  # s (4 bars x 4 beats x 0.5 s)
 const SEED := 20261212
 
 
@@ -25,11 +34,10 @@ static func flutter() -> AudioStreamWAV:
 	var n := int(FLUTTER_TIME * RATE)
 	var out := PackedFloat32Array()
 	out.resize(n)
-	var clap := 0.0
 	for i in n:
 		var t := float(i) / RATE
 		var phase := fmod(t * FLUTTER_RATE * (1.0 - 0.35 * t / FLUTTER_TIME), 1.0)
-		clap = exp(-phase * 14.0)
+		var clap := exp(-phase * 14.0)
 		var fade := 1.0 - t / FLUTTER_TIME
 		out[i] = rng.randf_range(-1.0, 1.0) * clap * fade * fade
 	return _wav(_lowpass(out, 0.35))
@@ -66,6 +74,174 @@ static func taut() -> AudioStreamWAV:
 		var click := rng.randf_range(-1.0, 1.0) * exp(-t * 400.0) * 0.6
 		out[i] = thump + click
 	return _wav(out)
+
+
+## Hollow metallic lamppost bonk with a low thud.
+static func bonk() -> AudioStreamWAV:
+	var n := int(BONK_TIME * RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		var t := float(i) / RATE
+		var ring := sin(TAU * 310.0 * t) * 0.6 + sin(TAU * 715.0 * t) * 0.35
+		var thud := sin(TAU * 110.0 * t) * exp(-t * 24.0) * 0.7
+		out[i] = ring * exp(-t * 14.0) + thud
+	return _wav(out)
+
+
+## Phone glass snap + descending droop (hard fall).
+static func phone_crack() -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED + 2
+	var n := int(CRACK_TIME * RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var phase := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var snap := rng.randf_range(-1.0, 1.0) * exp(-t * 140.0) * 0.9
+		var pitch := lerpf(520.0, 190.0, t / CRACK_TIME)
+		phase += TAU * pitch / RATE
+		out[i] = snap + sin(phase) * exp(-t * 7.5) * 0.65
+	return _wav(out)
+
+
+## Soft two-note phone notification ping (autopilot telegraph).
+static func telegraph() -> AudioStreamWAV:
+	var n := int(TELEGRAPH_TIME * RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		var t := float(i) / RATE
+		var f := 660.0 if t < 0.09 else 880.0
+		var local_t := t if t < 0.09 else t - 0.09
+		out[i] = sin(TAU * f * t) * exp(-local_t * 22.0) * minf(1.0, local_t * 180.0)
+	return _wav(out)
+
+
+## Cheerful rising two-note pluck for sniff/mark/dig completion.
+static func business_done() -> AudioStreamWAV:
+	var n := int(BUSINESS_TIME * RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		var t := float(i) / RATE
+		var f := 440.0 if t < 0.1 else 587.33
+		var lt := t if t < 0.1 else t - 0.1
+		var tone := sin(TAU * f * t) + 0.35 * sin(TAU * f * 2.0 * t)
+		out[i] = tone * exp(-lt * 18.0) * minf(1.0, lt * 160.0)
+	return _wav(out)
+
+
+## Bright steel-on-steel petanca boule clink.
+static func boule_clink() -> AudioStreamWAV:
+	var n := int(BOULE_TIME * RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		var t := float(i) / RATE
+		var s := sin(TAU * 1180.0 * t) * 0.55 + sin(TAU * 2640.0 * t) * 0.35
+		s += sin(TAU * 4120.0 * t) * 0.2 * exp(-t * 28.0)
+		out[i] = s * exp(-t * 11.0) * minf(1.0, t * 400.0)
+	return _wav(out)
+
+
+## Airy traffic near-miss whoosh with a bright save sparkle.
+static func near_miss() -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED + 3
+	var n := int(WHOOSH_TIME * RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		var t := float(i) / RATE
+		var u := t / WHOOSH_TIME
+		var env := sin(PI * u)
+		var air := rng.randf_range(-1.0, 1.0) * env * 0.65
+		var spark := sin(TAU * 987.77 * t) * exp(-maxf(0.0, t - 0.12) * 18.0) * 0.45
+		out[i] = air + (spark if t > 0.12 else 0.0)
+	return _wav(_lowpass(out, 0.42))
+
+
+## Sunny Mediterranean chord chime for mission goals and rosettes.
+static func goal_chime() -> AudioStreamWAV:
+	var n := int(GOAL_TIME * RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var freqs: Array[float] = [523.25, 659.25, 783.99]
+	for i in n:
+		var t := float(i) / RATE
+		var acc := 0.0
+		for k in freqs.size():
+			var lt := t - float(k) * 0.06
+			if lt > 0.0:
+				acc += (
+					(sin(TAU * freqs[k] * lt) + 0.25 * sin(TAU * freqs[k] * 2.0 * lt))
+					* exp(-lt * 8.0)
+				)
+		out[i] = acc
+	return _wav(out)
+
+
+## Seamless 8-second warm nylon-guitar arpeggio loop (calm strolling layer).
+static func music_calm() -> AudioStreamWAV:
+	var n := int(MUSIC_TIME * RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	# Dm -> C -> Bb -> A7 Mediterranean progression (1 bar each, 4 plucks per bar)
+	var chords := [
+		[146.83, 220.0, 293.66, 349.23],
+		[130.81, 196.0, 261.63, 329.63],
+		[116.54, 174.61, 233.08, 293.66],
+		[110.0, 164.81, 220.0, 277.18],
+	]
+	for i in n:
+		var t := float(i) / RATE
+		var beat_idx := floori(t / MUSIC_BEAT) % 16
+		@warning_ignore("integer_division")
+		var bar := beat_idx / 4
+		var step := beat_idx % 4
+		var lt := fmod(t, MUSIC_BEAT)
+		var f: float = chords[bar][step]
+		var bass: float = chords[bar][0] * 0.5
+		var pluck := (sin(TAU * f * lt) + 0.32 * sin(TAU * f * 2.0 * lt)) * exp(-lt * 6.5)
+		var low := sin(TAU * bass * fmod(t, 2.0)) * exp(-fmod(t, 2.0) * 2.5) * 0.45
+		out[i] = (pluck * 0.65 + low) * minf(1.0, lt * 120.0)
+	var w := _wav(_lowpass(out, 0.55))
+	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	w.loop_end = n
+	return w
+
+
+## Seamless 8-second lively rumba palmas & rhythmic bass layer (tension/action).
+static func music_tension() -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED + 9
+	var n := int(MUSIC_TIME * RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var roots := [146.83, 130.81, 116.54, 110.0]
+	var eighth := MUSIC_BEAT * 0.5
+	for i in n:
+		var t := float(i) / RATE
+		var e_idx := floori(t / eighth) % 32
+		@warning_ignore("integer_division")
+		var bar := e_idx / 8
+		var pat := e_idx % 8
+		var lt := fmod(t, eighth)
+		var acc := 0.0
+		# Syncopated rumba claps on 0, 3, 6
+		if pat == 0 or pat == 3 or pat == 6:
+			acc += rng.randf_range(-1.0, 1.0) * exp(-lt * 45.0) * 0.5
+		# Driving octave bass on 0, 2, 4, 6
+		if pat % 2 == 0:
+			var f: float = roots[bar] * (1.0 if pat == 0 else 1.5)
+			acc += sin(TAU * f * lt) * exp(-lt * 14.0) * 0.7
+		out[i] = acc
+	var w := _wav(_lowpass(out, 0.48))
+	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	w.loop_end = n
+	return w
 
 
 ## One-pole low-pass: `k` near 0 is darker.
