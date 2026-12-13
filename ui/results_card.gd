@@ -74,6 +74,19 @@ func _ready() -> void:
 
 
 ## Shows the card for a finished or failed walk.
+func show_mission(m: MissionSim) -> void:
+	var c := m.cracks[0] if not m.cracks.is_empty() else 0
+	show_result(
+		m.state == MissionSim.State.FINISHED,
+		m.mission.title,
+		m.stars(),
+		m.goals_done(),
+		m.mission.goals.size(),
+		c,
+		m.mission.cracks
+	)
+
+
 func show_result(
 	finished: bool, title: String, star_count: int, done: int, total: int, cracks: int, limit: int
 ) -> void:

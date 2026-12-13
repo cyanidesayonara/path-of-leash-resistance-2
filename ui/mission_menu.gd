@@ -40,6 +40,9 @@ const WALKS: Array[Dictionary] = [
 ]
 
 var _panel: PanelContainer
+var _head: Label
+var _buttons: Array[Button] = []
+var _stars: Dictionary[String, int] = {}
 
 
 func _init() -> void:
@@ -58,16 +61,45 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	_panel.add_child(box)
-	var head := Label.new()
-	head.text = "GRACIA WALKS  (1-5 to pick, M or Esc to close)"
-	box.add_child(head)
+	_head = Label.new()
+	box.add_child(_head)
 	for w in WALKS:
 		var btn := Button.new()
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.text = "[%s] %s — %s" % [w["key"], w["title"], w["sub"]]
 		var target: String = w["path"]
 		btn.pressed.connect(func() -> void: _pick(target))
 		box.add_child(btn)
+		_buttons.append(btn)
+	_refresh_labels()
+
+
+func set_progress(stars_by_walk: Dictionary[String, int]) -> void:
+	_stars = stars_by_walk.duplicate()
+	_refresh_labels()
+
+
+static func star_badge(stars: int) -> String:
+	var n := clampi(stars, 0, 3)
+	return "[%s%s]" % ["*".repeat(n), "-".repeat(3 - n)]
+
+
+func _refresh_labels() -> void:
+	if _head == null:
+		return
+	var earned := 0
+	var max_total := 0
+	for i in WALKS.size():
+		var w := WALKS[i]
+		var target: String = w["path"]
+		var badge := ""
+		if target != "":
+			var s: int = _stars.get(target, 0)
+			earned += s
+			max_total += 3
+			badge = "  " + star_badge(s)
+		if i < _buttons.size():
+			_buttons[i].text = "[%s] %s%s -- %s" % [w["key"], w["title"], badge, w["sub"]]
+	_head.text = "GRACIA WALKS  (%d/%d stars  |  1-5 to pick, M or Esc)" % [earned, max_total]
 
 
 func toggle() -> void:

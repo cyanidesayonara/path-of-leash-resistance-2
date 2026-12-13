@@ -1,0 +1,14 @@
+{
+	"version": 1,
+	"dog_breed": "galgo",
+	"walks": {
+		"res://data/missions/first_walk.json": {
+			"stars": 3,
+			"completed": true
+		},
+		"res://data/missions/el_barri.json": {
+			"stars": 2,
+			"completed": true
+		}
+	}
+}
