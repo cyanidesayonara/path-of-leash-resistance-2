@@ -16,6 +16,7 @@ func test_first_walk_loads_audits_and_reaches_finish() -> void:
 	var w := SimWorld.new(1, 1, lay)
 	w.start_mission(m)
 	w.ropes.clear()
+	w.autopilots[0].enabled = false  # route walkability only, without autopilot stops/drifts
 	var length := 0.0
 	for i in range(1, m.route.size()):
 		length += Vector2(m.route[i].x - m.route[i - 1].x, m.route[i].z - m.route[i - 1].z).length()
