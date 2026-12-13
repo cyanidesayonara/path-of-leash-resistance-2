@@ -9,7 +9,9 @@ Data lives in `data/` (`registry.json`, `layouts/`); specs in `docs/specs/`.
 Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 
 - **Collide** `sim/collide.gd`: Bodies against the layout's solids, in the ground plane.
-  `static floor_y(solids: Array[Solid], p: Vector3, fallback: float) -> float`; `static push_out(solids: Array[Solid], p: Vector3, radius: float, height: float) -> Vector3`; `static floor_near(grid: SolidGrid, p: Vector3, fallback: float) -> float`; `static push_out_near(grid: SolidGrid, p: Vector3, radius: float, height: float) -> Vector3`
+  `static floor_y(solids: Array[Solid], p: Vector3, fallback: float) -> float`; `static push_out(solids: Array[Solid], p: Vector3, radius: float, height: float) -> Vector3`; `static floor_near(grid: SolidGrid, p: Vector3, fallback: float) -> float`; `static push_out_near(grid: SolidGrid, p: Vector3, radius: float, height: float) -> Vector3`; `static gap(s: Solid, p: Vector3) -> float`
+- **DogBusiness** `sim/dog_business.gd`: Sniff, mark and dig (docs/specs/dog-business.md): held on their own buttons near a spot that offers them, each fills while the dog is nearly still and is done once per dog per spot.
+  `step(i: int, p: Vector3, speed: float, intent: InputFrame, dt: float) -> void`; `count(a: Act) -> int`; `done_at(s: Solid, a: Act) -> bool`; `nearest(i: int, p: Vector3, a: int) -> int`; `offer(i: int, p: Vector3) -> Array[int]`; `share(i: int) -> float`; `write_state(out: StreamPeerBuffer) -> void`; `static wanted(intent: InputFrame) -> Act`; `static time_of(a: int) -> float`
 - **DogSim** `sim/dog_sim.gd`: The dog's body on the ground plane: intent in, motion out.
   `step(intent: InputFrame, dt: float) -> void`; `collar() -> Vector3`; `collide(grid: SolidGrid) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **HumanSim** `sim/human_sim.gd`: Your human on autopilot: walks the route they want, point to point, eyes on the phone.
@@ -127,6 +129,8 @@ Reads the sim and draws it. Never writes to it.
 
 Menus, HUD, text.
 
+- **BusinessPrompt** `ui/business_prompt.gd`: The dog business prompt (docs/specs/dog-business.md, item 5): near a spot with something left to do, which key does what there; while an act fills, how far along it is.
+  `bind(world: SimWorld, keys: Array[Dictionary]) -> void`; `static describe(b: DogBusiness, i: int, p: Vector3, keys: Dictionary) -> String`; `static spot_name(s: Solid) -> String`
 - **FeelCardPanel** `ui/feel_card_panel.gd`: Playtest aid, never in a release: the feel card item being tried and the build it runs on, in the top-left corner (`--card=<file>`, written by tools/play.py).
   `show_card(text: String) -> void`
 - **LookLine** `ui/look_line.gd`: Developer text, never in a release: what the look is switched to (Look, backlog 20), in the bottom-left corner for a few seconds after each switch, so a look test can name what it saw.
@@ -147,7 +151,7 @@ Boot, the frame loop, input, saves, the test API.
 - **Drive** `app/drive.gd`: The test API: a JSON list of steps that drives a session in place of devices, so an agent or a tool can play the game, look at it and measure it without hands (`--drive=<file> --out=<dir>`).
   `static players_of(path: String, fallback: int) -> int`; `static mission_of(path: String) -> String`; `static layout_of(path: String, fallback: String) -> String`; `pace_physics(fps: float) -> void`; `static paced_fps(text: String) -> float`; `static open(path: String, out: String, p_proof := false) -> Drive`; `frame(s: Session) -> void`; `finish(s: Session) -> void`
 - **InputSetup** `app/input_setup.gd`: Builds the InputMap from code: named actions per player (p1_, p2_).
-  `static action_name(player: int, action: String) -> String`; `static pads_for(players: int, pads: Array[int]) -> Array[int]`; `static install(players := 1, pads: Array[int] = []) -> void`
+  `static action_name(player: int, action: String) -> String`; `static pads_for(players: int, pads: Array[int]) -> Array[int]`; `static install(players := 1, pads: Array[int] = []) -> void`; `static key_label(player: int, players: int, action: String) -> String`
 - `app/main.gd`: Boot: maps input, then hands over to the session, or to a playtest of a feel card (`--playtest=<card.json> --playtest-out=<dir>`, tools/play.py).
 - **PlaytestRunner** `app/playtest_runner.gd`: Plays a feel card in one window (docs/specs/playtest.md): the hub, a fresh Session per try with the item's options, the verdict line, and verdicts.json after every verdict.
   `start_item(index: int) -> void`; `start_free_play() -> void`; `end_try() -> void`; `flag_moment(quick: bool) -> void`; `keep_flag(note: String) -> void`; `submit(text: String) -> void`; `submit_pad(result: String) -> void`; `finish() -> void`
@@ -179,6 +183,7 @@ Unit, scenario and tool tests.
 - **TestCase** `tests/lib/test_case.gd`: Base for every GDScript test.
 - `tests/scenario/test_camera_scenarios.gd`: The six camera scenario tests from docs/specs/camera.md (Automated tests): 1.
 - `tests/scenario/test_capsule_pair.gd`: The capsule pair on the test street: the dog goes where the actions say and stops at what the registry calls solid; the human walks the route.
+- `tests/scenario/test_dog_business.gd`: Dog business on the plaza (docs/specs/dog-business.md), with inputs only: a dog trots up to the centre lamp and sniffs it and marks it, and a human walking off drags her away mid-mark, which empties it.
 - `tests/scenario/test_goldens.gd`: Every golden replay in tests/goldens/ (README.md there) still plays out the way it was last blessed: the same hashes and leash numbers on every platform, its expectations met and the soak's invariants held.
 - `tests/scenario/test_leash_matrix.gd`: The leash's promises (docs/specs/leash.md), held across every scripted scenario in LeashScenario: the leash never ties up the human holding it, never drags the dog back except in a yank, and the whirl stays a move the dog makes, not one made to her.
 - `tests/scenario/test_leash_on_leash.gd`: Leash on leash (backlog 23 and 23b, docs/specs/rope.md, Leash on leash), in the plaza: two pairs get a cross and one pair none; two dogs circling each other or sprinting round each other meet leashes without either ever passing through the other; and two dogs circling the centre lamp wind both leashes round it together, braided where they press on each other, then circling back unwind both.
@@ -191,6 +196,7 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_tug_and_yank.gd`: Tug of war, plant grip, and the eased yank in the street (docs/specs/tug.md).
 - `tests/scenario/test_whirl_and_fling.gd`: Whirl and fling in the street (docs/specs/whirl.md): wrapping a lamppost and pulling taut whirls the human around it, flings them off, frees the coil, and replays deterministically.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
+- `tests/unit/test_dog_business.gd`: Dog business (docs/specs/dog-business.md) on DogBusiness alone: the spots from the registry, each act's time, once per dog per spot, letting go or being dragged, reach, the bladder, holding stops the dog, the hash.
 - `tests/unit/test_input_setup.gd`: Alone, player 1 moves with WASD and the arrows.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
 - `tests/unit/test_leash_hand.gd`: The leash hand (docs/specs/leash.md, promise 1): it follows the leash round the body and stays on the human's side of whatever stands at its height.

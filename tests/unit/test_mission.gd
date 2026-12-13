@@ -170,3 +170,46 @@ func test_the_hud_says_goals_phone_and_end() -> void:
 	w.mission.step(w)
 	check("Home. 3 stars of 3. R to walk it again." in MissionHud.describe(w.mission), "stars")
 	check_eq(MissionHud.phone(3, 3), "broken", "the third crack breaks it")
+
+
+func test_business_goals_by_count_and_by_solid() -> void:
+	var r := DataReader.new()
+	var lay := LayoutFiles.load_layout(PLAZA, r)
+	var doc := {
+		"id": "m",
+		"title": "M",
+		"layout": PLAZA,
+		"goals":
+		[
+			{"id": "s", "label": "S", "kind": "sniff", "count": 2},
+			{"id": "m", "label": "M", "kind": "mark", "solid": "lamp_centre"},
+			{"id": "d", "label": "D", "kind": "dig"},
+		]
+	}
+	var m := Mission.from_dict(doc, lay, "m", r)
+	check_eq(r.errors, [] as Array[String], "it loads")
+	var w := SimWorld.new(1, 1, lay)
+	w.business.sniffs = 5  # before the start: not counted
+	w.start_mission(m)
+	w.business.sniffs += 1
+	w.mission.step(w)
+	check_eq(w.mission.done[0], 0, "one sniff since the start of two")
+	w.business.sniffs += 1
+	w.mission.step(w)
+	check_eq(w.mission.done[0], 1, "two")
+	var other := w.business.spots.find(lay.solid("lamp_1"))
+	w.business.done[0][other] = DogBusiness.Act.MARK
+	w.business.marks += 1
+	w.mission.step(w)
+	check_eq(w.mission.done[1], 0, "a mark elsewhere is not the lamp's")
+	w.business.done[0][w.business.spots.find(lay.solid("lamp_centre"))] = DogBusiness.Act.MARK
+	w.mission.step(w)
+	check_eq(w.mission.done[1], 1, "the centre lamp marked")
+	w.business.digs += 1
+	w.mission.step(w)
+	check_eq(w.mission.done[2], 1, "a dig")
+
+
+func test_a_business_goal_at_a_solid_that_does_not_offer_it_fails() -> void:
+	var dig := {"id": "g", "label": "G", "kind": "dig", "solid": "lamp_centre"}
+	check("lamp_centre is not a spot to dig" in _errors(_doc(dig)), "a lamppost does not dig")

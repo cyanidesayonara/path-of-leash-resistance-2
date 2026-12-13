@@ -1,0 +1,25 @@
+{
+  "notes": "Dog business (backlog 25, docs/specs/dog-business.md): the prompt by the centre lamp, a sniff half filled with her nose down, a mark with her tipped, then the prompt by a tree, which digs too, and a dig. The humans stand still.",
+  "layout": "res://data/layouts/placa_del_sol.json",
+  "steps": [
+    {"do": "teleport", "player": 0, "at": [32.45, 0.15, 22], "human": [35.5, 0.15, 22], "human_stop": true},
+    {"do": "hold", "move": [0, 0], "ticks": 30},
+    {"do": "shot", "name": "01_lamp_prompt", "note": "bottom centre: The lamppost: E sniff, Q mark"},
+    {"do": "hold", "move": [0, 0], "bits": 4, "ticks": 48},
+    {"do": "shot", "name": "02_sniffing", "note": "nose down, the bar half full: Sniffing the lamppost"},
+    {"do": "hold", "move": [0, 0], "bits": 4, "ticks": 60},
+    {"do": "hold", "move": [0, 0], "bits": 8, "ticks": 50},
+    {"do": "shot", "name": "03_marking", "note": "tipped to one side: Marking the lamppost"},
+    {"do": "hold", "move": [0, 0], "bits": 8, "ticks": 40},
+    {"do": "state", "name": "lamp"},
+    {"do": "teleport", "player": 0, "at": [14.45, 0.15, 11.3], "human": [17.5, 0.15, 12], "human_stop": true},
+    {"do": "hold", "move": [0, 0], "ticks": 30},
+    {"do": "shot", "name": "04_tree_prompt", "note": "by a tree: E sniff, Q mark, F dig"},
+    {"do": "hold", "move": [0, 0], "bits": 16, "ticks": 90},
+    {"do": "shot", "name": "05_digging", "note": "nose deep: Digging at the tree"},
+    {"do": "hold", "move": [0, 0], "bits": 16, "ticks": 70},
+    {"do": "state", "name": "tree"},
+    {"do": "budget", "name": "business", "frames": 120},
+    {"do": "quit"}
+  ]
+}

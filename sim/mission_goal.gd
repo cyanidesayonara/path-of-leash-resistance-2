@@ -3,13 +3,22 @@ extends RefCounted
 ## One goal of a mission (docs/specs/missions.md, item 3): what to do and
 ## where, resolved against the layout when the mission loads.
 
-enum Kind { VISIT, WRAP, SCATTER, WHIRL }
+enum Kind { VISIT, WRAP, SCATTER, WHIRL, SNIFF, MARK, DIG }
 
 const KINDS: Dictionary[String, Kind] = {
 	"visit": Kind.VISIT,
 	"wrap": Kind.WRAP,
 	"scatter": Kind.SCATTER,
 	"whirl": Kind.WHIRL,
+	"sniff": Kind.SNIFF,
+	"mark": Kind.MARK,
+	"dig": Kind.DIG,
+}
+## Each business kind's DogBusiness act.
+const ACTS: Dictionary[Kind, DogBusiness.Act] = {
+	Kind.SNIFF: DogBusiness.Act.SNIFF,
+	Kind.MARK: DogBusiness.Act.MARK,
+	Kind.DIG: DogBusiness.Act.DIG,
 }
 const VISIT_RADIUS := 1.5  # m
 
@@ -19,8 +28,10 @@ var kind: Kind = Kind.VISIT
 ## The anchor to visit, or the centre of the solid to wrap.
 var at := Vector3.ZERO
 var radius := VISIT_RADIUS
-## Turns to wind (wrap), bursts (scatter) or whirls (whirl).
+## Turns to wind (wrap), bursts (scatter), whirls (whirl) or acts.
 var amount := 1.0
+## The one solid a business goal names; null for any.
+var solid: Solid
 
 
 ## A goal from its record, or null with the reason in `r`.
@@ -52,4 +63,15 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 			g.amount = r.num(d, "turns", here, 1.0, false)
 		Kind.SCATTER, Kind.WHIRL:
 			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.SNIFF, Kind.MARK, Kind.DIG:
+			g.amount = r.num(d, "count", here, 1.0, false)
+			if d.has("solid"):
+				var named := r.text(d, "solid", here)
+				g.solid = layout.solid(named)
+				if g.solid == null:
+					r.fail(here, "no solid %s in the layout" % named)
+					return null
+				if g.solid.kind.business & ACTS[g.kind] == 0:
+					r.fail(here, "%s is not a spot to %s" % [named, kind_name])
+					return null
 	return g

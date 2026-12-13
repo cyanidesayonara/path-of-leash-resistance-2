@@ -4,14 +4,21 @@ extends RefCounted
 ## The sim never sees devices, only these action names (ARCHITECTURE.md rule 2).
 ##
 ## Alone, player 1 has the whole keyboard (WASD or the arrows, either Shift,
-## Space) and every pad. Two at one keyboard: player 1 keeps WASD, left Shift
-## and Space; player 2 takes the arrows, right Shift and right Ctrl. Pads go
+## Space, E Q F for dog business) and every pad. Two at one keyboard: player
+## 1 keeps WASD, left Shift, Space and E Q F; player 2 takes the arrows,
+## right Shift, right Ctrl and . , / (docs/specs/dog-business.md, Keys). Pads go
 ## to players in order of connection, and with one pad it is player 2's, so
 ## the one on the keyboard keeps the keys (`pads_for`).
 
 const ACTIONS: Array[String] = [
-	"move_left", "move_right", "move_up", "move_down", "sprint", "plant"
+	"move_left", "move_right", "move_up", "move_down", "sprint", "plant", "sniff", "mark", "dig"
 ]
+## Dog business actions and their InputFrame bits.
+const BUSINESS: Dictionary[String, InputFrame.Act] = {
+	"sniff": InputFrame.Act.SNIFF,
+	"mark": InputFrame.Act.MARK,
+	"dig": InputFrame.Act.DIG,
+}
 
 const KEYS_P1: Dictionary[String, Key] = {
 	"move_left": KEY_A,
@@ -20,6 +27,9 @@ const KEYS_P1: Dictionary[String, Key] = {
 	"move_down": KEY_S,
 	"sprint": KEY_SHIFT,
 	"plant": KEY_SPACE,
+	"sniff": KEY_E,
+	"mark": KEY_Q,
+	"dig": KEY_F,
 }
 
 ## Player 1's arrows when alone; player 2's keys when two share the keyboard.
@@ -30,9 +40,17 @@ const KEYS_ARROWS: Dictionary[String, Key] = {
 	"move_down": KEY_DOWN,
 }
 
+## Player 2's right-hand modifiers at a shared keyboard.
 const KEYS_P2: Dictionary[String, Key] = {
 	"sprint": KEY_SHIFT,
 	"plant": KEY_CTRL,
+}
+
+## Player 2's dog business at a shared keyboard, by the arrows.
+const KEYS_P2_BUSINESS: Dictionary[String, Key] = {
+	"sniff": KEY_PERIOD,
+	"mark": KEY_COMMA,
+	"dig": KEY_SLASH,
 }
 
 const PAD_AXES: Dictionary[String, Array] = {
@@ -45,6 +63,9 @@ const PAD_AXES: Dictionary[String, Array] = {
 const PAD_BUTTONS: Dictionary[String, JoyButton] = {
 	"sprint": JOY_BUTTON_RIGHT_SHOULDER,
 	"plant": JOY_BUTTON_A,
+	"sniff": JOY_BUTTON_X,
+	"mark": JOY_BUTTON_Y,
+	"dig": JOY_BUTTON_B,
 }
 
 const PLAYERS := SimWorld.MAX_PAIRS
@@ -116,7 +137,21 @@ static func _keys(player: int, players: int, action: String) -> Array[InputEvent
 			out.append(_key(KEYS_ARROWS[action], KEY_LOCATION_UNSPECIFIED))
 		if KEYS_P2.has(action):
 			out.append(_key(KEYS_P2[action], KEY_LOCATION_RIGHT))
+		if KEYS_P2_BUSINESS.has(action):
+			out.append(_key(KEYS_P2_BUSINESS[action], KEY_LOCATION_UNSPECIFIED))
 	return out
+
+
+## The key player `player` presses for `action` in a session of `players`,
+## as this keyboard's layout labels it ("E"), or "" for none.
+static func key_label(player: int, players: int, action: String) -> String:
+	var keys := _keys(player, players, action)
+	if keys.is_empty():
+		return ""
+	var physical := keys[0].physical_keycode
+	if DisplayServer.get_name() == "headless":  # it cannot read the layout
+		return OS.get_keycode_string(physical)
+	return OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(physical))
 
 
 static func _key(keycode: Key, location: KeyLocation) -> InputEventKey:

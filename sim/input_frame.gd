@@ -5,7 +5,8 @@ extends RefCounted
 ## stick and camera into it), quantized to 1/127 so a replay stores bytes and
 ## plays back bit-identical.
 
-enum Act { SPRINT = 1, PLANT = 2 }
+## SNIFF, MARK and DIG are dog business (docs/specs/dog-business.md).
+enum Act { SPRINT = 1, PLANT = 2, SNIFF = 4, MARK = 8, DIG = 16 }
 
 const QUANT := 127.0
 const BYTES := 3

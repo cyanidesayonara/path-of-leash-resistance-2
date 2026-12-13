@@ -124,6 +124,15 @@ static func _push_one(s: Solid, p: Vector3, radius: float) -> Vector3:
 
 
 ## p in the solid's local frame: x along its yawed x axis, y along local z.
+## How far p stands from s's footprint on the ground plane; 0 inside.
+static func gap(s: Solid, p: Vector3) -> float:
+	var l := _local(s, p)
+	if s.kind.shape == KindRecord.Shape.POLE:
+		return maxf(0.0, l.length() - s.radius())
+	var near := Vector2(clampf(l.x, -s.half.x, s.half.x), clampf(l.y, -s.half.z, s.half.z))
+	return (l - near).length()
+
+
 static func _local(s: Solid, p: Vector3) -> Vector2:
 	var dx := p.x - s.center.x
 	var dz := p.z - s.center.z
