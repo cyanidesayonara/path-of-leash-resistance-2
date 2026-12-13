@@ -34,9 +34,52 @@ const NOSE_DIP := 0.3  # rad
 const DIG_DIP := 0.45  # rad
 const MARK_TIP := 0.35  # rad
 const HUMAN_RADIUS := 0.28
+const BREED_ORDER: Array[String] = ["mutt", "corgi", "galgo", "bichon", "podenco"]
+const BREEDS: Dictionary[String, Dictionary] = {
+	"mutt":
+	{
+		"coat": Color("#c97e3d"),
+		"ear": Color("#8e5222"),
+		"scale": Vector3(1.0, 1.0, 1.0),
+		"upright": false
+	},
+	"corgi":
+	{
+		"coat": Color("#d9742b"),
+		"ear": Color("#f5ebd8"),
+		"scale": Vector3(1.08, 0.78, 1.18),
+		"upright": true
+	},
+	"galgo":
+	{
+		"coat": Color("#c8ad84"),
+		"ear": Color("#7d684a"),
+		"scale": Vector3(0.82, 1.24, 1.18),
+		"upright": false
+	},
+	"bichon":
+	{
+		"coat": Color("#f4f1ea"),
+		"ear": Color("#e4dfd5"),
+		"scale": Vector3(1.08, 0.92, 0.92),
+		"upright": false
+	},
+	"podenco":
+	{
+		"coat": Color("#b8542e"),
+		"ear": Color("#8c381c"),
+		"scale": Vector3(0.94, 1.12, 1.08),
+		"upright": true
+	},
+}
 
+var breed_name := "mutt"
 var _world: SimWorld
 var _dogs: Array[Node3D] = []
+var _dog_coats: Array[StandardMaterial3D] = []
+var _dog_ear_mats: Array[StandardMaterial3D] = []
+var _dog_scales: Array[Vector3] = []
+var _dog_upright: PackedByteArray = []
 var _dog_tails: Array[Node3D] = []
 var _dog_legs: Array[Array] = []
 var _dog_ears: Array[Array] = []
@@ -91,6 +134,8 @@ func draw(alpha: float) -> void:
 		if d.planted:
 			pos.y -= DOG_PLANT_DROP
 		_place(_dogs[k], pos, _prev_facing[i].slerp(d.facing, alpha))
+		if k < _dog_scales.size():
+			_dogs[k].scale = _dog_scales[k]
 		if k < _dog_tails.size():
 			var wag_speed := 1.6 if spd > 0.5 else 0.7
 			_dog_tails[k].rotation.y = sin(_gait * wag_speed + float(k)) * 0.5
@@ -232,6 +277,10 @@ func _dog_body(color: Color) -> Node3D:
 	var root := Node3D.new()
 	var coat := _material(color)
 	var ear_mat := _material(color.darkened(0.28))
+	_dog_coats.append(coat)
+	_dog_ear_mats.append(ear_mat)
+	_dog_scales.append(Vector3.ONE)
+	_dog_upright.append(0)
 	var dark_mat := _material(Color("#1a1918"))
 	var collar_mat := _material(Color("#ffb020") if _dogs.is_empty() else Color("#1fc9b7"))
 	var body := MeshInstance3D.new()
@@ -458,8 +507,44 @@ func _animate_dog_limbs(k: int, spd: float, planted: bool) -> void:
 		if ears.size() == 2:
 			var e0: Node3D = ears[0]
 			var e1: Node3D = ears[1]
-			e0.rotation.z = -0.25 - flap
-			e1.rotation.z = 0.25 + flap
+			var up := k < _dog_upright.size() and _dog_upright[k] == 1
+			if up:
+				e0.position.y = 0.68
+				e1.position.y = 0.68
+				e0.rotation.z = 0.14 + flap * 0.5
+				e1.rotation.z = -0.14 - flap * 0.5
+			else:
+				e0.position.y = 0.52
+				e1.position.y = 0.52
+				e0.rotation.z = -0.25 - flap
+				e1.rotation.z = 0.25 + flap
+
+
+## Sets dog `pair_idx`'s visual breed/coat (mutt, corgi, galgo, bichon, podenco).
+func set_breed(bname: String, pair_idx := 0) -> String:
+	var key := bname.to_lower()
+	if not BREEDS.has(key):
+		key = "mutt"
+	if pair_idx == 0:
+		breed_name = key
+	if pair_idx < _dog_coats.size():
+		var spec: Dictionary = BREEDS[key]
+		var coat_col: Color = spec["coat"]
+		var ear_col: Color = spec["ear"]
+		var sc: Vector3 = spec["scale"]
+		var up: bool = spec["upright"]
+		_dog_coats[pair_idx].albedo_color = coat_col
+		_dog_ear_mats[pair_idx].albedo_color = ear_col
+		_dog_scales[pair_idx] = sc
+		_dog_upright[pair_idx] = 1 if up else 0
+		_dogs[pair_idx].scale = sc
+	return key
+
+
+func cycle_breed(pair_idx := 0) -> String:
+	var idx := BREED_ORDER.find(breed_name)
+	var next_name := BREED_ORDER[(idx + 1) % BREED_ORDER.size()]
+	return set_breed(next_name, pair_idx)
 
 
 func _animate_human_limbs(k: int, spd: float) -> void:

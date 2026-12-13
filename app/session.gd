@@ -147,6 +147,8 @@ func _ready() -> void:
 	view = CapsuleView.new()
 	add_child(view)
 	view.bind(world)
+	if opts.has("dog"):
+		view.set_breed(opts["dog"])
 	rope_view = RopeView.new()
 	add_child(rope_view)
 	rope_view.bind(world)
@@ -373,6 +375,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		elif k.keycode == KEY_C and camera != null:
 			print("camera: %s" % camera.cycle_mode())
+		elif k.keycode == KEY_B and view != null:
+			print("dog: %s" % view.cycle_breed())
 		elif k.keycode == KEY_R and _can_restart():
 			restart()
 		elif k.keycode == KEY_N and barri_audio != null:
