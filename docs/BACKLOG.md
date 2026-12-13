@@ -436,10 +436,12 @@ agent cannot finish alone.
     built from 24-28.
 34. **A third mission,** chosen by Santtu from the catalogue's Gràcia
     rows or a new one, and the free walk: the whole loop with no goal.
-35. **The set piece: the Festa de Gràcia.** The gegant first (Keep in
-    the catalogue: dodge it, snatch a rosette, wrap its legs), with the
-    decorated streets as an overhead layer the leash snags; the correfoc
-    chase and the castellers after, if the slice has room.
+35. **The set piece: the Festa de Gràcia.** Done (docs/specs/festa-de-gracia.md):
+    El Gegant patrolling and twirling in Plaça de la Vila (`GegantSim`,
+    `GegantView`: dodge twirl, snatch dropped rosette, wrap its legs),
+    overhead `garland` bars spanning Carrer de la Virtut for 3D leash snags,
+    and `data/missions/festa_de_gracia.json` (`tests/unit/test_gegant.gd`,
+    drive `festa_de_gracia`); correfoc and castellers later if room.
 
 ### Art, animation and sound
 

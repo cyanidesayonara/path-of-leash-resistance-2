@@ -114,6 +114,11 @@ def build() -> dict:
     # Bollards lining the south promenade kerb along Travessera de Gracia
     for i, bx in enumerate(range(30, 215, 12), start=1):
         props.append({"id": f"front_bollard_{i}", "kind": "bollard", "x": bx, "z": 309.5, "y": Y})
+    # Overhead Festa de Gracia street garlands spanning Carrer de la Virtut (backlog 35)
+    for i, gx in enumerate([104, 115, 126], start=1):
+        props.append(
+            {"id": f"festa_garland_{i}", "kind": "garland", "x": gx, "z": 265.5, "y": Y, "to": [gx, 274.5]}
+        )
 
     # Full five-plaza loop route (clear of every prop!)
     # Vila -> Virtut -> Sol -> Asturies -> Diamant -> Terol/Torrijos -> Virreina -> L'Or -> Revolucio -> Verdi -> Vila
@@ -160,6 +165,19 @@ def build() -> dict:
     ]
     for pid, label, px, pz in pois:
         anchors.append({"id": pid, "kind": "poi", "label": label, "x": px, "z": pz, "y": Y})
+
+    # El Gegant patrol anchors in Placa de la Vila (backlog 35: Festa de Gracia)
+    anchors.append({"id": "gegant_0", "kind": "gegant", "label": "El Gegant west", "x": 52, "z": 274, "y": Y})
+    anchors.append({"id": "gegant_1", "kind": "gegant", "label": "El Gegant east", "x": 78, "z": 274, "y": Y})
+    # Festa de Gracia route: Vila -> under Virtut garlands -> Sol
+    festa_pts = [
+        (55, 282, "Start in Placa de la Vila"),
+        (88, 270, "Enter decorated Carrer de la Virtut"),
+        (142, 270, "Arrive in Placa del Sol"),
+        (172, 274, "Finish in Placa del Sol"),
+    ]
+    for i, (rx, rz, label) in enumerate(festa_pts):
+        anchors.append({"id": f"festa_{i}", "kind": "poi", "label": label, "x": rx, "z": rz, "y": Y})
 
     return {
         "manifest": {

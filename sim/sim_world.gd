@@ -35,6 +35,8 @@ var business: DogBusiness
 var rng_crowd: SimRng
 ## The layout's pigeons (docs/specs/pigeons.md); null when it has no flock spots.
 var flock: PigeonSim
+## El Gegant set piece (docs/specs/festa-de-gracia.md); null when absent.
+var gegant: GegantSim
 ## What bodies collide with; empty without a layout.
 var solids: Array[Solid] = []
 var rope_obstacles := RopeObstacles.new()
@@ -63,6 +65,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var spots := PigeonSim.spots_of(layout)
 	if not spots.is_empty():
 		flock = PigeonSim.new(spots, SimRng.for_system(seed_value, "pigeons"))
+	var g_route := GegantSim.route_of(layout)
+	if not g_route.is_empty():
+		gegant = GegantSim.new(g_route)
 	var route := layout.route("route")
 	for i in players:
 		dogs[i].position = layout.anchor("spawn_dog") + PAIR_OFFSET * i
@@ -94,6 +99,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		h.step(SimClock.DT, solid_grid)
 	if flock != null:
 		flock.step(dogs, humans, SimClock.DT)
+	if gegant != null:
+		gegant.step(dogs, humans, ropes, SimClock.DT)
 	_fill_bodies()
 	for i in ropes.size():
 		_step_rope(i, inputs[i])
@@ -162,6 +169,8 @@ func _fill_bodies() -> void:
 				RopeSim.HUMAN_BODY_RADIUS
 			)
 		)
+	if gegant != null:
+		gegant.append_bodies(_bodies)
 
 
 ## The rope follows both ends, whirl or tug runs, then the stretch cap holds
@@ -261,6 +270,8 @@ func state_hash() -> String:
 		w.write_state(buf)
 	if flock != null:
 		flock.write_state(buf)
+	if gegant != null:
+		gegant.write_state(buf)
 	if cross != null:
 		cross.write_state(buf)
 	if business != null:

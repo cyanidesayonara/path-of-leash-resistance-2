@@ -38,6 +38,7 @@ var world: SimWorld
 var view: CapsuleView
 var rope_view: RopeView
 var pigeons: PigeonView
+var gegant_view: GegantView
 var leash_sound: LeashSound
 var pushers: PropPushers
 var greybox: Node3D
@@ -142,6 +143,9 @@ func _ready() -> void:
 	pigeons = PigeonView.new()
 	add_child(pigeons)
 	pigeons.bind(world)
+	gegant_view = GegantView.new()
+	add_child(gegant_view)
+	gegant_view.bind(world)
 	leash_sound = LeashSound.new()
 	add_child(leash_sound)
 	leash_sound.bind(world)
@@ -244,6 +248,7 @@ func step_sim(inputs: Array[InputFrame]) -> void:
 	view.before_step()
 	rope_view.before_step()
 	pigeons.before_step()
+	gegant_view.before_step()
 	world.step(inputs)
 	if recording != null:
 		recording.record(inputs)
@@ -387,6 +392,7 @@ func _draw(alpha: float) -> void:
 	view.draw(alpha)
 	rope_view.draw(alpha)
 	pigeons.draw(alpha, _view_dt)
+	gegant_view.draw(alpha)
 	pushers.update()
 	if overlay != null and overlay.visible:
 		overlay.draw_ropes(world)
