@@ -1,0 +1,1 @@
+- Sculpted Vila de Gràcia's iconic 1864 *Torre del Rellotge* octagonal clock tower (4 glowing clock faces + wrought-iron belfry & bell) and added limestone rooftop cornices and terracotta chimneys across Barcelona buildings (`world/barcelona_dressing.gd`).

@@ -24,6 +24,7 @@ const GOAL_TIME := 0.45  # s
 const MUSIC_BARS := 4
 const MUSIC_BEAT := 0.5  # s (120 BPM)
 const MUSIC_TIME := 8.0  # s (4 bars x 4 beats x 0.5 s)
+const RAIN_TIME := 2.0  # s seamless rain patter loop
 const SEED := 20261212
 
 
@@ -239,6 +240,21 @@ static func music_tension() -> AudioStreamWAV:
 			acc += sin(TAU * f * lt) * exp(-lt * 14.0) * 0.7
 		out[i] = acc
 	var w := _wav(_lowpass(out, 0.48))
+	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	w.loop_end = n
+	return w
+
+
+## Seamless 2-second soft Mediterranean rain patter loop.
+static func rain_loop() -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED + 15
+	var n := int(RAIN_TIME * RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		out[i] = rng.randf_range(-1.0, 1.0)
+	var w := _wav(_lowpass(out, 0.24))
 	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	w.loop_end = n
 	return w
