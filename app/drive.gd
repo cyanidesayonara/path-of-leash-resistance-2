@@ -317,6 +317,13 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 			var f := s.world.flock
 			if f != null:
 				state["flock"] = {"state": f.state, "spot": f.spot, "bursts": f.bursts}
+			var hz := s.world.hazards
+			if hz != null:
+				state["hazards"] = {
+					"count": hz.kinds.size(),
+					"hits": hz.hits,
+					"near_misses": hz.near_misses,
+				}
 			var b := s.world.business
 			if b != null:
 				state["business"] = {
