@@ -26,6 +26,9 @@ const MUTED := Color(0.84, 0.80, 0.72, 0.9)
 
 var showing := false
 var _buttons: Array[Button] = []
+var _stars_label: Label
+var _earned := 0
+var _possible := 12
 
 
 func _init() -> void:
@@ -62,6 +65,9 @@ func _ready() -> void:
 	)
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(sub)
+	_stars_label = _label("", 13, SAFFRON)
+	root.add_child(_stars_label)
+	_refresh_stars()
 	root.add_child(HSeparator.new())
 	_add_btn(root, "Play: The First Walk", func() -> void: _launch(FIRST_WALK, 1))
 	_add_btn(root, "Free Walk (Gracia)", func() -> void: _launch("", 1))
@@ -82,6 +88,17 @@ func open() -> void:
 func close() -> void:
 	showing = false
 	visible = false
+
+
+func set_stars(earned: int, possible := 12) -> void:
+	_earned = earned
+	_possible = possible
+	_refresh_stars()
+
+
+func _refresh_stars() -> void:
+	if _stars_label != null:
+		_stars_label.text = "T-PASSEIG: %d / %d STARS" % [_earned, _possible]
 
 
 ## True on a bare launch (double-clicking the game) or with --title=1.

@@ -101,6 +101,11 @@ class _Diagram:
 			)
 
 
+var _head: Label
+var _earned := 0
+var _possible := 12
+
+
 func _init() -> void:
 	visible = false
 
@@ -123,10 +128,10 @@ func _ready() -> void:
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 10)
 	panel.add_child(root)
-	var head := Label.new()
-	head.text = "BARCELONA TRANSIT MAP  —  Unlocked: Vila de Gracia  (T or Esc to close)"
-	head.add_theme_color_override("font_color", Color("#fff8eb"))
-	root.add_child(head)
+	_head = Label.new()
+	_head.add_theme_color_override("font_color", Color("#fff8eb"))
+	root.add_child(_head)
+	_refresh_head()
 	var diagram := _Diagram.new()
 	diagram.custom_minimum_size = Vector2(640, 320)
 	root.add_child(diagram)
@@ -145,6 +150,20 @@ func _ready() -> void:
 func toggle() -> bool:
 	visible = not visible
 	return visible
+
+
+func set_stars(earned: int, possible := 12) -> void:
+	_earned = earned
+	_possible = possible
+	_refresh_head()
+
+
+func _refresh_head() -> void:
+	if _head != null:
+		_head.text = (
+			"BARCELONA TRANSIT MAP  --  T-Passeig: %d/%d stars  (T or Esc to close)"
+			% [_earned, _possible]
+		)
 
 
 func handle_key(keycode: Key) -> bool:

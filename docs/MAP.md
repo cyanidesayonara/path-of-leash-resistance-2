@@ -192,9 +192,9 @@ Menus, HUD, text.
 - **ResultsCard** `ui/results_card.gd`: End-of-walk results card (backlog 40, "Show it to strangers"): pops up when a mission finishes or fails, showing stars, goals, phone cracks, a dry dog-POV quip, and one-click/one-key Replay (R) or Walks (M).
   `show_mission(m: MissionSim) -> void`; `show_result(finished: bool, title: String, star_count: int, done: int, total: int, cracks: int, limit: int) -> void`; `hide_card() -> void`; `static format_stars(star_count: int) -> String`; `static quip_for(finished: bool, star_count: int) -> String`
 - **TitleScreen** `ui/title_screen.gd`: Live-diorama title screen for default launches (no --mission/--layout/--drive) and --title=1.
-  `open() -> void`; `close() -> void`; `static should_show(opts: Dictionary[String, String], own_options: bool) -> bool`
+  `open() -> void`; `close() -> void`; `set_stars(earned: int, possible := 12) -> void`; `static should_show(opts: Dictionary[String, String], own_options: bool) -> bool`
 - **TransitMap** `ui/transit_map.gd`: Barcelona Metro transit diagram world map (docs/WORLD_MAP.md Principle 6): press T to open our own Barcelona transit map with real line colors (L1 red, L3 green, L4 yellow, L5 blue, FGC orange), Vila de Gracia highlighted as the unlocked barri, and clickable buttons to launch any Gracia walk.
-  `toggle() -> bool`; `handle_key(keycode: Key) -> bool`
+  `toggle() -> bool`; `set_stars(earned: int, possible := 12) -> void`; `handle_key(keycode: Key) -> bool`
 
 ## app/
 
@@ -212,11 +212,11 @@ Boot, the frame loop, input, saves, the test API.
 - **ReplayFiles** `app/replay_files.gd`: Replay files on disk.
   `static save(replay: Replay, path := LAST) -> Error`; `static read(path: String) -> Replay`
 - **SaveProgress** `app/save_progress.gd`: Versioned player progress save (docs/PROCESS.md, Saves are a promise).
-  `static load_save(path := DEFAULT_PATH) -> SaveProgress`; `static from_dict(raw: Dictionary) -> SaveProgress`; `to_dict() -> Dictionary`; `save_to(path := DEFAULT_PATH) -> Error`; `save_breed(breed: String, path := DEFAULT_PATH) -> void`; `record_walk(mission_path: String, stars: int) -> bool`; `stars_for(mission_path: String) -> int`; `total_stars() -> int`
+  `static load_save(path := DEFAULT_PATH) -> SaveProgress`; `static from_dict(raw: Dictionary) -> SaveProgress`; `to_dict() -> Dictionary`; `save_to(path := DEFAULT_PATH) -> Error`; `save_breed(breed: String, path := DEFAULT_PATH) -> void`; `save_muted(m: bool, path := DEFAULT_PATH) -> void`; `save_camera(mode: String, path := DEFAULT_PATH) -> void`; `save_light(preset: String, path := DEFAULT_PATH) -> void`; `record_walk(mission_path: String, stars: int) -> bool`; `stars_for(mission_path: String) -> int`; `total_stars() -> int`
 - **Session** `app/session.gd`: One play session: loads a layout, builds it, runs the sim on its fixed clock, draws it, and records every input.
   `restart() -> void`; `switch_walk(next_mission: String, players := 0) -> void`; `flag() -> Replay`; `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`; `handle_unhandled_key(k: InputEventKey) -> bool`; `settle_view() -> void`; `focus() -> Vector3`; `static command_line_options() -> Dictionary[String, String]`
 - **SessionUi** `app/session_ui.gd`: Wires live-play UI overlays onto Session so Session stays under the file-size limit.
-  `static handle_overlay_key(sess: Session, code: Key) -> bool`; `static mount(sess: Session, show_title: bool) -> void`
+  `static handle_overlay_key(sess: Session, code: Key) -> bool`; `static apply_saved_audio_and_camera(sess: Session, opts: Dictionary[String, String]) -> void`; `static check_mission_done(sess: Session) -> void`; `static mount(sess: Session, show_title: bool) -> void`
 
 ## tools/
 
