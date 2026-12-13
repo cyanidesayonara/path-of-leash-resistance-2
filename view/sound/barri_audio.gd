@@ -1,0 +1,171 @@
+class_name BarriAudio
+extends Node3D
+## Spatial gameplay SFX and adaptive Mediterranean music (backlog 39).
+## Pure view-layer observer: reads SimWorld counters/states and plays 3D sounds
+## plus a two-layer adaptive music bed (calm guitar + tension rumba layer).
+
+const SFX_DB := -7.0
+const SFX_RANGE := 36.0  # m
+const MUSIC_CALM_DB := -17.0
+const MUSIC_TENSION_DB := -14.0
+const MUTE_DB := -80.0
+const EXCITE_RATE := 2.4  # 1/s blend speed
+
+var muted := false
+var _world: SimWorld
+var _excitement := 0.0
+var _streams: Dictionary[String, AudioStreamWAV] = {}
+var _pool: Array[AudioStreamPlayer3D] = []
+var _pool_next := 0
+var _calm_player: AudioStreamPlayer
+var _tension_player: AudioStreamPlayer
+var _bumps_was: PackedInt32Array = []
+var _falls_was: PackedInt32Array = []
+var _tele_was: PackedByteArray = []
+var _acts_was := 0
+var _boops_was := 0
+var _near_was := 0
+var _goals_was := 0
+var _rosettes_was := 0
+var _gegant_warn_was := false
+
+
+func bind(world: SimWorld, play_music := true) -> void:
+	_world = world
+	_streams = {
+		"bonk": SoundSynth.bonk(),
+		"crack": SoundSynth.phone_crack(),
+		"telegraph": SoundSynth.telegraph(),
+		"business": SoundSynth.business_done(),
+		"boule": SoundSynth.boule_clink(),
+		"near_miss": SoundSynth.near_miss(),
+		"goal": SoundSynth.goal_chime(),
+	}
+	for _i in 6:
+		var p := AudioStreamPlayer3D.new()
+		p.volume_db = SFX_DB
+		p.max_distance = SFX_RANGE
+		add_child(p)
+		_pool.append(p)
+	_bumps_was.resize(world.autopilots.size())
+	_falls_was.resize(world.autopilots.size())
+	_tele_was.resize(world.autopilots.size())
+	for i in world.autopilots.size():
+		_bumps_was[i] = world.autopilots[i].bumps
+		_falls_was[i] = world.autopilots[i].falls
+		_tele_was[i] = 1 if world.autopilots[i].is_telegraphing() else 0
+	_acts_was = _business_total()
+	_boops_was = world.petanca.boops if world.petanca != null else 0
+	_near_was = world.hazards.near_misses if world.hazards != null else 0
+	_goals_was = world.mission.goals_done() if world.mission != null else 0
+	_rosettes_was = world.gegant.rosettes if world.gegant != null else 0
+	_gegant_warn_was = world.gegant != null and world.gegant.state == GegantSim.State.WARN
+	if play_music:
+		_calm_player = AudioStreamPlayer.new()
+		_calm_player.stream = SoundSynth.music_calm()
+		_calm_player.volume_db = MUSIC_CALM_DB
+		add_child(_calm_player)
+		_calm_player.play()
+		_tension_player = AudioStreamPlayer.new()
+		_tension_player.stream = SoundSynth.music_tension()
+		_tension_player.volume_db = MUTE_DB
+		add_child(_tension_player)
+		_tension_player.play()
+
+
+func toggle_mute() -> bool:
+	muted = not muted
+	_apply_music_volumes()
+	return muted
+
+
+func update(dt: float) -> void:
+	if _world == null:
+		return
+	for i in _world.autopilots.size():
+		var ap := _world.autopilots[i]
+		var pos := _world.humans[i].position + Vector3.UP * 1.4
+		if ap.bumps > _bumps_was[i]:
+			_play("bonk", pos)
+			_bumps_was[i] = ap.bumps
+		if ap.falls > _falls_was[i]:
+			_play("crack", pos)
+			_falls_was[i] = ap.falls
+		var tele := 1 if ap.is_telegraphing() else 0
+		if tele == 1 and _tele_was[i] == 0:
+			_play("telegraph", pos)
+		_tele_was[i] = tele
+	var acts := _business_total()
+	if acts > _acts_was and not _world.dogs.is_empty():
+		_play("business", _world.dogs[0].position)
+		_acts_was = acts
+	if _world.petanca != null and _world.petanca.boops > _boops_was:
+		_play("boule", _world.petanca.boule)
+		_boops_was = _world.petanca.boops
+	if (
+		_world.hazards != null
+		and _world.hazards.near_misses > _near_was
+		and not _world.dogs.is_empty()
+	):
+		_play("near_miss", _world.dogs[0].position)
+		_near_was = _world.hazards.near_misses
+	if (
+		_world.mission != null
+		and _world.mission.goals_done() > _goals_was
+		and not _world.dogs.is_empty()
+	):
+		_play("goal", _world.dogs[0].position)
+		_goals_was = _world.mission.goals_done()
+	if _world.gegant != null:
+		var g_warn := _world.gegant.state == GegantSim.State.WARN
+		if g_warn and not _gegant_warn_was:
+			_play("telegraph", _world.gegant.pos + Vector3.UP * 2.0)
+		_gegant_warn_was = g_warn
+		if _world.gegant.rosettes > _rosettes_was:
+			_play("goal", _world.gegant.pos)
+			_rosettes_was = _world.gegant.rosettes
+	var target := excitement_of(_world)
+	_excitement = move_toward(_excitement, target, dt * EXCITE_RATE)
+	_apply_music_volumes()
+
+
+## Pure excitement level [0..1] driving the adaptive music layer.
+static func excitement_of(world: SimWorld) -> float:
+	var e := 0.0
+	for t in world.tugs:
+		e = maxf(e, clampf(t.tension / maxf(TugSim.PATIENCE_HARD, 1.0), 0.0, 1.0))
+	for w in world.whirls:
+		if w.is_active():
+			e = 1.0
+	if world.gegant != null and world.gegant.state != GegantSim.State.WALK:
+		e = maxf(e, 0.85)
+	return clampf(e, 0.0, 1.0)
+
+
+func _business_total() -> int:
+	if _world == null or _world.business == null:
+		return 0
+	return _world.business.sniffs + _world.business.marks + _world.business.digs
+
+
+func _play(key: String, at: Vector3) -> void:
+	if muted or _pool.is_empty() or not _streams.has(key):
+		return
+	var p := _pool[_pool_next % _pool.size()]
+	_pool_next += 1
+	p.position = at
+	p.stream = _streams[key]
+	p.play()
+
+
+func _apply_music_volumes() -> void:
+	if _calm_player == null or _tension_player == null:
+		return
+	if muted:
+		_calm_player.volume_db = MUTE_DB
+		_tension_player.volume_db = MUTE_DB
+		return
+	_calm_player.volume_db = MUSIC_CALM_DB
+	_tension_player.volume_db = (
+		MUTE_DB if _excitement < 0.02 else lerpf(-34.0, MUSIC_TENSION_DB, _excitement)
+	)

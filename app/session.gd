@@ -43,6 +43,7 @@ var crowd_view: CrowdView
 var petanca_view: PetancaView
 var gegant_view: GegantView
 var leash_sound: LeashSound
+var barri_audio: BarriAudio
 var pushers: PropPushers
 var greybox: Node3D
 var camera: FollowCamera
@@ -161,6 +162,9 @@ func _ready() -> void:
 	leash_sound = LeashSound.new()
 	add_child(leash_sound)
 	leash_sound.bind(world)
+	barri_audio = BarriAudio.new()
+	add_child(barri_audio)
+	barri_audio.bind(world, not opts.has("drive") and not opts.has("shot"))
 	look = Look.new()
 	add_child(look)
 	look.setup(opts, rope_view)
@@ -291,6 +295,7 @@ func _process(delta: float) -> void:
 		_draw(clock.alpha())
 	var view_dt := _view_dt
 	leash_sound.update(view_dt)
+	barri_audio.update(view_dt)
 	if follow_camera:
 		camera.follow_world(world, view_dt)
 	if split != null:
@@ -332,6 +337,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			print("camera: %s" % camera.cycle_mode())
 		elif k.pressed and not k.echo and k.keycode == KEY_R and _can_restart():
 			restart()
+		elif k.pressed and not k.echo and k.keycode == KEY_N and barri_audio != null:
+			print("audio: %s" % ("muted" if barri_audio.toggle_mute() else "on"))
 		elif k.pressed and not k.echo and k.keycode == KEY_V and camera != null:
 			camera.toggle_overview()
 			print("view: %s" % ("overview" if camera.overview.on else "play"))

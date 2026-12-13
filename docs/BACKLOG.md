@@ -471,8 +471,11 @@ agent cannot finish alone.
     lightmap bake (22b, needs Santtu at the editor), ambient life (five
     things moving in every frame), the light picked for it, post and
     sound. The bar nothing ships below.
-39. **Sound.** Recorded CC0 effects with spatial sound in place of the
-    grey-box synth (20d), and adaptive music by area and tension.
+39. **Sound.** Done (procedural M3 pass): spatial 3D SFX for bonks, phone
+    breaks, telegraphs, dog business, petanca clinks, near-misses and goals,
+    plus a looping two-layer adaptive Mediterranean music bed toggled with `N`
+    (`view/sound/barri_audio.gd`, `view/sound/sound_synth.gd`,
+    `tests/unit/test_sound_synth.gd`); recorded CC0 replacements optional in M4.
 
 ### The slice
 
