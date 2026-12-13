@@ -1,0 +1,1 @@
+- Added Diorama Photo Mode (`view/photo_mode.gd`, `P` key): freezes the walk so you can orbit (`WASD`/arrows), zoom (`Q`/`E`), swing the sun live (`K`), and snap PNG screenshots to `out/photos/` (`Space`/`Enter`).

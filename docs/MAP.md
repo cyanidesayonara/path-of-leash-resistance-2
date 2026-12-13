@@ -138,6 +138,8 @@ Reads the sim and draws it. Never writes to it.
   `bind(greybox: Node, layout: Layout) -> void`; `update(camera: Camera3D, targets: Array[Vector3], dt: float, second: Camera3D = null) -> void`
 - **PetancaView** `view/petanca_view.gd`: Grey-box petanca court, jack (bolig) and steel boule (docs/specs/el-barri.md).
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
+- **PhotoMode** `view/photo_mode.gd`: Diorama photo mode (P key): freezes the walk while letting you orbit and zoom freely around your dog and human, swing the sun live with K, and snap a PNG to out/photos/ with Space.
+  `enter(p_target: Vector3, cam_pos: Vector3) -> void`; `enter_from_camera(cam: Camera3D, focus_point: Vector3) -> void`; `exit() -> void`; `step_from_input(cam: Camera3D, dt: float) -> void`; `step(orbit: Vector2, zoom: float, dt: float) -> void`; `camera_position() -> Vector3`; `apply(cam: Camera3D) -> void`; `static snap_photo(vp: Viewport) -> void`
 - **PigeonView** `view/pigeon_view.gd`: The flock drawn (docs/specs/pigeons.md): grey-box birds a little over life size so they read from the play camera, a body, a head and a pair of wings each, one MultiMesh per part so the flock costs three draw calls; the flutter when it bursts and a coo now and then while it pecks.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float, dt: float) -> void`
 - **PlaceLabels** `view/place_labels.gd`: 3D Catalan street and plaza nameplates floating cleanly above named POI anchors ("plaza_*" and "street_*"), scaling up above the rooftops when the zoomed-out V Overview opens so every plaza and street is legible from above.
@@ -197,7 +199,7 @@ Boot, the frame loop, input, saves, the test API.
 - **Drive** `app/drive.gd`: The test API: a JSON list of steps that drives a session in place of devices, so an agent or a tool can play the game, look at it and measure it without hands (`--drive=<file> --out=<dir>`).
   `static players_of(path: String, fallback: int) -> int`; `static mission_of(path: String) -> String`; `static layout_of(path: String, fallback: String) -> String`; `pace_physics(fps: float) -> void`; `static paced_fps(text: String) -> float`; `static open(path: String, out: String, p_proof := false) -> Drive`; `frame(s: Session) -> void`; `finish(s: Session) -> void`
 - **InputSetup** `app/input_setup.gd`: Builds the InputMap from code: named actions per player (p1_, p2_).
-  `static action_name(player: int, action: String) -> String`; `static pads_for(players: int, pads: Array[int]) -> Array[int]`; `static install(players := 1, pads: Array[int] = []) -> void`; `static key_label(player: int, players: int, action: String) -> String`
+  `static action_name(player: int, action: String) -> String`; `static pads_for(players: int, pads: Array[int]) -> Array[int]`; `static install(players := 1, pads: Array[int] = []) -> void`; `static key_label(player: int, players: int, action: String) -> String`; `static business_keys(players: int) -> Array[Dictionary]`; `static read_devices(players: int, camera: FollowCamera, split: SplitScreen, frames: Array[ControlFrame]) -> Array[InputFrame]`
 - `app/main.gd`: Boot: maps input, then hands over to the session, or to a playtest of a feel card (`--playtest=<card.json> --playtest-out=<dir>`, tools/play.py).
 - **PlaytestRunner** `app/playtest_runner.gd`: Plays a feel card in one window (docs/specs/playtest.md): the hub, a fresh Session per try with the item's options, the verdict line, and verdicts.json after every verdict.
   `start_item(index: int) -> void`; `start_free_play() -> void`; `end_try() -> void`; `flag_moment(quick: bool) -> void`; `keep_flag(note: String) -> void`; `submit(text: String) -> void`; `submit_pad(result: String) -> void`; `finish() -> void`
@@ -270,6 +272,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_overview.gd`: Overview (DECISIONS.md 23): the zoom out to the whole layout and back, eased, and a pose that frames the layout from the side play faces.
 - `tests/unit/test_people.gd`: CrowdSim alone (docs/specs/people.md): routes from layout, ping-pong patrol, body cylinders for rope clearance, NPC walker leashes, 20 walkers, and determinism.
 - `tests/unit/test_petanca.gd`: Petanca and El Barri (backlog 33, docs/specs/el-barri.md): boule rolls toward the jack, dog boop kicks it away and counts, boop mission goal completes, and el_barri.json loads clean against gracia_loop.json.
+- `tests/unit/test_photo_mode.gd`: Diorama photo mode (P key): freezes play, orbits and zooms cleanly within bounds.
 - `tests/unit/test_pigeon_layout.gd`: Every flock spot in every layout (docs/specs/pigeons.md, How it fails): clear of solids by the flock's spread, so no bird lands in a bench, and off the human's route, so the human never bursts it walking by.
 - `tests/unit/test_pigeon_sim.gd`: The pigeons (docs/specs/pigeons.md): pecking, what bursts the flock, where it flies, and that it lands.
 - `tests/unit/test_place_labels.gd`: Plaza and street labels (PlaceLabels + PlaceBanner) so players always know where Plaça de la Vila, Sol, Diamant, Virreina, Revolució and Travessera are.

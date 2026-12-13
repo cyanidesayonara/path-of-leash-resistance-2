@@ -52,6 +52,7 @@ var barri_audio: BarriAudio
 var pushers: PropPushers
 var greybox: Node3D
 var camera: FollowCamera
+var photo_mode := PhotoMode.new()
 ## The co-op split screen; null with one pair.
 var split: SplitScreen
 var fader: OcclusionFader
@@ -141,7 +142,7 @@ func _ready() -> void:
 	if world.business != null:
 		var prompt := BusinessPrompt.new()
 		add_child(prompt)
-		prompt.bind(world, _business_keys())
+		prompt.bind(world, InputSetup.business_keys(world.dogs.size()))
 	if mission != null:
 		world.start_mission(mission)
 		hud = MissionHud.new()
@@ -343,6 +344,8 @@ func _process(delta: float) -> void:
 		if not driver.done:
 			driver.frame(self)
 		_draw(1.0)
+	elif photo_mode.active:
+		photo_mode.step_from_input(camera, delta)
 	else:
 		for _i in clock.advance(delta):
 			var inputs := _next_inputs()
@@ -351,14 +354,15 @@ func _process(delta: float) -> void:
 			step_sim(inputs)
 		_draw(clock.alpha())
 	var view_dt := _view_dt
-	leash_sound.update(view_dt)
-	barri_audio.update(view_dt)
-	ambient_life.update(view_dt)
-	dog_vfx.update(view_dt)
-	if weather != null and not world.dogs.is_empty():
-		weather.update(world.dogs[0].position, view_dt)
-	if follow_camera:
-		camera.follow_world(world, view_dt)
+	if not photo_mode.active:
+		leash_sound.update(view_dt)
+		barri_audio.update(view_dt)
+		ambient_life.update(view_dt)
+		dog_vfx.update(view_dt)
+		if weather != null and not world.dogs.is_empty():
+			weather.update(world.dogs[0].position, view_dt)
+		if follow_camera:
+			camera.follow_world(world, view_dt)
 	if split != null:
 		split.update(world, camera, view_dt, follow_camera)
 	fader.update(camera, _sample_points(), view_dt, _second_camera())
@@ -382,7 +386,7 @@ func _exit_tree() -> void:
 
 func _next_inputs() -> Array[InputFrame]:
 	if playback == null:
-		return _read_devices()
+		return InputSetup.read_devices(world.dogs.size(), camera, split, _control_frames)
 	if world.tick >= playback.tick_count():
 		if not _playback_done:
 			_playback_done = true
@@ -403,15 +407,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func handle_unhandled_key(k: InputEventKey) -> bool:
 	if not k.pressed or k.echo:
 		return false
+	if _handle_overlay_key(k.keycode):
+		return true
 	if mission_menu != null and k.keycode == KEY_M:
 		mission_menu.toggle()
-	elif mission_menu != null and mission_menu.handle_key(k.keycode):
-		return true
-	elif transit_map != null and k.keycode == KEY_T:
-		transit_map.toggle()
-		return true
-	elif transit_map != null and transit_map.handle_key(k.keycode):
-		return true
 	elif controls_legend != null and k.keycode == KEY_H:
 		controls_legend.toggle()
 	elif k.keycode == KEY_C and camera != null:
@@ -432,16 +431,23 @@ func handle_unhandled_key(k: InputEventKey) -> bool:
 	return false
 
 
-## Each dog's business keys as this keyboard labels them, for the prompt.
-func _business_keys() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	var players := world.dogs.size()
-	for p in players:
-		var keys: Dictionary[int, String] = {}
-		for act: String in InputSetup.BUSINESS:
-			keys[DogBusiness.ACTS[act]] = InputSetup.key_label(p, players, act)
-		out.append(keys)
-	return out
+func _handle_overlay_key(code: Key) -> bool:
+	if mission_menu != null and mission_menu.handle_key(code):
+		return true
+	if transit_map != null and (code == KEY_T or transit_map.handle_key(code)):
+		if code == KEY_T:
+			transit_map.toggle()
+		return true
+	if code == KEY_P and driver == null and playback == null and camera != null:
+		_toggle_photo_mode()
+		return true
+	if photo_mode.active and (code == KEY_ESCAPE or code == KEY_SPACE or code == KEY_ENTER):
+		if code == KEY_ESCAPE:
+			_toggle_photo_mode()
+		else:
+			PhotoMode.snap_photo(get_viewport())
+		return true
+	return false
 
 
 ## R restarts a mission played live: never a drive or a replay.
@@ -449,30 +455,13 @@ func _can_restart() -> bool:
 	return world != null and world.mission != null and driver == null and playback == null
 
 
-## Converts device input through each player's held ControlFrame.
-func _read_devices() -> Array[InputFrame]:
-	var out: Array[InputFrame] = []
-	for p in world.dogs.size():
-		var raw := Input.get_vector(
-			InputSetup.action_name(p, "move_left"),
-			InputSetup.action_name(p, "move_right"),
-			InputSetup.action_name(p, "move_up"),
-			InputSetup.action_name(p, "move_down")
-		)
-		var move := raw
-		if camera != null and p < _control_frames.size():
-			var cam := split.camera_for(p, camera) if split != null else camera
-			move = cam.steer(_control_frames[p], raw, SimClock.DT)
-		var bits := 0
-		if Input.is_action_pressed(InputSetup.action_name(p, "sprint")):
-			bits |= InputFrame.Act.SPRINT
-		if Input.is_action_pressed(InputSetup.action_name(p, "plant")):
-			bits |= InputFrame.Act.PLANT
-		for act: String in InputSetup.BUSINESS:
-			if Input.is_action_pressed(InputSetup.action_name(p, act)):
-				bits |= InputSetup.BUSINESS[act]
-		out.append(InputFrame.make(move, bits))
-	return out
+func _toggle_photo_mode() -> void:
+	if photo_mode.active:
+		photo_mode.exit()
+		print("photo mode: off")
+	elif not world.dogs.is_empty():
+		photo_mode.enter_from_camera(camera, world.dogs[0].position + Vector3.UP * 0.6)
+		print("photo mode: on (WASD orbit, Q/E zoom, K sun, Space snap, P or Esc exit)")
 
 
 ## Maps the keys and pads for this session's players (InputSetup).

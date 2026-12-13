@@ -159,3 +159,42 @@ static func _key(keycode: Key, location: KeyLocation) -> InputEventKey:
 	key.physical_keycode = keycode
 	key.location = location
 	return key
+
+
+## Each dog's business keys as this keyboard labels them, for the prompt.
+static func business_keys(players: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for p in players:
+		var keys: Dictionary[int, String] = {}
+		for act: String in BUSINESS:
+			keys[DogBusiness.ACTS[act]] = key_label(p, players, act)
+		out.append(keys)
+	return out
+
+
+## Converts device input through each player's held ControlFrame.
+static func read_devices(
+	players: int, camera: FollowCamera, split: SplitScreen, frames: Array[ControlFrame]
+) -> Array[InputFrame]:
+	var out: Array[InputFrame] = []
+	for p in players:
+		var raw := Input.get_vector(
+			action_name(p, "move_left"),
+			action_name(p, "move_right"),
+			action_name(p, "move_up"),
+			action_name(p, "move_down")
+		)
+		var move := raw
+		if camera != null and p < frames.size():
+			var cam := split.camera_for(p, camera) if split != null else camera
+			move = cam.steer(frames[p], raw, SimClock.DT)
+		var bits := 0
+		if Input.is_action_pressed(action_name(p, "sprint")):
+			bits |= InputFrame.Act.SPRINT
+		if Input.is_action_pressed(action_name(p, "plant")):
+			bits |= InputFrame.Act.PLANT
+		for act: String in BUSINESS:
+			if Input.is_action_pressed(action_name(p, act)):
+				bits |= BUSINESS[act]
+		out.append(InputFrame.make(move, bits))
+	return out
