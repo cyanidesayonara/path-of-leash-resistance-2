@@ -74,6 +74,7 @@ const BREEDS: Dictionary[String, Dictionary] = {
 }
 
 var breed_name := "mutt"
+var breed_names: Array[String] = []
 var _world: SimWorld
 var _dogs: Array[Node3D] = []
 var _dog_coats: Array[StandardMaterial3D] = []
@@ -281,6 +282,7 @@ func _dog_body(color: Color) -> Node3D:
 	_dog_ear_mats.append(ear_mat)
 	_dog_scales.append(Vector3.ONE)
 	_dog_upright.append(0)
+	breed_names.append("mutt")
 	var dark_mat := _material(Color("#1a1918"))
 	var collar_mat := _material(Color("#ffb020") if _dogs.is_empty() else Color("#1fc9b7"))
 	var body := MeshInstance3D.new()
@@ -527,6 +529,8 @@ func set_breed(bname: String, pair_idx := 0) -> String:
 		key = "mutt"
 	if pair_idx == 0:
 		breed_name = key
+	if pair_idx < breed_names.size():
+		breed_names[pair_idx] = key
 	if pair_idx < _dog_coats.size():
 		var spec: Dictionary = BREEDS[key]
 		var coat_col: Color = spec["coat"]
@@ -542,7 +546,8 @@ func set_breed(bname: String, pair_idx := 0) -> String:
 
 
 func cycle_breed(pair_idx := 0) -> String:
-	var idx := BREED_ORDER.find(breed_name)
+	var current := breed_names[pair_idx] if pair_idx < breed_names.size() else breed_name
+	var idx := BREED_ORDER.find(current)
 	var next_name := BREED_ORDER[(idx + 1) % BREED_ORDER.size()]
 	return set_breed(next_name, pair_idx)
 
