@@ -98,6 +98,8 @@ Builds the 3D scene from data and the registry.
 
 Reads the sim and draws it. Never writes to it.
 
+- **AmbientLife** `view/ambient_life.gd`: Golden-scene ambient life (backlog 38, docs/ART_DIRECTION.md): circling Mediterranean swifts high over the plazas and sunlit plane-tree pollen motes drifting through the air.
+  `bind(layout: Layout) -> void`; `update(dt: float) -> void`; `swift_position(i: int) -> Vector3`
 - **CameraRig** `view/camera/camera_rig.gd`: Pure camera logic (docs/specs/camera.md): modes by situation (follow, street, over the shoulder, side-on; surveillance is SurveillanceRig's), weighted framing with look-ahead and hazard pull, pole/whirl/fling modes, occlusion order, and co-op split state.
   `static parse_mode(text: String) -> Mode`; `static mode_name(m: Mode) -> String`; `static next_mode(m: Mode) -> Mode`; `set_mode(m: Mode) -> void`; `snap_single(dog: Vector3, human: Vector3, rope_mid: Vector3) -> void`; `snap_world(world: SimWorld) -> void`; `step_world(world: SimWorld, dt: float, hazards: Array[Vector4] = []) -> void`; `static sample_points(dog: DogSim, human: HumanSim, rope: RopeSim) -> Array[Vector3]`; `static occluded_by_solid(from: Vector3, to: Vector3, solids: Array[Solid]) -> bool`; `project_ndc(world_pos: Vector3, aspect: float) -> Vector3`; `on_screen(world_pos: Vector3, aspect: float, margin := 1.0) -> bool`
 - **ControlFrame** `view/camera/control_frame.gd`: Held control frame (docs/specs/camera.md, Input): holds the control yaw while a direction is held so camera motion never yanks player steering.
@@ -123,9 +125,9 @@ Reads the sim and draws it. Never writes to it.
 - **LeashSound** `view/leash_sound.gd`: A dull thump when a leash that was slack snaps taut (docs/specs/pigeons.md, The first sounds), from where it went taut: the dog's end.
   `bind(world: SimWorld) -> void`; `update(dt: float) -> void`
 - **LightPreset** `view/light_preset.gd`: The light the plaza is lit by (backlog 22, docs/specs/look.md, The light; ART_DIRECTION.md, Pillars 1 and Palette).
-  `static parse(text: String) -> Setting`; `static next(s: Setting) -> Setting`; `static apply(s: Setting, sun: DirectionalLight3D, sky: ProceduralSkyMaterial, env: Environment) -> void`; `static grade(s: Setting) -> Vector2`
+  `static parse(text: String) -> Setting`; `static next(s: Setting) -> Setting`; `static apply(s: Setting, sun: DirectionalLight3D, sky: ProceduralSkyMaterial, env: Environment) -> void`; `static apply_blend(t: float, sun: DirectionalLight3D, sky: ProceduralSkyMaterial, env: Environment) -> void`; `static grade(s: Setting) -> Vector2`; `static grade_blend(t: float) -> Vector2`
 - **Look** `view/look.gd`: The look under test (backlog 20, docs/specs/look.md): the sun and sky, the global illumination, the tilt-shift lens and the leash's outline, each switchable in play so Santtu picks by playing: K cycles the light (LightPreset), L the lens, G the illumination, O the outline.
-  `static parse_gi(text: String) -> Gi`; `setup(opts: Dictionary[String, String], ropes: RopeView) -> void`; `set_light(s: LightPreset.Setting) -> void`; `set_lens(s: TiltShiftLens.Setting) -> void`; `set_gi(g: Gi) -> void`; `set_outline(on: bool) -> void`; `update(camera: Camera3D, sharp: Array[Vector3], share: float) -> void`; `handle_key(keycode: Key) -> bool`; `describe() -> String`
+  `static parse_gi(text: String) -> Gi`; `setup(opts: Dictionary[String, String], ropes: RopeView) -> void`; `set_light(s: LightPreset.Setting, animate := false) -> void`; `step_light(delta: float) -> void`; `set_lens(s: TiltShiftLens.Setting) -> void`; `set_gi(g: Gi) -> void`; `set_outline(on: bool) -> void`; `update(camera: Camera3D, sharp: Array[Vector3], share: float) -> void`; `handle_key(keycode: Key) -> bool`; `describe() -> String`
 - **OcclusionFader** `view/occlusion_fader.gd`: Fades out anything the registry marks camera_fade while it stands between the camera and what it looks at.
   `bind(greybox: Node, layout: Layout) -> void`; `update(camera: Camera3D, targets: Array[Vector3], dt: float, second: Camera3D = null) -> void`
 - **PetancaView** `view/petanca_view.gd`: Grey-box petanca court, jack (bolig) and steel boule (docs/specs/el-barri.md).
@@ -159,6 +161,8 @@ Menus, HUD, text.
   `show_line(text: String) -> void`
 - **MissionHud** `ui/mission_hud.gd`: The mission's minimal HUD (docs/specs/missions.md, item 8): its title, each goal and whether it is done, each phone's state, and at the end the stars or the broken phone.
   `bind(world: SimWorld) -> void`; `static describe(m: MissionSim) -> String`; `static phone(cracks: int, most: int) -> String`
+- **MissionMenu** `ui/mission_menu.gd`: Minimal Gracia walk switcher (backlog 34): press M to pick any of the slice's missions or Free Walk (no goals, full five-plaza loop).
+  `toggle() -> void`; `handle_key(keycode: Key) -> bool`
 - **PlaytestCard** `ui/playtest_card.gd`: A feel card played inside the game (docs/specs/playtest.md): its items, their results so far and the cursor on the hub.
   `static read(path: String) -> PlaytestCard`; `static parse(text: String) -> PlaytestCard`; `static parse_options(list: Array, problems: Array[String] = []) -> Dictionary[String, String]`; `static answer(text: String, retry := true) -> Array[String]`; `static note_result(text: String, retry := true) -> String`; `next_unplayed() -> int`; `all_played() -> bool`; `move_cursor(step: int) -> void`; `record(index: int, result: String, note: String, replay := "") -> void`; `add_flag(index: int, flag: Dictionary) -> void`; `flag_count(index: int) -> int`; `results_json() -> String`; `write_results(path: String) -> Error`
 - **PlaytestHub** `ui/playtest_hub.gd`: The playtest's screens over the game (docs/specs/playtest.md): the hub (the card's items and their results) and the verdict line after a try.
@@ -180,7 +184,7 @@ Boot, the frame loop, input, saves, the test API.
 - **ReplayFiles** `app/replay_files.gd`: Replay files on disk.
   `static save(replay: Replay, path := LAST) -> Error`; `static read(path: String) -> Replay`
 - **Session** `app/session.gd`: One play session: loads a layout, builds it, runs the sim on its fixed clock, draws it, and records every input.
-  `restart() -> void`; `flag() -> Replay`; `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`; `settle_view() -> void`; `focus() -> Vector3`; `static command_line_options() -> Dictionary[String, String]`
+  `restart() -> void`; `switch_walk(next_mission: String) -> void`; `flag() -> Replay`; `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`; `settle_view() -> void`; `focus() -> Vector3`; `static command_line_options() -> Dictionary[String, String]`
 
 ## tools/
 
@@ -221,13 +225,16 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_soak.gd`: The short soak (docs/specs/soak.md, Sizes): seeded random play on the test street with every invariant checked every tick.
 - `tests/scenario/test_tug_and_yank.gd`: Tug of war, plant grip, and the eased yank in the street (docs/specs/tug.md).
 - `tests/scenario/test_whirl_and_fling.gd`: Whirl and fling in the street (docs/specs/whirl.md): wrapping a lamppost and pulling taut whirls the human around it, flings them off, frees the coil, and replays deterministically.
+- `tests/unit/test_ambient_life.gd`: Barri dressing (terrace umbrellas, garland pennants) and golden-scene ambient life (circling swifts, floating dust motes) (backlogs 37-38).
 - `tests/unit/test_barcelona_look.gd`: Barcelona look pass (docs/ART_DIRECTION.md): Panot de flor paving, Catalan facade shader, asphalt road shader, sculpted trees/furniture and diorama plinth all pass LayoutAudit cleanly.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
+- `tests/unit/test_character_animation.gd`: Animated character gaits (backlog 36 procedural pass): dog four-leg trot and ear bounce, plus human walking stride and arm swing.
 - `tests/unit/test_dog_business.gd`: Dog business (docs/specs/dog-business.md) on DogBusiness alone: the spots from the registry, each act's time, once per dog per spot, letting go or being dragged, reach, the bladder, holding stops the dog, the hash.
 - `tests/unit/test_first_walk.gd`: The first walk (backlog 32, decision 19): seven lessons taught by doing across Placa de la Vila and Placa del Sol on gracia_loop.json.
 - `tests/unit/test_gegant.gd`: Festa de Gracia: El Gegant and overhead garlands (backlog 35, docs/specs/festa-de-gracia.md).
 - `tests/unit/test_gracia.gd`: The Gracia five-plaza block-out (backlog 29, docs/specs/gracia.md): loads clean, passes LayoutAudit.audit and LayoutAudit.routes, keeps the open south diorama front, frames in Overview, and the human walks the loop.
 - `tests/unit/test_gracia_budgets.gd`: Gracia barri budgets (backlog 30): visibility ranges by prop size and BoxOccluder3D on buildings, while LayoutAudit still passes.
+- `tests/unit/test_gracia_surveillance.gd`: Surveillance mounts for the Gracia barri (backlog 31): mounts in every plaza and street, and a coverage check that some mount within SurveillanceRig.RANGE sees every sampled walkable point along the loop and mission routes.
 - `tests/unit/test_hazards.gd`: HazardSim alone (docs/specs/hazards.md): routes from layout, vehicle speeds and looping, camera TTC entries, hits and cooldowns, near misses, near_miss mission goal, and state hash.
 - `tests/unit/test_human_autopilot.gd`: HumanAutopilot alone (docs/specs/human-autopilot.md): 0.8 s telegraph before every event, each event's motion and duration, CALL once per walk, yank/whirl cancellation, lamppost bump warning and stumble, hard fall and broken phone, and determinism.
 - `tests/unit/test_input_setup.gd`: Alone, player 1 moves with WASD and the arrows.
@@ -258,4 +265,5 @@ Unit, scenario and tool tests.
 - `tests/unit/test_surveillance_rig.gd`: The surveillance camera mode (SurveillanceRig, docs/specs/camera.md, Surveillance): it reads the plaza's mounts, picks one that sees the pair, holds a pick for MIN_HOLD, never cuts while a leash is wound, and cuts when another mount is clearly better.
 - `tests/unit/test_tilt_shift.gd`: TiltShiftLens (docs/specs/tilt-shift.md, backlog 20): the band framed round what must stay sharp, the strength by setting and view, and the rule that gameplay is never blurred, from real camera spots.
 - `tests/unit/test_tug.gd`: TugSim alone (docs/specs/tug.md): shield and pulley curves, round_pole_dir, the leash conversation state machine (CALM -> WAIT -> WARN -> YANK -> GRACE), slack cancel during WARN, and write_state coverage.
+- `tests/unit/test_volta_de_gracia.gd`: Third mission (La Volta de Gracia), live Gracia crowd/hazards, Free Walk and MissionMenu switcher (backlog 34).
 - `tests/unit/test_whirl.gd`: WhirlSim alone (docs/specs/whirl.md): arming, orbiting, fling speed and free_slip, timeout safety, cooldown, and write_state coverage.

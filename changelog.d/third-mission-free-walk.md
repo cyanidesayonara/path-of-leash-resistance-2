@@ -1,0 +1,1 @@
+- Added third Gràcia mission (`La Volta de Gràcia`, `data/missions/volta_de_gracia.json`), live traffic hazards and crowd/NPC dog walkers in `gracia_loop.json`, `--mission=free` Free Walk mode, and an in-game `M` walk switcher (`ui/mission_menu.gd`) (backlog 34).

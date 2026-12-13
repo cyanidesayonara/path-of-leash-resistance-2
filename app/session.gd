@@ -42,6 +42,7 @@ var hazard_view: HazardView
 var crowd_view: CrowdView
 var petanca_view: PetancaView
 var gegant_view: GegantView
+var ambient_life: AmbientLife
 var leash_sound: LeashSound
 var barri_audio: BarriAudio
 var pushers: PropPushers
@@ -60,6 +61,8 @@ var driver: Drive
 var overlay: DebugOverlay
 ## The mission's HUD; null in a free walk.
 var hud: MissionHud
+## In-game walk switcher (M); null during drives, replays and shots.
+var mission_menu: MissionMenu
 ## The mission's path, "" in a free walk.
 var mission_path := ""
 ## False while a drive holds the camera at a fixed spot.
@@ -92,6 +95,9 @@ func _ready() -> void:
 	mission_path = _mission_path(opts)
 	var r := DataReader.new()
 	var layout_path: String = opts.get("layout", DEFAULT_LAYOUT)
+	if mission_path == "free":
+		mission_path = ""
+		layout_path = "res://data/layouts/gracia_loop.json"
 	if opts.has("drive") and not opts.has("layout"):
 		layout_path = Drive.layout_of(opts["drive"], DEFAULT_LAYOUT)
 	var mission: Mission = null
@@ -159,6 +165,9 @@ func _ready() -> void:
 	gegant_view = GegantView.new()
 	add_child(gegant_view)
 	gegant_view.bind(world)
+	ambient_life = AmbientLife.new()
+	add_child(ambient_life)
+	ambient_life.bind(layout)
 	leash_sound = LeashSound.new()
 	add_child(leash_sound)
 	leash_sound.bind(world)
@@ -174,6 +183,10 @@ func _ready() -> void:
 		var line := LookLine.new()
 		add_child(line)
 		look.changed.connect(line.show_line)
+		if playback == null:
+			mission_menu = MissionMenu.new()
+			add_child(mission_menu)
+			mission_menu.selected.connect(switch_walk)
 	pushers = PropPushers.new()
 	add_child(pushers)
 	pushers.bind(world, layout)
@@ -239,6 +252,24 @@ func restart() -> void:
 	queue_free()
 
 
+## Switches live play to another mission (or "" for Free Walk on Gracia).
+func switch_walk(next_mission: String) -> void:
+	var base := options if own_options else command_line_options()
+	var next_opts: Dictionary[String, String] = base.duplicate()
+	if next_mission == "":
+		next_opts.erase("mission")
+		next_opts["layout"] = "res://data/layouts/gracia_loop.json"
+	else:
+		next_opts["mission"] = next_mission
+		next_opts.erase("layout")
+	var fresh := Session.new()
+	fresh.options = next_opts
+	fresh.own_options = true
+	get_parent().add_child(fresh)
+	restarted.emit(fresh)
+	queue_free()
+
+
 func _fail(reason: String) -> void:
 	if own_options:
 		failed.emit(reason)
@@ -296,6 +327,7 @@ func _process(delta: float) -> void:
 	var view_dt := _view_dt
 	leash_sound.update(view_dt)
 	barri_audio.update(view_dt)
+	ambient_life.update(view_dt)
 	if follow_camera:
 		camera.follow_world(world, view_dt)
 	if split != null:
@@ -333,16 +365,22 @@ func _next_inputs() -> Array[InputFrame]:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var k: InputEventKey = event
-		if k.pressed and not k.echo and k.keycode == KEY_C and camera != null:
+		if not k.pressed or k.echo:
+			return
+		if mission_menu != null and k.keycode == KEY_M:
+			mission_menu.toggle()
+		elif mission_menu != null and mission_menu.handle_key(k.keycode):
+			return
+		elif k.keycode == KEY_C and camera != null:
 			print("camera: %s" % camera.cycle_mode())
-		elif k.pressed and not k.echo and k.keycode == KEY_R and _can_restart():
+		elif k.keycode == KEY_R and _can_restart():
 			restart()
-		elif k.pressed and not k.echo and k.keycode == KEY_N and barri_audio != null:
+		elif k.keycode == KEY_N and barri_audio != null:
 			print("audio: %s" % ("muted" if barri_audio.toggle_mute() else "on"))
-		elif k.pressed and not k.echo and k.keycode == KEY_V and camera != null:
+		elif k.keycode == KEY_V and camera != null:
 			camera.toggle_overview()
 			print("view: %s" % ("overview" if camera.overview.on else "play"))
-		elif k.pressed and not k.echo and look != null:
+		elif look != null:
 			look.handle_key(k.keycode)
 
 

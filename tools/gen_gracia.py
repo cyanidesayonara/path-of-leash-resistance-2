@@ -207,6 +207,66 @@ def build() -> dict:
     ]
     for i, (rx, rz, label) in enumerate(festa_pts):
         anchors.append({"id": f"festa_{i}", "kind": "poi", "label": label, "x": rx, "z": rz, "y": Y})
+
+    # Surveillance mounts across all five plazas and connecting streets (backlog 31)
+    cam_mounts = [
+        ("cam_vila_sw", "Camera over Vila south-west", 44, 290, 9.0),
+        ("cam_vila_ne", "Camera over Vila north-east", 86, 254, 9.0),
+        ("cam_virtut_mid", "Camera over Carrer de la Virtut", 115, 270, 9.0),
+        ("cam_sol_sw", "Camera over Sol south-west", 144, 286, 9.0),
+        ("cam_sol_se", "Camera over Sol south-east", 186, 286, 9.0),
+        ("cam_sol_ne", "Camera over Sol north-east", 186, 250, 9.0),
+        ("cam_asturies_s", "Camera over Carrer d'Asturies south", 170, 228, 9.0),
+        ("cam_asturies_n", "Camera over Carrer d'Asturies north", 170, 198, 9.0),
+        ("cam_diamant_sw", "Camera over Diamant south-west", 156, 185, 9.0),
+        ("cam_diamant_ne", "Camera over Diamant north-east", 196, 150, 9.0),
+        ("cam_torrijos_s", "Camera over Carrer de Torrijos south", 144, 150, 9.0),
+        ("cam_torrijos_mid", "Camera over Carrer de Torrijos mid", 144, 122, 9.0),
+        ("cam_torrijos_n", "Camera over Carrer de Torrijos north", 144, 95, 9.0),
+        ("cam_virreina_se", "Camera over Virreina south-east", 141, 86, 9.0),
+        ("cam_virreina_nw", "Camera over Virreina north-west", 99, 50, 9.0),
+        ("cam_lor_n", "Camera over Carrer de l'Or north", 94, 95, 9.0),
+        ("cam_lor_mid", "Camera over Carrer de l'Or mid", 94, 122, 9.0),
+        ("cam_lor_s", "Camera over Carrer de l'Or south", 94, 150, 9.0),
+        ("cam_rev_se", "Camera over Revolucio south-east", 82, 185, 9.0),
+        ("cam_rev_nw", "Camera over Revolucio north-west", 44, 150, 9.0),
+        ("cam_verdi_n", "Camera over Carrer de Verdi north", 65, 198, 9.0),
+        ("cam_verdi_s", "Camera over Carrer de Verdi south", 65, 228, 9.0),
+    ]
+    for cid, label, cx, cz, cy in cam_mounts:
+        anchors.append({"id": cid, "kind": "camera", "label": label, "x": cx, "z": cz, "y": cy})
+
+    # Live traffic hazards along Travessera de Gracia (backlog 34)
+    hazards = [
+        ("hazard_scooter_0", "Scooter west", 25, 313.5, 0.0),
+        ("hazard_scooter_1", "Scooter east", 215, 313.5, 0.0),
+        ("hazard_van_0", "Delivery van east", 215, 317.5, 0.0),
+        ("hazard_van_1", "Delivery van west", 25, 317.5, 0.0),
+        ("hazard_bike_0", "Bike Travessera west", 25, 311.5, 0.0),
+        ("hazard_bike_1", "Bike Travessera east", 215, 311.5, 0.0),
+    ]
+    for hid, label, hx, hz, hy in hazards:
+        anchors.append({"id": hid, "kind": "hazard", "label": label, "x": hx, "z": hz, "y": hy})
+
+    # Live pedestrians and NPC dog walkers across the five plazas (backlog 34)
+    crowd = [
+        ("crowd_ped_a_0", "Vila walkers west", 48, 282),
+        ("crowd_ped_a_1", "Vila walkers east", 82, 282),
+        ("crowd_ped_b_0", "Sol walkers west", 148, 282),
+        ("crowd_ped_b_1", "Sol walkers east", 182, 282),
+        ("crowd_ped_c_0", "Diamant walkers west", 162, 169),
+        ("crowd_ped_c_1", "Diamant walkers east", 192, 169),
+        ("crowd_ped_d_0", "Virreina walkers west", 104, 82),
+        ("crowd_ped_d_1", "Virreina walkers east", 138, 82),
+        ("crowd_ped_e_0", "Revolucio walkers west", 48, 169),
+        ("crowd_ped_e_1", "Revolucio walkers east", 78, 169),
+        ("crowd_walker_a_0", "Dog walker Vila", 50, 279),
+        ("crowd_walker_a_1", "Dog walker Sol", 80, 279),
+        ("crowd_walker_b_0", "Dog walker Virreina west", 104, 62),
+        ("crowd_walker_b_1", "Dog walker Virreina east", 136, 62),
+    ]
+    for cid, label, cx, cz in crowd:
+        anchors.append({"id": cid, "kind": "crowd", "label": label, "x": cx, "z": cz, "y": Y})
     return {
         "manifest": {
             "version": 2,
