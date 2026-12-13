@@ -51,29 +51,46 @@ static func next(s: Setting) -> Setting:
 static func apply(
 	s: Setting, sun: DirectionalLight3D, sky: ProceduralSkyMaterial, env: Environment
 ) -> void:
-	var golden := s == Setting.GOLDEN
-	sun.rotation_degrees = GOLDEN_SUN if golden else DAY_SUN
-	sun.light_color = GOLDEN_SUN_COLOR if golden else Color.WHITE
-	sun.light_energy = GOLDEN_SUN_ENERGY if golden else DAY_SUN_ENERGY
-	sky.sky_top_color = GOLDEN_SKY_TOP if golden else DAY_SKY_TOP
-	sky.sky_horizon_color = GOLDEN_SKY_HORIZON if golden else DAY_SKY_HORIZON
-	sky.ground_horizon_color = GOLDEN_SKY_HORIZON if golden else DAY_SKY_HORIZON
-	sky.ground_bottom_color = GOLDEN_GROUND if golden else DAY_GROUND
+	apply_blend(1.0 if s == Setting.GOLDEN else 0.0, sun, sky, env)
+
+
+## Smoothly blends the sun, sky and environment between DAY (t = 0) and
+## GOLDEN (t = 1), swinging the sun along a curved solar arc across the sky.
+static func apply_blend(
+	t: float, sun: DirectionalLight3D, sky: ProceduralSkyMaterial, env: Environment
+) -> void:
+	var u := clampf(t, 0.0, 1.0)
+	var e := u * u * (3.0 - 2.0 * u)
+	# Gentle mid-arc lift so the sun swings overhead rather than dipping straight.
+	var pitch := lerpf(DAY_SUN.x, GOLDEN_SUN.x, e) - sin(u * PI) * 6.0
+	var yaw := lerpf(DAY_SUN.y, GOLDEN_SUN.y, e)
+	sun.rotation_degrees = Vector3(pitch, yaw, 0.0)
+	sun.light_color = Color.WHITE.lerp(GOLDEN_SUN_COLOR, e)
+	sun.light_energy = lerpf(DAY_SUN_ENERGY, GOLDEN_SUN_ENERGY, e)
+	sky.sky_top_color = DAY_SKY_TOP.lerp(GOLDEN_SKY_TOP, e)
+	sky.sky_horizon_color = DAY_SKY_HORIZON.lerp(GOLDEN_SKY_HORIZON, e)
+	sky.ground_horizon_color = DAY_SKY_HORIZON.lerp(GOLDEN_SKY_HORIZON, e)
+	sky.ground_bottom_color = DAY_GROUND.lerp(GOLDEN_GROUND, e)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_color = GOLDEN_AMBIENT if golden else Color.WHITE
-	env.ambient_light_energy = GOLDEN_AMBIENT_ENERGY if golden else 1.0
-	env.ambient_light_sky_contribution = GOLDEN_AMBIENT_SKY_SHARE if golden else 1.0
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX if golden else Environment.TONE_MAPPER_FILMIC
-	env.fog_enabled = golden
+	env.ambient_light_color = Color.WHITE.lerp(GOLDEN_AMBIENT, e)
+	env.ambient_light_energy = lerpf(1.0, GOLDEN_AMBIENT_ENERGY, e)
+	env.ambient_light_sky_contribution = lerpf(1.0, GOLDEN_AMBIENT_SKY_SHARE, e)
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX if e >= 0.5 else Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = e > 0.001
 	env.fog_light_color = GOLDEN_HAZE
-	env.fog_density = GOLDEN_HAZE_DENSITY
+	env.fog_density = lerpf(0.0, GOLDEN_HAZE_DENSITY, e)
 	env.fog_sky_affect = 0.0
-	env.glow_enabled = golden
-	env.glow_intensity = GOLDEN_GLOW
+	env.glow_enabled = e > 0.001
+	env.glow_intensity = lerpf(0.0, GOLDEN_GLOW, e)
 
 
 ## The base saturation and contrast of `s`, which the lens's grade scales.
 static func grade(s: Setting) -> Vector2:
-	if s == Setting.GOLDEN:
-		return Vector2(GOLDEN_SATURATION, GOLDEN_CONTRAST)
-	return Vector2.ONE
+	return grade_blend(1.0 if s == Setting.GOLDEN else 0.0)
+
+
+## Blended base saturation and contrast for a day/golden transition t in [0, 1].
+static func grade_blend(t: float) -> Vector2:
+	var u := clampf(t, 0.0, 1.0)
+	var e := u * u * (3.0 - 2.0 * u)
+	return Vector2.ONE.lerp(Vector2(GOLDEN_SATURATION, GOLDEN_CONTRAST), e)

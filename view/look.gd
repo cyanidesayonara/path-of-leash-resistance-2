@@ -19,6 +19,8 @@ const GI_NAMES: Array[String] = ["none", "ssao", "ssil", "sdfgi"]
 ## The leash outline grows its tube by this much (m; the tube is 0.018).
 const OUTLINE_GROW := 0.008  # m
 const OUTLINE_COLOR := Color("#2b2118")
+## Seconds for the sun to swing between day and golden hour when K is pressed.
+const LIGHT_TRANSITION := 1.4  # s
 
 var light := LightPreset.Setting.DAY
 var lens_setting := TiltShiftLens.Setting.FULL
@@ -32,6 +34,8 @@ var _sun: DirectionalLight3D
 var _sky: ProceduralSkyMaterial
 var _sharp := PackedVector2Array()
 var _told_refused := false
+var _light_t := 0.0
+var _light_target := 0.0
 
 
 static func parse_gi(text: String) -> Gi:
@@ -67,10 +71,26 @@ func setup(opts: Dictionary[String, String], ropes: RopeView) -> void:
 	set_outline(outline_arg == "1")
 
 
-func set_light(s: LightPreset.Setting) -> void:
+func set_light(s: LightPreset.Setting, animate := false) -> void:
 	light = s
-	LightPreset.apply(s, _sun, _sky, env)
+	_light_target = 1.0 if s == LightPreset.Setting.GOLDEN else 0.0
+	if not animate:
+		_light_t = _light_target
+		LightPreset.apply_blend(_light_t, _sun, _sky, env)
 	_announce()
+
+
+func _process(delta: float) -> void:
+	step_light(delta)
+
+
+## Advances the day/golden-hour sun swing by `delta` seconds.
+func step_light(delta: float) -> void:
+	if _sun == null or is_equal_approx(_light_t, _light_target):
+		return
+	var step := delta / LIGHT_TRANSITION
+	_light_t = move_toward(_light_t, _light_target, step)
+	LightPreset.apply_blend(_light_t, _sun, _sky, env)
 
 
 func set_lens(s: TiltShiftLens.Setting) -> void:
@@ -114,8 +134,8 @@ func update(camera: Camera3D, sharp: Array[Vector3], share: float) -> void:
 		_announce()
 	# The grade is the lens's: where the lens cannot draw, no grade either.
 	var graded := lens.strength if effect.can_draw() else 0.0
-	var base := LightPreset.grade(light)
-	env.adjustment_enabled = graded > 0.0 or base != Vector2.ONE
+	var base := LightPreset.grade_blend(_light_t)
+	env.adjustment_enabled = graded > 0.0 or not base.is_equal_approx(Vector2.ONE)
 	env.adjustment_saturation = base.x * (1.0 + TiltShiftLens.SATURATION * graded)
 	env.adjustment_contrast = base.y * (1.0 + TiltShiftLens.CONTRAST * graded)
 
@@ -123,7 +143,7 @@ func update(camera: Camera3D, sharp: Array[Vector3], share: float) -> void:
 func handle_key(keycode: Key) -> bool:
 	match keycode:
 		KEY_K:
-			set_light(LightPreset.next(light))
+			set_light(LightPreset.next(light), true)
 		KEY_L:
 			set_lens(TiltShiftLens.next_setting(lens_setting))
 		KEY_G:
