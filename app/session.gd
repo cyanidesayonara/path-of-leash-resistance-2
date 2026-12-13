@@ -53,6 +53,7 @@ var pushers: PropPushers
 var greybox: Node3D
 var camera: FollowCamera
 var photo_mode := PhotoMode.new()
+var flythrough := DioramaFlythrough.new()
 ## The co-op split screen; null with one pair.
 var split: SplitScreen
 var fader: OcclusionFader
@@ -100,13 +101,16 @@ func _ready() -> void:
 			_fail("not a replay: %s" % opts["replay"])
 			return
 	var show_title := TitleScreen.should_show(opts, own_options)
-	if show_title and not opts.has("light"):
+	var fly_arg: String = opts.get("flythrough", "")
+	var want_fly := fly_arg == "1"
+	if (show_title or want_fly) and not opts.has("light"):
 		opts = opts.duplicate()
 		opts["light"] = "golden"
 	mission_path = _mission_path(opts)
 	var r := DataReader.new()
 	var layout_path: String = opts.get(
-		"layout", "res://data/layouts/gracia_loop.json" if show_title else DEFAULT_LAYOUT
+		"layout",
+		"res://data/layouts/gracia_loop.json" if (show_title or want_fly) else DEFAULT_LAYOUT
 	)
 	if mission_path == "free":
 		mission_path = ""
@@ -184,6 +188,8 @@ func _ready() -> void:
 		view.set_breed(opts["dog"])
 	elif progress != null:
 		view.set_breed(progress.dog_breed)
+	if world.dogs.size() > 1:
+		view.set_breed(opts["dog2"] if opts.has("dog2") else "bichon", 1)
 	rope_view.bind(world)
 	pigeons.bind(world)
 	hazard_view.bind(world)
@@ -200,6 +206,9 @@ func _ready() -> void:
 	)
 	leash_sound.bind(world)
 	barri_audio.bind(world, not opts.has("drive") and not opts.has("shot"))
+	if progress != null and progress.light != "" and not opts.has("light") and not show_title:
+		opts = opts.duplicate()
+		opts["light"] = progress.light
 	look = Look.new()
 	add_child(look)
 	look.light_blended.connect(func(t: float) -> void: BarcelonaDressing.set_evening(greybox, t))
@@ -224,6 +233,9 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	camera.frame_overview(layout.world_bounds, layout.ground_y)
+	flythrough.configure(layout.world_bounds, layout.ground_y)
+	if want_fly or show_title:
+		flythrough.start()
 	camera.set_mounts(SurveillanceRig.spots_of(layout))
 	if opts.get("view", "") == "overview":
 		camera.set_overview(true, true)
@@ -231,6 +243,7 @@ func _ready() -> void:
 		camera.set_mode(CameraRig.parse_mode(opts["camera"]))
 	elif world.dogs.size() > 1:
 		camera.set_mode(CameraRig.Mode.STREET)
+	SessionUi.apply_saved_audio_and_camera(self, opts)
 	if world.dogs.size() > 1:
 		split = SplitScreen.new()
 		add_child(split)
@@ -367,7 +380,11 @@ func _process(delta: float) -> void:
 		dog_vfx.update(view_dt)
 		if weather != null and not world.dogs.is_empty():
 			weather.update(world.dogs[0].position, view_dt)
-		if follow_camera:
+		if flythrough.active:
+			var rate := DioramaFlythrough.TITLE_SPEED if title_screen != null else 1.0
+			flythrough.step(view_dt, rate)
+			flythrough.apply(camera)
+		elif follow_camera:
 			camera.follow_world(world, view_dt)
 	if split != null:
 		split.update(world, camera, view_dt, follow_camera)
@@ -412,23 +429,31 @@ func _unhandled_input(event: InputEvent) -> void:
 func handle_unhandled_key(k: InputEventKey) -> bool:
 	if not k.pressed or k.echo:
 		return false
-	if _handle_overlay_key(k.keycode):
+	if SessionUi.handle_overlay_key(self, k.keycode):
 		return true
 	if mission_menu != null and k.keycode == KEY_M:
 		mission_menu.toggle()
 	elif controls_legend != null and k.keycode == KEY_H:
 		controls_legend.toggle()
 	elif k.keycode == KEY_C and camera != null:
-		print("camera: %s" % camera.cycle_mode())
+		var mode := camera.cycle_mode()
+		print("camera: %s" % mode)
+		if progress != null:
+			progress.save_camera(mode)
 	elif k.keycode == KEY_B and view != null:
 		var breed := view.cycle_breed()
 		print("dog: %s" % breed)
 		if progress != null:
 			progress.save_breed(breed)
+	elif k.keycode == KEY_BRACKETRIGHT and view != null and world.dogs.size() > 1:
+		print("dog 2: %s" % view.cycle_breed(1))
 	elif k.keycode == KEY_R and _can_restart():
 		restart()
 	elif k.keycode == KEY_N and barri_audio != null:
-		print("audio: %s" % ("muted" if barri_audio.toggle_mute() else "on"))
+		var is_muted := barri_audio.toggle_mute()
+		print("audio: %s" % ("muted" if is_muted else "on"))
+		if progress != null:
+			progress.save_muted(is_muted)
 	elif k.keycode == KEY_J and weather != null:
 		print("weather: %s" % ("rain" if weather.toggle() else "clear"))
 	elif k.keycode == KEY_V and camera != null:
@@ -436,27 +461,6 @@ func handle_unhandled_key(k: InputEventKey) -> bool:
 		print("view: %s" % ("overview" if camera.overview.on else "play"))
 	elif look != null:
 		look.handle_key(k.keycode)
-	return false
-
-
-func _handle_overlay_key(code: Key) -> bool:
-	if mission_menu != null and mission_menu.handle_key(code):
-		return true
-	if transit_map != null and (code == KEY_T or transit_map.handle_key(code)):
-		if code == KEY_T:
-			transit_map.toggle()
-		return true
-	if code == KEY_P and driver == null and playback == null and camera != null:
-		_toggle_photo_mode()
-		return true
-	if photo_mode.active and (code == KEY_ESCAPE or code == KEY_SPACE or code == KEY_ENTER):
-		if code == KEY_ESCAPE:
-			_toggle_photo_mode()
-		else:
-			PhotoMode.snap_photo(get_viewport())
-		return true
-	if pause_menu != null and pause_menu.handle_key(code, not own_options, _can_restart()):
-		return true
 	return false
 
 
@@ -484,7 +488,6 @@ func _toggle_photo_mode() -> void:
 		print("photo mode: on (WASD orbit, Q/E zoom, K sun, Space snap, P or Esc exit)")
 
 
-## Maps the keys and pads for this session's players (InputSetup).
 func _map_input() -> void:
 	InputSetup.install(world.dogs.size(), Input.get_connected_joypads())
 
@@ -494,7 +497,6 @@ func _on_joy_changed(_device: int, _connected: bool) -> void:
 		_map_input()
 
 
-## Pair 1's camera while the screen is split, else null.
 func _second_camera() -> Camera3D:
 	return split.second if split != null and split.active else null
 
@@ -521,15 +523,7 @@ func _draw(alpha: float) -> void:
 		place_banner.set_place(place_labels.nearest_label(world.dogs[0].position))
 	if place_labels != null and camera != null:
 		place_labels.update(camera.overview.share())
-	if results_card != null and not results_card.shown and world.mission != null:
-		var m := world.mission
-		if m.state != MissionSim.State.PLAYING:
-			results_card.show_mission(m)
-			if m.state == MissionSim.State.FINISHED and progress != null:
-				if progress.record_walk(mission_path, m.stars()):
-					progress.save_to()
-					if mission_menu != null:
-						mission_menu.set_progress(progress.walks)
+	SessionUi.check_mission_done(self)
 
 
 func _sample_points() -> Array[Vector3]:
