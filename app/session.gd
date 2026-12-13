@@ -45,6 +45,7 @@ var gegant_view: GegantView
 var ambient_life: AmbientLife
 var skyline: SkylineLandmarks
 var dog_vfx: DogVfx
+var weather: WeatherView
 var leash_sound: LeashSound
 var barri_audio: BarriAudio
 var pushers: PropPushers
@@ -179,6 +180,12 @@ func _ready() -> void:
 	dog_vfx = DogVfx.new()
 	add_child(dog_vfx)
 	dog_vfx.bind(world)
+	weather = WeatherView.new()
+	add_child(weather)
+	var rain_arg: String = opts.get("weather", "")
+	weather.bind(
+		layout.ground_y, rain_arg == "rain", not opts.has("drive") and not opts.has("shot")
+	)
 	leash_sound = LeashSound.new()
 	add_child(leash_sound)
 	leash_sound.bind(world)
@@ -345,6 +352,8 @@ func _process(delta: float) -> void:
 	barri_audio.update(view_dt)
 	ambient_life.update(view_dt)
 	dog_vfx.update(view_dt)
+	if weather != null and not world.dogs.is_empty():
+		weather.update(world.dogs[0].position, view_dt)
 	if follow_camera:
 		camera.follow_world(world, view_dt)
 	if split != null:
@@ -394,6 +403,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			restart()
 		elif k.keycode == KEY_N and barri_audio != null:
 			print("audio: %s" % ("muted" if barri_audio.toggle_mute() else "on"))
+		elif k.keycode == KEY_J and weather != null:
+			print("weather: %s" % ("rain" if weather.toggle() else "clear"))
 		elif k.keycode == KEY_V and camera != null:
 			camera.toggle_overview()
 			print("view: %s" % ("overview" if camera.overview.on else "play"))
