@@ -188,6 +188,8 @@ func _ready() -> void:
 		view.set_breed(opts["dog"])
 	elif progress != null:
 		view.set_breed(progress.dog_breed)
+	if world.dogs.size() > 1:
+		view.set_breed(opts["dog2"] if opts.has("dog2") else "bichon", 1)
 	rope_view.bind(world)
 	pigeons.bind(world)
 	hazard_view.bind(world)
@@ -443,6 +445,8 @@ func handle_unhandled_key(k: InputEventKey) -> bool:
 		print("dog: %s" % breed)
 		if progress != null:
 			progress.save_breed(breed)
+	elif k.keycode == KEY_BRACKETRIGHT and view != null and world.dogs.size() > 1:
+		print("dog 2: %s" % view.cycle_breed(1))
 	elif k.keycode == KEY_R and _can_restart():
 		restart()
 	elif k.keycode == KEY_N and barri_audio != null:
@@ -484,7 +488,6 @@ func _toggle_photo_mode() -> void:
 		print("photo mode: on (WASD orbit, Q/E zoom, K sun, Space snap, P or Esc exit)")
 
 
-## Maps the keys and pads for this session's players (InputSetup).
 func _map_input() -> void:
 	InputSetup.install(world.dogs.size(), Input.get_connected_joypads())
 
@@ -494,7 +497,6 @@ func _on_joy_changed(_device: int, _connected: bool) -> void:
 		_map_input()
 
 
-## Pair 1's camera while the screen is split, else null.
 func _second_camera() -> Camera3D:
 	return split.second if split != null and split.active else null
 

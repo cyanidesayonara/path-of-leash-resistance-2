@@ -1,0 +1,1 @@
+- Added independent Player 2 dog breed cycling (`]` key / `--dog2=`) in couch co-op, defaulting Player 2 to a white Bichon with a turquoise collar & leash so both dogs read distinctly.
