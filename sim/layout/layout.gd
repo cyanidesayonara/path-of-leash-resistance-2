@@ -19,6 +19,7 @@ var solids: Array[Solid] = []
 var loose: Array[Solid] = []
 var anchors: Dictionary[String, Vector3] = {}
 var anchor_kinds: Dictionary[String, String] = {}
+var anchor_labels: Dictionary[String, String] = {}
 ## Parts of the document read but not built yet (crossings, grades).
 var notes: Array[String] = []
 
@@ -243,6 +244,7 @@ func _anchor(a: Dictionary, district: String, b: Rect2, r: DataReader) -> void:
 		r.fail(ctx, "duplicate anchor id")
 	anchors[id] = Vector3(at.x, r.num(a, "y", ctx, ground_y, false), at.y)
 	anchor_kinds[id] = r.text(a, "kind", ctx)
+	anchor_labels[id] = r.text(a, "label", ctx, id, false)
 
 
 func _add(s: Solid, r: DataReader) -> void:
