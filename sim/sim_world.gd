@@ -41,6 +41,8 @@ var flock: PigeonSim
 var hazards: HazardSim
 ## Pedestrians and other dog walkers (docs/specs/people.md); null when none.
 var crowd: CrowdSim
+## Petanca court (docs/specs/el-barri.md); null when the layout has none.
+var petanca: PetancaSim
 ## What bodies collide with; empty without a layout.
 var solids: Array[Solid] = []
 var rope_obstacles := RopeObstacles.new()
@@ -75,6 +77,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var c_defs := CrowdSim.routes_of(layout)
 	if not c_defs.is_empty():
 		crowd = CrowdSim.new(c_defs)
+	var court := PetancaSim.court_of(layout)
+	if court.size() == 2:
+		petanca = PetancaSim.new(court[0], court[1])
 	var route := layout.route("route")
 	for i in players:
 		dogs[i].position = layout.anchor("spawn_dog") + PAIR_OFFSET * i
@@ -123,6 +128,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		hazards.step(dogs, humans, SimClock.DT)
 	if crowd != null:
 		crowd.step(SimClock.DT)
+	if petanca != null:
+		petanca.step(dogs, SimClock.DT)
 	_fill_bodies()
 	for i in ropes.size():
 		_step_rope(i, inputs[i])
@@ -312,6 +319,8 @@ func state_hash() -> String:
 		hazards.write_state(buf)
 	if crowd != null:
 		crowd.write_state(buf)
+	if petanca != null:
+		petanca.write_state(buf)
 	if cross != null:
 		cross.write_state(buf)
 	if business != null:

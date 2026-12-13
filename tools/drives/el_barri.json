@@ -1,0 +1,15 @@
+{
+  "notes": "El Barri (backlog 33, docs/specs/el-barri.md): petanca court in Placa de la Virreina, the rolling boule, and the dog booping it off course.",
+  "mission": "res://data/missions/el_barri.json",
+  "steps": [
+    {"do": "teleport", "player": 0, "at": [110, 0.15, 74.5], "human": [110, 0.15, 77], "human_stop": true},
+    {"do": "camera", "at": [111, 0.8, 72], "offset": [0, 4.5, 9.5]},
+    {"do": "hold", "move": [0, 0], "ticks": 180},
+    {"do": "shot", "name": "01_petanca_roll", "note": "steel boule rolling toward the red jack in Virreina"},
+    {"do": "hold", "move": [0, -1], "ticks": 72},
+    {"do": "shot", "name": "02_boule_booped", "note": "dog boops the boule off course; goal checked in HUD"},
+    {"do": "state", "name": "el_barri"},
+    {"do": "budget", "name": "el_barri", "frames": 90},
+    {"do": "quit"}
+  ]
+}

@@ -19,6 +19,7 @@ var whirls := 0
 var _bursts_at_start := 0
 var _near_misses_at_start := 0
 var _hits_at_start := 0
+var _boops_at_start := 0
 ## The sniffs, marks and digs at the start.
 var _acts_at_start := PackedInt32Array([0, 0, 0])
 ## Per pair, last step's tug and whirl states: a yank or a whirl counts
@@ -47,6 +48,7 @@ func _init(m: Mission, world: SimWorld) -> void:
 	if world.hazards != null:
 		_near_misses_at_start = world.hazards.near_misses
 		_hits_at_start = world.hazards.hits
+	_boops_at_start = world.petanca.boops if world.petanca != null else 0
 	if world.business != null:
 		_acts_at_start = PackedInt32Array(
 			[world.business.sniffs, world.business.marks, world.business.digs]
@@ -120,6 +122,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(_bursts_at_start)
 	out.put_32(_near_misses_at_start)
 	out.put_32(_hits_at_start)
+	out.put_32(_boops_at_start)
 	for n in _acts_at_start:
 		out.put_32(n)
 	out.put_data(_tug_was)
@@ -159,6 +162,9 @@ func _met(g: MissionGoal, world: SimWorld) -> bool:
 		MissionGoal.Kind.NEAR_MISS:
 			var nm := world.hazards.near_misses if world.hazards != null else 0
 			ok = nm - _near_misses_at_start >= g.amount
+		MissionGoal.Kind.BOOP:
+			var bp := world.petanca.boops if world.petanca != null else 0
+			ok = bp - _boops_at_start >= g.amount
 	return ok
 
 

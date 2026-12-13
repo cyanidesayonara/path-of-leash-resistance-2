@@ -3,7 +3,7 @@ extends RefCounted
 ## One goal of a mission (docs/specs/missions.md, item 3): what to do and
 ## where, resolved against the layout when the mission loads.
 
-enum Kind { VISIT, WRAP, SCATTER, WHIRL, SNIFF, MARK, DIG, NEAR_MISS }
+enum Kind { VISIT, WRAP, SCATTER, WHIRL, SNIFF, MARK, DIG, NEAR_MISS, BOOP }
 
 const KINDS: Dictionary[String, Kind] = {
 	"visit": Kind.VISIT,
@@ -14,6 +14,7 @@ const KINDS: Dictionary[String, Kind] = {
 	"mark": Kind.MARK,
 	"dig": Kind.DIG,
 	"near_miss": Kind.NEAR_MISS,
+	"boop": Kind.BOOP,
 }
 ## Each business kind's DogBusiness act.
 const ACTS: Dictionary[Kind, DogBusiness.Act] = {
@@ -62,7 +63,7 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				return null
 			g.at = s.center
 			g.amount = r.num(d, "turns", here, 1.0, false)
-		Kind.SCATTER, Kind.WHIRL, Kind.NEAR_MISS:
+		Kind.SCATTER, Kind.WHIRL, Kind.NEAR_MISS, Kind.BOOP:
 			g.amount = r.num(d, "count", here, 1.0, false)
 		Kind.SNIFF, Kind.MARK, Kind.DIG:
 			g.amount = r.num(d, "count", here, 1.0, false)
