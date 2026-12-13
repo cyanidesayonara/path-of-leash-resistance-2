@@ -65,7 +65,7 @@ lands so the dog can brace, steer around it, or exploit it.
 
 3. **Hard fall breaks the phone.** When the human is flung by a whirl
    (`WhirlSim.State.FLUNG`) and slams into a solid at high speed (impact
-   speed into the solid's normal >= `HARD_FALL_SPEED`, 3.0 m/s) [inference:
+   speed into the solid's normal >= `HARD_FALL_SPEED`, 1.2 m/s) [inference:
    normal flings into open paving slide to a stop without falling; hazards
    in backlog 27 will also call `trigger_fall()`]:
    - `WhirlSim` ends the fling into `COOLDOWN`, and `HumanAutopilot` enters
@@ -115,7 +115,7 @@ lands so the dog can brace, steer around it, or exploit it.
 | `BUMP_WARN_DIST` | 1.35 m | ~1.0 s ahead at 1.35 m/s |
 | `STUMBLE_TIME` | 0.8 s | PoLR 1 `STUMBLE` |
 | `FALL_TIME` | 2.0 s | PoLR 1 `FALLEN` |
-| `HARD_FALL_SPEED` | 3.0 m/s | [inference] hard wall/pole fling |
+| `HARD_FALL_SPEED` | 1.2 m/s | PR 44 playtest: reachable from plaza poles |
 | `FALLEN_MASS_MULT` | 2.0 | PoLR 1 `port-audit.md` |
 
 ## Tests

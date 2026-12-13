@@ -1,0 +1,197 @@
+"""Generates data/layouts/gracia_loop.json (backlog 29, decision 9).
+
+Five-plaza loop of Vila de Gracia in TownMapV2 format:
+  Placa de la Vila, Placa del Sol, Placa del Diamant,
+  Placa de la Virreina, Placa de la Revolucio,
+joined by narrow streets at real width (8-10 m), squeezed to 240 x 330 m,
+with an open south front for the diorama overview (docs/WORLD_MAP.md).
+"""
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "data" / "layouts" / "gracia_loop.json"
+
+Y = 0.15  # plaza / sidewalk paving elevation (m)
+
+
+def plaza_furniture(prefix: str, cx: float, cz: float, w: float, h: float) -> list[dict]:
+    """Places lampposts, trees, benches, bins and a flower bed around a plaza."""
+    hw, hh = w * 0.5 - 4.0, h * 0.5 - 4.0
+    props = [
+        {"id": f"{prefix}_lamp_c", "kind": "lamppost", "x": cx, "z": cz, "y": Y, "height": 6.0},
+        {"id": f"{prefix}_lamp_nw", "kind": "lamppost", "x": cx - hw, "z": cz - hh, "y": Y},
+        {"id": f"{prefix}_lamp_ne", "kind": "lamppost", "x": cx + hw, "z": cz - hh, "y": Y},
+        {"id": f"{prefix}_lamp_sw", "kind": "lamppost", "x": cx - hw, "z": cz + hh, "y": Y},
+        {"id": f"{prefix}_lamp_se", "kind": "lamppost", "x": cx + hw, "z": cz + hh, "y": Y},
+        {"id": f"{prefix}_tree_n1", "kind": "tree", "x": cx - hw * 0.5, "z": cz - hh, "y": Y},
+        {"id": f"{prefix}_tree_n2", "kind": "tree", "x": cx + hw * 0.5, "z": cz - hh, "y": Y},
+        {"id": f"{prefix}_tree_s1", "kind": "tree", "x": cx - hw * 0.5, "z": cz + hh, "y": Y},
+        {"id": f"{prefix}_tree_s2", "kind": "tree", "x": cx + hw * 0.5, "z": cz + hh, "y": Y},
+        {"id": f"{prefix}_bench_1", "kind": "bench", "x": cx - hw * 0.5, "z": cz - hh + 3.5, "y": Y},
+        {"id": f"{prefix}_bench_2", "kind": "bench", "x": cx + hw * 0.5, "z": cz + hh - 3.5, "y": Y},
+        {"id": f"{prefix}_bin_1", "kind": "bin", "x": cx - hw + 1.0, "z": cz - 5.0, "y": Y},
+        {"id": f"{prefix}_bed_1", "kind": "flower_bed", "x": cx + hw - 3.0, "z": cz - 4.0, "y": Y},
+    ]
+    return props
+
+
+def build() -> dict:
+    # Five plazas + connecting street paving slabs (all at elevation Y = 0.15)
+    surfaces = [
+        # Plazas
+        {"id": "plaza_vila", "kind": "paving", "x0": 35, "x1": 95, "z0": 245, "z1": 300, "elevation": Y},
+        {"id": "plaza_sol", "kind": "paving", "x0": 135, "x1": 195, "z0": 240, "z1": 295, "elevation": Y},
+        {"id": "plaza_diamant", "kind": "paving", "x0": 150, "x1": 205, "z0": 140, "z1": 195, "elevation": Y},
+        {"id": "plaza_virreina", "kind": "paving", "x0": 90, "x1": 150, "z0": 40, "z1": 95, "elevation": Y},
+        {"id": "plaza_revolucio", "kind": "paving", "x0": 35, "x1": 90, "z0": 140, "z1": 195, "elevation": Y},
+        # Connecting streets (real Gracia width: 10 m)
+        {"id": "carrer_virtut", "kind": "paving", "x0": 95, "x1": 135, "z0": 265, "z1": 275, "elevation": Y},
+        {"id": "carrer_asturies", "kind": "paving", "x0": 165, "x1": 175, "z0": 195, "z1": 240, "elevation": Y},
+        {"id": "carrer_torrijos_s", "kind": "paving", "x0": 140, "x1": 150, "z0": 95, "z1": 165, "elevation": Y},
+        {"id": "carrer_torrijos_e", "kind": "paving", "x0": 140, "x1": 150, "z0": 155, "z1": 165, "elevation": Y},
+        {"id": "carrer_lor", "kind": "paving", "x0": 90, "x1": 100, "z0": 95, "z1": 165, "elevation": Y},
+        {"id": "carrer_verdi", "kind": "paving", "x0": 60, "x1": 70, "z0": 195, "z1": 245, "elevation": Y},
+        {"id": "carrer_terol", "kind": "paving", "x0": 90, "x1": 150, "z0": 162, "z1": 172, "elevation": Y},
+        # Open south promenade strip (diorama front)
+        {"id": "front_promenade", "kind": "paving", "x0": 15, "x1": 225, "z0": 295, "z1": 310, "elevation": Y},
+    ]
+
+    # Travessera de Gracia along the open south front
+    roads = [
+        {
+            "id": "travessera_gracia",
+            "name": "Travessera de Gracia",
+            "points": [[15, 315], [225, 315]],
+            "carriagewayWidth": 7,
+            "sidewalkLeft": 0,
+            "sidewalkRight": 3,
+            "curbHeight": Y,
+        }
+    ]
+
+    # City blocks framing the five plazas and streets; NO buildings in the south front band (z > 295)
+    parcels = [
+        # North crown behind Placa de la Virreina (church & facades)
+        {"id": "virreina_church", "x0": 95, "x1": 145, "z0": 15, "z1": 40, "floors": 5, "color": "#d8be98", "faces": ["+z"]},
+        {"id": "north_w_block", "x0": 15, "x1": 90, "z0": 15, "z1": 95, "floors": 4, "color": "#cfa67e", "faces": ["+x", "+z"]},
+        {"id": "north_e_block", "x0": 150, "x1": 225, "z0": 15, "z1": 95, "floors": 4, "color": "#dfc39c", "faces": ["-x", "+z"]},
+        # Upper-mid blocks between Virreina and Revolucio / Diamant
+        {"id": "mid_nw_block", "x0": 15, "x1": 90, "z0": 95, "z1": 140, "floors": 4, "color": "#d9b48f", "faces": ["+z", "+x"]},
+        {"id": "mid_center_n", "x0": 100, "x1": 140, "z0": 95, "z1": 162, "floors": 5, "color": "#e0c29b", "faces": ["+z", "-x", "+x"]},
+        {"id": "mid_ne_block", "x0": 150, "x1": 225, "z0": 95, "z1": 140, "floors": 4, "color": "#cfa07a", "faces": ["+z", "-x"]},
+        # Side edges flanking Revolucio and Diamant
+        {"id": "west_rev_block", "x0": 15, "x1": 35, "z0": 140, "z1": 295, "floors": 4, "color": "#d6ab83", "faces": ["+x"]},
+        {"id": "east_dia_block", "x0": 205, "x1": 225, "z0": 140, "z1": 295, "floors": 4, "color": "#dfc097", "faces": ["-x"]},
+        # Lower-mid blocks between Revolucio/Diamant and Vila/Sol
+        {"id": "low_w_block", "x0": 35, "x1": 60, "z0": 195, "z1": 245, "floors": 4, "color": "#d9b48f", "faces": ["+x", "+z", "-z"]},
+        {"id": "low_center_block", "x0": 70, "x1": 165, "z0": 172, "z1": 240, "floors": 5, "color": "#e3c9a0", "faces": ["-z", "+z", "-x", "+x"]},
+        {"id": "low_e_block", "x0": 175, "x1": 205, "z0": 195, "z1": 240, "floors": 4, "color": "#cfa07a", "faces": ["-x", "+z", "-z"]},
+        # Block between Vila and Sol (north of Carrer de la Virtut and south of it)
+        {"id": "vila_sol_n", "x0": 95, "x1": 135, "z0": 240, "z1": 265, "floors": 4, "color": "#dcba92", "faces": ["+z", "-x", "+x"]},
+        {"id": "vila_sol_s", "x0": 95, "x1": 135, "z0": 275, "z1": 295, "floors": 3, "color": "#d4ad86", "faces": ["-z", "+z", "-x", "+x"]},
+    ]
+
+    # Perimeter barriers around the diorama edges
+    barriers = [
+        {"id": "edge_south", "kind": "perimeter", "points": [[15, 321.5], [225, 321.5]], "height": 1.0},
+        {"id": "edge_west", "kind": "perimeter", "points": [[15, 295], [15, 321.5]], "height": 1.0},
+        {"id": "edge_east", "kind": "perimeter", "points": [[225, 295], [225, 321.5]], "height": 1.0},
+    ]
+
+    props = []
+    props.extend(plaza_furniture("vila", 65, 272, 48, 42))
+    props.extend(plaza_furniture("sol", 165, 267, 48, 42))
+    props.extend(plaza_furniture("diamant", 177, 167, 44, 42))
+    props.extend(plaza_furniture("virreina", 120, 67, 48, 42))
+    props.extend(plaza_furniture("rev", 62, 167, 44, 42))
+    # Signature landmarks (grey box): Vila clock tower kiosk, Revolucio kiosk, Sol terrace tables
+    props.append({"id": "vila_clock_kiosk", "kind": "kiosk", "x": 65, "z": 266, "y": Y})
+    props.append({"id": "rev_kiosk", "kind": "kiosk", "x": 58, "z": 162, "y": Y})
+    for idx, tx in enumerate([178, 182, 186], start=1):
+        props.append({"id": f"sol_table_{idx}", "kind": "cafe_table", "x": tx, "z": 268, "y": Y})
+    # Bollards lining the south promenade kerb along Travessera de Gracia
+    for i, bx in enumerate(range(30, 215, 12), start=1):
+        props.append({"id": f"front_bollard_{i}", "kind": "bollard", "x": bx, "z": 309.5, "y": Y})
+
+    # Full five-plaza loop route (clear of every prop!)
+    # Vila -> Virtut -> Sol -> Asturies -> Diamant -> Terol/Torrijos -> Virreina -> L'Or -> Revolucio -> Verdi -> Vila
+    loop_pts = [
+        (55, 282, "Placa de la Vila (Cafe del Rellotge)"),
+        (88, 270, "Placa de la Vila east"),
+        (142, 270, "Placa del Sol (Bar La Terrasseta)"),
+        (170, 255, "Placa del Sol north"),
+        (170, 167, "Placa del Diamant (Vermuteria El Diamantet)"),
+        (144, 167, "Carrer de Torrijos south"),
+        (144, 78, "Placa de la Virreina east"),
+        (120, 78, "Placa de la Virreina (Gelateria Virreina)"),
+        (94, 78, "Carrer de l'Or north"),
+        (94, 167, "Placa de la Revolucio east"),
+        (65, 167, "Placa de la Revolucio (Llibreria Revolucio)"),
+        (65, 252, "Carrer de Verdi south"),
+        (55, 282, "Back at Placa de la Vila"),
+    ]
+    anchors = [
+        {"id": "spawn_dog", "kind": "spawn", "label": "Dog start (Vila)", "x": 52, "z": 284, "y": Y},
+        {"id": "spawn_human", "kind": "spawn", "label": "Human start (Vila)", "x": 55, "z": 282, "y": Y},
+    ]
+    for i, (rx, rz, label) in enumerate(loop_pts):
+        anchors.append({"id": f"route_{i}", "kind": "poi", "label": label, "x": rx, "z": rz, "y": Y})
+
+    # Pigeon flock spots (clear of solids and off the human's route)
+    flock_spots = [
+        ("flock_vila", "Pigeons in Placa de la Vila", 50, 260),
+        ("flock_sol", "Pigeons in Placa del Sol", 152, 255),
+        ("flock_diamant", "Pigeons in Placa del Diamant", 185, 155),
+        ("flock_virreina", "Pigeons in Placa de la Virreina", 108, 56),
+        ("flock_rev", "Pigeons in Placa de la Revolucio", 48, 178),
+    ]
+    for fid, label, fx, fz in flock_spots:
+        anchors.append({"id": fid, "kind": "flock", "label": label, "x": fx, "z": fz, "y": Y})
+
+    # Named plaza POI anchors for missions and drives
+    pois = [
+        ("plaza_vila", "Placa de la Vila de Gracia", 65, 278),
+        ("plaza_sol", "Placa del Sol", 165, 274),
+        ("plaza_diamant", "Placa del Diamant", 177, 174),
+        ("plaza_virreina", "Placa de la Virreina", 120, 74),
+        ("plaza_revolucio", "Placa de la Revolucio", 62, 174),
+    ]
+    for pid, label, px, pz in pois:
+        anchors.append({"id": pid, "kind": "poi", "label": label, "x": px, "z": pz, "y": Y})
+
+    return {
+        "manifest": {
+            "version": 2,
+            "units": "meters",
+            "worldBounds": {"x0": 0, "x1": 240, "z0": 0, "z1": 330},
+            "seaLevel": -2,
+            "groundY": 0,
+            "tracks": [],
+            "districtRefs": [],
+        },
+        "districts": [
+            {
+                "id": "gracia_loop",
+                "label": "Vila de Gracia (five-plaza loop)",
+                "bounds": {"x0": 0, "x1": 240, "z0": 0, "z1": 330},
+                "surfaces": surfaces,
+                "roads": roads,
+                "parcels": parcels,
+                "barriers": barriers,
+                "crossings": [],
+                "props": props,
+                "anchors": anchors,
+            }
+        ],
+    }
+
+
+def main() -> None:
+    OUT.write_text(json.dumps(build(), indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {OUT}")
+
+
+if __name__ == "__main__":
+    main()

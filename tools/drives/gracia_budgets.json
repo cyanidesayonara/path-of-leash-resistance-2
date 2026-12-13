@@ -1,0 +1,25 @@
+{
+  "notes": "Gracia barri budgets (backlog 30): fixed camera spots in all five plazas plus overview, measured on both high (RTX 3500 Ada) and low (integrated Intel UHD at 800p, 30 fps) targets.",
+  "layout": "res://data/layouts/gracia_loop.json",
+  "steps": [
+    {"do": "camera", "at": [65, 1.5, 272], "offset": [0, 8, 18]},
+    {"do": "shot", "name": "01_vila", "note": "Placa de la Vila budget spot"},
+    {"do": "budget", "name": "vila", "frames": 90},
+    {"do": "camera", "at": [165, 1.5, 267], "offset": [0, 8, 18]},
+    {"do": "shot", "name": "02_sol", "note": "Placa del Sol budget spot"},
+    {"do": "budget", "name": "sol", "frames": 90},
+    {"do": "camera", "at": [177, 1.5, 167], "offset": [0, 8, 18]},
+    {"do": "shot", "name": "03_diamant", "note": "Placa del Diamant budget spot"},
+    {"do": "budget", "name": "diamant", "frames": 90},
+    {"do": "camera", "at": [120, 1.5, 67], "offset": [0, 8, 18]},
+    {"do": "shot", "name": "04_virreina", "note": "Placa de la Virreina budget spot"},
+    {"do": "budget", "name": "virreina", "frames": 90},
+    {"do": "camera", "at": [62, 1.5, 167], "offset": [0, 8, 18]},
+    {"do": "shot", "name": "05_revolucio", "note": "Placa de la Revolucio budget spot"},
+    {"do": "budget", "name": "revolucio", "frames": 90},
+    {"do": "overview", "on": true},
+    {"do": "shot", "name": "06_overview", "note": "Zoomed-out overview budget spot"},
+    {"do": "budget", "name": "overview", "frames": 90},
+    {"do": "quit"}
+  ]
+}

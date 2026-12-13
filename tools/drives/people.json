@@ -1,0 +1,15 @@
+{
+  "notes": "People (backlog 28, docs/specs/people.md): twenty walkers (pedestrians and two dog walkers with real leashes) crossing Placa del Sol, plus a budget sample.",
+  "layout": "res://data/layouts/placa_del_sol.json",
+  "steps": [
+    {"do": "teleport", "player": 0, "at": [26, 0.15, 22], "human": [24, 0.15, 22], "human_stop": true},
+    {"do": "camera", "at": [28, 1.0, 22], "offset": [0, 9.0, 15.0]},
+    {"do": "hold", "move": [0, 0], "ticks": 120},
+    {"do": "shot", "name": "01_plaza_crowd", "note": "twenty walkers crossing Placa del Sol including two dog walkers"},
+    {"do": "state", "name": "crowd"},
+    {"do": "hold", "move": [1, -0.3], "ticks": 180},
+    {"do": "shot", "name": "02_crossing_walkers", "note": "player pair weaving through pedestrians and NPC dog walker"},
+    {"do": "budget", "name": "twenty_walkers", "frames": 120},
+    {"do": "quit"}
+  ]
+}

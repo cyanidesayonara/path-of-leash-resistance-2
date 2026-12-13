@@ -1,0 +1,1 @@
+- Gràcia barri budgets (backlog 30): added `BoxOccluder3D` occluders to building blocks and distance visibility ranges by prop size in `GreyboxBuilder`, plus the five-plaza `gracia_budgets` drive measured on both high and low (integrated GPU at 800p) targets.

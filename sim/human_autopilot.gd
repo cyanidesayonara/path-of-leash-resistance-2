@@ -36,7 +36,7 @@ const BUMP_COOLDOWN := 2.5  # s
 const STUMBLE_TIME := 0.8  # s, PoLR 1 STUMBLE
 const STUMBLE_DAMP := 4.5  # 1/s
 const FALL_TIME := 2.0  # s, PoLR 1 FALLEN
-const HARD_FALL_SPEED := 3.0  # m/s impact into a solid
+const HARD_FALL_SPEED := 1.2  # m/s solid impact (PR 44 playtest: reachable from plaza poles)
 const FALLEN_MASS_MULT := 2.0  # PoLR 1 port-audit.md: HUMAN_MASS x2 fallen
 
 var state: State = State.WALK

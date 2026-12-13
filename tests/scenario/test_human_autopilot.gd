@@ -94,3 +94,23 @@ func test_soft_fling_in_open_space_does_not_break_phone() -> void:
 	check_eq(w.autopilots[0].falls, 0, "open-space fling does not fall")
 	check(not w.autopilots[0].phone_broken, "phone stays whole")
 	check_eq(w.mission.state, MissionSim.State.PLAYING, "mission still playing")
+
+
+## Missing check from PR 44 playtest (item 4): flinging from a plaza pole
+## across a realistic ~1.5 m gap into a solid (tree/wall/bench) still carries
+## enough speed to trigger FALLEN and break the phone.
+func test_whirl_fling_from_plaza_edge_pole_into_wall_breaks_phone() -> void:
+	var w := _mission_world()
+	# Just south of north_w wall (z = 8.0) at a realistic fling distance (~1.5 m).
+	var launch := Vector3(14.0, 0.15, 9.8)
+	_place(w, launch + Vector3(0.0, 0.0, 2.2), launch)
+	w.whirls[0].state = WhirlSim.State.FLUNG
+	w.whirls[0].fling_vel = Vector3(0.0, 0.0, -6.5)
+	w.whirls[0].timer = 0.0
+	for _t in roundi(0.8 * SimClock.HZ):
+		w.step([InputFrame.make(Vector2.ZERO)])
+		if w.autopilots[0].falls > 0:
+			break
+	check_eq(w.autopilots[0].falls, 1, "fling across 1.5 m into wall triggers fall")
+	check(w.autopilots[0].phone_broken, "phone breaks on plaza-distance wall hit")
+	check_eq(w.mission.state, MissionSim.State.FAILED, "mission fails on hard fall")
