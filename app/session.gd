@@ -124,6 +124,10 @@ func _ready() -> void:
 		recording.layout_id = layout_id
 		recording.mission_id = mission_path
 		recording.game_version = str(ProjectSettings.get_setting("application/config/version"))
+	if world.business != null:
+		var prompt := BusinessPrompt.new()
+		add_child(prompt)
+		prompt.bind(world, _business_keys())
 	if mission != null:
 		world.start_mission(mission)
 		hud = MissionHud.new()
@@ -315,6 +319,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			look.handle_key(k.keycode)
 
 
+## Each dog's business keys as this keyboard labels them, for the prompt.
+func _business_keys() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var players := world.dogs.size()
+	for p in players:
+		var keys: Dictionary[int, String] = {}
+		for act: String in InputSetup.BUSINESS:
+			keys[DogBusiness.ACTS[act]] = InputSetup.key_label(p, players, act)
+		out.append(keys)
+	return out
+
+
 ## R restarts a mission played live: never a drive or a replay.
 func _can_restart() -> bool:
 	return world != null and world.mission != null and driver == null and playback == null
@@ -339,6 +355,9 @@ func _read_devices() -> Array[InputFrame]:
 			bits |= InputFrame.Act.SPRINT
 		if Input.is_action_pressed(InputSetup.action_name(p, "plant")):
 			bits |= InputFrame.Act.PLANT
+		for act: String in InputSetup.BUSINESS:
+			if Input.is_action_pressed(InputSetup.action_name(p, act)):
+				bits |= InputSetup.BUSINESS[act]
 		out.append(InputFrame.make(move, bits))
 	return out
 

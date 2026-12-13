@@ -16,6 +16,7 @@ How a playable area is described. Code: `sim/layout/`, `world/`. Data:
 | `camera_fade` | true / false | dithered out instead of moving the camera |
 | `radius`, `height`, `size` | meters | prop defaults (pole, bar, box) |
 | `thickness` | meters | wall thickness for barrier kinds |
+| `business` | list of `sniff`, `mark`, `dig` | what a dog can do at one (docs/specs/dog-business.md) |
 
 `ground`, `road`, `sidewalk` and `building` must exist. A collider is built
 exactly when `body` is not `walk_through` (ground always has one), and the

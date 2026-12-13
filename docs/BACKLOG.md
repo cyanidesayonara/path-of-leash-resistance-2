@@ -393,9 +393,13 @@ agent cannot finish alone.
     restarts at once). A text HUD, `--mission=`, replays that carry the
     mission (format 2), and the plaza's test lap played to three stars
     (`tests/scenario/test_mission_plaza.gd`, drive `mission`).
-25. **Dog business.** Sniff, mark and dig on their own buttons, with an
-    on-screen prompt where one fits (decision 19), as goal types for 24.
-    Keyboard keys chosen so the feel card stays keyboard-playable.
+25. **Dog business.** Done (docs/specs/dog-business.md): sniff, mark
+    and dig held on E, Q and F (player 2 at a shared keyboard . , /; pads
+    X, Y, B), at the spots the registry gives each kind, with PoLR 1's
+    times, a bladder for marks, a yank to interrupt, a prompt at the
+    bottom and a pose on the capsule dog; `sniff`, `mark` and `dig` goals
+    for missions (`tests/scenario/test_dog_business.gd`, drive
+    `business`).
 26. **The human, telegraphed.** PoLR 1's autopilot events, each
     telegraphed 0.8 s ahead (a stop to text, a turn, a selfie, walking
     into a lamppost unless steered; IDEAS.md), and the phone that breaks

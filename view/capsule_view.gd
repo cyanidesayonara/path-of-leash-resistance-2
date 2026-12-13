@@ -17,6 +17,11 @@ const PHONE_COLOR := Color("#e8eef2")
 const DOG_RADIUS := 0.22
 const DOG_LENGTH := 0.75
 const DOG_PLANT_DROP := 0.07  # m, crouch when planted
+## Dog business poses (docs/specs/dog-business.md, item 6): the nose dips to
+## sniff and dig, the body tips to one side to mark.
+const NOSE_DIP := 0.3  # rad
+const DIG_DIP := 0.45  # rad
+const MARK_TIP := 0.35  # rad
 const HUMAN_RADIUS := 0.28
 
 var _world: SimWorld
@@ -56,6 +61,8 @@ func draw(alpha: float) -> void:
 		if d.planted:
 			pos.y -= DOG_PLANT_DROP
 		_place(_dogs[k], pos, _prev_facing[i].slerp(d.facing, alpha))
+		if _world.business != null:
+			_pose(_dogs[k], _world.business.act[k])
 		i += 1
 	for k in _world.humans.size():
 		var h := _world.humans[k]
@@ -81,6 +88,16 @@ func draw(alpha: float) -> void:
 				col = WARN_COLOR
 		_human_mats[k].albedo_color = col
 		i += 1
+
+
+static func _pose(n: Node3D, act: int) -> void:
+	match act:
+		DogBusiness.Act.SNIFF:
+			n.basis = n.basis * Basis(Vector3.RIGHT, -NOSE_DIP)
+		DogBusiness.Act.DIG:
+			n.basis = n.basis * Basis(Vector3.RIGHT, -DIG_DIP)
+		DogBusiness.Act.MARK:
+			n.basis = n.basis * Basis(Vector3.FORWARD, MARK_TIP)
 
 
 ## Interpolated position of a dog, for the camera.

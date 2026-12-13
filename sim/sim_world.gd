@@ -30,6 +30,8 @@ var whirls: Array[WhirlSim] = []
 var cross: RopeCross
 ## The mission being played (start_mission); null in a free walk.
 var mission: MissionSim
+## Sniff, mark and dig (docs/specs/dog-business.md); null without a layout.
+var business: DogBusiness
 var rng_crowd: SimRng
 ## The layout's pigeons (docs/specs/pigeons.md); null when it has no flock spots.
 var flock: PigeonSim
@@ -39,6 +41,9 @@ var rope_obstacles := RopeObstacles.new()
 ## The solids by where they stand, for bodies' collisions (Collide).
 var solid_grid := SolidGrid.new()
 var _bodies: Array[Vector4] = []
+## Where each dog stood at the start of this step, for her speed over it
+## (DogBusiness); scratch, rewritten every step.
+var _was := PackedVector3Array()
 
 
 ## Without a layout the dogs stand at the origin on an empty plane and there
@@ -54,6 +59,7 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	solids = layout.solids
 	rope_obstacles = RopeObstacles.from_solids(solids)
 	solid_grid = SolidGrid.new(solids)
+	business = DogBusiness.new(solids, players)
 	var spots := PigeonSim.spots_of(layout)
 	if not spots.is_empty():
 		flock = PigeonSim.new(spots, SimRng.for_system(seed_value, "pigeons"))
@@ -78,6 +84,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 
 ## One fixed step. `inputs[i]` is player i's intent for this tick.
 func step(inputs: Array[InputFrame]) -> void:
+	_was.resize(dogs.size())
+	for i in dogs.size():
+		_was[i] = dogs[i].position
 	for i in dogs.size():
 		dogs[i].step(inputs[i], SimClock.DT)
 		dogs[i].collide(solid_grid)
@@ -90,6 +99,11 @@ func step(inputs: Array[InputFrame]) -> void:
 		_step_rope(i, inputs[i])
 	if cross != null:
 		cross.step(ropes)
+	if business != null:
+		for i in dogs.size():
+			var moved := dogs[i].position - _was[i]
+			var speed := Vector2(moved.x, moved.z).length() / SimClock.DT
+			business.step(i, dogs[i].position, speed, inputs[i], SimClock.DT)
 	tick += 1
 	if mission != null:
 		mission.step(self)
@@ -249,6 +263,8 @@ func state_hash() -> String:
 		flock.write_state(buf)
 	if cross != null:
 		cross.write_state(buf)
+	if business != null:
+		business.write_state(buf)
 	if mission != null:
 		mission.write_state(buf)
 	var ctx := HashingContext.new()

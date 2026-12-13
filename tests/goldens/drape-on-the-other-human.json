@@ -25,13 +25,13 @@
   "pin": {
     "platform": "Windows",
     "hashes": {
-      "600": "7a4391599c974bd7c7ad97fa905ad5f3a253cdc8a46c066cfb05abe5a57581d9",
-      "1200": "48cdf8fef5515bc24a8db9ff29de05528fd75f169f205cee93287d4fe01288ac",
-      "1800": "baa44d15fb21b1f48f156e0bc671394d99361c81acb2ca1eb298210c33c1cae0",
-      "2400": "30228e6accb2c206b718f5d634b53127a9079eff07506fff7aa9098d75a73e46",
-      "3000": "e97e7e7f5abe7cd5ece6e586bad8240db0cfe81944a5364879905aecebe2662f",
-      "3600": "87a6ea83abae7cadc29cefa63f8200db8110603866476da38a5513808125f0a8",
-      "3743": "dab4fc1edd36b956c3bb6b0ea1c5c2eafd46b6910ace6027ae553958eb154073"
+      "600": "bc0e49687ce9a9bed18db4e568d25bf4e17f62ae8ff8bb54ca66894f42619a3e",
+      "1200": "d603a299c1d7b3118fc7e53144ab48a3c9b8faa856b4763acdc3430228ab57cd",
+      "1800": "73b9f4b99516a7b28845f0758d03c494556c6924023e012a0635dbaef33e80b7",
+      "2400": "474454f476a71054509930a522d1eb921c8168c8074315bbf6009d6e3d864671",
+      "3000": "df7d461ef51f0d07d3adbefcb6cad15310bb4b1f59e0b8b95d264350410a14c3",
+      "3600": "931f2114e6ad7e4100935c7961f4a7e01e8e122f8fa1c2b68c662d6a3f82ba56",
+      "3743": "2db70b8c0cbbe49ac00bd5b49728c17e46173c0fb759dd2e04977761ed568f82"
     },
     "numbers": [
       {
@@ -121,6 +121,13 @@
       "platform": "Windows",
       "reason": "Leashes that wind (backlog 23b): the running dog's leash now grips the other human's leash near the hand where they cross, which holds it off the human's body, so it lies wrapped round the human 1.9 s instead of 3 s. The drape and the slide off are still there; other_wrap_time held at 1.5 s instead of 2.",
       "final": "dab4fc1edd36b956c3bb6b0ea1c5c2eafd46b6910ace6027ae553958eb154073"
+    },
+    {
+      "date": "2026-12-12",
+      "commit": "0dde58e+",
+      "platform": "Windows",
+      "reason": "The state hash now carries dog business (backlog 25): the bladder, each act and the spots done. No input holds a business button, so the play is unchanged.",
+      "final": "2db70b8c0cbbe49ac00bd5b49728c17e46173c0fb759dd2e04977761ed568f82"
     }
   ]
 }

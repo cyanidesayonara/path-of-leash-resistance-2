@@ -27,10 +27,10 @@
   "pin": {
     "platform": "Windows",
     "hashes": {
-      "600": "47eafe81bab68e75712addef9988de4e2bd4484716b4028a6658609b7b5558d7",
-      "1200": "d07e71f5554548faaf001713efae0bc1fce80d4c9610bf80e8925db2e9e04569",
-      "1800": "94276f098466272a78427d0f736cfe525e10f971460d6bf554ae41f01e10bd06",
-      "2135": "5b7a0f766bd904d170a9f760943c678e8367f770c13d8d59dc3da554d489601b"
+      "600": "3e01dd8b63c6de0f8e7aa85f2a9baed0afdfb7f72a86c939157e0d34153be01b",
+      "1200": "573f6ec3692651d4d84555bc6cb56e66b4ff1a1ece6415fbc568f6d51ad2e558",
+      "1800": "a6f0385ea61e4742d5ae9581500b49909620b4776d34534ec3c9f17138870409",
+      "2135": "f3ccec2d09e5a4cb56e805aa42b7dafe10fb155f7fd41ee813949ac394ae8fdb"
     },
     "numbers": [
       {
@@ -88,6 +88,13 @@
       "platform": "Windows",
       "reason": "RopeSim's state gains heave and lift (backlog 19b, the leash a chair holds); with them left out every checkpoint matches the old pin, so nothing in the moment moved",
       "final": "5b7a0f766bd904d170a9f760943c678e8367f770c13d8d59dc3da554d489601b"
+    },
+    {
+      "date": "2026-12-12",
+      "commit": "0dde58e+",
+      "platform": "Windows",
+      "reason": "The state hash now carries dog business (backlog 25): the bladder, each act and the spots done. No input holds a business button, so the play is unchanged.",
+      "final": "f3ccec2d09e5a4cb56e805aa42b7dafe10fb155f7fd41ee813949ac394ae8fdb"
     }
   ]
 }

@@ -15,6 +15,8 @@ var position := Vector3.ZERO
 var velocity := Vector3.ZERO
 var facing := Vector3.FORWARD
 var planted := false
+## Held dog business (DogBusiness): she does not walk, but does not brace.
+var busy := false
 
 
 func step(intent: InputFrame, dt: float) -> void:
@@ -22,10 +24,11 @@ func step(intent: InputFrame, dt: float) -> void:
 	if planted:
 		velocity = Vector3.ZERO
 		return
+	busy = intent.buttons & DogBusiness.BUTTONS != 0
 	var sprint := intent.held(InputFrame.Act.SPRINT)
 	var top := SPEED * (TURBO_MULT if sprint else 1.0)
 	var accel := TURBO_ACCEL if sprint else ACCEL
-	var want := Vector3(intent.move.x, 0.0, intent.move.y) * top
+	var want := Vector3.ZERO if busy else Vector3(intent.move.x, 0.0, intent.move.y) * top
 	velocity = velocity.move_toward(want, accel * dt)
 	position += velocity * dt
 	if velocity.length_squared() > 0.01:
@@ -57,3 +60,4 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_double(v.y)
 		out.put_double(v.z)
 	out.put_u8(1 if planted else 0)
+	out.put_u8(1 if busy else 0)

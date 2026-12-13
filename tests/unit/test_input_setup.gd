@@ -70,6 +70,21 @@ func test_two_at_one_keyboard_split_the_keys() -> void:
 	InputSetup.install()
 
 
+func test_dog_business_keys() -> void:
+	InputSetup.install()
+	check(InputMap.event_is_action(_pressed(KEY_E), "p1_sniff"), "E sniffs alone")
+	check(InputMap.event_is_action(_pressed(KEY_Q), "p1_mark"), "Q marks")
+	check(InputMap.event_is_action(_pressed(KEY_F), "p1_dig"), "F digs")
+	InputSetup.install(2)
+	check(InputMap.event_is_action(_pressed(KEY_E), "p1_sniff"), "E stays player 1's")
+	check(not InputMap.event_is_action(_pressed(KEY_E), "p2_sniff"), "not player 2's")
+	check(InputMap.event_is_action(_pressed(KEY_PERIOD), "p2_sniff"), ". sniffs p2")
+	check(InputMap.event_is_action(_pressed(KEY_COMMA), "p2_mark"), ", marks p2")
+	check(InputMap.event_is_action(_pressed(KEY_SLASH), "p2_dig"), "/ digs p2")
+	check(InputSetup.key_label(1, 2, "dig") != "", "a label for the prompt")
+	InputSetup.install()
+
+
 func test_pads_for() -> void:
 	var none: Array[int] = []
 	var one: Array[int] = [3]

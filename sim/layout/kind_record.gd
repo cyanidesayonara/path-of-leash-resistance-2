@@ -39,6 +39,8 @@ var thickness := 0.0
 ## walk-through and leave the rope alone (docs/specs/layout.md, Loose props).
 var loose := false
 var mass := 0.0  # kg, loose kinds only
+## What a dog can do at one: DogBusiness.Act bits (docs/specs/dog-business.md).
+var business := 0
 
 
 ## Blocks bodies, and so has a collider.
@@ -67,10 +69,29 @@ static func from_dict(d: Dictionary, r: DataReader) -> KindRecord:
 		r.fail(ctx, "a pole needs radius and height")
 	if k.shape == Shape.BAR and k.radius <= 0.0:
 		r.fail(ctx, "a bar needs radius")
+	k.business = _business(d, r, ctx)
 	k.loose = r.flag(d, "loose", ctx)
 	if k.loose:
 		_check_loose(k, d, r, ctx)
 	return k
+
+
+static func _business(d: Dictionary, r: DataReader, ctx: String) -> int:
+	var v: Variant = d.get("business")
+	if v == null:
+		return 0
+	if typeof(v) != TYPE_ARRAY:
+		r.fail(ctx, "business must be a list")
+		return 0
+	var items: Array = v
+	var bits := 0
+	for item: Variant in items:
+		var act := str(item) if typeof(item) == TYPE_STRING else ""
+		if not DogBusiness.ACTS.has(act):
+			r.fail(ctx, "business has no act %s" % str(item))
+			continue
+		bits |= DogBusiness.ACTS[act]
+	return bits
 
 
 static func _check_loose(k: KindRecord, d: Dictionary, r: DataReader, ctx: String) -> void:
