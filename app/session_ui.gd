@@ -4,6 +4,32 @@ extends RefCounted
 ## limit. Never runs during --drive, --shot, or --replay.
 
 
+static func handle_overlay_key(sess: Session, code: Key) -> bool:
+	var handled := true
+	if sess.mission_menu != null and sess.mission_menu.handle_key(code):
+		pass
+	elif sess.transit_map != null and (code == KEY_T or sess.transit_map.handle_key(code)):
+		if code == KEY_T:
+			sess.transit_map.toggle()
+	elif code == KEY_P and sess.driver == null and sess.playback == null and sess.camera != null:
+		sess._toggle_photo_mode()
+	elif sess.photo_mode.active and code in [KEY_ESCAPE, KEY_SPACE, KEY_ENTER]:
+		if code == KEY_ESCAPE:
+			sess._toggle_photo_mode()
+		else:
+			PhotoMode.snap_photo(sess.get_viewport())
+	elif sess.flythrough.active and sess.title_screen == null and code in [KEY_ESCAPE, KEY_SPACE]:
+		sess.flythrough.stop()
+	elif (
+		sess.pause_menu != null
+		and sess.pause_menu.handle_key(code, not sess.own_options, sess._can_restart())
+	):
+		pass
+	else:
+		handled = false
+	return handled
+
+
 static func apply_saved_audio_and_camera(sess: Session, opts: Dictionary[String, String]) -> void:
 	if sess.progress == null:
 		return

@@ -53,6 +53,7 @@ var pushers: PropPushers
 var greybox: Node3D
 var camera: FollowCamera
 var photo_mode := PhotoMode.new()
+var flythrough := DioramaFlythrough.new()
 ## The co-op split screen; null with one pair.
 var split: SplitScreen
 var fader: OcclusionFader
@@ -100,13 +101,16 @@ func _ready() -> void:
 			_fail("not a replay: %s" % opts["replay"])
 			return
 	var show_title := TitleScreen.should_show(opts, own_options)
-	if show_title and not opts.has("light"):
+	var fly_arg: String = opts.get("flythrough", "")
+	var want_fly := fly_arg == "1"
+	if (show_title or want_fly) and not opts.has("light"):
 		opts = opts.duplicate()
 		opts["light"] = "golden"
 	mission_path = _mission_path(opts)
 	var r := DataReader.new()
 	var layout_path: String = opts.get(
-		"layout", "res://data/layouts/gracia_loop.json" if show_title else DEFAULT_LAYOUT
+		"layout",
+		"res://data/layouts/gracia_loop.json" if (show_title or want_fly) else DEFAULT_LAYOUT
 	)
 	if mission_path == "free":
 		mission_path = ""
@@ -227,6 +231,9 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	camera.frame_overview(layout.world_bounds, layout.ground_y)
+	flythrough.configure(layout.world_bounds, layout.ground_y)
+	if want_fly or show_title:
+		flythrough.start()
 	camera.set_mounts(SurveillanceRig.spots_of(layout))
 	if opts.get("view", "") == "overview":
 		camera.set_overview(true, true)
@@ -371,7 +378,11 @@ func _process(delta: float) -> void:
 		dog_vfx.update(view_dt)
 		if weather != null and not world.dogs.is_empty():
 			weather.update(world.dogs[0].position, view_dt)
-		if follow_camera:
+		if flythrough.active:
+			var rate := DioramaFlythrough.TITLE_SPEED if title_screen != null else 1.0
+			flythrough.step(view_dt, rate)
+			flythrough.apply(camera)
+		elif follow_camera:
 			camera.follow_world(world, view_dt)
 	if split != null:
 		split.update(world, camera, view_dt, follow_camera)
@@ -416,7 +427,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func handle_unhandled_key(k: InputEventKey) -> bool:
 	if not k.pressed or k.echo:
 		return false
-	if _handle_overlay_key(k.keycode):
+	if SessionUi.handle_overlay_key(self, k.keycode):
 		return true
 	if mission_menu != null and k.keycode == KEY_M:
 		mission_menu.toggle()
@@ -446,27 +457,6 @@ func handle_unhandled_key(k: InputEventKey) -> bool:
 		print("view: %s" % ("overview" if camera.overview.on else "play"))
 	elif look != null:
 		look.handle_key(k.keycode)
-	return false
-
-
-func _handle_overlay_key(code: Key) -> bool:
-	if mission_menu != null and mission_menu.handle_key(code):
-		return true
-	if transit_map != null and (code == KEY_T or transit_map.handle_key(code)):
-		if code == KEY_T:
-			transit_map.toggle()
-		return true
-	if code == KEY_P and driver == null and playback == null and camera != null:
-		_toggle_photo_mode()
-		return true
-	if photo_mode.active and (code == KEY_ESCAPE or code == KEY_SPACE or code == KEY_ENTER):
-		if code == KEY_ESCAPE:
-			_toggle_photo_mode()
-		else:
-			PhotoMode.snap_photo(get_viewport())
-		return true
-	if pause_menu != null and pause_menu.handle_key(code, not own_options, _can_restart()):
-		return true
 	return false
 
 
