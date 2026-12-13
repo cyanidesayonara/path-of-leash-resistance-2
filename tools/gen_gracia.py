@@ -207,6 +207,34 @@ def build() -> dict:
     ]
     for i, (rx, rz, label) in enumerate(festa_pts):
         anchors.append({"id": f"festa_{i}", "kind": "poi", "label": label, "x": rx, "z": rz, "y": Y})
+
+    # Surveillance mounts across all five plazas and connecting streets (backlog 31)
+    cam_mounts = [
+        ("cam_vila_sw", "Camera over Vila south-west", 44, 290, 9.0),
+        ("cam_vila_ne", "Camera over Vila north-east", 86, 254, 9.0),
+        ("cam_virtut_mid", "Camera over Carrer de la Virtut", 115, 270, 9.0),
+        ("cam_sol_sw", "Camera over Sol south-west", 144, 286, 9.0),
+        ("cam_sol_se", "Camera over Sol south-east", 186, 286, 9.0),
+        ("cam_sol_ne", "Camera over Sol north-east", 186, 250, 9.0),
+        ("cam_asturies_s", "Camera over Carrer d'Asturies south", 170, 228, 9.0),
+        ("cam_asturies_n", "Camera over Carrer d'Asturies north", 170, 198, 9.0),
+        ("cam_diamant_sw", "Camera over Diamant south-west", 156, 185, 9.0),
+        ("cam_diamant_ne", "Camera over Diamant north-east", 196, 150, 9.0),
+        ("cam_torrijos_s", "Camera over Carrer de Torrijos south", 144, 150, 9.0),
+        ("cam_torrijos_mid", "Camera over Carrer de Torrijos mid", 144, 122, 9.0),
+        ("cam_torrijos_n", "Camera over Carrer de Torrijos north", 144, 95, 9.0),
+        ("cam_virreina_se", "Camera over Virreina south-east", 141, 86, 9.0),
+        ("cam_virreina_nw", "Camera over Virreina north-west", 99, 50, 9.0),
+        ("cam_lor_n", "Camera over Carrer de l'Or north", 94, 95, 9.0),
+        ("cam_lor_mid", "Camera over Carrer de l'Or mid", 94, 122, 9.0),
+        ("cam_lor_s", "Camera over Carrer de l'Or south", 94, 150, 9.0),
+        ("cam_rev_se", "Camera over Revolucio south-east", 82, 185, 9.0),
+        ("cam_rev_nw", "Camera over Revolucio north-west", 44, 150, 9.0),
+        ("cam_verdi_n", "Camera over Carrer de Verdi north", 65, 198, 9.0),
+        ("cam_verdi_s", "Camera over Carrer de Verdi south", 65, 228, 9.0),
+    ]
+    for cid, label, cx, cz, cy in cam_mounts:
+        anchors.append({"id": cid, "kind": "camera", "label": label, "x": cx, "z": cz, "y": cy})
     return {
         "manifest": {
             "version": 2,
