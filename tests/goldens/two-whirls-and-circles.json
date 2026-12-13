@@ -25,36 +25,36 @@
   "pin": {
     "platform": "Windows",
     "hashes": {
-      "600": "f33b88cc3e34e1ff2c845c2b2bb7ba8e0824377b5dd40f633676d18d065929de",
-      "1200": "89223138d87f2b269493c2ce556a36891f8a6fbc9be962627c421c09c1830fac",
-      "1800": "f247d044c03a3bd74b11b1678d35cdf9611bad6b68341c0de142b11895845a3a",
-      "2400": "2eda0e4a6b1eee5a47bff94b97ac32f7d1efcc25d20af8834c569e868730b2bf",
-      "3000": "ababd51060c1d323e823cbae179fa417dff83aba42490ab9f1d8f2a95b1371d0",
-      "3600": "60b14ccaa4dc8e59f494cf832c8f314b8c2c9a0c5c0b00decf5958d361df478b",
-      "3984": "ba78ea6e20019dd6adb84f53b6b635d96d5d2a279ad8451066cb3c82977c64ae"
+      "600": "645005c85bfd2886680a37da694e6da27d32d815608270035190f1ad34fbc74d",
+      "1200": "1f1a6581298fd98fa48ad74d5ad2dab1e23860eb7dfe31bed12e7912ee61349e",
+      "1800": "968c2b5f41bcff3566743da54da82164d90d05eeedfb35fdb265bbc99f6b5b25",
+      "2400": "a9f840a95df9bce2f57f4bf45cc6ec12643257edc6806d61d045064b9b4e1ecb",
+      "3000": "52d3fb5d4403a93429dfa0ec1b357f96666d5776a8ab7810fd5c8980dd19c75a",
+      "3600": "f787c06bfaaf3e88a0abe5375d1842b3892e3c1ac8147879e1ffb17495c782f9",
+      "3984": "6b693d6b7a1ecc604595e1b532a5d78b895a957f31cb8442dc9a574d46a78554"
     },
     "numbers": [
       {
-        "coil_max": 1.86,
-        "contact_share": 0.34,
-        "dog_dragged": 36.85,
-        "dog_held": 27.71,
-        "dog_pulled_back": 0.03,
-        "dog_yanked": 1.54,
+        "coil_max": 1.85,
+        "contact_share": 0.32,
+        "dog_dragged": 42.41,
+        "dog_held": 30.99,
+        "dog_pulled_back": 0.14,
+        "dog_yanked": 1.61,
         "fling_speed_max": 7.0,
         "flings": 2,
-        "hard_share": 0.29,
-        "human_dragged": 28.69,
+        "hard_share": 0.33,
+        "human_dragged": 30.68,
         "other_wrap_max": 0.0,
         "other_wrap_time": 0.0,
-        "own_wrap_max": 0.26,
-        "own_wrap_time": 0.0,
-        "reach_lost_max": 3.91,
-        "reach_lost_time": 6.81,
+        "own_wrap_max": 0.72,
+        "own_wrap_time": 0.03,
+        "reach_lost_max": 4.16,
+        "reach_lost_time": 6.43,
         "seconds": 33.2,
-        "stretch_max": 1.23,
+        "stretch_max": 1.26,
         "tension_max": 23.5,
-        "tension_mean": 7.75,
+        "tension_mean": 8.35,
         "untangle_worst": 0.03,
         "whirls": 2,
         "yanks": 1
@@ -89,6 +89,13 @@
       "platform": "Windows",
       "reason": "The state hash now carries dog business (backlog 25): the bladder, each act and the spots done. No input holds a business button, so the play is unchanged.",
       "final": "ba78ea6e20019dd6adb84f53b6b635d96d5d2a279ad8451066cb3c82977c64ae"
+    },
+    {
+      "date": "2026-12-13",
+      "commit": "e59843f+",
+      "platform": "Windows",
+      "reason": "HumanAutopilot added (backlog 26, docs/specs/human-autopilot.md) and whirling cap holds sprinting dogs at STRETCH_CAP: two-whirls-and-circles keeps its two whirls, two flings and one yank.",
+      "final": "6b693d6b7a1ecc604595e1b532a5d78b895a957f31cb8442dc9a574d46a78554"
     }
   ]
 }

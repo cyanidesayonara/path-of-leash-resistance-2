@@ -26,6 +26,8 @@ var humans: Array[HumanSim] = []
 var ropes: Array[RopeSim] = []
 var tugs: Array[TugSim] = []
 var whirls: Array[WhirlSim] = []
+## Telegraphed autopilot per human (docs/specs/human-autopilot.md).
+var autopilots: Array[HumanAutopilot] = []
 ## Leash on leash (RopeCross): null with fewer than two ropes.
 var cross: RopeCross
 ## The mission being played (start_mission); null in a free walk.
@@ -35,6 +37,12 @@ var business: DogBusiness
 var rng_crowd: SimRng
 ## The layout's pigeons (docs/specs/pigeons.md); null when it has no flock spots.
 var flock: PigeonSim
+## Moving traffic hazards (docs/specs/hazards.md); null when the layout has none.
+var hazards: HazardSim
+## Pedestrians and other dog walkers (docs/specs/people.md); null when none.
+var crowd: CrowdSim
+## Petanca court (docs/specs/el-barri.md); null when the layout has none.
+var petanca: PetancaSim
 ## El Gegant set piece (docs/specs/festa-de-gracia.md); null when absent.
 var gegant: GegantSim
 ## What bodies collide with; empty without a layout.
@@ -65,6 +73,15 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var spots := PigeonSim.spots_of(layout)
 	if not spots.is_empty():
 		flock = PigeonSim.new(spots, SimRng.for_system(seed_value, "pigeons"))
+	var h_routes := HazardSim.routes_of(layout)
+	if not h_routes.is_empty():
+		hazards = HazardSim.new(h_routes, players)
+	var c_defs := CrowdSim.routes_of(layout)
+	if not c_defs.is_empty():
+		crowd = CrowdSim.new(c_defs)
+	var court := PetancaSim.court_of(layout)
+	if court.size() == 2:
+		petanca = PetancaSim.new(court[0], court[1])
 	var g_route := GegantSim.route_of(layout)
 	if not g_route.is_empty():
 		gegant = GegantSim.new(g_route)
@@ -83,8 +100,10 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 		ropes.append(rope)
 		tugs.append(TugSim.new())
 		whirls.append(WhirlSim.new())
-	if ropes.size() > 1:
-		cross = RopeCross.new(ropes.size())
+		autopilots.append(HumanAutopilot.new(SimRng.for_system(seed_value, "human_%d" % i)))
+	var total_ropes := ropes.size() + (crowd.ropes.size() if crowd != null else 0)
+	if total_ropes > 1:
+		cross = RopeCross.new(total_ropes)
 
 
 ## One fixed step. `inputs[i]` is player i's intent for this tick.
@@ -95,17 +114,40 @@ func step(inputs: Array[InputFrame]) -> void:
 	for i in dogs.size():
 		dogs[i].step(inputs[i], SimClock.DT)
 		dogs[i].collide(solid_grid)
-	for h in humans:
-		h.step(SimClock.DT, solid_grid)
+	for i in humans.size():
+		var tug_busy := (
+			i < tugs.size()
+			and tugs[i].state != TugSim.Conv.CALM
+			and tugs[i].state != TugSim.Conv.GRACE
+		)
+		var busy := (i < whirls.size() and whirls[i].is_active()) or tug_busy
+		var ap := autopilots[i]
+		if ap.step(humans[i], rope_obstacles, solid_grid, busy, SimClock.DT):
+			continue
+		var before := humans[i].position
+		humans[i].step(SimClock.DT, solid_grid)
+		ap.check_bump(humans[i], before, rope_obstacles, SimClock.DT)
 	if flock != null:
 		flock.step(dogs, humans, SimClock.DT)
+	if hazards != null:
+		hazards.step(dogs, humans, SimClock.DT)
+	if crowd != null:
+		crowd.step(SimClock.DT)
+	if petanca != null:
+		petanca.step(dogs, SimClock.DT)
 	if gegant != null:
 		gegant.step(dogs, humans, ropes, SimClock.DT)
 	_fill_bodies()
 	for i in ropes.size():
 		_step_rope(i, inputs[i])
+	if crowd != null:
+		crowd.step_ropes(rope_obstacles, _bodies)
 	if cross != null:
-		cross.step(ropes)
+		var all_ropes: Array[RopeSim] = []
+		all_ropes.append_array(ropes)
+		if crowd != null:
+			all_ropes.append_array(crowd.ropes)
+		cross.step(all_ropes)
 	if business != null:
 		for i in dogs.size():
 			var moved := dogs[i].position - _was[i]
@@ -126,6 +168,7 @@ func start_mission(m: Mission) -> void:
 		humans[i].start(m.start_human + PAIR_OFFSET * i, wanted)
 		dogs[i].position = m.start_dog + PAIR_OFFSET * i
 		dogs[i].velocity = Vector3.ZERO
+		autopilots[i].reset_all()
 		reset_leash(i)
 	mission = MissionSim.new(m, self)
 
@@ -148,6 +191,8 @@ func reset_leash(i: int) -> void:
 	rope.reset(dogs[i].collar(), humans[i].hand())
 	tugs[i].reset(rope.rest)
 	whirls[i].reset()
+	if i < autopilots.size():
+		autopilots[i].reset()
 
 
 ## Upright body cylinders Vector4(x, top_y, z, radius) for rope clearance:
@@ -169,6 +214,8 @@ func _fill_bodies() -> void:
 				RopeSim.HUMAN_BODY_RADIUS
 			)
 		)
+	if crowd != null:
+		crowd.append_bodies(_bodies)
 	if gegant != null:
 		gegant.append_bodies(_bodies)
 
@@ -186,8 +233,11 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 	rope.step(dog.collar(), human.hand(), rope_obstacles, _bodies, i, dogs.size() + i)
 	var strain := WhirlSim.dog_strains(dog, intent, rope)
 	whirl.step(human, rope, tug, strain, rope_obstacles, solid_grid, SimClock.DT)
+	if whirl.hard_hit and i < autopilots.size():
+		autopilots[i].trigger_fall(human)
+	var fallen := i < autopilots.size() and autopilots[i].is_fallen()
 	if not whirl.is_active():
-		tug.step(dog, human, rope, intent, rope_obstacles, solid_grid, SimClock.DT)
+		tug.step(dog, human, rope, intent, rope_obstacles, solid_grid, SimClock.DT, fallen)
 	_hold_cap(dog, human, rope, tug, whirl)
 	var pulling := strain and not whirl.is_active() and tug.tension >= TugSim.PATIENCE_HARD
 	RopeLift.step(rope, rope_obstacles, pulling)
@@ -218,9 +268,11 @@ func _hold_cap(dog: DogSim, human: HumanSim, rope: RopeSim, tug: TugSim, whirl: 
 	var got_d := _cap_body(dog, null, RopeEnds.cap_end(rope, 0, want_d), want_d)
 	var want_h := minf(over - got_d, RopeEnds.reach(rope, 1))
 	var got_h := _cap_body(null, human, RopeEnds.cap_end(rope, 1, want_h), want_h)
-	# An anchor stays put: what the swinging human cannot take, the rope
-	# slides off (let_go), never the dog.
-	var more := 0.0 if first_human else minf(over - got_d - got_h, reach_d - want_d)
+	# An anchor stays put: what a flung human or lifted rope cannot take, the
+	# rope slides off (let_go), never the dog. While whirling, a dog sprinting
+	# away still meets the cap once the orbiting human cannot absorb the stretch.
+	var anchor := whirl.state == WhirlSim.State.FLUNG or rope.lift > 0.0
+	var more := 0.0 if anchor else minf(over - got_d - got_h, reach_d - want_d)
 	if more > 0.0:
 		got_d += _cap_body(dog, null, RopeEnds.cap_end(rope, 0, more), more)
 	# What neither end could take is stretch the grips hold between them: the
@@ -268,8 +320,16 @@ func state_hash() -> String:
 		t.write_state(buf)
 	for w in whirls:
 		w.write_state(buf)
+	for ap in autopilots:
+		ap.write_state(buf)
 	if flock != null:
 		flock.write_state(buf)
+	if hazards != null:
+		hazards.write_state(buf)
+	if crowd != null:
+		crowd.write_state(buf)
+	if petanca != null:
+		petanca.write_state(buf)
 	if gegant != null:
 		gegant.write_state(buf)
 	if cross != null:

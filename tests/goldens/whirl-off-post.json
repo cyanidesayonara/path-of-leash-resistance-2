@@ -25,34 +25,34 @@
   "pin": {
     "platform": "Windows",
     "hashes": {
-      "600": "fb95fe70e55a85a0ba871abe2bbfe225b204ebe6cd1ad9e1f9afd13bbeac15c6",
-      "1200": "bc8a6911ad096987a9a079ece240cf5772b315670edb9e11240253342f9cdf33",
-      "1800": "b48c2378a7e8608232305a6ad2c2a385e92279f24b92bf94980795b47c5b6acc",
-      "2400": "63a76da4aee50a623ae0e569426f36901e060e1a59469257adeafd33e275d907",
-      "2820": "4897aac9e23b0a2170db711613e213737d2c0bcca6814d7982838d4f42acd5d6"
+      "600": "1dba82372a11d5a424f4658dc7fd751d45be201c02b29bf8807dd361f2f5004d",
+      "1200": "e7143b2e534ce6f77821a05e705861e588e40596d8f683591a5391f0a3a68688",
+      "1800": "16cc068afffa4e684c4c1884e5525f118f164a5e2c298df951075019ebe0bef2",
+      "2400": "4c0d1b6c7debbdf50dd32673dc0d9ae08c387c1d2c6ccc03184171686cc358f4",
+      "2820": "bcd74d47f2a60db78e5e8f9a1a5355bc7508f2351285accc0426e103a968e534"
     },
     "numbers": [
       {
         "coil_max": 1.68,
         "contact_share": 0.41,
-        "dog_dragged": 13.59,
-        "dog_held": 9.03,
-        "dog_pulled_back": 0.05,
+        "dog_dragged": 14.59,
+        "dog_held": 9.37,
+        "dog_pulled_back": 0.15,
         "dog_yanked": 0.0,
         "fling_speed_max": 7.0,
         "flings": 3,
-        "hard_share": 0.19,
-        "human_dragged": 31.86,
+        "hard_share": 0.22,
+        "human_dragged": 30.85,
         "other_wrap_max": 0.0,
         "other_wrap_time": 0.0,
-        "own_wrap_max": 0.18,
+        "own_wrap_max": 0.16,
         "own_wrap_time": 0.0,
         "reach_lost_max": 3.49,
-        "reach_lost_time": 4.59,
+        "reach_lost_time": 5.02,
         "seconds": 23.5,
-        "stretch_max": 1.22,
+        "stretch_max": 1.21,
         "tension_max": 23.5,
-        "tension_mean": 5.09,
+        "tension_mean": 5.36,
         "untangle_worst": 0.0,
         "whirls": 3,
         "yanks": 0
@@ -94,6 +94,13 @@
       "platform": "Windows",
       "reason": "The state hash now carries dog business (backlog 25): the bladder, each act and the spots done. No input holds a business button, so the play is unchanged.",
       "final": "4897aac9e23b0a2170db711613e213737d2c0bcca6814d7982838d4f42acd5d6"
+    },
+    {
+      "date": "2026-12-13",
+      "commit": "e59843f+",
+      "platform": "Windows",
+      "reason": "HumanAutopilot added (backlog 26, docs/specs/human-autopilot.md) and whirling cap holds sprinting dogs at STRETCH_CAP: whirl-off-post still whirls and flings three times with zero yanks.",
+      "final": "bcd74d47f2a60db78e5e8f9a1a5355bc7508f2351285accc0426e103a968e534"
     }
   ]
 }

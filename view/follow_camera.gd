@@ -61,7 +61,10 @@ func snap_world(world: SimWorld) -> void:
 
 
 func follow_world(world: SimWorld, dt: float) -> void:
-	rig.step_world(world, dt)
+	var hz: Array[Vector4] = []
+	if world.hazards != null:
+		hz = world.hazards.for_camera(world.dogs, world.humans)
+	rig.step_world(world, dt, hz)
 	if _surveilling():
 		surveillance.step(world, dt)
 	overview.step(dt)

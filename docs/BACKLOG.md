@@ -400,18 +400,26 @@ agent cannot finish alone.
     bottom and a pose on the capsule dog; `sniff`, `mark` and `dig` goals
     for missions (`tests/scenario/test_dog_business.gd`, drive
     `business`).
-26. **The human, telegraphed.** PoLR 1's autopilot events, each
-    telegraphed 0.8 s ahead (a stop to text, a turn, a selfie, walking
-    into a lamppost unless steered; IDEAS.md), and the phone that breaks
-    in a hard fall. Pillar 3: dumb, heavy, predictable, never unfair.
-27. **Hazards.** Scooters, bikes and a delivery van on Carrer de Maspons
-    and the street mouths, as sim bodies on routes, fed to the camera's
-    hazard pull (`camera.md`, a scooter from behind on screen 1.5 s
-    before contact). A near miss is a goal type; a hit is a soft failure.
-28. **People.** Pedestrians and other dog walkers crossing the plaza on
-    routes, as bodies the leash catches and slides round; their leashes
-    tangle with yours once 23 is in. Budget: twenty walkers on the
-    integrated GPU.
+26. **The human, telegraphed.** Done (docs/specs/human-autopilot.md): PoLR 1's
+    autopilot events (`HumanAutopilot`: stop, turn, selfie, dash, signal,
+    once-per-walk call), each telegraphed 0.8 s ahead with a 3D callout and
+    body/phone poses in `CapsuleView`; walking into a lamppost unless steered
+    warns ahead then stumbles and cracks the phone; a hard fling impact falls
+    and breaks the phone (`tests/unit/test_human_autopilot.gd`,
+    `tests/scenario/test_human_autopilot.gd`, drive `human_autopilot`).
+27. **Hazards.** Done (docs/specs/hazards.md): scooters, bikes and a delivery
+    van on Carrer de Maspons and the street mouths (`HazardSim`, `HazardView`),
+    fed to `CameraRig`'s hazard pull (scooter from behind on screen >= 1.5 s
+    before contact); `near_miss` mission goal kind and hit soft failure
+    (`tests/unit/test_hazards.gd`, `tests/scenario/test_hazards.gd`, drive
+    `hazards`).
+28. **People.** Done (docs/specs/people.md): twenty walkers (pedestrians and
+    two dog walkers with real `RopeSim` leashes) crossing Plaça del Sol on
+    routes (`CrowdSim`, `CrowdView` in two MultiMeshes); every body catches
+    and slides the leash, and NPC walker leashes tangle with yours through
+    `RopeCross` (`tests/unit/test_people.gd`, `tests/scenario/test_people.gd`,
+    drive `people`).
+>>>>>>> main
 
 ### The barri
 
@@ -421,19 +429,26 @@ agent cannot finish alone.
     240 x 330 m, open south diorama front, parody businesses); passes audit,
     pigeon layout check, full loop walk and soak (`tests/unit/test_gracia.gd`,
     `tests/scenario/test_gracia_soak.gd`, drive `gracia_loop`).
-30. **The barri's budgets.** Occlusion, visibility ranges and LODs so the
-    whole loop holds 30 fps on the integrated GPU at 800p, measured by a
-    drive at fixed spots in each plaza on both GPUs.
+30. **The barri's budgets.** Done: `GreyboxBuilder` adds `BoxOccluder3D`
+    occluders on building blocks and distance visibility ranges by prop size
+    (140 m large, 75 m small, 45 m loose; buildings and ground unlimited for
+    overview); `tools/drives/gracia_budgets.json` measures all five plazas
+    and the overview on both high and low (integrated GPU at 800p) targets
+    (`tests/unit/test_gracia_budgets.gd`).
 31. **Surveillance mounts for the barri,** only if Santtu's comparison
     (22c) keeps the mode: mounts in each plaza and street, and a
     coverage check that some mount sees every walkable point.
 
 ### Content
 
-32. **The first walk.** PoLR 1's tutorial reworked to 6-8 lessons taught
-    by doing (decision 19), through two plazas of the loop.
-33. **El Barri.** PoLR 1's walk 1 (petanca in a plaza), as a mission
-    built from 24-28.
+32. **The first walk.** Done: `data/missions/first_walk.json`, seven lessons
+    taught by doing (sniff, mark, dig, scatter pigeons, visit Plaça del Sol,
+    wrap and whirl) across two plazas of `gracia_loop.json`
+    (`tests/unit/test_first_walk.gd`, drive `first_walk`).
+33. **El Barri.** Done (docs/specs/el-barri.md): petanca court in Plaça de la
+    Virreina (`PetancaSim`, `PetancaView`), rolling boule you can boop off
+    course, `boop` mission goal kind, and `data/missions/el_barri.json`
+    (`tests/unit/test_petanca.gd`, drive `el_barri`).
 34. **A third mission,** chosen by Santtu from the catalogue's Gràcia
     rows or a new one, and the free walk: the whole loop with no goal.
 35. **The set piece: the Festa de Gràcia.** Done (docs/specs/festa-de-gracia.md):

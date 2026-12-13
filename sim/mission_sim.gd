@@ -17,6 +17,9 @@ var ended := -1
 ## Whirls begun since the start, over every pair.
 var whirls := 0
 var _bursts_at_start := 0
+var _near_misses_at_start := 0
+var _hits_at_start := 0
+var _boops_at_start := 0
 var _rosettes_at_start := 0
 var _gegant_wraps_at_start := 0
 var _gegant_bumps_was := 0
@@ -26,6 +29,8 @@ var _acts_at_start := PackedInt32Array([0, 0, 0])
 ## when it begins.
 var _tug_was := PackedByteArray()
 var _whirl_was := PackedByteArray()
+var _bumps_was := PackedInt32Array()
+var _falls_was := PackedInt32Array()
 
 
 func _init(m: Mission, world: SimWorld) -> void:
@@ -34,10 +39,19 @@ func _init(m: Mission, world: SimWorld) -> void:
 	cracks.resize(world.humans.size())
 	_tug_was.resize(world.tugs.size())
 	_whirl_was.resize(world.whirls.size())
+	_bumps_was.resize(world.autopilots.size())
+	_falls_was.resize(world.autopilots.size())
 	for i in world.tugs.size():
 		_tug_was[i] = world.tugs[i].state
 		_whirl_was[i] = world.whirls[i].state
+	for i in world.autopilots.size():
+		_bumps_was[i] = world.autopilots[i].bumps
+		_falls_was[i] = world.autopilots[i].falls
 	_bursts_at_start = world.flock.bursts if world.flock != null else 0
+	if world.hazards != null:
+		_near_misses_at_start = world.hazards.near_misses
+		_hits_at_start = world.hazards.hits
+	_boops_at_start = world.petanca.boops if world.petanca != null else 0
 	if world.gegant != null:
 		_rosettes_at_start = world.gegant.rosettes
 		_gegant_wraps_at_start = world.gegant.wraps
@@ -60,9 +74,21 @@ func step(world: SimWorld) -> void:
 		if whirl == WhirlSim.State.WHIRLING and _whirl_was[i] != WhirlSim.State.WHIRLING:
 			whirls += 1
 		_whirl_was[i] = whirl
+	for i in world.autopilots.size():
+		var ap := world.autopilots[i]
+		if ap.bumps > _bumps_was[i]:
+			cracks[i] += ap.bumps - _bumps_was[i]
+			_bumps_was[i] = ap.bumps
+		if ap.falls > _falls_was[i]:
+			cracks[i] = maxi(cracks[i], mission.cracks)
+			_falls_was[i] = ap.falls
 	for g in mission.goals.size():
 		if done[g] == 0 and _met(mission.goals[g], world):
 			done[g] = 1
+	if world.hazards != null and world.hazards.hits > _hits_at_start:
+		var hit_p := clampi(world.hazards.last_hit_pair, 0, cracks.size() - 1)
+		cracks[hit_p] = maxi(cracks[hit_p], mission.cracks)
+		_hits_at_start = world.hazards.hits
 	if world.gegant != null and world.gegant.bumps > _gegant_bumps_was:
 		cracks[0] += world.gegant.bumps - _gegant_bumps_was
 		_gegant_bumps_was = world.gegant.bumps
@@ -104,6 +130,9 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_64(ended)
 	out.put_32(whirls)
 	out.put_32(_bursts_at_start)
+	out.put_32(_near_misses_at_start)
+	out.put_32(_hits_at_start)
+	out.put_32(_boops_at_start)
 	out.put_32(_rosettes_at_start)
 	out.put_32(_gegant_wraps_at_start)
 	out.put_32(_gegant_bumps_was)
@@ -111,6 +140,10 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_32(n)
 	out.put_data(_tug_was)
 	out.put_data(_whirl_was)
+	for n in _bumps_was:
+		out.put_32(n)
+	for n in _falls_was:
+		out.put_32(n)
 
 
 func _end(s: State, tick: int) -> void:
@@ -139,6 +172,12 @@ func _met(g: MissionGoal, world: SimWorld) -> bool:
 			ok = whirls >= g.amount
 		MissionGoal.Kind.SNIFF, MissionGoal.Kind.MARK, MissionGoal.Kind.DIG:
 			ok = _business_met(g, world.business)
+		MissionGoal.Kind.NEAR_MISS:
+			var nm := world.hazards.near_misses if world.hazards != null else 0
+			ok = nm - _near_misses_at_start >= g.amount
+		MissionGoal.Kind.BOOP:
+			var bp := world.petanca.boops if world.petanca != null else 0
+			ok = bp - _boops_at_start >= g.amount
 		MissionGoal.Kind.ROSETTE:
 			var r_cnt := world.gegant.rosettes if world.gegant != null else 0
 			ok = r_cnt - _rosettes_at_start >= g.amount

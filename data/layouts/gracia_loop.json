@@ -1150,6 +1150,46 @@
           "y": 0.15
         },
         {
+          "id": "first_walk_0",
+          "kind": "poi",
+          "label": "Start in Placa de la Vila",
+          "x": 55,
+          "z": 282,
+          "y": 0.15
+        },
+        {
+          "id": "first_walk_1",
+          "kind": "poi",
+          "label": "Leave Vila by Carrer de la Virtut",
+          "x": 88,
+          "z": 270,
+          "y": 0.15
+        },
+        {
+          "id": "first_walk_2",
+          "kind": "poi",
+          "label": "Enter Placa del Sol",
+          "x": 142,
+          "z": 270,
+          "y": 0.15
+        },
+        {
+          "id": "first_walk_3",
+          "kind": "poi",
+          "label": "Cross Placa del Sol",
+          "x": 165,
+          "z": 276,
+          "y": 0.15
+        },
+        {
+          "id": "first_walk_4",
+          "kind": "poi",
+          "label": "Finish by Bar La Terrasseta",
+          "x": 184,
+          "z": 276,
+          "y": 0.15
+        },
+        {
           "id": "flock_vila",
           "kind": "flock",
           "label": "Pigeons in Placa de la Vila",
@@ -1227,6 +1267,94 @@
           "label": "Placa de la Revolucio",
           "x": 62,
           "z": 174,
+          "y": 0.15
+        },
+        {
+          "id": "petanca_0",
+          "kind": "petanca",
+          "label": "Petanca throw",
+          "x": 106,
+          "z": 72,
+          "y": 0.15
+        },
+        {
+          "id": "petanca_1",
+          "kind": "petanca",
+          "label": "Petanca jack",
+          "x": 116,
+          "z": 72,
+          "y": 0.15
+        },
+        {
+          "id": "el_barri_0",
+          "kind": "poi",
+          "label": "Start in Placa de la Revolucio",
+          "x": 65,
+          "z": 167,
+          "y": 0.15
+        },
+        {
+          "id": "el_barri_1",
+          "kind": "poi",
+          "label": "Turn north onto Carrer de l'Or",
+          "x": 94,
+          "z": 167,
+          "y": 0.15
+        },
+        {
+          "id": "el_barri_2",
+          "kind": "poi",
+          "label": "Enter Placa de la Virreina",
+          "x": 94,
+          "z": 78,
+          "y": 0.15
+        },
+        {
+          "id": "el_barri_3",
+          "kind": "poi",
+          "label": "Pass the petanca court",
+          "x": 120,
+          "z": 78,
+          "y": 0.15
+        },
+        {
+          "id": "el_barri_4",
+          "kind": "poi",
+          "label": "Leave by Carrer de Torrijos",
+          "x": 144,
+          "z": 78,
+          "y": 0.15
+        },
+        {
+          "id": "el_barri_5",
+          "kind": "poi",
+          "label": "Arrive by Placa del Diamant",
+          "x": 144,
+          "z": 167,
+          "y": 0.15
+        },
+        {
+          "id": "el_barri_6",
+          "kind": "poi",
+          "label": "Finish in Placa del Diamant",
+          "x": 170,
+          "z": 167,
+          "y": 0.15
+        },
+        {
+          "id": "el_barri_start_dog",
+          "kind": "spawn",
+          "label": "El Barri dog start",
+          "x": 62,
+          "z": 169,
+          "y": 0.15
+        },
+        {
+          "id": "el_barri_start_human",
+          "kind": "spawn",
+          "label": "El Barri human start",
+          "x": 65,
+          "z": 167,
           "y": 0.15
         },
         {
