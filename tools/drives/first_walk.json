@@ -1,0 +1,17 @@
+{
+  "notes": "The first walk (backlog 32): seven lessons taught by doing from Placa de la Vila through Carrer de la Virtut to Placa del Sol.",
+  "mission": "res://data/missions/first_walk.json",
+  "steps": [
+    {"do": "hold", "move": [0, 0], "ticks": 30},
+    {"do": "shot", "name": "01_start_vila", "note": "mission HUD with seven lessons in Placa de la Vila"},
+    {"do": "teleport", "player": 0, "at": [65.4, 0.15, 272], "human": [68, 0.15, 272], "human_stop": true},
+    {"do": "hold", "move": [0, 0], "bits": 8, "ticks": 100},
+    {"do": "shot", "name": "02_mark_lesson", "note": "marking Vila's big lamp checks off lesson 2"},
+    {"do": "teleport", "player": 0, "at": [165, 0.15, 274], "human": [162, 0.15, 274], "human_stop": true},
+    {"do": "hold", "move": [0, 0], "ticks": 30},
+    {"do": "shot", "name": "03_arrive_sol", "note": "arriving in Placa del Sol checks off visit_sol"},
+    {"do": "state", "name": "first_walk"},
+    {"do": "budget", "name": "first_walk", "frames": 90},
+    {"do": "quit"}
+  ]
+}

@@ -211,6 +211,7 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_whirl_and_fling.gd`: Whirl and fling in the street (docs/specs/whirl.md): wrapping a lamppost and pulling taut whirls the human around it, flings them off, frees the coil, and replays deterministically.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_dog_business.gd`: Dog business (docs/specs/dog-business.md) on DogBusiness alone: the spots from the registry, each act's time, once per dog per spot, letting go or being dragged, reach, the bladder, holding stops the dog, the hash.
+- `tests/unit/test_first_walk.gd`: The first walk (backlog 32, decision 19): seven lessons taught by doing across Placa de la Vila and Placa del Sol on gracia_loop.json.
 - `tests/unit/test_gracia.gd`: The Gracia five-plaza block-out (backlog 29, docs/specs/gracia.md): loads clean, passes LayoutAudit.audit and LayoutAudit.routes, keeps the open south diorama front, frames in Overview, and the human walks the loop.
 - `tests/unit/test_gracia_budgets.gd`: Gracia barri budgets (backlog 30): visibility ranges by prop size and BoxOccluder3D on buildings, while LayoutAudit still passes.
 - `tests/unit/test_hazards.gd`: HazardSim alone (docs/specs/hazards.md): routes from layout, vehicle speeds and looping, camera TTC entries, hits and cooldowns, near misses, near_miss mission goal, and state hash.

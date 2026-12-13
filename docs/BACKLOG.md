@@ -441,8 +441,10 @@ agent cannot finish alone.
 
 ### Content
 
-32. **The first walk.** PoLR 1's tutorial reworked to 6-8 lessons taught
-    by doing (decision 19), through two plazas of the loop.
+32. **The first walk.** Done: `data/missions/first_walk.json`, seven lessons
+    taught by doing (sniff, mark, dig, scatter pigeons, visit Plaça del Sol,
+    wrap and whirl) across two plazas of `gracia_loop.json`
+    (`tests/unit/test_first_walk.gd`, drive `first_walk`).
 33. **El Barri.** PoLR 1's walk 1 (petanca in a plaza), as a mission
     built from 24-28.
 34. **A third mission,** chosen by Santtu from the catalogue's Gràcia
