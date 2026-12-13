@@ -435,9 +435,10 @@ agent cannot finish alone.
     overview); `tools/drives/gracia_budgets.json` measures all five plazas
     and the overview on both high and low (integrated GPU at 800p) targets
     (`tests/unit/test_gracia_budgets.gd`).
-31. **Surveillance mounts for the barri,** only if Santtu's comparison
-    (22c) keeps the mode: mounts in each plaza and street, and a
-    coverage check that some mount sees every walkable point.
+31. **Surveillance mounts for the barri.** Done: 22 `"camera"` anchors across
+    all five plazas and connecting streets of `gracia_loop.json`, verified by
+    a line-of-sight coverage check along every route
+    (`tests/unit/test_gracia_surveillance.gd`).
 
 ### Content
 
