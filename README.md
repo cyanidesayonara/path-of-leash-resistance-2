@@ -10,6 +10,12 @@ miniature Barcelona -- starting in Vila de Gràcia.
 - **Engine:** Godot 4.7 (Forward+, typed GDScript with warnings as errors)
 - **Status:** M3 vertical slice (Vila de Gràcia) in active playtesting
 
+![Golden hour in Plaça del Sol](site/img/golden-terrace.jpg)
+
+| Plaça de la Vila de Gràcia | Festa de Gràcia on Carrer de la Virtut |
+|---|---|
+| ![Plaça de la Vila de Gràcia](site/img/placa-vila.jpg) | ![Festa de Gràcia garlands](site/img/festa-garlands.jpg) |
+
 ---
 
 ## What It Plays Like
