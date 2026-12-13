@@ -1,0 +1,2 @@
+- Rewrote `world/shaders/panot_paving.gdshader` to match the authentic 5-ring Barcelona Panot de flor (four diagonal petal rings + central ring inside a beveled square tile, removing the diagonal cross and outer circle).
+- Added 3D Catalan plaza and street nameplates (`view/place_labels.gd`) and a top-center current-place plaque HUD (`ui/place_banner.gd`) across all five Gràcia plazas and six connecting streets (including Travessera de Gràcia).
