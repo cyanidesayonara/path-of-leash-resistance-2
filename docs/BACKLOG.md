@@ -419,7 +419,6 @@ agent cannot finish alone.
     and slides the leash, and NPC walker leashes tangle with yours through
     `RopeCross` (`tests/unit/test_people.gd`, `tests/scenario/test_people.gd`,
     drive `people`).
->>>>>>> main
 
 ### The barri
 
@@ -464,17 +463,21 @@ agent cannot finish alone.
 
 ### Art, animation and sound
 
-36. **The characters.** Needs Santtu: the design sheets (3b) and the
-    route to 3D. Then the dog and the human rigged and animated, with
-    physical animation blended over clips for the stagger, the yank and
-    the fling (VISION.md), replacing the capsules.
-37. **The barri dressed.** In-house facades and street furniture from
-    code and Blender scripts to the art direction (ART_DIRECTION.md), the
-    reference board (3a) first. Needs Santtu: the board.
-38. **The golden scene.** One corner finished to ship quality: the
-    lightmap bake (22b, needs Santtu at the editor), ambient life (five
-    things moving in every frame), the light picked for it, post and
-    sound. The bar nothing ships below.
+36. **The characters.** Procedural M3 pass done (PR #57, #62, #67): four-leg
+    dog gait, ear bounce, five Barcelona dog breeds (`B` / `--dog=`), paw
+    dust and sniff/mark/dig/bonk VFX, and human stride with sneakers and
+    arms. Full bespoke rigged 3D characters wait on Santtu's design sheets
+    (3b) and route to 3D.
+37. **The barri dressed.** Procedural M3 pass done (PR #52, #53, #58, #59,
+    #60, #61, #68): authentic 5-ring Panot de flor shader, Catalan facades
+    with *persianes* and warm golden-hour lit windows, Vila de Gràcia clock
+    tower, distant Barcelona skyline landmarks, terrace umbrellas, garland
+    pennants, Castellers human tower, and 3D plaza/street nameplates. Reference
+    board (3a) waits on Santtu for further bespoke art.
+38. **The golden scene.** Ambient life (12 swifts, 48 sunlit pollen motes),
+    animated day-to-golden-hour sun swing (`K`), *El Diluvi* rain shower (`J`),
+    Diorama Photo Mode (`P`), and sound are in. Lightmap bake (22b) still
+    waits on Santtu at the editor.
 39. **Sound.** Done (procedural M3 pass): spatial 3D SFX for bonks, phone
     breaks, telegraphs, dog business, petanca clinks, near-misses and goals,
     plus a looping two-layer adaptive Mediterranean music bed toggled with `N`
@@ -483,7 +486,21 @@ agent cannot finish alone.
 
 ### The slice
 
-40. **Show it to strangers.** A build of the loop with the three missions
-    and the set piece, the golden scene captured as trailer footage, and
-    Santtu's milestone check (PROCESS.md, Milestone checks), outside
-    players a bonus (decision 17). Then M4 decides.
+40. **Show it to strangers.** In progress: live-diorama Title Screen (PR #73),
+    versioned `SaveProgress` star persistence (PR #74), standalone Pause Menu
+    (PR #75), and the M3 milestone check script (`docs/play/m3-slice.md`).
+    Done when Santtu plays the slice end-to-end and fills in `docs/play/m3-slice.md`.
+
+## M4. Decide & Playtest (after M3 milestone check)
+
+41. **M4 decision: Go, rescope, or stop.** Santtu reviews `docs/play/m3-slice.md`
+    and records the M4 call in `docs/DECISIONS.md`.
+42. **Steam page & trailer footage.** Draft copy in `docs/play/steam-draft.md`;
+    capture 30-60 s of golden-hour Gràcia gameplay and Photo Mode clips for the
+    trailer and store capsules.
+43. **Outside playtest.** Share the packaged Windows build of the Gràcia slice
+    with 3-5 outside players (solo and couch co-op), log where they laugh and
+    where they get confused, and turn any bug into a missing check.
+44. **Season 1 barri pick (M5).** Choose the next Barcelona barri from
+    `docs/WORLD_MAP.md` (e.g., Eixample, Gòtic / Born, or Barceloneta) and
+    scope its signature mechanic and set piece.

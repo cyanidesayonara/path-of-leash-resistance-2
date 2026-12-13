@@ -82,6 +82,11 @@ func save_to(path := DEFAULT_PATH) -> Error:
 	return OK
 
 
+func save_breed(breed: String, path := DEFAULT_PATH) -> void:
+	dog_breed = breed
+	save_to(path)
+
+
 func record_walk(mission_path: String, stars: int) -> bool:
 	if mission_path == "":
 		return false

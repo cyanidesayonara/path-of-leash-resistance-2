@@ -71,6 +71,7 @@ var place_banner: PlaceBanner
 var controls_legend: ControlsLegend
 var results_card: ResultsCard
 var transit_map: TransitMap
+var title_screen: TitleScreen
 var progress: SaveProgress
 var mission_path := ""
 var follow_camera := true
@@ -97,9 +98,15 @@ func _ready() -> void:
 			printerr("not a replay: ", opts["replay"])
 			_fail("not a replay: %s" % opts["replay"])
 			return
+	var show_title := TitleScreen.should_show(opts, own_options)
+	if show_title and not opts.has("light"):
+		opts = opts.duplicate()
+		opts["light"] = "golden"
 	mission_path = _mission_path(opts)
 	var r := DataReader.new()
-	var layout_path: String = opts.get("layout", DEFAULT_LAYOUT)
+	var layout_path: String = opts.get(
+		"layout", "res://data/layouts/gracia_loop.json" if show_title else DEFAULT_LAYOUT
+	)
 	if mission_path == "free":
 		mission_path = ""
 		layout_path = "res://data/layouts/gracia_loop.json"
@@ -220,6 +227,13 @@ func _ready() -> void:
 			results_card.replay_requested.connect(restart)
 			results_card.menu_requested.connect(func() -> void: mission_menu.toggle())
 			transit_map.walk_selected.connect(switch_walk)
+			if show_title:
+				title_screen = TitleScreen.new()
+				add_child(title_screen)
+				title_screen.start_walk.connect(switch_walk)
+				title_screen.open_walks.connect(func() -> void: mission_menu.toggle())
+				title_screen.quit_requested.connect(func() -> void: get_tree().quit())
+				title_screen.open()
 	pushers = PropPushers.new()
 	add_child(pushers)
 	pushers.bind(world, layout)
@@ -286,9 +300,12 @@ func restart() -> void:
 
 
 ## Switches live play to another mission (or "" for Free Walk on Gracia).
-func switch_walk(next_mission: String) -> void:
+func switch_walk(next_mission: String, players := 0) -> void:
 	var base := options if own_options else command_line_options()
 	var next_opts: Dictionary[String, String] = base.duplicate()
+	next_opts.erase("title")
+	if players > 0:
+		next_opts["players"] = str(players)
 	if next_mission == "":
 		next_opts.erase("mission")
 		next_opts["layout"] = "res://data/layouts/gracia_loop.json"
@@ -423,8 +440,7 @@ func handle_unhandled_key(k: InputEventKey) -> bool:
 		var breed := view.cycle_breed()
 		print("dog: %s" % breed)
 		if progress != null:
-			progress.dog_breed = breed
-			progress.save_to()
+			progress.save_breed(breed)
 	elif k.keycode == KEY_R and _can_restart():
 		restart()
 	elif k.keycode == KEY_N and barri_audio != null:
@@ -510,23 +526,14 @@ func _draw(alpha: float) -> void:
 	if place_labels != null and camera != null:
 		place_labels.update(camera.overview.share())
 	if results_card != null and not results_card.shown and world.mission != null:
-		if world.mission.state != MissionSim.State.PLAYING:
-			var m := world.mission
-			var c := m.cracks[0] if not m.cracks.is_empty() else 0
-			var won := m.state == MissionSim.State.FINISHED
-			results_card.show_result(
-				won,
-				m.mission.title,
-				m.stars(),
-				m.goals_done(),
-				m.mission.goals.size(),
-				c,
-				m.mission.cracks
-			)
-			if won and progress != null and progress.record_walk(mission_path, m.stars()):
-				progress.save_to()
-				if mission_menu != null:
-					mission_menu.set_progress(progress.walks)
+		var m := world.mission
+		if m.state != MissionSim.State.PLAYING:
+			results_card.show_mission(m)
+			if m.state == MissionSim.State.FINISHED and progress != null:
+				if progress.record_walk(mission_path, m.stars()):
+					progress.save_to()
+					if mission_menu != null:
+						mission_menu.set_progress(progress.walks)
 
 
 func _sample_points() -> Array[Vector3]:
@@ -541,14 +548,10 @@ func _sample_points() -> Array[Vector3]:
 	return out
 
 
-## How much of the lens this frame gets: the overview's share, and none for
-## a drive's fixed camera, whatever the overview was left at.
 func _lens_share() -> float:
 	return camera.overview.share() if follow_camera else 0.0
 
 
-## What the lens never blurs (docs/specs/tilt-shift.md): each dog and each
-## human from feet to head, and every point of every leash.
 func _sharp_points() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for i in world.dogs.size():
@@ -572,7 +575,6 @@ func settle_view() -> void:
 	look.update(camera, _sharp_points(), _lens_share())
 
 
-## The point the follow camera looks at: the middle of every dog.
 func focus() -> Vector3:
 	var sum := Vector3.ZERO
 	for i in world.dogs.size():
