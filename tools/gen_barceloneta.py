@@ -1,0 +1,159 @@
+"""Generates data/layouts/barceloneta.json (M5 Season 1: second playable barri).
+
+Barceloneta in TownMapV2 format (180 x 140 m, open south Mediterranean front):
+  - Tight fisherfolk apartment blocks north of Passeig Maritim (Carrer de Sant
+    Carles and Carrer de l'Almirall Cervera opening onto Placa de la Barceloneta)
+  - Panot-paved Passeig Maritim seafront promenade with palms, lamps, benches
+  - Golden Platja de la Barceloneta beach sand with xiringuito terrace & beach
+    volleyball net (overhead bar snag)
+  - Turquoise Mediterranean sea band along the open south diorama plinth
+"""
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "data" / "layouts" / "barceloneta.json"
+
+Y = 0.15  # promenade & plaza paving elevation (m)
+SAND_Y = 0.08  # beach sand slightly below promenade kerb
+SEA_Y = 0.03  # Mediterranean sea above tabletop plinth (y=0)
+
+
+def build() -> dict:
+    surfaces = [
+        # Fisherfolk plaza & alleys
+        {"id": "placa_barceloneta", "kind": "paving", "x0": 65, "x1": 115, "z0": 28, "z1": 66, "elevation": Y},
+        {"id": "carrer_sant_carles", "kind": "paving", "x0": 85, "x1": 95, "z0": 10, "z1": 74, "elevation": Y},
+        {"id": "carrer_cervera", "kind": "paving", "x0": 15, "x1": 165, "z0": 44, "z1": 54, "elevation": Y},
+        # Wide seafront promenade (Passeig Maritim)
+        {"id": "passeig_maritim", "kind": "paving", "x0": 10, "x1": 170, "z0": 66, "z1": 92, "elevation": Y},
+        # Golden Barceloneta beach sand
+        {"id": "beach_sand_main", "kind": "paving", "x0": 10, "x1": 170, "z0": 92, "z1": 124, "elevation": SAND_Y},
+        # Turquoise Mediterranean seafront
+        {"id": "sea_water_med", "kind": "paving", "x0": 10, "x1": 170, "z0": 124, "z1": 138, "elevation": SEA_Y},
+    ]
+
+    # Tight Barceloneta fisherfolk blocks (north half only; open south seafront)
+    parcels = [
+        {"id": "barc_nw_block", "x0": 15, "x1": 65, "z0": 10, "z1": 44, "floors": 4, "color": "#dfc39c", "faces": ["+x", "+z"]},
+        {"id": "barc_ne_block", "x0": 115, "x1": 165, "z0": 10, "z1": 44, "floors": 4, "color": "#d6ab83", "faces": ["-x", "+z"]},
+        {"id": "barc_sw_block", "x0": 15, "x1": 65, "z0": 54, "z1": 66, "floors": 3, "color": "#e3c9a0", "faces": ["+z", "+x", "-z"]},
+        {"id": "barc_se_block", "x0": 115, "x1": 165, "z0": 54, "z1": 66, "floors": 3, "color": "#cfa07a", "faces": ["+z", "-x", "-z"]},
+        {"id": "barc_church_n", "x0": 65, "x1": 85, "z0": 10, "z1": 28, "floors": 5, "color": "#e5d0ad", "faces": ["+z", "+x"]},
+        {"id": "barc_market_n", "x0": 95, "x1": 115, "z0": 10, "z1": 28, "floors": 4, "color": "#d9b48f", "faces": ["+z", "-x"]},
+    ]
+
+    # Beach volleyball net (overhead bar snag) + seafront guardrail along sea edge
+    barriers = [
+        {"id": "volley_net_1", "kind": "garland", "points": [[122, 106], [136, 106]], "y": SAND_Y, "height": 2.3},
+        {"id": "sea_edge_rail", "kind": "guardrail", "points": [[10, 123.6], [170, 123.6]], "y": SAND_Y, "height": 0.45},
+    ]
+
+    props = [
+        # Placa de la Barceloneta furniture
+        {"id": "barc_plaza_lamp", "kind": "lamppost", "x": 90, "z": 46, "y": Y, "height": 5.5},
+        {"id": "barc_plaza_kiosk", "kind": "kiosk", "x": 74, "z": 36, "y": Y},
+        {"id": "barc_plaza_bed", "kind": "flower_bed", "x": 106, "z": 36, "y": Y},
+        {"id": "barc_plaza_bench1", "kind": "bench", "x": 76, "z": 58, "y": Y},
+        {"id": "barc_plaza_bench2", "kind": "bench", "x": 104, "z": 58, "y": Y},
+        # Passeig Maritim palms, lamps, bollards, bins
+        {"id": "palm_w1", "kind": "tree", "x": 28, "z": 72, "y": Y},
+        {"id": "palm_w2", "kind": "tree", "x": 54, "z": 72, "y": Y},
+        {"id": "palm_c1", "kind": "tree", "x": 74, "z": 72, "y": Y},
+        {"id": "palm_c2", "kind": "tree", "x": 104, "z": 72, "y": Y},
+        {"id": "palm_e1", "kind": "tree", "x": 130, "z": 72, "y": Y},
+        {"id": "palm_e2", "kind": "tree", "x": 154, "z": 72, "y": Y},
+        {"id": "prom_lamp_1", "kind": "lamppost", "x": 40, "z": 88, "y": Y},
+        {"id": "prom_lamp_2", "kind": "lamppost", "x": 90, "z": 88, "y": Y},
+        {"id": "prom_lamp_3", "kind": "lamppost", "x": 140, "z": 88, "y": Y},
+        {"id": "prom_bin_1", "kind": "bin", "x": 66, "z": 88, "y": Y},
+        {"id": "prom_bollard_1", "kind": "bollard", "x": 86, "z": 90.5, "y": Y},
+        {"id": "prom_bollard_2", "kind": "bollard", "x": 94, "z": 90.5, "y": Y},
+        # Xiringuito beach cafe terrace on the sand
+        {"id": "xiringuito_bar", "kind": "kiosk", "x": 46, "z": 102, "y": SAND_Y},
+        {"id": "xiringuito_t1", "kind": "cafe_table", "x": 56, "z": 101, "y": SAND_Y},
+        {"id": "xiringuito_t2", "kind": "cafe_table", "x": 62, "z": 101, "y": SAND_Y},
+        {"id": "xiringuito_t3", "kind": "cafe_table", "x": 56, "z": 107, "y": SAND_Y},
+        {"id": "xiringuito_t4", "kind": "cafe_table", "x": 62, "z": 107, "y": SAND_Y},
+        {"id": "xiringuito_c1", "kind": "cafe_chair", "x": 56, "z": 102.4, "y": SAND_Y},
+        {"id": "xiringuito_c2", "kind": "cafe_chair", "x": 62, "z": 102.4, "y": SAND_Y},
+        # Sand dig spots (low beach flower_bed markers) + volleyball poles
+        {"id": "beach_dig_1", "kind": "flower_bed", "x": 90, "z": 108, "y": SAND_Y},
+        {"id": "beach_dig_2", "kind": "flower_bed", "x": 112, "z": 112, "y": SAND_Y},
+        {"id": "volley_pole_w", "kind": "lamppost", "x": 122, "z": 106, "y": SAND_Y, "height": 2.5},
+        {"id": "volley_pole_e", "kind": "lamppost", "x": 136, "z": 106, "y": SAND_Y, "height": 2.5},
+        # Loose beach/cafe props
+        {"id": "xiri_cup_1", "kind": "cup", "x": 56.1, "z": 101.0, "y": SAND_Y + 0.75},
+        {"id": "xiri_bot_1", "kind": "bottle", "x": 62.1, "z": 101.0, "y": SAND_Y + 0.75},
+        {"id": "beach_cone_1", "kind": "traffic_cone", "x": 118, "z": 98, "y": SAND_Y},
+    ]
+
+    anchors = [
+        # Default start on Passeig Maritim facing the sea & xiringuito
+        {"id": "spawn_dog", "kind": "start", "label": "Start dog", "x": 76, "z": 80, "y": Y},
+        {"id": "spawn_human", "kind": "start", "label": "Start human", "x": 78, "z": 80, "y": Y},
+        # Human route: Passeig Maritim -> beach edge -> Placa de la Barceloneta -> loop
+        {"id": "route_0", "kind": "route", "label": "Passeig west", "x": 42, "z": 80, "y": Y},
+        {"id": "route_1", "kind": "route", "label": "Xiringuito edge", "x": 42, "z": 96, "y": SAND_Y},
+        {"id": "route_2", "kind": "route", "label": "Beach center", "x": 96, "z": 96, "y": SAND_Y},
+        {"id": "route_3", "kind": "route", "label": "Volley side", "x": 138, "z": 96, "y": SAND_Y},
+        {"id": "route_4", "kind": "route", "label": "Passeig east", "x": 138, "z": 80, "y": Y},
+        {"id": "route_5", "kind": "route", "label": "Placa south", "x": 84, "z": 62, "y": Y},
+        {"id": "route_6", "kind": "route", "label": "Placa north", "x": 84, "z": 36, "y": Y},
+        {"id": "route_7", "kind": "route", "label": "Return Passeig", "x": 84, "z": 80, "y": Y},
+        # Pigeon perches on promenade & beach
+        {"id": "pigeon_0", "kind": "pigeon", "label": "Promenade pigeons", "x": 66, "z": 82, "y": Y},
+        {"id": "pigeon_1", "kind": "pigeon", "label": "Beach pigeons", "x": 100, "z": 104, "y": SAND_Y},
+        {"id": "pigeon_2", "kind": "pigeon", "label": "Plaza pigeons", "x": 90, "z": 52, "y": Y},
+        # Place labels (3D signs + top-center banner)
+        {"id": "place_placa_barc", "kind": "place", "label": "Placa de la Barceloneta", "x": 90, "z": 46, "y": Y},
+        {"id": "place_passeig", "kind": "place", "label": "Passeig Maritim", "x": 90, "z": 79, "y": Y},
+        {"id": "place_platja", "kind": "place", "label": "Platja de la Barceloneta", "x": 90, "z": 110, "y": SAND_Y},
+        {"id": "place_xiringuito", "kind": "place", "label": "Xiringuito del Mar", "x": 54, "z": 104, "y": SAND_Y},
+        # Surveillance camera mounts
+        {"id": "cam_prom_w", "kind": "camera", "label": "Passeig west cam", "x": 38, "z": 76, "y": 8.5},
+        {"id": "cam_prom_c", "kind": "camera", "label": "Passeig center cam", "x": 90, "z": 76, "y": 9.0},
+        {"id": "cam_prom_e", "kind": "camera", "label": "Passeig east cam", "x": 142, "z": 76, "y": 8.5},
+        {"id": "cam_plaza", "kind": "camera", "label": "Placa Barceloneta cam", "x": 90, "z": 32, "y": 9.0},
+        # Beachfront crowd walkers
+        {"id": "crowd_ped_a_0", "kind": "crowd", "label": "Promenade walkers west", "x": 30, "z": 84, "y": Y},
+        {"id": "crowd_ped_a_1", "kind": "crowd", "label": "Promenade walkers east", "x": 150, "z": 84, "y": Y},
+        {"id": "crowd_walker_a_0", "kind": "crowd", "label": "Beach dog walker west", "x": 70, "z": 114, "y": SAND_Y},
+        {"id": "crowd_walker_a_1", "kind": "crowd", "label": "Beach dog walker east", "x": 118, "z": 114, "y": SAND_Y},
+    ]
+
+    return {
+        "manifest": {
+            "version": 2,
+            "units": "meters",
+            "worldBounds": {"x0": 0, "x1": 180, "z0": 0, "z1": 140},
+            "seaLevel": SEA_Y,
+            "groundY": 0,
+            "tracks": [],
+            "districtRefs": [],
+        },
+        "districts": [
+            {
+                "id": "barceloneta",
+                "label": "Barceloneta (Passeig Maritim & Beach)",
+                "bounds": {"x0": 0, "x1": 180, "z0": 0, "z1": 140},
+                "surfaces": surfaces,
+                "roads": [],
+                "parcels": parcels,
+                "barriers": barriers,
+                "crossings": [],
+                "props": props,
+                "anchors": anchors,
+            }
+        ],
+    }
+
+
+def main() -> None:
+    OUT.write_text(json.dumps(build(), indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {OUT}")
+
+
+if __name__ == "__main__":
+    main()

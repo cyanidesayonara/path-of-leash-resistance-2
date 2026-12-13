@@ -1,0 +1,1 @@
+- Added **Barceloneta** (`data/layouts/barceloneta.json`, `tools/gen_barceloneta.py`, `data/missions/barceloneta_walk.json`) as the second playable Barcelona barri on Metro L4, featuring fisherfolk blocks, Passeig Marítim, golden beach sand, xiringuito terrace, volleyball net snag, and turquoise Mediterranean seafront.
