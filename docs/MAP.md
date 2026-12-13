@@ -116,6 +116,8 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **DebugOverlay** `view/debug_overlay.gd`: Lines drawn over the world for shots and debugging: every solid's footprint at its top, coloured by what it does to bodies, plus anchors, the human's route, and every rope point as a cross coloured by what it rests on (docs/specs/rope.md, Height).
   `build(layout: Layout) -> void`; `draw_ropes(world: SimWorld) -> void`
+- **DogVfx** `view/dog_vfx.gd`: Tactile gameplay VFX (1 pooled MultiMesh draw call): sprint/brake dust puffs, sniff/mark/dig bursts, lamppost bonk/fall impact sparks, and petanca/rosette pops.
+  `bind(world: SimWorld) -> void`; `update(dt: float) -> void`; `burst(origin: Vector3, count: int, col: Color, speed: float, lift: float, rad: float, ttl: float, grav := GRAVITY) -> void`
 - **FollowCamera** `view/follow_camera.gd`: Node wrapper over CameraRig (docs/specs/camera.md): applies the pure rig's transform to this Camera3D, plus fixed placement for Drive shots, and the zoomed-out Overview blended over it (V).
   `frame_overview(bounds: Rect2, ground_y: float) -> void`; `set_overview(on: bool, snap := false) -> void`; `toggle_overview() -> void`; `set_mode(m: CameraRig.Mode) -> void`; `cycle_mode() -> String`; `set_mounts(spots: Array[Vector3]) -> void`; `snap_world(world: SimWorld) -> void`; `follow_world(world: SimWorld, dt: float) -> void`; `place(target: Vector3, offset: Vector3) -> void`; `follow(target: Vector3, dt: float) -> void`; `control_yaw() -> float`; `steer(frame: ControlFrame, raw: Vector2, dt: float) -> Vector2`
 - **GegantView** `view/gegant_view.gd`: Grey-box festival giant (El Gegant) and its dropped rosette (backlog 35, docs/specs/festa-de-gracia.md).
@@ -237,6 +239,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_character_animation.gd`: Animated character gaits (backlog 36 procedural pass): dog four-leg trot and ear bounce, plus human walking stride and arm swing.
 - `tests/unit/test_clock_tower.gd`: Vila de Gracia's Torre del Rellotge clock tower and rooftop architectural dressing (cornices + chimneys), passing LayoutAudit cleanly.
 - `tests/unit/test_dog_business.gd`: Dog business (docs/specs/dog-business.md) on DogBusiness alone: the spots from the registry, each act's time, once per dog per spot, letting go or being dragged, reach, the bladder, holding stops the dog, the hash.
+- `tests/unit/test_dog_vfx.gd`: Tactile dog & impact VFX (DogVfx): sprint dust puffs, dig dirt bursts, and impact sparks emitted in a single pooled MultiMesh.
 - `tests/unit/test_first_walk.gd`: The first walk (backlog 32, decision 19): seven lessons taught by doing across Placa de la Vila and Placa del Sol on gracia_loop.json.
 - `tests/unit/test_gegant.gd`: Festa de Gracia: El Gegant and overhead garlands (backlog 35, docs/specs/festa-de-gracia.md).
 - `tests/unit/test_gracia.gd`: The Gracia five-plaza block-out (backlog 29, docs/specs/gracia.md): loads clean, passes LayoutAudit.audit and LayoutAudit.routes, keeps the open south diorama front, frames in Overview, and the human walks the loop.

@@ -44,6 +44,7 @@ var petanca_view: PetancaView
 var gegant_view: GegantView
 var ambient_life: AmbientLife
 var skyline: SkylineLandmarks
+var dog_vfx: DogVfx
 var leash_sound: LeashSound
 var barri_audio: BarriAudio
 var pushers: PropPushers
@@ -175,6 +176,9 @@ func _ready() -> void:
 	skyline = SkylineLandmarks.new()
 	add_child(skyline)
 	skyline.bind(layout)
+	dog_vfx = DogVfx.new()
+	add_child(dog_vfx)
+	dog_vfx.bind(world)
 	leash_sound = LeashSound.new()
 	add_child(leash_sound)
 	leash_sound.bind(world)
@@ -340,6 +344,7 @@ func _process(delta: float) -> void:
 	leash_sound.update(view_dt)
 	barri_audio.update(view_dt)
 	ambient_life.update(view_dt)
+	dog_vfx.update(view_dt)
 	if follow_camera:
 		camera.follow_world(world, view_dt)
 	if split != null:
