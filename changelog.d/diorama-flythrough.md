@@ -1,0 +1,1 @@
+- Added `DioramaFlythrough` (`view/diorama_flythrough.gd`): gentle golden-hour camera orbit behind the Title Screen and a dedicated `--flythrough=1` trailer-capture mode (`Esc` or `Space` returns to play).
