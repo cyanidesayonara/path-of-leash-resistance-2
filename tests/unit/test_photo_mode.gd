@@ -21,14 +21,16 @@ func test_photo_mode_enters_orbits_zooms_and_clamps() -> void:
 
 func test_enter_from_camera_preserves_exact_camera_angle() -> void:
 	var cam := Camera3D.new()
-	cam.look_at_from_position(Vector3(10.0, 9.0, 22.0), Vector3(12.0, 1.5, 10.0), Vector3.UP)
-	var before_pos := cam.global_position
-	var before_fwd := -cam.global_basis.z
+	var start_pos := Vector3(10.0, 9.0, 22.0)
+	var start_look := Vector3(12.0, 1.5, 10.0)
+	cam.transform = Transform3D(Basis.looking_at(start_look - start_pos, Vector3.UP), start_pos)
+	var before_pos := cam.transform.origin
+	var before_fwd := -cam.transform.basis.z
 	var pm := PhotoMode.new()
 	pm.enter_from_camera(cam, Vector3(10.0, 0.6, 10.0))
 	pm.apply(cam)
-	check(cam.global_position.distance_to(before_pos) < 1e-3, "position preserved on entry")
-	check((-cam.global_basis.z).dot(before_fwd) > 0.9999, "camera pitch/yaw preserved on entry")
+	check(cam.transform.origin.distance_to(before_pos) < 1e-3, "position preserved on entry")
+	check((-cam.transform.basis.z).dot(before_fwd) > 0.9999, "camera pitch/yaw preserved on entry")
 	cam.free()
 
 

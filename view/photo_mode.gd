@@ -33,9 +33,10 @@ func enter(p_target: Vector3, cam_pos: Vector3) -> void:
 ## Enters photo mode along the live camera's exact view ray so the angle never
 ## jumps upward on entry.
 func enter_from_camera(cam: Camera3D, focus_point: Vector3) -> void:
-	var d := clampf(cam.global_position.distance_to(focus_point), MIN_DIST, MAX_DIST)
-	var exact_target := cam.global_position - cam.global_basis.z * d
-	enter(exact_target, cam.global_position)
+	var xf := cam.global_transform if cam.is_inside_tree() else cam.transform
+	var d := clampf(xf.origin.distance_to(focus_point), MIN_DIST, MAX_DIST)
+	var exact_target := xf.origin - xf.basis.z * d
+	enter(exact_target, xf.origin)
 
 
 func exit() -> void:
@@ -76,7 +77,10 @@ func apply(cam: Camera3D) -> void:
 	if not active or cam == null:
 		return
 	var pos := camera_position()
-	cam.look_at_from_position(pos, target, Vector3.UP)
+	if cam.is_inside_tree():
+		cam.look_at_from_position(pos, target, Vector3.UP)
+	else:
+		cam.transform = Transform3D(Basis.looking_at(target - pos, Vector3.UP), pos)
 
 
 static func snap_photo(vp: Viewport) -> void:
