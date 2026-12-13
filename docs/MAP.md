@@ -8,6 +8,8 @@ Data lives in `data/` (`registry.json`, `layouts/`); specs in `docs/specs/`.
 
 Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 
+- **CastellersSim** `sim/castellers_sim.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35): cycles through PINYA -> CLIMB -> CROWN (enxaneta raises hand) -> DESCENT.
+  `static spot_of(layout: Layout) -> Array[Vector3]`; `step(dogs: Array[DogSim], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **Collide** `sim/collide.gd`: Bodies against the layout's solids, in the ground plane.
   `static floor_y(solids: Array[Solid], p: Vector3, fallback: float) -> float`; `static push_out(solids: Array[Solid], p: Vector3, radius: float, height: float) -> Vector3`; `static floor_near(grid: SolidGrid, p: Vector3, fallback: float) -> float`; `static push_out_near(grid: SolidGrid, p: Vector3, radius: float, height: float) -> Vector3`; `static gap(s: Solid, p: Vector3) -> float`
 - **CrowdSim** `sim/crowd_sim.gd`: Pedestrians and other dog walkers crossing the plaza (docs/specs/people.md, backlog 28): bodies every player's leash catches and slides round, and NPC dog walkers whose real RopeSim leashes tangle with yours through RopeCross.
@@ -112,6 +114,8 @@ Reads the sim and draws it. Never writes to it.
   `static spots_of(layout: Layout) -> Array[Vector3]`; `has_spots() -> bool`; `snap(world: SimWorld) -> void`; `step(world: SimWorld, dt: float) -> void`; `static busy(world: SimWorld) -> bool`
 - **CapsuleView** `view/capsule_view.gd`: Stand-in bodies: a capsule per dog (lying along her facing) and per human (upright, a phone held out in front).
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static callout_of(ap: HumanAutopilot) -> String`; `dog_position(index: int) -> Vector3`
+- **CastellersView** `view/castellers_view.gd`: Renders the Castellers human tower (CastellersSim): a burgundy-shirted pinya base, three rising tiers, the red-helmeted enxaneta raising one hand at the summit, wobble sway, and a crisp "Aleta!" / "Equilibri!" callout.
+  `bind(world: SimWorld) -> void`; `draw(dt: float) -> void`
 - **CrowdView** `view/crowd_view.gd`: Grey-box pedestrians and NPC dog walkers (docs/specs/people.md): all human bodies in one MultiMesh and all NPC dogs in a second MultiMesh (two draw calls for 20 walkers), plus one tube mesh per NPC walker leash.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **DebugOverlay** `view/debug_overlay.gd`: Lines drawn over the world for shots and debugging: every solid's footprint at its top, coloured by what it does to bodies, plus anchors, the human's route, and every rope point as a cross coloured by what it rests on (docs/specs/rope.md, Height).
@@ -244,6 +248,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_ambient_life.gd`: Barri dressing (terrace umbrellas, garland pennants) and golden-scene ambient life (circling swifts, floating dust motes) (backlogs 37-38).
 - `tests/unit/test_barcelona_look.gd`: Barcelona look pass (docs/ART_DIRECTION.md): Panot de flor paving, Catalan facade shader, asphalt road shader, sculpted trees/furniture and diorama plinth all pass LayoutAudit cleanly.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
+- `tests/unit/test_castellers.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35).
 - `tests/unit/test_character_animation.gd`: Animated character gaits (backlog 36 procedural pass): dog four-leg trot and ear bounce, plus human walking stride and arm swing.
 - `tests/unit/test_clock_tower.gd`: Vila de Gracia's Torre del Rellotge clock tower and rooftop architectural dressing (cornices + chimneys), passing LayoutAudit cleanly.
 - `tests/unit/test_dog_business.gd`: Dog business (docs/specs/dog-business.md) on DogBusiness alone: the spots from the registry, each act's time, once per dog per spot, letting go or being dragged, reach, the bladder, holding stops the dog, the hash.

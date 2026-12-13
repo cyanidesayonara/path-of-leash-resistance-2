@@ -1422,6 +1422,14 @@
           "y": 0.15
         },
         {
+          "id": "castellers_0",
+          "kind": "castellers",
+          "label": "Castellers in Diamant",
+          "x": 182,
+          "z": 160,
+          "y": 0.15
+        },
+        {
           "id": "festa_0",
           "kind": "poi",
           "label": "Start in Placa de la Vila",
