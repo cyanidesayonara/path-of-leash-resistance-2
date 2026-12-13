@@ -11,6 +11,7 @@ uniform vec3 roof_color : source_color = vec3(0.68, 0.36, 0.26);
 uniform vec3 glass_color : source_color = vec3(0.16, 0.24, 0.36);
 uniform float floor_height = 3.2;
 uniform float bay_width = 3.2;
+uniform float evening : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 v_world_pos;
 varying vec3 v_world_nor;
@@ -54,8 +55,8 @@ void fragment() {
 			float in_arch = step(0.18, bx) * step(bx, 0.82) * step(0.06, fy) * step(fy, 0.82);
 			float arch_top = length(vec2((bx - 0.5) * 3.1, max(fy - 0.58, 0.0) * 4.2));
 			if (in_arch > 0.5 && arch_top < 1.0) {
-				col = mix(glass_color, vec3(0.95, 0.78, 0.48), 0.25);
-				emit = vec3(0.16, 0.11, 0.05);
+				col = mix(glass_color, vec3(0.98, 0.80, 0.46), 0.22 + 0.55 * evening);
+				emit = vec3(1.15, 0.76, 0.30) * evening;
 				rough = 0.25;
 			}
 			// Stone cornice line above ground floor
@@ -74,10 +75,11 @@ void fragment() {
 					col = shutter_color * slat;
 					rough = 0.72;
 				} else {
-					col = glass_color;
+					col = mix(glass_color, vec3(0.98, 0.82, 0.48), evening * step(0.45, rnd) * 0.65);
 					rough = 0.2;
-					if (rnd > 0.72) {
-						emit = vec3(0.18, 0.13, 0.06);
+					if (rnd > 0.45) {
+						float warmth = 0.75 + 0.45 * fract(rnd * 13.7);
+						emit = vec3(1.25, 0.80, 0.32) * evening * warmth;
 					}
 				}
 			}

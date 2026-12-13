@@ -309,3 +309,28 @@ static func _dress_garland(node: Node3D, s: Solid, cache: Dictionary[String, Mat
 		flag.rotation.z = PI
 		flag.visibility_range_end = 120.0
 		node.add_child(flag)
+
+
+## Syncs warm lit apartment windows and streetlamp globe glow to evening t [0..1].
+static func set_evening(root: Node3D, t: float) -> void:
+	if root == null:
+		return
+	var ev := clampf(t, 0.0, 1.0)
+	var seen: Dictionary[int, bool] = {}
+	for n in root.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n
+		var mat := mi.material_override
+		if mat == null:
+			continue
+		var iid := mat.get_instance_id()
+		if seen.has(iid):
+			continue
+		seen[iid] = true
+		if mat is ShaderMaterial:
+			var sm: ShaderMaterial = mat
+			if sm.shader == FACADE_SHADER:
+				sm.set_shader_parameter("evening", ev)
+		elif mat is StandardMaterial3D:
+			var std: StandardMaterial3D = mat
+			if std.emission_enabled:
+				std.emission_energy_multiplier = lerpf(0.7, 3.2, ev)
