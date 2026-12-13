@@ -1,0 +1,1 @@
+- Updated `docs/BACKLOG.md` (cleaned merge marker, recorded M3 art/slice progress, added M4 items 41-44) and added the M3 milestone check script (`docs/play/m3-slice.md`) and M4 Steam store draft (`docs/play/steam-draft.md`).
