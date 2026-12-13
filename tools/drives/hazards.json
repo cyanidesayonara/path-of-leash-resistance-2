@@ -1,0 +1,21 @@
+{
+  "notes": "Hazards (backlog 27, docs/specs/hazards.md): scooter and delivery van on Carrer de Maspons, bike crossing the street mouth, and a scooter hit failing the mission.",
+  "mission": "res://data/missions/plaza_lap.json",
+  "steps": [
+    {"do": "teleport", "player": 0, "at": [40, 0.15, 38], "human": [40, 0.15, 36], "human_stop": true},
+    {"do": "camera", "at": [40, 1.0, 42], "offset": [0, 5.5, 12]},
+    {"do": "hold", "move": [0, 0], "ticks": 780},
+    {"do": "shot", "name": "01_maspons_traffic", "note": "red scooter and saffron delivery van passing on Carrer de Maspons"},
+    {"do": "state", "name": "maspons"},
+    {"do": "camera", "at": [44, 1.0, 16], "offset": [0, 6.0, 11]},
+    {"do": "hold", "move": [0, 0], "ticks": 120},
+    {"do": "shot", "name": "02_street_mouth_bike", "note": "turquoise bike crossing toward Carrer del Planeta"},
+    {"do": "teleport", "player": 0, "at": [24, 0, 41.2], "human": [24, 0.15, 38.5], "human_stop": true},
+    {"do": "camera", "at": [24, 1.0, 41.2], "offset": [0, 4.5, 10]},
+    {"do": "hold", "move": [0, 0], "ticks": 1020},
+    {"do": "shot", "name": "03_hit_soft_fail", "note": "scooter hit on Carrer de Maspons fails the mission"},
+    {"do": "state", "name": "after_hit"},
+    {"do": "budget", "name": "hazards", "frames": 120},
+    {"do": "quit"}
+  ]
+}
