@@ -404,10 +404,12 @@ agent cannot finish alone.
     telegraphed 0.8 s ahead (a stop to text, a turn, a selfie, walking
     into a lamppost unless steered; IDEAS.md), and the phone that breaks
     in a hard fall. Pillar 3: dumb, heavy, predictable, never unfair.
-27. **Hazards.** Scooters, bikes and a delivery van on Carrer de Maspons
-    and the street mouths, as sim bodies on routes, fed to the camera's
-    hazard pull (`camera.md`, a scooter from behind on screen 1.5 s
-    before contact). A near miss is a goal type; a hit is a soft failure.
+27. **Hazards.** Done (docs/specs/hazards.md): scooters, bikes and a delivery
+    van on Carrer de Maspons and the street mouths (`HazardSim`, `HazardView`),
+    fed to `CameraRig`'s hazard pull (scooter from behind on screen >= 1.5 s
+    before contact); `near_miss` mission goal kind and hit soft failure
+    (`tests/unit/test_hazards.gd`, `tests/scenario/test_hazards.gd`, drive
+    `hazards`).
 28. **People.** Pedestrians and other dog walkers crossing the plaza on
     routes, as bodies the leash catches and slides round; their leashes
     tangle with yours once 23 is in. Budget: twenty walkers on the
