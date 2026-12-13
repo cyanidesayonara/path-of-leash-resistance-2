@@ -220,9 +220,11 @@ GitHub disabled PoLR 1's repository for a few hours on 2026-11-25 without
 saying why (PoLR 1 `docs/ci-budget.md`: about 250 runner-hours that day,
 and pictures in branches). So PoLR 2 stays lean:
 
-- **No pictures in git or in comments.** No media branches, no committed
-  captures, no images posted by CI. Proof sheets travel as an artifact and
-  open on the playtest machine; captures stay in `out/`.
+- **No dev captures in git or in comments.** No media branches, no committed
+  test captures, no images posted by CI. Proof sheets travel as an artifact and
+  open on the playtest machine; captures stay in `out/`. The only exception is
+  a small set of curated, compressed JPEGs in `site/img/` for the public README
+  and project website.
 - **Artifacts are small and short-lived:** kept the number of days in the
   table above, and a pull request keeps only its latest push's (the build
   job drops the branch's older ones). A build is about 37 MB; sheets are

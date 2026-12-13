@@ -361,6 +361,40 @@ body {
 .bar-terracotta { background: var(--terracotta); }
 
 /* Plazas */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2.25rem;
+}
+
+.shot-card {
+  margin: 0;
+  background: var(--navy);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(20, 32, 61, 0.14);
+}
+
+.shot-wide {
+  grid-column: 1 / -1;
+}
+
+.shot-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.shot-card figcaption {
+  padding: 0.75rem 1rem;
+  font-size: 0.88rem;
+  color: rgba(255, 241, 214, 0.86);
+}
+
 .plaza-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -529,6 +563,7 @@ code {
   .three-col,
   .plaza-grid,
   .mission-strip,
+  .gallery-grid,
   .hero-stats {
     grid-template-columns: 1fr;
   }
