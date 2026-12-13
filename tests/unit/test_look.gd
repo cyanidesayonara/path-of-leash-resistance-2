@@ -42,6 +42,29 @@ func test_keys_cycle_each_switch() -> void:
 	look.free()
 
 
+func test_k_swings_the_sun_smoothly_between_day_and_golden() -> void:
+	var look := _look({})
+	var sun: DirectionalLight3D = look._sun
+	check_near(sun.rotation_degrees.y, LightPreset.DAY_SUN.y, 1e-3, "starts at day yaw")
+	check(look.handle_key(KEY_K), "K toggles light")
+	check_eq(look.light, LightPreset.Setting.GOLDEN, "target is golden")
+	# Right after K, sun has not snapped yet.
+	check_near(sun.rotation_degrees.y, LightPreset.DAY_SUN.y, 1e-3, "animates rather than snapping")
+	# Halfway through the swing, sun is between day and golden.
+	look.step_light(Look.LIGHT_TRANSITION * 0.5)
+	check(sun.rotation_degrees.y < LightPreset.DAY_SUN.y - 10.0, "sun swung past day yaw")
+	check(sun.rotation_degrees.y > LightPreset.GOLDEN_SUN.y + 10.0, "sun not at golden yaw yet")
+	# After the transition finishes, sun reaches exact GOLDEN_SUN.
+	look.step_light(Look.LIGHT_TRANSITION)
+	check_near(sun.rotation_degrees.x, LightPreset.GOLDEN_SUN.x, 1e-3, "reaches golden pitch")
+	check_near(sun.rotation_degrees.y, LightPreset.GOLDEN_SUN.y, 1e-3, "reaches golden yaw")
+	# Switching back with K swings back to DAY_SUN.
+	look.handle_key(KEY_K)
+	look.step_light(Look.LIGHT_TRANSITION * 2.0)
+	check_near(sun.rotation_degrees.y, LightPreset.DAY_SUN.y, 1e-3, "returns to day yaw")
+	look.free()
+
+
 func _look(opts: Dictionary[String, String]) -> Look:
 	var look := Look.new()
 	look.setup(opts, null)

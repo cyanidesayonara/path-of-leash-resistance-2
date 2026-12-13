@@ -1406,6 +1406,182 @@
           "y": 0.15
         },
         {
+          "id": "cam_vila_sw",
+          "kind": "camera",
+          "label": "Camera over Vila south-west",
+          "x": 44,
+          "z": 290,
+          "y": 9.0
+        },
+        {
+          "id": "cam_vila_ne",
+          "kind": "camera",
+          "label": "Camera over Vila north-east",
+          "x": 86,
+          "z": 254,
+          "y": 9.0
+        },
+        {
+          "id": "cam_virtut_mid",
+          "kind": "camera",
+          "label": "Camera over Carrer de la Virtut",
+          "x": 115,
+          "z": 270,
+          "y": 9.0
+        },
+        {
+          "id": "cam_sol_sw",
+          "kind": "camera",
+          "label": "Camera over Sol south-west",
+          "x": 144,
+          "z": 286,
+          "y": 9.0
+        },
+        {
+          "id": "cam_sol_se",
+          "kind": "camera",
+          "label": "Camera over Sol south-east",
+          "x": 186,
+          "z": 286,
+          "y": 9.0
+        },
+        {
+          "id": "cam_sol_ne",
+          "kind": "camera",
+          "label": "Camera over Sol north-east",
+          "x": 186,
+          "z": 250,
+          "y": 9.0
+        },
+        {
+          "id": "cam_asturies_s",
+          "kind": "camera",
+          "label": "Camera over Carrer d'Asturies south",
+          "x": 170,
+          "z": 228,
+          "y": 9.0
+        },
+        {
+          "id": "cam_asturies_n",
+          "kind": "camera",
+          "label": "Camera over Carrer d'Asturies north",
+          "x": 170,
+          "z": 198,
+          "y": 9.0
+        },
+        {
+          "id": "cam_diamant_sw",
+          "kind": "camera",
+          "label": "Camera over Diamant south-west",
+          "x": 156,
+          "z": 185,
+          "y": 9.0
+        },
+        {
+          "id": "cam_diamant_ne",
+          "kind": "camera",
+          "label": "Camera over Diamant north-east",
+          "x": 196,
+          "z": 150,
+          "y": 9.0
+        },
+        {
+          "id": "cam_torrijos_s",
+          "kind": "camera",
+          "label": "Camera over Carrer de Torrijos south",
+          "x": 144,
+          "z": 150,
+          "y": 9.0
+        },
+        {
+          "id": "cam_torrijos_mid",
+          "kind": "camera",
+          "label": "Camera over Carrer de Torrijos mid",
+          "x": 144,
+          "z": 122,
+          "y": 9.0
+        },
+        {
+          "id": "cam_torrijos_n",
+          "kind": "camera",
+          "label": "Camera over Carrer de Torrijos north",
+          "x": 144,
+          "z": 95,
+          "y": 9.0
+        },
+        {
+          "id": "cam_virreina_se",
+          "kind": "camera",
+          "label": "Camera over Virreina south-east",
+          "x": 141,
+          "z": 86,
+          "y": 9.0
+        },
+        {
+          "id": "cam_virreina_nw",
+          "kind": "camera",
+          "label": "Camera over Virreina north-west",
+          "x": 99,
+          "z": 50,
+          "y": 9.0
+        },
+        {
+          "id": "cam_lor_n",
+          "kind": "camera",
+          "label": "Camera over Carrer de l'Or north",
+          "x": 94,
+          "z": 95,
+          "y": 9.0
+        },
+        {
+          "id": "cam_lor_mid",
+          "kind": "camera",
+          "label": "Camera over Carrer de l'Or mid",
+          "x": 94,
+          "z": 122,
+          "y": 9.0
+        },
+        {
+          "id": "cam_lor_s",
+          "kind": "camera",
+          "label": "Camera over Carrer de l'Or south",
+          "x": 94,
+          "z": 150,
+          "y": 9.0
+        },
+        {
+          "id": "cam_rev_se",
+          "kind": "camera",
+          "label": "Camera over Revolucio south-east",
+          "x": 82,
+          "z": 185,
+          "y": 9.0
+        },
+        {
+          "id": "cam_rev_nw",
+          "kind": "camera",
+          "label": "Camera over Revolucio north-west",
+          "x": 44,
+          "z": 150,
+          "y": 9.0
+        },
+        {
+          "id": "cam_verdi_n",
+          "kind": "camera",
+          "label": "Camera over Carrer de Verdi north",
+          "x": 65,
+          "z": 198,
+          "y": 9.0
+        },
+        {
+          "id": "cam_verdi_s",
+          "kind": "camera",
+          "label": "Camera over Carrer de Verdi south",
+          "x": 65,
+          "z": 228,
+          "y": 9.0
+        },
+        {
           "id": "hazard_scooter_0",
           "kind": "hazard",
           "label": "Scooter west",
