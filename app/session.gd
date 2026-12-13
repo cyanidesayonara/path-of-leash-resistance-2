@@ -101,7 +101,8 @@ func _ready() -> void:
 			_fail("not a replay: %s" % opts["replay"])
 			return
 	var show_title := TitleScreen.should_show(opts, own_options)
-	var want_fly := opts.get("flythrough", "") == "1"
+	var fly_arg: String = opts.get("flythrough", "")
+	var want_fly := fly_arg == "1"
 	if (show_title or want_fly) and not opts.has("light"):
 		opts = opts.duplicate()
 		opts["light"] = "golden"
