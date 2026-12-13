@@ -1,0 +1,1 @@
+- Hazards (backlog 27): scooters, bikes and a delivery van on Carrer de Maspons and the street mouths (`HazardSim`, `HazardView`), fed to `CameraRig`'s hazard pull (>= 1.5 s ahead), with `near_miss` mission goals and hit soft failure.

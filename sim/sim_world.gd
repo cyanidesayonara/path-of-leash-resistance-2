@@ -35,6 +35,8 @@ var business: DogBusiness
 var rng_crowd: SimRng
 ## The layout's pigeons (docs/specs/pigeons.md); null when it has no flock spots.
 var flock: PigeonSim
+## Moving traffic hazards (docs/specs/hazards.md); null when the layout has none.
+var hazards: HazardSim
 ## Pedestrians and other dog walkers (docs/specs/people.md); null when none.
 var crowd: CrowdSim
 ## What bodies collide with; empty without a layout.
@@ -65,6 +67,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var spots := PigeonSim.spots_of(layout)
 	if not spots.is_empty():
 		flock = PigeonSim.new(spots, SimRng.for_system(seed_value, "pigeons"))
+	var h_routes := HazardSim.routes_of(layout)
+	if not h_routes.is_empty():
+		hazards = HazardSim.new(h_routes, players)
 	var c_defs := CrowdSim.routes_of(layout)
 	if not c_defs.is_empty():
 		crowd = CrowdSim.new(c_defs)
@@ -100,6 +105,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		h.step(SimClock.DT, solid_grid)
 	if flock != null:
 		flock.step(dogs, humans, SimClock.DT)
+	if hazards != null:
+		hazards.step(dogs, humans, SimClock.DT)
 	if crowd != null:
 		crowd.step(SimClock.DT)
 	_fill_bodies()
@@ -277,6 +284,8 @@ func state_hash() -> String:
 		w.write_state(buf)
 	if flock != null:
 		flock.write_state(buf)
+	if hazards != null:
+		hazards.write_state(buf)
 	if crowd != null:
 		crowd.write_state(buf)
 	if cross != null:
