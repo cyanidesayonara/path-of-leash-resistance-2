@@ -33,6 +33,7 @@ var _ctl := PackedVector3Array()
 var _center := PackedVector3Array()
 var _pos := PackedVector3Array()
 var _nor := PackedVector3Array()
+var _uv := PackedVector2Array()
 
 
 func bind(world: SimWorld) -> void:
@@ -43,14 +44,21 @@ func bind(world: SimWorld) -> void:
 	_center.resize(rings)
 	_pos.resize(rings * SIDES)
 	_nor.resize(rings * SIDES)
+	_uv = tube_uv(rings, SIDES)
 	_arrays.resize(Mesh.ARRAY_MAX)
 	_arrays[Mesh.ARRAY_INDEX] = _index
+	_arrays[Mesh.ARRAY_TEX_UV] = _uv
+	var braid_tex := _braid_texture()
 	for i in world.ropes.size():
 		var mi := MeshInstance3D.new()
 		mi.mesh = ArrayMesh.new()
 		var m := StandardMaterial3D.new()
 		m.albedo_color = COLORS[i % COLORS.size()]
-		m.roughness = 0.6
+		m.albedo_texture = braid_tex
+		m.roughness = 0.55
+		m.emission_enabled = true
+		m.emission = COLORS[i % COLORS.size()]
+		m.emission_energy_multiplier = 0.22
 		mi.material_override = m
 		add_child(mi)
 		_meshes.append(mi)
@@ -135,6 +143,34 @@ static func ring_count(n: int) -> int:
 ## Triangles for an open tube of `rings` rings of `sides` vertices, facing
 ## outward. Clockwise is front in Godot, so the order is the walk's
 ## (three.js, counter-clockwise) reversed.
+static func tube_uv(rings: int, sides: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	out.resize(rings * sides)
+	for r in rings:
+		var v := float(r) / float(maxi(rings - 1, 1)) * 18.0
+		for s in sides:
+			var u := float(s) / float(sides)
+			out[r * sides + s] = Vector2(u, v)
+	return out
+
+
+## Procedural woven-cord texture so the hero rope reads as braided cord.
+static func _braid_texture() -> ImageTexture:
+	var sz := 32
+	var img := Image.create(sz, sz, false, Image.FORMAT_RGBA8)
+	for y in sz:
+		for x in sz:
+			var u := float(x) / float(sz)
+			var v := float(y) / float(sz)
+			var a := sin((u * 2.0 + v * 2.0) * TAU)
+			var b := sin((u * 2.0 - v * 2.0) * TAU)
+			var weave := 0.82 + 0.18 * (0.5 + 0.25 * (a + b))
+			var stripe := 1.0 if sin((u + v * 1.0) * TAU) > 0.65 else 0.0
+			var c := Color(weave, weave * (1.0 - 0.2 * stripe), weave * (1.0 - 0.35 * stripe), 1.0)
+			img.set_pixel(x, y, c)
+	return ImageTexture.create_from_image(img)
+
+
 static func tube_index(rings: int, sides: int) -> PackedInt32Array:
 	var idx := PackedInt32Array()
 	for r in rings - 1:

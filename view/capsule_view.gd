@@ -26,10 +26,12 @@ const HUMAN_RADIUS := 0.28
 
 var _world: SimWorld
 var _dogs: Array[Node3D] = []
+var _dog_tails: Array[Node3D] = []
 var _humans: Array[Node3D] = []
 var _human_mats: Array[StandardMaterial3D] = []
 var _prev: PackedVector3Array = []
 var _prev_facing: PackedVector3Array = []
+var _gait := 0.0
 
 
 func bind(world: SimWorld) -> void:
@@ -54,6 +56,7 @@ func before_step() -> void:
 
 
 func draw(alpha: float) -> void:
+	_gait += 0.12
 	var i := 0
 	for k in _world.dogs.size():
 		var d := _world.dogs[k]
@@ -61,6 +64,9 @@ func draw(alpha: float) -> void:
 		if d.planted:
 			pos.y -= DOG_PLANT_DROP
 		_place(_dogs[k], pos, _prev_facing[i].slerp(d.facing, alpha))
+		if k < _dog_tails.size():
+			var wag_speed := 1.6 if d.velocity.length() > 0.5 else 0.7
+			_dog_tails[k].rotation.y = sin(_gait * wag_speed + float(k)) * 0.5
 		if _world.business != null:
 			_pose(_dogs[k], _world.business.act[k])
 		i += 1
@@ -114,45 +120,148 @@ static func _place(n: Node3D, at: Vector3, facing: Vector3) -> void:
 
 func _dog_body(color: Color) -> Node3D:
 	var root := Node3D.new()
+	var coat := _material(color)
+	var ear_mat := _material(color.darkened(0.28))
+	var dark_mat := _material(Color("#1a1918"))
+	var collar_mat := _material(Color("#ffb020") if _dogs.is_empty() else Color("#1fc9b7"))
 	var body := MeshInstance3D.new()
 	var cap := CapsuleMesh.new()
 	cap.radius = DOG_RADIUS
 	cap.height = DOG_LENGTH
 	body.mesh = cap
-	body.material_override = _material(color)
-	# Lying along -z, the direction Basis.looking_at faces.
-	body.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.UP * (DOG_RADIUS + 0.05))
+	body.material_override = coat
+	body.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.UP * (DOG_RADIUS + 0.14))
 	root.add_child(body)
+	# Four stubby toy-town legs
+	for lx: float in [-0.12, 0.12]:
+		for lz: float in [-0.2, 0.2]:
+			var leg := MeshInstance3D.new()
+			var lc := CylinderMesh.new()
+			lc.top_radius = 0.055
+			lc.bottom_radius = 0.045
+			lc.height = 0.24
+			leg.mesh = lc
+			leg.material_override = coat
+			leg.position = Vector3(lx, 0.12, lz)
+			root.add_child(leg)
+	# Collar + gold tag
+	var collar := MeshInstance3D.new()
+	var cmesh := CylinderMesh.new()
+	cmesh.top_radius = DOG_RADIUS * 0.92
+	cmesh.bottom_radius = DOG_RADIUS * 0.96
+	cmesh.height = 0.07
+	collar.mesh = cmesh
+	collar.material_override = collar_mat
+	collar.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.0, 0.40, -0.26))
+	root.add_child(collar)
+	# Head + snout + nose + floppy ears
 	var head := MeshInstance3D.new()
 	var ball := SphereMesh.new()
-	ball.radius = DOG_RADIUS * 0.8
-	ball.height = DOG_RADIUS * 1.6
+	ball.radius = DOG_RADIUS * 0.85
+	ball.height = DOG_RADIUS * 1.65
 	head.mesh = ball
-	head.material_override = body.material_override
-	head.position = Vector3.UP * DOG_RADIUS * 2.0 + Vector3.FORWARD * DOG_LENGTH * 0.5
+	head.material_override = coat
+	head.position = Vector3(0.0, 0.52, -0.38)
 	root.add_child(head)
+	var snout := MeshInstance3D.new()
+	var sbox := BoxMesh.new()
+	sbox.size = Vector3(0.14, 0.12, 0.16)
+	snout.mesh = sbox
+	snout.material_override = coat
+	snout.position = Vector3(0.0, 0.48, -0.54)
+	root.add_child(snout)
+	var nose := MeshInstance3D.new()
+	var nball := SphereMesh.new()
+	nball.radius = 0.04
+	nball.height = 0.08
+	nose.mesh = nball
+	nose.material_override = dark_mat
+	nose.position = Vector3(0.0, 0.50, -0.62)
+	root.add_child(nose)
+	for side: float in [-1.0, 1.0]:
+		var ear := MeshInstance3D.new()
+		var ebox := BoxMesh.new()
+		ebox.size = Vector3(0.07, 0.18, 0.11)
+		ear.mesh = ebox
+		ear.material_override = ear_mat
+		ear.position = Vector3(side * 0.18, 0.52, -0.34)
+		ear.rotation.z = side * 0.25
+		root.add_child(ear)
+	# Wagging tail
+	var tail := Node3D.new()
+	tail.position = Vector3(0.0, 0.44, 0.34)
+	var tmesh := MeshInstance3D.new()
+	var tc := CylinderMesh.new()
+	tc.top_radius = 0.035
+	tc.bottom_radius = 0.055
+	tc.height = 0.28
+	tmesh.mesh = tc
+	tmesh.material_override = ear_mat
+	tmesh.position = Vector3(0.0, 0.1, 0.08)
+	tmesh.rotation.x = 0.65
+	tail.add_child(tmesh)
+	root.add_child(tail)
+	_dog_tails.append(tail)
 	add_child(root)
 	return root
 
 
 func _human_body(color: Color) -> Node3D:
 	var root := Node3D.new()
+	var body_mat := _material(color)
+	_human_mats.append(body_mat)
+	var pants_mat := _material(Color("#2a3548"))
+	var skin_mat := _material(Color("#e8c39e"))
+	var hair_mat := _material(Color("#3a2820"))
+	# Legs
+	for lx: float in [-0.11, 0.11]:
+		var leg := MeshInstance3D.new()
+		var lc := CylinderMesh.new()
+		lc.top_radius = 0.095
+		lc.bottom_radius = 0.08
+		lc.height = 0.78
+		leg.mesh = lc
+		leg.material_override = pants_mat
+		leg.position = Vector3(lx, 0.39, 0.0)
+		root.add_child(leg)
+	# Jacket torso
 	var body := MeshInstance3D.new()
 	var cap := CapsuleMesh.new()
 	cap.radius = HUMAN_RADIUS
-	cap.height = HumanSim.HEIGHT
+	cap.height = 0.82
 	body.mesh = cap
-	var body_mat := _material(color)
 	body.material_override = body_mat
-	_human_mats.append(body_mat)
-	body.position = Vector3.UP * HumanSim.HEIGHT * 0.5
+	body.position = Vector3(0.0, 1.08, 0.0)
 	root.add_child(body)
+	# Head + hair cap
+	var head := MeshInstance3D.new()
+	var hball := SphereMesh.new()
+	hball.radius = 0.21
+	hball.height = 0.42
+	head.mesh = hball
+	head.material_override = skin_mat
+	head.position = Vector3(0.0, 1.62, 0.0)
+	root.add_child(head)
+	var hair := MeshInstance3D.new()
+	var hair_ball := SphereMesh.new()
+	hair_ball.radius = 0.22
+	hair_ball.height = 0.28
+	hair.mesh = hair_ball
+	hair.material_override = hair_mat
+	hair.position = Vector3(0.0, 1.70, 0.03)
+	root.add_child(hair)
+	# Glowing smartphone held out in front
 	var phone := MeshInstance3D.new()
 	var box := BoxMesh.new()
-	box.size = Vector3(0.08, 0.15, 0.02)
+	box.size = Vector3(0.09, 0.16, 0.022)
 	phone.mesh = box
-	phone.material_override = _material(PHONE_COLOR)
-	phone.position = Vector3.UP * 1.3 + Vector3.FORWARD * (HUMAN_RADIUS + 0.12)
+	var pmat := _material(PHONE_COLOR)
+	pmat.emission_enabled = true
+	pmat.emission = Color("#b8dcff")
+	pmat.emission_energy_multiplier = 0.65
+	phone.material_override = pmat
+	phone.position = Vector3.UP * 1.28 + Vector3.FORWARD * (HUMAN_RADIUS + 0.14)
+	phone.rotation.x = -0.35
 	root.add_child(phone)
 	add_child(root)
 	return root
