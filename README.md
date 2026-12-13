@@ -86,14 +86,15 @@ godot/Godot_v4.7-stable_win64_console.exe --path . -- --mission=free
 | Sniff / Mark / Dig | `E` / `Q` / `F` | `.` / `,` / `/` | `X` / `Y` / `B` |
 | Camera mode / Overview | `C` / `V` | -- | `RB` / `Select` |
 | Sun (Day / Golden Hour) | `K` | -- | -- |
-| Walk switcher / Restart | `M` / `R` | -- | -- |
-| Mute audio | `N` | -- | -- |
+| Rain shower / Dog breed | `J` / `B` | -- | -- |
+| Metro map / Walk switcher / Controls | `T` / `M` / `H` | -- | -- |
+| Restart / Mute audio | `R` / `N` | -- | -- |
 
 ## Architecture and Engineering
 
 The codebase is split into strict layers (enforced by `tools/check.py`):
 
-- `sim/` -- Pure, deterministic 60 Hz simulation (`SimWorld`, Verlet rope,
+- `sim/` -- Pure, deterministic 120 Hz simulation (`SimWorld`, Verlet rope,
   leash-on-leash solver, telegraphed human autopilot, missions, dog business,
   petanca, pigeons). Zero scene-tree or rendering dependencies. Every state
   can be serialized and hashed with SHA-256 for exact replay verification.
