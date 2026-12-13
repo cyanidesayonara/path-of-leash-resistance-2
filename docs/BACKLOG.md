@@ -400,10 +400,13 @@ agent cannot finish alone.
     bottom and a pose on the capsule dog; `sniff`, `mark` and `dig` goals
     for missions (`tests/scenario/test_dog_business.gd`, drive
     `business`).
-26. **The human, telegraphed.** PoLR 1's autopilot events, each
-    telegraphed 0.8 s ahead (a stop to text, a turn, a selfie, walking
-    into a lamppost unless steered; IDEAS.md), and the phone that breaks
-    in a hard fall. Pillar 3: dumb, heavy, predictable, never unfair.
+26. **The human, telegraphed.** Done (docs/specs/human-autopilot.md): PoLR 1's
+    autopilot events (`HumanAutopilot`: stop, turn, selfie, dash, signal,
+    once-per-walk call), each telegraphed 0.8 s ahead with a 3D callout and
+    body/phone poses in `CapsuleView`; walking into a lamppost unless steered
+    warns ahead then stumbles and cracks the phone; a hard fling impact falls
+    and breaks the phone (`tests/unit/test_human_autopilot.gd`,
+    `tests/scenario/test_human_autopilot.gd`, drive `human_autopilot`).
 27. **Hazards.** Scooters, bikes and a delivery van on Carrer de Maspons
     and the street mouths, as sim bodies on routes, fed to the camera's
     hazard pull (`camera.md`, a scooter from behind on screen 1.5 s

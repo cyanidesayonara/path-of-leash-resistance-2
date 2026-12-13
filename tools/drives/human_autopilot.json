@@ -1,0 +1,28 @@
+{
+  "notes": "The human, telegraphed (backlog 26, docs/specs/human-autopilot.md): a 0.8 s telegraph, a selfie pose, walking toward a lamppost with the warning, bonking into it, and a hard fall that breaks the phone.",
+  "mission": "res://data/missions/plaza_lap.json",
+  "steps": [
+    {"do": "teleport", "player": 0, "at": [26, 0.15, 24], "human": [28, 0.15, 22], "route_next": 2},
+    {"do": "camera", "at": [28, 1.2, 22], "offset": [0, 3.2, 6.5]},
+    {"do": "human_event", "player": 0, "event": "selfie"},
+    {"do": "hold", "move": [0, 0], "ticks": 24},
+    {"do": "shot", "name": "01_telegraph", "note": "0.8 s telegraph: Selfie time... with gold phone"},
+    {"do": "state", "name": "telegraph"},
+    {"do": "hold", "move": [0, 0], "ticks": 96},
+    {"do": "shot", "name": "02_selfie", "note": "active Selfie! pose with phone held high"},
+    {"do": "state", "name": "selfie"},
+    {"do": "teleport", "player": 0, "at": [29.6, 0.15, 24.8], "human": [30.81, 0.15, 22.74], "route_next": 3},
+    {"do": "camera", "at": [31.5, 1.2, 22], "offset": [0, 3.0, 6.5]},
+    {"do": "hold", "move": [0, 0], "ticks": 18},
+    {"do": "shot", "name": "03_watch_out", "note": "heading at lamp_centre: Watch out! warning"},
+    {"do": "hold", "move": [0, 0], "ticks": 96},
+    {"do": "shot", "name": "04_bonk", "note": "bonked into lamp_centre: Bonk! stumble and cracked phone"},
+    {"do": "state", "name": "bonk"},
+    {"do": "human_event", "player": 0, "event": "fall"},
+    {"do": "hold", "move": [0, 0], "ticks": 12},
+    {"do": "shot", "name": "05_hard_fall", "note": "hard fall: lying flat, Phone broken!, mission failed"},
+    {"do": "state", "name": "fall"},
+    {"do": "budget", "name": "human_autopilot", "frames": 120},
+    {"do": "quit"}
+  ]
+}

@@ -23,6 +23,8 @@ var _acts_at_start := PackedInt32Array([0, 0, 0])
 ## when it begins.
 var _tug_was := PackedByteArray()
 var _whirl_was := PackedByteArray()
+var _bumps_was := PackedInt32Array()
+var _falls_was := PackedInt32Array()
 
 
 func _init(m: Mission, world: SimWorld) -> void:
@@ -31,9 +33,14 @@ func _init(m: Mission, world: SimWorld) -> void:
 	cracks.resize(world.humans.size())
 	_tug_was.resize(world.tugs.size())
 	_whirl_was.resize(world.whirls.size())
+	_bumps_was.resize(world.autopilots.size())
+	_falls_was.resize(world.autopilots.size())
 	for i in world.tugs.size():
 		_tug_was[i] = world.tugs[i].state
 		_whirl_was[i] = world.whirls[i].state
+	for i in world.autopilots.size():
+		_bumps_was[i] = world.autopilots[i].bumps
+		_falls_was[i] = world.autopilots[i].falls
 	_bursts_at_start = world.flock.bursts if world.flock != null else 0
 	if world.business != null:
 		_acts_at_start = PackedInt32Array(
@@ -53,6 +60,14 @@ func step(world: SimWorld) -> void:
 		if whirl == WhirlSim.State.WHIRLING and _whirl_was[i] != WhirlSim.State.WHIRLING:
 			whirls += 1
 		_whirl_was[i] = whirl
+	for i in world.autopilots.size():
+		var ap := world.autopilots[i]
+		if ap.bumps > _bumps_was[i]:
+			cracks[i] += ap.bumps - _bumps_was[i]
+			_bumps_was[i] = ap.bumps
+		if ap.falls > _falls_was[i]:
+			cracks[i] = maxi(cracks[i], mission.cracks)
+			_falls_was[i] = ap.falls
 	for g in mission.goals.size():
 		if done[g] == 0 and _met(mission.goals[g], world):
 			done[g] = 1
@@ -98,6 +113,10 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_32(n)
 	out.put_data(_tug_was)
 	out.put_data(_whirl_was)
+	for n in _bumps_was:
+		out.put_32(n)
+	for n in _falls_was:
+		out.put_32(n)
 
 
 func _end(s: State, tick: int) -> void:
