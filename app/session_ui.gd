@@ -81,7 +81,10 @@ static func mount(sess: Session, show_title: bool) -> void:
 		sess.transit_map.set_stars(sess.progress.total_stars())
 	sess.results_card.replay_requested.connect(sess.restart)
 	sess.results_card.menu_requested.connect(func() -> void: sess.mission_menu.toggle())
-	sess.transit_map.walk_selected.connect(sess.switch_walk)
+	var ride := MetroRide.new()
+	sess.add_child(ride)
+	ride.arrived.connect(sess.switch_walk)
+	sess.transit_map.walk_selected.connect(ride.start_ride)
 	sess.pause_menu.key_picked.connect(sess._on_pause_key)
 	if show_title:
 		sess.title_screen = TitleScreen.new()
