@@ -76,7 +76,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 Builds the 3D scene from data and the registry.
 
 - **GreyboxBuilder** `world/greybox_builder.gd`: Builds untextured geometry and colliders for a Layout: one mesh per solid, and a static collider for every solid whose record blocks bodies.
-  `static build(layout: Layout) -> Node3D`
+  `static build(layout: Layout) -> Node3D`; `static visibility_range_of(s: Solid) -> float`
 - **LayoutAudit** `world/layout_audit.gd`: Checks a built layout against its registry records: every solid has exactly one mesh, every mesh and collider belongs to a solid, and a collider exists exactly where the record says bodies are blocked; every loose prop is one rigid body with one mesh.
   `static audit(layout: Layout, root: Node) -> Array[String]`; `static routes(layout: Layout) -> Array[String]`
 - **LayoutFiles** `world/layout_files.gd`: Reads the registry and a layout from data/ into sim data.
@@ -204,6 +204,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_dog_business.gd`: Dog business (docs/specs/dog-business.md) on DogBusiness alone: the spots from the registry, each act's time, once per dog per spot, letting go or being dragged, reach, the bladder, holding stops the dog, the hash.
 - `tests/unit/test_gracia.gd`: The Gracia five-plaza block-out (backlog 29, docs/specs/gracia.md): loads clean, passes LayoutAudit.audit and LayoutAudit.routes, keeps the open south diorama front, frames in Overview, and the human walks the loop.
+- `tests/unit/test_gracia_budgets.gd`: Gracia barri budgets (backlog 30): visibility ranges by prop size and BoxOccluder3D on buildings, while LayoutAudit still passes.
 - `tests/unit/test_hazards.gd`: HazardSim alone (docs/specs/hazards.md): routes from layout, vehicle speeds and looping, camera TTC entries, hits and cooldowns, near misses, near_miss mission goal, and state hash.
 - `tests/unit/test_input_setup.gd`: Alone, player 1 moves with WASD and the arrows.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.

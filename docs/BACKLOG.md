@@ -423,9 +423,12 @@ agent cannot finish alone.
     240 x 330 m, open south diorama front, parody businesses); passes audit,
     pigeon layout check, full loop walk and soak (`tests/unit/test_gracia.gd`,
     `tests/scenario/test_gracia_soak.gd`, drive `gracia_loop`).
-30. **The barri's budgets.** Occlusion, visibility ranges and LODs so the
-    whole loop holds 30 fps on the integrated GPU at 800p, measured by a
-    drive at fixed spots in each plaza on both GPUs.
+30. **The barri's budgets.** Done: `GreyboxBuilder` adds `BoxOccluder3D`
+    occluders on building blocks and distance visibility ranges by prop size
+    (140 m large, 75 m small, 45 m loose; buildings and ground unlimited for
+    overview); `tools/drives/gracia_budgets.json` measures all five plazas
+    and the overview on both high and low (integrated GPU at 800p) targets
+    (`tests/unit/test_gracia_budgets.gd`).
 31. **Surveillance mounts for the barri,** only if Santtu's comparison
     (22c) keeps the mode: mounts in each plaza and street, and a
     coverage check that some mount sees every walkable point.
