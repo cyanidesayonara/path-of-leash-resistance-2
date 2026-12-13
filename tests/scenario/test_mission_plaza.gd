@@ -30,6 +30,10 @@ func _world() -> SimWorld:
 ## are going: no tug, so the human keeps to the route.
 static func _heel(w: SimWorld) -> InputFrame:
 	var h := w.humans[0]
+	if w.autopilots[0].bump_warn:
+		var side := Vector2(-h.facing.z, h.facing.x)
+		if side.length_squared() > 1e-6:
+			return InputFrame.make(side.normalized(), InputFrame.Act.SPRINT)
 	var ahead := h.position
 	if not h.arrived and h.next < h.route.size():
 		ahead += (h.route[h.next] - h.position).normalized() * LEAD

@@ -1,0 +1,1 @@
+- The human, telegraphed (backlog 26): PoLR 1's autopilot events (stop to text, turn, selfie, dash, no signal, long phone call) each telegraphed 0.8 s ahead with a 3D callout and body/phone poses; walking into a lamppost unless steered causes a stumble and cracks the phone; a hard fling impact causes a fall that breaks the phone and fails the mission.

@@ -97,7 +97,8 @@ func step(
 	intent: InputFrame,
 	obs: RopeObstacles,
 	grid: SolidGrid,
-	dt: float
+	dt: float,
+	fallen := false
 ) -> void:
 	if state != Conv.YANK:
 		base_rest = rope.rest
@@ -109,7 +110,8 @@ func step(
 		tension = minf(over * LEASH_K, TENSION_CAP)
 	var moving := intent.move.length_squared() > 0.01
 	dog_mass = DOG_MASS * (PLANT_GRIP if dog.planted else (DOG_PULL_MULT if moving else 1.0))
-	human_mass = YANK_HUMAN_MASS if state == Conv.YANK else HUMAN_MASS
+	var base_human := HUMAN_MASS * (HumanAutopilot.FALLEN_MASS_MULT if fallen else 1.0)
+	human_mass = YANK_HUMAN_MASS if state == Conv.YANK else base_human
 	if tension > 0.0:
 		var inv_d := 1.0 / dog_mass
 		var inv_h := 1.0 / human_mass

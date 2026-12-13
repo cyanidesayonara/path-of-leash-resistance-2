@@ -21,6 +21,7 @@ func test_human_walks_the_five_plaza_loop_to_its_end() -> void:
 	var lay := LayoutFiles.load_layout(GRACIA, DataReader.new())
 	var w := SimWorld.new(1, 1, lay)
 	w.ropes.clear()
+	w.autopilots[0].enabled = false  # route walkability only, without autopilot stops/drifts
 	var route := lay.route("route")
 	check(route.size() >= 10, "loop has waypoints through all five plazas")
 	var length := 0.0

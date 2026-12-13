@@ -160,4 +160,7 @@ func _world(players: int) -> SimWorld:
 	var r := DataReader.new()
 	var lay := LayoutFiles.load_layout(STREET, r)
 	check_eq(r.errors, [] as Array[String], "layout loads")
-	return SimWorld.new(1, players, lay)
+	var w := SimWorld.new(1, players, lay)
+	for ap in w.autopilots:
+		ap.enabled = false
+	return w
