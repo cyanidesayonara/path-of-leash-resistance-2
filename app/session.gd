@@ -71,6 +71,7 @@ var place_banner: PlaceBanner
 var controls_legend: ControlsLegend
 var results_card: ResultsCard
 var transit_map: TransitMap
+var progress: SaveProgress
 var mission_path := ""
 var follow_camera := true
 var options: Dictionary[String, String] = {}
@@ -167,9 +168,14 @@ func _ready() -> void:
 	views.append_array([leash_sound, barri_audio])
 	for child: Node in views:
 		add_child(child)
+	var live_play := not opts.has("drive") and not opts.has("shot") and playback == null
+	if live_play:
+		progress = SaveProgress.load_save()
 	view.bind(world)
 	if opts.has("dog"):
 		view.set_breed(opts["dog"])
+	elif progress != null:
+		view.set_breed(progress.dog_breed)
 	rope_view.bind(world)
 	pigeons.bind(world)
 	hazard_view.bind(world)
@@ -203,16 +209,16 @@ func _ready() -> void:
 		add_child(place_banner)
 		if playback == null:
 			mission_menu = MissionMenu.new()
-			add_child(mission_menu)
-			mission_menu.selected.connect(switch_walk)
 			controls_legend = ControlsLegend.new()
-			add_child(controls_legend)
 			results_card = ResultsCard.new()
-			add_child(results_card)
+			transit_map = TransitMap.new()
+			for ui_node: Node in [mission_menu, controls_legend, results_card, transit_map]:
+				add_child(ui_node)
+			mission_menu.selected.connect(switch_walk)
+			if progress != null:
+				mission_menu.set_progress(progress.walks)
 			results_card.replay_requested.connect(restart)
 			results_card.menu_requested.connect(func() -> void: mission_menu.toggle())
-			transit_map = TransitMap.new()
-			add_child(transit_map)
 			transit_map.walk_selected.connect(switch_walk)
 	pushers = PropPushers.new()
 	add_child(pushers)
@@ -304,9 +310,7 @@ func _fail(reason: String) -> void:
 		get_tree().quit(1)
 
 
-## The session so far as a replay, for a flagged moment (PlaytestRunner);
-## null when it records nothing (a replay played back, a drive) or has not
-## ticked yet.
+## Replay for a flagged moment (PlaytestRunner), or null if nothing recorded.
 func flag() -> Replay:
 	if recording == null or recording.tick_count() == 0:
 		return null
@@ -416,7 +420,11 @@ func handle_unhandled_key(k: InputEventKey) -> bool:
 	elif k.keycode == KEY_C and camera != null:
 		print("camera: %s" % camera.cycle_mode())
 	elif k.keycode == KEY_B and view != null:
-		print("dog: %s" % view.cycle_breed())
+		var breed := view.cycle_breed()
+		print("dog: %s" % breed)
+		if progress != null:
+			progress.dog_breed = breed
+			progress.save_to()
 	elif k.keycode == KEY_R and _can_restart():
 		restart()
 	elif k.keycode == KEY_N and barri_audio != null:
@@ -505,8 +513,9 @@ func _draw(alpha: float) -> void:
 		if world.mission.state != MissionSim.State.PLAYING:
 			var m := world.mission
 			var c := m.cracks[0] if not m.cracks.is_empty() else 0
+			var won := m.state == MissionSim.State.FINISHED
 			results_card.show_result(
-				m.state == MissionSim.State.FINISHED,
+				won,
 				m.mission.title,
 				m.stars(),
 				m.goals_done(),
@@ -514,6 +523,10 @@ func _draw(alpha: float) -> void:
 				c,
 				m.mission.cracks
 			)
+			if won and progress != null and progress.record_walk(mission_path, m.stars()):
+				progress.save_to()
+				if mission_menu != null:
+					mission_menu.set_progress(progress.walks)
 
 
 func _sample_points() -> Array[Vector3]:
@@ -548,9 +561,7 @@ func _sharp_points() -> Array[Vector3]:
 	return out
 
 
-## Snaps everything that eases by real time (a following camera, occlusion
-## fades) to where it is heading, so a drive's shot does not depend on how
-## fast frames were drawn.
+## Snaps eased camera and fades so drive shots are frame-rate independent.
 func settle_view() -> void:
 	if follow_camera:
 		camera.snap_world(world)
