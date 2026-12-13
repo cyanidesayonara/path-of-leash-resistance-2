@@ -1440,18 +1440,18 @@
         {
           "id": "hazard_bike_0",
           "kind": "hazard",
-          "label": "Bike Vila to Sol west",
-          "x": 48,
-          "z": 272.5,
-          "y": 0.15
+          "label": "Bike Travessera west",
+          "x": 25,
+          "z": 311.5,
+          "y": 0.0
         },
         {
           "id": "hazard_bike_1",
           "kind": "hazard",
-          "label": "Bike Vila to Sol east",
-          "x": 184,
-          "z": 272.5,
-          "y": 0.15
+          "label": "Bike Travessera east",
+          "x": 215,
+          "z": 311.5,
+          "y": 0.0
         },
         {
           "id": "crowd_ped_a_0",

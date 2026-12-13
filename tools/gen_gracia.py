@@ -214,8 +214,8 @@ def build() -> dict:
         ("hazard_scooter_1", "Scooter east", 215, 313.5, 0.0),
         ("hazard_van_0", "Delivery van east", 215, 317.5, 0.0),
         ("hazard_van_1", "Delivery van west", 25, 317.5, 0.0),
-        ("hazard_bike_0", "Bike Vila to Sol west", 48, 272.5, Y),
-        ("hazard_bike_1", "Bike Vila to Sol east", 184, 272.5, Y),
+        ("hazard_bike_0", "Bike Travessera west", 25, 311.5, 0.0),
+        ("hazard_bike_1", "Bike Travessera east", 215, 311.5, 0.0),
     ]
     for hid, label, hx, hz, hy in hazards:
         anchors.append({"id": hid, "kind": "hazard", "label": label, "x": hx, "z": hz, "y": hy})
