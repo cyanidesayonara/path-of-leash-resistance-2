@@ -165,13 +165,19 @@ def build() -> dict:
     for fid, label, fx, fz in flock_spots:
         anchors.append({"id": fid, "kind": "flock", "label": label, "x": fx, "z": fz, "y": Y})
 
-    # Named plaza POI anchors for missions and drives
+    # Named plaza and street POI anchors for missions, drives and in-world labels
     pois = [
         ("plaza_vila", "Placa de la Vila de Gracia", 65, 278),
         ("plaza_sol", "Placa del Sol", 165, 274),
         ("plaza_diamant", "Placa del Diamant", 177, 174),
         ("plaza_virreina", "Placa de la Virreina", 120, 74),
         ("plaza_revolucio", "Placa de la Revolucio", 62, 174),
+        ("street_travessera", "Travessera de Gracia", 120, 314),
+        ("street_virtut", "Carrer de la Virtut", 115, 270),
+        ("street_asturies", "Carrer d'Asturies", 170, 212),
+        ("street_torrijos", "Carrer de Torrijos", 144, 122),
+        ("street_lor", "Carrer de l'Or", 94, 122),
+        ("street_verdi", "Carrer de Verdi", 65, 212),
     ]
     for pid, label, px, pz in pois:
         anchors.append({"id": pid, "kind": "poi", "label": label, "x": px, "z": pz, "y": Y})

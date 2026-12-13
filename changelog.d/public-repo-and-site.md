@@ -1,0 +1,1 @@
+- Updated README, repo metadata, and docs for the public repository, and added a static project website in `site/` deployed via GitHub Pages.

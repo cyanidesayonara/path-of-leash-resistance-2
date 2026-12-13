@@ -43,6 +43,9 @@ var crowd_view: CrowdView
 var petanca_view: PetancaView
 var gegant_view: GegantView
 var ambient_life: AmbientLife
+var skyline: SkylineLandmarks
+var dog_vfx: DogVfx
+var weather: WeatherView
 var leash_sound: LeashSound
 var barri_audio: BarriAudio
 var pushers: PropPushers
@@ -63,6 +66,9 @@ var overlay: DebugOverlay
 var hud: MissionHud
 ## In-game walk switcher (M); null during drives, replays and shots.
 var mission_menu: MissionMenu
+## 3D plaza/street nameplates and top-center current-place plaque.
+var place_labels: PlaceLabels
+var place_banner: PlaceBanner
 ## Toggleable controls legend (H) and end-of-walk results card.
 var controls_legend: ControlsLegend
 var results_card: ResultsCard
@@ -171,6 +177,18 @@ func _ready() -> void:
 	ambient_life = AmbientLife.new()
 	add_child(ambient_life)
 	ambient_life.bind(layout)
+	skyline = SkylineLandmarks.new()
+	add_child(skyline)
+	skyline.bind(layout)
+	dog_vfx = DogVfx.new()
+	add_child(dog_vfx)
+	dog_vfx.bind(world)
+	weather = WeatherView.new()
+	add_child(weather)
+	var rain_arg: String = opts.get("weather", "")
+	weather.bind(
+		layout.ground_y, rain_arg == "rain", not opts.has("drive") and not opts.has("shot")
+	)
 	leash_sound = LeashSound.new()
 	add_child(leash_sound)
 	leash_sound.bind(world)
@@ -186,6 +204,11 @@ func _ready() -> void:
 		var line := LookLine.new()
 		add_child(line)
 		look.changed.connect(line.show_line)
+		place_labels = PlaceLabels.new()
+		add_child(place_labels)
+		place_labels.bind(layout, true)
+		place_banner = PlaceBanner.new()
+		add_child(place_banner)
 		if playback == null:
 			mission_menu = MissionMenu.new()
 			add_child(mission_menu)
@@ -337,6 +360,9 @@ func _process(delta: float) -> void:
 	leash_sound.update(view_dt)
 	barri_audio.update(view_dt)
 	ambient_life.update(view_dt)
+	dog_vfx.update(view_dt)
+	if weather != null and not world.dogs.is_empty():
+		weather.update(world.dogs[0].position, view_dt)
 	if follow_camera:
 		camera.follow_world(world, view_dt)
 	if split != null:
@@ -388,6 +414,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			restart()
 		elif k.keycode == KEY_N and barri_audio != null:
 			print("audio: %s" % ("muted" if barri_audio.toggle_mute() else "on"))
+		elif k.keycode == KEY_J and weather != null:
+			print("weather: %s" % ("rain" if weather.toggle() else "clear"))
 		elif k.keycode == KEY_V and camera != null:
 			camera.toggle_overview()
 			print("view: %s" % ("overview" if camera.overview.on else "play"))
@@ -470,6 +498,10 @@ func _draw(alpha: float) -> void:
 	pushers.update()
 	if overlay != null and overlay.visible:
 		overlay.draw_ropes(world)
+	if place_labels != null and place_banner != null and not world.dogs.is_empty():
+		place_banner.set_place(place_labels.nearest_label(world.dogs[0].position))
+	if place_labels != null and camera != null:
+		place_labels.update(camera.overview.share())
 	if results_card != null and not results_card.shown and world.mission != null:
 		if world.mission.state != MissionSim.State.PLAYING:
 			var m := world.mission

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Path of Leash Resistance 2 -- A Miniature Barcelona Leash-Physics Game</title>
+  <meta name="description" content="You are the dog, your human walks on autopilot with their phone, and the leash is a real 3D rope. Set in a living miniature Barcelona (Godot 4.7).">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Path of Leash Resistance 2</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Mechanics</a>
+        <a href="#gracia">Vila de Gracia</a>
+        <a href="#controls">Controls</a>
+        <a href="#engineering">Engineering</a>
+        <a class="nav-cta" href="https://github.com/cyanidesayonara/path-of-leash-resistance-2" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="panot-backdrop" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Godot 4.7 &middot; 3D Rope Physics &middot; Miniature Barcelona</p>
+          <h1>You are the dog.<br>Your human is on their phone.<br><span class="accent-saffron">The leash is a real rope.</span></h1>
+          <p class="lead">
+            A tabletop golden-hour diorama of Vila de Gracia where every lamp post, cafe chair,
+            petanca court, and distracted pedestrian is a physics problem -- and you are solving
+            it from thirty centimeters off the pavement.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/cyanidesayonara/path-of-leash-resistance-2" target="_blank" rel="noopener">Explore the Repository</a>
+            <a class="btn btn-secondary" href="#features">How the Leash Works</a>
+          </div>
+          <dl class="hero-stats">
+            <div>
+              <dt>Simulation</dt>
+              <dd>60 Hz deterministic</dd>
+            </div>
+            <div>
+              <dt>Neighborhood</dt>
+              <dd>5 connected plazas</dd>
+            </div>
+            <div>
+              <dt>Players</dt>
+              <dd>Solo &amp; 2P couch co-op</dd>
+            </div>
+          </dl>
+        </div>
+
+        <aside class="diorama-card" aria-label="Leash physics diagram">
+          <div class="diorama-top">
+            <span class="pill pill-saffron">M3 Vertical Slice</span>
+            <span class="pill pill-navy">Vila de Gracia</span>
+          </div>
+          <svg class="rope-diagram" viewBox="0 0 420 260" role="img" aria-label="Stylized illustration of a braided saffron leash wrapping around a Barcelona bollard between a dog and a phone-holding human">
+            <defs>
+              <pattern id="panotGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+                <rect width="48" height="48" fill="none" stroke="rgba(255,241,214,0.08)" stroke-width="1"/>
+                <circle cx="24" cy="24" r="5" fill="none" stroke="rgba(255,241,214,0.11)" stroke-width="1.4"/>
+                <circle cx="15" cy="15" r="7" fill="none" stroke="rgba(255,241,214,0.09)" stroke-width="1.2"/>
+                <circle cx="33" cy="15" r="7" fill="none" stroke="rgba(255,241,214,0.09)" stroke-width="1.2"/>
+                <circle cx="15" cy="33" r="7" fill="none" stroke="rgba(255,241,214,0.09)" stroke-width="1.2"/>
+                <circle cx="33" cy="33" r="7" fill="none" stroke="rgba(255,241,214,0.09)" stroke-width="1.2"/>
+              </pattern>
+            </defs>
+            <rect width="420" height="260" rx="14" fill="#0f1a33"/>
+            <rect width="420" height="260" rx="14" fill="url(#panotGrid)"/>
+
+            <!-- Terrace shadow -->
+            <ellipse cx="212" cy="140" rx="28" ry="18" fill="rgba(7,12,26,0.55)"/>
+            <!-- Bollard / lamp post -->
+            <circle cx="212" cy="134" r="15" fill="#2e5a3c" stroke="#f4f1ea" stroke-width="2.5"/>
+            <circle cx="212" cy="134" r="6" fill="#14203d"/>
+
+            <!-- Braided saffron leash wrapping around the bollard -->
+            <path d="M 78 184 C 138 196, 178 158, 198 140 C 216 118, 232 126, 224 146 C 214 166, 268 122, 336 86"
+                  fill="none" stroke="#ffb020" stroke-width="7" stroke-linecap="round"/>
+            <path d="M 78 184 C 138 196, 178 158, 198 140 C 216 118, 232 126, 224 146 C 214 166, 268 122, 336 86"
+                  fill="none" stroke="#fff1d6" stroke-width="2" stroke-dasharray="6 7" stroke-linecap="round"/>
+
+            <!-- Dog marker -->
+            <circle cx="76" cy="184" r="14" fill="#c95d3e" stroke="#fff1d6" stroke-width="2.5"/>
+            <text x="76" y="218" text-anchor="middle" fill="#fff1d6" font-size="12" font-weight="600">YOU (DOG)</text>
+
+            <!-- Human marker -->
+            <circle cx="338" cy="84" r="16" fill="#1fc9b7" stroke="#fff1d6" stroke-width="2.5"/>
+            <rect x="348" y="64" width="11" height="16" rx="2" fill="#e5487a" stroke="#fff1d6" stroke-width="1.5"/>
+            <text x="338" y="54" text-anchor="middle" fill="#fff1d6" font-size="12" font-weight="600">HUMAN (AUTOPILOT)</text>
+
+            <!-- Pole label -->
+            <text x="212" y="172" text-anchor="middle" fill="#ffb020" font-size="11" font-weight="600">STICK-SLIP WRAP</text>
+          </svg>
+          <p class="diorama-caption">
+            A real Verlet rope with height, sag, taut snap, pole friction, and leash-on-leash
+            crossings. Every knot you tie is yours to untie.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Core Mechanics</p>
+          <h2>Four systems pulling in opposite directions</h2>
+        </div>
+
+        <div class="card-grid four-col">
+          <article class="card">
+            <div class="card-bar bar-saffron"></div>
+            <h3>A Real 3D Rope</h3>
+            <p>
+              Verlet particle constraints with ground contact, sag, taut snap, stick-slip friction
+              around bollards, and leash-on-leash crossings that grip like a pole in co-op.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-bar bar-magenta"></div>
+            <h3>Telegraphed Autopilot</h3>
+            <p>
+              Your human follows a neighborhood route while glued to their phone. Coffee stops,
+              texting pauses, and sudden detours telegraph 0.8 seconds ahead so you can react.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-bar bar-turquoise"></div>
+            <h3>Tug, Whirl, and Fling</h3>
+            <p>
+              Plant your paws to negotiate momentum, circle a lamp post to anchor your human, or
+              sprint into a whip-turn to send loose props -- and pedestrians -- skidding.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-bar bar-terracotta"></div>
+            <h3>Couch Co-op Mayhem</h3>
+            <p>
+              Two dogs, two humans, two ropes in the same plaza on one keyboard or gamepads.
+              Cross your leashes to wind a maypole around a streetlamp and untangle the fallout.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="gracia" class="section section-tinted">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">The Setting</p>
+          <h2>A hand-made tabletop Vila de Gracia</h2>
+          <p class="section-lead">
+            Warm limestone, terracotta rooftops, faded green <em>persianes</em>, Panot de flor
+            sidewalks, navy shadows, and golden-hour light raking down narrow streets.
+          </p>
+        </div>
+
+        <div class="plaza-grid">
+          <article class="plaza-card">
+            <span class="plaza-tag">Plaza 01</span>
+            <h3>Placa del Sol</h3>
+            <p>Terrace cafes, pigeons, sun-warmed stone, and the starting square for every walk.</p>
+          </article>
+          <article class="plaza-card">
+            <span class="plaza-tag">Plaza 02</span>
+            <h3>Placa del Diamant</h3>
+            <p>Home to the local petanca court -- sniff around or boop a boule mid-match.</p>
+          </article>
+          <article class="plaza-card">
+            <span class="plaza-tag">Plaza 03</span>
+            <h3>Placa de la Virreina</h3>
+            <p>Shaded benches, wide paving, and plenty of lampposts for an accidental knot.</p>
+          </article>
+          <article class="plaza-card">
+            <span class="plaza-tag">Plaza 04</span>
+            <h3>Placa de la Vila de Gracia</h3>
+            <p>The neighborhood square anchored by the Torre del Rellotge clock tower.</p>
+          </article>
+          <article class="plaza-card">
+            <span class="plaza-tag">Plaza 05</span>
+            <h3>Placa del Raspall</h3>
+            <p>Narrow side streets, Festa de Gracia garlands, and El Gegant on parade.</p>
+          </article>
+        </div>
+
+        <div class="mission-strip">
+          <div class="mission-item">
+            <strong>The First Walk</strong>
+            <span>Guide your phone-distracted human across Gracia intact.</span>
+          </div>
+          <div class="mission-item">
+            <strong>El Barri</strong>
+            <span>Sniff, mark, dig, and interrupt a neighborhood petanca game.</span>
+          </div>
+          <div class="mission-item">
+            <strong>La Volta de Gracia</strong>
+            <span>Full circuit through live street traffic, scooters, and walkers.</span>
+          </div>
+          <div class="mission-item">
+            <strong>Festa de Gracia</strong>
+            <span>Overhead street garlands and El Gegant towering over the plaza.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="controls" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Pick Up and Pull</p>
+          <h2>Controls</h2>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>Player 1 (Keyboard)</th>
+                <th>Player 2 (Shared Keyboard)</th>
+                <th>Gamepad</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Move</td>
+                <td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td>
+                <td>Arrow keys</td>
+                <td>Left stick</td>
+              </tr>
+              <tr>
+                <td>Sprint</td>
+                <td><kbd>Shift</kbd></td>
+                <td>Right <kbd>Shift</kbd></td>
+                <td><kbd>RT</kbd> / <kbd>A</kbd></td>
+              </tr>
+              <tr>
+                <td>Bark / Tug</td>
+                <td><kbd>Space</kbd></td>
+                <td><kbd>Enter</kbd></td>
+                <td><kbd>LB</kbd> / <kbd>LT</kbd></td>
+              </tr>
+              <tr>
+                <td>Sniff / Mark / Dig</td>
+                <td><kbd>E</kbd> / <kbd>Q</kbd> / <kbd>F</kbd></td>
+                <td><kbd>.</kbd> / <kbd>,</kbd> / <kbd>/</kbd></td>
+                <td><kbd>X</kbd> / <kbd>Y</kbd> / <kbd>B</kbd></td>
+              </tr>
+              <tr>
+                <td>Camera / Overview</td>
+                <td><kbd>C</kbd> / <kbd>V</kbd></td>
+                <td>--</td>
+                <td><kbd>RB</kbd> / <kbd>Select</kbd></td>
+              </tr>
+              <tr>
+                <td>Day / Golden Hour Sun</td>
+                <td><kbd>K</kbd></td>
+                <td>--</td>
+                <td>--</td>
+              </tr>
+              <tr>
+                <td>Walk Switcher / Restart / Mute</td>
+                <td><kbd>M</kbd> / <kbd>R</kbd> / <kbd>N</kbd></td>
+                <td>--</td>
+                <td>--</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="engineering" class="section section-dark">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Under the Hood</p>
+          <h2>Built for feel, backed by determinism</h2>
+          <p class="section-lead">
+            Every bug found during playtesting starts with a missing automated check. The
+            simulation is isolated from rendering so replays, soak runs, and rope-physics
+            budgets stay verifiable on every pull request.
+          </p>
+        </div>
+
+        <div class="card-grid three-col">
+          <article class="card card-dark">
+            <h3>Pure 60 Hz Simulation</h3>
+            <p>
+              The <code>sim/</code> layer has zero scene-tree or rendering imports. Full world
+              state serializes cleanly and hashes with SHA-256 to guarantee bit-identical replays.
+            </p>
+          </article>
+          <article class="card card-dark">
+            <h3>Strictly Typed GDScript</h3>
+            <p>
+              Built on Godot 4.7 Forward+ with warnings treated as errors, automated static layer
+              checks, formatting enforcement, and custom Barcelona diorama shaders.
+            </p>
+          </article>
+          <article class="card card-dark">
+            <h3>Scripted Drives &amp; Budgets</h3>
+            <p>
+              Reproducible JSON drives run the real game window to generate before/after visual
+              contact sheets alongside CPU and GPU frame-budget reports.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <p>
+        <strong>Path of Leash Resistance 2</strong> &mdash; Made by Santtu Nykanen.
+      </p>
+      <div class="footer-links">
+        <a href="https://github.com/cyanidesayonara/path-of-leash-resistance-2" target="_blank" rel="noopener">Source on GitHub</a>
+        <a href="https://github.com/cyanidesayonara/path-of-leash-resistance-2/blob/main/docs/VISION.md" target="_blank" rel="noopener">Vision Doc</a>
+        <a href="https://github.com/cyanidesayonara/path-of-leash-resistance-2/blob/main/docs/ART_DIRECTION.md" target="_blank" rel="noopener">Art Direction</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
