@@ -63,6 +63,8 @@ var overlay: DebugOverlay
 var hud: MissionHud
 ## In-game walk switcher (M); null during drives, replays and shots.
 var mission_menu: MissionMenu
+## Barcelona Metro transit diagram map (T); null during drives, replays and shots.
+var transit_map: TransitMap
 ## The mission's path, "" in a free walk.
 var mission_path := ""
 ## False while a drive holds the camera at a fixed spot.
@@ -187,6 +189,9 @@ func _ready() -> void:
 			mission_menu = MissionMenu.new()
 			add_child(mission_menu)
 			mission_menu.selected.connect(switch_walk)
+			transit_map = TransitMap.new()
+			add_child(transit_map)
+			transit_map.walk_selected.connect(switch_walk)
 	pushers = PropPushers.new()
 	add_child(pushers)
 	pushers.bind(world, layout)
@@ -370,6 +375,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if mission_menu != null and k.keycode == KEY_M:
 			mission_menu.toggle()
 		elif mission_menu != null and mission_menu.handle_key(k.keycode):
+			return
+		elif transit_map != null and k.keycode == KEY_T:
+			transit_map.toggle()
+		elif transit_map != null and transit_map.handle_key(k.keycode):
 			return
 		elif k.keycode == KEY_C and camera != null:
 			print("camera: %s" % camera.cycle_mode())
