@@ -1,0 +1,1 @@
+- Added pooled tactile VFX (`view/dog_vfx.gd`): paw dust puffs when sprinting or braking, scent/mark/dig particle bursts, lamppost bonk/phone-break sparks, and petanca/rosette pops in a single MultiMesh draw call.
