@@ -1,0 +1,1 @@
+- Added *El Diluvi* dynamic Barcelona rain shower (`view/weather_view.gd`, `SoundSynth.rain_loop`): press `J` or pass `--weather=rain` for slanted rain streaks, expanding Panot puddle ripples, and soft rain patter audio.
