@@ -10,10 +10,16 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 
 - **Collide** `sim/collide.gd`: Bodies against the layout's solids, in the ground plane.
   `static floor_y(solids: Array[Solid], p: Vector3, fallback: float) -> float`; `static push_out(solids: Array[Solid], p: Vector3, radius: float, height: float) -> Vector3`; `static floor_near(grid: SolidGrid, p: Vector3, fallback: float) -> float`; `static push_out_near(grid: SolidGrid, p: Vector3, radius: float, height: float) -> Vector3`; `static gap(s: Solid, p: Vector3) -> float`
+- **CrowdSim** `sim/crowd_sim.gd`: Pedestrians and other dog walkers crossing the plaza (docs/specs/people.md, backlog 28): bodies every player's leash catches and slides round, and NPC dog walkers whose real RopeSim leashes tangle with yours through RopeCross.
+  `static routes_of(layout: Layout) -> Array[Dictionary]`; `size() -> int`; `step(dt: float) -> void`; `step_ropes(obs: RopeObstacles, bodies: Array[Vector4]) -> void`; `append_bodies(out: Array[Vector4]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **DogBusiness** `sim/dog_business.gd`: Sniff, mark and dig (docs/specs/dog-business.md): held on their own buttons near a spot that offers them, each fills while the dog is nearly still and is done once per dog per spot.
   `step(i: int, p: Vector3, speed: float, intent: InputFrame, dt: float) -> void`; `count(a: Act) -> int`; `done_at(s: Solid, a: Act) -> bool`; `nearest(i: int, p: Vector3, a: int) -> int`; `offer(i: int, p: Vector3) -> Array[int]`; `share(i: int) -> float`; `write_state(out: StreamPeerBuffer) -> void`; `static wanted(intent: InputFrame) -> Act`; `static time_of(a: int) -> float`
 - **DogSim** `sim/dog_sim.gd`: The dog's body on the ground plane: intent in, motion out.
   `step(intent: InputFrame, dt: float) -> void`; `collar() -> Vector3`; `collide(grid: SolidGrid) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+- **HazardSim** `sim/hazard_sim.gd`: Moving traffic hazards on routes (docs/specs/hazards.md, backlog 27): scooters, bikes and delivery vans, fed to CameraRig's hazard pull, with hit detection (soft failure) and near-miss tracking (goal kind).
+  `static speed_of(k: int) -> float`; `static radius_of(k: int) -> float`; `static height_of(k: int) -> float`; `static routes_of(layout: Layout) -> Array[Dictionary]`; `active(i: int) -> bool`; `step(dogs: Array[DogSim], humans: Array[HumanSim], dt: float) -> void`; `for_camera(dogs: Array[DogSim], humans: Array[HumanSim]) -> Array[Vector4]`; `write_state(out: StreamPeerBuffer) -> void`
+- **HumanAutopilot** `sim/human_autopilot.gd`: Your human's telegraphed autopilot (docs/specs/human-autopilot.md, backlog 26): PoLR 1's autopilot events telegraphed 0.8 s ahead, walking into a lamppost unless steered, and hard falls that break the phone.
+  `reset() -> void`; `reset_all() -> void`; `is_fallen() -> bool`; `is_telegraphing() -> bool`; `cancel_telegraph() -> void`; `trigger_event(ev: State, human: HumanSim, obs: RopeObstacles) -> void`; `trigger_fall(human: HumanSim) -> void`; `step(human: HumanSim, obs: RopeObstacles, grid: SolidGrid, busy: bool, dt: float) -> bool`; `check_bump(human: HumanSim, before: Vector3, obs: RopeObstacles, dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **HumanSim** `sim/human_sim.gd`: Your human on autopilot: walks the route they want, point to point, eyes on the phone.
   `start(at: Vector3, wanted: Array[Vector3]) -> void`; `reset_hand() -> void`; `step(dt: float, grid: SolidGrid) -> void`; `hand() -> Vector3`; `follow_leash(points: PackedVector3Array, dt: float) -> void`; `fit_hand(obs: RopeObstacles) -> void`; `aim_hand(at: Vector3) -> void`; `collide(grid: SolidGrid) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **InputFrame** `sim/input_frame.gd`: One player's intent for one sim tick: the only thing that crosses from devices into the sim.
@@ -67,7 +73,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **SolidGrid** `sim/solid_grid.gd`: The layout's solids by where they stand, for Collide: a body tests the solids near it, not every solid in the barri.
   `near(x: float, z: float, half: float, reach: float, out: PackedInt32Array) -> void`
 - **TugSim** `sim/tug_sim.gd`: Tug of war, plant grip, pole shield/pulley, magnetic-owner guard, and the leash conversation with eased yank (docs/specs/tug.md).
-  `reset(rest := RopeSim.REST) -> void`; `static pole_shield(contacts: int) -> float`; `static pulley_mult(static_winding: float) -> float`; `static round_pole_dir(dir: Vector3, human_pos: Vector3, obs: RopeObstacles, pole_id: int, coil: float) -> Vector3`; `step(dog: DogSim, human: HumanSim, rope: RopeSim, intent: InputFrame, obs: RopeObstacles, grid: SolidGrid, dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+  `reset(rest := RopeSim.REST) -> void`; `static pole_shield(contacts: int) -> float`; `static pulley_mult(static_winding: float) -> float`; `static round_pole_dir(dir: Vector3, human_pos: Vector3, obs: RopeObstacles, pole_id: int, coil: float) -> Vector3`; `step(dog: DogSim, human: HumanSim, rope: RopeSim, intent: InputFrame, obs: RopeObstacles, grid: SolidGrid, dt: float, fallen := false) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **WhirlSim** `sim/whirl_sim.gd`: Whirl and fling around a pole (docs/specs/whirl.md): the other way a coil comes off a lamppost.
   `is_active() -> bool`; `reset() -> void`; `static dog_strains(dog: DogSim, intent: InputFrame, rope: RopeSim) -> bool`; `step(human: HumanSim, rope: RopeSim, tug: TugSim, strain: bool, obs: RopeObstacles, grid: SolidGrid, dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 
@@ -76,7 +82,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 Builds the 3D scene from data and the registry.
 
 - **GreyboxBuilder** `world/greybox_builder.gd`: Builds untextured geometry and colliders for a Layout: one mesh per solid, and a static collider for every solid whose record blocks bodies.
-  `static build(layout: Layout) -> Node3D`
+  `static build(layout: Layout) -> Node3D`; `static visibility_range_of(s: Solid) -> float`
 - **LayoutAudit** `world/layout_audit.gd`: Checks a built layout against its registry records: every solid has exactly one mesh, every mesh and collider belongs to a solid, and a collider exists exactly where the record says bodies are blocked; every loose prop is one rigid body with one mesh.
   `static audit(layout: Layout, root: Node) -> Array[String]`; `static routes(layout: Layout) -> Array[String]`
 - **LayoutFiles** `world/layout_files.gd`: Reads the registry and a layout from data/ into sim data.
@@ -99,11 +105,15 @@ Reads the sim and draws it. Never writes to it.
 - **SurveillanceRig** `view/camera/surveillance_rig.gd`: The surveillance camera mode (docs/specs/camera.md, Surveillance; VISION.md question 8, option A, built to compare with the follow camera by playing): cameras mounted round the level at the layout's anchors of kind "camera" (their y is the mount height).
   `static spots_of(layout: Layout) -> Array[Vector3]`; `has_spots() -> bool`; `snap(world: SimWorld) -> void`; `step(world: SimWorld, dt: float) -> void`; `static busy(world: SimWorld) -> bool`
 - **CapsuleView** `view/capsule_view.gd`: Stand-in bodies: a capsule per dog (lying along her facing) and per human (upright, a phone held out in front).
-  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `dog_position(index: int) -> Vector3`
+  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static callout_of(ap: HumanAutopilot) -> String`; `dog_position(index: int) -> Vector3`
+- **CrowdView** `view/crowd_view.gd`: Grey-box pedestrians and NPC dog walkers (docs/specs/people.md): all human bodies in one MultiMesh and all NPC dogs in a second MultiMesh (two draw calls for 20 walkers), plus one tube mesh per NPC walker leash.
+  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **DebugOverlay** `view/debug_overlay.gd`: Lines drawn over the world for shots and debugging: every solid's footprint at its top, coloured by what it does to bodies, plus anchors, the human's route, and every rope point as a cross coloured by what it rests on (docs/specs/rope.md, Height).
   `build(layout: Layout) -> void`; `draw_ropes(world: SimWorld) -> void`
 - **FollowCamera** `view/follow_camera.gd`: Node wrapper over CameraRig (docs/specs/camera.md): applies the pure rig's transform to this Camera3D, plus fixed placement for Drive shots, and the zoomed-out Overview blended over it (V).
   `frame_overview(bounds: Rect2, ground_y: float) -> void`; `set_overview(on: bool, snap := false) -> void`; `toggle_overview() -> void`; `set_mode(m: CameraRig.Mode) -> void`; `cycle_mode() -> String`; `set_mounts(spots: Array[Vector3]) -> void`; `snap_world(world: SimWorld) -> void`; `follow_world(world: SimWorld, dt: float) -> void`; `place(target: Vector3, offset: Vector3) -> void`; `follow(target: Vector3, dt: float) -> void`; `control_yaw() -> float`; `steer(frame: ControlFrame, raw: Vector2, dt: float) -> Vector2`
+- **HazardView** `view/hazard_view.gd`: Grey-box traffic hazards (docs/specs/hazards.md): scooters, bikes and delivery vans interpolated between sim ticks.
+  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **LeashSound** `view/leash_sound.gd`: A dull thump when a leash that was slack snaps taut (docs/specs/pigeons.md, The first sounds), from where it went taut: the dog's end.
   `bind(world: SimWorld) -> void`; `update(dt: float) -> void`
 - **LightPreset** `view/light_preset.gd`: The light the plaza is lit by (backlog 22, docs/specs/look.md, The light; ART_DIRECTION.md, Pillars 1 and Palette).
@@ -190,9 +200,12 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_dog_business.gd`: Dog business on the plaza (docs/specs/dog-business.md), with inputs only: a dog trots up to the centre lamp and sniffs it and marks it, and a human walking off drags her away mid-mark, which empties it.
 - `tests/scenario/test_goldens.gd`: Every golden replay in tests/goldens/ (README.md there) still plays out the way it was last blessed: the same hashes and leash numbers on every platform, its expectations met and the soak's invariants held.
 - `tests/scenario/test_gracia_soak.gd`: Short soak on the Gracia five-plaza loop (backlog 29, docs/specs/gracia.md): seeded random play with all soak invariants held every tick.
+- `tests/scenario/test_hazards.gd`: Hazards on Placa del Sol (docs/specs/hazards.md): a scooter from behind is framed >= 1.5 s before contact (camera.md rule 3), a hit fails the mission, and dodging a pass counts a near miss.
+- `tests/scenario/test_human_autopilot.gd`: Telegraphed human on the plaza (docs/specs/human-autopilot.md): walking into a lamppost cracks the phone unless the dog steers them clear, and slamming into a wall in a hard fling falls and breaks the phone.
 - `tests/scenario/test_leash_matrix.gd`: The leash's promises (docs/specs/leash.md), held across every scripted scenario in LeashScenario: the leash never ties up the human holding it, never drags the dog back except in a yank, and the whirl stays a move the dog makes, not one made to her.
 - `tests/scenario/test_leash_on_leash.gd`: Leash on leash (backlog 23 and 23b, docs/specs/rope.md, Leash on leash), in the plaza: two pairs get a cross and one pair none; two dogs circling each other or sprinting round each other meet leashes without either ever passing through the other; and two dogs circling the centre lamp wind both leashes round it together, braided where they press on each other, then circling back unwind both.
 - `tests/scenario/test_mission_plaza.gd`: The test mission on the plaza (docs/specs/missions.md, Tests): played with inputs from the start to three stars, teleporting the pair to the goals that sit off the route, and a replay of a mission session plays back to the same hashes.
+- `tests/scenario/test_people.gd`: People on Placa del Sol (docs/specs/people.md): player leash wraps a pedestrian body, and crosses/catches an NPC dog walker's leash via RopeCross.
 - `tests/scenario/test_playtest_runner.gd`: A feel card played in the game (docs/specs/playtest.md) with stand-in sessions: Enter alone plays a whole card, retry starts a new session, a (no game) item starts none, and a bare fail asks once for a note.
 - `tests/scenario/test_plaza_soak.gd`: The short soak on the grey-box Placa del Sol: seeded random play among the terrace, the bollards and the stair rails with every invariant checked every tick (docs/specs/soak.md).
 - `tests/scenario/test_replays.gd`: Every replay case in tests/replays/ (README.md there): a playtest's failed moment played into today's sim, the soak's invariants held every tick and the case's expectations met.
@@ -202,7 +215,11 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_whirl_and_fling.gd`: Whirl and fling in the street (docs/specs/whirl.md): wrapping a lamppost and pulling taut whirls the human around it, flings them off, frees the coil, and replays deterministically.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_dog_business.gd`: Dog business (docs/specs/dog-business.md) on DogBusiness alone: the spots from the registry, each act's time, once per dog per spot, letting go or being dragged, reach, the bladder, holding stops the dog, the hash.
+- `tests/unit/test_first_walk.gd`: The first walk (backlog 32, decision 19): seven lessons taught by doing across Placa de la Vila and Placa del Sol on gracia_loop.json.
 - `tests/unit/test_gracia.gd`: The Gracia five-plaza block-out (backlog 29, docs/specs/gracia.md): loads clean, passes LayoutAudit.audit and LayoutAudit.routes, keeps the open south diorama front, frames in Overview, and the human walks the loop.
+- `tests/unit/test_gracia_budgets.gd`: Gracia barri budgets (backlog 30): visibility ranges by prop size and BoxOccluder3D on buildings, while LayoutAudit still passes.
+- `tests/unit/test_hazards.gd`: HazardSim alone (docs/specs/hazards.md): routes from layout, vehicle speeds and looping, camera TTC entries, hits and cooldowns, near misses, near_miss mission goal, and state hash.
+- `tests/unit/test_human_autopilot.gd`: HumanAutopilot alone (docs/specs/human-autopilot.md): 0.8 s telegraph before every event, each event's motion and duration, CALL once per walk, yank/whirl cancellation, lamppost bump warning and stumble, hard fall and broken phone, and determinism.
 - `tests/unit/test_input_setup.gd`: Alone, player 1 moves with WASD and the arrows.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
 - `tests/unit/test_leash_hand.gd`: The leash hand (docs/specs/leash.md, promise 1): it follows the leash round the body and stays on the human's side of whatever stands at its height.
@@ -210,6 +227,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_look.gd`: Look (backlog 20): options and keys switch the lens, the light and the outline, and each switch reaches what it drives.
 - `tests/unit/test_mission.gd`: Missions as data (docs/specs/missions.md): a mission loads and is checked against its layout, its goals are met from the sim's own state, a yank cracks the phone and the third breaks it, a finish scores stars, and the mission is in the state hash.
 - `tests/unit/test_overview.gd`: Overview (DECISIONS.md 23): the zoom out to the whole layout and back, eased, and a pose that frames the layout from the side play faces.
+- `tests/unit/test_people.gd`: CrowdSim alone (docs/specs/people.md): routes from layout, ping-pong patrol, body cylinders for rope clearance, NPC walker leashes, 20 walkers, and determinism.
 - `tests/unit/test_petanca.gd`: Petanca and El Barri (backlog 33, docs/specs/el-barri.md): boule rolls toward the jack, dog boop kicks it away and counts, boop mission goal completes, and el_barri.json loads clean against gracia_loop.json.
 - `tests/unit/test_pigeon_layout.gd`: Every flock spot in every layout (docs/specs/pigeons.md, How it fails): clear of solids by the flock's spread, so no bird lands in a bench, and off the human's route, so the human never bursts it walking by.
 - `tests/unit/test_pigeon_sim.gd`: The pigeons (docs/specs/pigeons.md): pecking, what bursts the flock, where it flies, and that it lands.

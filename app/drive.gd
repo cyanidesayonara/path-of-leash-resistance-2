@@ -277,6 +277,18 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 				s.look.set_gi(Look.parse_gi(str(st.get("gi"))))
 			if st.has("outline"):
 				s.look.set_outline(_flag(st, "outline", false))
+		"human_event":
+			var p := _int(st, "player", 0)
+			if p < s.world.autopilots.size():
+				var ev_name := str(st.get("event", ""))
+				if ev_name == "fall":
+					s.world.autopilots[p].trigger_fall(s.world.humans[p])
+				else:
+					var ev := _human_event(ev_name)
+					if ev != HumanAutopilot.State.WALK:
+						s.world.autopilots[p].trigger_event(
+							ev, s.world.humans[p], s.world.rope_obstacles
+						)
 		"state":
 			var bodies: Array = []
 			for d in s.world.dogs:
@@ -317,6 +329,16 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 			var f := s.world.flock
 			if f != null:
 				state["flock"] = {"state": f.state, "spot": f.spot, "bursts": f.bursts}
+			var hz := s.world.hazards
+			if hz != null:
+				state["hazards"] = {
+					"count": hz.kinds.size(),
+					"hits": hz.hits,
+					"near_misses": hz.near_misses,
+				}
+			var cr := s.world.crowd
+			if cr != null:
+				state["crowd"] = {"walkers": cr.size(), "npc_ropes": cr.ropes.size()}
 			var b := s.world.business
 			if b != null:
 				state["business"] = {
@@ -333,6 +355,23 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 					"cracks": Array(m.cracks),
 					"stars": m.stars()
 				}
+			if not s.world.autopilots.is_empty():
+				var aps: Array = []
+				for ap in s.world.autopilots:
+					(
+						aps
+						. append(
+							{
+								"state": ap.state,
+								"pending": ap.pending,
+								"bump_warn": ap.bump_warn,
+								"bumps": ap.bumps,
+								"falls": ap.falls,
+								"phone_broken": ap.phone_broken,
+							}
+						)
+					)
+				state["autopilots"] = aps
 			_states.append(state)
 		"quit":
 			finish(s)
@@ -412,6 +451,23 @@ static func _loose_spots(s: Session) -> Dictionary:
 				snappedf(p.x, 0.001), snappedf(p.y, 0.001), snappedf(p.z, 0.001)
 			]
 	return out
+
+
+static func _human_event(text: String) -> HumanAutopilot.State:
+	match text:
+		"stop":
+			return HumanAutopilot.State.STOP
+		"turn":
+			return HumanAutopilot.State.TURN
+		"selfie":
+			return HumanAutopilot.State.SELFIE
+		"dash":
+			return HumanAutopilot.State.DASH
+		"signal":
+			return HumanAutopilot.State.SIGNAL
+		"call":
+			return HumanAutopilot.State.CALL
+	return HumanAutopilot.State.WALK
 
 
 static func _inputs(st: Dictionary, players: int) -> Array[InputFrame]:

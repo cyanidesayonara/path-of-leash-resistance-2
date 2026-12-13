@@ -139,6 +139,16 @@ def build() -> dict:
     for i, (rx, rz, label) in enumerate(loop_pts):
         anchors.append({"id": f"route_{i}", "kind": "poi", "label": label, "x": rx, "z": rz, "y": Y})
 
+    # Two-plaza tutorial route for "The first walk" (backlog 32): Vila -> Virtut -> Sol
+    first_walk_pts = [
+        (55, 282, "Start in Placa de la Vila"),
+        (88, 270, "Leave Vila by Carrer de la Virtut"),
+        (142, 270, "Enter Placa del Sol"),
+        (165, 276, "Cross Placa del Sol"),
+        (184, 276, "Finish by Bar La Terrasseta"),
+    ]
+    for i, (rx, rz, label) in enumerate(first_walk_pts):
+        anchors.append({"id": f"first_walk_{i}", "kind": "poi", "label": label, "x": rx, "z": rz, "y": Y})
     # Pigeon flock spots (clear of solids and off the human's route)
     flock_spots = [
         ("flock_vila", "Pigeons in Placa de la Vila", 50, 260),
@@ -179,7 +189,6 @@ def build() -> dict:
         anchors.append({"id": f"el_barri_{i}", "kind": "poi", "label": label, "x": rx, "z": rz, "y": Y})
     anchors.append({"id": "el_barri_start_dog", "kind": "spawn", "label": "El Barri dog start", "x": 62, "z": 169, "y": Y})
     anchors.append({"id": "el_barri_start_human", "kind": "spawn", "label": "El Barri human start", "x": 65, "z": 167, "y": Y})
-
     return {
         "manifest": {
             "version": 2,

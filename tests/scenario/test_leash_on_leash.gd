@@ -53,9 +53,11 @@ static func _angle(p: Vector3) -> float:
 
 
 func test_two_pairs_have_a_cross_and_one_pair_none() -> void:
+	var street := LayoutFiles.load_layout("res://data/layouts/test_street.json", DataReader.new())
+	check(SimWorld.new(1, 1, street).cross == null, "one pair alone: nothing to cross")
+	check(SimWorld.new(1, 2, street).cross != null, "two pairs: their leashes meet")
 	var lay := LayoutFiles.load_layout(PLAZA, DataReader.new())
-	check(SimWorld.new(1, 1, lay).cross == null, "one pair: nothing to cross")
-	check(SimWorld.new(1, 2, lay).cross != null, "two pairs: their leashes meet")
+	check(SimWorld.new(1, 1, lay).cross != null, "plaza has NPC dog walkers to cross")
 
 
 func test_dogs_circling_each_other_catch_and_never_pass_through() -> void:

@@ -38,6 +38,8 @@ var world: SimWorld
 var view: CapsuleView
 var rope_view: RopeView
 var pigeons: PigeonView
+var hazard_view: HazardView
+var crowd_view: CrowdView
 var petanca_view: PetancaView
 var leash_sound: LeashSound
 var pushers: PropPushers
@@ -143,6 +145,12 @@ func _ready() -> void:
 	pigeons = PigeonView.new()
 	add_child(pigeons)
 	pigeons.bind(world)
+	hazard_view = HazardView.new()
+	add_child(hazard_view)
+	hazard_view.bind(world)
+	crowd_view = CrowdView.new()
+	add_child(crowd_view)
+	crowd_view.bind(world)
 	petanca_view = PetancaView.new()
 	add_child(petanca_view)
 	petanca_view.bind(world)
@@ -248,6 +256,8 @@ func step_sim(inputs: Array[InputFrame]) -> void:
 	view.before_step()
 	rope_view.before_step()
 	pigeons.before_step()
+	hazard_view.before_step()
+	crowd_view.before_step()
 	petanca_view.before_step()
 	world.step(inputs)
 	if recording != null:
@@ -392,6 +402,8 @@ func _draw(alpha: float) -> void:
 	view.draw(alpha)
 	rope_view.draw(alpha)
 	pigeons.draw(alpha, _view_dt)
+	hazard_view.draw(alpha)
+	crowd_view.draw(alpha)
 	petanca_view.draw(alpha)
 	pushers.update()
 	if overlay != null and overlay.visible:
