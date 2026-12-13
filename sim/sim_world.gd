@@ -35,6 +35,8 @@ var business: DogBusiness
 var rng_crowd: SimRng
 ## The layout's pigeons (docs/specs/pigeons.md); null when it has no flock spots.
 var flock: PigeonSim
+## Petanca court (docs/specs/el-barri.md); null when the layout has none.
+var petanca: PetancaSim
 ## What bodies collide with; empty without a layout.
 var solids: Array[Solid] = []
 var rope_obstacles := RopeObstacles.new()
@@ -63,6 +65,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var spots := PigeonSim.spots_of(layout)
 	if not spots.is_empty():
 		flock = PigeonSim.new(spots, SimRng.for_system(seed_value, "pigeons"))
+	var court := PetancaSim.court_of(layout)
+	if court.size() == 2:
+		petanca = PetancaSim.new(court[0], court[1])
 	var route := layout.route("route")
 	for i in players:
 		dogs[i].position = layout.anchor("spawn_dog") + PAIR_OFFSET * i
@@ -94,6 +99,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		h.step(SimClock.DT, solid_grid)
 	if flock != null:
 		flock.step(dogs, humans, SimClock.DT)
+	if petanca != null:
+		petanca.step(dogs, SimClock.DT)
 	_fill_bodies()
 	for i in ropes.size():
 		_step_rope(i, inputs[i])
@@ -261,6 +268,8 @@ func state_hash() -> String:
 		w.write_state(buf)
 	if flock != null:
 		flock.write_state(buf)
+	if petanca != null:
+		petanca.write_state(buf)
 	if cross != null:
 		cross.write_state(buf)
 	if business != null:

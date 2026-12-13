@@ -34,6 +34,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `static from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader) -> MissionGoal`
 - **MissionSim** `sim/mission_sim.gd`: A mission being played (docs/specs/missions.md): which goals are done, each phone's cracks, and whether it is playing, finished or failed.
   `step(world: SimWorld) -> void`; `goals_done() -> int`; `stars() -> int`; `write_state(out: StreamPeerBuffer) -> void`; `static turns_round(rope: RopeSim, center: Vector3) -> float`
+- **PetancaSim** `sim/petanca_sim.gd`: Petanca court in a plaza (backlog 33, docs/specs/el-barri.md): a steel boule rolls toward the jack (bolig) and the dog can boop it off course.
+  `static court_of(layout: Layout) -> Array[Vector3]`; `step(dogs: Array[DogSim], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **PigeonSim** `sim/pigeon_sim.gd`: A flock of pigeons, the first temptation (docs/specs/pigeons.md): it pecks on one of the layout's flock spots, bursts when a dog charges it or a human walks into it, and flies to the spot farthest from everyone.
   `static spots_of(layout: Layout) -> Array[Vector3]`; `step(dogs: Array[DogSim], humans: Array[HumanSim], dt: float) -> void`; `airborne(i: int) -> bool`; `write_state(out: StreamPeerBuffer) -> void`
 - **Replay** `sim/replay.gd`: A recorded session: the seed, the layout, and every player's InputFrame for every tick.
@@ -110,6 +112,8 @@ Reads the sim and draws it. Never writes to it.
   `static parse_gi(text: String) -> Gi`; `setup(opts: Dictionary[String, String], ropes: RopeView) -> void`; `set_light(s: LightPreset.Setting) -> void`; `set_lens(s: TiltShiftLens.Setting) -> void`; `set_gi(g: Gi) -> void`; `set_outline(on: bool) -> void`; `update(camera: Camera3D, sharp: Array[Vector3], share: float) -> void`; `handle_key(keycode: Key) -> bool`; `describe() -> String`
 - **OcclusionFader** `view/occlusion_fader.gd`: Fades out anything the registry marks camera_fade while it stands between the camera and what it looks at.
   `bind(greybox: Node, layout: Layout) -> void`; `update(camera: Camera3D, targets: Array[Vector3], dt: float, second: Camera3D = null) -> void`
+- **PetancaView** `view/petanca_view.gd`: Grey-box petanca court, jack (bolig) and steel boule (docs/specs/el-barri.md).
+  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **PigeonView** `view/pigeon_view.gd`: The flock drawn (docs/specs/pigeons.md): grey-box birds a little over life size so they read from the play camera, a body, a head and a pair of wings each, one MultiMesh per part so the flock costs three draw calls; the flutter when it bursts and a coo now and then while it pecks.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float, dt: float) -> void`
 - **PropPushers** `view/prop_pushers.gd`: Kinematic stand-ins for the dog, the human and every leash point, on the pusher physics layer, so loose props (GreyboxBuilder) get knocked about by what the player sees.
@@ -206,6 +210,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_look.gd`: Look (backlog 20): options and keys switch the lens, the light and the outline, and each switch reaches what it drives.
 - `tests/unit/test_mission.gd`: Missions as data (docs/specs/missions.md): a mission loads and is checked against its layout, its goals are met from the sim's own state, a yank cracks the phone and the third breaks it, a finish scores stars, and the mission is in the state hash.
 - `tests/unit/test_overview.gd`: Overview (DECISIONS.md 23): the zoom out to the whole layout and back, eased, and a pose that frames the layout from the side play faces.
+- `tests/unit/test_petanca.gd`: Petanca and El Barri (backlog 33, docs/specs/el-barri.md): boule rolls toward the jack, dog boop kicks it away and counts, boop mission goal completes, and el_barri.json loads clean against gracia_loop.json.
 - `tests/unit/test_pigeon_layout.gd`: Every flock spot in every layout (docs/specs/pigeons.md, How it fails): clear of solids by the flock's spread, so no bird lands in a bench, and off the human's route, so the human never bursts it walking by.
 - `tests/unit/test_pigeon_sim.gd`: The pigeons (docs/specs/pigeons.md): pecking, what bursts the flock, where it flies, and that it lands.
 - `tests/unit/test_playtest_card.gd`: The feel card inside the game (docs/specs/playtest.md): reading card.json, the option allow-list, the answer grammar shared with tools/play.py, the hub's cursor, and results.json.

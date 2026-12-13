@@ -17,6 +17,7 @@ var ended := -1
 ## Whirls begun since the start, over every pair.
 var whirls := 0
 var _bursts_at_start := 0
+var _boops_at_start := 0
 ## The sniffs, marks and digs at the start.
 var _acts_at_start := PackedInt32Array([0, 0, 0])
 ## Per pair, last step's tug and whirl states: a yank or a whirl counts
@@ -35,6 +36,7 @@ func _init(m: Mission, world: SimWorld) -> void:
 		_tug_was[i] = world.tugs[i].state
 		_whirl_was[i] = world.whirls[i].state
 	_bursts_at_start = world.flock.bursts if world.flock != null else 0
+	_boops_at_start = world.petanca.boops if world.petanca != null else 0
 	if world.business != null:
 		_acts_at_start = PackedInt32Array(
 			[world.business.sniffs, world.business.marks, world.business.digs]
@@ -94,6 +96,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_64(ended)
 	out.put_32(whirls)
 	out.put_32(_bursts_at_start)
+	out.put_32(_boops_at_start)
 	for n in _acts_at_start:
 		out.put_32(n)
 	out.put_data(_tug_was)
@@ -106,24 +109,30 @@ func _end(s: State, tick: int) -> void:
 
 
 func _met(g: MissionGoal, world: SimWorld) -> bool:
+	var ok := false
 	match g.kind:
 		MissionGoal.Kind.VISIT:
 			for d in world.dogs:
 				var off := d.position - g.at
 				if Vector2(off.x, off.z).length() <= g.radius:
-					return true
+					ok = true
+					break
 		MissionGoal.Kind.WRAP:
 			for rope in world.ropes:
 				if absf(turns_round(rope, g.at)) >= g.amount:
-					return true
+					ok = true
+					break
 		MissionGoal.Kind.SCATTER:
 			var bursts := world.flock.bursts if world.flock != null else 0
-			return bursts - _bursts_at_start >= g.amount
+			ok = bursts - _bursts_at_start >= g.amount
 		MissionGoal.Kind.WHIRL:
-			return whirls >= g.amount
+			ok = whirls >= g.amount
 		MissionGoal.Kind.SNIFF, MissionGoal.Kind.MARK, MissionGoal.Kind.DIG:
-			return _business_met(g, world.business)
-	return false
+			ok = _business_met(g, world.business)
+		MissionGoal.Kind.BOOP:
+			var bp := world.petanca.boops if world.petanca != null else 0
+			ok = bp - _boops_at_start >= g.amount
+	return ok
 
 
 func _business_met(g: MissionGoal, b: DogBusiness) -> bool:

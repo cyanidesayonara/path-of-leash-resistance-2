@@ -161,6 +161,25 @@ def build() -> dict:
     for pid, label, px, pz in pois:
         anchors.append({"id": pid, "kind": "poi", "label": label, "x": px, "z": pz, "y": Y})
 
+    # Petanca court in Placa de la Virreina (backlog 33: El Barri)
+    anchors.append({"id": "petanca_0", "kind": "petanca", "label": "Petanca throw", "x": 106, "z": 72, "y": Y})
+    anchors.append({"id": "petanca_1", "kind": "petanca", "label": "Petanca jack", "x": 116, "z": 72, "y": Y})
+
+    # El Barri mission route (Revolucio -> Carrer de l'Or -> Virreina -> Torrijos -> Diamant)
+    el_barri_pts = [
+        (65, 167, "Start in Placa de la Revolucio"),
+        (94, 167, "Turn north onto Carrer de l'Or"),
+        (94, 78, "Enter Placa de la Virreina"),
+        (120, 78, "Pass the petanca court"),
+        (144, 78, "Leave by Carrer de Torrijos"),
+        (144, 167, "Arrive by Placa del Diamant"),
+        (170, 167, "Finish in Placa del Diamant"),
+    ]
+    for i, (rx, rz, label) in enumerate(el_barri_pts):
+        anchors.append({"id": f"el_barri_{i}", "kind": "poi", "label": label, "x": rx, "z": rz, "y": Y})
+    anchors.append({"id": "el_barri_start_dog", "kind": "spawn", "label": "El Barri dog start", "x": 62, "z": 169, "y": Y})
+    anchors.append({"id": "el_barri_start_human", "kind": "spawn", "label": "El Barri human start", "x": 65, "z": 167, "y": Y})
+
     return {
         "manifest": {
             "version": 2,

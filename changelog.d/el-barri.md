@@ -1,0 +1,1 @@
+- El Barri (backlog 33): petanca court in Plaça de la Virreina (`PetancaSim`, `PetancaView`) with a rolling steel boule you can boop off course, the `boop` mission goal kind, and `data/missions/el_barri.json` from Plaça de la Revolució through Virreina to Plaça del Diamant.

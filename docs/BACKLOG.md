@@ -432,8 +432,10 @@ agent cannot finish alone.
 
 32. **The first walk.** PoLR 1's tutorial reworked to 6-8 lessons taught
     by doing (decision 19), through two plazas of the loop.
-33. **El Barri.** PoLR 1's walk 1 (petanca in a plaza), as a mission
-    built from 24-28.
+33. **El Barri.** Done (docs/specs/el-barri.md): petanca court in Plaça de la
+    Virreina (`PetancaSim`, `PetancaView`), rolling boule you can boop off
+    course, `boop` mission goal kind, and `data/missions/el_barri.json`
+    (`tests/unit/test_petanca.gd`, drive `el_barri`).
 34. **A third mission,** chosen by Santtu from the catalogue's Gràcia
     rows or a new one, and the free walk: the whole loop with no goal.
 35. **The set piece: the Festa de Gràcia.** The gegant first (Keep in
