@@ -171,7 +171,17 @@
         {"id": "hazard_van_1", "kind": "hazard", "label": "Delivery van west", "x": 2, "z": 43.2, "y": 0},
         {"id": "hazard_bike_0", "kind": "hazard", "label": "Bike Carrer del Sol", "x": 29, "z": 1.5, "y": 0.15},
         {"id": "hazard_bike_1", "kind": "hazard", "label": "Bike plaza north", "x": 29, "z": 14.5, "y": 0.15},
-        {"id": "hazard_bike_2", "kind": "hazard", "label": "Bike Carrer del Planeta", "x": 62, "z": 17, "y": 0.15}
+        {"id": "hazard_bike_2", "kind": "hazard", "label": "Bike Carrer del Planeta", "x": 62, "z": 17, "y": 0.15},
+        {"id": "crowd_ped_a_0", "kind": "crowd", "label": "North plaza west", "x": 12, "z": 18.5, "y": 0.15},
+        {"id": "crowd_ped_a_1", "kind": "crowd", "label": "North plaza east", "x": 42, "z": 18.5, "y": 0.15},
+        {"id": "crowd_ped_b_0", "kind": "crowd", "label": "South plaza west", "x": 12, "z": 28, "y": 0.15},
+        {"id": "crowd_ped_b_1", "kind": "crowd", "label": "South plaza east", "x": 42, "z": 28, "y": 0.15},
+        {"id": "crowd_ped_c_0", "kind": "crowd", "label": "Mid plaza north", "x": 28, "z": 16, "y": 0.15},
+        {"id": "crowd_ped_c_1", "kind": "crowd", "label": "Mid plaza south", "x": 28, "z": 34, "y": 0.15},
+        {"id": "crowd_walker_a_0", "kind": "crowd", "label": "Dog walker west", "x": 14, "z": 20, "y": 0.15},
+        {"id": "crowd_walker_a_1", "kind": "crowd", "label": "Dog walker east", "x": 42, "z": 20, "y": 0.15},
+        {"id": "crowd_walker_b_0", "kind": "crowd", "label": "Dog walker north", "x": 36, "z": 16.5, "y": 0.15},
+        {"id": "crowd_walker_b_1", "kind": "crowd", "label": "Dog walker south", "x": 36, "z": 28, "y": 0.15}
       ]
     }
   ]

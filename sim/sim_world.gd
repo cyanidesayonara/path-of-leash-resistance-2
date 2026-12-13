@@ -37,6 +37,8 @@ var rng_crowd: SimRng
 var flock: PigeonSim
 ## Moving traffic hazards (docs/specs/hazards.md); null when the layout has none.
 var hazards: HazardSim
+## Pedestrians and other dog walkers (docs/specs/people.md); null when none.
+var crowd: CrowdSim
 ## What bodies collide with; empty without a layout.
 var solids: Array[Solid] = []
 var rope_obstacles := RopeObstacles.new()
@@ -68,6 +70,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var h_routes := HazardSim.routes_of(layout)
 	if not h_routes.is_empty():
 		hazards = HazardSim.new(h_routes, players)
+	var c_defs := CrowdSim.routes_of(layout)
+	if not c_defs.is_empty():
+		crowd = CrowdSim.new(c_defs)
 	var route := layout.route("route")
 	for i in players:
 		dogs[i].position = layout.anchor("spawn_dog") + PAIR_OFFSET * i
@@ -83,8 +88,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 		ropes.append(rope)
 		tugs.append(TugSim.new())
 		whirls.append(WhirlSim.new())
-	if ropes.size() > 1:
-		cross = RopeCross.new(ropes.size())
+	var total_ropes := ropes.size() + (crowd.ropes.size() if crowd != null else 0)
+	if total_ropes > 1:
+		cross = RopeCross.new(total_ropes)
 
 
 ## One fixed step. `inputs[i]` is player i's intent for this tick.
@@ -101,11 +107,19 @@ func step(inputs: Array[InputFrame]) -> void:
 		flock.step(dogs, humans, SimClock.DT)
 	if hazards != null:
 		hazards.step(dogs, humans, SimClock.DT)
+	if crowd != null:
+		crowd.step(SimClock.DT)
 	_fill_bodies()
 	for i in ropes.size():
 		_step_rope(i, inputs[i])
+	if crowd != null:
+		crowd.step_ropes(rope_obstacles, _bodies)
 	if cross != null:
-		cross.step(ropes)
+		var all_ropes: Array[RopeSim] = []
+		all_ropes.append_array(ropes)
+		if crowd != null:
+			all_ropes.append_array(crowd.ropes)
+		cross.step(all_ropes)
 	if business != null:
 		for i in dogs.size():
 			var moved := dogs[i].position - _was[i]
@@ -169,6 +183,8 @@ func _fill_bodies() -> void:
 				RopeSim.HUMAN_BODY_RADIUS
 			)
 		)
+	if crowd != null:
+		crowd.append_bodies(_bodies)
 
 
 ## The rope follows both ends, whirl or tug runs, then the stretch cap holds
@@ -270,6 +286,8 @@ func state_hash() -> String:
 		flock.write_state(buf)
 	if hazards != null:
 		hazards.write_state(buf)
+	if crowd != null:
+		crowd.write_state(buf)
 	if cross != null:
 		cross.write_state(buf)
 	if business != null:

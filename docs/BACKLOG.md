@@ -410,10 +410,12 @@ agent cannot finish alone.
     before contact); `near_miss` mission goal kind and hit soft failure
     (`tests/unit/test_hazards.gd`, `tests/scenario/test_hazards.gd`, drive
     `hazards`).
-28. **People.** Pedestrians and other dog walkers crossing the plaza on
-    routes, as bodies the leash catches and slides round; their leashes
-    tangle with yours once 23 is in. Budget: twenty walkers on the
-    integrated GPU.
+28. **People.** Done (docs/specs/people.md): twenty walkers (pedestrians and
+    two dog walkers with real `RopeSim` leashes) crossing Plaça del Sol on
+    routes (`CrowdSim`, `CrowdView` in two MultiMeshes); every body catches
+    and slides the leash, and NPC walker leashes tangle with yours through
+    `RopeCross` (`tests/unit/test_people.gd`, `tests/scenario/test_people.gd`,
+    drive `people`).
 
 ### The barri
 

@@ -324,6 +324,9 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 					"hits": hz.hits,
 					"near_misses": hz.near_misses,
 				}
+			var cr := s.world.crowd
+			if cr != null:
+				state["crowd"] = {"walkers": cr.size(), "npc_ropes": cr.ropes.size()}
 			var b := s.world.business
 			if b != null:
 				state["business"] = {
