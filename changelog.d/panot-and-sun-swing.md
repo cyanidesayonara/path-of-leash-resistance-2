@@ -1,0 +1,1 @@
+- Sharpened the Barcelona Panot de flor paving shader with readable four-petal flower etching and `fwidth`-antialiased detail so tiles no longer shimmer in motion, and animated the sun swinging across the sky when toggling day and golden hour (`K`).
