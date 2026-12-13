@@ -235,6 +235,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_barcelona_look.gd`: Barcelona look pass (docs/ART_DIRECTION.md): Panot de flor paving, Catalan facade shader, asphalt road shader, sculpted trees/furniture and diorama plinth all pass LayoutAudit cleanly.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_character_animation.gd`: Animated character gaits (backlog 36 procedural pass): dog four-leg trot and ear bounce, plus human walking stride and arm swing.
+- `tests/unit/test_clock_tower.gd`: Vila de Gracia's Torre del Rellotge clock tower and rooftop architectural dressing (cornices + chimneys), passing LayoutAudit cleanly.
 - `tests/unit/test_dog_business.gd`: Dog business (docs/specs/dog-business.md) on DogBusiness alone: the spots from the registry, each act's time, once per dog per spot, letting go or being dragged, reach, the bladder, holding stops the dog, the hash.
 - `tests/unit/test_first_walk.gd`: The first walk (backlog 32, decision 19): seven lessons taught by doing across Placa de la Vila and Placa del Sol on gracia_loop.json.
 - `tests/unit/test_gegant.gd`: Festa de Gracia: El Gegant and overhead garlands (backlog 35, docs/specs/festa-de-gracia.md).
