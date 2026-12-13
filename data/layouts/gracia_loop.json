@@ -1117,6 +1117,46 @@
           "y": 0.15
         },
         {
+          "id": "first_walk_0",
+          "kind": "poi",
+          "label": "Start in Placa de la Vila",
+          "x": 55,
+          "z": 282,
+          "y": 0.15
+        },
+        {
+          "id": "first_walk_1",
+          "kind": "poi",
+          "label": "Leave Vila by Carrer de la Virtut",
+          "x": 88,
+          "z": 270,
+          "y": 0.15
+        },
+        {
+          "id": "first_walk_2",
+          "kind": "poi",
+          "label": "Enter Placa del Sol",
+          "x": 142,
+          "z": 270,
+          "y": 0.15
+        },
+        {
+          "id": "first_walk_3",
+          "kind": "poi",
+          "label": "Cross Placa del Sol",
+          "x": 165,
+          "z": 276,
+          "y": 0.15
+        },
+        {
+          "id": "first_walk_4",
+          "kind": "poi",
+          "label": "Finish by Bar La Terrasseta",
+          "x": 184,
+          "z": 276,
+          "y": 0.15
+        },
+        {
           "id": "flock_vila",
           "kind": "flock",
           "label": "Pigeons in Placa de la Vila",
