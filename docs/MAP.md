@@ -132,6 +132,8 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **PigeonView** `view/pigeon_view.gd`: The flock drawn (docs/specs/pigeons.md): grey-box birds a little over life size so they read from the play camera, a body, a head and a pair of wings each, one MultiMesh per part so the flock costs three draw calls; the flutter when it bursts and a coo now and then while it pecks.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float, dt: float) -> void`
+- **PlaceLabels** `view/place_labels.gd`: 3D Catalan street and plaza nameplates floating cleanly above named POI anchors ("plaza_*" and "street_*"), plus nearest-place lookup for the HUD banner so players always know which plaza or street they are in.
+  `bind(layout: Layout, show_3d := true) -> void`; `static places_of(layout: Layout) -> Array[Dictionary]`; `nearest_label(at: Vector3) -> String`
 - **PropPushers** `view/prop_pushers.gd`: Kinematic stand-ins for the dog, the human and every leash point, on the pusher physics layer, so loose props (GreyboxBuilder) get knocked about by what the player sees.
   `bind(world: SimWorld, layout: Layout) -> void`; `update() -> void`; `snap() -> void`; `positions() -> PackedVector3Array`; `is_snapping() -> bool`
 - **RopeView** `view/rope_view.gd`: Each leash as one tube mesh (docs/specs/rope.md, Drawing it), ported from the walk's ropeTube.ts: a Catmull-Rom curve through the rope's points, swept by a small ring with parallel-transport frames, rewritten every frame into one ArrayMesh surface.
@@ -159,6 +161,8 @@ Menus, HUD, text.
   `bind(world: SimWorld) -> void`; `static describe(m: MissionSim) -> String`; `static phone(cracks: int, most: int) -> String`
 - **MissionMenu** `ui/mission_menu.gd`: Minimal Gracia walk switcher (backlog 34): press M to pick any of the slice's missions or Free Walk (no goals, full five-plaza loop).
   `toggle() -> void`; `handle_key(keycode: Key) -> bool`
+- **PlaceBanner** `ui/place_banner.gd`: Top-center Catalan street/plaza plaque showing the current plaza or street as the dog walks through the barri.
+  `set_place(place_name: String) -> void`
 - **PlaytestCard** `ui/playtest_card.gd`: A feel card played inside the game (docs/specs/playtest.md): its items, their results so far and the cursor on the hub.
   `static read(path: String) -> PlaytestCard`; `static parse(text: String) -> PlaytestCard`; `static parse_options(list: Array, problems: Array[String] = []) -> Dictionary[String, String]`; `static answer(text: String, retry := true) -> Array[String]`; `static note_result(text: String, retry := true) -> String`; `next_unplayed() -> int`; `all_played() -> bool`; `move_cursor(step: int) -> void`; `record(index: int, result: String, note: String, replay := "") -> void`; `add_flag(index: int, flag: Dictionary) -> void`; `flag_count(index: int) -> int`; `results_json() -> String`; `write_results(path: String) -> Error`
 - **PlaytestHub** `ui/playtest_hub.gd`: The playtest's screens over the game (docs/specs/playtest.md): the hub (the card's items and their results) and the verdict line after a try.
@@ -242,6 +246,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_petanca.gd`: Petanca and El Barri (backlog 33, docs/specs/el-barri.md): boule rolls toward the jack, dog boop kicks it away and counts, boop mission goal completes, and el_barri.json loads clean against gracia_loop.json.
 - `tests/unit/test_pigeon_layout.gd`: Every flock spot in every layout (docs/specs/pigeons.md, How it fails): clear of solids by the flock's spread, so no bird lands in a bench, and off the human's route, so the human never bursts it walking by.
 - `tests/unit/test_pigeon_sim.gd`: The pigeons (docs/specs/pigeons.md): pecking, what bursts the flock, where it flies, and that it lands.
+- `tests/unit/test_place_labels.gd`: Plaza and street labels (PlaceLabels + PlaceBanner) so players always know where Plaça de la Vila, Sol, Diamant, Virreina, Revolució and Travessera are.
 - `tests/unit/test_playtest_card.gd`: The feel card inside the game (docs/specs/playtest.md): reading card.json, the option allow-list, the answer grammar shared with tools/play.py, the hub's cursor, and results.json.
 - `tests/unit/test_plaza.gd`: The grey-box Placa del Sol (backlog 19) and its loose props: the plaza loads clean and passes the audit, loose kinds stay out of the sim, the pushers stand where the sim's bodies are, and a drive names its layout.
 - `tests/unit/test_replay.gd`: A recorded session replays to the identical world, survives bytes, and a tampered replay is caught at the right checkpoint.
