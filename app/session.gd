@@ -43,6 +43,7 @@ var crowd_view: CrowdView
 var petanca_view: PetancaView
 var gegant_view: GegantView
 var ambient_life: AmbientLife
+var skyline: SkylineLandmarks
 var leash_sound: LeashSound
 var barri_audio: BarriAudio
 var pushers: PropPushers
@@ -168,6 +169,9 @@ func _ready() -> void:
 	ambient_life = AmbientLife.new()
 	add_child(ambient_life)
 	ambient_life.bind(layout)
+	skyline = SkylineLandmarks.new()
+	add_child(skyline)
+	skyline.bind(layout)
 	leash_sound = LeashSound.new()
 	add_child(leash_sound)
 	leash_sound.bind(world)
