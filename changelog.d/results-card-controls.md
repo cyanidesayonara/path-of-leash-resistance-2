@@ -1,0 +1,1 @@
+- Added an end-of-walk `ResultsCard` (`ui/results_card.gd`: stars, goals, phone cracks, dog-POV quip, `[R]` replay / `[M]` walk picker) and a toggleable bottom-right `ControlsLegend` (`ui/controls_legend.gd`, `H` toggles) for backlog 40 ("Show it to strangers").

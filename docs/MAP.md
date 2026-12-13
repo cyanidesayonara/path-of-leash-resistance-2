@@ -155,6 +155,8 @@ Menus, HUD, text.
 
 - **BusinessPrompt** `ui/business_prompt.gd`: The dog business prompt (docs/specs/dog-business.md, item 5): near a spot with something left to do, which key does what there; while an act fills, how far along it is.
   `bind(world: SimWorld, keys: Array[Dictionary]) -> void`; `static describe(b: DogBusiness, i: int, p: Vector3, keys: Dictionary) -> String`; `static spot_name(s: Solid) -> String`
+- **ControlsLegend** `ui/controls_legend.gd`: Subtle bottom-right controls legend pill (H toggles visibility) so a new player sitting down at the Gracia slice knows every move at a glance.
+  `toggle() -> bool`
 - **FeelCardPanel** `ui/feel_card_panel.gd`: Playtest aid, never in a release: the feel card item being tried and the build it runs on, in the top-left corner (`--card=<file>`, written by tools/play.py).
   `show_card(text: String) -> void`
 - **LookLine** `ui/look_line.gd`: Developer text, never in a release: what the look is switched to (Look, backlog 20), in the bottom-left corner for a few seconds after each switch, so a look test can name what it saw.
@@ -167,6 +169,8 @@ Menus, HUD, text.
   `static read(path: String) -> PlaytestCard`; `static parse(text: String) -> PlaytestCard`; `static parse_options(list: Array, problems: Array[String] = []) -> Dictionary[String, String]`; `static answer(text: String, retry := true) -> Array[String]`; `static note_result(text: String, retry := true) -> String`; `next_unplayed() -> int`; `all_played() -> bool`; `move_cursor(step: int) -> void`; `record(index: int, result: String, note: String, replay := "") -> void`; `add_flag(index: int, flag: Dictionary) -> void`; `flag_count(index: int) -> int`; `results_json() -> String`; `write_results(path: String) -> Error`
 - **PlaytestHub** `ui/playtest_hub.gd`: The playtest's screens over the game (docs/specs/playtest.md): the hub (the card's items and their results) and the verdict line after a try.
   `show_hub(card: PlaytestCard) -> void`; `show_playing(free := false) -> void`; `show_flag(seconds: float) -> void`; `show_flagged(text: String) -> void`; `flagged_showing() -> bool`; `static clock(seconds: float) -> String`; `show_verdict(item: PlaytestCard.Item, asking_note := false) -> void`; `show_which(item: PlaytestCard.Item, note: String) -> void`
+- **ResultsCard** `ui/results_card.gd`: End-of-walk results card (backlog 40, "Show it to strangers"): pops up when a mission finishes or fails, showing stars, goals, phone cracks, a dry dog-POV quip, and one-click/one-key Replay (R) or Walks (M).
+  `show_result(finished: bool, title: String, star_count: int, done: int, total: int, cracks: int, limit: int) -> void`; `hide_card() -> void`; `static format_stars(star_count: int) -> String`; `static quip_for(finished: bool, star_count: int) -> String`
 
 ## app/
 
@@ -258,6 +262,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_rope_lift.gd`: RopeLift (backlog 19b): a determined pull held while the leash is caught round a low snag box lifts it over low snag boxes, and nothing else does.
 - `tests/unit/test_sim_core.gd`: The sim's clock, RNG streams, input quantization and determinism.
 - `tests/unit/test_sim_math.gd`: SimMath (docs/specs/determinism.md): the C library's sin, cos, atan2 and exp to within a last bit, and the very same bits on every platform.
+- `tests/unit/test_slice_ui.gd`: End-of-walk ResultsCard and toggleable ControlsLegend (backlog 40).
 - `tests/unit/test_soak.gd`: The soak's checks (docs/specs/soak.md): each invariant catches a planted fault, a clean world passes, the tolerances let through what the spec says they let through, and the monkey is deterministic.
 - `tests/unit/test_solid_grid.gd`: SolidGrid gives Collide the same answers as every solid, bit for bit: bodies collide through it, so a solid it left out would move a replay.
 - `tests/unit/test_sound_synth.gd`: The grey-box sounds (docs/specs/pigeons.md, The first sounds): each is mono 16-bit, as long as it says, never silent and never clipped.
