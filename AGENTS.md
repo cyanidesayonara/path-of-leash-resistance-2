@@ -4,13 +4,15 @@ You are the dog, your human walks on autopilot with their phone, and the
 leash is a real rope. This is the 3D sequel to Path of Leash Resistance
 (`../path-of-leash-resistance`), set in a living miniature Barcelona.
 
-**Status: M2 done, M3 proposed.** M1 (sim core, replays, layouts, capsule
-pair, test API, the playtest kit) is done. M2's fun check passed on
-2026-12-12: the rope, tug, whirl, camera modes, grey-box plaza, pigeons,
-couch co-op and the look are in; the lightmap bake (22b) waits on Santtu at
-the editor. M3, the Gràcia slice, is proposed in the backlog for Santtu
-to reorder. `docs/BACKLOG.md` says what is next. `CLAUDE.md` and `GEMINI.md` only point here, so every agent
-reads the same rules. Read in this order:
+**Status: M3 Gràcia slice built, in playtest.** M1 (sim core, replays,
+layouts, capsule pair, test API, the playtest kit) and M2 (rope, tug, whirl,
+camera modes, grey-box plaza, pigeons, couch co-op, look) are done. M3's
+Gràcia vertical slice is merged on `main` (leash-on-leash crossings, missions,
+dog business, telegraphed human, five plazas, petanca, Festa de Gràcia,
+surveillance cameras, spatial audio, procedural animation, ambient life) with
+follow-up polish PRs awaiting playtest. `docs/BACKLOG.md` says what is next.
+`CLAUDE.md` and `GEMINI.md` only point here, so every agent reads the same
+rules. Read in this order:
 
 1. `docs/VISION.md`: the pillars and the open questions
 2. `docs/DECISIONS.md`: what is settled; never re-argue an entry
@@ -60,7 +62,7 @@ map before you read code.
 
 ## GitHub
 
-- Repo: `cyanidesayonara/path-of-leash-resistance-2` (private).
+- Repo: `cyanidesayonara/path-of-leash-resistance-2` (public).
 - Board: https://github.com/users/cyanidesayonara/projects/5, columns
   Backlog, Ready, In progress, Awaiting acceptance, Done, and an Area field.
   Count `player-facing` items in Awaiting acceptance before starting one.
