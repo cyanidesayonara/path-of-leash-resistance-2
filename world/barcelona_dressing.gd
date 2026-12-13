@@ -44,6 +44,14 @@ const FLOWER_COLORS: Array[Color] = [Color("#e5487a"), Color("#ffb020"), Color("
 ## Returns a stylized Material for `s` (cached by kind where shared).
 static func material_for(cache: Dictionary[String, Material], s: Solid) -> Material:
 	var kid := s.kind.id
+	if kid == "ground" and (s.id.begins_with("beach_sand") or s.id.begins_with("sea_water")):
+		var bkey := "beach_sand" if s.id.begins_with("beach_sand") else "sea_water"
+		if not cache.has(bkey):
+			var bm := StandardMaterial3D.new()
+			bm.albedo_color = Color("#e6cb92") if bkey == "beach_sand" else Color("#1fa8b8")
+			bm.roughness = 0.94 if bkey == "beach_sand" else 0.16
+			cache[bkey] = bm
+		return cache[bkey]
 	if kid == "building":
 		var h: int = absi(s.id.hash())
 		var idx := h % BUILDING_PALETTE.size()

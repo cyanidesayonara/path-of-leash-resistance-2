@@ -33,6 +33,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "5",
+		"title": "Passeig de la Barceloneta",
+		"sub": "Metro L4: beach promenade, sand & xiringuito",
+		"path": "res://data/missions/barceloneta_walk.json",
+	},
+	{
+		"key": "6",
 		"title": "Free Walk (Gracia)",
 		"sub": "Roam all five plazas with no goals",
 		"path": "",
@@ -99,7 +105,7 @@ func _refresh_labels() -> void:
 			badge = "  " + star_badge(s)
 		if i < _buttons.size():
 			_buttons[i].text = "[%s] %s%s -- %s" % [w["key"], w["title"], badge, w["sub"]]
-	_head.text = "GRACIA WALKS  (%d/%d stars  |  1-5 to pick, M or Esc)" % [earned, max_total]
+	_head.text = "BARCELONA WALKS  (%d/%d stars  |  1-6 to pick, M or Esc)" % [earned, max_total]
 
 
 func toggle() -> void:

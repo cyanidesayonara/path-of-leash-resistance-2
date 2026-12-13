@@ -49,7 +49,7 @@ const STATIONS: Array[Dictionary] = [
 		"name": "Barceloneta",
 		"pt": Vector2(0.72, 0.80),
 		"line": "L4",
-		"open": false
+		"open": true
 	},
 	{"id": "poblenou", "name": "Poblenou", "pt": Vector2(0.86, 0.62), "line": "L4", "open": false},
 ]

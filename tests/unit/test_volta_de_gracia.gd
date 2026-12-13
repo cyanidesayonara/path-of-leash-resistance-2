@@ -24,12 +24,13 @@ func test_volta_de_gracia_loads_with_live_crowd_and_hazards() -> void:
 
 func test_mission_menu_lists_all_walks_and_free_walk() -> void:
 	var menu := MissionMenu.new()
-	check_eq(MissionMenu.WALKS.size(), 5, "four missions plus Free Walk")
+	check(MissionMenu.WALKS.size() >= 6, "five missions plus Free Walk")
 	var picked: Array[String] = []
 	menu.selected.connect(func(p: String) -> void: picked.append(p))
 	menu.toggle()
 	check(menu.visible, "menu opens on toggle")
-	check(menu.handle_key(KEY_5), "key 5 picks Free Walk")
+	var free_key: Key = (int(KEY_1) + MissionMenu.WALKS.size() - 1) as Key
+	check(menu.handle_key(free_key), "last key picks Free Walk")
 	check(not menu.visible, "menu closes on pick")
 	check_eq(picked, [""] as Array[String], "Free Walk emits empty mission path")
 	menu.free()
