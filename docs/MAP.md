@@ -132,6 +132,8 @@ Reads the sim and draws it. Never writes to it.
   `bind(greybox: Node, layout: Layout) -> void`; `update(camera: Camera3D, targets: Array[Vector3], dt: float, second: Camera3D = null) -> void`
 - **PetancaView** `view/petanca_view.gd`: Grey-box petanca court, jack (bolig) and steel boule (docs/specs/el-barri.md).
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
+- **PhotoMode** `view/photo_mode.gd`: Diorama photo mode (P key): freezes the walk while letting you orbit and zoom freely around your dog and human, swing the sun live with K, and snap a PNG to out/photos/ with Space.
+  `enter(p_target: Vector3, cam_pos: Vector3) -> void`; `exit() -> void`; `step(orbit: Vector2, zoom: float, dt: float) -> void`; `camera_position() -> Vector3`; `apply(cam: Camera3D) -> void`
 - **PigeonView** `view/pigeon_view.gd`: The flock drawn (docs/specs/pigeons.md): grey-box birds a little over life size so they read from the play camera, a body, a head and a pair of wings each, one MultiMesh per part so the flock costs three draw calls; the flutter when it bursts and a coo now and then while it pecks.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float, dt: float) -> void`
 - **PropPushers** `view/prop_pushers.gd`: Kinematic stand-ins for the dog, the human and every leash point, on the pusher physics layer, so loose props (GreyboxBuilder) get knocked about by what the player sees.
@@ -246,6 +248,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_overview.gd`: Overview (DECISIONS.md 23): the zoom out to the whole layout and back, eased, and a pose that frames the layout from the side play faces.
 - `tests/unit/test_people.gd`: CrowdSim alone (docs/specs/people.md): routes from layout, ping-pong patrol, body cylinders for rope clearance, NPC walker leashes, 20 walkers, and determinism.
 - `tests/unit/test_petanca.gd`: Petanca and El Barri (backlog 33, docs/specs/el-barri.md): boule rolls toward the jack, dog boop kicks it away and counts, boop mission goal completes, and el_barri.json loads clean against gracia_loop.json.
+- `tests/unit/test_photo_mode.gd`: Diorama photo mode (P key): freezes play, orbits and zooms cleanly within bounds.
 - `tests/unit/test_pigeon_layout.gd`: Every flock spot in every layout (docs/specs/pigeons.md, How it fails): clear of solids by the flock's spread, so no bird lands in a bench, and off the human's route, so the human never bursts it walking by.
 - `tests/unit/test_pigeon_sim.gd`: The pigeons (docs/specs/pigeons.md): pecking, what bursts the flock, where it flies, and that it lands.
 - `tests/unit/test_playtest_card.gd`: The feel card inside the game (docs/specs/playtest.md): reading card.json, the option allow-list, the answer grammar shared with tools/play.py, the hub's cursor, and results.json.

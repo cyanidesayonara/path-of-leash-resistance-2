@@ -48,6 +48,7 @@ var barri_audio: BarriAudio
 var pushers: PropPushers
 var greybox: Node3D
 var camera: FollowCamera
+var photo_mode := PhotoMode.new()
 ## The co-op split screen; null with one pair.
 var split: SplitScreen
 var fader: OcclusionFader
@@ -317,6 +318,8 @@ func _process(delta: float) -> void:
 		if not driver.done:
 			driver.frame(self)
 		_draw(1.0)
+	elif photo_mode.active:
+		_step_photo_mode(delta)
 	else:
 		for _i in clock.advance(delta):
 			var inputs := _next_inputs()
@@ -325,11 +328,12 @@ func _process(delta: float) -> void:
 			step_sim(inputs)
 		_draw(clock.alpha())
 	var view_dt := _view_dt
-	leash_sound.update(view_dt)
-	barri_audio.update(view_dt)
-	ambient_life.update(view_dt)
-	if follow_camera:
-		camera.follow_world(world, view_dt)
+	if not photo_mode.active:
+		leash_sound.update(view_dt)
+		barri_audio.update(view_dt)
+		ambient_life.update(view_dt)
+		if follow_camera:
+			camera.follow_world(world, view_dt)
 	if split != null:
 		split.update(world, camera, view_dt, follow_camera)
 	fader.update(camera, _sample_points(), view_dt, _second_camera())
@@ -371,6 +375,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			mission_menu.toggle()
 		elif mission_menu != null and mission_menu.handle_key(k.keycode):
 			return
+		elif k.keycode == KEY_P and driver == null and playback == null and camera != null:
+			_toggle_photo_mode()
+		elif photo_mode.active and (k.keycode == KEY_SPACE or k.keycode == KEY_ENTER):
+			_snap_photo()
+		elif photo_mode.active and k.keycode == KEY_ESCAPE:
+			_toggle_photo_mode()
 		elif k.keycode == KEY_C and camera != null:
 			print("camera: %s" % camera.cycle_mode())
 		elif k.keycode == KEY_R and _can_restart():
@@ -399,6 +409,40 @@ func _business_keys() -> Array[Dictionary]:
 ## R restarts a mission played live: never a drive or a replay.
 func _can_restart() -> bool:
 	return world != null and world.mission != null and driver == null and playback == null
+
+
+func _toggle_photo_mode() -> void:
+	if photo_mode.active:
+		photo_mode.exit()
+		print("photo mode: off")
+	elif not world.dogs.is_empty():
+		photo_mode.enter(world.dogs[0].position + Vector3.UP * 0.6, camera.global_position)
+		print("photo mode: on (WASD orbit, Q/E zoom, K sun, Space snap, P exit)")
+
+
+func _step_photo_mode(dt: float) -> void:
+	var ox := (
+		(1.0 if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT) else 0.0)
+		- (1.0 if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT) else 0.0)
+	)
+	var oy := (
+		(1.0 if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP) else 0.0)
+		- (1.0 if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) else 0.0)
+	)
+	var zm := (
+		(1.0 if Input.is_key_pressed(KEY_Q) else 0.0)
+		- (1.0 if Input.is_key_pressed(KEY_E) else 0.0)
+	)
+	photo_mode.step(Vector2(ox, oy), zm, dt)
+	photo_mode.apply(camera)
+
+
+func _snap_photo() -> void:
+	DirAccess.make_dir_recursive_absolute(PhotoMode.PHOTOS_DIR)
+	var fname := "%s/polr2_%d.png" % [PhotoMode.PHOTOS_DIR, Time.get_ticks_msec()]
+	await RenderingServer.frame_post_draw
+	var err := get_viewport().get_texture().get_image().save_png(fname)
+	print("photo saved to %s (%s)" % [fname, error_string(err)])
 
 
 ## Converts device input through each player's held ControlFrame.
