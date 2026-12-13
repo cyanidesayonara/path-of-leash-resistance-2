@@ -73,6 +73,7 @@ var results_card: ResultsCard
 var transit_map: TransitMap
 var title_screen: TitleScreen
 var progress: SaveProgress
+var pause_menu: PauseMenu
 var mission_path := ""
 var follow_camera := true
 var options: Dictionary[String, String] = {}
@@ -215,25 +216,7 @@ func _ready() -> void:
 		place_banner = PlaceBanner.new()
 		add_child(place_banner)
 		if playback == null:
-			mission_menu = MissionMenu.new()
-			controls_legend = ControlsLegend.new()
-			results_card = ResultsCard.new()
-			transit_map = TransitMap.new()
-			for ui_node: Node in [mission_menu, controls_legend, results_card, transit_map]:
-				add_child(ui_node)
-			mission_menu.selected.connect(switch_walk)
-			if progress != null:
-				mission_menu.set_progress(progress.walks)
-			results_card.replay_requested.connect(restart)
-			results_card.menu_requested.connect(func() -> void: mission_menu.toggle())
-			transit_map.walk_selected.connect(switch_walk)
-			if show_title:
-				title_screen = TitleScreen.new()
-				add_child(title_screen)
-				title_screen.start_walk.connect(switch_walk)
-				title_screen.open_walks.connect(func() -> void: mission_menu.toggle())
-				title_screen.quit_requested.connect(func() -> void: get_tree().quit())
-				title_screen.open()
+			SessionUi.mount(self, show_title)
 	pushers = PropPushers.new()
 	add_child(pushers)
 	pushers.bind(world, layout)
@@ -288,8 +271,7 @@ func _mission_path(opts: Dictionary[String, String]) -> String:
 	return ""
 
 
-## Starts the mission again at once (docs/specs/missions.md, item 5): a
-## fresh session with the same options takes this one's place.
+## Restarts the mission with a fresh session using the same options.
 func restart() -> void:
 	var fresh := Session.new()
 	fresh.options = options
@@ -365,6 +347,8 @@ func _process(delta: float) -> void:
 		if not driver.done:
 			driver.frame(self)
 		_draw(1.0)
+	elif pause_menu != null and pause_menu.showing:
+		pass
 	elif photo_mode.active:
 		photo_mode.step_from_input(camera, delta)
 	else:
@@ -375,7 +359,8 @@ func _process(delta: float) -> void:
 			step_sim(inputs)
 		_draw(clock.alpha())
 	var view_dt := _view_dt
-	if not photo_mode.active:
+	var frozen := photo_mode.active or (pause_menu != null and pause_menu.showing)
+	if not frozen:
 		leash_sound.update(view_dt)
 		barri_audio.update(view_dt)
 		ambient_life.update(view_dt)
@@ -423,8 +408,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
-## Returns true when an overlay consumed the key so outer listeners (like
-## PlaytestHub on Esc) do not also act on it.
+## Returns true when an overlay consumed the key (stops PlaytestHub Esc).
 func handle_unhandled_key(k: InputEventKey) -> bool:
 	if not k.pressed or k.echo:
 		return false
@@ -471,7 +455,19 @@ func _handle_overlay_key(code: Key) -> bool:
 		else:
 			PhotoMode.snap_photo(get_viewport())
 		return true
+	if pause_menu != null and pause_menu.handle_key(code, not own_options, _can_restart()):
+		return true
 	return false
+
+
+func _on_pause_key(code: Key) -> void:
+	if code == KEY_NONE:
+		get_tree().quit()
+		return
+	var ev := InputEventKey.new()
+	ev.keycode = code
+	ev.pressed = true
+	handle_unhandled_key(ev)
 
 
 ## R restarts a mission played live: never a drive or a replay.
