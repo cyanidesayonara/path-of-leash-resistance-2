@@ -187,6 +187,7 @@ func _ready() -> void:
 	barri_audio.bind(world, not opts.has("drive") and not opts.has("shot"))
 	look = Look.new()
 	add_child(look)
+	look.light_blended.connect(func(t: float) -> void: BarcelonaDressing.set_evening(greybox, t))
 	look.setup(opts, rope_view)
 	look.changed.connect(func(text: String) -> void: print("look: ", text))
 	if not opts.has("drive") and not opts.has("shot"):

@@ -12,6 +12,7 @@ extends Node3D
 ## The renderer is Godot's own option, before `--`: --rendering-method mobile.
 
 signal changed(text: String)
+signal light_blended(t: float)
 
 enum Gi { NONE, SSAO, SSIL, SDFGI }
 
@@ -77,6 +78,7 @@ func set_light(s: LightPreset.Setting, animate := false) -> void:
 	if not animate:
 		_light_t = _light_target
 		LightPreset.apply_blend(_light_t, _sun, _sky, env)
+		light_blended.emit(_light_t)
 	_announce()
 
 
@@ -91,6 +93,7 @@ func step_light(delta: float) -> void:
 	var step := delta / LIGHT_TRANSITION
 	_light_t = move_toward(_light_t, _light_target, step)
 	LightPreset.apply_blend(_light_t, _sun, _sky, env)
+	light_blended.emit(_light_t)
 
 
 func set_lens(s: TiltShiftLens.Setting) -> void:
