@@ -1,0 +1,1 @@
+- Added `PauseMenu` (`ui/pause_menu.gd`): freezes the walk on `Esc` in standalone play (or `Tab` anywhere, including playtests) with one-click access to Restart, Switch Walk, Metro Map, Photo Mode, Controls, Sun/Rain/Audio toggles, and Quit.

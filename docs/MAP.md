@@ -179,6 +179,8 @@ Menus, HUD, text.
   `bind(world: SimWorld) -> void`; `static describe(m: MissionSim) -> String`; `static phone(cracks: int, most: int) -> String`
 - **MissionMenu** `ui/mission_menu.gd`: Minimal Gracia walk switcher (backlog 34): press M to pick any of the slice's missions or Free Walk (no goals, full five-plaza loop).
   `toggle() -> void`; `handle_key(keycode: Key) -> bool`
+- **PauseMenu** `ui/pause_menu.gd`: In-game Pause Menu for standalone play (Esc in live play, Tab anywhere).
+  `open(can_restart := true) -> void`; `close() -> void`; `toggle(can_restart := true) -> bool`; `handle_key(code: Key, esc_opens := false, can_restart := true) -> bool`
 - **PlaceBanner** `ui/place_banner.gd`: Top-center Catalan street/plaza plaque showing the current plaza or street as the dog walks through the barri.
   `set_place(place_name: String) -> void`
 - **PlaytestCard** `ui/playtest_card.gd`: A feel card played inside the game (docs/specs/playtest.md): its items, their results so far and the cursor on the hub.
@@ -270,6 +272,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_look.gd`: Look (backlog 20): options and keys switch the lens, the light and the outline, and each switch reaches what it drives.
 - `tests/unit/test_mission.gd`: Missions as data (docs/specs/missions.md): a mission loads and is checked against its layout, its goals are met from the sim's own state, a yank cracks the phone and the third breaks it, a finish scores stars, and the mission is in the state hash.
 - `tests/unit/test_overview.gd`: Overview (DECISIONS.md 23): the zoom out to the whole layout and back, eased, and a pose that frames the layout from the side play faces.
+- `tests/unit/test_pause_menu.gd`: PauseMenu key handling: Tab opens/closes everywhere; Esc closes and is consumed; Esc opens only in standalone play (never hijacking PlaytestHub).
 - `tests/unit/test_people.gd`: CrowdSim alone (docs/specs/people.md): routes from layout, ping-pong patrol, body cylinders for rope clearance, NPC walker leashes, 20 walkers, and determinism.
 - `tests/unit/test_petanca.gd`: Petanca and El Barri (backlog 33, docs/specs/el-barri.md): boule rolls toward the jack, dog boop kicks it away and counts, boop mission goal completes, and el_barri.json loads clean against gracia_loop.json.
 - `tests/unit/test_photo_mode.gd`: Diorama photo mode (P key): freezes play, orbits and zooms cleanly within bounds.

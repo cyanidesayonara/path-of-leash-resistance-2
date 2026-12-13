@@ -71,6 +71,7 @@ var place_banner: PlaceBanner
 var controls_legend: ControlsLegend
 var results_card: ResultsCard
 var transit_map: TransitMap
+var pause_menu: PauseMenu
 var mission_path := ""
 var follow_camera := true
 var options: Dictionary[String, String] = {}
@@ -203,17 +204,20 @@ func _ready() -> void:
 		add_child(place_banner)
 		if playback == null:
 			mission_menu = MissionMenu.new()
-			add_child(mission_menu)
-			mission_menu.selected.connect(switch_walk)
 			controls_legend = ControlsLegend.new()
-			add_child(controls_legend)
 			results_card = ResultsCard.new()
-			add_child(results_card)
+			transit_map = TransitMap.new()
+			pause_menu = PauseMenu.new()
+			var uis: Array[Node] = [
+				mission_menu, controls_legend, results_card, transit_map, pause_menu
+			]
+			for ui_node: Node in uis:
+				add_child(ui_node)
+			mission_menu.selected.connect(switch_walk)
 			results_card.replay_requested.connect(restart)
 			results_card.menu_requested.connect(func() -> void: mission_menu.toggle())
-			transit_map = TransitMap.new()
-			add_child(transit_map)
 			transit_map.walk_selected.connect(switch_walk)
+			pause_menu.key_picked.connect(_on_pause_key)
 	pushers = PropPushers.new()
 	add_child(pushers)
 	pushers.bind(world, layout)
@@ -268,8 +272,7 @@ func _mission_path(opts: Dictionary[String, String]) -> String:
 	return ""
 
 
-## Starts the mission again at once (docs/specs/missions.md, item 5): a
-## fresh session with the same options takes this one's place.
+## Restarts the mission with a fresh session using the same options.
 func restart() -> void:
 	var fresh := Session.new()
 	fresh.options = options
@@ -304,9 +307,7 @@ func _fail(reason: String) -> void:
 		get_tree().quit(1)
 
 
-## The session so far as a replay, for a flagged moment (PlaytestRunner);
-## null when it records nothing (a replay played back, a drive) or has not
-## ticked yet.
+## Replay for a flagged moment (PlaytestRunner), or null if nothing recorded.
 func flag() -> Replay:
 	if recording == null or recording.tick_count() == 0:
 		return null
@@ -344,6 +345,8 @@ func _process(delta: float) -> void:
 		if not driver.done:
 			driver.frame(self)
 		_draw(1.0)
+	elif pause_menu != null and pause_menu.showing:
+		pass
 	elif photo_mode.active:
 		photo_mode.step_from_input(camera, delta)
 	else:
@@ -354,7 +357,8 @@ func _process(delta: float) -> void:
 			step_sim(inputs)
 		_draw(clock.alpha())
 	var view_dt := _view_dt
-	if not photo_mode.active:
+	var frozen := photo_mode.active or (pause_menu != null and pause_menu.showing)
+	if not frozen:
 		leash_sound.update(view_dt)
 		barri_audio.update(view_dt)
 		ambient_life.update(view_dt)
@@ -402,8 +406,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
-## Returns true when an overlay consumed the key so outer listeners (like
-## PlaytestHub on Esc) do not also act on it.
+## Returns true when an overlay consumed the key (stops PlaytestHub Esc).
 func handle_unhandled_key(k: InputEventKey) -> bool:
 	if not k.pressed or k.echo:
 		return false
@@ -447,7 +450,19 @@ func _handle_overlay_key(code: Key) -> bool:
 		else:
 			PhotoMode.snap_photo(get_viewport())
 		return true
+	if pause_menu != null and pause_menu.handle_key(code, not own_options, _can_restart()):
+		return true
 	return false
+
+
+func _on_pause_key(code: Key) -> void:
+	if code == KEY_NONE:
+		get_tree().quit()
+		return
+	var ev := InputEventKey.new()
+	ev.keycode = code
+	ev.pressed = true
+	handle_unhandled_key(ev)
 
 
 ## R restarts a mission played live: never a drive or a replay.
@@ -528,14 +543,12 @@ func _sample_points() -> Array[Vector3]:
 	return out
 
 
-## How much of the lens this frame gets: the overview's share, and none for
-## a drive's fixed camera, whatever the overview was left at.
+## Lens strength this frame: overview share, or 0 for a drive's fixed camera.
 func _lens_share() -> float:
 	return camera.overview.share() if follow_camera else 0.0
 
 
-## What the lens never blurs (docs/specs/tilt-shift.md): each dog and each
-## human from feet to head, and every point of every leash.
+## Points kept sharp by the tilt-shift lens (dogs, humans, and leashes).
 func _sharp_points() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for i in world.dogs.size():
@@ -548,9 +561,7 @@ func _sharp_points() -> Array[Vector3]:
 	return out
 
 
-## Snaps everything that eases by real time (a following camera, occlusion
-## fades) to where it is heading, so a drive's shot does not depend on how
-## fast frames were drawn.
+## Snaps eased camera and fades so drive shots are frame-rate independent.
 func settle_view() -> void:
 	if follow_camera:
 		camera.snap_world(world)
