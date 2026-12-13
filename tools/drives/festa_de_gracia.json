@@ -1,0 +1,15 @@
+{
+  "notes": "Festa de Gracia (backlog 35, docs/specs/festa-de-gracia.md): El Gegant twirling and dropping a rosette in Placa de la Vila, and overhead garlands spanning Carrer de la Virtut.",
+  "mission": "res://data/missions/festa_de_gracia.json",
+  "steps": [
+    {"do": "teleport", "player": 0, "at": [58, 0.15, 280], "human": [55, 0.15, 282], "human_stop": true},
+    {"do": "camera", "at": [62, 2.0, 274], "offset": [0, 5.5, 13.0]},
+    {"do": "hold", "move": [0, 0], "ticks": 720},
+    {"do": "shot", "name": "01_gegant_twirl", "note": "El Gegant twirling in Vila with magenta rosette dropped on paving"},
+    {"do": "camera", "at": [115, 2.2, 270], "offset": [-16, 4.5, 0]},
+    {"do": "shot", "name": "02_virtut_garlands", "note": "overhead red garlands spanning Carrer de la Virtut"},
+    {"do": "state", "name": "festa"},
+    {"do": "budget", "name": "festa_de_gracia", "frames": 90},
+    {"do": "quit"}
+  ]
+}

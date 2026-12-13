@@ -993,6 +993,39 @@
           "x": 210,
           "z": 309.5,
           "y": 0.15
+        },
+        {
+          "id": "festa_garland_1",
+          "kind": "garland",
+          "x": 104,
+          "z": 265.5,
+          "y": 0.15,
+          "to": [
+            104,
+            274.5
+          ]
+        },
+        {
+          "id": "festa_garland_2",
+          "kind": "garland",
+          "x": 115,
+          "z": 265.5,
+          "y": 0.15,
+          "to": [
+            115,
+            274.5
+          ]
+        },
+        {
+          "id": "festa_garland_3",
+          "kind": "garland",
+          "x": 126,
+          "z": 265.5,
+          "y": 0.15,
+          "to": [
+            126,
+            274.5
+          ]
         }
       ],
       "anchors": [
@@ -1322,6 +1355,54 @@
           "label": "El Barri human start",
           "x": 65,
           "z": 167,
+          "y": 0.15
+        },
+        {
+          "id": "gegant_0",
+          "kind": "gegant",
+          "label": "El Gegant west",
+          "x": 52,
+          "z": 274,
+          "y": 0.15
+        },
+        {
+          "id": "gegant_1",
+          "kind": "gegant",
+          "label": "El Gegant east",
+          "x": 78,
+          "z": 274,
+          "y": 0.15
+        },
+        {
+          "id": "festa_0",
+          "kind": "poi",
+          "label": "Start in Placa de la Vila",
+          "x": 55,
+          "z": 282,
+          "y": 0.15
+        },
+        {
+          "id": "festa_1",
+          "kind": "poi",
+          "label": "Enter decorated Carrer de la Virtut",
+          "x": 88,
+          "z": 270,
+          "y": 0.15
+        },
+        {
+          "id": "festa_2",
+          "kind": "poi",
+          "label": "Arrive in Placa del Sol",
+          "x": 142,
+          "z": 270,
+          "y": 0.15
+        },
+        {
+          "id": "festa_3",
+          "kind": "poi",
+          "label": "Finish in Placa del Sol",
+          "x": 172,
+          "z": 274,
           "y": 0.15
         }
       ]

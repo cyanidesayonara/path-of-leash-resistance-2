@@ -16,6 +16,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `step(i: int, p: Vector3, speed: float, intent: InputFrame, dt: float) -> void`; `count(a: Act) -> int`; `done_at(s: Solid, a: Act) -> bool`; `nearest(i: int, p: Vector3, a: int) -> int`; `offer(i: int, p: Vector3) -> Array[int]`; `share(i: int) -> float`; `write_state(out: StreamPeerBuffer) -> void`; `static wanted(intent: InputFrame) -> Act`; `static time_of(a: int) -> float`
 - **DogSim** `sim/dog_sim.gd`: The dog's body on the ground plane: intent in, motion out.
   `step(intent: InputFrame, dt: float) -> void`; `collar() -> Vector3`; `collide(grid: SolidGrid) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+- **GegantSim** `sim/gegant_sim.gd`: El Gegant, the Festa de Gracia festival giant (backlog 35, docs/specs/festa-de-gracia.md): patrols the plaza, telegraphs 0.8 s before twirling, drops rosettes to snatch, and lets the player wrap its legs.
+  `static route_of(layout: Layout) -> Array[Vector3]`; `step(dogs: Array[DogSim], humans: Array[HumanSim], ropes: Array[RopeSim], dt: float) -> void`; `append_bodies(out: Array[Vector4]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **HazardSim** `sim/hazard_sim.gd`: Moving traffic hazards on routes (docs/specs/hazards.md, backlog 27): scooters, bikes and delivery vans, fed to CameraRig's hazard pull, with hit detection (soft failure) and near-miss tracking (goal kind).
   `static speed_of(k: int) -> float`; `static radius_of(k: int) -> float`; `static height_of(k: int) -> float`; `static routes_of(layout: Layout) -> Array[Dictionary]`; `active(i: int) -> bool`; `step(dogs: Array[DogSim], humans: Array[HumanSim], dt: float) -> void`; `for_camera(dogs: Array[DogSim], humans: Array[HumanSim]) -> Array[Vector4]`; `write_state(out: StreamPeerBuffer) -> void`
 - **HumanAutopilot** `sim/human_autopilot.gd`: Your human's telegraphed autopilot (docs/specs/human-autopilot.md, backlog 26): PoLR 1's autopilot events telegraphed 0.8 s ahead, walking into a lamppost unless steered, and hard falls that break the phone.
@@ -112,6 +114,8 @@ Reads the sim and draws it. Never writes to it.
   `build(layout: Layout) -> void`; `draw_ropes(world: SimWorld) -> void`
 - **FollowCamera** `view/follow_camera.gd`: Node wrapper over CameraRig (docs/specs/camera.md): applies the pure rig's transform to this Camera3D, plus fixed placement for Drive shots, and the zoomed-out Overview blended over it (V).
   `frame_overview(bounds: Rect2, ground_y: float) -> void`; `set_overview(on: bool, snap := false) -> void`; `toggle_overview() -> void`; `set_mode(m: CameraRig.Mode) -> void`; `cycle_mode() -> String`; `set_mounts(spots: Array[Vector3]) -> void`; `snap_world(world: SimWorld) -> void`; `follow_world(world: SimWorld, dt: float) -> void`; `place(target: Vector3, offset: Vector3) -> void`; `follow(target: Vector3, dt: float) -> void`; `control_yaw() -> float`; `steer(frame: ControlFrame, raw: Vector2, dt: float) -> Vector2`
+- **GegantView** `view/gegant_view.gd`: Grey-box festival giant (El Gegant) and its dropped rosette (backlog 35, docs/specs/festa-de-gracia.md).
+  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **HazardView** `view/hazard_view.gd`: Grey-box traffic hazards (docs/specs/hazards.md): scooters, bikes and delivery vans interpolated between sim ticks.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **LeashSound** `view/leash_sound.gd`: A dull thump when a leash that was slack snaps taut (docs/specs/pigeons.md, The first sounds), from where it went taut: the dog's end.
@@ -216,6 +220,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_dog_business.gd`: Dog business (docs/specs/dog-business.md) on DogBusiness alone: the spots from the registry, each act's time, once per dog per spot, letting go or being dragged, reach, the bladder, holding stops the dog, the hash.
 - `tests/unit/test_first_walk.gd`: The first walk (backlog 32, decision 19): seven lessons taught by doing across Placa de la Vila and Placa del Sol on gracia_loop.json.
+- `tests/unit/test_gegant.gd`: Festa de Gracia: El Gegant and overhead garlands (backlog 35, docs/specs/festa-de-gracia.md).
 - `tests/unit/test_gracia.gd`: The Gracia five-plaza block-out (backlog 29, docs/specs/gracia.md): loads clean, passes LayoutAudit.audit and LayoutAudit.routes, keeps the open south diorama front, frames in Overview, and the human walks the loop.
 - `tests/unit/test_gracia_budgets.gd`: Gracia barri budgets (backlog 30): visibility ranges by prop size and BoxOccluder3D on buildings, while LayoutAudit still passes.
 - `tests/unit/test_hazards.gd`: HazardSim alone (docs/specs/hazards.md): routes from layout, vehicle speeds and looping, camera TTC entries, hits and cooldowns, near misses, near_miss mission goal, and state hash.

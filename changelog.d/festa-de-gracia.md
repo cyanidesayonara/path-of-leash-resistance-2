@@ -1,0 +1,1 @@
+- Festa de Gràcia set piece (backlog 35): El Gegant patrolling and twirling in Plaça de la Vila (`GegantSim`, `GegantView`) with rosette snatching, leg wrapping, and twirl bumps, overhead `garland` bars across Carrer de la Virtut, and `data/missions/festa_de_gracia.json`.

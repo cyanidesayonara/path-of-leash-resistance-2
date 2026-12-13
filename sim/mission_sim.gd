@@ -20,6 +20,9 @@ var _bursts_at_start := 0
 var _near_misses_at_start := 0
 var _hits_at_start := 0
 var _boops_at_start := 0
+var _rosettes_at_start := 0
+var _gegant_wraps_at_start := 0
+var _gegant_bumps_was := 0
 ## The sniffs, marks and digs at the start.
 var _acts_at_start := PackedInt32Array([0, 0, 0])
 ## Per pair, last step's tug and whirl states: a yank or a whirl counts
@@ -49,6 +52,10 @@ func _init(m: Mission, world: SimWorld) -> void:
 		_near_misses_at_start = world.hazards.near_misses
 		_hits_at_start = world.hazards.hits
 	_boops_at_start = world.petanca.boops if world.petanca != null else 0
+	if world.gegant != null:
+		_rosettes_at_start = world.gegant.rosettes
+		_gegant_wraps_at_start = world.gegant.wraps
+		_gegant_bumps_was = world.gegant.bumps
 	if world.business != null:
 		_acts_at_start = PackedInt32Array(
 			[world.business.sniffs, world.business.marks, world.business.digs]
@@ -82,6 +89,9 @@ func step(world: SimWorld) -> void:
 		var hit_p := clampi(world.hazards.last_hit_pair, 0, cracks.size() - 1)
 		cracks[hit_p] = maxi(cracks[hit_p], mission.cracks)
 		_hits_at_start = world.hazards.hits
+	if world.gegant != null and world.gegant.bumps > _gegant_bumps_was:
+		cracks[0] += world.gegant.bumps - _gegant_bumps_was
+		_gegant_bumps_was = world.gegant.bumps
 	for c in cracks:
 		if c >= mission.cracks:
 			_end(State.FAILED, world.tick)
@@ -123,6 +133,9 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(_near_misses_at_start)
 	out.put_32(_hits_at_start)
 	out.put_32(_boops_at_start)
+	out.put_32(_rosettes_at_start)
+	out.put_32(_gegant_wraps_at_start)
+	out.put_32(_gegant_bumps_was)
 	for n in _acts_at_start:
 		out.put_32(n)
 	out.put_data(_tug_was)
@@ -165,6 +178,12 @@ func _met(g: MissionGoal, world: SimWorld) -> bool:
 		MissionGoal.Kind.BOOP:
 			var bp := world.petanca.boops if world.petanca != null else 0
 			ok = bp - _boops_at_start >= g.amount
+		MissionGoal.Kind.ROSETTE:
+			var r_cnt := world.gegant.rosettes if world.gegant != null else 0
+			ok = r_cnt - _rosettes_at_start >= g.amount
+		MissionGoal.Kind.WRAP_GEGANT:
+			var w_cnt := world.gegant.wraps if world.gegant != null else 0
+			ok = w_cnt - _gegant_wraps_at_start >= g.amount
 	return ok
 
 

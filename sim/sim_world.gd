@@ -43,6 +43,8 @@ var hazards: HazardSim
 var crowd: CrowdSim
 ## Petanca court (docs/specs/el-barri.md); null when the layout has none.
 var petanca: PetancaSim
+## El Gegant set piece (docs/specs/festa-de-gracia.md); null when absent.
+var gegant: GegantSim
 ## What bodies collide with; empty without a layout.
 var solids: Array[Solid] = []
 var rope_obstacles := RopeObstacles.new()
@@ -80,6 +82,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var court := PetancaSim.court_of(layout)
 	if court.size() == 2:
 		petanca = PetancaSim.new(court[0], court[1])
+	var g_route := GegantSim.route_of(layout)
+	if not g_route.is_empty():
+		gegant = GegantSim.new(g_route)
 	var route := layout.route("route")
 	for i in players:
 		dogs[i].position = layout.anchor("spawn_dog") + PAIR_OFFSET * i
@@ -130,6 +135,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		crowd.step(SimClock.DT)
 	if petanca != null:
 		petanca.step(dogs, SimClock.DT)
+	if gegant != null:
+		gegant.step(dogs, humans, ropes, SimClock.DT)
 	_fill_bodies()
 	for i in ropes.size():
 		_step_rope(i, inputs[i])
@@ -209,6 +216,8 @@ func _fill_bodies() -> void:
 		)
 	if crowd != null:
 		crowd.append_bodies(_bodies)
+	if gegant != null:
+		gegant.append_bodies(_bodies)
 
 
 ## The rope follows both ends, whirl or tug runs, then the stretch cap holds
@@ -321,6 +330,8 @@ func state_hash() -> String:
 		crowd.write_state(buf)
 	if petanca != null:
 		petanca.write_state(buf)
+	if gegant != null:
+		gegant.write_state(buf)
 	if cross != null:
 		cross.write_state(buf)
 	if business != null:

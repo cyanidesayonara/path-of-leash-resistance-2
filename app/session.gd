@@ -41,6 +41,7 @@ var pigeons: PigeonView
 var hazard_view: HazardView
 var crowd_view: CrowdView
 var petanca_view: PetancaView
+var gegant_view: GegantView
 var leash_sound: LeashSound
 var pushers: PropPushers
 var greybox: Node3D
@@ -154,6 +155,9 @@ func _ready() -> void:
 	petanca_view = PetancaView.new()
 	add_child(petanca_view)
 	petanca_view.bind(world)
+	gegant_view = GegantView.new()
+	add_child(gegant_view)
+	gegant_view.bind(world)
 	leash_sound = LeashSound.new()
 	add_child(leash_sound)
 	leash_sound.bind(world)
@@ -259,6 +263,7 @@ func step_sim(inputs: Array[InputFrame]) -> void:
 	hazard_view.before_step()
 	crowd_view.before_step()
 	petanca_view.before_step()
+	gegant_view.before_step()
 	world.step(inputs)
 	if recording != null:
 		recording.record(inputs)
@@ -405,6 +410,7 @@ func _draw(alpha: float) -> void:
 	hazard_view.draw(alpha)
 	crowd_view.draw(alpha)
 	petanca_view.draw(alpha)
+	gegant_view.draw(alpha)
 	pushers.update()
 	if overlay != null and overlay.visible:
 		overlay.draw_ropes(world)
