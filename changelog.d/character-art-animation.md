@@ -1,0 +1,1 @@
+- Added procedural walking/running animations to the dog (four-leg diagonal trot, ear bounce, body bob, eyes) and human (two-leg stride with sneakers, phone-holding arm and swinging leash arm) in `view/capsule_view.gd` (backlog 36).

@@ -38,14 +38,20 @@ const HUMAN_RADIUS := 0.28
 var _world: SimWorld
 var _dogs: Array[Node3D] = []
 var _dog_tails: Array[Node3D] = []
+var _dog_legs: Array[Array] = []
+var _dog_ears: Array[Array] = []
 var _humans: Array[Node3D] = []
 var _human_mats: Array[StandardMaterial3D] = []
+var _human_legs: Array[Array] = []
+var _human_arms: Array[Array] = []
 var _human_phones: Array[MeshInstance3D] = []
 var _phone_mats: Array[StandardMaterial3D] = []
 var _human_bubbles: Array[Label3D] = []
 var _prev: PackedVector3Array = []
 var _prev_facing: PackedVector3Array = []
 var _gait := 0.0
+var _dog_phase: PackedFloat64Array = []
+var _human_phase: PackedFloat64Array = []
 
 
 func bind(world: SimWorld) -> void:
@@ -75,18 +81,37 @@ func draw(alpha: float) -> void:
 	for k in _world.dogs.size():
 		var d := _world.dogs[k]
 		var pos := _prev[i].lerp(d.position, alpha)
+		var spd := Vector2(d.velocity.x, d.velocity.z).length()
+		if k >= _dog_phase.size():
+			_dog_phase.append(0.0)
+		if spd > 0.25 and not d.planted:
+			_dog_phase[k] += spd * 0.055
+		var bob := absf(sin(_dog_phase[k])) * minf(spd * 0.014, 0.06) if not d.planted else 0.0
+		pos.y += bob
 		if d.planted:
 			pos.y -= DOG_PLANT_DROP
 		_place(_dogs[k], pos, _prev_facing[i].slerp(d.facing, alpha))
 		if k < _dog_tails.size():
-			var wag_speed := 1.6 if d.velocity.length() > 0.5 else 0.7
+			var wag_speed := 1.6 if spd > 0.5 else 0.7
 			_dog_tails[k].rotation.y = sin(_gait * wag_speed + float(k)) * 0.5
+		if k < _dog_legs.size():
+			_animate_dog_limbs(k, spd, d.planted)
 		if _world.business != null:
 			_pose(_dogs[k], _world.business.act[k])
 		i += 1
 	for k in _world.humans.size():
 		var h := _world.humans[k]
-		_place(_humans[k], _prev[i].lerp(h.position, alpha), _prev_facing[i].slerp(h.facing, alpha))
+		var hpos := _prev[i].lerp(h.position, alpha)
+		_place(_humans[k], hpos, _prev_facing[i].slerp(h.facing, alpha))
+		if k >= _human_phase.size():
+			_human_phase.append(0.0)
+		var hspd := (
+			Vector2(h.position.x - _prev[i].x, h.position.z - _prev[i].z).length() / SimClock.DT
+		)
+		if hspd > 0.15:
+			_human_phase[k] += hspd * 0.09
+		if k < _human_legs.size():
+			_animate_human_limbs(k, hspd)
 		var base := HUMAN_COLORS[k % HUMAN_COLORS.size()]
 		var col := base
 		if k < _world.whirls.size() and _world.whirls[k].is_active():
@@ -217,9 +242,12 @@ func _dog_body(color: Color) -> Node3D:
 	body.material_override = coat
 	body.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.UP * (DOG_RADIUS + 0.14))
 	root.add_child(body)
-	# Four stubby toy-town legs
+	# Four stubby toy-town legs pivoted at the hip/shoulder for trot/gallop gait
+	var legs: Array[Node3D] = []
 	for lx: float in [-0.12, 0.12]:
 		for lz: float in [-0.2, 0.2]:
+			var pivot := Node3D.new()
+			pivot.position = Vector3(lx, 0.24, lz)
 			var leg := MeshInstance3D.new()
 			var lc := CylinderMesh.new()
 			lc.top_radius = 0.055
@@ -227,8 +255,11 @@ func _dog_body(color: Color) -> Node3D:
 			lc.height = 0.24
 			leg.mesh = lc
 			leg.material_override = coat
-			leg.position = Vector3(lx, 0.12, lz)
-			root.add_child(leg)
+			leg.position = Vector3(0.0, -0.12, 0.0)
+			pivot.add_child(leg)
+			root.add_child(pivot)
+			legs.append(pivot)
+	_dog_legs.append(legs)
 	# Collar + gold tag
 	var collar := MeshInstance3D.new()
 	var cmesh := CylinderMesh.new()
@@ -239,7 +270,7 @@ func _dog_body(color: Color) -> Node3D:
 	collar.material_override = collar_mat
 	collar.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.0, 0.40, -0.26))
 	root.add_child(collar)
-	# Head + snout + nose + floppy ears
+	# Head + snout + nose + eyes + floppy ears
 	var head := MeshInstance3D.new()
 	var ball := SphereMesh.new()
 	ball.radius = DOG_RADIUS * 0.85
@@ -263,7 +294,16 @@ func _dog_body(color: Color) -> Node3D:
 	nose.material_override = dark_mat
 	nose.position = Vector3(0.0, 0.50, -0.62)
 	root.add_child(nose)
+	var ears: Array[Node3D] = []
 	for side: float in [-1.0, 1.0]:
+		var eye := MeshInstance3D.new()
+		var eb := SphereMesh.new()
+		eb.radius = 0.028
+		eb.height = 0.056
+		eye.mesh = eb
+		eye.material_override = dark_mat
+		eye.position = Vector3(side * 0.08, 0.56, -0.52)
+		root.add_child(eye)
 		var ear := MeshInstance3D.new()
 		var ebox := BoxMesh.new()
 		ebox.size = Vector3(0.07, 0.18, 0.11)
@@ -272,6 +312,8 @@ func _dog_body(color: Color) -> Node3D:
 		ear.position = Vector3(side * 0.18, 0.52, -0.34)
 		ear.rotation.z = side * 0.25
 		root.add_child(ear)
+		ears.append(ear)
+	_dog_ears.append(ears)
 	# Wagging tail
 	var tail := Node3D.new()
 	tail.position = Vector3(0.0, 0.44, 0.34)
@@ -298,17 +340,48 @@ func _human_body(color: Color) -> Node3D:
 	var pants_mat := _material(Color("#2a3548"))
 	var skin_mat := _material(Color("#e8c39e"))
 	var hair_mat := _material(Color("#3a2820"))
-	# Legs
+	var shoe_mat := _material(Color("#f0ece4"))
+	# Legs pivoted at hip (y=0.78) with sneakers
+	var hlegs: Array[Node3D] = []
 	for lx: float in [-0.11, 0.11]:
+		var pivot := Node3D.new()
+		pivot.position = Vector3(lx, 0.78, 0.0)
 		var leg := MeshInstance3D.new()
 		var lc := CylinderMesh.new()
 		lc.top_radius = 0.095
 		lc.bottom_radius = 0.08
-		lc.height = 0.78
+		lc.height = 0.74
 		leg.mesh = lc
 		leg.material_override = pants_mat
-		leg.position = Vector3(lx, 0.39, 0.0)
-		root.add_child(leg)
+		leg.position = Vector3(0.0, -0.37, 0.0)
+		pivot.add_child(leg)
+		var shoe := MeshInstance3D.new()
+		var sb := BoxMesh.new()
+		sb.size = Vector3(0.13, 0.08, 0.22)
+		shoe.mesh = sb
+		shoe.material_override = shoe_mat
+		shoe.position = Vector3(0.0, -0.74, -0.04)
+		pivot.add_child(shoe)
+		root.add_child(pivot)
+		hlegs.append(pivot)
+	_human_legs.append(hlegs)
+	# Jacket arms pivoted at shoulder (left raised toward phone, right swings)
+	var harms: Array[Node3D] = []
+	for side: float in [-1.0, 1.0]:
+		var apivot := Node3D.new()
+		apivot.position = Vector3(side * 0.30, 1.32, 0.0)
+		var arm := MeshInstance3D.new()
+		var ac := CylinderMesh.new()
+		ac.top_radius = 0.07
+		ac.bottom_radius = 0.06
+		ac.height = 0.52
+		arm.mesh = ac
+		arm.material_override = body_mat
+		arm.position = Vector3(0.0, -0.24, 0.0)
+		apivot.add_child(arm)
+		root.add_child(apivot)
+		harms.append(apivot)
+	_human_arms.append(harms)
 	# Jacket torso
 	var body := MeshInstance3D.new()
 	var cap := CapsuleMesh.new()
@@ -363,6 +436,49 @@ func _human_body(color: Color) -> Node3D:
 	_human_bubbles.append(bubble)
 	add_child(root)
 	return root
+
+
+func _animate_dog_limbs(k: int, spd: float, planted: bool) -> void:
+	var amp := 0.0 if (planted or spd < 0.2) else clampf(spd * 0.14, 0.15, 0.65)
+	var s := sin(_dog_phase[k]) * amp
+	var legs: Array = _dog_legs[k]
+	if legs.size() == 4:
+		# Diagonal trot: FL (0) & BR (3) together, BL (1) & FR (2) opposite
+		var l0: Node3D = legs[0]
+		var l1: Node3D = legs[1]
+		var l2: Node3D = legs[2]
+		var l3: Node3D = legs[3]
+		l0.rotation.x = s
+		l3.rotation.x = s
+		l1.rotation.x = -s
+		l2.rotation.x = -s
+	if k < _dog_ears.size():
+		var ears: Array = _dog_ears[k]
+		var flap := absf(sin(_dog_phase[k])) * amp * 0.45
+		if ears.size() == 2:
+			var e0: Node3D = ears[0]
+			var e1: Node3D = ears[1]
+			e0.rotation.z = -0.25 - flap
+			e1.rotation.z = 0.25 + flap
+
+
+func _animate_human_limbs(k: int, spd: float) -> void:
+	var amp := 0.0 if spd < 0.15 else clampf(spd * 0.32, 0.12, 0.52)
+	var s := sin(_human_phase[k]) * amp
+	var legs: Array = _human_legs[k]
+	if legs.size() == 2:
+		var l0: Node3D = legs[0]
+		var l1: Node3D = legs[1]
+		l0.rotation.x = s
+		l1.rotation.x = -s
+	if k < _human_arms.size():
+		var arms: Array = _human_arms[k]
+		if arms.size() == 2:
+			# Left arm holds phone forward; right arm swings naturally opposite left leg
+			var a0: Node3D = arms[0]
+			var a1: Node3D = arms[1]
+			a0.rotation.x = 0.75 + s * 0.12
+			a1.rotation.x = -s * 0.7
 
 
 static func _material(color: Color) -> StandardMaterial3D:
