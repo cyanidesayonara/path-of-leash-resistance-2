@@ -69,6 +69,9 @@ var mission_menu: MissionMenu
 ## 3D plaza/street nameplates and top-center current-place plaque.
 var place_labels: PlaceLabels
 var place_banner: PlaceBanner
+## Toggleable controls legend (H) and end-of-walk results card.
+var controls_legend: ControlsLegend
+var results_card: ResultsCard
 ## The mission's path, "" in a free walk.
 var mission_path := ""
 ## False while a drive holds the camera at a fixed spot.
@@ -210,6 +213,12 @@ func _ready() -> void:
 			mission_menu = MissionMenu.new()
 			add_child(mission_menu)
 			mission_menu.selected.connect(switch_walk)
+			controls_legend = ControlsLegend.new()
+			add_child(controls_legend)
+			results_card = ResultsCard.new()
+			add_child(results_card)
+			results_card.replay_requested.connect(restart)
+			results_card.menu_requested.connect(func() -> void: mission_menu.toggle())
 	pushers = PropPushers.new()
 	add_child(pushers)
 	pushers.bind(world, layout)
@@ -397,6 +406,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			mission_menu.toggle()
 		elif mission_menu != null and mission_menu.handle_key(k.keycode):
 			return
+		elif controls_legend != null and k.keycode == KEY_H:
+			controls_legend.toggle()
 		elif k.keycode == KEY_C and camera != null:
 			print("camera: %s" % camera.cycle_mode())
 		elif k.keycode == KEY_R and _can_restart():
@@ -491,6 +502,19 @@ func _draw(alpha: float) -> void:
 		place_banner.set_place(place_labels.nearest_label(world.dogs[0].position))
 	if place_labels != null and camera != null:
 		place_labels.update(camera.overview.share())
+	if results_card != null and not results_card.shown and world.mission != null:
+		if world.mission.state != MissionSim.State.PLAYING:
+			var m := world.mission
+			var c := m.cracks[0] if not m.cracks.is_empty() else 0
+			results_card.show_result(
+				m.state == MissionSim.State.FINISHED,
+				m.mission.title,
+				m.stars(),
+				m.goals_done(),
+				m.mission.goals.size(),
+				c,
+				m.mission.cracks
+			)
 
 
 func _sample_points() -> Array[Vector3]:
