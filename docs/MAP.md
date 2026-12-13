@@ -8,6 +8,8 @@ Data lives in `data/` (`registry.json`, `layouts/`); specs in `docs/specs/`.
 
 Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 
+- **CastellersSim** `sim/castellers_sim.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35): cycles through PINYA -> CLIMB -> CROWN (enxaneta raises hand) -> DESCENT.
+  `static spot_of(layout: Layout) -> Array[Vector3]`; `step(dogs: Array[DogSim], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **Collide** `sim/collide.gd`: Bodies against the layout's solids, in the ground plane.
   `static floor_y(solids: Array[Solid], p: Vector3, fallback: float) -> float`; `static push_out(solids: Array[Solid], p: Vector3, radius: float, height: float) -> Vector3`; `static floor_near(grid: SolidGrid, p: Vector3, fallback: float) -> float`; `static push_out_near(grid: SolidGrid, p: Vector3, radius: float, height: float) -> Vector3`; `static gap(s: Solid, p: Vector3) -> float`
 - **CrowdSim** `sim/crowd_sim.gd`: Pedestrians and other dog walkers crossing the plaza (docs/specs/people.md, backlog 28): bodies every player's leash catches and slides round, and NPC dog walkers whose real RopeSim leashes tangle with yours through RopeCross.
@@ -111,11 +113,15 @@ Reads the sim and draws it. Never writes to it.
 - **SurveillanceRig** `view/camera/surveillance_rig.gd`: The surveillance camera mode (docs/specs/camera.md, Surveillance; VISION.md question 8, option A, built to compare with the follow camera by playing): cameras mounted round the level at the layout's anchors of kind "camera" (their y is the mount height).
   `static spots_of(layout: Layout) -> Array[Vector3]`; `has_spots() -> bool`; `snap(world: SimWorld) -> void`; `step(world: SimWorld, dt: float) -> void`; `static busy(world: SimWorld) -> bool`
 - **CapsuleView** `view/capsule_view.gd`: Stand-in bodies: a capsule per dog (lying along her facing) and per human (upright, a phone held out in front).
-  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static callout_of(ap: HumanAutopilot) -> String`; `dog_position(index: int) -> Vector3`
+  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static callout_of(ap: HumanAutopilot) -> String`; `dog_position(index: int) -> Vector3`; `set_breed(bname: String, pair_idx := 0) -> String`; `cycle_breed(pair_idx := 0) -> String`
+- **CastellersView** `view/castellers_view.gd`: Renders the Castellers human tower (CastellersSim): a burgundy-shirted pinya base, three rising tiers, the red-helmeted enxaneta raising one hand at the summit, wobble sway, and a crisp "Aleta!" / "Equilibri!" callout.
+  `bind(world: SimWorld) -> void`; `draw(dt: float) -> void`
 - **CrowdView** `view/crowd_view.gd`: Grey-box pedestrians and NPC dog walkers (docs/specs/people.md): all human bodies in one MultiMesh and all NPC dogs in a second MultiMesh (two draw calls for 20 walkers), plus one tube mesh per NPC walker leash.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **DebugOverlay** `view/debug_overlay.gd`: Lines drawn over the world for shots and debugging: every solid's footprint at its top, coloured by what it does to bodies, plus anchors, the human's route, and every rope point as a cross coloured by what it rests on (docs/specs/rope.md, Height).
   `build(layout: Layout) -> void`; `draw_ropes(world: SimWorld) -> void`
+- **DogVfx** `view/dog_vfx.gd`: Tactile gameplay VFX (1 pooled MultiMesh draw call): sprint/brake dust puffs, sniff/mark/dig bursts, lamppost bonk/fall impact sparks, and petanca/rosette pops.
+  `bind(world: SimWorld) -> void`; `update(dt: float) -> void`; `burst(origin: Vector3, count: int, col: Color, speed: float, lift: float, rad: float, ttl: float, grav := GRAVITY) -> void`
 - **FollowCamera** `view/follow_camera.gd`: Node wrapper over CameraRig (docs/specs/camera.md): applies the pure rig's transform to this Camera3D, plus fixed placement for Drive shots, and the zoomed-out Overview blended over it (V).
   `frame_overview(bounds: Rect2, ground_y: float) -> void`; `set_overview(on: bool, snap := false) -> void`; `toggle_overview() -> void`; `set_mode(m: CameraRig.Mode) -> void`; `cycle_mode() -> String`; `set_mounts(spots: Array[Vector3]) -> void`; `snap_world(world: SimWorld) -> void`; `follow_world(world: SimWorld, dt: float) -> void`; `place(target: Vector3, offset: Vector3) -> void`; `follow(target: Vector3, dt: float) -> void`; `control_yaw() -> float`; `steer(frame: ControlFrame, raw: Vector2, dt: float) -> Vector2`
 - **GegantView** `view/gegant_view.gd`: Grey-box festival giant (El Gegant) and its dropped rosette (backlog 35, docs/specs/festa-de-gracia.md).
@@ -134,20 +140,26 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **PigeonView** `view/pigeon_view.gd`: The flock drawn (docs/specs/pigeons.md): grey-box birds a little over life size so they read from the play camera, a body, a head and a pair of wings each, one MultiMesh per part so the flock costs three draw calls; the flutter when it bursts and a coo now and then while it pecks.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float, dt: float) -> void`
+- **PlaceLabels** `view/place_labels.gd`: 3D Catalan street and plaza nameplates floating cleanly above named POI anchors ("plaza_*" and "street_*"), scaling up above the rooftops when the zoomed-out V Overview opens so every plaza and street is legible from above.
+  `bind(layout: Layout, show_3d := true) -> void`; `update(overview_share: float) -> void`; `static places_of(layout: Layout) -> Array[Dictionary]`; `nearest_label(at: Vector3) -> String`
 - **PropPushers** `view/prop_pushers.gd`: Kinematic stand-ins for the dog, the human and every leash point, on the pusher physics layer, so loose props (GreyboxBuilder) get knocked about by what the player sees.
   `bind(world: SimWorld, layout: Layout) -> void`; `update() -> void`; `snap() -> void`; `positions() -> PackedVector3Array`; `is_snapping() -> bool`
 - **RopeView** `view/rope_view.gd`: Each leash as one tube mesh (docs/specs/rope.md, Drawing it), ported from the walk's ropeTube.ts: a Catmull-Rom curve through the rope's points, swept by a small ring with parallel-transport frames, rewritten every frame into one ArrayMesh surface.
   `bind(world: SimWorld) -> void`; `set_outline(grow: float, color: Color) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static ring_count(n: int) -> int`; `static tube_uv(rings: int, sides: int) -> PackedVector2Array`; `static tube_index(rings: int, sides: int) -> PackedInt32Array`; `static sample_catmull_rom(src: PackedVector3Array, out: PackedVector3Array) -> void`; `static write_tube(center: PackedVector3Array, radius: float, pos: PackedVector3Array, nor: PackedVector3Array) -> void`
+- **SkylineLandmarks** `view/skyline_landmarks.gd`: Distant Barcelona skyline landmarks (docs/WORLD_MAP.md Principle 5): Tibidabo & Collserola to the north-west, Sagrada Familia & Torre Glories to the east, Montjuic & the Mediterranean Sea to the south.
+  `bind(layout: Layout) -> void`
 - **BarriAudio** `view/sound/barri_audio.gd`: Spatial gameplay SFX and adaptive Mediterranean music (backlog 39).
   `bind(world: SimWorld, play_music := true) -> void`; `toggle_mute() -> bool`; `update(dt: float) -> void`; `static excitement_of(world: SimWorld) -> float`
 - **SoundSynth** `view/sound/sound_synth.gd`: Procedural audio synthesis (docs/specs/pigeons.md, backlog 39): mono 16-bit PCM SFX and seamless looping adaptive Mediterranean music stems, each made from a fixed seed so it sounds the same every session.
-  `static flutter() -> AudioStreamWAV`; `static coo() -> AudioStreamWAV`; `static taut() -> AudioStreamWAV`; `static bonk() -> AudioStreamWAV`; `static phone_crack() -> AudioStreamWAV`; `static telegraph() -> AudioStreamWAV`; `static business_done() -> AudioStreamWAV`; `static boule_clink() -> AudioStreamWAV`; `static near_miss() -> AudioStreamWAV`; `static goal_chime() -> AudioStreamWAV`; `static music_calm() -> AudioStreamWAV`; `static music_tension() -> AudioStreamWAV`
+  `static flutter() -> AudioStreamWAV`; `static coo() -> AudioStreamWAV`; `static taut() -> AudioStreamWAV`; `static bonk() -> AudioStreamWAV`; `static phone_crack() -> AudioStreamWAV`; `static telegraph() -> AudioStreamWAV`; `static business_done() -> AudioStreamWAV`; `static boule_clink() -> AudioStreamWAV`; `static near_miss() -> AudioStreamWAV`; `static goal_chime() -> AudioStreamWAV`; `static music_calm() -> AudioStreamWAV`; `static music_tension() -> AudioStreamWAV`; `static rain_loop() -> AudioStreamWAV`
 - **SplitScreen** `view/split_screen.gd`: The co-op dynamic split (docs/specs/camera.md, Co-op): while the shared camera's rig says the pairs are too far apart, each pair gets its own street-camera rig over a `PairSlice`, and the screen is cut by a line perpendicular to the line between them, so each half sits on the side its pair is on.
   `bind(root: Viewport) -> void`; `camera_for(p: int, main: FollowCamera) -> FollowCamera`; `update(world: SimWorld, main: FollowCamera, dt: float, holding: bool) -> void`; `snap(world: SimWorld, main: FollowCamera) -> void`
 - **TiltShiftEffect** `view/tilt_shift_effect.gd`: The tilt-shift lens drawn (docs/specs/tilt-shift.md): after transparent geometry the picture is halved, blurred across then down by each pixel's TiltShiftLens.weight, and laid back over the picture where that weight is above 0, through view/shaders/tilt_shift.glsl.
   `show_lens(lens: TiltShiftLens) -> void`; `gpu_ms() -> float`; `can_draw() -> bool`
 - **TiltShiftLens** `view/tilt_shift_lens.gd`: The tilt-shift lens's numbers (docs/specs/tilt-shift.md): where the band in focus lies and how much a pixel blurs.
   `static parse(text: String) -> Setting`; `static setting_name(s: Setting) -> String`; `static next_setting(s: Setting) -> Setting`; `static setting_share(s: Setting) -> float`; `frame(sharp: PackedVector2Array, setting: Setting, share: float) -> void`; `weight(ndc_y: float, depth: float) -> float`; `static max_blur_px(lines: float) -> float`
+- **WeatherView** `view/weather_view.gd`: Dynamic Mediterranean rain shower ("El Diluvi", PoLR 1 catalogue #9): press J or pass --weather=rain to toggle slanted rain streaks, expanding puddle splash rings on the Panot paving, and soft rain patter audio.
+  `bind(ground_y: float, start_rain := false, play_audio := true) -> void`; `toggle() -> bool`; `update(focus: Vector3, dt: float) -> void`
 
 ## ui/
 
@@ -155,6 +167,8 @@ Menus, HUD, text.
 
 - **BusinessPrompt** `ui/business_prompt.gd`: The dog business prompt (docs/specs/dog-business.md, item 5): near a spot with something left to do, which key does what there; while an act fills, how far along it is.
   `bind(world: SimWorld, keys: Array[Dictionary]) -> void`; `static describe(b: DogBusiness, i: int, p: Vector3, keys: Dictionary) -> String`; `static spot_name(s: Solid) -> String`
+- **ControlsLegend** `ui/controls_legend.gd`: Subtle bottom-right controls legend pill (H toggles visibility) so a new player sitting down at the Gracia slice knows every move at a glance.
+  `toggle() -> bool`
 - **FeelCardPanel** `ui/feel_card_panel.gd`: Playtest aid, never in a release: the feel card item being tried and the build it runs on, in the top-left corner (`--card=<file>`, written by tools/play.py).
   `show_card(text: String) -> void`
 - **LookLine** `ui/look_line.gd`: Developer text, never in a release: what the look is switched to (Look, backlog 20), in the bottom-left corner for a few seconds after each switch, so a look test can name what it saw.
@@ -163,10 +177,16 @@ Menus, HUD, text.
   `bind(world: SimWorld) -> void`; `static describe(m: MissionSim) -> String`; `static phone(cracks: int, most: int) -> String`
 - **MissionMenu** `ui/mission_menu.gd`: Minimal Gracia walk switcher (backlog 34): press M to pick any of the slice's missions or Free Walk (no goals, full five-plaza loop).
   `toggle() -> void`; `handle_key(keycode: Key) -> bool`
+- **PlaceBanner** `ui/place_banner.gd`: Top-center Catalan street/plaza plaque showing the current plaza or street as the dog walks through the barri.
+  `set_place(place_name: String) -> void`
 - **PlaytestCard** `ui/playtest_card.gd`: A feel card played inside the game (docs/specs/playtest.md): its items, their results so far and the cursor on the hub.
   `static read(path: String) -> PlaytestCard`; `static parse(text: String) -> PlaytestCard`; `static parse_options(list: Array, problems: Array[String] = []) -> Dictionary[String, String]`; `static answer(text: String, retry := true) -> Array[String]`; `static note_result(text: String, retry := true) -> String`; `next_unplayed() -> int`; `all_played() -> bool`; `move_cursor(step: int) -> void`; `record(index: int, result: String, note: String, replay := "") -> void`; `add_flag(index: int, flag: Dictionary) -> void`; `flag_count(index: int) -> int`; `results_json() -> String`; `write_results(path: String) -> Error`
 - **PlaytestHub** `ui/playtest_hub.gd`: The playtest's screens over the game (docs/specs/playtest.md): the hub (the card's items and their results) and the verdict line after a try.
   `show_hub(card: PlaytestCard) -> void`; `show_playing(free := false) -> void`; `show_flag(seconds: float) -> void`; `show_flagged(text: String) -> void`; `flagged_showing() -> bool`; `static clock(seconds: float) -> String`; `show_verdict(item: PlaytestCard.Item, asking_note := false) -> void`; `show_which(item: PlaytestCard.Item, note: String) -> void`
+- **ResultsCard** `ui/results_card.gd`: End-of-walk results card (backlog 40, "Show it to strangers"): pops up when a mission finishes or fails, showing stars, goals, phone cracks, a dry dog-POV quip, and one-click/one-key Replay (R) or Walks (M).
+  `show_result(finished: bool, title: String, star_count: int, done: int, total: int, cracks: int, limit: int) -> void`; `hide_card() -> void`; `static format_stars(star_count: int) -> String`; `static quip_for(finished: bool, star_count: int) -> String`
+- **TransitMap** `ui/transit_map.gd`: Barcelona Metro transit diagram world map (docs/WORLD_MAP.md Principle 6): press T to open our own Barcelona transit map with real line colors (L1 red, L3 green, L4 yellow, L5 blue, FGC orange), Vila de Gracia highlighted as the unlocked barri, and clickable buttons to launch any Gracia walk.
+  `toggle() -> bool`; `handle_key(keycode: Key) -> bool`
 
 ## app/
 
@@ -184,7 +204,7 @@ Boot, the frame loop, input, saves, the test API.
 - **ReplayFiles** `app/replay_files.gd`: Replay files on disk.
   `static save(replay: Replay, path := LAST) -> Error`; `static read(path: String) -> Replay`
 - **Session** `app/session.gd`: One play session: loads a layout, builds it, runs the sim on its fixed clock, draws it, and records every input.
-  `restart() -> void`; `switch_walk(next_mission: String) -> void`; `flag() -> Replay`; `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`; `settle_view() -> void`; `focus() -> Vector3`; `static command_line_options() -> Dictionary[String, String]`
+  `restart() -> void`; `switch_walk(next_mission: String) -> void`; `flag() -> Replay`; `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`; `handle_unhandled_key(k: InputEventKey) -> bool`; `settle_view() -> void`; `focus() -> Vector3`; `static command_line_options() -> Dictionary[String, String]`
 
 ## tools/
 
@@ -228,8 +248,12 @@ Unit, scenario and tool tests.
 - `tests/unit/test_ambient_life.gd`: Barri dressing (terrace umbrellas, garland pennants) and golden-scene ambient life (circling swifts, floating dust motes) (backlogs 37-38).
 - `tests/unit/test_barcelona_look.gd`: Barcelona look pass (docs/ART_DIRECTION.md): Panot de flor paving, Catalan facade shader, asphalt road shader, sculpted trees/furniture and diorama plinth all pass LayoutAudit cleanly.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
+- `tests/unit/test_castellers.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35).
 - `tests/unit/test_character_animation.gd`: Animated character gaits (backlog 36 procedural pass): dog four-leg trot and ear bounce, plus human walking stride and arm swing.
+- `tests/unit/test_clock_tower.gd`: Vila de Gracia's Torre del Rellotge clock tower and rooftop architectural dressing (cornices + chimneys), passing LayoutAudit cleanly.
+- `tests/unit/test_dog_breeds.gd`: Five Barcelona dog breeds / coats (B key / --dog=): mutt, corgi, galgo, bichon, podenco.
 - `tests/unit/test_dog_business.gd`: Dog business (docs/specs/dog-business.md) on DogBusiness alone: the spots from the registry, each act's time, once per dog per spot, letting go or being dragged, reach, the bladder, holding stops the dog, the hash.
+- `tests/unit/test_dog_vfx.gd`: Tactile dog & impact VFX (DogVfx): sprint dust puffs, dig dirt bursts, and impact sparks emitted in a single pooled MultiMesh.
 - `tests/unit/test_first_walk.gd`: The first walk (backlog 32, decision 19): seven lessons taught by doing across Placa de la Vila and Placa del Sol on gracia_loop.json.
 - `tests/unit/test_gegant.gd`: Festa de Gracia: El Gegant and overhead garlands (backlog 35, docs/specs/festa-de-gracia.md).
 - `tests/unit/test_gracia.gd`: The Gracia five-plaza block-out (backlog 29, docs/specs/gracia.md): loads clean, passes LayoutAudit.audit and LayoutAudit.routes, keeps the open south diorama front, frames in Overview, and the human walks the loop.
@@ -248,6 +272,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_petanca.gd`: Petanca and El Barri (backlog 33, docs/specs/el-barri.md): boule rolls toward the jack, dog boop kicks it away and counts, boop mission goal completes, and el_barri.json loads clean against gracia_loop.json.
 - `tests/unit/test_pigeon_layout.gd`: Every flock spot in every layout (docs/specs/pigeons.md, How it fails): clear of solids by the flock's spread, so no bird lands in a bench, and off the human's route, so the human never bursts it walking by.
 - `tests/unit/test_pigeon_sim.gd`: The pigeons (docs/specs/pigeons.md): pecking, what bursts the flock, where it flies, and that it lands.
+- `tests/unit/test_place_labels.gd`: Plaza and street labels (PlaceLabels + PlaceBanner) so players always know where Plaça de la Vila, Sol, Diamant, Virreina, Revolució and Travessera are.
 - `tests/unit/test_playtest_card.gd`: The feel card inside the game (docs/specs/playtest.md): reading card.json, the option allow-list, the answer grammar shared with tools/play.py, the hub's cursor, and results.json.
 - `tests/unit/test_plaza.gd`: The grey-box Placa del Sol (backlog 19) and its loose props: the plaza loads clean and passes the audit, loose kinds stay out of the sim, the pushers stand where the sim's bodies are, and a drive names its layout.
 - `tests/unit/test_replay.gd`: A recorded session replays to the identical world, survives bytes, and a tampered replay is caught at the right checkpoint.
@@ -258,12 +283,16 @@ Unit, scenario and tool tests.
 - `tests/unit/test_rope_lift.gd`: RopeLift (backlog 19b): a determined pull held while the leash is caught round a low snag box lifts it over low snag boxes, and nothing else does.
 - `tests/unit/test_sim_core.gd`: The sim's clock, RNG streams, input quantization and determinism.
 - `tests/unit/test_sim_math.gd`: SimMath (docs/specs/determinism.md): the C library's sin, cos, atan2 and exp to within a last bit, and the very same bits on every platform.
+- `tests/unit/test_skyline_landmarks.gd`: Distant Barcelona skyline landmarks (docs/WORLD_MAP.md Principle 5): Tibidabo/Collserola, Sagrada Familia, Torre Glories, Montjuic & the sea.
+- `tests/unit/test_slice_ui.gd`: End-of-walk ResultsCard and toggleable ControlsLegend (backlog 40).
 - `tests/unit/test_soak.gd`: The soak's checks (docs/specs/soak.md): each invariant catches a planted fault, a clean world passes, the tolerances let through what the spec says they let through, and the monkey is deterministic.
 - `tests/unit/test_solid_grid.gd`: SolidGrid gives Collide the same answers as every solid, bit for bit: bodies collide through it, so a solid it left out would move a replay.
 - `tests/unit/test_sound_synth.gd`: The grey-box sounds (docs/specs/pigeons.md, The first sounds): each is mono 16-bit, as long as it says, never silent and never clipped.
 - `tests/unit/test_split_screen.gd`: The co-op split screen (SplitScreen, PairSlice; docs/specs/camera.md, Co-op): it cuts when the pairs are far apart, the cut faces from one pair to the other, neither player's controls turn, and it joins again.
 - `tests/unit/test_surveillance_rig.gd`: The surveillance camera mode (SurveillanceRig, docs/specs/camera.md, Surveillance): it reads the plaza's mounts, picks one that sees the pair, holds a pick for MIN_HOLD, never cuts while a leash is wound, and cuts when another mount is clearly better.
 - `tests/unit/test_tilt_shift.gd`: TiltShiftLens (docs/specs/tilt-shift.md, backlog 20): the band framed round what must stay sharp, the strength by setting and view, and the rule that gameplay is never blurred, from real camera spots.
+- `tests/unit/test_transit_map.gd`: Barcelona Metro transit map overlay (docs/WORLD_MAP.md Principle 6).
 - `tests/unit/test_tug.gd`: TugSim alone (docs/specs/tug.md): shield and pulley curves, round_pole_dir, the leash conversation state machine (CALM -> WAIT -> WARN -> YANK -> GRACE), slack cancel during WARN, and write_state coverage.
 - `tests/unit/test_volta_de_gracia.gd`: Third mission (La Volta de Gracia), live Gracia crowd/hazards, Free Walk and MissionMenu switcher (backlog 34).
+- `tests/unit/test_weather.gd`: Dynamic Barcelona rain shower ("El Diluvi", J key / --weather=rain).
 - `tests/unit/test_whirl.gd`: WhirlSim alone (docs/specs/whirl.md): arming, orbiting, fling speed and free_slip, timeout safety, cooldown, and write_state coverage.

@@ -1,0 +1,1 @@
+- Added five selectable Barcelona dog breeds/coats (`mutt`, `corgi`, `galgo`, `bichon`, `podenco`) switched live with `B` or `--dog=<breed>` in `view/capsule_view.gd`.
