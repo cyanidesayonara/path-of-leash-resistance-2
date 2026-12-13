@@ -32,6 +32,12 @@ const TERRACOTTA := Color("#b85d3b")
 const PLINTH_WOOD := Color("#6e4f35")
 const TREE_PIT_SIZE := Vector3(1.15, 0.08, 1.15)
 const PENNANT_SIZE := Vector3(0.42, 0.48, 0.04)
+const CHIMNEY_SIZE := Vector3(0.95, 1.1, 0.75)
+const CLOCK_HAND_H := Vector3(0.06, 0.34, 0.04)
+const CLOCK_HAND_M := Vector3(0.28, 0.06, 0.04)
+const CLOCK_DIAL_POS := Vector3(0.0, 0.0, 1.40)
+const CLOCK_H1_POS := Vector3(0.0, 0.14, 1.46)
+const CLOCK_H2_POS := Vector3(0.12, 0.0, 1.46)
 const FLOWER_COLORS: Array[Color] = [Color("#e5487a"), Color("#ffb020"), Color("#f4f1ea")]
 
 
@@ -77,6 +83,8 @@ static func material_for(cache: Dictionary[String, Material], s: Solid) -> Mater
 ## Adds decorative sculpted details (no solid_id meta) to a built solid node.
 static func dress_solid(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
 	match s.kind.id:
+		"building":
+			_dress_building(node, s, cache)
 		"tree":
 			_dress_tree(node, s, cache)
 		"lamppost":
@@ -84,7 +92,10 @@ static func dress_solid(node: Node3D, s: Solid, cache: Dictionary[String, Materi
 		"bench":
 			_dress_bench(node, s, cache)
 		"kiosk":
-			_dress_kiosk(node, s, cache)
+			if s.id == "vila_clock_kiosk":
+				_dress_clock_tower(node, s, cache)
+			else:
+				_dress_kiosk(node, s, cache)
 		"bollard":
 			_dress_bollard(node, s, cache)
 		"hydrant":
@@ -309,3 +320,137 @@ static func _dress_garland(node: Node3D, s: Solid, cache: Dictionary[String, Mat
 		flag.rotation.z = PI
 		flag.visibility_range_end = 120.0
 		node.add_child(flag)
+
+
+## Syncs warm lit apartment windows and streetlamp globe glow to evening t [0..1].
+static func set_evening(root: Node3D, t: float) -> void:
+	if root == null:
+		return
+	var ev := clampf(t, 0.0, 1.0)
+	var seen: Dictionary[int, bool] = {}
+	for n in root.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n
+		var mat := mi.material_override
+		if mat == null:
+			continue
+		var iid := mat.get_instance_id()
+		if seen.has(iid):
+			continue
+		seen[iid] = true
+		if mat is ShaderMaterial:
+			var sm: ShaderMaterial = mat
+			if sm.shader == FACADE_SHADER:
+				sm.set_shader_parameter("evening", ev)
+		elif mat is StandardMaterial3D:
+			var std: StandardMaterial3D = mat
+			if std.emission_enabled:
+				std.emission_energy_multiplier = lerpf(0.7, 3.2, ev)
+
+
+static func _dress_building(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
+	# Warm limestone cornice eaves tucked just below the terracotta roof
+	var cornice := MeshInstance3D.new()
+	var cbox := BoxMesh.new()
+	cbox.size = Vector3(s.half.x * 2.0 + 0.44, 0.30, s.half.z * 2.0 + 0.44)
+	cornice.mesh = cbox
+	cornice.material_override = _std(cache, "_cornice", Color("#e5d7be"), 0.85)
+	cornice.position = Vector3(0.0, s.half.y - 0.24, 0.0)
+	node.add_child(cornice)
+	# Subtle rooftop terracotta chimney stack
+	var h: int = absi(s.id.hash())
+	var chim := MeshInstance3D.new()
+	var chb := BoxMesh.new()
+	chb.size = CHIMNEY_SIZE
+	chim.mesh = chb
+	chim.material_override = _std(cache, "_chimney", Color("#b86b4a"), 0.85)
+	var ox := (float(h % 5) - 2.0) * minf(s.half.x * 0.28, 2.2)
+	var oz := (float((h >> 3) % 5) - 2.0) * minf(s.half.z * 0.28, 2.2)
+	chim.position = Vector3(ox, s.half.y + 0.52, oz)
+	chim.visibility_range_end = 140.0
+	node.add_child(chim)
+
+
+## Vila de Gracia's iconic 1864 Torre del Rellotge (octagonal clock tower).
+static func _dress_clock_tower(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
+	var stone := _std(cache, "_tower_stone", Color("#d9ccb4"), 0.82)
+	var trim := _std(cache, "_tower_trim", Color("#b8a88d"), 0.85)
+	var iron := _std(cache, "_tower_iron", Color("#2a3136"), 0.45)
+	var face_mat := _std(cache, "_clock_face", Color("#fff9ec"), 0.3, Color("#ffe8b8"))
+	var bell_mat := _std(cache, "_tower_bell", Color("#b88a3a"), 0.4)
+	# Octagonal limestone shaft proportioned for both street view and overview
+	var shaft := MeshInstance3D.new()
+	var sc := CylinderMesh.new()
+	sc.top_radius = 1.25
+	sc.bottom_radius = 1.55
+	sc.height = 8.2
+	sc.radial_segments = 8
+	shaft.mesh = sc
+	shaft.material_override = stone
+	shaft.position = Vector3(0.0, s.half.y + 4.0, 0.0)
+	node.add_child(shaft)
+	# Cornice rings
+	for ry: float in [s.half.y + 5.0, s.half.y + 8.0]:
+		var ring := MeshInstance3D.new()
+		var rc := CylinderMesh.new()
+		rc.top_radius = 1.52
+		rc.bottom_radius = 1.52
+		rc.height = 0.32
+		rc.radial_segments = 8
+		ring.mesh = rc
+		ring.material_override = trim
+		ring.position = Vector3(0.0, ry, 0.0)
+		node.add_child(ring)
+	# Four illuminated clock faces (N/S/E/W)
+	var face_y := s.half.y + 6.5
+	for k in 4:
+		var ang := float(k) * PI * 0.5
+		var pivot := Node3D.new()
+		pivot.position = Vector3(0.0, face_y, 0.0)
+		pivot.rotation.y = ang
+		var dial := MeshInstance3D.new()
+		var dc := CylinderMesh.new()
+		dc.top_radius = 0.72
+		dc.bottom_radius = 0.72
+		dc.height = 0.08
+		dc.radial_segments = 12
+		dial.mesh = dc
+		dial.material_override = face_mat
+		dial.position = CLOCK_DIAL_POS
+		dial.rotation.x = PI * 0.5
+		pivot.add_child(dial)
+		var h1 := MeshInstance3D.new()
+		var b1 := BoxMesh.new()
+		b1.size = CLOCK_HAND_H
+		h1.mesh = b1
+		h1.material_override = iron
+		h1.position = CLOCK_H1_POS
+		pivot.add_child(h1)
+		var h2 := MeshInstance3D.new()
+		var b2 := BoxMesh.new()
+		b2.size = CLOCK_HAND_M
+		h2.mesh = b2
+		h2.material_override = iron
+		h2.position = CLOCK_H2_POS
+		pivot.add_child(h2)
+		node.add_child(pivot)
+	# Wrought-iron belfry dome + hanging bronze bell
+	var belfry := MeshInstance3D.new()
+	var bc := CylinderMesh.new()
+	bc.top_radius = 0.25
+	bc.bottom_radius = 1.15
+	bc.height = 2.4
+	bc.radial_segments = 8
+	belfry.mesh = bc
+	belfry.material_override = iron
+	belfry.position = Vector3(0.0, s.half.y + 9.3, 0.0)
+	node.add_child(belfry)
+	var bell := MeshInstance3D.new()
+	var blc := CylinderMesh.new()
+	blc.top_radius = 0.28
+	blc.bottom_radius = 0.55
+	blc.height = 0.75
+	blc.radial_segments = 8
+	bell.mesh = blc
+	bell.material_override = bell_mat
+	bell.position = Vector3(0.0, s.half.y + 8.5, 0.0)
+	node.add_child(bell)

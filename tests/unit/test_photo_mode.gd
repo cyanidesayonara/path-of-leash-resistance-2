@@ -17,3 +17,28 @@ func test_photo_mode_enters_orbits_zooms_and_clamps() -> void:
 	check_near(pm.dist, PhotoMode.MAX_DIST, 1e-3, "zoom clamps at MAX_DIST")
 	pm.exit()
 	check(not pm.active, "inactive after exit")
+
+
+func test_enter_from_camera_preserves_exact_camera_angle() -> void:
+	var cam := Camera3D.new()
+	cam.look_at_from_position(Vector3(10.0, 9.0, 22.0), Vector3(12.0, 1.5, 10.0), Vector3.UP)
+	var before_pos := cam.global_position
+	var before_fwd := -cam.global_basis.z
+	var pm := PhotoMode.new()
+	pm.enter_from_camera(cam, Vector3(10.0, 0.6, 10.0))
+	pm.apply(cam)
+	check(cam.global_position.distance_to(before_pos) < 1e-3, "position preserved on entry")
+	check((-cam.global_basis.z).dot(before_fwd) > 0.9999, "camera pitch/yaw preserved on entry")
+	cam.free()
+
+
+func test_esc_closing_photo_mode_is_consumed_by_session() -> void:
+	var sess := Session.new()
+	sess.photo_mode.enter(Vector3.ZERO, Vector3(0.0, 8.0, 12.0))
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_ESCAPE
+	ev.pressed = true
+	check(sess.handle_unhandled_key(ev), "Esc consumed while photo mode is active")
+	check(not sess.photo_mode.active, "Esc exits photo mode")
+	check(not sess.handle_unhandled_key(ev), "Esc passes through once photo mode is closed")
+	sess.free()

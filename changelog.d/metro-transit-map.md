@@ -1,0 +1,1 @@
+- Added the Barcelona Metro transit map overlay (`ui/transit_map.gd`, toggled with `T`): real line colors (L1, L3, L4, L5, FGC), Vila de Gràcia highlighted as the unlocked barri, and clickable Gràcia walk buttons (`WORLD_MAP.md` Principle 6).

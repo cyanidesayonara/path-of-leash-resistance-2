@@ -1,0 +1,1 @@
+- Synced warm amber lit apartment windows, glowing shopfront arches, and brighter streetlamp lantern globes to the `K` day/golden-hour sun swing (`world/shaders/catalan_facade.gdshader`, `world/barcelona_dressing.gd`, `view/look.gd`).

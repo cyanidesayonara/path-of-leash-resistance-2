@@ -30,8 +30,33 @@ func enter(p_target: Vector3, cam_pos: Vector3) -> void:
 	pitch = clampf(atan2(off.y, maxf(flat, 0.01)), MIN_PITCH, MAX_PITCH)
 
 
+## Enters photo mode along the live camera's exact view ray so the angle never
+## jumps upward on entry.
+func enter_from_camera(cam: Camera3D, focus_point: Vector3) -> void:
+	var d := clampf(cam.global_position.distance_to(focus_point), MIN_DIST, MAX_DIST)
+	var exact_target := cam.global_position - cam.global_basis.z * d
+	enter(exact_target, cam.global_position)
+
+
 func exit() -> void:
 	active = false
+
+
+func step_from_input(cam: Camera3D, dt: float) -> void:
+	var ox := (
+		(1.0 if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT) else 0.0)
+		- (1.0 if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT) else 0.0)
+	)
+	var oy := (
+		(1.0 if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP) else 0.0)
+		- (1.0 if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) else 0.0)
+	)
+	var zm := (
+		(1.0 if Input.is_key_pressed(KEY_Q) else 0.0)
+		- (1.0 if Input.is_key_pressed(KEY_E) else 0.0)
+	)
+	step(Vector2(ox, oy), zm, dt)
+	apply(cam)
 
 
 func step(orbit: Vector2, zoom: float, dt: float) -> void:
@@ -52,3 +77,11 @@ func apply(cam: Camera3D) -> void:
 		return
 	var pos := camera_position()
 	cam.look_at_from_position(pos, target, Vector3.UP)
+
+
+static func snap_photo(vp: Viewport) -> void:
+	DirAccess.make_dir_recursive_absolute(PHOTOS_DIR)
+	var fname := "%s/polr2_%d.png" % [PHOTOS_DIR, Time.get_ticks_msec()]
+	await RenderingServer.frame_post_draw
+	var err := vp.get_texture().get_image().save_png(fname)
+	print("photo saved to %s (%s)" % [fname, error_string(err)])

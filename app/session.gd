@@ -42,7 +42,11 @@ var hazard_view: HazardView
 var crowd_view: CrowdView
 var petanca_view: PetancaView
 var gegant_view: GegantView
+var castellers_view: CastellersView
 var ambient_life: AmbientLife
+var skyline: SkylineLandmarks
+var dog_vfx: DogVfx
+var weather: WeatherView
 var leash_sound: LeashSound
 var barri_audio: BarriAudio
 var pushers: PropPushers
@@ -60,16 +64,15 @@ var layout: Layout
 var layout_id := ""
 var driver: Drive
 var overlay: DebugOverlay
-## The mission's HUD; null in a free walk.
 var hud: MissionHud
-## In-game walk switcher (M); null during drives, replays and shots.
 var mission_menu: MissionMenu
-## The mission's path, "" in a free walk.
+var place_labels: PlaceLabels
+var place_banner: PlaceBanner
+var controls_legend: ControlsLegend
+var results_card: ResultsCard
+var transit_map: TransitMap
 var mission_path := ""
-## False while a drive holds the camera at a fixed spot.
 var follow_camera := true
-## Set before the session enters the tree to use these instead of the
-## command line's options (PlaytestRunner).
 var options: Dictionary[String, String] = {}
 var own_options := false
 var _playback_done := false
@@ -139,44 +142,53 @@ func _ready() -> void:
 	if world.business != null:
 		var prompt := BusinessPrompt.new()
 		add_child(prompt)
-		prompt.bind(world, _business_keys())
+		prompt.bind(world, InputSetup.business_keys(world.dogs.size()))
 	if mission != null:
 		world.start_mission(mission)
 		hud = MissionHud.new()
 		add_child(hud)
 		hud.bind(world)
 	view = CapsuleView.new()
-	add_child(view)
-	view.bind(world)
 	rope_view = RopeView.new()
-	add_child(rope_view)
-	rope_view.bind(world)
 	pigeons = PigeonView.new()
-	add_child(pigeons)
-	pigeons.bind(world)
 	hazard_view = HazardView.new()
-	add_child(hazard_view)
-	hazard_view.bind(world)
 	crowd_view = CrowdView.new()
-	add_child(crowd_view)
-	crowd_view.bind(world)
 	petanca_view = PetancaView.new()
-	add_child(petanca_view)
-	petanca_view.bind(world)
 	gegant_view = GegantView.new()
-	add_child(gegant_view)
-	gegant_view.bind(world)
+	castellers_view = CastellersView.new()
 	ambient_life = AmbientLife.new()
-	add_child(ambient_life)
-	ambient_life.bind(layout)
+	skyline = SkylineLandmarks.new()
+	dog_vfx = DogVfx.new()
+	weather = WeatherView.new()
 	leash_sound = LeashSound.new()
-	add_child(leash_sound)
-	leash_sound.bind(world)
 	barri_audio = BarriAudio.new()
-	add_child(barri_audio)
+	var views: Array[Node] = [view, rope_view, pigeons, hazard_view, crowd_view, petanca_view]
+	views.append_array([gegant_view, castellers_view, ambient_life, skyline, dog_vfx, weather])
+	views.append_array([leash_sound, barri_audio])
+	for child: Node in views:
+		add_child(child)
+	view.bind(world)
+	if opts.has("dog"):
+		view.set_breed(opts["dog"])
+	rope_view.bind(world)
+	pigeons.bind(world)
+	hazard_view.bind(world)
+	crowd_view.bind(world)
+	petanca_view.bind(world)
+	gegant_view.bind(world)
+	castellers_view.bind(world)
+	ambient_life.bind(layout)
+	skyline.bind(layout)
+	dog_vfx.bind(world)
+	var rain_arg: String = opts.get("weather", "")
+	weather.bind(
+		layout.ground_y, rain_arg == "rain", not opts.has("drive") and not opts.has("shot")
+	)
+	leash_sound.bind(world)
 	barri_audio.bind(world, not opts.has("drive") and not opts.has("shot"))
 	look = Look.new()
 	add_child(look)
+	look.light_blended.connect(func(t: float) -> void: BarcelonaDressing.set_evening(greybox, t))
 	look.setup(opts, rope_view)
 	look.changed.connect(func(text: String) -> void: print("look: ", text))
 	if not opts.has("drive") and not opts.has("shot"):
@@ -184,10 +196,24 @@ func _ready() -> void:
 		var line := LookLine.new()
 		add_child(line)
 		look.changed.connect(line.show_line)
+		place_labels = PlaceLabels.new()
+		add_child(place_labels)
+		place_labels.bind(layout, true)
+		place_banner = PlaceBanner.new()
+		add_child(place_banner)
 		if playback == null:
 			mission_menu = MissionMenu.new()
 			add_child(mission_menu)
 			mission_menu.selected.connect(switch_walk)
+			controls_legend = ControlsLegend.new()
+			add_child(controls_legend)
+			results_card = ResultsCard.new()
+			add_child(results_card)
+			results_card.replay_requested.connect(restart)
+			results_card.menu_requested.connect(func() -> void: mission_menu.toggle())
+			transit_map = TransitMap.new()
+			add_child(transit_map)
+			transit_map.walk_selected.connect(switch_walk)
 	pushers = PropPushers.new()
 	add_child(pushers)
 	pushers.bind(world, layout)
@@ -319,7 +345,7 @@ func _process(delta: float) -> void:
 			driver.frame(self)
 		_draw(1.0)
 	elif photo_mode.active:
-		_step_photo_mode(delta)
+		photo_mode.step_from_input(camera, delta)
 	else:
 		for _i in clock.advance(delta):
 			var inputs := _next_inputs()
@@ -332,6 +358,9 @@ func _process(delta: float) -> void:
 		leash_sound.update(view_dt)
 		barri_audio.update(view_dt)
 		ambient_life.update(view_dt)
+		dog_vfx.update(view_dt)
+		if weather != null and not world.dogs.is_empty():
+			weather.update(world.dogs[0].position, view_dt)
 		if follow_camera:
 			camera.follow_world(world, view_dt)
 	if split != null:
@@ -357,7 +386,7 @@ func _exit_tree() -> void:
 
 func _next_inputs() -> Array[InputFrame]:
 	if playback == null:
-		return _read_devices()
+		return InputSetup.read_devices(world.dogs.size(), camera, split, _control_frames)
 	if world.tick >= playback.tick_count():
 		if not _playback_done:
 			_playback_done = true
@@ -369,41 +398,56 @@ func _next_inputs() -> Array[InputFrame]:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var k: InputEventKey = event
-		if not k.pressed or k.echo:
-			return
-		if mission_menu != null and k.keycode == KEY_M:
-			mission_menu.toggle()
-		elif mission_menu != null and mission_menu.handle_key(k.keycode):
-			return
-		elif k.keycode == KEY_P and driver == null and playback == null and camera != null:
-			_toggle_photo_mode()
-		elif photo_mode.active and (k.keycode == KEY_SPACE or k.keycode == KEY_ENTER):
-			_snap_photo()
-		elif photo_mode.active and k.keycode == KEY_ESCAPE:
-			_toggle_photo_mode()
-		elif k.keycode == KEY_C and camera != null:
-			print("camera: %s" % camera.cycle_mode())
-		elif k.keycode == KEY_R and _can_restart():
-			restart()
-		elif k.keycode == KEY_N and barri_audio != null:
-			print("audio: %s" % ("muted" if barri_audio.toggle_mute() else "on"))
-		elif k.keycode == KEY_V and camera != null:
-			camera.toggle_overview()
-			print("view: %s" % ("overview" if camera.overview.on else "play"))
-		elif look != null:
-			look.handle_key(k.keycode)
+		if handle_unhandled_key(k) and get_viewport() != null:
+			get_viewport().set_input_as_handled()
 
 
-## Each dog's business keys as this keyboard labels them, for the prompt.
-func _business_keys() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	var players := world.dogs.size()
-	for p in players:
-		var keys: Dictionary[int, String] = {}
-		for act: String in InputSetup.BUSINESS:
-			keys[DogBusiness.ACTS[act]] = InputSetup.key_label(p, players, act)
-		out.append(keys)
-	return out
+## Returns true when an overlay consumed the key so outer listeners (like
+## PlaytestHub on Esc) do not also act on it.
+func handle_unhandled_key(k: InputEventKey) -> bool:
+	if not k.pressed or k.echo:
+		return false
+	if _handle_overlay_key(k.keycode):
+		return true
+	if mission_menu != null and k.keycode == KEY_M:
+		mission_menu.toggle()
+	elif controls_legend != null and k.keycode == KEY_H:
+		controls_legend.toggle()
+	elif k.keycode == KEY_C and camera != null:
+		print("camera: %s" % camera.cycle_mode())
+	elif k.keycode == KEY_B and view != null:
+		print("dog: %s" % view.cycle_breed())
+	elif k.keycode == KEY_R and _can_restart():
+		restart()
+	elif k.keycode == KEY_N and barri_audio != null:
+		print("audio: %s" % ("muted" if barri_audio.toggle_mute() else "on"))
+	elif k.keycode == KEY_J and weather != null:
+		print("weather: %s" % ("rain" if weather.toggle() else "clear"))
+	elif k.keycode == KEY_V and camera != null:
+		camera.toggle_overview()
+		print("view: %s" % ("overview" if camera.overview.on else "play"))
+	elif look != null:
+		look.handle_key(k.keycode)
+	return false
+
+
+func _handle_overlay_key(code: Key) -> bool:
+	if mission_menu != null and mission_menu.handle_key(code):
+		return true
+	if transit_map != null and (code == KEY_T or transit_map.handle_key(code)):
+		if code == KEY_T:
+			transit_map.toggle()
+		return true
+	if code == KEY_P and driver == null and playback == null and camera != null:
+		_toggle_photo_mode()
+		return true
+	if photo_mode.active and (code == KEY_ESCAPE or code == KEY_SPACE or code == KEY_ENTER):
+		if code == KEY_ESCAPE:
+			_toggle_photo_mode()
+		else:
+			PhotoMode.snap_photo(get_viewport())
+		return true
+	return false
 
 
 ## R restarts a mission played live: never a drive or a replay.
@@ -416,59 +460,8 @@ func _toggle_photo_mode() -> void:
 		photo_mode.exit()
 		print("photo mode: off")
 	elif not world.dogs.is_empty():
-		photo_mode.enter(world.dogs[0].position + Vector3.UP * 0.6, camera.global_position)
-		print("photo mode: on (WASD orbit, Q/E zoom, K sun, Space snap, P exit)")
-
-
-func _step_photo_mode(dt: float) -> void:
-	var ox := (
-		(1.0 if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT) else 0.0)
-		- (1.0 if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT) else 0.0)
-	)
-	var oy := (
-		(1.0 if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP) else 0.0)
-		- (1.0 if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) else 0.0)
-	)
-	var zm := (
-		(1.0 if Input.is_key_pressed(KEY_Q) else 0.0)
-		- (1.0 if Input.is_key_pressed(KEY_E) else 0.0)
-	)
-	photo_mode.step(Vector2(ox, oy), zm, dt)
-	photo_mode.apply(camera)
-
-
-func _snap_photo() -> void:
-	DirAccess.make_dir_recursive_absolute(PhotoMode.PHOTOS_DIR)
-	var fname := "%s/polr2_%d.png" % [PhotoMode.PHOTOS_DIR, Time.get_ticks_msec()]
-	await RenderingServer.frame_post_draw
-	var err := get_viewport().get_texture().get_image().save_png(fname)
-	print("photo saved to %s (%s)" % [fname, error_string(err)])
-
-
-## Converts device input through each player's held ControlFrame.
-func _read_devices() -> Array[InputFrame]:
-	var out: Array[InputFrame] = []
-	for p in world.dogs.size():
-		var raw := Input.get_vector(
-			InputSetup.action_name(p, "move_left"),
-			InputSetup.action_name(p, "move_right"),
-			InputSetup.action_name(p, "move_up"),
-			InputSetup.action_name(p, "move_down")
-		)
-		var move := raw
-		if camera != null and p < _control_frames.size():
-			var cam := split.camera_for(p, camera) if split != null else camera
-			move = cam.steer(_control_frames[p], raw, SimClock.DT)
-		var bits := 0
-		if Input.is_action_pressed(InputSetup.action_name(p, "sprint")):
-			bits |= InputFrame.Act.SPRINT
-		if Input.is_action_pressed(InputSetup.action_name(p, "plant")):
-			bits |= InputFrame.Act.PLANT
-		for act: String in InputSetup.BUSINESS:
-			if Input.is_action_pressed(InputSetup.action_name(p, act)):
-				bits |= InputSetup.BUSINESS[act]
-		out.append(InputFrame.make(move, bits))
-	return out
+		photo_mode.enter_from_camera(camera, world.dogs[0].position + Vector3.UP * 0.6)
+		print("photo mode: on (WASD orbit, Q/E zoom, K sun, Space snap, P or Esc exit)")
 
 
 ## Maps the keys and pads for this session's players (InputSetup).
@@ -500,9 +493,27 @@ func _draw(alpha: float) -> void:
 	crowd_view.draw(alpha)
 	petanca_view.draw(alpha)
 	gegant_view.draw(alpha)
+	castellers_view.draw(_view_dt)
 	pushers.update()
 	if overlay != null and overlay.visible:
 		overlay.draw_ropes(world)
+	if place_labels != null and place_banner != null and not world.dogs.is_empty():
+		place_banner.set_place(place_labels.nearest_label(world.dogs[0].position))
+	if place_labels != null and camera != null:
+		place_labels.update(camera.overview.share())
+	if results_card != null and not results_card.shown and world.mission != null:
+		if world.mission.state != MissionSim.State.PLAYING:
+			var m := world.mission
+			var c := m.cracks[0] if not m.cracks.is_empty() else 0
+			results_card.show_result(
+				m.state == MissionSim.State.FINISHED,
+				m.mission.title,
+				m.stars(),
+				m.goals_done(),
+				m.mission.goals.size(),
+				c,
+				m.mission.cracks
+			)
 
 
 func _sample_points() -> Array[Vector3]:

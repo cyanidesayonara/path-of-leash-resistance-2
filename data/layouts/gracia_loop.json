@@ -1270,6 +1270,54 @@
           "y": 0.15
         },
         {
+          "id": "street_travessera",
+          "kind": "poi",
+          "label": "Travessera de Gracia",
+          "x": 120,
+          "z": 314,
+          "y": 0.15
+        },
+        {
+          "id": "street_virtut",
+          "kind": "poi",
+          "label": "Carrer de la Virtut",
+          "x": 115,
+          "z": 270,
+          "y": 0.15
+        },
+        {
+          "id": "street_asturies",
+          "kind": "poi",
+          "label": "Carrer d'Asturies",
+          "x": 170,
+          "z": 212,
+          "y": 0.15
+        },
+        {
+          "id": "street_torrijos",
+          "kind": "poi",
+          "label": "Carrer de Torrijos",
+          "x": 144,
+          "z": 122,
+          "y": 0.15
+        },
+        {
+          "id": "street_lor",
+          "kind": "poi",
+          "label": "Carrer de l'Or",
+          "x": 94,
+          "z": 122,
+          "y": 0.15
+        },
+        {
+          "id": "street_verdi",
+          "kind": "poi",
+          "label": "Carrer de Verdi",
+          "x": 65,
+          "z": 212,
+          "y": 0.15
+        },
+        {
           "id": "petanca_0",
           "kind": "petanca",
           "label": "Petanca throw",
@@ -1371,6 +1419,14 @@
           "label": "El Gegant east",
           "x": 78,
           "z": 274,
+          "y": 0.15
+        },
+        {
+          "id": "castellers_0",
+          "kind": "castellers",
+          "label": "Castellers in Diamant",
+          "x": 182,
+          "z": 160,
           "y": 0.15
         },
         {
