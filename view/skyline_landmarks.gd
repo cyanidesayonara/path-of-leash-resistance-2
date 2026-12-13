@@ -29,16 +29,20 @@ func bind(layout: Layout) -> void:
 	var b := layout.world_bounds
 	var y := layout.ground_y - 2.0
 	var cx := b.position.x + b.size.x * 0.5
-	_add_collserola_tibidabo(Vector3(cx - 55.0, y, b.position.y - 175.0))
-	_add_sagrada_familia(Vector3(b.end.x + 155.0, y, b.end.y - 55.0))
-	_add_torre_glories(Vector3(b.end.x + 225.0, y, b.end.y - 10.0))
-	_add_montjuic_and_sea(Vector3(cx, y, b.end.y + 185.0))
+	var span := maxf(b.size.x, b.size.y)
+	var sc := clampf(span / 260.0, 0.34, 1.0)
+	var pad := clampf(span * 0.42, 26.0, 150.0)
+	_add_collserola_tibidabo(Vector3(cx - pad * 0.32, y, b.position.y - pad), sc)
+	_add_sagrada_familia(Vector3(b.end.x + pad * 0.85, y, b.position.y - pad * 0.35), sc)
+	_add_torre_glories(Vector3(b.end.x + pad * 1.15, y, b.position.y + b.size.y * 0.35), sc)
+	_add_montjuic_and_sea(Vector3(cx, y, b.end.y + pad * 1.1), sc)
 
 
-func _add_collserola_tibidabo(origin: Vector3) -> void:
+func _add_collserola_tibidabo(origin: Vector3, sc: float) -> void:
 	var group := Node3D.new()
 	group.name = "Tibidabo"
 	group.position = origin
+	group.scale = Vector3.ONE * sc
 	var hill_mat := _mat(HILL_COLOR)
 	var far_mat := _mat(HILL_FAR_COLOR)
 	# Layered Collserola ridge domes
@@ -57,10 +61,11 @@ func _add_collserola_tibidabo(origin: Vector3) -> void:
 	landmark_count += 1
 
 
-func _add_sagrada_familia(origin: Vector3) -> void:
+func _add_sagrada_familia(origin: Vector3, sc: float) -> void:
 	var group := Node3D.new()
 	group.name = "SagradaFamilia"
 	group.position = origin
+	group.scale = Vector3.ONE * sc
 	var stone := _mat(STONE_COLOR)
 	# Nave body
 	_add_mesh(group, _box(28.0, 24.0, 34.0), stone, Vector3(0.0, 12.0, 0.0))
@@ -73,10 +78,11 @@ func _add_sagrada_familia(origin: Vector3) -> void:
 	landmark_count += 1
 
 
-func _add_torre_glories(origin: Vector3) -> void:
+func _add_torre_glories(origin: Vector3, sc: float) -> void:
 	var group := Node3D.new()
 	group.name = "TorreGlories"
 	group.position = origin
+	group.scale = Vector3.ONE * sc
 	var glass := _mat(GLORIES_COLOR, 0.35)
 	_add_mesh(group, _cyl(10.5, 11.5, 42.0), glass, Vector3(0.0, 21.0, 0.0))
 	_add_mesh(group, _sphere(10.5, 24.0), glass, Vector3(0.0, 42.0, 0.0))
@@ -84,10 +90,11 @@ func _add_torre_glories(origin: Vector3) -> void:
 	landmark_count += 1
 
 
-func _add_montjuic_and_sea(origin: Vector3) -> void:
+func _add_montjuic_and_sea(origin: Vector3, sc: float) -> void:
 	var group := Node3D.new()
 	group.name = "MontjuicAndSea"
 	group.position = origin
+	group.scale = Vector3.ONE * sc
 	# Montjuic hill and castle to the south-west
 	_add_mesh(group, _sphere(74.0, 48.0), _mat(HILL_COLOR), Vector3(-115.0, 2.0, -15.0))
 	_add_mesh(group, _box(24.0, 8.0, 18.0), _mat(STONE_COLOR), Vector3(-115.0, 28.0, -15.0))
