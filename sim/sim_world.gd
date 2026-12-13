@@ -45,6 +45,8 @@ var crowd: CrowdSim
 var petanca: PetancaSim
 ## El Gegant set piece (docs/specs/festa-de-gracia.md); null when absent.
 var gegant: GegantSim
+## Castellers human tower (PoLR 1 catalogue #3); null when absent.
+var castellers: CastellersSim
 ## What bodies collide with; empty without a layout.
 var solids: Array[Solid] = []
 var rope_obstacles := RopeObstacles.new()
@@ -85,6 +87,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var g_route := GegantSim.route_of(layout)
 	if not g_route.is_empty():
 		gegant = GegantSim.new(g_route)
+	var c_spot := CastellersSim.spot_of(layout)
+	if not c_spot.is_empty():
+		castellers = CastellersSim.new(c_spot[0])
 	var route := layout.route("route")
 	for i in players:
 		dogs[i].position = layout.anchor("spawn_dog") + PAIR_OFFSET * i
@@ -137,6 +142,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		petanca.step(dogs, SimClock.DT)
 	if gegant != null:
 		gegant.step(dogs, humans, ropes, SimClock.DT)
+	if castellers != null:
+		castellers.step(dogs, SimClock.DT)
 	_fill_bodies()
 	for i in ropes.size():
 		_step_rope(i, inputs[i])
@@ -332,6 +339,8 @@ func state_hash() -> String:
 		petanca.write_state(buf)
 	if gegant != null:
 		gegant.write_state(buf)
+	if castellers != null:
+		castellers.write_state(buf)
 	if cross != null:
 		cross.write_state(buf)
 	if business != null:

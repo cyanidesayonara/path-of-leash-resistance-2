@@ -42,6 +42,7 @@ var hazard_view: HazardView
 var crowd_view: CrowdView
 var petanca_view: PetancaView
 var gegant_view: GegantView
+var castellers_view: CastellersView
 var ambient_life: AmbientLife
 var leash_sound: LeashSound
 var barri_audio: BarriAudio
@@ -165,6 +166,9 @@ func _ready() -> void:
 	gegant_view = GegantView.new()
 	add_child(gegant_view)
 	gegant_view.bind(world)
+	castellers_view = CastellersView.new()
+	add_child(castellers_view)
+	castellers_view.bind(world)
 	ambient_life = AmbientLife.new()
 	add_child(ambient_life)
 	ambient_life.bind(layout)
@@ -456,6 +460,7 @@ func _draw(alpha: float) -> void:
 	crowd_view.draw(alpha)
 	petanca_view.draw(alpha)
 	gegant_view.draw(alpha)
+	castellers_view.draw(_view_dt)
 	pushers.update()
 	if overlay != null and overlay.visible:
 		overlay.draw_ropes(world)

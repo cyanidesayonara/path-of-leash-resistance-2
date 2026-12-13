@@ -198,6 +198,8 @@ def build() -> dict:
     # El Gegant patrol anchors in Placa de la Vila (backlog 35: Festa de Gracia)
     anchors.append({"id": "gegant_0", "kind": "gegant", "label": "El Gegant west", "x": 52, "z": 274, "y": Y})
     anchors.append({"id": "gegant_1", "kind": "gegant", "label": "El Gegant east", "x": 78, "z": 274, "y": Y})
+    # Castellers human tower in Placa del Diamant (catalogue #3, backlog 35)
+    anchors.append({"id": "castellers_0", "kind": "castellers", "label": "Castellers in Diamant", "x": 182, "z": 160, "y": Y})
     # Festa de Gracia route: Vila -> under Virtut garlands -> Sol
     festa_pts = [
         (55, 282, "Start in Placa de la Vila"),

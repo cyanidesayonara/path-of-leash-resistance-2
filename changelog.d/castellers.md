@@ -1,0 +1,1 @@
+- Added the *Castellers* human tower set piece in Plaça del Diamant (`sim/castellers_sim.gd`, `view/castellers_view.gd`): cycles through *pinya*, climb, *aleta* crown, and descent; planting paws earns *Equilibri!* and charging the *pinya* wobbles the tower (backlog 35).
