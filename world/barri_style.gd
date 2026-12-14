@@ -13,6 +13,10 @@ const GROUNDS := ["panot", "slabs"]
 const TREE_PITS := ["grate", "curb"]
 const LAMPS := ["column", "lantern"]
 const BENCHES := ["romantic", "stone"]
+## Bounds on the light fields: a style bends the preset, never replaces it.
+const LIGHT_SCALE := Vector2(0.5, 1.5)
+const GRADE_SCALE := Vector2(0.7, 1.3)
+const HAZE_DENSITY := Vector2(0.0, 0.02)
 const FACADE_SHADER := preload("res://world/shaders/catalan_facade.gdshader")
 const PANOT_SHADER := preload("res://world/shaders/panot_paving.gdshader")
 const SLABS_SHADER := preload("res://world/shaders/stone_slabs.gdshader")
@@ -44,6 +48,21 @@ var lamp := "column"
 var bench := "romantic"
 ## Fraction of street-level bays with an iron lantern on a bracket.
 var wall_lanterns := 0.0
+## Light and haze (docs/specs/barri-style.md, Light): how this barri bends
+## the light preset. Neutral values leave the preset as it is.
+var sun_energy := 1.0
+var sun_tint := Color.WHITE
+## The shadow fill: `ambient_share` of it is `ambient`, the rest the sky.
+var ambient := Color.WHITE
+var ambient_share := 0.0
+var ambient_energy := 1.0
+## Haze that hangs in the streets in any light, on top of the preset's own.
+var haze := Color("#d8cfbf")
+var haze_density := 0.0
+## Grade multipliers on the preset's exposure, saturation and contrast.
+var exposure := 1.0
+var saturation := 1.0
+var contrast := 1.0
 
 
 ## One facade material per wall colour; `h` (a solid id's hash) picks the
@@ -124,7 +143,39 @@ static func from_dict(d: Dictionary, r: DataReader) -> BarriStyle:
 	st.bench = _one_of(d, "bench", ctx, st.bench, BENCHES, r)
 	st.wall_lanterns = _unit(d, "wall_lanterns", ctx, st.wall_lanterns, r)
 	st.flaking = _unit(d, "flaking", ctx, st.flaking, r)
+	var lv: Variant = d.get("light", {})
+	if typeof(lv) != TYPE_DICTIONARY:
+		r.fail(ctx, "light must be an object")
+	else:
+		var ld: Dictionary = lv
+		_read_light(st, ld, ctx + " light", r)
 	return st
+
+
+static func _read_light(st: BarriStyle, d: Dictionary, ctx: String, r: DataReader) -> void:
+	st.sun_energy = _within(d, "sun_energy", ctx, st.sun_energy, LIGHT_SCALE, r)
+	st.ambient_energy = _within(d, "ambient_energy", ctx, st.ambient_energy, LIGHT_SCALE, r)
+	st.exposure = _within(d, "exposure", ctx, st.exposure, GRADE_SCALE, r)
+	st.saturation = _within(d, "saturation", ctx, st.saturation, GRADE_SCALE, r)
+	st.contrast = _within(d, "contrast", ctx, st.contrast, GRADE_SCALE, r)
+	st.ambient_share = _within(d, "ambient_share", ctx, st.ambient_share, Vector2(0.0, 1.0), r)
+	st.haze_density = _within(d, "haze_density", ctx, st.haze_density, HAZE_DENSITY, r)
+	if d.has("sun_tint"):
+		st.sun_tint = _color(d, "sun_tint", ctx, st.sun_tint, r)
+	if d.has("ambient"):
+		st.ambient = _color(d, "ambient", ctx, st.ambient, r)
+	if d.has("haze"):
+		st.haze = _color(d, "haze", ctx, st.haze, r)
+
+
+## An optional number in [span.x, span.y], or a failure naming the span.
+static func _within(
+	d: Dictionary, key: String, ctx: String, fallback: float, span: Vector2, r: DataReader
+) -> float:
+	var v := r.num(d, key, ctx, fallback, false)
+	if v < span.x or v > span.y:
+		r.fail(ctx, "%s must be between %s and %s" % [key, span.x, span.y])
+	return clampf(v, span.x, span.y)
 
 
 static func _one_of(

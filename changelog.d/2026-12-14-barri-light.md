@@ -1,0 +1,1 @@
+- Each barri bends the light: a `light` block in its style file scales and tints the sun and the shadow fill, adds street haze and grades the picture. Gracia is a bright, open noon; the Gotic is dimmer, cooler and greyer under haze (backlog 48).

@@ -2,8 +2,23 @@
   "version": 1,
   "id": "gracia",
   "note": "Vila de Gracia: low painted-plaster houses in faded pastels, green persianes, plants crowding every balcony, shopfronts and tagged roll shutters at street level, panot underfoot. Lived in, not dirty.",
-  "walls": ["#e2c59f", "#d9a97c", "#e8c9b0", "#cf966e", "#c9cdb4", "#e0b8a6", "#d8c7a2", "#bfc8c0"],
-  "shutters": ["#355c42", "#3e664b", "#2f4e3c", "#5a4a3a", "#45604f"],
+  "walls": [
+    "#e2c59f",
+    "#d9a97c",
+    "#e8c9b0",
+    "#cf966e",
+    "#c9cdb4",
+    "#e0b8a6",
+    "#d8c7a2",
+    "#bfc8c0"
+  ],
+  "shutters": [
+    "#355c42",
+    "#3e664b",
+    "#2f4e3c",
+    "#5a4a3a",
+    "#45604f"
+  ],
   "plinth": "#a89a86",
   "bay_width": 3.2,
   "ground_floor": "shopfront",
@@ -22,5 +37,18 @@
   "tree_pit": "grate",
   "lamp": "column",
   "bench": "romantic",
-  "wall_lanterns": 0.0
+  "wall_lanterns": 0.0,
+  "light": {
+    "note": "Open sky over low houses: a full warm sun, a sky-blue fill, a faint warm haze, colours a touch lifted.",
+    "sun_energy": 1.0,
+    "sun_tint": "#fff4e6",
+    "ambient": "#9fb3cf",
+    "ambient_share": 0.15,
+    "ambient_energy": 1.05,
+    "haze": "#e6d3b3",
+    "haze_density": 0.001,
+    "exposure": 1.02,
+    "saturation": 1.1,
+    "contrast": 1.0
+  }
 }

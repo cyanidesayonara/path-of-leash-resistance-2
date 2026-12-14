@@ -49,15 +49,24 @@ static func next(s: Setting) -> Setting:
 
 ## Sets the sun, the sky and the environment to `s`.
 static func apply(
-	s: Setting, sun: DirectionalLight3D, sky: ProceduralSkyMaterial, env: Environment
+	s: Setting,
+	sun: DirectionalLight3D,
+	sky: ProceduralSkyMaterial,
+	env: Environment,
+	style: BarriStyle = null
 ) -> void:
-	apply_blend(1.0 if s == Setting.GOLDEN else 0.0, sun, sky, env)
+	apply_blend(1.0 if s == Setting.GOLDEN else 0.0, sun, sky, env, style)
 
 
 ## Smoothly blends the sun, sky and environment between DAY (t = 0) and
 ## GOLDEN (t = 1), swinging the sun along a curved solar arc across the sky.
+## A barri's `style` then bends it: its sun, shadow fill and street haze.
 static func apply_blend(
-	t: float, sun: DirectionalLight3D, sky: ProceduralSkyMaterial, env: Environment
+	t: float,
+	sun: DirectionalLight3D,
+	sky: ProceduralSkyMaterial,
+	env: Environment,
+	style: BarriStyle = null
 ) -> void:
 	var u := clampf(t, 0.0, 1.0)
 	var e := u * u * (3.0 - 2.0 * u)
@@ -82,15 +91,37 @@ static func apply_blend(
 	env.fog_sky_affect = 0.0
 	env.glow_enabled = e > 0.001
 	env.glow_intensity = lerpf(0.0, GOLDEN_GLOW, e)
+	env.tonemap_exposure = 1.0
+	if style != null:
+		_bend(style, sun, env)
+
+
+## The barri's share of the light: scales and tints the preset's sun and
+## fill, and adds the street haze, which the golden haze warms as it rises.
+static func _bend(st: BarriStyle, sun: DirectionalLight3D, env: Environment) -> void:
+	sun.light_color *= st.sun_tint
+	sun.light_energy *= st.sun_energy
+	env.ambient_light_color = env.ambient_light_color.lerp(st.ambient, st.ambient_share)
+	env.ambient_light_sky_contribution *= 1.0 - st.ambient_share
+	env.ambient_light_energy *= st.ambient_energy
+	env.tonemap_exposure = st.exposure
+	if st.haze_density > 0.0:
+		var golden := env.fog_density
+		env.fog_enabled = true
+		env.fog_density = golden + st.haze_density
+		env.fog_light_color = st.haze.lerp(GOLDEN_HAZE, golden / (golden + st.haze_density))
 
 
 ## The base saturation and contrast of `s`, which the lens's grade scales.
-static func grade(s: Setting) -> Vector2:
-	return grade_blend(1.0 if s == Setting.GOLDEN else 0.0)
+static func grade(s: Setting, style: BarriStyle = null) -> Vector2:
+	return grade_blend(1.0 if s == Setting.GOLDEN else 0.0, style)
 
 
 ## Blended base saturation and contrast for a day/golden transition t in [0, 1].
-static func grade_blend(t: float) -> Vector2:
+static func grade_blend(t: float, style: BarriStyle = null) -> Vector2:
 	var u := clampf(t, 0.0, 1.0)
 	var e := u * u * (3.0 - 2.0 * u)
-	return Vector2.ONE.lerp(Vector2(GOLDEN_SATURATION, GOLDEN_CONTRAST), e)
+	var g := Vector2.ONE.lerp(Vector2(GOLDEN_SATURATION, GOLDEN_CONTRAST), e)
+	if style != null:
+		g *= Vector2(style.saturation, style.contrast)
+	return g
