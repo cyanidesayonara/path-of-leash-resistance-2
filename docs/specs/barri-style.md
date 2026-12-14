@@ -88,11 +88,17 @@ wash the preset out:
   the golden preset's own, which warms it as it rises.
 - `exposure`, `saturation` and `contrast` (0.7-1.3) multiply the
   preset's grade.
+- `golden_sun_yaw` and `golden_sun_pitch` (degrees, pitch -35 to -6):
+  where the golden-hour sun stands. The preset's sun is low from the
+  west-northwest and lights only the tops of the walls in narrow streets;
+  turned to run down a street's axis, it reaches the floor.
 
 Gracia is a bright, open noon: a full sun, a sky-blue fill, a faint warm
 haze, colours lifted a little. The Gotic is dimmer and greyer: a near
 neutral sun, a cool blue fill, grey haze in the alleys, colours drained,
-contrast up. In the same preset the pair reads as two places (drives
+contrast up. At golden hour its sun stands 4 degrees off Carrer de
+Ferran's axis, so a warm sliver runs down the alley's stones with a band
+of shade along its north wall, and the cross streets stay dark. In the same preset the pair reads as two places (drives
 `gotic` and `street_furniture`, test `test_light_preset.gd`).
 
 Measured 2026-12-14 at 1600x900, GPU mean / p95, against main: Placa
@@ -132,8 +138,4 @@ draw calls than the old three loose spheres.
 
 - The crowd is still pastel capsules, the most toy-like thing on screen.
 - Kiosks, cafe tables and bollards are the same in every style.
-- The Gotic's warm sliver of sun down an alley: the golden sun is low
-  and from the west-northwest, so in both barris it lights only the tops
-  of the walls. A sun-direction field per barri would line it up with an
-  alley; tints alone cannot.
 - Landmarks become painted or modelled backdrops (decision 27).

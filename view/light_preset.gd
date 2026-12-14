@@ -71,8 +71,13 @@ static func apply_blend(
 	var u := clampf(t, 0.0, 1.0)
 	var e := u * u * (3.0 - 2.0 * u)
 	# Gentle mid-arc lift so the sun swings overhead rather than dipping straight.
-	var pitch := lerpf(DAY_SUN.x, GOLDEN_SUN.x, e) - sin(u * PI) * 6.0
-	var yaw := lerpf(DAY_SUN.y, GOLDEN_SUN.y, e)
+	var golden := GOLDEN_SUN
+	if style != null and not is_nan(style.golden_sun_yaw):
+		golden.y = style.golden_sun_yaw
+	if style != null and not is_nan(style.golden_sun_pitch):
+		golden.x = style.golden_sun_pitch
+	var pitch := lerpf(DAY_SUN.x, golden.x, e) - sin(u * PI) * 6.0
+	var yaw := lerpf(DAY_SUN.y, golden.y, e)
 	sun.rotation_degrees = Vector3(pitch, yaw, 0.0)
 	sun.light_color = Color.WHITE.lerp(GOLDEN_SUN_COLOR, e)
 	sun.light_energy = lerpf(DAY_SUN_ENERGY, GOLDEN_SUN_ENERGY, e)

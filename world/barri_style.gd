@@ -17,6 +17,9 @@ const BENCHES := ["romantic", "stone"]
 const LIGHT_SCALE := Vector2(0.5, 1.5)
 const GRADE_SCALE := Vector2(0.7, 1.3)
 const HAZE_DENSITY := Vector2(0.0, 0.02)
+const SUN_YAW := Vector2(-180.0, 180.0)
+## Low enough to stay golden, high enough to reach a street floor.
+const SUN_PITCH := Vector2(-35.0, -6.0)
 const FACADE_SHADER := preload("res://world/shaders/catalan_facade.gdshader")
 const PANOT_SHADER := preload("res://world/shaders/panot_paving.gdshader")
 const SLABS_SHADER := preload("res://world/shaders/stone_slabs.gdshader")
@@ -59,6 +62,11 @@ var ambient_energy := 1.0
 ## Haze that hangs in the streets in any light, on top of the preset's own.
 var haze := Color("#d8cfbf")
 var haze_density := 0.0
+## Where the golden-hour sun stands (degrees, as LightPreset's GOLDEN_SUN):
+## turned so its low light runs down a street's axis instead of hitting
+## only the tops of the walls. NAN keeps the preset's.
+var golden_sun_yaw := NAN
+var golden_sun_pitch := NAN
 ## Grade multipliers on the preset's exposure, saturation and contrast.
 var exposure := 1.0
 var saturation := 1.0
@@ -160,6 +168,10 @@ static func _read_light(st: BarriStyle, d: Dictionary, ctx: String, r: DataReade
 	st.contrast = _within(d, "contrast", ctx, st.contrast, GRADE_SCALE, r)
 	st.ambient_share = _within(d, "ambient_share", ctx, st.ambient_share, Vector2(0.0, 1.0), r)
 	st.haze_density = _within(d, "haze_density", ctx, st.haze_density, HAZE_DENSITY, r)
+	if d.has("golden_sun_yaw"):
+		st.golden_sun_yaw = _within(d, "golden_sun_yaw", ctx, 0.0, SUN_YAW, r)
+	if d.has("golden_sun_pitch"):
+		st.golden_sun_pitch = _within(d, "golden_sun_pitch", ctx, -16.0, SUN_PITCH, r)
 	if d.has("sun_tint"):
 		st.sun_tint = _color(d, "sun_tint", ctx, st.sun_tint, r)
 	if d.has("ambient"):

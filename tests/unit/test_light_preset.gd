@@ -47,6 +47,14 @@ func test_a_barri_bends_the_light() -> void:
 	var ga := LightPreset.grade(LightPreset.Setting.DAY, gracia)
 	var gb := LightPreset.grade(LightPreset.Setting.DAY, gotic)
 	check(gb.x < ga.x and gb.y > ga.y, "greyer and harder in the Gotic")
+	LightPreset.apply(LightPreset.Setting.GOLDEN, sun, sky, b, gotic)
+	var down_ferran := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(sun.rotation_degrees.y))
+	check(down_ferran.x > 0.99, "the Gotic's low sun runs down Carrer de Ferran (%s)" % down_ferran)
+	LightPreset.apply(LightPreset.Setting.GOLDEN, sun, sky, a, gracia)
+	check(
+		is_equal_approx(sun.rotation_degrees.y, LightPreset.GOLDEN_SUN.y),
+		"Gracia keeps the preset's sun"
+	)
 	var plain := Environment.new()
 	LightPreset.apply(LightPreset.Setting.DAY, sun, sky, plain)
 	check(
