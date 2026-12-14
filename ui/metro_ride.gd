@@ -11,6 +11,7 @@ const LINE_INFO: Dictionary[String, Dictionary] = {
 	"gotic": {"line": "L3", "color": Color("#2fa84f"), "stop": "Liceu -- Barri Gotic"},
 	"eixample": {"line": "L3", "color": Color("#2fa84f"), "stop": "Passeig de Gracia"},
 	"sagrada": {"line": "L5", "color": Color("#2a74c9"), "stop": "Sagrada Familia"},
+	"park_guell": {"line": "L3", "color": Color("#2fa84f"), "stop": "Vallcarca -- Park Guell"},
 	"gracia": {"line": "L3", "color": Color("#2fa84f"), "stop": "Fontana -- Vila de Gracia"},
 }
 
@@ -114,6 +115,8 @@ static func destination_for(mission_path: String) -> Dictionary:
 		return LINE_INFO["eixample"]
 	if mission_path.contains("sagrada"):
 		return LINE_INFO["sagrada"]
+	if mission_path.contains("park_guell"):
+		return LINE_INFO["park_guell"]
 	return LINE_INFO["gracia"]
 
 

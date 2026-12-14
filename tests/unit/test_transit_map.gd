@@ -14,7 +14,14 @@ func test_transit_map_lists_barcelona_lines_and_opens_gracia() -> void:
 	check_eq(
 		open_names,
 		(
-			["Vila de Gracia", "Sagrada Familia", "Eixample", "Gotic / Born", "Barceloneta"]
+			[
+				"Park Guell",
+				"Vila de Gracia",
+				"Sagrada Familia",
+				"Eixample",
+				"Gotic / Born",
+				"Barceloneta",
+			]
 			as Array[String]
 		),
 		"five unlocked Barcelona barris"
