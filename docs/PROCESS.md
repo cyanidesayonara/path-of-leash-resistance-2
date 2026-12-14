@@ -232,6 +232,12 @@ and pictures in branches). So PoLR 2 stays lean:
 - **Few runs:** drafts run nothing, docs-only changes run the quick checks,
   a merge to main runs nothing, and a branch is pushed when its work is
   believed done, not after every commit.
+- **Main takes no change until `tests` passes.** A ruleset on the default
+  branch ("main: tests must pass") requires CI's `tests` check, from GitHub
+  Actions only, with no bypass. Every change reaches main through a pull
+  request, and `gh pr merge --auto` waits for that check. Without it, #98
+  (retargeted onto main from a stacked branch) merged while its suite was
+  still running.
 - **Check the cost** when a day felt busy: add up the day's job times
   (`gh api repos/OWNER/REPO/actions/runs?created=YYYY-MM-DD`, then each
   run's jobs). Over 10 runner-hours in a day without a release, stop and
