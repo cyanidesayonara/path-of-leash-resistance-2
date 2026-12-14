@@ -30,6 +30,8 @@ var outline := false
 var lens := TiltShiftLens.new()
 var env: Environment
 var effect: TiltShiftEffect
+## The barri's light and haze (BarriStyle); null is the plain preset.
+var style: BarriStyle
 var _ropes: RopeView
 var _sun: DirectionalLight3D
 var _sky: ProceduralSkyMaterial
@@ -45,8 +47,9 @@ static func parse_gi(text: String) -> Gi:
 
 
 ## Builds the sun, sky and environment, and takes the options.
-func setup(opts: Dictionary[String, String], ropes: RopeView) -> void:
+func setup(opts: Dictionary[String, String], ropes: RopeView, barri: BarriStyle = null) -> void:
 	_ropes = ropes
+	style = barri
 	_sun = DirectionalLight3D.new()
 	_sun.shadow_enabled = true
 	add_child(_sun)
@@ -77,7 +80,7 @@ func set_light(s: LightPreset.Setting, animate := false) -> void:
 	_light_target = 1.0 if s == LightPreset.Setting.GOLDEN else 0.0
 	if not animate:
 		_light_t = _light_target
-		LightPreset.apply_blend(_light_t, _sun, _sky, env)
+		LightPreset.apply_blend(_light_t, _sun, _sky, env, style)
 		light_blended.emit(_light_t)
 	_announce()
 
@@ -92,7 +95,7 @@ func step_light(delta: float) -> void:
 		return
 	var step := delta / LIGHT_TRANSITION
 	_light_t = move_toward(_light_t, _light_target, step)
-	LightPreset.apply_blend(_light_t, _sun, _sky, env)
+	LightPreset.apply_blend(_light_t, _sun, _sky, env, style)
 	light_blended.emit(_light_t)
 
 
@@ -137,7 +140,7 @@ func update(camera: Camera3D, sharp: Array[Vector3], share: float) -> void:
 		_announce()
 	# The grade is the lens's: where the lens cannot draw, no grade either.
 	var graded := lens.strength if effect.can_draw() else 0.0
-	var base := LightPreset.grade_blend(_light_t)
+	var base := LightPreset.grade_blend(_light_t, style)
 	env.adjustment_enabled = graded > 0.0 or not base.is_equal_approx(Vector2.ONE)
 	env.adjustment_saturation = base.x * (1.0 + TiltShiftLens.SATURATION * graded)
 	env.adjustment_contrast = base.y * (1.0 + TiltShiftLens.CONTRAST * graded)

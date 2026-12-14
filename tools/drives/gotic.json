@@ -21,6 +21,10 @@
     {"do": "camera", "at": [72, 0.6, 50], "offset": [3, 2.5, 5]},
     {"do": "shot", "name": "02f_stone_bench", "note": "a Placa Reial bench: one worn sandstone slab on two blocks"},
     {"do": "shot", "name": "03_carrer_ferran", "note": "Narrow medieval Carrer de Ferran behind Placa Reial, iron lanterns on brackets above the arcades"},
+    {"do": "look", "light": "golden"},
+    {"do": "camera", "at": [60, 1.0, 29], "offset": [-14, 3, 2]},
+    {"do": "shot", "name": "04_ferran_golden", "note": "Carrer de Ferran at golden hour, looking down its axis: a warm sliver of low sun along the stones, the cross street and arcades in cool shade"},
+    {"do": "look", "light": "day"},
     {"do": "state", "name": "gotic"},
     {"do": "budget", "name": "gotic_reial", "frames": 120},
     {"do": "quit"}

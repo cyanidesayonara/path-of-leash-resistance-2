@@ -73,6 +73,41 @@ leaves and pits. The containers and the bike dock are kinds of their own
 (`data/registry.json`), placed only where a layout places them: Gracia's
 promenade has one row and one dock, the Gotic's alleys have neither.
 
+## Light
+
+A style's optional `light` block bends the light preset (`LightPreset`,
+day or golden; K cycles them) for its barri; it never replaces it. Every
+field is optional and neutral by default, and bounded so a style cannot
+wash the preset out:
+
+- `sun_energy` (0.5-1.5) and `sun_tint` scale and tint the sun.
+- `ambient`, `ambient_share` (0-1) and `ambient_energy` (0.5-1.5): the
+  shadow fill. `ambient_share` of it is the `ambient` colour, the rest is
+  the sky's.
+- `haze` and `haze_density` (0-0.02): street haze in any light, on top of
+  the golden preset's own, which warms it as it rises.
+- `exposure`, `saturation` and `contrast` (0.7-1.3) multiply the
+  preset's grade.
+- `golden_sun_yaw` and `golden_sun_pitch` (degrees, pitch -35 to -6):
+  where the golden-hour sun stands. The preset's sun is low from the
+  west-northwest and lights only the tops of the walls in narrow streets;
+  turned to run down a street's axis, it reaches the floor.
+
+Gracia is a bright, open noon: a full sun, a sky-blue fill, a faint warm
+haze, colours lifted a little. The Gotic is dimmer and greyer: a near
+neutral sun, a cool blue fill, grey haze in the alleys, colours drained,
+contrast up. At golden hour its sun stands 4 degrees off Carrer de
+Ferran's axis, so a warm sliver runs down the alley's stones with a band
+of shade along its north wall, and the cross streets stay dark. In the same preset the pair reads as two places (drives
+`gotic` and `street_furniture`, test `test_light_preset.gd`).
+
+Measured 2026-12-14 at 1600x900, GPU mean / p95, against main: Placa
+Reial 4.88 / 6.48 ms (main 4.55 / 6.05 ms), Gracia's furniture corner
+7.35 / 9.75 ms (main 7.58 / 10.21 ms). Fog was already on in golden
+hour; at noon it costs the Gotic about 0.5 ms on the integrated GPU
+(low target, 1280x800, GPU mean 17.9 ms against main 17.3 ms, measured twice
+each).
+
 ## Budget
 
 Measured 2026-12-14 on the RTX 3500 at 1600x900, GPU mean / p95, before and
@@ -103,6 +138,4 @@ draw calls than the old three loose spheres.
 
 - The crowd is still pastel capsules, the most toy-like thing on screen.
 - Kiosks, cafe tables and bollards are the same in every style.
-- Light and haze per barri (a darker, cooler Gotic alley with a warm
-  sliver of sun) are not style fields yet.
 - Landmarks become painted or modelled backdrops (decision 27).

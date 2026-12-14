@@ -519,11 +519,10 @@ capture sheet read side by side with the other barri and a feel card.
     lamps, benches, tree pits and leaves by style, Placa Reial's Gaudi
     lamps, the Gotic's wall lanterns, Gracia's recycling row and bike dock
     (`docs/specs/barri-style.md`, Street furniture).
-47. **People that are not capsules.** In progress (look/crowd-people,
-    `docs/specs/people.md`, How they look). The crowd (`docs/specs/people.md`) is
-    the most toy-like thing on screen: walkers with a silhouette, a gait
-    and a few outfits. Done when a crowd shot passes the slop list.
-48. **Light and haze per barri.** Style fields for the sun, ambient, haze
+47. **People that are not capsules.** Merged and playtested (#94):
+    walkers with a silhouette, a gait and outfits, dogs that trot.
+48. **Light and haze per barri.** In progress (look/barri-light,
+    `docs/specs/barri-style.md`, Light). Style fields for the sun, ambient, haze
     and grade: the Gotic darker and cooler with a warm sliver of sun down an
     alley. Done when the pair reads differently in the same light preset.
 49. **Landmarks as backdrops.** Sagrada Familia, Montjuic castle and
