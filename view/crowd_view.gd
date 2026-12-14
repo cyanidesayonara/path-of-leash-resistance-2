@@ -1,21 +1,14 @@
 class_name CrowdView
 extends Node3D
-## Grey-box pedestrians and NPC dog walkers (docs/specs/people.md): all human
-## bodies in one MultiMesh and all NPC dogs in a second MultiMesh (two draw
-## calls for 20 walkers), plus one tube mesh per NPC walker leash.
+## Pedestrians and NPC dog walkers (docs/specs/people.md): every person in
+## one MultiMesh and every NPC dog in a second (two draw calls for twenty
+## walkers), dressed and walked by `crowd_body.gdshader` from per-instance
+## data (`CrowdBodies`), plus one tube mesh per NPC walker leash.
 
-const PED_COLORS: Array[Color] = [
-	Color("#5a7d6c"),
-	Color("#7a6888"),
-	Color("#a36b58"),
-	Color("#526b84"),
-	Color("#8b7e55"),
-]
-const WALKER_COLOR := Color("#3a8c8c")
-const NPC_DOG_COLOR := Color("#c48f5a")
 const NPC_ROPE_COLOR := Color("#e26d5c")
 const ROPE_RADIUS := 0.014
 const TUBE_SIDES := 6
+const SWING_EASE := 0.25  # per tick, toward walking or standing
 
 var _world: SimWorld
 var _humans_mm: MultiMesh
@@ -24,6 +17,14 @@ var _dog_indices: PackedInt32Array = []
 var _prev_pos: PackedVector3Array = []
 var _prev_dog: PackedVector3Array = []
 var _prev_rope: Array[PackedVector3Array] = []
+## Gait per person and per dog: phase (rad) and swing (rad), advanced by the
+## distance drawn, so a stopped walker stands still.
+var _phase := PackedFloat32Array()
+var _swing := PackedFloat32Array()
+var _drawn := PackedVector3Array()
+var _dog_phase := PackedFloat32Array()
+var _dog_swing := PackedFloat32Array()
+var _dog_drawn := PackedVector3Array()
 var _rope_meshes: Array[ArrayMesh] = []
 var _center := PackedVector3Array()
 var _pos := PackedVector3Array()
@@ -46,6 +47,16 @@ func before_step() -> void:
 	if _world == null or _world.crowd == null:
 		return
 	var c := _world.crowd
+	# Walking or standing is judged once a tick, from the last tick's move:
+	# judged per frame it read as standing whenever frames outran ticks.
+	for i in mini(_prev_pos.size(), _swing.size()):
+		var on := _flat(c.pos[i] - _prev_pos[i]) > SimClock.DT * 0.2
+		_swing[i] = lerpf(_swing[i], CrowdBodies.SWING if on else 0.0, SWING_EASE)
+	for di in _dog_indices.size():
+		var wi := _dog_indices[di]
+		if wi < _prev_dog.size():
+			var on := _flat(c.dog_pos[wi] - _prev_dog[wi]) > SimClock.DT * 0.2
+			_dog_swing[di] = lerpf(_dog_swing[di], CrowdBodies.DOG_SWING if on else 0.0, SWING_EASE)
 	_prev_pos = c.pos.duplicate()
 	_prev_dog = c.dog_pos.duplicate()
 	for k in c.ropes.size():
@@ -58,43 +69,68 @@ func draw(alpha: float) -> void:
 	var c := _world.crowd
 	for i in c.size():
 		var p := _prev_pos[i].lerp(c.pos[i], alpha)
-		var xf := Transform3D(Basis.IDENTITY, p + Vector3(0.0, CrowdSim.HUMAN_HEIGHT * 0.5, 0.0))
-		_humans_mm.set_instance_transform(i, xf)
+		var look := _facing(c.facing[i])
+		var size := CrowdBodies.build(i, false)
+		_humans_mm.set_instance_transform(i, Transform3D(look.scaled_local(size), p))
+		_walk(_humans_mm, i, p, false)
 	for di in _dog_indices.size():
 		var wi := _dog_indices[di]
 		var dp := _prev_dog[wi].lerp(c.dog_pos[wi], alpha)
-		var f := c.dog_facing[wi]
-		var flat := Vector3(f.x, 0.0, f.z)
-		var b := (
-			Basis.looking_at(flat.normalized(), Vector3.UP)
-			if flat.length_squared() > 1e-6
-			else Basis.IDENTITY
-		)
-		var rot := b * Basis(Vector3.RIGHT, PI * 0.5)
-		_dogs_mm.set_instance_transform(di, Transform3D(rot, dp + Vector3(0.0, 0.27, 0.0)))
+		var size := CrowdBodies.build(wi, true)
+		var look := _facing(c.dog_facing[wi]).scaled_local(size)
+		_dogs_mm.set_instance_transform(di, Transform3D(look, dp))
+		_walk(_dogs_mm, di, dp, true)
 	for k in c.ropes.size():
 		_draw_rope(k, c.ropes[k], alpha)
 
 
+## A person's gait as (phase, swing) in radians, for tests: a headless run
+## keeps no MultiMesh custom data to read back.
+func gait_of(i: int) -> Vector2:
+	return Vector2(_phase[i], _swing[i])
+
+
+## Advances one instance's gait phase by the distance it moved since the
+## last frame and hands the shader its phase, swing, outfit and features.
+## Packed arrays are copied into calls, so this writes the members itself.
+func _walk(mm: MultiMesh, i: int, p: Vector3, dog: bool) -> void:
+	var last := _dog_drawn[i] if dog else _drawn[i]
+	var moved := _flat(p - last)
+	if moved > 0.5:
+		moved = 0.0
+	var stride := CrowdBodies.DOG_STRIDE if dog else CrowdBodies.STRIDE
+	var phase := (_dog_phase[i] if dog else _phase[i]) + moved / stride * TAU
+	phase = fmod(phase, TAU * 64.0)
+	var swing := _dog_swing[i] if dog else _swing[i]
+	if dog:
+		_dog_drawn[i] = p
+		_dog_phase[i] = phase
+	else:
+		_drawn[i] = p
+		_phase[i] = phase
+	var custom := mm.get_instance_custom_data(i)
+	mm.set_instance_custom_data(i, Color(phase, swing, custom.b, custom.a))
+
+
+static func _flat(v: Vector3) -> float:
+	return Vector2(v.x, v.z).length()
+
+
+static func _facing(f: Vector3) -> Basis:
+	var flat := Vector3(f.x, 0.0, f.z)
+	if flat.length_squared() < 1e-6:
+		return Basis.IDENTITY
+	return Basis.looking_at(flat.normalized(), Vector3.UP)
+
+
 func _make_humans_multimesh(c: CrowdSim) -> MultiMesh:
-	var inst := MultiMeshInstance3D.new()
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	var cap := CapsuleMesh.new()
-	cap.radius = CrowdSim.HUMAN_RADIUS
-	cap.height = CrowdSim.HUMAN_HEIGHT
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.75
-	cap.material = mat
-	mm.mesh = cap
-	mm.instance_count = c.size()
+	var mm := _multimesh(CrowdBodies.person_mesh(), c.size())
 	for i in c.size():
-		var col := WALKER_COLOR if c.is_walker[i] == 1 else PED_COLORS[i % PED_COLORS.size()]
-		mm.set_instance_color(i, col)
-	inst.multimesh = mm
-	add_child(inst)
+		var mask := CrowdBodies.outfit_mask(i, c.is_walker[i] == 1)
+		mm.set_instance_custom_data(i, Color(0.0, 0.0, float(i * 7 + 3), float(mask)))
+		_drawn.append(c.pos[i])
+	_phase.resize(c.size())
+	_swing.resize(c.size())
 	return mm
 
 
@@ -103,18 +139,23 @@ func _make_dogs_multimesh(c: CrowdSim) -> MultiMesh:
 	for i in c.size():
 		if c.is_walker[i] == 1:
 			_dog_indices.append(i)
-	var inst := MultiMeshInstance3D.new()
+	var mm := _multimesh(CrowdBodies.dog_mesh(), _dog_indices.size())
+	for di in _dog_indices.size():
+		var wi := _dog_indices[di]
+		mm.set_instance_custom_data(di, Color(0.0, 0.0, float(wi * 5 + 1), 0.0))
+		_dog_drawn.append(c.dog_pos[wi])
+	_dog_phase.resize(_dog_indices.size())
+	_dog_swing.resize(_dog_indices.size())
+	return mm
+
+
+func _multimesh(mesh: Mesh, count: int) -> MultiMesh:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	var cap := CapsuleMesh.new()
-	cap.radius = CrowdSim.DOG_RADIUS
-	cap.height = 0.7
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = NPC_DOG_COLOR
-	mat.roughness = 0.7
-	cap.material = mat
-	mm.mesh = cap
-	mm.instance_count = _dog_indices.size()
+	mm.use_custom_data = true
+	mm.mesh = mesh
+	mm.instance_count = count
+	var inst := MultiMeshInstance3D.new()
 	inst.multimesh = mm
 	add_child(inst)
 	return mm

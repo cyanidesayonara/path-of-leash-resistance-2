@@ -1,0 +1,1 @@
+- The crowd are people now, not pastel capsules: walkers with legs, arms, heads and hair, in their own clothes (skirts, caps, shoulder bags), striding with swinging arms. Half the pedestrians walk with a phone held up and their head down; dog walkers hold the leash, and their dogs trot and wag.
