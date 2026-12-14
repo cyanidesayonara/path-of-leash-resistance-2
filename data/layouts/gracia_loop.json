@@ -996,6 +996,53 @@
           "y": 0.15
         },
         {
+          "id": "front_recycling_resta",
+          "kind": "container",
+          "variant": "resta",
+          "x": 196.6,
+          "z": 304.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_recycling_envasos",
+          "kind": "container",
+          "variant": "envasos",
+          "x": 198.4,
+          "z": 304.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_recycling_paper",
+          "kind": "container",
+          "variant": "paper",
+          "x": 200.2,
+          "z": 304.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_recycling_vidre",
+          "kind": "container",
+          "variant": "vidre",
+          "x": 202.0,
+          "z": 304.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_recycling_organica",
+          "kind": "container",
+          "variant": "organica",
+          "x": 203.79999999999998,
+          "z": 304.5,
+          "y": 0.15
+        },
+        {
+          "id": "front_bike_dock",
+          "kind": "bike_dock",
+          "x": 34,
+          "z": 304.5,
+          "y": 0.15
+        },
+        {
           "id": "festa_garland_1",
           "kind": "garland",
           "x": 104,

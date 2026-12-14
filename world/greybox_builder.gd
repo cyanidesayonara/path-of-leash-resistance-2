@@ -31,6 +31,7 @@ static func build(layout: Layout) -> Node3D:
 	root.name = "Greybox"
 	var style := load_style(layout)
 	var materials: Dictionary[String, Material] = {}
+	var sculpted: Dictionary[String, Mesh] = {}
 	for s in layout.solids:
 		var mat := BarcelonaDressing.material_for(materials, s, style)
 		var node := Node3D.new()
@@ -38,13 +39,17 @@ static func build(layout: Layout) -> Node3D:
 		node.transform = Transform3D(Basis(Vector3.UP, s.yaw), s.center)
 		node.set_meta(META, s.id)
 		var mesh := MeshInstance3D.new()
-		mesh.mesh = _mesh(s)
-		mesh.material_override = mat
-		mesh.transform = _shape_offset(s)
+		var shaped := StreetFurniture.mesh_for(s, style, materials, sculpted)
+		if shaped != null:
+			mesh.mesh = shaped
+		else:
+			mesh.mesh = _mesh(s)
+			mesh.material_override = mat
+			mesh.transform = _shape_offset(s)
 		mesh.set_meta(META, s.id)
 		_apply_visibility(mesh, visibility_range_of(s))
 		node.add_child(mesh)
-		BarcelonaDressing.dress_solid(node, s, materials)
+		BarcelonaDressing.dress_solid(node, s, materials, style)
 		if s.kind.id == "building":
 			var occ := OccluderInstance3D.new()
 			var box_occ := BoxOccluder3D.new()

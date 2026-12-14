@@ -510,13 +510,14 @@ agent cannot finish alone.
 No new barri until two look authentic and distinct. Each item ends with a
 capture sheet read side by side with the other barri and a feel card.
 
-45. **Gracia and the Gotic, told apart.** In progress
-    (look/gracia-vs-gotic): styles as data (`docs/specs/barri-style.md`),
+45. **Gracia and the Gotic, told apart.** Merged and playtested (#92):
+    styles as data (`docs/specs/barri-style.md`),
     grime on facades and ground, slabs for the Gotic, real balconies, plants,
     laundry and AC units. Done when Santtu, shown one frame of each with the
     HUD hidden, names the barri, and the integrated GPU holds its budget.
-46. **Street furniture and trees by style.** Lampposts, benches, bins and
-    trees come from the style: wall-mounted lanterns and no trees in Gotic
+46. **Street furniture and trees by style.** In progress
+    (look/street-furniture). Lampposts, benches, bins and trees come from
+    the style: wall-mounted lanterns and no trees in Gotic
     alleys; plane trees, the recycling-bin row and a bike-share dock in
     Gracia. Done when no prop is shared between the two without a reason.
 47. **People that are not capsules.** The crowd (`docs/specs/people.md`) is

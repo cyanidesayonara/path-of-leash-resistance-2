@@ -1,0 +1,20 @@
+{
+  "notes": "Gracia's street furniture in its own style (backlog 46): steel column lamps, wooden benches on cast-iron sides, plane trees over iron grates, the recycling row and the bike dock on the promenade; then the same corner at golden hour with the lamps lit.",
+  "layout": "res://data/layouts/gracia_loop.json",
+  "steps": [
+    {"do": "look", "light": "day"},
+    {"do": "hold", "move": [0, 0], "ticks": 12},
+    {"do": "camera", "at": [149, 1.2, 249], "offset": [-3, 3.5, 9]},
+    {"do": "shot", "name": "01_sol_bench_lamp_tree", "note": "Placa del Sol corner: romantic bench, steel column lamp with its arm, plane tree on an iron grate"},
+    {"do": "camera", "at": [200.2, 0.8, 304.5], "offset": [3, 3, 7]},
+    {"do": "shot", "name": "02_recycling_row", "note": "the promenade's recycling row: five containers, grey, yellow, blue, green and brown lids"},
+    {"do": "camera", "at": [34, 0.6, 304.5], "offset": [4, 3, 6]},
+    {"do": "shot", "name": "03_bike_dock", "note": "the bike dock: rail, red pay totem, four red bikes and one empty slot"},
+    {"do": "look", "light": "golden"},
+    {"do": "hold", "move": [0, 0], "ticks": 30},
+    {"do": "camera", "at": [149, 1.2, 249], "offset": [-3, 3.5, 9]},
+    {"do": "shot", "name": "04_sol_golden", "note": "the same corner at golden hour, the lamp head lit"},
+    {"do": "budget", "name": "gracia_furniture", "frames": 120},
+    {"do": "quit"}
+  ]
+}

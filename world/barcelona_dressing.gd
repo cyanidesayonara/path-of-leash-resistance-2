@@ -10,12 +10,10 @@ const FOLIAGE_SHADER := preload("res://world/shaders/foliage_sway.gdshader")
 const SEA_SHADER := preload("res://world/shaders/med_sea.gdshader")
 
 const IRON_COLOR := Color("#23292e")
-const LANTERN_GLOW := Color("#ffe6a3")
 const WOOD_COLOR := Color("#9c6b3f")
 const AWNING_COLOR := Color("#ffb020")
 const TERRACOTTA := Color("#b85d3b")
 const PLINTH_WOOD := Color("#6e4f35")
-const TREE_PIT_SIZE := Vector3(1.15, 0.08, 1.15)
 const PALM_FROND_SIZE := Vector3(0.46, 0.10, 2.35)
 const PENNANT_SIZE := Vector3(0.42, 0.48, 0.04)
 const CHIMNEY_SIZE := Vector3(0.95, 1.1, 0.75)
@@ -50,6 +48,9 @@ static func material_for(
 		return cache[bkey]
 	if kid == "building":
 		return style.facade_material(cache, absi(s.id.hash()))
+	var pole := StreetFurniture.pole_material(cache, s, style)
+	if pole != null:
+		return pole
 	if cache.has(kid):
 		return cache[kid]
 	var mat: Material
@@ -72,19 +73,26 @@ static func material_for(
 
 
 ## Adds decorative sculpted details (no solid_id meta) to a built solid node.
-static func dress_solid(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
+static func dress_solid(
+	node: Node3D, s: Solid, cache: Dictionary[String, Material], style: BarriStyle = null
+) -> void:
+	if style == null:
+		style = BarriStyle.new()
 	match s.kind.id:
 		"building":
 			_dress_building(node, s, cache)
 			if s.id == "basilica_temple":
 				BarcelonaLandmarks.dress_basilica_spires(node, s, cache)
 		"tree":
-			_dress_tree(node, s, cache)
+			if StreetFurniture.is_sculpted_tree(s):
+				StreetFurniture.dress(node, s, style, cache)
+			else:
+				_dress_palm(node, s, cache)
 		"lamppost":
-			_dress_lamppost(node, s, cache)
+			StreetFurniture.dress(node, s, style, cache)
 		"bench":
-			_dress_bench(node, s, cache)
 			if s.id.begins_with("trencadis_bench"):
+				_dress_bench(node, s, cache)
 				BarcelonaLandmarks.dress_trencadis_bench(node, s, cache)
 		"kiosk":
 			if s.id == "vila_clock_kiosk":
@@ -176,64 +184,6 @@ static func _dress_palm(node: Node3D, s: Solid, cache: Dictionary[String, Materi
 	crown.position = Vector3(0.0, top_y - 0.12, 0.0)
 	crown.visibility_range_end = 150.0
 	node.add_child(crown)
-
-
-static func _dress_tree(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
-	if s.id.begins_with("palm_"):
-		_dress_palm(node, s, cache)
-		return
-	var fmat := _foliage_mat(cache)
-	var top_y := s.half.y
-	var puffs := [
-		[Vector3(0.0, top_y + 0.1, 0.0), 1.45],
-		[Vector3(0.65, top_y - 0.35, 0.45), 1.05],
-		[Vector3(-0.6, top_y - 0.3, -0.4), 1.1],
-	]
-	for pf: Array in puffs:
-		var mi := MeshInstance3D.new()
-		var sp := SphereMesh.new()
-		var r: float = pf[1]
-		var at: Vector3 = pf[0]
-		sp.radius = r
-		sp.height = r * 1.65
-		sp.radial_segments = 10
-		sp.rings = 6
-		mi.mesh = sp
-		mi.material_override = fmat
-		mi.position = at
-		node.add_child(mi)
-	# Recessed dark stone pit curb at tree base
-	var pit := MeshInstance3D.new()
-	var pbox := BoxMesh.new()
-	pbox.size = TREE_PIT_SIZE
-	pit.mesh = pbox
-	pit.material_override = _std(cache, "_soil", Color("#59432f"), 0.95)
-	pit.position = Vector3(0.0, -s.half.y + 0.04, 0.0)
-	node.add_child(pit)
-
-
-static func _dress_lamppost(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
-	var iron := _std(cache, "_iron", IRON_COLOR, 0.45)
-	var base := MeshInstance3D.new()
-	var bc := CylinderMesh.new()
-	bc.top_radius = 0.11
-	bc.bottom_radius = 0.18
-	bc.height = 0.55
-	bc.radial_segments = 10
-	base.mesh = bc
-	base.material_override = iron
-	base.position = Vector3(0.0, -s.half.y + 0.275, 0.0)
-	node.add_child(base)
-	var globe := MeshInstance3D.new()
-	var sp := SphereMesh.new()
-	sp.radius = 0.22
-	sp.height = 0.44
-	sp.radial_segments = 10
-	sp.rings = 6
-	globe.mesh = sp
-	globe.material_override = _std(cache, "_lantern", LANTERN_GLOW, 0.2, LANTERN_GLOW)
-	globe.position = Vector3(0.0, s.half.y + 0.18, 0.0)
-	node.add_child(globe)
 
 
 static func _dress_bench(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
@@ -357,8 +307,8 @@ static func set_evening(root: Node3D, t: float) -> void:
 		return
 	var ev := clampf(t, 0.0, 1.0)
 	var seen: Dictionary[int, bool] = {}
-	for n in root.find_children("*", "MeshInstance3D", true, false):
-		var mi: MeshInstance3D = n
+	for n in root.find_children("*", "GeometryInstance3D", true, false):
+		var mi: GeometryInstance3D = n
 		var mat := mi.material_override
 		if mat == null:
 			continue

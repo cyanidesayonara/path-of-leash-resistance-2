@@ -204,6 +204,7 @@
         {
           "id": "gaudi_lamp_w",
           "kind": "lamppost",
+          "variant": "gaudi",
           "x": 68,
           "z": 71,
           "y": 0.15,
@@ -212,6 +213,7 @@
         {
           "id": "gaudi_lamp_e",
           "kind": "lamppost",
+          "variant": "gaudi",
           "x": 92,
           "z": 71,
           "y": 0.15,

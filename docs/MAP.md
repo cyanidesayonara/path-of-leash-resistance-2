@@ -86,12 +86,12 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 Builds the 3D scene from data and the registry.
 
 - **BarcelonaDressing** `world/barcelona_dressing.gd`: Stylized toy-town Barcelona materials, sculpted street furniture details and diorama tabletop plinth (docs/ART_DIRECTION.md).
-  `static material_for(cache: Dictionary[String, Material], s: Solid, style: BarriStyle = null) -> Material`; `static dress_solid(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static add_diorama_plinth(root: Node3D, layout: Layout) -> void`; `static set_evening(root: Node3D, t: float) -> void`
+  `static material_for(cache: Dictionary[String, Material], s: Solid, style: BarriStyle = null) -> Material`; `static dress_solid(node: Node3D, s: Solid, cache: Dictionary[String, Material], style: BarriStyle = null) -> void`; `static add_diorama_plinth(root: Node3D, layout: Layout) -> void`; `static set_evening(root: Node3D, t: float) -> void`
 - **BarcelonaLandmarks** `world/barcelona_landmarks.gd`: Bespoke sculpted silhouettes for signature Barcelona landmarks (Placa Reial fountain, Sagrada Familia basilica spires, Park Guell Trencadis benches).
   `static dress_fountain(node: Node3D, s: Solid, cache: Dictionary[String, Material], sea_shader: Shader) -> void`; `static dress_basilica_spires(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static dress_trencadis_bench(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`
-- **BarriStyle** `world/barri_style.gd`: How one barri looks, read from data/styles/<id>.json (docs/specs/barri-style.md): its wall and shutter colours, the rhythm of its facades, what stands at street level, how worn it is, what lies underfoot, and how crowded its balconies are.
+- **BarriStyle** `world/barri_style.gd`: How one barri looks, read from data/styles/<id>.json (docs/specs/barri-style.md): its wall and shutter colours, the rhythm of its facades, what stands at street level, how worn it is, what lies underfoot, and how crowded its balconies are, and what stands in its streets.
   `facade_material(cache: Dictionary[String, Material], h: int) -> Material`; `ground_material(sidewalk: bool) -> Material`; `static load_id(style_id: String, r: DataReader) -> BarriStyle`; `static from_dict(d: Dictionary, r: DataReader) -> BarriStyle`
-- **FacadeDetails** `world/facade_details.gd`: What hangs off a barri's facades, in the barri's style (docs/specs/barri-style.md): balconies with iron railings, pot plants, laundry and air-conditioning units, laid on the facade shader's bays so a balcony stands in front of a balcony door.
+- **FacadeDetails** `world/facade_details.gd`: What hangs off a barri's facades, in the barri's style (docs/specs/barri-style.md): balconies with iron railings, pot plants, laundry, air-conditioning units and iron wall lanterns, laid on the facade shader's bays so a balcony stands in front of a balcony door.
   `static add(root: Node3D, layout: Layout, style: BarriStyle) -> void`
 - **GreyboxBuilder** `world/greybox_builder.gd`: Builds untextured geometry and colliders for a Layout: one mesh per solid, and a static collider for every solid whose record blocks bodies.
   `static build(layout: Layout) -> Node3D`; `static load_style(layout: Layout) -> BarriStyle`; `static visibility_range_of(s: Solid) -> float`
@@ -101,6 +101,8 @@ Builds the 3D scene from data and the registry.
   `static read_json(path: String, r: DataReader) -> Dictionary`; `static load_registry(r: DataReader, path := REGISTRY_PATH) -> Registry`; `static load_layout(path: String, r: DataReader) -> Layout`
 - **MissionFiles** `world/mission_files.gd`: Reads a mission (docs/specs/missions.md) and the layout it names from data/missions/.
   `static load_mission(path: String, r: DataReader) -> Array`; `static layout_of(path: String, fallback: String) -> String`
+- **StreetFurniture** `world/street_furniture.gd`: Street furniture in the barri's style (docs/specs/barri-style.md, Street furniture).
+  `static pole_material(cache: Dictionary[String, Material], s: Solid, style: BarriStyle) -> Material`; `static mesh_for(s: Solid, style: BarriStyle, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`; `static dress(node: Node3D, s: Solid, style: BarriStyle, cache: Dictionary[String, Material]) -> void`; `static is_sculpted_tree(s: Solid) -> bool`; `static lamp_glass() -> StandardMaterial3D`
 
 ## view/
 
@@ -323,6 +325,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_solid_grid.gd`: SolidGrid gives Collide the same answers as every solid, bit for bit: bodies collide through it, so a solid it left out would move a replay.
 - `tests/unit/test_sound_synth.gd`: The grey-box sounds (docs/specs/pigeons.md, The first sounds): each is mono 16-bit, as long as it says, never silent and never clipped.
 - `tests/unit/test_split_screen.gd`: The co-op split screen (SplitScreen, PairSlice; docs/specs/camera.md, Co-op): it cuts when the pairs are far apart, the cut faces from one pair to the other, neither player's controls turn, and it joins again.
+- `tests/unit/test_street_furniture.gd`: Street furniture comes from the barri's style (backlog 46): Gracia and the Gotic share no bench, lamp or tree pit; a sculpted piece is drawn inside its collider; the Gracia promenade has its recycling row and bike dock; Placa Reial's lamps are Gaudi's; the Gotic's wall lanterns light at dusk.
 - `tests/unit/test_surveillance_rig.gd`: The surveillance camera mode (SurveillanceRig, docs/specs/camera.md, Surveillance): it reads the plaza's mounts, picks one that sees the pair, holds a pick for MIN_HOLD, never cuts while a leash is wound, and cuts when another mount is clearly better.
 - `tests/unit/test_tilt_shift.gd`: TiltShiftLens (docs/specs/tilt-shift.md, backlog 20): the band framed round what must stay sharp, the strength by setting and view, and the rule that gameplay is never blurred, from real camera spots.
 - `tests/unit/test_title_screen.gd`: Live-diorama title screen activation rules and button intents.

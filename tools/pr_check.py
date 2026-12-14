@@ -100,10 +100,21 @@ def check(body: str, changes: list[tuple[str, str]], feel: tuple[int, int], exis
     return problems
 
 
-def changed_files(base: str) -> list[tuple[str, str]]:
-    out = subprocess.run(["git", "diff", "--name-status", "--no-renames", f"{base}...HEAD"],
-                         cwd=ROOT, check=True, text=True, capture_output=True).stdout
-    return [(ln.split("\t")[0][0], ln.split("\t")[-1]) for ln in out.splitlines() if ln.strip()]
+def changed_files(base: str, repo: Path = ROOT) -> list[tuple[str, str]]:
+    """What the branch changes against base, uncommitted and untracked work
+    included: run before a commit, a diff to HEAD alone saw no change and let
+    a missing budget rung through (PR 93's CI caught it)."""
+    def git(*args: str) -> str:
+        return subprocess.run(["git", *args], cwd=repo, check=True, text=True, capture_output=True).stdout
+    fork = git("merge-base", base, "HEAD").strip()
+    seen: dict[str, str] = {}
+    for ln in git("diff", "--name-status", "--no-renames", fork).splitlines():
+        if ln.strip():
+            seen[ln.split("\t")[-1]] = ln.split("\t")[0][0]
+    for path in git("ls-files", "--others", "--exclude-standard").splitlines():
+        if path.strip():
+            seen.setdefault(path, "A")
+    return [(status, path) for path, status in seen.items()]
 
 
 def main(argv: list[str]) -> int:

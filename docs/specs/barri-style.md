@@ -23,6 +23,11 @@ every style file and reports every mistake in one.
 | `ground`, `ground_color`, `sidewalk_color` | `panot` (Gracia's flower tile) or `slabs` (big worn sandstone, `world/shaders/stone_slabs.gdshader`) |
 | `balconies`, `balcony_depth` | the share of upper-floor bays with a real balcony, and how far it sticks out |
 | `plants`, `laundry`, `ac_units` | the share of bays with pot plants, washing on the railing, an air-conditioning unit |
+| `leaf_color` | the plane trees' leaves (Gracia a fresh green, the Gotic dustier) |
+| `tree_pit` | `grate` (a square iron grate) or `curb` (a stone curb round bare soil) |
+| `lamp` | `column` (a slim steel column with an arm and a flat head) or `lantern` (a black cast-iron post with a glass lantern) |
+| `bench` | `romantic` (wooden slats on cast-iron sides) or `stone` (a worn sandstone slab on two blocks) |
+| `wall_lanterns` | the share of street-level bays with an iron lantern on a bracket over the arcade |
 
 ## Facade details
 
@@ -40,6 +45,34 @@ world grid, so a balcony stands in front of a balcony door. Rules:
 - Laundry sways (`world/shaders/laundry_sway.gdshader`), each piece out of
   step with the next (ART_DIRECTION.md, Everything subtly alive).
 
+## Street furniture
+
+`StreetFurniture` (`world/street_furniture.gd`) draws the furniture in the
+barri's style. Rules:
+
+- A bench, bin, recycling container or bike dock is drawn as its solid's
+  one mesh, built from parts inside the solid's box (one surface per
+  material), so `LayoutAudit` still finds one mesh per solid and nothing
+  overhangs the collider; `test_street_furniture.gd` checks the box.
+- A tree or lamppost keeps its pole as the trunk or post. Its dressing at
+  body height stays within the pole's slack (`LayoutAudit`, dressing);
+  the crown, limbs and lamp heads are above a standing human. A plane
+  tree's crown and limbs are one mesh each.
+- A prop's `variant` picks a drawing within its kind: `gaudi` gives Placa
+  Reial's lampposts their six lanterns and helmet in any style; a
+  container's variant is its stream (`resta`, `envasos`, `paper`, `vidre`,
+  `organica`) and paints its lid. A palm is a tree whose id starts with
+  `palm_` or whose variant is `palm`.
+- Lamp glass is a `material_override` with emission, so
+  `BarcelonaDressing.set_evening` lights it at dusk, wall lanterns
+  included.
+
+Shared on purpose: the litter bin is the city's, the same in every barri;
+both barris have plane trees, as the real streets do, told apart by their
+leaves and pits. The containers and the bike dock are kinds of their own
+(`data/registry.json`), placed only where a layout places them: Gracia's
+promenade has one row and one dock, the Gotic's alleys have neither.
+
 ## Budget
 
 Measured 2026-12-14 on the RTX 3500 at 1600x900, GPU mean / p95, before and
@@ -50,14 +83,26 @@ after this pass:
 | gotic, Placa Reial | 0.67 / 0.70 ms | 1.71 / 2.69 ms | 8.9k / 433k |
 | golden_corner, golden | 1.93 / 3.79 ms | 1.81 / 2.76 ms | 605k / 705k |
 
-The integrated GPU (decision 14) is not measured yet: run
-`bash tools/capture.sh gotic` with `--gpu-index` on the low device before
-the pair is called done.
+On the integrated GPU (decision 14, 1280x800, target 33.3 ms) the Gotic's
+Placa Reial went from 10.0-10.5 to 16.3-16.6 ms and Gracia's golden corner
+from 14.9-15.4 to 16.2-16.5 ms, each measured twice on a warm machine.
+
+Street furniture (backlog 46), integrated GPU, GPU mean / p95, main and
+this change on the same warm machine:
+
+| Drive, spot | Main | Street furniture |
+|---|---|---|
+| gotic, Placa Reial | 12.90 / 15.57 ms | 11.78 / 14.05 ms |
+| golden_corner, golden | 13.25 / 15.10 ms | 13.14 / 16.02 ms |
+| gracia_budgets, worst spot (revolucio) | - | 15.39 / 17.37 ms |
+
+A plane tree's crown and limbs are one mesh each, so the trees cost fewer
+draw calls than the old three loose spheres.
 
 ## Not done yet
 
 - The crowd is still pastel capsules, the most toy-like thing on screen.
-- Trees, lampposts, benches and kiosks are the same in every style.
+- Kiosks, cafe tables and bollards are the same in every style.
 - Light and haze per barri (a darker, cooler Gotic alley with a warm
   sliver of sun) are not style fields yet.
 - Landmarks become painted or modelled backdrops (decision 27).
