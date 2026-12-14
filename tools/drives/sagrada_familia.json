@@ -1,0 +1,17 @@
+{
+  "notes": "Sagrada Familia & Twin Ponds (M5 Season 1): overview diorama framing the monument & twin ponds plus street-level views.",
+  "layout": "res://data/layouts/sagrada_familia.json",
+  "steps": [
+    {"do": "overview", "on": true},
+    {"do": "hold", "move": [0, 0], "ticks": 12},
+    {"do": "shot", "name": "01_sagrada_overview", "note": "zoomed-out diorama overview of Sagrada Familia & twin reflecting ponds"},
+    {"do": "overview", "on": false},
+    {"do": "camera", "at": [90, 6.0, 54], "offset": [0, 14, 52]},
+    {"do": "shot", "name": "02_basilica_front", "note": "Central basilica monument, souvenir kiosk & tourist crowds"},
+    {"do": "camera", "at": [44, 1.5, 80], "offset": [24, 10, 22]},
+    {"do": "shot", "name": "03_gaudi_pond", "note": "Placa de Gaudi reflecting pond and park trees"},
+    {"do": "state", "name": "sagrada_familia"},
+    {"do": "budget", "name": "sagrada_plaza", "frames": 120},
+    {"do": "quit"}
+  ]
+}
