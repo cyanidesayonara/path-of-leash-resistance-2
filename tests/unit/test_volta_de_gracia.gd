@@ -29,9 +29,7 @@ func test_mission_menu_lists_all_walks_and_free_walk() -> void:
 	menu.selected.connect(func(p: String) -> void: picked.append(p))
 	menu.toggle()
 	check(menu.visible, "menu opens on toggle")
-	var free_idx := MissionMenu.WALKS.size() - 1
-	var free_key: Key = KEY_0 if free_idx == 9 else (int(KEY_1) + free_idx) as Key
-	check(menu.handle_key(free_key), "last key picks Free Walk")
+	check(menu.handle_key(KEY_F), "F key picks Free Walk")
 	check(not menu.visible, "menu closes on pick")
 	check_eq(picked, [""] as Array[String], "Free Walk emits empty mission path")
 	menu.free()

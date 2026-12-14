@@ -1,0 +1,15 @@
+{
+  "notes": "Montjuic Castle & Gardens (M5 Season 1): overview diorama framing the castle ridge & Font Magica plus street-level garden views.",
+  "layout": "res://data/layouts/montjuic.json",
+  "steps": [
+    {"do": "overview", "on": true},
+    {"do": "hold", "move": [0, 0], "ticks": 12},
+    {"do": "shot", "name": "01_montjuic_overview", "note": "zoomed-out diorama overview of Castell de Montjuic & Font Magica"},
+    {"do": "overview", "on": false},
+    {"do": "camera", "at": [85, 2.0, 70], "offset": [0, 14, 42]},
+    {"do": "shot", "name": "02_font_magica", "note": "Font Magica reflecting basin looking north toward Castell de Montjuic"},
+    {"do": "state", "name": "montjuic"},
+    {"do": "budget", "name": "montjuic_gardens", "frames": 120},
+    {"do": "quit"}
+  ]
+}

@@ -63,6 +63,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "0",
+		"title": "Jardins de Montjuic",
+		"sub": "Metro L3: Castle ridge, Font Magica & botanical gardens",
+		"path": "res://data/missions/montjuic_walk.json",
+	},
+	{
+		"key": "F",
 		"title": "Free Walk (Gracia)",
 		"sub": "Roam all five plazas with no goals",
 		"path": "",
@@ -138,7 +144,7 @@ func _refresh_labels() -> void:
 			badge = "  " + star_badge(s)
 		if i < _buttons.size():
 			_buttons[i].text = "[%s] %s%s -- %s" % [w["key"], w["title"], badge, w["sub"]]
-	_head.text = "BARCELONA WALKS  (%d/%d stars  |  1-9, 0 or click, M/Esc)" % [earned, max_total]
+	_head.text = "BARCELONA WALKS  (%d/%d stars  |  1-9, 0, F or click)" % [earned, max_total]
 
 
 func toggle() -> void:
@@ -151,6 +157,9 @@ func handle_key(keycode: Key) -> bool:
 		return false
 	if keycode == KEY_ESCAPE:
 		visible = false
+		return true
+	if keycode == KEY_F:
+		_pick("")
 		return true
 	var idx := 9 if keycode == KEY_0 else int(keycode) - int(KEY_1)
 	if idx >= 0 and idx < WALKS.size():
