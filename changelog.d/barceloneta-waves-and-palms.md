@@ -1,0 +1,1 @@
+- Added animated Mediterranean sea shader (`world/shaders/med_sea.gdshader`) with rolling shoreline foam & turquoise depth gradient for Barceloneta, plus sculpted swaying palm fronds in `BarcelonaDressing` for `palm_*` trees along Passeig Marítim and Plaça Reial.

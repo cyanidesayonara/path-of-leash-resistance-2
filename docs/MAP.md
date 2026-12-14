@@ -177,10 +177,12 @@ Menus, HUD, text.
   `show_card(text: String) -> void`
 - **LookLine** `ui/look_line.gd`: Developer text, never in a release: what the look is switched to (Look, backlog 20), in the bottom-left corner for a few seconds after each switch, so a look test can name what it saw.
   `show_line(text: String) -> void`
+- **MetroRide** `ui/metro_ride.gd`: Stylized Barcelona Metro car transition when traveling via the TransitMap (T) (docs/WORLD_MAP.md Principle 2: never a black loading screen).
+  `static destination_for(mission_path: String) -> Dictionary`; `start_ride(mission_path: String) -> void`; `step_ride(dt: float) -> void`; `finish_now() -> void`
 - **MissionHud** `ui/mission_hud.gd`: The mission's minimal HUD (docs/specs/missions.md, item 8): its title, each goal and whether it is done, each phone's state, and at the end the stars or the broken phone.
   `bind(world: SimWorld) -> void`; `static describe(m: MissionSim) -> String`; `static phone(cracks: int, most: int) -> String`
 - **MissionMenu** `ui/mission_menu.gd`: Minimal Gracia walk switcher (backlog 34): press M to pick any of the slice's missions or Free Walk (no goals, full five-plaza loop).
-  `set_progress(stars_by_walk: Dictionary[String, int]) -> void`; `static star_badge(stars: int) -> String`; `toggle() -> void`; `handle_key(keycode: Key) -> bool`
+  `set_progress(stars_by_walk: Dictionary[String, int]) -> void`; `static possible_stars() -> int`; `static star_badge(stars: int) -> String`; `toggle() -> void`; `handle_key(keycode: Key) -> bool`
 - **PauseMenu** `ui/pause_menu.gd`: In-game Pause Menu for standalone play (Esc in live play, Tab anywhere).
   `open(can_restart := true) -> void`; `close() -> void`; `toggle(can_restart := true) -> bool`; `handle_key(code: Key, esc_opens := false, can_restart := true) -> bool`
 - **PlaceBanner** `ui/place_banner.gd`: Top-center Catalan street/plaza plaque showing the current plaza or street as the dog walks through the barri.
@@ -271,6 +273,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_eixample.gd`: Dreta de l'Eixample Superilla (M5 Season 1): layout audit, route audit, 5 mission goals, live traffic & crowd, and 120-tick sim step.
 - `tests/unit/test_first_walk.gd`: The first walk (backlog 32, decision 19): seven lessons taught by doing across Placa de la Vila and Placa del Sol on gracia_loop.json.
 - `tests/unit/test_gegant.gd`: Festa de Gracia: El Gegant and overhead garlands (backlog 35, docs/specs/festa-de-gracia.md).
+- `tests/unit/test_gotic.gd`: Barri Gotic & Placa Reial (M5 Season 1): layout audit, route audit, 5 mission goals, 120-tick sim step, and dynamic possible_stars count.
 - `tests/unit/test_gracia.gd`: The Gracia five-plaza block-out (backlog 29, docs/specs/gracia.md): loads clean, passes LayoutAudit.audit and LayoutAudit.routes, keeps the open south diorama front, frames in Overview, and the human walks the loop.
 - `tests/unit/test_gracia_budgets.gd`: Gracia barri budgets (backlog 30): visibility ranges by prop size and BoxOccluder3D on buildings, while LayoutAudit still passes.
 - `tests/unit/test_gracia_surveillance.gd`: Surveillance mounts for the Gracia barri (backlog 31): mounts in every plaza and street, and a coverage check that some mount within SurveillanceRig.RANGE sees every sampled walkable point along the loop and mission routes.
@@ -281,6 +284,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_leash_hand.gd`: The leash hand (docs/specs/leash.md, promise 1): it follows the leash round the body and stays on the human's side of whatever stands at its height.
 - `tests/unit/test_light_preset.gd`: The light presets (LightPreset, backlog 22): names round-trip, K cycles both, and golden hour is low, warm and hazy where day is not.
 - `tests/unit/test_look.gd`: Look (backlog 20): options and keys switch the lens, the light and the outline, and each switch reaches what it drives.
+- `tests/unit/test_metro_ride.gd`: Animated Barcelona Metro ride transition (docs/WORLD_MAP.md Principle 2).
 - `tests/unit/test_mission.gd`: Missions as data (docs/specs/missions.md): a mission loads and is checked against its layout, its goals are met from the sim's own state, a yank cracks the phone and the third breaks it, a finish scores stars, and the mission is in the state hash.
 - `tests/unit/test_overview.gd`: Overview (DECISIONS.md 23): the zoom out to the whole layout and back, eased, and a pose that frames the layout from the side play faces.
 - `tests/unit/test_pause_menu.gd`: PauseMenu key handling: Tab opens/closes everywhere; Esc closes and is consumed; Esc opens only in standalone play (never hijacking PlaytestHub).

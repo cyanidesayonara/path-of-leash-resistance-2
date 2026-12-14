@@ -39,12 +39,18 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "6",
+		"title": "Laberint del Gotic",
+		"sub": "Metro L3: Placa Reial courtyard & medieval alleys",
+		"path": "res://data/missions/gotic_walk.json",
+	},
+	{
+		"key": "7",
 		"title": "La Superilla de l'Eixample",
 		"sub": "Metro L3/FGC: chamfered xamfra & Consell de Cent",
 		"path": "res://data/missions/eixample_walk.json",
 	},
 	{
-		"key": "7",
+		"key": "8",
 		"title": "Free Walk (Gracia)",
 		"sub": "Roam all five plazas with no goals",
 		"path": "",
@@ -90,6 +96,15 @@ func set_progress(stars_by_walk: Dictionary[String, int]) -> void:
 	_refresh_labels()
 
 
+static func possible_stars() -> int:
+	var total := 0
+	for w in WALKS:
+		var target: String = w["path"]
+		if target != "":
+			total += 3
+	return total
+
+
 static func star_badge(stars: int) -> String:
 	var n := clampi(stars, 0, 3)
 	return "[%s%s]" % ["*".repeat(n), "-".repeat(3 - n)]
@@ -111,7 +126,7 @@ func _refresh_labels() -> void:
 			badge = "  " + star_badge(s)
 		if i < _buttons.size():
 			_buttons[i].text = "[%s] %s%s -- %s" % [w["key"], w["title"], badge, w["sub"]]
-	_head.text = "BARCELONA WALKS  (%d/%d stars  |  1-7 to pick, M or Esc)" % [earned, max_total]
+	_head.text = "BARCELONA WALKS  (%d/%d stars  |  1-8 to pick, M or Esc)" % [earned, max_total]
 
 
 func toggle() -> void:

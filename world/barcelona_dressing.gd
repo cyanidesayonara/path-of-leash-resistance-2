@@ -8,6 +8,7 @@ const PANOT_SHADER := preload("res://world/shaders/panot_paving.gdshader")
 const FACADE_SHADER := preload("res://world/shaders/catalan_facade.gdshader")
 const ROAD_SHADER := preload("res://world/shaders/road_asphalt.gdshader")
 const FOLIAGE_SHADER := preload("res://world/shaders/foliage_sway.gdshader")
+const SEA_SHADER := preload("res://world/shaders/med_sea.gdshader")
 
 ## Warm Gracia stucco palette (ART_DIRECTION.md: warm stone, terracotta, ochre, cream)
 const BUILDING_PALETTE: Array[Color] = [
@@ -31,6 +32,7 @@ const AWNING_COLOR := Color("#ffb020")
 const TERRACOTTA := Color("#b85d3b")
 const PLINTH_WOOD := Color("#6e4f35")
 const TREE_PIT_SIZE := Vector3(1.15, 0.08, 1.15)
+const PALM_FROND_SIZE := Vector3(0.46, 0.10, 2.35)
 const PENNANT_SIZE := Vector3(0.42, 0.48, 0.04)
 const CHIMNEY_SIZE := Vector3(0.95, 1.1, 0.75)
 const CLOCK_HAND_H := Vector3(0.06, 0.34, 0.04)
@@ -47,10 +49,15 @@ static func material_for(cache: Dictionary[String, Material], s: Solid) -> Mater
 	if kid == "ground" and (s.id.begins_with("beach_sand") or s.id.begins_with("sea_water")):
 		var bkey := "beach_sand" if s.id.begins_with("beach_sand") else "sea_water"
 		if not cache.has(bkey):
-			var bm := StandardMaterial3D.new()
-			bm.albedo_color = Color("#e6cb92") if bkey == "beach_sand" else Color("#1fa8b8")
-			bm.roughness = 0.94 if bkey == "beach_sand" else 0.16
-			cache[bkey] = bm
+			if bkey == "sea_water":
+				var sm := ShaderMaterial.new()
+				sm.shader = SEA_SHADER
+				cache[bkey] = sm
+			else:
+				var bm := StandardMaterial3D.new()
+				bm.albedo_color = Color("#e6cb92")
+				bm.roughness = 0.94
+				cache[bkey] = bm
 		return cache[bkey]
 	if kid == "building":
 		var h: int = absi(s.id.hash())
@@ -160,7 +167,39 @@ static func _std(
 	return cache[key]
 
 
+static func _dress_palm(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
+	var fmat := _foliage_mat(cache)
+	var top_y := s.half.y
+	var fronds := 7
+	for i in fronds:
+		var yaw := (float(i) / float(fronds)) * TAU
+		var frond := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = PALM_FROND_SIZE
+		frond.mesh = box
+		frond.material_override = fmat
+		var dir := Vector3(sin(yaw), 0.0, cos(yaw))
+		var rot := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, 0.34)
+		frond.transform = Transform3D(rot, Vector3(0.0, top_y + 0.15, 0.0) + dir * 1.05)
+		frond.visibility_range_end = 150.0
+		node.add_child(frond)
+	var crown := MeshInstance3D.new()
+	var sp := SphereMesh.new()
+	sp.radius = 0.32
+	sp.height = 0.52
+	sp.radial_segments = 8
+	sp.rings = 5
+	crown.mesh = sp
+	crown.material_override = _std(cache, "_palm_crown", Color("#7d5432"), 0.85)
+	crown.position = Vector3(0.0, top_y - 0.12, 0.0)
+	crown.visibility_range_end = 150.0
+	node.add_child(crown)
+
+
 static func _dress_tree(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
+	if s.id.begins_with("palm_"):
+		_dress_palm(node, s, cache)
+		return
 	var fmat := _foliage_mat(cache)
 	var top_y := s.half.y
 	var puffs := [
