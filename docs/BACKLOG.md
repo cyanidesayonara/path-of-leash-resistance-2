@@ -532,3 +532,50 @@ capture sheet read side by side with the other barri and a feel card.
 50. **The other five barris up to the bar.** In progress (look/five-barris,
     `docs/specs/barri-style.md`, The seven barris). Each gets its own style file
     and passes item 45's test. Only then does M5 add barris again.
+
+## Testing by machine (decision 28)
+
+Santtu's play time goes to feel, fun and choices; the machine plays the
+rest first (`docs/PROCESS.md`, Playtesting by risk). Each item below is a
+kind of finding the playtests kept making
+(`docs/research/2026-12-14-automated-testing.md`). In this order.
+
+T10. **Play levels in play.py.** The queue lists feel and choice pull
+     requests and local branches only; look ones are labelled `look`.
+     `python tools/play.py --look-round` plays the feel cards of every look
+     pull request merged since the last round, on main, with the sheets
+     open, and records the round's date and results. Done when a round
+     runs on Enter like the queue and a failed item opens a backlog bug.
+T11. **Drive expectations.** An `expect` step in drives (`app/drive.gd`):
+     a state path and a condition, such as `{"do": "expect", "path":
+     "walk.state", "is": "walking"}`, failing the run with the tick and
+     the value. Drives with an expect run in the full tier as scenario
+     tests, Minecraft GameTest style. Done when a feel card's Expect line
+     can be written as a drive in a few lines, and one existing card is.
+T12. **Overlay and key monkey.** A seeded run that opens every overlay
+     (map, photo mode, pause, legend, results, menus) and presses the real
+     keys in random order, against invariants: Esc closes the top overlay
+     and nothing else, a walk ends only from its own prompt, the camera
+     does not jump when an overlay opens or closes. Done when PR 65's and
+     PR 69's Esc bugs, planted back, fail it.
+T13. **Mission bots.** A scripted bot per mission that walks the route,
+     meets every goal and star and breaks the phone, with a few seeds of
+     noise in its input, reporting ticks taken and attempts needed. A goal
+     no bot reaches fails; one that needs many tries is flagged for a feel
+     item. Done when every mission has a bot in the full tier and PR 44's
+     unbreakable phone, planted back, fails it.
+T14. **Readable at a distance.** Things meant to be read or seen (labels,
+     signs, landmarks, clock faces) are marked so; a check measures their
+     projected height in pixels at 1080p in each camera mode and whether
+     they are in frame and unoccluded from a drive's spots, against floors
+     in `docs/ART_DIRECTION.md`. Done when PR 59's tiny labels and PR 60's
+     hidden landmarks, planted back, fail it.
+T15. **Colliders match the look everywhere.** PR 91's audit (dressing
+     wider than its collider) runs on every barri and every prop kind.
+T16. **The laptop runs the suite.** A scheduled run on the playtest laptop
+     when it is idle: main and every open pull request, the full tier and
+     the budgets on its own CPU and GPU, one line per pull request only
+     when something fails. PR 17 and PR 26's findings came this way.
+T17. **Play stats.** `python tools/play_stats.py` counts what each play
+     level found, from `out/playtest/` and the look rounds, for the
+     milestone check and the retro log (`docs/PROCESS.md`, Measuring it).

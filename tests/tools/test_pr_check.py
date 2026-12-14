@@ -12,7 +12,7 @@ import pr_check  # noqa: E402
 import scratch_git  # noqa: E402
 
 CARD = (
-    "## Feel card\n\n1. Do: run at the lamppost. Expect: a clean stop.\n"
+    "## Play\n\nPlay: feel\n\n## Feel card\n\n1. Do: run at the lamppost. Expect: a clean stop.\n"
     "2. Do: slide along a facade. Expect: no sticking.\n"
     "3. (no game) Do: open the proof comment. Expect: the sheet shows.\n\n## Checklist\n\n- [ ] x\n"
 )
@@ -31,7 +31,31 @@ def run(body, changes):
 class PrCheckTest(unittest.TestCase):
     def test_docs_only_needs_just_the_card(self):
         self.assertEqual(run(CARD, [("M", "docs/IDEAS.md")]), [])
-        self.assertTrue(any("feel card: 0" in p for p in run("", [("M", "docs/IDEAS.md")])))
+        self.assertTrue(any("feel card: 0" in p for p in run("Play: feel\n", [("M", "docs/IDEAS.md")])))
+
+    def test_play_none_needs_no_card_but_a_card_still_takes_its_shape(self):
+        self.assertEqual(run("Play: none\n", [("M", "docs/IDEAS.md")]), [])
+        self.assertTrue(any("feel card: 1" in p for p in run("Play: none\n\n## Feel card\n\n1. x\n", [])))
+
+    def test_a_missing_play_line_is_named(self):
+        self.assertTrue(any(p.startswith("play: no") for p in run(CARD.replace("Play: feel", ""), [])))
+        commented = CARD.replace("Play: feel", "<!-- Play: feel -->")
+        self.assertTrue(any(p.startswith("play: no") for p in run(commented, [])))
+
+    def test_files_set_the_lowest_play_level(self):
+        done = [("A", "tests/t.gd"), ("A", "changelog.d/x.md")]
+        look = FULL.replace("Play: feel", "Play: look")
+        none = FULL.replace("Play: feel", "Play: none")
+        self.assertEqual(run(look, [("M", "world/lamp.gd"), *done]), [])
+        self.assertIn("play: 'none' but world/lamp.gd", " ".join(run(none, [("M", "world/lamp.gd"), *done])))
+        for felt in ("sim/rope.gd", "ui/map.gd", "data/missions/sol.json", "view/camera_rig.gd", "app/session.gd"):
+            self.assertIn(f"play: 'look' but {felt}", " ".join(run(look, [("M", felt), *done])), felt)
+        self.assertEqual(run(FULL.replace("Play: feel", "Play: choice"), [("M", "sim/rope.gd"), *done]), [])
+        self.assertFalse([p for p in run(none, [("M", "app/drive.gd"), *done]) if p.startswith("play:")])
+
+    def test_a_lower_play_level_passes_with_a_reason(self):
+        body = FULL.replace("Play: feel", "Play: look") + "\n- Skipped play: a comment in the rope code\n"
+        self.assertEqual(run(body, [("M", "sim/rope.gd"), ("A", "tests/t.gd"), ("A", "changelog.d/x.md")]), [])
 
     def test_card_items_in_comments_do_not_count(self):
         body = "## Feel card\n\n<!-- 1. a\n2. b\n3. c -->\n1. real\n"
@@ -70,7 +94,7 @@ class PrCheckTest(unittest.TestCase):
         template = (pr_check.ROOT / ".github" / "pull_request_template.md").read_text(encoding="utf-8")
         changes = [("M", "view/v.gd"), ("A", "tests/t.gd"), ("A", "changelog.d/x.md")]
         got = " ".join(run(template, changes))
-        for rung in ("feel card:", "proof:", "budget:", "review:"):
+        for rung in ("play:", "feel card:", "proof:", "budget:", "review:"):
             self.assertIn(rung, got)
 
     def test_an_empty_review_or_skip_line_does_not_reach_the_next_line(self):

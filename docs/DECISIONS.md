@@ -173,3 +173,13 @@ change one, add a new entry that supersedes it; never edit an old one.
    per-barri code. The other five barris are brought up to the bar after
    the pair passes, and landmarks are not built from primitives on the
    playfield again.
+28. **Play by risk, not every pull request.** Santtu, 2026-12-14, after
+   the count in `docs/research/2026-12-14-automated-testing.md` (62 of 77
+   played pull requests found nothing; most findings were of kinds a check
+   can catch). Amends decision 20: every pull request that touches the game
+   still gets a Windows build and a proof, but only feel and choice changes
+   are played one by one. Look changes merge on green checks and the proof
+   sheet and are played together in a weekly look round; tools, tests and
+   docs are not played. The machine plays each card first: an Expect line
+   a number can say is a check, and the card keeps feel, fun and choices
+   (`docs/PROCESS.md`, Playtesting by risk).

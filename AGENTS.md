@@ -50,7 +50,7 @@ map before you read code.
   downloads the PR's Windows build from CI and walks its feel card, one
   item at a time, recording pass or fail, notes and replays, then posts the
   result and a `playtested` or `needs-work` label. Write feel cards for it
-  (`docs/PROCESS.md`, Playtesting every change).
+  (`docs/PROCESS.md`, Playtesting by risk).
 - `bash tools/proof.sh` + `python tools/contact_sheet.py <after> --before
   <before>`: the before and after sheets CI makes on every game PR (an
   artifact, opened by play.py; never committed).
@@ -65,9 +65,10 @@ map before you read code.
 - Repo: `cyanidesayonara/path-of-leash-resistance-2` (public).
 - Board: https://github.com/users/cyanidesayonara/projects/5, columns
   Backlog, Ready, In progress, Awaiting acceptance, Done, and an Area field.
-  Count `player-facing` items in Awaiting acceptance before starting one.
+  Count feel and choice `player-facing` items in Awaiting acceptance
+  before starting one.
 - Milestones M0-M4 match `docs/ROADMAP.md`. Labels: severity S1-S4,
-  `player-facing`, `tuning`, `verification`, `decision`, `research`,
+  `player-facing`, `look`, `tuning`, `verification`, `decision`, `research`,
   `missing-check` (a bug a person found; the fix starts with the check).
 - `docs/BACKLOG.md` stays the ordered source of truth; issues are for bugs
   and for items big enough to need a thread.
@@ -76,9 +77,13 @@ map before you read code.
 
 - Santtu plays for feel and fun, never to find bugs. When he finds one, the
   first fix is the missing check.
-- Every player-facing change carries a feel card: 3-5 concrete things to try,
-  with the flags that get there fastest. A WIP limit applies to changes
-  awaiting his acceptance.
+- Every pull request names its play level, feel, choice, look or none
+  (`docs/PROCESS.md`, Playtesting by risk). Feel, choice and look changes
+  carry a feel card: 3-5 concrete things to try, with the flags that get
+  there fastest. Feel and choice changes are played one by one, look
+  changes in the weekly look round. Before a card goes to Santtu, every
+  Expect line a number can say is a check. A WIP limit applies to feel and
+  choice changes awaiting his acceptance.
 - Commits are authored by Santtu Nykänen only. No `Co-authored-by` trailers
   and no AI or tool acknowledgements anywhere.
 - No emoji. Plain comments that state constraints, not narration. American

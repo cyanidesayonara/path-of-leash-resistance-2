@@ -15,7 +15,7 @@ problems surface early, not to slow anything down.
 
 | Rule | Value |
 |---|---|
-| Player-facing changes awaiting Santtu's acceptance | about 8 |
+| Feel and choice changes awaiting Santtu's acceptance | about 8 |
 | Santtu's play time (sets the budget below) | about 15 minutes a day, shared across all his games |
 | Player-facing changes started per week | roughly what PoLR 2's share of that time can play |
 | Open pull requests at once | 2 |
@@ -24,6 +24,7 @@ problems surface early, not to slow anything down.
 | CI minutes per pull request | 10 |
 | Outside playtesters per milestone check | none required; any friend is a bonus |
 | Feel card items per pull request | 3-5 |
+| Look rounds | one a week, and one before each milestone check |
 | Days CI keeps a pull request's build and proof | 5 |
 | Seconds for the fast test tier (run_tests.sh --fast) | 30 |
 
@@ -54,8 +55,9 @@ line. That is a decision on record, not a vibe.
    the pull request. Over budget is a bug.
 6. **Review.** A reviewer agent with only the diff and the sheet (Adversarial
    review, below). Every finding is fixed or answered in the pull request.
-7. **Feel card and playtest.** Santtu plays it (Playtesting every change);
-   merge after `playtested`.
+7. **Feel card and playtest.** Santtu plays it at its play level
+   (Playtesting by risk): a feel or choice change merges after
+   `playtested`, a look change goes into the next look round.
 8. **Polish.** "Works" is not done. Before a feature is called finished:
    its readability clip, its feedback (sound, animation, camera), its edge
    cases from the playtest notes, and its golden replay if it made a great
@@ -65,11 +67,56 @@ line. That is a decision on record, not a vibe.
 A bug Santtu finds after all that is a missing check: the fix starts with
 the check that would have caught it (skill `add-check`).
 
-## Playtesting every change
+## Playtesting by risk
 
-PoLR 1's biggest bottleneck: features merged that nobody had played. In
-PoLR 2 every change that touches the game is played before it counts as
-done, and playing it takes one command:
+PoLR 1's biggest bottleneck: features merged that nobody had played. PoLR
+2's first answer was to play every change; its playtests then showed where
+playing pays (`docs/research/2026-12-14-automated-testing.md`): of 77 pull
+requests played, 62 found nothing, and the findings came from mechanics,
+camera, tuning and new UI. Of about 16 findings, about 11 were of kinds a
+check can catch. So Santtu's play time goes where only he can judge, feel,
+fun and choices, and the machine plays everything else first (decision 28).
+
+### Play levels
+
+Every pull request names its play level in a `Play:` line. The files
+decide the lowest level it may name; `tools/pr_check.py` checks it, and a
+lower level passes only with "- Skipped play: <why>".
+
+| Level | What changes | Played |
+|---|---|---|
+| **Feel** | `sim/`, `ui/`, missions, controls, input, the camera, tuning numbers | every pull request, by Santtu, as below |
+| **Choice** | Santtu is asked to pick (a light, a camera) | every pull request, by Santtu, as below |
+| **Look** | art, dressing, styles, layouts, a barri built from tested parts, sound mixes | in the next look round, not on its own |
+| **None** | tools, tests, docs, the site | not played; the machine checks it, and the laptop run stands in for Santtu running a tool |
+
+When in doubt, the higher level. A look change that also moves a number a
+player feels (a collider, a walk speed, a camera height) is a feel change.
+
+**Feel and choice** changes count against the limit above. They merge
+after `playtested` (the steps below).
+
+**Look** changes merge on green checks and the agent's reading of the
+proof sheet, labelled `look`, with a feel card of 3-5 things to look at
+(Writing a feel card). A **look round** (The numbers) plays the cards of
+every look change merged since the last round, on main, with the sheets
+open; a failed item goes on the backlog as a bug, with its missing check.
+Decisions about the look (decision 27's "names the barri" test) are made
+in the round.
+
+**None** needs no feel card; one it has is played only if Santtu asks.
+
+### The machine plays the card first
+
+Before a card goes to Santtu, every Expect line a number can say is a
+check, in the pull request: a drive step, a scenario test, an audit. The
+card keeps what only a person can say: it feels heavy, it is funny, it
+reads from up there, you can tell where to go. The machine checks that
+grew from playtests (BACKLOG.md, Testing by machine) cover the kinds of
+finding that playtests kept making; a finding of a new kind gets its
+check (AGENTS.md).
+
+### Playing a feel or choice change
 
 1. **The pull request carries its feel card** (template): 3-5 numbered
    items, each one concrete thing to try, what should happen, and the game
@@ -110,9 +157,18 @@ done, and playing it takes one command:
    `tests/replays/` with what it should reach (README.md there).
 5. **Merge after `playtested`.** A guide, not a lock: a change can merge
    unplayed when waiting would block other work, and the pull request says
-   so; it then stays on the backlog until played. Open pull requests
-   labelled `player-facing` without `playtested` are the changes awaiting
-   acceptance, counted against the limit above.
+   so; it then stays on the backlog until played. Open feel and choice
+   pull requests labelled `player-facing` without `playtested` are the
+   changes awaiting acceptance, counted against the limit above.
+
+### Measuring it
+
+Each look round and each milestone check counts what each play level
+found, as the 2026-12-14 note did. A level that finds nothing for a whole
+milestone is played less; a bug that reaches a look round or a milestone
+check and that a feel play would have caught moves that kind of change up
+a level, and gets its missing check. The findings change this section,
+in the retro log.
 
 ### Writing a feel card
 
@@ -260,12 +316,22 @@ devlog shows what Santtu chooses.
 
 ## Carried from PoLR 1
 
-Feel cards on every pull request; acceptance means Santtu played it; Santtu
-plays for feel, and a bug he finds means a missing check; changelog
+Feel cards on every feel, choice and look pull request; acceptance means
+Santtu played it; Santtu plays for feel, and a bug he finds means a missing check; changelog
 fragments; commits by Santtu only, no AI attribution; small CI; skills for
 recurring jobs; no handover files.
 
 ## Retro log
+
+- **2026-12-14, draft 10.** Santtu: manual playtesting is the biggest
+  bottleneck; many playtests seemed unnecessary, many caught bugs. The
+  count (`docs/research/2026-12-14-automated-testing.md`): 62 of 77 played
+  pull requests found nothing; most findings were of kinds a check can
+  catch. Playing every change becomes playing by risk (decision 28): feel
+  and choice changes per pull request, look changes in a weekly look round,
+  none for tools and docs. The WIP limit now counts feel and choice
+  changes. New number: one look round a week and one before each milestone
+  check.
 
 - **2026-12-11, draft 9.** Santtu stated his play time (BACKLOG 3e): about
   15 minutes a day, shared across all his games, PoLR 1 and the Roblox
