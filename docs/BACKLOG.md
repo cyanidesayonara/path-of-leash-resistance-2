@@ -515,12 +515,12 @@ capture sheet read side by side with the other barri and a feel card.
     grime on facades and ground, slabs for the Gotic, real balconies, plants,
     laundry and AC units. Done when Santtu, shown one frame of each with the
     HUD hidden, names the barri, and the integrated GPU holds its budget.
-46. **Street furniture and trees by style.** In progress
-    (look/street-furniture). Lampposts, benches, bins and trees come from
-    the style: wall-mounted lanterns and no trees in Gotic
-    alleys; plane trees, the recycling-bin row and a bike-share dock in
-    Gracia. Done when no prop is shared between the two without a reason.
-47. **People that are not capsules.** The crowd (`docs/specs/people.md`) is
+46. **Street furniture and trees by style.** Merged and playtested (#93):
+    lamps, benches, tree pits and leaves by style, Placa Reial's Gaudi
+    lamps, the Gotic's wall lanterns, Gracia's recycling row and bike dock
+    (`docs/specs/barri-style.md`, Street furniture).
+47. **People that are not capsules.** In progress (look/crowd-people,
+    `docs/specs/people.md`, How they look). The crowd (`docs/specs/people.md`) is
     the most toy-like thing on screen: walkers with a silhouette, a gait
     and a few outfits. Done when a crowd shot passes the slop list.
 48. **Light and haze per barri.** Style fields for the sun, ambient, haze

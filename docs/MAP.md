@@ -124,8 +124,10 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static callout_of(ap: HumanAutopilot) -> String`; `dog_position(index: int) -> Vector3`; `set_breed(bname: String, pair_idx := 0) -> String`; `cycle_breed(pair_idx := 0) -> String`
 - **CastellersView** `view/castellers_view.gd`: Renders the Castellers human tower (CastellersSim): a burgundy-shirted pinya base, three rising tiers, the red-helmeted enxaneta raising one hand at the summit, wobble sway, and a crisp "Aleta!" / "Equilibri!" callout.
   `bind(world: SimWorld) -> void`; `draw(dt: float) -> void`
-- **CrowdView** `view/crowd_view.gd`: Grey-box pedestrians and NPC dog walkers (docs/specs/people.md): all human bodies in one MultiMesh and all NPC dogs in a second MultiMesh (two draw calls for 20 walkers), plus one tube mesh per NPC walker leash.
-  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
+- **CrowdBodies** `view/crowd_bodies.gd`: The crowd's meshes and outfits (docs/specs/people.md, How they look): one person mesh and one dog mesh, every part tagged in its vertex colour for `crowd_body.gdshader`, which swings the limbs and dresses each instance.
+  `static person_mesh() -> ArrayMesh`; `static dog_mesh() -> ArrayMesh`; `static outfit_mask(i: int, walker: bool) -> int`; `static build(i: int, dog: bool) -> Vector3`; `static material(dog: bool) -> ShaderMaterial`
+- **CrowdView** `view/crowd_view.gd`: Pedestrians and NPC dog walkers (docs/specs/people.md): every person in one MultiMesh and every NPC dog in a second (two draw calls for twenty walkers), dressed and walked by `crowd_body.gdshader` from per-instance data (`CrowdBodies`), plus one tube mesh per NPC walker leash.
+  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `gait_of(i: int) -> Vector2`
 - **DebugOverlay** `view/debug_overlay.gd`: Lines drawn over the world for shots and debugging: every solid's footprint at its top, coloured by what it does to bodies, plus anchors, the human's route, and every rope point as a cross coloured by what it rests on (docs/specs/rope.md, Height).
   `build(layout: Layout) -> void`; `draw_ropes(world: SimWorld) -> void`
 - **DioramaFlythrough** `view/diorama_flythrough.gd`: Smooth golden-hour diorama flythrough camera for the Title Screen backdrop and --flythrough=1 trailer capture (M4 #42).
@@ -275,6 +277,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_castellers.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35).
 - `tests/unit/test_character_animation.gd`: Animated character gaits (backlog 36 procedural pass): dog four-leg trot and ear bounce, plus human walking stride and arm swing.
 - `tests/unit/test_clock_tower.gd`: Vila de Gracia's Torre del Rellotge clock tower and rooftop architectural dressing (cornices + chimneys), passing LayoutAudit cleanly.
+- `tests/unit/test_crowd_look.gd`: The crowd is people, not capsules (backlog 47, docs/specs/people.md, How they look): every part of the person and dog meshes is tagged for the shader, outfits vary, dog walkers hold the leash and not a phone, and a walker's gait advances with the distance walked and stops when they do.
 - `tests/unit/test_diorama_flythrough.gd`: DioramaFlythrough smooth camera orbit, altitude bounds, and Esc exit.
 - `tests/unit/test_dog_breeds.gd`: Five Barcelona dog breeds / coats (B key / --dog=): mutt, corgi, galgo, bichon, podenco.
 - `tests/unit/test_dog_business.gd`: Dog business (docs/specs/dog-business.md) on DogBusiness alone: the spots from the registry, each act's time, once per dog per spot, letting go or being dragged, reach, the bladder, holding stops the dog, the hash.

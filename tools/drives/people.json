@@ -9,6 +9,11 @@
     {"do": "state", "name": "crowd"},
     {"do": "hold", "move": [1, -0.3], "ticks": 180},
     {"do": "shot", "name": "02_crossing_walkers", "note": "player pair weaving through pedestrians and NPC dog walker"},
+    {"do": "camera", "at": [30, 1.0, 26], "offset": [2, 1.6, 5.5]},
+    {"do": "hold", "move": [0, 0], "ticks": 20},
+    {"do": "shot", "name": "03_close_walkers", "note": "close: people with a silhouette, outfits and hair, mid-stride, some heads down over a lit phone"},
+    {"do": "hold", "move": [0, 0], "ticks": 9},
+    {"do": "shot", "name": "04_close_stride", "note": "the same spot a quarter-second on: legs and arms swung the other way"},
     {"do": "budget", "name": "twenty_walkers", "frames": 120},
     {"do": "quit"}
   ]

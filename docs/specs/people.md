@@ -38,6 +38,33 @@ Budget: twenty walkers on the integrated GPU.
    `MultiMeshInstance3D` (two draw calls total for 20 walkers), plus one
    tube mesh per NPC walker leash.
 
+## How they look
+
+Backlog 47: people with a silhouette, a gait and a few outfits, not pastel
+capsules. `CrowdBodies` (`view/crowd_bodies.gd`) builds one person mesh
+and one dog mesh; `view/shaders/crowd_body.gdshader` poses and dresses
+every instance, so the crowd stays two draw calls.
+
+- **Tagged parts.** Each part of a mesh carries a tag in its vertex
+  colour: the region it is coloured as (top, bottom, skin, hair, shoes,
+  accent, lower leg, phone screen), the limb it swings with (legs, upper
+  arms, forearms, a dog's four legs and tail), and an optional feature.
+- **Outfits.** Per instance, the outfit seed picks a top, bottoms, skin,
+  hair, shoes and an accent from palettes in the shader, and the feature
+  mask (`CrowdBodies.outfit_mask`) shows a skirt (skin below the knee),
+  long or short hair, a cap, a shoulder bag or a phone. Dog walkers hold
+  the leash, never a phone. `CrowdBodies.build` varies height and breadth
+  by a few percent; dogs vary in size and coat.
+- **Gait.** `CrowdView` advances each instance's phase by the distance it
+  was drawn moving (a stride of 1.35 m, a dog's 0.8 m), so feet do not
+  slide at any speed. Walking or standing is judged once a sim tick from
+  the last tick's move, and the swing eases to it, so a walker who stops
+  settles. Arms swing against the legs with a slight elbow bend; a phone
+  arm holds the phone up at the chest and the head tips down over it.
+  Dogs trot on diagonal pairs and wag.
+- **Never the sim.** The look reads `CrowdSim` and writes nothing back;
+  bodies for the rope are still the sim's cylinders.
+
 ## Tests
 
 - `tests/unit/test_people.gd`: plaza `crowd` routes spawn pedestrians and
@@ -47,5 +74,10 @@ Budget: twenty walkers on the integrated GPU.
 - `tests/scenario/test_people.gd`: on Plaça del Sol, a player's leash wraps
   and slides round a pedestrian body, and crosses/catches an NPC dog walker's
   leash through `RopeCross` without passing through.
+- `tests/unit/test_crowd_look.gd`: every region, limb and feature is in
+  the meshes, a person stands 1.7-1.8 m, outfits vary and dog walkers
+  carry no phone, and a walker's gait advances while walking and settles
+  when standing.
 - Drive `tools/drives/people.json`: pedestrians and dog walkers crossing
-  Plaça del Sol, plus a 20-walker budget sample.
+  Plaça del Sol, two close shots of the crowd mid-stride, plus a 20-walker
+  budget sample.
