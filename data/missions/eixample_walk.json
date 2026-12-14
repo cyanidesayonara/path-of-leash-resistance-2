@@ -1,0 +1,14 @@
+{
+  "id": "eixample_walk",
+  "title": "La Superilla de l'Eixample",
+  "notes": "M5 Season 1: fourth playable barri on Metro L3/FGC (chamfered xamfra corners, Consell de Cent Superilla, Enric Granados boulevard & Arago traffic).",
+  "layout": "res://data/layouts/eixample.json",
+  "cracks": 3,
+  "goals": [
+    {"id": "sniff_kiosk", "kind": "sniff", "label": "Sniff the Modernista kiosk", "solid": "superilla_kiosk"},
+    {"id": "dig_planter", "kind": "dig", "label": "Dig in a Superilla planter", "solid": "superilla_planter_nw"},
+    {"id": "mark_granados", "kind": "mark", "label": "Mark an Enric Granados plane tree", "solid": "granados_tree_nw"},
+    {"id": "wrap_superilla", "kind": "wrap", "label": "Wrap the central Superilla lamp", "solid": "superilla_lamp_c", "turns": 1},
+    {"id": "scatter_eix", "kind": "scatter", "label": "Scatter the Superilla pigeons", "count": 1}
+  ]
+}

@@ -1,0 +1,1 @@
+- Added **Dreta de l'Eixample Superilla** (`data/layouts/eixample.json`, `tools/gen_eixample.py`, `data/missions/eixample_walk.json`) as a playable barri on Metro L3/FGC, featuring chamfered *xamfrà* corners, Consell de Cent pedestrian plaza, Enric Granados trees, and live Carrer d'Aragó traffic.
