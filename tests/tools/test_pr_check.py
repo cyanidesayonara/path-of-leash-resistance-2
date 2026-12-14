@@ -2,11 +2,14 @@
 skipped with a reason. Run: python -m unittest discover -s tests/tools"""
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pr_check  # noqa: E402
+import scratch_git  # noqa: E402
 
 CARD = (
     "## Feel card\n\n1. Do: run at the lamppost. Expect: a clean stop.\n"
@@ -91,6 +94,22 @@ class PrCheckTest(unittest.TestCase):
         self.assertIn("one Expect", problems("Do: run. Expect: a stop. Expect: a bark."))
         self.assertIn("another item", problems("Do: play item 4 again. Expect: same."))
         self.assertIn("characters", problems("Do: run. Expect: " + "x" * 250))
+
+    def test_uncommitted_and_untracked_work_counts_as_changed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            who = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+            (repo / "README.md").write_text("x\n", encoding="utf-8")
+            scratch_git.run(repo, "init", "-q")
+            scratch_git.run(repo, "add", "-A")
+            scratch_git.run(repo, *who, "commit", "-qm", "base")
+            base = scratch_git.run(repo, "rev-parse", "HEAD").strip()
+            (repo / "world").mkdir()
+            (repo / "world" / "lamp.gd").write_text("x\n", encoding="utf-8")
+            (repo / "README.md").write_text("y\n", encoding="utf-8")
+            changes = sorted(pr_check.changed_files(base, repo))
+            self.assertEqual(changes, [("A", "world/lamp.gd"), ("M", "README.md")])
+            self.assertTrue(any("budget" in p for p in run(CARD, changes)))
 
     def test_feel_range_reads_process(self):
         self.assertEqual(pr_check.feel_range(pr_check.ROOT), (3, 5))
