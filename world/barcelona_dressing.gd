@@ -113,10 +113,10 @@ static func dress_solid(node: Node3D, s: Solid, cache: Dictionary[String, Materi
 		"kiosk":
 			if s.id == "vila_clock_kiosk":
 				_dress_clock_tower(node, s, cache)
-			elif s.id == "reial_fountain":
-				BarcelonaLandmarks.dress_fountain(node, s, cache, SEA_SHADER)
 			else:
 				_dress_kiosk(node, s, cache)
+		"fountain":
+			BarcelonaLandmarks.dress_fountain(node, s, cache, SEA_SHADER)
 		"bollard":
 			_dress_bollard(node, s, cache)
 		"hydrant":

@@ -69,6 +69,46 @@ func test_audit_catches_a_route_through_a_solid() -> void:
 	check(_any(problems, "route route, pair 1: blocked near"), "a bin on the route is caught")
 
 
+func test_audit_catches_dressing_wider_than_its_collider() -> void:
+	var lay := LayoutFiles.load_layout(STREET, DataReader.new())
+	var root := GreyboxBuilder.build(lay)
+	var hydrant: Node3D = root.get_node("hydrant_1")
+	var ground_cover := MeshInstance3D.new()
+	var flat := BoxMesh.new()
+	flat.size = Vector3(3.0, 0.05, 3.0)
+	ground_cover.mesh = flat
+	ground_cover.name = "grate"
+	ground_cover.position.y = -0.33
+	hydrant.add_child(ground_cover)
+	var canopy := MeshInstance3D.new()
+	var high := BoxMesh.new()
+	high.size = Vector3(3.0, 0.2, 3.0)
+	canopy.mesh = high
+	canopy.name = "canopy"
+	canopy.position.y = 2.0
+	hydrant.add_child(canopy)
+	check_eq(LayoutAudit.dressing_inside(lay, root), [] as Array[String], "flat and high pass")
+	var basin := MeshInstance3D.new()
+	var wide := CylinderMesh.new()
+	wide.top_radius = 1.5
+	wide.bottom_radius = 1.5
+	wide.height = 0.6
+	basin.mesh = wide
+	basin.name = "basin"
+	hydrant.add_child(basin)
+	var problems := LayoutAudit.audit(lay, root)
+	check(_any(problems, "hydrant_1 (hydrant): dressing basin reaches"), "a wide basin is caught")
+	root.free()
+
+
+func test_every_layout_keeps_its_dressing_over_its_colliders() -> void:
+	for f in DirAccess.get_files_at("res://data/layouts"):
+		var lay := LayoutFiles.load_layout("res://data/layouts/" + f, DataReader.new())
+		var root := GreyboxBuilder.build(lay)
+		check_eq(LayoutAudit.dressing_inside(lay, root), [] as Array[String], f)
+		root.free()
+
+
 func test_layout_mistakes_are_reported() -> void:
 	var r := DataReader.new()
 	var reg := LayoutFiles.load_registry(r)
