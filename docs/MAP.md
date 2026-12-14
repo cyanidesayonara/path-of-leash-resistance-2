@@ -268,6 +268,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_dog_breeds.gd`: Five Barcelona dog breeds / coats (B key / --dog=): mutt, corgi, galgo, bichon, podenco.
 - `tests/unit/test_dog_business.gd`: Dog business (docs/specs/dog-business.md) on DogBusiness alone: the spots from the registry, each act's time, once per dog per spot, letting go or being dragged, reach, the bladder, holding stops the dog, the hash.
 - `tests/unit/test_dog_vfx.gd`: Tactile dog & impact VFX (DogVfx): sprint dust puffs, dig dirt bursts, and impact sparks emitted in a single pooled MultiMesh.
+- `tests/unit/test_eixample.gd`: Dreta de l'Eixample Superilla (M5 Season 1): layout audit, route audit, 5 mission goals, live traffic & crowd, and 120-tick sim step.
 - `tests/unit/test_first_walk.gd`: The first walk (backlog 32, decision 19): seven lessons taught by doing across Placa de la Vila and Placa del Sol on gracia_loop.json.
 - `tests/unit/test_gegant.gd`: Festa de Gracia: El Gegant and overhead garlands (backlog 35, docs/specs/festa-de-gracia.md).
 - `tests/unit/test_gracia.gd`: The Gracia five-plaza block-out (backlog 29, docs/specs/gracia.md): loads clean, passes LayoutAudit.audit and LayoutAudit.routes, keeps the open south diorama front, frames in Overview, and the human walks the loop.
