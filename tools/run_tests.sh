@@ -116,6 +116,11 @@ if [ -z "${FILTER}" ]; then
   mkdir -p "${keys_out}"
   timeout 120 "${GODOT}" --headless --path . -s tools/playtest_keys.gd -- "${keys_out}" > "${keys_out}/godot.log" 2>&1
   # the boot paths tools/play.py uses: asking the build, and a card from a file
+  # a saved mute holds from a level's first frame (Santtu, 2026-12-14: N, then
+  # a level still played sound for a moment as it started)
+  printf '{"version": 2, "muted": true}' > "${keys_out}/muted_save.json"
+  timeout 60 "${GODOT}" --headless --path . --quit-after 30 -- --save="${keys_out}/muted_save.json" --layout=res://data/layouts/test_street.json > "${keys_out}/mute.log" 2>&1
+  grep -q '^audio: muted from the first frame (music began muted)' "${keys_out}/mute.log" || echo "mute leaked: the music began before the saved mute" >> "${log}"
   timeout 60 "${GODOT}" --headless --path . --quit-after 60 -- --capabilities="${keys_out}/capabilities.json" >> "${log}" 2>&1
   grep -q '"playtest":1' "${keys_out}/capabilities.json" 2>/dev/null || echo "playtest keys failed: no capabilities" >> "${log}"
   printf '{"title": "smoke", "build": "source", "items": [{"do": "a", "options": ["--players=2"]}]}' > "${keys_out}/card.json"
@@ -126,7 +131,7 @@ if [ -z "${FILTER}" ]; then
     echo "playtest keys failed" >> "${log}"
     grep -E '^FAIL|SCRIPT ERROR' "${keys_out}/godot.log" >> "${log}"
   fi
-  if grep -qE 'SCRIPT ERROR|Parse Error|Failed to load script|not a replay|drifted|drive report incomplete|playtest keys failed|^playtest: ' "${log}" || ! grep -q '^replay: ' "${log}"; then
+  if grep -qE 'SCRIPT ERROR|Parse Error|Failed to load script|not a replay|drifted|drive report incomplete|playtest keys failed|mute leaked|^playtest: ' "${log}" || ! grep -q '^replay: ' "${log}"; then
     echo "FAIL  smoke run:"
     grep -vE '^Godot Engine|^$' "${log}" | head -20
     rc=1

@@ -11,7 +11,9 @@ const MUSIC_TENSION_DB := -14.0
 const MUTE_DB := -80.0
 const EXCITE_RATE := 2.4  # 1/s blend speed
 
-var muted := false
+## Whether the game was muted when the music began; a saved mute must hold
+## from the first frame of a level.
+var music_started_muted := false
 var _world: SimWorld
 var _excitement := 0.0
 var _streams: Dictionary[String, AudioStreamWAV] = {}
@@ -61,6 +63,7 @@ func bind(world: SimWorld, play_music := true) -> void:
 	_rosettes_was = world.gegant.rosettes if world.gegant != null else 0
 	_gegant_warn_was = world.gegant != null and world.gegant.state == GegantSim.State.WARN
 	if play_music:
+		music_started_muted = AudioMute.is_muted()
 		_calm_player = AudioStreamPlayer.new()
 		_calm_player.stream = SoundSynth.music_calm()
 		_calm_player.volume_db = MUSIC_CALM_DB
@@ -71,12 +74,6 @@ func bind(world: SimWorld, play_music := true) -> void:
 		_tension_player.volume_db = MUTE_DB
 		add_child(_tension_player)
 		_tension_player.play()
-
-
-func toggle_mute() -> bool:
-	muted = not muted
-	_apply_music_volumes()
-	return muted
 
 
 func update(dt: float) -> void:
@@ -149,7 +146,7 @@ func _business_total() -> int:
 
 
 func _play(key: String, at: Vector3) -> void:
-	if muted or _pool.is_empty() or not _streams.has(key):
+	if _pool.is_empty() or not _streams.has(key):
 		return
 	var p := _pool[_pool_next % _pool.size()]
 	_pool_next += 1
@@ -160,10 +157,6 @@ func _play(key: String, at: Vector3) -> void:
 
 func _apply_music_volumes() -> void:
 	if _calm_player == null or _tension_player == null:
-		return
-	if muted:
-		_calm_player.volume_db = MUTE_DB
-		_tension_player.volume_db = MUTE_DB
 		return
 	_calm_player.volume_db = MUSIC_CALM_DB
 	_tension_player.volume_db = (
