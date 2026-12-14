@@ -112,7 +112,8 @@ in the round.
 ### The machine plays the card first
 
 Before a card goes to Santtu, every Expect line a number can say is a
-check, in the pull request: a drive step, a scenario test, an audit. The
+check, in the pull request: an `expect` step in a drive (the drive then
+runs as a test, `app/drive_expect.gd`), a scenario test, an audit. The
 card keeps what only a person can say: it feels heavy, it is funny, it
 reads from up there, you can tell where to go. The machine checks that
 grew from playtests (BACKLOG.md, Testing by machine) cover the kinds of

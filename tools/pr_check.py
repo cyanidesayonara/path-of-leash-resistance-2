@@ -32,7 +32,7 @@ LEVELS = {"none": 0, "look": 1, "feel": 2, "choice": 2}
 # Files a player feels: rules, controls, the camera, missions and new UI.
 FELT = re.compile(r"^(sim|ui)/|^data/missions/|^app/(input_setup|session|session_ui|main)\.|camera", re.I)
 # app/ files that serve the tools, not the player.
-TOOLING = re.compile(r"^app/(drive|playtest_runner|replay_files|build_info)\.")
+TOOLING = re.compile(r"^app/(drive|drive_expect|playtest_runner|replay_files|build_info)\.")
 DRIVE_REF = re.compile(r"tools/drives/[\w-]+\.json")
 SPEC_REF = re.compile(r"docs/specs/[\w-]+\.md")
 BUDGET = re.compile(r"^[ \t]*(?:[-*][ \t]*)?budget[ \t]*:[^\n]*\d+(?:\.\d+)?[ \t]*ms", re.I | re.M)
@@ -74,7 +74,7 @@ def item_problems(body: str) -> list[str]:
 
 def level_needed(paths: list[str]) -> tuple[str, str]:
     """The lowest play level these files allow, and the file that sets it."""
-    game = [p for p in paths if GAME.match(p) and not TOOLING.match(p)]
+    game = [p for p in paths if GAME.match(p) and not TOOLING.match(p) and not p.endswith(".md")]
     felt = [p for p in game if FELT.search(p)]
     if felt:
         return "feel", felt[0]

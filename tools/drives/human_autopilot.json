@@ -18,10 +18,14 @@
     {"do": "hold", "move": [0, 0], "ticks": 96},
     {"do": "shot", "name": "04_bonk", "note": "bonked into lamp_centre: Bonk! stumble and cracked phone"},
     {"do": "state", "name": "bonk"},
+    {"do": "expect", "path": "autopilots.0.bumps", "is": 1, "note": "the human walked into lamp_centre"},
+    {"do": "expect", "path": "mission.cracks.0", "is": 1, "note": "the bonk cracks the phone once (1/3)"},
     {"do": "human_event", "player": 0, "event": "fall"},
     {"do": "hold", "move": [0, 0], "ticks": 12},
     {"do": "shot", "name": "05_hard_fall", "note": "hard fall: lying flat, Phone broken!, mission failed"},
     {"do": "state", "name": "fall"},
+    {"do": "expect", "path": "autopilots.0.phone_broken", "is": true, "note": "a hard fall breaks the phone"},
+    {"do": "expect", "path": "mission.state", "is": 2, "note": "and fails the walk (MissionSim FAILED)"},
     {"do": "budget", "name": "human_autopilot", "frames": 120},
     {"do": "quit"}
   ]

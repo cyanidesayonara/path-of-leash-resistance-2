@@ -58,7 +58,10 @@ map before you read code.
   real window and writes shots, `sheet.png` and `budget.md` to
   `out/capture/<drive>/`. Read the sheet before claiming a visual change
   works. A drive is the test API: scripted input, teleports, fixed camera
-  spots, shots, state dumps and budget samples (`app/drive.gd`).
+  spots, shots, state dumps, expects and budget samples (`app/drive.gd`).
+  A drive with an `expect` step is a scenario test: the drive exits 1
+  when one fails, and the full tier and CI's proof fail with it
+  (capture.sh only prints the failure).
 
 ## GitHub
 

@@ -221,7 +221,9 @@ Boot, the frame loop, input, saves, the test API.
 - **BuildInfo** `app/build_info.gd`: Which build this is.
   `static label() -> String`
 - **Drive** `app/drive.gd`: The test API: a JSON list of steps that drives a session in place of devices, so an agent or a tool can play the game, look at it and measure it without hands (`--drive=<file> --out=<dir>`).
-  `static players_of(path: String, fallback: int) -> int`; `static mission_of(path: String) -> String`; `static layout_of(path: String, fallback: String) -> String`; `pace_physics(fps: float) -> void`; `static paced_fps(text: String) -> float`; `static open(path: String, out: String, p_proof := false) -> Drive`; `frame(s: Session) -> void`; `finish(s: Session) -> void`
+  `static players_of(path: String, fallback: int) -> int`; `static mission_of(path: String) -> String`; `static layout_of(path: String, fallback: String) -> String`; `pace_physics(fps: float) -> void`; `static paced_fps(text: String) -> float`; `static open(path: String, out: String, p_proof := false) -> Drive`; `frame(s: Session) -> void`; `finish(s: Session) -> void`; `failed_expects() -> int`; `state_of(s: Session, name: String) -> Dictionary`
+- **DriveExpect** `app/drive_expect.gd`: A drive's `expect` step (backlog T11): one check on the state a `state` step would record at that tick, so a feel card's Expect line can be a test.
+  `static lookup(doc: Variant, path: String) -> Array`; `static judge(got: Variant, step: Dictionary) -> String`; `static check(state: Dictionary, step: Dictionary) -> Dictionary`; `static same(a: Variant, b: Variant) -> bool`
 - **InputSetup** `app/input_setup.gd`: Builds the InputMap from code: named actions per player (p1_, p2_).
   `static action_name(player: int, action: String) -> String`; `static pads_for(players: int, pads: Array[int]) -> Array[int]`; `static install(players := 1, pads: Array[int] = []) -> void`; `static key_label(player: int, players: int, action: String) -> String`; `static business_keys(players: int) -> Array[Dictionary]`; `static read_devices(players: int, camera: FollowCamera, split: SplitScreen, frames: Array[ControlFrame]) -> Array[InputFrame]`
 - `app/main.gd`: Boot: maps input, then hands over to the session, or to a playtest of a feel card (`--playtest=<card.json> --playtest-out=<dir>`, tools/play.py).
@@ -289,6 +291,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_dog_breeds.gd`: Five Barcelona dog breeds / coats (B key / --dog=): mutt, corgi, galgo, bichon, podenco.
 - `tests/unit/test_dog_business.gd`: Dog business (docs/specs/dog-business.md) on DogBusiness alone: the spots from the registry, each act's time, once per dog per spot, letting go or being dragged, reach, the bladder, holding stops the dog, the hash.
 - `tests/unit/test_dog_vfx.gd`: Tactile dog & impact VFX (DogVfx): sprint dust puffs, dig dirt bursts, and impact sparks emitted in a single pooled MultiMesh.
+- `tests/unit/test_drive_expect.gd`: A drive's expect step (DriveExpect, backlog T11) reads a path in the state a `state` step records and judges it.
 - `tests/unit/test_eixample.gd`: Dreta de l'Eixample Superilla (M5 Season 1): layout audit, route audit, 5 mission goals, live traffic & crowd, and 120-tick sim step.
 - `tests/unit/test_first_walk.gd`: The first walk (backlog 32, decision 19): seven lessons taught by doing across Placa de la Vila and Placa del Sol on gracia_loop.json.
 - `tests/unit/test_gegant.gd`: Festa de Gracia: El Gegant and overhead garlands (backlog 35, docs/specs/festa-de-gracia.md).

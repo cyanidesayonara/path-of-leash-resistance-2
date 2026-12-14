@@ -547,12 +547,15 @@ T10. **Play levels in play.py.** Done (process/play-by-risk). The queue
      not yet `playtested` or `needs-work`, on main, offers their sheets
      while CI keeps them, posts each one's results with its label, and
      offers a `missing-check` issue for each failed item.
-T11. **Drive expectations.** An `expect` step in drives (`app/drive.gd`):
-     a state path and a condition, such as `{"do": "expect", "path":
-     "walk.state", "is": "walking"}`, failing the run with the tick and
-     the value. Drives with an expect run in the full tier as scenario
-     tests, Minecraft GameTest style. Done when a feel card's Expect line
-     can be written as a drive in a few lines, and one existing card is.
+T11. **Drive expectations.** Done (tools/drive-expect). An `expect` step
+     in drives (`app/drive_expect.gd`): a dotted path into the state a
+     `state` step records, and `is`, `not`, `min` or `max`, such as
+     `{"do": "expect", "path": "mission.cracks.0", "is": 0}`. A failure
+     prints the tick, the value and why, and the drive exits 1. Drives with
+     an expect run in the full tier (`tests/tools/test_drive_expects.py`)
+     and fail CI's proof. PR 89's card is now drives: `yank_keeps_phone`
+     (a yank leaves the phone whole) and `human_autopilot`'s expects (a
+     bonk cracks it once, a hard fall breaks it and fails the walk).
 T12. **Overlay and key monkey.** A seeded run that opens every overlay
      (map, photo mode, pause, legend, results, menus) and presses the real
      keys in random order, against invariants: Esc closes the top overlay

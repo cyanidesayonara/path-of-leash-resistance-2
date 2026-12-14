@@ -26,6 +26,9 @@ extends RefCounted
 ##   state     name: records tick, hash, every body's position and each
 ##             rope's stretch, contacts and winding; where each loose prop is
 ##   budget    name, frames: samples frame time, GPU and CPU render time, draw calls
+##   expect    path, is / not / min / max, note: checks the state a `state`
+##             step would record now (DriveExpect); a failure is kept in
+##             the report and the drive exits with code 1 at its end
 ##   quit
 ## A top-level "layout" names the layout to play (default: the session's),
 ## and "players" how many pairs (default 1; the command line's wins).
@@ -69,6 +72,7 @@ var _samples: Array[Dictionary] = []
 var _shots: Array = []
 var _states: Array = []
 var _budgets: Array = []
+var _expects: Array = []
 var _frame_usec := 0
 var _frame_ms := 0.0
 
@@ -218,11 +222,22 @@ func finish(s: Session) -> void:
 	report["shots"] = _shots
 	report["states"] = _states
 	report["budgets"] = _budgets
+	report["expects"] = _expects
+	var failed := failed_expects()
+	report["failed"] = failed
 	var f := FileAccess.open(out_dir.path_join("report.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(report, "  "))
 	f.close()
 	print("drive finished: %s" % out_dir.path_join("report.json"))
-	s.get_tree().quit()
+	s.get_tree().quit(1 if failed > 0 else 0)
+
+
+func failed_expects() -> int:
+	var n := 0
+	for e: Dictionary in _expects:
+		if not e.get("ok", false):
+			n += 1
+	return n
 
 
 func _instant(s: Session, st: Dictionary, kind: String) -> void:
@@ -290,93 +305,103 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 							ev, s.world.humans[p], s.world.rope_obstacles
 						)
 		"state":
-			var bodies: Array = []
-			for d in s.world.dogs:
-				bodies.append({"dog": [d.position.x, d.position.y, d.position.z]})
-			for h in s.world.humans:
-				bodies.append({"human": [h.position.x, h.position.y, h.position.z]})
-			var ropes: Array = []
-			for ri in s.world.ropes.size():
-				var r := s.world.ropes[ri]
-				var above := _above_floor(s.world, r)
-				var entry := {
-					"rest": snappedf(r.rest, 0.001),
-					"stretch": snappedf(r.stretch, 0.001),
-					"contacts": r.contacts,
-					"winding": snappedf(r.winding, 0.01),
-					"static_winding": snappedf(r.static_winding, 0.01),
-					"lowest": snappedf(above.x, 0.001),
-					"highest": snappedf(above.y, 0.001),
-				}
-				if ri < s.world.tugs.size():
-					var t := s.world.tugs[ri]
-					entry["tension"] = snappedf(t.tension, 0.01)
-					entry["conv"] = t.state
-					entry["patience"] = snappedf(t.patience, 0.01)
-				if ri < s.world.whirls.size():
-					var w := s.world.whirls[ri]
-					entry["whirl"] = w.state
-					entry["whirl_turns"] = snappedf(w.turns_done, 0.01)
-				ropes.append(entry)
-			var state := {
-				"name": str(st.get("name", "state")),
-				"tick": s.world.tick,
-				"hash": s.world.state_hash(),
-				"bodies": bodies,
-				"loose": _loose_spots(s),
-				"ropes": ropes
-			}
-			var f := s.world.flock
-			if f != null:
-				state["flock"] = {"state": f.state, "spot": f.spot, "bursts": f.bursts}
-			var hz := s.world.hazards
-			if hz != null:
-				state["hazards"] = {
-					"count": hz.kinds.size(),
-					"hits": hz.hits,
-					"near_misses": hz.near_misses,
-				}
-			var cr := s.world.crowd
-			if cr != null:
-				state["crowd"] = {"walkers": cr.size(), "npc_ropes": cr.ropes.size()}
-			var b := s.world.business
-			if b != null:
-				state["business"] = {
-					"sniffs": b.sniffs,
-					"marks": b.marks,
-					"digs": b.digs,
-					"bladder": Array(b.bladder)
-				}
-			var m := s.world.mission
-			if m != null:
-				state["mission"] = {
-					"state": m.state,
-					"done": Array(m.done),
-					"cracks": Array(m.cracks),
-					"stars": m.stars()
-				}
-			if not s.world.autopilots.is_empty():
-				var aps: Array = []
-				for ap in s.world.autopilots:
+			_states.append(state_of(s, str(st.get("name", "state"))))
+		"expect":
+			var e := DriveExpect.check(state_of(s, "expect"), st)
+			if not e["ok"]:
+				printerr(
 					(
-						aps
-						. append(
-							{
-								"state": ap.state,
-								"pending": ap.pending,
-								"bump_warn": ap.bump_warn,
-								"bumps": ap.bumps,
-								"falls": ap.falls,
-								"phone_broken": ap.phone_broken,
-							}
-						)
+						"drive: expect failed at tick %d: %s %s (%s)"
+						% [e["tick"], e["path"], e["why"], e["note"]]
 					)
-				state["autopilots"] = aps
-			_states.append(state)
+				)
+			_expects.append(e)
 		"quit":
 			finish(s)
 		_:
 			printerr("drive: unknown step %s" % kind)
+
+
+## What a `state` step records: tick, hash, bodies, ropes and each system's
+## counters. An `expect` step checks the same dict.
+func state_of(s: Session, name: String) -> Dictionary:
+	var bodies: Array = []
+	for d in s.world.dogs:
+		bodies.append({"dog": [d.position.x, d.position.y, d.position.z]})
+	for h in s.world.humans:
+		bodies.append({"human": [h.position.x, h.position.y, h.position.z]})
+	var ropes: Array = []
+	for ri in s.world.ropes.size():
+		var r := s.world.ropes[ri]
+		var above := _above_floor(s.world, r)
+		var entry := {
+			"rest": snappedf(r.rest, 0.001),
+			"stretch": snappedf(r.stretch, 0.001),
+			"contacts": r.contacts,
+			"winding": snappedf(r.winding, 0.01),
+			"static_winding": snappedf(r.static_winding, 0.01),
+			"lowest": snappedf(above.x, 0.001),
+			"highest": snappedf(above.y, 0.001),
+		}
+		if ri < s.world.tugs.size():
+			var t := s.world.tugs[ri]
+			entry["tension"] = snappedf(t.tension, 0.01)
+			entry["conv"] = t.state
+			entry["patience"] = snappedf(t.patience, 0.01)
+		if ri < s.world.whirls.size():
+			var w := s.world.whirls[ri]
+			entry["whirl"] = w.state
+			entry["whirl_turns"] = snappedf(w.turns_done, 0.01)
+		ropes.append(entry)
+	var state := {
+		"name": name,
+		"tick": s.world.tick,
+		"hash": s.world.state_hash(),
+		"bodies": bodies,
+		"loose": _loose_spots(s),
+		"ropes": ropes
+	}
+	var f := s.world.flock
+	if f != null:
+		state["flock"] = {"state": f.state, "spot": f.spot, "bursts": f.bursts}
+	var hz := s.world.hazards
+	if hz != null:
+		state["hazards"] = {
+			"count": hz.kinds.size(),
+			"hits": hz.hits,
+			"near_misses": hz.near_misses,
+		}
+	var cr := s.world.crowd
+	if cr != null:
+		state["crowd"] = {"walkers": cr.size(), "npc_ropes": cr.ropes.size()}
+	var b := s.world.business
+	if b != null:
+		state["business"] = {
+			"sniffs": b.sniffs, "marks": b.marks, "digs": b.digs, "bladder": Array(b.bladder)
+		}
+	var m := s.world.mission
+	if m != null:
+		state["mission"] = {
+			"state": m.state, "done": Array(m.done), "cracks": Array(m.cracks), "stars": m.stars()
+		}
+	if not s.world.autopilots.is_empty():
+		var aps: Array = []
+		for ap in s.world.autopilots:
+			(
+				aps
+				. append(
+					{
+						"state": ap.state,
+						"pending": ap.pending,
+						"bump_warn": ap.bump_warn,
+						"bumps": ap.bumps,
+						"falls": ap.falls,
+						"phone_broken": ap.phone_broken,
+					}
+				)
+			)
+		state["autopilots"] = aps
+	return state
 
 
 func _shot(s: Session, st: Dictionary) -> void:
