@@ -1,0 +1,1 @@
+- Fixed muting with N leaking a moment of sound when a level starts: the mute is now the Master bus, set from the save before any sound plays, so music, effects, the leash and the rain all stay silent from the first frame. `--save=<path>` points a run at another save; the smoke run checks a saved mute holds.

@@ -15,6 +15,7 @@ extends Node3D
 ##   --camera=follow|street|shoulder|side  camera mode (C cycles in play)
 ##   --card=<file>                       show a feel card item (tools/play.py)
 ##   --save-replay=<path>                also save this session's replay here
+##   --save=<path>                       read and write the save here (smoke runs)
 ##   --lens=off|subtle|full --gi=none|ssao|ssil|sdfgi --outline=1   the look (Look)
 ##   --light=day|golden                  the light (LightPreset; K cycles in play)
 ##   --view=overview                     start zoomed out (Overview; V zooms in and out)
@@ -74,6 +75,8 @@ var results_card: ResultsCard
 var transit_map: TransitMap
 var title_screen: TitleScreen
 var progress: SaveProgress
+## Where live play reads and writes the save; --save points it elsewhere.
+var save_path := SaveProgress.DEFAULT_PATH
 var pause_menu: PauseMenu
 var mission_path := ""
 var follow_camera := true
@@ -182,7 +185,10 @@ func _ready() -> void:
 		add_child(child)
 	var live_play := not opts.has("drive") and not opts.has("shot") and playback == null
 	if live_play:
-		progress = SaveProgress.load_save()
+		save_path = opts.get("save", save_path)
+		progress = SaveProgress.load_save(save_path)
+		# Before any player starts: muted means silent from the first frame.
+		AudioMute.set_muted(progress.muted)
 	view.bind(world)
 	if opts.has("dog"):
 		view.set_breed(opts["dog"])
@@ -206,6 +212,9 @@ func _ready() -> void:
 	)
 	leash_sound.bind(world)
 	barri_audio.bind(world, not opts.has("drive") and not opts.has("shot"))
+	if progress != null and progress.muted:
+		var began := "muted" if barri_audio.music_started_muted else "playing"
+		print("audio: muted from the first frame (music began %s)" % began)
 	if progress != null and progress.light != "" and not opts.has("light") and not show_title:
 		opts = opts.duplicate()
 		opts["light"] = progress.light
@@ -243,7 +252,7 @@ func _ready() -> void:
 		camera.set_mode(CameraRig.parse_mode(opts["camera"]))
 	elif world.dogs.size() > 1:
 		camera.set_mode(CameraRig.Mode.STREET)
-	SessionUi.apply_saved_audio_and_camera(self, opts)
+	SessionUi.apply_saved_camera(self, opts)
 	if world.dogs.size() > 1:
 		split = SplitScreen.new()
 		add_child(split)
@@ -449,11 +458,12 @@ func handle_unhandled_key(k: InputEventKey) -> bool:
 		print("dog 2: %s" % view.cycle_breed(1))
 	elif k.keycode == KEY_R and _can_restart():
 		restart()
-	elif k.keycode == KEY_N and barri_audio != null:
-		var is_muted := barri_audio.toggle_mute()
+	elif k.keycode == KEY_N:
+		var is_muted := not AudioMute.is_muted()
+		AudioMute.set_muted(is_muted)
 		print("audio: %s" % ("muted" if is_muted else "on"))
 		if progress != null:
-			progress.save_muted(is_muted)
+			progress.save_muted(is_muted, save_path)
 	elif k.keycode == KEY_J and weather != null:
 		print("weather: %s" % ("rain" if weather.toggle() else "clear"))
 	elif k.keycode == KEY_V and camera != null:

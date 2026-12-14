@@ -162,8 +162,10 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `set_outline(grow: float, color: Color) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static ring_count(n: int) -> int`; `static tube_uv(rings: int, sides: int) -> PackedVector2Array`; `static tube_index(rings: int, sides: int) -> PackedInt32Array`; `static sample_catmull_rom(src: PackedVector3Array, out: PackedVector3Array) -> void`; `static write_tube(center: PackedVector3Array, radius: float, pos: PackedVector3Array, nor: PackedVector3Array) -> void`
 - **SkylineLandmarks** `view/skyline_landmarks.gd`: Distant Barcelona skyline landmarks (docs/WORLD_MAP.md Principle 5): Tibidabo & Collserola to the north-west, Sagrada Familia & Torre Glories to the east, Montjuic & the Mediterranean Sea to the south.
   `bind(layout: Layout) -> void`
+- **AudioMute** `view/sound/audio_mute.gd`: The game's one mute: the Master bus, so music, effects, the leash and the rain all fall silent together, from the first frame a saved mute is read (a mute held only by the music let a level start play for a moment).
+  `static set_muted(m: bool) -> void`; `static is_muted() -> bool`
 - **BarriAudio** `view/sound/barri_audio.gd`: Spatial gameplay SFX and adaptive Mediterranean music (backlog 39).
-  `bind(world: SimWorld, play_music := true) -> void`; `toggle_mute() -> bool`; `update(dt: float) -> void`; `static excitement_of(world: SimWorld) -> float`
+  `bind(world: SimWorld, play_music := true) -> void`; `update(dt: float) -> void`; `static excitement_of(world: SimWorld) -> float`
 - **SoundSynth** `view/sound/sound_synth.gd`: Procedural audio synthesis (docs/specs/pigeons.md, backlog 39): mono 16-bit PCM SFX and seamless looping adaptive Mediterranean music stems, each made from a fixed seed so it sounds the same every session.
   `static flutter() -> AudioStreamWAV`; `static coo() -> AudioStreamWAV`; `static taut() -> AudioStreamWAV`; `static bonk() -> AudioStreamWAV`; `static phone_crack() -> AudioStreamWAV`; `static telegraph() -> AudioStreamWAV`; `static business_done() -> AudioStreamWAV`; `static boule_clink() -> AudioStreamWAV`; `static near_miss() -> AudioStreamWAV`; `static goal_chime() -> AudioStreamWAV`; `static music_calm() -> AudioStreamWAV`; `static music_tension() -> AudioStreamWAV`; `static rain_loop() -> AudioStreamWAV`
 - **SplitScreen** `view/split_screen.gd`: The co-op dynamic split (docs/specs/camera.md, Co-op): while the shared camera's rig says the pairs are too far apart, each pair gets its own street-camera rig over a `PairSlice`, and the screen is cut by a line perpendicular to the line between them, so each half sits on the side its pair is on.
@@ -228,7 +230,7 @@ Boot, the frame loop, input, saves, the test API.
 - **Session** `app/session.gd`: One play session: loads a layout, builds it, runs the sim on its fixed clock, draws it, and records every input.
   `restart() -> void`; `switch_walk(next_mission: String, players := 0) -> void`; `flag() -> Replay`; `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`; `handle_unhandled_key(k: InputEventKey) -> bool`; `settle_view() -> void`; `focus() -> Vector3`; `static command_line_options() -> Dictionary[String, String]`
 - **SessionUi** `app/session_ui.gd`: Wires live-play UI overlays onto Session so Session stays under the file-size limit.
-  `static handle_overlay_key(sess: Session, code: Key) -> bool`; `static apply_saved_audio_and_camera(sess: Session, opts: Dictionary[String, String]) -> void`; `static check_mission_done(sess: Session) -> void`; `static mount(sess: Session, show_title: bool) -> void`
+  `static handle_overlay_key(sess: Session, code: Key) -> bool`; `static apply_saved_camera(sess: Session, opts: Dictionary[String, String]) -> void`; `static check_mission_done(sess: Session) -> void`; `static mount(sess: Session, show_title: bool) -> void`
 
 ## tools/
 
@@ -270,6 +272,7 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_tug_and_yank.gd`: Tug of war, plant grip, and the eased yank in the street (docs/specs/tug.md).
 - `tests/scenario/test_whirl_and_fling.gd`: Whirl and fling in the street (docs/specs/whirl.md): wrapping a lamppost and pulling taut whirls the human around it, flings them off, frees the coil, and replays deterministically.
 - `tests/unit/test_ambient_life.gd`: Barri dressing (terrace umbrellas, garland pennants) and golden-scene ambient life (circling swifts, floating dust motes) (backlogs 37-38).
+- `tests/unit/test_audio_mute.gd`: The one mute is the Master bus: muting silences every player, music or effect, at once.
 - `tests/unit/test_barcelona_look.gd`: Barcelona look pass (docs/ART_DIRECTION.md): Panot de flor paving, Catalan facade shader, asphalt road shader, sculpted trees/furniture and diorama plinth all pass LayoutAudit cleanly.
 - `tests/unit/test_barceloneta.gd`: Barceloneta beach barri (M5 Season 1): layout audit, mission goals, 120-tick sim soak, and Metro L4 unlock.
 - `tests/unit/test_barri_style.gd`: Barri styles (docs/specs/barri-style.md): every style file reads clean, mistakes in one are reported, every layout names a style that exists, the two proven styles draw differently, and facade details hang only on free walls, a storey up or more.

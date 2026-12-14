@@ -30,11 +30,9 @@ static func handle_overlay_key(sess: Session, code: Key) -> bool:
 	return handled
 
 
-static func apply_saved_audio_and_camera(sess: Session, opts: Dictionary[String, String]) -> void:
+static func apply_saved_camera(sess: Session, opts: Dictionary[String, String]) -> void:
 	if sess.progress == null:
 		return
-	if sess.progress.muted and sess.barri_audio != null:
-		sess.barri_audio.toggle_mute()
 	if (
 		not opts.has("camera")
 		and sess.progress.camera_mode != ""
