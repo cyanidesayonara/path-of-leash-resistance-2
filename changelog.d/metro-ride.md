@@ -1,0 +1,1 @@
+- Added `MetroRide` (`ui/metro_ride.gd`): a 2.4 s animated Barcelona Metro car transition (real L3/L4 line colors, streaking tunnel lights, swaying hand straps, and Catalan *Propera estacio* announcements, skippable with `Space` or click) when traveling via the `T` Transit Map.
