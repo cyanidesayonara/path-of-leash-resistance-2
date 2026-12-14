@@ -333,9 +333,6 @@ body {
   box-shadow: none;
 }
 
-.card-dark p {
-  color: rgba(255, 241, 214, 0.82);
-}
 
 .card h3 {
   margin: 0 0 0.55rem;
@@ -346,6 +343,16 @@ body {
   margin: 0;
   font-size: 0.95rem;
   color: var(--ink-muted);
+}
+
+/* After .card p, which has the same specificity: on a dark card the text is cream. */
+.card-dark p {
+  color: rgba(255, 241, 214, 0.82);
+}
+
+.card-dark code {
+  color: #fff1d6;
+  background: rgba(255, 241, 214, 0.16);
 }
 
 .card-bar {

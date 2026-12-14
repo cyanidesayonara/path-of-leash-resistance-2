@@ -1,0 +1,1 @@
+- The site's engineering cards read clearly again (their text had fallen back to the dark ink meant for white cards), and the footer drops its em dash.
