@@ -195,7 +195,7 @@
       "props": [
         {
           "id": "reial_fountain",
-          "kind": "kiosk",
+          "kind": "fountain",
           "x": 80,
           "z": 71,
           "y": 0.15

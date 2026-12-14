@@ -1,0 +1,1 @@
+- Fixed the walk-through Plaça Reial fountain (#90): it is now its own `fountain` registry kind, a round 5.6 m basin whose collider is the drawn stone, low enough to fling the dog over. `LayoutAudit` now fails any layout whose dressing at body height reaches past its collider.

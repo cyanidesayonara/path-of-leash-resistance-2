@@ -7,6 +7,12 @@ extends RefCounted
 ## PoLR 1 shipped 265 of 351 hydrants walk-through; this is why.
 
 const ROUTE_SAMPLE := 0.25  # m between checked points along a route
+## How far body-height dressing may overhang its collider before a body
+## visibly sinks into it: under a dog's radius.
+const DRESSING_SLACK := 0.2  # m
+## Dressing no taller than a curb above the solid's foot (a tree pit) is
+## ground cover, walked over.
+const DRESSING_STEP := 0.12  # m
 
 
 static func audit(layout: Layout, root: Node) -> Array[String]:
@@ -56,7 +62,60 @@ static func audit(layout: Layout, root: Node) -> Array[String]:
 		if not known.has(id):
 			problems.append("%s: geometry with no registry solid" % id)
 	problems.append_array(routes(layout))
+	problems.append_array(dressing_inside(layout, root))
 	return problems
+
+
+## Dressing a body can reach stays over its solid's footprint: a fountain
+## basin drawn 5.6 m wide on a 2.4 m kiosk let the dog walk through the
+## stone (PR 87's playtest). Parts above a standing human, flat ground
+## cover, and dressing on kinds that block nothing may overhang freely.
+static func dressing_inside(layout: Layout, root: Node) -> Array[String]:
+	var problems: Array[String] = []
+	var by_id: Dictionary[String, Solid] = {}
+	for s in layout.solids:
+		by_id[s.id] = s
+	for node in root.get_children():
+		if not node.has_meta(GreyboxBuilder.META) or not node is Node3D:
+			continue
+		var s: Solid = by_id.get(str(node.get_meta(GreyboxBuilder.META)), null)
+		if s == null or s.kind.shape == KindRecord.Shape.GROUND or not s.kind.is_solid():
+			continue
+		if s.kind.shape == KindRecord.Shape.BAR:
+			continue
+		var reach := -s.half.y + HumanSim.HEIGHT
+		for part in _dressing(node as Node3D, Transform3D.IDENTITY):
+			var box: AABB = part[1]
+			if box.position.y >= reach or box.end.y <= -s.half.y + DRESSING_STEP:
+				continue
+			var over := maxf(
+				maxf(-box.position.x, box.end.x) - s.half.x,
+				maxf(-box.position.z, box.end.z) - s.half.z
+			)
+			if over > DRESSING_SLACK:
+				problems.append(
+					(
+						"%s (%s): dressing %s reaches %.2f m past its collider at body height"
+						% [s.id, s.kind.id, part[0], over]
+					)
+				)
+	return problems
+
+
+## [name, AABB in the solid node's frame] for every dressing mesh under n.
+static func _dressing(n: Node3D, xf: Transform3D) -> Array[Array]:
+	var out: Array[Array] = []
+	for c in n.get_children():
+		if not c is Node3D or c.has_meta(GreyboxBuilder.META):
+			continue
+		var c3: Node3D = c
+		var cx := xf * c3.transform
+		if c3 is MeshInstance3D:
+			var mi: MeshInstance3D = c3
+			if mi.mesh != null:
+				out.append([String(mi.name), cx * mi.get_aabb()])
+		out.append_array(_dressing(c3, cx))
+	return out
 
 
 ## Every route a human walks clears the solids by their radius, for every

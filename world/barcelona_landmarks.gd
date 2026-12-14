@@ -7,6 +7,8 @@ const TRENCADIS_TILE_SIZE := Vector3(0.42, 0.16, 0.12)
 const TRENCADIS_COLORS: Array[Color] = [Color("#ffb020"), Color("#1fc9b7"), Color("#e5487a")]
 
 
+## The solid's own cylinder is the basin, so what blocks bodies is what is
+## drawn; this adds the water filling it to the brim, the stem and the bowl.
 static func dress_fountain(
 	node: Node3D, s: Solid, cache: Dictionary[String, Material], sea_shader: Shader
 ) -> void:
@@ -17,11 +19,11 @@ static func dress_fountain(
 		sm.shader = sea_shader
 		cache["sea_water"] = sm
 		water_mat = sm
-	var basin := _cyl(2.6, 2.8, 0.72, 8, stone, Vector3(0.0, -s.half.y + 0.36, 0.0))
-	var water := _cyl(2.25, 2.25, 0.08, 12, water_mat, Vector3(0.0, -s.half.y + 0.70, 0.0))
+	var pool := s.half.x - 0.35
+	var water := _cyl(pool, pool, 0.06, 16, water_mat, Vector3(0.0, s.half.y - 0.02, 0.0))
 	var stem := _cyl(0.35, 0.65, 2.8, 8, stone, Vector3(0.0, -s.half.y + 1.8, 0.0))
 	var bowl := _cyl(1.15, 0.42, 0.36, 8, stone, Vector3(0.0, -s.half.y + 2.55, 0.0))
-	for m: MeshInstance3D in [basin, water, stem, bowl]:
+	for m: MeshInstance3D in [water, stem, bowl]:
 		node.add_child(m)
 
 

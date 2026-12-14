@@ -20,7 +20,7 @@ const LOOSE_FRICTION := 0.8
 const LOOSE_BOUNCE := 0.15
 ## Visibility ranges (backlog 30, docs/specs/gracia.md): buildings and ground
 ## stay visible for the overview; props cull by size across the barri.
-const RANGE_LARGE := 140.0  # m (kiosk, tree, lamppost)
+const RANGE_LARGE := 140.0  # m (kiosk, fountain, tree, lamppost)
 const RANGE_SMALL := 75.0  # m (bench, bin, bollard, terrace, flower bed)
 const RANGE_LOOSE := 45.0  # m (cups, bottles, boxes, cones)
 const RANGE_MARGIN := 10.0  # m fade/hysteresis band
@@ -94,7 +94,7 @@ static func _loose(s: Solid, mat: Material, physics: PhysicsMaterial) -> RigidBo
 static func visibility_range_of(s: Solid) -> float:
 	if s.kind.shape == KindRecord.Shape.GROUND or s.kind.id == "building":
 		return 0.0
-	if s.kind.id in ["kiosk", "tree", "lamppost"]:
+	if s.kind.id in ["kiosk", "fountain", "tree", "lamppost"]:
 		return RANGE_LARGE
 	return RANGE_SMALL
 
