@@ -80,6 +80,15 @@ shadow, 5% accents.
   overlay of the barri. Our own invented themes.
 - Flags are left out; they carry political weight.
 
+## Each barri its own place (decision 27)
+
+Every barri is drawn from its style file (`docs/specs/barri-style.md`):
+its colours, facade rhythm, what stands at street level, what lies
+underfoot and how worn it is. Two barris that look alike fail the art
+direction even if each passes the slop list alone. Wear is part of the
+look: splash dirt, streaks, gum, tags on roll shutters, laundry and plants
+on balconies. Lived in, never filthy.
+
 ## The diorama metaphor
 
 - **Tabletop edges:** the world ends at a cork or painted-wood plinth edge,

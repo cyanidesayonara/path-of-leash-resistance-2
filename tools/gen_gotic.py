@@ -116,6 +116,7 @@ def build() -> dict:
             "units": "meters",
             "worldBounds": {"x0": 0, "x1": 160, "z0": 0, "z1": 140},
             "seaLevel": -2,
+            "style": "gotic",
             "groundY": 0,
             "tracks": [],
             "districtRefs": [],

@@ -12,6 +12,9 @@ const WALK_AROUND_CLEARANCE := 1.5  # m, as in schema.ts
 var world_bounds := Rect2()
 var ground_y := 0.0
 var sea_level := 0.0
+## The look this layout is drawn in (data/styles/<style>.json); the sim
+## never reads it.
+var style := "gracia"
 var district_bounds: Dictionary[String, Rect2] = {}
 var solids: Array[Solid] = []
 ## Loose props (KindRecord.loose): drawn and knocked about by the view's
@@ -66,6 +69,7 @@ static func from_dict(doc: Dictionary, reg: Registry, r: DataReader) -> Layout:
 	lay.world_bounds = _bounds(r.obj(m, "worldBounds", "manifest"), "worldBounds", r)
 	lay.ground_y = r.num(m, "groundY", "manifest")
 	lay.sea_level = r.num(m, "seaLevel", "manifest")
+	lay.style = r.text(m, "style", "manifest", lay.style, false)
 	for d in r.dicts(doc, "districts", "layout", true):
 		lay._district(d, reg, r)
 	return lay

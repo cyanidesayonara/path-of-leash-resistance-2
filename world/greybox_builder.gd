@@ -29,9 +29,10 @@ const RANGE_MARGIN := 10.0  # m fade/hysteresis band
 static func build(layout: Layout) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Greybox"
+	var style := load_style(layout)
 	var materials: Dictionary[String, Material] = {}
 	for s in layout.solids:
-		var mat := BarcelonaDressing.material_for(materials, s)
+		var mat := BarcelonaDressing.material_for(materials, s, style)
 		var node := Node3D.new()
 		node.name = s.id.validate_node_name()
 		node.transform = Transform3D(Basis(Vector3.UP, s.yaw), s.center)
@@ -60,6 +61,7 @@ static func build(layout: Layout) -> Node3D:
 			node.add_child(body)
 		root.add_child(node)
 	BarcelonaDressing.add_diorama_plinth(root, layout)
+	FacadeDetails.add(root, layout, style)
 	var physics := PhysicsMaterial.new()
 	physics.friction = LOOSE_FRICTION
 	physics.bounce = LOOSE_BOUNCE
@@ -89,6 +91,15 @@ static func _loose(s: Solid, mat: Material, physics: PhysicsMaterial) -> RigidBo
 	col.shape = _collider(s)
 	body.add_child(col)
 	return body
+
+
+## The layout's style; a broken style file is reported and drawn as Gracia.
+static func load_style(layout: Layout) -> BarriStyle:
+	var r := DataReader.new()
+	var style := BarriStyle.load_id(layout.style, r)
+	for e in r.errors:
+		push_error(e)
+	return style if r.errors.is_empty() else BarriStyle.new()
 
 
 static func visibility_range_of(s: Solid) -> float:

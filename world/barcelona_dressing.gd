@@ -4,27 +4,11 @@ extends RefCounted
 ## diorama tabletop plinth (docs/ART_DIRECTION.md). Decorative child meshes
 ## never carry GreyboxBuilder.META so LayoutAudit stays exact.
 
-const PANOT_SHADER := preload("res://world/shaders/panot_paving.gdshader")
 const FACADE_SHADER := preload("res://world/shaders/catalan_facade.gdshader")
 const ROAD_SHADER := preload("res://world/shaders/road_asphalt.gdshader")
 const FOLIAGE_SHADER := preload("res://world/shaders/foliage_sway.gdshader")
 const SEA_SHADER := preload("res://world/shaders/med_sea.gdshader")
 
-## Warm Gracia stucco palette (ART_DIRECTION.md: warm stone, terracotta, ochre, cream)
-const BUILDING_PALETTE: Array[Color] = [
-	Color("#e2c59f"),
-	Color("#d9a97c"),
-	Color("#e7d3b3"),
-	Color("#cf966e"),
-	Color("#dcc29c"),
-	Color("#d4b496"),
-]
-const SHUTTER_PALETTE: Array[Color] = [
-	Color("#355c42"),
-	Color("#3e664b"),
-	Color("#2f4e3c"),
-	Color("#5a4a3a"),
-]
 const IRON_COLOR := Color("#23292e")
 const LANTERN_GLOW := Color("#ffe6a3")
 const WOOD_COLOR := Color("#9c6b3f")
@@ -43,8 +27,13 @@ const CLOCK_H2_POS := Vector3(0.12, 0.0, 1.46)
 const FLOWER_COLORS: Array[Color] = [Color("#e5487a"), Color("#ffb020"), Color("#f4f1ea")]
 
 
-## Returns a stylized Material for `s` (cached by kind where shared).
-static func material_for(cache: Dictionary[String, Material], s: Solid) -> Material:
+## Returns a stylized Material for `s` in the barri's `style` (cached by
+## kind where shared).
+static func material_for(
+	cache: Dictionary[String, Material], s: Solid, style: BarriStyle = null
+) -> Material:
+	if style == null:
+		style = BarriStyle.new()
 	var kid := s.kind.id
 	if kid == "ground" and (s.id.begins_with("beach_sand") or s.id.begins_with("sea_water")):
 		var bkey := "beach_sand" if s.id.begins_with("beach_sand") else "sea_water"
@@ -60,26 +49,13 @@ static func material_for(cache: Dictionary[String, Material], s: Solid) -> Mater
 				cache[bkey] = bm
 		return cache[bkey]
 	if kid == "building":
-		var h: int = absi(s.id.hash())
-		var idx := h % BUILDING_PALETTE.size()
-		var key := "building_%d" % idx
-		if not cache.has(key):
-			var sm := ShaderMaterial.new()
-			sm.shader = FACADE_SHADER
-			sm.set_shader_parameter("wall_color", BUILDING_PALETTE[idx])
-			sm.set_shader_parameter("shutter_color", SHUTTER_PALETTE[h % SHUTTER_PALETTE.size()])
-			cache[key] = sm
-		return cache[key]
+		return style.facade_material(cache, absi(s.id.hash()))
 	if cache.has(kid):
 		return cache[kid]
 	var mat: Material
 	match kid:
 		"ground", "sidewalk":
-			var sm := ShaderMaterial.new()
-			sm.shader = PANOT_SHADER
-			if kid == "sidewalk":
-				sm.set_shader_parameter("base_color", Color("#cfc3ae"))
-			mat = sm
+			mat = style.ground_material(kid == "sidewalk")
 		"road":
 			var sm := ShaderMaterial.new()
 			sm.shader = ROAD_SHADER

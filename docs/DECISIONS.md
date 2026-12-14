@@ -163,3 +163,13 @@ change one, add a new entry that supersedes it; never edit an old one.
    (option A) are built as one more camera mode on C and
    `--camera=surveillance`, so the two are compared by playing. A becomes
    more than a mode only if playing says so.
+27. **The look comes before more barris.** Santtu, 2026-12-14, after
+   seeing seven barris built in two days that all looked alike: the same
+   pavement, trees and facades everywhere, and landmarks made of stacked
+   primitives that read as cheesy. No new barri starts until two barris
+   look authentic and distinct, grimy and lived in, each with its own vibe:
+   Vila de Gracia (Placa del Sol) and the Barri Gotic (Placa Reial) are the
+   pair. Each barri's look is data (`docs/specs/barri-style.md`), never
+   per-barri code. The other five barris are brought up to the bar after
+   the pair passes, and landmarks are not built from primitives on the
+   playfield again.

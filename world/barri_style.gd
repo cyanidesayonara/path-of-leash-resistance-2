@@ -1,0 +1,154 @@
+class_name BarriStyle
+extends RefCounted
+## How one barri looks, read from data/styles/<id>.json (docs/specs/barri-style.md):
+## its wall and shutter colours, the rhythm of its facades, what stands at
+## street level, how worn it is, what lies underfoot, and how crowded its
+## balconies are. A layout names its style in the manifest; one without a
+## style is Gracia.
+
+const DIR := "res://data/styles/"
+const DEFAULT_ID := "gracia"
+const GROUND_FLOORS := ["shopfront", "arcade"]
+const GROUNDS := ["panot", "slabs"]
+const FACADE_SHADER := preload("res://world/shaders/catalan_facade.gdshader")
+const PANOT_SHADER := preload("res://world/shaders/panot_paving.gdshader")
+const SLABS_SHADER := preload("res://world/shaders/stone_slabs.gdshader")
+
+var id := DEFAULT_ID
+var walls: Array[Color] = [Color("#e2c59f")]
+var shutters: Array[Color] = [Color("#355c42")]
+var plinth := Color("#a89a86")
+var bay_width := 3.2
+var ground_floor := "shopfront"
+## Fractions of bays, 0..1.
+var roll_shutters := 0.4
+var balconies := 0.8
+var plants := 0.5
+var laundry := 0.1
+var ac_units := 0.1
+## Wear, 0 (fresh paint) to 1 (soot, streaks, splash dirt, gum).
+var grime := 0.4
+## Render flaked off to the brick, 0..1.
+var flaking := 0.1
+var ground := "panot"
+var ground_color := Color("#c9bfae")
+var sidewalk_color := Color("#c4b8a3")
+var balcony_depth := 0.5
+
+
+## One facade material per wall colour; `h` (a solid id's hash) picks the
+## colour and the shutters.
+func facade_material(cache: Dictionary[String, Material], h: int) -> Material:
+	var wi := h % walls.size()
+	var si := (h >> 4) % shutters.size()
+	var key := "facade_%s_%d_%d" % [id, wi, si]
+	if not cache.has(key):
+		var sm := ShaderMaterial.new()
+		sm.shader = FACADE_SHADER
+		sm.set_shader_parameter("wall_color", walls[wi])
+		sm.set_shader_parameter("shutter_color", shutters[si])
+		sm.set_shader_parameter("plinth_color", plinth)
+		sm.set_shader_parameter("bay_width", bay_width)
+		sm.set_shader_parameter("ground_floor", GROUND_FLOORS.find(ground_floor))
+		sm.set_shader_parameter("roll_shutters", roll_shutters)
+		sm.set_shader_parameter("grime", grime)
+		sm.set_shader_parameter("flaking", flaking)
+		sm.set_shader_parameter("painted_rails", balconies <= 0.0)
+		cache[key] = sm
+	return cache[key]
+
+
+func ground_material(sidewalk: bool) -> Material:
+	var sm := ShaderMaterial.new()
+	var col := sidewalk_color if sidewalk else ground_color
+	if ground == "slabs":
+		sm.shader = SLABS_SHADER
+		sm.set_shader_parameter("stone_color", col)
+		sm.set_shader_parameter("course", 0.45 if sidewalk else 0.6)
+	else:
+		sm.shader = PANOT_SHADER
+		sm.set_shader_parameter("base_color", col)
+		sm.set_shader_parameter("ridge_color", col.lightened(0.12))
+		sm.set_shader_parameter("groove_color", col.darkened(0.38))
+		sm.set_shader_parameter("grout_color", col.darkened(0.5))
+	sm.set_shader_parameter("grime", grime)
+	return sm
+
+
+static func load_id(style_id: String, r: DataReader) -> BarriStyle:
+	var path := DIR + style_id + ".json"
+	if not FileAccess.file_exists(path):
+		r.fail("style", "no style file %s" % path)
+		return BarriStyle.new()
+	var doc := LayoutFiles.read_json(path, r)
+	return from_dict(doc, r)
+
+
+static func from_dict(d: Dictionary, r: DataReader) -> BarriStyle:
+	var st := BarriStyle.new()
+	var ctx := "style"
+	if int(r.num(d, "version", ctx)) != 1:
+		r.fail(ctx, "version must be 1")
+	st.id = r.text(d, "id", ctx)
+	ctx = "style %s" % st.id
+	st.walls = _colors(d, "walls", ctx, st.walls, r)
+	st.shutters = _colors(d, "shutters", ctx, st.shutters, r)
+	st.plinth = _color(d, "plinth", ctx, st.plinth, r)
+	st.bay_width = r.num(d, "bay_width", ctx, st.bay_width)
+	if st.bay_width < 1.6:
+		r.fail(ctx, "bay_width must be at least 1.6 m")
+	st.ground_floor = r.text(d, "ground_floor", ctx, st.ground_floor)
+	if not st.ground_floor in GROUND_FLOORS:
+		r.fail(ctx, "ground_floor must be one of %s" % [GROUND_FLOORS])
+	st.ground = r.text(d, "ground", ctx, st.ground)
+	if not st.ground in GROUNDS:
+		r.fail(ctx, "ground must be one of %s" % [GROUNDS])
+	st.ground_color = _color(d, "ground_color", ctx, st.ground_color, r)
+	st.sidewalk_color = _color(d, "sidewalk_color", ctx, st.sidewalk_color, r)
+	st.balcony_depth = r.num(d, "balcony_depth", ctx, st.balcony_depth)
+	st.roll_shutters = _unit(d, "roll_shutters", ctx, st.roll_shutters, r)
+	st.balconies = _unit(d, "balconies", ctx, st.balconies, r)
+	st.plants = _unit(d, "plants", ctx, st.plants, r)
+	st.laundry = _unit(d, "laundry", ctx, st.laundry, r)
+	st.ac_units = _unit(d, "ac_units", ctx, st.ac_units, r)
+	st.grime = _unit(d, "grime", ctx, st.grime, r)
+	st.flaking = _unit(d, "flaking", ctx, st.flaking, r)
+	return st
+
+
+static func _unit(d: Dictionary, key: String, ctx: String, fallback: float, r: DataReader) -> float:
+	var v := r.num(d, key, ctx, fallback)
+	if v < 0.0 or v > 1.0:
+		r.fail(ctx, "%s must be between 0 and 1" % key)
+	return clampf(v, 0.0, 1.0)
+
+
+static func _color(
+	d: Dictionary, key: String, ctx: String, fallback: Color, r: DataReader
+) -> Color:
+	var t := r.text(d, key, ctx)
+	if not Color.html_is_valid(t):
+		r.fail(ctx, "%s must be a #rrggbb colour" % key)
+		return fallback
+	return Color.html(t)
+
+
+static func _colors(
+	d: Dictionary, key: String, ctx: String, fallback: Array[Color], r: DataReader
+) -> Array[Color]:
+	var v: Variant = d.get(key)
+	if typeof(v) != TYPE_ARRAY:
+		r.fail(ctx, "%s must be a list of colours" % key)
+		return fallback
+	var items: Array = v
+	var out: Array[Color] = []
+	for item: Variant in items:
+		var t := str(item)
+		if typeof(item) != TYPE_STRING or not Color.html_is_valid(t):
+			r.fail(ctx, "%s: %s is not a #rrggbb colour" % [key, t])
+			continue
+		out.append(Color.html(t))
+	if out.is_empty():
+		r.fail(ctx, "%s needs at least one colour" % key)
+		return fallback
+	return out

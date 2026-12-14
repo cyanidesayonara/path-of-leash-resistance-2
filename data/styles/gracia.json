@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "gracia",
+  "note": "Vila de Gracia: low painted-plaster houses in faded pastels, green persianes, plants crowding every balcony, shopfronts and tagged roll shutters at street level, panot underfoot. Lived in, not dirty.",
+  "walls": ["#e2c59f", "#d9a97c", "#e8c9b0", "#cf966e", "#c9cdb4", "#e0b8a6", "#d8c7a2", "#bfc8c0"],
+  "shutters": ["#355c42", "#3e664b", "#2f4e3c", "#5a4a3a", "#45604f"],
+  "plinth": "#a89a86",
+  "bay_width": 3.2,
+  "ground_floor": "shopfront",
+  "roll_shutters": 0.45,
+  "grime": 0.55,
+  "flaking": 0.15,
+  "ground": "panot",
+  "ground_color": "#bdb3a1",
+  "sidewalk_color": "#b8ad99",
+  "balconies": 0.85,
+  "balcony_depth": 0.55,
+  "plants": 0.6,
+  "laundry": 0.12,
+  "ac_units": 0.12
+}

@@ -1,0 +1,274 @@
+class_name FacadeDetails
+extends RefCounted
+## What hangs off a barri's facades, in the barri's style
+## (docs/specs/barri-style.md): balconies with iron railings, pot plants,
+## laundry and air-conditioning units, laid on the facade shader's bays so a
+## balcony stands in front of a balcony door. Each kind is one MultiMesh
+## for the whole barri. All of it sits a storey up or more, out of reach of
+## bodies and the rope, so none of it is a solid.
+
+const LAUNDRY_SHADER := preload("res://world/shaders/laundry_sway.gdshader")
+const SILL := 0.08  # fraction of a storey where the balcony slab sits
+const SLAB_T := 0.1  # m
+const RAIL_H := 1.0  # m
+const BAR := 0.025  # m, half the side of a railing bar
+const EDGE := 0.25  # m kept clear at each end of a wall
+const NEIGHBOUR := 0.6  # m out from a wall where another building means a party wall
+const AC_SIZE := Vector3(0.7, 0.46, 0.28)
+const CLOTH_SIZE := Vector3(0.36, 0.5, 0.015)
+const POT_SIZE := Vector3(0.26, 0.24, 0.26)
+const BUSH_RADIUS := 0.24
+const LAUNDRY_COLORS: Array[Color] = [
+	Color("#f4f1ea"),
+	Color("#9fb7c9"),
+	Color("#e5b7b0"),
+	Color("#d9c27a"),
+	Color("#f4f1ea"),
+	Color("#7d8f6a"),
+	Color("#c9c4ba"),
+]
+const DETAIL_RANGE := 160.0  # m; the overview sees the painted facade beyond it
+const LEAF_COLORS: Array[Color] = [
+	Color("#4d6b3a"), Color("#5e7d40"), Color("#3f5a36"), Color("#6b8a4a")
+]
+
+
+class Placed:
+	var balconies: Array[Transform3D] = []
+	var acs: Array[Transform3D] = []
+	var pots: Array[Transform3D] = []
+	var bushes: Array[Transform3D] = []
+	var bush_cols: Array[Color] = []
+	var cloths: Array[Transform3D] = []
+	var cloth_cols: Array[Color] = []
+
+
+static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
+	var nodes: Dictionary[String, Node3D] = {}
+	for n in root.get_children():
+		if n is Node3D and n.has_meta(GreyboxBuilder.META):
+			nodes[str(n.get_meta(GreyboxBuilder.META))] = n
+	var buildings: Array[Solid] = []
+	for s in layout.solids:
+		if s.kind.id == "building" and is_zero_approx(fmod(s.yaw, PI * 0.5)):
+			buildings.append(s)
+	var balcony := _balcony_mesh(style.bay_width * 0.64, style.balcony_depth, style)
+	var ac := _box_mesh(AC_SIZE, _mat(Color("#aaa69d"), 0.6))
+	var pot := _box_mesh(POT_SIZE, _mat(Color("#b5643c"), 0.85))
+	var bush := SphereMesh.new()
+	bush.radius = BUSH_RADIUS
+	bush.height = BUSH_RADIUS * 1.7
+	bush.radial_segments = 6
+	bush.rings = 3
+	bush.material = _mat(Color.WHITE, 0.9, true)
+	var cloth := _box_mesh(CLOTH_SIZE, null)
+	var lm := ShaderMaterial.new()
+	lm.shader = LAUNDRY_SHADER
+	cloth.surface_set_material(0, lm)
+	for bi in buildings.size():
+		var node: Node3D = nodes.get(buildings[bi].id, null)
+		if node == null:
+			continue
+		var at := _place(buildings, bi, style)
+		var local := node.transform.affine_inverse()
+		_multi(node, "Balconies", balcony, at.balconies, [], local, true)
+		_multi(node, "AcUnits", ac, at.acs, [], local, true)
+		_multi(node, "Pots", pot, at.pots, [], local, false)
+		_multi(node, "Plants", bush, at.bushes, at.bush_cols, local, false)
+		_multi(node, "Laundry", cloth, at.cloths, at.cloth_cols, local, false)
+
+
+## Where every detail of one building goes, in world space.
+static func _place(buildings: Array[Solid], bi: int, style: BarriStyle) -> Placed:
+	var at := Placed.new()
+	var b := buildings[bi]
+	var bw := style.bay_width
+	var depth := style.balcony_depth
+	var floors := roundi(b.half.y * 2.0 / Layout.FLOOR_HEIGHT)
+	for face in 4:
+		var out := _normal(face)
+		var along_x := absf(out.z) > 0.5
+		var c := b.center
+		var lo := (c.x - b.half.x) if along_x else (c.z - b.half.z)
+		var hi := (c.x + b.half.x) if along_x else (c.z + b.half.z)
+		var wall := c + Vector3(out.x * b.half.x, 0.0, out.z * b.half.z)
+		var facing := Basis.looking_at(-out, Vector3.UP)
+		for k in range(ceili((lo + EDGE) / bw), floori((hi - EDGE) / bw)):
+			var a := (float(k) + 0.5) * bw
+			var foot := Vector3(a, 0.0, wall.z) if along_x else Vector3(wall.x, 0.0, a)
+			if _party_wall(buildings, bi, foot + out * NEIGHBOUR):
+				continue
+			for flr in range(1, floors):
+				var y := b.bottom() + 0.15 + float(flr) * Layout.FLOOR_HEIGHT
+				var key := [b.id, face, k, flr]
+				var spot := Transform3D(
+					facing, foot + Vector3(0.0, y + SILL * Layout.FLOOR_HEIGHT, 0.0)
+				)
+				if _roll(key, 1) < style.ac_units:
+					var side := Vector3(foot.x, y + 1.25, foot.z)
+					side += facing.x * (bw * 0.5) + out * (AC_SIZE.z * 0.5)
+					at.acs.append(Transform3D(facing, side))
+				if _roll(key, 0) >= style.balconies:
+					continue
+				at.balconies.append(spot)
+				if _roll(key, 2) < style.plants:
+					for p in 1 + int(_roll(key, 3) * 3.0):
+						var px := (float(p) - 1.0) * 0.4 - 0.1
+						var pz := depth - 0.22
+						at.pots.append(
+							spot * Transform3D(Basis(), Vector3(px, SLAB_T + POT_SIZE.y * 0.5, pz))
+						)
+						var grow := 0.8 + 0.6 * _roll(key, 10 + p)
+						var leaf := Basis().scaled(Vector3(grow, grow * 1.2, grow))
+						at.bushes.append(
+							spot * Transform3D(leaf, Vector3(px, 0.52 * grow + 0.2, pz))
+						)
+						at.bush_cols.append(LEAF_COLORS[int(_roll(key, 20 + p) * 4.0) % 4])
+				if _roll(key, 4) < style.laundry:
+					for w in 2 + int(_roll(key, 5) * 3.0):
+						var wx := (float(w) - 1.5) * 0.42
+						var tilt := Basis(Vector3.FORWARD, (_roll(key, 30 + w) - 0.5) * 0.12)
+						var pos := Vector3(wx, RAIL_H + SLAB_T - CLOTH_SIZE.y * 0.5, depth + 0.06)
+						at.cloths.append(spot * Transform3D(tilt, pos))
+						var ci := int(_roll(key, 40 + w) * LAUNDRY_COLORS.size())
+						at.cloth_cols.append(LAUNDRY_COLORS[ci % LAUNDRY_COLORS.size()])
+	return at
+
+
+## Instances under a building's node, so the camera fades them with it;
+## skipped when there are none.
+static func _multi(
+	node: Node3D,
+	label: String,
+	mesh: Mesh,
+	xforms: Array[Transform3D],
+	colors: Array[Color],
+	local: Transform3D,
+	shadows: bool
+) -> void:
+	if xforms.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = not colors.is_empty()
+	mm.mesh = mesh
+	mm.instance_count = xforms.size()
+	for i in xforms.size():
+		mm.set_instance_transform(i, local * xforms[i])
+		if mm.use_colors:
+			mm.set_instance_color(i, colors[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = label
+	mmi.multimesh = mm
+	mmi.visibility_range_end = DETAIL_RANGE
+	mmi.visibility_range_end_margin = GreyboxBuilder.RANGE_MARGIN
+	if not shadows:
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.add_child(mmi)
+
+
+static func _normal(face: int) -> Vector3:
+	match face:
+		0:
+			return Vector3.RIGHT
+		1:
+			return Vector3.LEFT
+		2:
+			return Vector3.BACK
+	return Vector3.FORWARD
+
+
+static func _party_wall(buildings: Array[Solid], self_i: int, p: Vector3) -> bool:
+	for i in buildings.size():
+		if i == self_i:
+			continue
+		var o := buildings[i]
+		if absf(p.x - o.center.x) <= o.half.x and absf(p.z - o.center.z) <= o.half.z:
+			return true
+	return false
+
+
+## A repeatable 0..1 roll for one bay, storey and question.
+static func _roll(key: Array, question: int) -> float:
+	var h := hash(key + [question])
+	return float(absi(h) % 10007) / 10007.0
+
+
+static func _mat(col: Color, rough: float, instance_colors := false) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.roughness = rough
+	m.vertex_color_use_as_albedo = instance_colors
+	return m
+
+
+static func _box_mesh(size: Vector3, mat: Material) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_box(st, Vector3.ZERO, size)
+	var mesh := st.commit()
+	if mat != null:
+		mesh.surface_set_material(0, mat)
+	return mesh
+
+
+## A slab in stone and a railing in iron, the wall at local z 0, the street
+## toward +z, the slab's underside at y 0.
+static func _balcony_mesh(width: float, depth: float, style: BarriStyle) -> ArrayMesh:
+	var slab := SurfaceTool.new()
+	slab.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_box(slab, Vector3(0.0, SLAB_T * 0.5, depth * 0.5), Vector3(width, SLAB_T, depth))
+	var mesh := slab.commit()
+	mesh.surface_set_material(0, _mat(style.plinth.lightened(0.12), 0.85))
+	var rail := SurfaceTool.new()
+	rail.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var top := SLAB_T + RAIL_H
+	var t := BAR * 2.0
+	_box(rail, Vector3(0.0, top, depth - BAR), Vector3(width, t * 1.4, t * 1.4))
+	_box(rail, Vector3(0.0, SLAB_T + 0.12, depth - BAR), Vector3(width, t, t))
+	for side: float in [-1.0, 1.0]:
+		var sx := side * (width * 0.5 - BAR)
+		_box(rail, Vector3(sx, top, depth * 0.5), Vector3(t * 1.4, t * 1.4, depth))
+	var bars := maxi(4, roundi(width / 0.18))
+	for i in bars + 1:
+		var x := -width * 0.5 + BAR + (width - t) * float(i) / float(bars)
+		var bar_at := Vector3(x, SLAB_T + RAIL_H * 0.5, depth - BAR)
+		_box(rail, bar_at, Vector3(t * 0.7, RAIL_H, t * 0.7), false)
+	for i in 2:
+		var x := (float(i) - 0.5) * width * 0.5
+		_box(
+			rail,
+			Vector3(x, SLAB_T + RAIL_H * 0.55, depth - BAR),
+			Vector3(width * 0.18, 0.16, t * 0.6)
+		)
+	rail.commit(mesh)
+	mesh.surface_set_material(1, _mat(Color("#23292e"), 0.5))
+	return mesh
+
+
+## A box's faces; without caps, the top and bottom are left off (bars).
+static func _box(st: SurfaceTool, c: Vector3, size: Vector3, caps := true) -> void:
+	var h := size * 0.5
+	var faces := [
+		[Vector3.RIGHT, Vector3.BACK, Vector3.UP],
+		[Vector3.LEFT, Vector3.FORWARD, Vector3.UP],
+		[Vector3.UP, Vector3.RIGHT, Vector3.BACK],
+		[Vector3.DOWN, Vector3.RIGHT, Vector3.FORWARD],
+		[Vector3.BACK, Vector3.LEFT, Vector3.UP],
+		[Vector3.FORWARD, Vector3.RIGHT, Vector3.UP],
+	]
+	for f: Array in faces:
+		var n: Vector3 = f[0]
+		if not caps and absf(n.y) > 0.5:
+			continue
+		var u: Vector3 = f[1]
+		var v: Vector3 = f[2]
+		var o := c + n * h
+		var du := u * h
+		var dv := v * h
+		var quad: Array[Vector3] = [o - du - dv, o + du - dv, o + du + dv, o - du + dv]
+		var uvs: Array[Vector2] = [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
+		for idx: int in [0, 1, 2, 0, 2, 3]:
+			st.set_normal(n)
+			st.set_uv(uvs[idx])
+			st.add_vertex(quad[idx])
