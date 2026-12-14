@@ -87,6 +87,8 @@ Builds the 3D scene from data and the registry.
 
 - **BarcelonaDressing** `world/barcelona_dressing.gd`: Stylized toy-town Barcelona materials, sculpted street furniture details and diorama tabletop plinth (docs/ART_DIRECTION.md).
   `static material_for(cache: Dictionary[String, Material], s: Solid) -> Material`; `static dress_solid(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static add_diorama_plinth(root: Node3D, layout: Layout) -> void`; `static set_evening(root: Node3D, t: float) -> void`
+- **BarcelonaLandmarks** `world/barcelona_landmarks.gd`: Bespoke sculpted silhouettes for signature Barcelona landmarks (Placa Reial fountain, Sagrada Familia basilica spires, Park Guell Trencadis benches).
+  `static dress_fountain(node: Node3D, s: Solid, cache: Dictionary[String, Material], sea_shader: Shader) -> void`; `static dress_basilica_spires(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static dress_trencadis_bench(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`
 - **GreyboxBuilder** `world/greybox_builder.gd`: Builds untextured geometry and colliders for a Layout: one mesh per solid, and a static collider for every solid whose record blocks bodies.
   `static build(layout: Layout) -> Node3D`; `static visibility_range_of(s: Solid) -> float`
 - **LayoutAudit** `world/layout_audit.gd`: Checks a built layout against its registry records: every solid has exactly one mesh, every mesh and collider belongs to a solid, and a collider exists exactly where the record says bodies are blocked; every loose prop is one rigid body with one mesh.
@@ -280,6 +282,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_hazards.gd`: HazardSim alone (docs/specs/hazards.md): routes from layout, vehicle speeds and looping, camera TTC entries, hits and cooldowns, near misses, near_miss mission goal, and state hash.
 - `tests/unit/test_human_autopilot.gd`: HumanAutopilot alone (docs/specs/human-autopilot.md): 0.8 s telegraph before every event, each event's motion and duration, CALL once per walk, yank/whirl cancellation, lamppost bump warning and stumble, hard fall and broken phone, and determinism.
 - `tests/unit/test_input_setup.gd`: Alone, player 1 moves with WASD and the arrows.
+- `tests/unit/test_landmarks_dressing.gd`: Sculpted Barcelona landmark dressing: Placa Reial fountain, Sagrada Familia basilica spires, and Park Guell Trencadis mosaic benches.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
 - `tests/unit/test_leash_hand.gd`: The leash hand (docs/specs/leash.md, promise 1): it follows the leash round the body and stays on the human's side of whatever stands at its height.
 - `tests/unit/test_light_preset.gd`: The light presets (LightPreset, backlog 22): names round-trip, K cycles both, and golden hour is low, warm and hazy where day is not.
