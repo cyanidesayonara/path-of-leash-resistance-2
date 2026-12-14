@@ -104,16 +104,25 @@ func test_bursts_and_whirls_count_from_the_start() -> void:
 	check_eq(w.mission.whirls, 1, "one whirl, counted once")
 
 
-func test_three_yanks_break_the_phone_and_fail_the_mission() -> void:
+func test_leash_yanks_do_not_crack_the_phone() -> void:
 	var w := _world()
-	for n in 3:
-		check_eq(w.mission.state, MissionSim.State.PLAYING, "playing before yank %d" % (n + 1))
+	for _n in 3:
 		w.tugs[0].state = TugSim.Conv.YANK
 		w.mission.step(w)
-		w.mission.step(w)  # a yank lasts; it cracks once
 		w.tugs[0].state = TugSim.Conv.CALM
 		w.mission.step(w)
-		check_eq(w.mission.cracks[0], n + 1, "yank %d cracks it" % (n + 1))
+	check_eq(w.mission.cracks[0], 0, "normal leash yanks leave the phone whole")
+	check_eq(w.mission.state, MissionSim.State.PLAYING, "still playing after yanks")
+
+
+func test_three_bumps_break_the_phone_and_fail_the_mission() -> void:
+	var w := _world()
+	for n in 3:
+		check_eq(w.mission.state, MissionSim.State.PLAYING, "playing before bump %d" % (n + 1))
+		w.autopilots[0].bumps += 1
+		w.mission.step(w)
+		w.mission.step(w)
+		check_eq(w.mission.cracks[0], n + 1, "bump %d cracks it" % (n + 1))
 	check_eq(w.mission.state, MissionSim.State.FAILED, "broken: failed")
 	check_eq(w.mission.stars(), 0, "no stars")
 	w.dogs[0].position = w.mission.mission.goals[1].at
