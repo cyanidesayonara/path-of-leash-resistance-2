@@ -1,0 +1,1 @@
+- Main now requires the `tests` check: a pull request cannot merge, by hand or with auto-merge, until CI's suite has passed.
