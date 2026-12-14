@@ -10,7 +10,9 @@ func test_sculpted_fountain_spires_and_trencadis_benches() -> void:
 	for c in built.get_children():
 		if c.has_meta(GreyboxBuilder.META) and c.get_meta(GreyboxBuilder.META) == "reial_fountain":
 			fountain_children = c.get_child_count()
-	check(fountain_children >= 5, "Placa Reial fountain has basin, water, stem and bowl")
+	check(
+		fountain_children >= 5, "Placa Reial fountain: basin solid, water, stem, bowl and collider"
+	)
 	built.free()
 	var cache: Dictionary[String, Material] = {}
 	var basilica := Solid.new()

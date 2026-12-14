@@ -42,8 +42,8 @@ def build() -> dict:
     ]
 
     props = [
-        # Central Placa Reial fountain (kiosk pedestal) & twin Gaudi lampposts
-        {"id": "reial_fountain", "kind": "kiosk", "x": 80, "z": 71, "y": Y},
+        # Central Placa Reial fountain (the basin is the solid) & twin Gaudi lampposts
+        {"id": "reial_fountain", "kind": "fountain", "x": 80, "z": 71, "y": Y},
         {"id": "gaudi_lamp_w", "kind": "lamppost", "x": 68, "z": 71, "y": Y, "height": 5.8},
         {"id": "gaudi_lamp_e", "kind": "lamppost", "x": 92, "z": 71, "y": Y, "height": 5.8},
         # Placa Reial courtyard palms

@@ -66,10 +66,10 @@ func step(world: SimWorld) -> void:
 	if state != State.PLAYING:
 		return
 	for i in world.tugs.size():
-		var tug := world.tugs[i].state
-		if tug == TugSim.Conv.YANK and _tug_was[i] != TugSim.Conv.YANK:
-			cracks[i] += 1
-		_tug_was[i] = tug
+		# Normal leash yanks reel the dog back without cracking the human's
+		# phone; cracks come from actual impacts (lamppost bumps, Gegant hits,
+		# hard fling falls, and traffic hazards).
+		_tug_was[i] = world.tugs[i].state
 		var whirl := world.whirls[i].state
 		if whirl == WhirlSim.State.WHIRLING and _whirl_was[i] != WhirlSim.State.WHIRLING:
 			whirls += 1

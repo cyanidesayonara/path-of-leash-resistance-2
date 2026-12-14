@@ -1,0 +1,1 @@
+- Removed the phone-crack penalty on normal leash yanks (`TugSim.Conv.YANK`) in `MissionSim`; the human's phone now only cracks on real impacts (lamppost bumps, El Gegant hits, hard fling falls, and traffic hazards).
