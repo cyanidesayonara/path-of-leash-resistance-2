@@ -1,0 +1,1 @@
+- Added **Montjuïc Castle & Gardens** (`data/layouts/montjuic.json`, `tools/gen_montjuic.py`, `data/missions/montjuic_walk.json`) as a playable barri on Metro L3, featuring Castell de Montjuïc bastions, Font Màgica reflecting basin, botanical gardens, and Mirador del Migdia overlook.
