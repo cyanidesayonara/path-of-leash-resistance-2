@@ -1,0 +1,1 @@
+- The skyline is painted, not stacked: the Sagrada Familia with its spires, Tower of Jesus and crane; Tibidabo with the Sagrat Cor, the Collserola needle and the Ferris wheel; Montjuic with its castle, telecom needle and the sea; Torre Glories as its bullet. Hazy backdrops lit by the scene sun (backlog 49).

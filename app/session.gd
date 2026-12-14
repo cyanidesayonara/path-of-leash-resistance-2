@@ -183,7 +183,9 @@ func _ready() -> void:
 	views.append_array([leash_sound, barri_audio])
 	for child: Node in views:
 		add_child(child)
-	var live_play := not opts.has("drive") and not opts.has("shot") and playback == null
+	# A drive's shots and a --shot frame stay comparable: no music, rain or HUD.
+	var shooting := opts.has("drive") or opts.has("shot")
+	var live_play := not shooting and playback == null
 	if live_play:
 		save_path = opts.get("save", save_path)
 		progress = SaveProgress.load_save(save_path)
@@ -207,11 +209,9 @@ func _ready() -> void:
 	skyline.bind(layout)
 	dog_vfx.bind(world)
 	var rain_arg: String = opts.get("weather", "")
-	weather.bind(
-		layout.ground_y, rain_arg == "rain", not opts.has("drive") and not opts.has("shot")
-	)
+	weather.bind(layout.ground_y, rain_arg == "rain", not shooting)
 	leash_sound.bind(world)
-	barri_audio.bind(world, not opts.has("drive") and not opts.has("shot"))
+	barri_audio.bind(world, not shooting)
 	if progress != null and progress.muted:
 		var began := "muted" if barri_audio.music_started_muted else "playing"
 		print("audio: muted from the first frame (music began %s)" % began)
@@ -221,10 +221,10 @@ func _ready() -> void:
 	look = Look.new()
 	add_child(look)
 	look.light_blended.connect(func(t: float) -> void: BarcelonaDressing.set_evening(greybox, t))
+	look.light_blended.connect(func(t: float) -> void: skyline.set_light(t, look.to_sun()))
 	look.setup(opts, rope_view, BarriStyle.load_id(layout.style, DataReader.new()))
 	look.changed.connect(func(text: String) -> void: print("look: ", text))
-	if not opts.has("drive") and not opts.has("shot"):
-		# Never in a drive's shots or a --shot frame: they stay comparable.
+	if not shooting:
 		var line := LookLine.new()
 		add_child(line)
 		look.changed.connect(line.show_line)
