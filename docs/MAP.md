@@ -302,6 +302,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_rope_cross.gd`: Leash on leash, two ropes alone (RopeCross, docs/specs/rope.md, Leash on leash): a slack leash over a taut one drapes on it, pulled down it drags the other down instead of passing through, lifted it lets go, and the cross is in the state hash.
 - `tests/unit/test_rope_height.gd`: RopeSim with height (docs/specs/rope.md, Height): sag, the ground, a kerb, over and round a bollard, across a bench, and the heights in the state.
 - `tests/unit/test_rope_lift.gd`: RopeLift (backlog 19b): a determined pull held while the leash is caught round a low snag box lifts it over low snag boxes, and nothing else does.
+- `tests/unit/test_sagrada.gd`: Sagrada Familia & Twin Ponds (M5 Season 1): layout audit, route audit, 5 mission goals, tourist crowd, L5 MetroRide color, and 120-tick sim step.
 - `tests/unit/test_save_progress.gd`: Versioned SaveProgress persistence, fixture loading, and non-regressing stars.
 - `tests/unit/test_sim_core.gd`: The sim's clock, RNG streams, input quantization and determinism.
 - `tests/unit/test_sim_math.gd`: SimMath (docs/specs/determinism.md): the C library's sin, cos, atan2 and exp to within a last bit, and the very same bits on every platform.

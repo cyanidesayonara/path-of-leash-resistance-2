@@ -13,8 +13,11 @@ func test_transit_map_lists_barcelona_lines_and_opens_gracia() -> void:
 			open_names.append(st["name"])
 	check_eq(
 		open_names,
-		["Vila de Gracia", "Eixample", "Gotic / Born", "Barceloneta"] as Array[String],
-		"Gracia, Eixample, Gotic and Barceloneta are unlocked barris"
+		(
+			["Vila de Gracia", "Sagrada Familia", "Eixample", "Gotic / Born", "Barceloneta"]
+			as Array[String]
+		),
+		"five unlocked Barcelona barris"
 	)
 	var tm := TransitMap.new()
 	check(not tm.visible, "hidden initially")
