@@ -16,6 +16,10 @@ miniature Barcelona -- starting in Vila de Gràcia.
 |---|---|
 | ![Plaça de la Vila de Gràcia](site/img/placa-vila.jpg) | ![Festa de Gràcia garlands](site/img/festa-garlands.jpg) |
 
+| Gràcia rooftops and the Sagrada Família at golden hour | Plaça Reial in El Gòtic |
+|---|---|
+| ![Sagrada Família over the Gràcia rooftops at golden hour](site/img/gracia-skyline-golden.jpg) | ![Plaça Reial in El Gòtic](site/img/gotic-placa-reial.jpg) |
+
 ---
 
 ## What It Plays Like
@@ -134,6 +138,10 @@ bash tools/capture.sh plaza_look
 - [`docs/WORLD_MAP.md`](docs/WORLD_MAP.md) -- The Barcelona barri network
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) -- Milestones from M0 through M4
 - [`docs/MAP.md`](docs/MAP.md) -- Generated map of every script in the repo
+
+## Support
+
+If the walk made you smile, you can [leave a tip on Ko-fi](https://ko-fi.com/santtunykanen).
 
 ## License
 
