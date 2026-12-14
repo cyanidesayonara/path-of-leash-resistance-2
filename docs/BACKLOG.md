@@ -540,12 +540,13 @@ rest first (`docs/PROCESS.md`, Playtesting by risk). Each item below is a
 kind of finding the playtests kept making
 (`docs/research/2026-12-14-automated-testing.md`). In this order.
 
-T10. **Play levels in play.py.** The queue lists feel and choice pull
-     requests and local branches only; look ones are labelled `look`.
-     `python tools/play.py --look-round` plays the feel cards of every look
-     pull request merged since the last round, on main, with the sheets
-     open, and records the round's date and results. Done when a round
-     runs on Enter like the queue and a failed item opens a backlog bug.
+T10. **Play levels in play.py.** Done (process/play-by-risk). The queue
+     leaves out pull requests labelled `look` or whose "Play:" line says
+     look or none, and counts them. `python tools/play.py --look-round`
+     (`tools/look_round.py`) plays the cards of merged `look` pull requests
+     not yet `playtested` or `needs-work`, on main, offers their sheets
+     while CI keeps them, posts each one's results with its label, and
+     offers a `missing-check` issue for each failed item.
 T11. **Drive expectations.** An `expect` step in drives (`app/drive.gd`):
      a state path and a condition, such as `{"do": "expect", "path":
      "walk.state", "is": "walking"}`, failing the run with the tick and

@@ -28,7 +28,6 @@ CODE = re.compile(r"^(sim|world|view|app|ui|tools)/.*\.(gd|py|sh)$")
 GAME = re.compile(r"^(sim|world|view|app|ui|data)/")
 VISIBLE = re.compile(r"^(view|world|ui|app)/.*\.(gd|tscn|tres|gdshader)$|^data/.*\.json$")
 SKIPPED = re.compile(r"^[ \t]*(?:[-*][ \t]*)?skipped[ \t]+(spec|tests|proof|budget|review|play)[ \t]*:[ \t]*\S", re.I | re.M)
-PLAY = re.compile(r"^[ \t]*(?:[-*][ \t]*)?play[ \t]*:[ \t]*(feel|choice|look|none)\b", re.I | re.M)
 LEVELS = {"none": 0, "look": 1, "feel": 2, "choice": 2}
 # Files a player feels: rules, controls, the camera, missions and new UI.
 FELT = re.compile(r"^(sim|ui)/|^data/missions/|^app/(input_setup|session|session_ui|main)\.|camera", re.I)
@@ -73,11 +72,6 @@ def item_problems(body: str) -> list[str]:
     return out
 
 
-def play_level(body: str) -> str | None:
-    m = PLAY.search(re.sub(r"<!--.*?-->", "", body, flags=re.S))
-    return m.group(1).lower() if m else None
-
-
 def level_needed(paths: list[str]) -> tuple[str, str]:
     """The lowest play level these files allow, and the file that sets it."""
     game = [p for p in paths if GAME.match(p) and not TOOLING.match(p)]
@@ -96,7 +90,7 @@ def check(body: str, changes: list[tuple[str, str]], feel: tuple[int, int], exis
     paths = [p for _, p in changes]
     problems: list[str] = []
     n = feel_items(body)
-    level = play_level(body)
+    level = play.play_level(body)
     need, why = level_needed(paths)
     if level is None:
         problems.append("play: no 'Play: feel|choice|look|none' line (docs/PROCESS.md, Playtesting by risk)")

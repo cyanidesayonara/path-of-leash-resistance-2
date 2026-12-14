@@ -4,15 +4,18 @@ then walk its feel card item by item, recording pass or fail, a note, and
 the replay of every try. At the end the results can go on the pull request
 as a comment, with a `playtested` or `needs-work` label (docs/PROCESS.md).
 
-    python tools/play.py                 the playtest queue: open pull requests
-                                         and local branches ahead of main
-                                         (play_queue.py)
+    python tools/play.py                 the playtest queue: open feel and choice
+                                         pull requests and local branches ahead
+                                         of main (play_queue.py)
     python tools/play.py 3               pull request 3
     python tools/play.py 3 --source      run it from source (no CI build yet)
     python tools/play.py 3 --console     walk the card in this terminal, not in the game
     python tools/play.py --here          this checkout from source, no PR
     python tools/play.py --regression 5  5 random items from merged, playtested
                                          pull requests, on main
+    python tools/play.py --look-round    the look round: the cards of merged look
+                                         pull requests not yet played, on main
+                                         (look_round.py)
     python tools/play.py --shortcut      put "Playtest PoLR 2" on the desktop
     python tools/play.py --install       the shortcut, the polr2:// link and a
                                          "Play this PR" bookmark (play_link.py)
@@ -82,6 +85,7 @@ OPTION = re.compile(r"^--([a-z][\w-]*)=\S+$")
 ALLOWED = {"layout", "players", "seed", "replay", "overlay", "camera", "lens", "gi", "outline", "view"}
 PATH_OPTIONS = {"layout", "replay"}
 TICK = re.compile(r"`([^`]+)`")
+PLAY = re.compile(r"^[ \t]*(?:[-*][ \t]*)?play[ \t]*:[ \t]*(feel|choice|look|none)\b", re.I | re.M)
 DO_EXPECT = re.compile(r"\bdo:\s*(?P<do>.*?)\s*\bexpect:\s*(?P<expect>.*)", re.I | re.S)
 NO_GAME = re.compile(r"^\(no game\)\s*", re.I)
 # app/input_setup.gd
@@ -134,6 +138,13 @@ def card_text(title: str, n: int, total: int, it: Item) -> str:
     if not it.no_game:
         lines += ["", CONTROLS, "Close the game window when you have checked it."]
     return "\n".join(lines)
+
+
+def play_level(body: str) -> str | None:
+    """The "Play: feel|choice|look|none" line outside comments
+    (docs/PROCESS.md, Playtesting by risk), None when there is none."""
+    m = PLAY.search(re.sub(r"<!--.*?-->", "", body, flags=re.S))
+    return m.group(1).lower() if m else None
 
 
 def feel_card(body: str) -> list[Item]:
@@ -752,6 +763,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--console", action="store_true", help="walk the card in this terminal, not the game")
     ap.add_argument("--here", action="store_true", help="this checkout from source, no pull request")
     ap.add_argument("--regression", type=int, nargs="?", const=5, help="random items from merged PRs")
+    ap.add_argument("--look-round", action="store_true", help="merged look changes not yet played")
     ap.add_argument("--shortcut", action="store_true")
     ap.add_argument("--install", action="store_true", help="shortcut, polr2:// link and bookmark")
     ap.add_argument("--uninstall", action="store_true", help="remove the polr2:// link")
@@ -787,6 +799,10 @@ def main(argv: list[str]) -> int:
                   a.console, free)
         finish(items, "Regression round", "main from source", folder, None, free)
         return 0
+    if a.look_round:
+        import look_round  # it imports `play`, like play_queue
+
+        return look_round.run(a.console)
     if a.pr is None:
         import play_queue  # it imports `play`; kept out of the top to avoid a cycle
 

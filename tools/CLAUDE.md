@@ -24,12 +24,16 @@
   PR number or nothing, never options, since any web page can open one.
   Before "(no game)" items it offers to put the checkout at the PR's
   commit (`at_head`). The link runs a copy of play.py made by
-  `--install`, which takes main's play.py, play_queue.py and
-  play_link.py at each launch (`play_link.launcher_source`; raise
+  `--install`, which takes main's play.py, play_queue.py,
+  play_link.py and look_round.py at each launch (`play_link.launcher_source`; raise
   `LAUNCHER_VERSION` when its file list or template changes).
   `play_queue.py` is what `play.py` with no number opens: open pull
-  requests and local branches ahead of main in one list (tested in
-  `test_play_queue.py`).
+  requests and local branches ahead of main in one list, look and none
+  ones left out (tested in `test_play_queue.py`). `look_round.py` is
+  `play.py --look-round`: the cards of merged `look` pull requests not
+  yet `playtested` or `needs-work`, on main (tested in
+  `test_look_round.py`). The "Play:" line has one reader,
+  `play.play_level`, which `pr_check.py` uses too.
 - `soak.sh` + `soak.gd`: the long soak (docs/specs/soak.md), seeds split
   over processes, the replay of every breach in out/soak/. The checks live
   in `tests/lib/soak.gd`; the short soak is a scenario test.

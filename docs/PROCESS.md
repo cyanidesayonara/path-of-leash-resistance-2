@@ -98,9 +98,12 @@ after `playtested` (the steps below).
 
 **Look** changes merge on green checks and the agent's reading of the
 proof sheet, labelled `look`, with a feel card of 3-5 things to look at
-(Writing a feel card). A **look round** (The numbers) plays the cards of
-every look change merged since the last round, on main, with the sheets
-open; a failed item goes on the backlog as a bug, with its missing check.
+(Writing a feel card). A **look round** (The numbers), `python
+tools/play.py --look-round`, plays the cards of every merged look change
+not yet played, on main, with the sheets CI still keeps; each pull request
+gets its results and a `playtested` or `needs-work` label, and a failed
+item opens a bug labelled `missing-check`. The queue leaves look and none
+changes out.
 Decisions about the look (decision 27's "names the barri" test) are made
 in the round.
 

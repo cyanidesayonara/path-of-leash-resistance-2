@@ -14,6 +14,12 @@ on. After each playtest the list comes back with what was played this
 sitting; Enter takes the next one not yet played, oldest first. A play
 that fails (no network, no Godot, a branch gone) is marked and the list
 comes back. Offline the queue still lists the local branches.
+
+Only feel and choice changes are played here (docs/PROCESS.md, Playtesting
+by risk). A pull request labelled `look`, or whose "Play:" line says look or
+none, is left out and counted at the end of the list; a branch is left out
+when its newest commit with a "Play:" line says look or none. Look changes
+are played after they merge, in the look round (`play.py --look-round`).
 """
 
 from __future__ import annotations
@@ -29,6 +35,7 @@ import play
 SKIP_BRANCH = re.compile(r"^(?:main|claude/.*)$")
 COMMIT_HEADING = re.compile(r"^\s*feel card:?\s*$", re.I)
 ORDER = {"to play": 0, "needs work": 1, "playtested": 2}
+NOT_HERE = {"look", "none"}  # played in the look round, or not at all
 
 
 @dataclass
@@ -40,6 +47,7 @@ class Entry:
     draft: bool = False
     card: str = ""  # a branch's feel card source, as a pull request body
     result: str = ""  # this sitting: pass, fail or partial
+    level: str = ""  # the play level, "" when none is named
 
     @property
     def name(self) -> str:
@@ -56,11 +64,42 @@ def pr_state(labels: set[str]) -> str:
     return "needs work" if "needs-work" in labels else "to play"
 
 
+def level_of(labels: set[str], body: str) -> str:
+    """The `look` label wins; else the body's "Play:" line; else ""."""
+    return "look" if "look" in labels else play.play_level(body or "") or ""
+
+
 def from_prs(prs: list[dict]) -> list[Entry]:
-    return [
-        Entry("pr", str(p["number"]), p["title"], pr_state({lb["name"] for lb in p["labels"]}), p["isDraft"])
-        for p in prs
-    ]
+    out = []
+    for p in prs:
+        labels = {lb["name"] for lb in p["labels"]}
+        out.append(Entry("pr", str(p["number"]), p["title"], pr_state(labels), p["isDraft"],
+                         level=level_of(labels, p.get("body", ""))))
+    return out
+
+
+def branch_level(messages: list[str]) -> str:
+    """The newest message's (first) "Play:" level, "" when none names one."""
+    for msg in messages:
+        level = play.play_level(msg)
+        if level:
+            return level
+    return ""
+
+
+def split(entries: list[Entry]) -> tuple[list[Entry], list[Entry]]:
+    """(the queue, the ones left out: look and none)."""
+    return [e for e in entries if e.level not in NOT_HERE], [e for e in entries if e.level in NOT_HERE]
+
+
+def left_out_line(left: list[Entry]) -> str:
+    if not left:
+        return ""
+    looks = sum(e.level == "look" for e in left)
+    nones = len(left) - looks
+    parts = ([f"{looks} look"] if looks else []) + ([f"{nones} none"] if nones else [])
+    return (f"Left out: {' and '.join(parts)} (docs/PROCESS.md, Playtesting by risk). "
+            "Look changes are played after they merge: python tools/play.py --look-round")
 
 
 def branch_card(messages: list[str]) -> str:
@@ -82,7 +121,8 @@ def from_branches(branches: list[tuple[str, list[str]]], pr_heads: set[str]) -> 
             continue
         first = messages[-1].strip()
         subject = first.splitlines()[0] if first else name
-        out.append(Entry("branch", name, subject, "to play", card=branch_card(messages)))
+        out.append(Entry("branch", name, subject, "to play", card=branch_card(messages),
+                         level=branch_level(messages)))
     return out
 
 
@@ -133,7 +173,7 @@ def git(*args: str) -> str:
 def all_prs() -> list[dict]:
     """Open pull requests and the recent merged and closed ones (for their heads)."""
     return json.loads(play.gh("pr", "list", "--state", "all", "--limit", "200", "--json",
-                              "number,title,labels,isDraft,headRefName,state"))
+                              "number,title,labels,isDraft,headRefName,state,body"))
 
 
 def base() -> str:
@@ -190,13 +230,17 @@ def play_one(choice: Entry, console: bool) -> str:
 def run(console: bool = False) -> int:
     played: dict[str, str] = {}
     while True:
-        entries = gather()
+        entries, left = split(gather())
         for e in entries:
             e.result = played.get(e.kind + ":" + e.key, "")
         if not entries:
-            print("Nothing awaits a playtest: no open pull request, no local branch ahead of main.")
+            print("Nothing awaits a playtest: no open feel or choice pull request, no local branch ahead of main.")
+            if left:
+                print(left_out_line(left))
             return 0
         print("\n" + listing(entries))
+        if left:
+            print(left_out_line(left))
         up = first_up(entries)
         hint = f"Enter = {up.name}, a number picks, q = quit" if up else "a number picks, Enter or q = quit"
         choice = pick(entries, input(f"Play which ({hint}): "))
