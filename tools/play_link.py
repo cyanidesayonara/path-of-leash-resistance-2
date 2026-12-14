@@ -37,13 +37,13 @@ KEY = rf"Software\Classes\{SCHEME}"
 URL = re.compile(rf"^{SCHEME}:(?://)?(?P<path>[^?#]*)(?:[?#].*)?$", re.I)
 PR_PATH = re.compile(r"^pr/(?P<n>[1-9]\d{0,5})$", re.I)
 QUEUE_PATHS = {"", "open", "pick"}
-LAUNCHER_FILES = ("play.py", "play_queue.py", "play_link.py")
+LAUNCHER_FILES = ("play.py", "play_queue.py", "play_link.py", "look_round.py")
 # The launcher follows main: the remote's when fetched, else the local
 # branch. Full names, so no tag or stray branch called main can stand in.
 MAIN_REFS = ("refs/remotes/origin/main", "refs/heads/main")
 # Raise it whenever LAUNCHER_FILES or the template below changes: an
 # installed launch.py renews itself from main's when main's is higher.
-LAUNCHER_VERSION = 1
+LAUNCHER_VERSION = 2
 # Reads the number from github.com/<owner>/<repo>/pull/<n>[/files...]; on
 # any other page it opens the playtest queue.
 BOOKMARKLET = (

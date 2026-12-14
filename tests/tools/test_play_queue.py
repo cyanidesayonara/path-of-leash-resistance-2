@@ -17,9 +17,9 @@ import scratch_git  # noqa: E402
 from tiers import full_tier  # noqa: E402
 
 
-def pr(number, title, labels=(), draft=False, head="b", state="OPEN"):
+def pr(number, title, labels=(), draft=False, head="b", state="OPEN", body=""):
     return {"number": number, "title": title, "labels": [{"name": n} for n in labels], "isDraft": draft,
-            "headRefName": head, "state": state}
+            "headRefName": head, "state": state, "body": body}
 
 
 CARD_COMMIT = """Tune the yank
@@ -34,6 +34,33 @@ Feel card:
 
 
 class QueueTest(unittest.TestCase):
+    def test_look_and_none_are_left_out_and_counted(self):
+        prs = [pr(8, "Whirl", body="Play: feel\n"), pr(9, "Lamps", labels=("look",)),
+               pr(10, "Grime", body="## Play\n\nPlay: look\n"), pr(11, "Docs", body="- Play: none\n"),
+               pr(12, "Old", body="no play line")]
+        branches = [("art/x", ["Play: look\n\nFeel card:\n\n1. Do: a. Expect: b.", "older"]),
+                    ("rope/y", ["Tune it"])]
+        entries, left = play_queue.split(play_queue.ordered(
+            play_queue.from_prs(prs) + play_queue.from_branches(branches, set())))
+        self.assertEqual([e.name for e in entries], ["PR 8", "PR 12", "rope/y"])
+        self.assertEqual(sorted(e.name for e in left), ["PR 10", "PR 11", "PR 9", "art/x"])
+        line = play_queue.left_out_line(left)
+        self.assertIn("3 look and 1 none", line)
+        self.assertIn("--look-round", line)
+        self.assertEqual(play_queue.left_out_line([]), "")
+
+    def test_a_commented_play_line_is_no_level(self):
+        self.assertEqual(play_queue.level_of(set(), "<!-- Play: look -->"), "")
+
+    def test_a_sitting_with_only_look_changes_says_so(self):
+        with mock.patch.object(play_queue, "all_prs", return_value=[pr(9, "Lamps", labels=("look",))]), \
+                mock.patch.object(play_queue, "local_branches", return_value=[]), \
+                mock.patch("builtins.print") as shown:
+            self.assertEqual(play_queue.run(), 0)
+        said = " ".join(c.args[0] for c in shown.call_args_list)
+        self.assertIn("Nothing awaits", said)
+        self.assertIn("1 look", said)
+
     def test_prs_take_their_state_from_labels(self):
         got = play_queue.from_prs([pr(1, "a"), pr(2, "b", ["playtested"]), pr(3, "c", ["needs-work"])])
         self.assertEqual([e.state for e in got], ["to play", "playtested", "needs work"])
