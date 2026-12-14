@@ -1,0 +1,14 @@
+{
+  "id": "sagrada_walk",
+  "title": "Volta a la Sagrada Familia",
+  "notes": "M5 Season 1: fifth playable barri on Metro L5 (central basilica monument, twin reflecting ponds & bustling tourist park).",
+  "layout": "res://data/layouts/sagrada_familia.json",
+  "cracks": 3,
+  "goals": [
+    {"id": "sniff_kiosk", "kind": "sniff", "label": "Sniff the Basilica souvenir kiosk", "solid": "sf_souvenir_kiosk"},
+    {"id": "dig_gaudi", "kind": "dig", "label": "Dig beside Placa de Gaudi's pond", "solid": "sf_bed_gaudi"},
+    {"id": "mark_park", "kind": "mark", "label": "Mark a park plane tree", "solid": "sf_tree_w2"},
+    {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap a Mallorca plaza lamp", "solid": "sf_lamp_sw", "turns": 1},
+    {"id": "scatter_sf", "kind": "scatter", "label": "Scatter the Sagrada Familia pigeons", "count": 1}
+  ]
+}

@@ -100,15 +100,21 @@ static func dress_solid(node: Node3D, s: Solid, cache: Dictionary[String, Materi
 	match s.kind.id:
 		"building":
 			_dress_building(node, s, cache)
+			if s.id == "basilica_temple":
+				BarcelonaLandmarks.dress_basilica_spires(node, s, cache)
 		"tree":
 			_dress_tree(node, s, cache)
 		"lamppost":
 			_dress_lamppost(node, s, cache)
 		"bench":
 			_dress_bench(node, s, cache)
+			if s.id.begins_with("trencadis_bench"):
+				BarcelonaLandmarks.dress_trencadis_bench(node, s, cache)
 		"kiosk":
 			if s.id == "vila_clock_kiosk":
 				_dress_clock_tower(node, s, cache)
+			elif s.id == "reial_fountain":
+				BarcelonaLandmarks.dress_fountain(node, s, cache, SEA_SHADER)
 			else:
 				_dress_kiosk(node, s, cache)
 		"bollard":

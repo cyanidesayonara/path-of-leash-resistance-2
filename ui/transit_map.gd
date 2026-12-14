@@ -23,7 +23,7 @@ const STATIONS: Array[Dictionary] = [
 		"name": "Park Guell",
 		"pt": Vector2(0.42, 0.22),
 		"line": "L3",
-		"open": false
+		"open": true
 	},
 	{
 		"id": "gracia",
@@ -37,7 +37,7 @@ const STATIONS: Array[Dictionary] = [
 		"name": "Sagrada Familia",
 		"pt": Vector2(0.68, 0.38),
 		"line": "L5",
-		"open": false
+		"open": true
 	},
 	{"id": "horta", "name": "Horta", "pt": Vector2(0.76, 0.18), "line": "L5", "open": false},
 	{"id": "eixample", "name": "Eixample", "pt": Vector2(0.46, 0.58), "line": "L3", "open": true},

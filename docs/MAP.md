@@ -87,6 +87,8 @@ Builds the 3D scene from data and the registry.
 
 - **BarcelonaDressing** `world/barcelona_dressing.gd`: Stylized toy-town Barcelona materials, sculpted street furniture details and diorama tabletop plinth (docs/ART_DIRECTION.md).
   `static material_for(cache: Dictionary[String, Material], s: Solid) -> Material`; `static dress_solid(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static add_diorama_plinth(root: Node3D, layout: Layout) -> void`; `static set_evening(root: Node3D, t: float) -> void`
+- **BarcelonaLandmarks** `world/barcelona_landmarks.gd`: Bespoke sculpted silhouettes for signature Barcelona landmarks (Placa Reial fountain, Sagrada Familia basilica spires, Park Guell Trencadis benches).
+  `static dress_fountain(node: Node3D, s: Solid, cache: Dictionary[String, Material], sea_shader: Shader) -> void`; `static dress_basilica_spires(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static dress_trencadis_bench(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`
 - **GreyboxBuilder** `world/greybox_builder.gd`: Builds untextured geometry and colliders for a Layout: one mesh per solid, and a static collider for every solid whose record blocks bodies.
   `static build(layout: Layout) -> Node3D`; `static visibility_range_of(s: Solid) -> float`
 - **LayoutAudit** `world/layout_audit.gd`: Checks a built layout against its registry records: every solid has exactly one mesh, every mesh and collider belongs to a solid, and a collider exists exactly where the record says bodies are blocked; every loose prop is one rigid body with one mesh.
@@ -280,6 +282,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_hazards.gd`: HazardSim alone (docs/specs/hazards.md): routes from layout, vehicle speeds and looping, camera TTC entries, hits and cooldowns, near misses, near_miss mission goal, and state hash.
 - `tests/unit/test_human_autopilot.gd`: HumanAutopilot alone (docs/specs/human-autopilot.md): 0.8 s telegraph before every event, each event's motion and duration, CALL once per walk, yank/whirl cancellation, lamppost bump warning and stumble, hard fall and broken phone, and determinism.
 - `tests/unit/test_input_setup.gd`: Alone, player 1 moves with WASD and the arrows.
+- `tests/unit/test_landmarks_dressing.gd`: Sculpted Barcelona landmark dressing: Placa Reial fountain, Sagrada Familia basilica spires, and Park Guell Trencadis mosaic benches.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
 - `tests/unit/test_leash_hand.gd`: The leash hand (docs/specs/leash.md, promise 1): it follows the leash round the body and stays on the human's side of whatever stands at its height.
 - `tests/unit/test_light_preset.gd`: The light presets (LightPreset, backlog 22): names round-trip, K cycles both, and golden hour is low, warm and hazy where day is not.
@@ -288,6 +291,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_mission.gd`: Missions as data (docs/specs/missions.md): a mission loads and is checked against its layout, its goals are met from the sim's own state, a yank cracks the phone and the third breaks it, a finish scores stars, and the mission is in the state hash.
 - `tests/unit/test_montjuic.gd`: Montjuic Castle, Font Magica & Gardens (M5 Season 1): layout audit, route audit, 5 mission goals, garden crowd, and 120-tick sim step.
 - `tests/unit/test_overview.gd`: Overview (DECISIONS.md 23): the zoom out to the whole layout and back, eased, and a pose that frames the layout from the side play faces.
+- `tests/unit/test_park_guell.gd`: Park Guell Mosaic Terraces (M5 Season 1): layout audit, route audit, 5 mission goals, park crowd, and 120-tick sim step.
 - `tests/unit/test_pause_menu.gd`: PauseMenu key handling: Tab opens/closes everywhere; Esc closes and is consumed; Esc opens only in standalone play (never hijacking PlaytestHub).
 - `tests/unit/test_people.gd`: CrowdSim alone (docs/specs/people.md): routes from layout, ping-pong patrol, body cylinders for rope clearance, NPC walker leashes, 20 walkers, and determinism.
 - `tests/unit/test_petanca.gd`: Petanca and El Barri (backlog 33, docs/specs/el-barri.md): boule rolls toward the jack, dog boop kicks it away and counts, boop mission goal completes, and el_barri.json loads clean against gracia_loop.json.
@@ -303,6 +307,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_rope_cross.gd`: Leash on leash, two ropes alone (RopeCross, docs/specs/rope.md, Leash on leash): a slack leash over a taut one drapes on it, pulled down it drags the other down instead of passing through, lifted it lets go, and the cross is in the state hash.
 - `tests/unit/test_rope_height.gd`: RopeSim with height (docs/specs/rope.md, Height): sag, the ground, a kerb, over and round a bollard, across a bench, and the heights in the state.
 - `tests/unit/test_rope_lift.gd`: RopeLift (backlog 19b): a determined pull held while the leash is caught round a low snag box lifts it over low snag boxes, and nothing else does.
+- `tests/unit/test_sagrada.gd`: Sagrada Familia & Twin Ponds (M5 Season 1): layout audit, route audit, 5 mission goals, tourist crowd, L5 MetroRide color, and 120-tick sim step.
 - `tests/unit/test_save_progress.gd`: Versioned SaveProgress persistence, fixture loading, and non-regressing stars.
 - `tests/unit/test_sim_core.gd`: The sim's clock, RNG streams, input quantization and determinism.
 - `tests/unit/test_sim_math.gd`: SimMath (docs/specs/determinism.md): the C library's sin, cos, atan2 and exp to within a last bit, and the very same bits on every platform.

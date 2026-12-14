@@ -1,0 +1,1 @@
+- Added sculpted landmark dressing in `BarcelonaDressing`: 3-tier Plaça Reial stone fountain with shimmering water basin (`reial_fountain`), 5 soaring Modernista basilica spires with golden finials (`basilica_temple`), and colorful Trencadís mosaic bench tiles (`trencadis_bench_*`).

@@ -1,0 +1,427 @@
+{
+  "manifest": {
+    "version": 2,
+    "units": "meters",
+    "worldBounds": {
+      "x0": 0,
+      "x1": 160,
+      "z0": 0,
+      "z1": 140
+    },
+    "seaLevel": -2,
+    "groundY": 0,
+    "tracks": [],
+    "districtRefs": []
+  },
+  "districts": [
+    {
+      "id": "park_guell",
+      "label": "Park Guell Mosaic Terraces",
+      "bounds": {
+        "x0": 0,
+        "x1": 160,
+        "z0": 0,
+        "z1": 140
+      },
+      "surfaces": [
+        {
+          "id": "guell_garden_base",
+          "kind": "paving",
+          "x0": 10,
+          "x1": 150,
+          "z0": 10,
+          "z1": 130,
+          "elevation": 0.15
+        },
+        {
+          "id": "beach_sand_natura",
+          "kind": "paving",
+          "x0": 34,
+          "x1": 126,
+          "z0": 42,
+          "z1": 104,
+          "elevation": 0.22
+        }
+      ],
+      "roads": [],
+      "parcels": [
+        {
+          "id": "guell_house_w",
+          "x0": 26,
+          "x1": 56,
+          "z0": 14,
+          "z1": 34,
+          "floors": 3,
+          "color": "#e5d0ad",
+          "faces": [
+            "+z",
+            "+x"
+          ]
+        },
+        {
+          "id": "guell_house_e",
+          "x0": 104,
+          "x1": 134,
+          "z0": 14,
+          "z1": 34,
+          "floors": 3,
+          "color": "#dfb98f",
+          "faces": [
+            "+z",
+            "-x"
+          ]
+        }
+      ],
+      "barriers": [
+        {
+          "id": "guell_balcony_w",
+          "kind": "guardrail",
+          "points": [
+            [
+              34,
+              104
+            ],
+            [
+              66,
+              104
+            ]
+          ],
+          "y": 0.22,
+          "height": 0.65
+        },
+        {
+          "id": "guell_balcony_e",
+          "kind": "guardrail",
+          "points": [
+            [
+              94,
+              104
+            ],
+            [
+              126,
+              104
+            ]
+          ],
+          "y": 0.22,
+          "height": 0.65
+        }
+      ],
+      "crossings": [],
+      "props": [
+        {
+          "id": "dragon_kiosk",
+          "kind": "kiosk",
+          "x": 80,
+          "z": 106,
+          "y": 0.15
+        },
+        {
+          "id": "trencadis_bench_1",
+          "kind": "bench",
+          "x": 44,
+          "z": 101,
+          "y": 0.22
+        },
+        {
+          "id": "trencadis_bench_2",
+          "kind": "bench",
+          "x": 58,
+          "z": 101,
+          "y": 0.22
+        },
+        {
+          "id": "trencadis_bench_3",
+          "kind": "bench",
+          "x": 102,
+          "z": 101,
+          "y": 0.22
+        },
+        {
+          "id": "trencadis_bench_4",
+          "kind": "bench",
+          "x": 116,
+          "z": 101,
+          "y": 0.22
+        },
+        {
+          "id": "guell_pillar_w",
+          "kind": "lamppost",
+          "x": 54,
+          "z": 72,
+          "y": 0.22,
+          "height": 5.5
+        },
+        {
+          "id": "guell_pillar_c",
+          "kind": "lamppost",
+          "x": 80,
+          "z": 66,
+          "y": 0.22,
+          "height": 6.0
+        },
+        {
+          "id": "guell_pillar_e",
+          "kind": "lamppost",
+          "x": 106,
+          "z": 72,
+          "y": 0.22,
+          "height": 5.5
+        },
+        {
+          "id": "palm_guell_nw",
+          "kind": "tree",
+          "x": 42,
+          "z": 50,
+          "y": 0.22
+        },
+        {
+          "id": "palm_guell_ne",
+          "kind": "tree",
+          "x": 118,
+          "z": 50,
+          "y": 0.22
+        },
+        {
+          "id": "palm_guell_sw",
+          "kind": "tree",
+          "x": 22,
+          "z": 96,
+          "y": 0.15
+        },
+        {
+          "id": "palm_guell_se",
+          "kind": "tree",
+          "x": 138,
+          "z": 96,
+          "y": 0.15
+        },
+        {
+          "id": "guell_pine_w",
+          "kind": "tree",
+          "x": 20,
+          "z": 56,
+          "y": 0.15
+        },
+        {
+          "id": "guell_pine_e",
+          "kind": "tree",
+          "x": 140,
+          "z": 56,
+          "y": 0.15
+        },
+        {
+          "id": "guell_bed_w",
+          "kind": "flower_bed",
+          "x": 56,
+          "z": 52,
+          "y": 0.22
+        },
+        {
+          "id": "guell_bed_e",
+          "kind": "flower_bed",
+          "x": 104,
+          "z": 52,
+          "y": 0.22
+        },
+        {
+          "id": "guell_bin_1",
+          "kind": "bin",
+          "x": 42,
+          "z": 86,
+          "y": 0.22
+        },
+        {
+          "id": "guell_cafe_t1",
+          "kind": "cafe_table",
+          "x": 26,
+          "z": 116,
+          "y": 0.15
+        },
+        {
+          "id": "guell_cafe_t2",
+          "kind": "cafe_table",
+          "x": 32,
+          "z": 116,
+          "y": 0.15
+        },
+        {
+          "id": "guell_cup_1",
+          "kind": "cup",
+          "x": 26.1,
+          "z": 116.0,
+          "y": 0.9
+        }
+      ],
+      "anchors": [
+        {
+          "id": "spawn_dog",
+          "kind": "start",
+          "label": "Start dog",
+          "x": 74,
+          "z": 86,
+          "y": 0.22
+        },
+        {
+          "id": "spawn_human",
+          "kind": "start",
+          "label": "Start human",
+          "x": 76,
+          "z": 86,
+          "y": 0.22
+        },
+        {
+          "id": "route_0",
+          "kind": "route",
+          "label": "Natura west",
+          "x": 48,
+          "z": 86,
+          "y": 0.22
+        },
+        {
+          "id": "route_1",
+          "kind": "route",
+          "label": "Natura north-west",
+          "x": 48,
+          "z": 60,
+          "y": 0.22
+        },
+        {
+          "id": "route_2",
+          "kind": "route",
+          "label": "Gatehouse court",
+          "x": 80,
+          "z": 38,
+          "y": 0.15
+        },
+        {
+          "id": "route_3",
+          "kind": "route",
+          "label": "Natura north-east",
+          "x": 112,
+          "z": 60,
+          "y": 0.22
+        },
+        {
+          "id": "route_4",
+          "kind": "route",
+          "label": "Natura east",
+          "x": 112,
+          "z": 86,
+          "y": 0.22
+        },
+        {
+          "id": "route_5",
+          "kind": "route",
+          "label": "Balcony return",
+          "x": 80,
+          "z": 86,
+          "y": 0.22
+        },
+        {
+          "id": "pigeon_0",
+          "kind": "pigeon",
+          "label": "Natura west pigeons",
+          "x": 68,
+          "z": 76,
+          "y": 0.22
+        },
+        {
+          "id": "pigeon_1",
+          "kind": "pigeon",
+          "label": "Natura south pigeons",
+          "x": 68,
+          "z": 94,
+          "y": 0.22
+        },
+        {
+          "id": "pigeon_2",
+          "kind": "pigeon",
+          "label": "Gatehouse pigeons",
+          "x": 68,
+          "z": 46,
+          "y": 0.22
+        },
+        {
+          "id": "place_natura",
+          "kind": "place",
+          "label": "Placa de la Natura",
+          "x": 80,
+          "z": 76,
+          "y": 0.22
+        },
+        {
+          "id": "place_dragon",
+          "kind": "place",
+          "label": "Escalinata del Drac",
+          "x": 80,
+          "z": 114,
+          "y": 0.15
+        },
+        {
+          "id": "place_pavilions",
+          "kind": "place",
+          "label": "Pavellons del Park Guell",
+          "x": 80,
+          "z": 24,
+          "y": 0.15
+        },
+        {
+          "id": "cam_guell_s",
+          "kind": "camera",
+          "label": "Balcony cam",
+          "x": 80,
+          "z": 122,
+          "y": 10.0
+        },
+        {
+          "id": "cam_guell_nw",
+          "kind": "camera",
+          "label": "Natura NW cam",
+          "x": 38,
+          "z": 46,
+          "y": 9.0
+        },
+        {
+          "id": "cam_guell_ne",
+          "kind": "camera",
+          "label": "Natura NE cam",
+          "x": 122,
+          "z": 46,
+          "y": 9.0
+        },
+        {
+          "id": "crowd_ped_a_0",
+          "kind": "crowd",
+          "label": "Terrace visitors W",
+          "x": 46,
+          "z": 92,
+          "y": 0.22
+        },
+        {
+          "id": "crowd_ped_a_1",
+          "kind": "crowd",
+          "label": "Terrace visitors E",
+          "x": 114,
+          "z": 92,
+          "y": 0.22
+        },
+        {
+          "id": "crowd_walker_a_0",
+          "kind": "crowd",
+          "label": "Park dog walker W",
+          "x": 46,
+          "z": 118,
+          "y": 0.15
+        },
+        {
+          "id": "crowd_walker_a_1",
+          "kind": "crowd",
+          "label": "Park dog walker E",
+          "x": 114,
+          "z": 118,
+          "y": 0.15
+        }
+      ]
+    }
+  ]
+}

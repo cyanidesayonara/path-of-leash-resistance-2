@@ -1,0 +1,1 @@
+- Added **Park Güell Mosaic Terraces** (`data/layouts/park_guell.json`, `tools/gen_park_guell.py`, `data/missions/park_guell_walk.json`) as a playable barri on Metro L3, featuring the sandstone Plaça de la Natura balcony, twin gatehouse pavilions, serpentine Trencadís benches, and swaying palms.

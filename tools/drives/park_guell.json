@@ -1,0 +1,15 @@
+{
+  "notes": "Park Guell Mosaic Terraces (M5 Season 1): overview diorama plus Placa de la Natura terrace and gatehouse views.",
+  "layout": "res://data/layouts/park_guell.json",
+  "steps": [
+    {"do": "overview", "on": true},
+    {"do": "hold", "move": [0, 0], "ticks": 12},
+    {"do": "shot", "name": "01_park_guell_overview", "note": "zoomed-out diorama overview of Park Guell & Placa de la Natura"},
+    {"do": "overview", "on": false},
+    {"do": "camera", "at": [80, 1.5, 76], "offset": [16, 12, 34]},
+    {"do": "shot", "name": "02_natura_terrace", "note": "Placa de la Natura sandstone terrace, mosaic benches & palms"},
+    {"do": "state", "name": "park_guell"},
+    {"do": "budget", "name": "park_guell_terrace", "frames": 120},
+    {"do": "quit"}
+  ]
+}
