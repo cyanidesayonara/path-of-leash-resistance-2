@@ -1,0 +1,1 @@
+- Added **Barri Gòtic & Plaça Reial** (`data/layouts/gotic.json`, `tools/gen_gotic.py`, `data/missions/gotic_walk.json`) as the third playable Barcelona barri on Metro L3, with dynamic `MissionMenu.possible_stars()` scaling across barris.
