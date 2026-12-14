@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "sagrada_familia",
+  "note": "Around the Sagrada Familia: Eixample blocks gone warmer and busier, souvenir shops with their shutters half up, AC units and balconies crowded, plain panot, plane trees, and building-site dust over everything.",
+  "walls": [
+    "#e0c3a3",
+    "#d4ae8a",
+    "#e6cdb6",
+    "#cfa88a",
+    "#dcc0a0"
+  ],
+  "shutters": [
+    "#3e5a48",
+    "#5a4a3a",
+    "#4a5f6a"
+  ],
+  "plinth": "#9a8a76",
+  "bay_width": 3.6,
+  "ground_floor": "shopfront",
+  "roll_shutters": 0.55,
+  "grime": 0.45,
+  "flaking": 0.08,
+  "ground": "panot",
+  "ground_color": "#c2b8a6",
+  "sidewalk_color": "#bdb3a0",
+  "balconies": 0.9,
+  "balcony_depth": 0.55,
+  "plants": 0.35,
+  "laundry": 0.05,
+  "ac_units": 0.3,
+  "leaf_color": "#7f9a4c",
+  "tree": "plane",
+  "tree_pit": "grate",
+  "lamp": "column",
+  "bench": "romantic",
+  "wall_lanterns": 0.0,
+  "light": {
+    "note": "Dusty light: the building site's dust hangs in a warm haze, colours a touch muted.",
+    "sun_energy": 1.0,
+    "sun_tint": "#fff1dc",
+    "ambient": "#b0b4c0",
+    "ambient_share": 0.2,
+    "ambient_energy": 1.0,
+    "haze": "#e4d3b8",
+    "haze_density": 0.004,
+    "exposure": 1.0,
+    "saturation": 0.95,
+    "contrast": 1.0
+  }
+}

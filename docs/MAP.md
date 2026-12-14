@@ -91,6 +91,8 @@ Builds the 3D scene from data and the registry.
   `static dress_fountain(node: Node3D, s: Solid, cache: Dictionary[String, Material], sea_shader: Shader) -> void`; `static dress_basilica_spires(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static dress_trencadis_bench(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`
 - **BarriStyle** `world/barri_style.gd`: How one barri looks, read from data/styles/<id>.json (docs/specs/barri-style.md): its wall and shutter colours, the rhythm of its facades, what stands at street level, how worn it is, what lies underfoot, and how crowded its balconies are, and what stands in its streets.
   `facade_material(cache: Dictionary[String, Material], h: int) -> Material`; `ground_material(sidewalk: bool) -> Material`; `static load_id(style_id: String, r: DataReader) -> BarriStyle`; `static from_dict(d: Dictionary, r: DataReader) -> BarriStyle`
+- **BarriTrees** `world/barri_trees.gd`: Trees other than the plane (docs/specs/barri-style.md, Street furniture): which tree a solid is, and the umbrella pine of Montjuic's and Park Guell's slopes.
+  `static kind_of(s: Solid, style: BarriStyle) -> String`; `static pine(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`
 - **FacadeDetails** `world/facade_details.gd`: What hangs off a barri's facades, in the barri's style (docs/specs/barri-style.md): balconies with iron railings, pot plants, laundry, air-conditioning units and iron wall lanterns, laid on the facade shader's bays so a balcony stands in front of a balcony door.
   `static add(root: Node3D, layout: Layout, style: BarriStyle) -> void`
 - **GreyboxBuilder** `world/greybox_builder.gd`: Builds untextured geometry and colliders for a Layout: one mesh per solid, and a static collider for every solid whose record blocks bodies.
@@ -102,7 +104,7 @@ Builds the 3D scene from data and the registry.
 - **MissionFiles** `world/mission_files.gd`: Reads a mission (docs/specs/missions.md) and the layout it names from data/missions/.
   `static load_mission(path: String, r: DataReader) -> Array`; `static layout_of(path: String, fallback: String) -> String`
 - **StreetFurniture** `world/street_furniture.gd`: Street furniture in the barri's style (docs/specs/barri-style.md, Street furniture).
-  `static pole_material(cache: Dictionary[String, Material], s: Solid, style: BarriStyle) -> Material`; `static mesh_for(s: Solid, style: BarriStyle, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`; `static dress(node: Node3D, s: Solid, style: BarriStyle, cache: Dictionary[String, Material]) -> void`; `static is_sculpted_tree(s: Solid) -> bool`; `static lamp_glass() -> StandardMaterial3D`
+  `static pole_material(cache: Dictionary[String, Material], s: Solid, style: BarriStyle) -> Material`; `static mesh_for(s: Solid, style: BarriStyle, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`; `static dress(node: Node3D, s: Solid, style: BarriStyle, cache: Dictionary[String, Material]) -> void`; `static is_sculpted_tree(s: Solid, style: BarriStyle) -> bool`; `static lamp_glass() -> StandardMaterial3D`
 
 ## view/
 
@@ -277,7 +279,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_audio_mute.gd`: The one mute is the Master bus: muting silences every player, music or effect, at once.
 - `tests/unit/test_barcelona_look.gd`: Barcelona look pass (docs/ART_DIRECTION.md): Panot de flor paving, Catalan facade shader, asphalt road shader, sculpted trees/furniture and diorama plinth all pass LayoutAudit cleanly.
 - `tests/unit/test_barceloneta.gd`: Barceloneta beach barri (M5 Season 1): layout audit, mission goals, 120-tick sim soak, and Metro L4 unlock.
-- `tests/unit/test_barri_style.gd`: Barri styles (docs/specs/barri-style.md): every style file reads clean, mistakes in one are reported, every layout names a style that exists, the two proven styles draw differently, and facade details hang only on free walls, a storey up or more.
+- `tests/unit/test_barri_style.gd`: Barri styles (docs/specs/barri-style.md): every style file reads clean, mistakes in one are reported, every layout names a style that exists, the seven barris are each drawn in their own style and no two alike, and facade details hang only on free walls, a storey up or more.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_castellers.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35).
 - `tests/unit/test_character_animation.gd`: Animated character gaits (backlog 36 procedural pass): dog four-leg trot and ear bounce, plus human walking stride and arm swing.

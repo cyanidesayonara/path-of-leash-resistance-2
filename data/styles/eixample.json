@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "eixample",
+  "note": "L'Eixample: Cerda's grand blocks, tall stone-coloured modernista facades in wide bays, deep balconies of wrought iron, big shopfronts, the Passeig de Gracia's grey-green hexagonal panot underfoot, plane trees on iron grates. Well kept, not shiny.",
+  "walls": [
+    "#e6dccb",
+    "#d9cbb0",
+    "#cbbfa8",
+    "#e0c9a6",
+    "#d6c2b8",
+    "#c8c2b3"
+  ],
+  "shutters": [
+    "#4a4038",
+    "#3c4a40",
+    "#5a5048",
+    "#6b5a44"
+  ],
+  "plinth": "#9a9284",
+  "bay_width": 3.9,
+  "ground_floor": "shopfront",
+  "roll_shutters": 0.25,
+  "grime": 0.3,
+  "flaking": 0.03,
+  "ground": "hex",
+  "ground_color": "#8b9086",
+  "sidewalk_color": "#92978c",
+  "balconies": 1.0,
+  "balcony_depth": 0.65,
+  "plants": 0.3,
+  "laundry": 0.02,
+  "ac_units": 0.25,
+  "leaf_color": "#7a9a48",
+  "tree": "plane",
+  "tree_pit": "grate",
+  "lamp": "column",
+  "bench": "romantic",
+  "wall_lanterns": 0.0,
+  "light": {
+    "note": "Wide streets, open sky: a clean sun, a neutral fill, almost no haze, a crisp grade.",
+    "sun_energy": 1.05,
+    "sun_tint": "#fffaf2",
+    "ambient": "#a8b8cc",
+    "ambient_share": 0.2,
+    "ambient_energy": 1.0,
+    "haze": "#e6e1d6",
+    "haze_density": 0.0008,
+    "exposure": 1.0,
+    "saturation": 0.98,
+    "contrast": 1.06
+  }
+}

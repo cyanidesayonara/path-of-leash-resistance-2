@@ -529,5 +529,6 @@ capture sheet read side by side with the other barri and a feel card.
     `docs/specs/skyline.md`). Sagrada Familia, Montjuic castle and
     Tibidabo as painted or modelled silhouettes on the skyline, not
     primitives on the playfield. Done when each is approved on a sheet.
-50. **The other five barris up to the bar.** Each gets its own style file
+50. **The other five barris up to the bar.** In progress (look/five-barris,
+    `docs/specs/barri-style.md`, The seven barris). Each gets its own style file
     and passes item 45's test. Only then does M5 add barris again.

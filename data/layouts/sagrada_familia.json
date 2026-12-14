@@ -9,7 +9,7 @@
       "z1": 150
     },
     "seaLevel": -2,
-    "groundY": 0,
+    "groundY": 0, "style": "sagrada_familia",
     "tracks": [],
     "districtRefs": []
   },

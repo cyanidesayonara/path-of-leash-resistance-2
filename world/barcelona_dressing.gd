@@ -84,7 +84,7 @@ static func dress_solid(
 			if s.id == "basilica_temple":
 				BarcelonaLandmarks.dress_basilica_spires(node, s, cache)
 		"tree":
-			if StreetFurniture.is_sculpted_tree(s):
+			if StreetFurniture.is_sculpted_tree(s, style):
 				StreetFurniture.dress(node, s, style, cache)
 			else:
 				_dress_palm(node, s, cache)

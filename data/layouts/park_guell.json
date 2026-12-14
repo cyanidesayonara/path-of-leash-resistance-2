@@ -9,7 +9,7 @@
       "z1": 140
     },
     "seaLevel": -2,
-    "groundY": 0,
+    "groundY": 0, "style": "park_guell",
     "tracks": [],
     "districtRefs": []
   },
@@ -34,7 +34,7 @@
           "elevation": 0.15
         },
         {
-          "id": "beach_sand_natura",
+          "id": "natura_terrace",
           "kind": "paving",
           "x0": 34,
           "x1": 126,

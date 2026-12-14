@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "montjuic",
+  "note": "Montjuic: the 1929 exhibition palaces in warm noucentista stone, arcades and few balconies, sauló paths, umbrella pines and lantern lamps on the slopes. A park on a hill, not a street.",
+  "walls": [
+    "#d8c39d",
+    "#cdb287",
+    "#e2d1b0",
+    "#c9a878"
+  ],
+  "shutters": [
+    "#5b4a3a",
+    "#4a5a48"
+  ],
+  "plinth": "#a08a6a",
+  "bay_width": 3.6,
+  "ground_floor": "arcade",
+  "roll_shutters": 0.15,
+  "grime": 0.3,
+  "flaking": 0.12,
+  "ground": "saulo",
+  "ground_color": "#cdb894",
+  "sidewalk_color": "#c4b08c",
+  "balconies": 0.35,
+  "balcony_depth": 0.6,
+  "plants": 0.25,
+  "laundry": 0.0,
+  "ac_units": 0.04,
+  "leaf_color": "#5f7d3a",
+  "tree": "pine",
+  "tree_pit": "curb",
+  "lamp": "lantern",
+  "bench": "stone",
+  "wall_lanterns": 0.1,
+  "light": {
+    "note": "Hill air: a full sun, a fill tinted green by the pines, a pale haze over the slopes.",
+    "sun_energy": 1.05,
+    "sun_tint": "#fff3e0",
+    "ambient": "#a7c0a8",
+    "ambient_share": 0.3,
+    "ambient_energy": 1.05,
+    "haze": "#dfe5d6",
+    "haze_density": 0.0025,
+    "exposure": 1.03,
+    "saturation": 1.04,
+    "contrast": 0.98
+  }
+}

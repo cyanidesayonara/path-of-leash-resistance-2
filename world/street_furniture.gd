@@ -64,8 +64,11 @@ static func pole_material(
 ) -> Material:
 	match s.kind.id:
 		"tree":
-			if _is_palm(s):
-				return null
+			match BarriTrees.kind_of(s, style):
+				"palm":
+					return null
+				"pine":
+					return _mat(cache, "_pine_bark", BarriTrees.PINE_BARK, 0.92)
 			return _mat(cache, "_bark", BARK, 0.9)
 		"lamppost":
 			if s.variant == "gaudi":
@@ -123,7 +126,10 @@ static func dress(
 ) -> void:
 	match s.kind.id:
 		"tree":
-			_plane_tree(node, s, style, cache)
+			if BarriTrees.kind_of(s, style) == "pine":
+				BarriTrees.pine(node, s, cache)
+			else:
+				_plane_tree(node, s, style, cache)
 			_tree_pit(node, s, style, cache)
 		"lamppost":
 			if s.variant == "gaudi":
@@ -134,12 +140,8 @@ static func dress(
 				_lantern_lamp(node, s, cache)
 
 
-static func _is_palm(s: Solid) -> bool:
-	return s.variant == "palm" or s.id.begins_with("palm_")
-
-
-static func is_sculpted_tree(s: Solid) -> bool:
-	return s.kind.id == "tree" and not _is_palm(s)
+static func is_sculpted_tree(s: Solid, style: BarriStyle) -> bool:
+	return s.kind.id == "tree" and BarriTrees.kind_of(s, style) != "palm"
 
 
 ## A London plane: forked limbs from about half height into a broad, uneven
