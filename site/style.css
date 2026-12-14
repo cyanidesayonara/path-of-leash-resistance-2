@@ -544,6 +544,11 @@ code {
   text-decoration: underline;
 }
 
+.footer-links .tip-link {
+  color: rgba(255, 241, 214, 0.62);
+  font-weight: 400;
+}
+
 @media (max-width: 960px) {
   .hero-grid,
   .four-col,

@@ -1,0 +1,2 @@
+- Added a Ko-fi tip link: `.github/FUNDING.yml`, a Support line in the README and a quiet footer link on the site.
+- Added two screenshots to the README and the site gallery: the golden-hour skyline over Gràcia and Plaça Reial in El Gòtic.
