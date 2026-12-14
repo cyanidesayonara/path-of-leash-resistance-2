@@ -217,11 +217,16 @@ func _prop(p: Dictionary, district: String, b: Rect2, reg: Registry, r: DataRead
 		return
 	var base := r.num(p, "y", ctx, ground_y, false)
 	var yaw := deg_to_rad(r.num(p, "yaw", ctx, 0.0, false))
+	var variant := r.text(p, "variant", ctx, "", false)
 	match kind.shape:
 		KindRecord.Shape.POLE:
 			var h := r.num(p, "height", ctx, kind.height, false)
 			var c := Vector3(at.x, base + h * 0.5, at.y)
-			_add(Solid.make(id, kind, district, c, Vector3(kind.radius, h * 0.5, kind.radius)), r)
+			var pole := Solid.make(
+				id, kind, district, c, Vector3(kind.radius, h * 0.5, kind.radius)
+			)
+			pole.variant = variant
+			_add(pole, r)
 		KindRecord.Shape.BAR:
 			var to := DataReader.pair(p.get("to"))
 			if not to.is_finite():
@@ -229,11 +234,14 @@ func _prop(p: Dictionary, district: String, b: Rect2, reg: Registry, r: DataRead
 				return
 			var y := r.num(p, "height", ctx, kind.height, false)
 			var half := Vector2(kind.radius, kind.radius)
-			_add(Solid.along(id, kind, district, at, to, base + y - 2.0 * kind.radius, half), r)
+			var bar := Solid.along(id, kind, district, at, to, base + y - 2.0 * kind.radius, half)
+			bar.variant = variant
+			_add(bar, r)
 		KindRecord.Shape.BOX:
-			var s := kind.size
-			var c := Vector3(at.x, base + s.y * 0.5, at.y)
-			_add(Solid.make(id, kind, district, c, s * 0.5, yaw), r)
+			var c := Vector3(at.x, base + kind.size.y * 0.5, at.y)
+			var box := Solid.make(id, kind, district, c, kind.size * 0.5, yaw)
+			box.variant = variant
+			_add(box, r)
 		KindRecord.Shape.GROUND:
 			r.fail(ctx, "ground kinds are placed as surfaces, not props")
 

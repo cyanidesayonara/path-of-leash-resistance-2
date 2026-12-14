@@ -8,6 +8,9 @@ extends RefCounted
 var id := ""
 var kind: KindRecord
 var district := ""
+## How this one is drawn within its kind (a palm among trees, a glass
+## container among containers); the sim never reads it.
+var variant := ""
 ## Center of the box in world meters.
 var center := Vector3.ZERO
 ## Half extents along the local axes; local x is turned by yaw about +y.

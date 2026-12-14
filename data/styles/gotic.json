@@ -17,5 +17,10 @@
   "balcony_depth": 0.4,
   "plants": 0.2,
   "laundry": 0.45,
-  "ac_units": 0.3
+  "ac_units": 0.3,
+  "leaf_color": "#6c7a45",
+  "tree_pit": "curb",
+  "lamp": "lantern",
+  "bench": "stone",
+  "wall_lanterns": 0.14
 }

@@ -114,6 +114,14 @@ def build() -> dict:
     # Bollards lining the south promenade kerb along Travessera de Gracia
     for i, bx in enumerate(range(30, 215, 12), start=1):
         props.append({"id": f"front_bollard_{i}", "kind": "bollard", "x": bx, "z": 309.5, "y": Y})
+    # Kerbside life on the promenade (backlog 46): a recycling row, one
+    # container per stream, and a shared-bike dock; both clear of the walk
+    # to Travessera at x 120
+    for i, stream in enumerate(["resta", "envasos", "paper", "vidre", "organica"]):
+        props.append(
+            {"id": f"front_recycling_{stream}", "kind": "container", "variant": stream, "x": 196.6 + i * 1.8, "z": 304.5, "y": Y}
+        )
+    props.append({"id": "front_bike_dock", "kind": "bike_dock", "x": 34, "z": 304.5, "y": Y})
     # Overhead Festa de Gracia street garlands spanning Carrer de la Virtut (backlog 35)
     for i, gx in enumerate([104, 115, 126], start=1):
         props.append(

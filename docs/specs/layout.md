@@ -53,8 +53,11 @@ PoLR 2 adds one list per district: `props`, the street furniture.
 ```
 
 `y` is the base height (default `groundY`), `yaw` is in degrees, `height`
-overrides a pole's height or a bar's top. A bar needs `to`. Other TownMapV2
-readers ignore `props`.
+overrides a pole's height or a bar's top. A bar needs `to`. `variant` is
+how this one is drawn within its kind (`"gaudi"` for a Placa Reial
+lamppost, a stream such as `"vidre"` for a recycling container); the sim
+never reads it (`docs/specs/barri-style.md`, Street furniture). Other
+TownMapV2 readers ignore `props`.
 
 ## Loose props
 

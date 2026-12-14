@@ -2,9 +2,9 @@ class_name FacadeDetails
 extends RefCounted
 ## What hangs off a barri's facades, in the barri's style
 ## (docs/specs/barri-style.md): balconies with iron railings, pot plants,
-## laundry and air-conditioning units, laid on the facade shader's bays so a
-## balcony stands in front of a balcony door. Each kind is one MultiMesh
-## for the whole barri. All of it sits a storey up or more, out of reach of
+## laundry, air-conditioning units and iron wall lanterns, laid on the
+## facade shader's bays so a balcony stands in front of a balcony door. Each kind is one MultiMesh
+## per building. All of it sits above a standing human, out of reach of
 ## bodies and the rope, so none of it is a solid.
 
 const LAUNDRY_SHADER := preload("res://world/shaders/laundry_sway.gdshader")
@@ -18,6 +18,12 @@ const AC_SIZE := Vector3(0.7, 0.46, 0.28)
 const CLOTH_SIZE := Vector3(0.36, 0.5, 0.015)
 const POT_SIZE := Vector3(0.26, 0.24, 0.26)
 const BUSH_RADIUS := 0.24
+const LANTERN_Y := 2.9  # m above the building's foot, under the first balconies
+const LANTERN_ARM := 0.5  # m out from the wall
+const LANTERN_GLASS := Vector3(0.2, 0.3, 0.2)
+const LANTERN_PLATE := Vector3(0.14, 0.34, 0.04)
+const LANTERN_CAP := Vector3(0.26, 0.06, 0.26)
+const LANTERN_BASE := Vector3(0.16, 0.04, 0.16)
 const LAUNDRY_COLORS: Array[Color] = [
 	Color("#f4f1ea"),
 	Color("#9fb7c9"),
@@ -41,6 +47,7 @@ class Placed:
 	var bush_cols: Array[Color] = []
 	var cloths: Array[Transform3D] = []
 	var cloth_cols: Array[Color] = []
+	var lanterns: Array[Transform3D] = []
 
 
 static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
@@ -65,6 +72,12 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 	var lm := ShaderMaterial.new()
 	lm.shader = LAUNDRY_SHADER
 	cloth.surface_set_material(0, lm)
+	var bracket := _bracket_mesh()
+	var glass := SurfaceTool.new()
+	glass.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_box(glass, Vector3(0.0, 0.05 - LANTERN_GLASS.y * 0.5, LANTERN_ARM), LANTERN_GLASS)
+	var glass_mesh := glass.commit()
+	var glow := StreetFurniture.lamp_glass()
 	for bi in buildings.size():
 		var node: Node3D = nodes.get(buildings[bi].id, null)
 		if node == null:
@@ -76,6 +89,8 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 		_multi(node, "Pots", pot, at.pots, [], local, false)
 		_multi(node, "Plants", bush, at.bushes, at.bush_cols, local, false)
 		_multi(node, "Laundry", cloth, at.cloths, at.cloth_cols, local, false)
+		_multi(node, "Lanterns", bracket, at.lanterns, [], local, true)
+		_multi(node, "LanternGlass", glass_mesh, at.lanterns, [], local, false, glow)
 
 
 ## Where every detail of one building goes, in world space.
@@ -98,6 +113,11 @@ static func _place(buildings: Array[Solid], bi: int, style: BarriStyle) -> Place
 			var foot := Vector3(a, 0.0, wall.z) if along_x else Vector3(wall.x, 0.0, a)
 			if _party_wall(buildings, bi, foot + out * NEIGHBOUR):
 				continue
+			if _roll([b.id, face, k, 0], 6) < style.wall_lanterns:
+				var post := foot + facing.x * (bw * 0.5)
+				at.lanterns.append(
+					Transform3D(facing, post + Vector3(0.0, b.bottom() + LANTERN_Y, 0.0))
+				)
 			for flr in range(1, floors):
 				var y := b.bottom() + 0.15 + float(flr) * Layout.FLOOR_HEIGHT
 				var key := [b.id, face, k, flr]
@@ -144,7 +164,8 @@ static func _multi(
 	xforms: Array[Transform3D],
 	colors: Array[Color],
 	local: Transform3D,
-	shadows: bool
+	shadows: bool,
+	override: Material = null
 ) -> void:
 	if xforms.is_empty():
 		return
@@ -160,6 +181,7 @@ static func _multi(
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = label
 	mmi.multimesh = mm
+	mmi.material_override = override
 	mmi.visibility_range_end = DETAIL_RANGE
 	mmi.visibility_range_end_margin = GreyboxBuilder.RANGE_MARGIN
 	if not shadows:
@@ -209,6 +231,22 @@ static func _box_mesh(size: Vector3, mat: Material) -> ArrayMesh:
 	var mesh := st.commit()
 	if mat != null:
 		mesh.surface_set_material(0, mat)
+	return mesh
+
+
+## A wall plate and an arm out to the lantern's cap; the glass hangs below
+## the arm's end. The wall at local z 0, the street toward +z.
+static func _bracket_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var t := BAR * 2.4
+	_box(st, Vector3(0.0, 0.0, LANTERN_PLATE.z * 0.5), LANTERN_PLATE)
+	_box(st, Vector3(0.0, 0.12, LANTERN_ARM * 0.5), Vector3(t, t, LANTERN_ARM))
+	_box(st, Vector3(0.0, 0.0, LANTERN_ARM * 0.35), Vector3(t * 0.7, 0.26, t * 0.7))
+	_box(st, Vector3(0.0, 0.08, LANTERN_ARM), LANTERN_CAP)
+	_box(st, Vector3(0.0, 0.03 - LANTERN_GLASS.y, LANTERN_ARM), LANTERN_BASE)
+	var mesh := st.commit()
+	mesh.surface_set_material(0, _mat(Color("#23292e"), 0.5))
 	return mesh
 
 

@@ -3,13 +3,16 @@ extends RefCounted
 ## How one barri looks, read from data/styles/<id>.json (docs/specs/barri-style.md):
 ## its wall and shutter colours, the rhythm of its facades, what stands at
 ## street level, how worn it is, what lies underfoot, and how crowded its
-## balconies are. A layout names its style in the manifest; one without a
-## style is Gracia.
+## balconies are, and what stands in its streets. A layout names its style
+## in the manifest; one without a style is Gracia.
 
 const DIR := "res://data/styles/"
 const DEFAULT_ID := "gracia"
 const GROUND_FLOORS := ["shopfront", "arcade"]
 const GROUNDS := ["panot", "slabs"]
+const TREE_PITS := ["grate", "curb"]
+const LAMPS := ["column", "lantern"]
+const BENCHES := ["romantic", "stone"]
 const FACADE_SHADER := preload("res://world/shaders/catalan_facade.gdshader")
 const PANOT_SHADER := preload("res://world/shaders/panot_paving.gdshader")
 const SLABS_SHADER := preload("res://world/shaders/stone_slabs.gdshader")
@@ -34,6 +37,13 @@ var ground := "panot"
 var ground_color := Color("#c9bfae")
 var sidewalk_color := Color("#c4b8a3")
 var balcony_depth := 0.5
+## Street furniture (docs/specs/barri-style.md, Street furniture).
+var leaf_color := Color("#7a9a48")
+var tree_pit := "grate"
+var lamp := "column"
+var bench := "romantic"
+## Fraction of street-level bays with an iron lantern on a bracket.
+var wall_lanterns := 0.0
 
 
 ## One facade material per wall colour; `h` (a solid id's hash) picks the
@@ -97,12 +107,8 @@ static func from_dict(d: Dictionary, r: DataReader) -> BarriStyle:
 	st.bay_width = r.num(d, "bay_width", ctx, st.bay_width)
 	if st.bay_width < 1.6:
 		r.fail(ctx, "bay_width must be at least 1.6 m")
-	st.ground_floor = r.text(d, "ground_floor", ctx, st.ground_floor)
-	if not st.ground_floor in GROUND_FLOORS:
-		r.fail(ctx, "ground_floor must be one of %s" % [GROUND_FLOORS])
-	st.ground = r.text(d, "ground", ctx, st.ground)
-	if not st.ground in GROUNDS:
-		r.fail(ctx, "ground must be one of %s" % [GROUNDS])
+	st.ground_floor = _one_of(d, "ground_floor", ctx, st.ground_floor, GROUND_FLOORS, r)
+	st.ground = _one_of(d, "ground", ctx, st.ground, GROUNDS, r)
 	st.ground_color = _color(d, "ground_color", ctx, st.ground_color, r)
 	st.sidewalk_color = _color(d, "sidewalk_color", ctx, st.sidewalk_color, r)
 	st.balcony_depth = r.num(d, "balcony_depth", ctx, st.balcony_depth)
@@ -112,8 +118,22 @@ static func from_dict(d: Dictionary, r: DataReader) -> BarriStyle:
 	st.laundry = _unit(d, "laundry", ctx, st.laundry, r)
 	st.ac_units = _unit(d, "ac_units", ctx, st.ac_units, r)
 	st.grime = _unit(d, "grime", ctx, st.grime, r)
+	st.leaf_color = _color(d, "leaf_color", ctx, st.leaf_color, r)
+	st.tree_pit = _one_of(d, "tree_pit", ctx, st.tree_pit, TREE_PITS, r)
+	st.lamp = _one_of(d, "lamp", ctx, st.lamp, LAMPS, r)
+	st.bench = _one_of(d, "bench", ctx, st.bench, BENCHES, r)
+	st.wall_lanterns = _unit(d, "wall_lanterns", ctx, st.wall_lanterns, r)
 	st.flaking = _unit(d, "flaking", ctx, st.flaking, r)
 	return st
+
+
+static func _one_of(
+	d: Dictionary, key: String, ctx: String, fallback: String, choices: Array, r: DataReader
+) -> String:
+	var v := r.text(d, key, ctx, fallback)
+	if not v in choices:
+		r.fail(ctx, "%s must be one of %s" % [key, choices])
+	return v
 
 
 static func _unit(d: Dictionary, key: String, ctx: String, fallback: float, r: DataReader) -> float:
