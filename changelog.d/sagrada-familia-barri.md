@@ -1,0 +1,1 @@
+- Added **Sagrada Família & Twin Ponds** (`data/layouts/sagrada_familia.json`, `tools/gen_sagrada.py`, `data/missions/sagrada_walk.json`) as the fifth playable barri on Metro L5 (blue line), with central basilica monument, twin shimmering reflecting ponds, and bustling tourist crowds.
