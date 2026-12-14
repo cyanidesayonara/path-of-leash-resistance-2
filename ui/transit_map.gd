@@ -23,7 +23,7 @@ const STATIONS: Array[Dictionary] = [
 		"name": "Park Guell",
 		"pt": Vector2(0.42, 0.22),
 		"line": "L3",
-		"open": false
+		"open": true
 	},
 	{
 		"id": "gracia",

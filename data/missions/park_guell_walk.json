@@ -1,0 +1,14 @@
+{
+  "id": "park_guell_walk",
+  "title": "Terrasses del Park Guell",
+  "notes": "M5 Season 1: sixth playable barri on Metro L3 (Placa de la Natura sandstone terrace, Trencadis mosaic benches, gatehouse pavilions & hillside palms).",
+  "layout": "res://data/layouts/park_guell.json",
+  "cracks": 3,
+  "goals": [
+    {"id": "sniff_dragon", "kind": "sniff", "label": "Sniff the Mosaic Dragon terrace kiosk", "solid": "dragon_kiosk"},
+    {"id": "dig_guell", "kind": "dig", "label": "Dig in a Park Guell flower bed", "solid": "guell_bed_w"},
+    {"id": "mark_palm", "kind": "mark", "label": "Mark a Placa de la Natura palm", "solid": "palm_guell_nw"},
+    {"id": "wrap_pillar", "kind": "wrap", "label": "Wrap the central terrace pillar", "solid": "guell_pillar_c", "turns": 1},
+    {"id": "scatter_guell", "kind": "scatter", "label": "Scatter the Park Guell pigeons", "count": 1}
+  ]
+}
