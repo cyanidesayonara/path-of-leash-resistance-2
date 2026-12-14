@@ -86,11 +86,15 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 Builds the 3D scene from data and the registry.
 
 - **BarcelonaDressing** `world/barcelona_dressing.gd`: Stylized toy-town Barcelona materials, sculpted street furniture details and diorama tabletop plinth (docs/ART_DIRECTION.md).
-  `static material_for(cache: Dictionary[String, Material], s: Solid) -> Material`; `static dress_solid(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static add_diorama_plinth(root: Node3D, layout: Layout) -> void`; `static set_evening(root: Node3D, t: float) -> void`
+  `static material_for(cache: Dictionary[String, Material], s: Solid, style: BarriStyle = null) -> Material`; `static dress_solid(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static add_diorama_plinth(root: Node3D, layout: Layout) -> void`; `static set_evening(root: Node3D, t: float) -> void`
 - **BarcelonaLandmarks** `world/barcelona_landmarks.gd`: Bespoke sculpted silhouettes for signature Barcelona landmarks (Placa Reial fountain, Sagrada Familia basilica spires, Park Guell Trencadis benches).
   `static dress_fountain(node: Node3D, s: Solid, cache: Dictionary[String, Material], sea_shader: Shader) -> void`; `static dress_basilica_spires(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static dress_trencadis_bench(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`
+- **BarriStyle** `world/barri_style.gd`: How one barri looks, read from data/styles/<id>.json (docs/specs/barri-style.md): its wall and shutter colours, the rhythm of its facades, what stands at street level, how worn it is, what lies underfoot, and how crowded its balconies are.
+  `facade_material(cache: Dictionary[String, Material], h: int) -> Material`; `ground_material(sidewalk: bool) -> Material`; `static load_id(style_id: String, r: DataReader) -> BarriStyle`; `static from_dict(d: Dictionary, r: DataReader) -> BarriStyle`
+- **FacadeDetails** `world/facade_details.gd`: What hangs off a barri's facades, in the barri's style (docs/specs/barri-style.md): balconies with iron railings, pot plants, laundry and air-conditioning units, laid on the facade shader's bays so a balcony stands in front of a balcony door.
+  `static add(root: Node3D, layout: Layout, style: BarriStyle) -> void`
 - **GreyboxBuilder** `world/greybox_builder.gd`: Builds untextured geometry and colliders for a Layout: one mesh per solid, and a static collider for every solid whose record blocks bodies.
-  `static build(layout: Layout) -> Node3D`; `static visibility_range_of(s: Solid) -> float`
+  `static build(layout: Layout) -> Node3D`; `static load_style(layout: Layout) -> BarriStyle`; `static visibility_range_of(s: Solid) -> float`
 - **LayoutAudit** `world/layout_audit.gd`: Checks a built layout against its registry records: every solid has exactly one mesh, every mesh and collider belongs to a solid, and a collider exists exactly where the record says bodies are blocked; every loose prop is one rigid body with one mesh.
   `static audit(layout: Layout, root: Node) -> Array[String]`; `static dressing_inside(layout: Layout, root: Node) -> Array[String]`; `static routes(layout: Layout) -> Array[String]`
 - **LayoutFiles** `world/layout_files.gd`: Reads the registry and a layout from data/ into sim data.
@@ -139,7 +143,7 @@ Reads the sim and draws it. Never writes to it.
 - **Look** `view/look.gd`: The look under test (backlog 20, docs/specs/look.md): the sun and sky, the global illumination, the tilt-shift lens and the leash's outline, each switchable in play so Santtu picks by playing: K cycles the light (LightPreset), L the lens, G the illumination, O the outline.
   `static parse_gi(text: String) -> Gi`; `setup(opts: Dictionary[String, String], ropes: RopeView) -> void`; `set_light(s: LightPreset.Setting, animate := false) -> void`; `step_light(delta: float) -> void`; `set_lens(s: TiltShiftLens.Setting) -> void`; `set_gi(g: Gi) -> void`; `set_outline(on: bool) -> void`; `update(camera: Camera3D, sharp: Array[Vector3], share: float) -> void`; `handle_key(keycode: Key) -> bool`; `describe() -> String`
 - **OcclusionFader** `view/occlusion_fader.gd`: Fades out anything the registry marks camera_fade while it stands between the camera and what it looks at.
-  `bind(greybox: Node, layout: Layout) -> void`; `update(camera: Camera3D, targets: Array[Vector3], dt: float, second: Camera3D = null) -> void`
+  `bind(greybox: Node, layout: Layout) -> void`; `dressing_of(m: MeshInstance3D) -> Array[GeometryInstance3D]`; `update(camera: Camera3D, targets: Array[Vector3], dt: float, second: Camera3D = null) -> void`
 - **PetancaView** `view/petanca_view.gd`: Grey-box petanca court, jack (bolig) and steel boule (docs/specs/el-barri.md).
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **PhotoMode** `view/photo_mode.gd`: Diorama photo mode (P key): freezes the walk while letting you orbit and zoom freely around your dog and human, swing the sun live with K, and snap a PNG to out/photos/ with Space.
@@ -264,6 +268,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_ambient_life.gd`: Barri dressing (terrace umbrellas, garland pennants) and golden-scene ambient life (circling swifts, floating dust motes) (backlogs 37-38).
 - `tests/unit/test_barcelona_look.gd`: Barcelona look pass (docs/ART_DIRECTION.md): Panot de flor paving, Catalan facade shader, asphalt road shader, sculpted trees/furniture and diorama plinth all pass LayoutAudit cleanly.
 - `tests/unit/test_barceloneta.gd`: Barceloneta beach barri (M5 Season 1): layout audit, mission goals, 120-tick sim soak, and Metro L4 unlock.
+- `tests/unit/test_barri_style.gd`: Barri styles (docs/specs/barri-style.md): every style file reads clean, mistakes in one are reported, every layout names a style that exists, the two proven styles draw differently, and facade details hang only on free walls, a storey up or more.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_castellers.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35).
 - `tests/unit/test_character_animation.gd`: Animated character gaits (backlog 36 procedural pass): dog four-leg trot and ear bounce, plus human walking stride and arm swing.
@@ -290,6 +295,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_metro_ride.gd`: Animated Barcelona Metro ride transition (docs/WORLD_MAP.md Principle 2).
 - `tests/unit/test_mission.gd`: Missions as data (docs/specs/missions.md): a mission loads and is checked against its layout, its goals are met from the sim's own state, a yank cracks the phone and the third breaks it, a finish scores stars, and the mission is in the state hash.
 - `tests/unit/test_montjuic.gd`: Montjuic Castle, Font Magica & Gardens (M5 Season 1): layout audit, route audit, 5 mission goals, garden crowd, and 120-tick sim step.
+- `tests/unit/test_occlusion_fader.gd`: The camera fade takes a solid's dressing with it: a building between the camera and the dog fades its balconies, laundry and cornice too, so none of them is left hanging in the air (the look-first pass, 2026-12-14).
 - `tests/unit/test_overview.gd`: Overview (DECISIONS.md 23): the zoom out to the whole layout and back, eased, and a pose that frames the layout from the side play faces.
 - `tests/unit/test_park_guell.gd`: Park Guell Mosaic Terraces (M5 Season 1): layout audit, route audit, 5 mission goals, park crowd, and 120-tick sim step.
 - `tests/unit/test_pause_menu.gd`: PauseMenu key handling: Tab opens/closes everywhere; Esc closes and is consumed; Esc opens only in standalone play (never hijacking PlaytestHub).

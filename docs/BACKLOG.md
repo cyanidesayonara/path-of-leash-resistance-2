@@ -501,6 +501,32 @@ agent cannot finish alone.
 43. **Outside playtest.** Share the packaged Windows build of the Gràcia slice
     with 3-5 outside players (solo and couch co-op), log where they laugh and
     where they get confused, and turn any bug into a missing check.
-44. **Season 1 barri pick (M5).** Choose the next Barcelona barri from
-    `docs/WORLD_MAP.md` (e.g., Eixample, Gòtic / Born, or Barceloneta) and
-    scope its signature mechanic and set piece.
+44. **Season 1 barri pick (M5).** Overtaken: six barris were built on
+    2026-12-13/14 (Barceloneta, Gotic, Eixample, Sagrada Familia, Park Guell,
+    Montjuic, PRs 80-88), then frozen by decision 27 until the look holds.
+
+## The look first (decision 27)
+
+No new barri until two look authentic and distinct. Each item ends with a
+capture sheet read side by side with the other barri and a feel card.
+
+45. **Gracia and the Gotic, told apart.** In progress
+    (look/gracia-vs-gotic): styles as data (`docs/specs/barri-style.md`),
+    grime on facades and ground, slabs for the Gotic, real balconies, plants,
+    laundry and AC units. Done when Santtu, shown one frame of each with the
+    HUD hidden, names the barri, and the integrated GPU holds its budget.
+46. **Street furniture and trees by style.** Lampposts, benches, bins and
+    trees come from the style: wall-mounted lanterns and no trees in Gotic
+    alleys; plane trees, the recycling-bin row and a bike-share dock in
+    Gracia. Done when no prop is shared between the two without a reason.
+47. **People that are not capsules.** The crowd (`docs/specs/people.md`) is
+    the most toy-like thing on screen: walkers with a silhouette, a gait
+    and a few outfits. Done when a crowd shot passes the slop list.
+48. **Light and haze per barri.** Style fields for the sun, ambient, haze
+    and grade: the Gotic darker and cooler with a warm sliver of sun down an
+    alley. Done when the pair reads differently in the same light preset.
+49. **Landmarks as backdrops.** Sagrada Familia, Montjuic castle and
+    Tibidabo as painted or modelled silhouettes on the skyline, not
+    primitives on the playfield. Done when each is approved on a sheet.
+50. **The other five barris up to the bar.** Each gets its own style file
+    and passes item 45's test. Only then does M5 add barris again.
