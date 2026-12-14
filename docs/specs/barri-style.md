@@ -20,10 +20,11 @@ every style file and reports every mistake in one.
 | `roll_shutters` | the share of street-level bays behind a metal roll shutter, most of them tagged |
 | `grime` | wear, 0 to 1: splash dirt at the foot of walls, rain streaks, soot under slabs, sun-faded roofs; on the ground stains, gum, cracked and swapped tiles, grit in the seams |
 | `flaking` | how much render has fallen off to the brick |
-| `ground`, `ground_color`, `sidewalk_color` | `panot` (Gracia's flower tile) or `slabs` (big worn sandstone, `world/shaders/stone_slabs.gdshader`) |
+| `ground`, `ground_color`, `sidewalk_color` | `panot` (Gracia's flower tile), `slabs` (big worn sandstone, `world/shaders/stone_slabs.gdshader`), `hex` (the Eixample's grey-green hexagonal panot with its three-fold relief, `hex_paving.gdshader`) or `saulo` (the packed granite sand of parks and hill paths, `saulo_ground.gdshader`) |
 | `balconies`, `balcony_depth` | the share of upper-floor bays with a real balcony, and how far it sticks out |
 | `plants`, `laundry`, `ac_units` | the share of bays with pot plants, washing on the railing, an air-conditioning unit |
 | `leaf_color` | the plane trees' leaves (Gracia a fresh green, the Gotic dustier) |
+| `tree` | the street tree: `plane`, `palm` or `pine` (an umbrella pine: bare trunk, two limbs, a flat dark crown; `world/barri_trees.gd`). A tree whose id starts with `palm_`, or whose variant names a tree, keeps its own |
 | `tree_pit` | `grate` (a square iron grate) or `curb` (a stone curb round bare soil) |
 | `lamp` | `column` (a slim steel column with an arm and a flat head) or `lantern` (a black cast-iron post with a glass lantern) |
 | `bench` | `romantic` (wooden slats on cast-iron sides) or `stone` (a worn sandstone slab on two blocks) |
@@ -72,6 +73,21 @@ both barris have plane trees, as the real streets do, told apart by their
 leaves and pits. The containers and the bike dock are kinds of their own
 (`data/registry.json`), placed only where a layout places them: Gracia's
 promenade has one row and one dock, the Gotic's alleys have neither.
+
+## The seven barris
+
+Backlog 50 gave every barri its own style; no two are drawn alike
+(`test_barri_style.gd`):
+
+| Barri | Facades | Underfoot | Trees | Light |
+|---|---|---|---|---|
+| Gracia | faded pastel plaster, green persianes, plants | panot | plane | bright, open |
+| Gotic | soot-grey stone, narrow bays, arcades, wall lanterns | slabs | plane, dusty | dim, cool, hazy |
+| Barceloneta | salt-faded pastels, blue shutters, tiny bays, laundry everywhere | panot | palm | bright sea light, blue-white haze |
+| Eixample | stone-coloured modernista, wide bays, deep iron balconies | hex | plane | crisp, clear |
+| Montjuic | warm noucentista stone, arcades | sauló | umbrella pine | airy, green fill |
+| Park Guell | ochre rubble stone, arcades, plants | sauló | umbrella pine | warm, rich colour |
+| Sagrada Familia | warm busy Eixample blocks, shops half shuttered | panot | plane | dusty warm haze |
 
 ## Light
 
@@ -136,6 +152,8 @@ draw calls than the old three loose spheres.
 
 ## Not done yet
 
-- The crowd is still pastel capsules, the most toy-like thing on screen.
 - Kiosks, cafe tables and bollards are the same in every style.
-- Landmarks become painted or modelled backdrops (decision 27).
+- The Sagrada Familia barri's basilica on the playfield is still a plain
+  building with cones (decision 27); it is told apart by its warmer, dusty
+  blocks and plain panot, not yet by the temple itself.
+- Park Guell has no trencadis beyond its benches; the mosaics would sell it.

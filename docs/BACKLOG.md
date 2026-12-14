@@ -521,13 +521,14 @@ capture sheet read side by side with the other barri and a feel card.
     (`docs/specs/barri-style.md`, Street furniture).
 47. **People that are not capsules.** Merged and playtested (#94):
     walkers with a silhouette, a gait and outfits, dogs that trot.
-48. **Light and haze per barri.** In progress (look/barri-light,
+48. **Light and haze per barri.** Merged (#96,
     `docs/specs/barri-style.md`, Light). Style fields for the sun, ambient, haze
     and grade: the Gotic darker and cooler with a warm sliver of sun down an
     alley. Done when the pair reads differently in the same light preset.
-49. **Landmarks as backdrops.** In progress (look/landmark-backdrops,
+49. **Landmarks as backdrops.** Merged (#97,
     `docs/specs/skyline.md`). Sagrada Familia, Montjuic castle and
     Tibidabo as painted or modelled silhouettes on the skyline, not
     primitives on the playfield. Done when each is approved on a sheet.
-50. **The other five barris up to the bar.** Each gets its own style file
+50. **The other five barris up to the bar.** In progress (look/five-barris,
+    `docs/specs/barri-style.md`, The seven barris). Each gets its own style file
     and passes item 45's test. Only then does M5 add barris again.

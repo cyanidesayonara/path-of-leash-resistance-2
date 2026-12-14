@@ -10,6 +10,8 @@
     {"do": "shot", "name": "02_font_magica", "note": "Font Magica reflecting basin looking north toward Castell de Montjuic"},
     {"do": "state", "name": "montjuic"},
     {"do": "budget", "name": "montjuic_gardens", "frames": 120},
+    {"do": "camera", "at": [40, 4.0, 44], "offset": [6, 1.5, 11]},
+    {"do": "shot", "name": "03_umbrella_pine", "note": "an umbrella pine on the gardens' edge: bare trunk, forked limbs, a flat dark crown over sauló"},
     {"do": "quit"}
   ]
 }

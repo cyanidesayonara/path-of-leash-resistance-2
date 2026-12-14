@@ -1,0 +1,1 @@
+- The other five barris get their own look: Barceloneta in salt-faded pastels with laundry everywhere and palms, the Eixample in stone over the hexagonal panot, Montjuic and Park Guell on sauló under umbrella pines, the Sagrada Familia in warm dusty blocks; each with its own light (backlog 50).

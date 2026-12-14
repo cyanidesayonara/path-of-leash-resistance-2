@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "barceloneta",
+  "note": "La Barceloneta: the fishermen's grid of narrow quarts de casa, four storeys of tiny bays, every balcony strung with laundry, paint faded and flaking in the salt air, sea-blue and green shutters, bars at street level, palms towards the beach.",
+  "walls": [
+    "#e9c77b",
+    "#d8e0dc",
+    "#e8b9a4",
+    "#c9d8e0",
+    "#f0dcae",
+    "#d99f6c"
+  ],
+  "shutters": [
+    "#2f6a8a",
+    "#3e6b4c",
+    "#2b5a75",
+    "#4d7a8c"
+  ],
+  "plinth": "#9fa3a0",
+  "bay_width": 2.2,
+  "ground_floor": "shopfront",
+  "roll_shutters": 0.55,
+  "grime": 0.5,
+  "flaking": 0.4,
+  "ground": "panot",
+  "ground_color": "#bcb4a6",
+  "sidewalk_color": "#b6ae9f",
+  "balconies": 0.95,
+  "balcony_depth": 0.35,
+  "plants": 0.35,
+  "laundry": 0.75,
+  "ac_units": 0.25,
+  "leaf_color": "#86a24a",
+  "tree": "palm",
+  "tree_pit": "curb",
+  "lamp": "column",
+  "bench": "romantic",
+  "wall_lanterns": 0.0,
+  "light": {
+    "note": "Sea light: a bright sun off the water, a sky-blue fill, a thin blue-white sea haze, colours up.",
+    "sun_energy": 1.08,
+    "sun_tint": "#fff8ee",
+    "ambient": "#9cc0d8",
+    "ambient_share": 0.3,
+    "ambient_energy": 1.08,
+    "haze": "#d9e6ea",
+    "haze_density": 0.0018,
+    "exposure": 0.98,
+    "saturation": 1.08,
+    "contrast": 1.02
+  }
+}

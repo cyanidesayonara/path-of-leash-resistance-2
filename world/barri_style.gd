@@ -9,7 +9,8 @@ extends RefCounted
 const DIR := "res://data/styles/"
 const DEFAULT_ID := "gracia"
 const GROUND_FLOORS := ["shopfront", "arcade"]
-const GROUNDS := ["panot", "slabs"]
+const GROUNDS := ["panot", "slabs", "hex", "saulo"]
+const TREES := ["plane", "palm", "pine"]
 const TREE_PITS := ["grate", "curb"]
 const LAMPS := ["column", "lantern"]
 const BENCHES := ["romantic", "stone"]
@@ -23,6 +24,8 @@ const SUN_PITCH := Vector2(-35.0, -6.0)
 const FACADE_SHADER := preload("res://world/shaders/catalan_facade.gdshader")
 const PANOT_SHADER := preload("res://world/shaders/panot_paving.gdshader")
 const SLABS_SHADER := preload("res://world/shaders/stone_slabs.gdshader")
+const HEX_SHADER := preload("res://world/shaders/hex_paving.gdshader")
+const SAULO_SHADER := preload("res://world/shaders/saulo_ground.gdshader")
 
 var id := DEFAULT_ID
 var walls: Array[Color] = [Color("#e2c59f")]
@@ -46,6 +49,9 @@ var sidewalk_color := Color("#c4b8a3")
 var balcony_depth := 0.5
 ## Street furniture (docs/specs/barri-style.md, Street furniture).
 var leaf_color := Color("#7a9a48")
+## The street tree: a plane, a palm or an umbrella pine (a solid can still
+## name its own with a variant).
+var tree := "plane"
 var tree_pit := "grate"
 var lamp := "column"
 var bench := "romantic"
@@ -98,7 +104,14 @@ func facade_material(cache: Dictionary[String, Material], h: int) -> Material:
 func ground_material(sidewalk: bool) -> Material:
 	var sm := ShaderMaterial.new()
 	var col := sidewalk_color if sidewalk else ground_color
-	if ground == "slabs":
+	if ground == "hex":
+		sm.shader = HEX_SHADER
+		sm.set_shader_parameter("base_color", col)
+		sm.set_shader_parameter("joint_color", col.darkened(0.55))
+	elif ground == "saulo":
+		sm.shader = SAULO_SHADER
+		sm.set_shader_parameter("sand_color", col)
+	elif ground == "slabs":
 		sm.shader = SLABS_SHADER
 		sm.set_shader_parameter("stone_color", col)
 		sm.set_shader_parameter("course", 0.45 if sidewalk else 0.6)
@@ -147,6 +160,7 @@ static func from_dict(d: Dictionary, r: DataReader) -> BarriStyle:
 	st.grime = _unit(d, "grime", ctx, st.grime, r)
 	st.leaf_color = _color(d, "leaf_color", ctx, st.leaf_color, r)
 	st.tree_pit = _one_of(d, "tree_pit", ctx, st.tree_pit, TREE_PITS, r)
+	st.tree = _one_of(d, "tree", ctx, st.tree, TREES, r)
 	st.lamp = _one_of(d, "lamp", ctx, st.lamp, LAMPS, r)
 	st.bench = _one_of(d, "bench", ctx, st.bench, BENCHES, r)
 	st.wall_lanterns = _unit(d, "wall_lanterns", ctx, st.wall_lanterns, r)

@@ -9,7 +9,7 @@
       "z1": 140
     },
     "seaLevel": -2,
-    "groundY": 0,
+    "groundY": 0, "style": "montjuic",
     "tracks": [],
     "districtRefs": []
   },

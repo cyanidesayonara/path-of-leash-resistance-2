@@ -31,6 +31,7 @@
   "laundry": 0.45,
   "ac_units": 0.3,
   "leaf_color": "#6c7a45",
+  "tree": "plane",
   "tree_pit": "curb",
   "lamp": "lantern",
   "bench": "stone",
