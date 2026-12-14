@@ -1,154 +1,363 @@
 class_name SkylineLandmarks
 extends Node3D
-## Distant Barcelona skyline landmarks (docs/WORLD_MAP.md Principle 5):
-## Tibidabo & Collserola to the north-west, Sagrada Familia & Torre Glories
-## to the east, Montjuic & the Mediterranean Sea to the south. Pure view-layer
-## orientation anchors placed outside world_bounds with zero shadow cost.
+## Distant Barcelona skyline landmarks (docs/WORLD_MAP.md Principle 5;
+## backlog 49, decision 27): Tibidabo and Collserola to the north-west,
+## the Sagrada Familia and Torre Glories to the east, Montjuic and the sea
+## to the south. Painted backdrops, not stacked primitives: each is one
+## mesh of silhouettes and lathes (SkylineShapes) in a hazy, unshaded
+## material (skyline_backdrop.gdshader) lit by the scene's sun, turned to
+## face the barri, placed outside world_bounds, casting no shadow.
 
+const SHADER := preload("res://view/shaders/skyline_backdrop.gdshader")
 const SEA_COLOR := Color("#4f8ea8")
-const HILL_COLOR := Color("#6a7d64")
-const HILL_FAR_COLOR := Color("#7d8e7e")
-const STONE_COLOR := Color("#d8be9a")
-const TEMPLE_COLOR := Color("#e4d6c0")
-const GLORIES_COLOR := Color("#5c6f9c")
-const SPIRE_OFFSETS: Array[Vector3] = [
-	Vector3(-10.0, 0.0, -8.0),
-	Vector3(-4.0, 0.0, -10.0),
-	Vector3(4.0, 0.0, -10.0),
-	Vector3(10.0, 0.0, -8.0),
-	Vector3(-10.0, 0.0, 8.0),
-	Vector3(-4.0, 0.0, 10.0),
-	Vector3(4.0, 0.0, 10.0),
-	Vector3(10.0, 0.0, 8.0),
-]
+const SANDSTONE := Color("#d6c09a")
+const TEMPLE_STONE := Color("#e2d6c2")
+const CASTLE_STONE := Color("#cdb48c")
+const WOODS := Color("#5f7a55")
+const SPIRE_TOPS := Color("#c48d4e")
+const CRANE := Color("#c99a3c")
+const WHEEL := Color("#b0503f")
+const GLORIES := Color("#7182a6")
+const GLORIES_RED := Color("#a65446")
+## The light they are painted in, by day and at golden hour (LightPreset).
+const DAY_SHADE := Color("#9aa6bd")
+const GOLDEN_SHADE := Color("#6c78a6")
+## Their foot sits this far under the ground, below any street.
+const SINK := 2.0
+## The sea lies this far beyond Montjuic, away from the city (m).
+const SEA_BEYOND := 110.0
 
 var landmark_count := 0
+## Parts that would not triangulate and were left out (a test keeps it 0).
+var dropped_parts := 0
+var _materials: Array[ShaderMaterial] = []
 
 
 func bind(layout: Layout) -> void:
 	var b := layout.world_bounds
-	var y := layout.ground_y - 2.0
+	var y := layout.ground_y - SINK
 	var cx := b.position.x + b.size.x * 0.5
 	var span := maxf(b.size.x, b.size.y)
 	var sc := clampf(span / 260.0, 0.34, 1.0)
 	var pad := clampf(span * 0.42, 26.0, 150.0)
-	_add_collserola_tibidabo(Vector3(cx - pad * 0.32, y, b.position.y - pad), sc)
-	_add_sagrada_familia(Vector3(b.end.x + pad * 0.85, y, b.position.y - pad * 0.35), sc)
-	_add_torre_glories(Vector3(b.end.x + pad * 1.15, y, b.position.y + b.size.y * 0.35), sc)
-	_add_montjuic_and_sea(Vector3(cx, y, b.end.y + pad * 1.1), sc)
+	var center := Vector3(cx, y, b.position.y + b.size.y * 0.5)
+	_place("Tibidabo", _tibidabo(), Vector3(cx - pad * 0.32, y, b.position.y - pad), sc, center)
+	_place(
+		"SagradaFamilia",
+		_sagrada_familia(),
+		Vector3(b.end.x + pad * 0.85, y, b.position.y - pad * 0.35),
+		sc,
+		center
+	)
+	_place(
+		"TorreGlories",
+		_torre_glories(),
+		Vector3(b.end.x + pad * 1.15, y, b.position.y + b.size.y * 0.35),
+		sc,
+		center
+	)
+	var montjuic := _place(
+		"MontjuicAndSea", _montjuic(), Vector3(cx, y, b.end.y + pad * 1.1), sc, center
+	)
+	montjuic.add_child(_sea())
+	set_light(0.0, Vector3(-0.5, 0.7, 0.3))
 
 
-func _add_collserola_tibidabo(origin: Vector3, sc: float) -> void:
+## Paints every landmark for a day (0) to golden-hour (1) blend, with the
+## sun standing towards `to_sun`.
+func set_light(t: float, to_sun: Vector3) -> void:
+	var u := clampf(t, 0.0, 1.0)
+	var e := u * u * (3.0 - 2.0 * u)
+	for m in _materials:
+		m.set_shader_parameter("to_sun", to_sun)
+		m.set_shader_parameter(
+			"haze_color", LightPreset.DAY_SKY_HORIZON.lerp(LightPreset.GOLDEN_SKY_HORIZON, e)
+		)
+		m.set_shader_parameter("sun_color", Color.WHITE.lerp(LightPreset.GOLDEN_SUN_COLOR, e))
+		m.set_shader_parameter("shade_color", DAY_SHADE.lerp(GOLDEN_SHADE, e))
+
+
+func _place(
+	label: String, part: MeshInstance3D, origin: Vector3, sc: float, center: Vector3
+) -> Node3D:
 	var group := Node3D.new()
-	group.name = "Tibidabo"
+	group.name = label
 	group.position = origin
 	group.scale = Vector3.ONE * sc
-	var hill_mat := _mat(HILL_COLOR)
-	var far_mat := _mat(HILL_FAR_COLOR)
-	# Layered Collserola ridge domes
-	_add_mesh(group, _sphere(88.0, 72.0), hill_mat, Vector3(0.0, 8.0, 0.0))
-	_add_mesh(group, _sphere(115.0, 62.0), far_mat, Vector3(-95.0, 4.0, -25.0))
-	_add_mesh(group, _sphere(105.0, 58.0), far_mat, Vector3(110.0, 2.0, -20.0))
-	# Temple Expiatori del Sagrat Cor crowning Tibidabo
-	var temple_mat := _mat(TEMPLE_COLOR)
-	_add_mesh(group, _box(18.0, 16.0, 14.0), temple_mat, Vector3(0.0, 48.0, 0.0))
-	_add_mesh(group, _cone(5.5, 16.0), temple_mat, Vector3(0.0, 62.0, 0.0))
-	# Collserola tower slender needle to the west
-	var spire_mat := _mat(Color("#c4ccd4"))
-	_add_mesh(group, _cyl(1.4, 1.8, 56.0), spire_mat, Vector3(-48.0, 54.0, 8.0))
-	_add_mesh(group, _cyl(7.5, 5.0, 6.0), spire_mat, Vector3(-48.0, 58.0, 8.0))
+	var to_city := center - origin
+	group.rotation.y = atan2(to_city.x, to_city.z)
+	group.add_child(part)
 	add_child(group)
 	landmark_count += 1
+	return group
 
 
-func _add_sagrada_familia(origin: Vector3, sc: float) -> void:
-	var group := Node3D.new()
-	group.name = "SagradaFamilia"
-	group.position = origin
-	group.scale = Vector3.ONE * sc
-	var stone := _mat(STONE_COLOR)
-	# Nave body
-	_add_mesh(group, _box(28.0, 24.0, 34.0), stone, Vector3(0.0, 12.0, 0.0))
-	# Eight Nativity & Passion spires
-	for off in SPIRE_OFFSETS:
-		_add_mesh(group, _cone(2.6, 46.0), stone, off + Vector3(0.0, 35.0, 0.0))
-	# Taller central Tower of Jesus
-	_add_mesh(group, _cone(4.4, 68.0), stone, Vector3(0.0, 48.0, 0.0))
-	add_child(group)
-	landmark_count += 1
-
-
-func _add_torre_glories(origin: Vector3, sc: float) -> void:
-	var group := Node3D.new()
-	group.name = "TorreGlories"
-	group.position = origin
-	group.scale = Vector3.ONE * sc
-	var glass := _mat(GLORIES_COLOR, 0.35)
-	_add_mesh(group, _cyl(10.5, 11.5, 42.0), glass, Vector3(0.0, 21.0, 0.0))
-	_add_mesh(group, _sphere(10.5, 24.0), glass, Vector3(0.0, 42.0, 0.0))
-	add_child(group)
-	landmark_count += 1
-
-
-func _add_montjuic_and_sea(origin: Vector3, sc: float) -> void:
-	var group := Node3D.new()
-	group.name = "MontjuicAndSea"
-	group.position = origin
-	group.scale = Vector3.ONE * sc
-	# Montjuic hill and castle to the south-west
-	_add_mesh(group, _sphere(74.0, 48.0), _mat(HILL_COLOR), Vector3(-115.0, 2.0, -15.0))
-	_add_mesh(group, _box(24.0, 8.0, 18.0), _mat(STONE_COLOR), Vector3(-115.0, 28.0, -15.0))
-	# Shimmering Mediterranean horizon sea band across the south
-	var sea_mat := _mat(SEA_COLOR, 0.3)
-	_add_mesh(group, _box(900.0, 1.0, 220.0), sea_mat, Vector3(0.0, -0.5, 110.0))
-	add_child(group)
-	landmark_count += 1
-
-
-static func _add_mesh(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3) -> void:
+func _instance(shapes: SkylineShapes, colors: Array[Color], aerial: float) -> MeshInstance3D:
+	var m := ShaderMaterial.new()
+	m.shader = SHADER
+	m.set_shader_parameter("base_color", colors[0])
+	m.set_shader_parameter("accent_color", colors[1])
+	m.set_shader_parameter("accent2_color", colors[2])
+	m.set_shader_parameter("aerial", aerial)
+	_materials.append(m)
+	dropped_parts += shapes.dropped
 	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = mat
-	mi.position = pos
+	mi.mesh = shapes.mesh()
+	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mi)
+	return mi
 
 
-static func _mat(col: Color, rough := 0.9) -> StandardMaterial3D:
+## The basilica from the side: the nave, the Nativity spires (older, darker
+## stone) and the Passion spires (newer, paler) in front, the Evangelists
+## and the Tower of Jesus behind, and a tower crane, as there always is.
+func _sagrada_familia() -> MeshInstance3D:
+	var s := SkylineShapes.new(108.0)
+	var nave := PackedVector2Array(
+		[
+			Vector2(-55, 0),
+			Vector2(55, 0),
+			Vector2(55, 22),
+			Vector2(46, 27),
+			Vector2(40, 22),
+			Vector2(30, 31),
+			Vector2(-30, 31),
+			Vector2(-40, 22),
+			Vector2(-46, 27),
+			Vector2(-55, 22)
+		]
+	)
+	s.extrude(nave, 34.0, 0.0, _tag(0.45, SkylineShapes.Pattern.COURSES))
+	var behind := _tag(0.68, SkylineShapes.Pattern.OPENINGS, SkylineShapes.Paint.BASE, 0.04)
+	var crowns := _tag(0.55, SkylineShapes.Pattern.NONE, SkylineShapes.Paint.ACCENT2, 0.04)
+	for x: float in [-13.0, 13.0]:
+		s.lathe(SkylineShapes.spire(5.0, 60.0), Vector3(x, 24.0, -6.0), behind)
+		s.lathe(_bulb(2.2), Vector3(x, 81.0, -6.0), crowns)
+	s.lathe(SkylineShapes.spire(7.5, 78.0), Vector3(0.0, 24.0, -6.0), behind)
+	var cross := _tag(0.95, SkylineShapes.Pattern.NONE)
+	s.bar(Vector2(0, 100), Vector2(0, 108), 1.1, 1.1, -6.0, cross)
+	s.bar(Vector2(-3.0, 105), Vector2(3.0, 105), 1.1, 1.1, -6.0, cross)
+	var heights: Array[float] = [52.0, 58.0, 58.0, 52.0]
+	var old_stone := _tag(0.38, SkylineShapes.Pattern.OPENINGS)
+	var new_stone := _tag(0.62, SkylineShapes.Pattern.OPENINGS)
+	var top := _tag(0.6, SkylineShapes.Pattern.NONE, SkylineShapes.Paint.ACCENT2)
+	for i in 4:
+		var nativity := Vector3(-38.0 + 9.0 * i, 24.0, 10.0)
+		var passion := Vector3(11.0 + 9.0 * i, 24.0, 10.0)
+		s.lathe(SkylineShapes.spire(3.6, heights[i]), nativity, old_stone)
+		s.lathe(SkylineShapes.spire(3.6, heights[i] + 2.0), passion, new_stone)
+		s.lathe(_bulb(1.4), nativity + Vector3.UP * (heights[i] - 4.0), top)
+		s.lathe(_bulb(1.4), passion + Vector3.UP * (heights[i] - 2.0), top)
+	_crane(s, 56.0, 98.0)
+	return _instance(s, [SANDSTONE, CRANE, SPIRE_TOPS], 0.22)
+
+
+## A tower crane at `x`, its jib at `jib_y`, reaching back over the towers.
+func _crane(s: SkylineShapes, x: float, jib_y: float) -> void:
+	var t := _tag(0.42, SkylineShapes.Pattern.NONE, SkylineShapes.Paint.ACCENT)
+	var thin := _tag(0.35, SkylineShapes.Pattern.NONE, SkylineShapes.Paint.ACCENT)
+	s.bar(Vector2(x, 0), Vector2(x, jib_y + 6.0), 2.2, 2.2, 14.0, t)
+	s.bar(Vector2(x - 46.0, jib_y), Vector2(x + 12.0, jib_y), 1.4, 1.4, 14.0, t)
+	s.bar(Vector2(x + 8.0, jib_y - 2.0), Vector2(x + 13.0, jib_y - 2.0), 3.0, 2.0, 14.0, thin)
+	s.bar(Vector2(x, jib_y + 6.0), Vector2(x - 30.0, jib_y), 0.35, 0.35, 14.0, thin)
+	s.bar(Vector2(x, jib_y + 6.0), Vector2(x + 12.0, jib_y), 0.35, 0.35, 14.0, thin)
+	s.bar(Vector2(x - 34.0, jib_y), Vector2(x - 34.0, jib_y - 22.0), 0.25, 0.25, 14.0, thin)
+
+
+## Collserola's two ridges, the Sagrat Cor on the summit with Christ on its
+## tower, the Torre de Collserola's needle and the amusement park's wheel.
+func _tibidabo() -> MeshInstance3D:
+	var s := SkylineShapes.new(136.0)
+	var woods := SkylineShapes.Pattern.WOODS
+	var far := PackedVector2Array()
+	var near := PackedVector2Array()
+	for i in 41:
+		var x := -320.0 + 16.0 * i
+		var crest := 50.0 + 10.0 * sin(x / 70.0) + 6.0 * sin(x / 23.0 + 1.0)
+		far.append(Vector2(x, maxf(0.5, crest * _ends(x, 320.0))))
+	for i in 33:
+		var x := -256.0 + 16.0 * i
+		near.append(Vector2(x, maxf(0.5, _tibidabo_crest(x) * _ends(x, 256.0))))
+	s.ridge(far, 20.0, -45.0, _tag(0.55, woods, SkylineShapes.Paint.ACCENT, 0.14))
+	s.ridge(near, 24.0, 0.0, _tag(0.42, woods, SkylineShapes.Paint.ACCENT))
+	var y := _tibidabo_crest(0.0) - 2.0
+	s.extrude(_rect(-15, y, 15, y + 10), 20.0, 4.0, _tag(0.6, SkylineShapes.Pattern.WINDOWS))
+	var church := PackedVector2Array(
+		[
+			Vector2(-10, y + 10),
+			Vector2(10, y + 10),
+			Vector2(10, y + 22),
+			Vector2(6, y + 26),
+			Vector2(-6, y + 26),
+			Vector2(-10, y + 22)
+		]
+	)
+	s.extrude(church, 14.0, 4.0, _tag(0.72, SkylineShapes.Pattern.COURSES))
+	var plain := _tag(0.7, SkylineShapes.Pattern.NONE)
+	for x: float in [-9.0, 9.0]:
+		s.lathe(SkylineShapes.spire(1.0, 10.0), Vector3(x, y + 22.0, 4.0), plain)
+	var tower := PackedVector2Array(
+		[Vector2(3.4, 0), Vector2(3.2, 12), Vector2(2.4, 14), Vector2(2.4, 18), Vector2(0.6, 21)]
+	)
+	s.lathe(tower, Vector3(0.0, y + 24.0, 4.0), _tag(0.76, SkylineShapes.Pattern.OPENINGS))
+	var christ := _tag(0.6, SkylineShapes.Pattern.NONE, SkylineShapes.Paint.ACCENT2)
+	s.bar(Vector2(0, y + 44.5), Vector2(0, y + 52), 1.3, 1.3, 4.0, christ)
+	s.bar(Vector2(-3.2, y + 50), Vector2(3.2, y + 50), 0.8, 0.8, 4.0, christ)
+	var tx := -80.0
+	var grey := _tag(0.5, SkylineShapes.Pattern.NONE, SkylineShapes.Paint.BASE, 0.18)
+	s.lathe(_needle(), Vector3(tx, _tibidabo_crest(tx) - 2.0, -6.0), grey)
+	var wheel := _tag(0.55, SkylineShapes.Pattern.NONE, SkylineShapes.Paint.ACCENT2, 0.05)
+	var hub := Vector2(30.0, _tibidabo_crest(30.0) + 9.0)
+	s.ring(hub, 7.0, 0.7, 18, 1.2, 10.0, wheel)
+	for k in 6:
+		var d := Vector2.from_angle(PI * k / 6.0) * 7.0
+		s.bar(hub - d, hub + d, 0.3, 0.6, 10.0, wheel)
+	s.bar(hub, hub + Vector2(-4.5, -10.0), 0.6, 1.0, 10.0, wheel)
+	s.bar(hub, hub + Vector2(4.5, -10.0), 0.6, 1.0, 10.0, wheel)
+	return _instance(s, [TEMPLE_STONE, WOODS, WHEEL], 0.38)
+
+
+## A ridge sinks into the haze at its ends instead of stopping in a cliff.
+static func _ends(x: float, half: float) -> float:
+	return smoothstep(half, half - 70.0, absf(x))
+
+
+func _tibidabo_crest(x: float) -> float:
+	return maxf(18.0, 64.0 - pow(x / 95.0, 2.0) * 30.0 + 4.0 * sin(x / 17.0))
+
+
+## Montjuic from the city: a long slope up from the west, the castle's
+## star-fort walls and keep on the summit, the cliff dropping to the port,
+## the Palau Nacional's dome on the slope and Calatrava's leaning
+## telecommunications needle with its ring.
+func _montjuic() -> MeshInstance3D:
+	var s := SkylineShapes.new(96.0)
+	var hill := PackedVector2Array()
+	for i in 27:
+		var x := -250.0 + 8.0 * i
+		hill.append(Vector2(x, _montjuic_crest(x)))
+	s.ridge(hill, 40.0, -10.0, _tag(0.45, SkylineShapes.Pattern.WOODS, SkylineShapes.Paint.ACCENT))
+	var top := _montjuic_crest(-115.0) - 1.0
+	var walls := PackedVector2Array(
+		[
+			Vector2(-143, top),
+			Vector2(-99, top),
+			Vector2(-104, top + 7),
+			Vector2(-109, top + 5),
+			Vector2(-133, top + 5),
+			Vector2(-138, top + 7)
+		]
+	)
+	var courses := SkylineShapes.Pattern.COURSES
+	var windows := SkylineShapes.Pattern.WINDOWS
+	s.extrude(walls, 30.0, 4.0, _tag(0.52, courses))
+	s.extrude(_rect(-124, top + 4, -112, top + 12), 12.0, 2.0, _tag(0.6, windows))
+	s.extrude(_rect(-120, top + 12, -116, top + 17), 4.0, 2.0, _tag(0.64, courses))
+	var py := _montjuic_crest(-185.0) - 1.0
+	s.extrude(_rect(-205, py, -165, py + 9), 16.0, 14.0, _tag(0.62, windows))
+	var plain := _tag(0.7, SkylineShapes.Pattern.NONE)
+	s.lathe(_dome(5.5), Vector3(-185.0, py + 9.0, 14.0), plain)
+	for x: float in [-202.0, -168.0]:
+		s.lathe(SkylineShapes.spire(1.4, 9.0), Vector3(x, py + 9.0, 14.0), plain)
+	var white := _tag(0.95, SkylineShapes.Pattern.NONE)
+	var foot := Vector2(-88.0, _montjuic_crest(-88.0) - 1.0)
+	var tip := foot + Vector2(12.0, 52.0)
+	var shaft := PackedVector2Array(
+		[foot - Vector2(1.6, 0), foot + Vector2(1.6, 0), tip + Vector2(0.3, 0), tip]
+	)
+	s.extrude(shaft, 1.6, 8.0, white)
+	s.ring(foot.lerp(tip, 0.55), 5.5, 0.7, 16, 0.8, 8.0, white)
+	var mi := _instance(s, [CASTLE_STONE, WOODS, SANDSTONE], 0.3)
+	# Drawn with the cliff to the east; seen from the city, looking south,
+	# Montjuic stands to the right (west) and the port to the left.
+	mi.scale.x = -1.0
+	return mi
+
+
+func _montjuic_crest(x: float) -> float:
+	var rise := smoothstep(-255.0, -128.0, x)
+	var fall := 1.0 - smoothstep(-96.0, -38.0, x)
+	return maxf(0.5, 46.0 * minf(rise, fall) + 1.5 * sin(x / 9.0))
+
+
+## The bullet of glass, its louvred skin blue-grey above a red band.
+func _torre_glories() -> MeshInstance3D:
+	var s := SkylineShapes.new(57.0)
+	var profile := PackedVector2Array(
+		[
+			Vector2(11.5, 0),
+			Vector2(11.2, 30),
+			Vector2(10.6, 38),
+			Vector2(9.4, 44),
+			Vector2(7.6, 49),
+			Vector2(5.2, 53),
+			Vector2(2.6, 55.5),
+			Vector2(0.0, 56.5)
+		]
+	)
+	var louvres := SkylineShapes.Pattern.LOUVRES
+	var low := PackedVector2Array([profile[0], profile[1]])
+	s.lathe(low, Vector3.ZERO, _tag(0.55, louvres, SkylineShapes.Paint.ACCENT))
+	s.lathe(profile.slice(1), Vector3.ZERO, _tag(0.6, louvres))
+	return _instance(s, [GLORIES, GLORIES_RED, GLORIES], 0.25)
+
+
+## The sea beyond Montjuic, in the group's frame: away from the city is -z.
+func _sea() -> MeshInstance3D:
+	var sea := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(900.0, 1.0, 220.0)
+	sea.mesh = box
 	var m := StandardMaterial3D.new()
-	m.albedo_color = col
-	m.roughness = rough
-	return m
+	m.albedo_color = SEA_COLOR
+	m.roughness = 0.3
+	sea.material_override = m
+	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sea.position = Vector3(0.0, -0.5, -SEA_BEYOND)
+	return sea
 
 
-static func _box(w: float, h: float, d: float) -> BoxMesh:
-	var b := BoxMesh.new()
-	b.size = Vector3(w, h, d)
-	return b
+static func _tag(
+	tone: float, pattern: SkylineShapes.Pattern, paint := SkylineShapes.Paint.BASE, haze := 0.0
+) -> Color:
+	return SkylineShapes.tag(tone, pattern, paint, haze)
 
 
-static func _sphere(r: float, h: float) -> SphereMesh:
-	var s := SphereMesh.new()
-	s.radius = r
-	s.height = h
-	s.radial_segments = 14
-	s.rings = 8
-	return s
+static func _rect(x0: float, y0: float, x1: float, y1: float) -> PackedVector2Array:
+	return PackedVector2Array([Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, y1), Vector2(x0, y1)])
 
 
-static func _cone(r: float, h: float) -> CylinderMesh:
-	var c := CylinderMesh.new()
-	c.top_radius = 0.35
-	c.bottom_radius = r
-	c.height = h
-	c.radial_segments = 10
-	return c
+## A small round finial: Gaudi's crowned tops on the spires.
+static func _bulb(r: float) -> PackedVector2Array:
+	return PackedVector2Array(
+		[Vector2(r * 0.4, 0), Vector2(r, r * 0.8), Vector2(r * 0.9, r * 1.6), Vector2(0, r * 2.4)]
+	)
 
 
-static func _cyl(rt: float, rb: float, h: float) -> CylinderMesh:
-	var c := CylinderMesh.new()
-	c.top_radius = rt
-	c.bottom_radius = rb
-	c.height = h
-	c.radial_segments = 12
-	return c
+static func _dome(r: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in 7:
+		var a := PI * 0.5 * i / 6.0
+		out.append(Vector2(r * cos(a), r * sin(a)))
+	return out
+
+
+## The Torre de Collserola: a shaft, its stack of platforms, the mast.
+static func _needle() -> PackedVector2Array:
+	return PackedVector2Array(
+		[
+			Vector2(1.6, 0),
+			Vector2(1.6, 50),
+			Vector2(6.0, 52),
+			Vector2(6.0, 54),
+			Vector2(3.0, 55),
+			Vector2(6.0, 56),
+			Vector2(6.0, 58),
+			Vector2(3.0, 59),
+			Vector2(5.5, 60),
+			Vector2(5.5, 63),
+			Vector2(1.2, 65),
+			Vector2(0.5, 94),
+			Vector2(0.0, 95)
+		]
+	)

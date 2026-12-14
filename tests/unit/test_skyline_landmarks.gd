@@ -8,6 +8,7 @@ func test_skyline_places_four_landmark_groups_outside_bounds() -> void:
 	var sky := SkylineLandmarks.new()
 	sky.bind(lay)
 	check_eq(sky.landmark_count, 4, "Tibidabo, Sagrada Familia, Torre Glories, Montjuic/Sea")
+	check_eq(sky.dropped_parts, 0, "every silhouette triangulates")
 	for child in sky.get_children():
 		var n: Node3D = child
 		var p := Vector2(n.position.x, n.position.z)

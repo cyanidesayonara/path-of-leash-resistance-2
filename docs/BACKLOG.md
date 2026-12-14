@@ -525,7 +525,8 @@ capture sheet read side by side with the other barri and a feel card.
     `docs/specs/barri-style.md`, Light). Style fields for the sun, ambient, haze
     and grade: the Gotic darker and cooler with a warm sliver of sun down an
     alley. Done when the pair reads differently in the same light preset.
-49. **Landmarks as backdrops.** Sagrada Familia, Montjuic castle and
+49. **Landmarks as backdrops.** In progress (look/landmark-backdrops,
+    `docs/specs/skyline.md`). Sagrada Familia, Montjuic castle and
     Tibidabo as painted or modelled silhouettes on the skyline, not
     primitives on the playfield. Done when each is approved on a sheet.
 50. **The other five barris up to the bar.** Each gets its own style file

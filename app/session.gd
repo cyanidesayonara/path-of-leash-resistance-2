@@ -221,6 +221,7 @@ func _ready() -> void:
 	look = Look.new()
 	add_child(look)
 	look.light_blended.connect(func(t: float) -> void: BarcelonaDressing.set_evening(greybox, t))
+	look.light_blended.connect(func(t: float) -> void: skyline.set_light(t, look.to_sun()))
 	look.setup(opts, rope_view, BarriStyle.load_id(layout.style, DataReader.new()))
 	look.changed.connect(func(text: String) -> void: print("look: ", text))
 	if not opts.has("drive") and not opts.has("shot"):

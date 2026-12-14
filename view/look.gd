@@ -85,6 +85,11 @@ func set_light(s: LightPreset.Setting, animate := false) -> void:
 	_announce()
 
 
+## Towards the sun, world space (Look sits at the origin).
+func to_sun() -> Vector3:
+	return _sun.transform.basis.z
+
+
 func _process(delta: float) -> void:
 	step_light(delta)
 
