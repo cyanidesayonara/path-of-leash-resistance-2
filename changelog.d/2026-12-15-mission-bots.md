@@ -1,0 +1,1 @@
+- Mission bots: `bash tools/mission_bots.sh` plays every mission by input, to three stars or (with `--break`) to a broken phone, and says how many tries each goal took. The full tier runs them all.

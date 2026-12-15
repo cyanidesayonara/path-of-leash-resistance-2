@@ -30,7 +30,11 @@ def godot() -> str:
     """$GODOT (run_tests.sh exports what tools/godot.sh found), else ask godot.sh."""
     g = os.environ.get("GODOT", "")
     if not g:
-        got = subprocess.run(["bash", "tools/godot.sh"], cwd=ROOT, capture_output=True, text=True)
+        # a bare "bash" from Python on Windows is WSL's, which godot.sh refuses
+        sys.path.insert(0, str(ROOT / "tools"))
+        import doctor
+        bash = doctor.find_bash()[0] or "bash"
+        got = subprocess.run([bash, "tools/godot.sh"], cwd=ROOT, capture_output=True, text=True)
         if got.returncode != 0:
             raise RuntimeError(f"no Godot: {got.stderr.strip()}")
         g = got.stdout.strip()

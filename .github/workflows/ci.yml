@@ -9,6 +9,9 @@ name: CI
 # - a merge to main runs nothing again.
 # - a version tag, a weekly run and a run by hand run tests and build; the
 #   weekly run and a run by hand also run the long soak (tools/soak.sh).
+# - the mission bots (tests/tools/test_mission_bots.py) are too long for a
+#   pull request's 15 minutes: `tests` skips them, and `mission-bots` plays
+#   them on a version tag, weekly and by hand. Locally the full tier runs them.
 # Test locally first (bash tools/run_tests.sh); a push is for work believed
 # done. Do not poll. No pictures in git or comments; artifacts are kept 5
 # days and only for a branch's latest push (docs/PROCESS.md, What we ask of
@@ -96,6 +99,24 @@ jobs:
       - name: Everything (checks, tool tests, GDScript tests, smoke runs)
         if: ${{ needs.scope.outputs.game == 'yes' }}
         run: bash tools/run_tests.sh
+        env:
+          POLR2_SKIP_BOTS: "1"
+
+  # The mission bots (backlog T13, docs/specs/missions.md, Bots): every
+  # mission to three stars and every phone broken, one Godot process a core.
+  mission-bots:
+    if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r tools/requirements.txt
+      - uses: ./.github/actions/godot
+      - name: Mission bots
+        run: python -m unittest tests.tools.test_mission_bots -v
 
   # The long soak (docs/specs/soak.md): seeded random play, every invariant
   # every tick, weekly and by hand only. A breach fails the run and keeps

@@ -1,0 +1,112 @@
+class_name BotSpots
+extends RefCounted
+## Where a mission bot stands (backlog T13): beside a spot for its
+## business, short of a lamppost to walk her human into, and which solids
+## stand within a fling of a pole.
+
+
+## A point MissionBot.SPOT_GAP off s's footprint, on the side facing `from`.
+static func beside(s: Solid, from: Vector3) -> Vector3:
+	var dir := Vector3(from.x - s.center.x, 0.0, from.z - s.center.z)
+	dir = dir.normalized() if dir.length_squared() > 1e-6 else Vector3.RIGHT
+	var p := Vector3(s.center.x, from.y, s.center.z)
+	for _i in 200:
+		if Collide.gap(s, p) >= MissionBot.SPOT_GAP:
+			break
+		p += dir * 0.05
+	return p
+
+
+## The solid standing at c, ground left out.
+static func solid_at(layout: Layout, c: Vector3) -> Solid:
+	for s in layout.solids:
+		if s.center == c and s.kind.shape != KindRecord.Shape.GROUND:
+			return s
+	return null
+
+
+## A solid the human would hit, from `from` to `reach` off a pole's edge.
+static func wall_by(world: SimWorld, c: Vector3, r: float, from: float, reach: float) -> Solid:
+	var near := PackedInt32Array()
+	world.solid_grid.near(c.x, c.z, 0.0, r + reach, near)
+	for i in near:
+		var s := world.solid_grid.solids[i]
+		if s.kind.shape == KindRecord.Shape.GROUND or not s.kind.is_solid():
+			continue
+		if s.top() < c.y + Collide.STEP_UP + 0.2 or s.bottom() > c.y + HumanSim.HEIGHT:
+			continue
+		var g := Collide.gap(s, c)
+		if g > r + from and g < r + reach:
+			return s
+	return null
+
+
+## Where to stand her human so that the way to their next route point runs
+## through a lamppost: the nearest such spot on open ground.
+static func bonk_spot(world: SimWorld, nav: BotNav) -> Vector3:
+	var h := world.humans[0]
+	if h.arrived or h.next >= h.route.size():
+		return Vector3.INF
+	var want := h.route[h.next]
+	var obs := world.rope_obstacles
+	var best := Vector3.INF
+	var best_d := INF
+	for o in obs.size():
+		if not obs.is_pole(o) or obs.top[o] < h.position.y + HumanAutopilot.BUMP_MIN_TOP:
+			continue
+		var c := Vector3(obs.center[o].x, h.position.y, obs.center[o].y)
+		var along := flat(want - c)
+		if along.length() < MissionBreakBot.BONK_ROOM:
+			continue
+		var spot := c - Vector3(along.x, 0.0, along.y).normalized() * MissionBreakBot.BONK_RUN
+		var d := flat(spot - h.position).length()
+		if d < best_d and nav.open_at(spot) and nav.open_at(c.lerp(spot, 0.5)):
+			best = spot
+			best_d = d
+	return best
+
+
+## The nearest tall pole to p (with a blocking solid beside it if
+## `walled`) not tried yet; -1 if none within MissionBot.POLE_SEEK.
+static func near_pole(
+	world: SimWorld, layout: Layout, nav: BotNav, tried: Array[int], p: Vector3, walled: bool
+) -> int:
+	var obs := world.rope_obstacles
+	var here := flat(p)
+	var best := -1
+	# a goal's whirl takes a pole near; a break goes wherever there is one
+	var seek := MissionBot.POLE_SEEK if not walled else MissionBot.BREAK_SEEK
+	var best_d := seek
+	for o in obs.near(here - Vector2(seek, seek), here + Vector2(seek, seek), 0.0):
+		if (
+			not obs.is_pole(o)
+			or (
+				obs.top[o]
+				< layout.ground_y + (MissionBot.BOLLARD_TOP if walled else MissionBot.POLE_TOP)
+			)
+			or o in tried
+		):
+			continue
+		var d := (obs.center[o] - here).length()
+		if d >= best_d:
+			continue
+		var c := Vector3(obs.center[o].x, p.y, obs.center[o].y)
+		if not nav.open_at(c + Vector3(obs.radius[o] + 0.9, 0.0, 0.0)):
+			if not nav.open_at(c - Vector3(obs.radius[o] + 0.9, 0.0, 0.0)):
+				continue
+		# a whirl for a goal keeps clear of anything a fling could slam into,
+		# however close; a break wants a solid with room to lap between
+		var wall := (
+			wall_by(world, c, obs.radius[o], MissionBot.LAP_ROOM, MissionBot.WALL_NEAR)
+			if walled
+			else wall_by(world, c, obs.radius[o], 0.0, MissionBot.FLING_REACH)
+		)
+		if walled == (wall == null):
+			continue
+		best = o
+		best_d = d
+	return best
+
+
+static func flat(v: Vector3) -> Vector2:
+	return Vector2(v.x, v.z)

@@ -327,6 +327,12 @@ recurring jobs; no handover files.
 
 ## Retro log
 
+- **2026-12-15, draft 11.** The mission bots (BACKLOG T13) take about
+  5 minutes on 12 processes, too long for CI's 15-minute pull request job
+  on a small runner. Locally the full tier runs them before every commit;
+  in CI a `mission-bots` job runs them on a version tag, weekly and by
+  hand, as the soak runs weekly. New number: none.
+
 - **2026-12-14, draft 10.** Santtu: manual playtesting is the biggest
   bottleneck; many playtests seemed unnecessary, many caught bugs. The
   count (`docs/research/2026-12-14-automated-testing.md`): 62 of 77 played

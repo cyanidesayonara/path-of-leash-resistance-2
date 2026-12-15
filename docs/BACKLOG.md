@@ -598,12 +598,24 @@ T12. **Overlay and key monkey.** Done (tools/overlay-monkey),
      photo mode changed the camera it hands back to. The walks
      menu, map and photo mode now show one at a time, and the pause menu
      takes every key. Gamepad buttons are not pressed yet.
-T13. **Mission bots.** A scripted bot per mission that walks the route,
-     meets every goal and star and breaks the phone, with a few seeds of
-     noise in its input, reporting ticks taken and attempts needed. A goal
-     no bot reaches fails; one that needs many tries is flagged for a feel
-     item. Done when every mission has a bot in the full tier and PR 44's
-     unbreakable phone, planted back, fails it.
+T13. **Mission bots.** Done (tools/mission-bots), spec
+     `docs/specs/missions.md` (Bots). `bash tools/mission_bots.sh` plays
+     every mission with one bot (`tests/lib/mission_bot.gd`): by input
+     only, she takes the nearest goal not met, walks her human there by
+     the leash and does it, keeps them out of traffic and heels home; a
+     seed above 0 bends her input. Each run reports when each goal was met
+     and in how many tries (three or more is flagged FEEL), and the
+     cracks. `--break` sets out to break the phone instead: whirls off a
+     pole with a solid in fling reach, then lampposts walked into; on the
+     plaza lap a searched fling must end in a hard fall. The full tier
+     (`tests/tools/test_mission_bots.py`) plays all eleven with noise
+     seed 1 to three stars, breaks every phone, and plants PR 44's 3 m/s
+     hard fall back, which fails the fall run. It found two bugs, fixed in
+     their own pull requests: six barris' pigeons never landed (their
+     anchors said "pigeon", the sim reads "flock"), so six scatter goals
+     and three stars could not be had; and a whirl in open paving broke
+     the phone when the leash dragged the flung human back into their
+     own pole.
 T14. **Readable at a distance.** Things meant to be read or seen (labels,
      signs, landmarks, clock faces) are marked so; a check measures their
      projected height in pixels at 1080p in each camera mode and whether
