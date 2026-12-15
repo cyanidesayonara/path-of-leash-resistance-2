@@ -31,7 +31,14 @@ research in `docs/research/`.
    about half the walk. A guard against slowing down, not a measure of a
    rope wound round a handrail. The test asserts 0.65 ms, because the fixed reference loop that scales
    the budget up on a slower machine (a CI runner), never down, tracks the
-   rope only to about 10%. On a hybrid laptop CPU the rope costs about
+   rope only to about 10%. It scales by the reference's slowdown r to the
+   power 1.2, not by r: a slow core is slower at the rope than at the loop.
+   On the i7-14700HX playtest laptop pinned to a P-core the rope costs 20.0
+   times the loop (0.58-0.61 ms), pinned to an E-core 22.1 times (1.03 ms,
+   r 1.55), and Windows sometimes runs the tests on E-cores unpinned (1.19
+   ms, r 1.8, failing every attempt when scaled by r alone). With r ** 1.2
+   a planted 13-19% slowdown (17 iterations, December 2026) fails on both
+   kinds of core. On a hybrid laptop CPU the rope costs about
    17.5 times the loop in its fast state and 19-21 times in its slow one,
    against 18.3 at 0.55 ms. The walk is timed in ten chunks, each with the
    loop and the bare world beside it, and the fastest of each chunk over
