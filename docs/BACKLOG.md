@@ -561,7 +561,7 @@ capture sheet read side by side with the other barri and a feel card.
     holds until Santtu says the pair (Placa del Sol and Placa Reial) looks
     authentic.
 
-## The game (decisions 29-31)
+## The game (decisions 29-32)
 
 Building the game itself: a barri played like a skateboarding game of
 old, its flow from title to the next line, its cutscenes, Millie and the
@@ -604,6 +604,14 @@ sights. Each starts with its spec; feel and choice items carry a card.
     barris drawn from them. Done when Santtu passes both on a capture sheet
     beside reference photos and T14's readable check holds them from every
     barri.
+58. **Music.** The soundtrack system (decision 32): songs as sections and
+    parts that switch with the tension and loop on the beat, street music
+    as spatial sources the soundtrack ducks under, and where the audio
+    files live (too big for plain git). First songs: Santtu's recordings
+    from `docs/music/recording-pack.md` as they come, licensed tracks in
+    the meantime, replacing item 39's synthesized bed. Done when Gràcia
+    plays a recorded song that rises into its chorus in a chase, and a
+    busker in Plaça de la Virreina is heard over it as the dog walks by.
 
 ## Testing by machine (decision 28)
 

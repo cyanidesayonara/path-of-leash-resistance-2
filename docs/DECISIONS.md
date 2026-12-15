@@ -217,3 +217,17 @@ change one, add a new entry that supersedes it; never edit an old one.
    barri. Each is built once as a hero model, and the skyline backdrops
    seen from other barris are drawn from it. Builds on decision 27: a
    landmark is modelled to its real shape, never stacked from primitives.
+32. **The music: Santtu's recordings, licensed tracks, and street music in
+   the world.** Santtu, 2026-12-16. A rolling soundtrack of short, catchy,
+   guitar and bass driven songs in the turn-of-the-century skate
+   soundtrack spirit (punk, funk, ska, pop punk, alternative), layered so
+   it rises with the tension. Santtu records what he plays, from
+   original pieces written for the game (`docs/music/recording-pack.md`);
+   licensed tracks fill the rest. A track is used only on a licence that
+   allows commercial use in a game we sell, never non-commercial,
+   no-derivatives or "free for videos" licences, and never one registered
+   with a content-ID system that would flag streamers; CC-BY is credited
+   in the game; each track keeps a provenance line (source, licence, what
+   changed). Street music is placed in the barri as spatial sources
+   (a busker, skaters with a speaker, dancers filming to a phone, a
+   festival band), and the soundtrack ducks under it nearby.
