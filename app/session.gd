@@ -440,9 +440,7 @@ func handle_unhandled_key(k: InputEventKey) -> bool:
 		return false
 	if SessionUi.handle_overlay_key(self, k.keycode):
 		return true
-	if mission_menu != null and k.keycode == KEY_M:
-		SessionUi.toggle_overlay(self, "walks")
-	elif controls_legend != null and k.keycode == KEY_H:
+	if controls_legend != null and k.keycode == KEY_H:
 		controls_legend.toggle()
 	elif k.keycode == KEY_C and camera != null and not photo_mode.active:
 		var mode := camera.cycle_mode()

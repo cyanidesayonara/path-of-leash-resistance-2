@@ -42,7 +42,7 @@ const TRAIL := 10
 const KEYS := {
 	KEY_ESCAPE: 8,
 	KEY_T: 3,
-	KEY_M: 3,
+	KEY_M: 1,
 	KEY_P: 3,
 	KEY_TAB: 3,
 	KEY_H: 2,
@@ -66,7 +66,7 @@ const KEYS := {
 ## by its own rules (the results card).
 const CLICK := -1
 const END_WALK := -2
-const PSEUDO := {CLICK: 4, END_WALK: 1}
+const PSEUDO := {CLICK: 6, END_WALK: 1}
 ## Pause menu items that leave the program: never clicked.
 const NEVER_CLICK := ["Quit Game", "Quit"]
 
@@ -419,12 +419,16 @@ func _may_end(key: int, label: String, before: Dictionary, after: Dictionary) ->
 		return true  # Esc, Space, Enter or the clock end the ride a pick started
 	if key == KEY_ESCAPE and modal.is_empty() and mode == PLAYTEST:
 		return after["verdict"]  # the results card included: the walk is over
-	# a click on a walk (the walks menu, the map, the results card) or on
-	# the pause menu's Restart; the pause menu's other items never end it
+	# a click on a walk (the walks menu, the map), on the results card's
+	# Walk again or on the pause menu's Restart; nothing else ends it
 	var clicked: String = before.get("clicked", "")
 	var picked := (
 		key == CLICK
-		and (clicked in ["walks", "map", "results"] or label.begins_with("click 'Restart"))
+		and (
+			clicked in ["walks", "map"]
+			or label.begins_with("click 'Restart")
+			or label.contains("Walk again")
+		)
 	)
 	var menu_pick: bool = modal.has("walks") and key in [KEY_F, KEY_1, KEY_2]
 	# Space and Enter press the focused button of an open walks menu or map

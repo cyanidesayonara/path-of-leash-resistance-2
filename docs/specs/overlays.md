@@ -7,9 +7,10 @@ and `tests/tools/test_monkey.py`.
 
 ## What it must do
 
-1. **One menu at a time.** The walks menu (M), the transit map (T) and
+1. **One menu at a time.** The walks menu (the pause menu's Switch Walk,
+   the title), the transit map (T, and the results card's button) and
    photo mode (P) show one at a time: opening one closes the others, and
-   its own key closes it again. The results card, the controls legend and
+   its own key (T, P) or Esc closes it again. The results card, the controls legend and
    the place banner are not menus: they take no keys and stay as they are.
 2. **The pause menu goes on top.** Tab (and Esc with nothing open, outside
    a playtest) opens the pause menu over whatever is open. While it shows
@@ -32,6 +33,11 @@ and `tests/tools/test_monkey.py`.
    mode starts from the camera's exact view and hands the view back to
    play's camera where it took it: the play camera does not move meanwhile,
    so C (camera mode) and V (overview) do nothing in photo mode.
+7. **M is the playtest's flag key and nothing else.** It once opened the
+   walks menu as well, so in a playtest one press flagged the moment and
+   opened a menu (PR 105's playtest). Walks are picked from the metro map
+   (T, which the results card's button also opens), the pause menu's Switch
+   Walk and the title.
 
 ## The monkey
 

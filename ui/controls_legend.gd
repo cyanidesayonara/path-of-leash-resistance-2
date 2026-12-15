@@ -6,7 +6,7 @@ extends CanvasLayer
 
 const TEXT := (
 	"WASD Move  |  Shift Plant  |  E Sniff  Q Mark  F Dig  |  "
-	+ "V Map  K Light  C Cam  M Walks  N Audio  H Hide"
+	+ "V Map  K Light  C Cam  N Audio  H Hide"
 )
 
 var _panel: PanelContainer

@@ -2,7 +2,7 @@ class_name ResultsCard
 extends CanvasLayer
 ## End-of-walk results card (backlog 40, "Show it to strangers"): pops up when
 ## a mission finishes or fails, showing stars, goals, phone cracks, a dry
-## dog-POV quip, and one-click/one-key Replay (R) or Walks (M). Pure ui/ layer.
+## dog-POV quip, and one-click/one-key Replay (R) or the metro map (T). Pure ui/ layer.
 
 signal replay_requested
 signal menu_requested
@@ -68,7 +68,7 @@ func _ready() -> void:
 	again.pressed.connect(func() -> void: replay_requested.emit())
 	row.add_child(again)
 	var walks := Button.new()
-	walks.text = "[M] Pick another walk"
+	walks.text = "[T] Pick another walk"
 	walks.pressed.connect(func() -> void: menu_requested.emit())
 	row.add_child(walks)
 
