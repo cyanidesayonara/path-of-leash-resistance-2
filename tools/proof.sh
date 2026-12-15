@@ -6,7 +6,8 @@
 # --project defaults to this checkout; CI also runs it on the base commit
 # so tools/contact_sheet.py --before can show before and after side by side.
 # A drive that fails is reported and the others still run; the exit code
-# is 1 when any failed, and its folder has no report.json.
+# is 1 when any failed: its folder has no report.json, or one of its
+# expect steps failed (app/drive_expect.gd; the report says which).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 HERE="$(pwd)"
@@ -35,7 +36,11 @@ for f in "${PROJECT}"/tools/drives/*.json; do
   start=$(date +%s)
   timeout 900 "${GODOT}" --path "${PROJECT}" --fixed-fps 60 --resolution "${SIZE}" -- \
     --drive="res://tools/drives/${name}.json" --out="${dest}" --proof=1 --fps=60 > "${dest}/godot.log" 2>&1
-  if [ -f "${dest}/report.json" ]; then
+  if [ -f "${dest}/report.json" ] && grep -qE '"failed": [1-9]' "${dest}/report.json"; then
+    echo "FAIL  ${name}: an expect failed (log: ${dest}/godot.log)"
+    grep "expect failed" "${dest}/godot.log"
+    failed=1
+  elif [ -f "${dest}/report.json" ]; then
     echo "ok    ${name} ($(( $(date +%s) - start )) s)"
   else
     echo "FAIL  ${name}: no report.json (log: ${dest}/godot.log)"

@@ -51,7 +51,8 @@ class PrCheckTest(unittest.TestCase):
         for felt in ("sim/rope.gd", "ui/map.gd", "data/missions/sol.json", "view/camera_rig.gd", "app/session.gd"):
             self.assertIn(f"play: 'look' but {felt}", " ".join(run(look, [("M", felt), *done])), felt)
         self.assertEqual(run(FULL.replace("Play: feel", "Play: choice"), [("M", "sim/rope.gd"), *done]), [])
-        self.assertFalse([p for p in run(none, [("M", "app/drive.gd"), *done]) if p.startswith("play:")])
+        tooling = [("M", "app/drive.gd"), ("A", "app/drive_expect.gd"), ("M", "app/CLAUDE.md"), *done]
+        self.assertFalse([p for p in run(none, tooling) if p.startswith("play:")])
 
     def test_a_lower_play_level_passes_with_a_reason(self):
         body = FULL.replace("Play: feel", "Play: look") + "\n- Skipped play: a comment in the rope code\n"

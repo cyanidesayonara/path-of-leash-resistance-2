@@ -11,7 +11,9 @@
 <!-- What machine checks show it works: tests added, audits, budgets,
      replays. A new mechanic needs a spec in docs/specs/ and scenario tests.
      A visible change adds or extends a drive in tools/drives/: CI then
-     posts before and after shots of it on this pull request. -->
+     posts before and after shots of it on this pull request. An Expect
+     a number can say is an `expect` step in a drive (app/drive_expect.gd),
+     not a feel card item. -->
 
 ## Play
 
