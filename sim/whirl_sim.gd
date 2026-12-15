@@ -17,6 +17,8 @@ const STRAIN_REACH := 0.3  # m from the collar to the rope point that gives the 
 const REARM_TIME := 0.9  # s
 const ORBIT_RADIUS := 0.56  # m (PoLR 1 38 px at 68 px = 1 m)
 const ORBIT_PAD := 0.15  # m beyond pole.radius + HumanSim.RADIUS
+## A push out from the whirled pole points away from its center to within this.
+const OWN_POLE_DOT := 0.9
 const OMEGA_START := 5.0  # rad/s
 const OMEGA_ACCEL := 10.0  # rad/s^2
 const OMEGA_MAX := 12.0  # rad/s
@@ -224,7 +226,14 @@ func _step_flung(human: HumanSim, grid: SolidGrid, dt: float) -> void:
 		var n := push.normalized()
 		var v := Vector2(fling_vel.x, fling_vel.z)
 		var into := v.dot(n)
-		if into < -HumanAutopilot.HARD_FALL_SPEED:
+		# The post they were whirled round is no wall to slam into: the leash
+		# can drag a flung human back round it, against the fling, and that
+		# broke the phone on open paving (backlog T13, the mission bots).
+		# Their own post pushes them out from its center, close in; a solid
+		# beside it pushes some other way and still breaks the phone.
+		var off := Vector2(human.position.x - pole_center.x, human.position.z - pole_center.y)
+		var own_pole := off.length() <= orbit_r and n.dot(off.normalized()) > OWN_POLE_DOT
+		if into < -HumanAutopilot.HARD_FALL_SPEED and not own_pole:
 			hard_hit = true
 			fling_vel = Vector3.ZERO
 			human.paused = false
