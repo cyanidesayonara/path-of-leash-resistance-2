@@ -1,0 +1,1 @@
+- A whirl in open paving no longer breaks the phone: the leash could drag the flung human back into the pole they were whirled round, which counted as slamming into it. A fling into anything else still does.

@@ -271,6 +271,48 @@ func _state(w: WhirlSim) -> PackedByteArray:
 	return buf.data_array
 
 
+func test_a_fling_back_into_its_own_pole_is_no_hard_fall() -> void:
+	# volta_de_gracia, bot seed 2: the leash dragged the flung human round
+	# the post they had orbited, the fling drove them into it, and a clean
+	# whirl in open paving broke the phone
+	var lamp := _pole("lamp", Vector3.ZERO, 0.08)
+	var grid := SolidGrid.new([lamp] as Array[Solid])
+	var obs := RopeObstacles.from_solids([lamp] as Array[Solid])
+	for case: Array in [
+		[Vector2.ZERO, false, "its own pole"], [Vector2(5.0, 5.0), true, "any other"]
+	]:
+		var whirl := WhirlSim.new()
+		var human := HumanSim.new()
+		human.start(Vector3(0.39, 0.0, 0.0), [] as Array[Vector3])
+		whirl.state = WhirlSim.State.FLUNG
+		whirl.pole_center = case[0]
+		whirl.orbit_r = WhirlSim.ORBIT_RADIUS
+		whirl.fling_vel = Vector3.LEFT * WhirlSim.FLING_MAX
+		whirl.step(human, RopeSim.new(), TugSim.new(), false, obs, grid, SimClock.DT)
+		check_eq(whirl.hard_hit, case[1], "a fling into a post, whirled round %s" % case[2])
+	# a second post just inside the orbit radius is no part of the whirled
+	# one: driven into it, the phone breaks (review of the fix)
+	var near := _pole("near", Vector3(0.9, 0.0, 0.0), 0.08)
+	var both := [lamp, near] as Array[Solid]
+	var whirl2 := WhirlSim.new()
+	var human2 := HumanSim.new()
+	human2.start(Vector3(0.5, 0.0, 0.0), [] as Array[Vector3])
+	whirl2.state = WhirlSim.State.FLUNG
+	whirl2.pole_center = Vector2.ZERO
+	whirl2.orbit_r = WhirlSim.ORBIT_RADIUS
+	whirl2.fling_vel = Vector3.RIGHT * WhirlSim.FLING_MAX
+	whirl2.step(
+		human2,
+		RopeSim.new(),
+		TugSim.new(),
+		false,
+		RopeObstacles.from_solids(both),
+		SolidGrid.new(both),
+		SimClock.DT
+	)
+	check(whirl2.hard_hit, "a fling into a post beside the whirled one breaks the phone")
+
+
 static func _pole(id: String, at: Vector3, radius: float) -> Solid:
 	var k := KindRecord.new()
 	k.id = id
