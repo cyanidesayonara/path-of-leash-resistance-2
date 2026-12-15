@@ -319,7 +319,7 @@
         },
         {
           "id": "pigeon_0",
-          "kind": "pigeon",
+          "kind": "flock",
           "label": "Natura west pigeons",
           "x": 68,
           "z": 76,
@@ -327,7 +327,7 @@
         },
         {
           "id": "pigeon_1",
-          "kind": "pigeon",
+          "kind": "flock",
           "label": "Natura south pigeons",
           "x": 68,
           "z": 94,
@@ -335,10 +335,10 @@
         },
         {
           "id": "pigeon_2",
-          "kind": "pigeon",
+          "kind": "flock",
           "label": "Gatehouse pigeons",
-          "x": 68,
-          "z": 46,
+          "x": 64,
+          "z": 42,
           "y": 0.22
         },
         {

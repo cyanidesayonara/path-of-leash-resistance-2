@@ -471,26 +471,26 @@
         },
         {
           "id": "pigeon_0",
-          "kind": "pigeon",
+          "kind": "flock",
           "label": "Reial fountain pigeons",
-          "x": 73,
+          "x": 74,
           "z": 60,
           "y": 0.15
         },
         {
           "id": "pigeon_1",
-          "kind": "pigeon",
+          "kind": "flock",
           "label": "Reial south pigeons",
           "x": 73,
-          "z": 84,
+          "z": 88,
           "y": 0.15
         },
         {
           "id": "pigeon_2",
-          "kind": "pigeon",
+          "kind": "flock",
           "label": "Rambla pigeons",
           "x": 68,
-          "z": 108,
+          "z": 112,
           "y": 0.15
         },
         {

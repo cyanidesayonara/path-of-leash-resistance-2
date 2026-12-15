@@ -76,9 +76,9 @@ def build() -> dict:
         {"id": "route_4", "kind": "route", "label": "Natura east", "x": 112, "z": 86, "y": TERRACE_Y},
         {"id": "route_5", "kind": "route", "label": "Balcony return", "x": 80, "z": 86, "y": TERRACE_Y},
         # Pigeon flocks
-        {"id": "pigeon_0", "kind": "pigeon", "label": "Natura west pigeons", "x": 68, "z": 76, "y": TERRACE_Y},
-        {"id": "pigeon_1", "kind": "pigeon", "label": "Natura south pigeons", "x": 68, "z": 94, "y": TERRACE_Y},
-        {"id": "pigeon_2", "kind": "pigeon", "label": "Gatehouse pigeons", "x": 68, "z": 46, "y": TERRACE_Y},
+        {"id": "pigeon_0", "kind": "flock", "label": "Natura west pigeons", "x": 68, "z": 76, "y": TERRACE_Y},
+        {"id": "pigeon_1", "kind": "flock", "label": "Natura south pigeons", "x": 68, "z": 94, "y": TERRACE_Y},
+        {"id": "pigeon_2", "kind": "flock", "label": "Gatehouse pigeons", "x": 64, "z": 42, "y": TERRACE_Y},
         # Place labels
         {"id": "place_natura", "kind": "place", "label": "Placa de la Natura", "x": 80, "z": 76, "y": TERRACE_Y},
         {"id": "place_dragon", "kind": "place", "label": "Escalinata del Drac", "x": 80, "z": 114, "y": Y},

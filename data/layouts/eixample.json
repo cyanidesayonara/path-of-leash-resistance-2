@@ -454,7 +454,7 @@
         },
         {
           "id": "pigeon_0",
-          "kind": "pigeon",
+          "kind": "flock",
           "label": "Superilla north pigeons",
           "x": 84,
           "z": 66,
@@ -462,7 +462,7 @@
         },
         {
           "id": "pigeon_1",
-          "kind": "pigeon",
+          "kind": "flock",
           "label": "Superilla south pigeons",
           "x": 84,
           "z": 86,
@@ -470,10 +470,10 @@
         },
         {
           "id": "pigeon_2",
-          "kind": "pigeon",
+          "kind": "flock",
           "label": "Granados pigeons",
-          "x": 84,
-          "z": 46,
+          "x": 86,
+          "z": 48,
           "y": 0.15
         },
         {

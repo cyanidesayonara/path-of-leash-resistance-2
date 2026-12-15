@@ -124,11 +124,15 @@ func test_layout_mistakes_are_reported() -> void:
 	var overlap := first.duplicate()
 	overlap["id"] = "overlap"
 	parcels.append(overlap)
+	var anchors: Array = d["anchors"]
+	# six barris once named their pigeons this, and no flock landed there
+	anchors.append({"id": "pigeon_x", "kind": "pigeon", "x": 1, "z": 1})
 	Layout.from_dict(doc, reg, r)
 	check(_any(r.errors, "solid lamp_n1: duplicate id"), "duplicate id")
 	check(_any(r.errors, "kind unicorn is not in the registry"), "unknown kind")
 	check(_any(r.errors, "prop far: lies outside"), "out of bounds")
 	check(_any(r.errors, "overlap"), "parcel overlap")
+	check(_any(r.errors, "anchor pigeon_x: unknown kind pigeon"), "unknown anchor kind")
 
 
 func test_registry_mistakes_are_reported() -> void:
