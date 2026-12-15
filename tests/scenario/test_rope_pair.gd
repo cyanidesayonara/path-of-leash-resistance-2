@@ -22,6 +22,14 @@ const ASSERT_MS := BUDGET_MS + 0.05
 ## machine that runs the reference slower gets a budget that much larger,
 ## never smaller.
 const REFERENCE_MS := 0.030
+## How the limit grows with r, the reference's slowdown against
+## REFERENCE_MS: r to this power. A slow core is slower at the rope than at
+## the reference: on the i7-14700HX playtest laptop (December 2026) the
+## rope costs 20.0 times the reference on a P-core and 22.1 times on an
+## E-core (r 1.55), 22 times again when Windows ran the tests there unpinned
+## (r 1.8). Scaling by r alone failed that laptop every time; r ** 1.2
+## leaves it 7-10% room, and a planted 20% slowdown still fails both.
+const SLOW_SCALING := 1.2
 ## A walk of CHUNKS * CHUNK_STEPS steps, run RUNS times from a fresh world.
 ## Each chunk times the reference, the world with ropes and the world
 ## without them back to back, so all three see the same clock; the fastest
@@ -186,7 +194,7 @@ func test_two_ropes_stay_within_budget() -> void:
 	var limit := INF
 	for attempt in ATTEMPTS:
 		var e := _estimate()
-		var allowed := ASSERT_MS * maxf(1.0, e.y / REFERENCE_MS)
+		var allowed := ASSERT_MS * pow(maxf(1.0, e.y / REFERENCE_MS), SLOW_SCALING)
 		print(
 			(
 				"    two ropes: %.3f ms a step (reference %.4f ms, limit %.3f ms, attempt %d)"
