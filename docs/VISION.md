@@ -37,7 +37,18 @@ Proposed sixth, for the sequel:
 | Set pieces | statue bosses, chases, the correfoc and more | every PoLR 1 boss, chase and set piece that worked, rebuilt for 3D (height, real bodies, the camera), plus new ones only 3D allows (decision 18) |
 | Players | one pair | N pairs from day one; local couch co-op, online through Steam Remote Play Together |
 | Audio | synthesized | recorded CC0 effects with spatial sound, adaptive music by area and tension |
-| Content flow | a carousel of walks | missions anchored in each neighbourhood, plus free walks in the same streets |
+| Content flow | a carousel of walks | missions anchored in each neighbourhood, plus free walks in the same streets, played like a skateboarding game of old (decision 29) |
+| Cutscenes | 2D films | in-engine 3D with the animated characters and the diorama lens (decision 30) |
+| Landmarks | drawn backdrops | hero models of the real sights, detailed enough to stand under (decision 31) |
+
+## How it plays (decided: DECISIONS.md 29)
+
+A barri is played like a level of a Tony Hawk game of the early 2000s:
+learn it by heart, roam it, meet its goals, find its secrets, chain
+tricks, and open the next. Here the tricks are the leash's verbs chained
+into combos, the timed run is the human's errand, the goal list is the
+Llista, and the next level is the next metro line. Each barri also holds
+its chases, bosses and minigames.
 
 ## World structure (decided: barris, see DECISIONS.md 4)
 

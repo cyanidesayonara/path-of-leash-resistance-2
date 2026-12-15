@@ -561,6 +561,42 @@ capture sheet read side by side with the other barri and a feel card.
     holds until Santtu says the pair (Placa del Sol and Placa Reial) looks
     authentic.
 
+## The game (decisions 29-31)
+
+Building the game itself: a barri played like a skateboarding game of
+old, its flow from title to the next line, its cutscenes, Millie and the
+sights. Each starts with its spec; feel and choice items carry a card.
+
+52. **The loop.** Title, the metro map, a walk, its results, a stamp, the
+    next line opened, and back to the map, as one flow that saves and
+    resumes (decision 29). Much exists apart (the title screen, the pause
+    menu, saved stars, the metro map); this joins them. Done when a new
+    save goes from the title through Gracia's first walk to a stamp and an
+    open line, quits, and resumes there, and a drive or the monkey plays
+    the whole loop in the full tier.
+53. **Combos.** The leash's verbs scored as tricks (decision 29): each
+    wrap, whirl, fling, tetherball and scattered flock worth points,
+    chained inside a window into a multiplier, the chain lost when the
+    phone cracks. Spec first (`docs/specs/combos.md`), with PoLR 1's score
+    and trick review (`../path-of-leash-resistance/docs/trick-review.md`)
+    as prior art. A feel item.
+54. **The Llista.** Each barri's goal list, 10-15 to-dos and a hidden
+    list (`docs/IDEAS.md`): things to do, find and reach, met in missions
+    or the free walk, feeding stars and the transit card's stamps. Spec
+    first; Gracia's list first.
+55. **Millie.** The 3D Millie to `docs/specs/character-brief.md` (decision
+    30), by the route `docs/ART_DIRECTION.md` (Who makes what) picks. Done
+    when Santtu, shown her beside PoLR 1's Millie, says it is her.
+56. **Cutscenes in 3D.** A cutscene player: camera moves, the characters
+    animated, the diorama lens, skippable (decision 30). The first is PoLR
+    1's "Walkies?" intro remade: Millie fetches the leash and drags her
+    human out of the door.
+57. **The sights as hero models.** How to model them first (Blender
+    scripts, procedural meshes in code, a freelancer, reference photos and
+    plans), as a research note; then the Sagrada Familia and Torre Glories,
+    the backdrops in other barris drawn from them, and T14's readable
+    check holding them from each barri (decision 31).
+
 ## Testing by machine (decision 28)
 
 Santtu's play time goes to feel, fun and choices; the machine plays the

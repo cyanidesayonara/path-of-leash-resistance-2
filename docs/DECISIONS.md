@@ -183,3 +183,35 @@ change one, add a new entry that supersedes it; never edit an old one.
    docs are not played. The machine plays each card first: an Expect line
    a number can say is a check, and the card keeps feel, fun and choices
    (`docs/PROCESS.md`, Playtesting by risk).
+29. **The game is played like a skateboarding game of old, a barri at a
+   time.** Santtu, 2026-12-15. A barri is a level you learn by heart, as in
+   the Tony Hawk games of the early 2000s: a compact open area to roam,
+   with goals to meet, things to find and tricks to do, and meeting enough
+   of them opens the next. Inside decision 4's barris that is: a mission
+   is a timed run, its clock the human's errand; the free walk is the free
+   roam; the Llista is the goal list, hidden finds included (a ball on a
+   roof, a shortcut through a market); the leash's verbs (wraps, whirls,
+   flings, tetherball, a scattered flock) chain into scored combos; stars
+   stamp the transit card, and the stamps open the next line
+   (`docs/WORLD_MAP.md`). Each barri also holds its chases, bosses and
+   minigames (decision 18). The menus and the flow between them (title,
+   the metro map, a walk, its results, an unlock) are built as one loop.
+   Ideas put to Santtu the same day and not taken for now: the human's day
+   as the campaign, rival dogs and walkers as bosses, a barri that
+   remembers what you did. New ideas are welcome later (`docs/IDEAS.md`).
+30. **Cutscenes are in-engine 3D, and Millie is PoLR 1's Millie.** Santtu,
+   2026-12-15. Cutscenes are played in the game's own 3D, with the
+   animated characters, the diorama lens (decision 23) and real camera
+   moves, not flat films. The dog is Millie, and anyone who played PoLR 1
+   must see it is her: a black mutt with high-set ears folded over at the
+   tips, a wiry beard and brows, silver grizzle on the crown, a white
+   blaze, dark feet with white toes and her red collar with its yellow tag
+   (`docs/specs/character-brief.md`). Her look is nailed down before other
+   dogs.
+31. **The landmarks are hero assets.** Santtu, 2026-12-15. Barcelona's
+   sights (the Sagrada Familia, Torre Glories, Montjuic, Tibidabo, Park
+   Guell and the rest) get the biggest modelling effort in the game:
+   detailed, imposing and polished enough to stand under in their own
+   barri. Each is built once as a hero model, and the skyline backdrops
+   seen from other barris are drawn from it. Builds on decision 27: a
+   landmark is modelled to its real shape, never stacked from primitives.
