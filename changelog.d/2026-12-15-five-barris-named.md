@@ -1,0 +1,1 @@
+- Backlog item 50 is done: Santtu named all five newly styled barris blind from one frame each.
