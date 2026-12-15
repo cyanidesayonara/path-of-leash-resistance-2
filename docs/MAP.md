@@ -244,6 +244,8 @@ Audits, capture, map generation, the test runner.
 
 - `tools/bench/rope_step_bench.gd`: (no doc comment)
 - `tools/leash_lab.gd`: The leash lab (docs/specs/leash.md, Measuring it): every LeashScenario, measured.
+- `tools/mission_bots.gd`: Plays each mission with its bot (backlog T13, tests/lib/mission_bot.gd) and prints what each goal took.
+  `static mission_paths() -> Array[String]`; `static play(path: String, seed_value: int, breaking: bool, trace := false) -> Dictionary`; `static obstacle_of(w: SimWorld, s: Solid) -> int`
 - `tools/monkey.gd`: The overlay and key monkey: seeded key presses through every overlay.
 - `tools/playtest_keys.gd`: Plays a feel card in the game with real key events, frame by frame, the way Santtu's keyboard does (docs/specs/playtest.md).
 - `tools/replay_case.gd`: Runs replay cases (tests/lib/replay_case.gd) or, with --golden, golden replays (tests/lib/golden.gd), and prints each as one line of JSON: its failures today, every pair's leash numbers, where today's sim leaves the recording and today's hashes.
@@ -254,9 +256,14 @@ Audits, capture, map generation, the test runner.
 
 Unit, scenario and tool tests.
 
+- **BotNav** `tests/lib/bot_nav.gd`: Paths for a mission bot's dog (backlog T13): A* over a grid of cells a body can stand in, on the layout's solids.
+- **BotSpots** `tests/lib/bot_spots.gd`: Where a mission bot stands (backlog T13): beside a spot for its business, short of a lamppost to walk her human into, and which solids stand within a fling of a pole.
+- **BotTraffic** `tests/lib/bot_traffic.gd`: A mission bot's road sense (backlog T13): out of a vehicle's way, and where to wait beside a lane for a near miss (docs/specs/hazards.md).
 - **Golden** `tests/lib/golden.gd`: A golden replay (backlog T7, tests/goldens/README.md): a great moment kept so that tuning and refactors cannot quietly kill it.
 - **LeashProbe** `tests/lib/leash_probe.gd`: Measures how a leash behaves, tick by tick, for one pair in any scripted world (docs/specs/leash.md, Measuring it): what the leash does to the dog against her will, what it winds on, what it costs her in reach, and how the whirl and the tug go.
 - **LeashScenario** `tests/lib/leash_scenario.gd`: Scripted leash play on the test street (docs/specs/leash.md, Measuring it): each scenario sets up one or two pairs and steers the dogs tick by tick from the world's state, the way a player would, while a LeashProbe per pair measures what the leash does.
+- **MissionBot** `tests/lib/mission_bot.gd`: A scripted player for a mission (backlog T13): she takes the nearest goal not yet met, walks her human there by the leash and does it as a player would, by input only, then heels home.
+- **MissionBreakBot** `tests/lib/mission_break_bot.gd`: A mission bot that sets out to break the phone (backlog T13, docs/specs/missions.md, Bots): whirls off poles with a solid in fling reach, then her human walked into lampposts.
 - **ReplayCase** `tests/lib/replay_case.gd`: A playtest replay kept as a regression test (backlog T4, tests/replays/README.md): the recorded input played into today's sim, the soak's invariants checked every tick, and every pair's leash numbers (LeashProbe) held to the case's expectations.
 - **Soak** `tests/lib/soak.gd`: One soak run (docs/specs/soak.md): seeded random play on a layout with the game's promises checked every tick.
 - **TestCase** `tests/lib/test_case.gd`: Base for every GDScript test.

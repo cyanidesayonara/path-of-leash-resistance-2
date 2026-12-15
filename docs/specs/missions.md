@@ -71,8 +71,57 @@ A drive names one with a top-level `"mission"`.
   played with inputs (and teleports where a goal sits far off the route)
   from the start to three stars; a replay of a mission session plays back
   to the same hash.
+- `tests/tools/test_mission_bots.py`: every mission to three stars by
+  its bot with noise, every phone broken, PR 44's hard fall planted back
+  failing the plaza's fall run.
 - Drive `tools/drives/mission.json`: the HUD at the start, mid-way with
   goals done, and at the finish with the stars.
+
+## Bots
+
+A bot per mission proves each goal and star can be had by play, and that
+the phone can be broken (backlog T13; `tests/lib/mission_bot.gd`, run by
+`tools/mission_bots.sh`). She plays by input only, as a player would: no
+teleports.
+
+- **Goals.** She takes the nearest goal not met: a path (A* over open
+  cells, `tests/lib/bot_nav.gd`) to its spot, dragging her human by the
+  leash; a business spot she stands beside and holds the act's button,
+  planted; a solid to wrap she laps; pigeons she charges; a whirl she
+  winds round a tall pole with nothing within 3.2 m, fling reach, then strains away;
+  a near miss she waits for beside a lane, inside the margin; El Gegant
+  she laps, wider while he twirls. A try lasts 45 s; after four she gives
+  the goal up and the run fails.
+- **Road sense.** A vehicle whose lane will pass within 0.6 m of touching
+  her or her human in the next 2.5 s: she pulls off its lane, her human after
+  her (`tests/lib/bot_traffic.gd`).
+- **Unwinding.** A wrap met leaves the leash wound round its solid; she
+  laps back the other way until the rope is free. Heeling, a human held
+  to under 0.5 m in 3 s with the rope on something is a snag: she laps
+  back round the contact nearest the hand, turning round if the winding
+  grows.
+- **Home.** With every goal met she heels just ahead of her human until
+  they arrive.
+- **Noise.** A seed above 0 turns her stick by up to 25 degrees and now
+  and then lets it go, re-rolled every 0.4 s.
+- **Breaking the phone** (`tests/lib/mission_break_bot.gd`). Up to six
+  whirls off poles with a solid 0.6 to 2.4 m off their edge (room to lap
+  between; bollards included), then
+  she lines her human up for lampposts on the way to their next route
+  point and lets them walk in. On the plaza
+  lap a fling found by search (`tools/mission_bots.gd` FLINGS), once,
+  must end in a hard fall: that run fails if the fall is out of reach
+  (PR 44).
+- **Report.** When each goal was met and in how many tries; three tries
+  or more is flagged FEEL, a candidate for a feel item. The run's stars,
+  cracks, bumps, falls and traffic hits, and its time in the bot and the
+  sim.
+- **Tier.** The full tier plays every mission with seed 1 and breaks
+  every phone with seed 0, in parallel processes; the tool plays seeds
+  0, 1 and 2 by default. CI's pull request job skips them (15 minutes is
+  too short); its `mission-bots` job plays them on a version tag, weekly
+  and by hand. A run is about as long as the walk: the Volta's
+  five plazas take the bot about 20 minutes of sim time.
 
 ## Out of scope here
 

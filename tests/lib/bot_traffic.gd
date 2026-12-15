@@ -1,0 +1,85 @@
+class_name BotTraffic
+extends RefCounted
+## A mission bot's road sense (backlog T13): out of a vehicle's way, and
+## where to wait beside a lane for a near miss (docs/specs/hazards.md).
+
+## Traffic: a vehicle whose lane passes this near a body, within LOOK_AHEAD,
+## is one to step out of the way of.
+const DODGE_CLEAR := 0.6  # m beyond the hit radii
+const LOOK_AHEAD := 2.5  # s
+## Near misses: wait this far beyond a vehicle's hit radius (margin 1.2).
+const NEAR_WAIT := 0.7  # m
+
+
+## Out of the way of a vehicle about to pass too near her or her human:
+## she pulls away from its lane, her human after her. Null when none is.
+## While she waits for a near miss she lets one pass as close as it will.
+static func dodge(world: SimWorld, waiting: bool) -> InputFrame:
+	var hz := world.hazards
+	if hz == null:
+		return null
+	var bodies: Array[Vector3] = [world.dogs[0].position, world.humans[0].position]
+	var radii: Array[float] = [DogSim.RADIUS, HumanSim.RADIUS]
+	for i in hz.kinds.size():
+		var v := flat(hz.vel[i])
+		var spd := v.length()
+		if not hz.active(i) or spd < 0.1:
+			continue
+		var dir := v / spd
+		var r := HazardSim.radius_of(hz.kinds[i])
+		for b in 2:
+			var rel := flat(bodies[b] - hz.pos[i])
+			var along := rel.dot(dir)
+			if along < -r or (along - r) / spd > LOOK_AHEAD:
+				continue
+			var side := rel - dir * along
+			var clear := r + radii[b] + (0.15 if waiting and b == 0 else DODGE_CLEAR)
+			if side.length() >= clear:
+				continue
+			var away := side.normalized() if side.length() > 1e-3 else Vector2(-dir.y, dir.x)
+			return InputFrame.make(away, InputFrame.Act.SPRINT)
+	return null
+
+
+## The waiting spot nearest the dog, beside a lane, open ground.
+static func lane_spot(world: SimWorld, nav: BotNav) -> Vector3:
+	var hz := world.hazards
+	var dog := world.dogs[0].position
+	var best := Vector3.INF
+	var best_d := INF
+	for i in hz.routes.size():
+		var rt: Array = hz.routes[i]
+		var off := HazardSim.radius_of(hz.kinds[i]) + DogSim.RADIUS + NEAR_WAIT
+		for k in rt.size() - 1:
+			var a: Vector3 = rt[k]
+			var b: Vector3 = rt[k + 1]
+			var along := flat(b - a)
+			if along.length() < 1.0:
+				continue
+			var side := Vector2(-along.y, along.x).normalized() * off
+			for f: float in [0.3, 0.5, 0.7]:
+				var mid := a.lerp(b, f)
+				for sgn: float in [1.0, -1.0]:
+					var p := mid + Vector3(side.x, 0.0, side.y) * sgn
+					p.y = dog.y
+					var d := dog.distance_to(p)
+					if d < best_d and lane_clear(world, p, off - 0.05) and nav.open_at(p):
+						best = p
+						best_d = d
+	return best
+
+
+## No vehicle lane passes nearer p than `clear`.
+static func lane_clear(world: SimWorld, p: Vector3, clear: float) -> bool:
+	for rt: Array in world.hazards.routes:
+		for k in rt.size() - 1:
+			var a: Vector3 = rt[k]
+			var b: Vector3 = rt[k + 1]
+			var q := Geometry2D.get_closest_point_to_segment(flat(p), flat(a), flat(b))
+			if (q - flat(p)).length() < clear:
+				return false
+	return true
+
+
+static func flat(v: Vector3) -> Vector2:
+	return Vector2(v.x, v.z)
