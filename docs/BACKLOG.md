@@ -574,12 +574,20 @@ T11. **Drive expectations.** Done (tools/drive-expect). An `expect` step
      and fail CI's proof. PR 89's card is now drives: `yank_keeps_phone`
      (a yank leaves the phone whole) and `human_autopilot`'s expects (a
      bonk cracks it once, a hard fall breaks it and fails the walk).
-T12. **Overlay and key monkey.** A seeded run that opens every overlay
-     (map, photo mode, pause, legend, results, menus) and presses the real
-     keys in random order, against invariants: Esc closes the top overlay
-     and nothing else, a walk ends only from its own prompt, the camera
-     does not jump when an overlay opens or closes. Done when PR 65's and
-     PR 69's Esc bugs, planted back, fail it.
+T12. **Overlay and key monkey.** Done (tools/overlay-monkey),
+     spec `docs/specs/overlays.md`. `bash tools/monkey.sh` plays a seeded
+     run through the real PlaytestRunner (or standalone play): key presses
+     and clicks that open every overlay, against three invariants (Esc
+     closes the top overlay only, a walk ends only from its own prompt, no
+     camera jump). `--keys=` plays a failure's trail back. The full tier
+     runs it in both modes (`tests/tools/test_monkey.py`) and plants PR
+     65's and PR 69's bugs back into a scratch copy, which fail it. It
+     found four more, fixed with it: menus stacked and Esc closed them in
+     a fixed order, photo mode closed under the pause menu cut the camera
+     later, Esc stopped pausing after a switch of walk, and C or V in
+     photo mode changed the camera it hands back to. The walks
+     menu, map and photo mode now show one at a time, and the pause menu
+     takes every key. Gamepad buttons are not pressed yet.
 T13. **Mission bots.** A scripted bot per mission that walks the route,
      meets every goal and star and breaks the phone, with a few seeds of
      noise in its input, reporting ticks taken and attempts needed. A goal

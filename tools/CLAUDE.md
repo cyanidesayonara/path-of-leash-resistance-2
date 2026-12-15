@@ -49,6 +49,11 @@
   pins a moment, `bless --reason` pins it again after a change that should
   move it. Played by `replay_case.gd --golden`; the golden is
   `tests/lib/golden.gd`, the test `tests/scenario/test_goldens.gd`.
+- `monkey.sh` + `monkey.gd`: the overlay and key monkey
+  (docs/specs/overlays.md): seeded key presses and clicks through the real
+  input path, against Esc, walk-ending and camera-jump invariants;
+  `--keys=` replays a failure's trail. Tested, with planted bugs, in
+  `test_monkey.py`.
 - `doctor.py`: checks a machine against CI (pins in `requirements.txt`,
   which CI installs; Godot 4.7; Git Bash; gh) and with `--fix` installs
   the packages and Godot. Bump a package pin in `requirements.txt` only.

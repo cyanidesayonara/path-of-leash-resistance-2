@@ -7,6 +7,9 @@ extends Node
 
 ## The game's verdicts; play.py writes its own results.json beside it.
 const RESULTS_FILE := "verdicts.json"
+## The option that marks a session as a playtest's try, kept across R and a
+## switch of walk: Esc then belongs to the hub, never to the pause menu.
+const IN_PLAYTEST := "in-playtest"
 ## A flag keeps the session from its start, since a replay cannot start
 ## mid-session; the moment is its last FLAG_WINDOW seconds.
 const FLAG_WINDOW := 20.0
@@ -216,7 +219,9 @@ func _record(result: String, note: String) -> void:
 
 func _start_session(opts: Dictionary[String, String], text: String) -> void:
 	_end_session()
-	session = make_session.call(opts)
+	var marked: Dictionary[String, String] = opts.duplicate()
+	marked[IN_PLAYTEST] = "1"
+	session = make_session.call(marked)
 	_watch(session)
 	add_child(session)
 	sessions_started += 1

@@ -236,7 +236,7 @@ Boot, the frame loop, input, saves, the test API.
 - **Session** `app/session.gd`: One play session: loads a layout, builds it, runs the sim on its fixed clock, draws it, and records every input.
   `restart() -> void`; `switch_walk(next_mission: String, players := 0) -> void`; `flag() -> Replay`; `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`; `handle_unhandled_key(k: InputEventKey) -> bool`; `settle_view() -> void`; `focus() -> Vector3`; `static command_line_options() -> Dictionary[String, String]`
 - **SessionUi** `app/session_ui.gd`: Wires live-play UI overlays onto Session so Session stays under the file-size limit.
-  `static handle_overlay_key(sess: Session, code: Key) -> bool`; `static apply_saved_camera(sess: Session, opts: Dictionary[String, String]) -> void`; `static check_mission_done(sess: Session) -> void`; `static mount(sess: Session, show_title: bool) -> void`
+  `static handle_overlay_key(sess: Session, code: Key) -> bool`; `static esc_pauses(sess: Session) -> bool`; `static toggle_overlay(sess: Session, which: String) -> void`; `static open_overlays(sess: Session) -> Array[String]`; `static apply_saved_camera(sess: Session, opts: Dictionary[String, String]) -> void`; `static check_mission_done(sess: Session) -> void`; `static mount(sess: Session, show_title: bool) -> void`
 
 ## tools/
 
@@ -244,6 +244,7 @@ Audits, capture, map generation, the test runner.
 
 - `tools/bench/rope_step_bench.gd`: (no doc comment)
 - `tools/leash_lab.gd`: The leash lab (docs/specs/leash.md, Measuring it): every LeashScenario, measured.
+- `tools/monkey.gd`: The overlay and key monkey: seeded key presses through every overlay.
 - `tools/playtest_keys.gd`: Plays a feel card in the game with real key events, frame by frame, the way Santtu's keyboard does (docs/specs/playtest.md).
 - `tools/replay_case.gd`: Runs replay cases (tests/lib/replay_case.gd) or, with --golden, golden replays (tests/lib/golden.gd), and prints each as one line of JSON: its failures today, every pair's leash numbers, where today's sim leaves the recording and today's hashes.
 - `tools/run_tests.gd`: Headless test runner: one Godot process runs every tests/**/test_*.gd (fixtures/ excluded).

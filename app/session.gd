@@ -441,10 +441,10 @@ func handle_unhandled_key(k: InputEventKey) -> bool:
 	if SessionUi.handle_overlay_key(self, k.keycode):
 		return true
 	if mission_menu != null and k.keycode == KEY_M:
-		mission_menu.toggle()
+		SessionUi.toggle_overlay(self, "walks")
 	elif controls_legend != null and k.keycode == KEY_H:
 		controls_legend.toggle()
-	elif k.keycode == KEY_C and camera != null:
+	elif k.keycode == KEY_C and camera != null and not photo_mode.active:
 		var mode := camera.cycle_mode()
 		print("camera: %s" % mode)
 		if progress != null:
@@ -466,7 +466,7 @@ func handle_unhandled_key(k: InputEventKey) -> bool:
 			progress.save_muted(is_muted, save_path)
 	elif k.keycode == KEY_J and weather != null:
 		print("weather: %s" % ("rain" if weather.toggle() else "clear"))
-	elif k.keycode == KEY_V and camera != null:
+	elif k.keycode == KEY_V and camera != null and not photo_mode.active:
 		camera.toggle_overview()
 		print("view: %s" % ("overview" if camera.overview.on else "play"))
 	elif look != null:

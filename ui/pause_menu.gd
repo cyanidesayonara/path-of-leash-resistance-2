@@ -88,6 +88,8 @@ func toggle(can_restart := true) -> bool:
 	return showing
 
 
+## Tab opens and closes it; Esc closes it, and opens it when `esc_opens`.
+## While it shows it takes every key: an item's key picks that item.
 func handle_key(code: Key, esc_opens := false, can_restart := true) -> bool:
 	if code == KEY_TAB:
 		toggle(can_restart)
@@ -98,7 +100,15 @@ func handle_key(code: Key, esc_opens := false, can_restart := true) -> bool:
 	if not showing and esc_opens and code == KEY_ESCAPE:
 		open(can_restart)
 		return true
-	return false
+	if not showing:
+		return false
+	for it in ITEMS:
+		var kcode: Key = it["key"]
+		var aid: String = it["id"]
+		if kcode == code and code != KEY_NONE and (aid != "restart" or can_restart):
+			_pick(aid, kcode)
+			break
+	return true
 
 
 func _pick(action_id: String, kcode: Key) -> void:
