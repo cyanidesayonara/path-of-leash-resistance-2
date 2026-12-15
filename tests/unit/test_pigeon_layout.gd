@@ -15,7 +15,10 @@ func test_flock_spots_are_clear_and_off_the_route() -> void:
 		var r := DataReader.new()
 		var lay := LayoutFiles.load_layout(LAYOUTS.path_join(file), r)
 		check(r.errors.is_empty(), "%s loads" % file)
+		# the human walks from their spawn to route_0 first (SimWorld)
 		var route := lay.route("route")
+		if lay.anchors.has("spawn_human") and not route.is_empty():
+			route.push_front(lay.anchor("spawn_human"))
 		for spot in PigeonSim.spots_of(lay):
 			found += 1
 			_check_clear(lay, spot, file)

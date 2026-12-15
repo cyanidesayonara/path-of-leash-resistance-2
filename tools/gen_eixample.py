@@ -102,9 +102,9 @@ def build() -> dict:
         {"id": "route_6", "kind": "route", "label": "Superilla south", "x": 112, "z": 96, "y": Y},
         {"id": "route_7", "kind": "route", "label": "Return south", "x": 84, "z": 96, "y": Y},
         # Pigeon flocks (clear line of sight between perches)
-        {"id": "pigeon_0", "kind": "pigeon", "label": "Superilla north pigeons", "x": 84, "z": 66, "y": Y},
-        {"id": "pigeon_1", "kind": "pigeon", "label": "Superilla south pigeons", "x": 84, "z": 86, "y": Y},
-        {"id": "pigeon_2", "kind": "pigeon", "label": "Granados pigeons", "x": 84, "z": 46, "y": Y},
+        {"id": "pigeon_0", "kind": "flock", "label": "Superilla north pigeons", "x": 84, "z": 66, "y": Y},
+        {"id": "pigeon_1", "kind": "flock", "label": "Superilla south pigeons", "x": 84, "z": 86, "y": Y},
+        {"id": "pigeon_2", "kind": "flock", "label": "Granados pigeons", "x": 86, "z": 48, "y": Y},
         # Place labels
         {"id": "place_superilla", "kind": "place", "label": "Superilla Consell de Cent", "x": 90, "z": 76, "y": Y},
         {"id": "place_granados", "kind": "place", "label": "Carrer d'Enric Granados", "x": 90, "z": 32, "y": Y},

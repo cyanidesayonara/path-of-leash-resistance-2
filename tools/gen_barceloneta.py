@@ -103,9 +103,9 @@ def build() -> dict:
         {"id": "route_6", "kind": "route", "label": "Placa north", "x": 84, "z": 36, "y": Y},
         {"id": "route_7", "kind": "route", "label": "Return Passeig", "x": 84, "z": 80, "y": Y},
         # Pigeon perches on promenade & beach
-        {"id": "pigeon_0", "kind": "pigeon", "label": "Promenade pigeons", "x": 66, "z": 82, "y": Y},
-        {"id": "pigeon_1", "kind": "pigeon", "label": "Beach pigeons", "x": 100, "z": 104, "y": SAND_Y},
-        {"id": "pigeon_2", "kind": "pigeon", "label": "Plaza pigeons", "x": 90, "z": 52, "y": Y},
+        {"id": "pigeon_0", "kind": "flock", "label": "Promenade pigeons", "x": 66, "z": 86, "y": Y},
+        {"id": "pigeon_1", "kind": "flock", "label": "Beach pigeons", "x": 100, "z": 104, "y": SAND_Y},
+        {"id": "pigeon_2", "kind": "flock", "label": "Plaza pigeons", "x": 90, "z": 52, "y": Y},
         # Place labels (3D signs + top-center banner)
         {"id": "place_placa_barc", "kind": "place", "label": "Placa de la Barceloneta", "x": 90, "z": 46, "y": Y},
         {"id": "place_passeig", "kind": "place", "label": "Passeig Maritim", "x": 90, "z": 79, "y": Y},

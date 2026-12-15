@@ -8,6 +8,24 @@ extends RefCounted
 const FLOOR_HEIGHT := 3.2  # m per storey
 const SLAB := 0.2  # m, thickness of ground, road and sidewalk slabs
 const WALK_AROUND_CLEARANCE := 1.5  # m, as in schema.ts
+## The anchor kinds in use; any other is a typo. Six barris once named
+## their pigeons "pigeon", which nothing read, so no flock landed there
+## (backlog T13). Some kinds are read by kind, some by id prefix.
+const ANCHOR_KINDS: Array[String] = [
+	"camera",
+	"castellers",
+	"crowd",
+	"flock",
+	"gegant",
+	"hazard",
+	"petanca",
+	"place",
+	"poi",
+	"route",
+	"spawn",
+	"spot",
+	"start",
+]
 
 var world_bounds := Rect2()
 var ground_y := 0.0
@@ -256,6 +274,8 @@ func _anchor(a: Dictionary, district: String, b: Rect2, r: DataReader) -> void:
 		r.fail(ctx, "duplicate anchor id")
 	anchors[id] = Vector3(at.x, r.num(a, "y", ctx, ground_y, false), at.y)
 	anchor_kinds[id] = r.text(a, "kind", ctx)
+	if anchor_kinds[id] not in ANCHOR_KINDS:
+		r.fail(ctx, "unknown kind %s" % anchor_kinds[id])
 	anchor_labels[id] = r.text(a, "label", ctx, id, false)
 
 

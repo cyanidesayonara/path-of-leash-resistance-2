@@ -502,15 +502,15 @@
         },
         {
           "id": "pigeon_0",
-          "kind": "pigeon",
+          "kind": "flock",
           "label": "Promenade pigeons",
           "x": 66,
-          "z": 82,
+          "z": 86,
           "y": 0.15
         },
         {
           "id": "pigeon_1",
-          "kind": "pigeon",
+          "kind": "flock",
           "label": "Beach pigeons",
           "x": 100,
           "z": 104,
@@ -518,7 +518,7 @@
         },
         {
           "id": "pigeon_2",
-          "kind": "pigeon",
+          "kind": "flock",
           "label": "Plaza pigeons",
           "x": 90,
           "z": 52,

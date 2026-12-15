@@ -78,9 +78,9 @@ def build() -> dict:
         {"id": "route_5", "kind": "route", "label": "Gardens SE", "x": 132, "z": 96, "y": Y},
         {"id": "route_6", "kind": "route", "label": "Mirador return", "x": 85, "z": 96, "y": Y},
         # Pigeon flocks
-        {"id": "pigeon_0", "kind": "pigeon", "label": "Castle pigeons", "x": 50, "z": 46, "y": Y},
-        {"id": "pigeon_1", "kind": "pigeon", "label": "West garden pigeons", "x": 50, "z": 96, "y": Y},
-        {"id": "pigeon_2", "kind": "pigeon", "label": "Mirador pigeons", "x": 120, "z": 96, "y": Y},
+        {"id": "pigeon_0", "kind": "flock", "label": "Castle pigeons", "x": 49, "z": 46, "y": Y},
+        {"id": "pigeon_1", "kind": "flock", "label": "West garden pigeons", "x": 50, "z": 90, "y": Y},
+        {"id": "pigeon_2", "kind": "flock", "label": "Mirador pigeons", "x": 120, "z": 102, "y": Y},
         # Place labels
         {"id": "place_castle", "kind": "place", "label": "Castell de Montjuic", "x": 85, "z": 24, "y": Y},
         {"id": "place_magica", "kind": "place", "label": "Font Magica", "x": 85, "z": 70, "y": Y},
