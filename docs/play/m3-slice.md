@@ -12,15 +12,15 @@ Launch with no flags (or double-click the packaged Windows build):
     godot/Godot_v4.7-stable_win64_console.exe --path .
 
 Everything is reachable from the Title Screen, the Pause Menu (`Esc` / `Tab`),
-the Walk Switcher (`M`), the Barcelona Metro Map (`T`), and the Controls
-Legend (`H`).
+the Barcelona Metro Map (`T`), and the Controls Legend (`H`). The Walk
+Switcher opens from the Pause Menu's *Switch Walk* and the Title Screen.
 
 ## Checklist
 
 1. **Title Screen -> The First Walk:** Launch bare, click *Play: The First
    Walk*, finish the seven lessons, and check the end-of-walk results card.
-2. **El Barri & Petanca:** Switch walks (`M`), play *El Barri*, boop a petanca
-   boule in Plaça de la Virreina, and verify earned stars persist in `M`.
+2. **El Barri & Petanca:** Switch walks (`T`), play *El Barri*, boop a petanca
+   boule in Plaça de la Virreina, and verify earned stars persist in `T`.
 3. **La Volta de Gràcia & Festa de Gràcia:** Walk the five-plaza loop through
    live street traffic and El Gegant / overhead garlands; swing day/golden
    hour (`K`) and try rain (`J`).

@@ -1,0 +1,1 @@
+- M no longer opens the walks menu, so in a playtest it only flags the moment. Pick walks from the metro map (T), the pause menu's Switch Walk or the title; the results card's button opens the metro map.

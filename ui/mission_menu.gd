@@ -1,6 +1,6 @@
 class_name MissionMenu
 extends CanvasLayer
-## Minimal Gracia walk switcher (backlog 34): press M to pick any of the slice's
+## Minimal Gracia walk switcher (backlog 34): pick any of the slice's
 ## missions or Free Walk (no goals, full five-plaza loop). Pure ui/ layer: emits
 ## selected(mission_path) with "" for Free Walk, never imports app/.
 

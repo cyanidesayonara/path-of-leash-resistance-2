@@ -97,7 +97,7 @@ godot/Godot_v4.7-stable_win64_console.exe --path . -- --mission=free
 | Camera mode / Overview | `C` / `V` | -- | `RB` / `Select` |
 | Sun (Day / Golden Hour) | `K` | -- | -- |
 | Rain shower / Dog breed | `J` / `B` | -- | -- |
-| Metro map / Walk switcher / Controls | `T` / `M` / `H` | -- | -- |
+| Metro map / Controls | `T` / `H` | -- | -- |
 | Restart / Mute audio | `R` / `N` | -- | -- |
 
 ## Architecture and Engineering

@@ -5,6 +5,8 @@ extends CanvasLayer
 ## Metro Map, Photo Mode, Controls, Audio/Sun/Rain toggles, and Quit. Pure ui/.
 
 signal key_picked(code: Key)
+## Switch Walk has no key: M is the playtest's flag key (backlog T12).
+signal walks_picked
 
 const NAVY := Color(0.08, 0.13, 0.24, 0.94)
 const SAFFRON := Color("#ffb020")
@@ -12,7 +14,7 @@ const CREAM := Color("#fff1d6")
 const ITEMS: Array[Dictionary] = [
 	{"id": "resume", "label": "Resume Walk", "key": KEY_ESCAPE},
 	{"id": "restart", "label": "Restart Walk (R)", "key": KEY_R},
-	{"id": "walks", "label": "Switch Walk (M)", "key": KEY_M},
+	{"id": "walks", "label": "Switch Walk", "key": KEY_NONE},
 	{"id": "map", "label": "Barcelona Metro Map (T)", "key": KEY_T},
 	{"id": "photo", "label": "Diorama Photo Mode (P)", "key": KEY_P},
 	{"id": "controls", "label": "Controls Legend (H)", "key": KEY_H},
@@ -113,5 +115,7 @@ func handle_key(code: Key, esc_opens := false, can_restart := true) -> bool:
 
 func _pick(action_id: String, kcode: Key) -> void:
 	close()
-	if action_id != "resume":
+	if action_id == "walks":
+		walks_picked.emit()
+	elif action_id != "resume":
 		key_picked.emit(kcode)
