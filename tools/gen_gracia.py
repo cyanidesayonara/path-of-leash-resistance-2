@@ -180,7 +180,7 @@ def build() -> dict:
         ("plaza_diamant", "Placa del Diamant", 177, 174),
         ("plaza_virreina", "Placa de la Virreina", 120, 74),
         ("plaza_revolucio", "Placa de la Revolucio", 62, 174),
-        ("street_travessera", "Travessera de Gracia", 120, 314),
+        ("street_travessera", "Travessera de Gracia", 120, 306),
         ("street_virtut", "Carrer de la Virtut", 115, 270),
         ("street_asturies", "Carrer d'Asturies", 170, 212),
         ("street_torrijos", "Carrer de Torrijos", 144, 122),

@@ -1,5 +1,5 @@
 """Drives that expect (backlog T11): every drive in tools/drives/ with an
-`expect` step is a scenario test. Each plays headless in proof mode, as
+`expect` or `readable` (T14) step is a scenario test. Each plays headless in proof mode, as
 tools/proof.sh plays them, and must end with exit code 0 and every expect
 passed; a planted failing expect must exit 1 and say why. The expect
 itself is tests/unit/test_drive_expect.gd's. Needs Godot, as run_tests.sh
@@ -20,11 +20,11 @@ DRIVES = ROOT / "tools" / "drives"
 
 
 def expecting() -> list[Path]:
-    """The drives with at least one expect step."""
+    """The drives with at least one expect or readable step."""
     out = []
     for path in sorted(DRIVES.glob("*.json")):
         doc = json.loads(path.read_text(encoding="utf-8"))
-        if any(st.get("do") == "expect" for st in doc.get("steps", [])):
+        if any(st.get("do") in ("expect", "readable") for st in doc.get("steps", [])):
             out.append(path)
     return out
 
@@ -45,6 +45,8 @@ class ExpectingDrivesTest(unittest.TestCase):
         names = [p.stem for p in expecting()]
         self.assertIn("yank_keeps_phone", names)
         self.assertIn("human_autopilot", names)
+        self.assertIn("gracia_loop", names)
+        self.assertIn("skyline", names)
 
 
 @full_tier

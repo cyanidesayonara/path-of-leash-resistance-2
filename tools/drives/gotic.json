@@ -5,6 +5,7 @@
     {"do": "overview", "on": true},
     {"do": "hold", "move": [0, 0], "ticks": 12},
     {"do": "shot", "name": "01_gotic_overview", "note": "zoomed-out diorama overview of Barri Gotic & Placa Reial"},
+    {"do": "readable", "name": "overview_landmarks", "kinds": ["landmark"], "need": 2, "note": "two skyline landmarks or more read from the overview (T14)"},
     {"do": "overview", "on": false},
     {"do": "camera", "at": [80, 1.5, 71], "offset": [0, 11, 24]},
     {"do": "shot", "name": "02_placa_reial", "note": "Placa Reial arcaded courtyard, fountain, Gaudi lamps & palms"},

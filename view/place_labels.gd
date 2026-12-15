@@ -41,6 +41,7 @@ func bind(layout: Layout, show_3d := true) -> void:
 		var by := layout.ground_y + (PLAZA_Y if is_plaza else STREET_Y)
 		lbl.position = Vector3(pos.x, by, pos.z)
 		add_child(lbl)
+		Readable.mark(lbl, "place_label", str(p["id"]))
 		_labels.append(lbl)
 		_base_y.append(by)
 

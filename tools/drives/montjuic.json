@@ -5,6 +5,7 @@
     {"do": "overview", "on": true},
     {"do": "hold", "move": [0, 0], "ticks": 12},
     {"do": "shot", "name": "01_montjuic_overview", "note": "zoomed-out diorama overview of Castell de Montjuic & Font Magica"},
+    {"do": "readable", "name": "overview_landmarks", "kinds": ["landmark"], "need": 2, "note": "two skyline landmarks or more read from the overview (T14)"},
     {"do": "overview", "on": false},
     {"do": "camera", "at": [85, 2.0, 70], "offset": [0, 14, 42]},
     {"do": "shot", "name": "02_font_magica", "note": "Font Magica reflecting basin looking north toward Castell de Montjuic"},

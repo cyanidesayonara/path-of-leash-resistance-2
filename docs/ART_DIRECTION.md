@@ -139,6 +139,25 @@ shard transitions, motion on every UI change, diegetic wherever possible
 (goals written on the human's phone screen; the map as a transit map).
 No default widgets.
 
+## Readable at a distance (backlog T14)
+
+What is meant to be read or seen is marked so (`view/readable.gd`), and a
+drive's `readable` step measures it from the camera as it stands: its
+height on a 1080p screen, whether it is in frame (a label's whole line,
+end to end), and whether a building's collider hides it (a building the
+occlusion fader has faded still counts). The floors, which `Readable.FLOORS`
+holds and a test keeps equal to this table:
+
+| Kind | What is measured | Floor (1080p px) |
+|---|---|---|
+| place_label | a plaza or street name's line of text | 18 |
+| landmark | a skyline landmark, ground to top | 40 |
+
+Where they are held (each drive names its spots): in every barri's
+overview at least two landmarks; in Gracia's overview every place label;
+the Gracia plazas' labels from `gracia_loop`'s plaza cameras; each
+landmark from `skyline`'s spots.
+
 ## AI-generated art: judged by the result (DECISIONS.md 13)
 
 Whatever looks best wins, made by hand, from code, from kits or with AI

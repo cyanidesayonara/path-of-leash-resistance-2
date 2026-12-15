@@ -1,0 +1,1 @@
+- The Travessera de Gracia name over the zoomed-out view sat below the bottom of the screen; it now floats over the promenade beside the street, where every other name in Gracia's overview can be read too.
