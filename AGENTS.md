@@ -36,6 +36,9 @@ map before you read code.
 - `python tools/doctor.py [--fix]`: is this machine set up as CI is
   (Python, pinned packages, Godot 4.7, Git Bash, gh); `--fix` installs
   what it can. Run it first on a new machine or worktree.
+- The `.sh` tools run in Git Bash. From PowerShell a bare `bash` may be
+  WSL's, which `tools/godot.sh` refuses; call Git Bash by its path:
+  `& "C:\Program Files\Git\bin\bash.exe" tools/capture.sh <drive>`.
 - `bash tools/run_tests.sh --fast`: the fast tier after every edit:
   checks, and every test not marked full, side by side. It warns when it
   takes over 30 s, naming the slow files.

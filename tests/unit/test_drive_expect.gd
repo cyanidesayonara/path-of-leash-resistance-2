@@ -51,3 +51,18 @@ func test_a_check_reports_tick_value_and_why() -> void:
 	check(str(bad["why"]).contains("expected true"), "and why")
 	var missing := DriveExpect.check(STATE, {"path": "mission.nope", "is": 1})
 	check(str(missing["why"]).contains("no mission.nope"), "a missing path fails, by name")
+
+
+func test_a_drive_that_cannot_make_its_folder_does_not_open() -> void:
+	# a WSL bash once handed Godot a /mnt/c/... folder it could not write,
+	# and the drive ran on to a null-file script error at its end
+	var blocker := "user://test_drive_blocker"
+	var f := FileAccess.open(blocker, FileAccess.WRITE)
+	check(f != null, "the blocking file was made")
+	if f == null:
+		return
+	f.store_string("a file where the drive's folder would go")
+	f.close()
+	var d := Drive.open("res://tools/drives/test_street.json", blocker.path_join("out"))
+	check(d == null, "no drive without its folder")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(blocker))

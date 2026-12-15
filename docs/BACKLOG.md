@@ -547,9 +547,19 @@ capture sheet read side by side with the other barri and a feel card.
     `docs/specs/skyline.md`). Sagrada Familia, Montjuic castle and
     Tibidabo as painted or modelled silhouettes on the skyline, not
     primitives on the playfield. Done when each is approved on a sheet.
-50. **The other five barris up to the bar.** In progress (look/five-barris,
-    `docs/specs/barri-style.md`, The seven barris). Each gets its own style file
-    and passes item 45's test. Only then does M5 add barris again.
+50. **The other five barris up to the bar.** Done (#98,
+    `docs/specs/barri-style.md`, The seven barris): each has its own style
+    file, and on 2026-12-15 Santtu named all five from one street-level
+    frame each, blind, with the Gotic and Gracia as decoys (item 45's test;
+    the integrated GPU half was not rerun). His words: they look different
+    from each other and vaguely recognizable, and still need a lot of work
+    to look like the real thing.
+51. **Toward the real thing.** Distinct is met; authentic is not (decision
+    27 asks for both: grimy, lived in, each with its own vibe). Each barri
+    compared with reference photos of the real place, what is missing
+    listed per barri, and worked down. Decision 27's freeze on new barris
+    holds until Santtu says the pair (Placa del Sol and Placa Reial) looks
+    authentic.
 
 ## Testing by machine (decision 28)
 

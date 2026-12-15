@@ -66,6 +66,8 @@ var report: Dictionary = {}
 var done := false
 var proof := false
 
+## Shots that could not be saved: the drive then exits 1.
+var _unsaved := 0
 var _index := 0
 var _left := -1  # ticks or frames left in the current step
 var _samples: Array[Dictionary] = []
@@ -154,7 +156,10 @@ static func open(path: String, out: String, p_proof := false) -> Drive:
 		printerr("drive: ", e)
 	if not r.errors.is_empty():
 		return null
-	DirAccess.make_dir_recursive_absolute(out)
+	var made := DirAccess.make_dir_recursive_absolute(out)
+	if made != OK:
+		printerr("drive: cannot make %s (%s)" % [out, error_string(made)])
+		return null
 	d.report = {
 		"drive": path,
 		"layout": "",
@@ -225,11 +230,16 @@ func finish(s: Session) -> void:
 	report["expects"] = _expects
 	var failed := failed_expects()
 	report["failed"] = failed
+	report["unsaved_shots"] = _unsaved
 	var f := FileAccess.open(out_dir.path_join("report.json"), FileAccess.WRITE)
+	if f == null:
+		printerr("drive: cannot write the report in %s" % out_dir)
+		s.get_tree().quit(1)
+		return
 	f.store_string(JSON.stringify(report, "  "))
 	f.close()
 	print("drive finished: %s" % out_dir.path_join("report.json"))
-	s.get_tree().quit(1 if failed > 0 else 0)
+	s.get_tree().quit(1 if failed > 0 or _unsaved > 0 else 0)
 
 
 func failed_expects() -> int:
@@ -418,7 +428,10 @@ func _shot(s: Session, st: Dictionary) -> void:
 		if img != null:
 			var file := name + ".png"
 			entry["file"] = file
-			img.save_png(out_dir.path_join(file))
+			var saved := img.save_png(out_dir.path_join(file))
+			if saved != OK:
+				printerr("drive: cannot save %s (%s)" % [file, error_string(saved)])
+				_unsaved += 1
 	_shots.append(entry)
 
 
