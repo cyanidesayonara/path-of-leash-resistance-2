@@ -221,13 +221,18 @@ change one, add a new entry that supersedes it; never edit an old one.
    the world.** Santtu, 2026-12-16. A rolling soundtrack of short, catchy,
    guitar and bass driven songs in the turn-of-the-century skate
    soundtrack spirit (punk, funk, ska, pop punk, alternative), layered so
-   it rises with the tension. Santtu records what he plays, from
-   original pieces written for the game (`docs/music/recording-pack.md`);
-   licensed tracks fill the rest. A track is used only on a licence that
-   allows commercial use in a game we sell, never non-commercial,
-   no-derivatives or "free for videos" licences, and never one registered
-   with a content-ID system that would flag streamers; CC-BY is credited
-   in the game; each track keeps a provenance line (source, licence, what
-   changed). Street music is placed in the barri as spatial sources
-   (a busker, skaters with a speaker, dancers filming to a phone, a
-   festival band), and the soundtrack ducks under it nearby.
+   it rises with the tension. Santtu records what he plays, from original
+   pieces written for the game with AI help (`docs/music/recording-pack.md`;
+   under decision 13, recorded in `docs/ASSETS.md` and in Steam's AI
+   disclosure); licensed tracks fill the rest. A track is used only on a
+   licence that allows commercial use in a game we sell: CC0, CC-BY or a
+   paid licence that names games, never non-commercial, no-derivatives,
+   share-alike or "free for videos" licences. For music, CC-BY is the one
+   exception to ART_DIRECTION's rule against attribution-only free tiers:
+   the credits name the artist, the licence with its link and what we
+   changed. Nothing in the game, Santtu's own recordings included, is ever
+   registered with a content-ID system that would flag streamers. Each
+   track's source, licence and changes go in `docs/ASSETS.md`. Street
+   music is placed in the barri as spatial sources (a busker, skaters with
+   a speaker, dancers filming to a phone, a festival band), and the
+   soundtrack ducks under it nearby.

@@ -75,13 +75,13 @@ E|-0-0-0-0-0-0-0-0-|-3-3-3-3-5-5-5-.-|
 straight eighths; the last eighth of each bar choked short.
 
 ```
-e|-----------------|-----------------|-----------------|-----------------|
-B|-----------------|-----------------|-----------------|-----------------|
-G|-----------------|-----------------|-----------------|-----------------|
-D|-10-10-10-10-10-.|-5-5-5-5-5-5-5-.-|-7-7-7-7-7-7-7-.-|-2-2-2-2-2-2-2-.-|
-A|-10-10-10-10-10-.|-5-5-5-5-5-5-5-.-|-7-7-7-7-7-7-7-.-|-2-2-2-2-2-2-2-.-|
-E|-8--8--8--8--8--.|-3-3-3-3-3-3-3-.-|-5-5-5-5-5-5-5-.-|-0-0-0-0-0-0-0-.-|
-   C5                G5                A5                E5
+e|-----------------------|-----------------|-----------------|-----------------|
+B|-----------------------|-----------------|-----------------|-----------------|
+G|-----------------------|-----------------|-----------------|-----------------|
+D|-10-10-10-10-10-10-10-.|-5-5-5-5-5-5-5-.-|-7-7-7-7-7-7-7-.-|-2-2-2-2-2-2-2-.-|
+A|-10-10-10-10-10-10-10-.|-5-5-5-5-5-5-5-.-|-7-7-7-7-7-7-7-.-|-2-2-2-2-2-2-2-.-|
+E|-8--8--8--8--8--8--8--.|-3-3-3-3-3-3-3-.-|-5-5-5-5-5-5-5-.-|-0-0-0-0-0-0-0-.-|
+   C5                      G5                A5                E5
 ```
 
 **Chorus hook**, second guitar, over the chorus (x2): quarter notes, let it
@@ -109,8 +109,8 @@ E|-0-------------|-8-------------|-3-------------|-0-0-2-2-3-3-5-5-|
 **Ending**: E5 hit on one, let ring two bars, then choke.
 
 **Bass**: root eighths under every chord (E on the open E, G at E3, A at E5,
-C at A3). In the chorus, on the last two eighths of each bar, walk up to
-the next root:
+C at A3). In the chorus, the last notes of each bar walk to the next
+root:
 
 ```
 G|-----------------|-----------------|-----------------|-----------------|
@@ -125,7 +125,8 @@ E|-------------2-3-|-3-3-3-3-3-3-3-5-|-------------3-2-|-0-0-0-0-0-0-0-0-|
 ## 2. Autopilot (funk rock, the human on their phone)
 
 Loose and greasy, sixteenth-note funk: plays in the free walk and while the
-human scrolls. Standard tuning, E dorian, 102 bpm, swung sixteenths,
+human scrolls. Standard tuning, E minor with borrowed chords (the Dm7
+slide, the C in the chorus), 102 bpm, swung sixteenths,
 drums: tight hi-hat sixteenths, snare on 2 and 4, ghost notes.
 
 Here a bar is sixteen sixteenths (`1 e & a 2 e & a ...`), one character
@@ -139,16 +140,16 @@ numbers clean and the `x` as muted scratches, the strumming hand never
 stopping.
 
 ```
-e|7-x-x7-x-x-x7-x-|7-x-x7-x-x-5-7--|
-B|8-x-x8-x-x-x8-x-|8-x-x8-x-x-6-8--|
-G|7-x-x7-x-x-x7-x-|7-x-x7-x-x-5-7--|
-D|9-x-x9-x-x-x9-x-|9-x-x9-x-x-7-9--|
-A|7-x-x7-x-x-x7-x-|7-x-x7-x-x-5-7--|
+e|7-x-x7-x-x-x7-x-|7-x-x7-x-x5-7---|
+B|8-x-x8-x-x-x8-x-|8-x-x8-x-x6-8---|
+G|7-x-x7-x-x-x7-x-|7-x-x7-x-x5-7---|
+D|9-x-x9-x-x-x9-x-|9-x-x9-x-x7-9---|
+A|7-x-x7-x-x-x7-x-|7-x-x7-x-x5-7---|
 E|----------------|----------------|
 ```
 
 The bar-two slide: Dm7 shape at the 5th fret (hit on the `&` of 3), back
-up to Em7 on the `a`.
+up to Em7 on 4.
 
 **Groove, bass** (x8): thumb the low notes, pop the octaves; the `x` are
 ghost notes (fretting hand muted).
@@ -161,7 +162,7 @@ E|0-----x-0x--0-x-|0-----x-0x------|
 ```
 
 **Chorus** (x2): bigger and open, chords on beats, a bar each:
-A9 (x-0-2-4-0-0), Cmaj7 (x-3-2-0-0-0), D (x-x-0-2-3-2), and back to Em7.
+Asus2 (x-0-2-4-0-0), Cmaj7 (x-3-2-0-0-0), D (x-x-0-2-3-2), and back to Em7.
 Strum: down on 1, up on the `a` of 1, down on the `&` of 2, then
 sixteenth scratches.
 
@@ -180,7 +181,7 @@ Upstroke ska verses that break into punk choruses: the plaza at its
 busiest, terraces and pigeons. Standard tuning, key of A, 168 bpm, drums:
 ska verse (kick on 1 and 3, snare on 3, hi-hat offbeats), punk chorus.
 
-Structure: intro 4, verse 8, chorus 8, verse 8, chorus 8, ending 2.
+Structure: intro 4, verse 8, chorus 8, verse 8, chorus 8, ending 3.
 
 **Verse, guitar** (x2): chops on every offbeat only (the `&`s), short and
 dry, the strings muted with the fretting hand right after each hit.
@@ -237,7 +238,7 @@ E|---------2-2-2-2-|-----------------|---------2-2-2-2-|-----------------|
    D5      F#5       (single notes)    D5      F#5       (single notes)
 ```
 
-D5 here is x-5-7-7 (A string root); F#5 is 2-4-4.
+D5 here is x-5-7 (A string root, two strings); F#5 is 2-4-4.
 
 **Verse** (x2): palm-muted eighths, a bar each: D5, F#5, G5 (3-5-5), A5
 (5-7-7). Second time round, open up on the A5 bar.
@@ -272,8 +273,7 @@ when the dog is cornered.
 In drop D, `0` on the three low strings is a D5; a one-finger barre at
 fret n on those three strings is a power chord.
 
-**Riff A** (x4): chugs and a chromatic climb; sixteenths in the second
-half of bar two.
+**Riff A** (x4): chugs and a chromatic climb at the end of bar two.
 
 ```
      PM---------    PM------
@@ -334,8 +334,8 @@ e|-5-----3-----0---|-1-------0-------|-3-----5-----3---|-0~--------------|
 B|-----------------|-----------------|-----------------|-----------------|
 ```
 
-**Bass**: whole notes on the roots (A, F, C, G), with a passing note on
-beat four of each bar leading to the next root.
+**Bass**: a dotted half note on each root (A, F, C, G), then a passing
+quarter on beat four leading to the next root.
 
 ---
 
@@ -349,18 +349,20 @@ Loop: 8 bars, the descending progression Am, G, F, E, two bars each.
 
 **The strum** (the ventilador), per beat: down with the thumb on the bass
 string, then a quick down-up-down with the fingers, the palm slapping the
-strings on beats 2 and 4. If the ventilador will not come, play it as:
-down (thumb), slap, up, down, up, slap, up.
+strings on beats 2 and 4. If the ventilador will not come, play it in
+eighths: thumb down on 1, up on the `&`, slap on 2, up on the `&`, thumb
+down on 3, up on the `&`, slap on 4, up on the `&`.
 
-**The fill**, on the last bar (E), single notes from the A harmonic minor:
+**The fill**, over the last two bars (E), single notes from A harmonic
+minor; the G# is what makes it sound Spanish.
 
 ```
-e|---------------|---------------|
-B|---------------|---------------|
-G|---------------|---------------|
-D|-------0-2-3-2-|-0-------------|
-A|-0-2-3---------|---3-2-0-------|
-E|---------------|---------0~----|
+e|-----------------|-----------------|
+B|-----------------|-----------------|
+G|-----------------|-----------------|
+D|-------0-2-3-2-0-|-----------------|
+A|-0-2-3-----------|-3-2-0-----------|
+E|-----------------|-------4-0~------|
 ```
 
 Record the loop four times through without stopping; the game picks one.
@@ -375,7 +377,7 @@ One-shots, each a single take with a tail. Play them with the song's tone
 | Stinger | When | What to play |
 |---|---|---|
 | Goal met | a mission goal done | driven: E5 then A5 then B5 (7-9-9), eighths, the B5 let ring |
-| Star | a star won | clean: an E major chord (x-7-6-4-5-4) rolled slowly from the bottom string up, let ring |
+| Star | a star won | clean: an E major chord (x-7-6-4-5-4) rolled slowly from the A string up, let ring |
 | Phone cracked | the phone breaks | driven: a pick slide down the low E from fret 12, then an open low E and B flat together (0 on E, 1 on A) |
 | Combo landed | a combo banked | driven: a pinch harmonic on the A at the low E string's 5th fret, bent a whole step and back |
 | Walk failed | the walk ends badly | clean: Am chord, strummed once, let ring, then a slow slide down on the B string |

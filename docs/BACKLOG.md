@@ -609,7 +609,8 @@ sights. Each starts with its spec; feel and choice items carry a card.
     as spatial sources the soundtrack ducks under, and where the audio
     files live (too big for plain git). First songs: Santtu's recordings
     from `docs/music/recording-pack.md` as they come, licensed tracks in
-    the meantime, replacing item 39's synthesized bed. Done when Gràcia
+    the meantime, replacing item 39's synthesized music bed (its sound
+    effects are another item's). Done when Gràcia
     plays a recorded song that rises into its chorus in a chase, and a
     busker in Plaça de la Virreina is heard over it as the dog walks by.
 
