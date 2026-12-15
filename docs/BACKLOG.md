@@ -571,31 +571,39 @@ sights. Each starts with its spec; feel and choice items carry a card.
     next line opened, and back to the map, as one flow that saves and
     resumes (decision 29). Much exists apart (the title screen, the pause
     menu, saved stars, the metro map); this joins them. Done when a new
-    save goes from the title through Gracia's first walk to a stamp and an
+    save goes from the title through Gràcia's first walk to a stamp and an
     open line, quits, and resumes there, and a drive or the monkey plays
     the whole loop in the full tier.
 53. **Combos.** The leash's verbs scored as tricks (decision 29): each
-    wrap, whirl, fling, tetherball and scattered flock worth points,
-    chained inside a window into a multiplier, the chain lost when the
-    phone cracks. Spec first (`docs/specs/combos.md`), with PoLR 1's score
-    and trick review (`../path-of-leash-resistance/docs/trick-review.md`)
-    as prior art. A feel item.
+    wrap, whirl, fling and scattered flock worth points, chained inside a
+    window into a multiplier, the chain lost when the phone cracks; new
+    verbs, such as tetherball, defined by the spec. Spec first
+    (`docs/specs/combos.md`), with IDEAS.md's chaos combo and PoLR 1's
+    trick review (`../path-of-leash-resistance/docs/trick-review.md`) as
+    prior art. A feel item. Done when the spec is merged and a drive's
+    wrap-then-whirl chain scores a multiplier that a phone crack resets.
 54. **The Llista.** Each barri's goal list, 10-15 to-dos and a hidden
     list (`docs/IDEAS.md`): things to do, find and reach, met in missions
-    or the free walk, feeding stars and the transit card's stamps. Spec
-    first; Gracia's list first.
+    or the free walk, its core opening the next line (decision 29). Spec
+    first; Gràcia's list first. Done when Gràcia's list is data, shown in
+    the game, and a bot (T13) meets every item.
 55. **Millie.** The 3D Millie to `docs/specs/character-brief.md` (decision
-    30), by the route `docs/ART_DIRECTION.md` (Who makes what) picks. Done
-    when Santtu, shown her beside PoLR 1's Millie, says it is her.
+    30), by the route `docs/ART_DIRECTION.md` (Who makes what) picks once
+    3b's sheets exist. Done when Santtu, shown her beside PoLR 1's Millie,
+    says it is her.
 56. **Cutscenes in 3D.** A cutscene player: camera moves, the characters
     animated, the diorama lens, skippable (decision 30). The first is PoLR
     1's "Walkies?" intro remade: Millie fetches the leash and drags her
-    human out of the door.
-57. **The sights as hero models.** How to model them first (Blender
-    scripts, procedural meshes in code, a freelancer, reference photos and
-    plans), as a research note; then the Sagrada Familia and Torre Glories,
-    the backdrops in other barris drawn from them, and T14's readable
-    check holding them from each barri (decision 31).
+    human out of the door. Done when the intro plays before the first walk
+    and a drive both plays it through and skips it.
+57. **The sights as hero models.** Item 49's painted backdrops
+    (`docs/specs/skyline.md`) are replaced by hero models (decision 31).
+    How to model them first (Blender scripts, procedural meshes in code, a
+    freelancer, reference photos and plans), as a research note; then the
+    Sagrada Família and Torre Glòries, with the backdrops seen from other
+    barris drawn from them. Done when Santtu passes both on a capture sheet
+    beside reference photos and T14's readable check holds them from every
+    barri.
 
 ## Testing by machine (decision 28)
 

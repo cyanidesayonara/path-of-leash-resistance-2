@@ -186,14 +186,15 @@ change one, add a new entry that supersedes it; never edit an old one.
 29. **The game is played like a skateboarding game of old, a barri at a
    time.** Santtu, 2026-12-15. A barri is a level you learn by heart, as in
    the Tony Hawk games of the early 2000s: a compact open area to roam,
-   with goals to meet, things to find and tricks to do, and meeting enough
-   of them opens the next. Inside decision 4's barris that is: a mission
+   with goals to meet, things to find and tricks to do, and meeting its
+   core goals opens the next. Inside decision 4's barris that is: a mission
    is a timed run, its clock the human's errand; the free walk is the free
    roam; the Llista is the goal list, hidden finds included (a ball on a
    roof, a shortcut through a market); the leash's verbs (wraps, whirls,
-   flings, tetherball, a scattered flock) chain into scored combos; stars
-   stamp the transit card, and the stamps open the next line
-   (`docs/WORLD_MAP.md`). Each barri also holds its chases, bosses and
+   flings, a scattered flock, and new ones item 53's spec defines) chain
+   into scored combos; clearing a barri's core stamps the transit card
+   and opens its next line (`docs/WORLD_MAP.md`), and stars stay a score,
+   not a gate (decision 19). Each barri also holds its chases, bosses and
    minigames (decision 18). The menus and the flow between them (title,
    the metro map, a walk, its results, an unlock) are built as one loop.
    Ideas put to Santtu the same day and not taken for now: the human's day
@@ -206,11 +207,12 @@ change one, add a new entry that supersedes it; never edit an old one.
    must see it is her: a black mutt with high-set ears folded over at the
    tips, a wiry beard and brows, silver grizzle on the crown, a white
    blaze, dark feet with white toes and her red collar with its yellow tag
-   (`docs/specs/character-brief.md`). Her look is nailed down before other
+   (`docs/specs/character-brief.md`). The leash keeps the player's colour
+   (`docs/ART_DIRECTION.md`, pillar 2). Her look is nailed down before other
    dogs.
 31. **The landmarks are hero assets.** Santtu, 2026-12-15. Barcelona's
-   sights (the Sagrada Familia, Torre Glories, Montjuic, Tibidabo, Park
-   Guell and the rest) get the biggest modelling effort in the game:
+   sights (the Sagrada Família, Torre Glòries, Montjuïc, Tibidabo, Park
+   Güell and the rest) get the biggest modelling effort in the game:
    detailed, imposing and polished enough to stand under in their own
    barri. Each is built once as a hero model, and the skyline backdrops
    seen from other barris are drawn from it. Builds on decision 27: a

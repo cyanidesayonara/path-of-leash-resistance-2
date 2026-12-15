@@ -22,8 +22,8 @@ colours carry the character, not small details.
   face; a white blaze; dark feet with white toes; her red collar with its
   grey lining and yellow tag. PoLR 1's film puppet of her adds big googly
   eyes, a light grey freckled muzzle and a bold warm-black outline.
-- Scrappy, curious, a bit of a menace with a good heart. A second player's
-  dog wears a collar in that player's colour.
+- Scrappy, curious, a bit of a menace with a good heart. The leash is in
+  the player's colour, and a second player's dog wears a collar in theirs.
 - She must read from above and behind: a strong silhouette, an expressive
   tail and ears, a big readable head.
 - Poses she lives in: trotting, sprinting, planted and pulling (digging in

@@ -44,11 +44,8 @@ Proposed sixth, for the sequel:
 ## How it plays (decided: DECISIONS.md 29)
 
 A barri is played like a level of a Tony Hawk game of the early 2000s:
-learn it by heart, roam it, meet its goals, find its secrets, chain
-tricks, and open the next. Here the tricks are the leash's verbs chained
-into combos, the timed run is the human's errand, the goal list is the
-Llista, and the next level is the next metro line. Each barri also holds
-its chases, bosses and minigames.
+learn it, roam it, meet its goals, find its secrets, chain leash tricks,
+and open the next metro line.
 
 ## World structure (decided: barris, see DECISIONS.md 4)
 
