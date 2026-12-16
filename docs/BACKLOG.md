@@ -616,7 +616,15 @@ sights. Each starts with its spec; feel and choice items carry a card.
     Sagrada Família and Torre Glòries, with the backdrops seen from other
     barris drawn from them. Done when Santtu passes both on a capture sheet
     beside reference photos and T14's readable check holds them from every
-    barri.
+    barri. The research note is done
+    (`docs/research/2026-12-16-hero-models.md`): procedural meshes in code,
+    grown from `SkylineShapes` into a hero mesh kit of ruled surfaces, the
+    backdrops as the same mesh's far LOD at each sight's real bearing,
+    Torre Glòries first in a test layout until its barri can start
+    (decision 27), Blender only as an escape hatch for sculpture. It leaves
+    three questions for Santtu: a legal opinion before store art, his own
+    reference photos, and whether the unbuilt Glory façade shows as works
+    (the default) or is left out.
 58. **Music.** The soundtrack system (decision 32): songs as sections and
     parts that switch with the tension and loop on the beat, street music
     as spatial sources the soundtrack ducks under, and where the audio
