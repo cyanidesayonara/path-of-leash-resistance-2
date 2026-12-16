@@ -185,7 +185,7 @@ integrated GPU at 1280x800).
 
 ## Questions for the lawyer
 
-Decision 33: nothing is modeled before a definitive written opinion. The
+Decision 34: nothing is modeled before a definitive written opinion. The
 brief for a Spanish intellectual property lawyer:
 
 1. May a game sold worldwide show 3D models of the Sagrada Família
@@ -221,7 +221,7 @@ How other games do it, for context, not as an answer:
 
 ## Questions for Santtu
 
-- The legal opinion: settled by decision 33, one before any modeling.
+- The legal opinion: settled by decision 34, one before any modeling.
 - Reference photos: does he have his own of both sights to start from, and
   where should the local folder live?
 - Is the Glory façade, unbuilt today, shown as building works (the

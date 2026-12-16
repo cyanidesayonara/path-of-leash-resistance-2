@@ -622,7 +622,7 @@ sights. Each starts with its spec; feel and choice items carry a card.
     backdrops as the same mesh's far LOD at each sight's real bearing,
     Torre Glòries first in a test layout until its barri can start
     (decision 27), Blender only as an escape hatch for sculpture.
-    Blocked by decision 33 on a lawyer's written opinion (the brief is in
+    Blocked by decision 34 on a lawyer's written opinion (the brief is in
     the note). Two questions for Santtu remain: his own reference photos,
     and whether the unbuilt Glory façade shows as works
     (the default) or is left out.
