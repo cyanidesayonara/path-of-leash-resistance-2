@@ -8,7 +8,7 @@
   report is a replay file.
 - `Drive` is the test API (`--drive=`). Add a step type there rather than a
   one-off debug flag. An `expect` step (`DriveExpect`) checks a path in
-  the state a `state` step would record (`Drive.state_of`); a drive with a
+  the state a `state` step would record (`DriveState.of`); a drive with a
   failed expect exits 1, so a feel card's Expect line can be a drive
   (`tests/tools/test_drive_expects.py`, tools/proof.sh). `--proof=1` is
   its fast mode for CI's proof shots; a shot always calls

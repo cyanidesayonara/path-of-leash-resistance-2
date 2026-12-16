@@ -231,13 +231,15 @@ Boot, the frame loop, input, saves, the test API.
 - **BuildInfo** `app/build_info.gd`: Which build this is.
   `static label() -> String`
 - **Drive** `app/drive.gd`: The test API: a JSON list of steps that drives a session in place of devices, so an agent or a tool can play the game, look at it and measure it without hands (`--drive=<file> --out=<dir>`).
-  `static players_of(path: String, fallback: int) -> int`; `static mission_of(path: String) -> String`; `static layout_of(path: String, fallback: String) -> String`; `pace_physics(fps: float) -> void`; `static paced_fps(text: String) -> float`; `static open(path: String, out: String, p_proof := false) -> Drive`; `frame(s: Session) -> void`; `finish(s: Session) -> void`; `failed_expects() -> int`; `state_of(s: Session, name: String) -> Dictionary`
+  `static players_of(path: String, fallback: int) -> int`; `static mission_of(path: String) -> String`; `static layout_of(path: String, fallback: String) -> String`; `pace_physics(fps: float) -> void`; `static paced_fps(text: String) -> float`; `static open(path: String, out: String, p_proof := false) -> Drive`; `frame(s: Session) -> void`; `finish(s: Session) -> void`; `failed_expects() -> int`
 - **DriveCutscene** `app/drive_cutscene.gd`: A drive's cutscene step (docs/specs/cutscenes.md): {"do": "cutscene", "path": "res://data/cutscenes/walkies.json", "skip_at": 2.0, "shots": [1.0, 5.0], "budget": "walkies"} Plays the film over the session, one CutscenePlayer.STEP a drive frame, so a drive's report is the same on every run.
   `frame(s: Session, st: Dictionary, d: Drive) -> bool`
 - **DriveExpect** `app/drive_expect.gd`: A drive's `expect` step (backlog T11): one check on the state a `state` step would record at that tick, so a feel card's Expect line can be a test.
   `static lookup(doc: Variant, path: String) -> Array`; `static judge(got: Variant, step: Dictionary) -> String`; `static check(state: Dictionary, step: Dictionary) -> Dictionary`; `static same(a: Variant, b: Variant) -> bool`
 - **DriveReadable** `app/drive_readable.gd`: A drive's `readable` step (backlog T14): from the camera as it stands, every marked thing of the named kinds (Readable) measured at 1080p and held to its kind's floor.
   `static check(cam: Camera3D, tree: SceneTree, ground_y: float, step: Dictionary) -> Dictionary`
+- **DriveState** `app/drive_state.gd`: What a drive's `state` and `expect` steps read from a session (Drive): kept apart from the step runner so each stays under the size cap.
+  `static of(s: Session, name: String, cutscene_last: Dictionary) -> Dictionary`
 - **InputSetup** `app/input_setup.gd`: Builds the InputMap from code: named actions per player (p1_, p2_).
   `static action_name(player: int, action: String) -> String`; `static pads_for(players: int, pads: Array[int]) -> Array[int]`; `static install(players := 1, pads: Array[int] = []) -> void`; `static key_label(player: int, players: int, action: String) -> String`; `static business_keys(players: int) -> Array[Dictionary]`; `static read_devices(players: int, camera: FollowCamera, split: SplitScreen, frames: Array[ControlFrame]) -> Array[InputFrame]`
 - `app/main.gd`: Boot: maps input, then hands over to the session, or to a playtest of a feel card (`--playtest=<card.json> --playtest-out=<dir>`, tools/play.py).
