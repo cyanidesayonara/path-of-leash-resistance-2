@@ -1,0 +1,2 @@
+- Millie's collar is her red one now, with a yellow tag under her chin; a second player's dog wears that player's colour.
+- The cutscene's skip hint reads "Any key skips", capitalized like the rest of the UI.

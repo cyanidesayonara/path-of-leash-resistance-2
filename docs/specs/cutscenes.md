@@ -58,7 +58,7 @@ one of these does not play, and says why, naming its file.
   nothing under it (the title, the playtest hub) sees them.
 - Any key, mouse button (not the wheel) or gamepad button skips it, once it has played
   `SKIP_AFTER` (0.25 s, so the press that started it does not). A hint,
-  "any key skips", fades in at 1.2 s in the bottom right corner.
+  "Any key skips", fades in at 1.2 s in the bottom right corner.
 - It fades out over its last half second and says `finished(skipped)`.
 - In a drive (`app/drive_cutscene.gd`, a `cutscene` step with its
   `path`, an optional `skip_at` and `shots` times) it is stepped one frame

@@ -284,7 +284,6 @@ func _dog_body(color: Color) -> Node3D:
 	_dog_upright.append(0)
 	breed_names.append("mutt")
 	var dark_mat := _material(Color("#1a1918"))
-	var collar_mat := _material(Color("#ffb020") if _dogs.is_empty() else Color("#1fc9b7"))
 	var body := MeshInstance3D.new()
 	var cap := CapsuleMesh.new()
 	cap.radius = DOG_RADIUS
@@ -311,16 +310,7 @@ func _dog_body(color: Color) -> Node3D:
 			root.add_child(pivot)
 			legs.append(pivot)
 	_dog_legs.append(legs)
-	# Collar + gold tag
-	var collar := MeshInstance3D.new()
-	var cmesh := CylinderMesh.new()
-	cmesh.top_radius = DOG_RADIUS * 0.92
-	cmesh.bottom_radius = DOG_RADIUS * 0.96
-	cmesh.height = 0.07
-	collar.mesh = cmesh
-	collar.material_override = collar_mat
-	collar.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.0, 0.40, -0.26))
-	root.add_child(collar)
+	DogCollar.build(root, _dogs.size(), DOG_RADIUS, Vector3(0.0, 0.40, -0.26))
 	# Head + snout + nose + eyes + floppy ears
 	var head := MeshInstance3D.new()
 	var ball := SphereMesh.new()
