@@ -21,6 +21,9 @@ from test_monkey import scratch_copy  # noqa: E402
 from tiers import full_tier  # noqa: E402
 
 MISSIONS = sorted(p.stem for p in (ROOT / "data" / "missions").glob("*.json"))
+# each barri's Llista, played whole as one walk (docs/specs/llista.md); a
+# Llista breaks no phone, so it has no break run
+LLISTAS = sorted(p.stem for p in (ROOT / "data" / "llista").glob("*.json"))
 # the noise the full tier plays every mission with; the tool plays more
 NOISY_SEED = 1
 # the mission whose break run must end in a hard fall (tools/mission_bots.gd FLINGS)
@@ -39,13 +42,21 @@ WORKERS = max(1, min(12, os.cpu_count() or 2))
 SKIP_ON_CI = os.environ.get("POLR2_SKIP_BOTS") == "1"
 
 
-def bots(project: Path, *args: str) -> tuple[int, str]:
-    """Plays tools/mission_bots.gd in `project` with user:// in a throwaway folder."""
+# a whole Llista took the bot 11 minutes of wall time on a loaded machine
+LLISTA_TIMEOUT = 2400
+
+
+def bots(project: Path, *args: str, timeout: int = 900) -> tuple[int, str]:
+    """Plays tools/mission_bots.gd in `project` with user:// in a throwaway folder.
+    A run past `timeout` is a failed run, not an error that stops the class."""
     with tempfile.TemporaryDirectory() as home:
         env = dict(os.environ, APPDATA=home, XDG_DATA_HOME=home)
         cmd = [godot(), "--headless", "--path", str(project), "-s", "tools/mission_bots.gd", "--", *args]
-        run = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                             timeout=900, env=env)
+        try:
+            run = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                                 errors="replace", timeout=timeout, env=env)
+        except subprocess.TimeoutExpired as e:
+            return 124, f"timed out after {timeout} s\n{e.stdout or ''}"
     return run.returncode, f"{run.stdout}\n{run.stderr}"
 
 
@@ -67,6 +78,7 @@ class PlantTest(unittest.TestCase):
         self.assertEqual((ROOT / path).read_text(encoding="utf-8").count(fixed), 1)
 
     def test_every_mission_is_found(self):
+        self.assertIn("gracia", LLISTAS)
         self.assertIn(FALL_MISSION, MISSIONS)
         self.assertGreaterEqual(len(MISSIONS), 11)
 
@@ -79,6 +91,10 @@ class MissionBotsTest(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         jobs = {}
         with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+            # the longest runs first: a whole Llista takes the bot many minutes
+            for m in LLISTAS:
+                jobs[("goals", m)] = pool.submit(bots, ROOT, f"--mission={m}", f"--seeds={NOISY_SEED}",
+                                                 timeout=LLISTA_TIMEOUT)
             for m in MISSIONS:
                 jobs[("goals", m)] = pool.submit(bots, ROOT, f"--mission={m}", f"--seeds={NOISY_SEED}")
                 jobs[("break", m)] = pool.submit(bots, ROOT, f"--mission={m}", "--seeds=0", "--break")
@@ -92,11 +108,11 @@ class MissionBotsTest(unittest.TestCase):
         cls.tmp.cleanup()
 
     def test_every_goal_of_every_mission_is_met(self):
-        for m in MISSIONS:
+        for m in LLISTAS + MISSIONS:
             with self.subTest(mission=m):
                 code, out = self.runs[("goals", m)]
                 self.assertEqual(code, 0, out[-1500:])
-                self.assertIn("3 stars", out)
+                self.assertIn("every item met" if m in LLISTAS else "3 stars", out)
 
     def test_every_mission_phone_breaks(self):
         for m in MISSIONS:

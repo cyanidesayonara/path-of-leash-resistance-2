@@ -21,6 +21,11 @@ const NAVY := Color("#14203d")
 const CREAM := Color("#fff8eb")
 const LOCKED_FILL := Color("#d8d2c5")
 const LOCKED_TEXT := Color("#4a5568")
+## The Llista under the walks (docs/specs/llista.md): columns and text size.
+const LLISTA_COLUMNS := 3
+const LLISTA_FONT := 12
+## A column's width: three fill the panel; a longer line ends in "...".
+const LLISTA_WIDTH := 226.0
 
 
 class _Diagram:
@@ -72,10 +77,14 @@ var fresh_ids: Array[String] = []
 var selected := ""
 ## station id -> [{path, title}], the walks of each barri.
 var walks_at: Dictionary[String, Array] = {}
+## station id -> its Llista items, each {label, met, hidden}.
+var llista_at: Dictionary[String, Array] = {}
 var _head: Label
 var _diagram: _Diagram
 var _station_row: HFlowContainer
 var _walk_row: HFlowContainer
+var _llista_head: Label
+var _llista_grid: GridContainer
 var _earned := 0
 var _possible := 12
 
@@ -114,6 +123,15 @@ func _ready() -> void:
 	root.add_child(_station_row)
 	_walk_row = _row()
 	root.add_child(_walk_row)
+	_llista_head = Label.new()
+	_llista_head.add_theme_color_override("font_color", OPEN_RING)
+	_llista_head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	root.add_child(_llista_head)
+	_llista_grid = GridContainer.new()
+	_llista_grid.columns = LLISTA_COLUMNS
+	_llista_grid.add_theme_constant_override("h_separation", 12)
+	_llista_grid.add_theme_constant_override("v_separation", 0)
+	root.add_child(_llista_grid)
 	_rebuild()
 
 
@@ -148,6 +166,59 @@ func set_state(
 	if selected == "" and not open_ids.is_empty():
 		selected = open_ids[0]
 	_rebuild()
+
+
+func set_llista(p_llista: Dictionary[String, Array]) -> void:
+	llista_at = p_llista
+	_rebuild_llista()
+
+
+## "LLISTA 4/15  (finds 1/3)" for a station's items.
+static func llista_count(items: Array) -> String:
+	var met := 0
+	var finds := 0
+	var found := 0
+	for v: Variant in items:
+		var item: Dictionary = v
+		var is_met: bool = item["met"]
+		met += 1 if is_met else 0
+		if item["hidden"]:
+			finds += 1
+			found += 1 if is_met else 0
+	var text := "LLISTA %d/%d" % [met, items.size()]
+	if finds > 0:
+		text += "  (finds %d/%d)" % [found, finds]
+	return text
+
+
+## One item's line: met or not, a find unmet as "???".
+static func llista_line(item: Dictionary) -> String:
+	var is_met: bool = item["met"]
+	var hidden: bool = item["hidden"]
+	var label := "???" if hidden and not is_met else str(item["label"])
+	return "%s %s" % ["[x]" if is_met else "[ ]", label]
+
+
+func _rebuild_llista() -> void:
+	if _llista_grid == null:
+		return
+	for c in _llista_grid.get_children():
+		_llista_grid.remove_child(c)
+		c.queue_free()
+	var items: Array = llista_at.get(selected, [])
+	_llista_head.visible = not items.is_empty()
+	_llista_head.text = llista_count(items)
+	for v: Variant in items:
+		var item: Dictionary = v
+		var lbl := Label.new()
+		lbl.text = llista_line(item)
+		lbl.add_theme_font_size_override("font_size", LLISTA_FONT)
+		lbl.custom_minimum_size.x = LLISTA_WIDTH
+		lbl.clip_text = true
+		lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		lbl.tooltip_text = lbl.text
+		lbl.add_theme_color_override("font_color", CREAM if item["met"] else LOCKED_FILL)
+		_llista_grid.add_child(lbl)
 
 
 func toggle() -> bool:
@@ -244,6 +315,7 @@ func _rebuild() -> void:
 			var target := str(walk.get("path", ""))
 			btn.pressed.connect(func() -> void: _pick(target))
 			_walk_row.add_child(btn)
+	_rebuild_llista()
 	if _diagram != null:
 		_diagram.queue_redraw()
 	if visible:

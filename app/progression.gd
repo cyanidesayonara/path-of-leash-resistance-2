@@ -13,7 +13,8 @@ var start := ""
 var stations: Array[Dictionary] = []
 ## {line, stops (Array[String])}.
 var routes: Array[Dictionary] = []
-## station id -> {walks, core}, each an Array[String] of mission paths.
+## station id -> {walks, core, llista}: walks and core are Array[String] of
+## mission paths, llista the barri's Llista file or "".
 var barris: Dictionary[String, Dictionary] = {}
 var errors: Array[String] = []
 
@@ -42,7 +43,11 @@ static func load_network(path := DEFAULT_PATH) -> Progression:
 		out.routes.append({"line": line, "stops": _strings(ro, "stops", line, r)})
 	for b in r.dicts(doc, "barris", path, true):
 		var at := r.text(b, "station", "barri")
-		out.barris[at] = {"walks": _strings(b, "walks", at, r), "core": _strings(b, "core", at, r)}
+		out.barris[at] = {
+			"walks": _strings(b, "walks", at, r),
+			"core": _strings(b, "core", at, r),
+			"llista": r.text(b, "llista", at, "", false),
+		}
 	out.errors.append_array(r.errors)
 	return out
 
@@ -71,6 +76,13 @@ func station_name(id: String) -> String:
 
 func has_barri(station: String) -> bool:
 	return barris.has(station)
+
+
+## The barri's Llista file at `station`, or "".
+func llista_at(station: String) -> String:
+	if not barris.has(station):
+		return ""
+	return barris[station]["llista"]
 
 
 func walks_at(station: String) -> Array[String]:

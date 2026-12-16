@@ -16,6 +16,9 @@ var cracks := PackedInt32Array()
 var ended := -1
 ## Whirls begun since the start, over every pair.
 var whirls := 0
+## A barri's Llista (docs/specs/llista.md) runs as a mission that never
+## ends: no phone breaks it and no arrival finishes it.
+var endless := false
 var _bursts_at_start := 0
 var _near_misses_at_start := 0
 var _hits_at_start := 0
@@ -93,6 +96,8 @@ func step(world: SimWorld) -> void:
 		var bump_p := clampi(world.gegant.last_bump_pair, 0, cracks.size() - 1)
 		cracks[bump_p] += world.gegant.bumps - _gegant_bumps_was
 		_gegant_bumps_was = world.gegant.bumps
+	if endless:
+		return
 	for c in cracks:
 		if c >= mission.cracks:
 			_end(State.FAILED, world.tick)

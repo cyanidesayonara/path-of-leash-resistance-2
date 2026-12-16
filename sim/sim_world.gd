@@ -34,6 +34,10 @@ var cross: RopeCross
 var mission: MissionSim
 ## Each pair's combo (docs/specs/combos.md); one per human, free walks too.
 var combos: Array[ComboSim] = []
+## The barri's Llista (start_llista, docs/specs/llista.md); null when the
+## layout has none. It only watches the world, never moves it, so it stays
+## out of the state hash: a replay plays the same with or without it.
+var llista: MissionSim
 ## Sniff, mark and dig (docs/specs/dog-business.md); null without a layout.
 var business: DogBusiness
 var rng_crowd: SimRng
@@ -170,6 +174,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		# a test may take the ropes away to try the bodies alone
 		if c.pair < ropes.size():
 			c.step(self, SimClock.DT)
+	if llista != null:
+		llista.step(self)
 
 
 ## Starts `m` at tick 0: every pair at the mission's start, side by side,
@@ -193,6 +199,13 @@ func _new_combos() -> void:
 	combos.clear()
 	for i in humans.size():
 		combos.append(ComboSim.new(i, self))
+
+
+## Tracks the barri's Llista from now on: its items are mission goals met
+## in whatever walk this is (docs/specs/llista.md).
+func start_llista(m: Mission) -> void:
+	llista = MissionSim.new(m, self)
+	llista.endless = true
 
 
 ## Lays pair i's leash straight from collar to hand on its full reel, the
