@@ -1,0 +1,104 @@
+# Spec: cutscenes
+
+Status: built (backlog 56, decision 30: cutscenes are in-engine 3D, with
+the animated characters, the diorama lens and real camera moves). The
+first is PoLR 1's "Walkies?" intro, remade.
+
+## What a cutscene is
+
+A cutscene is data, `data/cutscenes/<id>.json`, played by
+`CutscenePlayer` (`view/cutscene_player.gd`) in a 3D world of its own: it
+never touches the sim, so no walk's state hash or replay sees it. A
+cutscene names:
+
+- `length`, in seconds.
+- `set`: the room or street it plays in, boxes for now (`box` center,
+  `size`, `color`), built as a cutaway diorama: walls on the far sides,
+  open to the camera, no ceiling, so the lens reads it as a miniature.
+- `actors`: each a `dog` or a `human`, an optional `color` (Millie is
+  black), with keys `[t, [x, y, z], yaw, pose]`.
+  Yaw is in degrees, 0 facing -z. Poses: `stand`, `sit` (a human on a
+  sofa), `crouch` (the dog low, braced to pull), `pull` (leaning back on
+  the leash), `rear` (the dog up on her hind legs), `look_up` (the human
+  tips back off the phone). The
+  bodies are the game's (`CapsuleView`), so Millie looks as she does in
+  play until item 55 replaces both. Legs stride by how fast a key moves
+  the actor.
+- `leash`: keys `[t, [anchor, anchor, ...]]`, each anchor a fixed point
+  or a point on an actor, named `<actor>.<point>`: a dog's `mouth` or
+  `collar`, a human's `hand` (`millie.collar`, `human.hand`). Between keys the leash
+  jumps, as a held leash does; along its anchors it sags into a curve,
+  less as it shortens towards its length (`LEASH_LENGTH`). The leash keeps
+  the player's color (decision 30).
+- `camera`: keys `[t, [eye], [target], fov, ease]`, `ease` either `cut`
+  (jump at the key), `linear` or `io` (ease in and out). Between equal
+  keys the camera holds still; a creep is written as keys.
+- `cues`: `[t, name]`, the sounds the film wants (`bark`, `door`), fired
+  in order and recorded; item 58's sound system plays them.
+- `captions`: `[from, to, text, actor]`, a word over the scene, such as
+  the phone's "...": over the named actor's head, or with no actor at the
+  top of the screen.
+
+Keys between two values ease as the later key says (`io` by default).
+Every time is a number within 0 and `length`, in order; every actor has
+a key; a fov is within 1-179; colors are `#rrggbb`. A film that breaks
+one of these does not play, and says why, naming its file.
+
+## Playing one
+
+- The player draws over everything else (canvas layer 40, above the
+  title and the metro ride), full screen, through its own viewport
+  (`own_world_3d`), with its own `Look`: the day light and the
+  full tilt-shift lens, framed round the actors (decision 23: the
+  diorama lens belongs to the wide, staged shot).
+- While it plays, the game's own 3D under it is not drawn
+  (`disable_3d`) and its sound is muted; both come back when it ends or is
+  freed.
+- It takes every key, mouse button and gamepad button while it plays, so
+  nothing under it (the title, the playtest hub) sees them.
+- Any key, mouse button (not the wheel) or gamepad button skips it, once it has played
+  `SKIP_AFTER` (0.25 s, so the press that started it does not). A hint,
+  "any key skips", fades in at 1.2 s in the bottom right corner.
+- It fades out over its last half second and says `finished(skipped)`.
+- In a drive (`app/drive_cutscene.gd`, a `cutscene` step with its
+  `path`, an optional `skip_at` and `shots` times) it is stepped one frame
+  at a time at 1/60 s, so a drive's report is the same on every run; the
+  skip is a real key press, and the film's last state is the drive
+  state's `cutscene`.
+
+## Walkies?
+
+The intro, 12.5 s, no words. Morning in the flat. The human on the sofa,
+face lit by the phone. Millie by the door looks from the leash on its hook
+to them and back, jumps for it, trots over and drops the loop on their
+knee. Waits. She noses the phone: "...". Their hand closes on the loop
+without looking up, and she turns, crouches and yanks: the leash snaps
+straight, they leave the sofa, and the two of them go out of the door into
+the sun.
+
+It plays when Play is chosen on the title with a save that has no
+progress (no finished walk, no station but the first) and has not seen it
+(`intro_seen`, set as it starts), before the metro map opens: once, so
+Play again, after Esc or a relaunch, opens the map at once. Continue never
+plays it. A save without `intro_seen` has not seen it, so no older save
+needs a migration.
+
+## Checks
+
+- `tests/unit/test_cutscene.gd`: keys ease and cut as written; the leash
+  sags, straightens past its length and never goes through the floor;
+  cues fire once each in order and the film finishes once; a skip before
+  `SKIP_AFTER` is ignored; what counts as a skip (not a release, a
+  repeat, the volume keys or the wheel); a drive's film hears only the
+  drive's press; every bad film above says why; Walkies? reads whole; and
+  the player built without a scene tree puts each body where its keys
+  say, the leash on its anchors, and fades to black at the end.
+- `tests/unit/test_save_progress.gd`: `intro_seen` is kept, is not
+  progress, and an older save has not seen the intro.
+- `tools/drives/walkies.json` (CI's proof and the full tier, with its
+  expects): plays the intro through (finished, not skipped, every cue
+  fired, 12.5 s) as a budget sample, and again skipped by a real key press
+  at 2 s (skipped, under 2.1 s), with shots for the capture sheet.
+- `tools/loop_walk.gd` (full tier): Play on a new save plays the intro, a
+  key skips it and the map opens; Play again opens the map with no film;
+  Continue never shows one.

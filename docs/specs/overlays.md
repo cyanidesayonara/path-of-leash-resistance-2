@@ -106,3 +106,8 @@ monkey costs 20-80 s a run of 150 presses on the laptop; the full tier
 runs six side by side (seeds 1 and 2 unplanted, the three plants on seed 2,
 which reaches all three; seed 1 misses PR 65's in 150 presses: a monkey
 is a net, not a proof), about 2.5 minutes in all.
+
+A cutscene (`docs/specs/cutscenes.md`) is above every overlay while it
+plays and takes every key, mouse button and pad button, the playtest
+hub's included: the first press after 0.25 s skips it, and the overlays
+are back once it ends.

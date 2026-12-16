@@ -66,3 +66,15 @@ func test_v2_fixture_migrates_to_v3_with_the_start_station() -> void:
 	sp.save_station("park_guell", tmp)
 	check_eq(SaveProgress.load_save(tmp).last_station, "park_guell", "the station round-trips")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+
+
+func test_the_intro_is_seen_once() -> void:
+	var sp := SaveProgress.new()
+	check(not sp.intro_seen, "a new save has not seen the intro")
+	var tmp := "user://test_intro_seen.json"
+	sp.save_intro_seen(tmp)
+	check(SaveProgress.load_save(tmp).intro_seen, "seen, kept")
+	check(not sp.has_progress(), "seeing it is not progress: the title still says Play")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+	var old := SaveProgress.load_save("res://tests/fixtures/saves/v2_sample.json")
+	check(not old.intro_seen, "an older save has not seen it")

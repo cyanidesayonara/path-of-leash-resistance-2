@@ -1,0 +1,18 @@
+{
+  "notes": "The Walkies? intro (backlog 56, docs/specs/cutscenes.md): played through, then skipped by a real key press at 2 s. Its shots are the film's beats for the capture sheet, and the whole film is a budget sample: the game's own 3D is off under it. The layout behind it does not matter: the film has a world of its own.",
+  "layout": "res://data/layouts/test_street.json",
+  "steps": [
+    {"do": "cutscene", "path": "res://data/cutscenes/walkies.json", "shots": [0.5, 2.85, 5.3, 7.2, 9.0, 9.6, 10.6, 12.0], "budget": "walkies"},
+    {"do": "state", "name": "played"},
+    {"do": "expect", "path": "cutscene.done", "is": true, "note": "the film played to its end"},
+    {"do": "expect", "path": "cutscene.skipped", "is": false, "note": "nothing skipped it"},
+    {"do": "expect", "path": "cutscene.t", "min": 12.5, "note": "all 12.5 s of it"},
+    {"do": "expect", "path": "cutscene.fired.0", "is": "hook", "note": "the first cue: the leash off its hook"},
+    {"do": "expect", "path": "cutscene.fired.5", "is": "bark", "note": "the yank's bark, in order"},
+    {"do": "expect", "path": "cutscene.fired.7", "is": "door", "note": "every cue fired, the door last"},
+    {"do": "cutscene", "path": "res://data/cutscenes/walkies.json", "skip_at": 2.0},
+    {"do": "state", "name": "skipped"},
+    {"do": "expect", "path": "cutscene.skipped", "is": true, "note": "a key press skips the film"},
+    {"do": "expect", "path": "cutscene.t", "max": 2.1, "note": "at once"}
+  ]
+}

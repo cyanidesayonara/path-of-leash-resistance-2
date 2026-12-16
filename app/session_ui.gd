@@ -5,6 +5,9 @@ extends RefCounted
 ## (docs/specs/loop.md): the metro map's open and stamped stations, the stamp
 ## on the results card, Continue on the title.
 
+## The intro played before a new save's first walk (backlog 56).
+const INTRO := "res://data/cutscenes/walkies.json"
+
 ## The network, read once: it is data and does not change while running.
 static var _net: Progression
 
@@ -49,8 +52,24 @@ static func esc_pauses(sess: Session) -> bool:
 	return not sess.options.has(PlaytestRunner.IN_PLAYTEST)
 
 
-## Opens the walks menu ("walks"), the transit map ("map") or photo mode
-## ("photo") alone, closing the other two, or closes it when it is open.
+## Play on a save with no progress plays the intro before the map, once
+## (docs/specs/cutscenes.md); Continue, or Play again, opens the map at once.
+static func open_map_from_title(sess: Session) -> void:
+	var p := sess.progress
+	if p != null and not p.has_progress() and not p.intro_seen:
+		var film := CutscenePlayer.of(INTRO)
+		if film != null:
+			p.save_intro_seen(sess.save_path)
+			sess.add_child(film)
+			film.finished.connect(
+				func(_skipped: bool) -> void:
+					film.queue_free()
+					toggle_overlay(sess, "map")
+			)
+			return
+	toggle_overlay(sess, "map")
+
+
 ## Esc on the map or the walks menu opened from the title: back to the
 ## title, not a camera drifting over no dog.
 static func back_to_title(sess: Session) -> void:
@@ -61,6 +80,8 @@ static func back_to_title(sess: Session) -> void:
 	sess.title_screen.open()
 
 
+## Opens the walks menu ("walks"), the transit map ("map") or photo mode
+## ("photo") alone, closing the other two, or closes it when it is open.
 static func toggle_overlay(sess: Session, which: String) -> void:
 	var was_open := which in open_overlays(sess)
 	if sess.mission_menu != null and sess.mission_menu.visible:
@@ -229,7 +250,7 @@ static func mount(sess: Session, show_title: bool) -> void:
 			sess.title_screen.set_stars(sess.progress.total_stars(), MissionMenu.possible_stars())
 			sess.title_screen.set_continue(sess.progress.has_progress())
 		sess.title_screen.start_walk.connect(sess.switch_walk)
-		sess.title_screen.open_map.connect(func() -> void: toggle_overlay(sess, "map"))
+		sess.title_screen.open_map.connect(func() -> void: open_map_from_title(sess))
 		sess.title_screen.open_walks.connect(func() -> void: toggle_overlay(sess, "walks"))
 		sess.title_screen.quit_requested.connect(func() -> void: sess.get_tree().quit())
 		sess.title_screen.open()

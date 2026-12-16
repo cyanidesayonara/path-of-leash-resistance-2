@@ -18,6 +18,8 @@ const WALK_SECONDS := 1500.0
 ## Frames any one stage may take before the run gives up.
 const STAGE_FRAMES := 600
 const BOOT_FRAMES := 3
+## Seconds of the intro watched before a key skips it.
+const INTRO_WATCH := 1.0
 const OPENED := ["park_guell", "eixample", "sagrada"]
 
 var session: Session
@@ -28,6 +30,7 @@ var _stage_frames := 0
 var _wait := BOOT_FRAMES
 var _save := ""
 var _escaped := false
+var _intro_done := false
 
 
 func _initialize() -> void:
@@ -71,7 +74,9 @@ func _process(_delta: float) -> bool:
 		return _finish()
 	match _stage:
 		"boot":
-			_on_title(false, "map")
+			_on_title(false, "intro")
+		"intro":
+			_on_intro()
 		"map":
 			_on_map()
 		"ride":
@@ -119,6 +124,53 @@ func _on_title(resuming: bool, next: String) -> void:
 	)
 	_press(title.buttons()[0], "title")
 	_go(next)
+
+
+## Play on a new save plays the intro (backlog 56) before the map, and a
+## key press, then its release, skips it; Play again goes straight to the
+## map.
+func _on_intro() -> void:
+	var film := _film()
+	if _intro_done:
+		if film != null:
+			_fail("Play played the intro a second time")
+			_go("done")
+		elif session.transit_map.visible:
+			_go("map")
+		return
+	if film == null:
+		if session.transit_map.visible:
+			_fail("Play on a new save opened the map without the intro")
+			_go("done")
+		return
+	if film.t < INTRO_WATCH:
+		return
+	_expect(not session.transit_map.visible, "the map waits for the intro")
+	for down: bool in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = KEY_SPACE
+		ev.physical_keycode = KEY_SPACE
+		ev.pressed = down
+		Input.parse_input_event(ev)
+	_intro_done = true
+	_go("map")
+
+
+## The intro, if it is playing over the session.
+func _film() -> CutscenePlayer:
+	for c in session.get_children():
+		if c is CutscenePlayer:
+			return c
+	return null
+
+
+## Continue never plays the intro: no film, from the first frame on.
+func _no_film_on_continue() -> bool:
+	if _film() == null:
+		return true
+	_fail("Continue played the intro")
+	_go("done")
+	return false
 
 
 func _on_map() -> void:
@@ -191,6 +243,8 @@ func _on_results() -> void:
 
 
 func _on_resumed() -> void:
+	if not _no_film_on_continue():
+		return
 	var tm := session.transit_map
 	if tm == null or not tm.visible:
 		return
@@ -226,6 +280,8 @@ func _on_far() -> void:
 
 
 func _on_far_check() -> void:
+	if not _no_film_on_continue():
+		return
 	var tm := session.transit_map
 	if tm == null or not tm.visible:
 		return
