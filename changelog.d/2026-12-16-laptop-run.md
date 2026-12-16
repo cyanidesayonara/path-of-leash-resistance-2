@@ -1,0 +1,1 @@
+- `python tools/laptop_run.py` runs the full tier and the budgets on the playtest laptop for main and each of the owner's own open pull requests, once per head commit, when the laptop is idle, and posts one line on a pull request only when it fails (backlog T16).

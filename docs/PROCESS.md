@@ -120,6 +120,19 @@ grew from playtests (BACKLOG.md, Testing by machine) cover the kinds of
 finding that playtests kept making; a finding of a new kind gets its
 check (AGENTS.md).
 
+### The laptop runs the suite
+
+`python tools/laptop_run.py` runs the full tier and the Gràcia budgets
+(`tools/drives/gracia_budgets.json`, in a real window) on the playtest
+laptop, for main and each of the owner's own open pull requests, once per
+head commit. It runs in a worktree beside the project and never runs a
+fork's or a stranger's code. A pull request that fails gets one line on
+GitHub (`--post`); a pass says nothing. It steps aside while Godot runs
+(a playtest, a capture) or another run holds its lock, so it measures an
+idle machine. `--schedule` prints the Task Scheduler command that starts
+it when the laptop has idled for 15 minutes; registering it is Santtu's
+call. Logs and what ran stay in `out/laptop_run/`.
+
 ### Playing a feel or choice change
 
 1. **The pull request carries its feel card** (template): 3-5 numbered
