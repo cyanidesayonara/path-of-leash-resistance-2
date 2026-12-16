@@ -25,7 +25,8 @@ spread evenly everywhere reads as an asset dump.
    a custom tonemap and grade. Low golden light raking down narrow streets
    is the signature shot.
 2. **The rope is the hero.** It is the most saturated thing on screen.
-   Chunky braided cord in the player's collar colour with a woven stripe that
+   Chunky braided cord in the player's colour (Millie's own collar stays
+   red, DECISIONS.md 30) with a woven stripe that
    scrolls along it, so movement and tension are visible. Tension shows in
    colour and thickness, a creak and a "twang" when it snaps taut. Wraps
    leave scuffs and dust puffs on poles. A fling earns a short slow-motion

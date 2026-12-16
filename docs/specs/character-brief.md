@@ -14,8 +14,16 @@ colours carry the character, not small details.
 
 ## The dog (she is the player)
 
-- Medium-small, scrappy, curious, a bit of a menace with a good heart. From
-  PoLR 1: a mutt with a collar in the player's colour.
+- She is Millie, PoLR 1's dog (DECISIONS.md 30), and anyone who played
+  PoLR 1 must see it is her. As PoLR 1 last drew her, from Santtu's photos
+  of the real Millie: a black mutt, medium-small, with long legs; ears set
+  high and folded over so the pointed tips fall forward; a longer head with
+  a soft wiry beard and brows; silver grizzle on the crown and a grey-brown
+  face; a white blaze; dark feet with white toes; her red collar with its
+  grey lining and yellow tag. PoLR 1's film puppet of her adds big googly
+  eyes, a light grey freckled muzzle and a bold warm-black outline.
+- Scrappy, curious, a bit of a menace with a good heart. The leash is in
+  the player's colour, and a second player's dog wears a collar in theirs.
 - She must read from above and behind: a strong silhouette, an expressive
   tail and ears, a big readable head.
 - Poses she lives in: trotting, sprinting, planted and pulling (digging in

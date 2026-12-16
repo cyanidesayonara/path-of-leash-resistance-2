@@ -36,8 +36,16 @@ Proposed sixth, for the sequel:
 | Physics comedy | scripted props | real rigid bodies: knock over a terrace, roll a melon down the market, topple a scooter row |
 | Set pieces | statue bosses, chases, the correfoc and more | every PoLR 1 boss, chase and set piece that worked, rebuilt for 3D (height, real bodies, the camera), plus new ones only 3D allows (decision 18) |
 | Players | one pair | N pairs from day one; local couch co-op, online through Steam Remote Play Together |
-| Audio | synthesized | recorded CC0 effects with spatial sound, adaptive music by area and tension |
-| Content flow | a carousel of walks | missions anchored in each neighbourhood, plus free walks in the same streets |
+| Audio | synthesized | recorded CC0 effects with spatial sound; a skate-era soundtrack, partly played by Santtu, that rises with the tension; street musicians in the world (decision 32) |
+| Content flow | a carousel of walks | missions anchored in each neighbourhood, plus free walks in the same streets, played like a skateboarding game of old (decision 29) |
+| Cutscenes | 2D films | in-engine 3D with the animated characters and the diorama lens (decision 30) |
+| Landmarks | drawn backdrops | hero models of the real sights, detailed enough to stand under (decision 31) |
+
+## How it plays (decided: DECISIONS.md 29)
+
+A barri is played like a level of a Tony Hawk game of the early 2000s:
+learn it, roam it, meet its goals, find its secrets, chain leash tricks,
+and open the next metro line.
 
 ## World structure (decided: barris, see DECISIONS.md 4)
 
