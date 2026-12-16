@@ -25,13 +25,13 @@
   "pin": {
     "platform": "Windows",
     "hashes": {
-      "600": "645005c85bfd2886680a37da694e6da27d32d815608270035190f1ad34fbc74d",
-      "1200": "1f1a6581298fd98fa48ad74d5ad2dab1e23860eb7dfe31bed12e7912ee61349e",
-      "1800": "968c2b5f41bcff3566743da54da82164d90d05eeedfb35fdb265bbc99f6b5b25",
-      "2400": "a9f840a95df9bce2f57f4bf45cc6ec12643257edc6806d61d045064b9b4e1ecb",
-      "3000": "52d3fb5d4403a93429dfa0ec1b357f96666d5776a8ab7810fd5c8980dd19c75a",
-      "3600": "f787c06bfaaf3e88a0abe5375d1842b3892e3c1ac8147879e1ffb17495c782f9",
-      "3984": "6b693d6b7a1ecc604595e1b532a5d78b895a957f31cb8442dc9a574d46a78554"
+      "600": "0e8494bff131879aeef4b5b3687a79117035476f32a3de10f87b6092611185cb",
+      "1200": "52c5984e1522a2501741c38d11a977d190d59cc11602db2bd521eff4064cc82d",
+      "1800": "fc311f184338fb2702a31f5f18c10dafc88420ad74720e39f33cbfc62d36f390",
+      "2400": "fe79c72e1e5c1e49d210cccf814b844861d1d3c274b494ed0ac488954fe7777a",
+      "3000": "d543b01feb0fbbe4b69eca0103eb8625fd58718d59b7a71d52fa7e61fd3f4c6e",
+      "3600": "161fecfeda3634d49ed2f73295656329b85b1527bd4edc9d5518bfb9eb52615a",
+      "3984": "c07237db971e4fbe4ee76bedea555cc2fe095933544f448417758e276c642f22"
     },
     "numbers": [
       {
@@ -96,6 +96,13 @@
       "platform": "Windows",
       "reason": "HumanAutopilot added (backlog 26, docs/specs/human-autopilot.md) and whirling cap holds sprinting dogs at STRETCH_CAP: two-whirls-and-circles keeps its two whirls, two flings and one yank.",
       "final": "6b693d6b7a1ecc604595e1b532a5d78b895a957f31cb8442dc9a574d46a78554"
+    },
+    {
+      "date": "2026-12-16",
+      "commit": "27824c3+",
+      "platform": "Windows",
+      "reason": "The state hash now carries each pair's combo (backlog 53, docs/specs/combos.md): its score, open chain and window. The combo only reads the sim, so the play is unchanged.",
+      "final": "c07237db971e4fbe4ee76bedea555cc2fe095933544f448417758e276c642f22"
     }
   ]
 }

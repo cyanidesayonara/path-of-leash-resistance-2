@@ -32,6 +32,8 @@ var autopilots: Array[HumanAutopilot] = []
 var cross: RopeCross
 ## The mission being played (start_mission); null in a free walk.
 var mission: MissionSim
+## Each pair's combo (docs/specs/combos.md); one per human, free walks too.
+var combos: Array[ComboSim] = []
 ## Sniff, mark and dig (docs/specs/dog-business.md); null without a layout.
 var business: DogBusiness
 var rng_crowd: SimRng
@@ -109,6 +111,7 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var total_ropes := ropes.size() + (crowd.ropes.size() if crowd != null else 0)
 	if total_ropes > 1:
 		cross = RopeCross.new(total_ropes)
+	_new_combos()
 
 
 ## One fixed step. `inputs[i]` is player i's intent for this tick.
@@ -163,6 +166,10 @@ func step(inputs: Array[InputFrame]) -> void:
 	tick += 1
 	if mission != null:
 		mission.step(self)
+	for c in combos:
+		# a test may take the ropes away to try the bodies alone
+		if c.pair < ropes.size():
+			c.step(self, SimClock.DT)
 
 
 ## Starts `m` at tick 0: every pair at the mission's start, side by side,
@@ -178,6 +185,14 @@ func start_mission(m: Mission) -> void:
 		autopilots[i].reset_all()
 		reset_leash(i)
 	mission = MissionSim.new(m, self)
+	_new_combos()
+
+
+## A fresh combo per pair: the score starts at nothing with each walk.
+func _new_combos() -> void:
+	combos.clear()
+	for i in humans.size():
+		combos.append(ComboSim.new(i, self))
 
 
 ## Lays pair i's leash straight from collar to hand on its full reel, the
@@ -347,6 +362,8 @@ func state_hash() -> String:
 		business.write_state(buf)
 	if mission != null:
 		mission.write_state(buf)
+	for c in combos:
+		c.write_state(buf)
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(buf.data_array)

@@ -12,6 +12,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `static spot_of(layout: Layout) -> Array[Vector3]`; `step(dogs: Array[DogSim], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **Collide** `sim/collide.gd`: Bodies against the layout's solids, in the ground plane.
   `static floor_y(solids: Array[Solid], p: Vector3, fallback: float) -> float`; `static push_out(solids: Array[Solid], p: Vector3, radius: float, height: float) -> Vector3`; `static floor_near(grid: SolidGrid, p: Vector3, fallback: float) -> float`; `static push_out_near(grid: SolidGrid, p: Vector3, radius: float, height: float) -> Vector3`; `static gap(s: Solid, p: Vector3) -> float`
+- **ComboSim** `sim/combo_sim.gd`: One pair's combo (docs/specs/combos.md): the leash's verbs scored as tricks, chained inside a window into a multiplier, banked when the window runs out and lost when the pair's phone takes a knock.
+  `step(world: SimWorld, dt: float) -> void`; `worth(trick: Trick) -> int`; `add(trick: Trick) -> void`; `bank() -> void`; `lose() -> void`; `open_worth() -> int`; `write_state(out: StreamPeerBuffer) -> void`; `static wraps_in(turns: float) -> int`
 - **CrowdSim** `sim/crowd_sim.gd`: Pedestrians and other dog walkers crossing the plaza (docs/specs/people.md, backlog 28): bodies every player's leash catches and slides round, and NPC dog walkers whose real RopeSim leashes tangle with yours through RopeCross.
   `static routes_of(layout: Layout) -> Array[Dictionary]`; `size() -> int`; `step(dt: float) -> void`; `step_ropes(obs: RopeObstacles, bodies: Array[Vector4]) -> void`; `append_bodies(out: Array[Vector4]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **DogBusiness** `sim/dog_business.gd`: Sniff, mark and dig (docs/specs/dog-business.md): held on their own buttons near a spot that offers them, each fills while the dog is nearly still and is done once per dog per spot.
@@ -189,6 +191,8 @@ Menus, HUD, text.
 
 - **BusinessPrompt** `ui/business_prompt.gd`: The dog business prompt (docs/specs/dog-business.md, item 5): near a spot with something left to do, which key does what there; while an act fills, how far along it is.
   `bind(world: SimWorld, keys: Array[Dictionary]) -> void`; `static describe(b: DogBusiness, i: int, p: Vector3, keys: Dictionary) -> String`; `static spot_name(s: Solid) -> String`
+- **ComboHud** `ui/combo_hud.gd`: Each pair's combo on screen (docs/specs/combos.md): the open chain's tricks, points and multiplier with its window running out, the banked score, and a line when a chain banks or is lost.
+  `static of(world: SimWorld) -> ComboHud`; `static describe(c: ComboSim, flash: String, name_pair: bool) -> String`
 - **ControlsLegend** `ui/controls_legend.gd`: Subtle bottom-right controls legend pill (H toggles visibility) so a new player sitting down at the Gracia slice knows every move at a glance.
   `toggle() -> bool`
 - **FeelCardPanel** `ui/feel_card_panel.gd`: Playtest aid, never in a release: the feel card item being tried and the build it runs on, in the top-left corner (`--card=<file>`, written by tools/play.py).
@@ -198,7 +202,7 @@ Menus, HUD, text.
 - **MetroRide** `ui/metro_ride.gd`: Stylized Barcelona Metro car transition when traveling via the TransitMap (T) (docs/WORLD_MAP.md Principle 2: never a black loading screen).
   `static destination_for(mission_path: String) -> Dictionary`; `start_ride(mission_path: String) -> void`; `step_ride(dt: float) -> void`; `finish_now() -> void`
 - **MissionHud** `ui/mission_hud.gd`: The mission's minimal HUD (docs/specs/missions.md, item 8): its title, each goal and whether it is done, each phone's state, and at the end the stars or the broken phone.
-  `bind(world: SimWorld) -> void`; `static describe(m: MissionSim) -> String`; `static phone(cracks: int, most: int) -> String`
+  `bind(world: SimWorld) -> void`; `static of(world: SimWorld) -> MissionHud`; `static describe(m: MissionSim) -> String`; `static phone(cracks: int, most: int) -> String`
 - **MissionMenu** `ui/mission_menu.gd`: Minimal Gracia walk switcher (backlog 34): pick any of the slice's missions or Free Walk (no goals, full five-plaza loop).
   `set_progress(stars_by_walk: Dictionary[String, int]) -> void`; `set_locked(paths: Array[String]) -> void`; `is_locked(mission_path: String) -> bool`; `static possible_stars() -> int`; `static star_badge(stars: int) -> String`; `toggle() -> void`; `handle_key(keycode: Key) -> bool`
 - **PauseMenu** `ui/pause_menu.gd`: In-game Pause Menu for standalone play (Esc in live play, Tab anywhere).
@@ -210,7 +214,7 @@ Menus, HUD, text.
 - **PlaytestHub** `ui/playtest_hub.gd`: The playtest's screens over the game (docs/specs/playtest.md): the hub (the card's items and their results) and the verdict line after a try.
   `show_hub(card: PlaytestCard) -> void`; `show_playing(free := false) -> void`; `show_flag(seconds: float) -> void`; `show_flagged(text: String) -> void`; `flagged_showing() -> bool`; `static clock(seconds: float) -> String`; `show_verdict(item: PlaytestCard.Item, asking_note := false) -> void`; `show_which(item: PlaytestCard.Item, note: String) -> void`
 - **ResultsCard** `ui/results_card.gd`: End-of-walk results card (backlog 40, "Show it to strangers"): pops up when a mission finishes or fails, showing stars, goals, phone cracks, a dry dog-POV quip, and one-click/one-key Replay (R) or the metro map (T).
-  `show_mission(m: MissionSim) -> void`; `show_result(finished: bool, title: String, star_count: int, done: int, total: int, cracks: int, limit: int) -> void`; `show_stamp(text: String) -> void`; `hide_card() -> void`; `static format_stars(star_count: int) -> String`; `static quip_for(finished: bool, star_count: int) -> String`
+  `show_mission(m: MissionSim) -> void`; `show_result(finished: bool, title: String, star_count: int, done: int, total: int, cracks: int, limit: int) -> void`; `show_stamp(text: String) -> void`; `show_score(scores: PackedInt32Array) -> void`; `hide_card() -> void`; `static format_stars(star_count: int) -> String`; `static quip_for(finished: bool, star_count: int) -> String`
 - **TitleScreen** `ui/title_screen.gd`: Live-diorama title screen for default launches (no --mission/--layout/--drive) and --title=1.
   `open() -> void`; `close() -> void`; `set_stars(earned: int, possible := 12) -> void`; `set_continue(on: bool) -> void`; `play_label() -> String`; `buttons() -> Array[Button]`; `static should_show(opts: Dictionary[String, String], own_options: bool) -> bool`
 - **TransitMap** `ui/transit_map.gd`: The metro map (docs/WORLD_MAP.md Principle 6, docs/specs/loop.md): our own Barcelona transit diagram with the real line colors.
@@ -276,6 +280,7 @@ Unit, scenario and tool tests.
 - **TestCase** `tests/lib/test_case.gd`: Base for every GDScript test.
 - `tests/scenario/test_camera_scenarios.gd`: The six camera scenario tests from docs/specs/camera.md (Automated tests): 1.
 - `tests/scenario/test_capsule_pair.gd`: The capsule pair on the test street: the dog goes where the actions say and stops at what the registry calls solid; the human walks the route.
+- `tests/scenario/test_combo_chain.gd`: The chaos combo played for real (docs/specs/combos.md): laps round a lamppost wrap it, the pull arms a whirl, the human flies clear, and the chain banks wrap + whirl + fling times three once its window runs out.
 - `tests/scenario/test_dog_business.gd`: Dog business on the plaza (docs/specs/dog-business.md), with inputs only: a dog trots up to the centre lamp and sniffs it and marks it, and a human walking off drags her away mid-mark, which empties it.
 - `tests/scenario/test_goldens.gd`: Every golden replay in tests/goldens/ (README.md there) still plays out the way it was last blessed: the same hashes and leash numbers on every platform, its expectations met and the soak's invariants held.
 - `tests/scenario/test_gracia_soak.gd`: Short soak on the Gracia five-plaza loop (backlog 29, docs/specs/gracia.md): seeded random play with all soak invariants held every tick.
@@ -301,6 +306,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_castellers.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35).
 - `tests/unit/test_character_animation.gd`: Animated character gaits (backlog 36 procedural pass): dog four-leg trot and ear bounce, plus human walking stride and arm swing.
 - `tests/unit/test_clock_tower.gd`: Vila de Gracia's Torre del Rellotge clock tower and rooftop architectural dressing (cornices + chimneys), passing LayoutAudit cleanly.
+- `tests/unit/test_combo_sim.gd`: The combo's rules (docs/specs/combos.md) on a world that stands still: points, repeats, the window, a held window, cracks and a mission's end.
 - `tests/unit/test_crowd_look.gd`: The crowd is people, not capsules (backlog 47, docs/specs/people.md, How they look): every part of the person and dog meshes is tagged for the shader, outfits vary, dog walkers hold the leash and not a phone, and a walker's gait advances with the distance walked and stops when they do.
 - `tests/unit/test_diorama_flythrough.gd`: DioramaFlythrough smooth camera orbit, altitude bounds, and Esc exit.
 - `tests/unit/test_dog_breeds.gd`: Five Barcelona dog breeds / coats (B key / --dog=): mutt, corgi, galgo, bichon, podenco.

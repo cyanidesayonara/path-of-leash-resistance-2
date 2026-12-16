@@ -409,6 +409,24 @@ func state_of(s: Session, name: String) -> Dictionary:
 		state["mission"] = {
 			"state": m.state, "done": Array(m.done), "cracks": Array(m.cracks), "stars": m.stars()
 		}
+	var combos: Array = []
+	for c in s.world.combos:
+		var names: Array = []
+		for k in c.tricks:
+			names.append(ComboSim.NAMES[k])
+		combos.append(
+			{
+				"score": c.score,
+				"points": c.points,
+				"multiplier": c.multiplier,
+				"tricks": names,
+				"banks": c.banks,
+				"losses": c.losses,
+				"last_lost": c.last_lost
+			}
+		)
+	if not combos.is_empty():
+		state["combos"] = combos
 	if not s.world.autopilots.is_empty():
 		var aps: Array = []
 		for ap in s.world.autopilots:

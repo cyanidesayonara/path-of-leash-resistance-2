@@ -1,0 +1,211 @@
+{
+  "notes": "Combos (backlog 53, docs/specs/combos.md): the dog laps lamp_s1 (a WRAP), pulls east until the wrap arms a whirl (a WHIRL), and the chain's multiplier is 2; a hard fall then cracks the phone, and the chain is lost unbanked.",
+  "steps": [
+    {
+      "do": "teleport",
+      "player": 0,
+      "at": [
+        10,
+        0.15,
+        4.6
+      ],
+      "human": [
+        7,
+        0.15,
+        5.0
+      ],
+      "human_stop": true
+    },
+    {
+      "do": "camera",
+      "at": [
+        10.0,
+        0.8,
+        3.8
+      ],
+      "offset": [
+        0,
+        3.8,
+        4.8
+      ]
+    },
+    {
+      "do": "hold",
+      "move": [
+        -0.4619,
+        -0.1913
+      ],
+      "ticks": 38
+    },
+    {
+      "do": "hold",
+      "move": [
+        -0.1913,
+        -0.4619
+      ],
+      "ticks": 38
+    },
+    {
+      "do": "hold",
+      "move": [
+        0.1913,
+        -0.4619
+      ],
+      "ticks": 38
+    },
+    {
+      "do": "hold",
+      "move": [
+        0.4619,
+        -0.1913
+      ],
+      "ticks": 38
+    },
+    {
+      "do": "hold",
+      "move": [
+        0.4619,
+        0.1913
+      ],
+      "ticks": 38
+    },
+    {
+      "do": "hold",
+      "move": [
+        0.1913,
+        0.4619
+      ],
+      "ticks": 38
+    },
+    {
+      "do": "hold",
+      "move": [
+        -0.1913,
+        0.4619
+      ],
+      "ticks": 38
+    },
+    {
+      "do": "hold",
+      "move": [
+        -0.4619,
+        0.1913
+      ],
+      "ticks": 38
+    },
+    {
+      "do": "hold",
+      "move": [
+        -0.4619,
+        -0.1913
+      ],
+      "ticks": 38
+    },
+    {
+      "do": "hold",
+      "move": [
+        -0.1913,
+        -0.4619
+      ],
+      "ticks": 38
+    },
+    {
+      "do": "hold",
+      "move": [
+        0.1913,
+        -0.4619
+      ],
+      "ticks": 38
+    },
+    {
+      "do": "hold",
+      "move": [
+        0.4619,
+        -0.1913
+      ],
+      "ticks": 38
+    },
+    {
+      "do": "state",
+      "name": "wound"
+    },
+    {
+      "do": "expect",
+      "path": "combos.0.tricks.0",
+      "is": "WRAP",
+      "note": "a lap and a half round lamp_s1 is a wrap"
+    },
+    {
+      "do": "hold",
+      "move": [
+        1,
+        0
+      ],
+      "ticks": 130
+    },
+    {
+      "do": "shot",
+      "name": "01_whirling",
+      "note": "the wrap armed a whirl: the chain is WRAP, WHIRL"
+    },
+    {
+      "do": "state",
+      "name": "whirling"
+    },
+    {
+      "do": "expect",
+      "path": "combos.0.multiplier",
+      "min": 2,
+      "note": "wrap then whirl chain into a multiplier of 2 or more"
+    },
+    {
+      "do": "expect",
+      "path": "combos.0.tricks.1",
+      "is": "WHIRL",
+      "note": "the whirl follows the wrap in the chain"
+    },
+    {
+      "do": "human_event",
+      "player": 0,
+      "event": "fall"
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 12
+    },
+    {
+      "do": "shot",
+      "name": "02_cracked",
+      "note": "a hard fall cracks the phone: the chain is lost"
+    },
+    {
+      "do": "state",
+      "name": "cracked"
+    },
+    {
+      "do": "expect",
+      "path": "combos.0.multiplier",
+      "is": 0,
+      "note": "the crack resets the multiplier"
+    },
+    {
+      "do": "expect",
+      "path": "combos.0.score",
+      "is": 0,
+      "note": "nothing of the lost chain was banked"
+    },
+    {
+      "do": "expect",
+      "path": "combos.0.last_lost",
+      "min": 700,
+      "note": "the lost chain was worth (100 + 250) x 2 or more"
+    },
+    {
+      "do": "quit"
+    }
+  ]
+}

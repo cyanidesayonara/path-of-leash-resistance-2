@@ -162,9 +162,9 @@ func _ready() -> void:
 		prompt.bind(world, InputSetup.business_keys(world.dogs.size()))
 	if mission != null:
 		world.start_mission(mission)
-		hud = MissionHud.new()
+		hud = MissionHud.of(world)
 		add_child(hud)
-		hud.bind(world)
+	add_child(ComboHud.of(world))
 	view = CapsuleView.new()
 	rope_view = RopeView.new()
 	pigeons = PigeonView.new()
