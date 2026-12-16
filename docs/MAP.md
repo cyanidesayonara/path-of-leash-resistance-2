@@ -100,7 +100,7 @@ Builds the 3D scene from data and the registry.
 - **GreyboxBuilder** `world/greybox_builder.gd`: Builds untextured geometry and colliders for a Layout: one mesh per solid, and a static collider for every solid whose record blocks bodies.
   `static build(layout: Layout) -> Node3D`; `static load_style(layout: Layout) -> BarriStyle`; `static visibility_range_of(s: Solid) -> float`
 - **LayoutAudit** `world/layout_audit.gd`: Checks a built layout against its registry records: every solid has exactly one mesh, every mesh and collider belongs to a solid, and a collider exists exactly where the record says bodies are blocked; every loose prop is one rigid body with one mesh.
-  `static audit(layout: Layout, root: Node) -> Array[String]`; `static dressing_inside(layout: Layout, root: Node) -> Array[String]`; `static routes(layout: Layout) -> Array[String]`
+  `static audit(layout: Layout, root: Node) -> Array[String]`; `static dressing_inside(layout: Layout, root: Node) -> Array[String]`; `static collider_drawn(layout: Layout, root: Node) -> Array[String]`; `static routes(layout: Layout) -> Array[String]`
 - **LayoutFiles** `world/layout_files.gd`: Reads the registry and a layout from data/ into sim data.
   `static read_json(path: String, r: DataReader) -> Dictionary`; `static load_registry(r: DataReader, path := REGISTRY_PATH) -> Registry`; `static load_layout(path: String, r: DataReader) -> Layout`
 - **MissionFiles** `world/mission_files.gd`: Reads a mission (docs/specs/missions.md) and the layout it names from data/missions/.
@@ -314,6 +314,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_castellers.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35).
 - `tests/unit/test_character_animation.gd`: Animated character gaits (backlog 36 procedural pass): dog four-leg trot and ear bounce, plus human walking stride and arm swing.
 - `tests/unit/test_clock_tower.gd`: Vila de Gracia's Torre del Rellotge clock tower and rooftop architectural dressing (cornices + chimneys), passing LayoutAudit cleanly.
+- `tests/unit/test_collider_audit.gd`: Backlog T15: what is drawn matches what blocks, both ways, for every prop kind in every barri style, not only the props today's layouts happen to place (LayoutAudit.dressing_inside, LayoutAudit.collider_drawn).
 - `tests/unit/test_combo_sim.gd`: The combo's rules (docs/specs/combos.md) on a world that stands still: points, repeats, the window, a held window, cracks and a mission's end.
 - `tests/unit/test_crowd_look.gd`: The crowd is people, not capsules (backlog 47, docs/specs/people.md, How they look): every part of the person and dog meshes is tagged for the shader, outfits vary, dog walkers hold the leash and not a phone, and a walker's gait advances with the distance walked and stops when they do.
 - `tests/unit/test_cutscene.gd`: Cutscenes (docs/specs/cutscenes.md): keys ease and cut as written, the leash sags and resolves, cues fire once in order, skipping waits for SKIP_AFTER, the film finishes once, and Walkies? reads whole.
