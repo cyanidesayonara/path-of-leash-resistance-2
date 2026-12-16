@@ -1,0 +1,96 @@
+extends TestCase
+## The loop's network (docs/specs/loop.md): open, stamped and newly opened
+## stations from finished walks, and the network data's integrity.
+
+const M := "res://data/missions/"
+
+
+func _net() -> Progression:
+	var net := Progression.load_network()
+	check_eq(net.errors, [] as Array[String], "network.json loads clean")
+	return net
+
+
+func test_new_save_opens_only_gracia() -> void:
+	var net := _net()
+	var none: Array[String] = []
+	check_eq(net.open(none), ["gracia"] as Array[String], "a new save opens Gracia only")
+	check_eq(net.stamped(none), [] as Array[String], "nothing stamped")
+
+
+func test_first_walk_stamps_gracia_and_opens_its_lines() -> void:
+	var net := _net()
+	var none: Array[String] = []
+	var got := net.gained(none, M + "first_walk.json")
+	check_eq(got["stamp"], "gracia", "the first walk stamps Gracia")
+	var opened: Array[String] = got["opened"]
+	opened.sort()
+	check_eq(
+		opened,
+		["eixample", "park_guell", "sagrada"] as Array[String],
+		"Gracia's lines open its nearest barris"
+	)
+	var other: Array[String] = [M + "first_walk.json"]
+	var again := net.gained(other, M + "el_barri.json")
+	check_eq(again["stamp"], "", "a walk outside the core stamps nothing")
+	var none_opened: Array[String] = again["opened"]
+	check_eq(none_opened.size(), 0, "and opens nothing")
+
+
+func test_lines_pass_through_stations_without_a_barri() -> void:
+	var net := _net()
+	var n := net.neighbors("eixample")
+	check(n.has("montjuic"), "L3 passes Raval to reach Montjuic")
+	check(not n.has("raval"), "Raval has no barri yet")
+	check(not net.neighbors("sagrada").has("horta"), "Horta has no barri yet")
+	check(net.neighbors("gotic").has("barceloneta"), "L4 runs Gotic to Barceloneta")
+
+
+func test_stars_gate_nothing_and_unlock_opens_all() -> void:
+	var net := _net()
+	var sp := SaveProgress.new()
+	sp.record_walk(M + "first_walk.json", 1)
+	check(net.open(sp.finished_walks()).has("park_guell"), "one star opens the line")
+	check(net.stamped(sp.finished_walks()).has("gracia"), "one star stamps the barri")
+	var none: Array[String] = []
+	check_eq(net.open(none, true).size(), net.barris.size(), "--unlock opens every barri")
+
+
+func test_network_data_holds_together() -> void:
+	var net := _net()
+	var ids: Array[String] = []
+	for st in net.stations:
+		ids.append(str(st["id"]))
+	check(ids.has(net.start), "the start is a station")
+	check_eq(net.start, SaveProgress.START_STATION, "a new save opens the map on the start")
+	var on_route: Array[String] = []
+	for ro in net.routes:
+		for stop: String in ro["stops"]:
+			check(ids.has(stop), "route stop %s is a station" % stop)
+			on_route.append(stop)
+	for id in ids:
+		check(on_route.has(id), "station %s is on a route" % id)
+	# every barri opens in the end: stamp what is open until nothing more opens
+	var done: Array[String] = []
+	var grew := true
+	while grew:
+		grew = false
+		for at in net.open(done):
+			for walk: String in net.barris[at]["core"]:
+				if not done.has(walk):
+					done.append(walk)
+					grew = true
+	check_eq(net.open(done).size(), net.barris.size(), "every barri can be reached from the start")
+	for at: String in net.barris:
+		check(ids.has(at), "barri %s sits at a station" % at)
+		var walks := net.walks_at(at)
+		var core: Array[String] = net.barris[at]["core"]
+		check(not core.is_empty(), "barri %s has a core" % at)
+		for walk in core:
+			check(walks.has(walk), "%s core walk %s is one of its walks" % [at, walk])
+		for walk in walks:
+			check(FileAccess.file_exists(walk), "walk %s exists" % walk)
+	for w in MissionMenu.WALKS:
+		var path: String = w["path"]
+		if path != "":
+			check(net.station_of(path) != "", "%s belongs to a barri" % path)

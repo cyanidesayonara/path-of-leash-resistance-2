@@ -17,10 +17,12 @@ Switcher opens from the Pause Menu's *Switch Walk* and the Title Screen.
 
 ## Checklist
 
-1. **Title Screen -> The First Walk:** Launch bare, click *Play: The First
-   Walk*, finish the seven lessons, and check the end-of-walk results card.
-2. **El Barri & Petanca:** Switch walks (`T`), play *El Barri*, boop a petanca
-   boule in Plaça de la Virreina, and verify earned stars persist in `T`.
+1. **Title Screen -> The First Walk:** Launch bare, click *Play*, pick
+   Vila de Gràcia's *The First Walk* on the metro map, finish the seven
+   lessons, and check the results card names Gràcia's stamp.
+2. **El Barri & Petanca:** Open the metro map (`T`), play *El Barri*, boop a
+   petanca boule in Plaça de la Virreina, and verify earned stars persist in
+   `T`.
 3. **La Volta de Gràcia & Festa de Gràcia:** Walk the five-plaza loop through
    live street traffic and El Gegant / overhead garlands; swing day/golden
    hour (`K`) and try rain (`J`).

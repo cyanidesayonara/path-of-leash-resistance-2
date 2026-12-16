@@ -8,11 +8,13 @@ signal replay_requested
 signal menu_requested
 
 var shown := false
+var stamp_text := ""
 var _head: Label
 var _title: Label
 var _stars: Label
 var _stats: Label
 var _quip: Label
+var _stamp: Label
 var _style: StyleBoxFlat
 
 
@@ -59,6 +61,12 @@ func _ready() -> void:
 	_quip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_quip.add_theme_color_override("font_color", Color("#b8c8dc"))
 	box.add_child(_quip)
+	_stamp = Label.new()
+	_stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stamp.add_theme_color_override("font_color", Color("#ffb020"))
+	_stamp.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_stamp.visible = false
+	box.add_child(_stamp)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 12)
@@ -68,7 +76,7 @@ func _ready() -> void:
 	again.pressed.connect(func() -> void: replay_requested.emit())
 	row.add_child(again)
 	var walks := Button.new()
-	walks.text = "[T] Pick another walk"
+	walks.text = "[T] Metro map"
 	walks.pressed.connect(func() -> void: menu_requested.emit())
 	row.add_child(walks)
 
@@ -101,6 +109,14 @@ func show_result(
 	_stars.text = format_stars(star_count)
 	_stats.text = "%d / %d goals   |   %d / %d phone cracks" % [done, total, cracks, limit]
 	_quip.text = quip_for(finished, star_count)
+
+
+## The stamp this walk earned and the stations it opened (docs/specs/loop.md).
+func show_stamp(text: String) -> void:
+	stamp_text = text
+	if _stamp != null:
+		_stamp.text = text
+		_stamp.visible = text != ""
 
 
 func hide_card() -> void:

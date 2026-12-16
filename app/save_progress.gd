@@ -1,9 +1,12 @@
 class_name SaveProgress
 extends RefCounted
 ## Versioned player progress save (docs/PROCESS.md, Saves are a promise).
-## Stores best stars per walk and preferred dog breed in user://save.json.
+## Stores best stars per walk, preferred dog breed and the station the
+## metro map opens on (docs/specs/loop.md) in user://save.json.
 
-const VERSION := 2
+const VERSION := 3
+## Where the map opens for a save that never chose (data/network.json's start).
+const START_STATION := "gracia"
 const DEFAULT_PATH := "user://save.json"
 const MAX_STARS := 3
 
@@ -13,6 +16,7 @@ var dog_breed := "mutt"
 var muted := false
 var light := ""
 var camera_mode := ""
+var last_station := START_STATION
 
 
 static func load_save(path := DEFAULT_PATH) -> SaveProgress:
@@ -47,6 +51,9 @@ static func from_dict(raw: Dictionary) -> SaveProgress:
 	if typeof(cam_v) == TYPE_STRING:
 		var c: String = cam_v
 		out.camera_mode = c
+	var station_v: Variant = migrated.get("last_station", START_STATION)
+	if typeof(station_v) == TYPE_STRING and str(station_v) != "":
+		out.last_station = str(station_v)
 	var walks_v: Variant = migrated.get("walks", {})
 	if typeof(walks_v) == TYPE_DICTIONARY:
 		var wdict: Dictionary = walks_v
@@ -86,6 +93,10 @@ static func _migrate(raw: Dictionary, ver: int) -> Dictionary:
 		if not out.has("camera_mode"):
 			out["camera_mode"] = ""
 		out["version"] = 2
+	if ver < 3:
+		if not out.has("last_station"):
+			out["last_station"] = START_STATION
+		out["version"] = 3
 	return out
 
 
@@ -99,6 +110,7 @@ func to_dict() -> Dictionary:
 		"muted": muted,
 		"light": light,
 		"camera_mode": camera_mode,
+		"last_station": last_station,
 		"walks": wout,
 	}
 
@@ -125,6 +137,24 @@ func save_muted(m: bool, path := DEFAULT_PATH) -> void:
 func save_camera(mode: String, path := DEFAULT_PATH) -> void:
 	camera_mode = mode
 	save_to(path)
+
+
+func save_station(station: String, path := DEFAULT_PATH) -> void:
+	last_station = station
+	save_to(path)
+
+
+## The walks finished at least once (any stars), in no set order.
+func finished_walks() -> Array[String]:
+	var out: Array[String] = []
+	for k: String in walks.keys():
+		out.append(k)
+	return out
+
+
+## Whether anything has been played: the title then offers Continue.
+func has_progress() -> bool:
+	return not walks.is_empty() or last_station != START_STATION
 
 
 func save_light(preset: String, path := DEFAULT_PATH) -> void:

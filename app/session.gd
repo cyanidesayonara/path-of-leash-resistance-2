@@ -16,6 +16,7 @@ extends Node3D
 ##   --card=<file>                       show a feel card item (tools/play.py)
 ##   --save-replay=<path>                also save this session's replay here
 ##   --save=<path>                       read and write the save here (smoke runs)
+##   --unlock=1                          every metro station open (docs/specs/loop.md)
 ##   --lens=off|subtle|full --gi=none|ssao|ssil|sdfgi --outline=1   the look (Look)
 ##   --light=day|golden                  the light (LightPreset; K cycles in play)
 ##   --view=overview                     start zoomed out (Overview; V zooms in and out)
@@ -447,12 +448,12 @@ func handle_unhandled_key(k: InputEventKey) -> bool:
 		var mode := camera.cycle_mode()
 		print("camera: %s" % mode)
 		if progress != null:
-			progress.save_camera(mode)
+			progress.save_camera(mode, save_path)
 	elif k.keycode == KEY_B and view != null:
 		var breed := view.cycle_breed()
 		print("dog: %s" % breed)
 		if progress != null:
-			progress.save_breed(breed)
+			progress.save_breed(breed, save_path)
 	elif k.keycode == KEY_BRACKETRIGHT and view != null and world.dogs.size() > 1:
 		print("dog 2: %s" % view.cycle_breed(1))
 	elif k.keycode == KEY_R and _can_restart():

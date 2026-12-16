@@ -1,0 +1,10 @@
+{
+	"version": 2,
+	"dog_breed": "mutt",
+	"muted": true,
+	"light": "golden",
+	"camera_mode": "street",
+	"walks": {
+		"res://data/missions/first_walk.json": 2
+	}
+}

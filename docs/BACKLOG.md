@@ -574,6 +574,10 @@ sights. Each starts with its spec; feel and choice items carry a card.
     save goes from the title through Gràcia's first walk to a stamp and an
     open line, quits, and resumes there, and a drive or the monkey plays
     the whole loop in the full tier.
+    Done: `docs/specs/loop.md`; the network is `data/network.json`, stamps
+    are worked out from finished walks, save version 3 remembers the
+    station, the title offers Continue, and `tools/loop_walk.gd` plays
+    the loop in the full tier (`tests/tools/test_loop.py`).
 53. **Combos.** The leash's verbs scored as tricks (decision 29): each
     wrap, whirl, fling and scattered flock worth points, chained inside a
     window into a multiplier, the chain lost when the phone cracks; new

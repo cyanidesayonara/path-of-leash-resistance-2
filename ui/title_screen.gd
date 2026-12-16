@@ -6,6 +6,8 @@ extends CanvasLayer
 
 signal start_walk(mission_path: String, players: int)
 signal open_walks
+## Play or Continue: the metro map, where the loop goes on (docs/specs/loop.md).
+signal open_map
 signal quit_requested
 
 const FIRST_WALK := "res://data/missions/first_walk.json"
@@ -29,6 +31,8 @@ var _buttons: Array[Button] = []
 var _stars_label: Label
 var _earned := 0
 var _possible := 12
+var _continue := false
+var _play_btn: Button
 
 
 func _init() -> void:
@@ -69,10 +73,12 @@ func _ready() -> void:
 	root.add_child(_stars_label)
 	_refresh_stars()
 	root.add_child(HSeparator.new())
-	_add_btn(root, "Play: The First Walk", func() -> void: _launch(FIRST_WALK, 1))
+	_add_btn(root, "Play", _on_play)
+	_play_btn = _buttons[-1]
+	_refresh_play()
 	_add_btn(root, "Free Walk (Gracia)", func() -> void: _launch("", 1))
 	_add_btn(root, "2-Player Couch Co-op", func() -> void: _launch("", 2))
-	_add_btn(root, "Choose Walk (All 4)", _on_choose)
+	_add_btn(root, "Choose Walk", _on_choose)
 	_add_btn(root, "Quit", func() -> void: quit_requested.emit())
 	if visible and not _buttons.is_empty():
 		_buttons[0].grab_focus()
@@ -94,6 +100,31 @@ func set_stars(earned: int, possible := 12) -> void:
 	_earned = earned
 	_possible = possible
 	_refresh_stars()
+
+
+## Continue instead of Play once the save holds progress.
+func set_continue(on: bool) -> void:
+	_continue = on
+	_refresh_play()
+
+
+func play_label() -> String:
+	return "Continue" if _continue else "Play"
+
+
+func _refresh_play() -> void:
+	if _play_btn != null:
+		_play_btn.text = play_label()
+
+
+func _on_play() -> void:
+	close()
+	open_map.emit()
+
+
+## The buttons, top to bottom, for tools that play the title.
+func buttons() -> Array[Button]:
+	return _buttons
 
 
 func _refresh_stars() -> void:

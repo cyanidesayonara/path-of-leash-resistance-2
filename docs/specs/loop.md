@@ -1,0 +1,71 @@
+# The loop: title, metro map, walk, stamp, next line
+
+Backlog 52, decisions 19, 29 and `docs/WORLD_MAP.md` (Unlocks follow the
+lines). One flow that saves and resumes:
+
+1. **Title.** Play (a new save) or Continue (a save with progress), Free
+   Walk in Gràcia, couch co-op, Quit.
+2. **The metro map.** Play and Continue open it; Esc goes back to the
+   title. Stations with a barri are
+   open, locked or stamped; picking an open one lists its walks, and a walk
+   starts the metro ride into it. The map opens on the station last played
+   from.
+3. **A walk.** Unchanged: missions as `docs/specs/missions.md` has them.
+   However it was picked (the map, the walks menu), the save remembers its
+   station.
+4. **Results.** The card shows the stars and, when this walk cleared its
+   barri's core, the stamp and the stations it opened. Its T button goes
+   back to the map.
+5. **Next line.** The map shows the new stamp and the opened stations.
+
+Quitting anywhere and launching again lands on the title with Continue,
+which opens the map where it was left.
+
+## The network
+
+`data/network.json` is the map as data: stations (id, name, where on the
+diagram, line), routes (each line's stops in order) and barris (the
+station a barri sits at, its walks, its core walks). `Progression`
+(`app/progression.gd`) reads it.
+
+- **Open.** The start barri (Gràcia) is open. A stamped barri opens, on
+  every line through its station, the nearest station with a barri in each
+  direction; stations with no barri are passed through, so a line keeps
+  going past them.
+- **Stamped.** A barri is stamped when every one of its core walks is
+  finished (any stars). Stamps are worked out from the walks the save
+  holds, never stored, so a change to the network data never strands a
+  save.
+- **Stars stay a score** (decision 19): they gate nothing. Finishing is
+  what counts.
+- Gràcia's core is the first walk; each other barri's core is its one
+  walk. Free Walk is always open.
+- `--unlock=1` opens every station, for testing and playtests; a
+  `--mission` or `--layout` on the command line skips the loop as before.
+
+## The save
+
+`SaveProgress` version 3 adds `last_station`, the station the map opens
+on; versions 1 and 2 migrate to it with Gràcia (`docs/PROCESS.md`, Saves
+are a promise; fixtures in `tests/fixtures/saves/`). The session saves to
+`--save=<path>` when given, everywhere it saves.
+
+## Tests
+
+- `tests/unit/test_progression.gd`: open, stamped and newly opened
+  stations from walks, the pass-through, the network data's integrity
+  (every walk a mission file, every station on a route, every route stop a
+  station, every barri reachable from the start, the start the save's
+  default).
+- `tests/unit/test_mission_menu_lock.gd`: a locked walk's key and button
+  start nothing.
+- `tests/unit/test_save_progress.gd`: version 3 and the migrations.
+- `tools/loop_walk.gd` (`tests/tools/test_loop.py`, full tier): the whole
+  loop through the real session and its overlays. A new save clicks Play
+  on the title, Gràcia and the first walk on the map, rides in, and the
+  mission bot (backlog T13) plays the walk to its end through the
+  session's input. The results card must name the stamp, the map must open
+  Park Güell, Eixample and the Sagrada Família, and a new session over the
+  same save must offer Continue and open the map on Gràcia with the stamp.
+  It then rides to Park Güell, launches again, and the map must open
+  there.
