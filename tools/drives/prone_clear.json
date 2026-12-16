@@ -1,0 +1,14 @@
+{
+  "notes": "A fallen human lies clear of what stands round them (docs/specs/human-autopilot.md, rule 3; Santtu's PR 115 playtest found one lying half inside a wall). The human falls just east of lamp_n1 with the north wall behind: the body must not cross the pole or the wall.",
+  "steps": [
+    {"do": "teleport", "player": 0, "at": [13, 0.15, -2.0], "human": [10.45, 0.15, -3.6], "human_stop": true},
+    {"do": "camera", "at": [10.4, 0.4, -4.4], "offset": [0, 3.4, 4.6]},
+    {"do": "human_event", "player": 0, "event": "fall"},
+    {"do": "hold", "move": [0, 0], "ticks": 12},
+    {"do": "shot", "name": "01_fall_by_the_pole", "note": "lying clear of lamp_n1, not across it"},
+    {"do": "state", "name": "fall"},
+    {"do": "expect", "path": "autopilots.0.state", "is": 8, "note": "fallen (HumanAutopilot.State.FALLEN)"},
+    {"do": "budget", "name": "prone_clear", "frames": 60},
+    {"do": "quit"}
+  ]
+}

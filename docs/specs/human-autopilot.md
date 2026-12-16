@@ -71,7 +71,14 @@ lands so the dog can brace, steer around it, or exploit it.
    - `WhirlSim` ends the fling into `COOLDOWN`, and `HumanAutopilot` enters
      `FALLEN` for `FALL_TIME` (2.0 s).
    - While `FALLEN`, the human cannot walk (`paused = true`), lies flat on
-     the ground in `CapsuleView`, and has double mass in `TugSim`
+     the ground in `CapsuleView`, clear of every solid that blocks bodies
+     (`ProneLay`: backward if there is room, else the nearest way whose
+     whole length clears them by 0.4 m, the body's half-width with its
+     arms, chosen again if the leash drags the body too close; with no
+     such way, the most open one; Santtu's PR 115 playtest found one half
+     inside a wall;
+     `tests/unit/test_prone_clear.gd`, `tools/drives/prone_clear.json`),
+     and has double mass in `TugSim`
      (`FALLEN_MASS_MULT := 2.0`, PoLR 1 `port-audit.md`: `HUMAN_MASS 4 (x2 fallen)`).
    - `falls` increments by 1 and `phone_broken = true`.
    - In a mission, a hard fall breaks the phone immediately (`cracks[i] =

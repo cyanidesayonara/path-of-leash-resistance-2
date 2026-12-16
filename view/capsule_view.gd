@@ -91,6 +91,8 @@ var _human_arms: Array[Array] = []
 var _human_phones: Array[MeshInstance3D] = []
 var _phone_mats: Array[StandardMaterial3D] = []
 var _human_bubbles: Array[Label3D] = []
+## Per human: the way a fall laid them (ProneLay), zero while standing.
+var _lay: PackedVector3Array = []
 var _prev: PackedVector3Array = []
 var _prev_facing: PackedVector3Array = []
 var _gait := 0.0
@@ -100,6 +102,7 @@ var _human_phase: PackedFloat64Array = []
 
 func bind(world: SimWorld) -> void:
 	_world = world
+	_lay.clear()
 	for i in world.dogs.size():
 		_dogs.append(_dog_body(DOG_COLORS[i % DOG_COLORS.size()]))
 	for i in world.humans.size():
@@ -184,6 +187,10 @@ func draw(alpha: float) -> void:
 
 
 func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
+	if _lay.size() <= k:
+		_lay.resize(k + 1)
+	if not ap.is_fallen():
+		_lay[k] = Vector3.ZERO
 	var phone := _human_phones[k]
 	var pmat := _phone_mats[k]
 	var base_phone := Vector3.UP * 1.3 + Vector3.FORWARD * (HUMAN_RADIUS + 0.12)
@@ -201,11 +208,13 @@ func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
 			_humans[k].basis = _humans[k].basis * Basis(Vector3.RIGHT, STUMBLE_LEAN)
 			col = WARN_COLOR
 		HumanAutopilot.State.FALLEN:
+			var at := _world.humans[k].position
+			_lay[k] = ProneLay.keep(_world.solid_grid, at, _lay[k], _humans[k].basis.z)
 			_humans[k].position.y += HUMAN_RADIUS
-			_humans[k].basis = _humans[k].basis * Basis(Vector3.RIGHT, PI * 0.5)
+			_humans[k].basis = ProneLay.basis(_lay[k])
 			col = FALLEN_COLOR
 	var bubble := _human_bubbles[k]
-	var text := callout_of(ap)
+	var text := HumanCallout.of(ap)
 	bubble.visible = text != ""
 	if bubble.visible:
 		bubble.text = text
@@ -213,43 +222,6 @@ func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
 		bubble.modulate = YANK_COLOR if ap.is_fallen() else (BUBBLE_WARN if warn else BUBBLE_COLOR)
 		bubble.position = _humans[k].position + Vector3.UP * BUBBLE_HEIGHT
 	return col
-
-
-static func callout_of(ap: HumanAutopilot) -> String:
-	if ap.is_fallen():
-		return "Phone broken!"
-	if ap.state == HumanAutopilot.State.STUMBLE:
-		return "Bonk!"
-	if ap.bump_warn:
-		return "Watch out!"
-	if ap.is_telegraphing():
-		match ap.pending:
-			HumanAutopilot.State.STOP:
-				return "Ring-ring..."
-			HumanAutopilot.State.TURN:
-				return "Typing..."
-			HumanAutopilot.State.SELFIE:
-				return "Selfie time..."
-			HumanAutopilot.State.DASH:
-				return "Ooh..."
-			HumanAutopilot.State.SIGNAL:
-				return "No signal..."
-			HumanAutopilot.State.CALL:
-				return "Hello?..."
-	match ap.state:
-		HumanAutopilot.State.STOP:
-			return "Texting"
-		HumanAutopilot.State.TURN:
-			return "Typing"
-		HumanAutopilot.State.SELFIE:
-			return "Selfie!"
-		HumanAutopilot.State.DASH:
-			return "Ooh!"
-		HumanAutopilot.State.SIGNAL:
-			return "No signal"
-		HumanAutopilot.State.CALL:
-			return "On a call"
-	return ""
 
 
 static func _pose(n: Node3D, act: int) -> void:
