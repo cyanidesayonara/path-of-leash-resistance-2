@@ -236,3 +236,17 @@ change one, add a new entry that supersedes it; never edit an old one.
    music is placed in the barri as spatial sources (a busker, skaters with
    a speaker, dancers filming to a phone, a festival band), and the
    soundtrack ducks under it nearby.
+34. **No sight is modeled before a legal opinion.** Santtu, 2026-12-16.
+   Before any of Barcelona's sights is modeled as a hero model (decision
+   31), a Spanish intellectual property lawyer gives a definitive written
+   opinion on showing them in a game we sell: as faithful models, as
+   stylized ones, and as altered or satirical versions, and on the names.
+   The questions are in `docs/research/2026-12-16-hero-models.md`. What
+   the opinion allows decides how the sights are built; until then item
+   49's backdrops stay.
+35. **Barcelona as real as we can make it.** Santtu, 2026-12-16. The game
+   strives for the real city, not a generic Mediterranean one: its streets,
+   plazas, facades and sights as close to the real thing as the miniature
+   look allows, and parody only for businesses. Where a legal issue
+   arises, that one thing is dialed back a little (stylized, altered or
+   renamed), not the whole city. Decision 34 still holds for the sights.
