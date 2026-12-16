@@ -5,7 +5,6 @@ extends CanvasLayer
 ## stars or the broken phone. Text only until ART_DIRECTION.md's look for
 ## it; reads the sim, never writes it.
 
-const MARGIN := 16
 const FONT_SIZE := 18
 const BACKGROUND := Color(0.08, 0.08, 0.1, 0.78)
 const PHONES: Array[String] = ["whole", "cracked once", "cracked twice"]
@@ -35,8 +34,10 @@ func _ready() -> void:
 	_panel.add_theme_stylebox_override("panel", box)
 	_label = Label.new()
 	_label.add_theme_font_size_override("font_size", FONT_SIZE)
+	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label.custom_minimum_size = Vector2(HudSpots.width(HudSpots.GOALS) - 20.0, 0)
 	_panel.add_child(_label)
-	_panel.position = Vector2(MARGIN, MARGIN)
+	_panel.position = Vector2(HudSpots.MARGIN, HudSpots.MARGIN)
 	add_child(_panel)
 
 

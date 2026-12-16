@@ -199,8 +199,10 @@ Menus, HUD, text.
   `static of(world: SimWorld) -> ComboHud`; `static describe(c: ComboSim, flash: String, name_pair: bool) -> String`
 - **ControlsLegend** `ui/controls_legend.gd`: Subtle bottom-right controls legend pill (H toggles visibility) so a new player sitting down at the Gracia slice knows every move at a glance.
   `toggle() -> bool`
-- **FeelCardPanel** `ui/feel_card_panel.gd`: Playtest aid, never in a release: the feel card item being tried and the build it runs on, in the top-left corner (`--card=<file>`, written by tools/play.py).
+- **FeelCardPanel** `ui/feel_card_panel.gd`: Playtest aid, never in a release: the feel card item being tried and the build it runs on, in the top-right corner (HudSpots.CARD; the goals list has the top-left) (`--card=<file>`, written by tools/play.py).
   `show_card(text: String) -> void`
+- **HudSpots** `ui/hud_spots.gd`: Where the HUD's corner panels live, so no two cover each other: Santtu's PR 116 playtest found the feel card drawn over the walk's goals list, both in the top-left corner.
+  `static place(spot: Dictionary, size: Vector2, screen: Vector2) -> Vector2`; `static rect(spot: Dictionary, screen: Vector2) -> Rect2`; `static width(spot: Dictionary) -> float`
 - **LookLine** `ui/look_line.gd`: Developer text, never in a release: what the look is switched to (Look, backlog 20), in the bottom-left corner for a few seconds after each switch, so a look test can name what it saw.
   `show_line(text: String) -> void`
 - **MetroRide** `ui/metro_ride.gd`: Stylized Barcelona Metro car transition when traveling via the TransitMap (T) (docs/WORLD_MAP.md Principle 2: never a black loading screen).
@@ -330,6 +332,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_gracia_budgets.gd`: Gracia barri budgets (backlog 30): visibility ranges by prop size and BoxOccluder3D on buildings, while LayoutAudit still passes.
 - `tests/unit/test_gracia_surveillance.gd`: Surveillance mounts for the Gracia barri (backlog 31): mounts in every plaza and street, and a coverage check that some mount within SurveillanceRig.RANGE sees every sampled walkable point along the loop and mission routes.
 - `tests/unit/test_hazards.gd`: HazardSim alone (docs/specs/hazards.md): routes from layout, vehicle speeds and looping, camera TTC entries, hits and cooldowns, near misses, near_miss mission goal, and state hash.
+- `tests/unit/test_hud_spots.gd`: The HUD's corner panels never cover each other (HudSpots).
 - `tests/unit/test_human_autopilot.gd`: HumanAutopilot alone (docs/specs/human-autopilot.md): 0.8 s telegraph before every event, each event's motion and duration, CALL once per walk, yank/whirl cancellation, lamppost bump warning and stumble, hard fall and broken phone, and determinism.
 - `tests/unit/test_input_setup.gd`: Alone, player 1 moves with WASD and the arrows.
 - `tests/unit/test_landmarks_dressing.gd`: Sculpted Barcelona landmark dressing: Placa Reial fountain, Sagrada Familia basilica spires, and Park Guell Trencadis mosaic benches.

@@ -10,6 +10,7 @@ const CAPABILITIES := {"playtest": 1}
 
 func _ready() -> void:
 	InputSetup.install()
+	get_window().min_size = Vector2i(HudSpots.SMALLEST)
 	print("PoLR 2 %s" % ProjectSettings.get_setting("application/config/version"))
 	var opts := Session.command_line_options()
 	if opts.has("capabilities"):
