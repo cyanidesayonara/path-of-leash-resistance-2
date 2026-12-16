@@ -626,6 +626,34 @@ sights. Each starts with its spec; feel and choice items carry a card.
     effects are another item's). Done when Gràcia
     plays a recorded song that rises into its chorus in a chase, and a
     busker in Plaça de la Virreina is heard over it as the dog walks by.
+60. **A HUD that looks the part.** Santtu, 2026-12-16: the whole HUD
+    should look really good. The walk's goals list, the vitals (the
+    phone's cracks, the bladder), the combo bar, the place banner, the
+    Llista line and the business prompt, drawn as one set in the series'
+    type and colours (`docs/SERIES.md`) and the game's voice, each with
+    a place of its own on screen so nothing covers anything else. Done
+    when a drive's shots of a busy walk read at a glance at 1080p and
+    `readable` passes for every piece, and Santtu calls it good-looking.
+61. **The menus, fleshed out.** The pause menu, the walks list, the metro
+    map and the results card as finished screens: settings (audio levels,
+    the camera's zoom and turn, key and pad bindings, the lens), controls
+    shown as the keys really are, credits, and a way back from every
+    screen. Done when every screen is reached and left by keys and by pad
+    alone (a check walks them) and Santtu finds nothing missing.
+62. **The chassis.** The game around the walks: boot and the title, the
+    first run, saving and loading with a slot to see, settings kept
+    between runs, the window and its resolution, pausing on focus loss,
+    quitting from anywhere, and an exported build that behaves the same.
+    Done when a fresh install plays from boot to a stamped walk and back
+    to the desktop without a console, and the smoke run covers that path.
+63. **The panots, true to the street.** Santtu, 2026-12-16: the panot de
+    flor is iconic and must look right as the game's look evolves. Today
+    the pattern reads too thick and raised; the real tile's flower is
+    pressed into it. A thinner relief, the pattern indented into the
+    tile's face (its grooves catch shadow, not its ridges), the four
+    petals' proportions measured against the real 20 cm tile, and the
+    joints between tiles. Done when a close shot beside a reference photo
+    reads as the same tile, and the look round passes it.
 
 ## Testing by machine (decision 28)
 
