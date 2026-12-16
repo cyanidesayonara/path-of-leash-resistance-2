@@ -621,9 +621,10 @@ sights. Each starts with its spec; feel and choice items carry a card.
     grown from `SkylineShapes` into a hero mesh kit of ruled surfaces, the
     backdrops as the same mesh's far LOD at each sight's real bearing,
     Torre Glòries first in a test layout until its barri can start
-    (decision 27), Blender only as an escape hatch for sculpture. It leaves
-    three questions for Santtu: a legal opinion before store art, his own
-    reference photos, and whether the unbuilt Glory façade shows as works
+    (decision 27), Blender only as an escape hatch for sculpture.
+    Blocked by decision 33 on a lawyer's written opinion (the brief is in
+    the note). Two questions for Santtu remain: his own reference photos,
+    and whether the unbuilt Glory façade shows as works
     (the default) or is left out.
 58. **Music.** The soundtrack system (decision 32): songs as sections and
     parts that switch with the tension and loop on the beat, street music

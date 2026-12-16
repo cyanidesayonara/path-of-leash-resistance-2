@@ -183,10 +183,45 @@ level costing no more than item 49's silhouettes do now over Gràcia
 (GPU mean 2.65 ms on the RTX 3500 at 1600x900, 18.06 ms on the
 integrated GPU at 1280x800).
 
+## Questions for the lawyer
+
+Decision 33: nothing is modeled before a definitive written opinion. The
+brief for a Spanish intellectual property lawyer:
+
+1. May a game sold worldwide show 3D models of the Sagrada Família
+   (Gaudí's parts and the parts built since, Subirachs' sculpture
+   included) and Torre Glòries, seen from the street, with no interiors?
+   Does article 35.2's freedom of panorama cover a game's 3D model, and
+   does the answer change for store art and trailers?
+2. Does it change if the model is stylized (a toy miniature, proportions
+   simplified), or altered on purpose (details changed, a dog-themed or
+   satirical version)? Does article 39's parody exception apply, and what
+   would a version need to qualify?
+3. May the in-game map and signs name them, given that some names are
+   registered trademarks? May the store page?
+4. Does the basilica's foundation hold rights that reach beyond copyright
+   and trademark (image rights it enforces), and is asking it for
+   permission worth it?
+5. The same questions for the city's other sights the game plans
+   (`docs/WORLD_MAP.md`): Park Güell, Casa Batlló, La Pedrera, Montjuïc's
+   buildings, Tibidabo, the W hotel, Torre de Collserola.
+
+How other games do it, for context, not as an answer:
+
+- The GTA games build fictional cities (Los Santos, Liberty City) that
+  echo real ones, with landmarks altered and every business a parody.
+- Games set in real cities (Watch Dogs, Spider-Man's New York, the
+  Assassin's Creed cities) rely on the country's law and on licenses:
+  US law lets anyone picture a building visible from a public place
+  (17 U.S.C. 120(a)), but a building's design can also be a trademark,
+  and its owner may license it or demand changes [verify per game].
+  Historic buildings, long out of copyright, are free in most countries.
+- Spain's exception is narrower than the US one, which is why this game
+  asks a Spanish lawyer rather than following those games.
+
 ## Questions for Santtu
 
-- The legal opinion: get one before showing the sights on store art, or
-  accept the risk? (A decision entry either way.)
+- The legal opinion: settled by decision 33, one before any modeling.
 - Reference photos: does he have his own of both sights to start from, and
   where should the local folder live?
 - Is the Glory façade, unbuilt today, shown as building works (the
