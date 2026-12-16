@@ -17,7 +17,9 @@ rules. Read in this order:
 1. `docs/VISION.md`: the pillars and the open questions
 2. `docs/DECISIONS.md`: what is settled; never re-argue an entry
 3. `docs/ARCHITECTURE.md`: the layers and the rules, each enforced by a check;
-   `docs/ART_DIRECTION.md` before anything a player sees;
+   `docs/ART_DIRECTION.md` before anything a player sees, within
+   `docs/SERIES.md` (what the series shares: logo, Millie, your human,
+   palette, fonts, voice; its master copy is in PoLR 1's repo);
    `docs/specs/camera.md` before any camera or movement change
 4. `docs/PROCESS.md`: gates, limits and every process number;
    `docs/LESSONS.md`: what PoLR 1 and the portfolio walk taught

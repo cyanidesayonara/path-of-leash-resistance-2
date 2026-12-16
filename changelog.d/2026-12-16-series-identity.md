@@ -1,0 +1,1 @@
+- Added `docs/SERIES.md`, the identity PoLR 1, PoLR 2 and Leash Party share (logo, Millie, your human, palette, fonts, voice), as decision 33.
