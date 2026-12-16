@@ -56,7 +56,7 @@ func test_mission_menu_formats_star_badges() -> void:
 
 func test_v2_fixture_migrates_to_v3_with_the_start_station() -> void:
 	var sp := SaveProgress.load_save(FIXTURE_V2)
-	check_eq(sp.version, 3, "v2 fixture migrated to v3")
+	check_eq(sp.version, SaveProgress.VERSION, "v2 fixture migrated to the current version")
 	check_eq(sp.last_station, SaveProgress.START_STATION, "v2 opens the map on Gracia")
 	check(sp.muted, "v2 muted kept")
 	check_eq(sp.camera_mode, "street", "v2 camera kept")

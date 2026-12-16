@@ -180,6 +180,14 @@ func _on_map() -> void:
 	var only: Array[String] = ["gracia"]
 	_expect(tm.open_ids == only, "a new save opens Gracia only")
 	_expect(tm.selected == "gracia", "the map opens on Gracia")
+	var llista: Array = tm.llista_at.get("gracia", [])
+	_expect(llista.size() >= 10, "the map lists Gracia's Llista (backlog 54)")
+	for n in tm.find_children("*", "", true, false):
+		if n is PanelContainer:
+			var panel: PanelContainer = n
+			var size := panel.get_combined_minimum_size()
+			_expect(size.x <= 1240.0 and size.y <= 690.0, "the map with its Llista fits 1280x720")
+			break
 	if not _escaped:
 		# Esc on the map opened from the title goes back to the title
 		_escaped = true

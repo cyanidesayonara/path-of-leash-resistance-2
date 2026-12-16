@@ -157,14 +157,13 @@ func _ready() -> void:
 		recording.mission_id = mission_path
 		recording.game_version = str(ProjectSettings.get_setting("application/config/version"))
 	if world.business != null:
-		var prompt := BusinessPrompt.new()
-		add_child(prompt)
-		prompt.bind(world, InputSetup.business_keys(world.dogs.size()))
+		add_child(BusinessPrompt.of(world, InputSetup.business_keys(world.dogs.size())))
 	if mission != null:
 		world.start_mission(mission)
 		hud = MissionHud.of(world)
 		add_child(hud)
 	add_child(ComboHud.of(world))
+	LlistaUi.start(self, layout_path)
 	view = CapsuleView.new()
 	rope_view = RopeView.new()
 	pigeons = PigeonView.new()

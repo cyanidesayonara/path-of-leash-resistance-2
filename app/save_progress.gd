@@ -4,7 +4,7 @@ extends RefCounted
 ## Stores best stars per walk, preferred dog breed and the station the
 ## metro map opens on (docs/specs/loop.md) in user://save.json.
 
-const VERSION := 3
+const VERSION := 4
 ## Where the map opens for a save that never chose (data/network.json's start).
 const START_STATION := "gracia"
 const DEFAULT_PATH := "user://save.json"
@@ -20,6 +20,8 @@ var last_station := START_STATION
 ## The intro (docs/specs/cutscenes.md) played once, skipped or not. A save
 ## without it has not seen it: older saves need no migration.
 var intro_seen := false
+## Per station, the ids of its Llista items met (docs/specs/llista.md).
+var llista: Dictionary[String, PackedStringArray] = {}
 
 
 static func load_save(path := DEFAULT_PATH) -> SaveProgress:
@@ -59,6 +61,19 @@ static func from_dict(raw: Dictionary) -> SaveProgress:
 		out.last_station = str(station_v)
 	var seen_v: Variant = migrated.get("intro_seen", false)
 	out.intro_seen = typeof(seen_v) == TYPE_BOOL and seen_v == true
+	var llista_v: Variant = migrated.get("llista", {})
+	if typeof(llista_v) == TYPE_DICTIONARY:
+		var ldict: Dictionary = llista_v
+		for st_v: Variant in ldict.keys():
+			var ids_v: Variant = ldict[st_v]
+			if typeof(st_v) != TYPE_STRING or typeof(ids_v) != TYPE_ARRAY:
+				continue
+			var ids: Array = ids_v
+			var kept := PackedStringArray()
+			for id_v: Variant in ids:
+				if typeof(id_v) == TYPE_STRING and not kept.has(str(id_v)):
+					kept.append(str(id_v))
+			out.llista[str(st_v)] = kept
 	var walks_v: Variant = migrated.get("walks", {})
 	if typeof(walks_v) == TYPE_DICTIONARY:
 		var wdict: Dictionary = walks_v
@@ -102,6 +117,10 @@ static func _migrate(raw: Dictionary, ver: int) -> Dictionary:
 		if not out.has("last_station"):
 			out["last_station"] = START_STATION
 		out["version"] = 3
+	if ver < 4:
+		if not out.has("llista"):
+			out["llista"] = {}
+		out["version"] = 4
 	return out
 
 
@@ -117,8 +136,30 @@ func to_dict() -> Dictionary:
 		"camera_mode": camera_mode,
 		"last_station": last_station,
 		"intro_seen": intro_seen,
+		"llista": _llista_out(),
 		"walks": wout,
 	}
+
+
+func _llista_out() -> Dictionary:
+	var out := {}
+	for st: String in llista:
+		out[st] = Array(llista[st])
+	return out
+
+
+## Keeps Llista item `id` of `station` met; true when it is new.
+func record_llista(station: String, id: String) -> bool:
+	var met: PackedStringArray = llista.get(station, PackedStringArray())
+	if met.has(id):
+		return false
+	met.append(id)
+	llista[station] = met
+	return true
+
+
+func llista_met(station: String) -> PackedStringArray:
+	return llista.get(station, PackedStringArray())
 
 
 func save_to(path := DEFAULT_PATH) -> Error:
@@ -165,7 +206,7 @@ func finished_walks() -> Array[String]:
 
 ## Whether anything has been played: the title then offers Continue.
 func has_progress() -> bool:
-	return not walks.is_empty() or last_station != START_STATION
+	return not walks.is_empty() or last_station != START_STATION or not llista.is_empty()
 
 
 func save_light(preset: String, path := DEFAULT_PATH) -> void:

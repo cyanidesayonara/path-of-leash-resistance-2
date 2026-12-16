@@ -61,6 +61,8 @@ static func of(s: Session, name: String, cutscene_last: Dictionary) -> Dictionar
 		state["business"] = {
 			"sniffs": b.sniffs, "marks": b.marks, "digs": b.digs, "bladder": Array(b.bladder)
 		}
+	if s.world.llista != null:
+		state["llista"] = {"done": Array(s.world.llista.done)}
 	if not cutscene_last.is_empty():
 		state["cutscene"] = cutscene_last
 	var m := s.world.mission

@@ -75,7 +75,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **SimRng** `sim/sim_rng.gd`: A seeded generator per system (ARCHITECTURE.md rule 2): the rope, the crowd and the weather each draw from their own stream, so adding a draw in one system never changes another's numbers.
   `static fnv1a(text: String, basis: int = FNV_BASIS) -> int`; `static for_system(world_seed: int, system: String) -> SimRng`; `next_float() -> float`; `range_float(lo: float, hi: float) -> float`; `range_int(lo: int, hi: int) -> int`; `get_state() -> int`
 - **SimWorld** `sim/sim_world.gd`: The whole simulation: pure data stepped at a fixed rate.
-  `step(inputs: Array[InputFrame]) -> void`; `start_mission(m: Mission) -> void`; `reset_leash(i: int) -> void`; `state_hash() -> String`
+  `step(inputs: Array[InputFrame]) -> void`; `start_mission(m: Mission) -> void`; `start_llista(m: Mission) -> void`; `reset_leash(i: int) -> void`; `state_hash() -> String`
 - **SolidGrid** `sim/solid_grid.gd`: The layout's solids by where they stand, for Collide: a body tests the solids near it, not every solid in the barri.
   `near(x: float, z: float, half: float, reach: float, out: PackedInt32Array) -> void`
 - **TugSim** `sim/tug_sim.gd`: Tug of war, plant grip, pole shield/pulley, magnetic-owner guard, and the leash conversation with eased yank (docs/specs/tug.md).
@@ -103,6 +103,8 @@ Builds the 3D scene from data and the registry.
   `static audit(layout: Layout, root: Node) -> Array[String]`; `static dressing_inside(layout: Layout, root: Node) -> Array[String]`; `static routes(layout: Layout) -> Array[String]`
 - **LayoutFiles** `world/layout_files.gd`: Reads the registry and a layout from data/ into sim data.
   `static read_json(path: String, r: DataReader) -> Dictionary`; `static load_registry(r: DataReader, path := REGISTRY_PATH) -> Registry`; `static load_layout(path: String, r: DataReader) -> Layout`
+- **LlistaFiles** `world/llista_files.gd`: Reads a barri's Llista (docs/specs/llista.md) from data/llista/: a mission record in shape, plus the station it belongs to and which items are hidden finds.
+  `static entry(path: String) -> Dictionary`; `static load_llista(path: String, layout: Layout, r: DataReader) -> Mission`
 - **MissionFiles** `world/mission_files.gd`: Reads a mission (docs/specs/missions.md) and the layout it names from data/missions/.
   `static load_mission(path: String, r: DataReader) -> Array`; `static layout_of(path: String, fallback: String) -> String`
 - **StreetFurniture** `world/street_furniture.gd`: Street furniture in the barri's style (docs/specs/barri-style.md, Street furniture).
@@ -194,13 +196,15 @@ Reads the sim and draws it. Never writes to it.
 Menus, HUD, text.
 
 - **BusinessPrompt** `ui/business_prompt.gd`: The dog business prompt (docs/specs/dog-business.md, item 5): near a spot with something left to do, which key does what there; while an act fills, how far along it is.
-  `bind(world: SimWorld, keys: Array[Dictionary]) -> void`; `static describe(b: DogBusiness, i: int, p: Vector3, keys: Dictionary) -> String`; `static spot_name(s: Solid) -> String`
+  `static of(world: SimWorld, keys: Array[Dictionary]) -> BusinessPrompt`; `bind(world: SimWorld, keys: Array[Dictionary]) -> void`; `static describe(b: DogBusiness, i: int, p: Vector3, keys: Dictionary) -> String`; `static spot_name(s: Solid) -> String`
 - **ComboHud** `ui/combo_hud.gd`: Each pair's combo on screen (docs/specs/combos.md): the open chain's tricks, points and multiplier with its window running out, the banked score, and a line when a chain banks or is lost.
   `static of(world: SimWorld) -> ComboHud`; `static describe(c: ComboSim, flash: String, name_pair: bool) -> String`
 - **ControlsLegend** `ui/controls_legend.gd`: Subtle bottom-right controls legend pill (H toggles visibility) so a new player sitting down at the Gracia slice knows every move at a glance.
   `toggle() -> bool`
 - **FeelCardPanel** `ui/feel_card_panel.gd`: Playtest aid, never in a release: the feel card item being tried and the build it runs on, in the top-left corner (`--card=<file>`, written by tools/play.py).
   `show_card(text: String) -> void`
+- **LlistaToast** `ui/llista_toast.gd`: A Llista item met, on screen for a moment (docs/specs/llista.md): "Llista: Reach Placa del Sol", or "Found: ..." for a hidden find.
+  `met_item(label: String, hidden: bool) -> void`; `static line(label: String, hidden: bool) -> String`
 - **LookLine** `ui/look_line.gd`: Developer text, never in a release: what the look is switched to (Look, backlog 20), in the bottom-left corner for a few seconds after each switch, so a look test can name what it saw.
   `show_line(text: String) -> void`
 - **MetroRide** `ui/metro_ride.gd`: Stylized Barcelona Metro car transition when traveling via the TransitMap (T) (docs/WORLD_MAP.md Principle 2: never a black loading screen).
@@ -218,11 +222,11 @@ Menus, HUD, text.
 - **PlaytestHub** `ui/playtest_hub.gd`: The playtest's screens over the game (docs/specs/playtest.md): the hub (the card's items and their results) and the verdict line after a try.
   `show_hub(card: PlaytestCard) -> void`; `show_playing(free := false) -> void`; `show_flag(seconds: float) -> void`; `show_flagged(text: String) -> void`; `flagged_showing() -> bool`; `static clock(seconds: float) -> String`; `show_verdict(item: PlaytestCard.Item, asking_note := false) -> void`; `show_which(item: PlaytestCard.Item, note: String) -> void`
 - **ResultsCard** `ui/results_card.gd`: End-of-walk results card (backlog 40, "Show it to strangers"): pops up when a mission finishes or fails, showing stars, goals, phone cracks, a dry dog-POV quip, and one-click/one-key Replay (R) or the metro map (T).
-  `show_mission(m: MissionSim) -> void`; `show_result(finished: bool, title: String, star_count: int, done: int, total: int, cracks: int, limit: int) -> void`; `show_stamp(text: String) -> void`; `show_score(scores: PackedInt32Array) -> void`; `hide_card() -> void`; `static format_stars(star_count: int) -> String`; `static quip_for(finished: bool, star_count: int) -> String`
+  `show_mission(m: MissionSim) -> void`; `show_result(finished: bool, title: String, star_count: int, done: int, total: int, cracks: int, limit: int) -> void`; `show_llista(labels: Array[String]) -> void`; `show_stamp(text: String) -> void`; `show_score(scores: PackedInt32Array) -> void`; `hide_card() -> void`; `static format_stars(star_count: int) -> String`; `static quip_for(finished: bool, star_count: int) -> String`
 - **TitleScreen** `ui/title_screen.gd`: Live-diorama title screen for default launches (no --mission/--layout/--drive) and --title=1.
   `open() -> void`; `close() -> void`; `set_stars(earned: int, possible := 12) -> void`; `set_continue(on: bool) -> void`; `play_label() -> String`; `buttons() -> Array[Button]`; `static should_show(opts: Dictionary[String, String], own_options: bool) -> bool`
 - **TransitMap** `ui/transit_map.gd`: The metro map (docs/WORLD_MAP.md Principle 6, docs/specs/loop.md): our own Barcelona transit diagram with the real line colors.
-  `set_network(p_stations: Array[Dictionary], p_routes: Array[Dictionary]) -> void`; `set_state(p_open: Array[String], p_stamped: Array[String], p_walks: Dictionary[String, Array], p_selected: String, p_fresh: Array[String] = []) -> void`; `toggle() -> bool`; `set_stars(earned: int, possible := 12) -> void`; `handle_key(keycode: Key) -> bool`; `select_station(id: String) -> void`; `buttons() -> Array[Button]`; `station_label(id: String) -> String`
+  `set_network(p_stations: Array[Dictionary], p_routes: Array[Dictionary]) -> void`; `set_state(p_open: Array[String], p_stamped: Array[String], p_walks: Dictionary[String, Array], p_selected: String, p_fresh: Array[String] = []) -> void`; `set_llista(p_llista: Dictionary[String, Array]) -> void`; `static llista_count(items: Array) -> String`; `static llista_line(item: Dictionary) -> String`; `toggle() -> bool`; `set_stars(earned: int, possible := 12) -> void`; `handle_key(keycode: Key) -> bool`; `select_station(id: String) -> void`; `buttons() -> Array[Button]`; `station_label(id: String) -> String`
 
 ## app/
 
@@ -242,15 +246,17 @@ Boot, the frame loop, input, saves, the test API.
   `static of(s: Session, name: String, cutscene_last: Dictionary) -> Dictionary`
 - **InputSetup** `app/input_setup.gd`: Builds the InputMap from code: named actions per player (p1_, p2_).
   `static action_name(player: int, action: String) -> String`; `static pads_for(players: int, pads: Array[int]) -> Array[int]`; `static install(players := 1, pads: Array[int] = []) -> void`; `static key_label(player: int, players: int, action: String) -> String`; `static business_keys(players: int) -> Array[Dictionary]`; `static read_devices(players: int, camera: FollowCamera, split: SplitScreen, frames: Array[ControlFrame]) -> Array[InputFrame]`
+- **LlistaUi** `app/llista_ui.gd`: The Llista in a session (docs/specs/llista.md): starts the barri's list in the world, keeps each item met in the save the moment it is met, says so on screen, and gives the metro map each barri's list.
+  `static start(sess: Session, layout_path: String) -> void`; `static check(sess: Session) -> void`; `static met_this_walk(sess: Session) -> Array[String]`; `static map_lines(net: Progression, progress: SaveProgress) -> Dictionary[String, Array]`
 - `app/main.gd`: Boot: maps input, then hands over to the session, or to a playtest of a feel card (`--playtest=<card.json> --playtest-out=<dir>`, tools/play.py).
 - **PlaytestRunner** `app/playtest_runner.gd`: Plays a feel card in one window (docs/specs/playtest.md): the hub, a fresh Session per try with the item's options, the verdict line, and verdicts.json after every verdict.
   `start_item(index: int) -> void`; `start_free_play() -> void`; `end_try() -> void`; `flag_moment(quick: bool) -> void`; `keep_flag(note: String) -> void`; `submit(text: String) -> void`; `submit_pad(result: String) -> void`; `finish() -> void`
 - **Progression** `app/progression.gd`: The metro network and what the player has opened on it (backlog 52, docs/specs/loop.md): which stations are open, which barris are stamped, and what one more finished walk stamps and opens.
-  `static load_network(path := DEFAULT_PATH) -> Progression`; `station_name(id: String) -> String`; `has_barri(station: String) -> bool`; `walks_at(station: String) -> Array[String]`; `station_of(mission_path: String) -> String`; `stamped(finished: Array[String]) -> Array[String]`; `open(finished: Array[String], unlock_all := false) -> Array[String]`; `neighbors(station: String) -> Array[String]`; `gained(finished_before: Array[String], mission_path: String) -> Dictionary`
+  `static load_network(path := DEFAULT_PATH) -> Progression`; `station_name(id: String) -> String`; `has_barri(station: String) -> bool`; `llista_at(station: String) -> String`; `walks_at(station: String) -> Array[String]`; `station_of(mission_path: String) -> String`; `stamped(finished: Array[String]) -> Array[String]`; `open(finished: Array[String], unlock_all := false) -> Array[String]`; `neighbors(station: String) -> Array[String]`; `gained(finished_before: Array[String], mission_path: String) -> Dictionary`
 - **ReplayFiles** `app/replay_files.gd`: Replay files on disk.
   `static save(replay: Replay, path := LAST) -> Error`; `static read(path: String) -> Replay`
 - **SaveProgress** `app/save_progress.gd`: Versioned player progress save (docs/PROCESS.md, Saves are a promise).
-  `static load_save(path := DEFAULT_PATH) -> SaveProgress`; `static from_dict(raw: Dictionary) -> SaveProgress`; `to_dict() -> Dictionary`; `save_to(path := DEFAULT_PATH) -> Error`; `save_breed(breed: String, path := DEFAULT_PATH) -> void`; `save_muted(m: bool, path := DEFAULT_PATH) -> void`; `save_camera(mode: String, path := DEFAULT_PATH) -> void`; `save_intro_seen(path := DEFAULT_PATH) -> void`; `save_station(station: String, path := DEFAULT_PATH) -> void`; `finished_walks() -> Array[String]`; `has_progress() -> bool`; `save_light(preset: String, path := DEFAULT_PATH) -> void`; `record_walk(mission_path: String, stars: int) -> bool`; `stars_for(mission_path: String) -> int`; `total_stars() -> int`
+  `static load_save(path := DEFAULT_PATH) -> SaveProgress`; `static from_dict(raw: Dictionary) -> SaveProgress`; `to_dict() -> Dictionary`; `record_llista(station: String, id: String) -> bool`; `llista_met(station: String) -> PackedStringArray`; `save_to(path := DEFAULT_PATH) -> Error`; `save_breed(breed: String, path := DEFAULT_PATH) -> void`; `save_muted(m: bool, path := DEFAULT_PATH) -> void`; `save_camera(mode: String, path := DEFAULT_PATH) -> void`; `save_intro_seen(path := DEFAULT_PATH) -> void`; `save_station(station: String, path := DEFAULT_PATH) -> void`; `finished_walks() -> Array[String]`; `has_progress() -> bool`; `save_light(preset: String, path := DEFAULT_PATH) -> void`; `record_walk(mission_path: String, stars: int) -> bool`; `stars_for(mission_path: String) -> int`; `total_stars() -> int`
 - **Session** `app/session.gd`: One play session: loads a layout, builds it, runs the sim on its fixed clock, draws it, and records every input.
   `restart() -> void`; `switch_walk(next_mission: String, players := 0) -> void`; `flag() -> Replay`; `set_overlay(on: bool) -> void`; `step_sim(inputs: Array[InputFrame]) -> void`; `handle_unhandled_key(k: InputEventKey) -> bool`; `settle_view() -> void`; `focus() -> Vector3`; `static command_line_options() -> Dictionary[String, String]`
 - **SessionUi** `app/session_ui.gd`: Wires live-play UI overlays onto Session so Session stays under the file-size limit.
@@ -336,6 +342,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
 - `tests/unit/test_leash_hand.gd`: The leash hand (docs/specs/leash.md, promise 1): it follows the leash round the body and stays on the human's side of whatever stands at its height.
 - `tests/unit/test_light_preset.gd`: The light presets (LightPreset, backlog 22): names round-trip, K cycles both, and golden hour is low, warm and hazy where day is not.
+- `tests/unit/test_llista.gd`: The Llista (docs/specs/llista.md): Gràcia's list as data, items met in the world and kept in the save, finds hidden until found, the map's lines.
 - `tests/unit/test_look.gd`: Look (backlog 20): options and keys switch the lens, the light and the outline, and each switch reaches what it drives.
 - `tests/unit/test_metro_ride.gd`: Animated Barcelona Metro ride transition (docs/WORLD_MAP.md Principle 2).
 - `tests/unit/test_mission.gd`: Missions as data (docs/specs/missions.md): a mission loads and is checked against its layout, its goals are met from the sim's own state, a yank cracks the phone and the third breaks it, a finish scores stars, and the mission is in the state hash.

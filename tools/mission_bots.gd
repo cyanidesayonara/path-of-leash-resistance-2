@@ -7,6 +7,9 @@ extends SceneTree
 ## Run through tools/mission_bots.sh, which wraps it in a timeout.
 
 const MISSIONS := "res://data/missions"
+## Each barri's Llista is mission-shaped (docs/specs/llista.md): the bot plays
+## it whole, every item in one walk.
+const LLISTAS := "res://data/llista"
 const BREAK_SECONDS := 240.0
 ## Per mission, a fling that ends in a hard fall (PR 44): the pole to whirl
 ## off, the way round to lap it and the laps. Found by searching poles,
@@ -14,6 +17,8 @@ const BREAK_SECONDS := 240.0
 const FLINGS := {"plaza_lap": ["bollard_14", 1.0, 1.9]}
 ## The longest walk, the Volta's five plazas, takes the bot about 1250 s.
 const GOAL_SECONDS := 1500.0
+## A whole barri's Llista, every plaza and more, may take twice that.
+const LLISTA_SECONDS := 3600.0
 
 
 func _initialize() -> void:
@@ -36,6 +41,9 @@ func _initialize() -> void:
 	for path in mission_paths():
 		if only != "" and path.get_file().get_basename() != only:
 			continue
+		# a Llista breaks no phone
+		if breaking and path.begins_with(LLISTAS):
+			continue
 		for seed_value in seeds:
 			var run := play(path, seed_value, breaking, trace)
 			for line: String in run["lines"]:
@@ -48,10 +56,13 @@ func _initialize() -> void:
 
 static func mission_paths() -> Array[String]:
 	var out: Array[String] = []
-	for f in DirAccess.get_files_at(MISSIONS):
-		if f.ends_with(".json"):
-			out.append(MISSIONS.path_join(f))
-	out.sort()
+	for dir: String in [MISSIONS, LLISTAS]:
+		var found: Array[String] = []
+		for f in DirAccess.get_files_at(dir):
+			if f.ends_with(".json"):
+				found.append(dir.path_join(f))
+		found.sort()
+		out.append_array(found)
 	return out
 
 
@@ -81,13 +92,18 @@ static func play(path: String, seed_value: int, breaking: bool, trace := false) 
 			}
 		bot.fling_spin = spin
 		bot.fling_laps = laps
-	var limit := roundi((BREAK_SECONDS if breaking else GOAL_SECONDS) * SimClock.HZ)
+	# a Llista never ends: its run is over when every item is met
+	var llista := path.begins_with(LLISTAS)
+	var goal_s := LLISTA_SECONDS if llista else GOAL_SECONDS
+	var limit := roundi((BREAK_SECONDS if breaking else goal_s) * SimClock.HZ)
 	var bot_us := 0
 	# hard falls from a fling: a fall from anything else does not count
 	var fling_falls := 0
 	var sim_us := 0
 	for _t in limit:
 		if w.mission.state != MissionSim.State.PLAYING:
+			break
+		if llista and w.mission.goals_done() == m.goals.size():
 			break
 		var t0 := Time.get_ticks_usec()
 		var f := bot.next()
@@ -113,6 +129,9 @@ static func play(path: String, seed_value: int, breaking: bool, trace := false) 
 		if not fling.is_empty():
 			broken = broken and fling_falls > 0
 		ok = broken
+	elif llista:
+		ok = w.mission.goals_done() == m.goals.size()
+		lines.append("every item met" if ok else "items left")
 	else:
 		ok = (
 			w.mission.state == MissionSim.State.FINISHED

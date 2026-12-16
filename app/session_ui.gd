@@ -126,6 +126,7 @@ static func apply_saved_camera(sess: Session, opts: Dictionary[String, String]) 
 
 
 static func check_mission_done(sess: Session) -> void:
+	LlistaUi.check(sess)
 	if sess.results_card == null or sess.results_card.shown or sess.world.mission == null:
 		return
 	var m := sess.world.mission
@@ -136,6 +137,7 @@ static func check_mission_done(sess: Session) -> void:
 	for c in sess.world.combos:
 		scores.append(c.score)
 	sess.results_card.show_score(scores)
+	sess.results_card.show_llista(LlistaUi.met_this_walk(sess))
 	if m.state == MissionSim.State.FINISHED and sess.progress != null:
 		var got := network().gained(sess.progress.finished_walks(), sess.mission_path)
 		var stamp: String = got["stamp"]
@@ -196,6 +198,7 @@ static func refresh_map(sess: Session, fresh: Array[String] = []) -> void:
 			list.append({"path": path, "title": titles.get(path, path.get_file())})
 		walks[at] = list
 	var open_ids := net.open(finished, unlocked(sess))
+	sess.transit_map.set_llista(LlistaUi.map_lines(net, sess.progress))
 	sess.transit_map.set_state(
 		open_ids, net.stamped(finished), walks, sess.progress.last_station, fresh
 	)

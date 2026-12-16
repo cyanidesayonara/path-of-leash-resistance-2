@@ -1,0 +1,24 @@
+{
+  "id": "llista_gracia",
+  "title": "La Llista de Gràcia",
+  "notes": "Gràcia's Llista (backlog 54, docs/specs/llista.md): the barri's to-dos and finds, met in any Gràcia walk or the free walk. A mission record in shape, so the mission bot can play it whole; route and cracks only serve the bot.",
+  "station": "gracia",
+  "layout": "res://data/layouts/gracia_loop.json",
+  "route": "route",
+  "goals": [
+    {"id": "sniff_clock", "kind": "sniff", "label": "Sniff the clock kiosk in Plaça de la Vila", "solid": "vila_clock_kiosk"},
+    {"id": "mark_dock", "kind": "mark", "label": "Sign the bike dock", "solid": "front_bike_dock"},
+    {"id": "dig_diamant", "kind": "dig", "label": "Dig in Plaça del Diamant's flower bed", "solid": "diamant_bed_1"},
+    {"id": "wrap_virreina", "kind": "wrap", "label": "Wind your leash twice round Virreina's middle lamp", "solid": "virreina_lamp_c", "turns": 2.0},
+    {"id": "whirl_two", "kind": "whirl", "label": "Two whirls in one walk", "count": 2},
+    {"id": "scatter_two", "kind": "scatter", "label": "Two flocks scattered in one walk", "count": 2},
+    {"id": "near_miss", "kind": "near_miss", "label": "Pull your human out of the traffic's way", "count": 1},
+    {"id": "boop", "kind": "boop", "label": "Boop the petanca boule", "count": 1},
+    {"id": "reach_sol", "kind": "visit", "label": "Reach Plaça del Sol", "area": "plaza_sol"},
+    {"id": "reach_revolucio", "kind": "visit", "label": "Reach Plaça de la Revolució", "area": "plaza_revolucio"},
+    {"id": "wrap_gegant", "kind": "wrap_gegant", "label": "Wrap El Gegant's legs", "count": 1},
+    {"id": "find_castellers", "kind": "visit", "label": "Find the castellers at practice", "anchor": "castellers_0", "radius": 4.0, "hidden": true},
+    {"id": "find_glass", "kind": "mark", "label": "Find the glass bin and leave a note", "solid": "front_recycling_vidre", "hidden": true},
+    {"id": "find_bench", "kind": "sniff", "label": "Find what is under Plaça del Diamant's bench", "solid": "diamant_bench_1", "hidden": true}
+  ]
+}

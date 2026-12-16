@@ -593,7 +593,12 @@ sights. Each starts with its spec; feel and choice items carry a card.
     list (`docs/IDEAS.md`): things to do, find and reach, met in missions
     or the free walk, its core opening the next line (decision 29). Spec
     first; Gràcia's list first. Done when Gràcia's list is data, shown in
-    the game, and a bot (T13) meets every item.
+    the game, and a bot (T13) meets every item. Done:
+    `docs/specs/llista.md`; `data/llista/gracia.json` (12 to-dos, 3 finds)
+    met in any Gràcia walk, saved as met, listed on the metro map and the
+    results card, and played whole by the mission bot in the full tier.
+    Its core opening the next line is not built: the core stays the core
+    walks until play says which items should join it (the spec's core).
 55. **Millie.** The 3D Millie to `docs/specs/character-brief.md` (decision
     30), by the route `docs/ART_DIRECTION.md` (Who makes what) picks once
     3b's sheets exist. Done when Santtu, shown her beside PoLR 1's Millie,

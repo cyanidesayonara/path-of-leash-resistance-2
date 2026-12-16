@@ -36,6 +36,9 @@ var radius := VISIT_RADIUS
 var amount := 1.0
 ## The one solid a business goal names; null for any.
 var solid: Solid
+## A visit to an area (a surface's footprint): met on walking onto it
+## from outside, not by standing near its anchor. Null for a radius visit.
+var area: Solid
 
 
 ## A goal from its record, or null with the reason in `r`.
@@ -51,6 +54,14 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 	g.kind = KINDS[kind_name]
 	match g.kind:
 		Kind.VISIT:
+			if d.has("area"):
+				var area_id := r.text(d, "area", here)
+				g.area = layout.solid(area_id)
+				if g.area == null or g.area.kind.shape != KindRecord.Shape.GROUND:
+					r.fail(here, "no surface %s in the layout" % area_id)
+					return null
+				g.at = g.area.center
+				return g
 			var anchor := r.text(d, "anchor", here)
 			if not layout.anchors.has(anchor):
 				r.fail(here, "no anchor %s in the layout" % anchor)

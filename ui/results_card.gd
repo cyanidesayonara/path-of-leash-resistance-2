@@ -111,12 +111,22 @@ func show_result(
 	_quip.text = quip_for(finished, star_count)
 
 
+## The Llista items met on this walk (docs/specs/llista.md).
+func show_llista(labels: Array[String]) -> void:
+	if _stamp == null or labels.is_empty():
+		return
+	var line := "Llista: %s" % ", ".join(labels)
+	stamp_text = line if stamp_text == "" else "%s\n%s" % [stamp_text, line]
+	_stamp.text = stamp_text
+	_stamp.visible = true
+
+
 ## The stamp this walk earned and the stations it opened (docs/specs/loop.md).
 func show_stamp(text: String) -> void:
-	stamp_text = text
+	stamp_text = text if stamp_text == "" else "%s\n%s" % [text, stamp_text]
 	if _stamp != null:
-		_stamp.text = text
-		_stamp.visible = text != ""
+		_stamp.text = stamp_text
+		_stamp.visible = stamp_text != ""
 
 
 ## The walk's combo score under the goals line (docs/specs/combos.md), each

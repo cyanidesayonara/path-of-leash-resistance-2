@@ -30,6 +30,12 @@ var _shown := ""
 
 ## `keys[i]` is dog i's key label by DogBusiness.Act (the app reads them
 ## from its input map).
+static func of(world: SimWorld, keys: Array[Dictionary]) -> BusinessPrompt:
+	var p := BusinessPrompt.new()
+	p.bind(world, keys)
+	return p
+
+
 func bind(world: SimWorld, keys: Array[Dictionary]) -> void:
 	_world = world
 	_keys = keys
