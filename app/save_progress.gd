@@ -17,6 +17,9 @@ var muted := false
 var light := ""
 var camera_mode := ""
 var last_station := START_STATION
+## The intro (docs/specs/cutscenes.md) played once, skipped or not. A save
+## without it has not seen it: older saves need no migration.
+var intro_seen := false
 
 
 static func load_save(path := DEFAULT_PATH) -> SaveProgress:
@@ -54,6 +57,8 @@ static func from_dict(raw: Dictionary) -> SaveProgress:
 	var station_v: Variant = migrated.get("last_station", START_STATION)
 	if typeof(station_v) == TYPE_STRING and str(station_v) != "":
 		out.last_station = str(station_v)
+	var seen_v: Variant = migrated.get("intro_seen", false)
+	out.intro_seen = typeof(seen_v) == TYPE_BOOL and seen_v == true
 	var walks_v: Variant = migrated.get("walks", {})
 	if typeof(walks_v) == TYPE_DICTIONARY:
 		var wdict: Dictionary = walks_v
@@ -111,6 +116,7 @@ func to_dict() -> Dictionary:
 		"light": light,
 		"camera_mode": camera_mode,
 		"last_station": last_station,
+		"intro_seen": intro_seen,
 		"walks": wout,
 	}
 
@@ -136,6 +142,11 @@ func save_muted(m: bool, path := DEFAULT_PATH) -> void:
 
 func save_camera(mode: String, path := DEFAULT_PATH) -> void:
 	camera_mode = mode
+	save_to(path)
+
+
+func save_intro_seen(path := DEFAULT_PATH) -> void:
+	intro_seen = true
 	save_to(path)
 
 

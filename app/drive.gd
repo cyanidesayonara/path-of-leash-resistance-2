@@ -80,6 +80,7 @@ var _budgets: Array = []
 var _expects: Array = []
 var _frame_usec := 0
 var _frame_ms := 0.0
+var _cutscene := DriveCutscene.new()
 
 
 ## The layout a drive file names, or `fallback`; a bad file is reported
@@ -219,6 +220,9 @@ func frame(s: Session) -> void:
 				_shot(s, st)
 			else:
 				_readable(s, st)
+		elif kind == "cutscene":
+			if not _cutscene.frame(s, st, self):
+				return
 		else:
 			_instant(s, st, kind)
 		_index += 1
@@ -404,6 +408,8 @@ func state_of(s: Session, name: String) -> Dictionary:
 		state["business"] = {
 			"sniffs": b.sniffs, "marks": b.marks, "digs": b.digs, "bladder": Array(b.bladder)
 		}
+	if not _cutscene.last.is_empty():
+		state["cutscene"] = _cutscene.last
 	var m := s.world.mission
 	if m != null:
 		state["mission"] = {

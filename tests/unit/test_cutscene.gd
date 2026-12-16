@@ -1,0 +1,240 @@
+extends TestCase
+## Cutscenes (docs/specs/cutscenes.md): keys ease and cut as written, the
+## leash sags and resolves, cues fire once in order, skipping waits for
+## SKIP_AFTER, the film finishes once, and Walkies? reads whole.
+
+const WALKIES := "res://data/cutscenes/walkies.json"
+
+
+func _film(doc: Dictionary) -> Cutscene:
+	var r := DataReader.new()
+	var c := Cutscene.from_dict(doc, "test", r)
+	check_eq(r.errors, [] as Array[String], "the test film reads")
+	return c
+
+
+func _doc() -> Dictionary:
+	return {
+		"id": "t",
+		"length": 4.0,
+		"actors":
+		{
+			"rex":
+			{
+				"kind": "dog",
+				"keys":
+				[
+					[0.0, [0, 0, 0], 0, "stand"],
+					[2.0, [2, 0, 0], 90, "crouch", "linear"],
+					[3.0, [4, 0, 0], 90, "pull", "cut"],
+				]
+			}
+		},
+		"leash": [[0.0, [[0, 1, 0], [1, 1, 0]]], [1.0, ["rex.collar", [0, 1, 0]]]],
+		"camera": [[0.0, [0, 2, 5], [0, 0, 0], 40], [2.0, [0, 2, 3], [0, 0, 0], 50, "io"]],
+		"cues": [[0.5, "a"], [1.5, "b"], [3.5, "c"]],
+		"captions": [[1.0, 2.0, "...", "rex"]],
+	}
+
+
+func test_keys_ease_and_cut_as_written() -> void:
+	var c := _film(_doc())
+	var mid := c.actor_at("rex", 1.0)
+	var mid_at: Vector3 = mid["at"]
+	var mid_yaw: float = mid["yaw"]
+	var mid_speed: float = mid["speed"]
+	check_vec_near(mid_at, Vector3(1, 0, 0), 1e-4, "linear: halfway at half time")
+	check_near(mid_yaw, 45.0, 1e-3, "yaw follows")
+	check_eq(mid["pose"], "stand", "a pose holds until its key")
+	check_near(mid_speed, 1.0, 1e-4, "1 m/s along the segment")
+	var held := c.actor_at("rex", 2.9)
+	var held_at: Vector3 = held["at"]
+	check_vec_near(held_at, Vector3(2, 0, 0), 1e-4, "a cut holds until its key")
+	check_eq(held["speed"], 0.0, "and does not stride")
+	var jumped: Vector3 = c.actor_at("rex", 3.0)["at"]
+	check_vec_near(jumped, Vector3(4, 0, 0), 1e-4, "then jumps")
+	check_eq(c.actor_at("rex", 9.0)["pose"], "pull", "the last key holds after")
+	var fov_mid: float = c.camera_at(1.0)["fov"]
+	var fov_early: float = c.camera_at(0.5)["fov"]
+	check_near(fov_mid, 45.0, 1e-3, "io: halfway at the middle")
+	check(fov_early < 42.0, "io: slower than linear (42.5) out of the first key")
+	check_eq(Cutscene.eased(Cutscene.Ease.IO, 0.0), 0.0, "io starts at 0")
+	check_eq(Cutscene.eased(Cutscene.Ease.IO, 1.0), 1.0, "and ends at 1")
+	check_vec_near(Cutscene.facing(90.0), Vector3(-1, 0, 0), 1e-5, "yaw 90 faces -x")
+
+
+func test_the_leash_sags_and_never_through_the_floor() -> void:
+	var c := _film(_doc())
+	check_eq(c.leash_at(0.5).size(), 2, "the first key's anchors")
+	check_eq(c.leash_at(1.5)[0], "rex.collar", "the next key's from its time")
+	var line := CutscenePlayer.leash_line(PackedVector3Array([Vector3(0, 1, 0), Vector3(1, 1, 0)]))
+	check_eq(line.size(), CutscenePlayer.LEASH_SAMPLES + 1, "one span sampled")
+	var lowest := INF
+	for p in line:
+		lowest = minf(lowest, p.y)
+	check(lowest < 0.8, "a loose leash sags (%.2f)" % lowest)
+	var taut := CutscenePlayer.leash_line(PackedVector3Array([Vector3(0, 1, 0), Vector3(3, 1, 0)]))
+	check_near(
+		taut[roundi(CutscenePlayer.LEASH_SAMPLES * 0.5)].y,
+		1.0,
+		1e-4,
+		"a leash past its length is straight"
+	)
+	var low := CutscenePlayer.leash_line(
+		PackedVector3Array([Vector3(0, 0.2, 0), Vector3(0.1, 0.2, 0)])
+	)
+	for p in low:
+		check(p.y >= CutscenePlayer.FLOOR_CLEAR - 1e-6, "never through the floor")
+
+
+func test_cues_fire_once_in_order_and_the_film_finishes_once() -> void:
+	var p := CutscenePlayer.new()
+	p.cutscene = _film(_doc())
+	var ends: Array[bool] = []
+	p.finished.connect(func(s: bool) -> void: ends.append(s))
+	p.advance(1.0)
+	check_eq(p.fired, ["a"] as Array[String], "the cue before 1 s")
+	p.advance(1.0)
+	p.advance(1.0)
+	check_eq(p.fired, ["a", "b"] as Array[String], "once each")
+	p.advance(5.0)
+	check_eq(p.fired, ["a", "b", "c"] as Array[String], "all by the end")
+	check(p.done and not p.skipped, "played through")
+	check_eq(p.t, 4.0, "stops at its length")
+	p.advance(1.0)
+	check_eq(ends, [false] as Array[bool], "says finished once")
+	check_eq(p.state()["t"], 4.0, "its state")
+	p.free()
+
+
+func test_a_skip_waits_for_skip_after() -> void:
+	var p := CutscenePlayer.new()
+	p.cutscene = _film(_doc())
+	p.advance(CutscenePlayer.SKIP_AFTER * 0.5)
+	check(not p.skip(), "the press that started it does not skip it")
+	check(not p.done, "still playing")
+	p.advance(CutscenePlayer.SKIP_AFTER)
+	check(p.skip(), "a press after skips")
+	check(p.done and p.skipped, "skipped")
+	check(not p.skip(), "once")
+	p.free()
+
+
+func test_what_counts_as_a_skip() -> void:
+	var key := InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.pressed = true
+	check(CutscenePlayer.is_skip(key), "a key")
+	key.echo = true
+	check(not CutscenePlayer.is_skip(key), "not a held key's repeat")
+	var vol := InputEventKey.new()
+	vol.keycode = KEY_VOLUMEUP
+	vol.pressed = true
+	check(not CutscenePlayer.is_skip(vol), "not the volume keys")
+	var pad := InputEventJoypadButton.new()
+	pad.pressed = true
+	check(CutscenePlayer.is_skip(pad), "a pad button")
+	var up := InputEventKey.new()
+	up.keycode = KEY_SPACE
+	check(not CutscenePlayer.is_skip(up), "not a release")
+	check(not CutscenePlayer.is_skip(InputEventMouseMotion.new()), "not the mouse moving")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	check(CutscenePlayer.is_skip(click), "a click")
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	check(not CutscenePlayer.is_skip(wheel), "not a wheel tick")
+
+
+func test_a_drives_film_hears_only_the_drives_press() -> void:
+	var p := CutscenePlayer.new()
+	p.cutscene = _film(_doc())
+	p.manual = true
+	p.advance(1.0)
+	var key := InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.pressed = true
+	check(p.hear(key), "the film takes the key, so nothing under it does")
+	check(not p.done, "a stray key does not skip a drive's film")
+	p.listen = true
+	p.hear(key)
+	check(p.skipped, "the drive's press does")
+	check(not p.hear(key), "a finished film takes nothing")
+	p.free()
+
+
+## The film built and drawn without a scene tree: bodies where their keys
+## say, the leash on its anchors, the end faded to black.
+func test_the_player_builds_and_draws_walkies() -> void:
+	var p := CutscenePlayer.of(WALKIES)
+	p.manual = true
+	p.build()
+	for i in roundi(3.5 / CutscenePlayer.STEP):
+		p.advance(CutscenePlayer.STEP)
+	for actor_name: String in p.cutscene.actors:
+		var want: Vector3 = p.cutscene.actor_at(actor_name, p.t)["at"]
+		var got := p.body(actor_name).position
+		check_near(got.x, want.x, 1e-4, "%s stands where its keys say (x)" % actor_name)
+		check_near(got.z, want.z, 1e-4, "%s stands where its keys say (z)" % actor_name)
+	var collar := p.body("millie").transform * Cutscene.ANCHORS["dog.collar"]
+	check_vec_near(p.anchor_point("millie.collar"), collar, 1e-5, "an anchor rides its body")
+	check(p.leash_shown(), "the leash shows once she carries it")
+	check_eq(p.fade(), 0.0, "no fade mid-film")
+	while not p.done:
+		p.advance(CutscenePlayer.STEP)
+	check_eq(p.fade(), 1.0, "black at the end")
+	check_eq(p.fired.size(), p.cutscene.cues.size(), "every cue fired")
+	p.free()
+
+
+func test_bad_films_say_why() -> void:
+	var doc := _doc()
+	doc["actors"]["rex"]["keys"][1][3] = "dance"
+	doc["leash"] = [[0.0, ["cat.collar", "rex.hand"]]]
+	doc["cues"] = [[2.0, "a"], [1.0, "b"]]
+	var r := DataReader.new()
+	Cutscene.from_dict(doc, "bad", r)
+	var all := " ".join(r.errors)
+	check(all.contains("pose dance"), "an unknown pose")
+	check(all.contains("cat.collar names no actor"), "an unknown actor")
+	check(all.contains("not a dog's"), "an anchor the body has not")
+	check(all.contains("back in time"), "keys out of order")
+	var more := _doc()
+	more["length"] = 0
+	more["actors"]["cat"] = {"kind": "dog", "keys": [], "color": "#zz"}
+	more["camera"][1][3] = 0
+	more["camera"][0][0] = "soon"
+	more["captions"] = [[1.0, 0.5, "...", "rex"], [1.0, 2.0, "hi", "nobody"]]
+	more["set"] = [{"box": [0, 0, 0], "size": [1, 1, 1], "color": "red-ish"}]
+	var r2 := DataReader.new()
+	Cutscene.from_dict(more, "worse", r2)
+	var worse := " ".join(r2.errors)
+	check(worse.contains("length must be above 0"), "a film with no length")
+	check(worse.contains("worse: cat: has no keys"), "an actor with no keys, named with its file")
+	check(worse.contains("color #zz"), "a bad tint")
+	check(worse.contains("color red-ish"), "a bad set color")
+	check(worse.contains("fov 0.0 is not within 1-179"), "a fov of 0")
+	check(worse.contains("must be a number, not soon"), "a time that is not a number")
+	check(worse.contains("ends before it starts"), "a caption backwards")
+	check(worse.contains("names no actor nobody"), "a caption over nobody")
+	check(worse.contains("outside 0-0.00"), "keys past the end")
+
+
+func test_walkies_reads_whole() -> void:
+	var r := DataReader.new()
+	var c := Cutscene.load_file(WALKIES, r)
+	check_eq(r.errors, [] as Array[String], "Walkies? reads")
+	check(c != null and c.length > 10.0, "a film over 10 s")
+	check(c.actors.has("millie") and c.actors.has("human"), "Millie and her human")
+	check_eq(c.actors["millie"]["kind"], "dog", "Millie is the dog")
+	var last: Dictionary = c.cues.back()
+	check(Cutscene.num(last["t"]) < c.length, "every cue fires before the end")
+	check_eq(c.actor_at("human", 0.0)["pose"], "sit", "the human starts on the sofa")
+	var out: Vector3 = c.actor_at("millie", c.length)["at"]
+	check(out.z < -2.7, "Millie ends out of the door")
+	var pl := CutscenePlayer.of(WALKIES)
+	check(pl != null, "the player takes it")
+	if pl != null:
+		pl.free()

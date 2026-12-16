@@ -552,6 +552,27 @@ func cycle_breed(pair_idx := 0) -> String:
 	return set_breed(next_name, pair_idx)
 
 
+## A body for a scene with no sim (a cutscene, docs/specs/cutscenes.md);
+## the caller places it and calls `stride` each frame.
+func add_body(dog: bool, color: Color) -> Node3D:
+	var n := _dog_body(color) if dog else _human_body(color)
+	(_dogs if dog else _humans).append(n)
+	(_dog_phase if dog else _human_phase).append(0.0)
+	return n
+
+
+## Swings body k's legs for `speed` m/s; `sit` folds a human's legs forward.
+func stride(dog: bool, k: int, speed: float, sit := false) -> void:
+	if dog:
+		_dog_phase[k] += speed * 0.055
+		_animate_dog_limbs(k, speed, false)
+	else:
+		_human_phase[k] += speed * 0.048
+		_animate_human_limbs(k, speed)
+		for leg: Node3D in _human_legs[k]:
+			leg.rotation.x = PI * 0.5 if sit else leg.rotation.x
+
+
 func _animate_human_limbs(k: int, spd: float) -> void:
 	var amp := 0.0 if spd < 0.15 else clampf(spd * 0.32, 0.12, 0.52)
 	var s := sin(_human_phase[k]) * amp

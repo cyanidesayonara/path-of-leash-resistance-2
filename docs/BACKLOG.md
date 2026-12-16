@@ -602,7 +602,13 @@ sights. Each starts with its spec; feel and choice items carry a card.
     animated, the diorama lens, skippable (decision 30). The first is PoLR
     1's "Walkies?" intro remade: Millie fetches the leash and drags her
     human out of the door. Done when the intro plays before the first walk
-    and a drive both plays it through and skips it.
+    and a drive both plays it through and skips it. Done:
+    `docs/specs/cutscenes.md`; a film is data (`data/cutscenes/`), played
+    by `view/cutscene_player.gd` in a world of its own with the game's
+    bodies and the full lens; Walkies? plays on Play from a new save, any
+    key skips it, and `tools/drives/walkies.json` plays it through and
+    skips it with expects. Its cues wait for item 58's sounds, and its
+    Millie for item 55.
 57. **The sights as hero models.** Item 49's painted backdrops
     (`docs/specs/skyline.md`) are replaced by hero models (decision 31).
     How to model them first (Blender scripts, procedural meshes in code, a
