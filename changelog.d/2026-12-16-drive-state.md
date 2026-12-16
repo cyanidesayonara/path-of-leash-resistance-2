@@ -1,0 +1,1 @@
+- Drives read their state from `DriveState.of`, so `app/drive.gd` is back under the 600-line cap.
