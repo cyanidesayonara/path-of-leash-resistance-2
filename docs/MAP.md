@@ -140,6 +140,8 @@ Reads the sim and draws it. Never writes to it.
   `build(layout: Layout) -> void`; `draw_ropes(world: SimWorld) -> void`
 - **DioramaFlythrough** `view/diorama_flythrough.gd`: Smooth golden-hour diorama flythrough camera for the Title Screen backdrop and --flythrough=1 trailer capture (M4 #42).
   `configure(bounds: Rect2, ground_y: float) -> void`; `start(p_time := 0.0) -> void`; `stop() -> void`; `step(dt: float, rate := 1.0) -> void`; `camera_position() -> Vector3`; `look_target() -> Vector3`; `apply(cam: Camera3D) -> void`
+- **DogCollar** `view/dog_collar.gd`: A dog's collar and its tag, hung under the chin.
+  `static colour(index: int) -> Color`; `static build(root: Node3D, index: int, radius: float, at: Vector3) -> void`
 - **DogVfx** `view/dog_vfx.gd`: Tactile gameplay VFX (1 pooled MultiMesh draw call): sprint/brake dust puffs, sniff/mark/dig bursts, lamppost bonk/fall impact sparks, and petanca/rosette pops.
   `bind(world: SimWorld) -> void`; `update(dt: float) -> void`; `burst(origin: Vector3, count: int, col: Color, speed: float, lift: float, rad: float, ttl: float, grav := GRAVITY) -> void`
 - **FollowCamera** `view/follow_camera.gd`: Node wrapper over CameraRig (docs/specs/camera.md): applies the pure rig's transform to this Camera3D, plus fixed placement for Drive shots, and the zoomed-out Overview blended over it (V).
@@ -320,6 +322,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_diorama_flythrough.gd`: DioramaFlythrough smooth camera orbit, altitude bounds, and Esc exit.
 - `tests/unit/test_dog_breeds.gd`: Five Barcelona dog breeds / coats (B key / --dog=): mutt, corgi, galgo, bichon, podenco.
 - `tests/unit/test_dog_business.gd`: Dog business (docs/specs/dog-business.md) on DogBusiness alone: the spots from the registry, each act's time, once per dog per spot, letting go or being dragged, reach, the bladder, holding stops the dog, the hash.
+- `tests/unit/test_dog_collar.gd`: Millie wears her red collar with its yellow tag (docs/SERIES.md); a second player's dog wears that player's colour, as their leash does.
 - `tests/unit/test_dog_vfx.gd`: Tactile dog & impact VFX (DogVfx): sprint dust puffs, dig dirt bursts, and impact sparks emitted in a single pooled MultiMesh.
 - `tests/unit/test_drive_expect.gd`: A drive's expect step (DriveExpect, backlog T11) reads a path in the state a `state` step records and judges it.
 - `tests/unit/test_eixample.gd`: Dreta de l'Eixample Superilla (M5 Season 1): layout audit, route audit, 5 mission goals, live traffic & crowd, and 120-tick sim step.

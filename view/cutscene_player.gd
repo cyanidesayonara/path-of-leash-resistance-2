@@ -16,7 +16,7 @@ const LAYER := 40
 const SKIP_AFTER := 0.25  # s
 const HINT_AT := 1.2  # s
 const HINT_IN := 0.6  # s
-const HINT_TEXT := "any key skips"
+const HINT_TEXT := "Any key skips"
 const FADE := 0.5  # s, to black at the end
 ## A drive steps the film one frame at a time at this.
 const STEP := 1.0 / 60.0
