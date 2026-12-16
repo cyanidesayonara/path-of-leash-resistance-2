@@ -1,7 +1,12 @@
 class_name SessionUi
 extends RefCounted
 ## Wires live-play UI overlays onto Session so Session stays under the file-size
-## limit. Never runs during --drive, --shot, or --replay.
+## limit. Never runs during --drive, --shot, or --replay. Also runs the loop
+## (docs/specs/loop.md): the metro map's open and stamped stations, the stamp
+## on the results card, Continue on the title.
+
+## The network, read once: it is data and does not change while running.
+static var _net: Progression
 
 
 ## The overlays that take keys (docs/specs/overlays.md): the walks menu, the
@@ -14,9 +19,9 @@ static func handle_overlay_key(sess: Session, code: Key) -> bool:
 		return true
 	var handled := true
 	if sess.mission_menu != null and sess.mission_menu.handle_key(code):
-		pass
+		back_to_title(sess)
 	elif sess.transit_map != null and sess.transit_map.handle_key(code):
-		pass
+		back_to_title(sess)
 	elif code == KEY_T and sess.transit_map != null:
 		toggle_overlay(sess, "map")
 	elif code == KEY_P and sess.driver == null and sess.playback == null and sess.camera != null:
@@ -46,6 +51,16 @@ static func esc_pauses(sess: Session) -> bool:
 
 ## Opens the walks menu ("walks"), the transit map ("map") or photo mode
 ## ("photo") alone, closing the other two, or closes it when it is open.
+## Esc on the map or the walks menu opened from the title: back to the
+## title, not a camera drifting over no dog.
+static func back_to_title(sess: Session) -> void:
+	if sess.title_screen == null or sess.title_screen.visible:
+		return
+	if not open_overlays(sess).is_empty():
+		return
+	sess.title_screen.open()
+
+
 static func toggle_overlay(sess: Session, which: String) -> void:
 	var was_open := which in open_overlays(sess)
 	if sess.mission_menu != null and sess.mission_menu.visible:
@@ -97,12 +112,84 @@ static func check_mission_done(sess: Session) -> void:
 		return
 	sess.results_card.show_mission(m)
 	if m.state == MissionSim.State.FINISHED and sess.progress != null:
+		var got := network().gained(sess.progress.finished_walks(), sess.mission_path)
+		var stamp: String = got["stamp"]
+		var opened: Array[String] = got["opened"]
+		if stamp != "":
+			sess.results_card.show_stamp(stamp_line(stamp, opened))
 		if sess.progress.record_walk(sess.mission_path, m.stars()):
-			sess.progress.save_to()
+			sess.progress.save_to(sess.save_path)
 			if sess.mission_menu != null:
 				sess.mission_menu.set_progress(sess.progress.walks)
 			if sess.transit_map != null:
-				sess.transit_map.set_stars(sess.progress.total_stars())
+				sess.transit_map.set_stars(
+					sess.progress.total_stars(), MissionMenu.possible_stars()
+				)
+		refresh_map(sess, opened)
+
+
+## "Stamped: Vila de Gracia. Now open: Park Guell, Eixample."
+static func stamp_line(stamp: String, opened: Array[String]) -> String:
+	var line := "Stamped: %s." % network().station_name(stamp)
+	if not opened.is_empty():
+		var names: Array[String] = []
+		for id in opened:
+			names.append(network().station_name(id))
+		line += " Now open: %s." % ", ".join(names)
+	return line
+
+
+static func network() -> Progression:
+	if _net == null:
+		_net = Progression.load_network()
+		for e in _net.errors:
+			printerr("network: ", e)
+	return _net
+
+
+## True with --unlock=1: every station open, for testing.
+static func unlocked(sess: Session) -> bool:
+	var opts := sess.options if sess.own_options else Session.command_line_options()
+	return opts.get("unlock", "") == "1"
+
+
+## Puts the save's open and stamped stations, each barri's walks and the
+## station last played from on the map; `fresh` are the stations the walk
+## before just opened.
+static func refresh_map(sess: Session, fresh: Array[String] = []) -> void:
+	if sess.transit_map == null or sess.progress == null:
+		return
+	var net := network()
+	var finished := sess.progress.finished_walks()
+	var titles: Dictionary[String, String] = {}
+	for w in MissionMenu.WALKS:
+		titles[str(w["path"])] = str(w["title"])
+	var walks: Dictionary[String, Array] = {}
+	for at: String in net.barris:
+		var list: Array = []
+		for path in net.walks_at(at):
+			list.append({"path": path, "title": titles.get(path, path.get_file())})
+		walks[at] = list
+	var open_ids := net.open(finished, unlocked(sess))
+	sess.transit_map.set_state(
+		open_ids, net.stamped(finished), walks, sess.progress.last_station, fresh
+	)
+	if sess.mission_menu != null:
+		var locked: Array[String] = []
+		for at: String in net.barris:
+			if not open_ids.has(at):
+				locked.append_array(net.walks_at(at))
+		sess.mission_menu.set_locked(locked)
+
+
+## A walk started live, however it was picked: the map opens on its
+## station next time.
+static func remember_station(sess: Session) -> void:
+	if sess.progress == null or sess.mission_path == "":
+		return
+	var at := network().station_of(sess.mission_path)
+	if at != "" and at != sess.progress.last_station:
+		sess.progress.save_station(at, sess.save_path)
 
 
 static func mount(sess: Session, show_title: bool) -> void:
@@ -121,15 +208,18 @@ static func mount(sess: Session, show_title: bool) -> void:
 	for ui_node: Node in uis:
 		sess.add_child(ui_node)
 	sess.mission_menu.selected.connect(sess.switch_walk)
+	sess.transit_map.set_network(network().stations, network().routes)
 	if sess.progress != null:
 		sess.mission_menu.set_progress(sess.progress.walks)
 		sess.transit_map.set_stars(sess.progress.total_stars(), MissionMenu.possible_stars())
+		refresh_map(sess)
 	sess.results_card.replay_requested.connect(sess.restart)
 	sess.results_card.menu_requested.connect(func() -> void: toggle_overlay(sess, "map"))
 	var ride := MetroRide.new()
 	sess.add_child(ride)
 	ride.arrived.connect(sess.switch_walk)
 	sess.transit_map.walk_selected.connect(ride.start_ride)
+	remember_station(sess)
 	sess.pause_menu.key_picked.connect(sess._on_pause_key)
 	sess.pause_menu.walks_picked.connect(func() -> void: toggle_overlay(sess, "walks"))
 	if show_title:
@@ -137,7 +227,9 @@ static func mount(sess: Session, show_title: bool) -> void:
 		sess.add_child(sess.title_screen)
 		if sess.progress != null:
 			sess.title_screen.set_stars(sess.progress.total_stars(), MissionMenu.possible_stars())
+			sess.title_screen.set_continue(sess.progress.has_progress())
 		sess.title_screen.start_walk.connect(sess.switch_walk)
+		sess.title_screen.open_map.connect(func() -> void: toggle_overlay(sess, "map"))
 		sess.title_screen.open_walks.connect(func() -> void: toggle_overlay(sess, "walks"))
 		sess.title_screen.quit_requested.connect(func() -> void: sess.get_tree().quit())
 		sess.title_screen.open()

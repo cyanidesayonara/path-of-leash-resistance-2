@@ -2,6 +2,7 @@ extends TestCase
 ## Versioned SaveProgress persistence, fixture loading, and non-regressing stars.
 
 const FIXTURE := "res://tests/fixtures/saves/v1_sample.json"
+const FIXTURE_V2 := "res://tests/fixtures/saves/v2_sample.json"
 
 
 func test_loads_v1_fixture_and_preserves_highest_stars() -> void:
@@ -11,6 +12,7 @@ func test_loads_v1_fixture_and_preserves_highest_stars() -> void:
 	check(not sp.muted, "v1 migration defaults muted to false")
 	check_eq(sp.light, "", "v1 migration defaults light to empty")
 	check_eq(sp.camera_mode, "", "v1 migration defaults camera_mode to empty")
+	check_eq(sp.last_station, SaveProgress.START_STATION, "v1 migration opens the map on the start")
 	check_eq(sp.stars_for("res://data/missions/first_walk.json"), 3, "first_walk 3 stars")
 	check_eq(sp.stars_for("res://data/missions/el_barri.json"), 2, "el_barri 2 stars")
 	check_eq(sp.total_stars(), 5, "total stars is 5")
@@ -50,3 +52,17 @@ func test_mission_menu_formats_star_badges() -> void:
 	check_eq(MissionMenu.star_badge(0), "[---]", "0 stars badge")
 	check_eq(MissionMenu.star_badge(2), "[**-]", "2 stars badge")
 	check_eq(MissionMenu.star_badge(3), "[***]", "3 stars badge")
+
+
+func test_v2_fixture_migrates_to_v3_with_the_start_station() -> void:
+	var sp := SaveProgress.load_save(FIXTURE_V2)
+	check_eq(sp.version, 3, "v2 fixture migrated to v3")
+	check_eq(sp.last_station, SaveProgress.START_STATION, "v2 opens the map on Gracia")
+	check(sp.muted, "v2 muted kept")
+	check_eq(sp.camera_mode, "street", "v2 camera kept")
+	check(sp.has_progress(), "a save with a finished walk offers Continue")
+	check(not SaveProgress.new().has_progress(), "a new save offers Play")
+	var tmp := "user://test_save_progress_v3.json"
+	sp.save_station("park_guell", tmp)
+	check_eq(SaveProgress.load_save(tmp).last_station, "park_guell", "the station round-trips")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))

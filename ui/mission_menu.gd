@@ -79,6 +79,8 @@ var _panel: PanelContainer
 var _head: Label
 var _buttons: Array[Button] = []
 var _stars: Dictionary[String, int] = {}
+## Walks in barris not yet open on the metro map (docs/specs/loop.md).
+var _locked: Array[String] = []
 
 
 func _init() -> void:
@@ -114,6 +116,15 @@ func set_progress(stars_by_walk: Dictionary[String, int]) -> void:
 	_refresh_labels()
 
 
+func set_locked(paths: Array[String]) -> void:
+	_locked = paths.duplicate()
+	_refresh_labels()
+
+
+func is_locked(mission_path: String) -> bool:
+	return _locked.has(mission_path)
+
+
 static func possible_stars() -> int:
 	var total := 0
 	for w in WALKS:
@@ -143,7 +154,11 @@ func _refresh_labels() -> void:
 			max_total += 3
 			badge = "  " + star_badge(s)
 		if i < _buttons.size():
-			_buttons[i].text = "[%s] %s%s -- %s" % [w["key"], w["title"], badge, w["sub"]]
+			var sub_text: String = w["sub"]
+			if _locked.has(target):
+				sub_text = "locked: open it on the metro map"
+			_buttons[i].text = "[%s] %s%s -- %s" % [w["key"], w["title"], badge, sub_text]
+			_buttons[i].disabled = _locked.has(target)
 	_head.text = "BARCELONA WALKS  (%d/%d stars  |  1-9, 0, F or click)" % [earned, max_total]
 
 
@@ -170,5 +185,7 @@ func handle_key(keycode: Key) -> bool:
 
 
 func _pick(mission_path: String) -> void:
+	if _locked.has(mission_path):
+		return
 	visible = false
 	selected.emit(mission_path)

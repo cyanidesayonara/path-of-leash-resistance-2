@@ -1,0 +1,229 @@
+{
+  "notes": "The metro map as data (docs/specs/loop.md): stations on the diagram (pt is a share of its width and height), each line's stops in order, and the barris: the station each sits at, its walks and the core walks whose finishing stamps it.",
+  "start": "gracia",
+  "stations": [
+    {
+      "id": "tibidabo",
+      "name": "Tibidabo",
+      "pt": [
+        0.16,
+        0.14
+      ],
+      "line": "FGC"
+    },
+    {
+      "id": "sarria",
+      "name": "Sarrià",
+      "pt": [
+        0.24,
+        0.3
+      ],
+      "line": "FGC"
+    },
+    {
+      "id": "park_guell",
+      "name": "Park Güell",
+      "pt": [
+        0.42,
+        0.22
+      ],
+      "line": "L3"
+    },
+    {
+      "id": "gracia",
+      "name": "Vila de Gràcia",
+      "pt": [
+        0.46,
+        0.42
+      ],
+      "line": "L3"
+    },
+    {
+      "id": "sagrada",
+      "name": "Sagrada Família",
+      "pt": [
+        0.68,
+        0.38
+      ],
+      "line": "L5"
+    },
+    {
+      "id": "horta",
+      "name": "Horta",
+      "pt": [
+        0.76,
+        0.18
+      ],
+      "line": "L5"
+    },
+    {
+      "id": "eixample",
+      "name": "Eixample",
+      "pt": [
+        0.46,
+        0.58
+      ],
+      "line": "L3"
+    },
+    {
+      "id": "gotic",
+      "name": "Gòtic / Born",
+      "pt": [
+        0.54,
+        0.72
+      ],
+      "line": "L3"
+    },
+    {
+      "id": "raval",
+      "name": "Raval",
+      "pt": [
+        0.38,
+        0.72
+      ],
+      "line": "L3"
+    },
+    {
+      "id": "montjuic",
+      "name": "Montjuïc",
+      "pt": [
+        0.24,
+        0.84
+      ],
+      "line": "L3"
+    },
+    {
+      "id": "barceloneta",
+      "name": "Barceloneta",
+      "pt": [
+        0.72,
+        0.8
+      ],
+      "line": "L4"
+    },
+    {
+      "id": "poblenou",
+      "name": "Poblenou",
+      "pt": [
+        0.86,
+        0.62
+      ],
+      "line": "L4"
+    }
+  ],
+  "routes": [
+    {
+      "line": "FGC",
+      "stops": [
+        "tibidabo",
+        "sarria",
+        "gracia",
+        "eixample"
+      ]
+    },
+    {
+      "line": "L3",
+      "stops": [
+        "park_guell",
+        "gracia",
+        "eixample",
+        "raval",
+        "montjuic"
+      ]
+    },
+    {
+      "line": "L5",
+      "stops": [
+        "horta",
+        "sagrada",
+        "eixample"
+      ]
+    },
+    {
+      "line": "L4",
+      "stops": [
+        "gracia",
+        "sagrada",
+        "gotic",
+        "barceloneta",
+        "poblenou"
+      ]
+    },
+    {
+      "line": "L1",
+      "stops": [
+        "raval",
+        "gotic",
+        "poblenou"
+      ]
+    }
+  ],
+  "barris": [
+    {
+      "station": "gracia",
+      "walks": [
+        "res://data/missions/first_walk.json",
+        "res://data/missions/el_barri.json",
+        "res://data/missions/volta_de_gracia.json",
+        "res://data/missions/festa_de_gracia.json"
+      ],
+      "core": [
+        "res://data/missions/first_walk.json"
+      ]
+    },
+    {
+      "station": "park_guell",
+      "walks": [
+        "res://data/missions/park_guell_walk.json"
+      ],
+      "core": [
+        "res://data/missions/park_guell_walk.json"
+      ]
+    },
+    {
+      "station": "sagrada",
+      "walks": [
+        "res://data/missions/sagrada_walk.json"
+      ],
+      "core": [
+        "res://data/missions/sagrada_walk.json"
+      ]
+    },
+    {
+      "station": "eixample",
+      "walks": [
+        "res://data/missions/eixample_walk.json"
+      ],
+      "core": [
+        "res://data/missions/eixample_walk.json"
+      ]
+    },
+    {
+      "station": "gotic",
+      "walks": [
+        "res://data/missions/gotic_walk.json"
+      ],
+      "core": [
+        "res://data/missions/gotic_walk.json"
+      ]
+    },
+    {
+      "station": "montjuic",
+      "walks": [
+        "res://data/missions/montjuic_walk.json"
+      ],
+      "core": [
+        "res://data/missions/montjuic_walk.json"
+      ]
+    },
+    {
+      "station": "barceloneta",
+      "walks": [
+        "res://data/missions/barceloneta_walk.json"
+      ],
+      "core": [
+        "res://data/missions/barceloneta_walk.json"
+      ]
+    }
+  ]
+}
