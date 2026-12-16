@@ -236,3 +236,12 @@ change one, add a new entry that supersedes it; never edit an old one.
    music is placed in the barri as spatial sources (a busker, skaters with
    a speaker, dancers filming to a phone, a festival band), and the
    soundtrack ducks under it nearby.
+
+33. **One identity across the series.** Santtu, 2026-12-16. PoLR 1, this
+    game and the Roblox spinoff Leash Party share what `docs/SERIES.md`
+    says: PoLR 1's box-art wordmark as the logo (extruded here, with a 2),
+    Millie with her red collar and yellow tag (as decision 30), your human
+    and PoLR 1's default look for him, the Trencadis palette, the fonts and
+    the voice. How it is rendered stays this game's own
+    (`docs/ART_DIRECTION.md`). The file is a copy; PoLR 1's repo holds the
+    master, and a change goes there first.
