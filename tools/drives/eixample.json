@@ -5,6 +5,7 @@
     {"do": "overview", "on": true},
     {"do": "hold", "move": [0, 0], "ticks": 12},
     {"do": "shot", "name": "01_eixample_overview", "note": "zoomed-out diorama overview of the Eixample Superilla & xamfra blocks"},
+    {"do": "readable", "name": "overview_landmarks", "kinds": ["landmark"], "need": 2, "note": "two skyline landmarks or more read from the overview (T14)"},
     {"do": "overview", "on": false},
     {"do": "camera", "at": [90, 1.5, 76], "offset": [16, 12, 26]},
     {"do": "shot", "name": "02_superilla_plaza", "note": "Pedestrianized Consell de Cent Superilla with planters, lamp & cafe"},

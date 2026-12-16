@@ -224,13 +224,14 @@ func _ready() -> void:
 	look.light_blended.connect(func(t: float) -> void: skyline.set_light(t, look.to_sun()))
 	look.setup(opts, rope_view, BarriStyle.load_id(layout.style, DataReader.new()))
 	look.changed.connect(func(text: String) -> void: print("look: ", text))
+	# drawn under drives too, so a drive sees and measures them (Readable)
+	place_labels = PlaceLabels.new()
+	add_child(place_labels)
+	place_labels.bind(layout, true)
 	if not shooting:
 		var line := LookLine.new()
 		add_child(line)
 		look.changed.connect(line.show_line)
-		place_labels = PlaceLabels.new()
-		add_child(place_labels)
-		place_labels.bind(layout, true)
 		place_banner = PlaceBanner.new()
 		add_child(place_banner)
 		if playback == null:

@@ -669,12 +669,22 @@ T13. **Mission bots.** Done (tools/mission-bots), spec
      and three stars could not be had; and a whirl in open paving broke
      the phone when the leash dragged the flung human back into their
      own pole.
-T14. **Readable at a distance.** Things meant to be read or seen (labels,
-     signs, landmarks, clock faces) are marked so; a check measures their
-     projected height in pixels at 1080p in each camera mode and whether
-     they are in frame and unoccluded from a drive's spots, against floors
-     in `docs/ART_DIRECTION.md`. Done when PR 59's tiny labels and PR 60's
-     hidden landmarks, planted back, fail it.
+T14. **Readable at a distance.** Done (tools/readable). Place labels and
+     skyline landmarks are marked (`view/readable.gd`); a drive's
+     `readable` step (`app/drive_readable.gd`) measures each from the
+     camera as it stands, its height at 1080p, in frame (a label's whole
+     line) and not behind a building, against the floors in
+     `docs/ART_DIRECTION.md` (Readable at a distance), and fails the drive
+     like an expect. Held in every barri's overview (two landmarks or
+     more), Gracia's overview (every label), `gracia_loop`'s plaza cameras
+     and `skyline`'s spots. PR 59's tiny labels and PR 60's fixed-distance
+     landmarks, planted back, fail it (`tests/tools/test_readable.py`).
+     Drives now draw the place labels too, so captures show them. It
+     found Travessera de Gracia's label below the overview's frame (moved
+     onto the promenade), and that in play the labels, 5.5-7 m up, ride
+     above the follow, shoulder and street cameras' frames; only the side
+     camera shows them (issue 112). Signs and clock faces are marked when
+     they exist.
 T15. **Colliders match the look everywhere.** PR 91's audit (dressing
      wider than its collider) runs on every barri and every prop kind.
 T16. **The laptop runs the suite.** A scheduled run on the playtest laptop

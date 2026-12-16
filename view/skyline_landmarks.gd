@@ -88,6 +88,7 @@ func _place(
 	group.rotation.y = atan2(to_city.x, to_city.z)
 	group.add_child(part)
 	add_child(group)
+	Readable.mark(group, "landmark", label)
 	landmark_count += 1
 	return group
 

@@ -5,6 +5,7 @@
     {"do": "overview", "on": true},
     {"do": "hold", "move": [0, 0], "ticks": 12},
     {"do": "shot", "name": "01_park_guell_overview", "note": "zoomed-out diorama overview of Park Guell & Placa de la Natura"},
+    {"do": "readable", "name": "overview_landmarks", "kinds": ["landmark"], "need": 2, "note": "two skyline landmarks or more read from the overview (T14)"},
     {"do": "overview", "on": false},
     {"do": "camera", "at": [80, 1.5, 76], "offset": [16, 12, 34]},
     {"do": "shot", "name": "02_natura_terrace", "note": "Placa de la Natura sandstone terrace, mosaic benches & palms"},

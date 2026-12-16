@@ -29,6 +29,9 @@ extends RefCounted
 ##   expect    path, is / not / min / max, note: checks the state a `state`
 ##             step would record now (DriveExpect); a failure is kept in
 ##             the report and the drive exits with code 1 at its end
+##   readable  kinds, ids, need, name, note: what is marked to be read or
+##             seen, measured at 1080p from the camera (DriveReadable); a
+##             failure counts as a failed expect
 ##   quit
 ## A top-level "layout" names the layout to play (default: the session's),
 ## and "players" how many pairs (default 1; the command line's wins).
@@ -204,7 +207,7 @@ func frame(s: Session) -> void:
 				return
 			if kind == "budget":
 				_budgets.append(_summarize(str(st.get("name", "budget")), _samples))
-		elif kind == "shot":
+		elif kind == "shot" or kind == "readable":
 			# the image is the last frame drawn: snap, let fades settle, then save
 			if _left < 0:
 				_left = SHOT_SETTLE_FRAMES
@@ -212,7 +215,10 @@ func frame(s: Session) -> void:
 			_left -= 1
 			if _left > 0:
 				return
-			_shot(s, st)
+			if kind == "shot":
+				_shot(s, st)
+			else:
+				_readable(s, st)
 		else:
 			_instant(s, st, kind)
 		_index += 1
@@ -240,6 +246,15 @@ func finish(s: Session) -> void:
 	f.close()
 	print("drive finished: %s" % out_dir.path_join("report.json"))
 	s.get_tree().quit(1 if failed > 0 or _unsaved > 0 else 0)
+
+
+func _readable(s: Session, st: Dictionary) -> void:
+	var e := DriveReadable.check(s.camera, s.get_tree(), s.layout.ground_y, st)
+	e["tick"] = s.world.tick
+	e["camera"] = _pose(s.camera)
+	if not e["ok"]:
+		printerr("drive: readable failed at tick %d: %s %s" % [e["tick"], e["path"], e["why"]])
+	_expects.append(e)
 
 
 func failed_expects() -> int:
