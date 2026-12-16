@@ -82,6 +82,12 @@ when built; no real brands, clubs or transit logos.
 - A clip button and slow-motion instant replay.
 - Photo mode with stickers.
 
+- **Leash types** (Santtu, 2026-12-16, moved here from PoLR 1): leashes that
+  differ in colour and in elasticity, from a steel chain (short, no give,
+  heavy, clanks round a pole) to a bungee cord (long stretch, slingshots
+  your human back). Each changes how the rope plays, so each needs the
+  rope's tuning and tests; fits the wardrobe or unlocks, never paid power.
+
 ## Only in 3D (from the PoLR 1 catalogue, 2026-12-06; Santtu wants all four groups)
 
 - **Pulley over a railing:** loop the leash over a balcony or footbridge
