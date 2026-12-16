@@ -700,10 +700,13 @@ T14. **Readable at a distance.** Done (tools/readable). Place labels and
      they exist.
 T15. **Colliders match the look everywhere.** PR 91's audit (dressing
      wider than its collider) runs on every barri and every prop kind.
-T16. **The laptop runs the suite.** A scheduled run on the playtest laptop
-     when it is idle: main and every open pull request, the full tier and
-     the budgets on its own CPU and GPU, one line per pull request only
-     when something fails. PR 17 and PR 26's findings came this way.
+T16. **The laptop runs the suite.** Done (tools/laptop-run).
+     `python tools/laptop_run.py` (docs/PROCESS.md, The laptop runs the
+     suite): main and the owner's open pull requests, each head once, the
+     full tier and the Gràcia budgets on the laptop's own CPU and GPU, one
+     line on a pull request only when it fails. `--schedule` prints the
+     Task Scheduler command for an idle-time run; registering it waits on
+     Santtu. PR 17 and PR 26's findings came this way.
 T17. **Play stats.** `python tools/play_stats.py` counts what each play
      level found, from `out/playtest/` and the look rounds, for the
      milestone check and the retro log (`docs/PROCESS.md`, Measuring it).
