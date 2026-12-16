@@ -34,11 +34,15 @@ var _tug_was := PackedByteArray()
 var _whirl_was := PackedByteArray()
 var _bumps_was := PackedInt32Array()
 var _falls_was := PackedInt32Array()
+## Per area visit and dog: 1 once she has been seen off the area, so a walk
+## that starts on it is not an arrival (MissionGoal.area).
+var _off_area := PackedByteArray()
 
 
 func _init(m: Mission, world: SimWorld) -> void:
 	mission = m
 	done.resize(m.goals.size())
+	_off_area.resize(m.goals.size() * world.dogs.size())
 	cracks.resize(world.humans.size())
 	_tug_was.resize(world.tugs.size())
 	_whirl_was.resize(world.whirls.size())
@@ -86,7 +90,7 @@ func step(world: SimWorld) -> void:
 			cracks[i] = maxi(cracks[i], mission.cracks)
 			_falls_was[i] = ap.falls
 	for g in mission.goals.size():
-		if done[g] == 0 and _met(mission.goals[g], world):
+		if done[g] == 0 and _met(g, world):
 			done[g] = 1
 	if world.hazards != null and world.hazards.hits > _hits_at_start:
 		var hit_p := clampi(world.hazards.last_hit_pair, 0, cracks.size() - 1)
@@ -157,9 +161,12 @@ func _end(s: State, tick: int) -> void:
 	ended = tick
 
 
-func _met(g: MissionGoal, world: SimWorld) -> bool:
+func _met(index: int, world: SimWorld) -> bool:
+	var g := mission.goals[index]
 	var ok := false
 	match g.kind:
+		MissionGoal.Kind.VISIT when g.area != null:
+			ok = _entered(index, world)
 		MissionGoal.Kind.VISIT:
 			for d in world.dogs:
 				var off := d.position - g.at
@@ -191,6 +198,21 @@ func _met(g: MissionGoal, world: SimWorld) -> bool:
 			var w_cnt := world.gegant.wraps if world.gegant != null else 0
 			ok = w_cnt - _gegant_wraps_at_start >= g.amount
 	return ok
+
+
+## A dog the player steers crossed onto goal `index`'s area this step: off
+## it the step before, on it now. Dragged on, or already on, does not count.
+func _entered(index: int, world: SimWorld) -> bool:
+	var area := mission.goals[index].area
+	var base := index * world.dogs.size()
+	var met := false
+	for i in world.dogs.size():
+		var d := world.dogs[i]
+		var on := Collide.gap(area, d.position) <= 0.0
+		if on and d.steering and _off_area[base + i] == 1:
+			met = true
+		_off_area[base + i] = 0 if on else 1
+	return met
 
 
 func _business_met(g: MissionGoal, b: DogBusiness) -> bool:

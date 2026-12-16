@@ -39,14 +39,14 @@ func test_items_are_met_in_any_walk_and_never_end() -> void:
 	w.start_llista(m)
 	var reach := -1
 	for g in m.goals.size():
-		if m.goals[g].id == "reach_sol":
+		if m.goals[g].id == "find_castellers":
 			reach = g
-	check(reach >= 0, "Gràcia's list has Reach Plaça del Sol")
+	check(reach >= 0, "Gràcia's list has the castellers find, a radius visit")
 	w.dogs[0].position = m.goals[reach].at
 	w.humans[0].start(m.goals[reach].at + Vector3(1.0, 0.0, 0.0), [] as Array[Vector3])
 	w.reset_leash(0)
 	w.step([InputFrame.make(Vector2.ZERO)])
-	check_eq(w.llista.done[reach], 1, "standing in the plaza meets it")
+	check_eq(w.llista.done[reach], 1, "standing at the practice meets it")
 	w.autopilots[0].bumps += 9
 	for h in w.humans:
 		h.arrived = true
@@ -150,6 +150,61 @@ func test_an_unplayed_walk_meets_nothing() -> void:
 		if w.llista.done[g] != 0:
 			met.append(m.goals[g].id)
 	check_eq(met, [] as Array[String], "two minutes left alone meet nothing")
+
+
+## Santtu's PR 116 playtest: the banner named Plaça del Sol well before
+## the item was met, in the plaza's middle. Reaching a plaza is stepping
+## onto its paving, steered; dragged on, or starting on it, is not.
+func test_a_plaza_is_reached_at_its_edge_by_walking_in() -> void:
+	var got := _gracia()
+	var m: Mission = got[0]
+	var lay: Layout = got[1]
+	var sol := m.goals.map(func(g: MissionGoal) -> String: return g.id).find("reach_sol")
+	var paving := lay.solid("plaza_sol")
+	var edge := paving.center.x - paving.half.x
+	var w := SimWorld.new(3, 1, lay)
+	w.start_llista(m)
+	_place(w, Vector3(edge - 2.0, paving.top(), paving.center.z))
+	for _i in roundi(2.0 * SimClock.HZ):
+		w.step([InputFrame.make(Vector2.ZERO)])
+		if w.llista.done[sol] != 0:
+			break
+	check_eq(w.llista.done[sol], 0, "standing off the plaza: not reached")
+	var steps := 0
+	while w.llista.done[sol] == 0 and steps < roundi(5.0 * SimClock.HZ):
+		w.step([InputFrame.make(Vector2.RIGHT)])
+		steps += 1
+	check_eq(w.llista.done[sol], 1, "walking in reaches it")
+	check(
+		w.dogs[0].position.x - edge < 1.0,
+		"at the edge, not inside (%.2f m in)" % (w.dogs[0].position.x - edge)
+	)
+	var inside := SimWorld.new(3, 1, lay)
+	inside.start_llista(m)
+	_place(inside, paving.center)
+	for _i in roundi(1.0 * SimClock.HZ):
+		inside.step([InputFrame.make(Vector2.RIGHT)])
+	check_eq(inside.llista.done[sol], 0, "starting on it is no arrival")
+	var dragged := SimWorld.new(3, 1, lay)
+	dragged.start_llista(m)
+	_place(dragged, Vector3(edge - 2.0, paving.top(), paving.center.z))
+	dragged.step([InputFrame.make(Vector2.ZERO)])
+	# Carried over the edge: a step on the paving with the stick let go.
+	_place(dragged, paving.center)
+	dragged.step([InputFrame.make(Vector2.ZERO)])
+	for _i in roundi(1.0 * SimClock.HZ):
+		dragged.step([InputFrame.make(Vector2.RIGHT)])
+	check_eq(dragged.llista.done[sol], 0, "carried in, then steered inside: no arrival")
+
+
+func _place(w: SimWorld, at: Vector3) -> void:
+	w.dogs[0].position = at
+	w.dogs[0].velocity = Vector3.ZERO
+	var h := w.humans[0]
+	h.position = at + Vector3(-1.0, 0.0, 0.0)
+	h.velocity = Vector3.ZERO
+	h.start(h.position, [] as Array[Vector3])
+	w.reset_leash(0)
 
 
 ## No item is met the moment a Gràcia walk starts.

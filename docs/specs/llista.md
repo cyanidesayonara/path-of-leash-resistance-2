@@ -20,7 +20,14 @@ list; the walks' own goals stay the walks' (`docs/specs/missions.md`).
   and `hidden: true` for a find.
 - Nothing on the list is met by a walk nobody plays: the human walking
   the layout's route alone, the dog dragged along, as behind the title.
-  Visits sit off the route or need a radius the route misses; a find is
+  A plaza is reached by walking onto its paving (`area`: the surface's
+  id): met the moment a dog the player steers steps on from off it, at
+  its edge, not deep inside (Santtu's PR 116 playtest: the place banner
+  named Plaça del Sol and the item waited for its middle). Being dragged
+  on by the human does not count, and a walk that starts on a plaza must
+  leave it and come back: only the step she crosses the edge counts, and
+  only if she walked it herself, moving the way she is steered. Other
+  visits sit off the route or need a radius the route misses; a find is
   something the dog does (sniff, mark), not a place passed. (Gràcia's
   rosette was met that way, and left the list.)
 - A **hidden** item shows as "???" until it is met; the count says how

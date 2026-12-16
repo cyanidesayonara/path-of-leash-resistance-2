@@ -1,15 +1,18 @@
 {
-  "notes": "Gràcia's Llista in the world (backlog 54, docs/specs/llista.md): a free walk on gracia_loop meets nothing standing still, then the pair in Plaça del Sol meets Reach Plaça del Sol (item 8) and nothing else. A drive has no save, so it shows no line on screen: the save and the line are tests/unit/test_llista.gd's.",
+  "notes": "Gràcia's Llista in the world (backlog 54, docs/specs/llista.md): a free walk on gracia_loop meets nothing standing still, then the dog, steered in from the street, meets Reach Plaça del Sol (item 8) at the paving's edge and nothing else. A drive has no save, so it shows no line on screen: the save and the line are tests/unit/test_llista.gd's.",
   "layout": "res://data/layouts/gracia_loop.json",
   "steps": [
     {"do": "hold", "ticks": 60},
     {"do": "state", "name": "start"},
     {"do": "expect", "path": "llista.done.8", "is": 0, "note": "the walk does not start in Plaça del Sol"},
-    {"do": "teleport", "anchor": "plaza_sol", "human_stop": true},
-    {"do": "camera", "anchor": "plaza_sol", "offset": [0, 14, 12]},
+    {"do": "teleport", "player": 0, "at": [131, 0.15, 268], "human": [137, 0.15, 270], "human_stop": true},
+    {"do": "camera", "at": [134, 0.15, 270], "offset": [9, 11, 0]},
     {"do": "hold", "ticks": 30},
+    {"do": "expect", "path": "llista.done.8", "is": 0, "note": "standing in the street beside it is not reaching it"},
+    {"do": "hold", "move": [1, 0], "ticks": 90},
     {"do": "state", "name": "in_the_plaza"},
-    {"do": "expect", "path": "llista.done.8", "is": 1, "note": "standing in Plaça del Sol meets it"},
+    {"do": "expect", "path": "llista.done.8", "is": 1, "note": "walking onto Plaça del Sol's paving meets it"},
+    {"do": "expect", "path": "bodies.0.dog.0", "max": 140, "note": "at the edge, not deep in (the paving starts at x 135)"},
     {"do": "expect", "path": "llista.done.13", "is": 0, "note": "a find is not met by being somewhere else"},
     {"do": "shot", "name": "llista_sol", "note": "the pair in Plaça del Sol, its Llista item met"}
   ]

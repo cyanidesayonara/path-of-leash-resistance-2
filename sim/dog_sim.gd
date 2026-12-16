@@ -15,11 +15,17 @@ var position := Vector3.ZERO
 var velocity := Vector3.ZERO
 var facing := Vector3.FORWARD
 var planted := false
+## Whether she walked the way the player steered her this step: the stick
+## held, not planted or busy, and her own motion along it (a Llista area is
+## reached by walking in, not by being dragged; docs/specs/llista.md). Not
+## in the hash: it follows from this step's input and state.
+var steering := false
 ## Held dog business (DogBusiness): she does not walk, but does not brace.
 var busy := false
 
 
 func step(intent: InputFrame, dt: float) -> void:
+	steering = false
 	planted = intent.held(InputFrame.Act.PLANT)
 	if planted:
 		velocity = Vector3.ZERO
@@ -30,6 +36,7 @@ func step(intent: InputFrame, dt: float) -> void:
 	var accel := TURBO_ACCEL if sprint else ACCEL
 	var want := Vector3.ZERO if busy else Vector3(intent.move.x, 0.0, intent.move.y) * top
 	velocity = velocity.move_toward(want, accel * dt)
+	steering = want != Vector3.ZERO and velocity.dot(want) > 0.0
 	position += velocity * dt
 	if velocity.length_squared() > 0.01:
 		facing = velocity.normalized()
