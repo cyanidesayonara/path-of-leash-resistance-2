@@ -5,8 +5,9 @@ extends CanvasLayer
 ## Pure ui/ layer: never imports app/.
 
 const TEXT := (
-	"WASD Move  |  Shift Plant  |  E Sniff  Q Mark  F Dig  |  "
-	+ "V Map  K Light  C Cam  N Audio  H Hide"
+	"WASD Move  Shift Sprint  Space Plant  |  E Sniff  Q Mark  F Dig  |  "
+	+ "Wheel or - = Zoom  Right-drag or Z X Turn  |  "
+	+ "V Overview  T Map  K Light  C Cam  N Audio  H Hide"
 )
 
 var _panel: PanelContainer

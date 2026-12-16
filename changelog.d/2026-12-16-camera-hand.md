@@ -1,0 +1,1 @@
+- The camera is yours to move: the mouse wheel (or - and =) zooms in gentle steps, a right drag, the right stick or Z and X turn it round the pair, and a drag or the stick tilts it. Handy for finding the pigeons. The H legend lists it, and now has Shift and Space, V and T right.

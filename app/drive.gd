@@ -18,6 +18,10 @@ extends RefCounted
 ##   look      light: day | golden, lens: off | subtle | full,
 ##             gi: none | ssao | ssil | sdfgi, outline: true / false; each
 ##             optional (Look, backlog 20 and 22)
+##   camera_hand  zoom (wheel notches, + out), turn (deg, + right), tilt
+##             (deg, + higher): the player's hand on the follow camera
+##             (CameraHand), as a wheel and a drag: the turn lands at
+##             once, the zoom and tilt ease in
 ##   overview  on: true / false: zooms out to the whole layout, or back to
 ##             play, at once; the camera follows again (Overview)
 ##   wait      frames to render without stepping the sim
@@ -308,6 +312,10 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 			s.camera.snap_world(s.world)
 		"overlay":
 			s.set_overlay(_flag(st, "on", true))
+		"camera_hand":
+			s.follow_camera = true
+			s.camera.zoom_by(_int(st, "zoom", 0))
+			s.camera.drag(Vector2(_int(st, "turn", 0), _int(st, "tilt", 0)) / CameraHand.MOUSE_DEG)
 		"overview":
 			s.follow_camera = true
 			s.camera.set_overview(_flag(st, "on", true), true)
