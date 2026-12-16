@@ -125,7 +125,7 @@ Reads the sim and draws it. Never writes to it.
 - **SurveillanceRig** `view/camera/surveillance_rig.gd`: The surveillance camera mode (docs/specs/camera.md, Surveillance; VISION.md question 8, option A, built to compare with the follow camera by playing): cameras mounted round the level at the layout's anchors of kind "camera" (their y is the mount height).
   `static spots_of(layout: Layout) -> Array[Vector3]`; `has_spots() -> bool`; `snap(world: SimWorld) -> void`; `step(world: SimWorld, dt: float) -> void`; `static busy(world: SimWorld) -> bool`
 - **CapsuleView** `view/capsule_view.gd`: Stand-in bodies: a capsule per dog (lying along her facing) and per human (upright, a phone held out in front).
-  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static callout_of(ap: HumanAutopilot) -> String`; `dog_position(index: int) -> Vector3`; `set_breed(bname: String, pair_idx := 0) -> String`; `cycle_breed(pair_idx := 0) -> String`; `add_body(dog: bool, color: Color) -> Node3D`; `stride(dog: bool, k: int, speed: float, sit := false) -> void`
+  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `dog_position(index: int) -> Vector3`; `set_breed(bname: String, pair_idx := 0) -> String`; `cycle_breed(pair_idx := 0) -> String`; `add_body(dog: bool, color: Color) -> Node3D`; `stride(dog: bool, k: int, speed: float, sit := false) -> void`
 - **CastellersView** `view/castellers_view.gd`: Renders the Castellers human tower (CastellersSim): a burgundy-shirted pinya base, three rising tiers, the red-helmeted enxaneta raising one hand at the summit, wobble sway, and a crisp "Aleta!" / "Equilibri!" callout.
   `bind(world: SimWorld) -> void`; `draw(dt: float) -> void`
 - **CrowdBodies** `view/crowd_bodies.gd`: The crowd's meshes and outfits (docs/specs/people.md, How they look): one person mesh and one dog mesh, every part tagged in its vertex colour for `crowd_body.gdshader`, which swings the limbs and dresses each instance.
@@ -148,6 +148,8 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **HazardView** `view/hazard_view.gd`: Grey-box traffic hazards (docs/specs/hazards.md): scooters, bikes and delivery vans interpolated between sim ticks.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
+- **HumanCallout** `view/human_callout.gd`: What the human's speech bubble says (CapsuleView): the phone's news while a stop or a stunt is telegraphed, then while it plays out.
+  `static of(ap: HumanAutopilot) -> String`
 - **LeashSound** `view/leash_sound.gd`: A dull thump when a leash that was slack snaps taut (docs/specs/pigeons.md, The first sounds), from where it went taut: the dog's end.
   `bind(world: SimWorld) -> void`; `update(dt: float) -> void`
 - **LightPreset** `view/light_preset.gd`: The light the plaza is lit by (backlog 22, docs/specs/look.md, The light; ART_DIRECTION.md, Pillars 1 and Palette).
@@ -164,6 +166,8 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float, dt: float) -> void`
 - **PlaceLabels** `view/place_labels.gd`: 3D Catalan street and plaza nameplates floating cleanly above named POI anchors ("plaza_*" and "street_*"), scaling up above the rooftops when the zoomed-out V Overview opens so every plaza and street is legible from above.
   `bind(layout: Layout, show_3d := true) -> void`; `update(overview_share: float) -> void`; `static places_of(layout: Layout) -> Array[Dictionary]`; `nearest_label(at: Vector3) -> String`
+- **ProneLay** `view/prone_lay.gd`: Which way a fallen human lies (docs/specs/human-autopilot.md, rule 3): the body is drawn a whole height long on the ground, so it must find floor clear of walls, poles and benches.
+  `static direction(grid: SolidGrid, at: Vector3, natural: Vector3) -> Vector3`; `static clearance(grid: SolidGrid, at: Vector3, dir: Vector3) -> float`; `static along(k: int, count: int) -> float`; `static blocks_lying(top: float, bottom: float, floor_y: float) -> bool`; `static keep(grid: SolidGrid, at: Vector3, cached: Vector3, facing: Vector3) -> Vector3`; `static basis(dir: Vector3) -> Basis`
 - **PropPushers** `view/prop_pushers.gd`: Kinematic stand-ins for the dog, the human and every leash point, on the pusher physics layer, so loose props (GreyboxBuilder) get knocked about by what the player sees.
   `bind(world: SimWorld, layout: Layout) -> void`; `update() -> void`; `snap() -> void`; `positions() -> PackedVector3Array`; `is_snapping() -> bool`
 - **Readable** `view/readable.gd`: Things meant to be read or seen from a distance (backlog T14): place labels and skyline landmarks.
@@ -354,6 +358,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_playtest_card.gd`: The feel card inside the game (docs/specs/playtest.md): reading card.json, the option allow-list, the answer grammar shared with tools/play.py, the hub's cursor, and results.json.
 - `tests/unit/test_plaza.gd`: The grey-box Placa del Sol (backlog 19) and its loose props: the plaza loads clean and passes the audit, loose kinds stay out of the sim, the pushers stand where the sim's bodies are, and a drive names its layout.
 - `tests/unit/test_progression.gd`: The loop's network (docs/specs/loop.md): open, stamped and newly opened stations from finished walks, and the network data's integrity.
+- `tests/unit/test_prone_clear.gd`: A fallen human's drawn body lies clear of every solid that blocks bodies (docs/specs/human-autopilot.md, rule 3).
 - `tests/unit/test_readable.gd`: Readable at a distance (backlog T14): view/readable.gd's projection and floors against hand-worked numbers.
 - `tests/unit/test_replay.gd`: A recorded session replays to the identical world, survives bytes, and a tampered replay is caught at the right checkpoint.
 - `tests/unit/test_rope.gd`: RopeSim alone (docs/specs/rope.md, Tests): straight, wrap, unwrap, no tunnelling, grip, slack, a hard pull.

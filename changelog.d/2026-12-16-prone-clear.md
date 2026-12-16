@@ -1,0 +1,1 @@
+- A human who falls lies clear of walls, poles and benches instead of half inside them; backward when there is room, else the nearest open way.
