@@ -31,6 +31,8 @@ var spots: Array[Vector3] = []
 var spot := 0
 ## Every burst so far, for goals.
 var bursts := 0
+## Who burst the flock last: a dog's index, or -1 for a human (ComboSim).
+var burst_by := -1
 ## Where each bird is this tick, on the ground or in the air.
 var birds := PackedVector3Array()
 ## Which way each bird faces on the ground plane.
@@ -90,6 +92,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_u8(state)
 	out.put_32(spot)
 	out.put_32(bursts)
+	out.put_32(burst_by)
 	out.put_double(_clock)
 	out.put_double(_flight)
 	out.put_double(_peak)
@@ -106,13 +109,16 @@ func write_state(out: StreamPeerBuffer) -> void:
 
 
 func _startled(dogs: Array[DogSim], humans: Array[HumanSim]) -> bool:
-	for d in dogs:
+	for i in dogs.size():
+		var d := dogs[i]
 		var near := _nearest_bird(d.position)
 		var speed := Vector2(d.velocity.x, d.velocity.z).length()
 		if near < PANIC_RADIUS or (near < STARTLE_RADIUS and speed > STARTLE_SPEED):
+			burst_by = i
 			return true
 	for h in humans:
 		if _nearest_bird(h.position) < HUMAN_PANIC_RADIUS:
+			burst_by = -1
 			return true
 	return false
 

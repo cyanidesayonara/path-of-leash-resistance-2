@@ -25,13 +25,13 @@
   "pin": {
     "platform": "Windows",
     "hashes": {
-      "600": "850f7dbaa091eca2f9a842eca3cda78a8f02951d73c0e32e16f7434ed4d489ba",
-      "1200": "78222684b71f0bb2ad97d132f796a29fe7a1e4a8146a95eb0cdade1bb97be996",
-      "1800": "f9a454d15c6b3d96c1e9b662eebd43f7343fc7ea0bdfb280ec715cb075622ef0",
-      "2400": "bf091d6a3920a6d1accb7b4a8fb95aa3e25aa70696f4ef7bf8cdbdcd17e0635f",
-      "3000": "d7871c189f3d21825a059151e857d6fc655268326280452179810fa34e0fe65e",
-      "3600": "8d770b89dba662b4e13e88047f3c7ae2749ea0449e7ebfb315a65a5191a6749e",
-      "3743": "6e827acc3e383991b22ebd7b1bb604bb1b00913673abff5332319dc03f46aefd"
+      "600": "7cc8bcd25fa4c7673669ffe8582f5380f9d82875d2195cdee7a5a0fd8e5bdc2d",
+      "1200": "07d8c85a1a89bcd67d286ca993492367a576ef2ea9ea26095fca1ee1a2f67500",
+      "1800": "704cce0a1e4e2ab13e3903791c6a1b7671f039daac183edbeb3cd088f0aac296",
+      "2400": "e5d52642be180d6ee154d47b19fa6402e53ad6a431a36e120116c7e814de3823",
+      "3000": "85b3dd7d11fa99639e3f2c0f2ec6b973851730a2bc07b0cd3a4a82d5c31a6ccb",
+      "3600": "f3d29ca850e17261f7b1a65f69d152774e407a75bf582372df63b730f232bcf3",
+      "3743": "ff1fce5250dc9c0a058b8a04593081f840a25ec44a57549408251424edc23ff8"
     },
     "numbers": [
       {
@@ -135,6 +135,13 @@
       "platform": "Windows",
       "reason": "HumanAutopilot added (backlog 26): on this M2 two-pair replay the other human runs telegraphed events from 4.0 s, shortening the drape window from 1.9 s to 0.82 s with zero whirls or flings.",
       "final": "6e827acc3e383991b22ebd7b1bb604bb1b00913673abff5332319dc03f46aefd"
+    },
+    {
+      "date": "2026-12-16",
+      "commit": "27824c3+",
+      "platform": "Windows",
+      "reason": "The state hash now carries each pair's combo (backlog 53, docs/specs/combos.md): its score, open chain and window. The combo only reads the sim, so the play is unchanged.",
+      "final": "ff1fce5250dc9c0a058b8a04593081f840a25ec44a57549408251424edc23ff8"
     }
   ]
 }

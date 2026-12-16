@@ -32,6 +32,8 @@ var rosette_pos := Vector3.ZERO
 var rosettes := 0
 var wraps := 0
 var bumps := 0
+## The pair whose dog or human bumped the skirt last (ComboSim, MissionSim).
+var last_bump_pair := 0
 var _wrap_cd := 0.0
 var _bump_cd := 0.0
 
@@ -93,6 +95,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(rosettes)
 	out.put_32(wraps)
 	out.put_32(bumps)
+	out.put_32(last_bump_pair)
 
 
 func _walk(dt: float) -> void:
@@ -140,16 +143,18 @@ func _check_rosette(dogs: Array[DogSim]) -> void:
 func _check_twirl_bump(dogs: Array[DogSim], humans: Array[HumanSim]) -> void:
 	if _bump_cd > 0.0:
 		return
-	for d in dogs:
-		var flat := Vector2(d.position.x - pos.x, d.position.z - pos.z)
+	for i in dogs.size():
+		var flat := Vector2(dogs[i].position.x - pos.x, dogs[i].position.z - pos.z)
 		if flat.length() <= SKIRT_RADIUS + DogSim.RADIUS:
 			bumps += 1
+			last_bump_pair = i
 			_bump_cd = BUMP_CD
 			return
-	for h in humans:
-		var flat := Vector2(h.position.x - pos.x, h.position.z - pos.z)
+	for i in humans.size():
+		var flat := Vector2(humans[i].position.x - pos.x, humans[i].position.z - pos.z)
 		if flat.length() <= SKIRT_RADIUS + HumanSim.RADIUS:
 			bumps += 1
+			last_bump_pair = i
 			_bump_cd = BUMP_CD
 			return
 

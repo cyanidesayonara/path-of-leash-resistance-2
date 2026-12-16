@@ -27,10 +27,10 @@
   "pin": {
     "platform": "Windows",
     "hashes": {
-      "600": "3b0443b24e8b56d9b518e44a4d62a73975bac7e691d8c4659df4f93a43170f57",
-      "1200": "3c52f7fbaed08324a14af34bd80aa874579c5a7936b8469e15a5a50ce49ed18f",
-      "1800": "03d207bd52f65e992b5f0ea42a7cf0b4b904e83deb56065dfc448cf8302484f1",
-      "2135": "d83821581d667f05b85da7b717d5a9a87cb87faa91e33ba891fe10ec4e1a1b44"
+      "600": "60393284c1fa752c66d81584bf7c09f410bd98efdf6870c1438786637af1d6ea",
+      "1200": "e30722a00c8853b34afcd5128e98772629180b70c93ebc87253ab21645355afe",
+      "1800": "99bb33079dd83719c31bf1a71cb7bd2613b3d9913b20413587dcfdc2d8cb1798",
+      "2135": "692fd0a7a2021725769de455c92aff85617270ab0362a47aaa4ee82e5e4338f3"
     },
     "numbers": [
       {
@@ -102,6 +102,13 @@
       "platform": "Windows",
       "reason": "HumanAutopilot added (backlog 26): on this M2 free-play replay the human drifts into lamp_s1 at 4.8 s and stumbles before pulling taut enough to yank (yanks 1 -> 0); the dog still holds clean.",
       "final": "d83821581d667f05b85da7b717d5a9a87cb87faa91e33ba891fe10ec4e1a1b44"
+    },
+    {
+      "date": "2026-12-16",
+      "commit": "27824c3+",
+      "platform": "Windows",
+      "reason": "The state hash now carries each pair's combo (backlog 53, docs/specs/combos.md): its score, open chain and window. The combo only reads the sim, so the play is unchanged.",
+      "final": "692fd0a7a2021725769de455c92aff85617270ab0362a47aaa4ee82e5e4338f3"
     }
   ]
 }

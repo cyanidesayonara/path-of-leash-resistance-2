@@ -119,6 +119,24 @@ func show_stamp(text: String) -> void:
 		_stamp.visible = text != ""
 
 
+## The walk's combo score under the goals line (docs/specs/combos.md), each
+## pair's in co-op: a score, never a star (decision 19).
+func show_score(scores: PackedInt32Array) -> void:
+	if _stats == null:
+		return
+	var total := 0
+	var each: Array[String] = []
+	for i in scores.size():
+		total += scores[i]
+		each.append("P%d %d" % [i + 1, scores[i]])
+	if total <= 0:
+		return
+	if scores.size() > 1:
+		_stats.text += "\nCombo score  %s" % "   ".join(each)
+	else:
+		_stats.text += "\nCombo score %d" % total
+
+
 func hide_card() -> void:
 	shown = false
 	visible = false

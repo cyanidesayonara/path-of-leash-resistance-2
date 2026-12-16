@@ -111,6 +111,10 @@ static func check_mission_done(sess: Session) -> void:
 	if m.state == MissionSim.State.PLAYING:
 		return
 	sess.results_card.show_mission(m)
+	var scores := PackedInt32Array()
+	for c in sess.world.combos:
+		scores.append(c.score)
+	sess.results_card.show_score(scores)
 	if m.state == MissionSim.State.FINISHED and sess.progress != null:
 		var got := network().gained(sess.progress.finished_walks(), sess.mission_path)
 		var stamp: String = got["stamp"]

@@ -586,6 +586,9 @@ sights. Each starts with its spec; feel and choice items carry a card.
     trick review (`../path-of-leash-resistance/docs/trick-review.md`) as
     prior art. A feel item. Done when the spec is merged and a drive's
     wrap-then-whirl chain scores a multiplier that a phone crack resets.
+    Done: `docs/specs/combos.md`; `ComboSim` scores WRAP, WHIRL, FLING and
+    SCATTER per pair, the HUD shows the chain, the results card the score,
+    and `tools/drives/combo_chain.json` holds the done-when as expects.
 54. **The Llista.** Each barri's goal list, 10-15 to-dos and a hidden
     list (`docs/IDEAS.md`): things to do, find and reach, met in missions
     or the free walk, its core opening the next line (decision 29). Spec

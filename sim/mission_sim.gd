@@ -90,7 +90,8 @@ func step(world: SimWorld) -> void:
 		cracks[hit_p] = maxi(cracks[hit_p], mission.cracks)
 		_hits_at_start = world.hazards.hits
 	if world.gegant != null and world.gegant.bumps > _gegant_bumps_was:
-		cracks[0] += world.gegant.bumps - _gegant_bumps_was
+		var bump_p := clampi(world.gegant.last_bump_pair, 0, cracks.size() - 1)
+		cracks[bump_p] += world.gegant.bumps - _gegant_bumps_was
 		_gegant_bumps_was = world.gegant.bumps
 	for c in cracks:
 		if c >= mission.cracks:

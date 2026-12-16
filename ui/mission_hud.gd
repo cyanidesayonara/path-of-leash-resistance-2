@@ -20,6 +20,12 @@ func bind(world: SimWorld) -> void:
 	_world = world
 
 
+static func of(world: SimWorld) -> MissionHud:
+	var h := MissionHud.new()
+	h.bind(world)
+	return h
+
+
 func _ready() -> void:
 	_panel = PanelContainer.new()
 	var box := StyleBoxFlat.new()
