@@ -626,6 +626,13 @@ sights. Each starts with its spec; feel and choice items carry a card.
     effects are another item's). Done when Gràcia
     plays a recorded song that rises into its chorus in a chase, and a
     busker in Plaça de la Virreina is heard over it as the dog walks by.
+59. **The player's hand on the camera.** In review (view/camera-hand).
+    Santtu, 2026-12-16: a more gradual wheel zoom, to see where the pigeons
+    are, and the camera turned and tilted at will. `CameraHand`: the wheel
+    or - and = zoom a tenth a notch (0.6-3 times the mode's arm), a right
+    drag, the right stick or Z and X turn and tilt (`docs/specs/camera.md`,
+    Input). Done when Santtu finds the flock by zooming out and turning,
+    and the recentre leaves his turn alone.
 
 ## Testing by machine (decision 28)
 

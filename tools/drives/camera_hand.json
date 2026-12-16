@@ -1,0 +1,18 @@
+{
+  "notes": "The player's hand on the camera (CameraHand, docs/specs/camera.md, Input): play's follow camera by the pigeons, then six wheel notches out to find the flock, then turned 120 degrees to the right and tilted 10 degrees higher.",
+  "layout": "res://data/layouts/placa_del_sol.json",
+  "steps": [
+    {"do": "teleport", "player": 0, "at": [24, 0.15, 27], "human": [21.5, 0.15, 27], "human_stop": true},
+    {"do": "camera_mode", "mode": "follow"},
+    {"do": "wait", "frames": 30},
+    {"do": "shot", "name": "01_play", "note": "play's own follow camera, close on the pair"},
+    {"do": "camera_hand", "zoom": 6},
+    {"do": "wait", "frames": 60},
+    {"do": "shot", "name": "02_zoomed_out", "note": "six notches out (1.8 times the arm): the flock by the centre lamp in view"},
+    {"do": "camera_hand", "turn": 120, "tilt": 10},
+    {"do": "wait", "frames": 60},
+    {"do": "shot", "name": "03_turned", "note": "turned 120 degrees right and 10 higher: the plaza from another side"},
+    {"do": "budget", "name": "camera_hand", "frames": 120},
+    {"do": "quit"}
+  ]
+}
