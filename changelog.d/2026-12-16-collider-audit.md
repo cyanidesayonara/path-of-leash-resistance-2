@@ -1,0 +1,1 @@
+- The layout audit now checks both ways that what is drawn matches what blocks, on every layout and on every blocking prop kind, variant and barri style; it found nothing to fix (backlog T15).

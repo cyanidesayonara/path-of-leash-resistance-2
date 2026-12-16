@@ -707,8 +707,17 @@ T14. **Readable at a distance.** Done (tools/readable). Place labels and
      above the follow, shoulder and street cameras' frames; only the side
      camera shows them (issue 112). Signs and clock faces are marked when
      they exist.
-T15. **Colliders match the look everywhere.** PR 91's audit (dressing
-     wider than its collider) runs on every barri and every prop kind.
+T15. **Colliders match the look everywhere.** Done (tools/collider-audit).
+     PR 91's audit (dressing wider than its collider) now counts each
+     solid's own mesh and checks bars too, and a reverse rule
+     (`LayoutAudit.collider_drawn`) catches a collider wider than what is
+     drawn, an invisible wall, on each side, and checks the built collider
+     spans the solid's footprint. Both run on every layout and on a row of
+     every blocking prop kind, variant and specially dressed prop id in
+     every barri style, buildings through the real layouts
+     (`tests/unit/test_collider_audit.gd`). Nothing failed: the
+     widest gaps today are a Gaudí lamp's base 0.17 m past its pole and a
+     bench's collider 0.08 m past its seat.
 T16. **The laptop runs the suite.** A scheduled run on the playtest laptop
      when it is idle: main and every open pull request, the full tier and
      the budgets on its own CPU and GPU, one line per pull request only
