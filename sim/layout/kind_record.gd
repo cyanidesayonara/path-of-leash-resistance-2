@@ -34,6 +34,9 @@ var height := 0.0
 var size := Vector3.ZERO
 ## Wall thickness for kinds drawn along a barrier polyline.
 var thickness := 0.0
+## A bar drawn thinner than the rope meets it (a festival garland's cord):
+## the mesh's radius, 0 for the radius itself. Presentation only.
+var draw_radius := 0.0
 ## A loose thing (a cup, a pot, a box): a presentation rigid body the dog,
 ## the human and the leash knock about. The sim never sees it, so it must be
 ## walk-through and leave the rope alone (docs/specs/layout.md, Loose props).
@@ -61,6 +64,7 @@ static func from_dict(d: Dictionary, r: DataReader) -> KindRecord:
 	k.radius = r.num(d, "radius", ctx, 0.0, false)
 	k.height = r.num(d, "height", ctx, 0.0, false)
 	k.thickness = r.num(d, "thickness", ctx, 0.0, false)
+	k.draw_radius = r.num(d, "draw_radius", ctx, 0.0, false)
 	if d.has("size"):
 		k.size = r.vec3(d, "size", ctx)
 	if k.shape == Shape.BOX and d.has("size") and k.size.x * k.size.y * k.size.z <= 0.0:

@@ -33,6 +33,10 @@ const LAUNDRY_COLORS: Array[Color] = [
 	Color("#7d8f6a"),
 	Color("#c9c4ba"),
 ]
+## The cornice's courses, top down: [height, depth out from the wall], m.
+const CORNICE: Array[Vector2] = [Vector2(0.16, 0.42), Vector2(0.14, 0.3), Vector2(0.1, 0.18)]
+## The string course over the shops: height and depth, m.
+const COURSE := Vector2(0.16, 0.12)
 const DETAIL_RANGE := 160.0  # m; the overview sees the painted facade beyond it
 const LEAF_COLORS: Array[Color] = [
 	Color("#4d6b3a"), Color("#5e7d40"), Color("#3f5a36"), Color("#6b8a4a")
@@ -48,6 +52,8 @@ class Placed:
 	var cloths: Array[Transform3D] = []
 	var cloth_cols: Array[Color] = []
 	var lanterns: Array[Transform3D] = []
+	## Unit boxes scaled into the cornice's courses and the string course.
+	var mouldings: Array[Transform3D] = []
 
 
 static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
@@ -78,6 +84,7 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 	_box(glass, Vector3(0.0, 0.05 - LANTERN_GLASS.y * 0.5, LANTERN_ARM), LANTERN_GLASS)
 	var glass_mesh := glass.commit()
 	var glow := StreetFurniture.lamp_glass()
+	var stone := _box_mesh(Vector3.ONE, _mat(style.plinth.lightened(0.45), 0.8))
 	for bi in buildings.size():
 		var node: Node3D = nodes.get(buildings[bi].id, null)
 		if node == null:
@@ -90,6 +97,7 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 		_multi(node, "Plants", bush, at.bushes, at.bush_cols, local, false)
 		_multi(node, "Laundry", cloth, at.cloths, at.cloth_cols, local, false)
 		_multi(node, "Lanterns", bracket, at.lanterns, [], local, true)
+		_multi(node, "Mouldings", stone, at.mouldings, [], local, true)
 		_multi(node, "LanternGlass", glass_mesh, at.lanterns, [], local, false, glow)
 
 
@@ -108,6 +116,7 @@ static func _place(buildings: Array[Solid], bi: int, style: BarriStyle) -> Place
 		var hi := (c.x + b.half.x) if along_x else (c.z + b.half.z)
 		var wall := c + Vector3(out.x * b.half.x, 0.0, out.z * b.half.z)
 		var facing := Basis.looking_at(-out, Vector3.UP)
+		_mouldings(at, buildings, bi, face, floors)
 		for k in range(ceili((lo + EDGE) / bw), floori((hi - EDGE) / bw)):
 			var a := (float(k) + 0.5) * bw
 			var foot := Vector3(a, 0.0, wall.z) if along_x else Vector3(wall.x, 0.0, a)
@@ -153,6 +162,67 @@ static func _place(buildings: Array[Solid], bi: int, style: BarriStyle) -> Place
 						var ci := int(_roll(key, 40 + w) * LAUNDRY_COLORS.size())
 						at.cloth_cols.append(LAUNDRY_COLORS[ci % LAUNDRY_COLORS.size()])
 	return at
+
+
+## The cornice and string course along one face's free runs: a run is the
+## bays with no party wall against them, carried round a free corner.
+static func _mouldings(
+	at: Placed, buildings: Array[Solid], bi: int, face: int, floors: int
+) -> void:
+	var b := buildings[bi]
+	var out := _normal(face)
+	var along_x := absf(out.z) > 0.5
+	var c := b.center
+	var lo := (c.x - b.half.x) if along_x else (c.z - b.half.z)
+	var hi := (c.x + b.half.x) if along_x else (c.z + b.half.z)
+	var wall := c + Vector3(out.x * b.half.x, 0.0, out.z * b.half.z)
+	var step := Layout.FLOOR_HEIGHT * 0.5
+	var start := NAN
+	var a := lo
+	while true:
+		var mid := minf(a + step * 0.5, hi)
+		var foot := Vector3(mid, 0.0, wall.z) if along_x else Vector3(wall.x, 0.0, mid)
+		var free := a < hi - 0.01 and not _party_wall(buildings, bi, foot + out * NEIGHBOUR)
+		if free and is_nan(start):
+			start = a
+		elif not free and not is_nan(start):
+			_run(at, b, out, along_x, wall, start, minf(a, hi), lo, hi, floors)
+			start = NAN
+		if a >= hi:
+			break
+		a = minf(a + step, hi)
+
+
+static func _run(
+	at: Placed,
+	b: Solid,
+	out: Vector3,
+	along_x: bool,
+	wall: Vector3,
+	from: float,
+	to: float,
+	lo: float,
+	hi: float,
+	floors: int
+) -> void:
+	var reach := CORNICE[0].y
+	var a0 := from - (reach if from <= lo + 0.01 else 0.0)
+	var a1 := to + (reach if to >= hi - 0.01 else 0.0)
+	var mid := (a0 + a1) * 0.5
+	var length := a1 - a0
+	var courses: Array[Vector3] = []  # height, depth, centre y
+	var y := b.top()
+	for k in CORNICE:
+		courses.append(Vector3(k.x, k.y, y - k.x * 0.5))
+		y -= k.x
+	if floors > 1:
+		var course_y := b.bottom() + 0.15 + Layout.FLOOR_HEIGHT - COURSE.x
+		courses.append(Vector3(COURSE.x, COURSE.y, course_y))
+	for k in courses:
+		var size := Vector3(length, k.x, k.y) if along_x else Vector3(k.y, k.x, length)
+		var pos := Vector3(mid, k.z, wall.z) if along_x else Vector3(wall.x, k.z, mid)
+		pos += out * (k.y * 0.5)
+		at.mouldings.append(Transform3D(Basis().scaled(size), pos))
 
 
 ## Instances under a building's node, so the camera fades them with it;

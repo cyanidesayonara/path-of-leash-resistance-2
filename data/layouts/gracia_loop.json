@@ -158,7 +158,7 @@
             ]
           ],
           "carriagewayWidth": 7,
-          "sidewalkLeft": 0,
+          "sidewalkLeft": 1.5,
           "sidewalkRight": 3,
           "curbHeight": 0.15
         }

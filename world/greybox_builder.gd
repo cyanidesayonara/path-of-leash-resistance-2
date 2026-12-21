@@ -46,6 +46,9 @@ static func build(layout: Layout) -> Node3D:
 			mesh.mesh = _mesh(s)
 			mesh.material_override = mat
 			mesh.transform = _shape_offset(s)
+			if mat is ShaderMaterial and s.kind.id == "road":
+				# the road shader lays its marks in the box's own space
+				mesh.set_instance_shader_parameter("half_size", s.half)
 		mesh.set_meta(META, s.id)
 		_apply_visibility(mesh, visibility_range_of(s))
 		node.add_child(mesh)
@@ -145,8 +148,9 @@ static func _mesh(s: Solid) -> Mesh:
 	match s.kind.shape:
 		KindRecord.Shape.POLE, KindRecord.Shape.BAR:
 			var c := CylinderMesh.new()
-			c.top_radius = s.radius()
-			c.bottom_radius = s.radius()
+			var drawn := s.kind.draw_radius if s.kind.draw_radius > 0.0 else s.radius()
+			c.top_radius = drawn
+			c.bottom_radius = drawn
 			c.height = _length(s)
 			c.radial_segments = POLE_SIDES
 			return c

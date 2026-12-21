@@ -65,7 +65,7 @@ def build() -> dict:
             "name": "Travessera de Gracia",
             "points": [[15, 315], [225, 315]],
             "carriagewayWidth": 7,
-            "sidewalkLeft": 0,
+            "sidewalkLeft": 1.5,
             "sidewalkRight": 3,
             "curbHeight": Y,
         }
