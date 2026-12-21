@@ -47,7 +47,7 @@ func _ready() -> void:
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_root)
+	UiFit.wrap(self, _root)
 	_root.add_child(_scrim())
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_LEFT_WIDE)
@@ -93,7 +93,8 @@ func _ready() -> void:
 	_add_btn(_menu, "Couch co-op, two dogs", func() -> void: _launch("", 2))
 	_add_btn(_menu, "Choose a walk", _on_choose)
 	_add_btn(_menu, "Settings", _on_settings)
-	_add_btn(_menu, "Quit", func() -> void: quit_requested.emit())
+	if not OS.has_feature("web"):  # a browser tab has no desktop to quit to
+		_add_btn(_menu, "Quit", func() -> void: quit_requested.emit())
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(spacer)

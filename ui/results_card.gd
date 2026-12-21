@@ -39,7 +39,7 @@ func _ready() -> void:
 	layer = 18
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(_root)
+	UiFit.wrap(self, _root)
 	var dim := ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.color = Color(UiTheme.NAVY_DEEP, 0.45)

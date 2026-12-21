@@ -175,6 +175,7 @@ static func check_mission_done(sess: Session) -> void:
 	sess.results_card.show_score(scores)
 	if m.state == MissionSim.State.FINISHED and sess.progress != null:
 		if sess.progress.record_walk(sess.mission_path, m.stars()):
+			PortalSdk.happytime()
 			sess.progress.save_to(sess.save_path)
 			if sess.mission_menu != null:
 				sess.mission_menu.set_progress(sess.progress.walks)

@@ -400,8 +400,8 @@ func _process(delta: float) -> void:
 			step_sim(inputs)
 		_draw(clock.alpha())
 	var view_dt := _view_dt
-	var frozen := photo_mode.active or menus_freeze()
-	if not frozen:
+	PortalSdk.update(self, delta)
+	if not (photo_mode.active or menus_freeze()):
 		leash_sound.update(view_dt)
 		barri_audio.update(view_dt)
 		ambient_life.update(view_dt)

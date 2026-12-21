@@ -132,6 +132,15 @@ templates (Editor, Manage Export Templates, or the 4.7 template package).
   says what to look for): day light is brighter and flatter than on
   desktop; golden hour (`K`) should look close.
 - Key names in the controls (`H`) read QWERTY on every layout.
+- Resize the browser window to about 1280x720: the title, the map and the
+  pause menu still fit, and there is no Quit.
+
+The CrazyGames build is the same plus the portal's SDK
+(`docs/specs/portal.md`). Export it with
+`--export-release "Web (CrazyGames)" build/crazygames/index.html` (make the
+folder first), zip the folder's contents and try it in CrazyGames' QA Tool:
+the tool should see gameplay start when a walk begins, stop on pause, and
+its mute switch should silence the game.
 
 Expect: playable at the low-end budget on your laptop. Result:
 

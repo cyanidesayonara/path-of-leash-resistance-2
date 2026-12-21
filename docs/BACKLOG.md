@@ -672,8 +672,13 @@ sights. Each starts with its spec; feel and choice items carry a card.
     Progress: `docs/research/2026-12-21-web-build.md`. A single-threaded
     `Web` preset exports (11.6 MB gzipped) and reaches the title in
     headless Chromium; the crowd draws right under Compatibility; day
-    light washes out there. Left: the hosts' requirements, read from their
-    own pages; a web day preset; a play in a real browser at the budget.
+    light washes out there. The hosts' requirements, from PoLR 1's
+    release docs, are in the note: 41.3 MB fits CrazyGames' 50 MB initial
+    load. The CrazyGames build is `docs/specs/portal.md`: its own preset
+    with SDK v3, gameplay start and stop, happytime and the portal's mute,
+    run in Chromium against a stand-in SDK; every menu fits 1280x720.
+    Left: saves through the SDK's Data module (Full launch), a web day
+    preset, a play in a real browser at the budget, covers and videos.
 
 61. **Third walks.** Each barri past Gràcia gains a walk through streets
     its first never takes. Done: `docs/specs/missions.md` (Third walks),

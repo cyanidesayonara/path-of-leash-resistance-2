@@ -167,7 +167,7 @@ func _ready() -> void:
 	visible = false
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(root)
+	UiFit.wrap(self, root)
 	var dim := ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.color = Color(UiTheme.NAVY_DEEP, 0.45)

@@ -185,7 +185,7 @@ Reads the sim and draws it. Never writes to it.
 - **AudioBuses** `view/sound/audio_buses.gd`: The mixer: Music and Effects buses under Master, made at boot from code so the settings menu can set each one's volume.
   `static ensure() -> void`; `static set_level(bus_name: StringName, level: float) -> void`; `static db_of(level: float) -> float`
 - **AudioMute** `view/sound/audio_mute.gd`: The game's one mute: the Master bus, so music, effects, the leash and the rain all fall silent together, from the first frame a saved mute is read (a mute held only by the music let a level start play for a moment).
-  `static set_muted(m: bool) -> void`; `static is_muted() -> bool`
+  `static set_muted(m: bool) -> void`; `static is_muted() -> bool`; `static set_portal(m: bool) -> void`
 - **BarriAudio** `view/sound/barri_audio.gd`: Spatial gameplay SFX and adaptive Mediterranean music (backlog 39).
   `bind(world: SimWorld, play_music := true) -> void`; `update(dt: float) -> void`; `static excitement_of(world: SimWorld) -> float`
 - **SoundSynth** `view/sound/sound_synth.gd`: Procedural audio synthesis (docs/specs/pigeons.md, backlog 39): mono 16-bit PCM SFX and seamless looping adaptive Mediterranean music stems, each made from a fixed seed so it sounds the same every session.
@@ -239,6 +239,8 @@ Menus, HUD, text.
   `open() -> void`; `close() -> void`; `set_stars(earned: int, possible := 12) -> void`; `set_continue(on: bool) -> void`; `play_label() -> String`; `buttons() -> Array[Button]`; `static should_show(opts: Dictionary[String, String], own_options: bool) -> bool`
 - **TransitMap** `ui/transit_map.gd`: The metro map (docs/WORLD_MAP.md Principle 6, docs/specs/loop.md): our own Barcelona transit diagram with the real line colors.
   `set_network(p_stations: Array[Dictionary], p_routes: Array[Dictionary]) -> void`; `set_state(p_open: Array[String], p_stamped: Array[String], p_walks: Dictionary[String, Array], p_selected: String, p_fresh: Array[String] = []) -> void`; `set_counts(p_counts: Dictionary[String, Dictionary]) -> void`; `count_line(id: String) -> String`; `static stars_text(stars: int) -> String`; `toggle() -> bool`; `set_stars(earned: int, possible := 12) -> void`; `handle_key(keycode: Key) -> bool`; `select_station(id: String) -> void`; `buttons() -> Array[Button]`; `station_label(id: String) -> String`
+- **UiFit** `ui/ui_fit.gd`: Holds a full-screen menu and scales it down to fit a window smaller than the design size, never up: the menus are laid out for 1600x900, and at 1280x720 (CrazyGames' embed, a small laptop window) the title, the map and the pause menu ran off the bottom.
+  `static factor(screen: Vector2) -> float`; `static wrap(layer: Node, root: Control) -> UiFit`
 - **UiMotion** `ui/ui_motion.gd`: Motion on every UI change (ART_DIRECTION.md, UI): a screen eases in from below as it fades up, and a button leans in when hovered or focused.
   `static enter(ctrl: Control, delay := 0.0) -> void`; `static cascade(parent: Control, step := 0.035) -> void`; `static lean_buttons(root: Node) -> void`
 - **UiShapes** `ui/ui_shapes.gd`: Shapes the UI draws in code (no pictures in git, no symbol glyphs the emoji check refuses): stars, the braided rope flourish and the stamp.
@@ -271,6 +273,8 @@ Boot, the frame loop, input, saves, the test API.
 - `app/main.gd`: Boot: maps input, then hands over to the session, or to a playtest of a feel card (`--playtest=<card.json> --playtest-out=<dir>`, tools/play.py).
 - **PlaytestRunner** `app/playtest_runner.gd`: Plays a feel card in one window (docs/specs/playtest.md): the hub, a fresh Session per try with the item's options, the verdict line, and verdicts.json after every verdict.
   `start_item(index: int) -> void`; `start_free_play() -> void`; `end_try() -> void`; `flag_moment(quick: bool) -> void`; `keep_flag(note: String) -> void`; `submit(text: String) -> void`; `submit_pad(result: String) -> void`; `finish() -> void`
+- **PortalSdk** `app/portal_sdk.gd`: The CrazyGames SDK v3 bridge, ported from PoLR 1 (docs/specs/portal.md).
+  `static on_portal() -> bool`; `static playing_of(sess: Session) -> bool`; `static update(sess: Session, dt: float) -> void`; `static set_playing(p: bool) -> void`; `static happytime() -> void`; `static reset_for_test(on: bool) -> void`
 - **Progression** `app/progression.gd`: The metro network and what the player has opened on it (backlog 52, docs/specs/loop.md): which stations are open, which barris are stamped, and what one more finished walk stamps and opens.
   `static load_network(path := DEFAULT_PATH) -> Progression`; `station_name(id: String) -> String`; `has_barri(station: String) -> bool`; `walks_at(station: String) -> Array[String]`; `station_of(mission_path: String) -> String`; `stamped(finished: Array[String], met: Dictionary[String, PackedStringArray] = {}) -> Array[String]`; `all_items_met() -> Dictionary[String, PackedStringArray]`; `all_stamped(finished: Array[String], met: Dictionary[String, PackedStringArray] = {}) -> bool`; `open(finished: Array[String], unlock_all := false, met: Dictionary[String, PackedStringArray] = {}) -> Array[String]`; `open_from(stamps: Array[String], unlock_all := false) -> Array[String]`; `neighbors(station: String) -> Array[String]`; `gained(finished_before: Array[String], mission_path: String, met_before: Dictionary[String, PackedStringArray] = {}, met_after: Dictionary[String, PackedStringArray] = {}) -> Dictionary`
 - **ReplayFiles** `app/replay_files.gd`: Replay files on disk.
@@ -385,6 +389,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_place_labels.gd`: Plaza and street labels (PlaceLabels + PlaceBanner) so players always know where Plaça de la Vila, Sol, Diamant, Virreina, Revolució and Travessera are.
 - `tests/unit/test_playtest_card.gd`: The feel card inside the game (docs/specs/playtest.md): reading card.json, the option allow-list, the answer grammar shared with tools/play.py, the hub's cursor, and results.json.
 - `tests/unit/test_plaza.gd`: The grey-box Placa del Sol (backlog 19) and its loose props: the plaza loads clean and passes the audit, loose kinds stay out of the sim, the pushers stand where the sim's bodies are, and a drive names its layout.
+- `tests/unit/test_portal_sdk.gd`: PortalSdk (docs/specs/portal.md): a no-op off the portal; on it, one gameplayStart per start and one gameplayStop per stop, never repeated.
 - `tests/unit/test_progression.gd`: The loop's network (docs/specs/loop.md): open, stamped and newly opened stations from finished walks, and the network data's integrity.
 - `tests/unit/test_readable.gd`: Readable at a distance (backlog T14): view/readable.gd's projection and floors against hand-worked numbers.
 - `tests/unit/test_replay.gd`: A recorded session replays to the identical world, survives bytes, and a tampered replay is caught at the right checkpoint.
@@ -411,6 +416,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_title_screen.gd`: Live-diorama title screen activation rules and button intents.
 - `tests/unit/test_transit_map.gd`: Barcelona Metro transit map overlay (docs/WORLD_MAP.md Principle 6).
 - `tests/unit/test_tug.gd`: TugSim alone (docs/specs/tug.md): shield and pulley curves, round_pole_dir, the leash conversation state machine (CALM -> WAIT -> WARN -> YANK -> GRACE), slack cancel during WARN, and write_state coverage.
+- `tests/unit/test_ui_fit.gd`: UiFit: menus laid out for 1600x900 scale down to fit a smaller window, never up, so at 1280x720 nothing runs off the bottom.
 - `tests/unit/test_ui_theme.gd`: The UI theme (ART_DIRECTION.md, UI): both faces load, every role a screen names is a variation the theme defines, and no screen sets its own colours or sizes where a role says it.
 - `tests/unit/test_volta_de_gracia.gd`: Third mission (La Volta de Gracia), live Gracia crowd/hazards, Free Walk and MissionMenu switcher (backlog 34).
 - `tests/unit/test_weather.gd`: Dynamic Barcelona rain shower ("El Diluvi", J key / --weather=rain).

@@ -41,7 +41,7 @@ func _ready() -> void:
 	layer = 24
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(_root)
+	UiFit.wrap(self, _root)
 	var dim := ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.color = Color(UiTheme.NAVY_DEEP, 0.5)
@@ -74,6 +74,8 @@ func _ready() -> void:
 	for it in ITEMS:
 		var aid: String = it["id"]
 		var kcode: Key = it["key"]
+		if aid == "quit" and OS.has_feature("web"):
+			continue  # a browser tab has no desktop to quit to
 		var btn := Button.new()
 		btn.theme_type_variation = "MenuRow"
 		btn.text = str(it["label"])
