@@ -77,7 +77,8 @@ when built; no real brands, clubs or transit logos.
   bungee stores stretch and lets go as a slingshot (the fling's launch speed
   from stored stretch); a retractable one changes its rest length and you
   lock it (a held button). Unlocked as Llista rewards or found in barris;
-  each its own sound and look on the tube.
+  each its own sound and look on the tube. Chain and bungee are built
+  behind `--leash=` (backlog 62, `docs/specs/leash-types.md`).
 
 ## Minigames with their own camera and rules (Santtu, 2026-12-20)
 

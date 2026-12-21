@@ -4,13 +4,12 @@ extends Node3D
 ## clock, draws it, and records every input. Command-line options, after
 ## `--` on the Godot command line:
 ##   --layout=res://data/layouts/test_street.json
-##   --players=2
-##   --seed=7
+##   --players=2 --seed=7
+##   --leash=standard|chain|bungee      the leash kind (LeashKind, docs/specs/leash-types.md)
 ##   --replay=user://replays/last.plr2   play a recording instead of devices
 ##   --shot=user://shot.png              save one frame after SHOT_FRAMES, then quit
 ##   --drive=res://tools/drives/test_street.json --out=<dir>   the test API (Drive)
-##   --proof=1                           with --drive: fast shots for CI (Drive)
-##   --fps=60                            with --drive: Godot's --fixed-fps, to pace physics
+##   --proof=1 --fps=60                  with --drive: CI's fast shots; Godot's --fixed-fps (Drive)
 ##   --overlay=1                         debug overlay of solids, anchors and route
 ##   --camera=follow|street|shoulder|side  camera mode (C cycles in play)
 ##   --card=<file>                       show a feel card item (tools/play.py)
@@ -20,8 +19,7 @@ extends Node3D
 ##   --lens=off|subtle|full --gi=none|ssao|ssil|sdfgi --outline=1   the look (Look)
 ##   --light=day|golden                  the light (LightPreset; K cycles in play)
 ##   --view=overview                     start zoomed out (Overview; V zooms in and out)
-##   --mission=res://data/missions/plaza_lap.json  play a mission (its layout;
-##                                       R restarts it; docs/specs/missions.md)
+##   --mission=<path>                    a mission and its layout; R restarts (missions.md)
 ## A playtest (PlaytestRunner) sets `options` instead of the command line.
 
 ## A session that cannot start: a bad layout or replay. With `own_options`
@@ -147,8 +145,10 @@ func _ready() -> void:
 	fader = OcclusionFader.new()
 	add_child(fader)
 	fader.bind(greybox, layout)
+	var leash_arg := Drive.leash_of(opts)
 	if playback != null:
 		world = SimWorld.new(playback.world_seed, playback.players, layout)
+		world.use_leash(playback.leash)
 		print("replay: %d ticks, %d players" % [playback.tick_count(), playback.players])
 	else:
 		var players_arg: String = opts.get("players", "1")
@@ -157,7 +157,9 @@ func _ready() -> void:
 		var seed_arg: String = opts.get("seed", "1")
 		var players := clampi(players_arg.to_int(), 1, InputSetup.PLAYERS)
 		world = SimWorld.new(seed_arg.to_int(), players, layout)
+		world.use_leash(leash_arg)
 		recording = Replay.new()
+		recording.leash = world.leash
 		recording.world_seed = world.world_seed
 		recording.players = players
 		recording.layout_id = layout_id

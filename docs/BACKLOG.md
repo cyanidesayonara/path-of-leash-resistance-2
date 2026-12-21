@@ -654,8 +654,8 @@ sights. Each starts with its spec; feel and choice items carry a card.
     Done: `docs/specs/missions.md` (Second walks), six `<barri>_back`
     walks, each the first run backwards (`tools/barri_routes.py`), in the
     walks menu (now scrolling) and on the map; the map counts walks and
-    Llista items per barri and in all (`docs/specs/loop.md`). Open: third
-    walks with their own streets. Second walks break the phone at two
+    Llista items per barri and in all (`docs/specs/loop.md`). Third walks
+    are backlog 61. Second walks break the phone at two
     cracks (decision 37); a barri past Gràcia is stamped by its first walk
     and its Llista core (decision 36).
 60. **A web build.** Decision 38 puts the first players on itch.io and
@@ -680,6 +680,13 @@ sights. Each starts with its spec; feel and choice items carry a card.
     six `<barri>_far` walks planned by `tools/plan_walk.py` (63-97% new
     ground), on the map and in the walks menu, each played by the bots to
     three stars; the layout audit clears every route for both pairs.
+62. **Leash types.** From `docs/IDEAS.md`: a chain and a bungee beside the
+    standard leash, each a set of rope numbers, chosen by `--leash=` and
+    carried by the replay (`docs/specs/leash-types.md`). Built: the kinds,
+    their looks, tests and two drives. Left: a feel play of each (is a
+    chain that never yanks heavy or unfair?), their sounds, the bungee's
+    fling, and how a player gets one (a Llista reward or a find).
+
 ## Testing by machine (decision 28)
 
 Santtu's play time goes to feel, fun and choices; the machine plays the

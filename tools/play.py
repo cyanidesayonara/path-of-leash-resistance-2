@@ -82,7 +82,8 @@ NEXT_HEADING = re.compile(r"^#{1,3}\s")
 ITEM = re.compile(r"^(?:\d+[.)]|[-*])[ \t]+(?:\[[ xX]\][ \t]+)?(.*\S)")  # top level only
 OPTION = re.compile(r"^--([a-z][\w-]*)=\S+$")
 # Game options a feel card may set (app/session.gd); output paths stay play.py's.
-ALLOWED = {"layout", "players", "seed", "replay", "overlay", "camera", "lens", "gi", "outline", "view"}
+ALLOWED = {"layout", "players", "seed", "replay", "overlay", "camera", "lens", "gi", "outline", "view",
+           "leash"}
 PATH_OPTIONS = {"layout", "replay"}
 TICK = re.compile(r"`([^`]+)`")
 PLAY = re.compile(r"^[ \t]*(?:[-*][ \t]*)?play[ \t]*:[ \t]*(feel|choice|look|none)\b", re.I | re.M)

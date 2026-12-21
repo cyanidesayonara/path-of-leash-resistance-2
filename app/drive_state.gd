@@ -41,7 +41,8 @@ static func of(s: Session, name: String, cutscene_last: Dictionary) -> Dictionar
 		"hash": s.world.state_hash(),
 		"bodies": bodies,
 		"loose": _loose_spots(s),
-		"ropes": ropes
+		"ropes": ropes,
+		"leash": s.world.leash,
 	}
 	var f := s.world.flock
 	if f != null:

@@ -139,6 +139,7 @@ func run() -> void:
 		return
 	players = replay.players
 	var world := SimWorld.new(replay.world_seed, replay.players, layout)
+	world.use_leash(replay.leash)
 	var soak := Soak.new(replay.world_seed, replay.players, 0.0)
 	var probes: Array[LeashProbe] = []
 	for i in replay.players:

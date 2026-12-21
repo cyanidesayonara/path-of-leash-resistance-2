@@ -40,6 +40,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `get_kind(id: String) -> KindRecord`; `static from_dict(doc: Dictionary, r: DataReader) -> Registry`
 - **Solid** `sim/layout/solid.gd`: One placed thing in the world: a kind record and where it stands.
   `radius() -> float`; `top() -> float`; `bottom() -> float`; `static make(p_id: String, p_kind: KindRecord, p_district: String, p_center: Vector3, p_half: Vector3, p_yaw := 0.0) -> Solid`; `static along(p_id: String, p_kind: KindRecord, p_district: String, a: Vector2, b: Vector2, base_y: float, half_yz: Vector2) -> Solid`
+- **LeashKind** `sim/leash_kind.gd`: Leash types as play styles (docs/specs/leash-types.md).
+  `static ids() -> Array[String]`; `static known(kind: String) -> bool`; `static apply(rope: RopeSim, kind: String) -> void`
 - **Llista** `sim/llista.gd`: A barri's goal list (docs/specs/llista.md, backlog 54): things to do, find and reach, met in any walk on the barri's layout.
   `static from_dict(doc: Dictionary, layout: Layout, ctx: String, r: DataReader) -> Llista`; `size() -> int`; `item_id(i: int) -> String`; `label(i: int) -> String`; `is_core(i: int) -> bool`; `is_hidden(i: int) -> bool`; `ids() -> Array[String]`; `core_ids() -> Array[String]`
 - **LlistaWatch** `sim/llista_watch.gd`: Watches a walk for a barri's Llista items (docs/specs/llista.md).
@@ -69,7 +71,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **RopePoints** `sim/rope_points.gd`: Pushes on the rope's points that need no obstacle geometry: off the character bodies near it and onto the floor (RopeSim's inner loops).
   `static filter_bodies(bodies: Array[Vector4], own_dog: int, lo: Vector2, hi: Vector2, pad: float, clear: float, bx: PackedFloat64Array, btop: PackedFloat64Array, bz: PackedFloat64Array, br: PackedFloat64Array) -> int`; `static push_bodies(points: PackedVector3Array, lifted: PackedByteArray, floors: PackedFloat64Array, bx: PackedFloat64Array, btop: PackedFloat64Array, bz: PackedFloat64Array, br: PackedFloat64Array, own_dog: int) -> void`; `static push_onto_floors(points: PackedVector3Array, floors: PackedFloat64Array, grounded: PackedByteArray, lifted: PackedByteArray, on_top: PackedByteArray) -> void`
 - **RopeSim** `sim/rope_sim.gd`: The leash (docs/specs/rope.md): a verlet chain whose points the obstacles physically hold, so the rope the player sees is the constraint.
-  `reset(dog: Vector3, hand: Vector3) -> void`; `step(dog: Vector3, hand: Vector3, obstacles: RopeObstacles, bodies: Array[Vector4] = [], own_dog := -1, own_human := -1) -> void`; `static pole_slip(p_stretch: float) -> float`; `static snag_slip(p_stretch: float) -> float`; `ends() -> Array[Vector3]`; `cap(dog_mass: float, human_mass: float) -> Array[Vector3]`; `write_state(out: StreamPeerBuffer) -> void`
+  `reset(dog: Vector3, hand: Vector3) -> void`; `step(dog: Vector3, hand: Vector3, obstacles: RopeObstacles, bodies: Array[Vector4] = [], own_dog := -1, own_human := -1) -> void`; `static pole_slip(p_stretch: float) -> float`; `static snag_slip(p_stretch: float, p_cap := STRETCH_CAP) -> float`; `ends() -> Array[Vector3]`; `cap(dog_mass: float, human_mass: float) -> Array[Vector3]`; `write_state(out: StreamPeerBuffer) -> void`
 - **RopeWrap** `sim/rope_wrap.gd`: How far a rope winds round an upright axis: a person's body, a dog's, a post (docs/specs/leash.md).
   `static about(pts: PackedVector3Array, c: Vector2, reach: float, y_min: float) -> float`
 - **SimClock** `sim/sim_clock.gd`: The sim's own fixed step (ARCHITECTURE.md rule 2).
@@ -79,7 +81,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **SimRng** `sim/sim_rng.gd`: A seeded generator per system (ARCHITECTURE.md rule 2): the rope, the crowd and the weather each draw from their own stream, so adding a draw in one system never changes another's numbers.
   `static fnv1a(text: String, basis: int = FNV_BASIS) -> int`; `static for_system(world_seed: int, system: String) -> SimRng`; `next_float() -> float`; `range_float(lo: float, hi: float) -> float`; `range_int(lo: int, hi: int) -> int`; `get_state() -> int`
 - **SimWorld** `sim/sim_world.gd`: The whole simulation: pure data stepped at a fixed rate.
-  `step(inputs: Array[InputFrame]) -> void`; `start_mission(m: Mission) -> void`; `reset_leash(i: int) -> void`; `state_hash() -> String`
+  `use_leash(kind: String) -> void`; `step(inputs: Array[InputFrame]) -> void`; `start_mission(m: Mission) -> void`; `reset_leash(i: int) -> void`; `state_hash() -> String`
 - **SolidGrid** `sim/solid_grid.gd`: The layout's solids by where they stand, for Collide: a body tests the solids near it, not every solid in the barri.
   `near(x: float, z: float, half: float, reach: float, out: PackedInt32Array) -> void`
 - **TugSim** `sim/tug_sim.gd`: Tug of war, plant grip, pole shield/pulley, magnetic-owner guard, and the leash conversation with eased yank (docs/specs/tug.md).
@@ -251,7 +253,7 @@ Boot, the frame loop, input, saves, the test API.
 - **BuildInfo** `app/build_info.gd`: Which build this is.
   `static label() -> String`
 - **Drive** `app/drive.gd`: The test API: a JSON list of steps that drives a session in place of devices, so an agent or a tool can play the game, look at it and measure it without hands (`--drive=<file> --out=<dir>`).
-  `static players_of(path: String, fallback: int) -> int`; `static mission_of(path: String) -> String`; `static layout_of(path: String, fallback: String) -> String`; `pace_physics(fps: float) -> void`; `static paced_fps(text: String) -> float`; `static open(path: String, out: String, p_proof := false) -> Drive`; `frame(s: Session) -> void`; `finish(s: Session) -> void`; `failed_expects() -> int`
+  `static players_of(path: String, fallback: int) -> int`; `static mission_of(path: String) -> String`; `static layout_of(path: String, fallback: String) -> String`; `static leash_of(opts: Dictionary[String, String]) -> String`; `static string_of(path: String, key: String, fallback: String) -> String`; `pace_physics(fps: float) -> void`; `static paced_fps(text: String) -> float`; `static open(path: String, out: String, p_proof := false) -> Drive`; `frame(s: Session) -> void`; `finish(s: Session) -> void`; `failed_expects() -> int`
 - **DriveCutscene** `app/drive_cutscene.gd`: A drive's cutscene step (docs/specs/cutscenes.md): {"do": "cutscene", "path": "res://data/cutscenes/walkies.json", "skip_at": 2.0, "shots": [1.0, 5.0], "budget": "walkies"} `fill` fills the captions' {keys}: {"barri": "Gràcia"} for the arrival.
   `frame(s: Session, st: Dictionary, d: Drive) -> bool`
 - **DriveExpect** `app/drive_expect.gd`: A drive's `expect` step (backlog T11): one check on the state a `state` step would record at that tick, so a feel card's Expect line can be a test.
@@ -322,6 +324,7 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_gracia_soak.gd`: Short soak on the Gracia five-plaza loop (backlog 29, docs/specs/gracia.md): seeded random play with all soak invariants held every tick.
 - `tests/scenario/test_hazards.gd`: Hazards on Placa del Sol (docs/specs/hazards.md): a scooter from behind is framed >= 1.5 s before contact (camera.md rule 3), a hit fails the mission, and dodging a pass counts a near miss.
 - `tests/scenario/test_human_autopilot.gd`: Telegraphed human on the plaza (docs/specs/human-autopilot.md): walking into a lamppost cracks the phone unless the dog steers them clear, and slamming into a wall in a hard fling falls and breaks the phone.
+- `tests/scenario/test_leash_kinds.gd`: Leash kinds (docs/specs/leash-types.md): standard is the rope as it was, a chain gives nothing, a bungee gives a lot and stays finite.
 - `tests/scenario/test_leash_matrix.gd`: The leash's promises (docs/specs/leash.md), held across every scripted scenario in LeashScenario: the leash never ties up the human holding it, never drags the dog back except in a yank, and the whirl stays a move the dog makes, not one made to her.
 - `tests/scenario/test_leash_on_leash.gd`: Leash on leash (backlog 23 and 23b, docs/specs/rope.md, Leash on leash), in the plaza: two pairs get a cross and one pair none; two dogs circling each other or sprinting round each other meet leashes without either ever passing through the other; and two dogs circling the centre lamp wind both leashes round it together, braided where they press on each other, then circling back unwind both.
 - `tests/scenario/test_mission_plaza.gd`: The test mission on the plaza (docs/specs/missions.md, Tests): played with inputs from the start to three stars, teleporting the pair to the goals that sit off the route, and a replay of a mission session plays back to the same hashes.

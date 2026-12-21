@@ -49,6 +49,8 @@ var petanca: PetancaSim
 var gegant: GegantSim
 ## Castellers human tower (PoLR 1 catalogue #3); null when absent.
 var castellers: CastellersSim
+## Every pair's leash kind (LeashKind; use_leash before the first step).
+var leash := LeashKind.STANDARD
 ## What bodies collide with; empty without a layout.
 var solids: Array[Solid] = []
 var rope_obstacles := RopeObstacles.new()
@@ -112,6 +114,16 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	if total_ropes > 1:
 		cross = RopeCross.new(total_ropes)
 	_new_combos()
+
+
+## Gives every pair's rope `kind`'s numbers (LeashKind) before tick 0; an
+## unknown kind is standard. The replay carries it, as it does the seed.
+func use_leash(kind: String) -> void:
+	assert(tick == 0, "a leash is chosen before the walk starts")
+	leash = kind if LeashKind.known(kind) else LeashKind.STANDARD
+	for i in ropes.size():
+		LeashKind.apply(ropes[i], leash)
+		tugs[i].reset(ropes[i].rest)
 
 
 ## One fixed step. `inputs[i]` is player i's intent for this tick.

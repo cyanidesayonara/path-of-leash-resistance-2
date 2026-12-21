@@ -102,6 +102,9 @@ below adds y:
   last 8 segments), `contacts` (distinct obstacles touched),
   `static_winding` (turns round touched obstacles), `nearest_pole` and its
   coil, and the end tangents.
+- **Leash kinds.** The reel, both stiffnesses, the stretch cap and the
+  damping are per rope, defaulting to the constants above; a chain or a
+  bungee sets its own (`docs/specs/leash-types.md`).
 
 ## Height (backlog 15)
 

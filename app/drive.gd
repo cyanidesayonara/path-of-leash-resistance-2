@@ -116,13 +116,28 @@ static func mission_of(path: String) -> String:
 
 
 static func layout_of(path: String, fallback: String) -> String:
+	return string_of(path, "layout", fallback)
+
+
+## The leash kind a session walks with (LeashKind): --leash= first, then a
+## drive's top-level "leash", else standard.
+static func leash_of(opts: Dictionary[String, String]) -> String:
+	if opts.has("leash"):
+		return opts["leash"]
+	if opts.has("drive"):
+		return string_of(opts["drive"], "leash", LeashKind.STANDARD)
+	return LeashKind.STANDARD
+
+
+## A drive's top-level string `key`, or `fallback`.
+static func string_of(path: String, key: String, fallback: String) -> String:
 	if not FileAccess.file_exists(path):
 		return fallback
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if typeof(doc) != TYPE_DICTIONARY:
 		return fallback
 	var d: Dictionary = doc
-	var named: Variant = d.get("layout")
+	var named: Variant = d.get(key)
 	if typeof(named) != TYPE_STRING:
 		return fallback
 	var text: String = named

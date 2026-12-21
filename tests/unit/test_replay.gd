@@ -42,16 +42,30 @@ func test_a_replay_keeps_its_mission_and_reads_version_1() -> void:
 	replay.mission_id = "res://data/missions/plaza_lap.json"
 	var back := Replay.from_bytes(replay.to_bytes())
 	check(back != null and back.mission_id == replay.mission_id, "the mission kept")
-	# A version 1 file: the same bytes without the mission, version 1.
+	# A version 1 file: the same bytes without the mission or leash, version 1.
 	replay.mission_id = ""
 	var old := replay.to_bytes()
-	old = old.slice(0, old.size() - 4)  # the empty mission string's length
+	# the empty mission string's length, then the leash string and its length
+	old = old.slice(0, old.size() - 8 - replay.leash.length())
 	old.encode_u16(4, 1)
 	var v1 := Replay.from_bytes(old)
 	check(v1 != null, "a version 1 replay still reads")
 	if v1 != null:
 		check_eq(v1.frames, replay.frames, "its frames")
 		check_eq(v1.mission_id, "", "and no mission")
+
+
+func test_a_replay_keeps_its_leash_and_reads_version_2_as_standard() -> void:
+	var replay: Replay = _record(120)[0]
+	replay.leash = "bungee"
+	var back := Replay.from_bytes(replay.to_bytes())
+	check(back != null and back.leash == "bungee", "the leash kept")
+	var old := replay.to_bytes()
+	old = old.slice(0, old.size() - 4 - replay.leash.length())
+	old.encode_u16(4, 2)
+	var v2 := Replay.from_bytes(old)
+	check(v2 != null and v2.leash == LeashKind.STANDARD, "a version 2 replay walks standard")
+	check(replay.cut(60).leash == "bungee", "a cut keeps the leash")
 
 
 func test_garbage_is_not_a_replay() -> void:
