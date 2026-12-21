@@ -1,0 +1,146 @@
+# Campaign and polish: what to play on this branch
+
+Everything built on `claude/tender-mendel-dws61s`, in the order worth
+playing it. Each section says how to get there fastest, what to try, and
+what you should see. The machine already checked what a number can say
+(full tier ALL OK, the mission bots at three stars on every walk), so this
+is for feel, fun and look. Write a line under each Result as you go.
+
+## Before you start
+
+    git fetch origin claude/tender-mendel-dws61s
+    git checkout claude/tender-mendel-dws61s
+    python tools/doctor.py
+    godot/Godot_v4.7-stable_win64_console.exe --headless --path . --import
+
+All game commands below are:
+
+    godot/Godot_v4.7-stable_win64_console.exe --path . -- <options>
+
+Use a throwaway save so first-time films play and your real save is kept:
+add `--save=user://test.json`. It lives in
+`%APPDATA%\Godot\app_userdata\Path of Leash Resistance 2\`; delete
+`test.json` there to start over.
+
+Keys: `Esc` pause, `T` metro map, `L` the Llista, `H` controls, `K` light,
+`J` rain, `C` camera, `V` overview, `P` photo mode, `R` restart a walk.
+
+## 1. Menus and settings (look)
+
+Run bare: `--save=user://test.json`.
+
+- The title: logo with the rope flourish, the menu, the version.
+- Settings (title or pause): every slider and switch, full screen, vsync,
+  3D resolution. Quit and relaunch: they stay.
+- Pause menu, the walks menu (scrolls now: 23 walks), the results card
+  (finish any walk), the metro map on paper.
+
+Expect: one theme everywhere, saffron focus, nothing clipped at 1280x720
+or at full screen. Result:
+
+## 2. Streets and facades (look)
+
+`--mission=res://data/missions/volta_de_gracia.json`, then `K` for golden
+hour, `V` for the overview.
+
+- Roads: gutters, dashed lane line, zebra crossings, patches, manholes.
+- Facades: the stone cornice at the roof and the string course over shops.
+- Travessera de Gràcia now has a pavement on the promenade side.
+
+Expect: streets that read as Barcelona at a glance, no seams at corners.
+Result:
+
+## 3. The Llista (feel)
+
+Any walk, press `L`.
+
+- The list on paper, about fifteen items a barri, core items marked.
+- Meet one (a whirl, two turns round a lamp): a toast names it.
+- Three hidden finds a barri show as hints until her nose finds them.
+
+Expect: you want to tick the next one. Result:
+
+## 4. Films: arrival, stamp, finale (look)
+
+Fresh save, `--save=user://test.json --unlock=1`. Open the map (`T`) and
+ride to any barri past Gràcia: the arrival film plays once (any key
+skips). Finish `The first walk` for the Gràcia stamp film: the human taps
+the phone on a contactless validator without noticing, Millie rears, it
+beeps green, "Validated: Gràcia".
+
+The finale only plays on the last stamp, so watch it in a window:
+
+    bash tools/capture.sh finale
+    bash tools/capture.sh stamp
+    bash tools/capture.sh arrival
+
+Expect: each film short, readable without words, and dry. Result:
+
+## 5. The campaign: stamps, second and third walks (choice)
+
+Rules now (decisions 36 and 37):
+
+- Gràcia is stamped by its first walk (the tutorial opens the map).
+- Every other barri is stamped by its first walk plus its Llista core
+  (five items: a plaza, a landmark, two turns round a lamp, two pigeon
+  scatters, a whirl), met in any of its walks or the free walk. The
+  stamp lands at the end of a walk, or when the map opens after a free
+  walk, never mid-walk.
+- Each barri past Gràcia has three walks: the first, a second (the first
+  backwards) and a third through streets the first never takes. Second
+  and third walks break the phone at two cracks, not three.
+
+Try: `--save=user://test.json --unlock=1`, then in Gòtic play
+`Laberint del Gotic`, then `La Tornada pel Gotic`, then
+`Carrers Amagats del Gotic`. Open the map between them.
+
+- The map shows "2 of 3 walks · La Llista 7 of 15" per barri, stars on
+  each walk, the city total in the heading.
+- Finish the first walk without the core: no stamp yet, and the Llista's
+  foot says the core and the first walk stamp the card.
+- Meet the rest of the core in the second or third walk: the stamp film
+  plays at that walk's end.
+
+Expect: the third walks feel like new ground (Gòtic's back alleys, the
+length of Mallorca, Montjuïc's mirador, the whole Barceloneta beach). Two
+cracks is hard but fair. Result:
+
+## 6. Leash types (feel)
+
+    --mission=res://data/missions/el_barri.json --leash=chain
+    --mission=res://data/missions/el_barri.json --leash=bungee
+
+- Chain: short (4 m), steel, gives nothing. A pull drags him at once; he
+  never gets to warn or yank, since the chain never stretches.
+- Bungee: 4.5 m that stretches to 7, thinning as it goes, and pulls her
+  back when she stops. A hard pull may slip its wraps off a lamp.
+
+Expect: each a different game for a minute. Say whether the chain feels
+heavy or unfair, and whether the bungee wants a fling. Result:
+
+## 7. A web build (look)
+
+    godot/Godot_v4.7-stable_win64_console.exe --headless --path . --export-release "Web" build/web/index.html
+    cd build/web
+    python -m http.server 8000
+
+Open http://localhost:8000 in Chrome. The first export needs the web
+templates (Editor, Manage Export Templates, or the 4.7 template package).
+
+- It loads (about 12 MB), the title appears, a click starts the sound.
+- Play the first walk. Note the frame rate (`docs/research/2026-12-21-web-build.md`
+  says what to look for): day light is brighter and flatter than on
+  desktop; golden hour (`K`) should look close.
+- Key names in the controls (`H`) read QWERTY on every layout.
+
+Expect: playable at the low-end budget on your laptop. Result:
+
+## 8. Co-op (feel)
+
+`--players=2 --mission=res://data/missions/gotic_far.json`: the new walks
+with two pairs. Expect: both pairs fit through every street. Result:
+
+## If something is wrong
+
+A bug you find is a missing check (`AGENTS.md`). Note the walk, the flags
+and what you did; the replay is in `user://replays/`.
