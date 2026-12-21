@@ -5,7 +5,7 @@ extends RefCounted
 ## metro map opens on (docs/specs/loop.md) and each barri's Llista items met
 ## (docs/specs/llista.md) in user://save.json.
 
-const VERSION := 4
+const VERSION := 5
 ## Where the map opens for a save that never chose (data/network.json's start).
 const START_STATION := "gracia"
 const DEFAULT_PATH := "user://save.json"
@@ -25,6 +25,12 @@ var intro_seen := false
 var llista: Dictionary[String, PackedStringArray] = {}
 ## The stations whose arrival film has played (docs/specs/cutscenes.md).
 var arrived := PackedStringArray()
+## The stamps the player has been shown (decision 36): a stamp is worked
+## out from walks and Llista items, and lands once, on the results card or
+## when the map opens. A save from before version 5 has not said which it
+## showed (`stamps_known` false): the session takes them as shown.
+var stamps := PackedStringArray()
+var stamps_known := true
 
 
 static func load_save(path := DEFAULT_PATH) -> SaveProgress:
@@ -83,6 +89,13 @@ static func from_dict(raw: Dictionary) -> SaveProgress:
 		for v: Variant in arr:
 			if typeof(v) == TYPE_STRING and not out.arrived.has(str(v)):
 				out.arrived.append(str(v))
+	var stamps_v: Variant = migrated.get("stamps", null)
+	out.stamps_known = typeof(stamps_v) == TYPE_ARRAY
+	if out.stamps_known:
+		var sarr: Array = stamps_v
+		for v: Variant in sarr:
+			if typeof(v) == TYPE_STRING and not out.stamps.has(str(v)):
+				out.stamps.append(str(v))
 	var llista_v: Variant = migrated.get("llista", {})
 	if typeof(llista_v) == TYPE_DICTIONARY:
 		var ldict: Dictionary = llista_v
@@ -151,6 +164,7 @@ func to_dict() -> Dictionary:
 		"walks": wout,
 		"llista": lout,
 		"arrived": Array(arrived),
+		"stamps": Array(stamps),
 	}
 
 
@@ -236,6 +250,17 @@ func record_arrival(station: String, path := DEFAULT_PATH) -> bool:
 	if arrived.has(station):
 		return false
 	arrived.append(station)
+	if path != "":
+		save_to(path)
+	return true
+
+
+## Records a stamp as shown; true the first time. Saves when `path` is set.
+func record_stamp(station: String, path := DEFAULT_PATH) -> bool:
+	stamps_known = true
+	if stamps.has(station):
+		return false
+	stamps.append(station)
 	if path != "":
 		save_to(path)
 	return true

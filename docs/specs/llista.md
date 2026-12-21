@@ -38,11 +38,11 @@ barri's own; finds are hidden until found.
      Llista", or a drive's `ui` step. A paper sheet, the title, the count
      and a bar; each item ticked when met, CORE on core items, a hidden
      one as its hint with a question mark.
-7. **Stamps stay as they are for now.** The loop stamps a barri when its
-   core walks are finished (`docs/specs/loop.md`). Whether the Llista's
-   core items join that rule (decision 29 says "clearing a barri's core")
-   is Santtu's choice, and a choice-level change. Until then the panel
-   says core items open the next line; the map does not count lists yet.
+7. **The core stamps the card** (decision 36). Past Gràcia a barri is
+   stamped when its core walks are finished and its core items met
+   (`Progression.items`, from each list's core); Gràcia stamps on its
+   first walk. The panel's foot says which, and the metro map counts each
+   barri's items met.
 8. **Every place on a list is in reach.** A visit's circle comes within
    6 m of the layout's route (the leash's reel and a step past it), so a
    dog meets it on the walk with a pull and never drags her human across

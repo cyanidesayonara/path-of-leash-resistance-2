@@ -72,15 +72,20 @@ func test_network_data_holds_together() -> void:
 		check(on_route.has(id), "station %s is on a route" % id)
 	# every barri opens in the end: stamp what is open until nothing more opens
 	var done: Array[String] = []
+	var met := net.all_items_met()
 	var grew := true
 	while grew:
 		grew = false
-		for at in net.open(done):
+		for at in net.open(done, false, met):
 			for walk: String in net.barris[at]["core"]:
 				if not done.has(walk):
 					done.append(walk)
 					grew = true
-	check_eq(net.open(done).size(), net.barris.size(), "every barri can be reached from the start")
+	check_eq(
+		net.open(done, false, met).size(),
+		net.barris.size(),
+		"every barri can be reached from the start"
+	)
 	for at: String in net.barris:
 		check(ids.has(at), "barri %s sits at a station" % at)
 		var walks := net.walks_at(at)
@@ -106,4 +111,25 @@ func test_all_stamped_only_when_every_core_is() -> void:
 	for id: String in net.barris:
 		var core: Array[String] = net.barris[id]["core"]
 		every.append_array(core)
-	check(net.all_stamped(every), "every core walk stamps every barri")
+	check(not net.all_stamped(every), "walks alone do not stamp past Gracia")
+	check(net.all_stamped(every, net.all_items_met()), "walks and every Llista core do")
+
+
+func test_a_barri_past_gracia_needs_its_llista_core() -> void:
+	var net := _net()
+	check(not net.items.has("gracia"), "Gracia, the tutorial, needs no list items")
+	var core: Array = net.items["gotic"]
+	check(core.size() >= 3, "the Gotic needs its list's core")
+	var walks: Array[String] = [M + "first_walk.json", M + "gotic_walk.json"]
+	check_eq(net.stamped(walks), ["gracia"] as Array[String], "the Gotic walk alone stamps nothing")
+	var some: Dictionary[String, PackedStringArray] = {"gotic": PackedStringArray([core[0]])}
+	check(not net.stamped(walks, some).has("gotic"), "part of the core is not enough")
+	var all_of: Dictionary[String, PackedStringArray] = {"gotic": PackedStringArray(core)}
+	check(net.stamped(walks, all_of).has("gotic"), "the walk and the whole core stamp it")
+	var no_walk: Array[String] = [M + "first_walk.json"]
+	check(not net.stamped(no_walk, all_of).has("gotic"), "the core without the walk is not enough")
+	check_eq(
+		net.open_from(["gracia"] as Array[String]),
+		net.open(no_walk),
+		"open_from a stamp list matches open"
+	)

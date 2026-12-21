@@ -6,7 +6,7 @@
   "start_human": "back_human",
   "start_dog": "back_dog",
   "route": "back",
-  "cracks": 3,
+  "cracks": 2,
   "goals": [
     {"id": "wrap_pole", "kind": "wrap", "label": "Wrap a beach volleyball pole", "solid": "volley_pole_w", "turns": 1},
     {"id": "sniff_table", "kind": "sniff", "label": "Sniff a xiringuito table", "solid": "xiringuito_t1"},

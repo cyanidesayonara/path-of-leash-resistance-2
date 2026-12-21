@@ -48,8 +48,8 @@ static func path_at(station: String) -> String:
 	return ""
 
 
-## Each station's list without loading its layout: station -> {id, total},
-## for the metro map's counts.
+## Each station's list without loading its layout: station -> {id, total,
+## core (Array[String] of core item ids)}, for the map and the stamp rule.
 static func by_station() -> Dictionary[String, Dictionary]:
 	var out: Dictionary[String, Dictionary] = {}
 	for path in paths():
@@ -60,5 +60,9 @@ static func by_station() -> Dictionary[String, Dictionary]:
 		var station := r.text(doc, "station", path, "", false)
 		if station != "":
 			var goals := r.dicts(doc, "goals", path)
-			out[station] = {"id": r.text(doc, "id", path), "total": goals.size()}
+			var core: Array[String] = []
+			for g in goals:
+				if g.get("core", false) == true:
+					core.append(r.text(g, "id", path))
+			out[station] = {"id": r.text(doc, "id", path), "total": goals.size(), "core": core}
 	return out

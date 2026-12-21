@@ -84,3 +84,41 @@ func test_the_session_counts_every_barris_walks_and_list() -> void:
 	check_eq(first["stars"], 3, "a walk carries its stars to the map")
 	sess.transit_map.free()
 	sess.free()
+
+
+func test_a_stamp_lands_once_and_waits_for_the_llista_core() -> void:
+	var sess := Session.new()
+	sess.transit_map = TransitMap.new()
+	sess.progress = SaveProgress.new()
+	sess.save_path = ""
+	sess.progress.record_walk("res://data/missions/first_walk.json", 1)
+	var got := SessionUi.claim_stamp(sess)
+	check_eq(got["stamp"], "gracia", "the tutorial walk stamps Gracia")
+	var opened: Array[String] = got["opened"]
+	check(opened.has("park_guell"), "and opens its lines")
+	check_eq(SessionUi.claim_stamp(sess)["stamp"], "", "a stamp lands once")
+	sess.progress.record_walk("res://data/missions/park_guell_walk.json", 3)
+	check_eq(SessionUi.claim_stamp(sess)["stamp"], "", "Park Guell's walk alone is not enough")
+	var core: Array = SessionUi.network().items["park_guell"]
+	var ids: Array[String] = []
+	for id: String in core:
+		ids.append(id)
+	sess.progress.record_llista("park_guell", ids)
+	check_eq(SessionUi.claim_stamp(sess)["stamp"], "park_guell", "with its core it lands")
+	SessionUi.refresh_map(sess)
+	check(sess.transit_map.stamped_ids.has("park_guell"), "the map shows it")
+	sess.transit_map.free()
+	sess.free()
+
+
+func test_an_older_save_takes_its_stamps_as_shown() -> void:
+	var sess := Session.new()
+	sess.transit_map = TransitMap.new()
+	sess.progress = SaveProgress.new()
+	sess.save_path = ""
+	sess.progress.record_walk("res://data/missions/first_walk.json", 1)
+	sess.progress.stamps_known = false
+	check_eq(SessionUi.claim_stamp(sess)["stamp"], "", "no film for a stamp already earned")
+	check(sess.progress.stamps.has("gracia"), "but it is kept")
+	sess.transit_map.free()
+	sess.free()

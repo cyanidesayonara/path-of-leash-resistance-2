@@ -72,6 +72,10 @@ static func play(path: String, seed_value: int, breaking: bool, trace := false) 
 	var lay: Layout = got[1]
 	var w := SimWorld.new(seed_value, 1, lay)
 	w.start_mission(m)
+	# the barri's Llista, watched alongside: which items this walk meets
+	var lr := DataReader.new()
+	var list := LlistaFiles.for_layout(m.layout_path, lay, lr)
+	var watch: LlistaWatch = LlistaWatch.new(list, w) if list != null else null
 	var bot: MissionBot = (
 		MissionBreakBot.new(w, lay, seed_value) if breaking else MissionBot.new(w, lay, seed_value)
 	)
@@ -100,12 +104,16 @@ static func play(path: String, seed_value: int, breaking: bool, trace := false) 
 		var f := bot.next()
 		var t1 := Time.get_ticks_usec()
 		w.step([f])
+		if watch != null:
+			watch.step(w)
 		fling_falls += 1 if w.whirls[0].hard_hit else 0
 		bot_us += t1 - t0
 		sim_us += Time.get_ticks_usec() - t1
 		if trace and w.tick % (SimClock.HZ * 2) == 0:
 			print(bot.status())
 	var lines := bot.report()
+	if watch != null and not breaking:
+		lines.append(llista_line(watch))
 	lines.append("time: bot %.1f s, sim %.1f s" % [bot_us / 1e6, sim_us / 1e6])
 	var ok: bool
 	if breaking:
@@ -129,6 +137,27 @@ static func play(path: String, seed_value: int, breaking: bool, trace := false) 
 	for n in bot.tries:
 		total += n
 	return {"ok": ok, "lines": lines, "ticks": w.tick, "tries": total}
+
+
+## "llista: 7 of 15 met, core 4 of 6 (missing five_diamant, two_whirls)".
+static func llista_line(watch: LlistaWatch) -> String:
+	var l := watch.llista
+	var core := 0
+	var core_met := 0
+	var missing: Array[String] = []
+	for i in l.size():
+		if l.is_core(i):
+			core += 1
+			if watch.is_met(i):
+				core_met += 1
+			else:
+				missing.append(l.item_id(i))
+	var line := (
+		"llista: %d of %d met, core %d of %d" % [watch.met_count(), l.size(), core_met, core]
+	)
+	if not missing.is_empty():
+		line += " (missing %s)" % ", ".join(missing)
+	return line
 
 
 ## One run of a Llista's items, less its combo: {"ok", "lines", "ticks", "tries"}.

@@ -6,7 +6,7 @@
   "start_human": "back_human",
   "start_dog": "back_dog",
   "route": "back",
-  "cracks": 3,
+  "cracks": 2,
   "goals": [
     {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap a Font Magica lamp, the north-east one", "solid": "magica_lamp_ne", "turns": 1},
     {"id": "mark_lamp", "kind": "mark", "label": "Mark the north-west Font Magica lamp", "solid": "magica_lamp_nw"},

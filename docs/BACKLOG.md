@@ -655,9 +655,20 @@ sights. Each starts with its spec; feel and choice items carry a card.
     walks, each the first run backwards (`tools/barri_routes.py`), in the
     walks menu (now scrolling) and on the map; the map counts walks and
     Llista items per barri and in all (`docs/specs/loop.md`). Open: third
-    walks with their own streets, which want routes a person draws, and
-    whether a barri's second walk joins its core (Santtu's choice,
-    decision 29).
+    walks with their own streets. Second walks break the phone at two
+    cracks (decision 37); a barri past Gràcia is stamped by its first walk
+    and its Llista core (decision 36).
+60. **A web build.** Decision 38 puts the first players on itch.io and
+    CrazyGames, which plays in the browser. Research first, as a dated
+    note: what Godot 4.7's web export asks (the Compatibility renderer in
+    place of Forward+, single-threaded export for hosts without
+    cross-origin isolation, Jolt on the web), what of the look survives it
+    (tilt-shift, the light presets, shadows, the facade multimeshes), the
+    download size and CrazyGames' requirements (their SDK, ads, size and
+    load-time limits), each checked against the hosts' own documents.
+    Then a web export preset, a budget drive run in a browser, and a
+    Gràcia web build. Done when the Gràcia slice plays in a browser at the
+    low-end budget and the note says what the look gave up.
 
 ## Testing by machine (decision 28)
 

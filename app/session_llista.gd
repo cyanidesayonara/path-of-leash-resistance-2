@@ -32,6 +32,7 @@ static func start(sess: Session, layout_path: String) -> SessionLlista:
 	sess.add_child(run.panel)
 	sess.add_child(run.toast)
 	run.panel.set_list(found.title, run.items())
+	run.panel.set_counts_for_stamp(SessionUi.network().items.has(found.station))
 	return run
 
 

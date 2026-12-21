@@ -89,6 +89,16 @@ func test_v3_fixture_migrates_to_v4_with_an_empty_llista() -> void:
 	check(sp.llista.is_empty(), "v3 has met no Llista item")
 
 
+func test_v4_save_keeps_its_list_and_has_not_said_its_stamps() -> void:
+	var sp := SaveProgress.load_save("res://tests/fixtures/saves/v4_sample.json")
+	check_eq(sp.version, SaveProgress.VERSION, "v4 migrated")
+	check_eq(sp.stars_for("res://data/missions/gotic_walk.json"), 3, "v4 stars kept")
+	check_eq(sp.llista_met("gotic"), ["reial"] as Array[String], "v4 list kept")
+	check_eq(Array(sp.arrived), ["gracia", "gotic"], "v4 arrivals kept")
+	check(not sp.stamps_known, "v4 has not said which stamps it showed")
+	check(sp.stamps.is_empty(), "and holds none")
+
+
 func test_llista_items_are_kept_once_and_round_trip() -> void:
 	var sp := SaveProgress.new()
 	check(sp.record_llista("gracia", ["a", "b"] as Array[String]), "new items grow the list")
@@ -117,3 +127,17 @@ func test_each_arrival_plays_once_and_is_kept() -> void:
 		SaveProgress.load_save(FIXTURE_V2).arrived.is_empty(), "an older save has arrived nowhere"
 	)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+
+
+func test_stamps_shown_are_kept_and_an_older_save_has_not_said() -> void:
+	var sp := SaveProgress.new()
+	check(sp.stamps_known, "a new save knows it has shown none")
+	check(sp.record_stamp("gracia", ""), "the first time")
+	check(not sp.record_stamp("gracia", ""), "only once")
+	var back := SaveProgress.from_dict(sp.to_dict())
+	check_eq(Array(back.stamps), ["gracia"], "kept")
+	check(back.stamps_known, "a version 5 save says")
+	var old := sp.to_dict()
+	old.erase("stamps")
+	old["version"] = 4
+	check(not SaveProgress.from_dict(old).stamps_known, "a version 4 save has not said")

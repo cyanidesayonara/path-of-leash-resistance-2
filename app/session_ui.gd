@@ -127,7 +127,13 @@ static func toggle_overlay(sess: Session, which: String) -> void:
 		"walks":
 			sess.mission_menu.toggle()
 		"map":
+			# a stamp earned outside a mission, in the free walk, lands here
+			var got := claim_stamp(sess)
+			var opened: Array[String] = got["opened"]
+			if str(got["stamp"]) != "":
+				refresh_map(sess, opened)
 			sess.transit_map.toggle()
+			show_stamp_film(sess, str(got["stamp"]))
 		"photo":
 			sess._toggle_photo_mode()
 
@@ -168,11 +174,6 @@ static func check_mission_done(sess: Session) -> void:
 		scores.append(c.score)
 	sess.results_card.show_score(scores)
 	if m.state == MissionSim.State.FINISHED and sess.progress != null:
-		var got := network().gained(sess.progress.finished_walks(), sess.mission_path)
-		var stamp: String = got["stamp"]
-		var opened: Array[String] = got["opened"]
-		if stamp != "":
-			sess.results_card.show_stamp(stamp_line(stamp, opened))
 		if sess.progress.record_walk(sess.mission_path, m.stars()):
 			sess.progress.save_to(sess.save_path)
 			if sess.mission_menu != null:
@@ -181,10 +182,58 @@ static func check_mission_done(sess: Session) -> void:
 				sess.transit_map.set_stars(
 					sess.progress.total_stars(), MissionMenu.possible_stars()
 				)
+		var got := claim_stamp(sess)
+		var stamp: String = got["stamp"]
+		var opened: Array[String] = got["opened"]
+		if stamp != "":
+			sess.results_card.show_stamp(stamp_line(stamp, opened))
 		refresh_map(sess, opened)
-		if stamp != "" and sess.driver == null:
-			var last := network().all_stamped(sess.progress.finished_walks())
-			play_film(sess, FINALE if last else STAMP, {"barri": network().station_name(stamp)})
+		show_stamp_film(sess, stamp)
+
+
+## A stamp the save has earned and not yet shown (decision 36: a barri's
+## core walks and its Llista core), recorded as shown:
+## {stamp: station or "", opened: the stations it opened}. A save from
+## before version 5 takes what it has earned as shown, silently.
+static func claim_stamp(sess: Session) -> Dictionary:
+	var none: Array[String] = []
+	var out := {"stamp": "", "opened": none}
+	if sess.progress == null:
+		return out
+	var net := network()
+	var now := net.stamped(sess.progress.finished_walks(), sess.progress.llista)
+	if not sess.progress.stamps_known:
+		for id in now:
+			sess.progress.record_stamp(id, "")
+		sess.progress.stamps_known = true
+		if sess.save_path != "":
+			sess.progress.save_to(sess.save_path)
+		return out
+	var seen: Array[String] = []
+	for id in sess.progress.stamps:
+		seen.append(id)
+	for id in now:
+		if seen.has(id):
+			continue
+		var with_it := seen.duplicate()
+		with_it.append(id)
+		var before := net.open_from(seen)
+		var opened: Array[String] = []
+		for at in net.open_from(with_it):
+			if not before.has(at):
+				opened.append(at)
+		sess.progress.record_stamp(id, sess.save_path)
+		return {"stamp": id, "opened": opened}
+	return out
+
+
+## The validator film for a stamp just shown, or the finale for the last.
+static func show_stamp_film(sess: Session, stamp: String) -> void:
+	if stamp == "" or sess.driver != null:
+		return
+	var net := network()
+	var last := net.all_stamped(sess.progress.finished_walks(), sess.progress.llista)
+	play_film(sess, FINALE if last else STAMP, {"barri": net.station_name(stamp)})
 
 
 ## "Stamped: Vila de Gracia. Now open: Park Guell, Eixample."
@@ -240,10 +289,13 @@ static func refresh_map(sess: Session, fresh: Array[String] = []) -> void:
 			total = lists[at]["total"]
 			met = sess.progress.llista_met(str(lists[at]["id"])).size()
 		counts[at] = {"walked": done, "walks": list.size(), "met": met, "items": total}
-	var open_ids := net.open(finished, unlocked(sess))
-	sess.transit_map.set_state(
-		open_ids, net.stamped(finished), walks, sess.progress.last_station, fresh
-	)
+	# the map shows the stamps shown, so one earned lands on the results
+	# card or the map, never on its own
+	var stamps: Array[String] = []
+	for id in sess.progress.stamps:
+		stamps.append(id)
+	var open_ids := net.open_from(stamps, unlocked(sess))
+	sess.transit_map.set_state(open_ids, stamps, walks, sess.progress.last_station, fresh)
 	sess.transit_map.set_counts(counts)
 	if sess.mission_menu != null:
 		var locked: Array[String] = []
@@ -305,6 +357,8 @@ static func mount(sess: Session, show_title: bool) -> void:
 	if sess.progress != null:
 		sess.mission_menu.set_progress(sess.progress.walks)
 		sess.transit_map.set_stars(sess.progress.total_stars(), MissionMenu.possible_stars())
+		if not sess.progress.stamps_known:
+			claim_stamp(sess)
 		refresh_map(sess)
 	sess.results_card.replay_requested.connect(sess.restart)
 	sess.results_card.menu_requested.connect(func() -> void: toggle_overlay(sess, "map"))

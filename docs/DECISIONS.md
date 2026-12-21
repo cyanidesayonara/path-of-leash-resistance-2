@@ -250,3 +250,23 @@ change one, add a new entry that supersedes it; never edit an old one.
    look allows, and parody only for businesses. Where a legal issue
    arises, that one thing is dialed back a little (stylized, altered or
    renamed), not the whole city. Decision 34 still holds for the sights.
+36. **A stamp takes the barri's first walk and its Llista core.** Santtu,
+   2026-12-21. Past Gràcia, a barri is stamped, and its lines open, when
+   its core walks are finished and every core item on its Llista is met,
+   in any of its walks or the free walk. Gràcia, the tutorial barri,
+   stamps on its first walk alone (`"llista_core": false` in
+   `data/network.json`), so the tutorial opens the map. A stamp lands at
+   the end of a walk, on the results card with the validator film, never
+   mid-walk; one earned in the free walk lands when the map opens. The
+   save keeps the stamps shown (version 5). The bots showed why it needs
+   saying: no core walk meets its barri's core alone.
+37. **Second walks are harder: the phone takes two cracks.** Santtu,
+   2026-12-21. A barri's second walk (backlog 59) breaks the phone at two
+   cracks, not three, so it reads as the harder variant. The bots play
+   each to three stars at two cracks.
+38. **First players on itch.io and CrazyGames, as with PoLR 1.** Santtu,
+   2026-12-21 (VISION.md question 7). The game reaches its first players
+   where PoLR 1 did, on itch.io and CrazyGames, before a full Steam
+   release. CrazyGames plays in the browser, so this asks for a web build;
+   what that costs the look and the budgets is backlog 60.
+

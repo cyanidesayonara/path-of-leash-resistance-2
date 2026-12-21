@@ -161,6 +161,7 @@
   "barris": [
     {
       "station": "gracia",
+      "llista_core": false,
       "walks": [
         "res://data/missions/first_walk.json",
         "res://data/missions/el_barri.json",

@@ -141,3 +141,16 @@ static func _off_route(route: Array[Vector3], p: Vector3) -> float:
 		var b := Vector2(route[i + 1].x, route[i + 1].z)
 		best = minf(best, q.distance_to(Geometry2D.get_closest_point_to_segment(q, a, b)))
 	return best
+
+
+func test_the_footer_says_what_the_core_is_for() -> void:
+	var panel := LlistaPanel.new()
+	panel.set_counts_for_stamp(false)
+	panel._ready()
+	check_eq(panel._foot.text, LlistaPanel.FOOT_PRIDE, "Gracia's list is for the nose")
+	panel.set_counts_for_stamp(true)
+	check_eq(panel._foot.text, LlistaPanel.FOOT_STAMPS, "past Gracia the core stamps the card")
+	panel.free()
+	var net := SessionUi.network()
+	check(not net.items.has("gracia"), "Gracia's core does not count")
+	check(net.items.has("gotic"), "the Gotic's does")

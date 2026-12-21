@@ -6,7 +6,7 @@
   "start_human": "back_human",
   "start_dog": "back_dog",
   "route": "back",
-  "cracks": 3,
+  "cracks": 2,
   "goals": [
     {"id": "wrap_gaudi_e", "kind": "wrap", "label": "Wrap Gaudi's east lamp in Placa Reial", "solid": "gaudi_lamp_e", "turns": 1},
     {"id": "sniff_bench", "kind": "sniff", "label": "Sniff the south bench of Placa Reial", "solid": "reial_bench_s"},

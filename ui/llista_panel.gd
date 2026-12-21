@@ -8,6 +8,8 @@ extends CanvasLayer
 const PAPER := Color("#f6f0e2")
 const INK := Color("#14203d")
 const INK_SOFT := Color(0.08, 0.13, 0.24, 0.55)
+const FOOT_STAMPS := "The core and the first walk stamp the card.  L or Esc to close"
+const FOOT_PRIDE := "The first walk stamps the card. The rest is for the nose.  L or Esc to close"
 const TICK := Color("#2f9e6a")
 
 var showing := false
@@ -19,6 +21,8 @@ var _bar: ProgressBar
 var _list: VBoxContainer
 ## {label, met, core, hidden, hint}, in the list's order.
 var _items: Array[Dictionary] = []
+var _foot: Label
+var _counts := true
 
 
 func _init() -> void:
@@ -81,10 +85,18 @@ func build() -> void:
 	_list.add_theme_constant_override("separation", 6)
 	col.add_child(_list)
 	col.add_child(_gap(8))
-	var foot := _label("Core items open the next line.  L or Esc to close", "Small")
-	foot.add_theme_color_override("font_color", INK_SOFT)
-	col.add_child(foot)
+	_foot = _label(FOOT_STAMPS if _counts else FOOT_PRIDE, "Small")
+	_foot.add_theme_color_override("font_color", INK_SOFT)
+	col.add_child(_foot)
 	_rebuild()
+
+
+## What the core is for: a barri past the tutorial needs its core items to
+## be stamped (decision 36); Gracia stamps on its first walk.
+func set_counts_for_stamp(counts: bool) -> void:
+	_counts = counts
+	if _foot != null:
+		_foot.text = FOOT_STAMPS if counts else FOOT_PRIDE
 
 
 ## The list to show: its title and each item as {label, met, core, hidden, hint}.

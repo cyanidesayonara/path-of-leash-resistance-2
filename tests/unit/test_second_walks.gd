@@ -37,6 +37,7 @@ func test_every_second_walk_runs_its_first_backwards() -> void:
 			var want: Vector3 = first[first.size() - 2 - i]
 			check(back[i].is_equal_approx(want), "%s corner %d is the first's reversed" % [id, i])
 		check(m.goals.size() >= 6, "%s has six goals or more" % id)
+		check_eq(m.cracks, 2, "%s breaks the phone at two cracks (decision 37)" % id)
 		var at := net.station_of(path)
 		check(at != "", "%s is one of a barri's walks" % id)
 		var core: Array[String] = net.barris[at]["core"] if at != "" else []

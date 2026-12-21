@@ -6,7 +6,7 @@
   "start_human": "back_human",
   "start_dog": "back_dog",
   "route": "back",
-  "cracks": 3,
+  "cracks": 2,
   "goals": [
     {"id": "sniff_bench", "kind": "sniff", "label": "Sniff a trencadis bench", "solid": "trencadis_bench_2"},
     {"id": "dig_bed", "kind": "dig", "label": "Dig in the east flower bed", "solid": "guell_bed_e"},
