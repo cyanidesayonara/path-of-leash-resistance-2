@@ -68,7 +68,7 @@ const CLICK := -1
 const END_WALK := -2
 const PSEUDO := {CLICK: 6, END_WALK: 1}
 ## Pause menu items that leave the program: never clicked.
-const NEVER_CLICK := ["Quit Game", "Quit"]
+const NEVER_CLICK := ["Quit Game", "Quit", "Quit to desktop"]
 
 var mode := PLAYTEST
 var mission := DEFAULT_MISSION

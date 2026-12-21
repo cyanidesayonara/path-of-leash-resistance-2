@@ -105,6 +105,17 @@ func _ready() -> void:
 	UiMotion.lean_buttons(_root)
 
 
+## Tab belongs to the menu, not to focus: a focused button would take it
+## as "next button" before the session saw it, and the next Enter would
+## press whatever it landed on (Restart, found by the monkey).
+func _input(event: InputEvent) -> void:
+	var k := event as InputEventKey
+	if showing and k != null and k.pressed and not k.echo and k.keycode == KEY_TAB:
+		close()
+		if get_viewport() != null:
+			get_viewport().set_input_as_handled()
+
+
 func open(can_restart := true) -> void:
 	showing = true
 	visible = true
