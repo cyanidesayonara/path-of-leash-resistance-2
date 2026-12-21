@@ -7,6 +7,8 @@ extends TestCase
 ## 5. Scooter from behind at 6 m/s: on screen >= 1.5 s before contact.
 ## 6. Two pairs split and merge: <= 1 split change per 2 s, control frame turn <= 10 deg on merge.
 
+const TIER := "full"  # a few seconds: the fast tier stays under 30 s
+
 const STREET := "res://data/layouts/test_street.json"
 const SIDEWALK_Y := 0.15
 const ASPECT := 16.0 / 9.0

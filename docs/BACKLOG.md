@@ -598,8 +598,9 @@ sights. Each starts with its spec; feel and choice items carry a card.
     `data/llista/` (three hidden finds each, anchors from the generators),
     watched out of the state hash and kept in save version 4, shown by L
     or the pause menu with a toast per item, and `mission_bots.gd
-    --llista` meets every item but the combo. Open: whether core items
-    join the stamp rule (Santtu's choice) and a count on the metro map.
+    --llista` meets every item but the combo. Core items join the stamp
+    rule past Gràcia (decision 36); the metro map counts each barri's
+    list (backlog 59).
 55. **Millie.** The 3D Millie to `docs/specs/character-brief.md` (decision
     30), by the route `docs/ART_DIRECTION.md` (Who makes what) picks once
     3b's sheets exist. Done when Santtu, shown her beside PoLR 1's Millie,
@@ -765,6 +766,10 @@ T14. **Readable at a distance.** Done (tools/readable). Place labels and
      they exist.
 T15. **Colliders match the look everywhere.** PR 91's audit (dressing
      wider than its collider) runs on every barri and every prop kind.
+     Done: `tests/unit/test_every_layout_audited.gd` (full tier) audits
+     every layout in `data/layouts`, and builds the kinds no layout places
+     yet (rail_fence, retaining_wall, canal_wall) in a copy of the test
+     street; all clean.
 T16. **The laptop runs the suite.** A scheduled run on the playtest laptop
      when it is idle: main and every open pull request, the full tier and
      the budgets on its own CPU and GPU, one line per pull request only

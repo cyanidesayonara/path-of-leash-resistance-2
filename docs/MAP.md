@@ -358,6 +358,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_dog_vfx.gd`: Tactile dog & impact VFX (DogVfx): sprint dust puffs, dig dirt bursts, and impact sparks emitted in a single pooled MultiMesh.
 - `tests/unit/test_drive_expect.gd`: A drive's expect step (DriveExpect, backlog T11) reads a path in the state a `state` step records and judges it.
 - `tests/unit/test_eixample.gd`: Dreta de l'Eixample Superilla (M5 Season 1): layout audit, route audit, 5 mission goals, live traffic & crowd, and 120-tick sim step.
+- `tests/unit/test_every_layout_audited.gd`: Backlog T15: colliders match the look everywhere.
 - `tests/unit/test_first_walk.gd`: The first walk (backlog 32, decision 19): seven lessons taught by doing across Placa de la Vila and Placa del Sol on gracia_loop.json.
 - `tests/unit/test_gegant.gd`: Festa de Gracia: El Gegant and overhead garlands (backlog 35, docs/specs/festa-de-gracia.md).
 - `tests/unit/test_gotic.gd`: Barri Gotic & Placa Reial (M5 Season 1): layout audit, route audit, 5 mission goals, 120-tick sim step, and dynamic possible_stars count.

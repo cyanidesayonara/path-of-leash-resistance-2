@@ -2,6 +2,8 @@ extends TestCase
 ## The first walk (backlog 32, decision 19): seven lessons taught by doing
 ## across Placa de la Vila and Placa del Sol on gracia_loop.json.
 
+const TIER := "full"  # a few seconds: the fast tier stays under 30 s
+
 const FIRST_WALK := "res://data/missions/first_walk.json"
 
 

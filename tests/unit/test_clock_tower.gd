@@ -2,6 +2,8 @@ extends TestCase
 ## Vila de Gracia's Torre del Rellotge clock tower and rooftop architectural
 ## dressing (cornices + chimneys), passing LayoutAudit cleanly.
 
+const TIER := "full"  # a few seconds: the fast tier stays under 30 s
+
 
 func test_vila_clock_tower_and_roof_cornices_pass_layout_audit() -> void:
 	var lay := LayoutFiles.load_layout("res://data/layouts/gracia_loop.json", DataReader.new())

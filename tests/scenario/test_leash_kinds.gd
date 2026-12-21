@@ -2,6 +2,8 @@ extends TestCase
 ## Leash kinds (docs/specs/leash-types.md): standard is the rope as it was,
 ## a chain gives nothing, a bungee gives a lot and stays finite.
 
+const TIER := "full"  # a few seconds: the fast tier stays under 30 s
+
 const STREET := "res://data/layouts/test_street.json"
 const PULL_S := 2.0
 const WILD_S := 10.0
