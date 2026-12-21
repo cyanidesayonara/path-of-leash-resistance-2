@@ -16,6 +16,9 @@ const LINE_COLORS: Dictionary[String, Color] = {
 	"FGC": Color("#e87a24"),
 }
 const OPEN_RING := Color("#ffb020")
+const SAFFRON_RING := Color("#ffb020")
+const PAPER := Color("#f6f0e2")
+const GRID := Color(0.08, 0.13, 0.24, 0.05)
 const STAMP_RED := Color("#c8372d")
 const NAVY := Color("#14203d")
 const CREAM := Color("#fff8eb")
@@ -27,38 +30,115 @@ class _Diagram:
 	extends Control
 
 	var map: TransitMap
+	var pulse := 0.0
+
+	func _process(delta: float) -> void:
+		if is_visible_in_tree():
+			pulse = fmod(pulse + delta, 1.6)
+			queue_redraw()
 
 	func _draw() -> void:
 		var s := size
-		draw_rect(Rect2(Vector2.ZERO, s), Color("#f6f0e2"))
+		var pad := Vector2(40, 30)
+		var inner := s - pad * 2.0
+		draw_rect(Rect2(Vector2.ZERO, s), PAPER)
+		# a faint grid, as on a printed diagram
+		for gx in range(0, int(s.x), 40):
+			draw_line(Vector2(gx, 0), Vector2(gx, s.y), GRID, 1.0)
+		for gy in range(0, int(s.y), 40):
+			draw_line(Vector2(0, gy), Vector2(s.x, gy), GRID, 1.0)
 		var at: Dictionary[String, Vector2] = {}
 		for st in map.stations:
 			var pt: Vector2 = st["pt"]
-			at[str(st["id"])] = Vector2(pt.x * s.x, pt.y * s.y)
+			at[str(st["id"])] = pad + Vector2(pt.x * inner.x, pt.y * inner.y)
+		var segs: Array[PackedVector2Array] = []
 		for r in map.routes:
 			var col: Color = LINE_COLORS.get(str(r["line"]), Color.GRAY)
 			var stops: Array[String] = r["stops"]
 			for i in range(stops.size() - 1):
 				if at.has(stops[i]) and at.has(stops[i + 1]):
-					draw_line(at[stops[i]], at[stops[i + 1]], col, 5.0, true)
-		var font := ThemeDB.fallback_font
+					var p0 := at[stops[i]]
+					var p1 := at[stops[i + 1]]
+					draw_line(p0, p1, Color(NAVY, 0.15), 11.0, true)
+					draw_line(p0, p1, col, 8.0, true)
+					draw_circle(p0, 4.0, col)
+					draw_circle(p1, 4.0, col)
+					segs.append(PackedVector2Array([p0, p1]))
+		var font := UiTheme.display(700)
+		var small := UiTheme.body(500)
 		for st in map.stations:
 			var id: String = st["id"]
 			var pos := at[id]
 			var is_open := map.open_ids.has(id)
-			var rad := 10.0 if is_open else 6.0
-			draw_circle(pos, rad + 2.5, OPEN_RING if is_open else NAVY)
-			draw_circle(pos, rad - 1.5, CREAM if is_open else LOCKED_FILL)
-			if map.stamped_ids.has(id):
-				draw_arc(pos, rad + 6.0, 0.0, TAU, 24, STAMP_RED, 2.5, true)
+			var has_barri := map.walks_at.has(id)
+			var rad := 11.0 if is_open else (8.0 if has_barri else 6.0)
 			if id == map.selected:
-				draw_arc(pos, rad + 10.0, 0.0, TAU, 24, NAVY, 2.0, true)
-			var fsize := 15 if is_open else 12
-			var tcol := NAVY if is_open else LOCKED_TEXT
+				var k := pulse / 1.6
+				draw_arc(
+					pos, rad + 8.0 + k * 14.0, 0.0, TAU, 40, Color(SAFFRON_RING, 1.0 - k), 3.0, true
+				)
+			draw_circle(pos, rad + 3.0, NAVY)
+			draw_circle(pos, rad, CREAM if is_open else LOCKED_FILL)
+			if is_open:
+				draw_circle(pos, rad - 4.5, SAFFRON_RING)
+			if map.stamped_ids.has(id):
+				_stamp(pos + Vector2(rad + 4.0, -rad - 4.0))
 			var text := str(st["name"])
-			draw_string(
-				font, pos + Vector2(12.0, 5.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, tcol
-			)
+			var fsize := 17 if is_open else 14
+			var f: Font = font if has_barri else small
+			var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+			var off := _label_offset(pos, rad, w, fsize, segs)
+			var tcol := NAVY if is_open else LOCKED_TEXT
+			draw_string_outline(f, pos + off, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, 6, PAPER)
+			draw_string(f, pos + off, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, tcol)
+		_legend(small)
+
+	## Where a station's name goes: of eight places round it, the one whose
+	## box the fewest lines cross, then the one nearest the right.
+	func _label_offset(
+		pos: Vector2, rad: float, w: float, fsize: int, segs: Array[PackedVector2Array]
+	) -> Vector2:
+		var h := float(fsize)
+		var gap := rad + 8.0
+		var cands: Array[Vector2] = [
+			Vector2(gap, h * 0.35),
+			Vector2(-gap - w, h * 0.35),
+			Vector2(-w * 0.5, -gap),
+			Vector2(-w * 0.5, gap + h),
+			Vector2(gap * 0.8, -gap * 0.6),
+			Vector2(gap * 0.8, gap + h * 0.6),
+			Vector2(-gap * 0.8 - w, -gap * 0.6),
+			Vector2(-gap * 0.8 - w, gap + h * 0.6),
+		]
+		var best := cands[0]
+		var best_hits := 1 << 20
+		for c in cands:
+			var box := Rect2(pos + c - Vector2(2, h), Vector2(w + 4, h + 5))
+			var hits := 0
+			for sg in segs:
+				for k in 13:
+					if box.has_point(sg[0].lerp(sg[1], k / 12.0)):
+						hits += 1
+			if box.position.x < 0.0 or box.end.x > size.x or box.position.y < 0.0:
+				hits += 100
+			if hits < best_hits:
+				best_hits = hits
+				best = c
+		return best
+
+	## A rubber stamp: a red ring, slightly turned, round a star.
+	func _stamp(c: Vector2) -> void:
+		draw_arc(c, 13.0, 0.0, TAU, 28, Color(STAMP_RED, 0.9), 2.5, true)
+		draw_arc(c, 9.5, 0.0, TAU, 24, Color(STAMP_RED, 0.6), 1.0, true)
+		UiShapes.draw_star(self, c, 6.5, true, STAMP_RED)
+
+	func _legend(f: Font) -> void:
+		var x := 18.0
+		var y := size.y - 16.0
+		for line: String in LINE_COLORS:
+			draw_line(Vector2(x, y - 5.0), Vector2(x + 22.0, y - 5.0), LINE_COLORS[line], 6.0, true)
+			draw_string(f, Vector2(x + 28.0, y), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, NAVY)
+			x += 32.0 + f.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 16.0
 
 
 ## {id, name, pt, line}, as data/network.json has them.
@@ -73,6 +153,8 @@ var selected := ""
 ## station id -> [{path, title}], the walks of each barri.
 var walks_at: Dictionary[String, Array] = {}
 var _head: Label
+var _panel: PanelContainer
+var _walk_label: Label
 var _diagram: _Diagram
 var _station_row: HFlowContainer
 var _walk_row: HFlowContainer
@@ -86,42 +168,74 @@ func _init() -> void:
 
 func _ready() -> void:
 	layer = 22
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(root)
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(UiTheme.NAVY_DEEP, 0.5)
+	root.add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(760, 470)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.13, 0.24, 0.94)
-	sb.border_color = OPEN_RING
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(6)
-	sb.set_content_margin_all(14)
-	panel.add_theme_stylebox_override("panel", sb)
-	center.add_child(panel)
-	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 10)
-	panel.add_child(root)
+	root.add_child(center)
+	_panel = PanelContainer.new()
+	_panel.custom_minimum_size = Vector2(1000, 0)
+	center.add_child(_panel)
+	var root_box := VBoxContainer.new()
+	root_box.add_theme_constant_override("separation", 12)
+	_panel.add_child(root_box)
+	var top := HBoxContainer.new()
+	root_box.add_child(top)
+	var titles := VBoxContainer.new()
+	titles.add_theme_constant_override("separation", 0)
+	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(titles)
+	var kick := Label.new()
+	kick.text = "T-PASSEIG  ·  BARCELONA"
+	kick.theme_type_variation = "Kicker"
+	titles.add_child(kick)
+	var heading := Label.new()
+	heading.text = "Metro map"
+	heading.theme_type_variation = "Heading"
+	titles.add_child(heading)
 	_head = Label.new()
-	_head.add_theme_color_override("font_color", CREAM)
-	root.add_child(_head)
+	_head.theme_type_variation = "Muted"
+	_head.size_flags_vertical = Control.SIZE_SHRINK_END
+	_head.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	top.add_child(_head)
+	var sheet := PanelContainer.new()
+	sheet.theme_type_variation = "Sheet"
+	sheet.clip_contents = true
+	root_box.add_child(sheet)
 	_diagram = _Diagram.new()
 	_diagram.map = self
-	_diagram.custom_minimum_size = Vector2(720, 300)
-	root.add_child(_diagram)
+	_diagram.custom_minimum_size = Vector2(940, 380)
+	sheet.add_child(_diagram)
+	var lbl := Label.new()
+	lbl.text = "STATIONS"
+	lbl.theme_type_variation = "Kicker"
+	root_box.add_child(lbl)
 	# rows that wrap: seven barris do not fit one line of the panel
 	_station_row = _row()
-	root.add_child(_station_row)
+	root_box.add_child(_station_row)
+	_walk_label = Label.new()
+	_walk_label.theme_type_variation = "Kicker"
+	root_box.add_child(_walk_label)
 	_walk_row = _row()
-	root.add_child(_walk_row)
+	root_box.add_child(_walk_row)
+	visibility_changed.connect(
+		func() -> void:
+			if visible:
+				UiMotion.enter(_panel)
+	)
 	_rebuild()
 
 
 static func _row() -> HFlowContainer:
 	var row := HFlowContainer.new()
-	row.alignment = FlowContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("h_separation", 6)
-	row.add_theme_constant_override("v_separation", 6)
+	row.alignment = FlowContainer.ALIGNMENT_BEGIN
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
 	return row
 
 
@@ -201,15 +315,12 @@ func station_label(id: String) -> String:
 func _refresh_head() -> void:
 	if _head == null:
 		return
-	var line := (
-		"BARCELONA TRANSIT MAP  --  T-Passeig: %d/%d stars  (T or Esc to close)"
-		% [_earned, _possible]
-	)
+	var line := "%d of %d stars  ·  T or Esc to close" % [_earned, _possible]
 	if not fresh_ids.is_empty():
 		var names: Array[String] = []
 		for id in fresh_ids:
 			names.append(station_label(id))
-		line += "\nNow open: %s" % ", ".join(names)
+		line = "Now open: %s\n%s" % [", ".join(names), line]
 	_head.text = line
 
 
@@ -227,25 +338,32 @@ func _rebuild() -> void:
 			continue
 		var btn := Button.new()
 		var is_open := open_ids.has(id)
-		var mark := " [stamped]" if stamped_ids.has(id) else ("" if is_open else " (locked)")
+		var mark := "  ·  stamped" if stamped_ids.has(id) else ("" if is_open else "  ·  locked")
 		btn.text = str(st["name"]) + mark
 		btn.disabled = not is_open
 		btn.toggle_mode = true
 		btn.button_pressed = id == selected
 		btn.pressed.connect(func() -> void: select_station(id))
 		_station_row.add_child(btn)
+	if _walk_label != null:
+		_walk_label.text = "WALKS FROM %s" % station_label(selected).to_upper()
+		_walk_label.visible = selected != ""
 	if selected != "" and walks_at.has(selected):
 		for w: Variant in walks_at[selected]:
 			if typeof(w) != TYPE_DICTIONARY:
 				continue
 			var walk: Dictionary = w
 			var btn := Button.new()
+			btn.theme_type_variation = "MenuRow"
+			btn.custom_minimum_size = Vector2(0, 46)
 			btn.text = str(walk.get("title", walk.get("path", "")))
 			var target := str(walk.get("path", ""))
 			btn.pressed.connect(func() -> void: _pick(target))
 			_walk_row.add_child(btn)
 	if _diagram != null:
 		_diagram.queue_redraw()
+	if _panel != null:
+		UiMotion.lean_buttons(_panel)
 	if visible:
 		_focus()
 

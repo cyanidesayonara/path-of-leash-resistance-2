@@ -3,7 +3,9 @@ extends SceneTree
 ## and prints what each goal took. Exits 1 when a goal is not met or the
 ## phone does not break.
 ##   godot --headless --path . -s tools/mission_bots.gd -- [--mission=<id>]
-##     [--seeds=0,1,2] [--break]
+##     [--seeds=0,1,2] [--break] [--llista]
+## --llista plays each barri's Llista instead (docs/specs/llista.md): its
+## items as one mission, less the combo, which a bot banks by chance.
 ## Run through tools/mission_bots.sh, which wraps it in a timeout.
 
 const MISSIONS := "res://data/missions"
@@ -21,6 +23,7 @@ func _initialize() -> void:
 	var seeds: Array[int] = [0, 1, 2]
 	var breaking := false
 	var trace := false
+	var lists := false
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--mission="):
 			only = a.trim_prefix("--mission=")
@@ -32,12 +35,16 @@ func _initialize() -> void:
 			breaking = true
 		elif a == "--trace":
 			trace = true
+		elif a == "--llista":
+			lists = true
 	var failed := 0
-	for path in mission_paths():
+	for path in LlistaFiles.paths() if lists else mission_paths():
 		if only != "" and path.get_file().get_basename() != only:
 			continue
 		for seed_value in seeds:
-			var run := play(path, seed_value, breaking, trace)
+			var run := (
+				play_llista(path, seed_value) if lists else play(path, seed_value, breaking, trace)
+			)
 			for line: String in run["lines"]:
 				print("  " + line)
 			print("%s %s seed %d" % ["ok  " if run["ok"] else "FAIL", path.get_file(), seed_value])
@@ -118,6 +125,44 @@ static func play(path: String, seed_value: int, breaking: bool, trace := false) 
 			w.mission.state == MissionSim.State.FINISHED
 			and w.mission.goals_done() == m.goals.size()
 		)
+	var total := 0
+	for n in bot.tries:
+		total += n
+	return {"ok": ok, "lines": lines, "ticks": w.tick, "tries": total}
+
+
+## One run of a Llista's items, less its combo: {"ok", "lines", "ticks", "tries"}.
+static func play_llista(path: String, seed_value: int) -> Dictionary:
+	var r := DataReader.new()
+	var got := LlistaFiles.load_llista(path, r)
+	if not r.errors.is_empty():
+		return {"ok": false, "lines": r.errors, "ticks": 0, "tries": 0}
+	var l: Llista = got[0]
+	var lay: Layout = got[1]
+	var m := l.mission
+	var kept: Array[MissionGoal] = []
+	for g in m.goals:
+		if g.kind != MissionGoal.Kind.COMBO:
+			kept.append(g)
+	m.goals = kept
+	# a list is watched, never cracked: its walk ends only at home
+	m.cracks = 999
+	var w := SimWorld.new(seed_value, 1, lay)
+	w.start_mission(m)
+	var bot := MissionBot.new(w, lay, seed_value)
+	var limit := roundi(GOAL_SECONDS * SimClock.HZ)
+	for _t in limit:
+		if w.mission.state != MissionSim.State.PLAYING:
+			break
+		w.step([bot.next()])
+	var lines := bot.report()
+	var ok := w.mission.goals_done() == m.goals.size()
+	lines.append(
+		(
+			"%d of %d items, %s"
+			% [w.mission.goals_done(), m.goals.size(), MissionSim.State.keys()[w.mission.state]]
+		)
+	)
 	var total := 0
 	for n in bot.tries:
 		total += n

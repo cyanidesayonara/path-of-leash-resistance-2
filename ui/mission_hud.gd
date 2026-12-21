@@ -1,19 +1,54 @@
 class_name MissionHud
 extends CanvasLayer
-## The mission's minimal HUD (docs/specs/missions.md, item 8): its title,
-## each goal and whether it is done, each phone's state, and at the end the
-## stars or the broken phone. Text only until ART_DIRECTION.md's look for
-## it; reads the sim, never writes it.
+## The mission's HUD (docs/specs/missions.md, item 8), diegetic as
+## ART_DIRECTION.md (UI) asks: the goals are a to-do list on the human's
+## phone, top left, and each crack the phone takes is drawn across its
+## screen. A goal met ticks with a pop. Reads the sim, never writes it.
 
-const MARGIN := 16
-const FONT_SIZE := 18
-const BACKGROUND := Color(0.08, 0.08, 0.1, 0.78)
+const MARGIN := 22
 const PHONES: Array[String] = ["whole", "cracked once", "cracked twice"]
+const BODY := Color("#0d111c")
+const SCREEN := Color("#1b2540")
+const DONE := Color("#7ee0b0")
 
 var _world: SimWorld
-var _panel: PanelContainer
-var _label: Label
+var _root: PanelContainer
+var _title: Label
+var _rows: VBoxContainer
+var _foot: Label
+var _cracks: _CrackLayer
 var _shown := ""
+var _done_was := PackedByteArray()
+
+
+## Cracks across the phone's screen, the same lines every run.
+class _CrackLayer:
+	extends Control
+
+	var cracks := 0
+
+	func _draw() -> void:
+		if cracks <= 0:
+			return
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 4242
+		for k in cracks:
+			var start := Vector2(
+				rng.randf_range(0.15, 0.85) * size.x, rng.randf_range(0.2, 0.8) * size.y
+			)
+			for _arm in 5:
+				var p := start
+				var dir := Vector2.from_angle(rng.randf() * TAU)
+				for _seg in 6:
+					var nxt := (
+						p + dir.rotated(rng.randf_range(-0.6, 0.6)) * rng.randf_range(10.0, 26.0)
+					)
+					draw_line(p, nxt, Color(1, 1, 1, 0.55), 1.4, true)
+					draw_line(
+						p + Vector2(1, 1), nxt + Vector2(1, 1), Color(0, 0, 0, 0.35), 1.0, true
+					)
+					p = nxt
+			draw_circle(start, 3.0 + k, Color(1, 1, 1, 0.35))
 
 
 func bind(world: SimWorld) -> void:
@@ -27,29 +62,144 @@ static func of(world: SimWorld) -> MissionHud:
 
 
 func _ready() -> void:
-	_panel = PanelContainer.new()
-	var box := StyleBoxFlat.new()
-	box.bg_color = BACKGROUND
-	box.set_content_margin_all(10)
-	box.set_corner_radius_all(6)
-	_panel.add_theme_stylebox_override("panel", box)
-	_label = Label.new()
-	_label.add_theme_font_size_override("font_size", FONT_SIZE)
-	_panel.add_child(_label)
-	_panel.position = Vector2(MARGIN, MARGIN)
-	add_child(_panel)
+	layer = 10
+	_root = PanelContainer.new()
+	var body := StyleBoxFlat.new()
+	body.bg_color = BODY
+	body.set_corner_radius_all(26)
+	body.set_content_margin_all(9)
+	body.shadow_color = Color(0, 0, 0, 0.35)
+	body.shadow_size = 14
+	body.shadow_offset = Vector2(0, 6)
+	body.anti_aliasing = true
+	_root.add_theme_stylebox_override("panel", body)
+	_root.position = Vector2(MARGIN, MARGIN)
+	_root.custom_minimum_size = Vector2(370, 0)
+	add_child(_root)
+	var screen := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = SCREEN
+	sb.set_corner_radius_all(19)
+	sb.content_margin_left = 18
+	sb.content_margin_right = 18
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 14
+	screen.add_theme_stylebox_override("panel", sb)
+	_root.add_child(screen)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	screen.add_child(col)
+	var bar := HBoxContainer.new()
+	col.add_child(bar)
+	var app := _label("TO DO", "Kicker")
+	app.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(app)
+	var notch := ColorRect.new()
+	notch.custom_minimum_size = Vector2(46, 5)
+	notch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	notch.color = Color(1, 1, 1, 0.12)
+	bar.add_child(notch)
+	_title = _label("", "Subhead")
+	col.add_child(_title)
+	_rows = VBoxContainer.new()
+	_rows.add_theme_constant_override("separation", 3)
+	col.add_child(_rows)
+	_foot = _label("", "Small")
+	col.add_child(_foot)
+	_cracks = _CrackLayer.new()
+	_cracks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cracks.set_anchors_preset(Control.PRESET_FULL_RECT)
+	screen.add_child(_cracks)
 
 
 func _process(_delta: float) -> void:
 	if _world == null or _world.mission == null:
-		_panel.visible = false
+		_root.visible = false
 		return
-	var text := describe(_world.mission)
-	if text != _shown:
-		_shown = text
-		_label.text = text
-		_panel.reset_size()
-	_panel.visible = true
+	_root.visible = true
+	var m := _world.mission
+	var text := describe(m)
+	if text == _shown:
+		return
+	_shown = text
+	_title.text = m.mission.title
+	for c in _rows.get_children():
+		_rows.remove_child(c)
+		c.queue_free()
+	for g in m.mission.goals.size():
+		var met := m.done[g] == 1
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var tick := _Tick.new()
+		tick.on = met
+		row.add_child(tick)
+		var l := _label(m.mission.goals[g].label, "Body" if not met else "Muted")
+		l.add_theme_font_size_override("font_size", 15)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(290, 0)
+		row.add_child(l)
+		_rows.add_child(row)
+		if met and (g >= _done_was.size() or _done_was[g] == 0):
+			_pop(tick)
+	_done_was = m.done.duplicate()
+	_foot.text = _footer(m)
+	var worst := 0
+	for c in m.cracks:
+		worst = maxi(worst, c)
+	_cracks.cracks = worst
+	_cracks.queue_redraw()
+	_root.reset_size()
+
+
+static func _footer(m: MissionSim) -> String:
+	var phones: Array[String] = []
+	for c in m.cracks:
+		phones.append(phone(c, m.mission.cracks))
+	var line := "Phone %s" % ", ".join(phones)
+	match m.state:
+		MissionSim.State.FINISHED:
+			line = "Home. R to walk it again."
+		MissionSim.State.FAILED:
+			line = "The phone broke. R to try again."
+	return line
+
+
+func _pop(c: Control) -> void:
+	c.pivot_offset = Vector2(9, 9)
+	c.scale = Vector2.ONE * 1.8
+	var tw := c.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(c, "scale", Vector2.ONE, 0.35)
+
+
+## A round check: a ring, filled and ticked when the goal is met.
+class _Tick:
+	extends Control
+
+	var on := false
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(18, 18)
+		size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+
+	func _draw() -> void:
+		var c := Vector2(9, 11)
+		if on:
+			draw_circle(c, 8.0, DONE)
+			draw_polyline(
+				PackedVector2Array([c + Vector2(-4, 0), c + Vector2(-1, 3), c + Vector2(4, -3)]),
+				BODY,
+				2.2,
+				true
+			)
+		else:
+			draw_arc(c, 7.0, 0.0, TAU, 24, Color(1, 1, 1, 0.45), 1.6, true)
+
+
+static func _label(text: String, role: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.theme_type_variation = role
+	return l
 
 
 ## The HUD's text for `m`, one line each.

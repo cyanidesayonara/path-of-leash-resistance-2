@@ -110,6 +110,10 @@ def build() -> dict:
         {"id": "place_granados", "kind": "place", "label": "Carrer d'Enric Granados", "x": 90, "z": 32, "y": Y},
         {"id": "place_consell", "kind": "place", "label": "Carrer del Consell de Cent", "x": 40, "z": 76, "y": Y},
         {"id": "place_arago", "kind": "place", "label": "Carrer d'Arago", "x": 90, "z": 120, "y": Y},
+        # Llista hidden finds (docs/specs/llista.md): off the route, in reach of the leash.
+        {"id": "find_chess", "kind": "poi", "label": "Superilla chess tables", "x": 100, "z": 99, "y": Y},
+        {"id": "find_xamfra", "kind": "poi", "label": "West end of Consell de Cent", "x": 36, "z": 72, "y": Y},
+        {"id": "find_courtyard", "kind": "poi", "label": "Block garden gate", "x": 104, "z": 46, "y": Y},
         # Surveillance camera mounts
         {"id": "cam_sup_nw", "kind": "camera", "label": "Superilla NW cam", "x": 58, "z": 48, "y": 9.5},
         {"id": "cam_sup_se", "kind": "camera", "label": "Superilla SE cam", "x": 122, "z": 102, "y": 9.5},
@@ -133,6 +137,7 @@ def build() -> dict:
             "units": "meters",
             "worldBounds": {"x0": 0, "x1": 180, "z0": 0, "z1": 150},
             "seaLevel": -2,
+            "style": "eixample",
             "groundY": 0,
             "tracks": [],
             "districtRefs": [],

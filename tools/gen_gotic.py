@@ -98,6 +98,10 @@ def build() -> dict:
         {"id": "place_ferran", "kind": "place", "label": "Carrer de Ferran", "x": 80, "z": 29, "y": Y},
         {"id": "place_vidre", "kind": "place", "label": "Carrer del Vidre", "x": 80, "z": 39, "y": Y},
         {"id": "place_rambla", "kind": "place", "label": "La Rambla", "x": 80, "z": 112, "y": Y},
+        # Llista hidden finds (docs/specs/llista.md): off the route, in reach of the leash.
+        {"id": "find_herbalist", "kind": "poi", "label": "Herbalist on Carrer del Vidre", "x": 83, "z": 38, "y": Y},
+        {"id": "find_flower_stall", "kind": "poi", "label": "Flower stall on La Rambla", "x": 60, "z": 110, "y": Y},
+        {"id": "find_water_bowl", "kind": "poi", "label": "Water bowl on Carrer de Colom", "x": 31, "z": 66, "y": Y},
         # Surveillance camera mounts
         {"id": "cam_reial_nw", "kind": "camera", "label": "Placa Reial NW cam", "x": 50, "z": 48, "y": 9.0},
         {"id": "cam_reial_se", "kind": "camera", "label": "Placa Reial SE cam", "x": 110, "z": 94, "y": 9.0},
@@ -116,6 +120,7 @@ def build() -> dict:
             "units": "meters",
             "worldBounds": {"x0": 0, "x1": 160, "z0": 0, "z1": 140},
             "seaLevel": -2,
+            "style": "gotic",
             "style": "gotic",
             "groundY": 0,
             "tracks": [],

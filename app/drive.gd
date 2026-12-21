@@ -345,6 +345,10 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 					)
 				)
 			_expects.append(e)
+		"ui":
+			var why := DriveUi.show(s, st)
+			if why != "":
+				printerr("drive: ui step: %s" % why)
 		"quit":
 			finish(s)
 		_:

@@ -9,7 +9,8 @@
       "z1": 140
     },
     "seaLevel": -2,
-    "groundY": 0, "style": "park_guell",
+    "style": "park_guell",
+    "groundY": 0,
     "tracks": [],
     "districtRefs": []
   },
@@ -34,7 +35,7 @@
           "elevation": 0.15
         },
         {
-          "id": "natura_terrace",
+          "id": "beach_sand_natura",
           "kind": "paving",
           "x0": 34,
           "x1": 126,
@@ -363,6 +364,30 @@
           "label": "Pavellons del Park Guell",
           "x": 80,
           "z": 24,
+          "y": 0.15
+        },
+        {
+          "id": "find_parakeets",
+          "kind": "poi",
+          "label": "Parakeets' palm",
+          "x": 47,
+          "z": 55,
+          "y": 0.15
+        },
+        {
+          "id": "find_columns",
+          "kind": "poi",
+          "label": "Stairs down to the columns",
+          "x": 80,
+          "z": 91,
+          "y": 0.15
+        },
+        {
+          "id": "find_viaduct",
+          "kind": "poi",
+          "label": "Terrace edge by the viaduct",
+          "x": 116,
+          "z": 70,
           "y": 0.15
         },
         {

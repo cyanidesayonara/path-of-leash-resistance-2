@@ -92,6 +92,10 @@ def build() -> dict:
         {"id": "place_gaudi", "kind": "place", "label": "Placa de Gaudi", "x": 40, "z": 80, "y": Y},
         {"id": "place_sf_park", "kind": "place", "label": "Placa de la Sagrada Familia", "x": 140, "z": 80, "y": Y},
         {"id": "place_mallorca", "kind": "place", "label": "Carrer de Mallorca", "x": 90, "z": 124, "y": Y},
+        # Llista hidden finds (docs/specs/llista.md): off the route, in reach of the leash.
+        {"id": "find_pond_bank", "kind": "poi", "label": "West bank of the pond", "x": 22, "z": 80, "y": Y},
+        {"id": "find_nativity_steps", "kind": "poi", "label": "Steps by the west facade", "x": 67, "z": 44, "y": Y},
+        {"id": "find_mallorca_bench", "kind": "poi", "label": "Last bench on Mallorca", "x": 146, "z": 106, "y": Y},
         # Surveillance camera mounts
         {"id": "cam_sf_s", "kind": "camera", "label": "Mallorca cam", "x": 90, "z": 128, "y": 10.0},
         {"id": "cam_sf_w", "kind": "camera", "label": "Gaudi pond cam", "x": 20, "z": 80, "y": 9.0},
@@ -112,6 +116,7 @@ def build() -> dict:
             "units": "meters",
             "worldBounds": {"x0": 0, "x1": 180, "z0": 0, "z1": 150},
             "seaLevel": -2,
+            "style": "sagrada_familia",
             "groundY": 0,
             "tracks": [],
             "districtRefs": [],

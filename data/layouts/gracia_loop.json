@@ -1366,6 +1366,30 @@
           "y": 0.15
         },
         {
+          "id": "find_shelter",
+          "kind": "poi",
+          "label": "Air-raid shelter door",
+          "x": 174,
+          "z": 186,
+          "y": 0.15
+        },
+        {
+          "id": "find_cat",
+          "kind": "poi",
+          "label": "Cat in a window on Carrer de l'Or",
+          "x": 97,
+          "z": 130,
+          "y": 0.15
+        },
+        {
+          "id": "find_cinema",
+          "kind": "poi",
+          "label": "Cinema door on Carrer de Verdi",
+          "x": 68,
+          "z": 225,
+          "y": 0.15
+        },
+        {
           "id": "petanca_0",
           "kind": "petanca",
           "label": "Petanca throw",

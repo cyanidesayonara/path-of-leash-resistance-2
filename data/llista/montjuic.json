@@ -1,0 +1,118 @@
+{
+  "id": "montjuic",
+  "title": "La Llista de Montjuïc",
+  "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
+  "station": "montjuic",
+  "layout": "res://data/layouts/montjuic.json",
+  "route": "route",
+  "goals": [
+    {
+      "id": "castle",
+      "kind": "visit",
+      "anchor": "place_castle",
+      "radius": 17.0,
+      "label": "Climb to the castle",
+      "core": true
+    },
+    {
+      "id": "magica",
+      "kind": "visit",
+      "anchor": "place_magica",
+      "radius": 19.0,
+      "label": "Find the Font Màgica",
+      "core": true
+    },
+    {
+      "id": "mirador",
+      "kind": "visit",
+      "anchor": "place_mirador",
+      "radius": 17.0,
+      "label": "Take in the view from the mirador"
+    },
+    {
+      "id": "lamp_wrap",
+      "kind": "wrap",
+      "label": "Two turns round a lamp by the fountain",
+      "solid": "magica_lamp_nw",
+      "turns": 2.0,
+      "core": true
+    },
+    {
+      "id": "two_flocks",
+      "kind": "scatter",
+      "label": "Scatter two flocks of pigeons",
+      "count": 2,
+      "core": true
+    },
+    {
+      "id": "kiosk",
+      "kind": "sniff",
+      "label": "Sniff the mirador's kiosk",
+      "solid": "mirador_kiosk"
+    },
+    {
+      "id": "pine",
+      "kind": "mark",
+      "label": "Mark a pine by the castle",
+      "solid": "mont_pine_ne"
+    },
+    {
+      "id": "bed",
+      "kind": "dig",
+      "label": "Dig in the west garden bed",
+      "solid": "mont_bed_w"
+    },
+    {
+      "id": "palm",
+      "kind": "mark",
+      "label": "Mark a palm in the gardens",
+      "solid": "palm_mont_e1"
+    },
+    {
+      "id": "whirl",
+      "kind": "whirl",
+      "label": "Whirl your human by the fountain",
+      "count": 1,
+      "core": true
+    },
+    {
+      "id": "table",
+      "kind": "sniff",
+      "label": "Check the mirador's tables",
+      "solid": "mirador_t2"
+    },
+    {
+      "id": "combo",
+      "kind": "combo",
+      "label": "Bank a combo worth 800",
+      "points": 800
+    },
+    {
+      "id": "find_cannon",
+      "kind": "visit",
+      "anchor": "find_cannon",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Something very old and very loud, by the castle.",
+      "label": "A cannon on the castle walk"
+    },
+    {
+      "id": "find_magica_back",
+      "kind": "visit",
+      "anchor": "find_magica_back",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Where the fountain's pipes are, south of it.",
+      "label": "Behind the Font Màgica"
+    },
+    {
+      "id": "find_cable_car",
+      "kind": "visit",
+      "anchor": "find_cable_car",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Something hums on a wire, south-east.",
+      "label": "The cable car's stop"
+    }
+  ]
+}

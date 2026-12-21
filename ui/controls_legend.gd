@@ -5,8 +5,8 @@ extends CanvasLayer
 ## Pure ui/ layer: never imports app/.
 
 const TEXT := (
-	"WASD Move  |  Shift Plant  |  E Sniff  Q Mark  F Dig  |  "
-	+ "V Map  K Light  C Cam  N Audio  H Hide"
+	"WASD move   ·   Shift plant   ·   E sniff   Q mark   F dig   ·   "
+	+ "V zoom   C camera   L list   Tab pause   H hide"
 )
 
 var _panel: PanelContainer
@@ -18,22 +18,23 @@ func _ready() -> void:
 	margin.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	margin.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	margin.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	margin.add_theme_constant_override("margin_right", 12)
-	margin.add_theme_constant_override("margin_bottom", 10)
+	margin.add_theme_constant_override("margin_right", 22)
+	margin.add_theme_constant_override("margin_bottom", 18)
 	add_child(margin)
 	_panel = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.13, 0.24, 0.72)
-	sb.set_corner_radius_all(4)
-	sb.set_content_margin_all(6)
-	sb.content_margin_left = 10
-	sb.content_margin_right = 10
+	var sb := UiTheme.panel_box(UiTheme.NAVY_DEEP, Color(UiTheme.CREAM, 0.08), 99)
+	sb.bg_color = Color(UiTheme.NAVY_DEEP, 0.7)
+	sb.shadow_size = 0
+	sb.content_margin_left = 16
+	sb.content_margin_right = 16
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 7
 	_panel.add_theme_stylebox_override("panel", sb)
 	margin.add_child(_panel)
 	var lbl := Label.new()
 	lbl.text = TEXT
-	lbl.add_theme_color_override("font_color", Color("#f5ead6"))
-	lbl.add_theme_font_size_override("font_size", 13)
+	lbl.theme_type_variation = "Small"
+	lbl.add_theme_color_override("font_color", Color(UiTheme.CREAM, 0.85))
 	_panel.add_child(lbl)
 
 

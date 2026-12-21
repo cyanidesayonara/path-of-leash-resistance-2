@@ -79,6 +79,11 @@ var progress: SaveProgress
 ## Where live play reads and writes the save; --save points it elsewhere.
 var save_path := SaveProgress.DEFAULT_PATH
 var pause_menu: PauseMenu
+var settings_menu: SettingsMenu
+## The player's settings (GameSettings); live play reads them at start.
+var settings: GameSettings
+## The barri's Llista in live play, or null (docs/specs/llista.md).
+var llista_run: SessionLlista
 var mission_path := ""
 var follow_camera := true
 var options: Dictionary[String, String] = {}
@@ -190,6 +195,9 @@ func _ready() -> void:
 	if live_play:
 		save_path = opts.get("save", save_path)
 		progress = SaveProgress.load_save(save_path)
+		var settings_path: String = opts.get("settings", GameSettings.PATH)
+		settings = GameSettings.load_from(settings_path)
+		settings.apply(get_viewport(), not own_options)
 		# Before any player starts: muted means silent from the first frame.
 		AudioMute.set_muted(progress.muted)
 	view.bind(world)
@@ -354,6 +362,8 @@ func step_sim(inputs: Array[InputFrame]) -> void:
 	petanca_view.before_step()
 	gegant_view.before_step()
 	world.step(inputs)
+	if llista_run != null:
+		llista_run.step(world)
 	if recording != null:
 		recording.record(inputs)
 		recording.maybe_checkpoint(world)
@@ -371,7 +381,7 @@ func _process(delta: float) -> void:
 		if not driver.done:
 			driver.frame(self)
 		_draw(1.0)
-	elif pause_menu != null and pause_menu.showing:
+	elif menus_freeze():
 		pass
 	elif photo_mode.active:
 		photo_mode.step_from_input(camera, delta)
@@ -383,7 +393,7 @@ func _process(delta: float) -> void:
 			step_sim(inputs)
 		_draw(clock.alpha())
 	var view_dt := _view_dt
-	var frozen := photo_mode.active or (pause_menu != null and pause_menu.showing)
+	var frozen := photo_mode.active or menus_freeze()
 	if not frozen:
 		leash_sound.update(view_dt)
 		barri_audio.update(view_dt)
@@ -438,40 +448,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Returns true when an overlay consumed the key (stops PlaytestHub Esc).
 func handle_unhandled_key(k: InputEventKey) -> bool:
-	if not k.pressed or k.echo:
-		return false
-	if SessionUi.handle_overlay_key(self, k.keycode):
-		return true
-	if controls_legend != null and k.keycode == KEY_H:
-		controls_legend.toggle()
-	elif k.keycode == KEY_C and camera != null and not photo_mode.active:
-		var mode := camera.cycle_mode()
-		print("camera: %s" % mode)
-		if progress != null:
-			progress.save_camera(mode, save_path)
-	elif k.keycode == KEY_B and view != null:
-		var breed := view.cycle_breed()
-		print("dog: %s" % breed)
-		if progress != null:
-			progress.save_breed(breed, save_path)
-	elif k.keycode == KEY_BRACKETRIGHT and view != null and world.dogs.size() > 1:
-		print("dog 2: %s" % view.cycle_breed(1))
-	elif k.keycode == KEY_R and _can_restart():
-		restart()
-	elif k.keycode == KEY_N:
-		var is_muted := not AudioMute.is_muted()
-		AudioMute.set_muted(is_muted)
-		print("audio: %s" % ("muted" if is_muted else "on"))
-		if progress != null:
-			progress.save_muted(is_muted, save_path)
-	elif k.keycode == KEY_J and weather != null:
-		print("weather: %s" % ("rain" if weather.toggle() else "clear"))
-	elif k.keycode == KEY_V and camera != null and not photo_mode.active:
-		camera.toggle_overview()
-		print("view: %s" % ("overview" if camera.overview.on else "play"))
-	elif look != null:
-		look.handle_key(k.keycode)
-	return false
+	return SessionKeys.handle(self, k)
 
 
 func _on_pause_key(code: Key) -> void:
@@ -482,6 +459,20 @@ func _on_pause_key(code: Key) -> void:
 	ev.keycode = code
 	ev.pressed = true
 	handle_unhandled_key(ev)
+
+
+## The pause menu, the Llista, or the settings opened over a walk, holds
+## the walk still.
+func menus_freeze() -> bool:
+	if pause_menu != null and pause_menu.showing:
+		return true
+	if llista_run != null and llista_run.panel.showing:
+		return true
+	return (
+		settings_menu != null
+		and settings_menu.showing
+		and settings_menu.get_meta("back", "") == "pause"
+	)
 
 
 ## R restarts a mission played live: never a drive or a replay.

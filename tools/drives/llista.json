@@ -1,0 +1,59 @@
+{
+  "notes": "The Llista (docs/specs/llista.md): Gracia's paper list over the walk, some items met, a hidden find still a hint; then the same list with every item met.",
+  "mission": "res://data/missions/first_walk.json",
+  "steps": [
+    {
+      "do": "look",
+      "light": "golden"
+    },
+    {
+      "do": "camera",
+      "at": [
+        165,
+        1.5,
+        267
+      ],
+      "offset": [
+        -26,
+        14,
+        22
+      ]
+    },
+    {
+      "do": "ui",
+      "screen": "llista",
+      "met": [
+        "five_diamant",
+        "five_virreina",
+        "clock_lamp",
+        "find_cinema",
+        "big_combo"
+      ]
+    },
+    {
+      "do": "wait",
+      "frames": 30
+    },
+    {
+      "do": "shot",
+      "name": "01_llista_part",
+      "note": "five met with ticks, core chips, two finds still hints"
+    },
+    {
+      "do": "ui",
+      "screen": "llista",
+      "met": [
+        "*"
+      ]
+    },
+    {
+      "do": "wait",
+      "frames": 30
+    },
+    {
+      "do": "shot",
+      "name": "02_llista_done",
+      "note": "every item ticked, the count full"
+    }
+  ]
+}

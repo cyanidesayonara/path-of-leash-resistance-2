@@ -85,6 +85,10 @@ def build() -> dict:
         {"id": "place_castle", "kind": "place", "label": "Castell de Montjuic", "x": 85, "z": 24, "y": Y},
         {"id": "place_magica", "kind": "place", "label": "Font Magica", "x": 85, "z": 70, "y": Y},
         {"id": "place_mirador", "kind": "place", "label": "Mirador del Migdia", "x": 85, "z": 118, "y": Y},
+        # Llista hidden finds (docs/specs/llista.md): off the route, in reach of the leash.
+        {"id": "find_cannon", "kind": "poi", "label": "Cannon on the castle walk", "x": 57, "z": 42, "y": Y},
+        {"id": "find_magica_back", "kind": "poi", "label": "Behind the Font Magica", "x": 85, "z": 92, "y": Y},
+        {"id": "find_cable_car", "kind": "poi", "label": "Cable car stop", "x": 135, "z": 99, "y": Y},
         # Surveillance camera mounts
         {"id": "cam_mont_s", "kind": "camera", "label": "Mirador cam", "x": 85, "z": 124, "y": 10.0},
         {"id": "cam_mont_w", "kind": "camera", "label": "West garden cam", "x": 20, "z": 70, "y": 9.0},
@@ -102,6 +106,7 @@ def build() -> dict:
             "units": "meters",
             "worldBounds": {"x0": 0, "x1": 170, "z0": 0, "z1": 140},
             "seaLevel": -2,
+            "style": "montjuic",
             "groundY": 0,
             "tracks": [],
             "districtRefs": [],

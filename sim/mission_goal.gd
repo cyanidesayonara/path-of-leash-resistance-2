@@ -3,7 +3,9 @@ extends RefCounted
 ## One goal of a mission (docs/specs/missions.md, item 3): what to do and
 ## where, resolved against the layout when the mission loads.
 
-enum Kind { VISIT, WRAP, SCATTER, WHIRL, SNIFF, MARK, DIG, NEAR_MISS, BOOP, ROSETTE, WRAP_GEGANT }
+enum Kind {
+	VISIT, WRAP, SCATTER, WHIRL, SNIFF, MARK, DIG, NEAR_MISS, BOOP, ROSETTE, WRAP_GEGANT, COMBO
+}
 
 const KINDS: Dictionary[String, Kind] = {
 	"visit": Kind.VISIT,
@@ -17,6 +19,7 @@ const KINDS: Dictionary[String, Kind] = {
 	"boop": Kind.BOOP,
 	"rosette": Kind.ROSETTE,
 	"wrap_gegant": Kind.WRAP_GEGANT,
+	"combo": Kind.COMBO,
 }
 ## Each business kind's DogBusiness act.
 const ACTS: Dictionary[Kind, DogBusiness.Act] = {
@@ -32,7 +35,8 @@ var kind: Kind = Kind.VISIT
 ## The anchor to visit, or the centre of the solid to wrap.
 var at := Vector3.ZERO
 var radius := VISIT_RADIUS
-## Turns to wind (wrap), bursts (scatter), whirls (whirl) or acts.
+## Turns to wind (wrap), bursts (scatter), whirls (whirl), acts or the
+## points one banked chain must reach (combo).
 var amount := 1.0
 ## The one solid a business goal names; null for any.
 var solid: Solid
@@ -67,6 +71,8 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 			g.amount = r.num(d, "turns", here, 1.0, false)
 		Kind.SCATTER, Kind.WHIRL, Kind.NEAR_MISS, Kind.BOOP, Kind.ROSETTE, Kind.WRAP_GEGANT:
 			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.COMBO:
+			g.amount = r.num(d, "points", here, 500.0, false)
 		Kind.SNIFF, Kind.MARK, Kind.DIG:
 			g.amount = r.num(d, "count", here, 1.0, false)
 			if d.has("solid"):

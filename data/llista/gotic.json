@@ -1,0 +1,118 @@
+{
+  "id": "gotic",
+  "title": "La Llista del Gòtic",
+  "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
+  "station": "gotic",
+  "layout": "res://data/layouts/gotic.json",
+  "route": "route",
+  "goals": [
+    {
+      "id": "reial",
+      "kind": "visit",
+      "anchor": "place_reial",
+      "radius": 11.0,
+      "label": "Stand in the middle of Plaça Reial",
+      "core": true
+    },
+    {
+      "id": "rambla",
+      "kind": "visit",
+      "anchor": "place_rambla",
+      "radius": 8.0,
+      "label": "Brave La Rambla",
+      "core": true
+    },
+    {
+      "id": "ferran",
+      "kind": "visit",
+      "anchor": "place_ferran",
+      "radius": 8.0,
+      "label": "Walk Carrer de Ferran"
+    },
+    {
+      "id": "gaudi_lamp",
+      "kind": "wrap",
+      "label": "Two turns round one of Gaudí's lamps",
+      "solid": "gaudi_lamp_w",
+      "turns": 2.0,
+      "core": true
+    },
+    {
+      "id": "fountain",
+      "kind": "sniff",
+      "label": "Read the fountain of the Three Graces",
+      "solid": "reial_fountain"
+    },
+    {
+      "id": "two_flocks",
+      "kind": "scatter",
+      "label": "Scatter two flocks of pigeons",
+      "count": 2,
+      "core": true
+    },
+    {
+      "id": "palm_mark",
+      "kind": "mark",
+      "label": "Mark a palm in the plaza",
+      "solid": "palm_reial_ne"
+    },
+    {
+      "id": "bed_dig",
+      "kind": "dig",
+      "label": "Dig in the plaza's flower bed",
+      "solid": "reial_bed_w"
+    },
+    {
+      "id": "rambla_lamp",
+      "kind": "mark",
+      "label": "Leave a note on a lamp on La Rambla",
+      "solid": "rambla_lamp_1"
+    },
+    {
+      "id": "whirl",
+      "kind": "whirl",
+      "label": "Whirl your human under the arcades",
+      "count": 1,
+      "core": true
+    },
+    {
+      "id": "cafe",
+      "kind": "sniff",
+      "label": "Audit a terrace table",
+      "solid": "reial_cafe_t3"
+    },
+    {
+      "id": "combo",
+      "kind": "combo",
+      "label": "Bank a combo worth 800",
+      "points": 800
+    },
+    {
+      "id": "find_herbs",
+      "kind": "visit",
+      "anchor": "find_herbalist",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Dried herbs, in the narrowest street.",
+      "label": "The old herbalist's door on Carrer del Vidre"
+    },
+    {
+      "id": "find_flowers",
+      "kind": "visit",
+      "anchor": "find_flower_stall",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Something smells of flowers on La Rambla.",
+      "label": "A flower stall on La Rambla"
+    },
+    {
+      "id": "find_water",
+      "kind": "visit",
+      "anchor": "find_water_bowl",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Somebody leaves water out in the west alley.",
+      "label": "A water bowl on Carrer de Colom"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "notes": "The menus on the UI theme (ART_DIRECTION.md, UI; docs/specs/settings.md): the title over golden-hour Gracia, the metro map, the walks menu, the pause menu, the settings and a walk's results card. Each screen is shown by a ui step and settles for its motion before its shot.",
+  "mission": "res://data/missions/first_walk.json",
+  "steps": [
+    {
+      "do": "look",
+      "light": "golden"
+    },
+    {
+      "do": "camera",
+      "at": [
+        165,
+        1.5,
+        267
+      ],
+      "offset": [
+        -26,
+        14,
+        22
+      ]
+    },
+    {
+      "do": "ui",
+      "screen": "title"
+    },
+    {
+      "do": "wait",
+      "frames": 30
+    },
+    {
+      "do": "shot",
+      "name": "01_title",
+      "note": "the title: logo, rope flourish and menu on a navy scrim, Gracia behind"
+    },
+    {
+      "do": "ui",
+      "screen": "map"
+    },
+    {
+      "do": "wait",
+      "frames": 30
+    },
+    {
+      "do": "shot",
+      "name": "02_metro_map",
+      "note": "the metro map: Gracia open, the rest locked"
+    },
+    {
+      "do": "ui",
+      "screen": "walks"
+    },
+    {
+      "do": "wait",
+      "frames": 30
+    },
+    {
+      "do": "shot",
+      "name": "03_walks",
+      "note": "the walks menu"
+    },
+    {
+      "do": "camera",
+      "follow": true
+    },
+    {
+      "do": "ui",
+      "screen": "pause"
+    },
+    {
+      "do": "wait",
+      "frames": 30
+    },
+    {
+      "do": "shot",
+      "name": "04_pause",
+      "note": "the pause menu over the walk, each item with its key"
+    },
+    {
+      "do": "ui",
+      "screen": "settings"
+    },
+    {
+      "do": "wait",
+      "frames": 30
+    },
+    {
+      "do": "shot",
+      "name": "05_settings",
+      "note": "the settings: sound, picture and game"
+    },
+    {
+      "do": "ui",
+      "screen": "results",
+      "stars": 2,
+      "done": 6,
+      "cracks": 1,
+      "stamp": "Stamped: Vila de Gràcia. Now open: Park Güell, Eixample, Sagrada Família."
+    },
+    {
+      "do": "wait",
+      "frames": 30
+    },
+    {
+      "do": "shot",
+      "name": "06_results",
+      "note": "a walk's results card"
+    },
+    {
+      "do": "ui",
+      "screen": "off"
+    },
+    {
+      "do": "quit"
+    }
+  ]
+}

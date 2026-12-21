@@ -90,25 +90,99 @@ func _init() -> void:
 func _ready() -> void:
 	layer = 20
 	visible = false
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(root)
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(UiTheme.NAVY_DEEP, 0.45)
+	root.add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+	root.add_child(center)
 	_panel = PanelContainer.new()
-	_panel.custom_minimum_size = Vector2(420, 0)
+	_panel.custom_minimum_size = Vector2(640, 0)
 	center.add_child(_panel)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
+	box.add_theme_constant_override("separation", 2)
 	_panel.add_child(box)
+	var kick := Label.new()
+	kick.text = "CHOOSE A WALK"
+	kick.theme_type_variation = "Kicker"
+	box.add_child(kick)
+	var title := Label.new()
+	title.text = "Barcelona walks"
+	title.theme_type_variation = "Heading"
+	box.add_child(title)
 	_head = Label.new()
+	_head.theme_type_variation = "Muted"
 	box.add_child(_head)
+	box.add_child(HSeparator.new())
 	for w in WALKS:
-		var btn := Button.new()
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var btn := _row(str(w["key"]))
 		var target: String = w["path"]
 		btn.pressed.connect(func() -> void: _pick(target))
 		box.add_child(btn)
 		_buttons.append(btn)
+	UiMotion.lean_buttons(root)
+	visibility_changed.connect(
+		func() -> void:
+			if visible:
+				UiMotion.enter(_panel)
+				for btn in _buttons:
+					if not btn.disabled:
+						btn.grab_focus()
+						break
+	)
 	_refresh_labels()
+
+
+## A walk's row: its key, its title over its line, its stars at the right.
+## The row's parts are named so _refresh_labels can fill them.
+static func _row(key: String) -> Button:
+	var btn := Button.new()
+	btn.theme_type_variation = "MenuRow"
+	btn.custom_minimum_size = Vector2(0, 54)
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 14
+	row.offset_right = -14
+	row.add_theme_constant_override("separation", 14)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	btn.add_child(row)
+	var chip := PanelContainer.new()
+	chip.theme_type_variation = "Card"
+	chip.custom_minimum_size = Vector2(34, 30)
+	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(chip)
+	var k := Label.new()
+	k.text = key
+	k.theme_type_variation = "Accent"
+	k.add_theme_font_size_override("font_size", 15)
+	k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	chip.add_child(k)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", -2)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(col)
+	var t := Label.new()
+	t.name = "Title"
+	t.theme_type_variation = "Subhead"
+	t.add_theme_font_size_override("font_size", 18)
+	col.add_child(t)
+	var sub := Label.new()
+	sub.name = "Sub"
+	sub.theme_type_variation = "Muted"
+	sub.add_theme_font_size_override("font_size", 13)
+	col.add_child(sub)
+	var stars := UiShapes.StarRow.new(8.0)
+	stars.name = "Stars"
+	stars.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(stars)
+	return btn
 
 
 func set_progress(stars_by_walk: Dictionary[String, int]) -> void:
@@ -147,19 +221,32 @@ func _refresh_labels() -> void:
 	for i in WALKS.size():
 		var w := WALKS[i]
 		var target: String = w["path"]
-		var badge := ""
+		var got := 0
 		if target != "":
-			var s: int = _stars.get(target, 0)
-			earned += s
+			got = _stars.get(target, 0)
+			earned += got
 			max_total += 3
-			badge = "  " + star_badge(s)
-		if i < _buttons.size():
-			var sub_text: String = w["sub"]
-			if _locked.has(target):
-				sub_text = "locked: open it on the metro map"
-			_buttons[i].text = "[%s] %s%s -- %s" % [w["key"], w["title"], badge, sub_text]
-			_buttons[i].disabled = _locked.has(target)
-	_head.text = "BARCELONA WALKS  (%d/%d stars  |  1-9, 0, F or click)" % [earned, max_total]
+		if i >= _buttons.size():
+			continue
+		var btn := _buttons[i]
+		var locked := _locked.has(target)
+		var sub_text: String = w["sub"]
+		if locked:
+			sub_text = "Locked: open its line on the metro map"
+		var t := btn.find_child("Title", true, false) as Label
+		var sub := btn.find_child("Sub", true, false) as Label
+		var stars := btn.find_child("Stars", true, false) as UiShapes.StarRow
+		if t != null:
+			t.text = str(w["title"])
+		if sub != null:
+			sub.text = sub_text
+		if stars != null:
+			stars.visible = target != ""
+			stars.set_lit(got, 3)
+		btn.tooltip_text = "%s%s" % [w["title"], "" if target == "" else "  " + star_badge(got)]
+		btn.disabled = locked
+		btn.modulate.a = 0.45 if locked else 1.0
+	_head.text = "%d of %d stars  ·  number keys, F or click  ·  Esc to close" % [earned, max_total]
 
 
 func toggle() -> void:

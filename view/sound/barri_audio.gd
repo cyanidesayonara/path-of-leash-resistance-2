@@ -46,6 +46,7 @@ func bind(world: SimWorld, play_music := true) -> void:
 	for _i in 6:
 		var p := AudioStreamPlayer3D.new()
 		p.volume_db = SFX_DB
+		p.bus = AudioBuses.EFFECTS
 		p.max_distance = SFX_RANGE
 		add_child(p)
 		_pool.append(p)
@@ -67,11 +68,13 @@ func bind(world: SimWorld, play_music := true) -> void:
 		_calm_player = AudioStreamPlayer.new()
 		_calm_player.stream = SoundSynth.music_calm()
 		_calm_player.volume_db = MUSIC_CALM_DB
+		_calm_player.bus = AudioBuses.MUSIC
 		add_child(_calm_player)
 		_calm_player.play()
 		_tension_player = AudioStreamPlayer.new()
 		_tension_player.stream = SoundSynth.music_tension()
 		_tension_player.volume_db = MUTE_DB
+		_tension_player.bus = AudioBuses.MUSIC
 		add_child(_tension_player)
 		_tension_player.play()
 

@@ -186,6 +186,10 @@ def build() -> dict:
         ("street_torrijos", "Carrer de Torrijos", 144, 122),
         ("street_lor", "Carrer de l'Or", 94, 122),
         ("street_verdi", "Carrer de Verdi", 65, 212),
+        # Llista hidden finds (docs/specs/llista.md): off the route, in reach of the leash.
+        ("find_shelter", "Air-raid shelter door", 174, 186),
+        ("find_cat", "Cat in a window on Carrer de l'Or", 97, 130),
+        ("find_cinema", "Cinema door on Carrer de Verdi", 68, 225),
     ]
     for pid, label, px, pz in pois:
         anchors.append({"id": pid, "kind": "poi", "label": label, "x": px, "z": pz, "y": Y})
@@ -289,6 +293,7 @@ def build() -> dict:
             "units": "meters",
             "worldBounds": {"x0": 0, "x1": 240, "z0": 0, "z1": 330},
             "seaLevel": -2,
+            "style": "gracia",
             "style": "gracia",
             "groundY": 0,
             "tracks": [],

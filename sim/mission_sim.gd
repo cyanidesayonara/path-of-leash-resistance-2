@@ -16,6 +16,9 @@ var cracks := PackedInt32Array()
 var ended := -1
 ## Whirls begun since the start, over every pair.
 var whirls := 0
+## Watching only (a Llista, docs/specs/llista.md): goals are met, but
+## cracks are not counted and the walk never ends.
+var watch_only := false
 var _bursts_at_start := 0
 var _near_misses_at_start := 0
 var _hits_at_start := 0
@@ -65,6 +68,9 @@ func _init(m: Mission, world: SimWorld) -> void:
 func step(world: SimWorld) -> void:
 	if state != State.PLAYING:
 		return
+	if watch_only:
+		_step_watch(world)
+		return
 	for i in world.tugs.size():
 		# Normal leash yanks reel the dog back without cracking the human's
 		# phone; cracks come from actual impacts (lamppost bumps, Gegant hits,
@@ -104,6 +110,17 @@ func step(world: SimWorld) -> void:
 		home = home and h.arrived and not h.route.is_empty()
 	if home:
 		_end(State.FINISHED, world.tick)
+
+
+func _step_watch(world: SimWorld) -> void:
+	for i in world.whirls.size():
+		var whirl := world.whirls[i].state
+		if whirl == WhirlSim.State.WHIRLING and _whirl_was[i] != WhirlSim.State.WHIRLING:
+			whirls += 1
+		_whirl_was[i] = whirl
+	for g in mission.goals.size():
+		if done[g] == 0 and _met(mission.goals[g], world):
+			done[g] = 1
 
 
 func goals_done() -> int:
@@ -185,6 +202,9 @@ func _met(g: MissionGoal, world: SimWorld) -> bool:
 		MissionGoal.Kind.WRAP_GEGANT:
 			var w_cnt := world.gegant.wraps if world.gegant != null else 0
 			ok = w_cnt - _gegant_wraps_at_start >= g.amount
+		MissionGoal.Kind.COMBO:
+			for c in world.combos:
+				ok = ok or c.last_banked >= g.amount
 	return ok
 
 

@@ -9,7 +9,8 @@
       "z1": 150
     },
     "seaLevel": -2,
-    "groundY": 0, "style": "eixample",
+    "style": "eixample",
+    "groundY": 0,
     "tracks": [],
     "districtRefs": []
   },
@@ -506,6 +507,30 @@
           "label": "Carrer d'Arago",
           "x": 90,
           "z": 120,
+          "y": 0.15
+        },
+        {
+          "id": "find_chess",
+          "kind": "poi",
+          "label": "Superilla chess tables",
+          "x": 100,
+          "z": 99,
+          "y": 0.15
+        },
+        {
+          "id": "find_xamfra",
+          "kind": "poi",
+          "label": "West end of Consell de Cent",
+          "x": 36,
+          "z": 72,
+          "y": 0.15
+        },
+        {
+          "id": "find_courtyard",
+          "kind": "poi",
+          "label": "Block garden gate",
+          "x": 104,
+          "z": 46,
           "y": 0.15
         },
         {

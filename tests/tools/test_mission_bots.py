@@ -1,7 +1,8 @@
 """The mission bots (backlog T13, tests/lib/mission_bot.gd): every mission
 played by its bot, with a seed of noise in her input, meets every goal for
 three stars; every mission's phone breaks when she sets out to break it,
-and on the plaza lap by a hard fall. PR 44's unbreakable phone (a hard fall
+and on the plaza lap by a hard fall; every item of every barri's Llista
+(docs/specs/llista.md) but its combo is met by the same bot. PR 44's unbreakable phone (a hard fall
 needing 3 m/s, out of reach of any fling), planted back into a scratch copy
 of the project, fails the fall run. Needs Godot, as run_tests.sh does.
 Run: python -m unittest discover -s tests/tools"""
@@ -21,6 +22,7 @@ from test_monkey import scratch_copy  # noqa: E402
 from tiers import full_tier  # noqa: E402
 
 MISSIONS = sorted(p.stem for p in (ROOT / "data" / "missions").glob("*.json"))
+LISTS = sorted(p.stem for p in (ROOT / "data" / "llista").glob("*.json"))
 # the noise the full tier plays every mission with; the tool plays more
 NOISY_SEED = 1
 # the mission whose break run must end in a hard fall (tools/mission_bots.gd FLINGS)
@@ -82,6 +84,8 @@ class MissionBotsTest(unittest.TestCase):
             for m in MISSIONS:
                 jobs[("goals", m)] = pool.submit(bots, ROOT, f"--mission={m}", f"--seeds={NOISY_SEED}")
                 jobs[("break", m)] = pool.submit(bots, ROOT, f"--mission={m}", "--seeds=0", "--break")
+            for l in LISTS:
+                jobs[("llista", l)] = pool.submit(bots, ROOT, "--llista", f"--mission={l}", "--seeds=0")
             scratch = planted(Path(cls.tmp.name) / "pr44")
             jobs[("pr44", FALL_MISSION)] = pool.submit(
                 bots, scratch, f"--mission={FALL_MISSION}", "--seeds=0", "--break")
@@ -97,6 +101,12 @@ class MissionBotsTest(unittest.TestCase):
                 code, out = self.runs[("goals", m)]
                 self.assertEqual(code, 0, out[-1500:])
                 self.assertIn("3 stars", out)
+
+    def test_every_llista_item_is_met(self):
+        for l in LISTS:
+            with self.subTest(llista=l):
+                code, out = self.runs[("llista", l)]
+                self.assertEqual(code, 0, out[-1500:])
 
     def test_every_mission_phone_breaks(self):
         for m in MISSIONS:

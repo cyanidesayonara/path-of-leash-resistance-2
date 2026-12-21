@@ -56,7 +56,7 @@ func test_mission_menu_formats_star_badges() -> void:
 
 func test_v2_fixture_migrates_to_v3_with_the_start_station() -> void:
 	var sp := SaveProgress.load_save(FIXTURE_V2)
-	check_eq(sp.version, 3, "v2 fixture migrated to v3")
+	check_eq(sp.version, SaveProgress.VERSION, "v2 fixture migrated to the current version")
 	check_eq(sp.last_station, SaveProgress.START_STATION, "v2 opens the map on Gracia")
 	check(sp.muted, "v2 muted kept")
 	check_eq(sp.camera_mode, "street", "v2 camera kept")
@@ -78,3 +78,30 @@ func test_the_intro_is_seen_once() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
 	var old := SaveProgress.load_save("res://tests/fixtures/saves/v2_sample.json")
 	check(not old.intro_seen, "an older save has not seen it")
+
+
+func test_v3_fixture_migrates_to_v4_with_an_empty_llista() -> void:
+	var sp := SaveProgress.load_save("res://tests/fixtures/saves/v3_sample.json")
+	check_eq(sp.version, SaveProgress.VERSION, "v3 migrated")
+	check_eq(sp.last_station, "gotic", "v3 station kept")
+	check_eq(sp.stars_for("res://data/missions/first_walk.json"), 3, "v3 stars kept")
+	check(sp.intro_seen, "v3 intro kept")
+	check(sp.llista.is_empty(), "v3 has met no Llista item")
+
+
+func test_llista_items_are_kept_once_and_round_trip() -> void:
+	var sp := SaveProgress.new()
+	check(sp.record_llista("gracia", ["a", "b"] as Array[String]), "new items grow the list")
+	check(not sp.record_llista("gracia", ["b"] as Array[String]), "a met item is not new")
+	check(sp.has_progress(), "a met item is progress")
+	var tmp := "user://test_save_llista.json"
+	sp.save_to(tmp)
+	var back := SaveProgress.load_save(tmp)
+	check_eq(back.llista_met("gracia"), ["a", "b"] as Array[String], "met items round-trip")
+	check(back.llista_met("gotic").is_empty(), "an untouched list is empty")
+	var broken := SaveProgress.from_dict(
+		{"version": 4, "llista": {"gracia": "a", "gotic": [1, "x", "x"]}}
+	)
+	check(broken.llista_met("gracia").is_empty(), "a list that is not an array is dropped")
+	check_eq(broken.llista_met("gotic"), ["x"] as Array[String], "bad and repeated ids are dropped")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))

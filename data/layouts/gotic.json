@@ -526,6 +526,30 @@
           "y": 0.15
         },
         {
+          "id": "find_herbalist",
+          "kind": "poi",
+          "label": "Herbalist on Carrer del Vidre",
+          "x": 83,
+          "z": 38,
+          "y": 0.15
+        },
+        {
+          "id": "find_flower_stall",
+          "kind": "poi",
+          "label": "Flower stall on La Rambla",
+          "x": 60,
+          "z": 110,
+          "y": 0.15
+        },
+        {
+          "id": "find_water_bowl",
+          "kind": "poi",
+          "label": "Water bowl on Carrer de Colom",
+          "x": 31,
+          "z": 66,
+          "y": 0.15
+        },
+        {
           "id": "cam_reial_nw",
           "kind": "camera",
           "label": "Placa Reial NW cam",

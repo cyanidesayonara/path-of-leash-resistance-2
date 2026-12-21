@@ -71,6 +71,32 @@ when built; no real brands, clubs or transit logos.
   the rope wraps as a pole and the tug can move.
 - Leash types as play styles: retractable, bungee (fling multiplier), double
   (two dogs, one human: a co-op mode), chain (no stretch), glow-in-the-dark.
+  Santtu, 2026-12-20, wants them beyond PoLR 1's single leash. How each
+  sits in the rope sim (`docs/specs/rope.md`): a chain is heavy, clanks,
+  never stretches and its wraps bite hard (more pole shield, less slip); a
+  bungee stores stretch and lets go as a slingshot (the fling's launch speed
+  from stored stretch); a retractable one changes its rest length and you
+  lock it (a held button). Unlocked as Llista rewards or found in barris;
+  each its own sound and look on the tube.
+
+## Minigames with their own camera and rules (Santtu, 2026-12-20)
+
+Short pieces inside a barri, each with a camera and a rule or two of its
+own, the leash still the verb. Decision 18's chases and bosses per barri
+are where they live.
+
+- **Side-scroller:** a 2.5D stretch played from the side camera mode
+  (`docs/specs/camera.md`), in the spirit of a cinematic platformer: the
+  dog leads the human over ledges, under scaffolding and past steam vents,
+  the leash as the rope that hauls them up or lowers them down. The
+  Sagrada scaffolding climb above is a first candidate.
+- **Stealth:** sneak past something that must not notice you: a guard dog
+  at a gate, a sleeping human on a bench, the butcher at La Boqueria. Sight
+  cones on the ground, a noise meter for the leash (a taut leash creaks, a
+  chain clanks), hiding behind your own human.
+- **Top-down chase:** the overview camera, a stolen phone and a pickpocket
+  through the Gotic's alleys.
+- **Rhythm:** the Festa's band sets a beat; wraps on the beat score double.
 - Breeds as play styles: dachshund, greyhound, mastiff.
 - The human's intent line: their phone's route drawn on the ground.
 - Chaos combo: wrap, whirl, fling, banked on arrival with the phone intact.

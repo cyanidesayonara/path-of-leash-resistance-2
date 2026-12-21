@@ -10,6 +10,8 @@ const CAPABILITIES := {"playtest": 1}
 
 func _ready() -> void:
 	InputSetup.install()
+	UiTheme.install()
+	AudioBuses.ensure()
 	print("PoLR 2 %s" % ProjectSettings.get_setting("application/config/version"))
 	var opts := Session.command_line_options()
 	if opts.has("capabilities"):

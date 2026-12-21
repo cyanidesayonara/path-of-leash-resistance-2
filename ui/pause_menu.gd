@@ -1,31 +1,36 @@
 class_name PauseMenu
 extends CanvasLayer
-## In-game Pause Menu for standalone play (Esc in live play, Tab anywhere).
-## Freezes the walk while open and gives one-click access to Restart, Walks,
-## Metro Map, Photo Mode, Controls, Audio/Sun/Rain toggles, and Quit. Pure ui/.
+## The pause menu for standalone play (Esc in live play, Tab anywhere).
+## Freezes the walk while open and gives one click to Restart, Walks, the
+## metro map, photo mode, Settings, the controls, the light, rain, sound
+## and Quit, each with its key named beside it. Pure ui/.
 
 signal key_picked(code: Key)
 ## Switch Walk has no key: M is the playtest's flag key (backlog T12).
 signal walks_picked
 
-const NAVY := Color(0.08, 0.13, 0.24, 0.94)
-const SAFFRON := Color("#ffb020")
-const CREAM := Color("#fff1d6")
+## Settings has no key either: it opens the settings menu over the walk.
+signal settings_picked
+
 const ITEMS: Array[Dictionary] = [
-	{"id": "resume", "label": "Resume Walk", "key": KEY_ESCAPE},
-	{"id": "restart", "label": "Restart Walk (R)", "key": KEY_R},
-	{"id": "walks", "label": "Switch Walk", "key": KEY_NONE},
-	{"id": "map", "label": "Barcelona Metro Map (T)", "key": KEY_T},
-	{"id": "photo", "label": "Diorama Photo Mode (P)", "key": KEY_P},
-	{"id": "controls", "label": "Controls Legend (H)", "key": KEY_H},
-	{"id": "sun", "label": "Swing Sun: Day / Golden Hour (K)", "key": KEY_K},
-	{"id": "rain", "label": "Toggle Rain Shower (J)", "key": KEY_J},
-	{"id": "mute", "label": "Mute / Unmute Audio (N)", "key": KEY_N},
-	{"id": "quit", "label": "Quit", "key": KEY_NONE},
+	{"id": "resume", "label": "Resume walk", "key": KEY_ESCAPE, "hint": "Esc"},
+	{"id": "restart", "label": "Restart walk", "key": KEY_R, "hint": "R"},
+	{"id": "walks", "label": "Switch walk", "key": KEY_NONE, "hint": ""},
+	{"id": "map", "label": "Metro map", "key": KEY_T, "hint": "T"},
+	{"id": "photo", "label": "Photo mode", "key": KEY_P, "hint": "P"},
+	{"id": "llista", "label": "La Llista", "key": KEY_L, "hint": "L"},
+	{"id": "settings", "label": "Settings", "key": KEY_NONE, "hint": ""},
+	{"id": "controls", "label": "Controls legend", "key": KEY_H, "hint": "H"},
+	{"id": "sun", "label": "Day or golden hour", "key": KEY_K, "hint": "K"},
+	{"id": "rain", "label": "Rain shower", "key": KEY_J, "hint": "J"},
+	{"id": "mute", "label": "Sound on or off", "key": KEY_N, "hint": "N"},
+	{"id": "quit", "label": "Quit to desktop", "key": KEY_NONE, "hint": ""},
 ]
 
 var showing := false
 var _buttons: Dictionary[String, Button] = {}
+var _root: Control
+var _list: VBoxContainer
 
 
 func _init() -> void:
@@ -34,38 +39,68 @@ func _init() -> void:
 
 func _ready() -> void:
 	layer = 24
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_root)
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(UiTheme.NAVY_DEEP, 0.5)
+	_root.add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+	_root.add_child(center)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(360, 0)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = NAVY
-	sb.border_color = SAFFRON
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(8)
-	sb.set_content_margin_all(20)
-	panel.add_theme_stylebox_override("panel", sb)
+	panel.custom_minimum_size = Vector2(440, 0)
 	center.add_child(panel)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
+	box.add_theme_constant_override("separation", 2)
 	panel.add_child(box)
+	var kick := Label.new()
+	kick.text = "THE WALK IS ON HOLD"
+	kick.theme_type_variation = "Kicker"
+	box.add_child(kick)
 	var head := Label.new()
-	head.text = "PAUSED  (Tab or Esc to resume)"
-	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	head.add_theme_font_size_override("font_size", 18)
-	head.add_theme_color_override("font_color", CREAM)
+	head.text = "Paused"
+	head.theme_type_variation = "Heading"
 	box.add_child(head)
+	var sub := Label.new()
+	sub.text = "Your human has not noticed. They are on their phone."
+	sub.theme_type_variation = "Muted"
+	box.add_child(sub)
 	box.add_child(HSeparator.new())
+	_list = VBoxContainer.new()
+	_list.add_theme_constant_override("separation", 2)
+	box.add_child(_list)
 	for it in ITEMS:
 		var aid: String = it["id"]
 		var kcode: Key = it["key"]
 		var btn := Button.new()
-		btn.text = it["label"]
-		btn.custom_minimum_size = Vector2(0, 34)
+		btn.theme_type_variation = "MenuRow"
+		btn.text = str(it["label"])
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.custom_minimum_size = Vector2(0, 42)
+		var hint := str(it["hint"])
+		if hint != "":
+			var key_lbl := Label.new()
+			key_lbl.text = hint
+			key_lbl.theme_type_variation = "Small"
+			key_lbl.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+			key_lbl.offset_left = -64
+			key_lbl.offset_right = -18
+			key_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			key_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			key_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			btn.add_child(key_lbl)
 		btn.pressed.connect(func() -> void: _pick(aid, kcode))
-		box.add_child(btn)
+		_list.add_child(btn)
 		_buttons[aid] = btn
+	var foot := Label.new()
+	foot.text = "Tab or Esc to resume"
+	foot.theme_type_variation = "Small"
+	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(HSeparator.new())
+	box.add_child(foot)
+	UiMotion.lean_buttons(_root)
 
 
 func open(can_restart := true) -> void:
@@ -75,6 +110,7 @@ func open(can_restart := true) -> void:
 		_buttons["restart"].visible = can_restart
 	if _buttons.has("resume"):
 		_buttons["resume"].grab_focus()
+	UiMotion.enter(_root)
 
 
 func close() -> void:
@@ -117,5 +153,7 @@ func _pick(action_id: String, kcode: Key) -> void:
 	close()
 	if action_id == "walks":
 		walks_picked.emit()
+	elif action_id == "settings":
+		settings_picked.emit()
 	elif action_id != "resume":
 		key_picked.emit(kcode)

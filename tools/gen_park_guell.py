@@ -83,6 +83,10 @@ def build() -> dict:
         {"id": "place_natura", "kind": "place", "label": "Placa de la Natura", "x": 80, "z": 76, "y": TERRACE_Y},
         {"id": "place_dragon", "kind": "place", "label": "Escalinata del Drac", "x": 80, "z": 114, "y": Y},
         {"id": "place_pavilions", "kind": "place", "label": "Pavellons del Park Guell", "x": 80, "z": 24, "y": Y},
+        # Llista hidden finds (docs/specs/llista.md): off the route, in reach of the leash.
+        {"id": "find_parakeets", "kind": "poi", "label": "Parakeets' palm", "x": 47, "z": 55, "y": Y},
+        {"id": "find_columns", "kind": "poi", "label": "Stairs down to the columns", "x": 80, "z": 91, "y": Y},
+        {"id": "find_viaduct", "kind": "poi", "label": "Terrace edge by the viaduct", "x": 116, "z": 70, "y": Y},
         # Surveillance camera mounts
         {"id": "cam_guell_s", "kind": "camera", "label": "Balcony cam", "x": 80, "z": 122, "y": 10.0},
         {"id": "cam_guell_nw", "kind": "camera", "label": "Natura NW cam", "x": 38, "z": 46, "y": 9.0},
@@ -100,6 +104,7 @@ def build() -> dict:
             "units": "meters",
             "worldBounds": {"x0": 0, "x1": 160, "z0": 0, "z1": 140},
             "seaLevel": -2,
+            "style": "park_guell",
             "groundY": 0,
             "tracks": [],
             "districtRefs": [],

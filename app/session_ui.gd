@@ -17,8 +17,12 @@ static var _net: Progression
 ## others; the pause menu opens over any of them and takes every key while
 ## it shows. So Esc always closes the one on top.
 static func handle_overlay_key(sess: Session, code: Key) -> bool:
+	if sess.settings_menu != null and sess.settings_menu.handle_key(code):
+		return true
 	if sess.pause_menu != null and sess.pause_menu.showing:
 		sess.pause_menu.handle_key(code, false, sess._can_restart())
+		return true
+	if llista_takes(sess, code):
 		return true
 	var handled := true
 	if sess.mission_menu != null and sess.mission_menu.handle_key(code):
@@ -44,6 +48,27 @@ static func handle_overlay_key(sess: Session, code: Key) -> bool:
 	else:
 		handled = false
 	return handled
+
+
+## The layout file the session plays: every layout lives in data/layouts/.
+static func layout_path_of(sess: Session) -> String:
+	return "res://data/layouts/%s.json" % sess.layout_id
+
+
+## L opens the barri's Llista over the walk; while it shows it takes every
+## key. Not over the title or another overlay.
+static func llista_takes(sess: Session, code: Key) -> bool:
+	var run := sess.llista_run
+	if run == null or (sess.title_screen != null and sess.title_screen.visible):
+		return false
+	if run.panel.showing:
+		return run.panel.handle_key(code)
+	var busy := (
+		(sess.mission_menu != null and sess.mission_menu.visible)
+		or (sess.transit_map != null and sess.transit_map.visible)
+		or sess.photo_mode.active
+	)
+	return code == KEY_L and not busy and run.panel.handle_key(code)
 
 
 ## Esc with nothing open pauses, except in a playtest's try, where it ends the
@@ -247,6 +272,10 @@ static func mount(sess: Session, show_title: bool) -> void:
 	remember_station(sess)
 	sess.pause_menu.key_picked.connect(sess._on_pause_key)
 	sess.pause_menu.walks_picked.connect(func() -> void: toggle_overlay(sess, "walks"))
+	mount_settings(sess)
+	if sess.driver == null:
+		sess.llista_run = SessionLlista.start(sess, layout_path_of(sess))
+	sess.pause_menu.settings_picked.connect(func() -> void: open_settings(sess, "pause"))
 	if show_title:
 		sess.title_screen = TitleScreen.new()
 		sess.add_child(sess.title_screen)
@@ -257,4 +286,52 @@ static func mount(sess: Session, show_title: bool) -> void:
 		sess.title_screen.open_map.connect(func() -> void: open_map_from_title(sess))
 		sess.title_screen.open_walks.connect(func() -> void: toggle_overlay(sess, "walks"))
 		sess.title_screen.quit_requested.connect(func() -> void: sess.get_tree().quit())
+		sess.title_screen.open_settings.connect(func() -> void: open_settings(sess, "title"))
+		sess.title_screen.visibility_changed.connect(func() -> void: sync_hud(sess))
 		sess.title_screen.open()
+
+
+## The settings menu (docs/specs/settings.md): each change is applied and
+## saved at once; closing it goes back to the screen that opened it.
+static func mount_settings(sess: Session) -> void:
+	if sess.settings == null:
+		sess.settings = GameSettings.new()
+	sess.settings_menu = SettingsMenu.new()
+	sess.add_child(sess.settings_menu)
+	sess.settings_menu.set_values(sess.settings.to_dict())
+	sync_hud(sess)
+	sess.settings_menu.changed.connect(
+		func(key: String, value: Variant) -> void:
+			if not sess.settings.set_value(key, value):
+				return
+			sess.settings.apply(sess.get_viewport(), not sess.own_options)
+			if sess.save_path != "":
+				sess.settings.save_to()
+			sync_hud(sess)
+	)
+	sess.settings_menu.closed.connect(
+		func() -> void:
+			var back: String = sess.settings_menu.get_meta("back", "")
+			if back == "title" and sess.title_screen != null:
+				sess.title_screen.open()
+			elif back == "pause":
+				sess.pause_menu.open(sess._can_restart())
+	)
+
+
+## Opens the settings from the title or the pause menu, which close under it.
+static func open_settings(sess: Session, from: String) -> void:
+	sess.settings_menu.set_meta("back", from)
+	sess.settings_menu.set_values(sess.settings.to_dict())
+	sess.settings_menu.open()
+
+
+## The HUD and the controls legend stay off the title; the legend also
+## follows its setting.
+static func sync_hud(sess: Session) -> void:
+	var on_title := sess.title_screen != null and sess.title_screen.visible
+	if sess.controls_legend != null:
+		var hints := sess.settings == null or sess.settings.show_hints
+		sess.controls_legend.visible = hints and not on_title
+	if sess.hud != null:
+		sess.hud.visible = not on_title

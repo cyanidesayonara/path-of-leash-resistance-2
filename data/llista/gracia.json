@@ -1,0 +1,119 @@
+{
+  "id": "gracia",
+  "title": "La Llista de Gràcia",
+  "notes": "Backlog 54 (docs/specs/llista.md): Gràcia's goal list, met in any walk on the barri's layout and kept in the save. Shaped as a mission so the mission bot plays it (route: the layout's own walk).",
+  "station": "gracia",
+  "layout": "res://data/layouts/gracia_loop.json",
+  "route": "route",
+  "goals": [
+    {
+      "id": "five_diamant",
+      "kind": "visit",
+      "anchor": "plaza_diamant",
+      "radius": 8.0,
+      "core": true,
+      "label": "Find Plaça del Diamant"
+    },
+    {
+      "id": "five_revolucio",
+      "kind": "visit",
+      "anchor": "plaza_revolucio",
+      "radius": 8.0,
+      "core": true,
+      "label": "Make it to Plaça de la Revolució"
+    },
+    {
+      "id": "five_virreina",
+      "kind": "visit",
+      "anchor": "plaza_virreina",
+      "radius": 8.0,
+      "core": true,
+      "label": "Climb up to Plaça de la Virreina"
+    },
+    {
+      "id": "clock_lamp",
+      "kind": "wrap",
+      "solid": "vila_lamp_c",
+      "turns": 2.0,
+      "core": true,
+      "label": "Two turns round the big lamp in Vila"
+    },
+    {
+      "id": "two_flocks",
+      "kind": "scatter",
+      "count": 2,
+      "core": true,
+      "label": "Scatter two flocks of pigeons"
+    },
+    {
+      "id": "kiosk_news",
+      "kind": "sniff",
+      "solid": "rev_kiosk",
+      "label": "Read the news at the Revolució kiosk"
+    },
+    {
+      "id": "bike_review",
+      "kind": "mark",
+      "solid": "front_bike_dock",
+      "label": "Leave a review on the bike dock"
+    },
+    {
+      "id": "diamant_bed",
+      "kind": "dig",
+      "solid": "diamant_bed_1",
+      "label": "Redo the planting in Diamant"
+    },
+    {
+      "id": "terrace",
+      "kind": "sniff",
+      "solid": "sol_table_2",
+      "label": "Inspect a terrace table in Sol"
+    },
+    {
+      "id": "two_whirls",
+      "kind": "whirl",
+      "count": 2,
+      "core": true,
+      "label": "Whirl your human, twice"
+    },
+    {
+      "id": "boule",
+      "kind": "boop",
+      "count": 1,
+      "label": "Nose a boule at the petanca court"
+    },
+    {
+      "id": "big_combo",
+      "kind": "combo",
+      "points": 1000,
+      "label": "Bank a combo worth 1,000"
+    },
+    {
+      "id": "find_shelter",
+      "kind": "visit",
+      "anchor": "find_shelter",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Something under Diamant smells of old stone.",
+      "label": "The air-raid shelter door in Diamant"
+    },
+    {
+      "id": "find_cat",
+      "kind": "visit",
+      "anchor": "find_cat",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Someone watches the narrow street from a window.",
+      "label": "The cat in a window on Carrer de l'Or"
+    },
+    {
+      "id": "find_cinema",
+      "kind": "visit",
+      "anchor": "find_cinema",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Popcorn, somewhere on Carrer de Verdi.",
+      "label": "The cinema door on Carrer de Verdi"
+    }
+  ]
+}

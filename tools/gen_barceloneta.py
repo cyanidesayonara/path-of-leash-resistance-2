@@ -111,6 +111,10 @@ def build() -> dict:
         {"id": "place_passeig", "kind": "place", "label": "Passeig Maritim", "x": 90, "z": 79, "y": Y},
         {"id": "place_platja", "kind": "place", "label": "Platja de la Barceloneta", "x": 90, "z": 110, "y": SAND_Y},
         {"id": "place_xiringuito", "kind": "place", "label": "Xiringuito del Mar", "x": 54, "z": 104, "y": SAND_Y},
+        # Llista hidden finds (docs/specs/llista.md): off the route, in reach of the leash.
+        {"id": "find_church_door", "kind": "poi", "label": "Sant Miquel del Port", "x": 82, "z": 31, "y": Y},
+        {"id": "find_market", "kind": "poi", "label": "Market side door", "x": 88, "z": 33, "y": Y},
+        {"id": "find_flipflop", "kind": "poi", "label": "Lost flip-flop", "x": 120, "z": 100, "y": Y},
         # Surveillance camera mounts
         {"id": "cam_prom_w", "kind": "camera", "label": "Passeig west cam", "x": 38, "z": 76, "y": 8.5},
         {"id": "cam_prom_c", "kind": "camera", "label": "Passeig center cam", "x": 90, "z": 76, "y": 9.0},
@@ -129,6 +133,7 @@ def build() -> dict:
             "units": "meters",
             "worldBounds": {"x0": 0, "x1": 180, "z0": 0, "z1": 140},
             "seaLevel": SEA_Y,
+            "style": "barceloneta",
             "groundY": 0,
             "tracks": [],
             "districtRefs": [],

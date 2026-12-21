@@ -593,7 +593,13 @@ sights. Each starts with its spec; feel and choice items carry a card.
     list (`docs/IDEAS.md`): things to do, find and reach, met in missions
     or the free walk, its core opening the next line (decision 29). Spec
     first; Gràcia's list first. Done when Gràcia's list is data, shown in
-    the game, and a bot (T13) meets every item.
+    the game, and a bot (T13) meets every item. Done:
+    `docs/specs/llista.md`; a list for each of the seven barris in
+    `data/llista/` (three hidden finds each, anchors from the generators),
+    watched out of the state hash and kept in save version 4, shown by L
+    or the pause menu with a toast per item, and `mission_bots.gd
+    --llista` meets every item but the combo. Open: whether core items
+    join the stamp rule (Santtu's choice) and a count on the metro map.
 55. **Millie.** The 3D Millie to `docs/specs/character-brief.md` (decision
     30), by the route `docs/ART_DIRECTION.md` (Who makes what) picks once
     3b's sheets exist. Done when Santtu, shown her beside PoLR 1's Millie,

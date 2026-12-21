@@ -27,7 +27,7 @@ PLANTS = {
     ),
     "save_never_continues": (
         "app/save_progress.gd",
-        "\treturn not walks.is_empty() or last_station != START_STATION",
+        "\treturn not walks.is_empty() or last_station != START_STATION or not llista.is_empty()",
         "\treturn false",
     ),
 }

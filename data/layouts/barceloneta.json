@@ -9,7 +9,8 @@
       "z1": 140
     },
     "seaLevel": 0.03,
-    "groundY": 0, "style": "barceloneta",
+    "style": "barceloneta",
+    "groundY": 0,
     "tracks": [],
     "districtRefs": []
   },
@@ -555,6 +556,30 @@
           "x": 54,
           "z": 104,
           "y": 0.08
+        },
+        {
+          "id": "find_church_door",
+          "kind": "poi",
+          "label": "Sant Miquel del Port",
+          "x": 82,
+          "z": 31,
+          "y": 0.15
+        },
+        {
+          "id": "find_market",
+          "kind": "poi",
+          "label": "Market side door",
+          "x": 88,
+          "z": 33,
+          "y": 0.15
+        },
+        {
+          "id": "find_flipflop",
+          "kind": "poi",
+          "label": "Lost flip-flop",
+          "x": 120,
+          "z": 100,
+          "y": 0.15
         },
         {
           "id": "cam_prom_w",

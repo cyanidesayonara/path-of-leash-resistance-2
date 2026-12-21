@@ -1,0 +1,112 @@
+{
+  "id": "barceloneta",
+  "title": "La Llista de la Barceloneta",
+  "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
+  "station": "barceloneta",
+  "layout": "res://data/layouts/barceloneta.json",
+  "route": "route",
+  "goals": [
+    {
+      "id": "plaza",
+      "kind": "visit",
+      "anchor": "place_placa_barc",
+      "radius": 8.0,
+      "label": "Find Plaça de la Barceloneta",
+      "core": true
+    },
+    {
+      "id": "beach",
+      "kind": "visit",
+      "anchor": "place_platja",
+      "radius": 9.0,
+      "label": "Get sand in everything on the beach",
+      "core": true
+    },
+    {
+      "id": "xiringuito",
+      "kind": "visit",
+      "anchor": "place_xiringuito",
+      "radius": 8.0,
+      "label": "Visit the xiringuito, for research"
+    },
+    {
+      "id": "palm_wrap",
+      "kind": "wrap",
+      "label": "Two turns round a palm on the promenade",
+      "solid": "palm_c1",
+      "turns": 2.0,
+      "core": true
+    },
+    {
+      "id": "two_flocks",
+      "kind": "scatter",
+      "label": "Scatter two flocks of pigeons",
+      "count": 2,
+      "core": true
+    },
+    {
+      "id": "bar_sniff",
+      "kind": "sniff",
+      "label": "Sniff the xiringuito's bar",
+      "solid": "xiringuito_bar"
+    },
+    {
+      "id": "volley_mark",
+      "kind": "mark",
+      "label": "Mark the volleyball net's pole",
+      "solid": "volley_pole_w"
+    },
+    {
+      "id": "beach_dig",
+      "kind": "dig",
+      "label": "Dig a proper hole in the sand",
+      "solid": "beach_dig_1"
+    },
+    {
+      "id": "whirl",
+      "kind": "whirl",
+      "label": "Whirl your human on the promenade",
+      "count": 1,
+      "core": true
+    },
+    {
+      "id": "tables",
+      "kind": "sniff",
+      "label": "Check the terrace tables for prawns",
+      "solid": "xiringuito_t2"
+    },
+    {
+      "id": "combo",
+      "kind": "combo",
+      "label": "Bank a combo worth 800",
+      "points": 800
+    },
+    {
+      "id": "find_church",
+      "kind": "visit",
+      "anchor": "find_church_door",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Bells, at the top of the plaza.",
+      "label": "The door of Sant Miquel del Port"
+    },
+    {
+      "id": "find_market",
+      "kind": "visit",
+      "anchor": "find_market",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Something smells of fish next to the church.",
+      "label": "The way into the market"
+    },
+    {
+      "id": "find_flipflop",
+      "kind": "visit",
+      "anchor": "find_flipflop",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Somebody lost a shoe on the beach.",
+      "label": "A lost flip-flop in the sand"
+    }
+  ]
+}

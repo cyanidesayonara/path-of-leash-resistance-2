@@ -9,7 +9,8 @@
       "z1": 140
     },
     "seaLevel": -2,
-    "groundY": 0, "style": "montjuic",
+    "style": "montjuic",
+    "groundY": 0,
     "tracks": [],
     "districtRefs": []
   },
@@ -443,6 +444,30 @@
           "label": "Mirador del Migdia",
           "x": 85,
           "z": 118,
+          "y": 0.15
+        },
+        {
+          "id": "find_cannon",
+          "kind": "poi",
+          "label": "Cannon on the castle walk",
+          "x": 57,
+          "z": 42,
+          "y": 0.15
+        },
+        {
+          "id": "find_magica_back",
+          "kind": "poi",
+          "label": "Behind the Font Magica",
+          "x": 85,
+          "z": 92,
+          "y": 0.15
+        },
+        {
+          "id": "find_cable_car",
+          "kind": "poi",
+          "label": "Cable car stop",
+          "x": 135,
+          "z": 99,
           "y": 0.15
         },
         {

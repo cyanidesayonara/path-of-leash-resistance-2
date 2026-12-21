@@ -122,6 +122,7 @@ func _player(stream: AudioStreamWAV, db: float) -> AudioStreamPlayer3D:
 	var p := AudioStreamPlayer3D.new()
 	p.stream = stream
 	p.volume_db = db
+	p.bus = AudioBuses.EFFECTS
 	p.max_distance = SOUND_RANGE
 	add_child(p)
 	return p

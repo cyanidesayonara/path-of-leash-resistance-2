@@ -1,7 +1,8 @@
 class_name TitleScreen
 extends CanvasLayer
 ## Live-diorama title screen for default launches (no --mission/--layout/--drive)
-## and --title=1. Sits on the left side so Vila de Gracia stays visible behind it.
+## and --title=1: the logo, the rope flourish and the menu over a navy scrim
+## on the left, so Vila de Gracia stays visible behind it.
 ## Pure ui/: emits intents and never imports app/.
 
 signal start_walk(mission_path: String, players: int)
@@ -9,6 +10,7 @@ signal open_walks
 ## Play or Continue: the metro map, where the loop goes on (docs/specs/loop.md).
 signal open_map
 signal quit_requested
+signal open_settings
 
 const FIRST_WALK := "res://data/missions/first_walk.json"
 const BYPASS_KEYS: Array[String] = [
@@ -21,18 +23,19 @@ const BYPASS_KEYS: Array[String] = [
 	"players",
 	"view",
 ]
-const NAVY := Color(0.08, 0.13, 0.24, 0.92)
-const SAFFRON := Color("#ffb020")
-const CREAM := Color("#fff1d6")
-const MUTED := Color(0.84, 0.80, 0.72, 0.9)
+## The left scrim's width, as a share of the screen.
+const SCRIM_SHARE := 0.62
 
 var showing := false
 var _buttons: Array[Button] = []
 var _stars_label: Label
+var _star_row: UiShapes.StarRow
 var _earned := 0
 var _possible := 12
 var _continue := false
 var _play_btn: Button
+var _root: Control
+var _menu: VBoxContainer
 
 
 func _init() -> void:
@@ -41,47 +44,111 @@ func _init() -> void:
 
 func _ready() -> void:
 	layer = 25
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_root)
+	_root.add_child(_scrim())
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	margin.add_theme_constant_override("margin_left", 44)
-	margin.add_theme_constant_override("margin_top", 48)
-	margin.add_theme_constant_override("margin_bottom", 48)
-	add_child(margin)
-	var center := CenterContainer.new()
-	margin.add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(400, 0)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = NAVY
-	sb.border_color = SAFFRON
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(8)
-	sb.set_content_margin_all(24)
-	panel.add_theme_stylebox_override("panel", sb)
-	center.add_child(panel)
-	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 12)
-	panel.add_child(root)
-	root.add_child(_label("VILA DE GRACIA  --  BARCELONA", 13, SAFFRON))
-	root.add_child(_label("PATH OF LEASH\nRESISTANCE 2", 28, CREAM))
+	margin.add_theme_constant_override("margin_left", 88)
+	margin.add_theme_constant_override("margin_top", 56)
+	margin.add_theme_constant_override("margin_bottom", 56)
+	_root.add_child(margin)
+	var col := VBoxContainer.new()
+	col.custom_minimum_size = Vector2(470, 0)
+	col.add_theme_constant_override("separation", 0)
+	margin.add_child(col)
+	col.add_child(_label("VILA DE GRÀCIA  ·  BARCELONA", "Kicker"))
+	col.add_child(_gap(10))
+	var logo := _label("Path of\nLeash\nResistance", "Title")
+	logo.add_theme_font_size_override("font_size", 66)
+	col.add_child(logo)
+	var two_row := HBoxContainer.new()
+	two_row.add_theme_constant_override("separation", 14)
+	col.add_child(two_row)
+	var rope := UiShapes.RopeFlourish.new()
+	rope.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	two_row.add_child(rope)
+	var two := _label("2", "Title")
+	two.add_theme_font_size_override("font_size", 66)
+	two.add_theme_color_override("font_color", UiTheme.SAFFRON)
+	two_row.add_child(two)
+	col.add_child(_gap(8))
 	var sub := _label(
-		"You are the dog. Your human is on their phone.\nThe leash is a real 3D rope.", 14, MUTED
+		"You are the dog. Your human is on their phone.\nThe leash is a real rope.", "Muted"
 	)
-	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	root.add_child(sub)
-	_stars_label = _label("", 13, SAFFRON)
-	root.add_child(_stars_label)
-	_refresh_stars()
-	root.add_child(HSeparator.new())
-	_add_btn(root, "Play", _on_play)
+	sub.add_theme_font_size_override("font_size", 18)
+	col.add_child(sub)
+	col.add_child(_gap(20))
+	_menu = VBoxContainer.new()
+	_menu.add_theme_constant_override("separation", 4)
+	_menu.custom_minimum_size = Vector2(360, 0)
+	_menu.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	col.add_child(_menu)
+	_add_btn(_menu, "Play", _on_play)
 	_play_btn = _buttons[-1]
 	_refresh_play()
-	_add_btn(root, "Free Walk (Gracia)", func() -> void: _launch("", 1))
-	_add_btn(root, "2-Player Couch Co-op", func() -> void: _launch("", 2))
-	_add_btn(root, "Choose Walk", _on_choose)
-	_add_btn(root, "Quit", func() -> void: quit_requested.emit())
+	_add_btn(_menu, "Free walk in Gràcia", func() -> void: _launch("", 1))
+	_add_btn(_menu, "Couch co-op, two dogs", func() -> void: _launch("", 2))
+	_add_btn(_menu, "Choose a walk", _on_choose)
+	_add_btn(_menu, "Settings", _on_settings)
+	_add_btn(_menu, "Quit", func() -> void: quit_requested.emit())
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(spacer)
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override("separation", 10)
+	col.add_child(foot)
+	var card := PanelContainer.new()
+	card.theme_type_variation = "Card"
+	foot.add_child(card)
+	var card_row := HBoxContainer.new()
+	card_row.add_theme_constant_override("separation", 8)
+	card.add_child(card_row)
+	_star_row = UiShapes.StarRow.new(9.0)
+	_star_row.set_lit(1, 1)
+	card_row.add_child(_star_row)
+	_stars_label = _label("", "Body")
+	_stars_label.add_theme_font_override("font", UiTheme.body(650))
+	card_row.add_child(_stars_label)
+	_refresh_stars()
+	var hint := _label("Enter to choose  ·  arrows or a pad to move", "Small")
+	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	foot.add_child(hint)
+	var version := _label(
+		"v%s" % str(ProjectSettings.get_setting("application/config/version")), "Small"
+	)
+	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	version.offset_left = -120
+	version.offset_top = -44
+	version.offset_right = -28
+	version.offset_bottom = -20
+	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_root.add_child(version)
+	UiMotion.lean_buttons(_root)
 	if visible and not _buttons.is_empty():
 		_buttons[0].grab_focus()
+
+
+## Navy from the left edge fading into the diorama, so the logo and menu
+## read over any frame of the flythrough.
+func _scrim() -> TextureRect:
+	var grad := Gradient.new()
+	grad.set_color(0, Color(UiTheme.NAVY_DEEP, 0.92))
+	grad.set_color(1, Color(UiTheme.NAVY_DEEP, 0.0))
+	grad.add_point(0.55, Color(UiTheme.NAVY_DEEP, 0.72))
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.width = 256
+	tex.height = 4
+	var rect := TextureRect.new()
+	rect.texture = tex
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.anchor_right = SCRIM_SHARE
+	rect.anchor_bottom = 1.0
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
 
 
 func open() -> void:
@@ -89,6 +156,9 @@ func open() -> void:
 	visible = true
 	if not _buttons.is_empty():
 		_buttons[0].grab_focus()
+	if _menu != null:
+		UiMotion.enter(_root)
+		UiMotion.cascade(_menu)
 
 
 func close() -> void:
@@ -129,7 +199,7 @@ func buttons() -> Array[Button]:
 
 func _refresh_stars() -> void:
 	if _stars_label != null:
-		_stars_label.text = "T-PASSEIG: %d / %d STARS" % [_earned, _possible]
+		_stars_label.text = "T-Passeig  %d of %d stars" % [_earned, _possible]
 
 
 ## True on a bare launch (double-clicking the game) or with --title=1.
@@ -154,18 +224,30 @@ func _on_choose() -> void:
 	open_walks.emit()
 
 
-static func _label(text: String, size: int, color: Color) -> Label:
+func _on_settings() -> void:
+	close()
+	open_settings.emit()
+
+
+static func _label(text: String, role: String) -> Label:
 	var lbl := Label.new()
 	lbl.text = text
-	lbl.add_theme_font_size_override("font_size", size)
-	lbl.add_theme_color_override("font_color", color)
+	lbl.theme_type_variation = role
 	return lbl
+
+
+static func _gap(px: int) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(0, px)
+	return c
 
 
 func _add_btn(parent: VBoxContainer, text: String, cb: Callable) -> void:
 	var btn := Button.new()
 	btn.text = text
-	btn.custom_minimum_size = Vector2(0, 40)
+	btn.theme_type_variation = "MenuRow"
+	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn.custom_minimum_size = Vector2(0, 46)
 	btn.pressed.connect(cb)
 	parent.add_child(btn)
 	_buttons.append(btn)

@@ -1,0 +1,110 @@
+class_name DriveUi
+extends RefCounted
+## A drive's `ui` step: shows one screen of the menus over the world, so a
+## capture sheet and CI's proof show the UI (drives otherwise mount none).
+## `{"do": "ui", "screen": "title"}`; screens: title, map, walks, pause,
+## results, settings, llista, off. `results` shows the walk's own card, or with
+## `stars` (and `finished`, `done`, `cracks`, `stamp`) a staged one. Follow
+## `llista` shows the barri's list with the ids in `met` ticked ("*" for all). Follow
+## it with a `wait` so the screen's motion settles before a shot. The save
+## is an empty one in memory and is never written.
+
+const SCREENS: Array[String] = [
+	"title", "map", "walks", "pause", "results", "settings", "llista", "off"
+]
+
+
+static func show(s: Session, st: Dictionary) -> String:
+	var screen := str(st.get("screen", "off"))
+	if not SCREENS.has(screen):
+		return "unknown screen %s" % screen
+	if s.pause_menu == null:
+		if s.progress == null:
+			s.progress = SaveProgress.new()
+		s.save_path = ""
+		SessionUi.mount(s, true)
+	_close_all(s)
+	match screen:
+		"title":
+			s.title_screen.open()
+		"map":
+			SessionUi.toggle_overlay(s, "map")
+		"walks":
+			SessionUi.toggle_overlay(s, "walks")
+		"pause":
+			s.pause_menu.open(true)
+		"settings":
+			s.settings_menu.open()
+		"llista":
+			return _llista(s, st)
+		"results":
+			if s.world.mission != null and st.has("stars"):
+				# a staged card: the walk's own title and goals, the step's result
+				var m := s.world.mission
+				var total := m.mission.goals.size()
+				s.results_card.show_result(
+					_flag(st, "finished", true),
+					m.mission.title,
+					_int(st, "stars", 0),
+					mini(_int(st, "done", total), total),
+					total,
+					_int(st, "cracks", 0),
+					m.mission.cracks
+				)
+				s.results_card.show_stamp(str(st.get("stamp", "")))
+			elif s.world.mission != null:
+				s.results_card.show_mission(s.world.mission)
+				var scores := PackedInt32Array()
+				for c in s.world.combos:
+					scores.append(c.score)
+				s.results_card.show_score(scores)
+	return ""
+
+
+static func _llista(s: Session, st: Dictionary) -> String:
+	if s.llista_run == null:
+		s.llista_run = SessionLlista.start(s, SessionUi.layout_path_of(s))
+	if s.llista_run == null:
+		return "no Llista on layout %s" % s.layout_id
+	var met: Array[String] = []
+	var met_v: Variant = st.get("met", [])
+	if typeof(met_v) == TYPE_ARRAY:
+		var arr: Array = met_v
+		for v: Variant in arr:
+			met.append(str(v))
+	if met.has("*"):
+		met = s.llista_run.llista.ids()
+	s.llista_run.stage(s.world, met)
+	s.llista_run.panel.open()
+	return ""
+
+
+static func _close_all(s: Session) -> void:
+	if s.title_screen != null:
+		s.title_screen.close()
+	for which in SessionUi.open_overlays(s):
+		SessionUi.toggle_overlay(s, which)
+	if s.pause_menu.showing:
+		s.pause_menu.close()
+	if s.settings_menu != null and s.settings_menu.showing:
+		s.settings_menu.close()
+	if s.results_card.shown:
+		s.results_card.hide_card()
+	if s.llista_run != null and s.llista_run.panel.showing:
+		s.llista_run.panel.close()
+
+
+static func _flag(st: Dictionary, key: String, fallback: bool) -> bool:
+	var v: Variant = st.get(key, fallback)
+	if typeof(v) == TYPE_BOOL:
+		var b: bool = v
+		return b
+	return fallback
+
+
+static func _int(st: Dictionary, key: String, fallback: int) -> int:
+	var v: Variant = st.get(key, fallback)
+	if typeof(v) == TYPE_FLOAT or typeof(v) == TYPE_INT:
+		var f: float = v
+		return roundi(f)
+	return fallback

@@ -339,6 +339,8 @@ func _overlay_node(name: String) -> Node:
 			return session.pause_menu
 		"results":
 			return session.results_card
+		"llista":
+			return session.llista_run.panel if session.llista_run != null else null
 	return null
 
 
@@ -368,6 +370,8 @@ func _state() -> Dictionary:
 			modal.append("photo")
 		if s.pause_menu != null and s.pause_menu.showing:
 			modal.append("pause")
+		if s.llista_run != null and s.llista_run.panel.showing:
+			modal.append("llista")
 		results = s.results_card != null and s.results_card.shown
 		legend = s.controls_legend != null and s.controls_legend.visible
 		for child in s.get_children():
@@ -431,8 +435,10 @@ func _may_end(key: int, label: String, before: Dictionary, after: Dictionary) ->
 		)
 	)
 	var menu_pick: bool = modal.has("walks") and key in [KEY_F, KEY_1, KEY_2]
-	# Space and Enter press the focused button of an open walks menu or map
-	var menu_open := modal.has("walks") or modal.has("map")
+	# Space and Enter press the focused button of an open walks menu, map or
+	# results card (which focuses Walk again)
+	var shown: bool = before["results"]
+	var menu_open := modal.has("walks") or modal.has("map") or shown
 	menu_pick = menu_pick or (menu_open and key in [KEY_SPACE, KEY_ENTER])
 	return key == KEY_R or picked or menu_pick
 
