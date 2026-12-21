@@ -138,6 +138,20 @@ walk asks one. A second walk is never core: it adds stars and its share of
 the barri, not the stamp. `tests/unit/test_second_walks.gd` checks each one
 reverses its first, and the bots play each to three stars.
 
+## Third walks
+
+Backlog 61. Each barri past Gràcia has a third walk, `<barri>_far`, drawn
+through the streets its first walk never takes: the Gòtic's east alley,
+Park Güell's dragon stairs and gate pavilions, the length of Mallorca, the
+Eixample from Aragó to the top of Granados, Montjuïc's mirador and outer
+gardens, Barceloneta's plaza street and the whole beach. `tools/plan_walk.py`
+plans the corners (the shortest clear path through chosen targets, both
+pairs kept clear of blocks, props and barriers), the generator keeps them
+as `FAR_WALK`, and `drawn_walk` writes the `far_*` anchors from spawn. Its
+goals sit on the new ground. Never core. `tests/unit/test_second_walks.gd`
+checks that over half of each third walk lies more than 8 m from its first
+walk, and the bots play each to three stars.
+
 ## Out of scope here
 
 Mission select and the order of missions, saves, main missions and side

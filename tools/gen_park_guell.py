@@ -11,10 +11,26 @@ Park Guell Mosaic Terraces in TownMapV2 format (160 x 140 m, open south):
 import json
 from pathlib import Path
 
-from barri_routes import reverse_walk
+from barri_routes import drawn_walk, reverse_walk
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "layouts" / "park_guell.json"
+
+# The third walk's corners (backlog 61): streets the first walk never takes.
+FAR_WALK = [
+    (70, 113),
+    (32, 106),
+    (20, 100),
+    (18, 93),
+    (16, 44),
+    (18, 40),
+    (57, 36),
+    (80, 24),
+    (102, 36),
+    (142, 40),
+    (142, 100),
+    (92, 96),
+]
 
 Y = 0.15  # stone walkway elevation (m)
 TERRACE_Y = 0.22  # elevated sandy Placa de la Natura terrace
@@ -100,6 +116,7 @@ def build() -> dict:
         {"id": "crowd_walker_a_1", "kind": "crowd", "label": "Park dog walker E", "x": 114, "z": 118, "y": Y},
     ]
 
+    anchors += drawn_walk(anchors, FAR_WALK)
     anchors += reverse_walk(anchors)
 
     return {

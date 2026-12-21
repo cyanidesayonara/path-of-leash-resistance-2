@@ -392,7 +392,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_rope_lift.gd`: RopeLift (backlog 19b): a determined pull held while the leash is caught round a low snag box lifts it over low snag boxes, and nothing else does.
 - `tests/unit/test_sagrada.gd`: Sagrada Familia & Twin Ponds (M5 Season 1): layout audit, route audit, 5 mission goals, tourist crowd, L5 MetroRide color, and 120-tick sim step.
 - `tests/unit/test_save_progress.gd`: Versioned SaveProgress persistence, fixture loading, and non-regressing stars.
-- `tests/unit/test_second_walks.gd`: Each barri's second walk (backlog 59, docs/specs/missions.md, Second walks): its first walk run backwards, from where that one ends to where it starts, so every leg is a street the first walk proved clear.
+- `tests/unit/test_second_walks.gd`: Each barri's third walk (backlog 61): drawn through streets its first walk never takes, so most of it is new ground.
 - `tests/unit/test_settings.gd`: The settings (docs/specs/settings.md): kept apart from the save, read back as written, clamped, and the menu emits each change and closes on Esc back to the screen that opened it.
 - `tests/unit/test_sim_core.gd`: The sim's clock, RNG streams, input quantization and determinism.
 - `tests/unit/test_sim_math.gd`: SimMath (docs/specs/determinism.md): the C library's sin, cos, atan2 and exp to within a last bit, and the very same bits on every platform.

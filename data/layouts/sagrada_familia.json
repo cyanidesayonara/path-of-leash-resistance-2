@@ -624,6 +624,62 @@
           "y": 0.15
         },
         {
+          "id": "far_0",
+          "kind": "route",
+          "label": "Far 0",
+          "x": 100,
+          "z": 120,
+          "y": 0.15
+        },
+        {
+          "id": "far_1",
+          "kind": "route",
+          "label": "Far 1",
+          "x": 150,
+          "z": 126,
+          "y": 0.15
+        },
+        {
+          "id": "far_2",
+          "kind": "route",
+          "label": "Far 2",
+          "x": 30,
+          "z": 126,
+          "y": 0.15
+        },
+        {
+          "id": "far_3",
+          "kind": "route",
+          "label": "Far 3",
+          "x": 57,
+          "z": 93,
+          "y": 0.15
+        },
+        {
+          "id": "far_4",
+          "kind": "route",
+          "label": "Far 4",
+          "x": 64,
+          "z": 90,
+          "y": 0.15
+        },
+        {
+          "id": "far_5",
+          "kind": "route",
+          "label": "Far 5",
+          "x": 95,
+          "z": 83,
+          "y": 0.15
+        },
+        {
+          "id": "far_6",
+          "kind": "route",
+          "label": "Far 6",
+          "x": 100,
+          "z": 80,
+          "y": 0.15
+        },
+        {
           "id": "back_dog",
           "kind": "start",
           "label": "Start dog, the way back",

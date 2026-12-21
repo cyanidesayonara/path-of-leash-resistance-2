@@ -30,3 +30,14 @@ def reverse_walk(anchors: list[dict], prefix: str = "back", home: bool = True) -
         out.append({"id": f"{prefix}_{n}", "kind": "route", "label": f"Back: {c['label']}",
                     "x": c["x"], "z": c["z"], "y": c["y"]})
     return out
+
+
+def drawn_walk(anchors: list[dict], corners: list[tuple[float, float]], prefix: str = "far",
+               label: str = "Far") -> list[dict]:
+    """A walk drawn through streets the first walk never takes: it starts at
+    spawn and follows `corners`, each [x, z] in metres. The corners come from
+    a planner that keeps every leg clear of blocks and props for both pairs;
+    the layout audit checks them again."""
+    y = next(a["y"] for a in anchors if a["id"] == "spawn_human")
+    return [{"id": f"{prefix}_{n}", "kind": "route", "label": f"{label} {n}", "x": x, "z": z, "y": y}
+            for n, (x, z) in enumerate(corners)]

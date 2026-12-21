@@ -1,0 +1,17 @@
+{
+  "id": "montjuic_far",
+  "title": "Mirador i Canons",
+  "notes": "Backlog 61: Montjuic's third walk: the mirador first, then the hill's outer gardens round to the castle side.",
+  "layout": "res://data/layouts/montjuic.json",
+  "route": "far",
+  "cracks": 3,
+  "goals": [
+    {"id": "sniff_kiosk", "kind": "sniff", "label": "Sniff the mirador kiosk", "solid": "mirador_kiosk"},
+    {"id": "mark_pine", "kind": "mark", "label": "Mark the north-west pine", "solid": "mont_pine_nw"},
+    {"id": "wrap_palm", "kind": "wrap", "label": "Wrap an east garden palm", "solid": "palm_mont_e1", "turns": 1},
+    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff the east garden bench", "solid": "mont_bench_e"},
+    {"id": "visit_mirador", "kind": "visit", "label": "Reach the mirador", "anchor": "place_mirador", "radius": 8.0},
+    {"id": "visit_castle", "kind": "visit", "label": "Climb toward the castle", "anchor": "place_castle", "radius": 20.0},
+    {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of hill pigeons", "count": 2}
+  ]
+}

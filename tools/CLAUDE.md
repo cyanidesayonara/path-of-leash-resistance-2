@@ -58,6 +58,10 @@
   (`tests/lib/mission_bot.gd`, docs/specs/missions.md, Bots), goals or
   `--break`, `--trace` for a line every 2 s. Tested, with PR 44's bug
   planted, in `test_mission_bots.py`.
+- `plan_walk.py`: plans a barri walk's corners through new streets, clear
+  of blocks, props and barriers for both co-op pairs
+  (docs/specs/missions.md, Third walks); the corners go in the
+  generator's `FAR_WALK`, and `barri_routes.py` turns them into anchors.
 - `doctor.py`: checks a machine against CI (pins in `requirements.txt`,
   which CI installs; Godot 4.7; Git Bash; gh) and with `--fix` installs
   the packages and Godot. Bump a package pin in `requirements.txt` only.

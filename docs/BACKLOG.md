@@ -670,6 +670,11 @@ sights. Each starts with its spec; feel and choice items carry a card.
     Gràcia web build. Done when the Gràcia slice plays in a browser at the
     low-end budget and the note says what the look gave up.
 
+61. **Third walks.** Each barri past Gràcia gains a walk through streets
+    its first never takes. Done: `docs/specs/missions.md` (Third walks),
+    six `<barri>_far` walks planned by `tools/plan_walk.py` (63-97% new
+    ground), on the map and in the walks menu, each played by the bots to
+    three stars; the layout audit clears every route for both pairs.
 ## Testing by machine (decision 28)
 
 Santtu's play time goes to feel, fun and choices; the machine plays the

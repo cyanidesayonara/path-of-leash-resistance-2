@@ -447,6 +447,102 @@
           "y": 0.15
         },
         {
+          "id": "far_0",
+          "kind": "route",
+          "label": "Far 0",
+          "x": 70,
+          "z": 113,
+          "y": 0.22
+        },
+        {
+          "id": "far_1",
+          "kind": "route",
+          "label": "Far 1",
+          "x": 32,
+          "z": 106,
+          "y": 0.22
+        },
+        {
+          "id": "far_2",
+          "kind": "route",
+          "label": "Far 2",
+          "x": 20,
+          "z": 100,
+          "y": 0.22
+        },
+        {
+          "id": "far_3",
+          "kind": "route",
+          "label": "Far 3",
+          "x": 18,
+          "z": 93,
+          "y": 0.22
+        },
+        {
+          "id": "far_4",
+          "kind": "route",
+          "label": "Far 4",
+          "x": 16,
+          "z": 44,
+          "y": 0.22
+        },
+        {
+          "id": "far_5",
+          "kind": "route",
+          "label": "Far 5",
+          "x": 18,
+          "z": 40,
+          "y": 0.22
+        },
+        {
+          "id": "far_6",
+          "kind": "route",
+          "label": "Far 6",
+          "x": 57,
+          "z": 36,
+          "y": 0.22
+        },
+        {
+          "id": "far_7",
+          "kind": "route",
+          "label": "Far 7",
+          "x": 80,
+          "z": 24,
+          "y": 0.22
+        },
+        {
+          "id": "far_8",
+          "kind": "route",
+          "label": "Far 8",
+          "x": 102,
+          "z": 36,
+          "y": 0.22
+        },
+        {
+          "id": "far_9",
+          "kind": "route",
+          "label": "Far 9",
+          "x": 142,
+          "z": 40,
+          "y": 0.22
+        },
+        {
+          "id": "far_10",
+          "kind": "route",
+          "label": "Far 10",
+          "x": 142,
+          "z": 100,
+          "y": 0.22
+        },
+        {
+          "id": "far_11",
+          "kind": "route",
+          "label": "Far 11",
+          "x": 92,
+          "z": 96,
+          "y": 0.22
+        },
+        {
           "id": "back_dog",
           "kind": "start",
           "label": "Start dog, the way back",

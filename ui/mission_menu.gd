@@ -104,6 +104,42 @@ const WALKS: Array[Dictionary] = [
 		"path": "res://data/missions/barceloneta_back.json",
 	},
 	{
+		"key": "",
+		"title": "Carrers Amagats del Gotic",
+		"sub": "The east alley, Ferran's far end and Vidre",
+		"path": "res://data/missions/gotic_far.json",
+	},
+	{
+		"key": "",
+		"title": "D'Arago a Granados",
+		"sub": "Arago end to end, up to the top of Granados",
+		"path": "res://data/missions/eixample_far.json",
+	},
+	{
+		"key": "",
+		"title": "Carrer de Mallorca",
+		"sub": "The length of Mallorca, back between the ponds",
+		"path": "res://data/missions/sagrada_far.json",
+	},
+	{
+		"key": "",
+		"title": "Volta pels Pavellons",
+		"sub": "Dragon stairs, the garden's edge, the gate pavilions",
+		"path": "res://data/missions/park_guell_far.json",
+	},
+	{
+		"key": "",
+		"title": "Mirador i Canons",
+		"sub": "The mirador, the outer gardens, the castle side",
+		"path": "res://data/missions/montjuic_far.json",
+	},
+	{
+		"key": "",
+		"title": "De Punta a Punta",
+		"sub": "The plaza street end to end, then the whole beach",
+		"path": "res://data/missions/barceloneta_far.json",
+	},
+	{
 		"key": "F",
 		"title": "Free Walk (Gracia)",
 		"sub": "Roam all five plazas with no goals",
@@ -157,7 +193,7 @@ func _ready() -> void:
 	_head.theme_type_variation = "Muted"
 	box.add_child(_head)
 	box.add_child(HSeparator.new())
-	# seventeen rows do not fit a 720p screen: they scroll, following focus
+	# twenty-three rows do not fit a 720p screen: they scroll, following focus
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, ROWS_TALL)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

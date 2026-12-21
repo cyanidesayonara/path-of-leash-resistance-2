@@ -12,10 +12,27 @@ Barceloneta in TownMapV2 format (180 x 140 m, open south Mediterranean front):
 import json
 from pathlib import Path
 
-from barri_routes import reverse_walk
+from barri_routes import drawn_walk, reverse_walk
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "layouts" / "barceloneta.json"
+
+# The third walk's corners (backlog 61): streets the first walk never takes.
+FAR_WALK = [
+    (90, 48),
+    (20, 48),
+    (150, 48),
+    (105, 53),
+    (90, 60),
+    (49, 100),
+    (49, 104),
+    (40, 110),
+    (107, 111),
+    (110, 109),
+    (140, 110),
+    (100, 105),
+    (90, 100),
+]
 
 Y = 0.15  # promenade & plaza paving elevation (m)
 SAND_Y = 0.08  # beach sand slightly below promenade kerb
@@ -129,6 +146,7 @@ def build() -> dict:
         {"id": "crowd_walker_a_1", "kind": "crowd", "label": "Beach dog walker east", "x": 118, "z": 114, "y": SAND_Y},
     ]
 
+    anchors += drawn_walk(anchors, FAR_WALK)
     anchors += reverse_walk(anchors)
 
     return {
