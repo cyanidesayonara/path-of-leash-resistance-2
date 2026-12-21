@@ -224,15 +224,27 @@ static func refresh_map(sess: Session, fresh: Array[String] = []) -> void:
 	for w in MissionMenu.WALKS:
 		titles[str(w["path"])] = str(w["title"])
 	var walks: Dictionary[String, Array] = {}
+	var counts: Dictionary[String, Dictionary] = {}
+	var lists := LlistaFiles.by_station()
 	for at: String in net.barris:
 		var list: Array = []
+		var done := 0
 		for path in net.walks_at(at):
-			list.append({"path": path, "title": titles.get(path, path.get_file())})
+			var stars := sess.progress.stars_for(path)
+			done += 1 if finished.has(path) else 0
+			list.append({"path": path, "title": titles.get(path, path.get_file()), "stars": stars})
 		walks[at] = list
+		var met := 0
+		var total := 0
+		if lists.has(at):
+			total = lists[at]["total"]
+			met = sess.progress.llista_met(str(lists[at]["id"])).size()
+		counts[at] = {"walked": done, "walks": list.size(), "met": met, "items": total}
 	var open_ids := net.open(finished, unlocked(sess))
 	sess.transit_map.set_state(
 		open_ids, net.stamped(finished), walks, sess.progress.last_station, fresh
 	)
+	sess.transit_map.set_counts(counts)
 	if sess.mission_menu != null:
 		var locked: Array[String] = []
 		for at: String in net.barris:

@@ -174,7 +174,8 @@
     {
       "station": "park_guell",
       "walks": [
-        "res://data/missions/park_guell_walk.json"
+        "res://data/missions/park_guell_walk.json",
+        "res://data/missions/park_guell_back.json"
       ],
       "core": [
         "res://data/missions/park_guell_walk.json"
@@ -183,7 +184,8 @@
     {
       "station": "sagrada",
       "walks": [
-        "res://data/missions/sagrada_walk.json"
+        "res://data/missions/sagrada_walk.json",
+        "res://data/missions/sagrada_back.json"
       ],
       "core": [
         "res://data/missions/sagrada_walk.json"
@@ -192,7 +194,8 @@
     {
       "station": "eixample",
       "walks": [
-        "res://data/missions/eixample_walk.json"
+        "res://data/missions/eixample_walk.json",
+        "res://data/missions/eixample_back.json"
       ],
       "core": [
         "res://data/missions/eixample_walk.json"
@@ -201,7 +204,8 @@
     {
       "station": "gotic",
       "walks": [
-        "res://data/missions/gotic_walk.json"
+        "res://data/missions/gotic_walk.json",
+        "res://data/missions/gotic_back.json"
       ],
       "core": [
         "res://data/missions/gotic_walk.json"
@@ -210,7 +214,8 @@
     {
       "station": "montjuic",
       "walks": [
-        "res://data/missions/montjuic_walk.json"
+        "res://data/missions/montjuic_walk.json",
+        "res://data/missions/montjuic_back.json"
       ],
       "core": [
         "res://data/missions/montjuic_walk.json"
@@ -219,7 +224,8 @@
     {
       "station": "barceloneta",
       "walks": [
-        "res://data/missions/barceloneta_walk.json"
+        "res://data/missions/barceloneta_walk.json",
+        "res://data/missions/barceloneta_back.json"
       ],
       "core": [
         "res://data/missions/barceloneta_walk.json"

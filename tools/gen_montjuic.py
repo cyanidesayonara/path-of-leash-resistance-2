@@ -10,6 +10,8 @@ Montjuic Castle, Font Magica & Gardens in TownMapV2 format (170 x 140 m, open so
 import json
 from pathlib import Path
 
+from barri_routes import reverse_walk
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "layouts" / "montjuic.json"
 
@@ -99,6 +101,8 @@ def build() -> dict:
         {"id": "crowd_walker_a_0", "kind": "crowd", "label": "Mirador dog walker W", "x": 46, "z": 116, "y": Y},
         {"id": "crowd_walker_a_1", "kind": "crowd", "label": "Mirador dog walker E", "x": 124, "z": 116, "y": Y},
     ]
+
+    anchors += reverse_walk(anchors)
 
     return {
         "manifest": {

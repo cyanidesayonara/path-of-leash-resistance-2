@@ -123,6 +123,21 @@ teleports.
   and by hand. A run is about as long as the walk: the Volta's
   five plazas take the bot about 20 minutes of sim time.
 
+## Second walks
+
+Backlog 59. Each barri past Gràcia has a second walk, `<barri>_back`: its
+first walk run backwards. The layout's generator adds the route with
+`tools/barri_routes.py`: the human starts where the first walk ends
+(`back_human`, the dog 2 m west at `back_dog`), walks its corners in
+reverse (`back_0`, ...) and ends where the first walk starts (the Sagrada Família
+at its first corner: walked backwards, the leg home puts the co-op pair
+into a wall), so every leg
+is a street the first walk already proved clear. Its goals are new ones in
+the same streets: other props, other plazas, two flocks where the first
+walk asks one. A second walk is never core: it adds stars and its share of
+the barri, not the stamp. `tests/unit/test_second_walks.gd` checks each one
+reverses its first, and the bots play each to three stars.
+
 ## Out of scope here
 
 Mission select and the order of missions, saves, main missions and side

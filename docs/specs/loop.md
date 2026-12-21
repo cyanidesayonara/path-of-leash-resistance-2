@@ -9,7 +9,9 @@ lines). One flow that saves and resumes:
    title. Stations with a barri are
    open, locked or stamped; picking an open one lists its walks, and a walk
    starts the metro ride into it. The map opens on the station last played
-   from.
+   from. Each open barri says how far along it is ("1 of 2 walks  ·  La
+   Llista 6 of 15"), each walk its stars or "not walked yet", and the
+   heading the whole campaign's stars and Llista items.
 3. **A walk.** Unchanged: missions as `docs/specs/missions.md` has them.
    However it was picked (the map, the walks menu), the save remembers its
    station.
@@ -57,6 +59,9 @@ are a promise; fixtures in `tests/fixtures/saves/`). The session saves to
   (every walk a mission file, every station on a route, every route stop a
   station, every barri reachable from the start, the start the save's
   default).
+- `tests/unit/test_transit_map.gd`: a barri's count line and a walk's
+  stars as text; the session counts every barri's walks and list from the
+  save, and every barri has a second walk.
 - `tests/unit/test_mission_menu_lock.gd`: a locked walk's key and button
   start nothing.
 - `tests/unit/test_save_progress.gd`: version 3 and the migrations.

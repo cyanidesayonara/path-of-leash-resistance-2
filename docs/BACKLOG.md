@@ -648,6 +648,16 @@ sights. Each starts with its spec; feel and choice items carry a card.
     effects are another item's). Done when Gràcia
     plays a recorded song that rises into its chorus in a chase, and a
     busker in Plaça de la Virreina is heard over it as the dog walks by.
+59. **The campaign filled out.** Every barri past Gràcia had one walk.
+    Done when each has a second, its own goals, played by the bots to
+    three stars, and the metro map says how far along each barri is.
+    Done: `docs/specs/missions.md` (Second walks), six `<barri>_back`
+    walks, each the first run backwards (`tools/barri_routes.py`), in the
+    walks menu (now scrolling) and on the map; the map counts walks and
+    Llista items per barri and in all (`docs/specs/loop.md`). Open: third
+    walks with their own streets, which want routes a person draws, and
+    whether a barri's second walk joins its core (Santtu's choice,
+    decision 29).
 
 ## Testing by machine (decision 28)
 

@@ -152,6 +152,9 @@ var fresh_ids: Array[String] = []
 var selected := ""
 ## station id -> [{path, title}], the walks of each barri.
 var walks_at: Dictionary[String, Array] = {}
+## station id -> {walked, walks, met, items}: walks finished of the
+## barri's walks, and its Llista items met of its items.
+var counts: Dictionary[String, Dictionary] = {}
 var _head: Label
 var _panel: PanelContainer
 var _walk_label: Label
@@ -264,6 +267,33 @@ func set_state(
 	_rebuild()
 
 
+func set_counts(p_counts: Dictionary[String, Dictionary]) -> void:
+	counts = p_counts
+	_rebuild()
+
+
+## "2 of 4 walks  ·  La Llista 9 of 15" for a barri, "" with no counts.
+func count_line(id: String) -> String:
+	if not counts.has(id):
+		return ""
+	var c: Dictionary = counts[id]
+	var walked: int = c["walked"]
+	var walks: int = c["walks"]
+	var met: int = c["met"]
+	var items: int = c["items"]
+	var line := "%d of %d walks" % [walked, walks]
+	if items > 0:
+		line += "  ·  La Llista %d of %d" % [met, items]
+	return line
+
+
+## "not walked yet", "1 star", "3 stars".
+static func stars_text(stars: int) -> String:
+	if stars <= 0:
+		return "not walked yet"
+	return "1 star" if stars == 1 else "%d stars" % stars
+
+
 func toggle() -> bool:
 	visible = not visible
 	if visible:
@@ -315,7 +345,17 @@ func station_label(id: String) -> String:
 func _refresh_head() -> void:
 	if _head == null:
 		return
-	var line := "%d of %d stars  ·  T or Esc to close" % [_earned, _possible]
+	var met := 0
+	var items := 0
+	for c: Dictionary in counts.values():
+		var m: int = c["met"]
+		var n: int = c["items"]
+		met += m
+		items += n
+	var line := "%d of %d stars" % [_earned, _possible]
+	if items > 0:
+		line += "  ·  La Llista %d of %d" % [met, items]
+	line += "  ·  T or Esc to close"
 	if not fresh_ids.is_empty():
 		var names: Array[String] = []
 		for id in fresh_ids:
@@ -340,6 +380,9 @@ func _rebuild() -> void:
 		var is_open := open_ids.has(id)
 		var mark := "  ·  stamped" if stamped_ids.has(id) else ("" if is_open else "  ·  locked")
 		btn.text = str(st["name"]) + mark
+		var sub := count_line(id)
+		if is_open and sub != "":
+			btn.text += "\n" + sub
 		btn.disabled = not is_open
 		btn.toggle_mode = true
 		btn.button_pressed = id == selected
@@ -357,6 +400,9 @@ func _rebuild() -> void:
 			btn.theme_type_variation = "MenuRow"
 			btn.custom_minimum_size = Vector2(0, 46)
 			btn.text = str(walk.get("title", walk.get("path", "")))
+			if walk.has("stars"):
+				var got: int = walk["stars"]
+				btn.text += "  ·  " + stars_text(got)
 			var target := str(walk.get("path", ""))
 			btn.pressed.connect(func() -> void: _pick(target))
 			_walk_row.add_child(btn)

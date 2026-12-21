@@ -68,12 +68,51 @@ const WALKS: Array[Dictionary] = [
 		"path": "res://data/missions/montjuic_walk.json",
 	},
 	{
+		"key": "",
+		"title": "La Tornada pel Gotic",
+		"sub": "The Gotic backwards: Ferran, La Rambla, Placa Reial",
+		"path": "res://data/missions/gotic_back.json",
+	},
+	{
+		"key": "",
+		"title": "Xamfrans de l'Eixample",
+		"sub": "The Eixample backwards: chamfer to chamfer",
+		"path": "res://data/missions/eixample_back.json",
+	},
+	{
+		"key": "",
+		"title": "Matinada a la Sagrada Familia",
+		"sub": "Round the basilica the other way, before the tour groups",
+		"path": "res://data/missions/sagrada_back.json",
+	},
+	{
+		"key": "",
+		"title": "Baixada del Park Guell",
+		"sub": "Down past the gate pavilions and home",
+		"path": "res://data/missions/park_guell_back.json",
+	},
+	{
+		"key": "",
+		"title": "Baixada de Montjuic",
+		"sub": "Down the gardens by the Font Magica",
+		"path": "res://data/missions/montjuic_back.json",
+	},
+	{
+		"key": "",
+		"title": "Vespre a la Barceloneta",
+		"sub": "The promenade at dusk, the beach side first",
+		"path": "res://data/missions/barceloneta_back.json",
+	},
+	{
 		"key": "F",
 		"title": "Free Walk (Gracia)",
 		"sub": "Roam all five plazas with no goals",
 		"path": "",
 	},
 ]
+
+## The rows' window, about eight rows tall.
+const ROWS_TALL := 448.0
 
 var _panel: PanelContainer
 var _head: Label
@@ -118,11 +157,29 @@ func _ready() -> void:
 	_head.theme_type_variation = "Muted"
 	box.add_child(_head)
 	box.add_child(HSeparator.new())
+	# seventeen rows do not fit a 720p screen: they scroll, following focus
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, ROWS_TALL)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	box.add_child(scroll)
+	# room for the scroll bar, so it never covers a row's stars
+	var gutter := MarginContainer.new()
+	gutter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gutter.add_theme_constant_override("margin_right", 18)
+	gutter.add_theme_constant_override("margin_left", 4)
+	gutter.add_theme_constant_override("margin_top", 4)
+	gutter.add_theme_constant_override("margin_bottom", 4)
+	scroll.add_child(gutter)
+	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("separation", 2)
+	gutter.add_child(rows)
 	for w in WALKS:
 		var btn := _row(str(w["key"]))
 		var target: String = w["path"]
 		btn.pressed.connect(func() -> void: _pick(target))
-		box.add_child(btn)
+		rows.add_child(btn)
 		_buttons.append(btn)
 	UiMotion.lean_buttons(root)
 	visibility_changed.connect(
@@ -155,6 +212,8 @@ static func _row(key: String) -> Button:
 	chip.custom_minimum_size = Vector2(34, 30)
 	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# a walk past 0 has no key: the chip keeps its room so titles line up
+	chip.modulate.a = 1.0 if key != "" else 0.0
 	row.add_child(chip)
 	var k := Label.new()
 	k.text = key
@@ -253,7 +312,7 @@ func toggle() -> void:
 	visible = not visible
 
 
-## Handles 1-5 and Esc while the menu is visible. Returns true if consumed.
+## Handles 1-9, 0, F and Esc while the menu is visible. Returns true if consumed.
 func handle_key(keycode: Key) -> bool:
 	if not visible:
 		return false

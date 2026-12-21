@@ -108,7 +108,7 @@ Builds the 3D scene from data and the registry.
 - **LayoutFiles** `world/layout_files.gd`: Reads the registry and a layout from data/ into sim data.
   `static read_json(path: String, r: DataReader) -> Dictionary`; `static load_registry(r: DataReader, path := REGISTRY_PATH) -> Registry`; `static load_layout(path: String, r: DataReader) -> Layout`
 - **LlistaFiles** `world/llista_files.gd`: Reads the barris' Llistes (docs/specs/llista.md) from data/llista/.
-  `static paths() -> Array[String]`; `static load_llista(path: String, r: DataReader) -> Array`; `static for_layout(layout_path: String, layout: Layout, r: DataReader) -> Llista`; `static path_at(station: String) -> String`
+  `static paths() -> Array[String]`; `static load_llista(path: String, r: DataReader) -> Array`; `static for_layout(layout_path: String, layout: Layout, r: DataReader) -> Llista`; `static path_at(station: String) -> String`; `static by_station() -> Dictionary[String, Dictionary]`
 - **MissionFiles** `world/mission_files.gd`: Reads a mission (docs/specs/missions.md) and the layout it names from data/missions/.
   `static load_mission(path: String, r: DataReader) -> Array`; `static layout_of(path: String, fallback: String) -> String`
 - **StreetFurniture** `world/street_furniture.gd`: Street furniture in the barri's style (docs/specs/barri-style.md, Street furniture).
@@ -236,7 +236,7 @@ Menus, HUD, text.
 - **TitleScreen** `ui/title_screen.gd`: Live-diorama title screen for default launches (no --mission/--layout/--drive) and --title=1: the logo, the rope flourish and the menu over a navy scrim on the left, so Vila de Gracia stays visible behind it.
   `open() -> void`; `close() -> void`; `set_stars(earned: int, possible := 12) -> void`; `set_continue(on: bool) -> void`; `play_label() -> String`; `buttons() -> Array[Button]`; `static should_show(opts: Dictionary[String, String], own_options: bool) -> bool`
 - **TransitMap** `ui/transit_map.gd`: The metro map (docs/WORLD_MAP.md Principle 6, docs/specs/loop.md): our own Barcelona transit diagram with the real line colors.
-  `set_network(p_stations: Array[Dictionary], p_routes: Array[Dictionary]) -> void`; `set_state(p_open: Array[String], p_stamped: Array[String], p_walks: Dictionary[String, Array], p_selected: String, p_fresh: Array[String] = []) -> void`; `toggle() -> bool`; `set_stars(earned: int, possible := 12) -> void`; `handle_key(keycode: Key) -> bool`; `select_station(id: String) -> void`; `buttons() -> Array[Button]`; `station_label(id: String) -> String`
+  `set_network(p_stations: Array[Dictionary], p_routes: Array[Dictionary]) -> void`; `set_state(p_open: Array[String], p_stamped: Array[String], p_walks: Dictionary[String, Array], p_selected: String, p_fresh: Array[String] = []) -> void`; `set_counts(p_counts: Dictionary[String, Dictionary]) -> void`; `count_line(id: String) -> String`; `static stars_text(stars: int) -> String`; `toggle() -> bool`; `set_stars(earned: int, possible := 12) -> void`; `handle_key(keycode: Key) -> bool`; `select_station(id: String) -> void`; `buttons() -> Array[Button]`; `station_label(id: String) -> String`
 - **UiMotion** `ui/ui_motion.gd`: Motion on every UI change (ART_DIRECTION.md, UI): a screen eases in from below as it fades up, and a button leans in when hovered or focused.
   `static enter(ctrl: Control, delay := 0.0) -> void`; `static cascade(parent: Control, step := 0.035) -> void`; `static lean_buttons(root: Node) -> void`
 - **UiShapes** `ui/ui_shapes.gd`: Shapes the UI draws in code (no pictures in git, no symbol glyphs the emoji check refuses): stars, the braided rope flourish and the stamp.
@@ -392,6 +392,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_rope_lift.gd`: RopeLift (backlog 19b): a determined pull held while the leash is caught round a low snag box lifts it over low snag boxes, and nothing else does.
 - `tests/unit/test_sagrada.gd`: Sagrada Familia & Twin Ponds (M5 Season 1): layout audit, route audit, 5 mission goals, tourist crowd, L5 MetroRide color, and 120-tick sim step.
 - `tests/unit/test_save_progress.gd`: Versioned SaveProgress persistence, fixture loading, and non-regressing stars.
+- `tests/unit/test_second_walks.gd`: Each barri's second walk (backlog 59, docs/specs/missions.md, Second walks): its first walk run backwards, from where that one ends to where it starts, so every leg is a street the first walk proved clear.
 - `tests/unit/test_settings.gd`: The settings (docs/specs/settings.md): kept apart from the save, read back as written, clamped, and the menu emits each change and closes on Esc back to the screen that opened it.
 - `tests/unit/test_sim_core.gd`: The sim's clock, RNG streams, input quantization and determinism.
 - `tests/unit/test_sim_math.gd`: SimMath (docs/specs/determinism.md): the C library's sin, cos, atan2 and exp to within a last bit, and the very same bits on every platform.

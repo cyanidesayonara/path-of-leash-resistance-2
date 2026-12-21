@@ -10,6 +10,8 @@ Dreta de l'Eixample Superilla in TownMapV2 format (180 x 150 m, open south):
 import json
 from pathlib import Path
 
+from barri_routes import reverse_walk
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "layouts" / "eixample.json"
 
@@ -130,6 +132,8 @@ def build() -> dict:
         {"id": "crowd_walker_a_0", "kind": "crowd", "label": "Granados dog walker N", "x": 86, "z": 28, "y": Y},
         {"id": "crowd_walker_a_1", "kind": "crowd", "label": "Granados dog walker S", "x": 86, "z": 52, "y": Y},
     ]
+
+    anchors += reverse_walk(anchors)
 
     return {
         "manifest": {

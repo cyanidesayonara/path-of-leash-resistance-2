@@ -622,6 +622,94 @@
           "x": 118,
           "z": 66,
           "y": 0.15
+        },
+        {
+          "id": "back_dog",
+          "kind": "start",
+          "label": "Start dog, the way back",
+          "x": 112,
+          "z": 108,
+          "y": 0.15
+        },
+        {
+          "id": "back_human",
+          "kind": "start",
+          "label": "Start human, the way back",
+          "x": 114,
+          "z": 108,
+          "y": 0.15
+        },
+        {
+          "id": "back_0",
+          "kind": "route",
+          "label": "Back: SF pond south",
+          "x": 162,
+          "z": 100,
+          "y": 0.15
+        },
+        {
+          "id": "back_1",
+          "kind": "route",
+          "label": "Back: SF pond east",
+          "x": 162,
+          "z": 60,
+          "y": 0.15
+        },
+        {
+          "id": "back_2",
+          "kind": "route",
+          "label": "Back: Basilica east",
+          "x": 118,
+          "z": 48,
+          "y": 0.15
+        },
+        {
+          "id": "back_3",
+          "kind": "route",
+          "label": "Back: Basilica NE",
+          "x": 118,
+          "z": 18,
+          "y": 0.15
+        },
+        {
+          "id": "back_4",
+          "kind": "route",
+          "label": "Back: Basilica NW",
+          "x": 62,
+          "z": 18,
+          "y": 0.15
+        },
+        {
+          "id": "back_5",
+          "kind": "route",
+          "label": "Back: Basilica west",
+          "x": 62,
+          "z": 48,
+          "y": 0.15
+        },
+        {
+          "id": "back_6",
+          "kind": "route",
+          "label": "Back: Gaudi north",
+          "x": 18,
+          "z": 60,
+          "y": 0.15
+        },
+        {
+          "id": "back_7",
+          "kind": "route",
+          "label": "Back: Gaudi west",
+          "x": 18,
+          "z": 100,
+          "y": 0.15
+        },
+        {
+          "id": "back_8",
+          "kind": "route",
+          "label": "Back: Gaudi south",
+          "x": 64,
+          "z": 106,
+          "y": 0.15
         }
       ]
     }

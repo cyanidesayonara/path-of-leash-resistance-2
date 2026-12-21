@@ -43,3 +43,44 @@ func test_locked_station_lists_no_walks() -> void:
 	tm.select_station("park_guell")
 	check_eq(tm.selected, "gracia", "a locked station cannot be picked")
 	tm.free()
+
+
+func test_counts_say_walks_and_the_llista() -> void:
+	var tm := TransitMap.new()
+	var counts: Dictionary[String, Dictionary] = {
+		"gracia": {"walked": 2, "walks": 4, "met": 9, "items": 15},
+		"gotic": {"walked": 0, "walks": 2, "met": 0, "items": 0},
+	}
+	tm.set_counts(counts)
+	check_eq(tm.count_line("gracia"), "2 of 4 walks  ·  La Llista 9 of 15", "both counts")
+	check_eq(tm.count_line("gotic"), "0 of 2 walks", "no list, no list count")
+	check_eq(tm.count_line("raval"), "", "a station with no barri says nothing")
+	check_eq(TransitMap.stars_text(0), "not walked yet", "a walk not finished")
+	check_eq(TransitMap.stars_text(1), "1 star", "one star, singular")
+	check_eq(TransitMap.stars_text(3), "3 stars", "three stars")
+	tm.free()
+
+
+func test_the_session_counts_every_barris_walks_and_list() -> void:
+	var sess := Session.new()
+	sess.transit_map = TransitMap.new()
+	sess.progress = SaveProgress.new()
+	sess.progress.record_walk("res://data/missions/first_walk.json", 3)
+	var met: Array[String] = ["sniff_clock"]
+	sess.progress.record_llista("gracia", met)
+	SessionUi.refresh_map(sess)
+	var c: Dictionary = sess.transit_map.counts["gracia"]
+	check_eq(c["walked"], 1, "the first walk finished")
+	check_eq(c["walks"], 4, "of Gracia's four")
+	check_eq(c["met"], 1, "one item met")
+	var items: int = c["items"]
+	check(items >= 10, "of a list of ten or more")
+	for at: String in sess.transit_map.counts:
+		var each: Dictionary = sess.transit_map.counts[at]
+		var walks: int = each["walks"]
+		check(walks >= 2, "%s has a second walk" % at)
+	var gracia: Array = sess.transit_map.walks_at["gracia"]
+	var first: Dictionary = gracia[0]
+	check_eq(first["stars"], 3, "a walk carries its stars to the map")
+	sess.transit_map.free()
+	sess.free()

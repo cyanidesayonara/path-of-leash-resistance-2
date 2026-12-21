@@ -46,3 +46,19 @@ static func path_at(station: String) -> String:
 		if r.errors.is_empty() and r.text(doc, "station", path, "", false) == station:
 			return path
 	return ""
+
+
+## Each station's list without loading its layout: station -> {id, total},
+## for the metro map's counts.
+static func by_station() -> Dictionary[String, Dictionary]:
+	var out: Dictionary[String, Dictionary] = {}
+	for path in paths():
+		var r := DataReader.new()
+		var doc := LayoutFiles.read_json(path, r)
+		if not r.errors.is_empty():
+			continue
+		var station := r.text(doc, "station", path, "", false)
+		if station != "":
+			var goals := r.dicts(doc, "goals", path)
+			out[station] = {"id": r.text(doc, "id", path), "total": goals.size()}
+	return out

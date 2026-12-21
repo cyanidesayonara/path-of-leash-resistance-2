@@ -10,6 +10,8 @@ Barri Gotic & Placa Reial in TownMapV2 format (160 x 140 m, open south front):
 import json
 from pathlib import Path
 
+from barri_routes import reverse_walk
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "layouts" / "gotic.json"
 
@@ -114,13 +116,14 @@ def build() -> dict:
         {"id": "crowd_walker_a_1", "kind": "crowd", "label": "Rambla dog walker E", "x": 124, "z": 108, "y": Y},
     ]
 
+    anchors += reverse_walk(anchors)
+
     return {
         "manifest": {
             "version": 2,
             "units": "meters",
             "worldBounds": {"x0": 0, "x1": 160, "z0": 0, "z1": 140},
             "seaLevel": -2,
-            "style": "gotic",
             "style": "gotic",
             "groundY": 0,
             "tracks": [],

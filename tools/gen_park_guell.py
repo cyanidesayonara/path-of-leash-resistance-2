@@ -11,6 +11,8 @@ Park Guell Mosaic Terraces in TownMapV2 format (160 x 140 m, open south):
 import json
 from pathlib import Path
 
+from barri_routes import reverse_walk
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "layouts" / "park_guell.json"
 
@@ -97,6 +99,8 @@ def build() -> dict:
         {"id": "crowd_walker_a_0", "kind": "crowd", "label": "Park dog walker W", "x": 46, "z": 118, "y": Y},
         {"id": "crowd_walker_a_1", "kind": "crowd", "label": "Park dog walker E", "x": 114, "z": 118, "y": Y},
     ]
+
+    anchors += reverse_walk(anchors)
 
     return {
         "manifest": {

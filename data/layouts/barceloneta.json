@@ -644,6 +644,86 @@
           "x": 118,
           "z": 114,
           "y": 0.08
+        },
+        {
+          "id": "back_dog",
+          "kind": "start",
+          "label": "Start dog, the way back",
+          "x": 82,
+          "z": 80,
+          "y": 0.15
+        },
+        {
+          "id": "back_human",
+          "kind": "start",
+          "label": "Start human, the way back",
+          "x": 84,
+          "z": 80,
+          "y": 0.15
+        },
+        {
+          "id": "back_0",
+          "kind": "route",
+          "label": "Back: Placa north",
+          "x": 84,
+          "z": 36,
+          "y": 0.15
+        },
+        {
+          "id": "back_1",
+          "kind": "route",
+          "label": "Back: Placa south",
+          "x": 84,
+          "z": 62,
+          "y": 0.15
+        },
+        {
+          "id": "back_2",
+          "kind": "route",
+          "label": "Back: Passeig east",
+          "x": 138,
+          "z": 80,
+          "y": 0.15
+        },
+        {
+          "id": "back_3",
+          "kind": "route",
+          "label": "Back: Volley side",
+          "x": 138,
+          "z": 96,
+          "y": 0.08
+        },
+        {
+          "id": "back_4",
+          "kind": "route",
+          "label": "Back: Beach center",
+          "x": 96,
+          "z": 96,
+          "y": 0.08
+        },
+        {
+          "id": "back_5",
+          "kind": "route",
+          "label": "Back: Xiringuito edge",
+          "x": 42,
+          "z": 96,
+          "y": 0.08
+        },
+        {
+          "id": "back_6",
+          "kind": "route",
+          "label": "Back: Passeig west",
+          "x": 42,
+          "z": 80,
+          "y": 0.15
+        },
+        {
+          "id": "back_7",
+          "kind": "route",
+          "label": "Back: Start human",
+          "x": 78,
+          "z": 80,
+          "y": 0.15
         }
       ]
     }

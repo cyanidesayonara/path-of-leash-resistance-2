@@ -1,0 +1,19 @@
+{
+  "id": "eixample_back",
+  "title": "Xamfrans de l'Eixample",
+  "notes": "Backlog 59: the Eixample's second walk, the first one backwards: corner to corner by the chamfers.",
+  "layout": "res://data/layouts/eixample.json",
+  "start_human": "back_human",
+  "start_dog": "back_dog",
+  "route": "back",
+  "cracks": 3,
+  "goals": [
+    {"id": "sniff_table", "kind": "sniff", "label": "Sniff a chamfer terrace table", "solid": "xamfra_t3"},
+    {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap a Consell de Cent lamp", "solid": "consell_lamp_w", "turns": 1},
+    {"id": "mark_lamp", "kind": "mark", "label": "Mark the other Consell de Cent lamp", "solid": "consell_lamp_e"},
+    {"id": "dig_planter", "kind": "dig", "label": "Dig in a Superilla planter", "solid": "superilla_planter_sw"},
+    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff the Superilla's south bench", "solid": "superilla_bench_s"},
+    {"id": "visit_granados", "kind": "visit", "label": "Reach Enric Granados", "anchor": "place_granados", "radius": 8.0},
+    {"id": "scatter", "kind": "scatter", "label": "Scatter the Superilla pigeons", "count": 1}
+  ]
+}
