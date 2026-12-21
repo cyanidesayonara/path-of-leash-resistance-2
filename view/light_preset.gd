@@ -36,6 +36,13 @@ const GOLDEN_GLOW := 0.35
 ## The picture's base grade, before the overview lens adds its own (Look).
 const GOLDEN_SATURATION := 1.12
 const GOLDEN_CONTRAST := 1.06
+## The Compatibility renderer's noon, matched to Forward+ by the mean and
+## the clipped share of the same shots (docs/research, the web build note).
+const COMPAT_SUN := 0.36
+const COMPAT_AMBIENT := 0.4
+
+## True under the web's renderer; a test sets it.
+static var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
 
 static func parse(text: String) -> Setting:
@@ -98,18 +105,28 @@ static func apply_blend(
 	env.glow_intensity = lerpf(0.0, GOLDEN_GLOW, e)
 	env.tonemap_exposure = 1.0
 	if style != null:
-		_bend(style, sun, env)
+		_bend(style, sun, env, e)
+	if compatibility:
+		_tame_noon(sun, env, 1.0 - e)
+
+
+## The web's renderer adds its light up brighter than Forward+ and burns
+## pale ground out to white at noon: `day` (1 at noon, 0 at golden hour,
+## which needs none of it) brings it down to the desktop's picture.
+static func _tame_noon(sun: DirectionalLight3D, env: Environment, day: float) -> void:
+	sun.light_energy *= lerpf(1.0, COMPAT_SUN, day)
+	env.ambient_light_energy *= lerpf(1.0, COMPAT_AMBIENT, day)
 
 
 ## The barri's share of the light: scales and tints the preset's sun and
 ## fill, and adds the street haze, which the golden haze warms as it rises.
-static func _bend(st: BarriStyle, sun: DirectionalLight3D, env: Environment) -> void:
+static func _bend(st: BarriStyle, sun: DirectionalLight3D, env: Environment, e: float) -> void:
 	sun.light_color *= st.sun_tint
 	sun.light_energy *= st.sun_energy
 	env.ambient_light_color = env.ambient_light_color.lerp(st.ambient, st.ambient_share)
 	env.ambient_light_sky_contribution *= 1.0 - st.ambient_share
 	env.ambient_light_energy *= st.ambient_energy
-	env.tonemap_exposure = st.exposure
+	env.tonemap_exposure = lerpf(st.exposure, st.golden_exposure, e)
 	if st.haze_density > 0.0:
 		var golden := env.fog_density
 		env.fog_enabled = true

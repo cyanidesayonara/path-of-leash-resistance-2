@@ -75,6 +75,8 @@ var golden_sun_yaw := NAN
 var golden_sun_pitch := NAN
 ## Grade multipliers on the preset's exposure, saturation and contrast.
 var exposure := 1.0
+## The same at golden hour; `exposure` unless the style says otherwise.
+var golden_exposure := 1.0
 var saturation := 1.0
 var contrast := 1.0
 
@@ -178,6 +180,7 @@ static func _read_light(st: BarriStyle, d: Dictionary, ctx: String, r: DataReade
 	st.sun_energy = _within(d, "sun_energy", ctx, st.sun_energy, LIGHT_SCALE, r)
 	st.ambient_energy = _within(d, "ambient_energy", ctx, st.ambient_energy, LIGHT_SCALE, r)
 	st.exposure = _within(d, "exposure", ctx, st.exposure, GRADE_SCALE, r)
+	st.golden_exposure = _within(d, "golden_exposure", ctx, st.exposure, GRADE_SCALE, r)
 	st.saturation = _within(d, "saturation", ctx, st.saturation, GRADE_SCALE, r)
 	st.contrast = _within(d, "contrast", ctx, st.contrast, GRADE_SCALE, r)
 	st.ambient_share = _within(d, "ambient_share", ctx, st.ambient_share, Vector2(0.0, 1.0), r)

@@ -560,6 +560,13 @@ capture sheet read side by side with the other barri and a feel card.
     listed per barri, and worked down. Decision 27's freeze on new barris
     holds until Santtu says the pair (Placa del Sol and Placa Reial) looks
     authentic.
+    Progress: the stand-in furniture is gone (`docs/specs/barri-style.md`,
+    Street furniture and The beach): kiosks, terraces, palms, bollards,
+    railings and Placa Reial's fountain are modelled in every barri, and
+    the Barceloneta has a beach with surf, towels and boats. Awaiting a
+    look round. Found on the way: a garland placed as a barrier line (the
+    volleyball net) is a bar as thick as it is tall to the sim, catching
+    the leash from the sand up to 2.3 m; a prop with `to` is not.
 
 ## The game (decisions 29-32)
 
@@ -678,8 +685,9 @@ sights. Each starts with its spec; feel and choice items carry a card.
     load. The CrazyGames build is `docs/specs/portal.md`: its own preset
     with SDK v3, gameplay start and stop, happytime and the portal's mute,
     run in Chromium against a stand-in SDK; every menu fits 1280x720.
-    Left: saves through the SDK's Data module (Full launch), a web day
-    preset, a play in a real browser at the budget, covers and videos.
+    Noon under Compatibility is brought down to the desktop's
+    (`LightPreset`, `_tame_noon`).
+    Left: saves through the SDK's Data module (Full launch), a play in a real browser at the budget, covers and videos.
 
 61. **Third walks.** Each barri past Gràcia gains a walk through streets
     its first never takes. Done: `docs/specs/missions.md` (Third walks),

@@ -11,6 +11,12 @@
     {"do": "shot", "name": "02_xiringuito_beach", "note": "Xiringuito terrace on golden Platja de la Barceloneta sand"},
     {"do": "camera", "at": [90, 1.5, 58], "offset": [0, 10, 28]},
     {"do": "shot", "name": "03_passeig_and_plaza", "note": "Passeig Maritim palms looking north into Placa de la Barceloneta"},
+    {"do": "camera", "at": [46, 1.5, 103], "offset": [4.5, 1.2, 7]},
+    {"do": "shot", "name": "04_xiringuito", "note": "the beach hut: planks, straw roof, bottles on the shelf"},
+    {"do": "camera", "at": [84, 0.6, 120], "offset": [-9, 3.2, -9]},
+    {"do": "shot", "name": "05_surf", "note": "looking out to sea: raked sand, towels, surf running up, the swim line and moored boats"},
+    {"do": "camera", "at": [74, 4.0, 72], "offset": [5, -1.5, 11]},
+    {"do": "shot", "name": "06_palms", "note": "date palms on the Passeig"},
     {"do": "state", "name": "barceloneta"},
     {"do": "budget", "name": "barceloneta_promenade", "frames": 120},
     {"do": "quit"}

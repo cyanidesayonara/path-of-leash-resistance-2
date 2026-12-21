@@ -74,6 +74,45 @@ leaves and pits. The containers and the bike dock are kinds of their own
 (`data/registry.json`), placed only where a layout places them: Gracia's
 promenade has one row and one dock, the Gotic's alleys have neither.
 
+Plaza furniture is `PlazaFurniture` and `Kiosks`
+(`world/plaza_furniture.gd`, `world/kiosks.gd`), modelled with `ToyMesh`
+(`world/toy_mesh.gd`: beveled boxes, turned profiles and tubes, one bevel
+scale). The same rules hold: the solid's one mesh inside its box, awnings,
+roofs and parasols as dressing over a standing human.
+
+- A kiosk is panelled in the barri's first shutter colour, with covers on
+  its racks, papers on the counter, posters on its ends and a sign
+  (PREMSA, GELATS or QUIOSC by its id). `xiringuito*` is a plank hut under
+  straw; `vila_clock*` is the clock tower's stone foot.
+- Cafe chairs carry the shutter colour too, and turn to the nearest table
+  (`PlazaFurniture.facing`), whatever their yaw. Half the tables have a
+  parasol, straw on the beach.
+- A `guardrail` under half a metre high is a stone coping (ponds); a taller
+  one an iron railing; `sea_edge*` a swim line of floats.
+- A palm (`BarriTrees.palm`) is a ringed trunk and thirty arching fronds,
+  the old ones drooping and dry, swaying in `palm_frond.gdshader`.
+- Placa Reial's fountain is a turned stone basin, the solid's own cylinder,
+  and an iron column of two bowls with water coming off each.
+- Loose props (bottles, cups, pots, cones, boxes) are drawn within their
+  colliders by `PlazaFurniture.loose_mesh`.
+
+`test_plaza_furniture.gd` checks every piece in six barris against its box.
+
+## The beach
+
+`BeachDressing` (`world/beach_dressing.gd`) finds where a `beach_sand*`
+slab meets a `sea_water*` one and hands both shaders that waterline:
+
+- `beach_sand.gdshader`: rake lines, footprints, a damp band, a line of
+  weed, and surf that runs up the sand and slides back. Sand with no sea
+  beside it (Park Guell's square) keeps to the first two.
+- `med_sea.gdshader`: pale over the sand, deeper outward, foam rolling in;
+  a pond or a fountain, with no waterline, is still water with a net of
+  light on its floor.
+- Towels lie on the dry sand clear of props, routes and the surf (flat
+  ground cover, no solids); boats and buoys ride past the swim line; and a
+  backdrop sea runs from the tabletop's edge out to the haze.
+
 ## The seven barris
 
 Backlog 50 gave every barri its own style; no two are drawn alike
@@ -103,7 +142,9 @@ wash the preset out:
 - `haze` and `haze_density` (0-0.02): street haze in any light, on top of
   the golden preset's own, which warms it as it rises.
 - `exposure`, `saturation` and `contrast` (0.7-1.3) multiply the
-  preset's grade.
+  preset's grade. `golden_exposure` is the exposure at golden hour, where
+  a barri of pale sand needs less light at noon than at dusk; without it
+  `exposure` holds all day.
 - `golden_sun_yaw` and `golden_sun_pitch` (degrees, pitch -35 to -6):
   where the golden-hour sun stands. The preset's sun is low from the
   west-northwest and lights only the tops of the walls in narrow streets;
@@ -152,7 +193,8 @@ draw calls than the old three loose spheres.
 
 ## Not done yet
 
-- Kiosks, cafe tables and bollards are the same in every style.
+- Bollards and tables have one shape in every style, told apart only by the
+  colour round them.
 - The Sagrada Familia barri's basilica on the playfield is still a plain
   building with cones (decision 27); it is told apart by its warmer, dusty
   blocks and plain panot, not yet by the temple itself.

@@ -42,11 +42,12 @@
     "sun_tint": "#fff8ee",
     "ambient": "#9cc0d8",
     "ambient_share": 0.3,
-    "ambient_energy": 1.08,
+    "ambient_energy": 0.86,
     "haze": "#d9e6ea",
-    "haze_density": 0.0018,
-    "exposure": 0.98,
-    "saturation": 1.08,
-    "contrast": 1.02
+    "haze_density": 0.0011,
+    "exposure": 0.86,
+    "golden_exposure": 1.14,
+    "saturation": 1.1,
+    "contrast": 1.06
   }
 }

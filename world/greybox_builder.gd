@@ -39,7 +39,7 @@ static func build(layout: Layout) -> Node3D:
 		node.transform = Transform3D(Basis(Vector3.UP, s.yaw), s.center)
 		node.set_meta(META, s.id)
 		var mesh := MeshInstance3D.new()
-		var shaped := StreetFurniture.mesh_for(s, style, materials, sculpted)
+		var shaped := _sculpted(s, layout, style, materials, sculpted)
 		if shaped != null:
 			mesh.mesh = shaped
 		else:
@@ -52,7 +52,7 @@ static func build(layout: Layout) -> Node3D:
 		mesh.set_meta(META, s.id)
 		_apply_visibility(mesh, visibility_range_of(s))
 		node.add_child(mesh)
-		BarcelonaDressing.dress_solid(node, s, materials, style)
+		BarcelonaDressing.dress_solid(node, s, materials, style, sculpted)
 		if s.kind.id == "building":
 			var occ := OccluderInstance3D.new()
 			var box_occ := BoxOccluder3D.new()
@@ -70,16 +70,43 @@ static func build(layout: Layout) -> Node3D:
 		root.add_child(node)
 	BarcelonaDressing.add_diorama_plinth(root, layout)
 	FacadeDetails.add(root, layout, style)
+	BeachDressing.add(root, layout)
 	var physics := PhysicsMaterial.new()
 	physics.friction = LOOSE_FRICTION
 	physics.bounce = LOOSE_BOUNCE
 	for s in layout.loose:
-		root.add_child(_loose(s, BarcelonaDressing.material_for(materials, s), physics))
+		var drawn := PlazaFurniture.loose_mesh(s, materials, sculpted)
+		root.add_child(_loose(s, BarcelonaDressing.material_for(materials, s), physics, drawn))
 	return root
 
 
+## The one mesh of a solid with a sculpted drawing, in its node's frame;
+## null when the kind is drawn as its plain shape.
+static func _sculpted(
+	s: Solid,
+	layout: Layout,
+	style: BarriStyle,
+	materials: Dictionary[String, Material],
+	meshes: Dictionary[String, Mesh]
+) -> Mesh:
+	if s.kind.id == "fountain":
+		return BarcelonaLandmarks.fountain_basin(s, materials)
+	if s.kind.id == "garland" and s.id.begins_with(BeachDressing.VOLLEY):
+		return BeachDressing.net(s, materials)
+	if s.kind.id == "tree":
+		if BarriTrees.kind_of(s, style) == "palm":
+			return BarriTrees.palm_trunk(s, materials, meshes)
+		return null
+	var street := StreetFurniture.mesh_for(s, style, materials, meshes)
+	if street != null:
+		return street
+	return PlazaFurniture.mesh_for(s, style, materials, meshes, PlazaFurniture.facing(layout, s))
+
+
 ## A loose prop as a rigid body, asleep until something touches it.
-static func _loose(s: Solid, mat: Material, physics: PhysicsMaterial) -> RigidBody3D:
+static func _loose(
+	s: Solid, mat: Material, physics: PhysicsMaterial, drawn: Mesh = null
+) -> RigidBody3D:
 	var body := RigidBody3D.new()
 	body.name = s.id.validate_node_name()
 	body.transform = Transform3D(Basis(Vector3.UP, s.yaw), s.center)
@@ -90,8 +117,10 @@ static func _loose(s: Solid, mat: Material, physics: PhysicsMaterial) -> RigidBo
 	body.collision_mask = LAYER_STATIC | LAYER_LOOSE | LAYER_PUSHER
 	body.sleeping = true
 	var mesh := MeshInstance3D.new()
-	mesh.mesh = _mesh(s)
-	mesh.material_override = mat
+	mesh.mesh = drawn
+	if drawn == null:
+		mesh.mesh = _mesh(s)
+		mesh.material_override = mat
 	mesh.set_meta(LOOSE_META, s.id)
 	_apply_visibility(mesh, RANGE_LOOSE)
 	body.add_child(mesh)

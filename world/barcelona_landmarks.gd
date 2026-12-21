@@ -3,28 +3,134 @@ extends RefCounted
 ## Bespoke sculpted silhouettes for signature Barcelona landmarks (Placa Reial
 ## fountain, Sagrada Familia basilica spires, Park Guell Trencadis benches).
 
+const FALLING_WATER := preload("res://world/shaders/falling_water.gdshader")
+const FOUNTAIN_STONE := Color("#b9ab92")
+const FOUNTAIN_IRON := Color("#3f4d46")
+const LOWER_BOWL := 1.2  # m
+const UPPER_BOWL := 0.62  # m
 const TRENCADIS_TILE_SIZE := Vector3(0.42, 0.16, 0.12)
 const TRENCADIS_COLORS: Array[Color] = [Color("#ffb020"), Color("#1fc9b7"), Color("#e5487a")]
 
 
-## The solid's own cylinder is the basin, so what blocks bodies is what is
-## drawn; this adds the water filling it to the brim, the stem and the bowl.
+## The basin, turned in the solid's own cylinder, so what blocks bodies is
+## what is drawn: a step, a waist, a rolled lip and the bowl inside it.
+static func fountain_basin(s: Solid, cache: Dictionary[String, Material]) -> Mesh:
+	var stone := _std(cache, "_fountain_stone", FOUNTAIN_STONE, 0.88)
+	var r := s.radius()
+	var h := s.half.y * 2.0
+	var profile := PackedVector2Array()
+	for p: Vector2 in [
+		Vector2(0.0, 0.0),
+		Vector2(0.0, 0.16),
+		Vector2(0.16, 0.22),
+		Vector2(0.2, 0.62),
+		Vector2(0.06, 0.8),
+		Vector2(0.0, 0.86),
+		Vector2(0.0, 0.96),
+		Vector2(0.04, 1.0),
+		Vector2(0.34, 1.0),
+		Vector2(0.38, 0.95),
+		Vector2(0.4, 0.4)
+	]:
+		profile.append(Vector2(r - p.x, -s.half.y + p.y * h))
+	profile.append(Vector2(0.0, -s.half.y + 0.4 * h))
+	var t := ToyMesh.new()
+	t.lathe(stone, profile, Vector3.ZERO, 32)
+	return t.mesh()
+
+
+## Water to the brim, the iron column with its two bowls, and the water
+## coming down off each.
 static func dress_fountain(
 	node: Node3D, s: Solid, cache: Dictionary[String, Material], sea_shader: Shader
 ) -> void:
-	var stone := _std(cache, "_fountain_stone", Color("#d8cdb8"), 0.85)
 	var water_mat: Material = cache.get("sea_water", null)
 	if water_mat == null:
 		var sm := ShaderMaterial.new()
 		sm.shader = sea_shader
 		cache["sea_water"] = sm
 		water_mat = sm
-	var pool := s.half.x - 0.35
-	var water := _cyl(pool, pool, 0.06, 16, water_mat, Vector3(0.0, s.half.y - 0.02, 0.0))
-	var stem := _cyl(0.35, 0.65, 2.8, 8, stone, Vector3(0.0, -s.half.y + 1.8, 0.0))
-	var bowl := _cyl(1.15, 0.42, 0.36, 8, stone, Vector3(0.0, -s.half.y + 2.55, 0.0))
-	for m: MeshInstance3D in [water, stem, bowl]:
-		node.add_child(m)
+	var y0 := -s.half.y
+	var pool := s.half.x - 0.37
+	var water := _cyl(pool, pool, 0.04, 32, water_mat, Vector3(0.0, s.half.y - 0.09, 0.0))
+	water.name = "Water"
+	node.add_child(water)
+	var iron := _std(cache, "_fountain_iron", FOUNTAIN_IRON, 0.5)
+	var t := ToyMesh.new()
+	var column := PackedVector2Array()
+	for p: Vector2 in [
+		Vector2(0.72, 0.2),
+		Vector2(0.72, 0.8),
+		Vector2(0.5, 0.92),
+		Vector2(0.24, 1.05),
+		Vector2(0.2, 1.5),
+		Vector2(0.3, 1.62),
+		Vector2(0.3, 1.7),
+		Vector2(0.95, 1.92),
+		Vector2(LOWER_BOWL, 2.06),
+		Vector2(LOWER_BOWL - 0.04, 2.1),
+		Vector2(0.9, 2.02),
+		Vector2(0.18, 2.0),
+		Vector2(0.14, 2.55),
+		Vector2(0.22, 2.66),
+		Vector2(0.52, 2.8),
+		Vector2(UPPER_BOWL, 2.9),
+		Vector2(UPPER_BOWL - 0.03, 2.93),
+		Vector2(0.4, 2.87),
+		Vector2(0.1, 2.86),
+		Vector2(0.09, 3.1),
+		Vector2(0.16, 3.2),
+		Vector2(0.1, 3.34),
+		Vector2(0.0, 3.42)
+	]:
+		column.append(Vector2(p.x, y0 + p.y))
+	t.lathe(iron, column, Vector3.ZERO, 20)
+	var stem := MeshInstance3D.new()
+	stem.name = "Stem"
+	stem.mesh = t.mesh()
+	node.add_child(stem)
+	var brim := s.half.y - 0.08
+	node.add_child(_fall("LowerFall", LOWER_BOWL, y0 + 2.08, brim, cache))
+	node.add_child(_fall("UpperFall", UPPER_BOWL, y0 + 2.92, y0 + 2.06, cache))
+
+
+## A curtain of water off a bowl of radius `r` at `top`, thrown out a
+## little as it falls to `foot`.
+static func _fall(
+	label: String, r: float, top: float, foot: float, cache: Dictionary[String, Material]
+) -> MeshInstance3D:
+	if not cache.has("_falling_water"):
+		var sm := ShaderMaterial.new()
+		sm.shader = FALLING_WATER
+		cache["_falling_water"] = sm
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sides := 24
+	var drops := 4
+	for k in sides:
+		for d in drops:
+			for c: Vector2i in [
+				Vector2i(0, 0),
+				Vector2i(1, 0),
+				Vector2i(1, 1),
+				Vector2i(0, 0),
+				Vector2i(1, 1),
+				Vector2i(0, 1)
+			]:
+				var u := float(k + c.x) / sides
+				var v := float(d + c.y) / drops
+				var a := u * TAU
+				var wide := r + 0.2 * sqrt(v)
+				st.set_normal(Vector3(sin(a), 0.0, cos(a)))
+				st.set_uv(Vector2(u, v))
+				st.add_vertex(Vector3(sin(a) * wide, lerpf(top, foot, v * v), cos(a) * wide))
+	var mi := MeshInstance3D.new()
+	mi.name = label
+	mi.mesh = st.commit()
+	mi.material_override = cache["_falling_water"]
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = GreyboxBuilder.RANGE_SMALL
+	return mi
 
 
 static func dress_basilica_spires(

@@ -1,36 +1,97 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
-// Stylized diorama Mediterranean sea shader for Barceloneta: turquoise shore
-// gradient, gentle rolling surf foam along the beach edge, and sunlit ripples.
+// The Mediterranean, and any still water in the city. With a `shore` (world
+// xz: a unit normal out to sea, the waterline's distance, 1) it is pale and
+// clear over sand, deepens outward, and rolls in with foam that breaks on
+// the beach. Without one it is a pond or a basin: one depth, small ripples
+// and a net of light on the bottom.
 
-uniform vec3 shallow_color : source_color = vec3(0.14, 0.72, 0.78);
-uniform vec3 deep_color : source_color = vec3(0.07, 0.42, 0.58);
-uniform vec3 foam_color : source_color = vec3(0.95, 0.96, 0.92);
+uniform vec3 shallow_color : source_color = vec3(0.26, 0.5, 0.47);
+uniform vec3 mid_color : source_color = vec3(0.08, 0.34, 0.4);
+uniform vec3 deep_color : source_color = vec3(0.03, 0.18, 0.3);
+uniform vec3 foam_color : source_color = vec3(0.93, 0.94, 0.9);
+uniform vec3 pool_color : source_color = vec3(0.16, 0.43, 0.46);
 
-varying vec3 world_pos;
+instance uniform vec4 shore = vec4(0.0, 1.0, 0.0, 0.0);
+
+varying vec3 v_world;
+
+float hash21(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(
+		mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+		u.y
+	);
+}
+
+float waves(vec2 p, float t, float sea) {
+	float h = noise(p * 1.4 + vec2(t * 0.35, -t * 0.5)) + noise(p * 2.9 - vec2(t * 0.5, t * 0.3)) * 0.5;
+	h += sin(p.y * 0.9 + t * 1.1 + noise(p * 0.2) * 3.0) * 0.55 * sea;
+	return h;
+}
+
+// A net of bright lines, as light through ripples draws on the bottom.
+float caustics(vec2 p, float t) {
+	float a = abs(noise(p * 1.9 + t * 0.32) - 0.5);
+	float b = abs(noise(p * 2.3 - t * 0.27 + 11.0) - 0.5);
+	return smoothstep(0.09, 0.0, a) * 0.6 + smoothstep(0.08, 0.0, b) * 0.6;
+}
 
 void vertex() {
-	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
-	float shore = clamp(UV.y, 0.0, 1.0);
+	vec2 w = v_world.xz;
+	float sea = shore.w;
+	float out_m = dot(w, shore.xy) - shore.z;
+	float along = dot(w, vec2(shore.y, -shore.x));
+	vec2 p = mix(w, vec2(along, out_m), sea);
 	float t = TIME;
-	float w1 = sin(world_pos.z * 0.85 - t * 1.6 + sin(world_pos.x * 0.12) * 1.8);
-	float w2 = sin(world_pos.z * 1.55 - t * 2.2 - world_pos.x * 0.09);
-	float swell = w1 * 0.65 + w2 * 0.35;
+	float px = length(fwidth(w));
+	float detail = 1.0 - smoothstep(0.08, 0.5, px);
 
-	// Turquoise near the sand transitioning into deeper Mediterranean cerulean
-	vec3 col = mix(shallow_color, deep_color, smoothstep(0.05, 0.85, shore));
-	col += vec3(0.04, 0.07, 0.07) * swell;
+	float e = 0.06;
+	float h0 = waves(p, t, sea);
+	float hx = waves(p + vec2(e, 0.0), t, sea);
+	float hz = waves(p + vec2(0.0, e), t, sea);
+	vec2 slope = vec2(h0 - hx, h0 - hz) * mix(0.35, 0.9, sea) * detail;
+	vec3 top = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	if (top.y > 0.9) {
+		vec2 xz = mix(slope, shore.xy * slope.y + vec2(shore.y, -shore.x) * slope.x, sea);
+		NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(xz.x, 1.0, xz.y)), 0.0)).xyz);
+	}
 
-	// Animated surf foam bands lapping the beach edge (shore ~ 0)
-	float foam_band = smoothstep(0.55, 0.95, swell) * (1.0 - smoothstep(0.0, 0.34, shore));
-	float edge_foam = (1.0 - smoothstep(0.0, 0.07, shore)) * (0.65 + 0.35 * sin(world_pos.x * 0.8 + t * 1.8));
-	float foam = clamp(foam_band * 0.75 + edge_foam, 0.0, 1.0);
+	float depth = out_m + (noise(vec2(along * 0.12, out_m * 0.3)) - 0.5) * 3.0;
+	vec3 col = mix(shallow_color, mid_color, smoothstep(0.0, 5.0, depth));
+	col = mix(col, deep_color, smoothstep(4.0, 14.0, depth));
+	col = mix(pool_color, col, sea);
+	float clear = mix(0.55, 1.0 - smoothstep(0.0, 6.0, depth), sea);
+	col += caustics(w, t) * clear * vec3(0.1, 0.13, 0.11) * detail;
+	col *= 0.92 + 0.13 * h0;
 
+	// Lines of foam roll in, break up and thin as they come.
+	float ride = out_m * 0.62 + t * 0.55 + noise(vec2(along * 0.09, 2.0)) * 5.0;
+	float crest = smoothstep(0.86, 0.99, sin(ride) * 0.5 + 0.5);
+	float broken = smoothstep(0.35, 0.65, noise(vec2(along * 0.7, out_m * 2.2 + t * 0.5)));
+	float roll = crest * broken * (1.0 - smoothstep(4.0, 9.0, out_m));
+	float wash = (1.0 - smoothstep(0.0, 1.1, out_m)) * smoothstep(0.35, 0.7, noise(w * 3.5 + t * 0.2));
+	float foam = clamp((roll * 0.8 + wash * 0.55) * sea, 0.0, 1.0);
+
+	// Grazing water takes the sky.
+	float graze = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
+	col = mix(col, vec3(0.55, 0.68, 0.76), graze * 0.45);
 	ALBEDO = mix(col, foam_color, foam);
-	ROUGHNESS = mix(0.16, 0.65, foam);
-	SPECULAR = mix(0.65, 0.15, foam);
+	ROUGHNESS = mix(0.14, 0.7, foam);
+	SPECULAR = mix(0.5, 0.15, foam);
 }

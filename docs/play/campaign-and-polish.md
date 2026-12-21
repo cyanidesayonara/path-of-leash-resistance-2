@@ -50,6 +50,22 @@ hour, `V` for the overview.
 Expect: streets that read as Barcelona at a glance, no seams at corners.
 Result:
 
+## 2b. Plaza furniture and the beach (look)
+
+`--mission=res://data/missions/barceloneta_walk.json`, then
+`gotic_walk.json` for the fountain and `el_barri.json` for a terrace.
+Press `K` in each: both lights changed on the beach.
+
+- The beach: walk down to the waterline, along the towels, past the net.
+- The xiringuito and the plaza kiosk: circle each one.
+- Placa Reial's fountain, close enough to see the water fall.
+- A terrace: tug your human through the chairs.
+
+Expect: nothing left that looks like a placeholder box, sand that is not
+white at noon, and a leash that wraps and slips on the new shapes exactly
+as it did on the old ones.
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

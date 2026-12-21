@@ -1,0 +1,12 @@
+{
+  "notes": "Plaza furniture up close (docs/specs/barri-style.md, Street furniture): the news kiosk, a terrace with its chairs drawn up to its tables, bollards and the planted bed.",
+  "layout": "res://data/layouts/placa_del_sol.json",
+  "steps": [
+    {"do": "hold", "move": [0, 0], "ticks": 12},
+    {"do": "camera", "at": [20, 1.4, 24], "offset": [3.2, 1.0, 5.2]},
+    {"do": "shot", "name": "01_kiosk", "note": "the news kiosk: covers on the racks, papers on the counter, a striped awning"},
+    {"do": "camera", "at": [48.5, 0.9, 21.5], "offset": [-3.5, 1.9, 6.5]},
+    {"do": "shot", "name": "02_terrace", "note": "marble tables, woven chairs facing them, cloth parasols"},
+    {"do": "quit"}
+  ]
+}

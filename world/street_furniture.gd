@@ -165,7 +165,7 @@ static func _plane_tree(
 	var wood := _instance(_compose(limbs), null)
 	wood.name = "Limbs"
 	node.add_child(wood)
-	var leaves := _foliage(cache, style.leaf_color)
+	var leaves := foliage(cache, style.leaf_color)
 	var blobs: Array[Array] = [[Vector3.ZERO, 1.5]]
 	for i in CROWN_RING:
 		var yaw := turn + float(i) * TAU / float(CROWN_RING) + float((h >> i) % 7) * 0.07
@@ -540,7 +540,7 @@ static func _instance(m: Mesh, mat: Material) -> MeshInstance3D:
 	return mi
 
 
-static func _foliage(cache: Dictionary[String, Material], leaf: Color) -> Material:
+static func foliage(cache: Dictionary[String, Material], leaf: Color) -> Material:
 	var key := "_foliage_" + leaf.to_html(false)
 	if not cache.has(key):
 		var sm := ShaderMaterial.new()

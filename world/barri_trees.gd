@@ -2,14 +2,27 @@ class_name BarriTrees
 extends RefCounted
 ## Trees other than the plane (docs/specs/barri-style.md, Street furniture):
 ## which tree a solid is, and the umbrella pine of Montjuic's and Park
-## Guell's slopes. The plane tree is StreetFurniture's; the palm is
-## BarcelonaDressing's.
+## Guell's slopes and the date palm of the seafront. The plane tree is
+## StreetFurniture's.
+
+const FROND_SHADER := preload("res://world/shaders/palm_frond.gdshader")
 
 const PINE_BARK := Color("#7b5a45")
 const PINE_NEEDLES := Color("#3f5a2e")
 ## An umbrella crown: wide, flat, dark; its blobs squashed to a lid.
 const PINE_SQUASH := Vector3(1.0, 0.38, 1.0)
 const PINE_RING := 7
+const PALM_BARK := Color("#8b6f52")
+const PALM_BOOTS := Color("#a5845a")  # the cut stubs under the crown
+const DATES := Color("#c98a3a")
+const FRONDS := 30
+const LEAFLETS := 15  # pairs along a frond
+const FROND_LENGTH := 2.7  # m, on a 6 m palm
+const LEAFLET := 0.62  # m, the longest
+const GOLDEN_ANGLE := 2.39996
+const PALM_STUB := Vector3(0.09, 0.2, 0.05)
+const DATE_BUNCH := Vector3(0.8, 1.5, 0.8)
+const PALM_SIDES := 9
 
 
 ## Which tree `s` is drawn as: its variant or a palm_ id names one,
@@ -69,6 +82,123 @@ static func pine(node: Node3D, s: Solid, cache: Dictionary[String, Material]) ->
 	crown.name = "Crown"
 	crown.position = Vector3(0.0, top + 1.0 * grow, 0.0) + lean
 	node.add_child(crown)
+
+
+## A date palm's ringed trunk: the pole's one mesh, inside its radius.
+static func palm_trunk(
+	s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]
+) -> Mesh:
+	var key := "palm_trunk_%.2f_%.2f" % [s.half.x, s.half.y]
+	if not meshes.has(key):
+		var r := s.radius()
+		var profile := PackedVector2Array([Vector2(r, -s.half.y)])
+		var rings := maxi(4, roundi(s.half.y * 2.0 / 0.24))
+		for k in rings:
+			var f := float(k) / rings
+			var y := lerpf(-s.half.y, s.half.y, f)
+			var wide := r * lerpf(1.0, 0.84, smoothstep(0.0, 0.25, f))
+			profile.append(Vector2(wide * 0.88, y + 0.02))
+			profile.append(Vector2(wide, y + s.half.y * 2.0 / rings - 0.02))
+		var t := ToyMesh.new()
+		t.lathe(_mat(cache, "_palm_bark", PALM_BARK), profile, Vector3.ZERO, PALM_SIDES)
+		meshes[key] = t.mesh()
+	return meshes[key]
+
+
+## The palm's crown over its trunk: cut stubs, hanging dates and arching
+## fronds, the young ones upright and the old ones drooping and dry.
+static func palm(
+	node: Node3D, s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]
+) -> void:
+	var grow := s.half.y / 3.0
+	var key := "palm_crown_%.2f" % grow
+	if not meshes.has(key):
+		meshes[key] = _palm_crown(grow, s.radius(), cache)
+	var mi := MeshInstance3D.new()
+	mi.name = "Crown"
+	mi.mesh = meshes[key]
+	mi.position = Vector3(0.0, s.half.y, 0.0)
+	mi.rotation.y = float(absi(s.id.hash()) % 360) * PI / 180.0
+	mi.visibility_range_end = GreyboxBuilder.RANGE_LARGE
+	node.add_child(mi)
+
+
+static func _palm_crown(grow: float, trunk: float, cache: Dictionary[String, Material]) -> Mesh:
+	var t := ToyMesh.new()
+	var boots := _mat(cache, "_palm_boots", PALM_BOOTS)
+	var bulge := PackedVector2Array()
+	for p: Vector2 in [
+		Vector2(0.9, -0.5),
+		Vector2(1.5, -0.25),
+		Vector2(1.7, 0.0),
+		Vector2(1.1, 0.25),
+		Vector2(0, 0.4)
+	]:
+		bulge.append(Vector2(p.x * trunk, p.y * grow))
+	t.lathe(boots, bulge, Vector3.ZERO, PALM_SIDES)
+	for k in 18:
+		var a := GOLDEN_ANGLE * k
+		var out := Vector3(sin(a), 0.0, cos(a))
+		var y := (-0.4 + 0.55 * float(k) / 18.0) * grow
+		var lean := Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, 0.6)
+		var stub := PALM_STUB * grow
+		t.box(boots, stub, out * trunk * 1.45 + Vector3.UP * y, lean)
+	var dates := _mat(cache, "_dates", DATES)
+	for k in 5:
+		var a := GOLDEN_ANGLE * 3.0 * k + 0.4
+		var out := Vector3(sin(a), 0.0, cos(a))
+		var tip := out * 0.62 * grow + Vector3.DOWN * 0.42 * grow
+		var stem := PackedVector3Array(
+			[Vector3.UP * 0.1 * grow, out * 0.45 * grow + Vector3.UP * 0.12 * grow, tip]
+		)
+		t.tube(dates, stem, 0.018 * grow, 5)
+		t.ball(dates, 0.13 * grow, tip, DATE_BUNCH, 7)
+	var leaves := _fronds(cache)
+	for k in FRONDS:
+		_frond(t, leaves, grow, float(k) / float(FRONDS - 1), GOLDEN_ANGLE * k)
+	return t.mesh()
+
+
+## One frond: a rib leaving the crown at an angle its `age` sets (0 young
+## and upright, 1 old and hanging) and bending under its own weight, with a
+## V of leaflets along it.
+static func _frond(t: ToyMesh, mat: Material, grow: float, age: float, yaw: float) -> void:
+	var out := Vector3(sin(yaw), 0.0, cos(yaw))
+	var side := Vector3(out.z, 0.0, -out.x)
+	var pitch := lerpf(1.25, -0.35, pow(age, 0.8))
+	var bend := lerpf(1.1, 1.5, age)
+	var span := FROND_LENGTH * grow * lerpf(0.72, 1.0, sin(PI * minf(age + 0.2, 1.0)))
+	var at := out * 0.12 * grow + Vector3.UP * 0.12 * grow
+	var step := span / LEAFLETS
+	for i in LEAFLETS:
+		var f := float(i) / float(LEAFLETS - 1)
+		var a := pitch - bend * f * f
+		var dir := out * cos(a) + Vector3.UP * sin(a)
+		var up := Vector3.UP * cos(a) - out * sin(a)
+		var next := at + dir * step
+		var rib := 0.035 * grow * (1.0 - 0.7 * f)
+		var u0 := Vector2(f, age)
+		var u1 := Vector2(minf(f + 1.0 / LEAFLETS, 1.0), age)
+		t.leaf(mat, [at - side * rib, at + side * rib, next], up, [u0, u0, u1])
+		var long := LEAFLET * grow * (0.25 + 0.75 * sin(PI * (0.1 + 0.8 * f)))
+		for hand: float in [-1.0, 1.0]:
+			var droop := 0.28 + 0.35 * f
+			var tip := at + side * hand * long * 0.86 + dir * long * 0.55 + up * long * 0.12
+			tip += Vector3.DOWN * long * droop
+			var normal := (up - side * hand * 0.35).normalized()
+			t.leaf(
+				mat, [at - dir * step * 0.15, next + dir * step * 0.1, tip], normal, [u0, u1, u1]
+			)
+		at = next
+
+
+static func _fronds(cache: Dictionary[String, Material]) -> Material:
+	var key := "_palm_fronds"
+	if not cache.has(key):
+		var sm := ShaderMaterial.new()
+		sm.shader = FROND_SHADER
+		cache[key] = sm
+	return cache[key]
 
 
 static func _foliage(cache: Dictionary[String, Material]) -> Material:
