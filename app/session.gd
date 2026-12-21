@@ -84,6 +84,8 @@ var settings_menu: SettingsMenu
 var settings: GameSettings
 ## The barri's Llista in live play, or null (docs/specs/llista.md).
 var llista_run: SessionLlista
+## A film playing over the walk, which holds it still.
+var film: CutscenePlayer
 var mission_path := ""
 var follow_camera := true
 var options: Dictionary[String, String] = {}
@@ -314,12 +316,15 @@ func restart() -> void:
 
 
 ## Switches live play to another mission (or "" for Free Walk on Gracia).
-func switch_walk(next_mission: String, players := 0) -> void:
+func switch_walk(next_mission: String, players := 0, by_metro := false) -> void:
 	var base := options if own_options else command_line_options()
 	var next_opts: Dictionary[String, String] = base.duplicate()
 	next_opts.erase("title")
 	if players > 0:
 		next_opts["players"] = str(players)
+	next_opts.erase("by_metro")
+	if by_metro:
+		next_opts["by_metro"] = "1"
 	if next_mission == "":
 		next_opts.erase("mission")
 		next_opts["layout"] = "res://data/layouts/gracia_loop.json"
@@ -467,6 +472,8 @@ func menus_freeze() -> bool:
 	if pause_menu != null and pause_menu.showing:
 		return true
 	if llista_run != null and llista_run.panel.showing:
+		return true
+	if film != null and is_instance_valid(film):
 		return true
 	return (
 		settings_menu != null

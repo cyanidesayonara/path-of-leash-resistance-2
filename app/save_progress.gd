@@ -23,6 +23,8 @@ var last_station := START_STATION
 var intro_seen := false
 ## Per Llista id, the ids of its items met, in the order they were met.
 var llista: Dictionary[String, PackedStringArray] = {}
+## The stations whose arrival film has played (docs/specs/cutscenes.md).
+var arrived := PackedStringArray()
 
 
 static func load_save(path := DEFAULT_PATH) -> SaveProgress:
@@ -75,6 +77,12 @@ static func from_dict(raw: Dictionary) -> SaveProgress:
 				var entry: Dictionary = val_v
 				stars = _as_int(entry.get("stars", 0))
 			out.walks[key] = clampi(stars, 0, MAX_STARS)
+	var arrived_v: Variant = migrated.get("arrived", [])
+	if typeof(arrived_v) == TYPE_ARRAY:
+		var arr: Array = arrived_v
+		for v: Variant in arr:
+			if typeof(v) == TYPE_STRING and not out.arrived.has(str(v)):
+				out.arrived.append(str(v))
 	var llista_v: Variant = migrated.get("llista", {})
 	if typeof(llista_v) == TYPE_DICTIONARY:
 		var ldict: Dictionary = llista_v
@@ -142,6 +150,7 @@ func to_dict() -> Dictionary:
 		"intro_seen": intro_seen,
 		"walks": wout,
 		"llista": lout,
+		"arrived": Array(arrived),
 	}
 
 
@@ -220,6 +229,16 @@ func total_stars() -> int:
 	for s: int in walks.values():
 		total += s
 	return total
+
+
+## Records the arrival film at `station` as played; true the first time.
+func record_arrival(station: String, path := DEFAULT_PATH) -> bool:
+	if arrived.has(station):
+		return false
+	arrived.append(station)
+	if path != "":
+		save_to(path)
+	return true
 
 
 ## The items of list `list_id` met so far.

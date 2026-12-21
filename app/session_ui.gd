@@ -7,6 +7,8 @@ extends RefCounted
 
 ## The intro played before a new save's first walk (backlog 56).
 const INTRO := "res://data/cutscenes/walkies.json"
+## Played the first time the metro brings the dog to a barri.
+const ARRIVAL := "res://data/cutscenes/arrival.json"
 
 ## The network, read once: it is data and does not change while running.
 static var _net: Progression
@@ -242,6 +244,22 @@ static func remember_station(sess: Session) -> void:
 		sess.progress.save_station(at, sess.save_path)
 
 
+## The first metro ride into a barri plays its arrival, once a save.
+static func play_arrival(sess: Session) -> void:
+	var p := sess.progress
+	if p == null or sess.options.get("by_metro", "") != "1" or sess.mission_path == "":
+		return
+	var at := network().station_of(sess.mission_path)
+	if at == "" or not p.record_arrival(at, sess.save_path):
+		return
+	var film := CutscenePlayer.of(ARRIVAL, {"barri": network().station_name(at)})
+	if film == null:
+		return
+	sess.film = film
+	sess.add_child(film)
+	film.finished.connect(func(_skipped: bool) -> void: film.queue_free())
+
+
 static func mount(sess: Session, show_title: bool) -> void:
 	sess.mission_menu = MissionMenu.new()
 	sess.controls_legend = ControlsLegend.new()
@@ -267,9 +285,10 @@ static func mount(sess: Session, show_title: bool) -> void:
 	sess.results_card.menu_requested.connect(func() -> void: toggle_overlay(sess, "map"))
 	var ride := MetroRide.new()
 	sess.add_child(ride)
-	ride.arrived.connect(sess.switch_walk)
+	ride.arrived.connect(func(path: String) -> void: sess.switch_walk(path, 0, true))
 	sess.transit_map.walk_selected.connect(ride.start_ride)
 	remember_station(sess)
+	play_arrival(sess)
 	sess.pause_menu.key_picked.connect(sess._on_pause_key)
 	sess.pause_menu.walks_picked.connect(func() -> void: toggle_overlay(sess, "walks"))
 	mount_settings(sess)

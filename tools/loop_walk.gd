@@ -199,6 +199,7 @@ func _on_map() -> void:
 func _on_ride() -> void:
 	if not _live() or session.mission_path != FIRST_WALK:
 		return
+	_expect(session.film != null, "the first ride into Gracia plays its arrival")
 	# the walk's own session: the bot plays it, the session's clock stands still
 	session.set_process(false)
 	bot = MissionBot.new(session.world, session.layout, 1)

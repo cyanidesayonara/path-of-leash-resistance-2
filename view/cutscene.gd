@@ -222,6 +222,16 @@ func leash_at(t: float) -> Array:
 	return out
 
 
+## Fills each caption's {key} with `values[key]`: a film shared by the
+## barris names the one it plays in.
+func fill(values: Dictionary[String, String]) -> void:
+	for c in captions:
+		var text: String = c["text"]
+		for k: String in values:
+			text = text.replace("{%s}" % k, values[k])
+		c["text"] = text
+
+
 ## The captions showing at `t`.
 func captions_at(t: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

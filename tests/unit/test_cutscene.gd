@@ -238,3 +238,21 @@ func test_walkies_reads_whole() -> void:
 	check(pl != null, "the player takes it")
 	if pl != null:
 		pl.free()
+
+
+func test_the_arrival_reads_whole_and_names_its_barri() -> void:
+	var r := DataReader.new()
+	var c := Cutscene.load_file("res://data/cutscenes/arrival.json", r)
+	check_eq(r.errors, [] as Array[String], "the arrival reads")
+	if c == null:
+		return
+	check(c.length < 8.0, "short: it plays before a walk")
+	var up: Vector3 = c.actor_at("millie", 2.0)["at"]
+	var below: Vector3 = c.actor_at("human", 2.0)["at"]
+	check(up.y > below.y, "Millie comes up first, hauling her human")
+	c.fill({"barri": "Gracia"} as Dictionary[String, String])
+	var named := false
+	for cap in c.captions:
+		named = named or cap["text"] == "Gracia"
+		check(not str(cap["text"]).contains("{"), "no caption is left unfilled")
+	check(named, "the caption names the barri")

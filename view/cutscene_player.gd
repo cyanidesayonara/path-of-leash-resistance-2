@@ -76,13 +76,14 @@ var _fade: ColorRect
 
 ## The film at `path`, ready to add; null, with the reasons printed, when
 ## it cannot be read.
-static func of(path: String) -> CutscenePlayer:
+static func of(path: String, fill: Dictionary[String, String] = {}) -> CutscenePlayer:
 	var r := DataReader.new()
 	var c := Cutscene.load_file(path, r)
 	for e in r.errors:
 		printerr("cutscene: ", e)
 	if c == null or not r.errors.is_empty():
 		return null
+	c.fill(fill)
 	var p := CutscenePlayer.new()
 	p.cutscene = c
 	return p

@@ -385,6 +385,7 @@ func _state() -> Dictionary:
 		"modal": modal,
 		"results": results,
 		"riding": riding,
+		"film": _live() and s.film != null and is_instance_valid(s.film),
 		"legend": legend,
 		"ended": ended,
 		"verdict": mode == PLAYTEST and runner.hub.mode == PlaytestHub.Mode.VERDICT,
@@ -408,6 +409,8 @@ func _check(p: Dictionary) -> void:
 			_fail("%s ended the walk with %s open (%s)" % [label, _open_list(before), how])
 		return
 	_update_stack(now)
+	if before["film"]:
+		return  # a film playing takes the press, which only skips it
 	if key == KEY_ESCAPE:
 		_check_esc(before, now)
 	if was != now and _live():

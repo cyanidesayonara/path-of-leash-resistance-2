@@ -3,6 +3,7 @@ extends RefCounted
 ## A drive's cutscene step (docs/specs/cutscenes.md):
 ##   {"do": "cutscene", "path": "res://data/cutscenes/walkies.json",
 ##    "skip_at": 2.0, "shots": [1.0, 5.0], "budget": "walkies"}
+## `fill` fills the captions' {keys}: {"barri": "Gràcia"} for the arrival.
 ## Plays the film over the session, one CutscenePlayer.STEP a drive frame,
 ## so a drive's report is the same on every run. At `skip_at` it presses
 ## and releases a real key through Input, as a player would; the film hears
@@ -67,7 +68,13 @@ func frame(s: Session, st: Dictionary, d: Drive) -> bool:
 
 func _start(s: Session, st: Dictionary) -> bool:
 	var path := str(st.get("path", ""))
-	player = CutscenePlayer.of(path)
+	var fill: Dictionary[String, String] = {}
+	var fill_v: Variant = st.get("fill", {})
+	if typeof(fill_v) == TYPE_DICTIONARY:
+		var fd: Dictionary = fill_v
+		for k: Variant in fd:
+			fill[str(k)] = str(fd[k])
+	player = CutscenePlayer.of(path, fill)
 	if player == null:
 		last = {"error": "cannot read %s" % path}
 		printerr("drive: cutscene: cannot read %s" % path)

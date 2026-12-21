@@ -105,3 +105,15 @@ func test_llista_items_are_kept_once_and_round_trip() -> void:
 	check(broken.llista_met("gracia").is_empty(), "a list that is not an array is dropped")
 	check_eq(broken.llista_met("gotic"), ["x"] as Array[String], "bad and repeated ids are dropped")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+
+
+func test_each_arrival_plays_once_and_is_kept() -> void:
+	var sp := SaveProgress.new()
+	var tmp := "user://test_save_arrival.json"
+	check(sp.record_arrival("gotic", tmp), "the first arrival plays")
+	check(not sp.record_arrival("gotic", tmp), "the second does not")
+	check(SaveProgress.load_save(tmp).arrived.has("gotic"), "kept in the save")
+	check(
+		SaveProgress.load_save(FIXTURE_V2).arrived.is_empty(), "an older save has arrived nowhere"
+	)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))

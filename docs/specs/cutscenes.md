@@ -83,6 +83,22 @@ Play again, after Esc or a relaunch, opens the map at once. Continue never
 plays it. A save without `intro_seen` has not seen it, so no older save
 needs a migration.
 
+## Arrival
+
+The first time the metro brings the dog to a barri, 6.5 s, one word.
+A stair mouth in a plaza, a red metro sign on a pole. Nothing, then
+Millie bursts up the steps first, the leash taut down the stairs behind
+her; her human comes up after, phone first, and looks up from it ("...")
+while she checks left and right. The barri's name hangs over the shot.
+
+It plays after a metro ride (`Session.switch_walk` with `by_metro`) into a
+station the save has not arrived at (`SaveProgress.arrived`, kept in
+version 4), once: a restart, a walk picked from the walks menu or the
+title, and Continue never play it. The walk holds still under it
+(`Session.film`, `menus_freeze`). One film serves every barri: a caption's
+`{barri}` is filled with the station's name (`Cutscene.fill`, a drive's
+`cutscene` step takes `fill`).
+
 ## Checks
 
 - `tests/unit/test_cutscene.gd`: keys ease and cut as written; the leash
@@ -102,3 +118,8 @@ needs a migration.
 - `tools/loop_walk.gd` (full tier): Play on a new save plays the intro, a
   key skips it and the map opens; Play again opens the map with no film;
   Continue never shows one.
+- `tests/unit/test_cutscene.gd`: the arrival reads whole, Millie comes up
+  before her human, and its caption names the barri once filled.
+- `tests/unit/test_save_progress.gd`: each arrival plays once and is kept.
+- `tools/drives/arrival.json` (with expects): the arrival played through
+  and skipped.
