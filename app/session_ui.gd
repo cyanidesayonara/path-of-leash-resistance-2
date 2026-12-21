@@ -9,6 +9,10 @@ extends RefCounted
 const INTRO := "res://data/cutscenes/walkies.json"
 ## Played the first time the metro brings the dog to a barri.
 const ARRIVAL := "res://data/cutscenes/arrival.json"
+## Played over the results card when a walk stamps a barri; the finale
+## instead when that stamp was the last.
+const STAMP := "res://data/cutscenes/stamp.json"
+const FINALE := "res://data/cutscenes/finale.json"
 
 ## The network, read once: it is data and does not change while running.
 static var _net: Progression
@@ -178,6 +182,9 @@ static func check_mission_done(sess: Session) -> void:
 					sess.progress.total_stars(), MissionMenu.possible_stars()
 				)
 		refresh_map(sess, opened)
+		if stamp != "" and sess.driver == null:
+			var last := network().all_stamped(sess.progress.finished_walks())
+			play_film(sess, FINALE if last else STAMP, {"barri": network().station_name(stamp)})
 
 
 ## "Stamped: Vila de Gracia. Now open: Park Guell, Eixample."
@@ -252,7 +259,13 @@ static func play_arrival(sess: Session) -> void:
 	var at := network().station_of(sess.mission_path)
 	if at == "" or not p.record_arrival(at, sess.save_path):
 		return
-	var film := CutscenePlayer.of(ARRIVAL, {"barri": network().station_name(at)})
+	play_film(sess, ARRIVAL, {"barri": network().station_name(at)})
+
+
+## Plays a film over the walk, which holds still under it, and frees it at
+## its end.
+static func play_film(sess: Session, path: String, fill: Dictionary[String, String]) -> void:
+	var film := CutscenePlayer.of(path, fill)
 	if film == null:
 		return
 	sess.film = film

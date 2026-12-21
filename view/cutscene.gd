@@ -19,6 +19,8 @@ const ANCHORS: Dictionary[String, Vector3] = {
 
 var id := ""
 var length := 0.0
+## The light it plays in: "day" or "golden" (Look's lights).
+var light := "day"
 ## Each {center: Vector3, size: Vector3, color: Color, shadow: bool,
 ## glow: bool, open_at: float (a door's swing, or -1), hinge: float (x)}.
 var boxes: Array[Dictionary] = []
@@ -55,6 +57,9 @@ static func from_dict(doc: Dictionary, ctx: String, r: DataReader) -> Cutscene:
 	c.length = r.num(doc, "length", ctx)
 	if c.length <= 0.0:
 		r.fail(ctx, "length must be above 0")
+	c.light = r.text(doc, "light", ctx, "day", false)
+	if c.light not in ["day", "golden"]:
+		r.fail(ctx, "light %s is not day or golden" % c.light)
 	for b in r.dicts(doc, "set", ctx):
 		var box := {
 			"center": r.vec3(b, "box", ctx),
@@ -65,15 +70,23 @@ static func from_dict(doc: Dictionary, ctx: String, r: DataReader) -> Cutscene:
 			"open_at": r.num(b, "open_at", ctx, -1.0, false),
 			"hinge": r.num(b, "hinge", ctx, 0.0, false),
 		}
+		var moves: Array[Dictionary] = []
+		for row in _rows(b, "moves", "%s: a set box's moves" % ctx, 2, c.length, r):
+			moves.append(
+				{"t": num(row[0]), "at": _v3(row[1], ctx, r), "ease": _ease(row, 2, ctx, r)}
+			)
+		if not moves.is_empty() and num(box["open_at"]) >= 0.0:
+			r.fail(ctx, "a door cannot also move")
+		box["moves"] = moves
 		c.boxes.append(box)
 	for l in r.dicts(doc, "lights", ctx):
-		var light := {
+		var omni := {
 			"at": r.vec3(l, "omni", ctx),
 			"color": _color(r.text(l, "color", ctx, "#ffffff", false), ctx, r),
 			"energy": r.num(l, "energy", ctx, 1.0, false),
 			"range": r.num(l, "range", ctx, 6.0, false),
 		}
-		c.lights.append(light)
+		c.lights.append(omni)
 	var acts := r.obj(doc, "actors", ctx)
 	for name_v: Variant in acts:
 		var actor_name := str(name_v)
@@ -193,6 +206,19 @@ func actor_at(actor_name: String, t: float) -> Dictionary:
 		"pose": a["pose"],
 		"speed": at_a.distance_to(at_b) / span if moving and e != Ease.CUT else 0.0,
 	}
+
+
+## Where a set box's centre is at `t`: its `box`, or along its `moves`.
+static func box_at(box: Dictionary, t: float) -> Vector3:
+	var keys: Array[Dictionary] = box["moves"]
+	if keys.is_empty():
+		return box["center"]
+	var seg := segment(keys, t)
+	var i: int = seg[0]
+	var a: Vector3 = keys[i]["at"]
+	var b: Vector3 = keys[mini(i + 1, keys.size() - 1)]["at"]
+	var k: float = seg[1]
+	return a.lerp(b, k)
 
 
 ## The camera at `t`: {eye, target, fov}.

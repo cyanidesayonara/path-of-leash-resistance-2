@@ -12,8 +12,13 @@ never touches the sim, so no walk's state hash or replay sees it. A
 cutscene names:
 
 - `length`, in seconds.
+- `light`: `day` (the default) or `golden`, the lens's light presets
+  (`LightPreset`).
 - `set`: the room or street it plays in, boxes for now (`box` center,
-  `size`, `color`), built as a cutaway diorama: walls on the far sides,
+  `size`, `color`; `glow` draws one unlit, a lamp or a screen; `moves`,
+  keys `[t, [x, y, z], ease]`, carry one about, a light that comes on is
+  a lit box cut out from inside its housing; a door, `open_at`, swings and
+  cannot also move), built as a cutaway diorama: walls on the far sides,
   open to the camera, no ceiling, so the lens reads it as a miniature.
 - `actors`: each a `dog` or a `human`, an optional `color` (Millie is
   black), with keys `[t, [x, y, z], yaw, pose]`.
@@ -99,6 +104,26 @@ title, and Continue never play it. The walk holds still under it
 `{barri}` is filled with the station's name (`Cutscene.fill`, a drive's
 `cutscene` step takes `fill`).
 
+## Stamp
+
+A barri's core walked, 5.5 s, played over the results card the first time
+the walk stamps it (`SessionUi.check_mission_done`). The T-Passeig is
+contactless, as Barcelona's cards are, and lives on the human's phone: a
+stamp is a tap, never ink. A validator at a station gate. Her human holds
+the phone over the reader, reading it, and nothing happens; Millie rears
+against them, the phone dips, the reader beeps (`beep`) and its light goes
+from amber to green. "Validated: {barri}". The human looks up ("...") and
+back down. The results card's line keeps the word: "Stamped: Gràcia."
+
+## Finale
+
+The last barri stamped plays the finale instead (`Progression.all_stamped`),
+12 s at golden hour (`"light": "golden"`): a lookout wall above a dusk city
+of lit windows and a sea glow. Millie pulls to the wall and rears on it;
+her human comes after, looks up from the phone at 5.2 s and stays looking
+("..."). "Every barri, walked." The camera cranes back to the wide shot.
+The city is boxes until item 57's hero models.
+
 ## Checks
 
 - `tests/unit/test_cutscene.gd`: keys ease and cut as written; the leash
@@ -123,3 +148,11 @@ title, and Continue never play it. The walk holds still under it
 - `tests/unit/test_save_progress.gd`: each arrival plays once and is kept.
 - `tools/drives/arrival.json` (with expects): the arrival played through
   and skipped.
+- `tests/unit/test_cutscene.gd`: a set box moves and cuts as written and a
+  still one stays; a moving door and an unknown light say why; the stamp
+  beeps while Millie rears, its light comes on at the beep and not before,
+  and its caption names the barri; the finale reads whole at golden hour
+  and its camera ends wider than it starts.
+- `tests/unit/test_progression.gd`: `all_stamped` only once every core is.
+- `tools/drives/stamp.json`, `tools/drives/finale.json` (with expects):
+  each played through and skipped.

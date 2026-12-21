@@ -1,0 +1,53 @@
+{
+  "notes": "A barri stamped (docs/specs/cutscenes.md, Stamp): the human holds the phone over a validator, Millie rears, the reader beeps green; played through, then skipped.",
+  "layout": "res://data/layouts/test_street.json",
+  "steps": [
+    {
+      "do": "cutscene",
+      "path": "res://data/cutscenes/stamp.json",
+      "shots": [
+        0.6,
+        1.6,
+        2.0,
+        2.8,
+        4.0,
+        5.2
+      ],
+      "budget": "stamp",
+      "fill": {
+        "barri": "Vila de Gràcia"
+      }
+    },
+    {
+      "do": "state",
+      "name": "played"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.done",
+      "is": true,
+      "note": "the film played to its end"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.t",
+      "min": 5.5,
+      "note": "all 5.5 s"
+    },
+    {
+      "do": "cutscene",
+      "path": "res://data/cutscenes/stamp.json",
+      "skip_at": 1.5
+    },
+    {
+      "do": "state",
+      "name": "skipped"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.skipped",
+      "is": true,
+      "note": "a key skips it"
+    }
+  ]
+}

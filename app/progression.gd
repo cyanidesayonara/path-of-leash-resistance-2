@@ -106,6 +106,15 @@ func stamped(finished: Array[String]) -> Array[String]:
 	return out
 
 
+## Every barri stamped: the line's end, and the finale.
+func all_stamped(finished: Array[String]) -> bool:
+	var with_core := 0
+	for id: String in barris:
+		var core: Array[String] = barris[id]["core"]
+		with_core += 0 if core.is_empty() else 1
+	return with_core > 0 and stamped(finished).size() == with_core
+
+
 ## Open stations, in map order: the start, and the nearest barri each way
 ## along every line through a stamped barri. `unlock_all` opens every barri.
 func open(finished: Array[String], unlock_all := false) -> Array[String]:

@@ -256,3 +256,86 @@ func test_the_arrival_reads_whole_and_names_its_barri() -> void:
 		named = named or cap["text"] == "Gracia"
 		check(not str(cap["text"]).contains("{"), "no caption is left unfilled")
 	check(named, "the caption names the barri")
+
+
+func test_a_set_box_moves_and_cuts_as_written() -> void:
+	var doc := _doc()
+	doc["set"] = [
+		{
+			"box": [0, 0, 0],
+			"size": [1, 1, 1],
+			"moves": [[0.0, [0, 2, 0]], [1.0, [0, 0, 0], "linear"], [2.0, [3, 0, 0], "cut"]],
+		},
+		{"box": [5, 0, 0], "size": [1, 1, 1]},
+	]
+	var c := _film(doc)
+	var box: Dictionary = c.boxes[0]
+	check(Cutscene.box_at(box, 0.0).is_equal_approx(Vector3(0, 2, 0)), "starts at its first move")
+	check(Cutscene.box_at(box, 0.5).is_equal_approx(Vector3(0, 1, 0)), "linear halfway down")
+	check(Cutscene.box_at(box, 1.9).is_equal_approx(Vector3.ZERO), "holds before a cut")
+	check(Cutscene.box_at(box, 2.0).is_equal_approx(Vector3(3, 0, 0)), "jumps at the cut")
+	check(Cutscene.box_at(c.boxes[1], 1.0).is_equal_approx(Vector3(5, 0, 0)), "a still box stays")
+	check_eq(c.light, "day", "the light is day unless a film says")
+
+
+func test_moving_doors_and_unknown_light_say_why() -> void:
+	var doc := _doc()
+	doc["light"] = "noir"
+	doc["set"] = [
+		{"box": [0, 0, 0], "size": [1, 1, 1], "open_at": 1.0, "moves": [[0.0, [0, 0, 0]]]}
+	]
+	var r := DataReader.new()
+	Cutscene.from_dict(doc, "bad", r)
+	var all := " ".join(r.errors)
+	check(all.contains("light noir is not day or golden"), "an unknown light")
+	check(all.contains("a door cannot also move"), "a door that moves")
+
+
+func test_the_stamp_validates_when_millie_rears() -> void:
+	var r := DataReader.new()
+	var c := Cutscene.load_file("res://data/cutscenes/stamp.json", r)
+	check_eq(r.errors, [] as Array[String], "the stamp film reads")
+	if c == null:
+		return
+	check(c.length < 7.0, "short: it plays over the results card")
+	var beep := -1.0
+	for cue in c.cues:
+		if cue["name"] == "beep":
+			beep = Cutscene.num(cue["t"])
+	check(beep > 0.0, "the validator beeps")
+	check_eq(c.actor_at("millie", beep)["pose"], "rear", "Millie is up when it beeps")
+	var light: Dictionary = {}
+	for box in c.boxes:
+		var moves: Array[Dictionary] = box["moves"]
+		if box["glow"] and not moves.is_empty():
+			light = box
+	check(not light.is_empty(), "the reader has a light that comes on")
+	if not light.is_empty():
+		var off := Cutscene.box_at(light, beep - 0.1)
+		var on := Cutscene.box_at(light, beep + 0.1)
+		check(not off.is_equal_approx(on), "the green light shows at the beep, not before")
+	c.fill({"barri": "Gracia"} as Dictionary[String, String])
+	var named := false
+	for cap in c.captions:
+		named = named or str(cap["text"]).ends_with("Gracia")
+	check(named, "the caption names the barri")
+
+
+func test_the_finale_reads_whole_at_golden_hour() -> void:
+	var r := DataReader.new()
+	var c := Cutscene.load_file("res://data/cutscenes/finale.json", r)
+	check_eq(r.errors, [] as Array[String], "the finale reads")
+	if c == null:
+		return
+	check_eq(c.light, "golden", "the finale plays at golden hour")
+	var near: Dictionary = c.camera_at(0.5)
+	var far: Dictionary = c.camera_at(c.length)
+	var e0: Vector3 = near["eye"]
+	var t0: Vector3 = near["target"]
+	var e1: Vector3 = far["eye"]
+	var t1: Vector3 = far["target"]
+	check(e1.distance_to(t1) > e0.distance_to(t0), "the camera ends wider than it starts")
+	var pl := CutscenePlayer.of("res://data/cutscenes/finale.json")
+	check(pl != null, "the player takes it")
+	if pl != null:
+		pl.free()

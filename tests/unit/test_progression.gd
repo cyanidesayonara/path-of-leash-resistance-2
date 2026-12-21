@@ -94,3 +94,16 @@ func test_network_data_holds_together() -> void:
 		var path: String = w["path"]
 		if path != "":
 			check(net.station_of(path) != "", "%s belongs to a barri" % path)
+
+
+func test_all_stamped_only_when_every_core_is() -> void:
+	var net := _net()
+	var none: Array[String] = []
+	check(not net.all_stamped(none), "a new save has not stamped them all")
+	var one: Array[String] = [M + "first_walk.json"]
+	check(not net.all_stamped(one), "one stamp is not every barri")
+	var every: Array[String] = []
+	for id: String in net.barris:
+		var core: Array[String] = net.barris[id]["core"]
+		every.append_array(core)
+	check(net.all_stamped(every), "every core walk stamps every barri")

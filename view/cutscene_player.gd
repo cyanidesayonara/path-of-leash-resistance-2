@@ -58,6 +58,8 @@ var _camera: Camera3D
 var _look: Look
 var _root: Node3D
 var _doors: Array[Dictionary] = []
+## Set boxes with moves: {"node", "box"}.
+var _movers: Array[Dictionary] = []
 var _leash: MeshInstance3D
 var _leash_mat: StandardMaterial3D
 var _leash_mesh := ArrayMesh.new()
@@ -123,7 +125,7 @@ func build() -> void:
 	vp.add_child(_root)
 	_look = Look.new()
 	_root.add_child(_look)
-	var opts: Dictionary[String, String] = {"lens": "full"}
+	var opts: Dictionary[String, String] = {"lens": "full", "light": cutscene.light}
 	_look.setup(opts, null)
 	_camera = Camera3D.new()
 	_root.add_child(_camera)
@@ -255,6 +257,10 @@ func _apply() -> void:
 	var target: Vector3 = c["target"]
 	_camera.fov = c["fov"]
 	_camera.transform = Transform3D(Basis.looking_at(target - eye, Vector3.UP), eye)
+	for m in _movers:
+		var node: Node3D = m["node"]
+		var box: Dictionary = m["box"]
+		node.position = Cutscene.box_at(box, t)
 	for d in _doors:
 		var k := clampf((t - Cutscene.num(d["open_at"])) / DOOR_SWING, 0.0, 1.0)
 		var pivot: Node3D = d["pivot"]
@@ -377,8 +383,11 @@ func _build_set() -> void:
 			_root.add_child(pivot)
 			_doors.append({"pivot": pivot, "open_at": open_at})
 		else:
-			mi.position = center
+			mi.position = Cutscene.box_at(b, t)
 			_root.add_child(mi)
+			var moves: Array[Dictionary] = b["moves"]
+			if not moves.is_empty():
+				_movers.append({"node": mi, "box": b})
 	for l in cutscene.lights:
 		var omni := OmniLight3D.new()
 		omni.position = l["at"]
@@ -394,7 +403,10 @@ func _build_screen() -> void:
 	_caption.offset_top = 60.0
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_caption.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_caption.add_theme_font_size_override("font_size", 40)
+	_caption.add_theme_font_size_override("font_size", 56)
+	_caption.add_theme_color_override("font_color", Color("#fff1d6"))
+	_caption.add_theme_color_override("font_outline_color", Color(0.04, 0.08, 0.19, 0.92))
+	_caption.add_theme_constant_override("outline_size", 14)
 	add_child(_caption)
 	_hint = Label.new()
 	_hint.text = HINT_TEXT
