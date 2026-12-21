@@ -148,7 +148,8 @@ gardens, Barceloneta's plaza street and the whole beach. `tools/plan_walk.py`
 plans the corners (the shortest clear path through chosen targets, both
 pairs kept clear of blocks, props and barriers), the generator keeps them
 as `FAR_WALK`, and `drawn_walk` writes the `far_*` anchors from spawn. Its
-goals sit on the new ground. Never core. `tests/unit/test_second_walks.gd`
+goals sit on the new ground. The phone breaks at two cracks, as on the
+second walks (decision 37). Never core. `tests/unit/test_second_walks.gd`
 checks that over half of each third walk lies more than 8 m from its first
 walk, and the bots play each to three stars.
 

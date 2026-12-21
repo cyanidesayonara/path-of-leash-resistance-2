@@ -149,7 +149,8 @@ static func key_label(player: int, players: int, action: String) -> String:
 	if keys.is_empty():
 		return ""
 	var physical := keys[0].physical_keycode
-	if DisplayServer.get_name() == "headless":  # it cannot read the layout
+	# headless and the web display servers cannot read the layout
+	if DisplayServer.get_name() == "headless" or OS.has_feature("web"):
 		return OS.get_keycode_string(physical)
 	return OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(physical))
 

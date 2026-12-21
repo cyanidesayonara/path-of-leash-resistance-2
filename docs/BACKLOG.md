@@ -669,6 +669,11 @@ sights. Each starts with its spec; feel and choice items carry a card.
     Then a web export preset, a budget drive run in a browser, and a
     Gràcia web build. Done when the Gràcia slice plays in a browser at the
     low-end budget and the note says what the look gave up.
+    Progress: `docs/research/2026-12-21-web-build.md`. A single-threaded
+    `Web` preset exports (11.6 MB gzipped) and reaches the title in
+    headless Chromium; the crowd draws right under Compatibility; day
+    light washes out there. Left: the hosts' requirements, read from their
+    own pages; a web day preset; a play in a real browser at the budget.
 
 61. **Third walks.** Each barri past Gràcia gains a walk through streets
     its first never takes. Done: `docs/specs/missions.md` (Third walks),

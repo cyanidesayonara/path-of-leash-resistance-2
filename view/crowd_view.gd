@@ -153,8 +153,14 @@ func _multimesh(mesh: Mesh, count: int) -> MultiMesh:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
+	# white instance colors: the Compatibility renderer (the web build,
+	# backlog 60) multiplies them into the vertex COLOR that tags each body
+	# region, and without them every region read as the top's
+	mm.use_colors = true
 	mm.mesh = mesh
 	mm.instance_count = count
+	for i in count:
+		mm.set_instance_color(i, Color.WHITE)
 	var inst := MultiMeshInstance3D.new()
 	inst.multimesh = mm
 	add_child(inst)

@@ -4,7 +4,7 @@
   "notes": "Backlog 61: Montjuic's third walk: the mirador first, then the hill's outer gardens round to the castle side.",
   "layout": "res://data/layouts/montjuic.json",
   "route": "far",
-  "cracks": 3,
+  "cracks": 2,
   "goals": [
     {"id": "sniff_kiosk", "kind": "sniff", "label": "Sniff the mirador kiosk", "solid": "mirador_kiosk"},
     {"id": "mark_pine", "kind": "mark", "label": "Mark the north-west pine", "solid": "mont_pine_nw"},

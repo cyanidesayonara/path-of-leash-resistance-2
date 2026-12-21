@@ -4,7 +4,7 @@
   "notes": "Backlog 61: Park Guell's third walk: down the dragon stairs, round the garden's edge and between the gate pavilions.",
   "layout": "res://data/layouts/park_guell.json",
   "route": "far",
-  "cracks": 3,
+  "cracks": 2,
   "goals": [
     {"id": "sniff_dragon", "kind": "sniff", "label": "Sniff the dragon kiosk", "solid": "dragon_kiosk"},
     {"id": "sniff_bench", "kind": "sniff", "label": "Sniff a trencadis bench on the far side", "solid": "trencadis_bench_4"},

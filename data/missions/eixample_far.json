@@ -4,7 +4,7 @@
   "notes": "Backlog 61: the Eixample's third walk: Arago end to end, then up through the Superilla to the top of Enric Granados.",
   "layout": "res://data/layouts/eixample.json",
   "route": "far",
-  "cracks": 3,
+  "cracks": 2,
   "goals": [
     {"id": "mark_bollard", "kind": "mark", "label": "Mark an Arago bollard", "solid": "arago_bollard_1"},
     {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap the central Superilla lamp", "solid": "superilla_lamp_c", "turns": 1},

@@ -263,7 +263,8 @@ change one, add a new entry that supersedes it; never edit an old one.
 37. **Second walks are harder: the phone takes two cracks.** Santtu,
    2026-12-21. A barri's second walk (backlog 59) breaks the phone at two
    cracks, not three, so it reads as the harder variant. The bots play
-   each to three stars at two cracks.
+   each to three stars at two cracks. Third walks (backlog 61) take two
+   cracks too, by the same reading.
 38. **First players on itch.io and CrazyGames, as with PoLR 1.** Santtu,
    2026-12-21 (VISION.md question 7). The game reaches its first players
    where PoLR 1 did, on itch.io and CrazyGames, before a full Steam

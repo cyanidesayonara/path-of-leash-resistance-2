@@ -4,7 +4,7 @@
   "notes": "Backlog 61: the Gotic's third walk, drawn through streets the first never takes: the east alley, Ferran's far end and the Rambla's east side.",
   "layout": "res://data/layouts/gotic.json",
   "route": "far",
-  "cracks": 3,
+  "cracks": 2,
   "goals": [
     {"id": "wrap_gaudi_w", "kind": "wrap", "label": "Wrap Gaudi's west lamp on the way back in", "solid": "gaudi_lamp_w", "turns": 1},
     {"id": "sniff_bench", "kind": "sniff", "label": "Sniff the north bench of Placa Reial", "solid": "reial_bench_n"},

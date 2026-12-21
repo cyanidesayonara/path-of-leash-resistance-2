@@ -4,7 +4,7 @@
   "notes": "Backlog 61: the Sagrada Familia's third walk: the length of Mallorca along the south side, back up between the ponds.",
   "layout": "res://data/layouts/sagrada_familia.json",
   "route": "far",
-  "cracks": 3,
+  "cracks": 2,
   "goals": [
     {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap the south-west lamp", "solid": "sf_lamp_sw", "turns": 1},
     {"id": "sniff_table", "kind": "sniff", "label": "Sniff a cafe table on Mallorca", "solid": "sf_cafe_t1"},

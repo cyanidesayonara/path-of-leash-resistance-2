@@ -4,7 +4,7 @@
   "notes": "Backlog 61: Barceloneta's third walk: the plaza street end to end, then the beach from the xiringuito to the far volleyball net.",
   "layout": "res://data/layouts/barceloneta.json",
   "route": "far",
-  "cracks": 3,
+  "cracks": 2,
   "goals": [
     {"id": "wrap_pole", "kind": "wrap", "label": "Wrap the east volleyball pole", "solid": "volley_pole_e", "turns": 1},
     {"id": "dig_sand", "kind": "dig", "label": "Dig in the far beach sand", "solid": "beach_dig_2"},

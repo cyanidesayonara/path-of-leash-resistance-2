@@ -84,6 +84,7 @@ func test_every_third_walk_is_mostly_new_ground() -> void:
 				fresh += 1 if _off(first, p) > NEW_GROUND else 0
 		check(fresh * 2 > metres, "%s: %d of %d m new ground" % [id, fresh, metres])
 		check(m.goals.size() >= 6, "%s has six goals or more" % id)
+		check_eq(m.cracks, 2, "%s breaks the phone at two cracks (decision 37)" % id)
 		var at := net.station_of(path)
 		check(at != "", "%s is one of a barri's walks" % id)
 		var core: Array[String] = net.barris[at]["core"] if at != "" else []
