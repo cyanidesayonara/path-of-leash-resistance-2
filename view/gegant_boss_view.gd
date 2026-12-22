@@ -11,8 +11,7 @@ const BOW_RATE := 2.6  # 1/s, down into a bow and up again
 const RINGS_R := 2.6  # m, the arrows round the dance
 
 var _world: SimWorld
-var _maker := GegantView.new()
-var _giant: Node3D
+var _giant := GegantFigure.new()
 var _lane: MeshInstance3D
 var _lane_fill: MeshInstance3D
 var _ring: MeshInstance3D
@@ -28,8 +27,6 @@ var _bow := 0.0
 
 func bind(world: SimWorld) -> void:
 	_world = world
-	add_child(_maker)
-	_giant = _maker.build_giant()
 	add_child(_giant)
 	_giant.position = world.boss.pos
 	_lane = BossMarks.lane(self, GegantBossSim.LANE, BossMarks.RING)
@@ -81,9 +78,9 @@ func _pose(g: GegantBossSim, delta: float, k: float) -> void:
 	_tip = move_toward(_tip, tip, delta * (6.0 if g.state == GegantBossSim.State.DOWN else 3.2))
 	_giant.rotation = Vector3(_tip, _yaw, sway)
 	_bow = move_toward(_bow, bow, delta * BOW_RATE)
-	GegantView.fold(_giant, _bow, _bow * GegantView.BOW_BEND, _bow * GegantView.BOW_NOD)
+	_giant.fold(_bow, _bow * GegantFigure.BOW_BEND, _bow * GegantFigure.BOW_NOD)
 	var warns := g.warning() > 0.0 and g.state != GegantBossSim.State.ASK
-	_maker.skirt_mat.albedo_color = GegantView.WARN_COLOR if warns else Color.WHITE
+	_giant.warn(warns)
 
 
 func _ground(g: GegantBossSim, delta: float) -> void:

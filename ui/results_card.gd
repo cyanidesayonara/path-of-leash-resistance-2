@@ -143,6 +143,8 @@ func show_mission(m: MissionSim) -> void:
 		c,
 		m.mission.cracks
 	)
+	if _head != null and m.boss_part > 0 and m.state == MissionSim.State.FINISHED:
+		_head.text = "Settled"
 	if _again != null:
 		_again.text = again_for(m)
 

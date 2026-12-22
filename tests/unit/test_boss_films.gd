@@ -85,18 +85,14 @@ func test_the_sandwich_goes_from_hand_to_beak_to_dog() -> void:
 
 ## His nose comes down to where the sim says a dog can reach it.
 func test_a_bow_puts_his_nose_where_the_fight_has_it() -> void:
-	var maker := GegantView.new()
-	var figure := maker.build_giant()
-	GegantView.fold(figure, 1.0, GegantView.BOW_BEND, GegantView.BOW_NOD)
-	var waist := figure.get_node("Waist") as Node3D
-	var top := waist.get_node("Head") as Node3D
-	var nose := waist.transform * top.transform * Vector3(0.0, 3.45, -0.4)
-	var looks := -(waist.basis * top.basis).z
+	var figure := GegantFigure.new()
+	figure.fold(1.0, GegantFigure.BOW_BEND, GegantFigure.BOW_NOD)
+	var nose := figure.where(GegantFigure.NOSE)
+	var looks := figure.looks()
 	check(looks.z < -0.7, "he looks at her, not at his feet (%s)" % looks)
 	check_near(-nose.z, GegantBossSim.NOSE, 0.45, "as far ahead (%.2f m)" % -nose.z)
 	check(nose.y > 0.3 and nose.y < 0.9, "as low as a dog (%.2f m)" % nose.y)
 	figure.free()
-	maker.free()
 
 
 func test_bad_stagings_say_why() -> void:

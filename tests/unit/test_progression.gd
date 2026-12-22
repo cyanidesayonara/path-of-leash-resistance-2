@@ -133,3 +133,18 @@ func test_a_barri_past_gracia_needs_its_llista_core() -> void:
 		net.open(no_walk),
 		"open_from a stamp list matches open"
 	)
+
+
+func test_every_boss_belongs_to_a_barri_and_stands_in_nobodys_way() -> void:
+	var net := _net()
+	check_eq(net.bosses.size(), 2, "La Gavina and El Gegant")
+	for file in DirAccess.get_files_at("res://data/bosses"):
+		var path := "res://data/bosses/" + file
+		var at := net.station_of(path)
+		check(net.is_boss(path) and at != "", "%s has a barri" % file)
+		check(not net.walks_at(at).has(path), "%s is no walk of it" % file)
+		var core: Array[String] = net.barris[at]["core"]
+		check(not core.has(path), "%s does not hold up its stamp" % file)
+	var none: Array[String] = []
+	check(net.awake(none).is_empty(), "they sleep until a stamp")
+	check_eq(net.awake(none, true).size(), 2, "--unlock wakes them")

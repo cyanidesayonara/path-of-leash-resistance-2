@@ -1,7 +1,7 @@
 {
   "id": "el_gegant",
   "title": "El Gegant",
-  "notes": "Backlog 66, grey box (docs/specs/bosses.md): the giant of the Festa, loose in Placa de la Vila. Not on the map or in the walks menu until Santtu has played it.",
+  "notes": "Backlog 66 (docs/specs/bosses.md): the giant of the Festa, loose in Placa de la Vila. On the map once its barri is stamped (decision 42).",
   "layout": "res://data/layouts/gracia_loop.json",
   "start_human": "bout_human",
   "start_dog": "bout_dog",

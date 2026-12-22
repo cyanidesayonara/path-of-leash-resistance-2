@@ -24,6 +24,9 @@ const NAVY := Color("#14203d")
 const CREAM := Color("#fff8eb")
 const LOCKED_FILL := Color("#d8d2c5")
 const LOCKED_TEXT := Color("#4a5568")
+const PAD := Vector2(40, 30)
+## Where a boss sits, from its station: the stamp has the other side.
+const BOSS_AT := Vector2(-34, -20)
 
 
 class _Diagram:
@@ -39,8 +42,6 @@ class _Diagram:
 
 	func _draw() -> void:
 		var s := size
-		var pad := Vector2(40, 30)
-		var inner := s - pad * 2.0
 		draw_rect(Rect2(Vector2.ZERO, s), PAPER)
 		# a faint grid, as on a printed diagram
 		for gx in range(0, int(s.x), 40):
@@ -49,8 +50,7 @@ class _Diagram:
 			draw_line(Vector2(0, gy), Vector2(s.x, gy), GRID, 1.0)
 		var at: Dictionary[String, Vector2] = {}
 		for st in map.stations:
-			var pt: Vector2 = st["pt"]
-			at[str(st["id"])] = pad + Vector2(pt.x * inner.x, pt.y * inner.y)
+			at[str(st["id"])] = map.point_of(st, s)
 		var segs: Array[PackedVector2Array] = []
 		for r in map.routes:
 			var col: Color = LINE_COLORS.get(str(r["line"]), Color.GRAY)
@@ -81,6 +81,8 @@ class _Diagram:
 			draw_circle(pos, rad, CREAM if is_open else LOCKED_FILL)
 			if is_open:
 				draw_circle(pos, rad - 4.5, SAFFRON_RING)
+			if map.bosses.has(id):
+				_boss(pos + BOSS_AT, map.bosses[id])
 			if map.stamped_ids.has(id):
 				_stamp(pos + Vector2(rad + 4.0, -rad - 4.0))
 			var text := str(st["name"])
@@ -115,6 +117,9 @@ class _Diagram:
 		for c in cands:
 			var box := Rect2(pos + c - Vector2(2, h), Vector2(w + 4, h + 5))
 			var hits := 0
+			for id: String in map.bosses:
+				var badge := Rect2(map.badge_at(id, size) - Vector2.ONE * 20.0, Vector2.ONE * 40.0)
+				hits += 6 if badge.intersects(box) else 0
 			for sg in segs:
 				for k in 13:
 					if box.has_point(sg[0].lerp(sg[1], k / 12.0)):
@@ -131,6 +136,61 @@ class _Diagram:
 		draw_arc(c, 13.0, 0.0, TAU, 28, Color(STAMP_RED, 0.9), 2.5, true)
 		draw_arc(c, 9.5, 0.0, TAU, 24, Color(STAMP_RED, 0.6), 1.0, true)
 		UiShapes.draw_star(self, c, 6.5, true, STAMP_RED)
+
+	## A boss by its station: awake, it has a ring that will not keep still;
+	## settled, it has its star.
+	func _boss(c: Vector2, boss: Dictionary) -> void:
+		var stars: int = boss["stars"]
+		var up := stars <= 0
+		if up:
+			var k := fmod(pulse / 1.6 + 0.4, 1.0)
+			draw_arc(c, 17.0 + k * 9.0, 0.0, TAU, 32, Color(STAMP_RED, 1.0 - k), 2.5, true)
+		draw_circle(c, 18.0, STAMP_RED if up else NAVY)
+		draw_circle(c, 15.5, CREAM)
+		if str(boss["path"]).contains("gavina"):
+			_gull(c)
+		else:
+			_king(c)
+		if not up:
+			draw_circle(c + Vector2(13.0, 13.0), 8.0, NAVY)
+			UiShapes.draw_star(self, c + Vector2(13.0, 13.0), 5.5, true, OPEN_RING)
+
+	func _gull(c: Vector2) -> void:
+		draw_circle(c + Vector2(3.0, 0.0), 8.5, Color.WHITE)
+		draw_arc(c + Vector2(3.0, 0.0), 8.5, 0.0, TAU, 28, NAVY, 1.5, true)
+		var bill := PackedVector2Array(
+			[
+				c + Vector2(-4.0, -2.0),
+				c + Vector2(-13.0, 1.0),
+				c + Vector2(-12.5, 5.0),
+				c + Vector2(-3.5, 4.0)
+			]
+		)
+		draw_colored_polygon(bill, LINE_COLORS["L4"])
+		bill.append(bill[0])
+		draw_polyline(bill, NAVY, 1.2, true)
+		draw_circle(c + Vector2(0.0, -1.0), 1.8, NAVY)
+		draw_line(c + Vector2(-3.5, -3.0), c + Vector2(3.5, -5.5), NAVY, 2.0, true)
+
+	func _king(c: Vector2) -> void:
+		draw_circle(c + Vector2(0.0, 3.5), 7.0, Color("#ecc4a0"))
+		draw_arc(c + Vector2(0.0, 3.5), 7.0, 0.1, PI - 0.1, 20, Color("#4b2a1a"), 4.0, true)
+		var crown := PackedVector2Array()
+		for p: Vector2 in [
+			Vector2(-8, -1),
+			Vector2(-9, -10),
+			Vector2(-4, -5.5),
+			Vector2(0, -12),
+			Vector2(4, -5.5),
+			Vector2(9, -10),
+			Vector2(8, -1)
+		]:
+			crown.append(c + p)
+		draw_colored_polygon(crown, OPEN_RING)
+		crown.append(crown[0])
+		draw_polyline(crown, NAVY, 1.2, true)
+		draw_circle(c + Vector2(-2.7, 2.5), 1.3, NAVY)
+		draw_circle(c + Vector2(2.7, 2.5), 1.3, NAVY)
 
 	func _legend(f: Font) -> void:
 		var x := 18.0
@@ -150,6 +210,8 @@ var stamped_ids: Array[String] = []
 ## Stations just opened by the walk before: named in the head line.
 var fresh_ids: Array[String] = []
 var selected := ""
+## station id -> {path, title, stars}, the bosses awake (docs/specs/bosses.md).
+var bosses: Dictionary[String, Dictionary] = {}
 ## station id -> [{path, title}], the walks of each barri.
 var walks_at: Dictionary[String, Array] = {}
 ## station id -> {walked, walks, met, items}: walks finished of the
@@ -158,6 +220,7 @@ var counts: Dictionary[String, Dictionary] = {}
 var _head: Label
 var _panel: PanelContainer
 var _walk_label: Label
+var _walk_counts: Label
 var _diagram: _Diagram
 var _station_row: HFlowContainer
 var _walk_row: HFlowContainer
@@ -223,7 +286,14 @@ func _ready() -> void:
 	root_box.add_child(_station_row)
 	_walk_label = Label.new()
 	_walk_label.theme_type_variation = "Kicker"
-	root_box.add_child(_walk_label)
+	# every barri open and stamped has to fit: the counts are the picked one's
+	var walk_head := HBoxContainer.new()
+	walk_head.add_theme_constant_override("separation", 18)
+	root_box.add_child(walk_head)
+	walk_head.add_child(_walk_label)
+	_walk_counts = Label.new()
+	_walk_counts.theme_type_variation = "Muted"
+	walk_head.add_child(_walk_counts)
 	_walk_row = _row()
 	root_box.add_child(_walk_row)
 	visibility_changed.connect(
@@ -272,6 +342,29 @@ func set_counts(p_counts: Dictionary[String, Dictionary]) -> void:
 	_rebuild()
 
 
+func set_bosses(p_bosses: Dictionary[String, Dictionary]) -> void:
+	bosses = p_bosses
+	_rebuild()
+
+
+## Where a station of the network is drawn on a diagram this big.
+func point_of(st: Dictionary, on: Vector2) -> Vector2:
+	var pt: Vector2 = st["pt"]
+	return PAD + pt * (on - PAD * 2.0)
+
+
+func badge_at(id: String, on: Vector2) -> Vector2:
+	for st in stations:
+		if st["id"] == id:
+			return point_of(st, on) + BOSS_AT
+	return Vector2.ZERO
+
+
+## "awake", "settled  ·  2 stars".
+static func boss_text(stars: int) -> String:
+	return "awake" if stars <= 0 else "settled  ·  " + stars_text(stars)
+
+
 ## "2 of 4 walks  ·  La Llista 9 of 15" for a barri, "" with no counts.
 func count_line(id: String) -> String:
 	if not counts.has(id):
@@ -287,6 +380,9 @@ func count_line(id: String) -> String:
 	var dogs: int = c.get("dogs", 0)
 	if dogs > 0:
 		line += "  ·  %s to meet" % ("a dog" if dogs == 1 else "%d dogs" % dogs)
+	if bosses.has(id):
+		var beaten: int = bosses[id]["stars"]
+		line += "  ·  %s %s" % [bosses[id]["title"], "awake" if beaten <= 0 else "settled"]
 	return line
 
 
@@ -380,12 +476,10 @@ func _rebuild() -> void:
 		if not walks_at.has(id):
 			continue
 		var btn := Button.new()
+		btn.add_theme_font_size_override("font_size", 16)
 		var is_open := open_ids.has(id)
 		var mark := "  ·  stamped" if stamped_ids.has(id) else ("" if is_open else "  ·  locked")
 		btn.text = str(st["name"]) + mark
-		var sub := count_line(id)
-		if is_open and sub != "":
-			btn.text += "\n" + sub
 		btn.disabled = not is_open
 		btn.toggle_mode = true
 		btn.button_pressed = id == selected
@@ -394,6 +488,7 @@ func _rebuild() -> void:
 	if _walk_label != null:
 		_walk_label.text = "WALKS FROM %s" % station_label(selected).to_upper()
 		_walk_label.visible = selected != ""
+		_walk_counts.text = count_line(selected)
 	if selected != "" and walks_at.has(selected):
 		for w: Variant in walks_at[selected]:
 			if typeof(w) != TYPE_DICTIONARY:
@@ -409,12 +504,25 @@ func _rebuild() -> void:
 			var target := str(walk.get("path", ""))
 			btn.pressed.connect(func() -> void: _pick(target))
 			_walk_row.add_child(btn)
+		if bosses.has(selected):
+			_walk_row.add_child(_boss_button(bosses[selected]))
 	if _diagram != null:
 		_diagram.queue_redraw()
 	if _panel != null:
 		UiMotion.lean_buttons(_panel)
 	if visible:
 		_focus()
+
+
+func _boss_button(boss: Dictionary) -> Button:
+	var btn := Button.new()
+	btn.theme_type_variation = "MenuRow"
+	btn.custom_minimum_size = Vector2(0, 46)
+	var stars: int = boss["stars"]
+	btn.text = "%s  ·  %s" % [boss["title"], boss_text(stars)]
+	btn.add_theme_color_override("font_color", UiTheme.SAFFRON)
+	btn.pressed.connect(func() -> void: _pick(str(boss["path"])))
+	return btn
 
 
 ## Keyboard and pad play: the first walk of the selected station has focus,

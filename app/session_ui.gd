@@ -247,6 +247,8 @@ static func stamp_line(stamp: String, opened: Array[String]) -> String:
 		for id in opened:
 			names.append(network().station_name(id))
 		line += " Now open: %s." % ", ".join(names)
+	if network().bosses.has(stamp):
+		line += " Something is awake there. It is not the neighbors."
 	return line
 
 
@@ -301,11 +303,24 @@ static func refresh_map(sess: Session, fresh: Array[String] = []) -> void:
 	var open_ids := net.open_from(stamps, unlocked(sess))
 	sess.transit_map.set_state(open_ids, stamps, walks, sess.progress.last_station, fresh)
 	sess.transit_map.set_counts(counts)
+	var awake := net.awake(stamps, unlocked(sess))
+	var bosses: Dictionary[String, Dictionary] = {}
+	for at in awake:
+		var path := awake[at]
+		bosses[at] = {
+			"path": path,
+			"title": titles.get(path, path.get_file()),
+			"stars": sess.progress.stars_for(path),
+		}
+	sess.transit_map.set_bosses(bosses)
 	if sess.mission_menu != null:
 		var locked: Array[String] = []
 		for at: String in net.barris:
 			if not open_ids.has(at):
 				locked.append_array(net.walks_at(at))
+		for at: String in net.bosses:
+			if not awake.has(at):
+				locked.append(net.bosses[at])
 		sess.mission_menu.set_locked(locked)
 
 
@@ -325,7 +340,8 @@ static func play_arrival(sess: Session) -> void:
 	if p == null or sess.options.get("by_metro", "") != "1" or sess.mission_path == "":
 		return
 	var at := network().station_of(sess.mission_path)
-	if at == "" or not p.record_arrival(at, sess.save_path):
+	# a boss brings a film of its own
+	if at == "" or network().is_boss(sess.mission_path) or not p.record_arrival(at, sess.save_path):
 		return
 	play_film(sess, ARRIVAL, {"barri": network().station_name(at)})
 

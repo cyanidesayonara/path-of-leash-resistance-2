@@ -9,7 +9,7 @@ lines). One flow that saves and resumes:
    title. Stations with a barri are
    open, locked or stamped; picking an open one lists its walks, and a walk
    starts the metro ride into it. The map opens on the station last played
-   from. Each open barri says how far along it is ("1 of 2 walks  ·  La
+   from. The barri picked says how far along it is ("1 of 2 walks  ·  La
    Llista 6 of 15"), each walk its stars or "not walked yet", and the
    heading the whole campaign's stars and Llista items.
 3. **A walk.** Unchanged: missions as `docs/specs/missions.md` has them.
@@ -44,6 +44,8 @@ station a barri sits at, its walks, its core walks). `Progression`
   save.
 - **Stars stay a score** (decision 19): they gate nothing. Finishing is
   what counts.
+- **A boss** (`docs/specs/bosses.md`, On the map) wakes at a stamped barri's
+  station. It gates nothing.
 - Gràcia's core is the first walk; each other barri's core is its one
   walk. Free Walk is always open.
 - `--unlock=1` opens every station, for testing and playtests; a

@@ -1,7 +1,7 @@
 {
   "id": "la_gavina",
   "title": "La Gavina",
-  "notes": "Backlog 66, grey box (docs/specs/bosses.md): the gull of Barceloneta, at the volleyball net. Not on the map or in the walks menu until Santtu has played it.",
+  "notes": "Backlog 66 (docs/specs/bosses.md): the gull of Barceloneta, at the volleyball net. On the map once its barri is stamped (decision 42).",
   "layout": "res://data/layouts/barceloneta.json",
   "start_human": "bout_human",
   "start_dog": "bout_dog",

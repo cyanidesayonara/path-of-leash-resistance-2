@@ -103,7 +103,7 @@ Result:
 ## 2e. La Gavina, the first boss (feel)
 
 `--mission=res://data/bosses/la_gavina.json`, and `--dog=bulldog` for
-Mochi. Grey box: judge the fight, not the feathers. R starts again.
+Mochi. R starts again.
 
 1. Do: when a red ring fills on the sand, run so the leash lies tight
    across it. Expect: she lands on the leash and falls over.
@@ -135,8 +135,8 @@ Result:
 
 ## 2g. El Gegant, the second boss (feel)
 
-`--mission=res://data/bosses/el_gegant.json`. Any dog. Grey box: judge the
-fight, not the robe. R starts again.
+`--mission=res://data/bosses/el_gegant.json`. Any dog. R starts
+again.
 
 1. Do: when a red lane fills, step off it so the leash lies tight across.
    Expect: he trips on it, flat on his face.
@@ -293,6 +293,22 @@ Result:
 4. Do: get ahead in El Gegant's dance. Expect: the tune hurries with you.
 5. Do: win. Expect: a second film, then the walk home. Say which sound you
    would throw in the sea first.
+
+Fun 1-5, and why:
+Result:
+
+## 2r. The bosses' bodies and the map (look)
+
+`--unlock=1`, then the metro map (T).
+
+1. Do: open the map. Expect: a gull by Barceloneta and a crowned head by
+   Gràcia, each with a red ring that will not keep still.
+2. Do: pick Barceloneta, then La Gavina. Expect: a gull you believe in, and
+   do not like the look of.
+3. Do: watch her wings as she lands. Expect: they fold like a wing, not like
+   a door.
+4. Do: pick El Gegant and get close. Expect: painted paper, a hand-made king.
+5. Do: win one and open the map. Expect: the ring is gone and there is a star.
 
 Fun 1-5, and why:
 Result:

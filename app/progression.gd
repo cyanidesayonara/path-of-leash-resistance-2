@@ -19,6 +19,9 @@ var barris: Dictionary[String, Dictionary] = {}
 ## 36); a barri with `"llista_core": false` (Gracia, the tutorial) needs
 ## none and is missing here.
 var items: Dictionary[String, Array] = {}
+## station id -> the mission of the boss that wakes there once its barri is
+## stamped (docs/specs/bosses.md); it stamps and opens nothing.
+var bosses: Dictionary[String, String] = {}
 var errors: Array[String] = []
 
 
@@ -49,6 +52,8 @@ static func load_network(path := DEFAULT_PATH) -> Progression:
 		out.barris[at] = {"walks": _strings(b, "walks", at, r), "core": _strings(b, "core", at, r)}
 		if r.flag(b, "llista_core", at, true):
 			out.items[at] = []
+		if b.has("boss"):
+			out.bosses[at] = r.text(b, "boss", at)
 	var lists := LlistaFiles.by_station()
 	for at: String in out.items:
 		if not lists.has(at):
@@ -93,11 +98,24 @@ func walks_at(station: String) -> Array[String]:
 	return walks
 
 
-## The station whose barri holds `mission_path`, or "".
+## The bosses awake, by station, given the barris stamped.
+func awake(stamps: Array[String], unlock_all := false) -> Dictionary[String, String]:
+	var out: Dictionary[String, String] = {}
+	for at: String in bosses:
+		if unlock_all or stamps.has(at):
+			out[at] = bosses[at]
+	return out
+
+
+func is_boss(mission_path: String) -> bool:
+	return bosses.values().has(mission_path)
+
+
+## The station whose barri holds `mission_path`, a boss included, or "".
 func station_of(mission_path: String) -> String:
 	for at: String in barris:
 		var walks: Array[String] = barris[at]["walks"]
-		if walks.has(mission_path):
+		if walks.has(mission_path) or bosses.get(at, "") == mission_path:
 			return at
 	return ""
 

@@ -1,5 +1,5 @@
 {
-  "notes": "The metro map as data (docs/specs/loop.md): stations on the diagram (pt is a share of its width and height), each line's stops in order, and the barris: the station each sits at, its walks and the core walks whose finishing stamps it.",
+  "notes": "The metro map as data (docs/specs/loop.md): stations on the diagram (pt is a share of its width and height), each line's stops in order, and the barris: the station each sits at, its walks and the core walks whose finishing stamps it, and the boss that wakes once it is stamped.",
   "start": "gracia",
   "stations": [
     {
@@ -170,7 +170,8 @@
       ],
       "core": [
         "res://data/missions/first_walk.json"
-      ]
+      ],
+      "boss": "res://data/bosses/el_gegant.json"
     },
     {
       "station": "park_guell",
@@ -236,7 +237,8 @@
       ],
       "core": [
         "res://data/missions/barceloneta_walk.json"
-      ]
+      ],
+      "boss": "res://data/bosses/la_gavina.json"
     }
   ]
 }

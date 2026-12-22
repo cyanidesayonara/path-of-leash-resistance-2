@@ -30,6 +30,13 @@ static func show(s: Session, st: Dictionary) -> String:
 		"title":
 			s.title_screen.open()
 		"map":
+			if st.has("save"):
+				# a staged save, never written
+				var staged: Dictionary = st["save"]
+				s.progress = SaveProgress.from_dict(staged)
+				SessionUi.refresh_map(s)
+				s.transit_map.set_stars(s.progress.total_stars(), MissionMenu.possible_stars())
+				s.transit_map.select_station(str(st.get("station", "gracia")))
 			SessionUi.toggle_overlay(s, "map")
 		"walks":
 			SessionUi.toggle_overlay(s, "walks")
@@ -119,3 +126,30 @@ static func _int(st: Dictionary, key: String, fallback: int) -> int:
 		var f: float = v
 		return roundi(f)
 	return fallback
+
+
+## Whether everything there is to read or press on the open menus is on the
+## screen: {fits, off}, `off` naming what is not. A scrolled list may run on.
+static func fits(s: Session) -> Dictionary:
+	var off: Array[String] = []
+	var screen := s.get_viewport().get_visible_rect().grow(1.0)
+	for found in s.find_children("*", "UiFit", true, false):
+		var fit: UiFit = found
+		if fit.is_visible_in_tree():
+			_look(fit, screen, off)
+	return {"fits": off.is_empty(), "off": off}
+
+
+static func _look(on: Control, screen: Rect2, off: Array[String]) -> void:
+	for child in on.get_children():
+		var c := child as Control
+		if c == null or not c.is_visible_in_tree() or c is ScrollContainer:
+			continue
+		var text := ""
+		if c is Button:
+			text = (c as Button).text
+		elif c is Label:
+			text = (c as Label).text
+		if text != "" and not screen.encloses(c.get_global_rect()):
+			off.append(text)
+		_look(c, screen, off)

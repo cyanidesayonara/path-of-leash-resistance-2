@@ -140,6 +140,20 @@ const WALKS: Array[Dictionary] = [
 		"path": "res://data/missions/barceloneta_far.json",
 	},
 	{
+		"key": "",
+		"title": "La Gavina",
+		"sub": "The gull of Barceloneta. She has had the sandwich",
+		"path": "res://data/bosses/la_gavina.json",
+		"boss": true,
+	},
+	{
+		"key": "",
+		"title": "El Gegant",
+		"sub": "The giant of the Festa, out of the parade",
+		"path": "res://data/bosses/el_gegant.json",
+		"boss": true,
+	},
+	{
 		"key": "F",
 		"title": "Free Walk (Gracia)",
 		"sub": "Roam all five plazas with no goals",
@@ -193,7 +207,7 @@ func _ready() -> void:
 	_head.theme_type_variation = "Muted"
 	box.add_child(_head)
 	box.add_child(HSeparator.new())
-	# twenty-three rows do not fit a 720p screen: they scroll, following focus
+	# twenty-five rows do not fit a 720p screen: they scroll, following focus
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, ROWS_TALL)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -328,6 +342,8 @@ func _refresh_labels() -> void:
 		var sub_text: String = w["sub"]
 		if locked:
 			sub_text = "Locked: open its line on the metro map"
+			if w.has("boss"):
+				sub_text = "Not awake yet: stamp its barri first"
 		var t := btn.find_child("Title", true, false) as Label
 		var sub := btn.find_child("Sub", true, false) as Label
 		var stars := btn.find_child("Stars", true, false) as UiShapes.StarRow

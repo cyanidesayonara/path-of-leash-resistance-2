@@ -1,12 +1,12 @@
 class_name GegantBody
 extends Node3D
-## El Gegant for a film: the Festa's giant (GegantView), feet at the origin,
+## El Gegant for a film: the Festa's giant (GegantFigure), feet at the origin,
 ## front at -z, tipped and swayed by hand as he has no joints.
 
 const ACTS: Array[String] = ["still", "stir", "lean", "march", "dance", "bow"]
 const RATE := 1.5  # rad/s, a heavy head
 
-var _figure: Node3D
+var _figure := GegantFigure.new()
 var _time := 0.0
 var _tip := 0.0
 var _sway := 0.0
@@ -16,9 +16,6 @@ var _nod := 0.0
 
 
 func _init() -> void:
-	var maker := GegantView.new()
-	_figure = maker.build_giant()
-	maker.free()
 	add_child(_figure)
 
 
@@ -43,12 +40,12 @@ func act(what: String, delta: float) -> void:
 			sway = sin(_time * 5.0) * 0.08
 		"bow":
 			down = 1.0
-			bend = GegantView.BOW_BEND
-			nod = GegantView.BOW_NOD
+			bend = GegantFigure.BOW_BEND
+			nod = GegantFigure.BOW_NOD
 	_tip = move_toward(_tip, tip, delta * RATE)
 	_sway = lerpf(_sway, sway, 1.0 - exp(-14.0 * delta))
 	_down = move_toward(_down, down, delta * RATE * 0.6)
 	_bend = move_toward(_bend, bend, delta * RATE)
 	_nod = move_toward(_nod, nod, delta * RATE)
-	GegantView.fold(_figure, _down, _bend, _nod)
+	_figure.fold(_down, _bend, _nod)
 	_figure.rotation = Vector3(_tip, 0.0, _sway)

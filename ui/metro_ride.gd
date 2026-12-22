@@ -108,7 +108,7 @@ func _ready() -> void:
 
 
 static func destination_for(mission_path: String) -> Dictionary:
-	if mission_path.contains("barceloneta"):
+	if mission_path.contains("barceloneta") or mission_path.contains("la_gavina"):
 		return LINE_INFO["barceloneta"]
 	if mission_path.contains("gotic"):
 		return LINE_INFO["gotic"]

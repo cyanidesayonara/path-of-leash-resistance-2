@@ -287,3 +287,8 @@ change one, add a new entry that supersedes it; never edit an old one.
    choice changes may queue past the WIP limit until he asks for the
    package. Each still brings its feel card, its checks and a bot that has
    played it. Until he has played one it stays grey box, or off the map.
+42. **The bosses get their final bodies and their places on the map.**
+   Santtu, 2026-12-22: "keep going with the bosses' final models and map
+   places". La Gavina and El Gegant are past decision 41's grey box and off
+   the map, ahead of their feel play, which they still need: a part he does
+   not find fun is still cut.

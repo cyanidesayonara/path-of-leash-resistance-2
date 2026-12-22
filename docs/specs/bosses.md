@@ -1,9 +1,9 @@
 # Spec: the bosses
 
-Status: draft 3, 2026-12-22 (decision 40, backlog 66). La Gavina and El
-Gegant are built in grey box, all three parts, with their films and their
-sounds, and await a feel play (decision 41: together, later). What they share is `sim/boss_sim.gd`; each
-is a sim, a view and a mission in `data/bosses/`.
+Status: draft 4, 2026-12-22 (decision 40, backlog 66). La Gavina and El
+Gegant are built, all three parts, with their bodies, films and sounds, and
+await a feel play (decision 41: together, later). What they share is
+`sim/boss_sim.gd`; each is a sim, a view and a mission in `data/bosses/`.
 PoLR 1's fights are the base (its `docs/BOSSES.md`; ours in
 `docs/research/2026-12-06-polr1-content-catalogue.md`, section 1).
 
@@ -80,8 +80,8 @@ lift (built: he gives up no ground at all), Tito will go up with the human.
 
 Checks: `tests/scenario/test_la_gavina.gd`. A bot that reads her wins with
 three stars as Millie, Mochi, Tito and Pipa, in about 45 s; a dog who does nothing
-loses in about 40 s; a bout replays to the same hash. Not built yet: her
-final body and her place on the map.
+loses in about 40 s; a bout replays to the same hash. A boop, a
+wind and a dive are where her body shows them.
 
 ## El Gegant, second
 
@@ -108,8 +108,8 @@ The Festa's giant is papier-mache on a frame. Tonight nobody is inside.
 
 Checks: `tests/scenario/test_el_gegant.gd`. A bot that reads him wins with
 three stars as Millie, Mochi, Tito and Pipa, in about 45 s and the walk home; a dog
-who does nothing loses in about 30 s; a bout replays to the same hash. Not
-built yet: his place on the map.
+who does nothing loses in about 30 s; a bout replays to the same hash. His
+bow is where the sim has his nose.
 
 ## Films
 
@@ -158,13 +158,45 @@ every sound heard, none alike), `tests/unit/test_boss_films.gd` (the films
 read, nobody and no camera inside anything), and the `la_gavina` and
 `el_gegant` drives.
 
+## How they look
+
+- **La Gavina** (`view/gull_body.gd`, `view/gull_plumage.gd`): a
+  yellow-legged gull, about the height of your human, with down on her and
+  every feather of her wings its own. The wings have an arm, a forearm and a
+  hand, so they fan as they open and stack along her flank as they fold. A
+  bill that opens, a red ring round a pale eye and a lid that will not be
+  argued with. Knocked down, she sits, feet out.
+- **El Gegant** (`view/gegant_figure.gd`): varnished papier-mache, the paper
+  strips showing close up; a carved face, hair and beard; a brocade robe with
+  the mesh window a carrier looks out of, ermine, a sceptre, and a paw print
+  on his chain. The Festa's giant is the same figure, with a pair of
+  espadrilles under the hem. The boss has none: nobody is in there.
+- One figure each, in the fight, the films and the Festa. Neither is a
+  portrait of a real giant or anybody's statue (decision 34).
+- Their small parts are welded by finish (`Carved.weld`): about 40 draws for
+  the giant, shadows included, where there were 380.
+
+## On the map
+
+A barri's boss is `"boss"` in `data/network.json`. It wakes when the barri is
+stamped: the results card says something is awake there, its badge appears by
+the station (a red ring that will not keep still), and it is the last of the
+barri's walks, on the map and in the walks menu. Settled, the badge has a
+star. Its stars count toward the total; it stamps and opens nothing, and is
+not one of the barri's walks in "2 of 4 walks". `--unlock=1` wakes both. The
+metro brings the dog to it without the barri's arrival film: it has its own.
+
+Checks: `test_progression.gd` (every boss has a barri and holds up no stamp),
+`test_transit_map.gd` (asleep, awake, picked, settled), and the `menus` drive,
+which also expects every open menu to fit the screen.
+
 ## Order of work
 
 1. The boss grammar in the sim (parts, telegraphs, wear, what the human
    does), and La Gavina in grey box on Barceloneta's sand, with a bot that
    wins and one that loses. Done.
 2. Santtu plays the grey box. The lift is fun or it is cut.
-3. Her films and sounds, and his (done, ahead of the play). Her final body
-   and her walk on the map.
+3. Their films and sounds, their final bodies and their places on the map.
+   Done, ahead of the play (decision 42).
 4. El Gegant on the same grammar, in grey box. Done, ahead of the play
    (decision 41).
