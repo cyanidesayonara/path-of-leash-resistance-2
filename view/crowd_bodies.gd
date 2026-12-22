@@ -164,6 +164,8 @@ const DOG_TAIL: Array[Vector4] = [
 	Vector4(0.5, 0.71, 0.003, 0.003),
 ]
 
+static var _coarse := false
+
 
 ## A person: legs, hips, torso, arms, a head with a face, and the optional
 ## skirt, hair, cap, bag and phone. Lofted like the leads (SkinMesh), but
@@ -296,6 +298,15 @@ static func material(dog: bool) -> ShaderMaterial:
 	return m
 
 
+## The same body at a third of the triangles, to cast its shadow: what the
+## crowd costs is mostly its shadows, drawn once per cascade.
+static func shade_mesh(dog: bool) -> ArrayMesh:
+	_coarse = true
+	var mesh := dog_mesh() if dog else person_mesh()
+	_coarse = false
+	return mesh
+
+
 static func _commit(st: SurfaceTool, dog: bool) -> ArrayMesh:
 	st.index()
 	var mesh := st.commit()
@@ -315,7 +326,7 @@ static func _skin(
 	smooth := 1,
 	rot := Basis.IDENTITY
 ) -> void:
-	var shell := SkinMesh.shell(rings, sides, smooth)
+	var shell := SkinMesh.shell(rings, 5 if _coarse else sides, 1 if _coarse else smooth)
 	var verts: PackedVector3Array = shell[0]
 	var normals: PackedVector3Array = shell[1]
 	var index: PackedInt32Array = shell[2]
@@ -332,6 +343,8 @@ static func _add(
 	feature: int = Feature.ALWAYS,
 	rot := Basis.IDENTITY
 ) -> void:
+	if _coarse and region != Region.ACCENT:
+		return  # too small to see in a shadow
 	var arrays := m.get_mesh_arrays()
 	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]

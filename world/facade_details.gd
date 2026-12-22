@@ -65,7 +65,8 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 	for s in layout.solids:
 		if s.kind.id == "building" and is_zero_approx(fmod(s.yaw, PI * 0.5)):
 			buildings.append(s)
-	var balcony := _balcony_mesh(style.bay_width * 0.64, style.balcony_depth, style)
+	var balcony := _balcony_mesh(style.bay_width * 0.64, style.balcony_depth, style, false)
+	var spare := _balcony_mesh(style.bay_width * 0.64, style.balcony_depth, style, true)
 	var ac := _box_mesh(AC_SIZE, _mat(Color("#aaa69d"), 0.6))
 	var pot := _box_mesh(POT_SIZE, _mat(Color("#b5643c"), 0.85))
 	var bush := SphereMesh.new()
@@ -91,7 +92,11 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 			continue
 		var at := _place(buildings, bi, style)
 		var local := node.transform.affine_inverse()
-		_multi(node, "Balconies", balcony, at.balconies, [], local, true)
+		_multi(node, "Balconies", balcony, at.balconies, [], local, false)
+		_multi(node, "BalconyShades", spare, at.balconies, [], local, true)
+		var shades := node.get_node_or_null("BalconyShades") as GeometryInstance3D
+		if shades != null:
+			shades.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		_multi(node, "AcUnits", ac, at.acs, [], local, true)
 		_multi(node, "Pots", pot, at.pots, [], local, false)
 		_multi(node, "Plants", bush, at.bushes, at.bush_cols, local, false)
@@ -322,7 +327,9 @@ static func _bracket_mesh() -> ArrayMesh:
 
 ## A slab in stone and a railing in iron, the wall at local z 0, the street
 ## toward +z, the slab's underside at y 0.
-static func _balcony_mesh(width: float, depth: float, style: BarriStyle) -> ArrayMesh:
+## A balcony. The `spare` one casts the shadow, for every railing in the barri
+## is drawn again in each shadow cascade.
+static func _balcony_mesh(width: float, depth: float, style: BarriStyle, spare: bool) -> ArrayMesh:
 	var slab := SurfaceTool.new()
 	slab.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_box(slab, Vector3(0.0, SLAB_T * 0.5, depth * 0.5), Vector3(width, SLAB_T, depth))
@@ -333,16 +340,17 @@ static func _balcony_mesh(width: float, depth: float, style: BarriStyle) -> Arra
 	var top := SLAB_T + RAIL_H
 	var t := BAR * 2.0
 	_box(rail, Vector3(0.0, top, depth - BAR), Vector3(width, t * 1.4, t * 1.4))
-	_box(rail, Vector3(0.0, SLAB_T + 0.12, depth - BAR), Vector3(width, t, t))
+	if not spare:
+		_box(rail, Vector3(0.0, SLAB_T + 0.12, depth - BAR), Vector3(width, t, t))
 	for side: float in [-1.0, 1.0]:
 		var sx := side * (width * 0.5 - BAR)
 		_box(rail, Vector3(sx, top, depth * 0.5), Vector3(t * 1.4, t * 1.4, depth))
 	var bars := maxi(4, roundi(width / 0.18))
-	for i in bars + 1:
+	for i in range(0, bars + 1, 3 if spare else 1):
 		var x := -width * 0.5 + BAR + (width - t) * float(i) / float(bars)
 		var bar_at := Vector3(x, SLAB_T + RAIL_H * 0.5, depth - BAR)
 		_box(rail, bar_at, Vector3(t * 0.7, RAIL_H, t * 0.7), false)
-	for i in 2:
+	for i in 0 if spare else 2:
 		var x := (float(i) - 0.5) * width * 0.5
 		_box(
 			rail,

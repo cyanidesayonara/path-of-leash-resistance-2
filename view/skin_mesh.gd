@@ -9,6 +9,12 @@ const SMOOTH := 4  # drawn rings between two given ones
 const FUR := preload("res://view/shaders/fur.gdshader")
 const SHELL_GAP := 0.0027  # m between shells
 const SHELLS_MOST := 18
+## Farther off, fewer shells and then a coarser skin (Godot picks by how big
+## the slip, m, would look): every other shell, every fourth, no fur.
+const THIN_SLIP := 0.004
+const COARSE_SLIP := 0.01
+const BARE_SLIP := 0.035
+const CASTS_FROM := 0.03  # m, a ball smaller than this casts no shadow
 const SHORTEST := 0.0008  # m, below this it is skin
 
 
@@ -40,15 +46,91 @@ static func loft(
 			_face(index, points, normals, b, a + SIDES, b + SIDES)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
+	var coarse := _coarse(points, normals, int(count))
+	var lods := {COARSE_SLIP: coarse}
+	var skin: Array = []
 	if hair.is_valid():
-		_fur(points, normals, colors, index, hair, comb, arrays)
+		var bare := index.duplicate()
+		skin = [points.duplicate(), normals.duplicate(), bare]
+		var layers := _fur(points, normals, colors, index, hair, comb, arrays)
+		if layers > 0:
+			lods = _thinner(index, bare, coarse, layers)
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_INDEX] = index
 	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods)
+	if not skin.is_empty():
+		out.set_meta("skin", _skin_only(skin, coarse))
 	return out
+
+
+## Every other point of a skin, for far off.
+static func _coarse(
+	points: PackedVector3Array, normals: PackedVector3Array, count: int
+) -> PackedInt32Array:
+	var index := PackedInt32Array()
+	for i in range(0, count - 1, 2):
+		var on := mini(i + 2, count - 1)
+		for k in range(0, SIDES, 2):
+			var next := (k + 2) % SIDES
+			var a := i * SIDES + k
+			var b := i * SIDES + next
+			_face(index, points, normals, a, on * SIDES + k, b)
+			_face(index, points, normals, b, on * SIDES + k, on * SIDES + next)
+	return index
+
+
+## The furry skin's lesser levels: `index` is the skin and then its shells,
+## `layers` of them, the last the tips.
+static func _thinner(
+	index: PackedInt32Array, skin: PackedInt32Array, coarse: PackedInt32Array, layers: int
+) -> Dictionary:
+	@warning_ignore("integer_division")
+	var each := (index.size() - skin.size()) / layers
+	var half := skin.duplicate()
+	var few := coarse.duplicate()
+	for layer in layers:
+		var from := skin.size() + layer * each
+		if (layers - 1 - layer) % 2 == 0:
+			half.append_array(index.slice(from, from + each))
+		if (layers - 1 - layer) % 4 == 0:
+			few.append_array(index.slice(from, from + each))
+	return {THIN_SLIP: half, COARSE_SLIP: few, BARE_SLIP: coarse}
+
+
+## The skin under the fur, to cast its shadow.
+static func _skin_only(skin: Array, coarse: PackedInt32Array) -> ArrayMesh:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = skin[0]
+	arrays[Mesh.ARRAY_NORMAL] = skin[1]
+	arrays[Mesh.ARRAY_INDEX] = skin[2]
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {COARSE_SLIP: coarse})
+	return out
+
+
+## Hangs `mesh` on `parent`. Fur is kept out of the shadow passes, where it
+## would be drawn several times over for nothing, and small balls (an eye, a
+## tag) too.
+static func part(parent: Node3D, mesh: Mesh, mat: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	parent.add_child(mi)
+	var ball := mesh as SphereMesh
+	if ball != null and ball.radius < CASTS_FROM:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	elif mesh.has_meta("skin"):
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var shade := MeshInstance3D.new()
+		shade.name = "Shade"
+		shade.mesh = mesh.get_meta("skin")
+		shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		mi.add_child(shade)
+	return mi
 
 
 ## A plain skin's [points, normals, index], as fine as asked: for a crowd
@@ -143,7 +225,7 @@ static func _face(
 
 ## Lays shells over the skin, each a little further out along the hair and
 ## bent the way it is combed, for the fur shader to cut into strands. More
-## of them the longer the hair, none where there is none.
+## of them the longer the hair, none where there is none. Says how many.
 static func _fur(
 	points: PackedVector3Array,
 	normals: PackedVector3Array,
@@ -152,7 +234,7 @@ static func _fur(
 	hair: Callable,
 	comb: Vector3,
 	arrays: Array
-) -> void:
+) -> int:
 	var skin := points.size()
 	var faces := index.size()
 	var tall := PackedFloat32Array()
@@ -185,6 +267,7 @@ static func _fur(
 					index.append(index[f + v] + layer * skin)
 	arrays[Mesh.ARRAY_TEX_UV] = uv
 	arrays[Mesh.ARRAY_TEX_UV2] = uv2
+	return shells
 
 
 ## The material of a skin with fur on it, its colors painted.

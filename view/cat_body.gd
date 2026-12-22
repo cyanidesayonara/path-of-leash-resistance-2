@@ -117,11 +117,8 @@ static func _joint(parent: Node3D, at: Vector3) -> Node3D:
 
 
 func _part(parent: Node3D, mesh: Mesh, at := Vector3.ZERO, mat: Material = null) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = mat if mat != null else _skin
+	var mi := SkinMesh.part(parent, mesh, mat if mat != null else _skin)
 	mi.position = at
-	parent.add_child(mi)
 	return mi
 
 

@@ -28,9 +28,9 @@ const STRETCH := 1.3  # how far past its length an arm may reach (a toy's)
 const LOOKS: Array[Dictionary] = [
 	{
 		"skin": Color("#e6b48e"),
-		"hair": Color("#4a3022"),
-		"pants": Color("#33415c"),
-		"shoes": Color("#f1ece2"),
+		"hair": Color("#6b4026"),
+		"pants": Color("#40455c"),
+		"shoes": Color("#f2ede0"),
 		"sole": Color("#d9583f"),
 		"cans": Color("#2c2f38"),
 		"reel": Color("#ffb020"),
@@ -170,11 +170,7 @@ static func _joint(parent: Node3D, at: Vector3) -> Node3D:
 
 
 static func _part(parent: Node3D, mesh: Mesh, mat: Material) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = mat
-	parent.add_child(mi)
-	return mi
+	return SkinMesh.part(parent, mesh, mat)
 
 
 ## A ball squashed to `size` (half extents).

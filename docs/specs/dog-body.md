@@ -25,8 +25,8 @@ by the sim. The photos show a home, so they are not in this repository.
   white podenco; Mochi, a chocolate French bulldog, all chest and bat ears;
   Bruna, a slate gos d'atura, the shaggiest; Tito, a sand chihuahua, 0.6 of
   Millie's size; Perla, a white ratonero in a black saddle with tan cheeks.
-- **Without names yet**: a corgi with a white ruff, belly and socks, and a
-  curly bichon.
+- **Pep and Lola**, shared with Leash Party: a corgi with a white ruff,
+  belly and socks, and a curly bichon.
 - **The leash ends at the collar as drawn** (`DogBody.collar_at`), at any
   size and in any pose. The sim's clip is the same for every dog.
 
@@ -37,7 +37,9 @@ It lays up to 18 thin shells over the skin in the same mesh, so fur costs
 triangles (about 180,000 on Millie) and no draw calls, and
 `view/shaders/fur.gdshader` cuts them into strands that thin toward the tip.
 Far off, where hairs are smaller than a pixel, only locks are drawn, so a
-coat does not shimmer. Shells cast no shadow.
+coat does not shimmer. Fur is kept out of the shadow passes: a bare skin
+casts for it. As a dog gets smaller on screen her mesh drops to every other
+shell, then every fourth on a coarser skin, then none.
 
 - No hair within reach of an eye, and the collar is sized to go over the
   fur: both are tests (`tests/unit/test_character_animation.gd`).

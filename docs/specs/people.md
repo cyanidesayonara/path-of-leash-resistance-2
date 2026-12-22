@@ -57,7 +57,8 @@ every instance, so the crowd stays two draw calls.
   by a few percent; dogs vary in size and coat. Some shirts are
   striped, some jackets hang open over a shirt; a dog's coat is plain, bibbed,
   saddled or patched. The bodies are lofted (`SkinMesh.shell`), about 2,900
-  triangles a person and 1,900 a dog.
+  triangles a person and 1,900 a dog, with coarser twins that only cast
+  the shadows.
 - **Gait.** `CrowdView` advances each instance's phase by the distance it
   was drawn moving (a stride of 1.35 m, a dog's 0.8 m), so feet do not
   slide at any speed. Walking or standing is judged once a sim tick from

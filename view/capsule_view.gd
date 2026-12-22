@@ -5,7 +5,7 @@ extends Node3D
 ## Positions are interpolated between the last two sim ticks, so motion is
 ## smooth at any frame rate (SimClock.alpha()).
 
-const HUMAN_COLORS: Array[Color] = [Color("#3f6b8a"), Color("#8a3f5c")]
+const HUMAN_COLORS: Array[Color] = [Color("#3d73c7"), Color("#8a3f5c")]
 const WARN_COLOR := Color("#f5a524")
 const YANK_COLOR := Color("#e5484d")
 const WHIRL_COLOR := Color("#9b5de5")

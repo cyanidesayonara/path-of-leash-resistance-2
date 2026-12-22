@@ -705,19 +705,29 @@ sights. Each starts with its spec; feel and choice items carry a card.
     their looks, tests and two drives. Left: a feel play of each (is a
     chain that never yanks heavy or unfair?), their sounds, the bungee's
     fling, and how a player gets one (a Llista reward or a find).
-63. **The cast.** Decision 39: PoLR 1's seven dogs and two or three new
-    ones. The seven are built and named (`view/dog_breeds.gd`,
-    `docs/specs/dog-body.md`), looks only, and await the look round. Still
-    to do, in this order:
+63. **The cast.** Decision 39: nine dogs, PoLR 1's seven with Pep and Lola,
+    built and named (`view/dog_breeds.gd`, `docs/specs/dog-body.md`), looks
+    only, and awaiting the look round. Still to do, in this order:
     - One physical difference each, one at a time, as feel changes: Mochi's
       plant, Tito's gaps and light weight, Pipa's speed, Duna's leap,
       Bruna's herding, Perla's digging, Millie's nose. PoLR 1's numbers are
       the start. The bots finish every walk with every dog before Santtu
       plays it.
-    - A dachshund, whose leash runs at ankle height, and a Pyrenean mastiff,
-      who tows. The tenth place is open.
     - Where each dog is met, barri by barri, and a way to pick one that is
       not a debug key.
+64. **In step with the series.** `docs/SERIES.md` (its master is in PoLR
+    1's repo) outranks this game's docs. Done: the file is here; your
+    human's default look, Millie's collar and the dogs follow it. Left: the
+    title's lettering as PoLR 1's wordmark with a big red "2"; the game in
+    Catalan and Spanish as well as English, as PoLR 1 is; the statue bosses
+    (El Mamut, El Drac, Els Lleons, La Lleona, El Gat), if the sequel wants
+    them, which is Santtu's call; a check that this copy matches the master.
+65. **Fewer triangles and draws.** A walk in El Barri drew 2.4 million
+    triangles at 1080p, mostly shadows; it now draws 1.0 million. Fur, the crowd
+    and balconies cast theirs from plainer twins, and fur thins with
+    distance. Left: draw calls (about 900, of which the pair's many small
+    parts are 380, each drawn again per shadow cascade), and the frame time
+    on both GPUs, which no machine here can measure.
 
 ## Testing by machine (decision 28)
 

@@ -91,3 +91,16 @@ func _tags(m: ArrayMesh) -> Array[Dictionary]:
 		out[1][roundi(c.g * 255.0)] = true
 		out[2][roundi(c.b * 255.0)] = true
 	return out
+
+
+func test_a_walkers_shadow_is_cheap() -> void:
+	for dog: bool in [false, true]:
+		var full := CrowdBodies.dog_mesh() if dog else CrowdBodies.person_mesh()
+		var shade := CrowdBodies.shade_mesh(dog)
+		var share := (
+			float(shade.surface_get_array_index_len(0)) / full.surface_get_array_index_len(0)
+		)
+		check(share < 0.4, "a shadow at %.2f of the body's triangles" % share)
+		var a := full.get_aabb().size
+		var b := shade.get_aabb().size
+		check(a.distance_to(b) < 0.06, "and as tall and wide as the body")

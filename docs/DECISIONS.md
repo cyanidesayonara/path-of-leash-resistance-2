@@ -270,8 +270,10 @@ change one, add a new entry that supersedes it; never edit an old one.
    where PoLR 1 did, on itch.io and CrazyGames, before a full Steam
    release. CrazyGames plays in the browser, so this asks for a web build;
    what that costs the look and the budgets is backlog 60.
-39. **PoLR 1's dogs come back, ten in all at most.** Santtu, 2026-12-22.
-   Millie, Pipa, Mochi, Bruna, Tito, Perla and Duna all return, and new
-   breeds take the cast to nine or ten, no more. Dogs are met through the
-   story and the barris, not bought with stars (his call in
+39. **Nine dogs, the same nine as Leash Party.** Santtu, 2026-12-22.
+   PoLR 1's seven all return (Millie, Pipa, Mochi, Bruna, Tito, Perla and
+   Duna), with Pep the corgi and Lola the bichon, and that is the cast for
+   now. PoLR 2 keeps in step with PoLR 1 and the Roblox spinoff: the same
+   dogs, names, breeds and coats, by `docs/SERIES.md`. Dogs are met through
+   the story and the barris, not bought with stars (his call in
    `docs/research/2026-12-06-polr1-content-catalogue.md`, section 6).

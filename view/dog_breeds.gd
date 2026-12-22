@@ -1,12 +1,13 @@
 class_name DogBreeds
 extends RefCounted
 ## The dogs you can be: how each is built and what coat it wears
-## (docs/specs/dog-body.md). PoLR 1's seven first, in its order of names.
+## (docs/specs/dog-body.md). PoLR 1's seven first, in the order
+## the series keeps (docs/SERIES.md), then Pep and Lola, whom Leash Party shares.
 ## Looks only: nothing here is read by the sim.
 
 const DEFAULT := "mutt"  # Millie
 const ORDER: Array[String] = [
-	"mutt", "galgo", "podenco", "bulldog", "gos", "chihuahua", "ratonero", "corgi", "bichon"
+	"mutt", "galgo", "bulldog", "gos", "chihuahua", "ratonero", "podenco", "corgi", "bichon"
 ]
 ## Proportions are times Millie's; `size` is the whole dog's. `ear` is fold,
 ## up, bat or drop; `tail` is long, short, stub, brush or plume.
@@ -34,7 +35,7 @@ const BREEDS: Dictionary[String, Dictionary] = {
 		"shaggy": 1.0,
 		"brow": 1.0,
 		"pepper": 0.4,
-		"collar": Color("#d92630"),
+		"collar": Color("#b82924"),
 	},
 	"galgo":
 	{
@@ -196,6 +197,7 @@ const BREEDS: Dictionary[String, Dictionary] = {
 	},
 	"corgi":
 	{
+		"name": "Pep",
 		"leg": 0.58,
 		"girth": Vector2(1.14, 1.05),
 		"length": 1.12,
@@ -218,6 +220,7 @@ const BREEDS: Dictionary[String, Dictionary] = {
 	},
 	"bichon":
 	{
+		"name": "Lola",
 		"leg": 0.8,
 		"girth": Vector2(1.3, 1.2),
 		"length": 0.88,
@@ -245,6 +248,5 @@ static func breed(id: String) -> Dictionary:
 	return BREEDS[id if BREEDS.has(id) else DEFAULT]
 
 
-## What she is called, or her breed where she has no name yet.
 static func title(id: String) -> String:
-	return breed(id).get("name", id.capitalize())
+	return breed(id)["name"]

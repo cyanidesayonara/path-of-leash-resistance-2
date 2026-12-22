@@ -2,8 +2,9 @@ class_name CrowdView
 extends Node3D
 ## Pedestrians and NPC dog walkers (docs/specs/people.md): every person in
 ## one MultiMesh and every NPC dog in a second (two draw calls for twenty
-## walkers), dressed and walked by `crowd_body.gdshader` from per-instance
-## data (`CrowdBodies`), plus one tube mesh per NPC walker leash.
+## walkers, and as many for their shadows), dressed and walked by
+## `crowd_body.gdshader` from per-instance data (`CrowdBodies`), plus one
+## tube mesh per NPC walker leash.
 
 const NPC_ROPE_COLOR := Color("#e26d5c")
 const ROPE_RADIUS := 0.014
@@ -13,6 +14,9 @@ const SWING_EASE := 0.25  # per tick, toward walking or standing
 var _world: SimWorld
 var _humans_mm: MultiMesh
 var _dogs_mm: MultiMesh
+## Their coarse twins, which cast the shadows.
+var _humans_shade: MultiMesh
+var _dogs_shade: MultiMesh
 var _dog_indices: PackedInt32Array = []
 var _prev_pos: PackedVector3Array = []
 var _prev_dog: PackedVector3Array = []
@@ -39,6 +43,8 @@ func bind(world: SimWorld) -> void:
 	var c := world.crowd
 	_humans_mm = _make_humans_multimesh(c)
 	_dogs_mm = _make_dogs_multimesh(c)
+	_humans_shade = _shade_of(_humans_mm, false)
+	_dogs_shade = _shade_of(_dogs_mm, true)
 	_build_npc_ropes(c)
 	before_step()
 
@@ -71,15 +77,18 @@ func draw(alpha: float) -> void:
 		var p := _prev_pos[i].lerp(c.pos[i], alpha)
 		var look := _facing(c.facing[i])
 		var size := CrowdBodies.build(i, false)
-		_humans_mm.set_instance_transform(i, Transform3D(look.scaled_local(size), p))
-		_walk(_humans_mm, i, p, false)
+		var at := Transform3D(look.scaled_local(size), p)
+		_humans_mm.set_instance_transform(i, at)
+		_humans_shade.set_instance_transform(i, at)
+		_walk(_humans_mm, _humans_shade, i, p, false)
 	for di in _dog_indices.size():
 		var wi := _dog_indices[di]
 		var dp := _prev_dog[wi].lerp(c.dog_pos[wi], alpha)
 		var size := CrowdBodies.build(wi, true)
 		var look := _facing(c.dog_facing[wi]).scaled_local(size)
 		_dogs_mm.set_instance_transform(di, Transform3D(look, dp))
-		_walk(_dogs_mm, di, dp, true)
+		_dogs_shade.set_instance_transform(di, Transform3D(look, dp))
+		_walk(_dogs_mm, _dogs_shade, di, dp, true)
 	for k in c.ropes.size():
 		_draw_rope(k, c.ropes[k], alpha)
 
@@ -93,7 +102,7 @@ func gait_of(i: int) -> Vector2:
 ## Advances one instance's gait phase by the distance it moved since the
 ## last frame and hands the shader its phase, swing, outfit and features.
 ## Packed arrays are copied into calls, so this writes the members itself.
-func _walk(mm: MultiMesh, i: int, p: Vector3, dog: bool) -> void:
+func _walk(mm: MultiMesh, shade: MultiMesh, i: int, p: Vector3, dog: bool) -> void:
 	var last := _dog_drawn[i] if dog else _drawn[i]
 	var moved := _flat(p - last)
 	if moved > 0.5:
@@ -109,7 +118,9 @@ func _walk(mm: MultiMesh, i: int, p: Vector3, dog: bool) -> void:
 		_drawn[i] = p
 		_phase[i] = phase
 	var custom := mm.get_instance_custom_data(i)
-	mm.set_instance_custom_data(i, Color(phase, swing, custom.b, custom.a))
+	var gait := Color(phase, swing, custom.b, custom.a)
+	mm.set_instance_custom_data(i, gait)
+	shade.set_instance_custom_data(i, gait)
 
 
 static func _flat(v: Vector3) -> float:
@@ -149,7 +160,14 @@ func _make_dogs_multimesh(c: CrowdSim) -> MultiMesh:
 	return mm
 
 
-func _multimesh(mesh: Mesh, count: int) -> MultiMesh:
+func _shade_of(mm: MultiMesh, dog: bool) -> MultiMesh:
+	const ONLY := GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	return _multimesh(CrowdBodies.shade_mesh(dog), mm.instance_count, ONLY)
+
+
+func _multimesh(
+	mesh: Mesh, count: int, cast := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+) -> MultiMesh:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
@@ -163,6 +181,7 @@ func _multimesh(mesh: Mesh, count: int) -> MultiMesh:
 		mm.set_instance_color(i, Color.WHITE)
 	var inst := MultiMeshInstance3D.new()
 	inst.multimesh = mm
+	inst.cast_shadow = cast
 	add_child(inst)
 	return mm
 

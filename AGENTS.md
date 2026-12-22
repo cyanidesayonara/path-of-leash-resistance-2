@@ -16,6 +16,8 @@ rules. Read in this order:
 
 1. `docs/VISION.md`: the pillars and the open questions
 2. `docs/DECISIONS.md`: what is settled; never re-argue an entry
+   `docs/SERIES.md`: what PoLR 1, this game and the Roblox spinoff share. A
+   copy: change the master in PoLR 1's repo first; it outranks our docs
 3. `docs/ARCHITECTURE.md`: the layers and the rules, each enforced by a check;
    `docs/ART_DIRECTION.md` before anything a player sees;
    `docs/specs/camera.md` before any camera or movement change
@@ -109,8 +111,10 @@ Godot 4.7 only: `await` not `yield`; `CharacterBody3D` not `KinematicBody`;
 arrays `Array[T]`; `Callable` and `signal.connect(callable)`, not string
 connections. Physics interpolation (`physics/common/physics_interpolation`)
 stays off: the view moves nodes in `_process`, and the engine would draw
-them up to a physics tick late by the wall clock. Add a trap to this list
-whenever you find one.
+them up to a physics tick late by the wall clock. In the Compatibility renderer (the web build)
+`OUTPUT_IS_SRGB` is true, so a shader that converts sRGB colors by hand must
+check it. An `ArrayMesh.shadow_mesh` was not picked up for a MultiMesh; use a
+shadow-only twin. Add a trap to this list whenever you find one.
 
 ## Strict-typing traps (warnings are errors here)
 

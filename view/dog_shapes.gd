@@ -153,9 +153,6 @@ static func head(b: Dictionary, eye_at: Vector3) -> ArrayMesh:
 		var bridge := smoothstep(-0.14, -0.2, p.z) * smoothstep(0.2, 0.7, n.y)
 		# none beside an eye: it would comb back into it
 		var clear := smoothstep(0.04, 0.066, Vector3(absf(p.x), p.y, p.z).distance_to(eye_at))
-		# nor on the blunt front of a short muzzle, round the nose
-		var tip := SKULL_END + (-0.25 - SKULL_END) * reach
-		clear *= smoothstep(tip + 0.004, tip + 0.03, p.z)
 		var span := shaggy * (0.013 + 0.032 * jaw + 0.012 * crown) * (1.0 - bridge * 0.6)
 		return minf(span, BEARD_MOST) * clear
 	return SkinMesh.loft(rings, paint, _curls(b) * 0.7, hair)

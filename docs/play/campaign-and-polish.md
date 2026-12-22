@@ -73,8 +73,8 @@ close.
 
 - Millie standing, trotting, sprinting, planted, digging; then leave her
   alone for five seconds.
-- `B` through all nine: Pipa, Duna, Mochi, Bruna, Tito and Perla should
-  each be recognizable from PoLR 1, from the play camera too.
+- `B` through all nine: Pipa, Duna, Mochi, Bruna, Tito, Perla, Pep and Lola should
+  each be recognizable, the first six from PoLR 1, from the play camera too.
 - Your human through a stop, a selfie, a whirl round a pole and a bonk.
 - Find Tofu. Walk past her, then right up to her.
 - Walkies? from a new save, to the end: they leave by the door.
