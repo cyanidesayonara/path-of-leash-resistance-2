@@ -126,6 +126,12 @@ func use_leash(kind: String) -> void:
 		tugs[i].reset(ropes[i].rest)
 
 
+## Makes dog `i` a `kind` (DogKind), before a step; the replay records it.
+func set_dog(i: int, kind: String) -> void:
+	if i < dogs.size():
+		DogKind.apply(dogs[i], kind)
+
+
 ## One fixed step. `inputs[i]` is player i's intent for this tick.
 func step(inputs: Array[InputFrame]) -> void:
 	_was.resize(dogs.size())
@@ -271,7 +277,10 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 		autopilots[i].trigger_fall(human)
 	var fallen := i < autopilots.size() and autopilots[i].is_fallen()
 	if not whirl.is_active():
+		var yanking := tug.state == TugSim.Conv.YANK
 		tug.step(dog, human, rope, intent, rope_obstacles, solid_grid, SimClock.DT, fallen)
+		if yanking and tug.state == TugSim.Conv.GRACE and dog.immovable() and not fallen:
+			autopilots[i].stumble_to(human, dog.position)
 	_hold_cap(dog, human, rope, tug, whirl)
 	var pulling := strain and not whirl.is_active() and tug.tension >= TugSim.PATIENCE_HARD
 	RopeLift.step(rope, rope_obstacles, pulling)
@@ -296,7 +305,9 @@ func _hold_cap(dog: DogSim, human: HumanSim, rope: RopeSim, tug: TugSim, whirl: 
 	# height at once: the human takes that too, or the release would pull
 	# back the dog it frees.
 	var first_human := whirl.is_active() or rope.lift > 0.0
-	var share := 0.0 if first_human else RopeEnds.cap_share(tug.dog_mass, tug.human_mass)
+	var share := (
+		0.0 if first_human or dog.immovable() else RopeEnds.cap_share(tug.dog_mass, tug.human_mass)
+	)
 	var reach_d := RopeEnds.reach(rope, 0)
 	var want_d := minf(over * share, reach_d)
 	var got_d := _cap_body(dog, null, RopeEnds.cap_end(rope, 0, want_d), want_d)
@@ -305,7 +316,7 @@ func _hold_cap(dog: DogSim, human: HumanSim, rope: RopeSim, tug: TugSim, whirl: 
 	# An anchor stays put: what a flung human or lifted rope cannot take, the
 	# rope slides off (let_go), never the dog. While whirling, a dog sprinting
 	# away still meets the cap once the orbiting human cannot absorb the stretch.
-	var anchor := whirl.state == WhirlSim.State.FLUNG or rope.lift > 0.0
+	var anchor := whirl.state == WhirlSim.State.FLUNG or rope.lift > 0.0 or dog.immovable()
 	var more := 0.0 if anchor else minf(over - got_d - got_h, reach_d - want_d)
 	if more > 0.0:
 		got_d += _cap_body(dog, null, RopeEnds.cap_end(rope, 0, more), more)

@@ -30,6 +30,7 @@ var _tab: Array[Button] = []
 var _name: Label
 var _breed: Label
 var _line: Label
+var _does: Label
 var _done: Button
 
 
@@ -117,7 +118,8 @@ func _build_plate() -> void:
 	_breed = _label("", "Kicker")
 	_name = _label("", "Heading")
 	_line = _label("", "Muted")
-	for l: Label in [_breed, _name, _line]:
+	_does = _label("", "Accent")
+	for l: Label in [_breed, _name, _line, _does]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col.add_child(l)
 	_root.add_child(plate)
@@ -218,6 +220,7 @@ func look_at_dog(id: String) -> void:
 			_name.text = d["name"]
 			_breed.text = str(d["breed"]).to_upper()
 			_line.text = d["line"]
+			_does.text = d.get("does", "")
 			looked.emit(id)
 
 

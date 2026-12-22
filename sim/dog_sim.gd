@@ -17,6 +17,10 @@ var facing := Vector3.FORWARD
 var planted := false
 ## Held dog business (DogBusiness): she does not walk, but does not brace.
 var busy := false
+## Her body, where it is not Millie's (DogKind).
+var kind := DogKind.PLAIN
+var pace := 1.0
+var holds := false
 
 
 func step(intent: InputFrame, dt: float) -> void:
@@ -26,13 +30,18 @@ func step(intent: InputFrame, dt: float) -> void:
 		return
 	busy = intent.buttons & DogBusiness.BUTTONS != 0
 	var sprint := intent.held(InputFrame.Act.SPRINT)
-	var top := SPEED * (TURBO_MULT if sprint else 1.0)
-	var accel := TURBO_ACCEL if sprint else ACCEL
+	var top := SPEED * pace * (TURBO_MULT if sprint else 1.0)
+	var accel := pace * (TURBO_ACCEL if sprint else ACCEL)
 	var want := Vector3.ZERO if busy else Vector3(intent.move.x, 0.0, intent.move.y) * top
 	velocity = velocity.move_toward(want, accel * dt)
 	position += velocity * dt
 	if velocity.length_squared() > 0.01:
 		facing = velocity.normalized()
+
+
+## Planted, and of a kind nothing on a leash can move.
+func immovable() -> bool:
+	return holds and planted
 
 
 ## Where the leash clips on: above her centre (docs/specs/rope.md, Height).
@@ -61,3 +70,5 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_double(v.z)
 	out.put_u8(1 if planted else 0)
 	out.put_u8(1 if busy else 0)
+	if DogKind.differs(kind):
+		out.put_utf8_string(kind)

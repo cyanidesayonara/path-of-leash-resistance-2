@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PLAYTESTS = ROOT / "out" / "playtest"
 CASES = ROOT / "tests" / "replays"
 SCRATCH = ROOT / "out" / "replay_to_test"
-VERSION = 3  # sim/replay.gd, VERSION; every version shares the header read here
+VERSION = 4  # sim/replay.gd, VERSION; every version shares the header read here
 MAX_BYTES = 1 << 20  # a replay over 1 MiB is too long to keep in git: trim the session
 PROMISES = "leash promises"  # tests/lib/replay_case.gd, PROMISES
 EXPECT = re.compile(r"^[a-z_]+(/\d+)? (?:<=|>=|==|<|>) -?\d+(?:\.\d+)?$")

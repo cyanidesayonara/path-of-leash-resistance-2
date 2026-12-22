@@ -439,6 +439,7 @@ func _next_inputs() -> Array[InputFrame]:
 			_playback_done = true
 			print("replay finished at tick %d, hash %s" % [world.tick, world.state_hash()])
 		return []
+	SessionDogs.follow(self)
 	return playback.inputs_at(world.tick)
 
 

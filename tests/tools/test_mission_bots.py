@@ -8,6 +8,7 @@ of the project, fails the fall run. Needs Godot, as run_tests.sh does.
 Run: python -m unittest discover -s tests/tools"""
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -25,6 +26,9 @@ MISSIONS = sorted(p.stem for p in (ROOT / "data" / "missions").glob("*.json"))
 LISTS = sorted(p.stem for p in (ROOT / "data" / "llista").glob("*.json"))
 # the noise the full tier plays every mission with; the tool plays more
 NOISY_SEED = 1
+# dogs whose bodies differ (sim/dog_kind.gd), on the walks a slow one failed
+KINDS = ("bulldog",)
+KIND_MISSIONS = ("gotic_far", "park_guell_far", "volta_de_gracia")
 # the mission whose break run must end in a hard fall (tools/mission_bots.gd FLINGS)
 FALL_MISSION = "plaza_lap"
 # PR 44: the fall once needed 3 m/s, which no fling from a plaza pole reached
@@ -84,6 +88,10 @@ class MissionBotsTest(unittest.TestCase):
             for m in MISSIONS:
                 jobs[("goals", m)] = pool.submit(bots, ROOT, f"--mission={m}", f"--seeds={NOISY_SEED}")
                 jobs[("break", m)] = pool.submit(bots, ROOT, f"--mission={m}", "--seeds=0", "--break")
+            for k in KINDS:
+                for m in KIND_MISSIONS:
+                    jobs[(k, m)] = pool.submit(
+                        bots, ROOT, f"--mission={m}", f"--seeds={NOISY_SEED}", f"--dog={k}")
             for l in LISTS:
                 jobs[("llista", l)] = pool.submit(bots, ROOT, "--llista", f"--mission={l}", "--seeds=0")
             scratch = planted(Path(cls.tmp.name) / "pr44")
@@ -101,6 +109,18 @@ class MissionBotsTest(unittest.TestCase):
                 code, out = self.runs[("goals", m)]
                 self.assertEqual(code, 0, out[-1500:])
                 self.assertIn("3 stars", out)
+
+    def test_every_kind_of_dog_finishes_the_long_walks(self):
+        for k in KINDS:
+            for m in KIND_MISSIONS:
+                with self.subTest(dog=k, mission=m):
+                    code, out = self.runs[(k, m)]
+                    self.assertEqual(code, 0, out[-1500:])
+                    self.assertIn("3 stars", out)
+
+    def test_every_dog_that_differs_is_played(self):
+        text = (ROOT / "sim" / "dog_kind.gd").read_text(encoding="utf-8")
+        self.assertEqual(tuple(re.findall(r'^\t"(\w+)": \{', text, re.M)), KINDS)
 
     def test_every_llista_item_is_met(self):
         for l in LISTS:

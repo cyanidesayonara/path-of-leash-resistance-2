@@ -167,6 +167,8 @@ func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
 				body.mood = AP_MOODS[ap.state]
 	var bubble := _human_bubbles[k]
 	var text := callout_of(ap)
+	if ap.state == HumanAutopilot.State.STUMBLE and _out_pulled(k):
+		text = "Oh, come on."
 	bubble.visible = text != ""
 	if bubble.visible:
 		bubble.text = text
@@ -174,6 +176,11 @@ func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
 		bubble.modulate = YANK_COLOR if ap.is_fallen() else (BUBBLE_WARN if warn else BUBBLE_COLOR)
 		bubble.position = _humans[k].position + Vector3.UP * BUBBLE_HEIGHT
 	return col
+
+
+## Their yank just met a dog who does not move (DogKind).
+func _out_pulled(k: int) -> bool:
+	return _world.dogs[k].holds and _world.tugs[k].state == TugSim.Conv.GRACE
 
 
 static func callout_of(ap: HumanAutopilot) -> String:

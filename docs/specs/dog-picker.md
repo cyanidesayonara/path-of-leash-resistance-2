@@ -14,8 +14,8 @@ choice does). Checks: `tests/unit/test_dog_picker.gd`, the monkey
    says "on the leash", and the screen stays. Pressing the same name again
    is Done.
 3. **A pick lands at once,** in the walk it was made over, and is saved.
-   Nothing about the walk restarts: a dog is looks only until the traits
-   come (backlog 63).
+   Nothing about the walk restarts, and the replay keeps the change
+   (`docs/specs/dog-traits.md`).
 4. **In co-op each player has a dog.** Two tabs say whose is being picked,
    both are saved, and two players may pick the same one. The second dog
    keeps the turquoise collar that tells the pair apart in play.
@@ -25,7 +25,8 @@ choice does). Checks: `tests/unit/test_dog_picker.gd`, the monkey
    and the barris; where each is met is not decided, so none is locked.
 
 The names, breeds and lines are in `view/dog_breeds.gd`. A line is about
-who the dog is. It must not promise a skill the dog does not have yet.
+who the dog is. What a dog does differently, once it does, is its own line
+(`does`).
 
 ## The logo
 

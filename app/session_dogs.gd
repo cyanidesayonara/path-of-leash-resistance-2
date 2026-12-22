@@ -1,16 +1,37 @@
 class_name SessionDogs
 extends RefCounted
 ## Which dogs a Session walks: the save's, or the options', and the picker
-## that changes them (docs/specs/dog-picker.md). Looks only, so a change
-## lands in the walk it was made over.
+## that changes them (docs/specs/dog-picker.md). A change lands in the walk
+## it was made over, and the recording keeps it.
 
 
-## Puts the dogs on: --dog and --dog2 first, then the save's.
+## Puts the dogs on: --dog and --dog2 first, then the save's. A replay
+## brings its own.
 static func dress(sess: Session, opts: Dictionary[String, String]) -> void:
+	if sess.playback != null:
+		follow(sess)
+		return
 	var saved := sess.progress if sess.progress != null else SaveProgress.new()
-	sess.view.set_breed(opts["dog"] if opts.has("dog") else saved.dog_breed)
+	wear(sess, opts["dog"] if opts.has("dog") else saved.dog_breed, 0)
 	if sess.world.dogs.size() > 1:
-		sess.view.set_breed(opts["dog2"] if opts.has("dog2") else saved.dog_breed_2, 1)
+		wear(sess, opts["dog2"] if opts.has("dog2") else saved.dog_breed_2, 1)
+
+
+## Makes dog `who` a `id`, in her looks, her body and the recording.
+static func wear(sess: Session, id: String, who: int) -> String:
+	var breed := sess.view.set_breed(id, who)
+	sess.world.set_dog(who, breed)
+	if sess.recording != null:
+		sess.recording.record_dog(sess.world.tick, who, breed)
+	return breed
+
+
+## The changes of dog a replay holds for the next tick.
+static func follow(sess: Session) -> void:
+	for d in sess.playback.change_dogs(sess.world):
+		var breed: String = d["kind"]
+		var who: int = d["pair"]
+		sess.view.set_breed(breed, who)
 
 
 ## The nine, as the picker shows them.
@@ -18,7 +39,15 @@ static func cast() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for id in DogBreeds.ORDER:
 		var b := DogBreeds.breed(id)
-		out.append({"id": id, "name": b["name"], "breed": b["breed"], "line": b["line"]})
+		out.append(
+			{
+				"id": id,
+				"name": b["name"],
+				"breed": b["breed"],
+				"line": b["line"],
+				"does": b.get("does", "")
+			}
+		)
 	return out
 
 
@@ -61,7 +90,7 @@ static func open(sess: Session, from: String) -> void:
 
 ## Makes dog `who` a `id`, now and in the save.
 static func choose(sess: Session, id: String, who := 0) -> void:
-	var breed := sess.view.set_breed(id, who)
+	var breed := wear(sess, id, who)
 	if sess.progress == null:
 		return
 	if who == 0:

@@ -706,10 +706,10 @@ sights. Each starts with its spec; feel and choice items carry a card.
     chain that never yanks heavy or unfair?), their sounds, the bungee's
     fling, and how a player gets one (a Llista reward or a find).
 63. **The cast.** Decision 39: nine dogs, PoLR 1's seven with Pep and Lola,
-    built and named (`view/dog_breeds.gd`, `docs/specs/dog-body.md`), looks
-    only, and awaiting the look round. Still to do, in this order:
-    - One physical difference each, one at a time, as feel changes: Mochi's
-      plant, Tito's gaps and light weight, Pipa's speed, Duna's leap,
+    built and named (`view/dog_breeds.gd`, `docs/specs/dog-body.md`), and awaiting the look round. Still to do, in this order:
+    - One physical difference each, one at a time, as feel changes
+      (`docs/specs/dog-traits.md`). Mochi's plant is built and awaits a feel
+      play (`docs/play/campaign-and-polish.md`, 2d). Then Tito's gaps and light weight, Pipa's speed, Duna's leap,
       Bruna's herding, Perla's digging, Millie's nose. PoLR 1's numbers are
       the start. The bots finish every walk with every dog before Santtu
       plays it.
@@ -720,15 +720,17 @@ sights. Each starts with its spec; feel and choice items carry a card.
     1's repo) outranks this game's docs. Done: the file is here; your
     human's default look, Millie's collar and the dogs follow it. The
     title wears PoLR 1's wordmark with a big red "2" (`ui/wordmark.gd`).
-    Left: the game in Catalan and Spanish as well as English, as PoLR 1 is; the statue bosses
-    (El Mamut, El Drac, Els Lleons, La Lleona, El Gat), if the sequel wants
-    them, which is Santtu's call; a check that this copy matches the master.
+    Left: the game in Catalan and Spanish as well as English, as PoLR 1 is; a check that this copy matches the master.
 65. **Fewer triangles and draws.** A walk in El Barri drew 2.4 million
     triangles at 1080p, mostly shadows; it now draws 1.0 million. Fur, the crowd
     and balconies cast theirs from plainer twins, and fur thins with
     distance. Left: draw calls (about 900, of which the pair's many small
     parts are 380, each drawn again per shadow cascade), and the frame time
     on both GPUs, which no machine here can measure.
+66. **The bosses.** Decision 40, spec `docs/specs/bosses.md`: the boss
+    grammar in the sim and La Gavina, the gull of Barceloneta, in grey box
+    first; then a feel play before any model or film. PoLR 1's statues wait
+    on decision 34's opinion.
 
 ## Testing by machine (decision 28)
 

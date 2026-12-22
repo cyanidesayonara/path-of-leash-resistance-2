@@ -3,7 +3,7 @@ extends RefCounted
 ## The dogs you can be: how each is built and what coat it wears
 ## (docs/specs/dog-body.md). PoLR 1's seven first, in the order
 ## the series keeps (docs/SERIES.md), then Pep and Lola, whom Leash Party shares.
-## Looks only: nothing here is read by the sim.
+## Looks only: what a dog does differently is in DogKind, and `does` says it.
 
 const DEFAULT := "mutt"  # Millie
 const ORDER: Array[String] = [
@@ -95,6 +95,7 @@ const BREEDS: Dictionary[String, Dictionary] = {
 		"name": "Mochi",
 		"breed": "French bulldog",
 		"line": "A small tank with opinions. Going home is not one of them.",
+		"does": "Plants and will not be moved. A little slow on the trot.",
 		"size": 0.86,
 		"leg": 0.64,
 		"girth": Vector2(1.42, 1.2),

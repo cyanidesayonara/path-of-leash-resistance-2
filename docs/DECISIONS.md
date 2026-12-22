@@ -277,3 +277,8 @@ change one, add a new entry that supersedes it; never edit an old one.
    dogs, names, breeds and coats, by `docs/SERIES.md`. Dogs are met through
    the story and the barris, not bought with stars (his call in
    `docs/research/2026-12-06-polr1-content-catalogue.md`, section 6).
+40. **The bosses come back, with new ones among them.** Santtu, 2026-12-22.
+   At least some of PoLR 1's statue bosses return, and new ones are added.
+   Who, where and in what order is proposed in `docs/specs/bosses.md`.
+   Decision 34 still holds: a boss that is a Barcelona statue is not
+   modeled before the lawyer's opinion, so the first one is new.

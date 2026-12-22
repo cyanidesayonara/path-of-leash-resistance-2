@@ -146,6 +146,7 @@ func run() -> void:
 		probes.append(LeashProbe.new(i))
 		probes[i].start(world)
 	for t in replay.tick_count():
+		replay.change_dogs(world)
 		var inputs := replay.inputs_at(t)
 		world.step(inputs)
 		soak.ticks += 1

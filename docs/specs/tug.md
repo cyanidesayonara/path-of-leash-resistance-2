@@ -9,7 +9,8 @@ conversation) and the walk (`applyTug`, eased yank), ported via
 1. **Tug of war.** When the leash stretches past its reel (`stretch > 1.0`),
    spring tension pulls the dog and the human along the rope's end tangents,
    split by inverse effective mass.
-2. **Plant grip.** Holding Plant (`Space` / `A`) digs the dog in: her
+2. **Plant grip.** Holding Plant (`Space` / `A`) digs the dog in (Mochi
+   does not move at all, `docs/specs/dog-traits.md`): her
    effective mass jumps by `PLANT_GRIP` (14), so she anchors against her
    human's walk instead of being dragged effortlessly.
 3. **Pulley and pole shield.** Winding around obstacles adds mechanical

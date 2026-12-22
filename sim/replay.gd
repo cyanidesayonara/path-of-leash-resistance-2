@@ -7,9 +7,10 @@ extends RefCounted
 ## become tests (ARCHITECTURE.md rule 2). File IO lives in app/ReplayFiles.
 
 const MAGIC := "PLR2"
-## 2 adds the mission's path after the frames, 3 the leash kind after it;
-## older files still read (as standard leashes).
-const VERSION := 3
+## 2 adds the mission's path after the frames, 3 the leash kind after it,
+## 4 every change of dog; older files still read (as standard leashes, and as
+## Millie).
+const VERSION := 4
 const CHECKPOINT_TICKS := 600
 
 var world_seed := 0
@@ -19,6 +20,9 @@ var layout_id := ""
 var mission_id := ""
 ## The leash kind (LeashKind) every pair walked with.
 var leash := LeashKind.STANDARD
+## Each change of dog, oldest first: {"tick", "pair", "kind"}, made before
+## that tick's step (SimWorld.set_dog). The view reads the breed from it too.
+var dogs: Array[Dictionary] = []
 var game_version := ""
 var frames := PackedByteArray()
 ## tick -> state hash, taken after that tick's step.
@@ -33,6 +37,29 @@ func tick_count() -> int:
 func record(inputs: Array[InputFrame]) -> void:
 	for f in inputs:
 		frames.append_array(f.to_bytes())
+
+
+func record_dog(tick: int, pair: int, kind: String) -> void:
+	dogs.append({"tick": tick, "pair": pair, "kind": kind})
+
+
+## The changes of dog made before `tick`'s step.
+func dogs_at(tick: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for d in dogs:
+		if d["tick"] == tick:
+			out.append(d)
+	return out
+
+
+## Makes the changes due before the world's next step; returns them.
+func change_dogs(world: SimWorld) -> Array[Dictionary]:
+	var due := dogs_at(world.tick)
+	for d in due:
+		var pair: int = d["pair"]
+		var kind: String = d["kind"]
+		world.set_dog(pair, kind)
+	return due
 
 
 ## Called after each recorded step with the world just stepped.
@@ -62,6 +89,9 @@ func cut(ticks: int) -> Replay:
 	r.game_version = game_version
 	var keep := clampi(ticks, 0, tick_count())
 	r.frames = frames.slice(0, keep * players * InputFrame.BYTES)
+	for d in dogs:
+		if d["tick"] <= keep:
+			r.dogs.append(d)
 	for t: int in checkpoints:
 		if t <= keep:
 			r.checkpoints[t] = checkpoints[t]
@@ -72,6 +102,7 @@ func cut(ticks: int) -> Replay:
 ## checkpoint disagrees, or -1 when every checkpoint matches.
 func verify(world: SimWorld) -> int:
 	for t in tick_count():
+		change_dogs(world)
 		world.step(inputs_at(t))
 		var expected: String = checkpoints.get(world.tick, "")
 		if expected != "" and expected != world.state_hash():
@@ -95,6 +126,14 @@ func to_bytes() -> PackedByteArray:
 	buf.put_data(frames)
 	buf.put_utf8_string(mission_id)
 	buf.put_utf8_string(leash)
+	buf.put_u16(dogs.size())
+	for d in dogs:
+		var at: int = d["tick"]
+		var pair: int = d["pair"]
+		var kind: String = d["kind"]
+		buf.put_u32(at)
+		buf.put_u8(pair)
+		buf.put_utf8_string(kind)
 	return buf.data_array
 
 
@@ -125,4 +164,9 @@ static func from_bytes(data: PackedByteArray) -> Replay:
 		r.mission_id = buf.get_utf8_string()
 	if version >= 3:
 		r.leash = buf.get_utf8_string()
+	if version >= 4:
+		for i in buf.get_u16():
+			var at := buf.get_u32()
+			var pair := buf.get_u8()
+			r.record_dog(at, pair, buf.get_utf8_string())
 	return r

@@ -85,6 +85,21 @@ eye, the leash always in the human's hand. Note the frame rate if it drops
 when Millie fills the screen.
 Result:
 
+## 2d. Mochi's plant (feel)
+
+`--mission=res://data/missions/first_walk.json --dog=bulldog`. Space plants.
+
+1. Do: plant as Mochi while your human walks on. Expect: he does not slide
+   an inch, and they stop as if the leash were tied to a post.
+2. Do: keep planting until they yank. Expect: they come to him, stumbling,
+   and say so. The phone is not cracked.
+3. Do: press `B`, pick Millie, and do the same. Expect: she skids and is
+   reeled in; the two feel like different dogs.
+4. Do: trot and sprint as Mochi. Expect: a little slower, never a slog.
+
+Fun 1-5, and why:
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

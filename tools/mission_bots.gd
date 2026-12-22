@@ -3,7 +3,7 @@ extends SceneTree
 ## and prints what each goal took. Exits 1 when a goal is not met or the
 ## phone does not break.
 ##   godot --headless --path . -s tools/mission_bots.gd -- [--mission=<id>]
-##     [--seeds=0,1,2] [--break] [--llista]
+##     [--seeds=0,1,2] [--break] [--llista] [--dog=bulldog]
 ## --llista plays each barri's Llista instead (docs/specs/llista.md): its
 ## items as one mission, less the combo, which a bot banks by chance.
 ## Run through tools/mission_bots.sh, which wraps it in a timeout.
@@ -16,6 +16,9 @@ const BREAK_SECONDS := 240.0
 const FLINGS := {"plaza_lap": ["bollard_14", 1.0, 1.9]}
 ## The longest walk, the Volta's five plazas, takes the bot about 1250 s.
 const GOAL_SECONDS := 1500.0
+
+## The dog that walks (DogKind).
+static var dog := DogKind.PLAIN
 
 
 func _initialize() -> void:
@@ -31,6 +34,8 @@ func _initialize() -> void:
 			seeds.clear()
 			for s in a.trim_prefix("--seeds=").split(","):
 				seeds.append(int(s))
+		elif a.begins_with("--dog="):
+			dog = a.trim_prefix("--dog=")
 		elif a == "--break":
 			breaking = true
 		elif a == "--trace":
@@ -71,6 +76,7 @@ static func play(path: String, seed_value: int, breaking: bool, trace := false) 
 	var m: Mission = got[0]
 	var lay: Layout = got[1]
 	var w := SimWorld.new(seed_value, 1, lay)
+	w.set_dog(0, dog)
 	w.start_mission(m)
 	# the barri's Llista, watched alongside: which items this walk meets
 	var lr := DataReader.new()
@@ -177,6 +183,7 @@ static func play_llista(path: String, seed_value: int) -> Dictionary:
 	# a list is watched, never cracked: its walk ends only at home
 	m.cracks = 999
 	var w := SimWorld.new(seed_value, 1, lay)
+	w.set_dog(0, dog)
 	w.start_mission(m)
 	var bot := MissionBot.new(w, lay, seed_value)
 	var limit := roundi(GOAL_SECONDS * SimClock.HZ)
