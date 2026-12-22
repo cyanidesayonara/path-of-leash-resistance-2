@@ -1,0 +1,2 @@
+- The game opens on its own picture instead of Godot's logo: Millie on a Gràcia pavement in her red collar, a saffron leash going up out of the frame, and the series logo in chunky letters with a big red 2. `tools/make_splash.gd` builds it as a small 3D set and photographs it.
+- Added `docs/ASSETS.md`, the record of every file in the build that is not code or data.
