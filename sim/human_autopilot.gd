@@ -157,7 +157,7 @@ func step(human: HumanSim, obs: RopeObstacles, grid: SolidGrid, busy: bool, dt: 
 		_step_active(human, obs, grid, dt)
 		return true
 	# In WALK: check impending lamppost ahead, and tick event/telegraph timers.
-	bump_warn = _pole_ahead(human.position, _walk_dir(human), obs)
+	bump_warn = pole_ahead(human.position, _walk_dir(human), obs)
 	if enabled:
 		_step_timers(human, obs, dt)
 	return false
@@ -242,7 +242,7 @@ func _step_active(human: HumanSim, obs: RopeObstacles, grid: SolidGrid, dt: floa
 		State.TURN, State.DASH:
 			var spd := TURN_SPEED if state == State.TURN else DASH_SPEED
 			var dir := _move_dir.normalized() if _move_dir.length_squared() > 1e-6 else human.facing
-			bump_warn = _pole_ahead(human.position, dir, obs)
+			bump_warn = pole_ahead(human.position, dir, obs)
 			var before := human.position
 			human.facing = dir
 			human.position += dir * (spd * dt)
@@ -343,19 +343,21 @@ static func _walk_dir(human: HumanSim) -> Vector3:
 	return human.facing
 
 
-static func _pole_ahead(pos: Vector3, dir: Vector3, obs: RopeObstacles) -> bool:
+static func pole_ahead(
+	pos: Vector3, dir: Vector3, obs: RopeObstacles, far := BUMP_WARN_DIST
+) -> bool:
 	var flat := Vector2(dir.x, dir.z)
 	if flat.length_squared() < 1e-6:
 		return false
 	flat = flat.normalized()
 	var p := Vector2(pos.x, pos.z)
-	var tip := p + flat * BUMP_WARN_DIST
+	var tip := p + flat * far
 	for o in obs.near(p.min(tip), p.max(tip), HumanSim.RADIUS + BUMP_PAD):
 		if not obs.is_pole(o) or obs.top[o] < pos.y + BUMP_MIN_TOP:
 			continue
 		var rel := obs.center[o] - p
 		var along := rel.dot(flat)
-		if along <= 0.0 or along > BUMP_WARN_DIST:
+		if along <= 0.0 or along > far:
 			continue
 		var perp := (rel - flat * along).length()
 		if perp <= obs.radius[o] + HumanSim.RADIUS + BUMP_PAD:

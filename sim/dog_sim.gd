@@ -34,9 +34,21 @@ var ducks := false
 var runs := false
 ## How much of her gallop she has, 0 to 1.
 var gallop := 0.0
+var herds := false
+var leaps := false
+## In the air (DogLeap): time to go, of how long, and the floor beneath her.
+var air_left := 0.0
+var air_time := 0.0
+var air_floor := 0.0
 
 
 func step(intent: InputFrame, dt: float) -> void:
+	if air_left > 0.0:
+		air_left = maxf(0.0, air_left - dt)
+		planted = false
+		busy = false
+		position += velocity * dt
+		return
 	planted = intent.held(InputFrame.Act.PLANT)
 	if planted:
 		gallop = 0.0
@@ -75,9 +87,18 @@ func collar() -> Vector3:
 	return position + Vector3(0.0, COLLAR_HEIGHT, 0.0)
 
 
+## Where she stands, or would if she came straight down: what a camera
+## follows, or it would leap with her.
+func footing() -> Vector3:
+	return Vector3(position.x, air_floor, position.z) if air_left > 0.0 else position
+
+
 ## Pushes the body out of blocking solids, stands it on the floor, and drops
 ## the part of its velocity that ran into a wall.
 func collide(grid: SolidGrid) -> void:
+	if air_left > 0.0:
+		_fly(grid)
+		return
 	var fixed := Collide.push_out_near(grid, position, radius, HEIGHT, ducks)
 	var push := fixed - position
 	if push.length_squared() > 0.0:
@@ -87,6 +108,16 @@ func collide(grid: SolidGrid) -> void:
 			velocity -= n * into
 	position = fixed
 	position.y = Collide.floor_near(grid, position, position.y)
+
+
+## In the air only what she could not have cleared stops her.
+func _fly(grid: SolidGrid) -> void:
+	position.y = air_floor
+	position = Collide.push_out_near(
+		grid, position, radius, HEIGHT, false, air_floor + DogLeap.CLEARS
+	)
+	air_floor = Collide.floor_near(grid, position, air_floor)
+	position.y = air_floor + DogLeap.height(air_left, air_time)
 
 
 func write_state(out: StreamPeerBuffer) -> void:
@@ -100,3 +131,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_utf8_string(kind)
 	if runs:
 		out.put_double(gallop)
+	if air_left > 0.0:
+		out.put_double(air_left)
+		out.put_double(air_time)
+		out.put_double(air_floor)

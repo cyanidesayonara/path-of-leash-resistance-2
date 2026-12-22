@@ -52,8 +52,9 @@ shell, then every fourth on a coarser skin, then none.
 act each frame and blends toward the pose they ask for. Paws are placed on
 the ground and the legs bent to reach them; the stride advances with the
 distance drawn, so paws do not slide at any frame rate. Tail and ears follow
-on springs. Poses: stand, trot, gallop, brace, pull, sniff, dig, mark, and
-a sit after 5 s of nothing.
+on springs. Poses: stand, trot, gallop, brace, pull, sniff, dig, mark, a
+leap (`air`), low under furniture or herding (`low`), and a sit after 5 s
+of nothing.
 
 ## Tofu
 

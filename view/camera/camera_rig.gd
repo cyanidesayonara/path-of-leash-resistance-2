@@ -414,7 +414,7 @@ func _detect_pole_mode(world: SimWorld) -> Dictionary:
 	if pick >= 0:
 		var c := world.rope_obstacles.center[pick_pole]
 		out["active"] = true
-		out["pole"] = Vector3(c.x, world.dogs[pick].position.y, c.y)
+		out["pole"] = Vector3(c.x, world.dogs[pick].footing().y, c.y)
 		out["reel"] = world.ropes[pick].rest
 	return out
 
@@ -434,7 +434,7 @@ func _world_group(world: SimWorld, hazards: Array[Vector4]) -> Dictionary:
 	var wsum := 0.0
 	var pts: Array[Vector3] = []
 	for i in world.dogs.size():
-		var d := world.dogs[i].position
+		var d := world.dogs[i].footing()
 		sum += d * DOG_WEIGHT
 		wsum += DOG_WEIGHT
 		pts.append(d)

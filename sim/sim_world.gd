@@ -142,6 +142,8 @@ func step(inputs: Array[InputFrame]) -> void:
 	for i in dogs.size():
 		_was[i] = dogs[i].position
 	for i in dogs.size():
+		if i < ropes.size():
+			DogLeap.try(dogs[i], inputs[i], solid_grid, humans[i].hand(), ropes[i].rest)
 		dogs[i].step(inputs[i], SimClock.DT)
 		dogs[i].collide(solid_grid)
 	for i in humans.size():
@@ -154,11 +156,12 @@ func step(inputs: Array[InputFrame]) -> void:
 		)
 		var busy := (i < whirls.size() and whirls[i].is_active()) or tug_busy
 		var ap := autopilots[i]
-		if ap.step(humans[i], rope_obstacles, solid_grid, busy, SimClock.DT):
-			continue
 		var before := humans[i].position
-		humans[i].step(SimClock.DT, solid_grid)
-		ap.check_bump(humans[i], before, rope_obstacles, SimClock.DT)
+		if not ap.step(humans[i], rope_obstacles, solid_grid, busy, SimClock.DT):
+			humans[i].step(SimClock.DT, solid_grid)
+			ap.check_bump(humans[i], before, rope_obstacles, SimClock.DT)
+		if i < dogs.size():
+			Herding.step(dogs[i], humans[i], ap, self, before, SimClock.DT)
 	if flock != null:
 		flock.step(dogs, humans, SimClock.DT)
 	if hazards != null:

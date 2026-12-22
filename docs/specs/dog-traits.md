@@ -87,8 +87,59 @@ She beats both bosses, once the bot brakes sooner than it does for Millie.
 Left for the feel play: is the skid funny or only late, and does anybody
 find the haul without being told?
 
+## Duna: over, not round
+
+Sprinting at a low thing, she goes over it.
+
+- What she clears is no more than 0.92 m above her feet: benches, chairs,
+  tables, bollards, hydrants, handrails, and a row of them up to 3.6 m
+  deep. Not a bin, not a fountain, and never a fence at the map's edge.
+- **No new button.** A sprint is the run-up; a trot stops at the bench as
+  ever, so she can sniff it. From standing, hold sprint and push.
+- She looks before she leaps: with a wall in the way, nowhere clear to
+  land, or a landing farther off than her leash is long, she does not.
+- It is one shape, 6.4 m/s and 1.05 m high, and is not steered in the air.
+- **The leash goes over with her** and lies across the bench. Her human
+  does not. They come round, or the leash is hung up on it, and that is
+  what the leap costs.
+- PoLR 1 gave every dog a hop on a button and Duna the bench on top. Here
+  only Duna leaves the ground, until play asks for more.
+
+The bots finish all 23 walks as Duna with three stars on the seed the full
+tier plays (1), and she beats both bosses.
+
+Left for the feel play: does a leap ever come when it was not wanted, and
+is a leash over a bench a trick or a nuisance?
+
+## Bruna: they thought it was their idea
+
+Bruna herds. Trotting or walking within 1.7 m of her human, she presses
+on them, and they give way at up to 0.95 m/s, straight away from her.
+
+- Beside them she turns them, by a third of a right angle or more. Behind
+  them she hurries them, to 1.7 times their walk.
+- Ahead of them, within 60 degrees of their way, she only leads. Draft 1
+  slowed them there, and since a dog on a leash is mostly in front, the
+  bots ran out of time on walks all over Gràcia. Their way is how they
+  move, not how they face: along a wall the two differ.
+- It fades over most of a second, so weaving behind them, as a sheepdog
+  does, drives them on.
+- It works while they text, call or drift toward a lamppost, which is what
+  it is for. Not on a human who is down, stumbling or waiting on the leash.
+- A sprint past does nothing, nor does standing there or planting.
+- It shows: she goes low, head down and ears back, and they say "This way,
+  then."
+- She turns them off a lamppost, never onto a line that meets one within
+  3 m. Draft 1 did, and broke the phone more than twice as often as Millie
+  on the plaza lap; now it is 15 bumps to 12 over twenty seeds.
+
+The bots finish all 23 walks as Bruna with three stars on seed 1, and she
+beats both bosses.
+
+Left for the feel play: can you steer with a keyboard, which only trots,
+and does she ever herd when you only meant to walk along?
+
 ## The rest, in order
 
-Duna clears a bench. Bruna steers the human by walking beside them.
 Perla digs fast. Millie smells what the others miss. Pep and Lola have none
 in PoLR 1; theirs are to be found.

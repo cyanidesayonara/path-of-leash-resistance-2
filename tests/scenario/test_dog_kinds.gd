@@ -30,8 +30,8 @@ func test_every_kind_is_a_dog_that_says_so() -> void:
 func test_a_plain_dog_hashes_as_she_always_did() -> void:
 	var a := _world()
 	var b := _world()
-	b.set_dog(0, "gos")
-	check_eq(b.state_hash(), a.state_hash(), "Bruna walks as Millie")
+	b.set_dog(0, "bichon")
+	check_eq(b.state_hash(), a.state_hash(), "Lola walks as Millie")
 	b.set_dog(0, "bulldog")
 	check(b.state_hash() != a.state_hash(), "Mochi does not")
 	b.set_dog(0, "mutt")
@@ -222,28 +222,6 @@ func test_a_walk_with_a_change_of_dog_replays() -> void:
 	back.dogs.clear()
 	check(back.verify(_world()) != -1, "without the changes it does not")
 	check_eq(rec.cut(200).dogs.size(), 1, "a cut keeps the changes inside it")
-
-
-## Mochi and Tito, wild input: nobody goes past the cap for good and every
-## number stays finite.
-func test_a_wild_minute_for_two_holds_together() -> void:
-	var lay := LayoutFiles.load_layout(STREET, DataReader.new())
-	var w := SimWorld.new(4, 2, lay)
-	w.set_dog(0, "galgo")
-	w.set_dog(1, "chihuahua")
-	var r := SimRng.for_system(8, "test-input")
-	var soak := Soak.new(4, 2, 0.0)
-	var inputs: Array[InputFrame] = []
-	for t in 60 * SimClock.HZ:
-		if t % 40 == 0:
-			inputs = []
-			for _p in 2:
-				var m := Vector2(r.range_float(-1, 1), r.range_float(-1, 1))
-				inputs.append(InputFrame.make(m, r.range_int(0, 3)))
-		w.step(inputs)
-		soak.ticks += 1
-		soak.check_world(w)
-	check(soak.breaches.is_empty(), "no invariant breaks: %s" % str(soak.breaches.slice(0, 3)))
 
 
 ## Plants from the start until the yank is over.

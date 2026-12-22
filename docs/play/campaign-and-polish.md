@@ -177,6 +177,35 @@ Result:
 Fun 1-5, and why:
 Result:
 
+## 2j. Duna's leap (feel)
+
+`--mission=res://data/missions/first_walk.json --dog=podenco`. Shift sprints.
+
+1. Do: sprint at a bench, then at a bollard. Expect: over, and the leash
+   comes down across it behind her.
+2. Do: trot at the same bench. Expect: she stops at it, and can sniff it.
+3. Do: leap a bench and keep going. Expect: your human has to come round,
+   or the leash holds you to it.
+4. Do: sprint about a cafe terrace for a minute. Expect: no leap you did
+   not want. Say where, if there was one.
+
+Fun 1-5, and why:
+Result:
+
+## 2k. Bruna's herding (feel)
+
+`--mission=res://data/missions/first_walk.json --dog=gos`. Do not sprint.
+
+1. Do: trot close along one side of your human. Expect: she goes low, and
+   they turn away from you.
+2. Do: weave behind them. Expect: they walk faster and do not know why.
+3. Do: when they drift at a lamppost, get between. Expect: they miss it.
+4. Do: walk along at arm's length for a while. Expect: no herding you did
+   not mean.
+
+Fun 1-5, and why:
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

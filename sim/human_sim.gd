@@ -36,6 +36,8 @@ var route: Array[Vector3] = []
 var next := 0
 var arrived := false
 var paused := false
+## A velocity they give way with to a dog who herds (Herding).
+var nudge := Vector3.ZERO
 
 
 func start(at: Vector3, wanted: Array[Vector3]) -> void:
@@ -45,6 +47,7 @@ func start(at: Vector3, wanted: Array[Vector3]) -> void:
 	next = 0
 	arrived = route.is_empty()
 	paused = false
+	nudge = Vector3.ZERO
 	reset_hand()
 
 
@@ -189,3 +192,6 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(next)
 	out.put_u8(1 if arrived else 0)
 	out.put_u8(1 if paused else 0)
+	if nudge != Vector3.ZERO:
+		out.put_double(nudge.x)
+		out.put_double(nudge.z)

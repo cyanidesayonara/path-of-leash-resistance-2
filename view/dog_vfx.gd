@@ -30,6 +30,7 @@ var _next := 0
 var _rng := RandomNumberGenerator.new()
 var _puff_cd: PackedFloat32Array = []
 var _planted_was: PackedByteArray = []
+var _up_was: PackedByteArray = []
 var _bumps_was: PackedInt32Array = []
 var _falls_was: PackedInt32Array = []
 var _sniffs_was := 0
@@ -72,6 +73,7 @@ func bind(world: SimWorld) -> void:
 		_mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 	_puff_cd.resize(world.dogs.size())
 	_planted_was.resize(world.dogs.size())
+	_up_was.resize(world.dogs.size())
 	_bumps_was.resize(world.autopilots.size())
 	_falls_was.resize(world.autopilots.size())
 	for i in world.autopilots.size():
@@ -138,7 +140,7 @@ func _watch_events(dt: float) -> void:
 		_puff_cd[i] = maxf(0.0, _puff_cd[i] - dt)
 		var spd := Vector2(d.velocity.x, d.velocity.z).length()
 		# a skid (DogSim.SKID) throws up as much as a sprint
-		var kicks := spd > 1.5 if d.planted else spd >= SPRINT_SPEED
+		var kicks := spd > 1.5 if d.planted else spd >= SPRINT_SPEED and d.air_left <= 0.0
 		if kicks and _puff_cd[i] <= 0.0:
 			burst(d.position + Vector3.UP * 0.08, 2, DUST_COLOR, 0.8, 0.9, 0.16, 0.38, 1.5)
 			_puff_cd[i] = PUFF_INTERVAL
@@ -146,6 +148,11 @@ func _watch_events(dt: float) -> void:
 		if pl == 1 and _planted_was[i] == 0 and spd > 1.5:
 			burst(d.position + Vector3.UP * 0.1, 5, DUST_COLOR, 1.4, 1.1, 0.2, 0.42, 2.0)
 		_planted_was[i] = pl
+		var up := 1 if d.air_left > 0.0 else 0
+		if up != _up_was[i]:  # off the ground, and back on it
+			var at := Vector3(d.position.x, d.air_floor + 0.1, d.position.z)
+			burst(at, 6, DUST_COLOR, 1.5, 1.0, 0.2, 0.42, 2.0)
+		_up_was[i] = up
 	for i in _world.autopilots.size():
 		var ap := _world.autopilots[i]
 		var hpos := _world.humans[i].position + Vector3.UP * 1.5

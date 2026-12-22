@@ -50,8 +50,11 @@ const CHANNELS: Array[String] = [
 var breed := "mutt"
 var speed := 0.0
 var planted := false
-## Under a bench or a table (Headroom): head down, ears back.
+## Under a bench or a table (Headroom), or stalking a human (Herding): head
+## down, ears back.
 var low := false
+## How far through a leap she is (DogLeap), 0 to 1; under 0 on the ground.
+var air := -1.0
 var pull := 0.0  # 0-1, how hard the leash holds her
 var act := 0  # DogBusiness.Act
 var turn := 0.0  # rad/s, left positive
@@ -334,7 +337,9 @@ func _stride() -> float:
 func _want() -> Dictionary[String, float]:
 	var w: Dictionary[String, float] = {}
 	var go := minf(speed / 5.0, 1.0)
-	if act == DogBusiness.Act.SNIFF:
+	if air >= 0.0:
+		w = {"neck": -0.25, "head": 0.2, "tail": 0.2, "ears": -0.6 + 1.6 * air}
+	elif act == DogBusiness.Act.SNIFF:
 		w = {"drop": 0.06, "pitch": -0.2, "neck": -1.4, "head": 0.35, "tail": 0.5}
 	elif act == DogBusiness.Act.DIG:
 		w = {"drop": 0.05, "pitch": -0.28, "neck": -0.95, "head": 0.1, "tail": 1.0, "hind": 0.05}
@@ -378,7 +383,9 @@ func _set_trunk() -> void:
 	var breathe := sin(_time * 2.4) * 0.003 * (1.0 - _run)
 	var bounce := 0.0
 	var rock := 0.0
-	if speed > MOVING:
+	if air >= 0.0:
+		rock = lerpf(0.5, -0.42, air)  # nose up, then nose down
+	elif speed > MOVING:
 		var go := minf(speed / 4.0, 1.0)
 		var trot := absf(sin(phase * TAU)) * 0.028 * go
 		bounce = lerpf(trot, sin(phase * TAU + 0.6) * 0.045 + 0.02, _run)
@@ -464,6 +471,8 @@ func _paw_target(i: int) -> Vector3:
 		at.z += _pose["hind"]
 		at.z = lerpf(at.z, 0.09 * _length, sit)
 		at.x += side * 0.045 * sit
+	if air >= 0.0:
+		return at + _tuck(front)
 	if speed > MOVING and not planted:
 		var turnover := lerpf(TROT_PHASE[i], RUN_PHASE[i], _run)
 		var p := fposmod(phase + turnover, 1.0)
@@ -483,6 +492,16 @@ func _paw_target(i: int) -> Vector3:
 	if i == Leg.HIND_RIGHT and _pose["lift"] > 0.01:
 		at += Vector3(0.2, 0.27 * _leg_scale, 0.05) * _pose["lift"]
 	return at
+
+
+## In the air: forelegs folded over the bench and then reaching for the
+## ground, hind legs trailing and then drawn up after them.
+func _tuck(front: bool) -> Vector3:
+	var over := sin(clampf(air, 0.0, 1.0) * PI)
+	if front:
+		return Vector3(0.0, 0.2 * over, lerpf(-0.06, -0.2, air)) * _leg_scale
+	var late := smoothstep(0.25, 0.9, air)
+	return Vector3(0.0, 0.05 + 0.17 * over * late, lerpf(0.24, -0.02, late)) * _leg_scale
 
 
 func _set_leg(i: int) -> void:

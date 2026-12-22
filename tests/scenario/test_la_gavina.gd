@@ -9,7 +9,7 @@ const LONGEST := 150 * SimClock.HZ
 
 
 func test_a_dog_who_reads_her_wins() -> void:
-	for kind: String in ["mutt", "bulldog", "chihuahua", "galgo"]:
+	for kind: String in ["mutt", "bulldog", "chihuahua", "galgo", "gos", "podenco"]:
 		var w := _bout(kind)
 		var bot := GullBot.new(w)
 		while w.mission.state == MissionSim.State.PLAYING and w.tick < LONGEST:

@@ -15,6 +15,7 @@ const FALLEN_COLOR := Color("#c94a57")
 const TELEGRAPH_COLOR := Color("#ffd166")
 const WHIRL_LEAN := 0.45  # rad outward lean while whirling
 const FLUNG_LEAN := 0.55  # rad forward lean while flung
+const HERDED := 0.45  # m/s of giving way, enough to see
 const TINT := 0.5  # how far a jacket takes the color of the trouble it is in
 const PHONE_COLOR := Color("#e8eef2")
 const BUBBLE_HEIGHT := 2.3  # m above the human's feet
@@ -133,6 +134,8 @@ func _draw_dog(k: int, alpha: float, dt: float) -> void:
 	body.speed = Vector2(d.velocity.x, d.velocity.z).length()
 	body.planted = d.planted
 	body.low = d.ducks and Headroom.over(_world.solid_grid, body.position, DUCK_FROM) < INF
+	body.low = body.low or _is_herding(k)
+	body.air = 1.0 - d.air_left / d.air_time if d.air_left > 0.0 else -1.0
 	body.turn = _prev_facing[k].signed_angle_to(d.facing, Vector3.UP) / SimClock.DT
 	body.pull = 0.0
 	if k < _world.tugs.size():
@@ -175,6 +178,8 @@ func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
 	var text := callout_of(ap)
 	if ap.state == HumanAutopilot.State.STUMBLE and _out_pulled(k):
 		text = "Oh, come on."
+	elif text == "" and _is_herding(k):
+		text = "This way, then."
 	bubble.visible = text != ""
 	if bubble.visible:
 		bubble.text = text
@@ -187,6 +192,11 @@ func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
 ## Their yank just met a dog who does not move (DogKind).
 func _out_pulled(k: int) -> bool:
 	return _world.dogs[k].holds and _world.tugs[k].state == TugSim.Conv.GRACE
+
+
+## Her human is giving way to her (Herding), and she means it.
+func _is_herding(k: int) -> bool:
+	return k < _world.humans.size() and _world.humans[k].nudge.length() > HERDED
 
 
 static func callout_of(ap: HumanAutopilot) -> String:

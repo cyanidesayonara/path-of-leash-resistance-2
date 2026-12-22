@@ -186,7 +186,8 @@ func check_world(world: SimWorld) -> void:
 			d.position,
 			world.dogs[i].radius,
 			DogSim.HEIGHT,
-			world.dogs[i].ducks
+			world.dogs[i].ducks,
+			d.air_floor + DogLeap.CLEARS if d.air_left > 0.0 else -INF
 		)
 	for i in world.humans.size():
 		var h := world.humans[i]
@@ -305,9 +306,15 @@ func _finite(what: String, vecs: Array[Vector3]) -> void:
 
 
 func _body_clear(
-	what: String, world: SimWorld, p: Vector3, radius: float, height: float, ducks := false
+	what: String,
+	world: SimWorld,
+	p: Vector3,
+	radius: float,
+	height: float,
+	ducks := false,
+	over := -INF
 ) -> void:
-	var out := Collide.push_out(world.solids, p, radius, height, ducks)
+	var out := Collide.push_out(world.solids, p, radius, height, ducks, over)
 	var moved := Vector2(out.x - p.x, out.z - p.z).length()
 	if moved > BODY_TOL:
 		_breach("bodies outside solids", "%s %.3f m inside a solid at %s" % [what, moved, p])
