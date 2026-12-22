@@ -17,6 +17,7 @@ const ANCHOR_KINDS: Array[String] = [
 	"crowd",
 	"flock",
 	"gegant",
+	"boss",
 	"hazard",
 	"petanca",
 	"place",

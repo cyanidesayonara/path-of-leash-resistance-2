@@ -727,9 +727,10 @@ sights. Each starts with its spec; feel and choice items carry a card.
     distance. Left: draw calls (about 900, of which the pair's many small
     parts are 380, each drawn again per shadow cascade), and the frame time
     on both GPUs, which no machine here can measure.
-66. **The bosses.** Decision 40, spec `docs/specs/bosses.md`: the boss
-    grammar in the sim and La Gavina, the gull of Barceloneta, in grey box
-    first; then a feel play before any model or film. PoLR 1's statues wait
+66. **The bosses.** Decision 40, spec `docs/specs/bosses.md`: La
+    Gavina, the gull of Barceloneta, is built in grey box and awaits a feel
+    play (`docs/play/campaign-and-polish.md`, 2e) before any model or film.
+    The grammar is hers for now; El Gegant is where it gets shared. PoLR 1's statues wait
     on decision 34's opinion.
 
 ## Testing by machine (decision 28)

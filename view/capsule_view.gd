@@ -112,6 +112,10 @@ func _draw_human(k: int, alpha: float, dt: float) -> void:
 	body.screen.albedo_color = PHONE_COLOR
 	if k < _world.autopilots.size():
 		col = _draw_autopilot(k, _world.autopilots[k], col)
+	if _world.gull != null and _world.gull.holds(k):
+		body.mood = HumanBody.Mood.STOP
+	elif _world.gull != null and _world.gull.filmed():
+		body.mood = HumanBody.Mood.SELFIE
 	body.jacket.albedo_color = _human_colors[k].lerp(col, TINT)
 	# the rope ends at this hand, whatever the body is doing
 	var held := at + h.hand_off + Vector3.UP * HumanSim.HAND_HEIGHT

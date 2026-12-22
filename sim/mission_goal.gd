@@ -4,7 +4,19 @@ extends RefCounted
 ## where, resolved against the layout when the mission loads.
 
 enum Kind {
-	VISIT, WRAP, SCATTER, WHIRL, SNIFF, MARK, DIG, NEAR_MISS, BOOP, ROSETTE, WRAP_GEGANT, COMBO
+	VISIT,
+	WRAP,
+	SCATTER,
+	WHIRL,
+	SNIFF,
+	MARK,
+	DIG,
+	NEAR_MISS,
+	BOOP,
+	ROSETTE,
+	WRAP_GEGANT,
+	COMBO,
+	BOSS
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -20,6 +32,7 @@ const KINDS: Dictionary[String, Kind] = {
 	"rosette": Kind.ROSETTE,
 	"wrap_gegant": Kind.WRAP_GEGANT,
 	"combo": Kind.COMBO,
+	"boss": Kind.BOSS,
 }
 ## Each business kind's DogBusiness act.
 const ACTS: Dictionary[Kind, DogBusiness.Act] = {
@@ -69,7 +82,7 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				return null
 			g.at = s.center
 			g.amount = r.num(d, "turns", here, 1.0, false)
-		Kind.SCATTER, Kind.WHIRL, Kind.NEAR_MISS, Kind.BOOP, Kind.ROSETTE, Kind.WRAP_GEGANT:
+		Kind.SCATTER, Kind.WHIRL, Kind.NEAR_MISS, Kind.BOOP, Kind.ROSETTE, Kind.WRAP_GEGANT, Kind.BOSS:
 			g.amount = r.num(d, "count", here, 1.0, false)
 		Kind.COMBO:
 			g.amount = r.num(d, "points", here, 500.0, false)

@@ -1,6 +1,8 @@
 # Spec: the bosses
 
-Status: draft 1, 2026-12-22 (decision 40, backlog 66). Nothing is built.
+Status: draft 1, 2026-12-22 (decision 40, backlog 66). La Gavina is built
+in grey box, all three parts (`sim/gull_sim.gd`, `view/gull_view.gd`,
+`data/bosses/la_gavina.json`), and awaits a feel play. Nothing else is.
 PoLR 1's fights are the base (its `docs/BOSSES.md`; ours in
 `docs/research/2026-12-06-polr1-content-catalogue.md`, section 1).
 
@@ -28,7 +30,7 @@ human has not noticed. The leash is the weapon.
 
 | Boss | Where | The big move | Waits on |
 |---|---|---|---|
-| **La Gavina**, the gull (new) | Barceloneta | takes hold of the leash and flies | nothing |
+| **La Gavina**, the gull (new) | Barceloneta | takes hold of your human and flies | nothing |
 | **El Gegant**, the festival giant (new) | Gràcia, at the Festa | spins himself loose from the parade | La Gavina |
 | **El Drac** (PoLR 1) | Park Güell | the slither through the columns | the lawyer (decision 34) |
 | **El Gat** (PoLR 1) | the Raval | the pounce, onto a taut leash | the lawyer, and the barri |
@@ -50,30 +52,39 @@ takes the hand.
 Why first: she is nobody's sculpture, her barri is built, and her big move
 is the one thing a flat game could not do.
 
-- **The dive** (part one). Her shadow slides over the sand and a ring fills
-  where it stops. Be elsewhere. If the leash is taut across the ring, she
+- **The dive** (part one). A ring fills on the sand where the dog stands,
+  or where the human is about to be. Be elsewhere, and keep them elsewhere:
+  a plant stops them short of it. If the leash is taut across the ring, she
   lands on it and trips.
 - **The wing beat** (part one). She lands and beats her wings: a cone of
-  wind and sand that pushes a dog and a human back. Plant, or stand behind a
-  windbreak.
-- **The lift** (part two). She takes the leash in her beak and climbs. Your
-  human goes up on their toes, then off them, still scrolling. Plant and
-  she tires; walk her to a post and take a turn round it and she cannot
-  rise at all. Lose, and she drops you both in the sea.
-- **The end** (part three). Worn out, she stands on one leg on the sand.
-  Two turns of the leash round it, then a nose to the beak. She gives back
-  a sandwich.
-- **The arena:** the volleyball posts and the shower poles to wind on, the
-  windbreaks to hide behind, the wet sand where a plant slides.
+  wind and sand that pushes a dog and a human towards the sea. Plant. Then she is out
+  of breath, and a boop counts.
+- **The lift** (part two). She takes your human by the head and climbs. They
+  go up on their toes, then off them, still scrolling. Whatever
+  holds her back tires her: a plant, the net, and a turn round a post twice
+  as fast. Two lifts won end the part. Lose one, and she drops them in the
+  sea.
+- **The end** (part three). Worn out, she stands on one leg on the sand,
+  and your human finally looks up, to film her. Two turns of the leash
+  round the leg, then a nose to the beak. She gives back a sandwich.
+- **What it costs:** three cracks, as any walk: one when she lands on your
+  human, one when they end up in the sea.
+- **The arena:** the volleyball net and its posts. After the feel play,
+  windbreaks to hide behind and wet sand where a plant slides.
 
 Each dog fights her differently for free: Mochi is the anchor she cannot
-lift, Tito goes up with the human.
+lift (built: he gives up no ground at all), Tito will go up with the human.
+
+Checks: `tests/scenario/test_la_gavina.gd`. A bot that reads her wins with
+three stars as Millie and as Mochi, in about 45 s; a dog who does nothing
+loses in about 40 s; a bout replays to the same hash. Not built yet: a lost
+fight restarting at its part (rule 7), her films and her place on the map.
 
 ## Order of work
 
 1. The boss grammar in the sim (parts, telegraphs, wear, what the human
    does), and La Gavina in grey box on Barceloneta's sand, with a bot that
-   wins and one that loses.
+   wins and one that loses. Done.
 2. Santtu plays the grey box. The lift is fun or it is cut.
 3. Her body, her films, her sounds, her walk on the map.
 4. El Gegant on the same grammar.

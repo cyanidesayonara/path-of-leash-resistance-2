@@ -213,6 +213,7 @@ func _ready() -> void:
 	crowd_view.bind(world)
 	petanca_view.bind(world)
 	gegant_view.bind(world)
+	SessionBoss.open(self)
 	castellers_view.bind(world)
 	ambient_life.bind(layout)
 	skyline.bind(layout)

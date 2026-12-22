@@ -152,6 +152,18 @@ func step(
 		human.velocity = Vector3.ZERO
 
 
+## Your human is off the ground in someone else's grip (GullSim): no
+## conversation, only how hard each end is to move.
+func hang(dog: DogSim, intent: InputFrame) -> void:
+	if state == Conv.YANK:
+		reset(base_rest)
+	state = Conv.CALM
+	var moving := intent.move.length_squared() > 0.01
+	dog_mass = DOG_MASS * (PLANT_GRIP if dog.planted else (DOG_PULL_MULT if moving else 1.0))
+	human_mass = HUMAN_MASS
+	dog_pull_vel = Vector3.ZERO
+
+
 func write_state(out: StreamPeerBuffer) -> void:
 	out.put_u8(state)
 	out.put_double(patience)

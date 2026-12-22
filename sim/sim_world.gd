@@ -47,6 +47,8 @@ var crowd: CrowdSim
 var petanca: PetancaSim
 ## El Gegant set piece (docs/specs/festa-de-gracia.md); null when absent.
 var gegant: GegantSim
+## The boss of the mission being played, if it has one (docs/specs/bosses.md).
+var gull: GullSim
 ## Castellers human tower (PoLR 1 catalogue #3); null when absent.
 var castellers: CastellersSim
 ## Every pair's leash kind (LeashKind; use_leash before the first step).
@@ -141,6 +143,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		dogs[i].step(inputs[i], SimClock.DT)
 		dogs[i].collide(solid_grid)
 	for i in humans.size():
+		if gull != null and (gull.holds(i) or gull.filmed()):
+			continue
 		var tug_busy := (
 			i < tugs.size()
 			and tugs[i].state != TugSim.Conv.CALM
@@ -163,6 +167,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		petanca.step(dogs, SimClock.DT)
 	if gegant != null:
 		gegant.step(dogs, humans, ropes, SimClock.DT)
+	if gull != null:
+		gull.step(self, SimClock.DT)
 	if castellers != null:
 		castellers.step(dogs, SimClock.DT)
 	_fill_bodies()
@@ -202,6 +208,9 @@ func start_mission(m: Mission) -> void:
 		dogs[i].velocity = Vector3.ZERO
 		autopilots[i].reset_all()
 		reset_leash(i)
+	if gull != null:
+		gull.leave(self)
+	gull = GullSim.new(m.boss_layout, dogs.size()) if m.boss_layout != null else null
 	mission = MissionSim.new(m, self)
 	_new_combos()
 
@@ -271,6 +280,11 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 	human.follow_leash(rope.points, SimClock.DT)
 	human.fit_hand(rope_obstacles)
 	rope.step(dog.collar(), human.hand(), rope_obstacles, _bodies, i, dogs.size() + i)
+	if gull != null and gull.holds(i):
+		tug.hang(dog, intent)
+		_hold_cap(dog, human, rope, tug, whirl)
+		gull.carry(human)
+		return
 	var strain := WhirlSim.dog_strains(dog, intent, rope)
 	whirl.step(human, rope, tug, strain, rope_obstacles, solid_grid, SimClock.DT)
 	if whirl.hard_hit and i < autopilots.size():
@@ -377,6 +391,8 @@ func state_hash() -> String:
 		petanca.write_state(buf)
 	if gegant != null:
 		gegant.write_state(buf)
+	if gull != null:
+		gull.write_state(buf)
 	if castellers != null:
 		castellers.write_state(buf)
 	if cross != null:

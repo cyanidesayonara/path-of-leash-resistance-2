@@ -1,0 +1,15 @@
+{
+  "id": "la_gavina",
+  "title": "La Gavina",
+  "notes": "Backlog 66, grey box (docs/specs/bosses.md): the gull of Barceloneta, at the volleyball net. Not on the map or in the walks menu until Santtu has played it.",
+  "layout": "res://data/layouts/barceloneta.json",
+  "start_human": "bout_human",
+  "start_dog": "bout_dog",
+  "route": "bout",
+  "boss": "gull",
+  "goals": [
+    {"id": "trip", "kind": "boss", "label": "Pull the leash tight where she lands", "count": 1},
+    {"id": "hold", "kind": "boss", "label": "Plant, and do not let her fly off with them", "count": 2},
+    {"id": "settle", "kind": "boss", "label": "Wind the leash round her leg, then a boop", "count": 3}
+  ]
+}

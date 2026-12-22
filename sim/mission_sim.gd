@@ -26,6 +26,8 @@ var _boops_at_start := 0
 var _rosettes_at_start := 0
 var _gegant_wraps_at_start := 0
 var _gegant_bumps_was := 0
+## Per pair, the boss's hits already counted.
+var _boss_hits := PackedInt32Array()
 ## The sniffs, marks and digs at the start.
 var _acts_at_start := PackedInt32Array([0, 0, 0])
 ## Per pair, last step's tug and whirl states: a yank or a whirl counts
@@ -99,6 +101,11 @@ func step(world: SimWorld) -> void:
 		var bump_p := clampi(world.gegant.last_bump_pair, 0, cracks.size() - 1)
 		cracks[bump_p] += world.gegant.bumps - _gegant_bumps_was
 		_gegant_bumps_was = world.gegant.bumps
+	if world.gull != null:
+		_boss_hits.resize(cracks.size())
+		for i in cracks.size():
+			cracks[i] += world.gull.hits[i] - _boss_hits[i]
+			_boss_hits[i] = world.gull.hits[i]
 	for c in cracks:
 		if c >= mission.cracks:
 			_end(State.FAILED, world.tick)
@@ -156,6 +163,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(_gegant_bumps_was)
 	for n in _acts_at_start:
 		out.put_32(n)
+	for n in _boss_hits:
+		out.put_32(n)
 	out.put_data(_tug_was)
 	out.put_data(_whirl_was)
 	for n in _bumps_was:
@@ -202,6 +211,8 @@ func _met(g: MissionGoal, world: SimWorld) -> bool:
 		MissionGoal.Kind.WRAP_GEGANT:
 			var w_cnt := world.gegant.wraps if world.gegant != null else 0
 			ok = w_cnt - _gegant_wraps_at_start >= g.amount
+		MissionGoal.Kind.BOSS:
+			ok = world.gull != null and world.gull.parts_done() >= g.amount
 		MissionGoal.Kind.COMBO:
 			for c in world.combos:
 				ok = ok or c.last_banked >= g.amount

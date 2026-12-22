@@ -64,6 +64,8 @@ func follow_world(world: SimWorld, dt: float) -> void:
 	var hz: Array[Vector4] = []
 	if world.hazards != null:
 		hz = world.hazards.for_camera(world.dogs, world.humans)
+	if world.gull != null:
+		hz.append_array(world.gull.for_camera())
 	rig.step_world(world, dt, hz)
 	if _surveilling():
 		surveillance.step(world, dt)

@@ -100,6 +100,24 @@ Result:
 Fun 1-5, and why:
 Result:
 
+## 2e. La Gavina, the first boss (feel)
+
+`--mission=res://data/bosses/la_gavina.json`, and `--dog=bulldog` for
+Mochi. Grey box: judge the fight, not the feathers. R starts again.
+
+1. Do: when a red ring fills on the sand, run so the leash lies tight
+   across it. Expect: she lands on the leash and falls over.
+2. Do: when she beats her wings, plant, then run and boop her. Expect: you
+   both hold, and she is caught out of breath.
+3. Do: when she has your human, plant. Expect: a tug of war you can feel,
+   and a stumble when she drops them.
+4. Do: run rings round her leg, then to her beak. Expect: your human stops
+   to film it, the leash winds up, one boop ends it.
+5. Do: play it again as Mochi. Expect: she cannot shift him.
+
+Fun 1-5, and why:
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

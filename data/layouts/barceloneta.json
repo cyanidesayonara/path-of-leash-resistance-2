@@ -828,6 +828,86 @@
           "x": 78,
           "z": 80,
           "y": 0.15
+        },
+        {
+          "id": "gull_home",
+          "kind": "boss",
+          "label": "La Gavina: where she stands",
+          "x": 129,
+          "z": 109,
+          "y": 0.08
+        },
+        {
+          "id": "gull_sea",
+          "kind": "boss",
+          "label": "La Gavina: the water line",
+          "x": 129,
+          "z": 122.5,
+          "y": 0.08
+        },
+        {
+          "id": "bout_dog",
+          "kind": "start",
+          "label": "Start dog, the gull",
+          "x": 127,
+          "z": 99,
+          "y": 0.08
+        },
+        {
+          "id": "bout_human",
+          "kind": "start",
+          "label": "Start human, the gull",
+          "x": 126,
+          "z": 98,
+          "y": 0.08
+        },
+        {
+          "id": "bout_0",
+          "kind": "route",
+          "label": "The gull: round the net",
+          "x": 133,
+          "z": 99,
+          "y": 0.08
+        },
+        {
+          "id": "bout_1",
+          "kind": "route",
+          "label": "The gull: round the net",
+          "x": 134,
+          "z": 112,
+          "y": 0.08
+        },
+        {
+          "id": "bout_2",
+          "kind": "route",
+          "label": "The gull: round the net",
+          "x": 124,
+          "z": 112,
+          "y": 0.08
+        },
+        {
+          "id": "bout_3",
+          "kind": "route",
+          "label": "The gull: round the net",
+          "x": 125,
+          "z": 99,
+          "y": 0.08
+        },
+        {
+          "id": "bout_4",
+          "kind": "route",
+          "label": "The gull: off the sand",
+          "x": 138,
+          "z": 96,
+          "y": 0.08
+        },
+        {
+          "id": "bout_5",
+          "kind": "route",
+          "label": "The gull: home",
+          "x": 138,
+          "z": 80,
+          "y": 0.15
         }
       ]
     }

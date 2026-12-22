@@ -96,6 +96,28 @@ static func from_solids(solids: Array[Solid]) -> RopeObstacles:
 	return o
 
 
+## A pole no layout knows of, a boss's leg (GullSim): returns its index.
+## Obstacles are never removed, or the ropes' touches would point at the
+## wrong one; clear_post takes it out of every rope's reach.
+func add_post(at: Vector3, r: float, height: float) -> int:
+	grip.append(Grip.POLE)
+	shape.append(Shape.POLE)
+	center.append(Vector2(at.x, at.z))
+	radius.append(r)
+	half.append(Vector2.ZERO)
+	cos_yaw.append(1.0)
+	sin_yaw.append(0.0)
+	reach.append(r)
+	extent.append(Vector2(r, r))
+	top.append(at.y + height)
+	bottom.append(at.y)
+	return size() - 1
+
+
+func clear_post(i: int) -> void:
+	center[i] = Vector2(INF, INF)
+
+
 func _add_ground(s: Solid) -> void:
 	ground_center.append(Vector2(s.center.x, s.center.z))
 	ground_half.append(Vector2(s.half.x, s.half.z))
