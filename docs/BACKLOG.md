@@ -705,6 +705,19 @@ sights. Each starts with its spec; feel and choice items carry a card.
     their looks, tests and two drives. Left: a feel play of each (is a
     chain that never yanks heavy or unfair?), their sounds, the bungee's
     fling, and how a player gets one (a Llista reward or a find).
+63. **The cast.** Decision 39: PoLR 1's seven dogs and two or three new
+    ones. The seven are built and named (`view/dog_breeds.gd`,
+    `docs/specs/dog-body.md`), looks only, and await the look round. Still
+    to do, in this order:
+    - One physical difference each, one at a time, as feel changes: Mochi's
+      plant, Tito's gaps and light weight, Pipa's speed, Duna's leap,
+      Bruna's herding, Perla's digging, Millie's nose. PoLR 1's numbers are
+      the start. The bots finish every walk with every dog before Santtu
+      plays it.
+    - A dachshund, whose leash runs at ankle height, and a Pyrenean mastiff,
+      who tows. The tenth place is open.
+    - Where each dog is met, barri by barri, and a way to pick one that is
+      not a debug key.
 
 ## Testing by machine (decision 28)
 

@@ -20,7 +20,7 @@ const STEEL := Color("#5f6b78")
 const CHAIN_TINT := 0.25
 const CHAIN_RADIUS := 0.028  # m
 const BUNGEE_RADIUS := 0.03  # m
-## The collar sits this far ahead of the dog's centre along her facing; the
+## With no bodies to ask, the collar sits this far ahead of the dog's centre; the
 ## sim clips the rope on above her centre (DogSim.collar()).
 const COLLAR_FORWARD := 0.29  # m
 const COLLAR_RISE := 0.13  # m above the sim's clip, up to the collar
@@ -28,6 +28,7 @@ const COLLAR_RISE := 0.13  # m above the sim's clip, up to the collar
 const COLLAR_BEND := 6
 
 var _world: SimWorld
+var _bodies: CapsuleView  # whose collars the ropes end at, drawn first
 var _meshes: Array[MeshInstance3D] = []
 var _prev: Array[PackedVector3Array] = []
 var _prev_dog: PackedVector3Array = []
@@ -47,8 +48,9 @@ var _radius := RADIUS
 var _thins := false
 
 
-func bind(world: SimWorld) -> void:
+func bind(world: SimWorld, bodies: CapsuleView = null) -> void:
 	_world = world
+	_bodies = bodies
 	var chain := world.leash == "chain"
 	_thins = world.leash == "bungee"
 	_radius = CHAIN_RADIUS if chain else (BUNGEE_RADIUS if _thins else RADIUS)
@@ -121,6 +123,8 @@ func _draw_rope(i: int, alpha: float) -> void:
 	var facing := _prev_facing[i].slerp(_world.dogs[i].facing, alpha)
 	var hand := _prev_hand[i].lerp(_world.humans[i].hand(), alpha)
 	var out := facing * COLLAR_FORWARD + Vector3.UP * COLLAR_RISE
+	if _bodies != null:
+		out = _bodies.collar_position(i) - clip
 	var last := RopeSim.N - 1
 	for k in RopeSim.N:
 		var p := _prev[i][k].lerp(rope.points[k], alpha)

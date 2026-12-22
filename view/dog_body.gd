@@ -66,6 +66,8 @@ var phase := 0.0  # cycles
 var _pose: Dictionary[String, float] = {}
 var _time := 0.0
 var _idle := 0.0
+var _frame: Node3D  # everything, at the size of the breed
+var _size := 1.0
 var _leg_scale := 1.0
 var _length := 1.0
 var _run := 0.0
@@ -83,20 +85,25 @@ func build(id: String, collar := Color.TRANSPARENT) -> void:
 	ears.clear()
 	tail_links.clear()
 	eyes.clear()
-	breed = id if DogShapes.BREEDS.has(id) else "mutt"
+	breed = id if DogBreeds.BREEDS.has(id) else "mutt"
 	for c in CHANNELS:
 		_pose[c] = 0.0
-	var b := DogShapes.breed(breed)
+	var b := DogBreeds.breed(breed)
 	_leg_scale = b["leg"]
+	_size = b.get("size", 1.0)
+	_frame = _joint(self, "Frame", Vector3.ZERO)
+	_frame.scale = Vector3.ONE * _size
 	_length = b["length"]
 	var coat: Color = b["coat"]
-	var skin := SkinMesh.fur_material(coat.get_luminance() < 0.5, 0.4 if b.has("mask") else 0.12)
-	trunk = _joint(self, "Trunk", Vector3.UP * _trunk_y())
+	var pepper: float = b.get("pepper", 0.12)
+	var skin := SkinMesh.fur_material(coat.get_luminance() < 0.5 and not b.has("limb"), pepper)
+	trunk = _joint(_frame, "Trunk", Vector3.UP * _trunk_y())
 	_part(trunk, "Torso", DogShapes.torso(b), skin)
 	neck = _joint(trunk, "Neck", NECK_AT * Vector3(1.0, 1.0, _length))
 	_part(neck, "Throat", DogShapes.neck(b), skin)
 	_collar(b, collar)
-	head = _joint(neck, "Head", HEAD_AT)
+	var tall: float = b.get("neck", 1.0)
+	head = _joint(neck, "Head", HEAD_AT * tall)
 	var size: float = b["head"]
 	head.scale = Vector3.ONE * size * 1.12
 	_part(head, "Skull", DogShapes.head(b, EYE_AT), skin)
@@ -105,6 +112,12 @@ func build(id: String, collar := Color.TRANSPARENT) -> void:
 	for i in 4:
 		_leg(b, i, skin)
 	tick(0.0)
+
+
+## Where her collar is, in the space she stands in.
+func collar_at() -> Vector3:
+	var at := trunk.transform * neck.transform * COLLAR_AT
+	return transform * (_frame.transform * at)
 
 
 func _trunk_y() -> float:
@@ -203,7 +216,7 @@ func _face(b: Dictionary, skin: Material) -> void:
 	var tongue := _part(head, "Tongue", _ball(0.02), SkinMesh.flat(DogShapes.TONGUE))
 	tongue.position = Vector3(0.012, -0.045, tip + 0.04)
 	tongue.scale = Vector3(0.9, 0.5, 1.5)
-	if breed == "mutt":
+	if b.has("brow"):
 		_brows(b, skin)
 	_ears(b, skin)
 
@@ -213,6 +226,7 @@ func _ears(b: Dictionary, skin: Material) -> void:
 	for side: float in [-1.0, 1.0]:
 		var at := EAR_AT if kind != "drop" else EAR_AT + Vector3(0.028, -0.012, 0.0)
 		var ear := _joint(head, "Ear%d" % ears.size(), at * Vector3(side, 1.0, 1.0))
+		var big: float = b.get("ear_size", 1.0)
 		if kind == "fold":
 			_part(ear, "Base", DogShapes.ear(b, "base"), skin)
 			var fold := _joint(ear, "Fold", Vector3(0.0, 0.076, 0.008))
@@ -221,12 +235,16 @@ func _ears(b: Dictionary, skin: Material) -> void:
 			_part(ear, "Whole", DogShapes.ear(b, kind), skin)
 			if b.has("ear_in"):
 				_part(ear, "Inside", DogShapes.ear_inside(b), skin)
+		for part: Node3D in ear.get_children():
+			part.scale *= big
+			part.position *= big
 		ears.append(ear)
 
 
 ## Lids and brows. The hair stays clear of the eyes.
 func _brows(b: Dictionary, skin: Material) -> void:
-	var black: Color = b["mask"]
+	var black: Color = b.get("mask", b["shade"])
+	var bushy: float = b["brow"]
 	var dark := SkinMesh.flat(black, 0.9)
 	for side: float in [-1.0, 1.0]:
 		var middle := EYE_AT * Vector3(side, 1.0, 1.0)
@@ -235,6 +253,7 @@ func _brows(b: Dictionary, skin: Material) -> void:
 		var brow := _part(head, "Brow", DogShapes.brow(b), skin)
 		brow.position = middle + Vector3(-side * 0.002, EYE_R + 0.002, 0.004)
 		brow.rotation = Vector3(-0.25, 0.0, side * -0.3)
+		brow.scale = Vector3(bushy, 1.0, 1.0)
 
 
 func _tail(b: Dictionary, skin: Material) -> void:
@@ -244,6 +263,12 @@ func _tail(b: Dictionary, skin: Material) -> void:
 	if kind == "stub":
 		spans = [0.05]
 		radii = [0.032, 0.024]
+	elif kind == "short":
+		spans = [0.07, 0.06]
+		radii = [0.026, 0.02, 0.009]
+	elif kind == "brush":
+		spans = [0.11, 0.1, 0.09]
+		radii = [0.03, 0.04, 0.036, 0.016]
 	elif kind == "plume":
 		spans = [0.09, 0.08, 0.07]
 		radii = [0.035, 0.05, 0.05, 0.032]
@@ -275,14 +300,14 @@ func _leg(b: Dictionary, i: int, skin: Material) -> void:
 	var parts: Array[Node3D] = []
 	for m in meshes.size():
 		var label := LEG_PARTS[m] if m < meshes.size() - 1 else "Paw"
-		parts.append(_part(self, "%s%d" % [label, i], meshes[m], skin))
+		parts.append(_part(_frame, "%s%d" % [label, i], meshes[m], skin))
 	legs.append(parts)
 
 
 ## Moves her on by `dt` seconds. `went` is how far she travelled (m), so her
 ## paws keep pace with the ground at any frame rate.
 func tick(dt: float, went := -1.0) -> void:
-	var gone := went if went >= 0.0 else speed * dt
+	var gone := (went if went >= 0.0 else speed * dt) / _size
 	_time += dt
 	_run = smoothstep(RUN_FROM, RUN_FULL, speed)
 	if speed > MOVING:
@@ -393,7 +418,7 @@ func _set_head() -> void:
 	for i in ears.size():
 		var side := -1.0 if i == 0 else 1.0
 		var laid := _pose["ears"]
-		var drop: bool = DogShapes.breed(breed)["ear"] == "drop"
+		var drop: bool = DogBreeds.breed(breed)["ear"] == "drop"
 		if drop:
 			var out := 0.2 + bob * 0.35 + laid * 0.55
 			ears[i].rotation = Vector3(laid * 0.5, 0.0, side * out + _swing * 0.5)

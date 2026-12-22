@@ -30,7 +30,7 @@ const AP_MOODS: Dictionary[HumanAutopilot.State, HumanBody.Mood] = {
 	HumanAutopilot.State.SELFIE: HumanBody.Mood.SELFIE,
 	HumanAutopilot.State.SIGNAL: HumanBody.Mood.SIGNAL,
 }
-const BREED_ORDER: Array[String] = ["mutt", "corgi", "galgo", "bichon", "podenco"]
+const BREED_ORDER := DogBreeds.ORDER
 ## A second dog wears her player's color; the first keeps her own collar.
 const COLLARS: Array[Color] = [Color.TRANSPARENT, Color("#1fc9b7")]
 
@@ -214,6 +214,11 @@ static func callout_of(ap: HumanAutopilot) -> String:
 
 
 ## Interpolated position of a dog, for the camera.
+## Where dog `index`'s collar is drawn: the rope's near end.
+func collar_position(index: int) -> Vector3:
+	return _dogs[index].collar_at()
+
+
 func dog_position(index: int) -> Vector3:
 	return _dogs[index].position
 
@@ -246,8 +251,7 @@ func _add_human(color: Color) -> HumanBody:
 	return body
 
 
-## Sets dog `pair_idx`'s breed (mutt, who is Millie; corgi, galgo, bichon or
-## podenco): looks only.
+## Sets dog `pair_idx`'s breed (DogBreeds; mutt is Millie): looks only.
 func set_breed(bname: String, pair_idx := 0) -> String:
 	var key := bname.to_lower()
 	if not BREED_ORDER.has(key):

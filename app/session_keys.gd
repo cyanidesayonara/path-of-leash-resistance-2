@@ -20,7 +20,7 @@ static func handle(sess: Session, k: InputEventKey) -> bool:
 			sess.progress.save_camera(mode, sess.save_path)
 	elif k.keycode == KEY_B and sess.view != null:
 		var breed := sess.view.cycle_breed()
-		print("dog: %s" % breed)
+		print("dog: %s" % DogBreeds.title(breed))
 		if sess.progress != null:
 			sess.progress.save_breed(breed, sess.save_path)
 	elif k.keycode == KEY_BRACKETRIGHT and sess.view != null and sess.world.dogs.size() > 1:

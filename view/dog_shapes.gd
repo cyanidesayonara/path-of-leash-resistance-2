@@ -9,122 +9,7 @@ const EYE := Color("#faf5e8")
 const IRIS := Color("#a5622a")
 const TONGUE := Color("#ef7f90")
 
-## A breed: its proportions (1 is Millie's) and its coat. `ear` is fold, up
-## or drop; `tail` is long, stub or plume.
 const MASK_EYE := Vector3(0.056, 0.082, -0.085)  # the middle of an eye's black patch
-const BREEDS: Dictionary[String, Dictionary] = {
-	"mutt":
-	{
-		"leg": 1.0,
-		"girth": Vector2(1.0, 1.0),
-		"length": 1.0,
-		"head": 1.12,
-		"muzzle": 0.84,
-		"ear": "fold",
-		"tail": "long",
-		"coat": Color("#38332f"),
-		"shade": Color("#252120"),
-		"mark": Color("#efe8dc"),
-		"muzzle_color": Color("#7f756d"),
-		"grizzle": 0.8,
-		"silver": Color("#b3a595"),
-		"beard": Color("#bd9470"),
-		"ear_color": Color("#1f1b20"),
-		"brindle": 0.75,
-		"mask": Color("#1b181a"),
-		"shaggy": 1.0,
-		"collar": Color("#d92630"),
-	},
-	"corgi":
-	{
-		"leg": 0.58,
-		"girth": Vector2(1.14, 1.05),
-		"length": 1.12,
-		"head": 1.04,
-		"muzzle": 0.86,
-		"ear": "up",
-		"tail": "stub",
-		"coat": Color("#d98538"),
-		"shade": Color("#c06d28"),
-		"mark": Color("#f7eedd"),
-		"muzzle_color": Color("#f7eedd"),
-		"grizzle": 0.0,
-		"collar": Color("#ffb020"),
-		"shaggy": 0.6,
-		"skull": 1.12,
-		"pattern": "sable",
-		"silver": Color("#8a4a1f"),
-		"socks": 0.55,
-		"ear_in": Color("#eebfa8"),
-	},
-	"galgo":
-	{
-		"leg": 1.26,
-		"girth": Vector2(0.76, 0.92),
-		"length": 1.08,
-		"head": 0.86,
-		"muzzle": 1.3,
-		"ear": "drop",
-		"tail": "long",
-		"coat": Color("#b8956a"),
-		"shade": Color("#947350"),
-		"mark": Color("#e6d5b5"),
-		"muzzle_color": Color("#d9c29b"),
-		"grizzle": 0.0,
-		"collar": Color("#ffb020"),
-		"shaggy": 0.24,
-		"skull": 0.9,
-		"tuck": 1.0,
-		"pattern": "tiger",
-		"silver": Color("#5b4733"),
-		"socks": 0.12,
-	},
-	"bichon":
-	{
-		"leg": 0.8,
-		"girth": Vector2(1.3, 1.2),
-		"length": 0.88,
-		"head": 1.22,
-		"muzzle": 0.62,
-		"ear": "drop",
-		"tail": "plume",
-		"coat": Color("#f4f1ea"),
-		"shade": Color("#dcd5c8"),
-		"mark": Color("#fbf9f4"),
-		"muzzle_color": Color("#fbf9f4"),
-		"grizzle": 0.0,
-		"collar": Color("#ffb020"),
-		"curls": 0.007,
-		"shaggy": 1.25,
-		"skull": 1.16,
-		"pattern": "plain",
-		"silver": Color("#fffdf8"),
-		"socks": 0.0,
-	},
-	"podenco":
-	{
-		"leg": 1.14,
-		"girth": Vector2(0.84, 0.94),
-		"length": 1.02,
-		"head": 0.92,
-		"muzzle": 1.16,
-		"ear": "up",
-		"tail": "long",
-		"coat": Color("#bd5c32"),
-		"shade": Color("#994423"),
-		"mark": Color("#f3e9da"),
-		"muzzle_color": Color("#f3e9da"),
-		"grizzle": 0.0,
-		"collar": Color("#ffb020"),
-		"shaggy": 0.24,
-		"skull": 0.94,
-		"tuck": 0.6,
-		"pattern": "pied",
-		"silver": Color("#f6eee1"),
-		"socks": 0.5,
-		"ear_in": Color("#eab39a"),
-	},
-}
 
 ## Rings: [z, y, half width, half height], rump to chest.
 const TORSO: Array[Vector4] = [
@@ -157,11 +42,8 @@ const HEAD: Array[Vector4] = [
 	Vector4(-0.242, -0.006, 0.038, 0.031),
 	Vector4(-0.25, -0.004, 0.004, 0.004),
 ]
+const BEARD_MOST := 0.052  # m, short of the collar
 const SKULL_END := -0.1  # z where the muzzle starts
-
-
-static func breed(id: String) -> Dictionary:
-	return BREEDS[id if BREEDS.has(id) else "mutt"]
 
 
 static func torso(b: Dictionary) -> ArrayMesh:
@@ -228,10 +110,15 @@ static func neck(b: Dictionary) -> ArrayMesh:
 static func head(b: Dictionary, eye_at: Vector3) -> ArrayMesh:
 	var reach: float = b["muzzle"]
 	var wide: float = b.get("skull", 1.0)
+	var dome: float = b.get("dome", 1.0)
+	var snout: Vector2 = b.get("snout", Vector2(wide, 1.0))
+	var stripe: float = b.get("blaze", 1.0)
 	var rings: Array[Vector4] = []
 	for r in HEAD:
 		var z := r.x if r.x > SKULL_END else SKULL_END + (r.x - SKULL_END) * reach
-		rings.append(Vector4(z, r.y, r.z * wide, r.w))
+		var ahead := smoothstep(-0.08, -0.15, r.x)
+		var broad := lerpf(wide, snout.x, ahead)
+		rings.append(Vector4(z, r.y, r.z * broad, r.w * lerpf(dome, snout.y, ahead)))
 	var coat: Color = b["coat"]
 	var shade: Color = b["shade"]
 	var mark: Color = b["mark"]
@@ -252,10 +139,12 @@ static func head(b: Dictionary, eye_at: Vector3) -> ArrayMesh:
 		# the beard, along the jaw
 		col = col.lerp(beard, face * smoothstep(0.1, -0.6, n.y))
 		# the white blaze between the eyes
-		var blaze := smoothstep(0.02, 0.008, absf(p.x)) * smoothstep(0.02, -0.03, p.z)
+		var blaze := (
+			smoothstep(0.02, 0.008, absf(p.x) / maxf(stripe, 0.01)) * smoothstep(0.02, -0.03, p.z)
+		)
 		blaze *= smoothstep(-0.21, -0.17, p.z)
 		var white := mark if old == 0.0 else silver
-		col = col.lerp(white, blaze * smoothstep(0.2, 0.6, n.y) * (1.0 - old * 0.35))
+		col = col.lerp(white, blaze * smoothstep(0.2, 0.6, n.y * stripe) * (1.0 - old * 0.35))
 		return col.lerp(mask, _mask(p, n)) if b.has("mask") else col
 	var shaggy: float = b.get("shaggy", 0.0)
 	var hair := func(p: Vector3, n: Vector3) -> float:
@@ -264,7 +153,11 @@ static func head(b: Dictionary, eye_at: Vector3) -> ArrayMesh:
 		var bridge := smoothstep(-0.14, -0.2, p.z) * smoothstep(0.2, 0.7, n.y)
 		# none beside an eye: it would comb back into it
 		var clear := smoothstep(0.04, 0.066, Vector3(absf(p.x), p.y, p.z).distance_to(eye_at))
-		return shaggy * (0.013 + 0.032 * jaw + 0.012 * crown) * (1.0 - bridge * 0.6) * clear
+		# nor on the blunt front of a short muzzle, round the nose
+		var tip := SKULL_END + (-0.25 - SKULL_END) * reach
+		clear *= smoothstep(tip + 0.004, tip + 0.03, p.z)
+		var span := shaggy * (0.013 + 0.032 * jaw + 0.012 * crown) * (1.0 - bridge * 0.6)
+		return minf(span, BEARD_MOST) * clear
 	return SkinMesh.loft(rings, paint, _curls(b) * 0.7, hair)
 
 
@@ -300,6 +193,9 @@ static func _pattern(b: Dictionary, col: Color, p: Vector3, n: Vector3) -> Color
 			var blot := sin(p.z * 19.0 + 2.2) + sin(p.x * 21.0 + p.z * 8.0 + 0.7)
 			var low := smoothstep(0.1, -0.5, n.y) * 0.9
 			return col.lerp(second, maxf(smoothstep(0.75, 0.95, blot), low))
+		"saddle":  # a white dog in a dark coat that stops at her ribs
+			var back := smoothstep(-0.05, 0.35, n.y + 0.08 * sin(p.z * 31.0))
+			return col.lerp(mark, 1.0 - back * smoothstep(0.24, 0.19, p.z))
 	return col
 
 
@@ -317,8 +213,8 @@ static func _curls(b: Dictionary) -> float:
 static func bone(b: Dictionary, span: float, top: float, foot: float, lower := false) -> ArrayMesh:
 	var mark: Color = b["mark"]
 	var sock: float = b.get("socks", 0.0)
-	var coat: Color = b["coat"]
-	var shade: Color = b["shade"]
+	var coat: Color = b.get("limb", b["coat"])
+	var shade: Color = b.get("limb_shade", b["shade"])
 	var rings: Array[Vector4] = [
 		Vector4(0.0, top * 0.9, 0.004, 0.004),
 		Vector4(0.0, top * 0.6, top * 0.75, top * 0.85),
@@ -346,7 +242,7 @@ static func bone(b: Dictionary, span: float, top: float, foot: float, lower := f
 ## A brow: a soft tuft over an eye, silver with black in it.
 static func brow(b: Dictionary) -> ArrayMesh:
 	var silver: Color = b["silver"]
-	var mask: Color = b["mask"]
+	var mask: Color = b.get("mask", b["shade"])
 	var rings: Array[Vector4] = [
 		Vector4(-0.012, 0.0, 0.004, 0.002),
 		Vector4(-0.006, 0.0, 0.018, 0.004),
@@ -382,7 +278,7 @@ static func paw(b: Dictionary, size: float) -> ArrayMesh:
 
 ## One link of the tail along +y, `span` long.
 static func tail(b: Dictionary, span: float, from_r: float, to_r: float, tip := false) -> ArrayMesh:
-	var coat: Color = b["coat"]
+	var coat: Color = b.get("limb", b["coat"])
 	var mark: Color = b["mark"]
 	var rings: Array[Vector4] = [
 		Vector4(0.0, -from_r * 0.7, 0.003, 0.003),
@@ -430,6 +326,14 @@ static func ear(b: Dictionary, shape: String) -> ArrayMesh:
 				Vector4(0.01, 0.055, 0.055, 0.016),
 				Vector4(0.01, 0.082, 0.034, 0.008),
 				Vector4(0.01, 0.086, 0.003, 0.003),
+			]
+		"bat":  # broad and round-tipped
+			rings = [
+				Vector4(0.0, -0.025, 0.04, 0.024),
+				Vector4(0.004, 0.03, 0.054, 0.02),
+				Vector4(0.006, 0.085, 0.047, 0.014),
+				Vector4(0.002, 0.125, 0.033, 0.011),
+				Vector4(0.0, 0.145, 0.003, 0.003),
 			]
 		"up":
 			rings = [

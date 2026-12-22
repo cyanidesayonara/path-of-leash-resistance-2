@@ -211,7 +211,7 @@ func _ready() -> void:
 		view.set_breed(progress.dog_breed)
 	if world.dogs.size() > 1:
 		view.set_breed(opts["dog2"] if opts.has("dog2") else "bichon", 1)
-	rope_view.bind(world)
+	rope_view.bind(world, view)
 	pigeons.bind(world)
 	hazard_view.bind(world)
 	crowd_view.bind(world)

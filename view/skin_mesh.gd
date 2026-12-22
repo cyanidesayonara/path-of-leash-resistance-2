@@ -98,9 +98,11 @@ static func _surface(
 	return points
 
 
-## Outward normals: away from each ring's own middle.
+## Outward normals. Which way round is out is asked of the whole skin: on a
+## blunt end a ring's own middle cannot say.
 static func _normals(points: PackedVector3Array, count: int, sides := SIDES) -> PackedVector3Array:
 	var normals := PackedVector3Array()
+	var out := 0.0
 	for i in count:
 		var middle := Vector3.ZERO
 		for k in sides:
@@ -112,8 +114,16 @@ static func _normals(points: PackedVector3Array, count: int, sides := SIDES) -> 
 			var on := points[mini(i + 1, count - 1) * sides + k]
 			var back := points[maxi(i - 1, 0) * sides + k]
 			var n := (round_a - round_b).cross(on - back)
-			n = n.normalized() if n.length_squared() > 1e-14 else (p - middle).normalized()
-			normals.append(n if n.dot(p - middle) >= 0.0 else -n)
+			if n.length_squared() > 1e-14:
+				n = n.normalized()
+				out += n.dot(p - middle)
+			normals.append(n)
+	for i in normals.size():
+		if normals[i].length_squared() < 0.5:  # a pinched point takes its neighbor's
+			var near := i + sides if i < sides else i - sides
+			normals[i] = normals[near]
+		elif out < 0.0:
+			normals[i] = -normals[i]
 	return normals
 
 

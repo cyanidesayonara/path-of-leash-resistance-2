@@ -78,7 +78,7 @@ func test_a_standing_dog_has_her_paws_on_the_ground() -> void:
 ## into them.
 func test_no_hair_in_an_eye() -> void:
 	for id: String in CapsuleView.BREED_ORDER:
-		var b := DogShapes.breed(id)
+		var b := DogBreeds.breed(id)
 		var mesh := DogShapes.head(b, DogBody.EYE_AT)
 		var arrays := mesh.surface_get_arrays(0)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]

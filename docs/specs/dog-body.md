@@ -10,18 +10,25 @@ by the sim. The photos show a home, so they are not in this repository.
 - `SkinMesh` (`view/skin_mesh.gd`) lofts a closed skin through oval rings
   and colors each vertex by a function of its place and normal. Everything
   alive is made with it; `shell` is its coarse form, for the crowd.
-- `DogShapes` (`view/dog_shapes.gd`) holds the rings and `BREEDS`: a frame
-  (leg, girth, length, tuck), a head (skull, muzzle, ears) and a coat
-  (colors, `pattern`, `socks`, how `shaggy`).
+- `DogShapes` (`view/dog_shapes.gd`) holds the rings, and `DogBreeds`
+  (`view/dog_breeds.gd`) the dogs: a name, a frame (`size`, leg, girth,
+  length, tuck, neck), a head (skull, dome, muzzle, snout, ears) and a coat
+  (colors, `pattern`, `socks`, how `shaggy`). A new dog is a new row.
 - **Millie**: black with silver hairs behind the shoulders and on the
   haunches; a silver crown; black round the eyes, back to the ears, down the
   sides of the muzzle and in streaks (`_mask`); a tan chin and beard; a
   white bib and toes; amber eyes under black lids; high ears folded forward;
   a red collar with a grey lining and a yellow tag. A second player's
   collar is turquoise.
-- **The others**: a corgi with a white ruff, belly and socks; a brindled
-  galgo with a deep chest and a drawn-up belly; a curly bichon; a rust and
-  white podenco.
+- **PoLR 1's others**, in its colors and collars (decision 39): Pipa, a
+  brindled galgo with a deep chest and a drawn-up belly; Duna, a rust and
+  white podenco; Mochi, a chocolate French bulldog, all chest and bat ears;
+  Bruna, a slate gos d'atura, the shaggiest; Tito, a sand chihuahua, 0.6 of
+  Millie's size; Perla, a white ratonero in a black saddle with tan cheeks.
+- **Without names yet**: a corgi with a white ruff, belly and socks, and a
+  curly bichon.
+- **The leash ends at the collar as drawn** (`DogBody.collar_at`), at any
+  size and in any pose. The sim's clip is the same for every dog.
 
 ## Fur
 
