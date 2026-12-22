@@ -155,6 +155,7 @@ const BREEDS: Dictionary[String, Dictionary] = {
 		"name": "Tito",
 		"breed": "Chihuahua",
 		"line": "Two kilos of dog, forty of attitude. There is no gap Tito will not try.",
+		"does": "Quick, and goes under benches, tables and chairs. Weighs nothing on a leash.",
 		"size": 0.6,
 		"leg": 0.98,
 		"girth": Vector2(0.86, 0.88),

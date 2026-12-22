@@ -70,9 +70,11 @@ const SLEEVE: Array[Vector4] = [
 	Vector4(-0.44, 2.3, 0.08, 0.08),
 ]
 
+## The robe's material, tinted to warn.
+var skirt_mat: StandardMaterial3D
+
 var _world: SimWorld
 var _giant: Node3D
-var _skirt_mat: StandardMaterial3D
 var _rosette: MeshInstance3D
 var _prev_pos := Vector3.ZERO
 var _prev_yaw := 0.0
@@ -83,7 +85,7 @@ func bind(world: SimWorld) -> void:
 	_world = world
 	if world.gegant == null:
 		return
-	_giant = _build_giant()
+	_giant = build_giant()
 	add_child(_giant)
 	_rosette = _build_rosette()
 	_rosette.visible = false
@@ -106,13 +108,14 @@ func draw(alpha: float, dt := SimClock.DT) -> void:
 	_giant.rotation.y = lerpf(_prev_yaw, g.yaw, alpha)
 	_time += dt
 	_giant.rotation.z = sin(_time * 1.7) * SWAY
-	_skirt_mat.albedo_color = WARN_COLOR if g.state == GegantSim.State.WARN else Color.WHITE
+	skirt_mat.albedo_color = WARN_COLOR if g.state == GegantSim.State.WARN else Color.WHITE
 	_rosette.visible = g.rosette_active
 	if g.rosette_active:
 		_rosette.position = g.rosette_pos + Vector3(0.0, 0.14, 0.0)
 
 
-func _build_giant() -> Node3D:
+## The figure itself, which GegantBossView borrows.
+func build_giant() -> Node3D:
 	var root := Node3D.new()
 	# a robe in folds, a gold hem and gold flowers
 	var robe := func(p: Vector3, _n: Vector3) -> Color:
@@ -122,8 +125,8 @@ func _build_giant() -> Node3D:
 		col = col.lerp(GOLD, smoothstep(0.72, 0.86, sprig))
 		return col.lerp(GOLD, smoothstep(0.32, 0.28, p.y))
 	var skirt := _skin(root, ROBE, robe, 0.02)
-	_skirt_mat = SkinMesh.material(false)
-	skirt.material_override = _skirt_mat
+	skirt_mat = SkinMesh.material(false)
+	skirt.material_override = skirt_mat
 	_skin(
 		root,
 		CHEST,

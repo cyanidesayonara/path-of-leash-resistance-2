@@ -118,6 +118,39 @@ Mochi. Grey box: judge the fight, not the feathers. R starts again.
 Fun 1-5, and why:
 Result:
 
+## 2f. Tito, under things (feel)
+
+`--mission=res://data/missions/first_walk.json --dog=chihuahua`.
+
+1. Do: run at a bench, then a cafe table. Expect: he goes under, and the
+   leash slides under after him.
+2. Do: plant as your human walks on. Expect: he gives ground, more than
+   Millie would.
+3. Do: hold out until they yank. Expect: he comes back a long way, fast.
+4. Do: press `B`, pick Millie, and run at the same bench. Expect: she
+   stops, and the leash snags on it.
+
+Fun 1-5, and why:
+Result:
+
+## 2g. El Gegant, the second boss (feel)
+
+`--mission=res://data/bosses/el_gegant.json`. Any dog. Grey box: judge the
+fight, not the robe. R starts again.
+
+1. Do: when a red lane fills, step off it so the leash lies tight across.
+   Expect: he trips on it, flat on his face.
+2. Do: stand with a lamppost between you when he aims. Expect: he runs into
+   it.
+3. Do: when he twirls, drag your human clear, then boop him. Expect: time
+   enough to get out, and to get back.
+4. Do: when he dances with your human, run round the way the arrows go.
+   Expect: a race you can feel yourself winning, then a crash.
+5. Do: wind him up, then find his nose. Expect: he bows to you.
+
+Fun 1-5, and why:
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

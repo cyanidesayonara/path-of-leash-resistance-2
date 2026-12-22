@@ -5,6 +5,7 @@ extends Node3D
 ## Positions are interpolated between the last two sim ticks, so motion is
 ## smooth at any frame rate (SimClock.alpha()).
 
+const DUCK_FROM := 0.35  # m from a bench, a dog that ducks starts to
 const HUMAN_COLORS: Array[Color] = [Color("#3d73c7"), Color("#8a3f5c")]
 const WARN_COLOR := Color("#f5a524")
 const YANK_COLOR := Color("#e5484d")
@@ -112,9 +113,9 @@ func _draw_human(k: int, alpha: float, dt: float) -> void:
 	body.screen.albedo_color = PHONE_COLOR
 	if k < _world.autopilots.size():
 		col = _draw_autopilot(k, _world.autopilots[k], col)
-	if _world.gull != null and _world.gull.holds(k):
+	if _world.boss != null and _world.boss.holds(k):
 		body.mood = HumanBody.Mood.STOP
-	elif _world.gull != null and _world.gull.filmed():
+	elif _world.boss != null and _world.boss.filmed():
 		body.mood = HumanBody.Mood.SELFIE
 	body.jacket.albedo_color = _human_colors[k].lerp(col, TINT)
 	# the rope ends at this hand, whatever the body is doing
@@ -131,6 +132,7 @@ func _draw_dog(k: int, alpha: float, dt: float) -> void:
 	_place(body, _prev[k].lerp(d.position, alpha), _prev_facing[k].slerp(d.facing, alpha))
 	body.speed = Vector2(d.velocity.x, d.velocity.z).length()
 	body.planted = d.planted
+	body.low = d.ducks and Headroom.over(_world.solid_grid, body.position, DUCK_FROM) < INF
 	body.turn = _prev_facing[k].signed_angle_to(d.facing, Vector3.UP) / SimClock.DT
 	body.pull = 0.0
 	if k < _world.tugs.size():

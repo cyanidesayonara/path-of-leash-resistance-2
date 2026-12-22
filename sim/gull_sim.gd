@@ -1,15 +1,12 @@
 class_name GullSim
-extends RefCounted
+extends BossSim
 ## La Gavina, the gull of Barceloneta (docs/specs/bosses.md), in grey box:
-## her attacks, what wears her out and what she costs the phone. She takes
-## no luck: the same walk meets the same gull.
+## her attacks, what wears her out and what she costs the phone.
 
 enum State { WAKE, CIRCLE, MARK, DIVE, DOWN, LAND, WARN, BEAT, WINDED, GRAB, LIFT, SPENT, SETTLED }
 
 const ANCHOR := "gull_home"
 const SEA_ANCHOR := "gull_sea"
-## Wear that ends part one, and part two.
-const PARTS: Array[int] = [3, 5]
 const WAKE_TIME := 2.0  # s
 const CIRCLE_TIME := 2.2  # s between attacks
 const CIRCLE_R := 5.0  # m
@@ -48,14 +45,8 @@ const TIE := 1.5  # turns round her leg
 const TIE_KEEPS := 0.9
 
 var state: State = State.WAKE
-var timer := WAKE_TIME
-var pos := Vector3.ZERO
-var facing := Vector3.BACK
-var wear := 0
 ## The ring on the sand, or where the wind blows from.
 var ring := Vector3.ZERO
-## Whom she is after, and holds in LIFT.
-var prey := 0
 ## Seconds of strain in this lift, and how high it is.
 var tired := 0.0
 var lift := 0.0
@@ -64,8 +55,6 @@ var trips := 0
 var boops := 0
 var lifts := 0
 var tied := false
-## Per pair: what she has cost the phone.
-var hits := PackedInt32Array()
 
 var _home := Vector3.ZERO
 var _sea_z := 0.0
@@ -74,12 +63,6 @@ var _angle := 0.0
 var _out := 0.0
 var _attack := 0
 var _splash_cd := 0.0
-## Her leg among the leash's obstacles while she stands on it, or -1.
-var _leg := -1
-
-
-static func in_layout(layout: Layout) -> bool:
-	return layout.anchors.has(ANCHOR) and layout.anchors.has(SEA_ANCHOR)
 
 
 func _init(layout: Layout, pairs: int) -> void:
@@ -87,16 +70,12 @@ func _init(layout: Layout, pairs: int) -> void:
 	ring = _home
 	_sea_z = layout.anchor(SEA_ANCHOR).z
 	pos = _home
+	timer = WAKE_TIME
 	hits.resize(pairs)
 
 
-## 1 to 3.
-func part() -> int:
-	return 1 + int(wear >= PARTS[0]) + int(wear >= PARTS[1])
-
-
-func parts_done() -> int:
-	return 3 if state == State.SETTLED else part() - 1
+func settled() -> bool:
+	return state == State.SETTLED
 
 
 ## Whether she has pair i's human off the ground.
@@ -169,13 +148,6 @@ func carry(human: HumanSim) -> void:
 	human.position.y = _home.y + lift
 
 
-## Takes her leg out of the leash's way, when she is settled or gone.
-func leave(world: SimWorld) -> void:
-	if _leg >= 0:
-		world.rope_obstacles.clear_post(_leg)
-	_leg = -1
-
-
 ## Where to look, as HazardSim.for_camera: Vector4(x, y, z, seconds).
 func for_camera() -> Array[Vector4]:
 	if state == State.SETTLED or state == State.SPENT:
@@ -187,17 +159,12 @@ func for_camera() -> Array[Vector4]:
 
 
 func write_state(out: StreamPeerBuffer) -> void:
+	super(out)
 	out.put_u8(state)
-	for v: Vector3 in [pos, facing, ring]:
-		out.put_double(v.x)
-		out.put_double(v.y)
-		out.put_double(v.z)
-	for f: float in [timer, tired, lift, _angle, _splash_cd, _out]:
+	for f: float in [ring.x, ring.y, ring.z, tired, lift, _angle, _splash_cd, _out]:
 		out.put_double(f)
-	for n: int in [wear, prey, trips, boops, lifts, _attack, int(tied), _leg]:
+	for n: int in [trips, boops, lifts, _attack, int(tied)]:
 		out.put_32(n)
-	for h in hits:
-		out.put_32(h)
 
 
 func _go(s: State, time: float) -> void:
@@ -207,20 +174,11 @@ func _go(s: State, time: float) -> void:
 
 func _circle() -> void:
 	tied = false
-	if wear >= PARTS[1]:
+	if wear >= parts()[1]:
 		facing = Vector3.BACK
 		_go(State.SPENT, 0.0)
 	else:
 		_go(State.CIRCLE, CIRCLE_TIME)
-
-
-## The walk goes round and round the sand until she is settled; the last two
-## points of the route lead home.
-func _pace(world: SimWorld) -> void:
-	for h in world.humans:
-		if h.route.size() > 2 and h.next >= h.route.size() - 2:
-			h.next = 0
-			h.arrived = false
 
 
 func _step_circle(world: SimWorld, dt: float) -> void:
@@ -273,11 +231,7 @@ func _strike(world: SimWorld) -> void:
 			hit = true
 		var d := world.dogs[i]
 		if _flat(d.position, ring) < RING:
-			var away := Vector3(d.position.x - ring.x, 0.0, d.position.z - ring.z)
-			away = away.normalized() if away.length() > 0.05 else -facing
-			d.position += away * KNOCK
-			d.velocity = Vector3.ZERO
-			d.collide(world.solid_grid)
+			_knock(d, ring, KNOCK, world.solid_grid)
 			hit = true
 	if not hit and _over_a_leash(world):
 		trips += 1
@@ -404,7 +358,3 @@ func _check_sea(world: SimWorld) -> void:
 		if holds(i):
 			_let_down(world)
 			_circle()
-
-
-static func _flat(a: Vector3, b: Vector3) -> float:
-	return Vector2(a.x - b.x, a.z - b.z).length()

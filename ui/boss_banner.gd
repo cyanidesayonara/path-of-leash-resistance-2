@@ -4,7 +4,6 @@ extends CanvasLayer
 ## (docs/specs/bosses.md). Reads the sim, never writes it.
 
 const FROM_BOTTOM := 44
-const NAME := "LA GAVINA"
 const PIP := 13.0
 const LEFT := Color("#f5a524")
 const GONE := Color(1, 1, 1, 0.22)
@@ -21,8 +20,8 @@ static func of(world: SimWorld) -> BossBanner:
 	return b
 
 
-## What to do, for what she is doing.
-static func hint_of(g: GullSim) -> String:
+## What to do, for what La Gavina is doing.
+static func gull_hint(g: GullSim) -> String:
 	match g.state:
 		GullSim.State.WAKE:
 			return "That gull is not to scale."
@@ -42,6 +41,32 @@ static func hint_of(g: GullSim) -> String:
 			return "Now the beak." if g.tied else "Round her leg, twice."
 		GullSim.State.SETTLED:
 			return "Settled. She has given back a sandwich."
+	return ""
+
+
+## The same, for El Gegant.
+static func gegant_hint(g: GegantBossSim) -> String:
+	match g.state:
+		GegantBossSim.State.WAKE:
+			return "He was in a parade. He has left it."
+		GegantBossSim.State.AIM, GegantBossSim.State.CHARGE:
+			return "Off his line. Leave the leash across it, or a lamppost."
+		GegantBossSim.State.WARN, GegantBossSim.State.TWIRL:
+			return "He is going to twirl. Get your human away."
+		GegantBossSim.State.DIZZY:
+			return "Dizzy. Boop him."
+		GegantBossSim.State.ASK:
+			return "He is asking your human to dance."
+		GegantBossSim.State.DANCE:
+			return "Run round with them, and faster."
+		GegantBossSim.State.DOWN:
+			return "Timber."
+		GegantBossSim.State.SPENT:
+			return "Wind him up. Round he goes."
+		GegantBossSim.State.BOW:
+			return "He bows. The nose."
+		GegantBossSim.State.SETTLED:
+			return "Settled. The parade can have him back."
 	return ""
 
 
@@ -69,10 +94,11 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 7)
 	col.add_child(row)
 	var who := Label.new()
-	who.text = NAME
+	var gull := _world.boss is GullSim
+	who.text = "LA GAVINA" if gull else "EL GEGANT"
 	who.theme_type_variation = "Kicker"
 	row.add_child(who)
-	for i in GullSim.PARTS[1] + 1:
+	for i in _world.boss.parts()[1] + 1:
 		var pip := ColorRect.new()
 		pip.custom_minimum_size = Vector2(PIP, PIP)
 		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -86,14 +112,20 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var g := _world.gull if _world != null else null
-	_panel.visible = g != null
-	if g == null:
+	var b := _world.boss if _world != null else null
+	_panel.visible = b != null
+	if b == null:
 		return
-	var text := hint_of(g)
-	# circling: the last word stands until she decides
+	var text := ""
+	if b is GullSim:
+		var gull: GullSim = b
+		text = gull_hint(gull)
+	elif b is GegantBossSim:
+		var giant: GegantBossSim = b
+		text = gegant_hint(giant)
+	# between attacks the last word stands
 	if text != "":
 		_hint.text = text
-	var worn := _pips.size() if g.state == GullSim.State.SETTLED else g.wear
+	var worn := _pips.size() if b.settled() else b.wear
 	for i in _pips.size():
 		_pips[i].color = GONE if i >= _pips.size() - worn else LEFT

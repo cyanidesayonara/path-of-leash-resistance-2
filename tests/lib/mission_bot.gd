@@ -31,6 +31,8 @@ const SPOT_GAP := 0.25  # m
 ## Circling: this far beyond the solid's radius, and laps past the goal.
 const LAP_OUT := 0.55  # m
 const LAP_EXTRA := 0.6
+## An unwinding lap that gains nothing for this long is jammed: turn round.
+const JAM_TIME := 4.0  # s
 ## Dragged this far off the circle, she starts the laps again.
 const LAP_LOST := 1.5  # m
 ## A whirl winds this many laps before the dog strains away.
@@ -86,6 +88,8 @@ var _unwind_r := 0.0
 var _unwind_laps := 0.0
 var _spin := 1.0
 var _unwind_from := 0.0
+var _unwind_far := 0.0
+var _unwind_still := 0.0
 var _snag_t := 0.0
 var _snag_at := Vector3.ZERO
 
@@ -164,6 +168,7 @@ func next() -> InputFrame:
 			return _noise(_heel())
 		tries[goal] += 1
 		_begin()
+		_set_unwind()  # a try lost to a wound leash: unwind it first
 	return _noise(_work(m.mission.goals[goal]))
 
 
@@ -228,6 +233,8 @@ func status() -> String:
 
 
 func _begin() -> void:
+	_unwind_far = 0.0
+	_unwind_still = 0.0
 	_t = 0.0
 	_path = PackedVector3Array()
 	_path_to = Vector3.INF
@@ -418,12 +425,17 @@ func _snagged() -> bool:
 	var moved := _flat(h - _snag_at).length()
 	_snag_t = 0.0
 	_snag_at = h
+	return moved < SNAG_MOVE and _set_unwind()
+
+
+## Sets the unwind off what the leash is caught on; false when nothing.
+func _set_unwind() -> bool:
 	var rope := world.ropes[0]
 	var o := rope.nearest_pole
 	for i in range(rope.touch.size() - 1, -1, -1):
 		if o < 0 and rope.touch[i] >= 0:
 			o = rope.touch[i]
-	if moved >= SNAG_MOVE or rope.contacts == 0 or o < 0:
+	if rope.contacts == 0 or o < 0:
 		return false
 	var obs := world.rope_obstacles
 	_unwind_at = Vector3(obs.center[o].x, world.dogs[0].position.y, obs.center[o].y)
@@ -439,10 +451,17 @@ func _snagged() -> bool:
 ## laps are done; null once it is.
 func _unwind() -> InputFrame:
 	var wound := absf(world.ropes[0].static_winding)
-	if _lapping and wound > absf(_unwind_from) + 0.3:
+	if absf(_swept) > _unwind_far + 0.2:
+		_unwind_far = absf(_swept)
+		_unwind_still = 0.0
+	_unwind_still += SimClock.DT
+	var jammed := _lapping and _unwind_still > JAM_TIME
+	var spent := _t
+	if jammed or (_lapping and wound > absf(_unwind_from) + 0.3):
 		_spin = -_spin  # winding it on: the other way round
 		_unwind_from = world.ropes[0].static_winding
 		_begin()
+		_t = spent if jammed else 0.0
 	var lap_done := _lapping and absf(_swept) >= _unwind_laps * TAU
 	# off the rope's contacts, or out of time to reach the lap, it is done
 	_t += SimClock.DT

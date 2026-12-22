@@ -16,6 +16,7 @@ How a playable area is described. Code: `sim/layout/`, `world/`. Data:
 | `camera_fade` | true / false | dithered out instead of moving the camera |
 | `radius`, `height`, `size` | meters | prop defaults (pole, bar, box) |
 | `draw_radius` | meters | a bar's mesh radius when it is drawn thinner than the rope meets it (the garland's cord); presentation only |
+| `under` | meters | room beneath it: a dog that ducks and her leash go under (`docs/specs/dog-traits.md`); 0 when absent |
 | `thickness` | meters | wall thickness for barrier kinds |
 | `business` | list of `sniff`, `mark`, `dig` | what a dog can do at one (docs/specs/dog-business.md) |
 

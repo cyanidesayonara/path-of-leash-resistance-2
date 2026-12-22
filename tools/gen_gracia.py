@@ -216,6 +216,14 @@ def build() -> dict:
     # El Gegant patrol anchors in Placa de la Vila (backlog 35: Festa de Gracia)
     anchors.append({"id": "gegant_0", "kind": "gegant", "label": "El Gegant west", "x": 52, "z": 274, "y": Y})
     anchors.append({"id": "gegant_1", "kind": "gegant", "label": "El Gegant east", "x": 78, "z": 274, "y": Y})
+    # El Gegant as a boss (docs/specs/bosses.md): where he breaks from the
+    # parade, and your human's round of the plaza's south half
+    anchors.append({"id": "gegant_home", "kind": "boss", "label": "El Gegant: where he breaks loose", "x": 66, "z": 279, "y": Y})
+    anchors.append({"id": "bout_dog", "kind": "spawn", "label": "El Gegant: dog start", "x": 57, "z": 279, "y": Y})
+    anchors.append({"id": "bout_human", "kind": "spawn", "label": "El Gegant: human start", "x": 56, "z": 277, "y": Y})
+    bout_pts = [(60, 276.5), (72, 276.5), (74, 282), (58, 282.5), (80, 276), (90, 270)]
+    for i, (rx, rz) in enumerate(bout_pts):
+        anchors.append({"id": f"bout_{i}", "kind": "poi", "label": f"El Gegant: round the plaza {i}", "x": rx, "z": rz, "y": Y})
     # Castellers human tower in Placa del Diamant (catalogue #3, backlog 35)
     anchors.append({"id": "castellers_0", "kind": "castellers", "label": "Castellers in Diamant", "x": 182, "z": 160, "y": Y})
     # Festa de Gracia route: Vila -> under Virtut garlands -> Sol

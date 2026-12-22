@@ -16,9 +16,9 @@ func test_a_dog_who_reads_her_wins() -> void:
 			w.step([bot.next()])
 		check_eq(w.mission.state, MissionSim.State.FINISHED, "%s gets them home" % kind)
 		check_eq(w.mission.stars(), 3, "%s does all three parts" % kind)
-		check_eq(w.gull.state, GullSim.State.SETTLED, "she is settled")
-		check(w.gull.trips >= 2, "tripped by the leash (%d)" % w.gull.trips)
-		check(w.gull.lifts >= 2, "and out-pulled (%d)" % w.gull.lifts)
+		check_eq(_gull(w).state, GullSim.State.SETTLED, "she is settled")
+		check(_gull(w).trips >= 2, "tripped by the leash (%d)" % _gull(w).trips)
+		check(_gull(w).lifts >= 2, "and out-pulled (%d)" % _gull(w).lifts)
 
 
 func test_a_dog_who_does_nothing_loses() -> void:
@@ -26,29 +26,29 @@ func test_a_dog_who_does_nothing_loses() -> void:
 	while w.mission.state == MissionSim.State.PLAYING and w.tick < LONGEST:
 		w.step([InputFrame.make(Vector2.ZERO)])
 	check_eq(w.mission.state, MissionSim.State.FAILED, "the phone breaks")
-	check_eq(w.gull.wear, 0, "and she is as fresh as ever")
+	check_eq(_gull(w).wear, 0, "and she is as fresh as ever")
 
 
 ## Nobody holds on: she carries them out over the water.
 func test_a_lift_nobody_plants_under_ends_in_the_sea() -> void:
 	var w := _bout("mutt")
 	_until(w, GullSim.State.CIRCLE)
-	w.gull.wear = GullSim.PARTS[0]
+	_gull(w).wear = 3
 	_until(w, GullSim.State.LIFT)
-	check(w.gull.holds(0), "she has them")
+	check(_gull(w).holds(0), "she has them")
 	# clear of the net, which would hold for her
-	w.humans[0].position = w.gull._home + Vector3.BACK * 3.0
-	w.dogs[0].position = w.gull._home
+	w.humans[0].position = _gull(w)._home + Vector3.BACK * 3.0
+	w.dogs[0].position = _gull(w)._home
 	w.reset_leash(0)
 	var high := 0.0
 	var ticks := 0
-	while w.gull.state == GullSim.State.LIFT and ticks < LONGEST:
+	while _gull(w).state == GullSim.State.LIFT and ticks < LONGEST:
 		w.step([InputFrame.make(Vector2.ZERO)])
 		high = maxf(high, w.humans[0].position.y)
 		ticks += 1
 	check(high > 1.0, "off their feet (%.2f m)" % high)
-	check_eq(w.gull.lifts, 0, "she wins this one")
-	check_eq(w.gull.hits[0], 1, "one wet phone")
+	check_eq(_gull(w).lifts, 0, "she wins this one")
+	check_eq(_gull(w).hits[0], 1, "one wet phone")
 	check(w.humans[0].position.y < 0.2, "and they stand on the ground again")
 
 
@@ -57,12 +57,12 @@ func test_mochi_gives_her_no_ground() -> void:
 	for kind: String in ["mutt", "bulldog"]:
 		var w := _bout(kind)
 		_until(w, GullSim.State.CIRCLE)
-		w.gull.wear = GullSim.PARTS[0]
+		_gull(w).wear = 3
 		_until(w, GullSim.State.LIFT)
 		var from := w.dogs[0].position
-		while w.gull.state == GullSim.State.LIFT:
+		while _gull(w).state == GullSim.State.LIFT:
 			w.step([InputFrame.make(Vector2.ZERO, PLANT)])
-		check_eq(w.gull.lifts, 1, "%s wins it" % kind)
+		check_eq(_gull(w).lifts, 1, "%s wins it" % kind)
 		went.append(w.dogs[0].position.distance_to(from))
 	check(went[1] < 1e-6, "Mochi does not move (%.3f m)" % went[1])
 	check(went[0] > 0.1, "Millie skids (%.2f m)" % went[0])
@@ -71,7 +71,7 @@ func test_mochi_gives_her_no_ground() -> void:
 func test_the_leash_is_free_of_her_leg_afterwards() -> void:
 	var w := _bout("mutt")
 	var bot := GullBot.new(w)
-	while w.gull.state != GullSim.State.SETTLED and w.tick < LONGEST:
+	while _gull(w).state != GullSim.State.SETTLED and w.tick < LONGEST:
 		w.step([bot.next()])
 	for _t in SimClock.HZ:
 		w.step([bot.next()])
@@ -106,15 +106,15 @@ func test_two_pairs_and_wild_input_hold_together() -> void:
 			if not h.position.is_finite() or h.position.y > 3.0:
 				check(false, "a human at %s, tick %d" % [h.position, t])
 				return
-	check(w.gull.pos.is_finite(), "nobody left the world")
+	check(_gull(w).pos.is_finite(), "nobody left the world")
 
 
 func test_every_state_has_something_to_say() -> void:
-	var g := _bout("mutt").gull
+	var g := _gull(_bout("mutt"))
 	for s: GullSim.State in GullSim.State.values():
 		g.state = s
 		var quiet := s == GullSim.State.CIRCLE or s == GullSim.State.LAND
-		check_eq(BossBanner.hint_of(g) == "", quiet, "state %d" % s)
+		check_eq(BossBanner.gull_hint(g) == "", quiet, "state %d" % s)
 
 
 func test_a_walk_without_her_has_no_gull() -> void:
@@ -125,12 +125,16 @@ func test_a_walk_without_her_has_no_gull() -> void:
 	var lay: Layout = got[1]
 	var w := SimWorld.new(1, 1, lay)
 	w.start_mission(m)
-	check(w.gull == null, "an ordinary beach")
+	check(w.boss == null, "an ordinary beach")
+
+
+func _gull(w: SimWorld) -> GullSim:
+	return w.boss
 
 
 func _until(w: SimWorld, s: GullSim.State) -> void:
 	var ticks := 0
-	while w.gull.state != s and ticks < LONGEST:
+	while _gull(w).state != s and ticks < LONGEST:
 		w.step([InputFrame.make(Vector2.ZERO)])
 		ticks += 1
 

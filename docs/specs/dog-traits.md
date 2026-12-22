@@ -2,7 +2,7 @@
 
 Status: draft 1, 2026-12-22 (backlog 63). Code: `sim/dog_kind.gd`. Checks:
 `tests/scenario/test_dog_kinds.gd` and the mission bots
-(`tools/mission_bots.sh --dog=bulldog`).
+(`tools/mission_bots.sh --dog=bulldog`, or any other id).
 
 ## The rules
 
@@ -40,9 +40,35 @@ at all.
 Left for the feel play: is a yank that turns on the human funny the tenth
 time, and does he need more than a stumble to show for it?
 
+## Tito: under, not round
+
+A bench is a wall to Millie. To Tito it is a roof.
+
+- He goes under benches, cafe tables, chairs and handrails, and his leash
+  goes under after him, so it does not snag there. What has room beneath it
+  says so in the registry (`under`, `docs/specs/layout.md`).
+- It shows: head down, ears back, and the leash drawn below the seat
+  (`view/headroom.gd`).
+- He is narrower too, 0.57 of Millie's width: gaps she squeezes through he
+  does not notice.
+- He pays with weight, 0.45 of hers, whenever he stands or plants: a yank
+  takes him farther than it takes Millie, and a planted Tito gives ground.
+  Running, he pulls as hard as she does. Light there too, he could not
+  close a lap of a pole, and the bots failed every walk that asks for one.
+- Pace 1.1, as in PoLR 1. PoLR 1 also cut his plant to 0.35; the light body
+  already does that work, and on top of it he could not hold La Gavina.
+- His human still walks round the bench. What he slips under, they do not.
+
+The bots finish 22 of the 23 walks as Tito on the seed the full tier plays
+(1), and Barceloneta's far one on seeds 0, 2, 3 and 4. On seed 1 it ends on
+the way home, every goal met, with two bumps.
+
+Left for the feel play: does he duck enough to see that he went under, and
+is being light funny or only weak?
+
 ## The rest, in order
 
-Tito fits through gaps and is easily reeled in. Pipa is fast and plants
+Pipa is fast and plants
 badly. Duna clears a bench. Bruna steers the human by walking beside them.
 Perla digs fast. Millie smells what the others miss. Pep and Lola have none
 in PoLR 1; theirs are to be found.

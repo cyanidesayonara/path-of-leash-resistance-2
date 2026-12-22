@@ -1494,6 +1494,78 @@
           "y": 0.15
         },
         {
+          "id": "gegant_home",
+          "kind": "boss",
+          "label": "El Gegant: where he breaks loose",
+          "x": 66,
+          "z": 279,
+          "y": 0.15
+        },
+        {
+          "id": "bout_dog",
+          "kind": "spawn",
+          "label": "El Gegant: dog start",
+          "x": 57,
+          "z": 279,
+          "y": 0.15
+        },
+        {
+          "id": "bout_human",
+          "kind": "spawn",
+          "label": "El Gegant: human start",
+          "x": 56,
+          "z": 277,
+          "y": 0.15
+        },
+        {
+          "id": "bout_0",
+          "kind": "poi",
+          "label": "El Gegant: round the plaza 0",
+          "x": 60,
+          "z": 276.5,
+          "y": 0.15
+        },
+        {
+          "id": "bout_1",
+          "kind": "poi",
+          "label": "El Gegant: round the plaza 1",
+          "x": 72,
+          "z": 276.5,
+          "y": 0.15
+        },
+        {
+          "id": "bout_2",
+          "kind": "poi",
+          "label": "El Gegant: round the plaza 2",
+          "x": 74,
+          "z": 282,
+          "y": 0.15
+        },
+        {
+          "id": "bout_3",
+          "kind": "poi",
+          "label": "El Gegant: round the plaza 3",
+          "x": 58,
+          "z": 282.5,
+          "y": 0.15
+        },
+        {
+          "id": "bout_4",
+          "kind": "poi",
+          "label": "El Gegant: round the plaza 4",
+          "x": 80,
+          "z": 276,
+          "y": 0.15
+        },
+        {
+          "id": "bout_5",
+          "kind": "poi",
+          "label": "El Gegant: round the plaza 5",
+          "x": 90,
+          "z": 270,
+          "y": 0.15
+        },
+        {
           "id": "castellers_0",
           "kind": "castellers",
           "label": "Castellers in Diamant",

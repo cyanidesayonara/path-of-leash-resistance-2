@@ -101,11 +101,11 @@ func step(world: SimWorld) -> void:
 		var bump_p := clampi(world.gegant.last_bump_pair, 0, cracks.size() - 1)
 		cracks[bump_p] += world.gegant.bumps - _gegant_bumps_was
 		_gegant_bumps_was = world.gegant.bumps
-	if world.gull != null:
+	if world.boss != null:
 		_boss_hits.resize(cracks.size())
 		for i in cracks.size():
-			cracks[i] += world.gull.hits[i] - _boss_hits[i]
-			_boss_hits[i] = world.gull.hits[i]
+			cracks[i] += world.boss.hits[i] - _boss_hits[i]
+			_boss_hits[i] = world.boss.hits[i]
 	for c in cracks:
 		if c >= mission.cracks:
 			_end(State.FAILED, world.tick)
@@ -212,7 +212,7 @@ func _met(g: MissionGoal, world: SimWorld) -> bool:
 			var w_cnt := world.gegant.wraps if world.gegant != null else 0
 			ok = w_cnt - _gegant_wraps_at_start >= g.amount
 		MissionGoal.Kind.BOSS:
-			ok = world.gull != null and world.gull.parts_done() >= g.amount
+			ok = world.boss != null and world.boss.parts_done() >= g.amount
 		MissionGoal.Kind.COMBO:
 			for c in world.combos:
 				ok = ok or c.last_banked >= g.amount

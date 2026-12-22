@@ -10,9 +10,6 @@ const TIPS := Color("#2a2d33")
 const BEAK := Color("#f2b233")
 const SPOT := Color("#d5402b")
 const LEG := Color("#e8a598")
-const RING := Color(0.96, 0.32, 0.22, 0.3)
-const FILL := Color(0.96, 0.32, 0.22, 0.6)
-const SHADE := Color(0.05, 0.07, 0.12, 0.38)
 const FOLLOW := 24.0  # 1/s, how closely the body keeps to the sim
 const JUMP := 4.0  # m, farther than this is not a flight
 const OFF_SAND := 0.03  # m
@@ -68,22 +65,22 @@ var _open := 1.0
 
 func bind(world: SimWorld) -> void:
 	_world = world
-	if world.gull == null:
+	if world.boss == null:
 		return
 	_body = Node3D.new()
 	add_child(_body)
 	_build()
-	_ring = _disc(GullSim.RING, RING)
-	_fill = _disc(GullSim.RING, FILL)
-	_shade = _disc(0.9, SHADE)
+	_ring = BossMarks.disc(self, GullSim.RING, BossMarks.RING)
+	_fill = BossMarks.disc(self, GullSim.RING, BossMarks.FILL)
+	_shade = BossMarks.disc(self, 0.9, BossMarks.SHADE)
 	_wind = _wedge()
-	_body.position = world.gull.pos
+	_body.position = world.boss.pos
 
 
 func _process(delta: float) -> void:
-	if _world == null or _world.gull == null:
+	if _world == null or _world.boss == null:
 		return
-	var g := _world.gull
+	var g: GullSim = _world.boss
 	_time += delta
 	var k := 1.0 - exp(-FOLLOW * delta)
 	if _body.position.distance_to(g.pos) > JUMP:
@@ -196,14 +193,6 @@ func _box(size: Vector3, at: Vector3, col: Color, on: Node3D = null) -> MeshInst
 	return mi
 
 
-func _disc(r: float, col: Color) -> MeshInstance3D:
-	var m := CylinderMesh.new()
-	m.top_radius = r
-	m.bottom_radius = r
-	m.height = 0.004
-	return _mark(m, col)
-
-
 ## The ground her wings blow over (GullSim._in_wind).
 func _wedge() -> MeshInstance3D:
 	var far := GullSim.BEAT_REACH
@@ -217,15 +206,4 @@ func _wedge() -> MeshInstance3D:
 		for p: Vector2 in [pts[0], pts[i], pts[i + 1]]:
 			st.set_normal(Vector3.UP)
 			st.add_vertex(Vector3(p.x, 0.0, p.y))
-	return _mark(st.commit(), RING)
-
-
-func _mark(m: Mesh, col: Color) -> MeshInstance3D:
-	var mat := SkinMesh.flat(col)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var mi := SkinMesh.part(self, m, mat)
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visible = false
-	return mi
+	return BossMarks.mark(self, st.commit(), BossMarks.RING)

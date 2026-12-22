@@ -36,6 +36,8 @@ var reach := PackedFloat64Array()
 var extent := PackedVector2Array()
 var top := PackedFloat64Array()
 var bottom := PackedFloat64Array()
+## 1 where a leash whose dog ducks passes beneath (KindRecord.under).
+var under := PackedByteArray()
 ## Ground slabs: footprint centre, half size, yaw, and the top a rope rests on.
 var ground_center := PackedVector2Array()
 var ground_half := PackedVector2Array()
@@ -81,6 +83,7 @@ static func from_solids(solids: Array[Solid]) -> RopeObstacles:
 		o.sin_yaw.append(s.sin_yaw)
 		o.top.append(s.top())
 		o.bottom.append(s.bottom())
+		o.under.append(1 if s.kind.under > 0.0 else 0)
 		if sh == Shape.POLE:
 			o.reach.append(s.radius())
 		elif sh == Shape.BAR:
@@ -111,6 +114,7 @@ func add_post(at: Vector3, r: float, height: float) -> int:
 	extent.append(Vector2(r, r))
 	top.append(at.y + height)
 	bottom.append(at.y)
+	under.append(0)
 	return size() - 1
 
 
@@ -162,6 +166,13 @@ func near_into(lo: Vector2, hi: Vector2, pad: float, out: PackedInt32Array) -> v
 			and c.y - e.y - pad <= hi.y
 		):
 			out.append(i)
+
+
+## near_into without what a leash that ducks passes beneath.
+func drop_under(ids: PackedInt32Array) -> void:
+	for k in range(ids.size() - 1, -1, -1):
+		if under[ids[k]] == 1:
+			ids.remove_at(k)
 
 
 ## Indices of the ground slabs whose footprint comes within pad of lo-hi.

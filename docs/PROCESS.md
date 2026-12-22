@@ -327,6 +327,11 @@ recurring jobs; no handover files.
 
 ## Retro log
 
+- **2026-12-22, draft 12.** Santtu would rather play a package of features
+  later than each one now (decision 41). The WIP limit on feel and choice
+  changes is lifted until he asks for the package; cards, checks and bots
+  stay as they are. New number: none.
+
 - **2026-12-15, draft 11.** The mission bots (BACKLOG T13) take about
   5 minutes on 12 processes, too long for CI's 15-minute pull request job
   on a small runner. Locally the full tier runs them before every commit;

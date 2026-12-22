@@ -69,6 +69,8 @@ var stretch_cap := STRETCH_CAP
 var damping := DAMPING
 ## Seconds left in which nothing grips the rope (after a fling, backlog 17).
 var free_slip := 0.0
+## Set by SimWorld: this leash's dog ducks, and it goes under what she does.
+var ducks := false
 ## Set while the human whirls round a pole (backlog 17).
 var whirl := false
 ## Set by SimWorld for one step when the stretch cap could not bring both
@@ -159,6 +161,8 @@ func step(
 	var lo := Vector2(box.x, box.y)
 	var hi := Vector2(box.z, box.w)
 	obstacles.near_into(lo, hi, BROADPHASE_PAD, _near)
+	if ducks:
+		obstacles.drop_under(_near)
 	obstacles.near_ground_into(lo, hi, BROADPHASE_PAD, _ground)
 	_nb.split(_obs, _near)
 	_body_own = RopePoints.filter_bodies(

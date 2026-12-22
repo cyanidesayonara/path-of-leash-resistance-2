@@ -62,6 +62,8 @@ conversation) and the walk (`applyTug`, eased yank), ported via
 - Raw tension: `tension = min(over * LEASH_K, TENSION_CAP)`.
 - Effective masses:
   - `dog_mass = DOG_MASS * (PLANT_GRIP if dog.planted else (DOG_PULL_MULT if moving else 1.0))`
+    A light dog (`DogKind` `heft`) has it times her heft, standing or planted;
+    running she pulls as hard as any (`docs/specs/dog-traits.md`).
   - `human_mass = YANK_HUMAN_MASS if state == YANK else HUMAN_MASS`
 - Share: `inv_d = 1 / dog_mass`, `inv_h = 1 / human_mass`,
   `dog_share = inv_d / (inv_d + inv_h)`, `human_share = 1 - dog_share`.

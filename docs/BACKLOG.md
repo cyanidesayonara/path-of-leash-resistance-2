@@ -708,8 +708,9 @@ sights. Each starts with its spec; feel and choice items carry a card.
 63. **The cast.** Decision 39: nine dogs, PoLR 1's seven with Pep and Lola,
     built and named (`view/dog_breeds.gd`, `docs/specs/dog-body.md`), and awaiting the look round. Still to do, in this order:
     - One physical difference each, one at a time, as feel changes
-      (`docs/specs/dog-traits.md`). Mochi's plant is built and awaits a feel
-      play (`docs/play/campaign-and-polish.md`, 2d). Then Tito's gaps and light weight, Pipa's speed, Duna's leap,
+      (`docs/specs/dog-traits.md`). Mochi's plant and Tito's ducking are
+      built and await a feel play (`docs/play/campaign-and-polish.md`, 2d and
+      2f). Then Pipa's speed, Duna's leap,
       Bruna's herding, Perla's digging, Millie's nose. PoLR 1's numbers are
       the start. The bots finish every walk with every dog before Santtu
       plays it.
@@ -728,9 +729,10 @@ sights. Each starts with its spec; feel and choice items carry a card.
     parts are 380, each drawn again per shadow cascade), and the frame time
     on both GPUs, which no machine here can measure.
 66. **The bosses.** Decision 40, spec `docs/specs/bosses.md`: La
-    Gavina, the gull of Barceloneta, is built in grey box and awaits a feel
-    play (`docs/play/campaign-and-polish.md`, 2e) before any model or film.
-    The grammar is hers for now; El Gegant is where it gets shared. PoLR 1's statues wait
+    Gavina, the gull of Barceloneta, and El Gegant, the Festa's giant, are
+    built in grey box on one grammar and await a feel play
+    (`docs/play/campaign-and-polish.md`, 2e and 2g) before any model or
+    film. A lost fight restarting at its part comes with the films. PoLR 1's statues wait
     on decision 34's opinion.
 
 ## Testing by machine (decision 28)

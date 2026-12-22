@@ -50,6 +50,8 @@ const CHANNELS: Array[String] = [
 var breed := "mutt"
 var speed := 0.0
 var planted := false
+## Under a bench or a table (Headroom): head down, ears back.
+var low := false
 var pull := 0.0  # 0-1, how hard the leash holds her
 var act := 0  # DogBusiness.Act
 var turn := 0.0  # rad/s, left positive
@@ -341,6 +343,8 @@ func _want() -> Dictionary[String, float]:
 	elif planted:
 		w = {"drop": 0.075, "pitch": 0.2, "back": 0.075, "neck": -0.35, "head": 0.12}
 		w.merge({"tail": -0.35, "front": 0.11, "hind": -0.05, "ears": 0.6})
+	elif low:
+		w = {"drop": 0.1, "pitch": -0.04, "neck": -1.3, "head": 0.95, "tail": -0.5, "ears": 1.5}
 	elif pull > 0.1 and speed < 3.0:
 		w = {"drop": 0.05 * pull, "pitch": -0.14 * pull, "back": -0.05 * pull}
 		w.merge({"neck": -0.55 * pull, "head": 0.4 * pull, "tail": 0.3, "hind": 0.07 * pull})

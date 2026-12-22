@@ -16,7 +16,7 @@ func _init(w: SimWorld) -> void:
 
 
 func next() -> InputFrame:
-	var g := world.gull
+	var g: GullSim = world.boss
 	var dog := world.dogs[0].position
 	var human := world.humans[0].position
 	match g.state:

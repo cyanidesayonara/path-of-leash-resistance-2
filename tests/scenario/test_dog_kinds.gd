@@ -61,6 +61,91 @@ func test_a_yank_brings_the_human_to_mochi() -> void:
 	check(mochi.worst_stretch < 1.02, "the cap holds (%.3f)" % mochi.worst_stretch)
 
 
+func test_tito_goes_under_a_bench_and_millie_round_it() -> void:
+	var ends: Array[float] = []
+	for kind: String in ["mutt", "chihuahua"]:
+		var w := _world()
+		w.set_dog(0, kind)
+		var bench := _solid(w, "bench")
+		var across := Vector3(bench.sin_yaw, 0.0, bench.cos_yaw)
+		var d := w.dogs[0]
+		d.position = bench.center - across * 1.5
+		d.position.y = bench.bottom()
+		for _t in SimClock.HZ:
+			d.step(InputFrame.make(Vector2(across.x, across.z)), SimClock.DT)
+			d.collide(w.solid_grid)
+		ends.append((d.position - bench.center).dot(across))
+	check(ends[0] < 0.0, "Millie is stopped by it (%.2f)" % ends[0])
+	check(ends[1] > 1.0, "Tito comes out the far side (%.2f)" % ends[1])
+
+
+func test_titos_leash_follows_him_under() -> void:
+	var touched: Array[bool] = []
+	for kind: String in ["mutt", "chihuahua"]:
+		var w := _world()
+		w.set_dog(0, kind)
+		var bench := _solid(w, "bench")
+		var across := Vector3(bench.sin_yaw, 0.0, bench.cos_yaw)
+		w.dogs[0].position = bench.center + across
+		w.humans[0].start(bench.center - across, [])
+		w.humans[0].position.y = bench.bottom()
+		w.dogs[0].position.y = bench.bottom()
+		w.reset_leash(0)
+		for _t in 30:
+			w.step([InputFrame.make(Vector2.ZERO, PLANT)])
+		touched.append(w.ropes[0].contacts > 0)
+	check(touched[0], "Millie's lies against the bench")
+	check(not touched[1], "Tito's runs beneath it")
+
+
+## What the film showed before it was a check: a leash through the seat.
+func test_titos_leash_is_drawn_below_the_seat() -> void:
+	var w := _world()
+	w.set_dog(0, "chihuahua")
+	var bench := _solid(w, "bench")
+	var across := Vector3(bench.sin_yaw, 0.0, bench.cos_yaw)
+	w.humans[0].start(bench.center - across * 2.0, [])
+	w.humans[0].position.y = bench.bottom()
+	var view := RopeView.new()
+	view.bind(w)
+	for far: float in [0.6, 1.0, 1.6, 2.2]:
+		w.dogs[0].position = bench.center + across * far
+		w.dogs[0].position.y = bench.bottom()
+		w.reset_leash(0)
+		for _t in 30:
+			view.before_step()
+			w.step([InputFrame.make(Vector2.ZERO, PLANT)])
+		view.draw(1.0)
+		var top := -INF
+		for p in view.center_line():
+			if Collide.gap(bench, p) <= 0.0:
+				top = maxf(top, p.y)
+		var seat := bench.bottom() + bench.kind.under
+		check(top > -INF and top < seat, "%.1f m past it: %.2f under %.2f" % [far, top, seat])
+	view.free()
+
+
+func test_tito_is_easily_reeled_in() -> void:
+	var millie := _held_yank("mutt")
+	var tito := _held_yank("chihuahua")
+	check(tito.yanked, "he is yanked")
+	check(
+		tito.dog_moved > millie.dog_moved * 1.2,
+		"farther than Millie (%.2f, %.2f)" % [tito.dog_moved, millie.dog_moved]
+	)
+
+
+## At 0.45 of Millie's pull he could not close a lap of a pole, and the bots
+## failed every walk that asks for one.
+func test_a_running_tito_pulls_as_hard_as_millie() -> void:
+	var w := _world()
+	w.set_dog(0, "chihuahua")
+	w.step([InputFrame.make(Vector2.RIGHT)])
+	check_eq(w.tugs[0].dog_mass, TugSim.DOG_MASS * TugSim.DOG_PULL_MULT, "running")
+	w.step([InputFrame.make(Vector2.ZERO)])
+	check(w.tugs[0].dog_mass < TugSim.DOG_MASS * 0.5, "standing, he is light")
+
+
 func test_unplanted_he_is_pulled_like_anyone() -> void:
 	var w := _world()
 	w.set_dog(0, "bulldog")
@@ -95,12 +180,13 @@ func test_a_walk_with_a_change_of_dog_replays() -> void:
 	check_eq(rec.cut(200).dogs.size(), 1, "a cut keeps the changes inside it")
 
 
-## Two dogs, one bulldog, wild input: he holds, nobody goes past the cap for
-## good and every number stays finite.
+## Mochi and Tito, wild input: nobody goes past the cap for good and every
+## number stays finite.
 func test_a_wild_minute_for_two_holds_together() -> void:
 	var lay := LayoutFiles.load_layout(STREET, DataReader.new())
 	var w := SimWorld.new(4, 2, lay)
 	w.set_dog(0, "bulldog")
+	w.set_dog(1, "chihuahua")
 	var r := SimRng.for_system(8, "test-input")
 	var soak := Soak.new(4, 2, 0.0)
 	var inputs: Array[InputFrame] = []
@@ -143,6 +229,13 @@ func _held_yank(kind: String) -> Held:
 	out.worst_stretch = worst
 	out.phone_broken = w.autopilots[0].phone_broken
 	return out
+
+
+func _solid(w: SimWorld, kind: String) -> Solid:
+	for s in w.solids:
+		if s.kind.id == kind:
+			return s
+	return null
 
 
 func _world() -> SimWorld:

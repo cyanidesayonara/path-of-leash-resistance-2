@@ -48,7 +48,7 @@ var petanca: PetancaSim
 ## El Gegant set piece (docs/specs/festa-de-gracia.md); null when absent.
 var gegant: GegantSim
 ## The boss of the mission being played, if it has one (docs/specs/bosses.md).
-var gull: GullSim
+var boss: BossSim
 ## Castellers human tower (PoLR 1 catalogue #3); null when absent.
 var castellers: CastellersSim
 ## Every pair's leash kind (LeashKind; use_leash before the first step).
@@ -132,6 +132,8 @@ func use_leash(kind: String) -> void:
 func set_dog(i: int, kind: String) -> void:
 	if i < dogs.size():
 		DogKind.apply(dogs[i], kind)
+		if i < ropes.size():
+			ropes[i].ducks = dogs[i].ducks
 
 
 ## One fixed step. `inputs[i]` is player i's intent for this tick.
@@ -143,7 +145,7 @@ func step(inputs: Array[InputFrame]) -> void:
 		dogs[i].step(inputs[i], SimClock.DT)
 		dogs[i].collide(solid_grid)
 	for i in humans.size():
-		if gull != null and (gull.holds(i) or gull.filmed()):
+		if boss != null and (boss.holds(i) or boss.filmed()):
 			continue
 		var tug_busy := (
 			i < tugs.size()
@@ -167,8 +169,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		petanca.step(dogs, SimClock.DT)
 	if gegant != null:
 		gegant.step(dogs, humans, ropes, SimClock.DT)
-	if gull != null:
-		gull.step(self, SimClock.DT)
+	if boss != null:
+		boss.step(self, SimClock.DT)
 	if castellers != null:
 		castellers.step(dogs, SimClock.DT)
 	_fill_bodies()
@@ -208,9 +210,11 @@ func start_mission(m: Mission) -> void:
 		dogs[i].velocity = Vector3.ZERO
 		autopilots[i].reset_all()
 		reset_leash(i)
-	if gull != null:
-		gull.leave(self)
-	gull = GullSim.new(m.boss_layout, dogs.size()) if m.boss_layout != null else null
+	if boss != null:
+		boss.leave(self)
+	boss = Bosses.of(m, dogs.size())
+	if boss is GegantBossSim:
+		gegant = null  # he has left the parade
 	mission = MissionSim.new(m, self)
 	_new_combos()
 
@@ -280,10 +284,10 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 	human.follow_leash(rope.points, SimClock.DT)
 	human.fit_hand(rope_obstacles)
 	rope.step(dog.collar(), human.hand(), rope_obstacles, _bodies, i, dogs.size() + i)
-	if gull != null and gull.holds(i):
+	if boss != null and boss.holds(i):
 		tug.hang(dog, intent)
 		_hold_cap(dog, human, rope, tug, whirl)
-		gull.carry(human)
+		boss.carry(human)
 		return
 	var strain := WhirlSim.dog_strains(dog, intent, rope)
 	whirl.step(human, rope, tug, strain, rope_obstacles, solid_grid, SimClock.DT)
@@ -391,8 +395,8 @@ func state_hash() -> String:
 		petanca.write_state(buf)
 	if gegant != null:
 		gegant.write_state(buf)
-	if gull != null:
-		gull.write_state(buf)
+	if boss != null:
+		boss.write_state(buf)
 	if castellers != null:
 		castellers.write_state(buf)
 	if cross != null:

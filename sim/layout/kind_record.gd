@@ -34,6 +34,9 @@ var height := 0.0
 var size := Vector3.ZERO
 ## Wall thickness for kinds drawn along a barrier polyline.
 var thickness := 0.0
+## Meters of room beneath it, 0 for none: a dog that ducks (DogKind) and her
+## leash go under.
+var under := 0.0
 ## A bar drawn thinner than the rope meets it (a festival garland's cord):
 ## the mesh's radius, 0 for the radius itself. Presentation only.
 var draw_radius := 0.0
@@ -64,6 +67,7 @@ static func from_dict(d: Dictionary, r: DataReader) -> KindRecord:
 	k.radius = r.num(d, "radius", ctx, 0.0, false)
 	k.height = r.num(d, "height", ctx, 0.0, false)
 	k.thickness = r.num(d, "thickness", ctx, 0.0, false)
+	k.under = r.num(d, "under", ctx, 0.0, false)
 	k.draw_radius = r.num(d, "draw_radius", ctx, 0.0, false)
 	if d.has("size"):
 		k.size = r.vec3(d, "size", ctx)

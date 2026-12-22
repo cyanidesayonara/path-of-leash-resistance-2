@@ -282,3 +282,8 @@ change one, add a new entry that supersedes it; never edit an old one.
    Who, where and in what order is proposed in `docs/specs/bosses.md`.
    Decision 34 still holds: a boss that is a Barcelona statue is not
    modeled before the lawyer's opinion, so the first one is new.
+41. **Feel plays come as a package.** Santtu, 2026-12-22: "I'd rather test
+   later when we have a somewhat finished package of features". Feel and
+   choice changes may queue past the WIP limit until he asks for the
+   package. Each still brings its feel card, its checks and a bot that has
+   played it. Until he has played one it stays grey box, or off the map.

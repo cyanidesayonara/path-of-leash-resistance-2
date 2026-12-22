@@ -21,6 +21,9 @@ var busy := false
 var kind := DogKind.PLAIN
 var pace := 1.0
 var holds := false
+var heft := 1.0
+var radius := RADIUS
+var ducks := false
 
 
 func step(intent: InputFrame, dt: float) -> void:
@@ -52,7 +55,7 @@ func collar() -> Vector3:
 ## Pushes the body out of blocking solids, stands it on the floor, and drops
 ## the part of its velocity that ran into a wall.
 func collide(grid: SolidGrid) -> void:
-	var fixed := Collide.push_out_near(grid, position, RADIUS, HEIGHT)
+	var fixed := Collide.push_out_near(grid, position, radius, HEIGHT, ducks)
 	var push := fixed - position
 	if push.length_squared() > 0.0:
 		var n := push.normalized()

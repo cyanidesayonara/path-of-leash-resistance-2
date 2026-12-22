@@ -26,6 +26,10 @@ const COLLAR_FORWARD := 0.29  # m
 const COLLAR_RISE := 0.13  # m above the sim's clip, up to the collar
 ## Points from the dog end that bend out from her centre to her collar.
 const COLLAR_BEND := 6
+## A leash that ducks (RopeSim.ducks) hangs this far below the seat, from
+## this far outside its edge.
+const UNDER_BY := 0.05  # m
+const LEASH_PAD := 0.3  # m
 
 var _world: SimWorld
 var _bodies: CapsuleView  # whose collars the ropes end at, drawn first
@@ -134,6 +138,8 @@ func _draw_rope(i: int, alpha: float) -> void:
 			p = hand
 		elif k < COLLAR_BEND:
 			p += out * (1.0 - float(k) / COLLAR_BEND)
+		if rope.ducks and k > 0 and k < last:
+			p.y = minf(p.y, Headroom.over(_world.solid_grid, p, LEASH_PAD) - UNDER_BY)
 		_ctl[k] = p
 	sample_catmull_rom(_ctl, _center)
 	var radius := _radius / sqrt(maxf(1.0, rope.stretch)) if _thins else _radius
@@ -157,6 +163,11 @@ func _draw_rope(i: int, alpha: float) -> void:
 		else:
 			var f := clampf(tug.tension / TugSim.TENSION_CAP, 0.0, 1.0)
 			mat.albedo_color = base.lerp(TENSION_COLOR, f)
+
+
+## The middle of the leash last drawn, collar to hand.
+func center_line() -> PackedVector3Array:
+	return _center
 
 
 ## Rings for n control points: two a segment, so the tube passes every point.

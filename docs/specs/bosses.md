@@ -1,8 +1,9 @@
 # Spec: the bosses
 
-Status: draft 1, 2026-12-22 (decision 40, backlog 66). La Gavina is built
-in grey box, all three parts (`sim/gull_sim.gd`, `view/gull_view.gd`,
-`data/bosses/la_gavina.json`), and awaits a feel play. Nothing else is.
+Status: draft 2, 2026-12-22 (decision 40, backlog 66). La Gavina and El
+Gegant are built in grey box, all three parts, and await a feel play
+(decision 41: together, later). What they share is `sim/boss_sim.gd`; each
+is a sim, a view and a mission in `data/bosses/`.
 PoLR 1's fights are the base (its `docs/BOSSES.md`; ours in
 `docs/research/2026-12-06-polr1-content-catalogue.md`, section 1).
 
@@ -31,7 +32,7 @@ human has not noticed. The leash is the weapon.
 | Boss | Where | The big move | Waits on |
 |---|---|---|---|
 | **La Gavina**, the gull (new) | Barceloneta | takes hold of your human and flies | nothing |
-| **El Gegant**, the festival giant (new) | Gràcia, at the Festa | spins himself loose from the parade | La Gavina |
+| **El Gegant**, the festival giant (new) | Gràcia, at the Festa | asks your human to dance | nothing |
 | **El Drac** (PoLR 1) | Park Güell | the slither through the columns | the lawyer (decision 34) |
 | **El Gat** (PoLR 1) | the Raval | the pounce, onto a taut leash | the lawyer, and the barri |
 | **Els Lleons** (PoLR 1) | Port Vell | the double rush; one lion a player | the lawyer, and the barri |
@@ -80,6 +81,34 @@ three stars as Millie and as Mochi, in about 45 s; a dog who does nothing
 loses in about 40 s; a bout replays to the same hash. Not built yet: a lost
 fight restarting at its part (rule 7), her films and her place on the map.
 
+## El Gegant, second
+
+The Festa's giant is papier-mache on a frame. Tonight nobody is inside.
+
+- **The charge** (part one). A lane fills on the ground through the dog, or
+  through where the human is about to be, and he runs down it. A taut leash
+  across the lane, one end on each side, takes his feet. So does a
+  lamppost, a tree or the kiosk, if you stand so that it is on his way.
+- **The twirl** (part one). A ring fills round him, then the robe flies
+  out and anyone in it is bowled over. He comes after you as he spins. Then
+  he is dizzy, and a boop counts.
+- **The dance** (part two). He bows to your human, takes their hand and
+  waltzes them round. They go on scrolling. Arrows on the ground show which
+  way. Run round the same way, faster: six tenths of a turn ahead and he
+  trips over his own hem. Two won end the part. Nine tenths behind and the
+  leash has wound you in, at the price of a crack. The gull wants you to
+  hold still; he wants you never to.
+- **The end** (part three). He sways, and your human looks up to film. Wind
+  the leash round him, he bows, and his nose comes down to dog height.
+- **The arena:** the south half of Placa de la Vila, its lampposts, trees
+  and kiosk, and the Festa's crowd walking through. He is the parade's
+  giant, so the parade is one short while he is out.
+
+Checks: `tests/scenario/test_el_gegant.gd`. A bot that reads him wins with
+three stars as Millie, Mochi and Tito, in about 45 s and the walk home; a dog
+who does nothing loses in about 30 s; a bout replays to the same hash. Not
+built yet: the same as for La Gavina.
+
 ## Order of work
 
 1. The boss grammar in the sim (parts, telegraphs, wear, what the human
@@ -87,4 +116,5 @@ fight restarting at its part (rule 7), her films and her place on the map.
    wins and one that loses. Done.
 2. Santtu plays the grey box. The lift is fun or it is cut.
 3. Her body, her films, her sounds, her walk on the map.
-4. El Gegant on the same grammar.
+4. El Gegant on the same grammar, in grey box. Done, ahead of the play
+   (decision 41).
