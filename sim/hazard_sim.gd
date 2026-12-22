@@ -11,6 +11,7 @@ const STAGGER := 1.8  # s initial offset per hazard index
 const HIT_COOLDOWN := 1.5  # s per pair after a hit
 const HIT_DY := 1.2  # m max vertical gap for a hit
 const NEAR_MISS_MARGIN := 1.2  # m outside hit radius that counts as close
+const BRAKES := 3.0  # m short of people stood round a dog
 const CAMERA_TTC_MAX := 2.5  # s, matches CameraRig.HAZARD_TTC
 
 var kinds := PackedInt32Array()
@@ -23,6 +24,8 @@ var pause := PackedFloat64Array()
 var hits := 0
 var near_misses := 0
 var last_hit_pair := -1
+## Per hazard, 1 while it waits for people in its lane (CrowdMinds).
+var held := PackedByteArray()
 var _pair_cd := PackedFloat64Array()
 ## Per hazard, 1 while currently inside a near-miss envelope (no hit yet).
 var _close := PackedByteArray()
@@ -86,6 +89,7 @@ func _init(defs: Array[Dictionary], players: int) -> void:
 	seg.resize(n)
 	pause.resize(n)
 	_close.resize(n)
+	held.resize(n)
 	_pair_cd.resize(players)
 	for i in n:
 		var k: int = defs[i]["kind"]
@@ -106,7 +110,7 @@ func active(i: int) -> bool:
 	return pause[i] <= 0.0
 
 
-func step(dogs: Array[DogSim], humans: Array[HumanSim], dt: float) -> void:
+func step(dogs: Array[DogSim], humans: Array[HumanSim], dt: float, crowd: CrowdSim = null) -> void:
 	for p in _pair_cd.size():
 		_pair_cd[p] = maxf(0.0, _pair_cd[p] - dt)
 	for i in kinds.size():
@@ -119,8 +123,41 @@ func step(dogs: Array[DogSim], humans: Array[HumanSim], dt: float) -> void:
 				pos[i] = rt[0]
 				seg[i] = 0
 			continue
+		if crowd != null and _waits(i, dogs, humans, crowd):
+			held[i] = 1
+			vel[i] = Vector3.ZERO
+			_close[i] = 0
+			continue
+		held[i] = 0
 		_move_vehicle(i, dt)
 		_check_contacts(i, dogs, humans)
+
+
+## Somebody cooing over a dog is in vehicle i's lane; and once stopped for
+## them it does not start again into the dog or a human.
+func _waits(i: int, dogs: Array[DogSim], humans: Array[HumanSim], crowd: CrowdSim) -> bool:
+	for k in crowd.size():
+		if crowd.minds.in_the_way(k) and _ahead(i, crowd.pos[k], CrowdSim.HUMAN_RADIUS):
+			return true
+	if held[i] == 0:
+		return false
+	for d in dogs:
+		if _ahead(i, d.position, DogSim.RADIUS):
+			return true
+	for h in humans:
+		if _ahead(i, h.position, HumanSim.RADIUS):
+			return true
+	return false
+
+
+func _ahead(i: int, p: Vector3, r: float) -> bool:
+	if absf(p.y - pos[i].y) > HIT_DY:
+		return false
+	var to := Vector2(p.x - pos[i].x, p.z - pos[i].z)
+	var on := Vector2(facing[i].x, facing[i].z)
+	var wide := radius_of(kinds[i]) + r + 0.15
+	var along := to.dot(on)
+	return along > -wide and along < BRAKES + wide and absf(to.cross(on)) < wide
 
 
 ## Returns Vector4(x, y, z, ttc) for every active hazard closing within CAMERA_TTC_MAX.
@@ -161,6 +198,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_double(pos[i].z)
 		out.put_double(vel[i].x)
 		out.put_double(vel[i].z)
+		if held[i] == 1:
+			out.put_u8(1)
 
 
 func _move_vehicle(i: int, dt: float) -> void:

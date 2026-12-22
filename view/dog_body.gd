@@ -55,6 +55,7 @@ var planted := false
 var low := false
 ## How far through a leap she is (DogLeap), 0 to 1; under 0 on the ground.
 var air := -1.0
+var woof := 0.0  # 1 as he barks, falling to 0
 var pull := 0.0  # 0-1, how hard the leash holds her
 var act := 0  # DogBusiness.Act
 var turn := 0.0  # rad/s, left positive
@@ -339,6 +340,8 @@ func _want() -> Dictionary[String, float]:
 	var go := minf(speed / 5.0, 1.0)
 	if air >= 0.0:
 		w = {"neck": -0.25, "head": 0.2, "tail": 0.2, "ears": -0.6 + 1.6 * air}
+	elif woof > 0.45:
+		w = {"pitch": 0.16, "neck": 0.3, "head": 0.35, "tail": 0.9, "ears": -0.4, "front": 0.03}
 	elif act == DogBusiness.Act.SNIFF:
 		w = {"drop": 0.06, "pitch": -0.2, "neck": -1.4, "head": 0.35, "tail": 0.5}
 	elif act == DogBusiness.Act.DIG:

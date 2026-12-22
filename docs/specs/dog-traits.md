@@ -192,6 +192,53 @@ best of the seven).
 Left for the feel play: does she make the list easier to play or only
 prettier, and does a ribbon into a wall help or annoy?
 
-## The rest
+## Pep: everybody hears about it
 
-Pep and Lola have none in PoLR 1; theirs are to be found.
+PoLR 1 has no Pep; Santtu picked the bark. No other dog here has one yet.
+
+- **Mark, pressed where there is nothing to mark, is a bark** (or anywhere,
+  once the tank is empty). One press, one bark, 0.7 s apart. At a lamppost
+  he has not done, the button does what it always did.
+- **The crowd jumps back** from within 5 m, about 1.5 m, and then goes on.
+  Dog walkers do not: they hold a leash.
+- **Pigeons leave** from 6 m, and the scatter is his in the combo.
+- **Your human looks up,** from 9 m: "What? What is it?" Whatever the phone
+  wanted is dropped, and for 2.5 s they see where they are going and step
+  round a lamppost instead of into it.
+- For 7 s a second bark is only noise to them, so it has to be the right
+  moment. The rest still jump.
+- Bosses do not mind him, nor does traffic.
+
+The bots finish all 23 walks as Pep with three stars on the seed the full
+tier plays (1), and he beats both bosses. They never think to bark.
+
+Left for the feel play: is Mark the button anyone would try, and is
+one look in seven seconds enough, or too much?
+
+## Lola: nobody gets past
+
+PoLR 1 has no Lola; Santtu picked this too.
+
+- **She stands still and people come.** Passersby within 6 m, up to five,
+  leave their way, bend down to her and coo for 8 s. Slower than 1 m/s is
+  standing; planting counts, trotting past does not.
+- **They are in the way.** Your human cannot walk through them and edges
+  round ("Sorry. Can I just..."), and the leash catches on them as on
+  anyone.
+- **Traffic waits.** A scooter, bike or van stops 3 m short of them. Once
+  stopped it does not start again into her or a human.
+- She moves off and it is over. Who has been once does not come again for
+  25 s. Dog walkers have their hands full.
+- So where she stops is a wall: before a road, or between them and a pole.
+- It costs time, and a human who is shut in is hers to let out.
+- Nobody else on the street has ever got in anyone's way: people are bodies
+  to the leash only, unless they are cooing (`sim/crowd_minds.gd`).
+
+The bots finish 20 of the 23 walks as Lola on the seed the full tier plays
+(1), and she beats both bosses. Barceloneta's second and far ones and the
+plaza lap finish on seeds 3 and 4. Over twelve plaza laps she has 11 bumps
+to Millie's 10, none of them after squeezing past anybody, and three bikes
+to her one, all on the corner Millie meets hers on, with nobody cooing.
+
+Left for the feel play: do people come when she only stopped to sniff, and
+is that charming or a nuisance the tenth time?

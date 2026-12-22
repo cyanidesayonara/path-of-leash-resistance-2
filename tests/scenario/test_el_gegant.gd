@@ -7,7 +7,9 @@ const LONGEST := 130 * SimClock.HZ
 
 
 func test_every_dog_with_a_body_of_its_own_can_win() -> void:
-	for kind: String in ["mutt", "bulldog", "chihuahua", "galgo", "gos", "podenco", "ratonero"]:
+	for kind: String in [
+		"mutt", "bulldog", "chihuahua", "galgo", "gos", "podenco", "ratonero", "corgi", "bichon"
+	]:
 		var w := _bout(kind)
 		var bot := GegantBossBot.new(w)
 		while w.mission.state == MissionSim.State.PLAYING and w.tick < LONGEST:

@@ -43,6 +43,14 @@ var leaps := false
 var digs := 1.0
 var dug := 0.0
 var throws := 0
+## Everyone stops for her (CrowdMinds).
+var loved := false
+## Mark is a bark where there is nothing to mark (Barking): Mark held last
+## tick, until the next bark, and how many so far.
+var barks := false
+var mouthing := false
+var breath := 0.0
+var woofs := 0
 ## In the air (DogLeap): time to go, of how long, and the floor beneath her.
 var air_left := 0.0
 var air_time := 0.0
@@ -143,6 +151,10 @@ func write_state(out: StreamPeerBuffer) -> void:
 	if digs > 1.0:
 		out.put_double(dug)
 		out.put_32(throws)
+	if barks:
+		out.put_u8(1 if mouthing else 0)
+		out.put_double(breath)
+		out.put_32(woofs)
 	if air_left > 0.0:
 		out.put_double(air_left)
 		out.put_double(air_time)

@@ -108,6 +108,7 @@ var leash_hand := REST_HAND  # where the rope ends, in the body's own frame
 var look := 0.0  # rad to whatever tugged at them, left positive
 var strain := 0.0  # 0-1, how hard the leash pulls
 var alert := false  # about to do something: the phone comes up
+var eyes_up := false  # off the phone, for once
 var seated := false  # on a sofa, in a film
 
 var jacket: StandardMaterial3D
@@ -314,7 +315,7 @@ func tick(dt: float, went := -1.0) -> void:
 	for c in CHANNELS:
 		var goal: float = want.get(c, 0.0)
 		_pose[c] = lerpf(_pose[c], goal, k)
-	var bothered := mood == Mood.WARN or mood == Mood.YANK
+	var bothered := mood == Mood.WARN or mood == Mood.YANK or eyes_up
 	_look = lerpf(_look, clampf(look, -1.2, 1.2) if bothered else 0.0, k)
 	_set_torso()
 	_set_legs()
@@ -358,6 +359,9 @@ func _want() -> Dictionary[String, float]:
 		w["brow"] = 1.0
 		w["nod"] = -0.2
 		at.y += 0.12
+	if eyes_up and mood == Mood.WALK:
+		w.merge({"brow": 0.9, "nod": 0.06, "lean": 0.02, "tip": -1.0}, true)
+		at.y -= 0.16
 	if seated:
 		w["lean"] = 0.1
 	w["phone_x"] = at.x

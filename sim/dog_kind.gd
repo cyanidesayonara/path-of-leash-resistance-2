@@ -13,7 +13,8 @@ const PLAIN := "mutt"
 ## runs: she gathers a gallop and takes as long to lose it (DogSim.gallop).
 ## leaps: she clears low things at a sprint (DogLeap). herds: her human gives
 ## way to her (Herding). digs: how much faster than Millie, and anywhere
-## (Digging).
+## (Digging). barks: she can (Barking). loved: people stop for her
+## (CrowdMinds).
 const KINDS: Dictionary[String, Dictionary] = {
 	# PoLR 1 (autoload/game.gd DOGS mochi) has him plant 1.70 times as hard,
 	# which moves a planted dog 14 cm in 1 m of cap instead of 22 and nobody
@@ -35,6 +36,9 @@ const KINDS: Dictionary[String, Dictionary] = {
 	# PoLR 1's perla: dig_mult 1.9, "digs anything up". Her lighter body and
 	# weaker plant stay behind.
 	"ratonero": {"digs": 1.9},
+	# Pep and Lola are not in PoLR 1; Santtu picked theirs.
+	"corgi": {"barks": true},
+	"bichon": {"loved": true},
 }
 
 
@@ -64,3 +68,7 @@ static func apply(dog: DogSim, kind: String) -> void:
 	dog.herds = d.get("herds", false)
 	dog.digs = d.get("digs", 1.0)
 	dog.dug = 0.0
+	dog.barks = d.get("barks", false)
+	dog.mouthing = false
+	dog.breath = 0.0
+	dog.loved = d.get("loved", false)

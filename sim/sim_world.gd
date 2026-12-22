@@ -161,15 +161,17 @@ func step(inputs: Array[InputFrame]) -> void:
 		var before := humans[i].position
 		if not ap.step(humans[i], rope_obstacles, solid_grid, busy, SimClock.DT):
 			humans[i].step(SimClock.DT, solid_grid)
+			ap.sidestep(humans[i], rope_obstacles, solid_grid, SimClock.DT)
 			ap.check_bump(humans[i], before, rope_obstacles, SimClock.DT)
 		if i < dogs.size():
 			Herding.step(dogs[i], humans[i], ap, self, before, SimClock.DT)
 	if flock != null:
 		flock.step(dogs, humans, SimClock.DT)
 	if hazards != null:
-		hazards.step(dogs, humans, SimClock.DT)
+		hazards.step(dogs, humans, SimClock.DT, crowd)
 	if crowd != null:
 		crowd.step(SimClock.DT)
+		crowd.minds.step(self, SimClock.DT)
 	if petanca != null:
 		petanca.step(dogs, SimClock.DT)
 	if gegant != null:
@@ -193,6 +195,7 @@ func step(inputs: Array[InputFrame]) -> void:
 		for i in dogs.size():
 			var moved := dogs[i].position - _was[i]
 			var speed := Vector2(moved.x, moved.z).length() / SimClock.DT
+			Barking.step(self, i, inputs[i], SimClock.DT)
 			business.step(i, dogs[i].position, speed, inputs[i], SimClock.DT)
 			Digging.step(self, i, inputs[i], speed, SimClock.DT)
 	tick += 1

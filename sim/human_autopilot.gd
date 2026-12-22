@@ -38,6 +38,10 @@ const HELD_LURCH := 2.0  # m/s, over their feet when the yank moves nothing
 const HAUL_LURCH := 4.0  # the same, after a galloping dog
 const STUMBLE_DAMP := 4.5  # 1/s
 const DUST_TIME := 1.8  # s, wiping dirt off the phone
+const LOOK_TIME := 2.5  # s, eyes up after a bark
+const BARK_REST := 7.0  # s before another bark is worth looking up for
+const SIDESTEP := 1.0  # m/s round a pole they have seen
+const SEES := 2.2  # m
 const FALL_TIME := 2.0  # s, PoLR 1 FALLEN
 const HARD_FALL_SPEED := 1.2  # m/s solid impact (PR 44 playtest: reachable from plaza poles)
 const FALLEN_MASS_MULT := 2.0  # PoLR 1 port-audit.md: HUMAN_MASS x2 fallen
@@ -54,6 +58,8 @@ var bumps := 0
 var falls := 0
 var hauled := false  # stumbling after a galloping dog, not off a bump
 var dusted := false  # stopped for dirt (Digging), not for a text
+## Counts down from BARK_REST; the first LOOK_TIME of it their eyes are up.
+var heard := 0.0
 var phone_broken := false
 var enabled := true
 
@@ -73,6 +79,7 @@ func reset() -> void:
 	telegraph_t = 0.0
 	state_t = 0.0
 	event_timer = EVENT_FIRST
+	heard = 0.0
 	bump_warn = false
 	bump_cooldown = 0.0
 	_move_dir = Vector3.FORWARD
@@ -152,10 +159,48 @@ func is_dusted() -> bool:
 	return dusted and state == State.STOP
 
 
+## A bark: whatever the phone wanted, they look up from it, and for a while
+## they see where they are going. A second bark soon after is only noise.
+func look_up() -> void:
+	if state == State.FALLEN or state == State.STUMBLE or heard > 0.0:
+		return
+	heard = BARK_REST
+	cancel_telegraph()
+	bump_warn = false
+	state = State.WALK
+	state_t = 0.0
+
+
+func is_looking() -> bool:
+	return heard > BARK_REST - LOOK_TIME and state == State.WALK
+
+
+## Eyes up, round a pole in their way instead of into it.
+func sidestep(human: HumanSim, obs: RopeObstacles, grid: SolidGrid, dt: float) -> void:
+	if not is_looking() or human.arrived or human.paused:
+		return
+	var dir := _walk_dir(human)
+	if not pole_ahead(human.position, dir, obs, SEES):
+		return
+	var flat := Vector2(dir.x, dir.z).normalized()
+	var aside := Vector2(-flat.y, flat.x)
+	var p := Vector2(human.position.x, human.position.z)
+	var near := SEES
+	var way := 1.0
+	for o in obs.near(p, p + flat * SEES, HumanSim.RADIUS):
+		var rel := obs.center[o] - p
+		if obs.is_pole(o) and rel.dot(flat) > 0.0 and rel.length() < near:
+			near = rel.length()
+			way = -1.0 if rel.dot(aside) > 0.0 else 1.0
+	human.position += Vector3(aside.x, 0.0, aside.y) * (way * SIDESTEP * dt)
+	human.collide(grid)
+
+
 ## Steps autopilot for one tick. Returns true if autopilot handled the human's
 ## movement this tick (HumanSim.step should be skipped).
 func step(human: HumanSim, obs: RopeObstacles, grid: SolidGrid, busy: bool, dt: float) -> bool:
 	bump_cooldown = maxf(0.0, bump_cooldown - dt)
+	heard = maxf(0.0, heard - dt)
 	if busy:
 		cancel_telegraph()
 		bump_warn = false
@@ -178,7 +223,7 @@ func step(human: HumanSim, obs: RopeObstacles, grid: SolidGrid, busy: bool, dt: 
 		return true
 	# In WALK: check impending lamppost ahead, and tick event/telegraph timers.
 	bump_warn = pole_ahead(human.position, _walk_dir(human), obs)
-	if enabled:
+	if enabled and not is_looking():
 		_step_timers(human, obs, dt)
 	return false
 
@@ -237,6 +282,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_u8(1)
 	if is_dusted():
 		out.put_u8(2)
+	if heard > 0.0:
+		out.put_double(heard)
 	out.put_double(_weave_t)
 	out.put_32(_events_fired)
 	out.put_64(_rng.get_state())

@@ -15,6 +15,7 @@ const DIG_COLOR := Color("#7a5233")
 const SAND_COLOR := Color("#dcbf8a")
 const BONK_COLOR := Color("#ffb020")
 const FALL_COLOR := Color("#e5484d")
+const WOOF_COLOR := Color("#fff1d6")
 const ROSETTE_COLOR := Color("#ff5cc8")
 
 var active_count := 0
@@ -38,6 +39,7 @@ var _sniffs_was := 0
 var _marks_was := 0
 var _digs_was := 0
 var _boops_was := 0
+var _woofs_was: PackedInt32Array = []
 var _rosettes_was := 0
 
 
@@ -76,6 +78,8 @@ func bind(world: SimWorld) -> void:
 	_puff_cd.resize(world.dogs.size())
 	_planted_was.resize(world.dogs.size())
 	_up_was.resize(world.dogs.size())
+	for d in world.dogs:
+		_woofs_was.append(d.woofs)
 	_bumps_was.resize(world.autopilots.size())
 	_falls_was.resize(world.autopilots.size())
 	for i in world.autopilots.size():
@@ -147,6 +151,15 @@ func spray(from: Vector3, back: Vector3) -> void:
 		_vel[idx] += (flat + side) * _rng.randf_range(1.2, Digging.THROW * 1.3)
 
 
+## A bark going out: a ring of puffs, low and fast.
+func ring(from: Vector3, col: Color) -> void:
+	const PUFFS := 18
+	for k in PUFFS:
+		burst(from, 1, col, 0.1, 0.5, 0.13, 0.45, 0.0)
+		var a := TAU * k / PUFFS
+		_vel[(_next - 1) % POOL_SIZE] = Vector3(cos(a), 0.0, sin(a)) * 7.0
+
+
 func _watch_events(dt: float) -> void:
 	for i in _world.dogs.size():
 		var d := _world.dogs[i]
@@ -166,6 +179,9 @@ func _watch_events(dt: float) -> void:
 			var at := Vector3(d.position.x, d.air_floor + 0.1, d.position.z)
 			burst(at, 6, DUST_COLOR, 1.5, 1.0, 0.2, 0.42, 2.0)
 		_up_was[i] = up
+		if d.woofs != _woofs_was[i]:
+			_woofs_was[i] = d.woofs
+			ring(d.position + d.facing * 0.4 + Vector3.UP * 0.3, WOOF_COLOR)
 	for i in _world.autopilots.size():
 		var ap := _world.autopilots[i]
 		var hpos := _world.humans[i].position + Vector3.UP * 1.5

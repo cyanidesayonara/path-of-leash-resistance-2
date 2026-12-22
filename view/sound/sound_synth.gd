@@ -18,6 +18,7 @@ const BONK_TIME := 0.28  # s
 const CRACK_TIME := 0.42  # s
 const TELEGRAPH_TIME := 0.22  # s
 const BUSINESS_TIME := 0.24  # s
+const BARK_TIME := 0.17  # s
 const BOULE_TIME := 0.34  # s
 const WHOOSH_TIME := 0.32  # s
 const GOAL_TIME := 0.45  # s
@@ -131,6 +132,24 @@ static func business_done() -> AudioStreamWAV:
 		var lt := t if t < 0.1 else t - 0.1
 		var tone := sin(TAU * f * t) + 0.35 * sin(TAU * f * 2.0 * t)
 		out[i] = tone * exp(-lt * 18.0) * minf(1.0, lt * 160.0)
+	return _wav(out)
+
+
+## Pep's woof, after PoLR 1's: chest, throat and breath, falling.
+static func bark() -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED + 7
+	var n := int(BARK_TIME * RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var phase := 0.0
+	for i in n:
+		var u := float(i) / n
+		phase += TAU * lerpf(520.0, 230.0, u) / RATE
+		var env := minf(1.0, u * 14.0) * pow(1.0 - u, 1.4)
+		var throat := sin(phase) * 0.55 + sin(phase * 2.15) * 0.28
+		var grit := rng.randf_range(-0.2, 0.2) * (1.0 - u)
+		out[i] = (throat + sin(phase * 0.5) * 0.35 + grit) * env
 	return _wav(out)
 
 

@@ -43,6 +43,9 @@ and PoLR 1's near-miss saves.
 7. **Grey-box view (`view/hazard_view.gd`).** Reads `HazardSim`, never
    writes it; draws each active vehicle interpolated between ticks with
    distinct silhouette and Trencadis accent color.
+8. **People round a dog stop it.** A vehicle waits 3 m short of passersby
+   cooing over Lola (`docs/specs/dog-traits.md`), and having waited does not
+   start again while a dog or human is in its lane.
 
 ## Tests
 

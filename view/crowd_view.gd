@@ -9,6 +9,11 @@ extends Node3D
 const NPC_ROPE_COLOR := Color("#e26d5c")
 const ROPE_RADIUS := 0.014
 const TUBE_SIDES := 6
+## What people say to a dog like that, here.
+const COOS: Array[String] = ["Que maca!", "Awww.", "Hola, bonica!"]
+const SAY_HEIGHT := 1.85  # m
+const SAY_TIME := 1.8  # s
+const BOW_RATE := 3.0  # 1/s, down to her and up again
 const SWING_EASE := 0.25  # per tick, toward walking or standing
 
 var _world: SimWorld
@@ -29,6 +34,9 @@ var _drawn := PackedVector3Array()
 var _dog_phase := PackedFloat32Array()
 var _dog_swing := PackedFloat32Array()
 var _dog_drawn := PackedVector3Array()
+var _bow := PackedFloat32Array()
+var _mask := PackedInt32Array()
+var _says: Label3D
 var _rope_meshes: Array[ArrayMesh] = []
 var _center := PackedVector3Array()
 var _pos := PackedVector3Array()
@@ -57,6 +65,8 @@ func before_step() -> void:
 	# judged per frame it read as standing whenever frames outran ticks.
 	for i in mini(_prev_pos.size(), _swing.size()):
 		var on := _flat(c.pos[i] - _prev_pos[i]) > SimClock.DT * 0.2
+		var bent := 1.0 if c.minds.mind[i] == CrowdMinds.Mind.COOING else 0.0
+		_bow[i] = move_toward(_bow[i], bent, BOW_RATE * SimClock.DT)
 		_swing[i] = lerpf(_swing[i], CrowdBodies.SWING if on else 0.0, SWING_EASE)
 	for di in _dog_indices.size():
 		var wi := _dog_indices[di]
@@ -89,8 +99,40 @@ func draw(alpha: float) -> void:
 		_dogs_mm.set_instance_transform(di, Transform3D(look, dp))
 		_dogs_shade.set_instance_transform(di, Transform3D(look, dp))
 		_walk(_dogs_mm, _dogs_shade, di, dp, true)
+	_draw_says(c)
 	for k in c.ropes.size():
 		_draw_rope(k, c.ropes[k], alpha)
+
+
+## One of those bent over her says so, and then the next.
+func _draw_says(c: CrowdSim) -> void:
+	var bent := PackedInt32Array()
+	for i in c.size():
+		if _bow[i] > 0.5:
+			bent.append(i)
+	if _says == null:
+		if bent.is_empty():
+			return
+		_says = _say()
+	_says.visible = not bent.is_empty()
+	if not bent.is_empty():
+		var turn := floori(_world.tick * SimClock.DT / SAY_TIME)
+		var i := bent[turn % bent.size()]
+		_says.text = COOS[(turn + i) % COOS.size()]
+		_says.position = c.pos[i] + Vector3.UP * SAY_HEIGHT
+
+
+func _say() -> Label3D:
+	var l := Label3D.new()
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.font_size = CapsuleView.BUBBLE_FONT
+	l.outline_size = CapsuleView.BUBBLE_OUTLINE
+	l.pixel_size = CapsuleView.BUBBLE_PIXEL * 0.8
+	l.modulate = Color("#ffc2d8")
+	l.outline_modulate = CapsuleView.BUBBLE_OUTLINE_COLOR
+	add_child(l)
+	return l
 
 
 ## A person's gait as (phase, swing) in radians, for tests: a headless run
@@ -118,7 +160,10 @@ func _walk(mm: MultiMesh, shade: MultiMesh, i: int, p: Vector3, dog: bool) -> vo
 		_drawn[i] = p
 		_phase[i] = phase
 	var custom := mm.get_instance_custom_data(i)
-	var gait := Color(phase, swing, custom.b, custom.a)
+	var features := custom.a
+	if not dog:
+		features = _mask[i] + 128 * roundi(_bow[i] * 15.0)
+	var gait := Color(phase, swing, custom.b, features)
 	mm.set_instance_custom_data(i, gait)
 	shade.set_instance_custom_data(i, gait)
 
@@ -140,6 +185,8 @@ func _make_humans_multimesh(c: CrowdSim) -> MultiMesh:
 		var mask := CrowdBodies.outfit_mask(i, c.is_walker[i] == 1)
 		mm.set_instance_custom_data(i, Color(0.0, 0.0, float(i * 7 + 3), float(mask)))
 		_drawn.append(c.pos[i])
+		_mask.append(mask)
+	_bow.resize(c.size())
 	_phase.resize(c.size())
 	_swing.resize(c.size())
 	return mm

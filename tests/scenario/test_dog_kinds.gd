@@ -32,8 +32,8 @@ func test_every_kind_is_a_dog_that_says_so() -> void:
 func test_a_plain_dog_hashes_as_she_always_did() -> void:
 	var a := _world()
 	var b := _world()
-	b.set_dog(0, "bichon")
-	check_eq(b.state_hash(), a.state_hash(), "Lola walks as Millie")
+	b.set_dog(0, "nobody we know")
+	check_eq(b.state_hash(), a.state_hash(), "a stranger walks as Millie")
 	b.set_dog(0, "bulldog")
 	check(b.state_hash() != a.state_hash(), "Mochi does not")
 	b.set_dog(0, "mutt")

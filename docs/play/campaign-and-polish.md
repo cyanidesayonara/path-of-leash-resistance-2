@@ -237,6 +237,35 @@ Result:
 Fun 1-5, and why:
 Result:
 
+## 2n. Pep's bark (feel)
+
+`--mission=res://data/missions/first_walk.json --dog=corgi`
+
+1. Do: press Q in the open, near some people. Expect: a woof, and they jump
+   back and stare.
+2. Do: bark when your human is about to meet a lamppost. Expect: "What?
+   What is it?", and they step round it.
+3. Do: bark again at once. Expect: your human does not care.
+4. Do: press Q at a lamppost, then again. Expect: a mark, then a bark.
+
+Fun 1-5, and why:
+Result:
+
+## 2o. Lola's admirers (feel)
+
+`--mission=res://data/missions/first_walk.json --dog=bichon`
+
+1. Do: stand still where people pass. Expect: they come over, bend down and
+   coo.
+2. Do: do it just ahead of your human. Expect: "Sorry. Can I just...", and
+   they have to edge round.
+3. Do: stand by the road while people coo in the lane. Expect: the scooter
+   waits.
+4. Do: trot off. Expect: they go back to where they were going.
+
+Fun 1-5, and why:
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

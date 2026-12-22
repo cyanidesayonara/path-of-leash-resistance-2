@@ -38,6 +38,13 @@ Budget: twenty walkers on the integrated GPU.
    `MultiMeshInstance3D` (two draw calls total for 20 walkers), plus one
    tube mesh per NPC walker leash.
 
+## Off their routes
+
+Two dogs take passersby off their way (`CrowdMinds`,
+`docs/specs/dog-traits.md`): they come over to coo at Lola, and only then
+block your human and stop traffic, and they jump back from Pep's bark. They
+go round solids while they are off it. In the hash only for those touched.
+
 ## How they look
 
 Backlog 47: people with a silhouette, a gait and a few outfits, not pastel

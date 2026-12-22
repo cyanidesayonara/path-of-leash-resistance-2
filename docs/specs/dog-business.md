@@ -70,9 +70,9 @@ physical, so the layout does not matter.
 
 ## In the open
 
-Away from any spot the buttons only stop the dog, but for two of them:
-Perla digs anywhere, and Millie smells what is where
-(`docs/specs/dog-traits.md`). Neither counts as business done.
+Away from any spot the buttons only stop the dog, but for three of them:
+Perla digs anywhere, Millie smells what is where, and Pep barks on Mark
+(`docs/specs/dog-traits.md`). None of it counts as business done.
 
 ## Out of scope here
 

@@ -25,6 +25,7 @@ var _bumps_was: PackedInt32Array = []
 var _falls_was: PackedInt32Array = []
 var _tele_was: PackedByteArray = []
 var _acts_was := 0
+var _woofs_was := 0
 var _boops_was := 0
 var _near_was := 0
 var _goals_was := 0
@@ -42,6 +43,7 @@ func bind(world: SimWorld, play_music := true) -> void:
 		"boule": SoundSynth.boule_clink(),
 		"near_miss": SoundSynth.near_miss(),
 		"goal": SoundSynth.goal_chime(),
+		"bark": SoundSynth.bark(),
 	}
 	for _i in 6:
 		var p := AudioStreamPlayer3D.new()
@@ -58,6 +60,7 @@ func bind(world: SimWorld, play_music := true) -> void:
 		_falls_was[i] = world.autopilots[i].falls
 		_tele_was[i] = 1 if world.autopilots[i].is_telegraphing() else 0
 	_acts_was = _business_total()
+	_woofs_was = _woofs()
 	_boops_was = world.petanca.boops if world.petanca != null else 0
 	_near_was = world.hazards.near_misses if world.hazards != null else 0
 	_goals_was = world.mission.goals_done() if world.mission != null else 0
@@ -99,6 +102,9 @@ func update(dt: float) -> void:
 	if acts > _acts_was and not _world.dogs.is_empty():
 		_play("business", _world.dogs[0].position)
 		_acts_was = acts
+	if _woofs() != _woofs_was:
+		_woofs_was = _woofs()
+		_play("bark", _barker())
 	if _world.petanca != null and _world.petanca.boops > _boops_was:
 		_play("boule", _world.petanca.boule)
 		_boops_was = _world.petanca.boops
@@ -146,6 +152,22 @@ func _business_total() -> int:
 	if _world == null or _world.business == null:
 		return 0
 	return _world.business.sniffs + _world.business.marks + _world.business.digs
+
+
+func _woofs() -> int:
+	var n := 0
+	for d in _world.dogs:
+		n += d.woofs
+	return n
+
+
+## Where whoever has just barked is.
+func _barker() -> Vector3:
+	var at := _world.dogs[0]
+	for d in _world.dogs:
+		if d.breath > at.breath:
+			at = d
+	return at.position
 
 
 func _play(key: String, at: Vector3) -> void:

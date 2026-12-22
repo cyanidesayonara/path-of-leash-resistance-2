@@ -171,6 +171,20 @@ void vertex() {
 			NORMAL = about_x(a) * NORMAL;
 		}
 		VERTEX.y += abs(cos(phase)) * swing * 0.06;
+		// Bent over a dog, the free hand held out to her (CrowdView, bits 7 up).
+		float bow = float(mask >> 7) / 15.0;
+		if (bow > 0.0 && limb != 1 && limb != 2) {
+			// the waist folds over a hand's breadth; arms go with the chest
+			float with = limb == 0 ? smoothstep(hip_y - 0.05, hip_y + 0.2, VERTEX.y) : 1.0;
+			if (limb == 3 || limb == 6) {
+				vec3 joint = vec3(0.0, shoulder_y, 0.0);
+				VERTEX = about_x(bow * 0.9) * (VERTEX - joint) + joint;
+				NORMAL = about_x(bow * 0.9) * NORMAL;
+			}
+			vec3 pivot = vec3(0.0, hip_y, 0.0);
+			VERTEX = about_x(-bow * 0.7 * with) * (VERTEX - pivot) + pivot;
+			NORMAL = about_x(-bow * 0.7 * with) * NORMAL;
+		}
 		// Phone people look down at it.
 		if (phone && VERTEX.y > shoulder_y + 0.08 && limb == 0) {
 			vec3 pivot = vec3(0.0, shoulder_y + 0.08, 0.0);

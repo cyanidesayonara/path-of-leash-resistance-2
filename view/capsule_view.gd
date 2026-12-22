@@ -16,6 +16,7 @@ const TELEGRAPH_COLOR := Color("#ffd166")
 const WHIRL_LEAN := 0.45  # rad outward lean while whirling
 const FLUNG_LEAN := 0.55  # rad forward lean while flung
 const HERDED := 0.45  # m/s of giving way, enough to see
+const IN_THE_WAY := 0.75  # m, near enough to have to ask
 const TINT := 0.5  # how far a jacket takes the color of the trouble it is in
 const PHONE_COLOR := Color("#e8eef2")
 const BUBBLE_HEIGHT := 2.3  # m above the human's feet
@@ -103,6 +104,7 @@ func _draw_human(k: int, alpha: float, dt: float) -> void:
 	body.speed = Vector2(moved.x, moved.z).length() / SimClock.DT
 	body.mood = HumanBody.Mood.WALK
 	body.alert = false
+	body.eyes_up = false
 	body.strain = 0.0
 	if k < _world.dogs.size():
 		var to := body.to_local(_dogs[k].position) if body.is_inside_tree() else Vector3.FORWARD
@@ -163,6 +165,7 @@ func _draw_dog(k: int, alpha: float, dt: float) -> void:
 		body.act = DogBusiness.Act.SNIFF
 	var ahead := -body.basis.z * Scents.NEAREST
 	_noses[k] = body.position + ahead + Vector3.UP * Scents.NOSE if nosy else Vector3.INF
+	body.woof = clampf(d.breath / Barking.AGAIN, 0.0, 1.0) if d.barks else 0.0
 	if d.throws != _throws[k]:
 		_throws[k] = d.throws
 		holes.dig(d.position, d.facing)
@@ -201,12 +204,17 @@ func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
 		_:
 			if body.mood == HumanBody.Mood.WALK and AP_MOODS.has(ap.state):
 				body.mood = AP_MOODS[ap.state]
+	body.eyes_up = ap.is_looking()
 	var bubble := _human_bubbles[k]
 	var text := callout_of(ap)
 	if ap.state == HumanAutopilot.State.STUMBLE and _out_pulled(k):
 		text = "Oh, come on."
 	elif ap.is_dusted():
 		text = "Pff! Pfff."
+	elif ap.is_looking():
+		text = "What? What is it?"
+	elif text == "" and _is_boxed_in(k):
+		text = "Sorry. Can I just..."
 	elif text == "" and _is_herding(k):
 		text = "This way, then."
 	bubble.visible = text != ""
@@ -226,6 +234,12 @@ func _out_pulled(k: int) -> bool:
 ## Her human is giving way to her (Herding), and she means it.
 func _is_herding(k: int) -> bool:
 	return k < _world.humans.size() and _world.humans[k].nudge.length() > HERDED
+
+
+## People cooing over a dog are in their way (CrowdMinds).
+func _is_boxed_in(k: int) -> bool:
+	var c := _world.crowd
+	return c != null and c.minds.round(c, _world.humans[k].position, IN_THE_WAY) >= 0
 
 
 static func callout_of(ap: HumanAutopilot) -> String:
