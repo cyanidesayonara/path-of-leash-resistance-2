@@ -714,9 +714,9 @@ sights. Each starts with its spec; feel and choice items carry a card.
       and await a feel play (`docs/play/campaign-and-polish.md`, 2d, 2f,
       2h and 2j to 2o). The bots finish every walk with every dog before
       Santtu plays it.
-    - Where each dog is met, barri by barri. Until then all nine can be
-      picked, on the title, in the pause menu or with B
-      (`docs/specs/dog-picker.md`).
+    - Where each dog is met is built (`docs/specs/meeting-dogs.md`), one
+      or two a barri, and awaits a feel play (2p). Left: a film for a
+      meeting, if the play says it wants one.
 64. **In step with the series.** `docs/SERIES.md` (its master is in PoLR
     1's repo) outranks this game's docs. Done: the file is here; your
     human's default look, Millie's collar and the dogs follow it. The

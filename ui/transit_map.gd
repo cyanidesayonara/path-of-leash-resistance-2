@@ -284,6 +284,9 @@ func count_line(id: String) -> String:
 	var line := "%d of %d walks" % [walked, walks]
 	if items > 0:
 		line += "  ·  La Llista %d of %d" % [met, items]
+	var dogs: int = c.get("dogs", 0)
+	if dogs > 0:
+		line += "  ·  %s to meet" % ("a dog" if dogs == 1 else "%d dogs" % dogs)
 	return line
 
 

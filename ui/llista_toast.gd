@@ -44,7 +44,13 @@ func _ready() -> void:
 
 ## Queues a card: the item's label, and how many of how many are met.
 func show_item(label: String, met: int, total: int, found := false) -> void:
-	_queue.append({"label": label, "met": met, "total": total, "found": found})
+	var note := "%d of %d on the list" % [met, total]
+	show_card("FOUND ONE" if found else "LA LLISTA", label, note)
+
+
+## Queues any other card.
+func show_card(kicker: String, text: String, note: String, hold := HOLD) -> void:
+	_queue.append({"kicker": kicker, "text": text, "note": note, "hold": hold})
 	if not _busy:
 		_next()
 
@@ -59,9 +65,9 @@ func _next() -> void:
 		return
 	_busy = true
 	var it: Dictionary = _queue.pop_front()
-	_kicker.text = "FOUND ONE" if it["found"] == true else "LA LLISTA"
-	_text.text = str(it["label"])
-	_count.text = "%d of %d on the list" % [it["met"], it["total"]]
+	_kicker.text = it["kicker"]
+	_text.text = it["text"]
+	_count.text = it["note"]
 	_card.visible = true
 	_card.reset_size()
 	var vw := get_viewport().get_visible_rect().size.x
@@ -71,7 +77,8 @@ func _next() -> void:
 	tw.tween_property(_card, "position:x", shown_x, SLIDE).set_trans(Tween.TRANS_BACK).set_ease(
 		Tween.EASE_OUT
 	)
-	tw.tween_interval(HOLD)
+	var hold: float = it["hold"]
+	tw.tween_interval(hold)
 	tw.tween_property(_card, "position:x", vw + 10.0, SLIDE).set_trans(Tween.TRANS_CUBIC).set_ease(
 		Tween.EASE_IN
 	)

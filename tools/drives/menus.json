@@ -117,6 +117,24 @@
     },
     {
       "do": "ui",
+      "screen": "dogs",
+      "dog": "podenco",
+      "met": [
+        "bichon",
+        "bulldog"
+      ]
+    },
+    {
+      "do": "wait",
+      "frames": 45
+    },
+    {
+      "do": "shot",
+      "name": "07b_dogs_stranger",
+      "note": "three known, the rest Somebody: a shape on the stage and where to look"
+    },
+    {
+      "do": "ui",
       "screen": "results",
       "stars": 2,
       "done": 6,

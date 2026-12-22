@@ -292,6 +292,7 @@ static func refresh_map(sess: Session, fresh: Array[String] = []) -> void:
 			total = lists[at]["total"]
 			met = sess.progress.llista_met(str(lists[at]["id"])).size()
 		counts[at] = {"walked": done, "walks": list.size(), "met": met, "items": total}
+		counts[at]["dogs"] = SessionCast.unmet_at(at, sess.progress)
 	# the map shows the stamps shown, so one earned lands on the results
 	# card or the map, never on its own
 	var stamps: Array[String] = []

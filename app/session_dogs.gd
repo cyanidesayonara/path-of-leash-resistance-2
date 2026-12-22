@@ -9,6 +9,8 @@ extends RefCounted
 ## brings its own.
 static func dress(sess: Session, opts: Dictionary[String, String]) -> void:
 	sess.view.vfx = sess.dog_vfx
+	if sess.layout != null:
+		SessionCast.start(sess, SessionUi.layout_path_of(sess))
 	if sess.playback != null:
 		follow(sess)
 		return
@@ -35,19 +37,33 @@ static func follow(sess: Session) -> void:
 		sess.view.set_breed(breed, who)
 
 
-## The nine, as the picker shows them.
-static func cast() -> Array[Dictionary]:
+## The nine, as the picker shows them. A dog neither met nor first is a
+## stranger to that player, and says only where to look (`hint`); with no
+## save, nobody is.
+static func cast(saved: SaveProgress = null) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	var hints: Dictionary[String, String] = {}
+	for d in CastFiles.all(DataReader.new()):
+		hints[str(d["id"])] = d["hint"]
 	for id in DogBreeds.ORDER:
 		var b := DogBreeds.breed(id)
-		out.append(
-			{
-				"id": id,
-				"name": b["name"],
-				"breed": b["breed"],
-				"line": b["line"],
-				"does": b.get("does", "")
-			}
+		(
+			out
+			. append(
+				{
+					"id": id,
+					"name": b["name"],
+					"breed": b["breed"],
+					"line": b["line"],
+					"does": b.get("does", ""),
+					"hint": hints.get(id, ""),
+					"known":
+					[
+						saved == null or saved.may_walk(id, 0),
+						saved == null or saved.may_walk(id, 1),
+					],
+				}
+			)
 		)
 	return out
 
@@ -60,7 +76,7 @@ static func mount(sess: Session) -> void:
 	var stage := DogStage.new()
 	picker.add_child(stage)
 	picker.move_child(stage, 0)
-	picker.looked.connect(stage.present)
+	picker.looked.connect(func(id: String) -> void: stage.present(id, picker.knows(id)))
 	picker.picked.connect(
 		func(id: String, who: int) -> void:
 			stage.prance()
@@ -86,6 +102,7 @@ static func open(sess: Session, from: String) -> void:
 	picker.set_meta("back", from)
 	var stage: DogStage = picker.get_meta("stage")
 	stage.show_stage()
+	picker.set_dogs(cast(null if SessionUi.unlocked(sess) else sess.progress))
 	picker.open(sess.view.breed_names)
 
 

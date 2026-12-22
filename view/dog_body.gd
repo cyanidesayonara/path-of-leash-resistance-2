@@ -58,6 +58,7 @@ var air := -1.0
 var woof := 0.0  # 1 as he barks, falling to 0
 var pull := 0.0  # 0-1, how hard the leash holds her
 var act := 0  # DogBusiness.Act
+var alert := false  # somebody she wants to meet is near
 var turn := 0.0  # rad/s, left positive
 
 var trunk: Node3D
@@ -315,7 +316,7 @@ func tick(dt: float, went := -1.0) -> void:
 	_run = smoothstep(RUN_FROM, RUN_FULL, speed)
 	if speed > MOVING:
 		phase = fposmod(phase + gone / (lerpf(TROT_STRIDE, RUN_STRIDE, _run) * _stride()), 1.0)
-	var resting := speed < MOVING and not planted and act == 0 and pull < 0.1
+	var resting := speed < MOVING and not planted and act == 0 and pull < 0.1 and not alert
 	_idle = _idle + dt if resting else 0.0
 	var want := _want()
 	var k := 1.0 - exp(-BLEND * dt) if dt > 0.0 else 0.0
@@ -364,7 +365,7 @@ func _want() -> Dictionary[String, float]:
 	elif _idle > SIT_AFTER:
 		w = {"sit": 1.0, "neck": 0.05, "head": -0.1, "tail": -0.2}
 	else:
-		w = {"tail": 0.35}
+		w = {"tail": 1.0 if alert else 0.35}
 	return w
 
 

@@ -2,15 +2,16 @@ class_name Scents
 extends Node3D
 ## What a dog with a nose smells (docs/specs/dog-traits.md, Millie): ribbons
 ## of scent drifting in from what is left to do, what the Llista still hides
-## and the cat. Faint in passing, and with Sniff held, from anywhere.
+## the cat and dogs she has not met. Faint in passing, and with Sniff held, from anywhere.
 ## Drawing only: the walk is the same for a dog who smells nothing.
 
-enum Of { GOAL, SECRET, CAT }
+enum Of { GOAL, SECRET, CAT, DOG }
 
 const COLORS: Dictionary[int, Color] = {
 	Of.GOAL: Color("#ffb020"),
 	Of.SECRET: Color("#fff1d6"),
 	Of.CAT: Color("#ff7fb0"),
+	Of.DOG: Color("#3fc1b0"),
 }
 const PASSING := 8.0  # m, how far she smells without trying
 const PASSING_TOP := DogSim.SPEED * 1.1  # m/s, and not at a sprint
@@ -25,11 +26,13 @@ const SEGMENTS := 26
 const WIDTH := 0.15  # m, half of the widest
 const DRIFT := 1.5  # m/s toward her
 const SAME := 1.0  # m, two errands at one place smell as one
-const MOST: Dictionary[int, int] = {Of.GOAL: 2, Of.SECRET: 1, Of.CAT: 1}
+const MOST: Dictionary[int, int] = {Of.GOAL: 2, Of.SECRET: 1, Of.CAT: 1, Of.DOG: 1}
 
 ## The barri's Llista as it stands, when one is being kept.
 var watch: LlistaWatch
 var cat := Vector3.INF
+## The dogs about whom you have not met (SessionCast).
+var strangers := PackedVector3Array()
 var _world: SimWorld
 var _mesh := ImmediateMesh.new()
 var _time := 0.0
@@ -121,6 +124,8 @@ func around(p: Vector3) -> Array[Dictionary]:
 				var g := watch.llista.mission.goals[i]
 				_add(out, p, whereabouts(g, _world), Of.SECRET, "s%d" % i)
 	_add(out, p, cat, Of.CAT, "cat")
+	for i in strangers.size():
+		_add(out, p, strangers[i], Of.DOG, "d%d" % i)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["gap"] < b["gap"])
 	var left := MOST.duplicate()
 	var kept: Array[Dictionary] = []

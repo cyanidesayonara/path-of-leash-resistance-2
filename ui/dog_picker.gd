@@ -12,6 +12,8 @@ signal picked(id: String, who: int)
 signal closed
 
 const CHOSEN := "on the leash"
+const STRANGER := "Somebody"
+const UNMET := "not met yet"
 const SCRIM_SHARE := 0.66
 const WHO: Array[String] = ["First dog", "Second dog"]
 
@@ -200,8 +202,23 @@ func choose_for(p_who: int) -> void:
 		_rows[_chosen[who]].grab_focus()
 
 
-## Picks a dog; picking the one already on the leash is being done.
+## Whether the player choosing can take dog `id`: met, or already walking.
+func knows(id: String) -> bool:
+	if _chosen[who] == id:
+		return true
+	for d in _dogs:
+		if d["id"] == id and d.has("known"):
+			var known: Array = d["known"]
+			return known[who]
+	return true
+
+
+## Picks a dog; picking the one already on the leash is being done. A
+## stranger cannot be picked.
 func pick(id: String) -> void:
+	if not knows(id):
+		look_at_dog(id)
+		return
 	if _chosen[who] == id:
 		close()
 		return
@@ -217,10 +234,11 @@ func look_at_dog(id: String) -> void:
 	for d in _dogs:
 		if d["id"] == id:
 			_looking = id
-			_name.text = d["name"]
-			_breed.text = str(d["breed"]).to_upper()
-			_line.text = d["line"]
-			_does.text = d.get("does", "")
+			var known := knows(id)
+			_name.text = d["name"] if known else STRANGER
+			_breed.text = (str(d["breed"]) if known else UNMET).to_upper()
+			_line.text = d["line"] if known else str(d.get("hint", ""))
+			_does.text = d.get("does", "") if known else "Go and say hello."
 			looked.emit(id)
 
 
@@ -237,7 +255,10 @@ func _mark() -> void:
 	for d in _dogs:
 		var id: String = d["id"]
 		var on := _chosen[who] == id
-		_notes[id].text = CHOSEN if on else str(d["breed"])
+		var known := knows(id)
+		_rows[id].text = d["name"] if known else STRANGER
+		_rows[id].modulate.a = 1.0 if known else 0.6
+		_notes[id].text = CHOSEN if on else (str(d["breed"]) if known else UNMET)
 		_notes[id].add_theme_color_override("font_color", UiTheme.SAFFRON if on else UiTheme.MUTED)
 
 

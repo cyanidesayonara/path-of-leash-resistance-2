@@ -17,7 +17,7 @@ const BREEDS: Dictionary[String, Dictionary] = {
 		"name": "Millie",
 		"breed": "Mutt",
 		"line": "A bit of everything, mostly nose. Has read every lamppost twice.",
-		"does": "Hold Sniff anywhere: the air says where the job is, the secret and the cat.",
+		"does": "Hold Sniff anywhere: the air says where jobs, secrets, strangers and the cat are.",
 		"nose": true,
 		"leg": 1.0,
 		"girth": Vector2(1.0, 1.0),

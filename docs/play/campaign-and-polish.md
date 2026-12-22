@@ -74,7 +74,7 @@ close.
 - Millie standing, trotting, sprinting, planted, digging; then leave her
   alone for five seconds.
 - `B` opens the dog picker (also on the title and in the pause menu). Look
-  at all nine: Pipa, Duna, Mochi, Bruna, Tito, Perla, Pep and Lola should
+  at all nine (add `--unlock=1`, or most are still strangers): Pipa, Duna, Mochi, Bruna, Tito, Perla, Pep and Lola should
   each be recognizable, the first six from PoLR 1, from the play camera too.
 - Your human through a stop, a selfie, a whirl round a pole and a bonk.
 - Find Tofu. Walk past her, then right up to her.
@@ -262,6 +262,21 @@ Result:
 3. Do: stand by the road while people coo in the lane. Expect: the scooter
    waits.
 4. Do: trot off. Expect: they go back to where they were going.
+
+Fun 1-5, and why:
+Result:
+
+## 2p. Meeting the dogs (feel)
+
+`--save=user://meet.json` (a new save, so nobody is met yet)
+
+1. Do: play the first walk, and between the plazas look for a white dog.
+   Expect: she gets up and wags when you come near.
+2. Do: stand nose to nose with her. Expect: a card says you have met Lola.
+3. Do: press B. Expect: Millie and Lola by name, the rest Somebody, with a
+   line on where to look.
+4. Do: hold Sniff near a dog you have not met (first walk, or `T` to another
+   barri). Expect: a teal ribbon that leads to them.
 
 Fun 1-5, and why:
 Result:

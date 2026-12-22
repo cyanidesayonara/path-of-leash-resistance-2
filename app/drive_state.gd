@@ -44,6 +44,9 @@ static func of(s: Session, name: String, cutscene_last: Dictionary) -> Dictionar
 		"ropes": ropes,
 		"leash": s.world.leash,
 	}
+	var cast := SessionCast.of(s)
+	if cast != null:
+		state["cast"] = {"waiting": cast.waiting.size(), "met": cast.met_count()}
 	var f := s.world.flock
 	if f != null:
 		state["flock"] = {"state": f.state, "spot": f.spot, "bursts": f.bursts}

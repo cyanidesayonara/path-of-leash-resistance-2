@@ -16,12 +16,16 @@ const PRANCE := 1.1  # s a picked dog trots on the spot
 const PRANCE_SPEED := 2.6
 const SUN_YAW := 1.42  # rad, the light brought round to the dog's face
 const TILE := 0.42  # m, a panot under her
+const SHADE := Color("#1d2c52")
 const POP := 9.0  # 1/s, how fast a new dog arrives at her size
 
 var _vp: SubViewport
 var _dogs: Dictionary[String, DogBody] = {}
 var _turn: Node3D
 var _shown := ""
+var _known := true
+var _known_dogs: Dictionary[String, bool] = {}
+var _shadow: StandardMaterial3D
 var _prance := 0.0
 var _hid_3d := false
 var _on := false
@@ -56,16 +60,22 @@ func hide_stage() -> void:
 			get_viewport().disable_3d = false
 
 
-## Puts breed `id` on the stage, facing you.
-func present(id: String) -> void:
+## Puts breed `id` on the stage, facing you; only the shape of one not met.
+func present(id: String, known := true) -> void:
 	_build()
-	if id == _shown:
+	if id == _shown and known == _known:
 		return
 	if not _dogs.has(id):
 		var dog := DogBody.new()
 		_turn.add_child(dog)
 		dog.build(id)
 		_dogs[id] = dog
+	elif known and not _known_dogs.get(id, true):
+		_dogs[id].build(id)
+	_known_dogs[id] = known
+	_known = known
+	if not known:
+		_shade(_dogs[id])
 	for k in _dogs:
 		_dogs[k].visible = k == id
 	_shown = id
@@ -73,6 +83,17 @@ func present(id: String) -> void:
 	_turn.rotation.y = FROM
 	_turn.scale = Vector3.ONE * 0.88
 	_dogs[id].tick(0.0)
+
+
+func _shade(n: Node) -> void:
+	if _shadow == null:
+		_shadow = StandardMaterial3D.new()
+		_shadow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_shadow.albedo_color = SHADE
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).material_override = _shadow
+	for c in n.get_children():
+		_shade(c)
 
 
 ## She has been picked, and is pleased about it.

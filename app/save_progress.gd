@@ -5,11 +5,13 @@ extends RefCounted
 ## metro map opens on (docs/specs/loop.md) and each barri's Llista items met
 ## (docs/specs/llista.md) in user://save.json.
 
-const VERSION := 5
+const VERSION := 6
 ## Where the map opens for a save that never chose (data/network.json's start).
 const START_STATION := "gracia"
 const DEFAULT_PATH := "user://save.json"
 const MAX_STARS := 3
+## Who each player starts with: theirs without a meeting.
+const FIRST_DOGS: Dictionary[String, String] = {"dog_breed": "mutt", "dog_breed_2": "bichon"}
 
 var version := VERSION
 var walks: Dictionary[String, int] = {}
@@ -33,6 +35,8 @@ var arrived := PackedStringArray()
 ## showed (`stamps_known` false): the session takes them as shown.
 var stamps := PackedStringArray()
 var stamps_known := true
+## The dogs met (docs/specs/meeting-dogs.md), by breed id, in that order.
+var dogs_met := PackedStringArray()
 
 
 static func load_save(path := DEFAULT_PATH) -> SaveProgress:
@@ -88,19 +92,11 @@ static func from_dict(raw: Dictionary) -> SaveProgress:
 				var entry: Dictionary = val_v
 				stars = _as_int(entry.get("stars", 0))
 			out.walks[key] = clampi(stars, 0, MAX_STARS)
-	var arrived_v: Variant = migrated.get("arrived", [])
-	if typeof(arrived_v) == TYPE_ARRAY:
-		var arr: Array = arrived_v
-		for v: Variant in arr:
-			if typeof(v) == TYPE_STRING and not out.arrived.has(str(v)):
-				out.arrived.append(str(v))
+	out.arrived = _texts(migrated.get("arrived", []))
 	var stamps_v: Variant = migrated.get("stamps", null)
 	out.stamps_known = typeof(stamps_v) == TYPE_ARRAY
-	if out.stamps_known:
-		var sarr: Array = stamps_v
-		for v: Variant in sarr:
-			if typeof(v) == TYPE_STRING and not out.stamps.has(str(v)):
-				out.stamps.append(str(v))
+	out.stamps = _texts(stamps_v)
+	out.dogs_met = _texts(migrated.get("dogs_met", []))
 	var llista_v: Variant = migrated.get("llista", {})
 	if typeof(llista_v) == TYPE_DICTIONARY:
 		var ldict: Dictionary = llista_v
@@ -114,6 +110,17 @@ static func from_dict(raw: Dictionary) -> SaveProgress:
 				if typeof(id_v) == TYPE_STRING and not kept.has(str(id_v)):
 					kept.append(str(id_v))
 			out.llista[str(key_v)] = kept
+	return out
+
+
+## The strings in a list, each once.
+static func _texts(v: Variant) -> PackedStringArray:
+	var out := PackedStringArray()
+	if typeof(v) == TYPE_ARRAY:
+		var list: Array = v
+		for item: Variant in list:
+			if typeof(item) == TYPE_STRING and not out.has(str(item)):
+				out.append(str(item))
 	return out
 
 
@@ -148,6 +155,16 @@ static func _migrate(raw: Dictionary, ver: int) -> Dictionary:
 		if not out.has("llista"):
 			out["llista"] = {}
 		out["version"] = 4
+	if ver < 6:
+		# the dogs could all be picked until now: whoever was, stays
+		if not out.has("dogs_met"):
+			var kept: Array[String] = []
+			for key: String in FIRST_DOGS:
+				var breed: Variant = out.get(key, FIRST_DOGS[key])
+				if typeof(breed) == TYPE_STRING and breed != "" and breed != FIRST_DOGS[key]:
+					kept.append(str(breed))
+			out["dogs_met"] = kept
+		out["version"] = 6
 	return out
 
 
@@ -171,6 +188,7 @@ func to_dict() -> Dictionary:
 		"llista": lout,
 		"arrived": Array(arrived),
 		"stamps": Array(stamps),
+		"dogs_met": Array(dogs_met),
 	}
 
 
@@ -262,6 +280,25 @@ func record_stamp(station: String, path := DEFAULT_PATH) -> bool:
 	if stamps.has(station):
 		return false
 	stamps.append(station)
+	if path != "":
+		save_to(path)
+	return true
+
+
+func has_met(breed: String) -> bool:
+	return breed == FIRST_DOGS["dog_breed"] or dogs_met.has(breed)
+
+
+## Whether player `who` may walk `breed`: one either has met, or their first.
+func may_walk(breed: String, who := 0) -> bool:
+	return has_met(breed) or (who == 1 and breed == FIRST_DOGS["dog_breed_2"])
+
+
+## Records a dog met; true the first time. Saves when `path` is set.
+func record_met(breed: String, path := DEFAULT_PATH) -> bool:
+	if has_met(breed):
+		return false
+	dogs_met.append(breed)
 	if path != "":
 		save_to(path)
 	return true

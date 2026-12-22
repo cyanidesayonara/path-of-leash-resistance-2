@@ -3,7 +3,8 @@ extends RefCounted
 ## A drive's `ui` step: shows one screen of the menus over the world, so a
 ## capture sheet and CI's proof show the UI (drives otherwise mount none).
 ## `{"do": "ui", "screen": "title"}`; screens: title, map, walks, pause,
-## results, settings, llista, dogs (with `dog`, the one looked at), off.
+## results, settings, llista, dogs (with `dog`, the one looked at, and `met`,
+## the ids known besides the first), off.
 ## `results` shows the walk's own card, or with
 ## `stars` (and `finished`, `done`, `cracks`, `stamp`) a staged one. Follow
 ## `llista` shows the barri's list with the ids in `met` ticked ("*" for all). Follow
@@ -40,6 +41,10 @@ static func show(s: Session, st: Dictionary) -> String:
 			return _llista(s, st)
 		"dogs":
 			SessionDogs.open(s, "")
+			if st.has("met"):
+				var staged := SaveProgress.from_dict({"version": 6, "dogs_met": st["met"]})
+				s.dog_picker.set_dogs(SessionDogs.cast(staged))
+				s.dog_picker.open(s.view.breed_names)
 			s.dog_picker.look_at_dog(str(st.get("dog", s.view.breed_name)))
 		"results":
 			if s.world.mission != null and st.has("stars"):

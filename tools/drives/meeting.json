@@ -1,0 +1,102 @@
+{
+  "notes": "Meeting Lola (docs/specs/meeting-dogs.md) on the first walk, while your human walks on: past her at a trot is not a meeting, a stop is, and nobody bumps into anything for it.",
+  "mission": "res://data/missions/first_walk.json",
+  "steps": [
+    {
+      "do": "teleport",
+      "at": [
+        110,
+        0.15,
+        268.4
+      ],
+      "human": [
+        109,
+        0.15,
+        270
+      ],
+      "route_next": 2
+    },
+    {
+      "do": "camera",
+      "at": [
+        117,
+        0.4,
+        267.4
+      ],
+      "offset": [
+        1.6,
+        1.7,
+        4.2
+      ]
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 2
+    },
+    {
+      "do": "expect",
+      "path": "cast.waiting",
+      "min": 2,
+      "note": "Lola and Mochi are out in Gracia"
+    },
+    {
+      "do": "shot",
+      "name": "01_waiting",
+      "note": "Lola sits by the shutters, her leash on the tiles behind her"
+    },
+    {
+      "do": "hold",
+      "move": [
+        0.8,
+        -0.12
+      ],
+      "ticks": 168
+    },
+    {
+      "do": "expect",
+      "path": "cast.met",
+      "is": 0,
+      "note": "on the way to her is not a meeting"
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 48
+    },
+    {
+      "do": "shot",
+      "name": "02_wagging",
+      "note": "she is up and has turned to Millie"
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 96
+    },
+    {
+      "do": "expect",
+      "path": "cast.met",
+      "is": 1,
+      "note": "met, with your human still walking"
+    },
+    {
+      "do": "state",
+      "name": "met"
+    },
+    {
+      "do": "shot",
+      "name": "03_met",
+      "note": "nose to nose, and nobody inside anybody"
+    }
+  ]
+}

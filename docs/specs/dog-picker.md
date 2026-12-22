@@ -21,8 +21,10 @@ choice does). Checks: `tests/unit/test_dog_picker.gd`, the monkey
    keeps the turquoise collar that tells the pair apart in play.
 5. **It takes every key** while it shows, the walk holds still under it,
    and the walk's 3D is not drawn behind the stage.
-6. **All nine can be picked.** Decision 39 has dogs met through the story
-   and the barris; where each is met is not decided, so none is locked.
+6. **Only dogs you have met can be picked**
+   (`docs/specs/meeting-dogs.md`). The rest are Somebody: a dark shape on the
+   stage, "not met yet", and a line that says where to look. Pressing one
+   does nothing.
 
 The names, breeds and lines are in `view/dog_breeds.gd`. A line is about
 who the dog is. What a dog does differently, once it does, is its own line
