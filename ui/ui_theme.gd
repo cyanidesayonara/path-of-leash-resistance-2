@@ -59,6 +59,8 @@ const VARIATIONS: Array[String] = [
 
 static var _fonts: Dictionary[String, Font] = {}
 static var _theme: Theme
+## The engine's own face, kept from before install() replaces it.
+static var _engine_face: Font
 
 
 ## The display face at a weight (100-900) and width (75-100).
@@ -100,8 +102,16 @@ static func install() -> void:
 		def.merge_with(t)
 		def.default_font = t.default_font
 		def.default_font_size = t.default_font_size
+	engine_face()
 	ThemeDB.fallback_font = t.default_font
 	ThemeDB.fallback_font_size = t.default_font_size
+
+
+## The face the series' logo is set in (Wordmark), and nothing else is.
+static func engine_face() -> Font:
+	if _engine_face == null:
+		_engine_face = ThemeDB.fallback_font
+	return _engine_face
 
 
 static func theme() -> Theme:

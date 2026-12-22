@@ -11,6 +11,8 @@ signal walks_picked
 
 ## Settings has no key either: it opens the settings menu over the walk.
 signal settings_picked
+## Choose your dog, B in the walk.
+signal dogs_picked
 
 const ITEMS: Array[Dictionary] = [
 	{"id": "resume", "label": "Resume walk", "key": KEY_ESCAPE, "hint": "Esc"},
@@ -19,6 +21,7 @@ const ITEMS: Array[Dictionary] = [
 	{"id": "map", "label": "Metro map", "key": KEY_T, "hint": "T"},
 	{"id": "photo", "label": "Photo mode", "key": KEY_P, "hint": "P"},
 	{"id": "llista", "label": "La Llista", "key": KEY_L, "hint": "L"},
+	{"id": "dogs", "label": "Choose your dog", "key": KEY_B, "hint": "B"},
 	{"id": "settings", "label": "Settings", "key": KEY_NONE, "hint": ""},
 	{"id": "controls", "label": "Controls legend", "key": KEY_H, "hint": "H"},
 	{"id": "sun", "label": "Day or golden hour", "key": KEY_K, "hint": "K"},
@@ -166,6 +169,8 @@ func _pick(action_id: String, kcode: Key) -> void:
 	close()
 	if action_id == "walks":
 		walks_picked.emit()
+	elif action_id == "dogs":
+		dogs_picked.emit()
 	elif action_id == "settings":
 		settings_picked.emit()
 	elif action_id != "resume":

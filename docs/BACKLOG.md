@@ -713,13 +713,14 @@ sights. Each starts with its spec; feel and choice items carry a card.
       Bruna's herding, Perla's digging, Millie's nose. PoLR 1's numbers are
       the start. The bots finish every walk with every dog before Santtu
       plays it.
-    - Where each dog is met, barri by barri, and a way to pick one that is
-      not a debug key.
+    - Where each dog is met, barri by barri. Until then all nine can be
+      picked, on the title, in the pause menu or with B
+      (`docs/specs/dog-picker.md`).
 64. **In step with the series.** `docs/SERIES.md` (its master is in PoLR
     1's repo) outranks this game's docs. Done: the file is here; your
-    human's default look, Millie's collar and the dogs follow it. Left: the
-    title's lettering as PoLR 1's wordmark with a big red "2"; the game in
-    Catalan and Spanish as well as English, as PoLR 1 is; the statue bosses
+    human's default look, Millie's collar and the dogs follow it. The
+    title wears PoLR 1's wordmark with a big red "2" (`ui/wordmark.gd`).
+    Left: the game in Catalan and Spanish as well as English, as PoLR 1 is; the statue bosses
     (El Mamut, El Drac, Els Lleons, La Lleona, El Gat), if the sequel wants
     them, which is Santtu's call; a check that this copy matches the master.
 65. **Fewer triangles and draws.** A walk in El Barri drew 2.4 million

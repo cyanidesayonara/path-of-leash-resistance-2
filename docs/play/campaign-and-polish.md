@@ -73,7 +73,8 @@ close.
 
 - Millie standing, trotting, sprinting, planted, digging; then leave her
   alone for five seconds.
-- `B` through all nine: Pipa, Duna, Mochi, Bruna, Tito, Perla, Pep and Lola should
+- `B` opens the dog picker (also on the title and in the pause menu). Look
+  at all nine: Pipa, Duna, Mochi, Bruna, Tito, Perla, Pep and Lola should
   each be recognizable, the first six from PoLR 1, from the play camera too.
 - Your human through a stop, a selfie, a whirl round a pole and a bonk.
 - Find Tofu. Walk past her, then right up to her.

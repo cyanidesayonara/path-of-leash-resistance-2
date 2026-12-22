@@ -3,14 +3,15 @@ extends RefCounted
 ## A drive's `ui` step: shows one screen of the menus over the world, so a
 ## capture sheet and CI's proof show the UI (drives otherwise mount none).
 ## `{"do": "ui", "screen": "title"}`; screens: title, map, walks, pause,
-## results, settings, llista, off. `results` shows the walk's own card, or with
+## results, settings, llista, dogs (with `dog`, the one looked at), off.
+## `results` shows the walk's own card, or with
 ## `stars` (and `finished`, `done`, `cracks`, `stamp`) a staged one. Follow
 ## `llista` shows the barri's list with the ids in `met` ticked ("*" for all). Follow
 ## it with a `wait` so the screen's motion settles before a shot. The save
 ## is an empty one in memory and is never written.
 
 const SCREENS: Array[String] = [
-	"title", "map", "walks", "pause", "results", "settings", "llista", "off"
+	"title", "map", "walks", "pause", "results", "settings", "llista", "dogs", "off"
 ]
 
 
@@ -37,6 +38,9 @@ static func show(s: Session, st: Dictionary) -> String:
 			s.settings_menu.open()
 		"llista":
 			return _llista(s, st)
+		"dogs":
+			SessionDogs.open(s, "")
+			s.dog_picker.look_at_dog(str(st.get("dog", s.view.breed_name)))
 		"results":
 			if s.world.mission != null and st.has("stars"):
 				# a staged card: the walk's own title and goals, the step's result
@@ -88,6 +92,8 @@ static func _close_all(s: Session) -> void:
 		s.pause_menu.close()
 	if s.settings_menu != null and s.settings_menu.showing:
 		s.settings_menu.close()
+	if s.dog_picker != null:
+		s.dog_picker.close()
 	if s.results_card.shown:
 		s.results_card.hide_card()
 	if s.llista_run != null and s.llista_run.panel.showing:

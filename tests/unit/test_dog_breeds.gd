@@ -8,36 +8,22 @@ func test_polr1s_seven_are_here_by_name() -> void:
 	for id in DogBreeds.ORDER:
 		names.append(DogBreeds.title(id))
 	check_eq(DogBreeds.ORDER.size(), DogBreeds.BREEDS.size(), "every dog can be picked")
-	for who: String in ["Millie", "Pipa", "Mochi", "Bruna", "Tito", "Perla", "Duna"]:
+	for who: String in ["Millie", "Pipa", "Mochi", "Bruna", "Tito", "Perla", "Duna", "Pep", "Lola"]:
 		check(names.has(who), "%s is here" % who)
 
 
-func test_breed_switcher_cycles_them_all() -> void:
-	var lay := LayoutFiles.load_layout("res://data/layouts/test_street.json", DataReader.new())
-	var w := SimWorld.new(1, 1, lay)
-	var v := CapsuleView.new()
-	v.bind(w)
-	check_eq(v.breed_name, "mutt", "starts as Millie")
-	for i in range(1, DogBreeds.ORDER.size()):
-		check_eq(v.cycle_breed(), DogBreeds.ORDER[i], "B takes the next")
-	check_eq(v.cycle_breed(), "mutt", "wraps back to Millie")
-	var mutt := v._dogs[0].trunk.position.y
-	v.set_breed("corgi")
-	check(v._dogs[0].trunk.position.y < mutt * 0.85, "a corgi rides low")
-	v.free()
-
-
-func test_coop_dog_breeds_cycle_independently() -> void:
+func test_a_walking_dog_can_become_any_other() -> void:
 	var lay := LayoutFiles.load_layout("res://data/layouts/placa_del_sol.json", DataReader.new())
-	var w := SimWorld.new(1, 2, lay)
 	var v := CapsuleView.new()
-	v.bind(w)
-	v.set_breed("mutt", 0)
-	v.set_breed("bichon", 1)
-	check_eq(v.cycle_breed(1), "mutt", "P2 cycles from bichon to Millie")
-	check_eq(v.breed_names[0], "mutt", "P1 stays mutt when P2 cycles")
-	check_eq(v.cycle_breed(0), "galgo", "P1 cycles independently to galgo")
-	check_eq(v.breed_names[1], "mutt", "P2 stays Millie when P1 cycles")
+	v.bind(SimWorld.new(1, 2, lay))
+	check_eq(v.breed_name, "mutt", "starts as Millie")
+	var mutt := v._dogs[0].trunk.position.y
+	check_eq(v.set_breed("corgi"), "corgi", "now Pep")
+	check(v._dogs[0].trunk.position.y < mutt * 0.85, "a corgi rides low")
+	v.set_breed("gos", 1)
+	check_eq(v.breed_names[0], "corgi", "the first dog stays when the second changes")
+	check_eq(v.breed_names[1], "gos", "and the second is Bruna")
+	check_eq(v.set_breed("wolf"), "mutt", "a dog nobody knows is Millie")
 	v.free()
 
 

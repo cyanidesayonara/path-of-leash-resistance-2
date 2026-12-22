@@ -25,6 +25,8 @@ static var _net: Progression
 static func handle_overlay_key(sess: Session, code: Key) -> bool:
 	if sess.settings_menu != null and sess.settings_menu.handle_key(code):
 		return true
+	if sess.dog_picker != null and sess.dog_picker.handle_key(code):
+		return true
 	if sess.pause_menu != null and sess.pause_menu.showing:
 		sess.pause_menu.handle_key(code, false, sess._can_restart())
 		return true
@@ -372,6 +374,8 @@ static func mount(sess: Session, show_title: bool) -> void:
 	sess.pause_menu.key_picked.connect(sess._on_pause_key)
 	sess.pause_menu.walks_picked.connect(func() -> void: toggle_overlay(sess, "walks"))
 	mount_settings(sess)
+	SessionDogs.mount(sess)
+	sess.pause_menu.dogs_picked.connect(func() -> void: SessionDogs.open(sess, "pause"))
 	if sess.driver == null:
 		sess.llista_run = SessionLlista.start(sess, layout_path_of(sess))
 	sess.pause_menu.settings_picked.connect(func() -> void: open_settings(sess, "pause"))
@@ -386,6 +390,7 @@ static func mount(sess: Session, show_title: bool) -> void:
 		sess.title_screen.open_walks.connect(func() -> void: toggle_overlay(sess, "walks"))
 		sess.title_screen.quit_requested.connect(func() -> void: sess.get_tree().quit())
 		sess.title_screen.open_settings.connect(func() -> void: open_settings(sess, "title"))
+		sess.title_screen.open_dogs.connect(func() -> void: SessionDogs.open(sess, "title"))
 		sess.title_screen.visibility_changed.connect(func() -> void: sync_hud(sess))
 		sess.title_screen.open()
 

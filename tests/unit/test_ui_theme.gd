@@ -7,6 +7,7 @@ const SCREENS: Array[String] = [
 	"res://ui/title_screen.gd",
 	"res://ui/pause_menu.gd",
 	"res://ui/settings_menu.gd",
+	"res://ui/dog_picker.gd",
 	"res://ui/results_card.gd",
 	"res://ui/transit_map.gd",
 	"res://ui/mission_menu.gd",

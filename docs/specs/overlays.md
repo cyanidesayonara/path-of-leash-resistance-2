@@ -16,7 +16,9 @@ and `tests/tools/test_monkey.py`.
    a playtest) opens the pause menu over whatever is open. While it shows
    it takes every key: Tab and Esc close it, an item's key picks that item
    as a click would (P closes it and opens or closes photo mode; K,
-   J, N and H close it and do their toggle), and any other key does nothing. The walk is frozen under it.
+   J, N and H close it and do their toggle; B goes on to the dog picker), and any other key does nothing. The walk is frozen under it.
+   The dog picker (B, the pause menu, the title) and the settings go on top
+   the same way, and Esc or Done goes back to the menu that opened them.
 3. **Esc closes the top one and nothing else.** The pause menu first, then
    the one menu open. With nothing open, Esc pauses in standalone play and
    ends the try in a playtest (the hub asks for a verdict). The metro ride
@@ -54,7 +56,8 @@ pressed in photo mode, whose snapshot a headless run cannot render.
 After every press it checks, in the frames the press took:
 
 - **Esc:** the open menus are the ones before minus the top one, the top
-  being the one opened last; with nothing open, the pause menu opened
+  being the one opened last (and plus the pause menu, when it opened the
+  dog picker that Esc just closed); with nothing open, the pause menu opened
   (standalone) or the hub asks for a verdict (playtest). In a playtest
   that also proves R and a switch of walk keep `in-playtest`; in
   standalone play, that they do not add it.

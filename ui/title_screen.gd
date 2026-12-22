@@ -1,7 +1,7 @@
 class_name TitleScreen
 extends CanvasLayer
 ## Live-diorama title screen for default launches (no --mission/--layout/--drive)
-## and --title=1: the logo, the rope flourish and the menu over a navy scrim
+## and --title=1: the logo (Wordmark) and the menu over a navy scrim
 ## on the left, so Vila de Gracia stays visible behind it.
 ## Pure ui/: emits intents and never imports app/.
 
@@ -11,6 +11,7 @@ signal open_walks
 signal open_map
 signal quit_requested
 signal open_settings
+signal open_dogs
 
 const FIRST_WALK := "res://data/missions/first_walk.json"
 const BYPASS_KEYS: Array[String] = [
@@ -25,6 +26,7 @@ const BYPASS_KEYS: Array[String] = [
 ]
 ## The left scrim's width, as a share of the screen.
 const SCRIM_SHARE := 0.62
+const LOGO_WIDE := 380.0
 
 var showing := false
 var _buttons: Array[Button] = []
@@ -48,7 +50,7 @@ func _ready() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UiFit.wrap(self, _root)
-	_root.add_child(_scrim())
+	_root.add_child(UiShapes.left_scrim(SCRIM_SHARE))
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	margin.add_theme_constant_override("margin_left", 88)
@@ -60,20 +62,8 @@ func _ready() -> void:
 	col.add_theme_constant_override("separation", 0)
 	margin.add_child(col)
 	col.add_child(_label("VILA DE GRÀCIA  ·  BARCELONA", "Kicker"))
-	col.add_child(_gap(10))
-	var logo := _label("Path of\nLeash\nResistance", "Title")
-	logo.add_theme_font_size_override("font_size", 66)
-	col.add_child(logo)
-	var two_row := HBoxContainer.new()
-	two_row.add_theme_constant_override("separation", 14)
-	col.add_child(two_row)
-	var rope := UiShapes.RopeFlourish.new()
-	rope.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	two_row.add_child(rope)
-	var two := _label("2", "Title")
-	two.add_theme_font_size_override("font_size", 66)
-	two.add_theme_color_override("font_color", UiTheme.SAFFRON)
-	two_row.add_child(two)
+	col.add_child(_gap(20))
+	col.add_child(Wordmark.new(LOGO_WIDE))
 	col.add_child(_gap(8))
 	var sub := _label(
 		"You are the dog. Your human is on their phone.\nThe leash is a real rope.", "Muted"
@@ -92,6 +82,7 @@ func _ready() -> void:
 	_add_btn(_menu, "Free walk in Gràcia", func() -> void: _launch("", 1))
 	_add_btn(_menu, "Couch co-op, two dogs", func() -> void: _launch("", 2))
 	_add_btn(_menu, "Choose a walk", _on_choose)
+	_add_btn(_menu, "Choose your dog", _on_dogs)
 	_add_btn(_menu, "Settings", _on_settings)
 	if not OS.has_feature("web"):  # a browser tab has no desktop to quit to
 		_add_btn(_menu, "Quit", func() -> void: quit_requested.emit())
@@ -130,26 +121,6 @@ func _ready() -> void:
 	UiMotion.lean_buttons(_root)
 	if visible and not _buttons.is_empty():
 		_buttons[0].grab_focus()
-
-
-## Navy from the left edge fading into the diorama, so the logo and menu
-## read over any frame of the flythrough.
-func _scrim() -> TextureRect:
-	var grad := Gradient.new()
-	grad.set_color(0, Color(UiTheme.NAVY_DEEP, 0.92))
-	grad.set_color(1, Color(UiTheme.NAVY_DEEP, 0.0))
-	grad.add_point(0.55, Color(UiTheme.NAVY_DEEP, 0.72))
-	var tex := GradientTexture2D.new()
-	tex.gradient = grad
-	tex.width = 256
-	tex.height = 4
-	var rect := TextureRect.new()
-	rect.texture = tex
-	rect.stretch_mode = TextureRect.STRETCH_SCALE
-	rect.anchor_right = SCRIM_SHARE
-	rect.anchor_bottom = 1.0
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return rect
 
 
 func open() -> void:
@@ -223,6 +194,11 @@ func _launch(mission_path: String, players: int) -> void:
 func _on_choose() -> void:
 	close()
 	open_walks.emit()
+
+
+func _on_dogs() -> void:
+	close()
+	open_dogs.emit()
 
 
 func _on_settings() -> void:

@@ -265,13 +265,6 @@ func set_breed(bname: String, pair_idx := 0) -> String:
 	return key
 
 
-func cycle_breed(pair_idx := 0) -> String:
-	var current := breed_names[pair_idx] if pair_idx < breed_names.size() else breed_name
-	var idx := BREED_ORDER.find(current)
-	var next_name := BREED_ORDER[(idx + 1) % BREED_ORDER.size()]
-	return set_breed(next_name, pair_idx)
-
-
 ## A body for a scene with no sim (a cutscene, docs/specs/cutscenes.md);
 ## the caller places it and calls `stride` each frame.
 func add_body(dog: bool, color: Color) -> Node3D:

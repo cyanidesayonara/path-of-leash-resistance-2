@@ -46,6 +46,7 @@ const KEYS := {
 	KEY_P: 3,
 	KEY_TAB: 3,
 	KEY_H: 2,
+	KEY_B: 2,
 	KEY_C: 1,
 	KEY_V: 1,
 	KEY_K: 1,
@@ -330,18 +331,15 @@ func _buttons(node: Node) -> Array[Button]:
 
 
 func _overlay_node(name: String) -> Node:
-	match name:
-		"walks":
-			return session.mission_menu
-		"map":
-			return session.transit_map
-		"pause":
-			return session.pause_menu
-		"results":
-			return session.results_card
-		"llista":
-			return session.llista_run.panel if session.llista_run != null else null
-	return null
+	var nodes := {
+		"walks": session.mission_menu,
+		"map": session.transit_map,
+		"pause": session.pause_menu,
+		"dogs": session.dog_picker,
+		"results": session.results_card,
+		"llista": session.llista_run.panel if session.llista_run != null else null,
+	}
+	return nodes.get(name)
 
 
 func _top(before: Dictionary) -> String:
@@ -358,6 +356,7 @@ func _top(before: Dictionary) -> String:
 func _state() -> Dictionary:
 	var modal: Array[String] = []
 	var s := session
+	var dogs_back := ""
 	var results := false
 	var riding := false
 	var legend := false
@@ -370,6 +369,9 @@ func _state() -> Dictionary:
 			modal.append("photo")
 		if s.pause_menu != null and s.pause_menu.showing:
 			modal.append("pause")
+		if s.dog_picker != null and s.dog_picker.showing:
+			modal.append("dogs")
+			dogs_back = s.dog_picker.get_meta("back", "")
 		if s.llista_run != null and s.llista_run.panel.showing:
 			modal.append("llista")
 		results = s.results_card != null and s.results_card.shown
@@ -383,6 +385,7 @@ func _state() -> Dictionary:
 		ended = runner.hub.mode != PlaytestHub.Mode.FLAG
 	return {
 		"modal": modal,
+		"dogs_back": dogs_back,
 		"results": results,
 		"riding": riding,
 		"film": _live() and s.film != null and is_instance_valid(s.film),
@@ -459,6 +462,8 @@ func _check_esc(before: Dictionary, now: Array) -> void:
 	var top: String = before["top"]
 	var expected := was.duplicate()
 	expected.erase(top)
+	if top == "dogs" and before["dogs_back"] == "pause":
+		expected.append("pause")  # the picker goes back to the menu that opened it
 	if now != expected:
 		_fail(
 			(

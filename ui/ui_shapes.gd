@@ -24,6 +24,26 @@ static func draw_star(ci: CanvasItem, c: Vector2, outer: float, filled: bool, co
 	ci.draw_polyline(ring, col, maxf(1.5, outer * 0.12), true)
 
 
+## Navy from the left edge fading into the diorama, so a menu
+## reads over whatever is behind it.
+static func left_scrim(share: float) -> TextureRect:
+	var grad := Gradient.new()
+	grad.set_color(0, Color(UiTheme.NAVY_DEEP, 0.92))
+	grad.set_color(1, Color(UiTheme.NAVY_DEEP, 0.0))
+	grad.add_point(0.55, Color(UiTheme.NAVY_DEEP, 0.72))
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.width = 256
+	tex.height = 4
+	var rect := TextureRect.new()
+	rect.texture = tex
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.anchor_right = share
+	rect.anchor_bottom = 1.0
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
+
+
 ## A row of `count` stars, `lit` of them filled.
 class StarRow:
 	extends Control
@@ -51,44 +71,3 @@ class StarRow:
 			var c := Vector2(x0 + i * step, size.y * 0.52)
 			var on := i < lit
 			UiShapes.draw_star(self, c, star_size, on, color if on else dim)
-
-
-## The braided leash as a flourish under the logo: a saffron cord with a
-## woven stripe, sagging between two ends like the rope in play.
-class RopeFlourish:
-	extends Control
-
-	var sag := 0.55
-	var phase := 0.0
-	var color := UiTheme.SAFFRON
-
-	func _init() -> void:
-		custom_minimum_size = Vector2(360, 34)
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _process(delta: float) -> void:
-		phase = fmod(phase + delta * 0.6, 1.0)
-		queue_redraw()
-
-	func _draw() -> void:
-		var pts := PackedVector2Array()
-		var n := 48
-		var h := size.y
-		for i in n + 1:
-			var t := float(i) / n
-			var y := 6.0 + (h - 12.0) * sag * 4.0 * t * (1.0 - t)
-			y += sin(t * TAU * 1.5 + phase * TAU) * 1.2
-			pts.append(Vector2(t * size.x, y))
-		draw_polyline(pts, UiTheme.NAVY_DEEP, 9.0, true)
-		draw_polyline(pts, color, 6.0, true)
-		# the weave: short dark ticks along the cord, scrolling
-		for i in n:
-			if (i + int(phase * 4.0)) % 3 != 0:
-				continue
-			var a := pts[i]
-			var b := pts[i + 1]
-			var nrm := (b - a).orthogonal().normalized() * 2.6
-			draw_line(a.lerp(b, 0.2) - nrm, a.lerp(b, 0.8) + nrm, UiTheme.SAFFRON_DEEP, 2.0, true)
-		draw_circle(pts[0], 5.5, UiTheme.CREAM)
-		draw_circle(pts[n], 6.5, UiTheme.MAGENTA)
-		draw_circle(pts[n], 3.0, UiTheme.CREAM)

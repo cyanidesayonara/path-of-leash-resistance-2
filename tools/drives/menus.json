@@ -30,7 +30,7 @@
     {
       "do": "shot",
       "name": "01_title",
-      "note": "the title: logo, rope flourish and menu on a navy scrim, Gracia behind"
+      "note": "the title: PoLR 1's wordmark with a big 2, and the menu on a navy scrim, Gracia behind"
     },
     {
       "do": "ui",
@@ -90,6 +90,33 @@
     },
     {
       "do": "ui",
+      "screen": "dogs"
+    },
+    {
+      "do": "wait",
+      "frames": 45
+    },
+    {
+      "do": "shot",
+      "name": "06_dogs",
+      "note": "the dog picker: nine names, Millie on the pavement, her plate under her"
+    },
+    {
+      "do": "ui",
+      "screen": "dogs",
+      "dog": "gos"
+    },
+    {
+      "do": "wait",
+      "frames": 45
+    },
+    {
+      "do": "shot",
+      "name": "07_dogs_bruna",
+      "note": "another dog looked at, Millie still on the leash"
+    },
+    {
+      "do": "ui",
       "screen": "results",
       "stars": 2,
       "done": 6,
@@ -102,7 +129,7 @@
     },
     {
       "do": "shot",
-      "name": "06_results",
+      "name": "08_results",
       "note": "a walk's results card"
     },
     {

@@ -78,6 +78,7 @@ var progress: SaveProgress
 var save_path := SaveProgress.DEFAULT_PATH
 var pause_menu: PauseMenu
 var settings_menu: SettingsMenu
+var dog_picker: DogPicker
 ## The player's settings (GameSettings); live play reads them at start.
 var settings: GameSettings
 ## The barri's Llista in live play, or null (docs/specs/llista.md).
@@ -205,12 +206,7 @@ func _ready() -> void:
 		# Before any player starts: muted means silent from the first frame.
 		AudioMute.set_muted(progress.muted)
 	view.bind(world)
-	if opts.has("dog"):
-		view.set_breed(opts["dog"])
-	elif progress != null:
-		view.set_breed(progress.dog_breed)
-	if world.dogs.size() > 1:
-		view.set_breed(opts["dog2"] if opts.has("dog2") else "bichon", 1)
+	SessionDogs.dress(self, opts)
 	rope_view.bind(world, view)
 	pigeons.bind(world)
 	hazard_view.bind(world)
@@ -468,12 +464,14 @@ func _on_pause_key(code: Key) -> void:
 	handle_unhandled_key(ev)
 
 
-## The pause menu, the Llista, or the settings opened over a walk, holds
+## The pause menu, the Llista, the dog picker, or the settings opened over a walk, holds
 ## the walk still.
 func menus_freeze() -> bool:
 	if pause_menu != null and pause_menu.showing:
 		return true
 	if llista_run != null and llista_run.panel.showing:
+		return true
+	if dog_picker != null and dog_picker.showing:
 		return true
 	if film != null and is_instance_valid(film):
 		return true

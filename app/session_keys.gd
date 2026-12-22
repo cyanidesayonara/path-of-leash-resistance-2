@@ -18,13 +18,8 @@ static func handle(sess: Session, k: InputEventKey) -> bool:
 		print("camera: %s" % mode)
 		if sess.progress != null:
 			sess.progress.save_camera(mode, sess.save_path)
-	elif k.keycode == KEY_B and sess.view != null:
-		var breed := sess.view.cycle_breed()
-		print("dog: %s" % DogBreeds.title(breed))
-		if sess.progress != null:
-			sess.progress.save_breed(breed, sess.save_path)
-	elif k.keycode == KEY_BRACKETRIGHT and sess.view != null and sess.world.dogs.size() > 1:
-		print("dog 2: %s" % sess.view.cycle_breed(1))
+	elif k.keycode == KEY_B and sess.dog_picker != null and not sess.photo_mode.active:
+		SessionDogs.open(sess, "")
 	elif k.keycode == KEY_R and sess._can_restart():
 		sess.restart()
 	elif k.keycode == KEY_N:

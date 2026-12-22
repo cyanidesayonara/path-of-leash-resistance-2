@@ -15,6 +15,8 @@ const BREEDS: Dictionary[String, Dictionary] = {
 	"mutt":
 	{
 		"name": "Millie",
+		"breed": "Mutt",
+		"line": "A bit of everything, mostly nose. Has read every lamppost twice.",
 		"leg": 1.0,
 		"girth": Vector2(1.0, 1.0),
 		"length": 1.0,
@@ -40,6 +42,8 @@ const BREEDS: Dictionary[String, Dictionary] = {
 	"galgo":
 	{
 		"name": "Pipa",
+		"breed": "Galgo",
+		"line": "The fastest dog in the barri, and the first one back on the sofa.",
 		"leg": 1.26,
 		"girth": Vector2(0.76, 0.92),
 		"length": 1.08,
@@ -63,6 +67,8 @@ const BREEDS: Dictionary[String, Dictionary] = {
 	"podenco":
 	{
 		"name": "Duna",
+		"breed": "Podenco",
+		"line": "All ears. Benches are for jumping over, not for sitting on.",
 		"leg": 1.14,
 		"girth": Vector2(0.84, 0.94),
 		"length": 1.02,
@@ -87,6 +93,8 @@ const BREEDS: Dictionary[String, Dictionary] = {
 	"bulldog":
 	{
 		"name": "Mochi",
+		"breed": "French bulldog",
+		"line": "A small tank with opinions. Going home is not one of them.",
 		"size": 0.86,
 		"leg": 0.64,
 		"girth": Vector2(1.42, 1.2),
@@ -115,6 +123,8 @@ const BREEDS: Dictionary[String, Dictionary] = {
 	"gos":
 	{
 		"name": "Bruna",
+		"breed": "Gos d'atura",
+		"line": "Catalan sheepdog, no sheep. You will have to do.",
 		"size": 1.06,
 		"leg": 0.98,
 		"girth": Vector2(1.16, 1.1),
@@ -142,6 +152,8 @@ const BREEDS: Dictionary[String, Dictionary] = {
 	"chihuahua":
 	{
 		"name": "Tito",
+		"breed": "Chihuahua",
+		"line": "Two kilos of dog, forty of attitude. There is no gap Tito will not try.",
 		"size": 0.6,
 		"leg": 0.98,
 		"girth": Vector2(0.86, 0.88),
@@ -170,6 +182,8 @@ const BREEDS: Dictionary[String, Dictionary] = {
 	"ratonero":
 	{
 		"name": "Perla",
+		"breed": "Ratonero bodeguero",
+		"line": "Raised in a wine cellar to catch rats. Still checks under the tables.",
 		"size": 0.82,
 		"leg": 1.0,
 		"girth": Vector2(0.86, 0.9),
@@ -198,6 +212,8 @@ const BREEDS: Dictionary[String, Dictionary] = {
 	"corgi":
 	{
 		"name": "Pep",
+		"breed": "Corgi",
+		"line": "Long dog, short legs, no brakes. Greets everybody by name.",
 		"leg": 0.58,
 		"girth": Vector2(1.14, 1.05),
 		"length": 1.12,
@@ -221,6 +237,8 @@ const BREEDS: Dictionary[String, Dictionary] = {
 	"bichon":
 	{
 		"name": "Lola",
+		"breed": "Bichon",
+		"line": "Fresh from the groomer's, on the way to a puddle.",
 		"leg": 0.8,
 		"girth": Vector2(1.3, 1.2),
 		"length": 0.88,

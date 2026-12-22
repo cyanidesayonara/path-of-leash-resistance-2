@@ -14,6 +14,8 @@ const MAX_STARS := 3
 var version := VERSION
 var walks: Dictionary[String, int] = {}
 var dog_breed := "mutt"
+## The second player's dog, in co-op.
+var dog_breed_2 := "bichon"
 var muted := false
 var light := ""
 var camera_mode := ""
@@ -53,6 +55,9 @@ static func from_dict(raw: Dictionary) -> SaveProgress:
 		var breed: String = breed_v
 		if breed != "":
 			out.dog_breed = breed
+	var second_v: Variant = migrated.get("dog_breed_2", out.dog_breed_2)
+	if typeof(second_v) == TYPE_STRING and str(second_v) != "":
+		out.dog_breed_2 = str(second_v)
 	var muted_v: Variant = migrated.get("muted", false)
 	if typeof(muted_v) == TYPE_BOOL:
 		var m: bool = muted_v
@@ -156,6 +161,7 @@ func to_dict() -> Dictionary:
 	return {
 		"version": VERSION,
 		"dog_breed": dog_breed,
+		"dog_breed_2": dog_breed_2,
 		"muted": muted,
 		"light": light,
 		"camera_mode": camera_mode,
@@ -175,11 +181,6 @@ func save_to(path := DEFAULT_PATH) -> Error:
 	f.store_string(JSON.stringify(to_dict(), "\t") + "\n")
 	f.close()
 	return OK
-
-
-func save_breed(breed: String, path := DEFAULT_PATH) -> void:
-	dog_breed = breed
-	save_to(path)
 
 
 func save_muted(m: bool, path := DEFAULT_PATH) -> void:
