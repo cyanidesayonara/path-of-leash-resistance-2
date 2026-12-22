@@ -7,7 +7,7 @@ const LONGEST := 130 * SimClock.HZ
 
 
 func test_every_dog_with_a_body_of_its_own_can_win() -> void:
-	for kind: String in ["mutt", "bulldog", "chihuahua"]:
+	for kind: String in ["mutt", "bulldog", "chihuahua", "galgo"]:
 		var w := _bout(kind)
 		var bot := GegantBossBot.new(w)
 		while w.mission.state == MissionSim.State.PLAYING and w.tick < LONGEST:
@@ -83,6 +83,18 @@ func test_a_bout_replays_to_the_same_end() -> void:
 	check_eq(b.state_hash(), a.state_hash(), "tick for tick")
 
 
+func test_a_lost_fight_goes_on_from_its_part() -> void:
+	var w := _bout("mutt", 1, 2)
+	check_eq(w.boss.part(), 2, "part two")
+	var bot := GegantBossBot.new(w)
+	var danced_first := false
+	while w.mission.state == MissionSim.State.PLAYING and w.tick < LONGEST:
+		w.step([bot.next()])
+		danced_first = danced_first or (w.boss.wear == 3 and w.boss.holds(0))
+	check(danced_first, "straight to the dance")
+	check_eq(w.mission.stars(), 3, "and home")
+
+
 func test_two_pairs_and_wild_input_hold_together() -> void:
 	var w := _bout("mutt", 2)
 	var r := SimRng.for_system(5, "test-input")
@@ -123,7 +135,7 @@ func _giant(w: SimWorld) -> GegantBossSim:
 	return w.boss
 
 
-func _bout(kind: String, players := 1) -> SimWorld:
+func _bout(kind: String, players := 1, part := 1) -> SimWorld:
 	var r := DataReader.new()
 	var got := MissionFiles.load_mission(BOUT, r)
 	check(r.errors.is_empty(), "the bout loads: %s" % str(r.errors))
@@ -131,5 +143,5 @@ func _bout(kind: String, players := 1) -> SimWorld:
 	var lay: Layout = got[1]
 	var w := SimWorld.new(1, players, lay)
 	w.set_dog(0, kind)
-	w.start_mission(m)
+	w.start_mission(m, part)
 	return w

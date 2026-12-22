@@ -44,6 +44,7 @@ const BREEDS: Dictionary[String, Dictionary] = {
 		"name": "Pipa",
 		"breed": "Galgo",
 		"line": "The fastest dog in the barri, and the first one back on the sofa.",
+		"does": "Gathers a gallop. Stops late. Hit the end of the leash and your human comes too.",
 		"leg": 1.26,
 		"girth": Vector2(0.76, 0.92),
 		"length": 1.08,

@@ -21,6 +21,11 @@ func parts() -> Array[int]:
 	return [3, 5]
 
 
+## Worn as it is when `p`, 1 to 3, begins.
+func start_at(p: int) -> void:
+	wear = parts()[clampi(p, 2, 3) - 2] if p > 1 else 0
+
+
 ## 1 to 3.
 func part() -> int:
 	return 1 + int(wear >= parts()[0]) + int(wear >= parts()[1])

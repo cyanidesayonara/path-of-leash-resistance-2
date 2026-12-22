@@ -19,6 +19,7 @@ extends Node3D
 ##   --lens=off|subtle|full --gi=none|ssao|ssil|sdfgi --outline=1   the look (Look)
 ##   --light=day|golden                  the light (LightPreset; K cycles in play)
 ##   --view=overview                     start zoomed out (Overview; V zooms in and out)
+##   --part=2                            start a boss fight at a part, 1 to 3
 ##   --mission=<path>                    a mission and its layout; R restarts (missions.md)
 ## A playtest (PlaytestRunner) sets `options` instead of the command line.
 
@@ -171,7 +172,7 @@ func _ready() -> void:
 		add_child(prompt)
 		prompt.bind(world, InputSetup.business_keys(world.dogs.size()))
 	if mission != null:
-		world.start_mission(mission)
+		SessionBoss.start(self, mission)
 		hud = MissionHud.of(world)
 		add_child(hud)
 	add_child(ComboHud.of(world))
@@ -307,8 +308,7 @@ func _mission_path(opts: Dictionary[String, String]) -> String:
 ## Restarts the mission with a fresh session using the same options.
 func restart() -> void:
 	var fresh := Session.new()
-	fresh.options = options
-	fresh.own_options = own_options
+	SessionBoss.retry(self, fresh)
 	get_parent().add_child(fresh)
 	restarted.emit(fresh)
 	queue_free()

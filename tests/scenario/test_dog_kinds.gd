@@ -4,6 +4,7 @@ extends TestCase
 ## whose dog changed.
 
 const STREET := "res://data/layouts/test_street.json"
+const PLAZA := "res://data/layouts/gracia_loop.json"
 const PLANT: int = InputFrame.Act.PLANT
 
 
@@ -14,6 +15,7 @@ class Held:
 	var human_moved := 0.0
 	var stumbled := false
 	var phone_broken := false
+	var said_bonk := false
 	var worst_stretch := 0.0
 
 
@@ -146,6 +148,48 @@ func test_a_running_tito_pulls_as_hard_as_millie() -> void:
 	check(w.tugs[0].dog_mass < TugSim.DOG_MASS * 0.5, "standing, he is light")
 
 
+func test_pipa_gathers_a_gallop_and_skids_out_of_it() -> void:
+	var fast: Array[float] = []
+	var slid: Array[float] = []
+	for kind: String in ["mutt", "galgo"]:
+		var d := DogSim.new()
+		DogKind.apply(d, kind)
+		for _t in 2 * SimClock.HZ:
+			d.step(InputFrame.make(Vector2.RIGHT, InputFrame.Act.SPRINT), SimClock.DT)
+		fast.append(d.velocity.length())
+		var at := d.position
+		for _t in 2 * SimClock.HZ:
+			d.step(InputFrame.make(Vector2.ZERO, PLANT), SimClock.DT)
+		slid.append(d.position.distance_to(at))
+		check_eq(d.velocity, Vector3.ZERO, "%s stops" % kind)
+	check(fast[1] > fast[0] * 1.3, "Pipa is faster flat out (%.1f, %.1f)" % [fast[1], fast[0]])
+	check(slid[0] < 1e-6, "Millie stops where she plants")
+	check(slid[1] > 3.0, "Pipa slides (%.1f m)" % slid[1])
+
+
+func test_pipa_trots_as_millie_does() -> void:
+	var d := DogSim.new()
+	DogKind.apply(d, "galgo")
+	for _t in SimClock.HZ:
+		d.step(InputFrame.make(Vector2.RIGHT), SimClock.DT)
+	check_near(d.velocity.length(), DogSim.SPEED, 1e-3, "it takes a sprint")
+
+
+## From well behind the human, past them, to the end of the leash.
+func test_a_run_up_brings_the_human_along() -> void:
+	var millie := _run_up("mutt", 4.0)
+	var pipa := _run_up("galgo", 4.0)
+	check(not millie.stumbled, "Millie only pulls")
+	check(pipa.stumbled, "Pipa hauls them")
+	check(not pipa.phone_broken, "the phone survives")
+	check(not pipa.said_bonk, "and nobody says it was a bonk")
+	check(
+		pipa.human_moved > millie.human_moved * 1.3,
+		"farther than Millie does (%.1f, %.1f)" % [pipa.human_moved, millie.human_moved]
+	)
+	check(not _run_up("galgo", 1.0).stumbled, "from beside them there is no run-up")
+
+
 func test_unplanted_he_is_pulled_like_anyone() -> void:
 	var w := _world()
 	w.set_dog(0, "bulldog")
@@ -185,7 +229,7 @@ func test_a_walk_with_a_change_of_dog_replays() -> void:
 func test_a_wild_minute_for_two_holds_together() -> void:
 	var lay := LayoutFiles.load_layout(STREET, DataReader.new())
 	var w := SimWorld.new(4, 2, lay)
-	w.set_dog(0, "bulldog")
+	w.set_dog(0, "galgo")
 	w.set_dog(1, "chihuahua")
 	var r := SimRng.for_system(8, "test-input")
 	var soak := Soak.new(4, 2, 0.0)
@@ -227,6 +271,26 @@ func _held_yank(kind: String) -> Held:
 		w.step([InputFrame.make(Vector2.ZERO, PLANT)])
 	var worst := w.ropes[0].length / (w.ropes[0].rest * w.ropes[0].stretch_cap)
 	out.worst_stretch = worst
+	out.phone_broken = w.autopilots[0].phone_broken
+	return out
+
+
+func _run_up(kind: String, back: float) -> Held:
+	var lay := LayoutFiles.load_layout(PLAZA, DataReader.new())
+	var w := SimWorld.new(1, 1, lay)
+	w.set_dog(0, kind)
+	var h := w.humans[0]
+	h.start(Vector3(62.0, 0.15, 279.0), [])
+	w.dogs[0].position = h.position + Vector3(-back, 0.0, 0.7)
+	w.reset_leash(0)
+	var out := Held.new()
+	var said: Dictionary[String, bool] = {}
+	for _t in 2 * SimClock.HZ:
+		w.step([InputFrame.make(Vector2.RIGHT, InputFrame.Act.SPRINT)])
+		said[CapsuleView.callout_of(w.autopilots[0])] = true
+		out.stumbled = out.stumbled or w.autopilots[0].state == HumanAutopilot.State.STUMBLE
+	out.human_moved = h.position.x - 62.0
+	out.said_bonk = said.has("Bonk!")
 	out.phone_broken = w.autopilots[0].phone_broken
 	return out
 

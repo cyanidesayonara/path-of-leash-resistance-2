@@ -23,7 +23,8 @@ human has not noticed. The leash is the weapon.
    path, wound round a post, a whirled human, a plant.
 6. **The place matters.** Two or three things in the arena change the fight.
 7. **Every dog can win,** and the bots prove it. A lost fight restarts at
-   the part it was lost in.
+   the part it was lost in: R, on a whole phone, and the card says so.
+   `--part=2` starts there.
 8. **At most one fight a barri,** on a walk of its own that opens once the
    barri is stamped. No boss stands in the way of the map.
 
@@ -77,9 +78,9 @@ Each dog fights her differently for free: Mochi is the anchor she cannot
 lift (built: he gives up no ground at all), Tito will go up with the human.
 
 Checks: `tests/scenario/test_la_gavina.gd`. A bot that reads her wins with
-three stars as Millie and as Mochi, in about 45 s; a dog who does nothing
-loses in about 40 s; a bout replays to the same hash. Not built yet: a lost
-fight restarting at its part (rule 7), her films and her place on the map.
+three stars as Millie, Mochi, Tito and Pipa, in about 45 s; a dog who does nothing
+loses in about 40 s; a bout replays to the same hash. Not built yet: her
+films, her sounds and her place on the map.
 
 ## El Gegant, second
 
@@ -105,7 +106,7 @@ The Festa's giant is papier-mache on a frame. Tonight nobody is inside.
   giant, so the parade is one short while he is out.
 
 Checks: `tests/scenario/test_el_gegant.gd`. A bot that reads him wins with
-three stars as Millie, Mochi and Tito, in about 45 s and the walk home; a dog
+three stars as Millie, Mochi, Tito and Pipa, in about 45 s and the walk home; a dog
 who does nothing loses in about 30 s; a bout replays to the same hash. Not
 built yet: the same as for La Gavina.
 

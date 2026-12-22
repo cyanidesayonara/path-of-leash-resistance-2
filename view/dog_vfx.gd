@@ -137,7 +137,9 @@ func _watch_events(dt: float) -> void:
 		var d := _world.dogs[i]
 		_puff_cd[i] = maxf(0.0, _puff_cd[i] - dt)
 		var spd := Vector2(d.velocity.x, d.velocity.z).length()
-		if spd >= SPRINT_SPEED and not d.planted and _puff_cd[i] <= 0.0:
+		# a skid (DogSim.SKID) throws up as much as a sprint
+		var kicks := spd > 1.5 if d.planted else spd >= SPRINT_SPEED
+		if kicks and _puff_cd[i] <= 0.0:
 			burst(d.position + Vector3.UP * 0.08, 2, DUST_COLOR, 0.8, 0.9, 0.16, 0.38, 1.5)
 			_puff_cd[i] = PUFF_INTERVAL
 		var pl := 1 if d.planted else 0

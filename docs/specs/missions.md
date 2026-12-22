@@ -58,7 +58,8 @@ starting points; lines marked [inference] are our own design reasoning.
 ## How to play one
 
 `--mission=res://data/missions/<id>.json` starts it; its layout comes
-from the mission, so `--layout` is not needed. R restarts it at any time.
+from the mission, so `--layout` is not needed. R restarts it at any time;
+after a lost boss fight, at the part it was lost in (`docs/specs/bosses.md`).
 A drive names one with a top-level `"mission"`.
 
 ## Tests

@@ -193,7 +193,7 @@ static func callout_of(ap: HumanAutopilot) -> String:
 	if ap.is_fallen():
 		return "Phone broken!"
 	if ap.state == HumanAutopilot.State.STUMBLE:
-		return "Bonk!"
+		return "Whoa, whoa." if ap.hauled else "Bonk!"
 	if ap.bump_warn:
 		return "Watch out!"
 	if ap.is_telegraphing():

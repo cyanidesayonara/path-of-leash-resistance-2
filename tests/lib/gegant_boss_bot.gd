@@ -40,9 +40,13 @@ func _across(g: GegantBossSim, human: Vector3, dog: Vector3) -> InputFrame:
 	var human_off := (human - g.pos).dot(side)
 	var dog_off := (dog - g.pos).dot(side)
 	var way := -signf(human_off) if absf(human_off) > 0.05 else 1.0
-	if dog_off * way > 1.4 and world.ropes[0].stretch >= 0.98:
+	# a dog that skids brakes sooner, or she slides the human into the lane
+	var skids := world.dogs[0].runs
+	var stretch := world.ropes[0].stretch
+	if dog_off * way > 1.4 and stretch >= (0.93 if skids else 0.98):
 		return InputFrame.make(Vector2.ZERO, PLANT)
-	return InputFrame.make(Vector2(side.x, side.z) * way, SPRINT)
+	var bits := 0 if skids and stretch > 0.6 else SPRINT
+	return InputFrame.make(Vector2(side.x, side.z) * way, bits)
 
 
 ## Straight away from him, with the human behind.

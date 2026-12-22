@@ -34,12 +34,15 @@ func next() -> InputFrame:
 ## Straight away from the human, past the ring, and plant once it is taut.
 func _pull_across(ring: Vector3, human: Vector3, dog: Vector3) -> InputFrame:
 	var clear := _far(dog, ring) > GullSim.RING + 0.25
-	if clear and world.ropes[0].stretch >= 0.98:
+	# a dog that skids brakes sooner, or she slides the human into the ring
+	var skids := world.dogs[0].runs
+	var stretch := world.ropes[0].stretch
+	if clear and stretch >= (0.93 if skids else 0.98):
 		return InputFrame.make(Vector2.ZERO, PLANT)
 	var from := Vector2(ring.x - human.x, ring.z - human.z)
 	if from.length() < 0.2:
 		from = Vector2(dog.x - human.x, dog.z - human.z)
-	return InputFrame.make(from.normalized(), SPRINT)
+	return InputFrame.make(from.normalized(), 0 if skids and stretch > 0.6 else SPRINT)
 
 
 ## Round her leg until it is tied, then the beak.

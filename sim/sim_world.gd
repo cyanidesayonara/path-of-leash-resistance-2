@@ -200,7 +200,8 @@ func step(inputs: Array[InputFrame]) -> void:
 
 ## Starts `m` at tick 0: every pair at the mission's start, side by side,
 ## each human wanting its route (docs/specs/missions.md).
-func start_mission(m: Mission) -> void:
+## `part` is where a boss lost to is met again (docs/specs/bosses.md, rule 7).
+func start_mission(m: Mission, part := 1) -> void:
 	for i in dogs.size():
 		var wanted: Array[Vector3] = []
 		for p in m.route:
@@ -213,6 +214,8 @@ func start_mission(m: Mission) -> void:
 	if boss != null:
 		boss.leave(self)
 	boss = Bosses.of(m, dogs.size())
+	if boss != null:
+		boss.start_at(part)
 	if boss is GegantBossSim:
 		gegant = null  # he has left the parade
 	mission = MissionSim.new(m, self)
@@ -299,6 +302,10 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 		tug.step(dog, human, rope, intent, rope_obstacles, solid_grid, SimClock.DT, fallen)
 		if yanking and tug.state == TugSim.Conv.GRACE and dog.immovable() and not fallen:
 			autopilots[i].stumble_to(human, dog.position)
+	if dog.gallop > 0.0 and rope.stretch >= 1.0:
+		if dog.gallop >= DogSim.GALLOP_HAULS and not whirl.is_active() and not fallen:
+			autopilots[i].stumble_to(human, dog.position, HumanAutopilot.HAUL_LURCH)
+		dog.gallop = 0.0
 	_hold_cap(dog, human, rope, tug, whirl)
 	var pulling := strain and not whirl.is_active() and tug.tension >= TugSim.PATIENCE_HARD
 	RopeLift.step(rope, rope_obstacles, pulling)

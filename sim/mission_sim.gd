@@ -19,6 +19,8 @@ var whirls := 0
 ## Watching only (a Llista, docs/specs/llista.md): goals are met, but
 ## cracks are not counted and the walk never ends.
 var watch_only := false
+## The part a boss is in, 0 without one: where a lost fight starts again.
+var boss_part := 0
 var _bursts_at_start := 0
 var _near_misses_at_start := 0
 var _hits_at_start := 0
@@ -102,6 +104,7 @@ func step(world: SimWorld) -> void:
 		cracks[bump_p] += world.gegant.bumps - _gegant_bumps_was
 		_gegant_bumps_was = world.gegant.bumps
 	if world.boss != null:
+		boss_part = world.boss.part()
 		_boss_hits.resize(cracks.size())
 		for i in cracks.size():
 			cracks[i] += world.boss.hits[i] - _boss_hits[i]

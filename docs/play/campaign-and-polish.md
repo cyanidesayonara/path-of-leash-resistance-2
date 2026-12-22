@@ -151,6 +151,32 @@ fight, not the robe. R starts again.
 Fun 1-5, and why:
 Result:
 
+## 2h. Pipa's run-up (feel)
+
+`--mission=res://data/missions/first_walk.json --dog=galgo`. Shift sprints.
+
+1. Do: sprint flat out across a plaza, then plant. Expect: she skids for
+   meters in her own dust, and you see it coming.
+2. Do: drop well behind your human, sprint past them to the end of the
+   leash. Expect: they are hauled along after you, on their feet, just.
+3. Do: sprint and turn sharply. Expect: the gallop goes, and you feel it go.
+4. Do: trot. Expect: nothing special. She is saving it.
+
+Fun 1-5, and why:
+Result:
+
+## 2i. Losing to a boss (choice)
+
+`--mission=res://data/bosses/el_gegant.json --part=2`.
+
+1. Do: stand still until the phone breaks. Expect: the card offers "Back to
+   part two", and R does it, with a whole phone.
+2. Do: win from there. Expect: three stars. Say whether a second try should
+   cost one.
+
+Fun 1-5, and why:
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

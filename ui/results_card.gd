@@ -143,6 +143,15 @@ func show_mission(m: MissionSim) -> void:
 		c,
 		m.mission.cracks
 	)
+	if _again != null:
+		_again.text = again_for(m)
+
+
+## What R does next: after a lost fight, back to the part it was lost in.
+static func again_for(m: MissionSim) -> String:
+	if m.state == MissionSim.State.FAILED and m.boss_part > 1:
+		return "Back to part %s   R" % ["two", "three"][m.boss_part - 2]
+	return "Walk again   R"
 
 
 func show_result(

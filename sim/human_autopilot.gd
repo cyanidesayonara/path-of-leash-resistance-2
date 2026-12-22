@@ -35,6 +35,7 @@ const BUMP_KNOCK := 1.2  # m/s stumble knockback
 const BUMP_COOLDOWN := 2.5  # s
 const STUMBLE_TIME := 0.8  # s, PoLR 1 STUMBLE
 const HELD_LURCH := 2.0  # m/s, over their feet when the yank moves nothing
+const HAUL_LURCH := 4.0  # the same, after a galloping dog
 const STUMBLE_DAMP := 4.5  # 1/s
 const FALL_TIME := 2.0  # s, PoLR 1 FALLEN
 const HARD_FALL_SPEED := 1.2  # m/s solid impact (PR 44 playtest: reachable from plaza poles)
@@ -50,6 +51,7 @@ var bump_warn := false
 var bump_cooldown := 0.0
 var bumps := 0
 var falls := 0
+var hauled := false  # stumbling after a galloping dog, not off a bump
 var phone_broken := false
 var enabled := true
 
@@ -118,15 +120,16 @@ func trigger_fall(human: HumanSim) -> void:
 	human.velocity = Vector3.ZERO
 
 
-## They yanked and the dog did not come (DogSim.immovable): they stumble
-## toward her instead. The phone survives it.
-func stumble_to(human: HumanSim, at: Vector3) -> void:
+## They yanked and the dog did not come (DogSim.immovable), or she hit the end
+## of the leash at a gallop: they stumble toward her. The phone survives it.
+func stumble_to(human: HumanSim, at: Vector3, lurch := HELD_LURCH) -> void:
 	var to := Vector3(at.x - human.position.x, 0.0, at.z - human.position.z)
 	cancel_telegraph()
 	bump_warn = false
+	hauled = lurch > HELD_LURCH
 	state = State.STUMBLE
 	state_t = STUMBLE_TIME
-	_move_dir = to.normalized() * HELD_LURCH if to.length() > 1.0 else Vector3.ZERO
+	_move_dir = to.normalized() * lurch if to.length() > 1.0 else Vector3.ZERO
 
 
 ## Steps autopilot for one tick. Returns true if autopilot handled the human's
@@ -210,6 +213,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_u8(1 if enabled else 0)
 	out.put_double(_move_dir.x)
 	out.put_double(_move_dir.z)
+	if hauled:
+		out.put_u8(1)
 	out.put_double(_weave_t)
 	out.put_32(_events_fired)
 	out.put_64(_rng.get_state())
@@ -387,6 +392,7 @@ func _check_pole_bonk(
 		bump_warn = false
 		state = State.STUMBLE
 		state_t = STUMBLE_TIME
+		hauled = false
 		bump_cooldown = BUMP_COOLDOWN
 		bumps += 1
 		_move_dir = Vector3(away.x, 0.0, away.y) * BUMP_KNOCK

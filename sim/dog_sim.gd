@@ -7,6 +7,13 @@ const SPEED := 4.85  # m/s (330 px/s)
 const ACCEL := 35.3  # m/s^2 (2400 px/s^2)
 const TURBO_MULT := 1.7
 const TURBO_ACCEL := 47.1  # m/s^2 (3200 px/s^2)
+## A dog that runs (DogKind): her full gallop is this much over a sprint,
+## after this long at it, and planted she slides to a stop at this rate.
+const GALLOP_MULT := 1.35
+const GALLOP_TIME := 0.9  # s
+const SKID := 14.0  # m/s^2
+## A gallop this full brings the human along at the end of the leash.
+const GALLOP_HAULS := 0.85
 const RADIUS := 0.3  # m, the body's collision circle
 const HEIGHT := 0.55  # m, for which solids the body overlaps
 const COLLAR_HEIGHT := 0.35  # m above the feet, where the leash clips on
@@ -24,22 +31,38 @@ var holds := false
 var heft := 1.0
 var radius := RADIUS
 var ducks := false
+var runs := false
+## How much of her gallop she has, 0 to 1.
+var gallop := 0.0
 
 
 func step(intent: InputFrame, dt: float) -> void:
 	planted = intent.held(InputFrame.Act.PLANT)
 	if planted:
-		velocity = Vector3.ZERO
+		gallop = 0.0
+		velocity = velocity.move_toward(Vector3.ZERO, SKID * dt) if runs else Vector3.ZERO
+		position += velocity * dt
 		return
 	busy = intent.buttons & DogBusiness.BUTTONS != 0
 	var sprint := intent.held(InputFrame.Act.SPRINT)
 	var top := SPEED * pace * (TURBO_MULT if sprint else 1.0)
+	if runs:
+		top *= _gather(sprint and not busy, intent.move, dt)
 	var accel := pace * (TURBO_ACCEL if sprint else ACCEL)
 	var want := Vector3.ZERO if busy else Vector3(intent.move.x, 0.0, intent.move.y) * top
 	velocity = velocity.move_toward(want, accel * dt)
 	position += velocity * dt
 	if velocity.length_squared() > 0.01:
 		facing = velocity.normalized()
+
+
+## Her gallop grows while she sprints straight on, goes at a turn or a walk,
+## and says how much faster it makes her.
+func _gather(sprint: bool, move: Vector2, dt: float) -> float:
+	var flat := Vector2(velocity.x, velocity.z)
+	var straight := flat.length() > SPEED and flat.normalized().dot(move.normalized()) > 0.8
+	gallop = minf(1.0, gallop + dt / GALLOP_TIME) if sprint and straight else 0.0
+	return 1.0 + (GALLOP_MULT - 1.0) * gallop
 
 
 ## Planted, and of a kind nothing on a leash can move.
@@ -75,3 +98,5 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_u8(1 if busy else 0)
 	if DogKind.differs(kind):
 		out.put_utf8_string(kind)
+	if runs:
+		out.put_double(gallop)

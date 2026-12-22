@@ -66,9 +66,29 @@ the way home, every goal met, with two bumps.
 Left for the feel play: does he duck enough to see that he went under, and
 is being light funny or only weak?
 
+## Pipa: a run-up
+
+Pipa has momentum. She trots like anyone; the galgo is in the sprint.
+
+- Sprinting straight on, she gathers a gallop: 1.35 times a sprint after
+  0.9 s of it. A sharp turn or a walk loses it.
+- She cannot stop where she plants. She skids, 14 m/s2: under a meter from
+  a trot, over four from a full gallop. That is PoLR 1's "weak
+  plant", and it is only weak while she slides.
+- **The haul.** A gallop of 0.85 or more that meets the end of the leash
+  takes the human along: they come stumbling after her, and the phone
+  survives. It needs the run-up, from a couple of meters behind them.
+
+The bots finish 21 of the 23 walks as Pipa on the seed the full tier plays
+(1). The other two, Barceloneta's second (the leash jams on the volleyball
+post) and the Festa (two bumps and the giant), finish on seeds 0, 2 and 3.
+She beats both bosses, once the bot brakes sooner than it does for Millie.
+
+Left for the feel play: is the skid funny or only late, and does anybody
+find the haul without being told?
+
 ## The rest, in order
 
-Pipa is fast and plants
-badly. Duna clears a bench. Bruna steers the human by walking beside them.
+Duna clears a bench. Bruna steers the human by walking beside them.
 Perla digs fast. Millie smells what the others miss. Pep and Lola have none
 in PoLR 1; theirs are to be found.

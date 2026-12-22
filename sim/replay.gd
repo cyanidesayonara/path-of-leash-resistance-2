@@ -8,9 +8,9 @@ extends RefCounted
 
 const MAGIC := "PLR2"
 ## 2 adds the mission's path after the frames, 3 the leash kind after it,
-## 4 every change of dog; older files still read (as standard leashes, and as
-## Millie).
-const VERSION := 4
+## 4 every change of dog, 5 the boss's part it starts at; older files still
+## read (as standard leashes, as Millie, and from part one).
+const VERSION := 5
 const CHECKPOINT_TICKS := 600
 
 var world_seed := 0
@@ -18,6 +18,8 @@ var players := 1
 var layout_id := ""
 ## The mission's path (docs/specs/missions.md), empty for a free walk.
 var mission_id := ""
+## The part of a boss fight it starts at (SimWorld.start_mission).
+var part := 1
 ## The leash kind (LeashKind) every pair walked with.
 var leash := LeashKind.STANDARD
 ## Each change of dog, oldest first: {"tick", "pair", "kind"}, made before
@@ -86,6 +88,7 @@ func cut(ticks: int) -> Replay:
 	r.layout_id = layout_id
 	r.mission_id = mission_id
 	r.leash = leash
+	r.part = part
 	r.game_version = game_version
 	var keep := clampi(ticks, 0, tick_count())
 	r.frames = frames.slice(0, keep * players * InputFrame.BYTES)
@@ -134,6 +137,7 @@ func to_bytes() -> PackedByteArray:
 		buf.put_u32(at)
 		buf.put_u8(pair)
 		buf.put_utf8_string(kind)
+	buf.put_u8(part)
 	return buf.data_array
 
 
@@ -169,4 +173,6 @@ static func from_bytes(data: PackedByteArray) -> Replay:
 			var at := buf.get_u32()
 			var pair := buf.get_u8()
 			r.record_dog(at, pair, buf.get_utf8_string())
+	if version >= 5:
+		r.part = buf.get_u8()
 	return r
