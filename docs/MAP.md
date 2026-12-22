@@ -308,7 +308,7 @@ Menus, HUD, text.
 - **UiTheme** `ui/ui_theme.gd`: The game's one UI theme (ART_DIRECTION.md, UI): Bricolage Grotesque for display text and buttons, Inter for body text, navy panels with a cream hairline and a soft drop shadow, saffron for focus and the accent.
   `static display(weight := 700, width := 100) -> Font`; `static body(weight := 400) -> Font`; `static install() -> void`; `static engine_face() -> Font`; `static theme() -> Theme`; `static build() -> Theme`
 - **Wordmark** `ui/wordmark.gd`: The series' logo (docs/SERIES.md): PoLR 1's box-art lettering, three stacked lines fitted to one measure and tilted up toward the leash's pull, cut thick here because this game is the toy version, with a big red "2" after RESISTANCE.
-  `static face(px: int, track: float) -> FontVariation`; `static width_of(text: String, px: int, track: float) -> float`; `static fit(text: String, span: float, track: float) -> int`
+  `lines() -> Array[Dictionary]`; `static face(px: int, track: float) -> FontVariation`; `static width_of(text: String, px: int, track: float) -> float`; `static fit(text: String, span: float, track: float) -> int`
 
 ## app/
 
@@ -363,6 +363,7 @@ Audits, capture, map generation, the test runner.
 - `tools/bench/rope_step_bench.gd`: (no doc comment)
 - `tools/leash_lab.gd`: The leash lab (docs/specs/leash.md, Measuring it): every LeashScenario, measured.
 - `tools/loop_walk.gd`: Plays the whole loop through the real session and its overlays (backlog 52, docs/specs/loop.md): a new save clicks Play on the title, Gracia and the first walk on the metro map, and rides in; the mission bot (backlog T13) plays the walk through the session's step_sim; the results card must name the stamp, the map must open the stations the stamp opened, and a new session over the same save must offer Continue and open the map on Gracia with the stamp.
+- `tools/make_splash.gd`: Photographs boot_splash.png: what is on screen while the game loads, in place of the engine's own logo.
 - `tools/mission_bots.gd`: Plays each mission with its bot (backlog T13, tests/lib/mission_bot.gd) and prints what each goal took.
   `static mission_paths() -> Array[String]`; `static play(path: String, seed_value: int, breaking: bool, trace := false) -> Dictionary`; `static llista_line(watch: LlistaWatch) -> String`; `static play_llista(path: String, seed_value: int) -> Dictionary`; `static obstacle_of(w: SimWorld, s: Solid) -> int`
 - `tools/monkey.gd`: The overlay and key monkey: seeded key presses through every overlay.
@@ -424,6 +425,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_barcelona_look.gd`: Barcelona look pass (docs/ART_DIRECTION.md): Panot de flor paving, Catalan facade shader, asphalt road shader, sculpted trees/furniture and diorama plinth all pass LayoutAudit cleanly.
 - `tests/unit/test_barceloneta.gd`: Barceloneta beach barri (M5 Season 1): layout audit, mission goals, 120-tick sim soak, and Metro L4 unlock.
 - `tests/unit/test_barri_style.gd`: Barri styles (docs/specs/barri-style.md): every style file reads clean, mistakes in one are reported, every layout names a style that exists, the seven barris are each drawn in their own style and no two alike, and facade details hang only on free walls, a storey up or more.
+- `tests/unit/test_boot_splash.gd`: The window opens on the game's own picture, never the engine's logo, and the picture covers a window of any shape without cutting the logo.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_castellers.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35).
 - `tests/unit/test_character_animation.gd`: Bodies posed by code (docs/specs/dog-body.md, docs/specs/human-body.md): feet on the ground, hands where the leash is, whatever they are up to.

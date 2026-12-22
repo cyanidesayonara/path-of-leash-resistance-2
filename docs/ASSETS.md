@@ -15,6 +15,12 @@ from this file.
 The OFL allows bundling and selling with the game; the licence text ships
 beside each file and the credits name both faces.
 
+## Pictures
+
+| File | What | Source and licence | Made with |
+|---|---|---|---|
+| `boot_splash.png` | what is on screen while the game loads: Millie in Gràcia, the leash and the series logo | ours: a photograph of the game's own models; the letters are cut from the engine's built-in face (Open Sans, SIL OFL), as the title's are | `tools/make_splash.gd` |
+
 ## Everything else
 
 Drawn in code: meshes, shaders, the UI's stars, switches and rope

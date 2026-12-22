@@ -54,6 +54,12 @@ func _set_lines() -> void:
 	custom_minimum_size = Vector2(wide, y + last * 0.5)
 
 
+## Each line as it is set: text, px, track, at (its baseline's left end) and
+## fill, before the tilt.
+func lines() -> Array[Dictionary]:
+	return _lines
+
+
 func _line(text: String, y: float, px: int, track: float, fill: Color) -> void:
 	var x := (measure - width_of(text, px, track)) * 0.5
 	_lines.append({"text": text, "px": px, "track": track, "at": Vector2(x, y), "fill": fill})
