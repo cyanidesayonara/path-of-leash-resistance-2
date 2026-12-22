@@ -2,7 +2,7 @@ extends TestCase
 ## La Gavina, the first boss, in grey box (docs/specs/bosses.md): a dog who
 ## reads her wins, one who does not loses, and no walk without her changes.
 
-const TIER := "full"
+const TIER := "bouts"
 const BOUT := "res://data/bosses/la_gavina.json"
 const PLANT: int = InputFrame.Act.PLANT
 const LONGEST := 150 * SimClock.HZ

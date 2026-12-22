@@ -11,7 +11,7 @@
 # without the smoke runs, in under FAST_BUDGET seconds. The full tier runs
 # everything one after another, so the rope budget test has the machine to
 # itself, with the full-tier GDScript files in a second Godot process of
-# their own timeout.
+# their own timeout. Only the boss fights play side by side, before it.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 FAST_BUDGET=30
@@ -93,6 +93,24 @@ rm -f "${py_log}"
 
 log="$(mktemp)"
 rc=0
+# boss fights played whole (`const TIER := "bouts"`): long but not timed, so
+# each file has a process of its own, side by side, before anything timed
+bouts_dir="$(mktemp -d)"
+bouts=()
+for f in $(grep -l '^const TIER := "bouts"' tests/*/test_*.gd); do
+  name="$(basename "${f}" .gd)"
+  [ -z "${FILTER}" ] || [[ "res://${f}" == *"${FILTER}"* ]] || continue
+  timeout 300 "${GODOT}" --headless --path . -s tools/run_tests.gd -- --tier=bouts --filter="${name}" > "${bouts_dir}/${name}" 2>&1 &
+  bouts+=("${name}:$!")
+done
+for b in ${bouts[@]+"${bouts[@]}"}; do
+  wait "${b#*:}"
+  rc_b=$?
+  echo "${b%%:*}: $(grep -vE '^Godot Engine|^$' "${bouts_dir}/${b%%:*}")"
+  [ "${rc_b}" -eq 0 ] || { godot_failed "bouts, ${b%%:*}" "${rc_b}" 300; rc=1; }
+  script_errors "${bouts_dir}/${b%%:*}" || rc=1
+done
+rm -rf "${bouts_dir}"
 # the fast-tier files, then the full-tier ones (goldens, replays, soak,
 # budgets), each process with its own timeout: together the old 600 s, inside
 # CI's 15-minute job

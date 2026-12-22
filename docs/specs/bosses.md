@@ -24,7 +24,8 @@ human has not noticed. The leash is the weapon.
 6. **The place matters.** Two or three things in the arena change the fight.
 7. **Every dog can win,** and the bots prove it. A lost fight restarts at
    the part it was lost in: R, on a whole phone, and the card says so.
-   `--part=2` starts there.
+   `--part=2` starts there
+   (`tests/scenario/test_boss_retry.gd`).
 8. **At most one fight a barri,** on a walk of its own that opens once the
    barri is stamped. No boss stands in the way of the map.
 

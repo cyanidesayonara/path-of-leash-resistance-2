@@ -49,6 +49,7 @@ map before you read code.
   ALL OK before a commit. A test that takes over a few seconds, or plays a
   drive or the game from Python, goes in the full tier: `const TIER := "full"` in a
   GDScript test file, `@full_tier` (`tests/tools/tiers.py`) in Python.
+  Whole boss fights are `const TIER := "bouts"`, played side by side.
 - `godot/Godot_v4.7-stable_win64_console.exe --path . -- --players=2`: play.
   Options are listed at the top of `app/session.gd`.
 - `python tools/play.py <pr>`: how Santtu playtests a pull request. It

@@ -374,6 +374,7 @@ Unit, scenario and tool tests.
 - **ReplayCase** `tests/lib/replay_case.gd`: A playtest replay kept as a regression test (backlog T4, tests/replays/README.md): the recorded input played into today's sim, the soak's invariants checked every tick, and every pair's leash numbers (LeashProbe) held to the case's expectations.
 - **Soak** `tests/lib/soak.gd`: One soak run (docs/specs/soak.md): seeded random play on a layout with the game's promises checked every tick.
 - **TestCase** `tests/lib/test_case.gd`: Base for every GDScript test.
+- `tests/scenario/test_boss_retry.gd`: R after a boss fight, by what the session does for it (docs/specs/bosses.md, rule 7): a lost one goes on from its part, a won one from the beginning.
 - `tests/scenario/test_camera_scenarios.gd`: The six camera scenario tests from docs/specs/camera.md (Automated tests): 1.
 - `tests/scenario/test_capsule_pair.gd`: The capsule pair on the test street: the dog goes where the actions say and stops at what the registry calls solid; the human walks the route.
 - `tests/scenario/test_combo_chain.gd`: The chaos combo played for real (docs/specs/combos.md): laps round a lamppost wrap it, the pull arms a whirl, the human flies clear, and the chain banks wrap + whirl + fling times three once its window runs out.

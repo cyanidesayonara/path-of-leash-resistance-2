@@ -1,7 +1,7 @@
 extends TestCase
 ## El Gegant, the second boss, in grey box (docs/specs/bosses.md).
 
-const TIER := "full"
+const TIER := "bouts"
 const BOUT := "res://data/bosses/el_gegant.json"
 const LONGEST := 130 * SimClock.HZ
 
