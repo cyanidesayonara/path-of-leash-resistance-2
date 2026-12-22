@@ -39,7 +39,8 @@ cutscene names:
   (jump at the key), `linear` or `io` (ease in and out). Between equal
   keys the camera holds still; a creep is written as keys.
 - `cues`: `[t, name]`, the sounds the film wants (`bark`, `door`), fired
-  in order and recorded; item 58's sound system plays them.
+  in order and recorded, and played by `FilmSounds`, which must know every
+  name. `surf` and `drums` loop quietly under a film.
 - `captions`: `[from, to, text, actor]`, a word over the scene, such as
   the phone's "...": over the named actor's head, or with no actor at the
   top of the screen.
@@ -49,6 +50,23 @@ Every time is a number within 0 and `length`, in order; every actor has
 a key; a fov is within 1-179; colors are `#rrggbb`. A film that breaks
 one of these does not play, and says why, naming its file.
 
+### On location
+
+A film with a `stage`, the name of an anchor in the walk's layout, plays in
+the walk's own world, with every coordinate measured from that anchor
+(`FilmStage`). It has the barri's light, buildings and sea and needs no
+`set`; the walk's dogs, people and pigeons are hidden until it ends, the
+first dog is the breed on the leash, and the lens is on the film's camera
+alone. In a walk without that anchor it does not play, and says so.
+
+Such a film may also have a `gull` or a `gegant` among its actors, with poses
+of their own (`GullBody.ACTS`, `GegantBody.ACTS`); a dog may `sniff` or
+`plant`, and a human `film`.
+
+A set box can be `round`, and can be `carried`: `[t, where]`, a point on an
+actor (`human.hand`, `gull.beak`, `millie.mouth`) or a fixed one, with an
+`offset`.
+
 ## Playing one
 
 - The player draws over everything else (canvas layer 40, above the
@@ -57,8 +75,9 @@ one of these does not play, and says why, naming its file.
   full tilt-shift lens, framed round the actors (decision 23: the
   diorama lens belongs to the wide, staged shot).
 - While it plays, the game's own 3D under it is not drawn
-  (`disable_3d`) and its sound is muted; both come back when it ends or is
-  freed.
+  (`disable_3d`) and its Music and Effects buses are muted; both come back
+  when it ends or is freed. The film has a bus of its own, as loud as the
+  effects, and the player's mute, on Master, holds for it too.
 - It takes every key, mouse button and gamepad button while it plays, so
   nothing under it (the title, the playtest hub) sees them.
 - Any key, mouse button (not the wheel) or gamepad button skips it, once it has played

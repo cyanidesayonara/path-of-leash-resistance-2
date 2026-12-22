@@ -730,9 +730,9 @@ sights. Each starts with its spec; feel and choice items carry a card.
     on both GPUs, which no machine here can measure.
 66. **The bosses.** Decision 40, spec `docs/specs/bosses.md`: La
     Gavina, the gull of Barceloneta, and El Gegant, the Festa's giant, are
-    built in grey box on one grammar and await a feel play
-    (`docs/play/campaign-and-polish.md`, 2e and 2g) before any model or
-    film. A lost fight restarts at its part. PoLR 1's statues wait
+    built in grey box on one grammar, with two films each and sounds of
+    their own, and await a feel play (`docs/play/campaign-and-polish.md`,
+    2e, 2g and 2q) before final models or a place on the map. A lost fight restarts at its part. PoLR 1's statues wait
     on decision 34's opinion.
 
 ## Testing by machine (decision 28)

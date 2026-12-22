@@ -7,7 +7,7 @@ extends Node3D
 const FOLLOW := 22.0  # 1/s, how closely the body keeps to the sim
 const JUMP := 4.0  # m, farther than this is not a walk
 const FALL := 1.35  # rad, flat on his face
-const BOW := 1.12  # rad
+const BOW_RATE := 2.6  # 1/s, down into a bow and up again
 const RINGS_R := 2.6  # m, the arrows round the dance
 
 var _world: SimWorld
@@ -23,6 +23,7 @@ var _back: MeshInstance3D
 var _time := 0.0
 var _yaw := 0.0
 var _tip := 0.0
+var _bow := 0.0
 
 
 func bind(world: SimWorld) -> void:
@@ -58,6 +59,7 @@ func _process(delta: float) -> void:
 func _pose(g: GegantBossSim, delta: float, k: float) -> void:
 	_yaw = lerp_angle(_yaw, -g.yaw - PI * 0.5, k)
 	var tip := 0.0
+	var bow := 0.0
 	var sway := sin(_time * 1.7) * 0.035
 	match g.state:
 		GegantBossSim.State.DOWN:
@@ -75,9 +77,11 @@ func _pose(g: GegantBossSim, delta: float, k: float) -> void:
 		GegantBossSim.State.DANCE:
 			sway = sin(_time * 5.0) * 0.07 * (1.0 + maxf(0.0, g.lead) * 3.0)
 		GegantBossSim.State.BOW, GegantBossSim.State.SETTLED:
-			tip = -BOW
+			bow = 1.0
 	_tip = move_toward(_tip, tip, delta * (6.0 if g.state == GegantBossSim.State.DOWN else 3.2))
 	_giant.rotation = Vector3(_tip, _yaw, sway)
+	_bow = move_toward(_bow, bow, delta * BOW_RATE)
+	GegantView.fold(_giant, _bow, _bow * GegantView.BOW_BEND, _bow * GegantView.BOW_NOD)
 	var warns := g.warning() > 0.0 and g.state != GegantBossSim.State.ASK
 	_maker.skirt_mat.albedo_color = GegantView.WARN_COLOR if warns else Color.WHITE
 

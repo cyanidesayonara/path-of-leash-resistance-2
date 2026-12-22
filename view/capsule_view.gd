@@ -339,12 +339,22 @@ func add_body(dog: bool, color: Color) -> Node3D:
 	return _add_human(color)
 
 
-## Walks body k at `speed` m/s; `sit` seats a human.
-func stride(dog: bool, k: int, speed: float, sit := false, dt := SimClock.DT) -> void:
+## Body k in a film's pose (Cutscene.POSES), moving at `speed` m/s.
+func play_part(dog: bool, k: int, speed: float, pose: String, dt := SimClock.DT) -> void:
 	if dog:
 		_dogs[k].speed = speed
+		_dogs[k].act = DogBusiness.Act.SNIFF if pose == "sniff" else DogBusiness.Act.NONE
+		_dogs[k].planted = pose == "plant"
+		_dogs[k].woof = maxf(0.0, _dogs[k].woof - dt / Barking.AGAIN)
 		_dogs[k].tick(dt)
 	else:
 		_humans[k].speed = speed
-		_humans[k].seated = sit
+		_humans[k].seated = pose == "sit"
+		_humans[k].mood = HumanBody.Mood.SELFIE if pose == "film" else HumanBody.Mood.WALK
 		_humans[k].tick(dt)
+
+
+## The first dog barks, in a film.
+func bark() -> void:
+	if not _dogs.is_empty():
+		_dogs[0].woof = 1.0

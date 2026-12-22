@@ -1,8 +1,8 @@
 # Spec: the bosses
 
-Status: draft 2, 2026-12-22 (decision 40, backlog 66). La Gavina and El
-Gegant are built in grey box, all three parts, and await a feel play
-(decision 41: together, later). What they share is `sim/boss_sim.gd`; each
+Status: draft 3, 2026-12-22 (decision 40, backlog 66). La Gavina and El
+Gegant are built in grey box, all three parts, with their films and their
+sounds, and await a feel play (decision 41: together, later). What they share is `sim/boss_sim.gd`; each
 is a sim, a view and a mission in `data/bosses/`.
 PoLR 1's fights are the base (its `docs/BOSSES.md`; ours in
 `docs/research/2026-12-06-polr1-content-catalogue.md`, section 1).
@@ -81,7 +81,7 @@ lift (built: he gives up no ground at all), Tito will go up with the human.
 Checks: `tests/scenario/test_la_gavina.gd`. A bot that reads her wins with
 three stars as Millie, Mochi, Tito and Pipa, in about 45 s; a dog who does nothing
 loses in about 40 s; a bout replays to the same hash. Not built yet: her
-films, her sounds and her place on the map.
+final body and her place on the map.
 
 ## El Gegant, second
 
@@ -109,7 +109,54 @@ The Festa's giant is papier-mache on a frame. Tonight nobody is inside.
 Checks: `tests/scenario/test_el_gegant.gd`. A bot that reads him wins with
 three stars as Millie, Mochi, Tito and Pipa, in about 45 s and the walk home; a dog
 who does nothing loses in about 30 s; a bout replays to the same hash. Not
-built yet: the same as for La Gavina.
+built yet: his place on the map.
+
+## Films
+
+Two a boss, about ten seconds each, on the ground the fight is fought on and
+with the dog who is on the leash (`docs/specs/cutscenes.md`, On location):
+`data/cutscenes/<boss>_wakes.json` and `<boss>_settled.json`, started by
+`app/session_films.gd`.
+
+- **La Gavina wakes.** Your human walks up the beach with a phone in one hand
+  and a sandwich in the other. Then without a sandwich. They walk on.
+- **La Gavina, settled.** She bends down and puts the sandwich in front of
+  the dog, who takes it. Your human is filming.
+- **El Gegant wakes.** He stands in the plaza. The dog noses his hem: "Nobody
+  in there." He leans down to see whose nose it is.
+- **El Gegant, settled.** Nose to nose; then he straightens up, has a turn by
+  himself, since nobody else will, and is papier-mache again.
+
+The first plays before a fight from the beginning, once: not at R, not at
+`--part=2`. The second plays 0.9 s after the last boop, and then you walk home.
+A drive, a replay and a shot have neither. In co-op they show one pair.
+
+His bow, in the film and in the fight, sinks him into his robe and bends him
+at the belt, with his head up, so his nose is where the sim has it (it was
+1.5 m up and 3 m ahead).
+
+## What it sounds like
+
+`view/sound/boss_synth.gd` makes the sounds, `view/sound/boss_audio.gd` plays
+one as each state of the sim begins. **Every attack has a warning of its own,
+as long as the warning is,** so the fight can be read by ear:
+
+| Attack | Heard first |
+|---|---|
+| the dive | a whistle that falls onto the ring |
+| the wing beat | a breath drawn in |
+| the lift | her cry |
+| the charge | a blast on the gralla |
+| the twirl | a ratchet, winding up |
+| the dance | three polite notes |
+
+The dance is a waltz of two turns of his, and goes up to a third faster as the
+dog gets ahead. The music is at two thirds in a fight and full in a warning.
+
+Checks: `tests/scenario/test_boss_sounds.gd` (both fights won by the bots,
+every sound heard, none alike), `tests/unit/test_boss_films.gd` (the films
+read, nobody and no camera inside anything), and the `la_gavina` and
+`el_gegant` drives.
 
 ## Order of work
 
@@ -117,6 +164,7 @@ built yet: the same as for La Gavina.
    does), and La Gavina in grey box on Barceloneta's sand, with a bot that
    wins and one that loses. Done.
 2. Santtu plays the grey box. The lift is fun or it is cut.
-3. Her body, her films, her sounds, her walk on the map.
+3. Her films and sounds, and his (done, ahead of the play). Her final body
+   and her walk on the map.
 4. El Gegant on the same grammar, in grey box. Done, ahead of the play
    (decision 41).

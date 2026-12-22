@@ -6,16 +6,20 @@ extends RefCounted
 
 static func open(sess: Session) -> void:
 	var boss := sess.world.boss
+	var body: Node3D = null
 	if boss is GullSim:
 		var gull := GullView.new()
 		sess.add_child(gull)
 		gull.bind(sess.world)
+		body = gull
 	elif boss is GegantBossSim:
 		var giant := GegantBossView.new()
 		sess.add_child(giant)
 		giant.bind(sess.world)
+		body = giant
 	if boss != null:
 		sess.add_child(BossBanner.of(sess.world))
+		SessionFilms.open(sess, body)
 
 
 ## Starts the mission, a boss at the part this try begins with, and has the
@@ -37,9 +41,12 @@ static func retry(from: Session, fresh: Session) -> void:
 	fresh.options = from.options
 	fresh.own_options = from.own_options
 	var m := from.world.mission
-	if m == null or m.boss_part == 0 or m.state == MissionSim.State.PLAYING:
+	if m == null or from.world.boss == null:
 		return
 	var opts := from.options if from.own_options else Session.command_line_options()
 	fresh.options = opts.duplicate()
 	fresh.own_options = true
+	fresh.options[SessionFilms.WOKE] = from.mission_path
+	if m.boss_part == 0 or m.state == MissionSim.State.PLAYING:
+		return
 	fresh.options["part"] = str(m.boss_part) if m.state == MissionSim.State.FAILED else "1"

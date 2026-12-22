@@ -1,0 +1,96 @@
+{
+  "notes": "El Gegant's two films (docs/specs/bosses.md), on location in the walk they belong to; played through, then skipped.",
+  "mission": "res://data/bosses/el_gegant.json",
+  "steps": [
+    {
+      "do": "cutscene",
+      "path": "res://data/cutscenes/el_gegant_wakes.json",
+      "shots": [
+        0.8,
+        2.4,
+        3.6,
+        4.6,
+        5.9,
+        6.7,
+        7.8,
+        9.0,
+        9.8
+      ],
+      "budget": "el_gegant_wakes"
+    },
+    {
+      "do": "state",
+      "name": "el_gegant_wakes"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.done",
+      "is": true,
+      "note": "the film played to its end"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.t",
+      "min": 10.6,
+      "note": "all of it"
+    },
+    {
+      "do": "cutscene",
+      "path": "res://data/cutscenes/el_gegant_settled.json",
+      "shots": [
+        0.4,
+        1.6,
+        3.2,
+        4.4,
+        5.3,
+        6.4,
+        8.6
+      ],
+      "budget": "el_gegant_settled"
+    },
+    {
+      "do": "state",
+      "name": "el_gegant_settled"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.done",
+      "is": true,
+      "note": "the film played to its end"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.t",
+      "min": 10.0,
+      "note": "all of it"
+    },
+    {
+      "do": "cutscene",
+      "path": "res://data/cutscenes/el_gegant_wakes.json",
+      "skip_at": 1.0
+    },
+    {
+      "do": "state",
+      "name": "skipped"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.skipped",
+      "is": true,
+      "note": "a key skips it"
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 30
+    },
+    {
+      "do": "shot",
+      "name": "after",
+      "note": "the walk's own cast is back where it was"
+    }
+  ]
+}

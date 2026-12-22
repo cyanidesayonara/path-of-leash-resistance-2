@@ -20,6 +20,7 @@ const HINT_TEXT := "any key skips"
 const FADE := 0.5  # s, to black at the end
 ## A drive steps the film one frame at a time at this.
 const STEP := 1.0 / 60.0
+const SETTLE := 5.0  # s, longer than any pose takes
 const LEASH_LENGTH := 1.8  # m, as the walk's rope at rest
 const LEASH_RADIUS := 0.016
 const LEASH_SAMPLES := 10  # per span between anchors
@@ -34,12 +35,18 @@ const TILTS: Dictionary[String, float] = {
 	"crouch": -0.15, "pull": 0.3, "rear": 0.8, "look_up": 0.1, "stand": 0.0, "sit": 0.0
 }
 ## Above the head, clear of the face, sitting or standing.
-const CAPTION_HEIGHT: Dictionary[String, float] = {"dog": 1.1, "human": 2.25}
+const CAPTION_HEIGHT: Dictionary[String, float] = {
+	"dog": 1.1, "human": 2.25, "gull": 2.7, "gegant": 4.4
+}
+const BOSS_FACE: Dictionary[String, float] = {"gull": 2.0, "gegant": 3.6}
 const CAPTION_FONT := 64
 ## The diorama lens all the way: a staged shot (decision 23).
 const LENS_SHARE := 1.0
 
 var cutscene: Cutscene
+## Where a staged film plays, or null for one with a set of its own; set
+## before it enters the tree.
+var stage: FilmStage
 var t := 0.0
 var done := false
 var skipped := false
@@ -69,7 +76,7 @@ var _leash_nor := PackedVector3Array()
 ## Holding the game's 3D and sound since entering the tree.
 var _holding := false
 var _hid_3d := false
-var _was_muted := false
+var _sounds: FilmSounds
 var _labels: Dictionary[String, Label3D] = {}
 var _caption: Label
 var _hint: Label
@@ -100,8 +107,9 @@ func _enter_tree() -> void:
 	_holding = true
 	_hid_3d = not vp.disable_3d
 	vp.disable_3d = true
-	_was_muted = AudioServer.is_bus_mute(0)
-	AudioServer.set_bus_mute(0, true)
+	AudioBuses.hush(true)
+	if stage != null:
+		stage.clear()
 
 
 func _exit_tree() -> void:
@@ -119,28 +127,40 @@ func build() -> void:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
 	var vp := SubViewport.new()
-	vp.own_world_3d = true
+	vp.own_world_3d = stage == null
 	box.add_child(vp)
 	_root = Node3D.new()
 	vp.add_child(_root)
-	_look = Look.new()
-	_root.add_child(_look)
-	var opts: Dictionary[String, String] = {"lens": "full", "light": cutscene.light}
-	_look.setup(opts, null)
 	_camera = Camera3D.new()
+	if stage == null:
+		_look = Look.new()
+		_root.add_child(_look)
+		var opts: Dictionary[String, String] = {"lens": "full", "light": cutscene.light}
+		_look.setup(opts, null)
+	else:
+		_root.position = stage.at
+		_camera.compositor = stage.lens_for_film()
 	_root.add_child(_camera)
 	_camera.current = true
 	_build_set()
 	_view = CapsuleView.new()
 	_root.add_child(_view)
+	_sounds = FilmSounds.new()
+	_root.add_child(_sounds)
 	var count: Dictionary[String, int] = {"dog": 0, "human": 0}
 	for actor_name: String in cutscene.actors:
 		var kind: String = cutscene.actors[actor_name]["kind"]
+		if not count.has(kind):
+			_bodies[actor_name] = _boss(kind, str(cutscene.actor_at(actor_name, 0.0)["pose"]))
+			_root.add_child(_bodies[actor_name])
+			continue
 		var colors := CapsuleView.HUMAN_COLORS
 		_index[actor_name] = count[kind]
 		var tint: String = cutscene.actors[actor_name]["color"]
 		var col := Color(tint) if tint != "" else colors[count[kind] % colors.size()]
 		_bodies[actor_name] = _view.add_body(kind == "dog", col)
+		if kind == "dog" and stage != null and count[kind] == 0:
+			_view.set_breed(stage.breed)
 		count[kind] += 1
 	_leash = MeshInstance3D.new()
 	_leash.mesh = _leash_mesh
@@ -150,6 +170,17 @@ func build() -> void:
 	_root.add_child(_leash)
 	_build_screen()
 	_apply()
+
+
+## A boss, already in the pose the film finds it in.
+static func _boss(kind: String, pose: String) -> Node3D:
+	if kind == "gull":
+		var gull := GullBody.new()
+		gull.act(pose, SETTLE)
+		return gull
+	var giant := GegantBody.new()
+	giant.act(pose, SETTLE)
+	return giant
 
 
 func _process(delta: float) -> void:
@@ -163,7 +194,7 @@ func advance(dt: float) -> void:
 		return
 	t = minf(t + dt, cutscene.length)
 	if _root != null:
-		_apply()
+		_apply(dt)
 	else:
 		_fire_cues()
 	if t >= cutscene.length:
@@ -245,12 +276,14 @@ func _restore() -> void:
 	_holding = false
 	if _hid_3d and is_inside_tree():
 		get_viewport().disable_3d = false
-	AudioServer.set_bus_mute(0, _was_muted)
+	AudioBuses.hush(false)
+	if stage != null:
+		stage.give_back()
 
 
-func _apply() -> void:
+func _apply(dt := STEP) -> void:
 	for actor_name: String in _bodies:
-		_place(actor_name)
+		_place(actor_name, dt)
 	_draw_leash()
 	var c := cutscene.camera_at(t)
 	var eye: Vector3 = c["eye"]
@@ -260,7 +293,12 @@ func _apply() -> void:
 	for m in _movers:
 		var node: Node3D = m["node"]
 		var box: Dictionary = m["box"]
-		node.position = Cutscene.box_at(box, t)
+		var by: Variant = Cutscene.carrier_at(box, t)
+		if by == null:
+			node.position = Cutscene.box_at(box, t)
+		else:
+			var held: Vector3 = box["offset"]
+			node.position = anchor_point(by) + held
 	for d in _doors:
 		var k := clampf((t - Cutscene.num(d["open_at"])) / DOOR_SWING, 0.0, 1.0)
 		var pivot: Node3D = d["pivot"]
@@ -270,19 +308,31 @@ func _apply() -> void:
 	_hint.modulate.a = clampf((t - HINT_AT) / HINT_IN, 0.0, 1.0)
 	_fade.color.a = clampf((t - (cutscene.length - FADE)) / FADE, 0.0, 1.0)
 	var sharp: Array[Vector3] = []
-	for n: Node3D in _bodies.values():
+	for actor_name: String in _bodies:
+		var n := _bodies[actor_name]
 		sharp.append(n.position + Vector3.UP * 0.6)
-	if _camera.is_inside_tree():
+		if not _index.has(actor_name):  # a boss is sharp to the top
+			sharp.append(n.position + Vector3.UP * BOSS_FACE[cutscene.actors[actor_name]["kind"]])
+	if not _camera.is_inside_tree():
+		return
+	if stage == null:
 		_look.update(_camera, sharp, LENS_SHARE)
+	else:
+		stage.focus(_camera, sharp, LENS_SHARE)
 
 
 func _fire_cues() -> void:
 	while _cue < cutscene.cues.size() and Cutscene.num(cutscene.cues[_cue]["t"]) <= t:
-		fired.append(str(cutscene.cues[_cue]["name"]))
+		var cue := str(cutscene.cues[_cue]["name"])
+		fired.append(cue)
+		if _sounds != null and not manual:
+			_sounds.play(cue)
+		if cue == "bark" and _view != null:
+			_view.bark()
 		_cue += 1
 
 
-func _place(actor_name: String) -> void:
+func _place(actor_name: String, dt: float) -> void:
 	var s := cutscene.actor_at(actor_name, t)
 	var n := _bodies[actor_name]
 	var kind: String = cutscene.actors[actor_name]["kind"]
@@ -293,8 +343,16 @@ func _place(actor_name: String) -> void:
 	n.position = at
 	var yaw: float = s["yaw"]
 	var speed: float = s["speed"]
-	n.basis = Basis(Vector3.UP, deg_to_rad(yaw)) * Basis(Vector3.RIGHT, TILTS[pose])
-	_view.stride(kind == "dog", _index[actor_name], speed, pose == "sit")
+	var tilt: float = TILTS.get(pose, 0.0)
+	n.basis = Basis(Vector3.UP, deg_to_rad(yaw)) * Basis(Vector3.RIGHT, tilt)
+	if n is GullBody:
+		var gull: GullBody = n
+		gull.act(pose, dt)
+	elif n is GegantBody:
+		var giant: GegantBody = n
+		giant.act(pose, dt)
+	else:
+		_view.play_part(kind == "dog", _index[actor_name], speed, pose, dt)
 
 
 ## Where anchor `a` is now: a fixed point, or a point on an actor's body.
@@ -305,6 +363,12 @@ func anchor_point(a: Variant) -> Vector3:
 	var parts := str(a).split(".")
 	var actor_name := parts[0]
 	var kind: String = cutscene.actors[actor_name]["kind"]
+	if stage != null and kind == "dog" and parts[1] == "collar":
+		var dog: DogBody = _bodies[actor_name]
+		return dog.collar_at()  # any breed's, on the walk's own dog
+	if kind == "gull":
+		var gull: GullBody = _bodies[actor_name]
+		return gull.where(Cutscene.ANCHORS["gull.%s" % parts[1]])
 	return _bodies[actor_name].transform * Cutscene.ANCHORS["%s.%s" % [kind, parts[1]]]
 
 
@@ -362,9 +426,13 @@ func _build_set() -> void:
 		var size: Vector3 = b["size"]
 		var center: Vector3 = b["center"]
 		var mi := MeshInstance3D.new()
-		var mesh := BoxMesh.new()
-		mesh.size = size
-		mi.mesh = mesh
+		if b["round"]:
+			mi.mesh = SphereMesh.new()  # 1 m across
+			mi.scale = size
+		else:
+			var mesh := BoxMesh.new()
+			mesh.size = size
+			mi.mesh = mesh
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = b["color"]
 		mat.roughness = 0.85
@@ -386,7 +454,7 @@ func _build_set() -> void:
 			mi.position = Cutscene.box_at(b, t)
 			_root.add_child(mi)
 			var moves: Array[Dictionary] = b["moves"]
-			if not moves.is_empty():
+			if not moves.is_empty() or Cutscene.carrier_at(b, 0.0) != null:
 				_movers.append({"node": mi, "box": b})
 	for l in cutscene.lights:
 		var omni := OmniLight3D.new()

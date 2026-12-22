@@ -336,6 +336,10 @@ static func play_film(sess: Session, path: String, fill: Dictionary[String, Stri
 	var film := CutscenePlayer.of(path, fill)
 	if film == null:
 		return
+	film.stage = SessionFilms.stage_of(sess, film.cutscene)
+	if film.stage == null and film.cutscene.stage != "":
+		film.free()
+		return
 	sess.film = film
 	sess.add_child(film)
 	film.finished.connect(func(_skipped: bool) -> void: film.queue_free())

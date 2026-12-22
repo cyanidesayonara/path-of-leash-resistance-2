@@ -13,12 +13,20 @@ func test_a_lost_fight_comes_back_at_its_part() -> void:
 	check_eq(next.recording.part, 2, "and the recording says so")
 	var back := Replay.from_bytes(next.recording.to_bytes())
 	check(back != null and back.part == 2, "in its file too")
+	check_eq(next.options[SessionFilms.WOKE], BOUT, "and he does not wake up twice")
 	next.free()
 
 
 func test_a_won_fight_comes_back_at_the_start() -> void:
 	var next := _after(MissionSim.State.FINISHED)
 	check_eq(next.world.boss.part(), 1, "from the parade")
+	next.free()
+
+
+func test_r_in_the_middle_of_a_fight_is_a_new_one_with_no_film() -> void:
+	var next := _after(MissionSim.State.PLAYING)
+	check_eq(next.world.boss.part(), 1, "from the beginning")
+	check_eq(next.options[SessionFilms.WOKE], BOUT, "which has been seen")
 	next.free()
 
 
@@ -35,6 +43,7 @@ func test_the_card_says_where_r_goes() -> void:
 ## The session R makes of one whose fight ended in part two.
 func _after(end: MissionSim.State) -> Session:
 	var s := _session({"mission": BOUT, "part": "1"})
+	s.mission_path = BOUT
 	s.world.mission.boss_part = 2
 	s.world.mission.state = end
 	var next := Session.new()

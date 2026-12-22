@@ -31,6 +31,7 @@ var _near_was := 0
 var _goals_was := 0
 var _rosettes_was := 0
 var _gegant_warn_was := false
+var _boss: BossAudio
 
 
 func bind(world: SimWorld, play_music := true) -> void:
@@ -66,6 +67,10 @@ func bind(world: SimWorld, play_music := true) -> void:
 	_goals_was = world.mission.goals_done() if world.mission != null else 0
 	_rosettes_was = world.gegant.rosettes if world.gegant != null else 0
 	_gegant_warn_was = world.gegant != null and world.gegant.state == GegantSim.State.WARN
+	if world.boss != null:
+		_boss = BossAudio.new()
+		add_child(_boss)
+		_boss.bind(world)
 	if play_music:
 		music_started_muted = AudioMute.is_muted()
 		_calm_player = AudioStreamPlayer.new()
@@ -130,6 +135,8 @@ func update(dt: float) -> void:
 		if _world.gegant.rosettes > _rosettes_was:
 			_play("goal", _world.gegant.pos)
 			_rosettes_was = _world.gegant.rosettes
+	if _boss != null:
+		_boss.update(dt)
 	var target := excitement_of(_world)
 	_excitement = move_toward(_excitement, target, dt * EXCITE_RATE)
 	_apply_music_volumes()
@@ -145,6 +152,11 @@ static func excitement_of(world: SimWorld) -> float:
 			e = 1.0
 	if world.gegant != null and world.gegant.state != GegantSim.State.WALK:
 		e = maxf(e, 0.85)
+	var b := world.boss
+	if b != null and not b.settled():
+		e = maxf(e, 0.3 if b.filmed() else 0.65)
+		if b.warning() > 0.0 or b.holds(b.prey):
+			e = 1.0
 	return clampf(e, 0.0, 1.0)
 
 

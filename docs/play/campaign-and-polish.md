@@ -281,6 +281,22 @@ Result:
 Fun 1-5, and why:
 Result:
 
+## 2q. The bosses' films and sounds (choice)
+
+`--mission=res://data/bosses/la_gavina.json`, then `el_gegant.json`. Sound on.
+
+1. Do: watch each fight's first film without skipping. Expect: who it is and
+   what is wrong with it, without a word of explanation.
+2. Do: press R. Expect: straight to the fight, no film.
+3. Do: fight with your eyes off the red shapes for a while. Expect: you can
+   tell from the sound what is coming, and when.
+4. Do: get ahead in El Gegant's dance. Expect: the tune hurries with you.
+5. Do: win. Expect: a second film, then the walk home. Say which sound you
+   would throw in the sea first.
+
+Fun 1-5, and why:
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

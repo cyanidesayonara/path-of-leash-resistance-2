@@ -14,6 +14,8 @@ extends RefCounted
 
 ## Frames a pressed key may take to reach the film before the step gives up.
 const SKIP_WAIT := 10
+## Film steps a proof takes for each frame it draws, between shots.
+const HASTE := 8
 
 var player: CutscenePlayer
 ## The last film's state(), or {"error": ...}.
@@ -49,6 +51,14 @@ func frame(s: Session, st: Dictionary, d: Drive) -> bool:
 			return false
 	else:
 		player.advance(CutscenePlayer.STEP)
+		# a proof wants the shots: the frames between need stepping, not drawing
+		if d.proof and skip_at < 0.0 and not _shot_due(st):
+			for _i in HASTE - 1:
+				if player.done:
+					break
+				player.advance(CutscenePlayer.STEP)
+				if _shot_due(st):
+					break
 	var shots: Array = st.get("shots", [])
 	while _shot < shots.size() and typeof(shots[_shot]) not in [TYPE_FLOAT, TYPE_INT]:
 		printerr("drive: cutscene shot %s is not a time; skipped" % str(shots[_shot]))
@@ -66,6 +76,12 @@ func frame(s: Session, st: Dictionary, d: Drive) -> bool:
 	return true
 
 
+## Whether the film has come to its next shot.
+func _shot_due(st: Dictionary) -> bool:
+	var shots: Array = st.get("shots", [])
+	return _shot < shots.size() and player.t >= _num(shots[_shot])
+
+
 func _start(s: Session, st: Dictionary) -> bool:
 	var path := str(st.get("path", ""))
 	var fill: Dictionary[String, String] = {}
@@ -78,6 +94,12 @@ func _start(s: Session, st: Dictionary) -> bool:
 	if player == null:
 		last = {"error": "cannot read %s" % path}
 		printerr("drive: cutscene: cannot read %s" % path)
+		return true
+	player.stage = SessionFilms.stage_of(s, player.cutscene)
+	if player.stage == null and player.cutscene.stage != "":
+		player.free()
+		player = null
+		last = {"error": "%s has nowhere to play" % path}
 		return true
 	player.manual = true
 	s.add_child(player)

@@ -1,0 +1,193 @@
+class_name BossAudio
+extends Node3D
+## A boss heard (docs/specs/bosses.md, What it sounds like): a sound as each
+## of its states begins, its steps and wings while it moves, and the tune it
+## dances to. Reads the sim, never writes it. BarriAudio updates it, so it
+## waits when the walk does.
+
+const DB := -5.0
+const TUNE_DB := -8.0
+const RANGE := 48.0  # m
+const VOICES := 5
+const STEP_EVERY := 0.55  # s, El Gegant walking
+const RUN_EVERY := 0.17  # s, and charging
+const FLAP_EVERY := 0.37  # s, La Gavina holding a human up
+const CRY_CHANCES := 3  # a cry on every third turn round the sky
+const HURRY := 0.35  # how much faster the tune goes at the dance's end
+
+const GULL: Dictionary[GullSim.State, String] = {
+	GullSim.State.MARK: "mark",
+	GullSim.State.LAND: "thump",
+	GullSim.State.DOWN: "squawk",
+	GullSim.State.WARN: "inhale",
+	GullSim.State.BEAT: "gust",
+	GullSim.State.WINDED: "pant",
+	GullSim.State.GRAB: "cry",
+	GullSim.State.SPENT: "content",
+	GullSim.State.SETTLED: "content",
+}
+const GEGANT: Dictionary[GegantBossSim.State, String] = {
+	GegantBossSim.State.AIM: "gralla",
+	GegantBossSim.State.DOWN: "crash",
+	GegantBossSim.State.WARN: "wind_up",
+	GegantBossSim.State.TWIRL: "twirl",
+	GegantBossSim.State.DIZZY: "dizzy",
+	GegantBossSim.State.ASK: "ask",
+	GegantBossSim.State.SPENT: "creak",
+	GegantBossSim.State.BOW: "creak",
+	GegantBossSim.State.SETTLED: "creak",
+}
+
+## Every sound begun, in order, for the checks.
+var played: Array[String] = []
+var _world: SimWorld
+var _streams: Dictionary[String, AudioStreamWAV] = {}
+var _voices: Array[AudioStreamPlayer3D] = []
+var _next := 0
+var _tune: AudioStreamPlayer3D
+var _was := -1
+var _hits := 0
+var _rounds := 0
+var _beat := 0.0
+var _dancing := false
+
+
+## Every sound a boss makes, by name.
+static func makers() -> Dictionary[String, Callable]:
+	return {
+		"mark": BossSynth.mark,
+		"thump": BossSynth.thump,
+		"squawk": BossSynth.squawk,
+		"inhale": BossSynth.inhale,
+		"gust": BossSynth.gust,
+		"pant": BossSynth.pant,
+		"cry": BossSynth.cry,
+		"content": BossSynth.content,
+		"flap": BossSynth.flap,
+		"splash": BossSynth.splash,
+		"gralla": BossSynth.gralla,
+		"crash": BossSynth.crash,
+		"wind_up": BossSynth.wind_up,
+		"twirl": BossSynth.twirl,
+		"dizzy": BossSynth.dizzy,
+		"ask": BossSynth.ask,
+		"creak": BossSynth.creak,
+		"step": BossSynth.step,
+		"tune": BossSynth.tune,
+		"crack": SoundSynth.phone_crack,
+	}
+
+
+func bind(world: SimWorld) -> void:
+	_world = world
+	var wanted: Array[String] = ["crack"]
+	if world.boss is GullSim:
+		wanted.append_array(["flap", "splash"])
+		wanted.append_array(GULL.values())
+	else:
+		wanted.append_array(["step", "tune"])
+		wanted.append_array(GEGANT.values())
+	var make := makers()
+	for key in wanted:
+		if not _streams.has(key):
+			_streams[key] = make[key].call()
+	for _i in VOICES:
+		_voices.append(_player(DB))
+	_tune = _player(TUNE_DB)
+	_hits = _all_hits()
+
+
+func update(dt: float) -> void:
+	var b := _world.boss
+	if b == null:
+		return
+	if b is GullSim:
+		var gull: GullSim = b
+		_gull(gull, dt)
+	elif b is GegantBossSim:
+		var giant: GegantBossSim = b
+		_gegant(giant, dt)
+	var hits := _all_hits()
+	if hits > _hits:
+		_say("crack", _world.humans[b.prey].position)
+	_hits = hits
+
+
+func _gull(g: GullSim, dt: float) -> void:
+	if g.state != _was:
+		if g.state == GullSim.State.CIRCLE:
+			_rounds += 1
+			if _rounds % CRY_CHANCES == 1:
+				_say("cry", g.pos)
+		elif GULL.has(g.state):
+			_say(GULL[g.state], g.ring if g.state == GullSim.State.MARK else g.pos)
+		_beat = 0.0
+		_was = g.state
+	if _all_hits() > _hits and g.splashed():
+		_say("splash", _world.humans[g.prey].position)
+	if g.state == GullSim.State.LIFT and _due(dt, FLAP_EVERY):
+		_say("flap", g.pos, 1.0 + g.tired * 0.12)
+
+
+func _gegant(g: GegantBossSim, dt: float) -> void:
+	if g.state != _was:
+		if GEGANT.has(g.state):
+			_say(GEGANT[g.state], g.pos)
+		_beat = 0.0
+		_was = g.state
+	if g.state == GegantBossSim.State.CHARGE and _due(dt, RUN_EVERY):
+		_say("step", g.pos, 1.15)
+	elif g.state == GegantBossSim.State.STALK and _due(dt, STEP_EVERY):
+		_say("step", g.pos)
+	var dances := g.state == GegantBossSim.State.DANCE
+	if dances and not _dancing:
+		played.append("tune")
+		_tune.stream = _streams["tune"]
+		_start(_tune)
+	elif _dancing and not dances:
+		_tune.stop()
+	_dancing = dances
+	if dances:
+		_tune.position = g.pos + Vector3.UP * 2.0
+		_tune.pitch_scale = 1.0 + HURRY * clampf(g.lead / GegantBossSim.LEAD, 0.0, 1.0)
+
+
+## Whether something that happens every `every` seconds happens now.
+func _due(dt: float, every: float) -> bool:
+	_beat -= dt
+	if _beat > 0.0:
+		return false
+	_beat += every
+	return true
+
+
+func _all_hits() -> int:
+	var n := 0
+	for h in _world.boss.hits:
+		n += h
+	return n
+
+
+func _say(key: String, at: Vector3, pitch := 1.0) -> void:
+	played.append(key)
+	var p := _voices[_next % _voices.size()]
+	_next += 1
+	p.position = at + Vector3.UP
+	p.stream = _streams[key]
+	p.pitch_scale = pitch
+	_start(p)
+
+
+## Out of the tree, in a check, nothing plays and `played` still tells.
+static func _start(p: AudioStreamPlayer3D) -> void:
+	if p.is_inside_tree():
+		p.play()
+
+
+func _player(db: float) -> AudioStreamPlayer3D:
+	var p := AudioStreamPlayer3D.new()
+	p.volume_db = db
+	p.bus = AudioBuses.EFFECTS
+	p.max_distance = RANGE
+	add_child(p)
+	return p

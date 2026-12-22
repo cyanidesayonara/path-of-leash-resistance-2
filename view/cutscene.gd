@@ -7,22 +7,32 @@ extends RefCounted
 enum Ease { CUT, LINEAR, IO }
 
 const EASES: Array[String] = ["cut", "linear", "io"]
-const KINDS: Array[String] = ["dog", "human"]
-const POSES: Array[String] = ["stand", "sit", "crouch", "pull", "rear", "look_up"]
+## Who may act, and the poses each has.
+const POSES: Dictionary[String, Array] = {
+	"dog": ["stand", "sit", "crouch", "pull", "rear", "look_up", "sniff", "plant"],
+	"human": ["stand", "sit", "crouch", "pull", "rear", "look_up", "film"],
+	"gull": GullBody.ACTS,
+	"gegant": GegantBody.ACTS,
+}
 ## Points on a body a leash may hang from, in the body's own frame (-z is
 ## forward): the dog's mouth and collar, the human's free right hand.
 const ANCHORS: Dictionary[String, Vector3] = {
 	"dog.mouth": Vector3(0.0, 0.58, -0.6),
 	"dog.collar": Vector3(0.0, 0.48, -0.28),
 	"human.hand": Vector3(0.3, 0.86, -0.05),
+	"gull.beak": Vector3(0.0, 1.88, -1.27),
 }
 
 var id := ""
 var length := 0.0
 ## The light it plays in: "day" or "golden" (Look's lights).
 var light := "day"
+## An anchor of the walk's own layout the film plays at, or "" for a set of
+## its own (FilmStage).
+var stage := ""
 ## Each {center: Vector3, size: Vector3, color: Color, shadow: bool,
-## glow: bool, open_at: float (a door's swing, or -1), hinge: float (x)}.
+## glow: bool, open_at: float (a door's swing, or -1), hinge: float (x),
+## round: bool, carried: Array of {t, by: String or Vector3}, offset: Vector3}.
 var boxes: Array[Dictionary] = []
 ## Each {at: Vector3, color: Color, energy: float, range: float}.
 var lights: Array[Dictionary] = []
@@ -60,15 +70,19 @@ static func from_dict(doc: Dictionary, ctx: String, r: DataReader) -> Cutscene:
 	c.light = r.text(doc, "light", ctx, "day", false)
 	if c.light not in ["day", "golden"]:
 		r.fail(ctx, "light %s is not day or golden" % c.light)
+	c.stage = r.text(doc, "stage", ctx, "", false)
+	c._read_actors(doc, ctx, r)
 	for b in r.dicts(doc, "set", ctx):
 		var box := {
-			"center": r.vec3(b, "box", ctx),
+			"center": r.vec3(b, "box", ctx) if b.has("box") else Vector3.ZERO,
 			"size": r.vec3(b, "size", ctx),
 			"color": _color(r.text(b, "color", ctx, "#808080", false), ctx, r),
 			"shadow": r.flag(b, "shadow", ctx, true),
 			"glow": r.flag(b, "glow", ctx),
 			"open_at": r.num(b, "open_at", ctx, -1.0, false),
 			"hinge": r.num(b, "hinge", ctx, 0.0, false),
+			"round": r.flag(b, "round", ctx),
+			"offset": r.vec3(b, "offset", ctx) if b.has("offset") else Vector3.ZERO,
 		}
 		var moves: Array[Dictionary] = []
 		for row in _rows(b, "moves", "%s: a set box's moves" % ctx, 2, c.length, r):
@@ -78,6 +92,12 @@ static func from_dict(doc: Dictionary, ctx: String, r: DataReader) -> Cutscene:
 		if not moves.is_empty() and num(box["open_at"]) >= 0.0:
 			r.fail(ctx, "a door cannot also move")
 		box["moves"] = moves
+		var carried: Array[Dictionary] = []
+		for row in _rows(b, "carried", "%s: a carried box" % ctx, 2, c.length, r):
+			carried.append({"t": num(row[0]), "by": c._anchor(row[1], ctx, r)})
+		box["carried"] = carried
+		if carried.is_empty() and not b.has("box"):
+			r.fail(ctx, "a set box is neither placed (box) nor carried")
 		c.boxes.append(box)
 	for l in r.dicts(doc, "lights", ctx):
 		var omni := {
@@ -87,53 +107,13 @@ static func from_dict(doc: Dictionary, ctx: String, r: DataReader) -> Cutscene:
 			"range": r.num(l, "range", ctx, 6.0, false),
 		}
 		c.lights.append(omni)
-	var acts := r.obj(doc, "actors", ctx)
-	for name_v: Variant in acts:
-		var actor_name := str(name_v)
-		var where := "%s: %s" % [ctx, actor_name]
-		var a_v: Variant = acts[name_v]
-		var a: Dictionary = a_v if typeof(a_v) == TYPE_DICTIONARY else {}
-		if typeof(a_v) != TYPE_DICTIONARY:
-			r.fail(where, "is not an object")
-		var kind := r.text(a, "kind", where)
-		if not KINDS.has(kind):
-			r.fail(where, "kind %s is not one of %s" % [kind, KINDS])
-		var keys: Array[Dictionary] = []
-		for row in _rows(a, "keys", where, 4, c.length, r):
-			var pose := str(row[3])
-			if not POSES.has(pose):
-				r.fail(where, "pose %s is not one of %s" % [pose, POSES])
-			var key := {
-				"t": num(row[0]),
-				"at": _v3(row[1], where, r),
-				"yaw": _num(row[2], where, "yaw", r),
-				"pose": pose,
-				"ease": _ease(row, 4, where, r),
-			}
-			keys.append(key)
-		if keys.is_empty():
-			r.fail(where, "has no keys")
-		var tint := r.text(a, "color", where, "", false)
-		if tint != "":
-			_color(tint, where, r)
-		c.actors[actor_name] = {"kind": kind, "keys": keys, "color": tint}
 	var lw := "%s: leash" % ctx
 	for row in _rows(doc, "leash", lw, 2, c.length, r):
 		var anchors: Array = []
 		var raw_v: Variant = row[1]
 		var raw: Array = raw_v if typeof(raw_v) == TYPE_ARRAY else []
 		for a_v: Variant in raw:
-			if typeof(a_v) == TYPE_STRING:
-				var parts := str(a_v).split(".")
-				if parts.size() != 2 or not c.actors.has(parts[0]):
-					r.fail(lw, "anchor %s names no actor" % a_v)
-				else:
-					var kind: String = c.actors[parts[0]]["kind"]
-					if not ANCHORS.has("%s.%s" % [kind, parts[1]]):
-						r.fail(lw, "anchor %s is not a %s's" % [a_v, kind])
-				anchors.append(str(a_v))
-			else:
-				anchors.append(_v3(a_v, lw, r))
+			anchors.append(c._anchor(a_v, lw, r))
 		c.leash.append({"t": num(row[0]), "anchors": anchors})
 	var cw := "%s: camera" % ctx
 	for row in _rows(doc, "camera", cw, 4, c.length, r):
@@ -162,6 +142,52 @@ static func from_dict(doc: Dictionary, ctx: String, r: DataReader) -> Cutscene:
 	if c.camera.is_empty():
 		r.fail(ctx, "has no camera keys")
 	return c
+
+
+func _read_actors(doc: Dictionary, ctx: String, r: DataReader) -> void:
+	var acts := r.obj(doc, "actors", ctx)
+	for name_v: Variant in acts:
+		var actor_name := str(name_v)
+		var where := "%s: %s" % [ctx, actor_name]
+		var a_v: Variant = acts[name_v]
+		var a: Dictionary = a_v if typeof(a_v) == TYPE_DICTIONARY else {}
+		if typeof(a_v) != TYPE_DICTIONARY:
+			r.fail(where, "is not an object")
+		var kind := r.text(a, "kind", where)
+		if not POSES.has(kind):
+			r.fail(where, "kind %s is not one of %s" % [kind, POSES.keys()])
+		var keys: Array[Dictionary] = []
+		for row in _rows(a, "keys", where, 4, length, r):
+			var pose := str(row[3])
+			var known: Array = POSES.get(kind, [])
+			if not known.has(pose):
+				r.fail(where, "pose %s is not one of %s" % [pose, known])
+			var key := {
+				"t": num(row[0]),
+				"at": _v3(row[1], where, r),
+				"yaw": _num(row[2], where, "yaw", r),
+				"pose": pose,
+				"ease": _ease(row, 4, where, r),
+			}
+			keys.append(key)
+		if keys.is_empty():
+			r.fail(where, "has no keys")
+		var tint := r.text(a, "color", where, "", false)
+		if tint != "":
+			_color(tint, where, r)
+		actors[actor_name] = {"kind": kind, "keys": keys, "color": tint}
+
+
+## A point on an actor ("millie.collar") or a fixed one, checked.
+func _anchor(v: Variant, ctx: String, r: DataReader) -> Variant:
+	if typeof(v) != TYPE_STRING:
+		return _v3(v, ctx, r)
+	var parts := str(v).split(".")
+	if parts.size() != 2 or not actors.has(parts[0]):
+		r.fail(ctx, "anchor %s names no actor" % v)
+	elif not ANCHORS.has("%s.%s" % [actors[parts[0]]["kind"], parts[1]]):
+		r.fail(ctx, "anchor %s is not a %s's" % [v, actors[parts[0]]["kind"]])
+	return str(v)
 
 
 ## Eases `k` (0-1 through a segment) as the segment's later key says.
@@ -237,6 +263,16 @@ func camera_at(t: float) -> Dictionary:
 		"target": target_a.lerp(target_b, k),
 		"fov": lerpf(num(a["fov"]), num(b["fov"]), k),
 	}
+
+
+## Who or where a carried box is with at `t`, or null when it is not carried.
+static func carrier_at(box: Dictionary, t: float) -> Variant:
+	var out: Variant = null
+	var rows: Array[Dictionary] = box["carried"]
+	for key in rows:
+		if out == null or num(key["t"]) <= t:
+			out = key["by"]
+	return out
 
 
 ## The leash's anchors at `t`: the last key's at or before it.

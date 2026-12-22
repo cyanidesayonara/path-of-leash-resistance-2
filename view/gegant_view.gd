@@ -13,6 +13,13 @@ const CHEEK := Color("#d98f78")
 const GOLD := Color("#e5b13c")
 const HAIR := Color("#4a2d1f")
 const ERMINE := Color("#f4eee2")
+const WAIST := 2.1  # m, his belt
+const NECK := 3.05  # m
+## A bow puts his nose where a dog's is: down on his robe, bent double, and
+## his head up to see who it is.
+const BOW_BEND := 1.9  # rad
+const BOW_NOD := -1.45  # rad
+const BOW_SINK := 0.6  # of the robe's height
 const FOLDS := 9.0  # in the robe
 const SWAY := 0.035  # rad, side to side as he is carried
 ## Rings: [z, y, half width, half depth].
@@ -117,6 +124,9 @@ func draw(alpha: float, dt := SimClock.DT) -> void:
 ## The figure itself, which GegantBossView borrows.
 func build_giant() -> Node3D:
 	var root := Node3D.new()
+	var top := Node3D.new()
+	top.name = "Head"
+	root.add_child(top)
 	# a robe in folds, a gold hem and gold flowers
 	var robe := func(p: Vector3, _n: Vector3) -> Color:
 		var round_him := atan2(p.x, p.z)
@@ -142,26 +152,53 @@ func build_giant() -> Node3D:
 			var spot := sin(p.x * 34.0 + 1.0) * sin(p.y * 40.0 + p.z * 30.0)
 			return ERMINE.lerp(HAIR.darkened(0.4), smoothstep(0.7, 0.85, spot))
 	)
-	_skin(root, FACE, _tint(HEAD_COLOR))
-	_skin(root, LOCKS, _tint(HAIR), 0.012)
-	_skin(root, BEARD, _tint(HAIR), 0.012)
+	_skin(top, FACE, _tint(HEAD_COLOR))
+	_skin(top, LOCKS, _tint(HAIR), 0.012)
+	_skin(top, BEARD, _tint(HAIR), 0.012)
 	for side: float in [-1.0, 1.0]:
 		var cuff := func(p: Vector3, _n: Vector3) -> Color:
 			return TORSO_COLOR.lerp(GOLD, smoothstep(-0.34, -0.37, p.z))
 		_skin(root, SLEEVE, cuff).position.x = side * 0.6
 		_ball(root, Vector3(0.1, 0.1, 0.12), Vector3(side * 0.6, 2.3, -0.5), HEAD_COLOR)
-		_ball(root, Vector3(0.055, 0.045, 0.03), Vector3(side * 0.12, 3.53, -0.315), ERMINE)
-		_ball(root, Vector3(0.026, 0.03, 0.02), Vector3(side * 0.12, 3.525, -0.335), HAIR)
-		_ball(root, Vector3(0.075, 0.018, 0.025), Vector3(side * 0.12, 3.61, -0.32), HAIR)
-		_ball(root, Vector3(0.05, 0.04, 0.02), Vector3(side * 0.18, 3.42, -0.285), CHEEK)
-		_ball(root, Vector3(0.09, 0.024, 0.03), Vector3(side * 0.07, 3.35, -0.345), HAIR)
-	_ball(root, Vector3(0.045, 0.07, 0.07), Vector3(0.0, 3.45, -0.35), HEAD_COLOR)
-	_regalia(root)
+		_ball(top, Vector3(0.055, 0.045, 0.03), Vector3(side * 0.12, 3.53, -0.315), ERMINE)
+		_ball(top, Vector3(0.026, 0.03, 0.02), Vector3(side * 0.12, 3.525, -0.335), HAIR)
+		_ball(top, Vector3(0.075, 0.018, 0.025), Vector3(side * 0.12, 3.61, -0.32), HAIR)
+		_ball(top, Vector3(0.05, 0.04, 0.02), Vector3(side * 0.18, 3.42, -0.285), CHEEK)
+		_ball(top, Vector3(0.09, 0.024, 0.03), Vector3(side * 0.07, 3.35, -0.345), HAIR)
+	_ball(top, Vector3(0.045, 0.07, 0.07), Vector3(0.0, 3.45, -0.35), HEAD_COLOR)
+	_regalia(root, top)
+	# everything above the belt bends at it
+	skirt.name = "Skirt"
+	var waist := Node3D.new()
+	waist.name = "Waist"
+	for part in root.get_children():
+		if part != skirt:
+			var worn: Node3D = part
+			root.remove_child(worn)
+			waist.add_child(worn)
+			worn.position.y -= WAIST
+	waist.position.y = WAIST
+	root.add_child(waist)
 	return root
 
 
+## Folds a figure of build_giant: `down` 0 to 1, how far his robe has sunk
+## under him, `bend` at the belt and `nod` at the neck (rad, forward).
+static func fold(figure: Node3D, down: float, bend: float, nod := 0.0) -> void:
+	var skirt := figure.get_node("Skirt") as Node3D
+	var waist := figure.get_node("Waist") as Node3D
+	var wide := 1.0 + 0.14 * down
+	skirt.scale = Vector3(wide, 1.0 - BOW_SINK * down, wide)
+	waist.position.y = WAIST * (1.0 - BOW_SINK * down)
+	waist.rotation.x = -bend
+	var top := waist.get_node("Head") as Node3D
+	var neck := Vector3(0.0, NECK, 0.0)
+	top.basis = Basis(Vector3.RIGHT, -nod)
+	top.position = neck - Vector3(0.0, WAIST, 0.0) - top.basis * neck
+
+
 ## His crown, and the sceptre he never puts down.
-func _regalia(root: Node3D) -> void:
+func _regalia(root: Node3D, top: Node3D) -> void:
 	var gold := SkinMesh.flat(GOLD, 0.32)
 	gold.metallic = 0.5
 	var kit := ToyMesh.new()
@@ -173,11 +210,11 @@ func _regalia(root: Node3D) -> void:
 			kit.box(gold, Vector3(0.06, 0.16, 0.03), at + Vector3.UP * 0.14, Basis(Vector3.UP, a))
 	var crown := MeshInstance3D.new()
 	crown.mesh = kit.mesh()
-	root.add_child(crown)
+	top.add_child(crown)
 	for i in 8:
 		var a := TAU * i / 8.0
 		var tip := Vector3(sin(a) * 0.29, 4.06, cos(a) * 0.29)
-		_ball(root, Vector3.ONE * 0.035, tip, TORSO_COLOR)
+		_ball(top, Vector3.ONE * 0.035, tip, TORSO_COLOR)
 	var staff := MeshInstance3D.new()
 	var rod := CylinderMesh.new()
 	rod.top_radius = 0.028

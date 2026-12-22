@@ -7,18 +7,33 @@ extends RefCounted
 const MUSIC := &"Music"
 const EFFECTS := &"Effects"
 const MASTER := &"Master"
+## A film's own sound, heard while the walk under it is hushed.
+const FILM := &"Film"
 ## The quietest a slider goes before it is silence.
 const FLOOR_DB := -60.0
 
 
 static func ensure() -> void:
-	for bus_name: StringName in [MUSIC, EFFECTS]:
+	for bus_name: StringName in [MUSIC, EFFECTS, FILM]:
 		if AudioServer.get_bus_index(bus_name) >= 0:
 			continue
 		AudioServer.add_bus()
 		var i := AudioServer.bus_count - 1
 		AudioServer.set_bus_name(i, bus_name)
 		AudioServer.set_bus_send(i, MASTER)
+
+
+## Silences the walk's buses under a film, or gives them back. The film's
+## follows the effects slider. Master is the player's mute (AudioMute).
+static func hush(on: bool) -> void:
+	for bus_name: StringName in [MUSIC, EFFECTS]:
+		var i := AudioServer.get_bus_index(bus_name)
+		if i >= 0:
+			AudioServer.set_bus_mute(i, on)
+	var film := AudioServer.get_bus_index(FILM)
+	var fx := AudioServer.get_bus_index(EFFECTS)
+	if film >= 0 and fx >= 0:
+		AudioServer.set_bus_volume_db(film, AudioServer.get_bus_volume_db(fx))
 
 
 ## Sets a bus's volume from a 0-1 slider, on a perceptual (squared) curve.

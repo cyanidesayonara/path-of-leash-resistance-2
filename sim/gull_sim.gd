@@ -100,6 +100,11 @@ func warning() -> float:
 	return 0.0
 
 
+## Whether somebody has only just come out of the sea.
+func splashed() -> bool:
+	return _splash_cd > SPLASH_CD - 0.2
+
+
 func step(world: SimWorld, dt: float) -> void:
 	_splash_cd = maxf(0.0, _splash_cd - dt)
 	timer = maxf(0.0, timer - dt)

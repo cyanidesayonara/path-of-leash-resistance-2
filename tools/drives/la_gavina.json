@@ -1,0 +1,98 @@
+{
+  "notes": "La Gavina's two films (docs/specs/bosses.md), on location in the walk they belong to; played through, then skipped.",
+  "mission": "res://data/bosses/la_gavina.json",
+  "steps": [
+    {
+      "do": "cutscene",
+      "path": "res://data/cutscenes/la_gavina_wakes.json",
+      "shots": [
+        0.8,
+        2.0,
+        2.75,
+        3.0,
+        3.3,
+        4.5,
+        5.2,
+        6.4,
+        7.8,
+        8.8
+      ],
+      "budget": "la_gavina_wakes"
+    },
+    {
+      "do": "state",
+      "name": "la_gavina_wakes"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.done",
+      "is": true,
+      "note": "the film played to its end"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.t",
+      "min": 9.6,
+      "note": "all of it"
+    },
+    {
+      "do": "cutscene",
+      "path": "res://data/cutscenes/la_gavina_settled.json",
+      "shots": [
+        0.4,
+        1.7,
+        2.6,
+        3.6,
+        4.6,
+        6.0,
+        7.0,
+        8.0
+      ],
+      "budget": "la_gavina_settled"
+    },
+    {
+      "do": "state",
+      "name": "la_gavina_settled"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.done",
+      "is": true,
+      "note": "the film played to its end"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.t",
+      "min": 8.6,
+      "note": "all of it"
+    },
+    {
+      "do": "cutscene",
+      "path": "res://data/cutscenes/la_gavina_wakes.json",
+      "skip_at": 1.0
+    },
+    {
+      "do": "state",
+      "name": "skipped"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.skipped",
+      "is": true,
+      "note": "a key skips it"
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 30
+    },
+    {
+      "do": "shot",
+      "name": "after",
+      "note": "the walk's own cast is back where it was"
+    }
+  ]
+}
