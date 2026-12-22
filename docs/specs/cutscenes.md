@@ -17,8 +17,8 @@ cutscene names:
 - `set`: the room or street it plays in, boxes for now (`box` center,
   `size`, `color`; `glow` draws one unlit, a lamp or a screen; `moves`,
   keys `[t, [x, y, z], ease]`, carry one about, a light that comes on is
-  a lit box cut out from inside its housing; a door, `open_at`, swings and
-  cannot also move), built as a cutaway diorama: walls on the far sides,
+  a lit box cut out from inside its housing; a door, `open_at`, swings outward,
+  away from the room, and cannot also move; no actor may cross one), built as a cutaway diorama: walls on the far sides,
   open to the camera, no ceiling, so the lens reads it as a miniature.
 - `actors`: each a `dog` or a `human`, an optional `color` (Millie is
   black), with keys `[t, [x, y, z], yaw, pose]`.
@@ -27,7 +27,7 @@ cutscene names:
   the leash), `rear` (the dog up on her hind legs), `look_up` (the human
   tips back off the phone). The
   bodies are the game's (`CapsuleView`), so Millie looks as she does in
-  play until item 55 replaces both. Legs stride by how fast a key moves
+  play. Legs stride by how fast a key moves
   the actor.
 - `leash`: keys `[t, [anchor, anchor, ...]]`, each anchor a fixed point
   or a point on an actor, named `<actor>.<point>`: a dog's `mouth` or

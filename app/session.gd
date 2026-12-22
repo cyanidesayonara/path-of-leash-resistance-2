@@ -404,7 +404,7 @@ func _process(delta: float) -> void:
 	if not (photo_mode.active or menus_freeze()):
 		leash_sound.update(view_dt)
 		barri_audio.update(view_dt)
-		ambient_life.update(view_dt)
+		ambient_life.update(view_dt, world)
 		dog_vfx.update(view_dt)
 		if weather != null and not world.dogs.is_empty():
 			weather.update(world.dogs[0].position, view_dt)
@@ -518,13 +518,13 @@ func _check_playback() -> void:
 
 
 func _draw(alpha: float) -> void:
-	view.draw(alpha)
+	view.draw(alpha, _view_dt)
 	rope_view.draw(alpha)
 	pigeons.draw(alpha, _view_dt)
 	hazard_view.draw(alpha)
 	crowd_view.draw(alpha)
 	petanca_view.draw(alpha)
-	gegant_view.draw(alpha)
+	gegant_view.draw(alpha, _view_dt)
 	castellers_view.draw(_view_dt)
 	pushers.update()
 	if overlay != null and overlay.visible:

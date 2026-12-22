@@ -23,3 +23,28 @@ func test_terrace_umbrellas_and_garland_pennants_pass_layout_audit() -> void:
 		LayoutAudit.audit(lay, built), [] as Array[String], "gracia audit passes with dressing"
 	)
 	built.free()
+
+
+func test_tofu_sits_on_a_bench_and_watches_the_dog() -> void:
+	for id: String in ["placa_del_sol", "barceloneta", "gracia_loop"]:
+		var lay := LayoutFiles.load_layout("res://data/layouts/%s.json" % id, DataReader.new())
+		var tofu := Tofu.new()
+		tofu.bind(lay)
+		check(tofu.perched, "%s: Tofu has a bench" % id)
+		var on := false
+		for s in lay.solids:
+			var to := s.center - tofu.position
+			if s.kind.id == "bench" and Vector2(to.x, to.z).length() < s.half.length():
+				on = true
+				var foot := s.center.y - s.half.y
+				check_near(tofu.position.y - foot, Tofu.SEAT, 0.02, "%s: on its seat" % id)
+		check(on, "%s: on a bench, not beside one" % id)
+		var dog := tofu.transform * Vector3(-3.0, -0.4, -3.0)
+		for _i in 60:
+			tofu.update(1.0 / 30.0, PackedVector3Array([dog]))
+		check(tofu.body.gaze.x > 0.6, "%s: she looks at the dog" % id)
+		check_near(tofu.body.wary, 0.0, 0.01, "%s: calm at 4 m" % id)
+		for _i in 60:
+			tofu.update(1.0 / 30.0, PackedVector3Array([tofu.transform * Vector3(0, -0.4, -1.0)]))
+		check_near(tofu.body.wary, 1.0, 0.01, "%s: ears back at 1 m" % id)
+		tofu.free()

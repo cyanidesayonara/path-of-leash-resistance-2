@@ -339,3 +339,40 @@ func test_the_finale_reads_whole_at_golden_hour() -> void:
 	check(pl != null, "the player takes it")
 	if pl != null:
 		pl.free()
+
+
+## Santtu saw the human walk through the open door in Walkies?.
+func test_nobody_walks_through_a_door() -> void:
+	const CLEAR: Dictionary[String, float] = {"dog": 0.2, "human": 0.3}
+	for path: String in ["walkies", "arrival", "stamp", "finale"]:
+		var r := DataReader.new()
+		var c := Cutscene.load_file("res://data/cutscenes/%s.json" % path, r)
+		check(c != null, "%s loads" % path)
+		if c == null:
+			continue
+		for box in c.boxes:
+			var opens: float = box["open_at"]
+			if opens < 0.0:
+				continue
+			var center: Vector3 = box["center"]
+			var size: Vector3 = box["size"]
+			var x: float = box["hinge"]
+			var hinge := Vector2(x, center.z)
+			var span := center.x + signf(center.x - x) * size.x * 0.5 - x
+			for i in int(c.length * 50.0):
+				var t := i / 50.0
+				var u := clampf((t - opens) / CutscenePlayer.DOOR_SWING, 0.0, 1.0)
+				var a := deg_to_rad(CutscenePlayer.DOOR_ANGLE)
+				a *= Cutscene.eased(Cutscene.Ease.IO, u)
+				var tip := hinge + Vector2(cos(a), -sin(a)) * span
+				for who: String in c.actors:
+					var at: Vector3 = c.actor_at(who, t)["at"]
+					var here := Vector2(at.x, at.z)
+					var gap := here.distance_to(
+						Geometry2D.get_closest_point_to_segment(here, hinge, tip)
+					)
+					var kind: String = c.actors[who]["kind"]
+					if gap < CLEAR[kind]:
+						check(false, "%s %.2f s: %s is %.2f m from the door" % [path, t, who, gap])
+						return
+	check(true, "every door is walked through open")

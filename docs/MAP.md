@@ -128,8 +128,8 @@ Builds the 3D scene from data and the registry.
 
 Reads the sim and draws it. Never writes to it.
 
-- **AmbientLife** `view/ambient_life.gd`: Golden-scene ambient life (backlog 38, docs/ART_DIRECTION.md): circling Mediterranean swifts high over the plazas and sunlit plane-tree pollen motes drifting through the air.
-  `bind(layout: Layout) -> void`; `update(dt: float) -> void`; `swift_position(i: int) -> Vector3`
+- **AmbientLife** `view/ambient_life.gd`: Golden-scene ambient life (backlog 38, docs/ART_DIRECTION.md): circling Mediterranean swifts high over the plazas and sunlit plane-tree pollen motes drifting through the air (a MultiMesh each), and Tofu on her bench.
+  `bind(layout: Layout) -> void`; `update(dt: float, world: SimWorld = null) -> void`; `swift_position(i: int) -> Vector3`
 - **CameraRig** `view/camera/camera_rig.gd`: Pure camera logic (docs/specs/camera.md): modes by situation (follow, street, over the shoulder, side-on; surveillance is SurveillanceRig's), weighted framing with look-ahead and hazard pull, pole/whirl/fling modes, occlusion order, and co-op split state.
   `static parse_mode(text: String) -> Mode`; `static mode_name(m: Mode) -> String`; `static next_mode(m: Mode) -> Mode`; `set_mode(m: Mode) -> void`; `snap_single(dog: Vector3, human: Vector3, rope_mid: Vector3) -> void`; `snap_world(world: SimWorld) -> void`; `step_world(world: SimWorld, dt: float, hazards: Array[Vector4] = []) -> void`; `static sample_points(dog: DogSim, human: HumanSim, rope: RopeSim) -> Array[Vector3]`; `static occluded_by_solid(from: Vector3, to: Vector3, solids: Array[Solid]) -> bool`; `project_ndc(world_pos: Vector3, aspect: float) -> Vector3`; `on_screen(world_pos: Vector3, aspect: float, margin := 1.0) -> bool`
 - **ControlFrame** `view/camera/control_frame.gd`: Held control frame (docs/specs/camera.md, Input): holds the control yaw while a direction is held so camera motion never yanks player steering.
@@ -140,10 +140,12 @@ Reads the sim and draws it. Never writes to it.
   `fill(source: SimWorld, i: int) -> SimWorld`
 - **SurveillanceRig** `view/camera/surveillance_rig.gd`: The surveillance camera mode (docs/specs/camera.md, Surveillance; VISION.md question 8, option A, built to compare with the follow camera by playing): cameras mounted round the level at the layout's anchors of kind "camera" (their y is the mount height).
   `static spots_of(layout: Layout) -> Array[Vector3]`; `has_spots() -> bool`; `snap(world: SimWorld) -> void`; `step(world: SimWorld, dt: float) -> void`; `static busy(world: SimWorld) -> bool`
-- **CapsuleView** `view/capsule_view.gd`: Stand-in bodies: a capsule per dog (lying along her facing) and per human (upright, a phone held out in front).
-  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static callout_of(ap: HumanAutopilot) -> String`; `dog_position(index: int) -> Vector3`; `set_breed(bname: String, pair_idx := 0) -> String`; `cycle_breed(pair_idx := 0) -> String`; `add_body(dog: bool, color: Color) -> Node3D`; `stride(dog: bool, k: int, speed: float, sit := false) -> void`
+- **CapsuleView** `view/capsule_view.gd`: The dogs (DogBody) and their humans (HumanBody).
+  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float, dt := SimClock.DT) -> void`; `static callout_of(ap: HumanAutopilot) -> String`; `dog_position(index: int) -> Vector3`; `set_breed(bname: String, pair_idx := 0) -> String`; `cycle_breed(pair_idx := 0) -> String`; `add_body(dog: bool, color: Color) -> Node3D`; `stride(dog: bool, k: int, speed: float, sit := false, dt := SimClock.DT) -> void`
 - **CastellersView** `view/castellers_view.gd`: Renders the Castellers human tower (CastellersSim): a burgundy-shirted pinya base, three rising tiers, the red-helmeted enxaneta raising one hand at the summit, wobble sway, and a crisp "Aleta!" / "Equilibri!" callout.
-  `bind(world: SimWorld) -> void`; `draw(dt: float) -> void`
+  `bind(world: SimWorld) -> void`; `draw(dt: float) -> void`; `static body_mesh(child: bool) -> ArrayMesh`
+- **CatBody** `view/cat_body.gd`: Tofu, sculpted sitting: a pear of a body, straight front legs, a round flat face with wide cheeks, almond eyes and big ears, from Santtu's photos.
+  `tick(dt: float) -> void`
 - **CrowdBodies** `view/crowd_bodies.gd`: The crowd's meshes and outfits (docs/specs/people.md, How they look): one person mesh and one dog mesh, every part tagged in its vertex colour for `crowd_body.gdshader`, which swings the limbs and dresses each instance.
   `static person_mesh() -> ArrayMesh`; `static dog_mesh() -> ArrayMesh`; `static outfit_mask(i: int, walker: bool) -> int`; `static build(i: int, dog: bool) -> Vector3`; `static material(dog: bool) -> ShaderMaterial`
 - **CrowdView** `view/crowd_view.gd`: Pedestrians and NPC dog walkers (docs/specs/people.md): every person in one MultiMesh and every NPC dog in a second (two draw calls for twenty walkers), dressed and walked by `crowd_body.gdshader` from per-instance data (`CrowdBodies`), plus one tube mesh per NPC walker leash.
@@ -156,14 +158,20 @@ Reads the sim and draws it. Never writes to it.
   `build(layout: Layout) -> void`; `draw_ropes(world: SimWorld) -> void`
 - **DioramaFlythrough** `view/diorama_flythrough.gd`: Smooth golden-hour diorama flythrough camera for the Title Screen backdrop and --flythrough=1 trailer capture (M4 #42).
   `configure(bounds: Rect2, ground_y: float) -> void`; `start(p_time := 0.0) -> void`; `stop() -> void`; `step(dt: float, rate := 1.0) -> void`; `camera_position() -> Vector3`; `look_target() -> Vector3`; `apply(cam: Camera3D) -> void`
+- **DogBody** `view/dog_body.gd`: One dog, built from DogShapes and posed by code (docs/specs/dog-body.md).
+  `build(id: String, collar := Color.TRANSPARENT) -> void`; `tick(dt: float, went := -1.0) -> void`; `static reach_of(from: Vector3, to: Vector3, most: float) -> Vector3`; `static bend(from: Vector3, to: Vector3, a: float, b: float, pole: Vector3) -> Vector3`; `static hang(n: Node3D, from: Vector3, to: Vector3) -> void`
+- **DogShapes** `view/dog_shapes.gd`: The dog's meshes (docs/specs/dog-body.md): smooth skins lofted through oval rings (SkinMesh), their markings painted per vertex.
+  `static breed(id: String) -> Dictionary`; `static torso(b: Dictionary) -> ArrayMesh`; `static neck(b: Dictionary) -> ArrayMesh`; `static head(b: Dictionary, eye_at: Vector3) -> ArrayMesh`; `static bone(b: Dictionary, span: float, top: float, foot: float, lower := false) -> ArrayMesh`; `static brow(b: Dictionary) -> ArrayMesh`; `static paw(b: Dictionary, size: float) -> ArrayMesh`; `static tail(b: Dictionary, span: float, from_r: float, to_r: float, tip := false) -> ArrayMesh`; `static ear_inside(b: Dictionary) -> ArrayMesh`; `static ear(b: Dictionary, shape: String) -> ArrayMesh`
 - **DogVfx** `view/dog_vfx.gd`: Tactile gameplay VFX (1 pooled MultiMesh draw call): sprint/brake dust puffs, sniff/mark/dig bursts, lamppost bonk/fall impact sparks, and petanca/rosette pops.
   `bind(world: SimWorld) -> void`; `update(dt: float) -> void`; `burst(origin: Vector3, count: int, col: Color, speed: float, lift: float, rad: float, ttl: float, grav := GRAVITY) -> void`
 - **FollowCamera** `view/follow_camera.gd`: Node wrapper over CameraRig (docs/specs/camera.md): applies the pure rig's transform to this Camera3D, plus fixed placement for Drive shots, and the zoomed-out Overview blended over it (V).
   `frame_overview(bounds: Rect2, ground_y: float) -> void`; `set_overview(on: bool, snap := false) -> void`; `toggle_overview() -> void`; `set_mode(m: CameraRig.Mode) -> void`; `cycle_mode() -> String`; `set_mounts(spots: Array[Vector3]) -> void`; `snap_world(world: SimWorld) -> void`; `follow_world(world: SimWorld, dt: float) -> void`; `place(target: Vector3, offset: Vector3) -> void`; `follow(target: Vector3, dt: float) -> void`; `control_yaw() -> float`; `steer(frame: ControlFrame, raw: Vector2, dt: float) -> Vector2`
-- **GegantView** `view/gegant_view.gd`: Grey-box festival giant (El Gegant) and its dropped rosette (backlog 35, docs/specs/festa-de-gracia.md).
-  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
+- **GegantView** `view/gegant_view.gd`: The festival giant (El Gegant), a papier-mache king on a carrier's shoulders, and the rosette he drops (docs/specs/festa-de-gracia.md).
+  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float, dt := SimClock.DT) -> void`
 - **HazardView** `view/hazard_view.gd`: Grey-box traffic hazards (docs/specs/hazards.md): scooters, bikes and delivery vans interpolated between sim ticks.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
+- **HumanBody** `view/human_body.gd`: The payload: an adult in a hoodie and headphones, a phone in one hand and the leash reel in the other (docs/specs/character-brief.md).
+  `build(color: Color, who := 0) -> void`; `tick(dt: float, went := -1.0) -> void`
 - **LeashSound** `view/leash_sound.gd`: A dull thump when a leash that was slack snaps taut (docs/specs/pigeons.md, The first sounds), from where it went taut: the dog's end.
   `bind(world: SimWorld) -> void`; `update(dt: float) -> void`
 - **LightPreset** `view/light_preset.gd`: The light the plaza is lit by (backlog 22, docs/specs/look.md, The light; ART_DIRECTION.md, Pillars 1 and Palette).
@@ -176,7 +184,7 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **PhotoMode** `view/photo_mode.gd`: Diorama photo mode (P key): freezes the walk while letting you orbit and zoom freely around your dog and human, swing the sun live with K, and snap a PNG to out/photos/ with Space.
   `enter(p_target: Vector3, cam_pos: Vector3) -> void`; `enter_from_camera(cam: Camera3D, focus_point: Vector3) -> void`; `exit() -> void`; `step_from_input(cam: Camera3D, dt: float) -> void`; `step(orbit: Vector2, zoom: float, dt: float) -> void`; `camera_position() -> Vector3`; `apply(cam: Camera3D) -> void`; `static snap_photo(vp: Viewport) -> void`
-- **PigeonView** `view/pigeon_view.gd`: The flock drawn (docs/specs/pigeons.md): grey-box birds a little over life size so they read from the play camera, a body, a head and a pair of wings each, one MultiMesh per part so the flock costs three draw calls; the flutter when it bursts and a coo now and then while it pecks.
+- **PigeonView** `view/pigeon_view.gd`: The flock drawn (docs/specs/pigeons.md): birds a little over life size so they read from the play camera, a body, a head that pecks and two wings each, one MultiMesh per part so the flock costs four draw calls; the flutter when it bursts and a coo now and then while it pecks.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float, dt: float) -> void`
 - **PlaceLabels** `view/place_labels.gd`: 3D Catalan street and plaza nameplates floating cleanly above named POI anchors ("plaza_*" and "street_*"), scaling up above the rooftops when the zoomed-out V Overview opens so every plaza and street is legible from above.
   `bind(layout: Layout, show_3d := true) -> void`; `update(overview_share: float) -> void`; `static places_of(layout: Layout) -> Array[Dictionary]`; `nearest_label(at: Vector3) -> String`
@@ -186,6 +194,8 @@ Reads the sim and draws it. Never writes to it.
   `static mark(node: Node3D, kind: String, id: String) -> void`; `static all(tree: SceneTree) -> Array[Node3D]`; `static measure(cam: Camera3D, node: Node3D, ground_y: float) -> Dictionary`; `static judge(m: Dictionary) -> String`; `static screen_point(view: Transform3D, fov_deg: float, near: float, p: Vector3) -> Vector2`
 - **RopeView** `view/rope_view.gd`: Each leash as one tube mesh (docs/specs/rope.md, Drawing it), ported from the walk's ropeTube.ts: a Catmull-Rom curve through the rope's points, swept by a small ring with parallel-transport frames, rewritten every frame into one ArrayMesh surface.
   `bind(world: SimWorld) -> void`; `set_outline(grow: float, color: Color) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static ring_count(n: int) -> int`; `static tube_uv(rings: int, sides: int) -> PackedVector2Array`; `static tube_index(rings: int, sides: int) -> PackedInt32Array`; `static sample_catmull_rom(src: PackedVector3Array, out: PackedVector3Array) -> void`; `static write_tube(center: PackedVector3Array, radius: float, pos: PackedVector3Array, nor: PackedVector3Array) -> void`
+- **SkinMesh** `view/skin_mesh.gd`: Smooth skins for living things: lofted through oval rings, colored per vertex, with fur where asked (docs/specs/dog-body.md).
+  `static shell(rings: Array[Vector4], sides: int, smooth: int) -> Array`; `static fur_material(rim: bool, pepper := 0.12) -> ShaderMaterial`; `static material(rim: bool) -> StandardMaterial3D`; `static flat(col: Color, rough := 0.7) -> StandardMaterial3D`
 - **SkylineLandmarks** `view/skyline_landmarks.gd`: Distant Barcelona skyline landmarks (docs/WORLD_MAP.md Principle 5; backlog 49, decision 27): Tibidabo and Collserola to the north-west, the Sagrada Familia and Torre Glories to the east, Montjuic and the sea to the south.
   `bind(layout: Layout) -> void`; `set_light(t: float, to_sun: Vector3) -> void`
 - **SkylineShapes** `view/skyline_shapes.gd`: One skyline landmark's mesh, built from parts (backlog 49, SkylineLandmarks): flat silhouettes extruded to a depth for hills, walls and cranes, lathes for round towers, bars and rings for frames.
@@ -204,6 +214,8 @@ Reads the sim and draws it. Never writes to it.
   `show_lens(lens: TiltShiftLens) -> void`; `gpu_ms() -> float`; `can_draw() -> bool`
 - **TiltShiftLens** `view/tilt_shift_lens.gd`: The tilt-shift lens's numbers (docs/specs/tilt-shift.md): where the band in focus lies and how much a pixel blurs.
   `static parse(text: String) -> Setting`; `static setting_name(s: Setting) -> String`; `static next_setting(s: Setting) -> Setting`; `static setting_share(s: Setting) -> float`; `frame(sharp: PackedVector2Array, setting: Setting, share: float) -> void`; `weight(ndc_y: float, depth: float) -> float`; `static max_blur_px(lines: float) -> float`
+- **Tofu** `view/tofu.gd`: Tofu the cat got out again (PoLR 1's runaway).
+  `bind(layout: Layout) -> void`; `update(dt: float, dogs: PackedVector3Array) -> void`
 - **WeatherView** `view/weather_view.gd`: Dynamic Mediterranean rain shower ("El Diluvi", PoLR 1 catalogue #9): press J or pass --weather=rain to toggle slanted rain streaks, expanding puddle splash rings on the Panot paving, and soft rain patter audio.
   `bind(ground_y: float, start_rain := false, play_audio := true) -> void`; `toggle() -> bool`; `update(focus: Vector3, dt: float) -> void`
 
@@ -355,7 +367,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_barri_style.gd`: Barri styles (docs/specs/barri-style.md): every style file reads clean, mistakes in one are reported, every layout names a style that exists, the seven barris are each drawn in their own style and no two alike, and facade details hang only on free walls, a storey up or more.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_castellers.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35).
-- `tests/unit/test_character_animation.gd`: Animated character gaits (backlog 36 procedural pass): dog four-leg trot and ear bounce, plus human walking stride and arm swing.
+- `tests/unit/test_character_animation.gd`: Bodies posed by code (docs/specs/dog-body.md, docs/specs/human-body.md): feet on the ground, hands where the leash is, whatever they are up to.
 - `tests/unit/test_clock_tower.gd`: Vila de Gracia's Torre del Rellotge clock tower and rooftop architectural dressing (cornices + chimneys), passing LayoutAudit cleanly.
 - `tests/unit/test_combo_sim.gd`: The combo's rules (docs/specs/combos.md) on a world that stands still: points, repeats, the window, a held window, cracks and a mission's end.
 - `tests/unit/test_crowd_look.gd`: The crowd is people, not capsules (backlog 47, docs/specs/people.md, How they look): every part of the person and dog meshes is tagged for the shader, outfits vary, dog walkers hold the leash and not a phone, and a walker's gait advances with the distance walked and stops when they do.

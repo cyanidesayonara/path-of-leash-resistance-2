@@ -484,8 +484,10 @@ agent cannot finish alone.
 36. **The characters.** Procedural M3 pass done (PR #57, #62, #67): four-leg
     dog gait, ear bounce, five Barcelona dog breeds (`B` / `--dog=`), paw
     dust and sniff/mark/dig/bonk VFX, and human stride with sneakers and
-    arms. Full bespoke rigged 3D characters wait on Santtu's design sheets
-    (3b) and route to 3D.
+    arms. The human now has a jointed body of their own
+    (`docs/specs/human-body.md`), and the crowd, its dogs, the pigeons, the
+    gegant and the castellers are sculpted to match. Awaiting the look
+    round.
 37. **The barri dressed.** Procedural M3 pass done (PR #52, #53, #58, #59,
     #60, #61, #68): authentic 5-ring Panot de flor shader, Catalan facades
     with *persianes* and warm golden-hour lit windows, Vila de Gràcia clock
@@ -611,7 +613,10 @@ sights. Each starts with its spec; feel and choice items carry a card.
 55. **Millie.** The 3D Millie to `docs/specs/character-brief.md` (decision
     30), by the route `docs/ART_DIRECTION.md` (Who makes what) picks once
     3b's sheets exist. Done when Santtu, shown her beside PoLR 1's Millie,
-    says it is her.
+    says it is her. Built from Santtu's photos of the real one
+    (`docs/specs/dog-body.md`), with fur, and the other breeds and Tofu with
+    her; he liked her on the sheets and she awaits the look round in play.
+    Frame rate on both GPUs is still to be measured.
 56. **Cutscenes in 3D.** A cutscene player: camera moves, the characters
     animated, the diorama lens, skippable (decision 30). The first is PoLR
     1's "Walkies?" intro remade: Millie fetches the leash and drags her

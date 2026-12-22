@@ -12,8 +12,8 @@ const POSES: Array[String] = ["stand", "sit", "crouch", "pull", "rear", "look_up
 ## Points on a body a leash may hang from, in the body's own frame (-z is
 ## forward): the dog's mouth and collar, the human's free right hand.
 const ANCHORS: Dictionary[String, Vector3] = {
-	"dog.mouth": Vector3(0.0, 0.47, -0.6),
-	"dog.collar": Vector3(0.0, 0.4, -0.26),
+	"dog.mouth": Vector3(0.0, 0.58, -0.6),
+	"dog.collar": Vector3(0.0, 0.48, -0.28),
 	"human.hand": Vector3(0.3, 0.86, -0.05),
 }
 

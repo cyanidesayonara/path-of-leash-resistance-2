@@ -152,6 +152,13 @@ are where they live.
   scaffolding** boss, a **runaway tram** chase; an idea: a **rooftop terrats
   chase**.
 
+## Bring Tofu home (2026-12-22)
+
+- PoLR 1's runaway cat sits on a bench in every barri now, and only
+  watches. PoLR 1 had you herd her home. Here: she hops from bench to wall
+  to awning, never quite where you can reach, and the leash is how you close
+  off a corner. One a barri, as a Llista find or a walk of its own.
+
 ## Reach and money (2026-12-06)
 
 - **A Roblox spin-off.** Decided (DECISIONS.md 24): a separate project,

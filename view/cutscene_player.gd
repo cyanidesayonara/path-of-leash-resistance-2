@@ -25,7 +25,7 @@ const LEASH_RADIUS := 0.016
 const LEASH_SAMPLES := 10  # per span between anchors
 const FLOOR_CLEAR := 0.02  # m, the lowest a sagging leash hangs
 const DOOR_SWING := 0.35  # s
-const DOOR_ANGLE := 100.0  # degrees
+const DOOR_ANGLE := 100.0  # degrees, outward (-z), clear of whoever leaves
 const SIT_DROP := 0.36  # m, hip to sofa seat
 const CROUCH_DROP := 0.08
 const REAR_LIFT := 0.12
@@ -136,7 +136,7 @@ func build() -> void:
 	var count: Dictionary[String, int] = {"dog": 0, "human": 0}
 	for actor_name: String in cutscene.actors:
 		var kind: String = cutscene.actors[actor_name]["kind"]
-		var colors := CapsuleView.DOG_COLORS if kind == "dog" else CapsuleView.HUMAN_COLORS
+		var colors := CapsuleView.HUMAN_COLORS
 		_index[actor_name] = count[kind]
 		var tint: String = cutscene.actors[actor_name]["color"]
 		var col := Color(tint) if tint != "" else colors[count[kind] % colors.size()]
@@ -264,7 +264,7 @@ func _apply() -> void:
 	for d in _doors:
 		var k := clampf((t - Cutscene.num(d["open_at"])) / DOOR_SWING, 0.0, 1.0)
 		var pivot: Node3D = d["pivot"]
-		pivot.rotation.y = -deg_to_rad(DOOR_ANGLE) * Cutscene.eased(Cutscene.Ease.IO, k)
+		pivot.rotation.y = deg_to_rad(DOOR_ANGLE) * Cutscene.eased(Cutscene.Ease.IO, k)
 	_fire_cues()
 	_show_captions()
 	_hint.modulate.a = clampf((t - HINT_AT) / HINT_IN, 0.0, 1.0)

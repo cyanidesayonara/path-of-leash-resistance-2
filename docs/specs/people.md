@@ -47,14 +47,17 @@ every instance, so the crowd stays two draw calls.
 
 - **Tagged parts.** Each part of a mesh carries a tag in its vertex
   colour: the region it is coloured as (top, bottom, skin, hair, shoes,
-  accent, lower leg, phone screen), the limb it swings with (legs, upper
+  accent, lower leg, phone screen, eyes), the limb it swings with (legs, upper
   arms, forearms, a dog's four legs and tail), and an optional feature.
 - **Outfits.** Per instance, the outfit seed picks a top, bottoms, skin,
   hair, shoes and an accent from palettes in the shader, and the feature
   mask (`CrowdBodies.outfit_mask`) shows a skirt (skin below the knee),
   long or short hair, a cap, a shoulder bag or a phone. Dog walkers hold
   the leash, never a phone. `CrowdBodies.build` varies height and breadth
-  by a few percent; dogs vary in size and coat.
+  by a few percent; dogs vary in size and coat. Some shirts are
+  striped, some jackets hang open over a shirt; a dog's coat is plain, bibbed,
+  saddled or patched. The bodies are lofted (`SkinMesh.shell`), about 2,900
+  triangles a person and 1,900 a dog.
 - **Gait.** `CrowdView` advances each instance's phase by the distance it
   was drawn moving (a stride of 1.35 m, a dog's 0.8 m), so feet do not
   slide at any speed. Walking or standing is judged once a sim tick from

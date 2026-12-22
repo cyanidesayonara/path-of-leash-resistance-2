@@ -1,7 +1,7 @@
 shader_type spatial;
 // A crowd person or NPC dog (docs/specs/people.md, How they look): one mesh
 // for the whole crowd, posed and dressed per instance. Vertex COLOR tags
-// each part: r = region (what colour it wears), g = limb (what swings),
+// each part: r = region (what color it wears), g = limb (what swings),
 // b = feature (shown only when the instance's mask has that bit).
 // INSTANCE_CUSTOM: x = gait phase (rad), y = swing (rad), z = outfit seed,
 // w = feature mask.
@@ -43,6 +43,9 @@ const vec3 SCREEN = vec3(0.80, 0.90, 1.0);
 
 varying vec3 v_color;
 varying float v_glow;
+varying vec3 v_rest;  // the point on the unposed body
+varying flat int v_pattern;  // 0 plain, else this part's marking
+varying flat vec3 v_second;
 
 uint mix_seed(uint s, uint k) {
 	uint h = (s + 1u) * 2654435761u ^ (k * 40503u);
@@ -52,13 +55,15 @@ uint mix_seed(uint s, uint k) {
 	return h;
 }
 
-vec3 linear(vec3 c) {
-	return pow(c, vec3(2.2));
+// The web renderer (`srgb`) takes colors as they are.
+vec3 linear(vec3 c, bool srgb) {
+	return srgb ? c : pow(c, vec3(2.2));
 }
 
 vec3 pick(int region, uint seed) {
 	if (quadruped) {
 		vec3 coat = COATS[mix_seed(seed, 1u) % 7u];
+		if (region == 6) return mix(coat, vec3(0.95, 0.93, 0.89), float(mix_seed(seed, 8u) % 2u));  // paws
 		if (region == 1) return coat * 0.62;  // ears and tail tip, darker
 		if (region == 3) return vec3(0.08, 0.07, 0.07);  // nose and eyes
 		if (region == 5) return ACCENTS[mix_seed(seed, 6u) % 6u];  // collar
@@ -71,6 +76,7 @@ vec3 pick(int region, uint seed) {
 	if (region == 4) return SHOES[mix_seed(seed, 5u) % 4u];
 	if (region == 5) return ACCENTS[mix_seed(seed, 6u) % 6u];
 	if (region == 7) return SCREEN;
+	if (region == 8) return vec3(0.10, 0.08, 0.08);  // eyes and mouth
 	return vec3(1.0, 0.0, 1.0);
 }
 
@@ -99,7 +105,18 @@ void vertex() {
 	if (region == 6) {
 		region = ((mask >> 1) & 1) == 1 ? 2 : 1;
 	}
-	v_color = linear(pick(region, seed));
+	v_color = linear(pick(region, seed), OUTPUT_IS_SRGB);
+	v_rest = VERTEX;
+	v_pattern = 0;
+	v_second = vec3(0.0);
+	uint roll = mix_seed(seed, 7u) % 8u;
+	if (quadruped && region == 0) {
+		v_pattern = int(roll % 4u);  // plain, bib, saddle, patches
+		v_second = linear(v_pattern == 2 ? vec3(0.17, 0.14, 0.13) : vec3(0.95, 0.93, 0.89), OUTPUT_IS_SRGB);
+	} else if (!quadruped && region == 0 && roll < 3u) {
+		v_pattern = roll == 0u ? 4 : 5;  // a striped shirt; a shirt under a jacket
+		v_second = linear(roll == 0u ? vec3(0.95, 0.93, 0.88) : TOPS[mix_seed(seed, 9u) % 10u], OUTPUT_IS_SRGB);
+	}
 	v_glow = region == 7 ? 1.0 : 0.0;
 	if (!shown) {
 		VERTEX = vec3(0.0);
@@ -163,7 +180,21 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = v_color;
+	float mark = 0.0;
+	vec3 p = v_rest;
+	if (v_pattern == 1) {
+		mark = max(smoothstep(0.33, 0.29, p.y) * step(-0.36, p.z),
+				smoothstep(-0.44, -0.47, p.z) + smoothstep(0.022, 0.014, abs(p.x)) * step(p.z, -0.38));
+	} else if (v_pattern == 2) {
+		mark = smoothstep(0.42, 0.45, p.y + 0.01 * sin(p.z * 60.0)) * step(-0.27, p.z);
+	} else if (v_pattern == 3) {
+		mark = smoothstep(0.35, 0.5, sin(p.z * 15.0 + 1.0) + sin(p.x * 19.0 + p.y * 14.0));
+	} else if (v_pattern == 4) {
+		mark = smoothstep(-0.12, 0.12, sin(p.y * 105.0));
+	} else if (v_pattern == 5) {
+		mark = step(p.z, -0.05) * smoothstep(0.052, 0.047, abs(p.x) - max(p.y - 1.3, 0.0) * 0.2);
+	}
+	ALBEDO = mix(v_color, v_second, clamp(mark, 0.0, 1.0));
 	ROUGHNESS = 0.82;
 	EMISSION = SCREEN * v_glow * 0.6;
 }

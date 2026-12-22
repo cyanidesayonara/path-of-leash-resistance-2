@@ -14,10 +14,9 @@ func test_breed_switcher_cycles_all_five_breeds() -> void:
 	check_eq(v.cycle_breed(), "bichon", "cycles to bichon")
 	check_eq(v.cycle_breed(), "podenco", "cycles to podenco")
 	check_eq(v.cycle_breed(), "mutt", "wraps back to mutt")
-	check(v._dog_scales[0].is_equal_approx(Vector3.ONE), "mutt restores unit scale")
+	var mutt := v._dogs[0].trunk.position.y
 	v.set_breed("corgi")
-	check(v._dog_scales[0].y < 0.85, "corgi is low-rider")
-	check_eq(v._dog_upright[0], 1, "corgi has upright pointy ears")
+	check(v._dogs[0].trunk.position.y < mutt * 0.85, "a corgi rides low")
 	v.free()
 
 

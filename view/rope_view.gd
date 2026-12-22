@@ -22,7 +22,8 @@ const CHAIN_RADIUS := 0.028  # m
 const BUNGEE_RADIUS := 0.03  # m
 ## The collar sits this far ahead of the dog's centre along her facing; the
 ## sim clips the rope on above her centre (DogSim.collar()).
-const COLLAR_FORWARD := 0.3  # m
+const COLLAR_FORWARD := 0.29  # m
+const COLLAR_RISE := 0.13  # m above the sim's clip, up to the collar
 ## Points from the dog end that bend out from her centre to her collar.
 const COLLAR_BEND := 6
 
@@ -119,7 +120,7 @@ func _draw_rope(i: int, alpha: float) -> void:
 	var clip := _prev_dog[i].lerp(_world.dogs[i].collar(), alpha)
 	var facing := _prev_facing[i].slerp(_world.dogs[i].facing, alpha)
 	var hand := _prev_hand[i].lerp(_world.humans[i].hand(), alpha)
-	var out := facing * COLLAR_FORWARD
+	var out := facing * COLLAR_FORWARD + Vector3.UP * COLLAR_RISE
 	var last := RopeSim.N - 1
 	for k in RopeSim.N:
 		var p := _prev[i][k].lerp(rope.points[k], alpha)
@@ -128,7 +129,7 @@ func _draw_rope(i: int, alpha: float) -> void:
 		elif k == last:
 			p = hand
 		elif k < COLLAR_BEND:
-			p += Vector3(out.x, 0.0, out.z) * (1.0 - float(k) / COLLAR_BEND)
+			p += out * (1.0 - float(k) / COLLAR_BEND)
 		_ctl[k] = p
 	sample_catmull_rom(_ctl, _center)
 	var radius := _radius / sqrt(maxf(1.0, rope.stretch)) if _thins else _radius

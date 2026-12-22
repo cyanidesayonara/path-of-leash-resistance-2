@@ -66,6 +66,22 @@ white at noon, and a leash that wraps and slips on the new shapes exactly
 as it did on the old ones.
 Result:
 
+## 2c. Millie, Tofu and everyone else (look)
+
+`--mission=res://data/missions/el_barri.json`. `P` for photo mode gets you
+close, `B` changes the breed.
+
+- Millie standing, trotting, sprinting, planted, digging; then leave her
+  alone for five seconds.
+- Your human through a stop, a selfie, a whirl round a pole and a bonk.
+- Find Tofu. Walk past her, then right up to her.
+- Walkies? from a new save, to the end: they leave by the door.
+
+Expect: Millie is Millie, Tofu is a cat, no fur through a collar or in an
+eye, the leash always in the human's hand. Note the frame rate if it drops
+when Millie fills the screen.
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.
