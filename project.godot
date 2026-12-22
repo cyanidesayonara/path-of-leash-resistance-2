@@ -9,6 +9,8 @@ config_version=5
 config/name="Path of Leash Resistance 2"
 config/version="0.0.1"
 run/main_scene="res://app/main.tscn"
+boot_splash/bg_color=Color(0.984, 0.875, 0.627, 1)
+boot_splash/image="res://boot_splash.png"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [debug]
