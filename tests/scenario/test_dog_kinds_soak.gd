@@ -15,6 +15,10 @@ func test_another_with_a_leaper_and_a_herder() -> void:
 	_wild_minute("podenco", "gos")
 
 
+func test_another_with_a_digger() -> void:
+	_wild_minute("ratonero", "mutt")
+
+
 func _wild_minute(first: String, second: String) -> void:
 	var lay := LayoutFiles.load_layout(STREET, DataReader.new())
 	var w := SimWorld.new(4, 2, lay)
@@ -28,7 +32,9 @@ func _wild_minute(first: String, second: String) -> void:
 			inputs = []
 			for _p in 2:
 				var m := Vector2(r.range_float(-1, 1), r.range_float(-1, 1))
-				inputs.append(InputFrame.make(m, r.range_int(0, 3)))
+				inputs.append(
+					InputFrame.make(m, r.range_int(0, 3) | (16 if r.range_int(0, 3) == 0 else 0))
+				)
 		w.step(inputs)
 		soak.ticks += 1
 		soak.check_world(w)

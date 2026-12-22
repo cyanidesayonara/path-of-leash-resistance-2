@@ -709,11 +709,11 @@ sights. Each starts with its spec; feel and choice items carry a card.
     built and named (`view/dog_breeds.gd`, `docs/specs/dog-body.md`), and awaiting the look round. Still to do, in this order:
     - One physical difference each, one at a time, as feel changes
       (`docs/specs/dog-traits.md`). Mochi's plant, Tito's ducking,
-      Pipa's run-up, Duna's leap and Bruna's herding are built and await a
-      feel play (`docs/play/campaign-and-polish.md`, 2d, 2f, 2h, 2j and
-      2k). Then Perla's digging, Millie's nose. PoLR 1's numbers are
-      the start. The bots finish every walk with every dog before Santtu
-      plays it.
+      Pipa's run-up, Duna's leap, Bruna's herding, Perla's digging and
+      Millie's nose are built and await a feel play
+      (`docs/play/campaign-and-polish.md`, 2d, 2f, 2h and 2j to 2m). Pep
+      and Lola have none in PoLR 1: Santtu picks theirs. The bots finish
+      every walk with every dog before Santtu plays it.
     - Where each dog is met, barri by barri. Until then all nine can be
       picked, on the title, in the pause menu or with B
       (`docs/specs/dog-picker.md`).

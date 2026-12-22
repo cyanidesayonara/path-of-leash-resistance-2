@@ -27,7 +27,7 @@ LISTS = sorted(p.stem for p in (ROOT / "data" / "llista").glob("*.json"))
 # the noise the full tier plays every mission with; the tool plays more
 NOISY_SEED = 1
 # dogs whose bodies differ (sim/dog_kind.gd), on the walks a slow one failed
-KINDS = ("bulldog", "chihuahua", "galgo", "gos", "podenco")
+KINDS = ("bulldog", "chihuahua", "galgo", "gos", "podenco", "ratonero")
 KIND_MISSIONS = ("gotic_far", "park_guell_far", "volta_de_gracia")
 # the mission whose break run must end in a hard fall (tools/mission_bots.gd FLINGS)
 FALL_MISSION = "plaza_lap"

@@ -134,6 +134,8 @@ func set_dog(i: int, kind: String) -> void:
 		DogKind.apply(dogs[i], kind)
 		if i < ropes.size():
 			ropes[i].ducks = dogs[i].ducks
+		if business != null:
+			business.dig_rate[i] = dogs[i].digs
 
 
 ## One fixed step. `inputs[i]` is player i's intent for this tick.
@@ -192,6 +194,7 @@ func step(inputs: Array[InputFrame]) -> void:
 			var moved := dogs[i].position - _was[i]
 			var speed := Vector2(moved.x, moved.z).length() / SimClock.DT
 			business.step(i, dogs[i].position, speed, inputs[i], SimClock.DT)
+			Digging.step(self, i, inputs[i], speed, SimClock.DT)
 	tick += 1
 	if mission != null:
 		mission.step(self)

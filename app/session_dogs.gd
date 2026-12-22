@@ -8,6 +8,7 @@ extends RefCounted
 ## Puts the dogs on: --dog and --dog2 first, then the save's. A replay
 ## brings its own.
 static func dress(sess: Session, opts: Dictionary[String, String]) -> void:
+	sess.view.vfx = sess.dog_vfx
 	if sess.playback != null:
 		follow(sess)
 		return

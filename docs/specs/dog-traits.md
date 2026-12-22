@@ -17,6 +17,8 @@ Status: draft 1, 2026-12-22 (backlog 63). Code: `sim/dog_kind.gd`. Checks:
    difference of her own hashes as Millie, so older replays still hold.
 5. The picker says what a dog does (`does` in `view/dog_breeds.gd`) when it
    does it, and not before.
+6. A difference may be one of knowing, not of body (Millie). It is then
+   drawn and never in the sim: `nose` in `view/dog_breeds.gd`.
 
 ## Mochi: he will not be moved
 
@@ -139,7 +141,57 @@ beats both bosses.
 Left for the feel play: can you steer with a keyboard, which only trots,
 and does she ever herd when you only meant to walk along?
 
-## The rest, in order
+## Perla: mind who is standing behind her
 
-Perla digs fast. Millie smells what the others miss. Pep and Lola have none
-in PoLR 1; theirs are to be found.
+Dig, held in the open, does nothing for Millie. Perla digs.
+
+- Anywhere, and 1.9 times as fast (PoLR 1's `dig_mult`): 0.7 s to a hole,
+  and on as long as it is held. At a flower bed or a tree pit too, where
+  she needs half the slack Millie does.
+- **The dirt goes out behind her,** 3 m, within 37 degrees of straight
+  back. Which way she faces is the aim (`sim/digging.gd`).
+- Her human, hit, stops for 1.8 s to wipe the phone: "Pff! Pfff." Whatever
+  they were about to do on it is forgotten. It is no bump and costs no
+  crack. Wiping, they cannot be hit again.
+- It is a brake then: trot ahead of them, dig, and they stop short of the
+  scooter. Not while they are down, stumbling, yanking, whirling, waiting
+  or in a giant's arms.
+- Pigeons in the way of it leave, and the scatter is hers in the combo.
+- A hole in the open is no errand. "Dig" on the list still wants a flower
+  bed or a tree pit. The hole stays, with its heap and a few paving stones
+  (`view/dug_holes.gd`), and nobody falls in it.
+- Dragged faster than 0.6 m/s, the hole is not dug, as at any spot.
+
+The bots finish all 23 walks as Perla with three stars on the seed the full
+tier plays (1), and she beats both bosses.
+
+Left for the feel play: does anybody think to turn round and aim, and is a
+human who can be stopped at will too easy?
+
+## Millie: the air says where
+
+Everyone else has a list. Millie has a nose (PoLR 1's `nose_mult` 1.3, the
+best of the seven).
+
+- **Sniff held anywhere,** and ribbons of scent come to her from where
+  things are: saffron from the two nearest errands left on the list, cream
+  from the nearest thing left on the barri's Llista, the hidden ones too,
+  and pink from Tofu. They drift toward her nose, so they read the right way round.
+- From any distance, but drawn for the last 5.5 m only: a direction, not a
+  route. A wall in the way is hers to go round.
+- In passing, at a trot or less, she has what is within 8 m, faintly. At a
+  sprint nothing, nor planted.
+- It costs what a sniff costs: she stands while her human walks on.
+- What is done stops smelling. A whirl, a combo and a near miss are
+  nowhere, so they never do.
+- **Drawn only** (`view/scents.gd`). She walks and hashes as she always
+  did, so she stays the plain dog every golden is played with.
+- PoLR 1 gave every dog a nose and Millie a longer one. Here only she has
+  it: the others read the list, and that is what makes hers a trait.
+
+Left for the feel play: does she make the list easier to play or only
+prettier, and does a ribbon into a wall help or annoy?
+
+## The rest
+
+Pep and Lola have none in PoLR 1; theirs are to be found.

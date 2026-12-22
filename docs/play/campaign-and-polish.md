@@ -206,6 +206,37 @@ Result:
 Fun 1-5, and why:
 Result:
 
+## 2l. Perla's digging (feel)
+
+`--mission=res://data/missions/first_walk.json --dog=ratonero`
+
+1. Do: get ahead of your human, face away and hold F. Expect: dirt flies at
+   them, they stop and wipe their phone.
+2. Do: turn your back on the pigeons, 2 m off, and dig. Expect: they leave,
+   and the combo counts it.
+3. Do: when "Typing..." comes up, dig in front of them. Expect: they forget
+   it and never reach the lamppost.
+4. Do: dig one hole for a while, then walk off. Expect: a hole, a heap and
+   some paving left behind.
+
+Fun 1-5, and why:
+Result:
+
+## 2m. Millie's nose (feel)
+
+`--mission=res://data/missions/first_walk.json`
+
+1. Do: hold E in the middle of the plaza. Expect: ribbons drift to her nose,
+   saffron for errands, cream for the Llista, pink for the cat.
+2. Do: follow the pink one. Expect: Tofu, on a bench, unimpressed.
+3. Do: put the list out of your mind and play a walk by nose. Expect: you
+   find every errand that has a place.
+4. Do: trot past an errand you have left. Expect: a faint ribbon, and none
+   at a sprint.
+
+Fun 1-5, and why:
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

@@ -68,6 +68,12 @@ physical, so the layout does not matter.
 - Drive `tools/drives/business.json`: the prompt by a lamppost, a sniff
   filling, a mark, a dig at a tree.
 
+## In the open
+
+Away from any spot the buttons only stop the dog, but for two of them:
+Perla digs anywhere, and Millie smells what is where
+(`docs/specs/dog-traits.md`). Neither counts as business done.
+
 ## Out of scope here
 
 Bark, poop and bag, pick up and drink (backlog 25 names sniff, mark and

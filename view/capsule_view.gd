@@ -38,6 +38,10 @@ const COLLARS: Array[Color] = [Color.TRANSPARENT, Color("#1fc9b7")]
 
 var breed_name := "mutt"
 var breed_names: Array[String] = []
+## What a dog with a nose smells, and what one who digs leaves.
+var scents: Scents
+var holes: DugHoles
+var vfx: DogVfx
 var _world: SimWorld
 var _dogs: Array[DogBody] = []
 var _dogs_at: PackedVector3Array = []  # where each was last drawn
@@ -47,6 +51,8 @@ var _human_colors: Array[Color] = []
 var _human_bubbles: Array[Label3D] = []
 var _prev: PackedVector3Array = []
 var _prev_facing: PackedVector3Array = []
+var _noses := PackedVector3Array()
+var _throws := PackedInt32Array()
 
 
 func bind(world: SimWorld) -> void:
@@ -55,6 +61,14 @@ func bind(world: SimWorld) -> void:
 		_add_dog(BREED_ORDER[0], COLLARS[i % COLLARS.size()])
 	for i in world.humans.size():
 		_add_human(HUMAN_COLORS[i % HUMAN_COLORS.size()])
+	for d in world.dogs:
+		_noses.append(Vector3.INF)
+		_throws.append(d.throws)
+	scents = Scents.new()
+	scents.bind(world)
+	add_child(scents)
+	holes = DugHoles.new()
+	add_child(holes)
 	before_step()
 
 
@@ -74,6 +88,7 @@ func before_step() -> void:
 func draw(alpha: float, dt := SimClock.DT) -> void:
 	for k in _world.dogs.size():
 		_draw_dog(k, alpha, dt)
+	scents.draw(_noses, dt)
 	for k in _world.humans.size():
 		_draw_human(k, alpha, dt)
 
@@ -141,6 +156,18 @@ func _draw_dog(k: int, alpha: float, dt: float) -> void:
 	if k < _world.tugs.size():
 		body.pull = clampf(_world.tugs[k].tension / TugSim.TENSION_CAP, 0.0, 1.0)
 	body.act = _world.business.act[k] if _world.business != null else 0
+	if body.act == 0 and d.dug > 0.0:
+		body.act = DogBusiness.Act.DIG
+	var nosy: bool = DogBreeds.breed(body.breed).get("nose", false)
+	if body.act == 0 and nosy and d.sniffing:
+		body.act = DogBusiness.Act.SNIFF
+	var ahead := -body.basis.z * Scents.NEAREST
+	_noses[k] = body.position + ahead + Vector3.UP * Scents.NOSE if nosy else Vector3.INF
+	if d.throws != _throws[k]:
+		_throws[k] = d.throws
+		holes.dig(d.position, d.facing)
+		if vfx != null:
+			vfx.spray(d.position, -d.facing)
 	var went := body.position.distance_to(_dogs_at[k])
 	_dogs_at[k] = body.position
 	# a teleport is not a stride
@@ -178,6 +205,8 @@ func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
 	var text := callout_of(ap)
 	if ap.state == HumanAutopilot.State.STUMBLE and _out_pulled(k):
 		text = "Oh, come on."
+	elif ap.is_dusted():
+		text = "Pff! Pfff."
 	elif text == "" and _is_herding(k):
 		text = "This way, then."
 	bubble.visible = text != ""

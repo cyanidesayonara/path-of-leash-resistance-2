@@ -22,15 +22,11 @@ var _gaze := Vector2.ZERO
 
 ## Sits her on one of `layout`'s benches, the same one every time.
 func bind(layout: Layout) -> void:
-	var benches: Array[Solid] = []
-	for s in layout.solids:
-		if s.kind.id == "bench":
-			benches.append(s)
-	perched = not benches.is_empty()
+	var seat := _bench(layout.solids)
+	perched = seat != null
 	visible = perched
 	if not perched:
 		return
-	var seat := benches[(PLACE_SEED + layout.solids.size()) % benches.size()]
 	if body != null:
 		body.free()
 	body = CatBody.new()
@@ -42,6 +38,22 @@ func bind(layout: Layout) -> void:
 		Transform3D(Basis(Vector3.UP, seat.yaw), seat.center)
 		* Transform3D(Basis(Vector3.UP, PI), along)
 	)
+
+
+static func _bench(solids: Array[Solid]) -> Solid:
+	var benches: Array[Solid] = []
+	for s in solids:
+		if s.kind.id == "bench":
+			benches.append(s)
+	if benches.is_empty():
+		return null
+	return benches[(PLACE_SEED + solids.size()) % benches.size()]
+
+
+## Where she sits among `solids`, INF when there is no bench for her.
+static func seat_in(solids: Array[Solid]) -> Vector3:
+	var seat := _bench(solids)
+	return seat.center if seat != null else Vector3.INF
 
 
 func update(dt: float, dogs: PackedVector3Array) -> void:

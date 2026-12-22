@@ -12,7 +12,8 @@ const PLAIN := "mutt"
 ## beneath it (KindRecord.under), and her leash after her.
 ## runs: she gathers a gallop and takes as long to lose it (DogSim.gallop).
 ## leaps: she clears low things at a sprint (DogLeap). herds: her human gives
-## way to her (Herding).
+## way to her (Herding). digs: how much faster than Millie, and anywhere
+## (Digging).
 const KINDS: Dictionary[String, Dictionary] = {
 	# PoLR 1 (autoload/game.gd DOGS mochi) has him plant 1.70 times as hard,
 	# which moves a planted dog 14 cm in 1 m of cap instead of 22 and nobody
@@ -31,6 +32,9 @@ const KINDS: Dictionary[String, Dictionary] = {
 	# PoLR 1's duna clears a bench from standing. Her speed of 1.12 and her
 	# plant of 0.72 stay behind: one difference each.
 	"podenco": {"leaps": true},
+	# PoLR 1's perla: dig_mult 1.9, "digs anything up". Her lighter body and
+	# weaker plant stay behind.
+	"ratonero": {"digs": 1.9},
 }
 
 
@@ -58,3 +62,5 @@ static func apply(dog: DogSim, kind: String) -> void:
 	dog.leaps = d.get("leaps", false)
 	dog.air_left = 0.0
 	dog.herds = d.get("herds", false)
+	dog.digs = d.get("digs", 1.0)
+	dog.dug = 0.0

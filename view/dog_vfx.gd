@@ -4,7 +4,7 @@ extends Node3D
 ## sniff/mark/dig bursts, lamppost bonk/fall impact sparks, and petanca/rosette
 ## pops. Pure view-layer observer: reads SimWorld and never writes it.
 
-const POOL_SIZE := 64
+const POOL_SIZE := 96
 const SPRINT_SPEED := 4.2  # m/s threshold for paw dust puffs
 const PUFF_INTERVAL := 0.14  # s between sprint dust puffs
 const GRAVITY := 7.5  # m/s^2
@@ -12,6 +12,7 @@ const DUST_COLOR := Color("#e5d4b7")
 const SNIFF_COLOR := Color("#7ee8d8")
 const MARK_COLOR := Color("#ffd052")
 const DIG_COLOR := Color("#7a5233")
+const SAND_COLOR := Color("#dcbf8a")
 const BONK_COLOR := Color("#ffb020")
 const FALL_COLOR := Color("#e5484d")
 const ROSETTE_COLOR := Color("#ff5cc8")
@@ -57,6 +58,7 @@ func bind(world: SimWorld) -> void:
 	mmi.multimesh = _mm
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
 	mat.roughness = 0.85
 	mmi.material_override = mat
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -132,6 +134,17 @@ func burst(
 		_col[idx] = col
 		_grav[idx] = grav
 		_mm.set_instance_color(idx, col)
+
+
+## Dirt from a dog digging at `from`, out behind her along `back` as far as
+## it lands in the sim (Digging.THROW).
+func spray(from: Vector3, back: Vector3) -> void:
+	var flat := Vector3(back.x, 0.0, back.z).normalized()
+	for k in 20:
+		burst(from + flat * 0.25, 1, DIG_COLOR if k % 3 == 0 else SAND_COLOR, 0.4, 4.3, 0.085, 0.95)
+		var idx := (_next - 1) % POOL_SIZE
+		var side := Vector3(-flat.z, 0.0, flat.x) * _rng.randf_range(-0.55, 0.55)
+		_vel[idx] += (flat + side) * _rng.randf_range(1.2, Digging.THROW * 1.3)
 
 
 func _watch_events(dt: float) -> void:

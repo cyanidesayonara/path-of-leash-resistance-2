@@ -24,6 +24,8 @@ var facing := Vector3.FORWARD
 var planted := false
 ## Held dog business (DogBusiness): she does not walk, but does not brace.
 var busy := false
+## Sniff held this tick, wherever she is: for the view alone, unhashed.
+var sniffing := false
 ## Her body, where it is not Millie's (DogKind).
 var kind := DogKind.PLAIN
 var pace := 1.0
@@ -36,6 +38,11 @@ var runs := false
 var gallop := 0.0
 var herds := false
 var leaps := false
+## How fast she digs, over 1 anywhere (Digging): how far along this hole is
+## and how often the dirt has flown.
+var digs := 1.0
+var dug := 0.0
+var throws := 0
 ## In the air (DogLeap): time to go, of how long, and the floor beneath her.
 var air_left := 0.0
 var air_time := 0.0
@@ -43,6 +50,7 @@ var air_floor := 0.0
 
 
 func step(intent: InputFrame, dt: float) -> void:
+	sniffing = false
 	if air_left > 0.0:
 		air_left = maxf(0.0, air_left - dt)
 		planted = false
@@ -56,6 +64,7 @@ func step(intent: InputFrame, dt: float) -> void:
 		position += velocity * dt
 		return
 	busy = intent.buttons & DogBusiness.BUTTONS != 0
+	sniffing = intent.held(InputFrame.Act.SNIFF)
 	var sprint := intent.held(InputFrame.Act.SPRINT)
 	var top := SPEED * pace * (TURBO_MULT if sprint else 1.0)
 	if runs:
@@ -131,6 +140,9 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_utf8_string(kind)
 	if runs:
 		out.put_double(gallop)
+	if digs > 1.0:
+		out.put_double(dug)
+		out.put_32(throws)
 	if air_left > 0.0:
 		out.put_double(air_left)
 		out.put_double(air_time)

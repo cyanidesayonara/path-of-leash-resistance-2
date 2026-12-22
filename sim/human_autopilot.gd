@@ -37,6 +37,7 @@ const STUMBLE_TIME := 0.8  # s, PoLR 1 STUMBLE
 const HELD_LURCH := 2.0  # m/s, over their feet when the yank moves nothing
 const HAUL_LURCH := 4.0  # the same, after a galloping dog
 const STUMBLE_DAMP := 4.5  # 1/s
+const DUST_TIME := 1.8  # s, wiping dirt off the phone
 const FALL_TIME := 2.0  # s, PoLR 1 FALLEN
 const HARD_FALL_SPEED := 1.2  # m/s solid impact (PR 44 playtest: reachable from plaza poles)
 const FALLEN_MASS_MULT := 2.0  # PoLR 1 port-audit.md: HUMAN_MASS x2 fallen
@@ -52,6 +53,7 @@ var bump_cooldown := 0.0
 var bumps := 0
 var falls := 0
 var hauled := false  # stumbling after a galloping dog, not off a bump
+var dusted := false  # stopped for dirt (Digging), not for a text
 var phone_broken := false
 var enabled := true
 
@@ -130,6 +132,24 @@ func stumble_to(human: HumanSim, at: Vector3, lurch := HELD_LURCH) -> void:
 	state = State.STUMBLE
 	state_t = STUMBLE_TIME
 	_move_dir = to.normalized() * lurch if to.length() > 1.0 else Vector3.ZERO
+
+
+## Dirt in the face (Digging): they stop where they are and wipe the phone,
+## and whatever they were about to do on it is forgotten.
+func dust(human: HumanSim) -> void:
+	if state in [State.FALLEN, State.STUMBLE] or is_dusted():
+		return
+	if human.arrived or human.paused or human.route.is_empty():
+		return
+	cancel_telegraph()
+	bump_warn = false
+	dusted = true
+	state = State.STOP
+	state_t = DUST_TIME
+
+
+func is_dusted() -> bool:
+	return dusted and state == State.STOP
 
 
 ## Steps autopilot for one tick. Returns true if autopilot handled the human's
@@ -215,6 +235,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_double(_move_dir.z)
 	if hauled:
 		out.put_u8(1)
+	if is_dusted():
+		out.put_u8(2)
 	out.put_double(_weave_t)
 	out.put_32(_events_fired)
 	out.put_64(_rng.get_state())
@@ -274,6 +296,7 @@ func _fire_pending(human: HumanSim, obs: RopeObstacles) -> void:
 	var ev := pending
 	pending = State.WALK
 	state = ev
+	dusted = false
 	_weave_t = 0.0
 	_events_fired += 1
 	match ev:

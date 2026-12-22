@@ -10,6 +10,7 @@ var panel: LlistaPanel
 var toast: LlistaToast
 var _progress: SaveProgress
 var _save_path := ""
+var _scents: Scents
 
 
 ## The run for this session's layout, or null when the layout has no list.
@@ -27,6 +28,8 @@ static func start(sess: Session, layout_path: String) -> SessionLlista:
 	run._progress = sess.progress
 	run._save_path = sess.save_path
 	run.watch = LlistaWatch.new(found, sess.world, sess.progress.llista_met(found.id))
+	run._scents = sess.view.scents
+	run._scents.watch = run.watch
 	run.panel = LlistaPanel.new()
 	run.toast = LlistaToast.new()
 	sess.add_child(run.panel)
@@ -52,6 +55,7 @@ func step(world: SimWorld) -> void:
 ## A drive's staged list: these items met, the rest not, nothing saved.
 func stage(world: SimWorld, met: Array[String]) -> void:
 	watch = LlistaWatch.new(llista, world, met)
+	_scents.watch = watch
 	panel.set_list(llista.title, items())
 
 

@@ -24,7 +24,9 @@ func test_every_kind_is_a_dog_that_says_so() -> void:
 		check(DogBreeds.ORDER.has(id), "%s is one of the nine" % id)
 	for id in DogBreeds.ORDER:
 		var says: String = DogBreeds.breed(id).get("does", "")
-		check_eq(says != "", DogKind.differs(id), "%s says what he does, if he does" % id)
+		var nose: bool = DogBreeds.breed(id).get("nose", false)
+		var own := DogKind.differs(id) or nose
+		check_eq(says != "", own, "%s says what he does, if he does" % id)
 
 
 func test_a_plain_dog_hashes_as_she_always_did() -> void:
