@@ -25,6 +25,14 @@
   "ground": "slabs",
   "ground_color": "#9a8e7a",
   "sidewalk_color": "#938774",
+  "places": {
+    "placa_reial": {"ground": "square", "color": "#a99c85", "strips": [{"at": "round", "width": 3, "ground": "slabs"}]},
+    "carrer_ferran": {"ground": "slabs", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6a6358"}]},
+    "carrer_vidre": {"ground": "slabs", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6a6358"}]},
+    "carrer_colom": {"ground": "slabs", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6a6358"}]},
+    "carrer_escudellers": {"ground": "slabs", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6a6358"}]},
+    "rambla_promenade": {"ground": "waves", "color": "#aa9c85", "other": "#77685a", "strips": [{"at": "sides", "width": 2, "ground": "square", "color": "#6d6b68"}]}
+  },
   "balconies": 0.7,
   "balcony_depth": 0.4,
   "plants": 0.2,

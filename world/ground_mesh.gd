@@ -1,0 +1,100 @@
+class_name GroundMesh
+extends RefCounted
+## Draws a layout's streets and squares as what they are paved with
+## (docs/specs/barri-style.md, Ground). Where two pieces of ground overlap at
+## one height, the one the layout names first is drawn and the other is cut
+## away under it, so a street stops at a square instead of flickering
+## through it.
+
+## Tops this close are the same height, m.
+const LEVEL := 0.005
+
+
+## The mesh of ground `s`: its box, with a top laid in zones, one material
+## to a paving. Null for what is not paved: the beach, the sea, a road's own
+## sidewalks.
+static func mesh_for(
+	s: Solid, layout: Layout, style: BarriStyle, materials: Dictionary[String, Material]
+) -> ArrayMesh:
+	if not is_paved(s):
+		return null
+	var here := rect_of(s)
+	var paving := style.paving_of(s.id)
+	var over: Array[Rect2] = []
+	for other in layout.solids:
+		if other == s:
+			break
+		if is_paved(other) and absf(_top(other) - _top(s)) < LEVEL:
+			over.append(rect_of(other))
+	var tools: Dictionary[String, SurfaceTool] = {}
+	for zone in paving.zones(here):
+		var parts: Array[Rect2] = [zone.rect]
+		for o in over:
+			parts = Paving.without(parts, o)
+		if parts.is_empty():
+			continue
+		var st := _tool(tools, zone.paving, zone.along_z, materials)
+		for part in parts:
+			var local := Rect2(part.position - here.get_center(), part.size)
+			_top_face(st, local, s.half.y)
+	_sides(_tool(tools, paving, here.size.y > here.size.x, materials), s.half)
+	var mesh := ArrayMesh.new()
+	for key: String in tools:
+		tools[key].commit(mesh)
+	return mesh
+
+
+static func is_paved(s: Solid) -> bool:
+	if s.kind.id != "ground":
+		return false
+	return not (s.id.begins_with("beach_sand") or s.id.begins_with("sea_water"))
+
+
+static func rect_of(s: Solid) -> Rect2:
+	var half := Vector2(s.half.x, s.half.z)
+	return Rect2(Vector2(s.center.x, s.center.z) - half, half * 2.0)
+
+
+static func _top(s: Solid) -> float:
+	return s.center.y + s.half.y
+
+
+static func _tool(
+	tools: Dictionary[String, SurfaceTool],
+	paving: Paving,
+	along_z: bool,
+	materials: Dictionary[String, Material]
+) -> SurfaceTool:
+	var key := "paving %s %s %s %s" % [paving.kind, paving.color, paving.other, along_z]
+	if not tools.has(key):
+		if not materials.has(key):
+			materials[key] = paving.material(along_z)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_material(materials[key])
+		tools[key] = st
+	return tools[key]
+
+
+static func _top_face(st: SurfaceTool, r: Rect2, y: float) -> void:
+	var a := Vector3(r.position.x, y, r.position.y)
+	var b := Vector3(r.end.x, y, r.position.y)
+	var c := Vector3(r.end.x, y, r.end.y)
+	var d := Vector3(r.position.x, y, r.end.y)
+	_quad(st, Vector3.UP, [a, b, c, d])
+
+
+static func _sides(st: SurfaceTool, half: Vector3) -> void:
+	for n: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
+		var t := Vector3.UP.cross(n)
+		var up := Vector3.UP * half.y
+		var out := n * half
+		var side := t * half
+		_quad(st, n, [out - side + up, out + side + up, out + side - up, out - side - up])
+
+
+## Corners clockwise as seen from outside.
+static func _quad(st: SurfaceTool, n: Vector3, corners: Array[Vector3]) -> void:
+	for i: int in [0, 1, 2, 0, 2, 3]:
+		st.set_normal(n)
+		st.add_vertex(corners[i])

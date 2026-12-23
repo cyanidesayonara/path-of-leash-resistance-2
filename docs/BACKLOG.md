@@ -757,12 +757,18 @@ sights. Each starts with its spec; feel and choice items carry a card.
     keys and pad buttons of the player's own choosing; a check that walks every
     screen by pad alone. Settings, saves, the title and the way back from each
     screen are done.
-71. **The panots, true to the street.** Built, awaiting the look round. Santtu,
-    2026-12-16: the panot de flor is iconic and must look right, and ours was
-    too thick and raised. The face is flat now and the flower is pressed in by
-    narrow grooves, to PoLR 1's measures. The tile is 30 cm, not the real 20:
-    at 20 the play camera shows a blank street. Left: a photo of a real one to
-    measure the petals against.
+71. **The ground, true to the street.** Built, awaiting the look round.
+    Santtu, 2026-12-16: the panot de flor is iconic and must look right, and
+    ours was too thick and raised; 2026-12-23: panots do not mix and do not
+    cover squares. The flower is pressed into a flat face now, measured off a
+    photo of a real pavement, and every street and square is paved by name
+    in its style's `places`: sidewalks in one panot, squares in stone,
+    the Rambla in its waves, the seafront in granite and boards
+    (`docs/research/2026-12-23-paving.md` says what is sourced and what is
+    guessed). The tile is 30 cm, not the real 20: at 20 the play camera
+    shows a blank street. Left: photos of the four squares of Gràcia we
+    guessed; the web renderer draws every barri paler than the desktop's,
+    ground most of all.
 
 ## Testing by machine (decision 28)
 

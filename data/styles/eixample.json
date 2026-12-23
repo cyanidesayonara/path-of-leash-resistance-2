@@ -1,7 +1,7 @@
 {
   "version": 1,
   "id": "eixample",
-  "note": "L'Eixample: Cerda's grand blocks, tall stone-coloured modernista facades in wide bays, deep balconies of wrought iron, big shopfronts, the Passeig de Gràcia's grey-green hexagonal panot underfoot, plane trees on iron grates. Well kept, not shiny.",
+  "note": "L'Eixample: Cerda's grand blocks, tall stone-coloured modernista facades in wide bays, deep balconies of wrought iron, big shopfronts, flower panot on the pavements and granite down the middle of the green streets, plane trees on iron grates. Well kept, not shiny.",
   "walls": [
     "#e6dccb",
     "#d9cbb0",
@@ -22,9 +22,14 @@
   "roll_shutters": 0.25,
   "grime": 0.3,
   "flaking": 0.03,
-  "ground": "hex",
-  "ground_color": "#8b9086",
-  "sidewalk_color": "#92978c",
+  "ground": "panot",
+  "ground_color": "#aaa394",
+  "sidewalk_color": "#a69f90",
+  "places": {
+    "superilla_core": {"ground": "granite", "color": "#8b8881"},
+    "consell_de_cent": {"ground": "granite", "color": "#8b8881", "strips": [{"at": "sides", "width": 6, "ground": "panot"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a19d94"}]},
+    "enric_granados": {"ground": "granite", "color": "#8b8881", "strips": [{"at": "sides", "width": 6, "ground": "panot"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a19d94"}]}
+  },
   "balconies": 1.0,
   "balcony_depth": 0.65,
   "plants": 0.3,

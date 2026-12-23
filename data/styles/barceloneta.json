@@ -22,9 +22,15 @@
   "roll_shutters": 0.55,
   "grime": 0.5,
   "flaking": 0.4,
-  "ground": "panot",
+  "ground": "panot_squares",
   "ground_color": "#bcb4a6",
   "sidewalk_color": "#b6ae9f",
+  "places": {
+    "placa_barceloneta": {"ground": "square", "color": "#9d978a", "strips": [{"at": "round", "width": 2.5, "ground": "panot_squares"}, {"at": "round", "width": 0.3, "ground": "kerb", "color": "#a8a49a"}]},
+    "carrer_sant_carles": {"ground": "granite", "color": "#918e87", "strips": [{"at": "sides", "width": 2.2, "ground": "panot_squares"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a8a49a"}]},
+    "carrer_cervera": {"ground": "granite", "color": "#918e87", "strips": [{"at": "sides", "width": 2.2, "ground": "panot_squares"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a8a49a"}]},
+    "passeig_maritim": {"ground": "granite", "color": "#8d8f86", "strips": [{"at": "low", "width": 3, "ground": "panot_squares"}, {"at": "low", "width": 0.3, "ground": "kerb", "color": "#a8a49a"}, {"at": "high", "width": 3.5, "ground": "timber", "color": "#8f7a62"}]}
+  },
   "balconies": 0.95,
   "balcony_depth": 0.35,
   "plants": 0.35,

@@ -70,17 +70,6 @@ func test_no_two_barris_are_drawn_alike() -> void:
 			check(apart >= 1, "%s differ in more than paint" % pair)
 
 
-func test_every_ground_has_its_own_shader() -> void:
-	var seen: Dictionary[String, String] = {}
-	for g: String in BarriStyle.GROUNDS:
-		var st := BarriStyle.new()
-		st.ground = g
-		var m: ShaderMaterial = st.ground_material(false)
-		var path := m.shader.resource_path
-		check(not seen.has(path), "%s has its own shader (%s)" % [g, path])
-		seen[path] = g
-
-
 func test_pines_grow_on_the_hills_and_palms_by_the_sea() -> void:
 	var r := DataReader.new()
 	var montjuic := BarriStyle.load_id("montjuic", r)

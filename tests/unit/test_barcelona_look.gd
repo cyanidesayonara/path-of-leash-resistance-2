@@ -15,7 +15,7 @@ func test_barcelona_dressing_applies_shaders_and_passes_audit() -> void:
 	var shader_meshes := 0
 	for n in built.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = n
-		if mi.material_override is ShaderMaterial:
+		if mi.get_active_material(0) is ShaderMaterial:
 			shader_meshes += 1
 	built.free()
 	check(shader_meshes >= 10, "world uses Barcelona shaders (%d meshes)" % shader_meshes)

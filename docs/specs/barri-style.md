@@ -20,7 +20,8 @@ every style file and reports every mistake in one.
 | `roll_shutters` | the share of street-level bays behind a metal roll shutter, most of them tagged |
 | `grime` | wear, 0 to 1: splash dirt at the foot of walls, rain streaks, soot under slabs, sun-faded roofs; on the ground stains, gum, cracked and swapped tiles, grit in the seams |
 | `flaking` | how much render has fallen off to the brick |
-| `ground`, `ground_color`, `sidewalk_color` | `panot` (Gracia's flower tile), `slabs` (big worn sandstone, `world/shaders/stone_slabs.gdshader`), `hex` (the Eixample's grey-green hexagonal panot with its three-fold relief, `hex_paving.gdshader`) or `saulo` (the packed granite sand of parks and hill paths, `saulo_ground.gdshader`) |
+| `ground`, `ground_color`, `sidewalk_color` | the barri's own paving and its two shades; any kind under Ground below |
+| `places` | what single streets and squares are paved with, by their id in the layout (Ground, below) |
 | `balconies`, `balcony_depth` | the share of upper-floor bays with a real balcony, and how far it sticks out |
 | `plants`, `laundry`, `ac_units` | the share of bays with pot plants, washing on the railing, an air-conditioning unit |
 | `leaf_color` | the plane trees' leaves (Gracia a fresh green, the Gotic dustier) |
@@ -29,6 +30,32 @@ every style file and reports every mistake in one.
 | `lamp` | `column` (a slim steel column with an arm and a flat head) or `lantern` (a black cast-iron post with a glass lantern) |
 | `bench` | `romantic` (wooden slats on cast-iron sides) or `stone` (a worn sandstone slab on two blocks) |
 | `wall_lanterns` | the share of street-level bays with an iron lantern on a bracket over the arcade |
+
+## Ground
+
+`Paving` (`world/paving.gd`) is what a piece of ground is paved with, and
+`GroundMesh` (`world/ground_mesh.gd`) lays it. What the real places have is
+in `docs/research/2026-12-23-paving.md`. A place is a `ground`, a `color`, for
+some an `other` color, and `strips` from the outside in, each with a `width`
+in metres, a ground of its own and an `at`: `sides` (both long sides),
+`ends`, `round`, `low` or `high` (one long side, by its coordinate) or
+`middle`. A place not named has the barri's `ground`.
+
+| Ground | What it is |
+|---|---|
+| `panot`, `panot_rings`, `panot_small_rings`, `panot_squares` | the sidewalk tiles, `panot_paving.gdshader` |
+| `stone`, `granite`, `square`, `setts`, `kerb`, `timber` | pieces in courses, `cut_stone.gdshader`: long mixed slabs, a shared street's granite, a grid, small blocks, an edge or gutter, boards |
+| `slabs` | the Gotic's worn sandstone, `stone_slabs.gdshader` |
+| `waves` | the Rambla's, `wave_paving.gdshader` |
+| `saulo` | packed granite sand, `saulo_ground.gdshader` |
+| `hex` | Gaudi's hexagon, `hex_paving.gdshader`; for the Passeig de Gracia only, which no layout has yet |
+
+Rules, each checked by `test_paving.gd`:
+
+- A square is not paved in panot; a sidewalk round it may be.
+- A barri has one panot, so no two designs meet.
+- Where two pieces of ground overlap, the one the layout names first is drawn
+  and the other is cut away: every spot is drawn once.
 
 ## Facade details
 
@@ -120,13 +147,13 @@ Backlog 50 gave every barri its own style; no two are drawn alike
 
 | Barri | Facades | Underfoot | Trees | Light |
 |---|---|---|---|---|
-| Gracia | faded pastel plaster, green persianes, plants | panot | plane | bright, open |
-| Gotic | soot-grey stone, narrow bays, arcades, wall lanterns | slabs | plane, dusty | dim, cool, hazy |
-| Barceloneta | salt-faded pastels, blue shutters, tiny bays, laundry everywhere | panot | palm | bright sea light, blue-white haze |
-| Eixample | stone-coloured modernista, wide bays, deep iron balconies | hex | plane | crisp, clear |
+| Gracia | faded pastel plaster, green persianes, plants | stone squares, granite streets, flower panot | plane | bright, open |
+| Gotic | soot-grey stone, narrow bays, arcades, wall lanterns | sandstone lanes, the waves | plane, dusty | dim, cool, hazy |
+| Barceloneta | salt-faded pastels, blue shutters, tiny bays, laundry everywhere | granite, boards, square panot | palm | bright sea light, blue-white haze |
+| Eixample | stone-coloured modernista, wide bays, deep iron balconies | granite between flower panot | plane | crisp, clear |
 | Montjuic | warm noucentista stone, arcades | sauló | umbrella pine | airy, green fill |
 | Park Guell | ochre rubble stone, arcades, plants | sauló | umbrella pine | warm, rich colour |
-| Sagrada Familia | warm busy Eixample blocks, shops half shuttered | panot | plane | dusty warm haze |
+| Sagrada Familia | warm busy Eixample blocks, shops half shuttered | granite between sauló parks | plane | dusty warm haze |
 
 ## Light
 
@@ -197,5 +224,5 @@ draw calls than the old three loose spheres.
   colour round them.
 - The Sagrada Familia barri's basilica on the playfield is still a plain
   building with cones (decision 27); it is told apart by its warmer, dusty
-  blocks and plain panot, not yet by the temple itself.
+  blocks and sandy parks, not yet by the temple itself.
 - Park Guell has no trencadis beyond its benches; the mosaics would sell it.

@@ -20,9 +20,12 @@
   "roll_shutters": 0.55,
   "grime": 0.45,
   "flaking": 0.08,
-  "ground": "panot",
+  "ground": "panot_small_rings",
   "ground_color": "#c2b8a6",
   "sidewalk_color": "#bdb3a0",
+  "places": {
+    "sf_plaza_main": {"ground": "granite", "color": "#918d84", "strips": [{"at": "round", "width": 5, "ground": "panot_small_rings"}, {"at": "round", "width": 0.3, "ground": "kerb", "color": "#a39f96"}, {"at": "ends", "width": 41, "ground": "saulo", "color": "#b0a088"}, {"at": "ends", "width": 0.3, "ground": "kerb", "color": "#a39f96"}]}
+  },
   "balconies": 0.9,
   "balcony_depth": 0.55,
   "plants": 0.35,

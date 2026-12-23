@@ -347,16 +347,22 @@ Result:
 Fun 1-5, and why:
 Result:
 
-## 2u. The panots (look)
+## 2u. What the streets are paved with (look)
 
-`--mission=res://data/missions/first_walk.json`
+`--layout=res://data/layouts/eixample.json`, then `gotic`, `gracia_loop`,
+`barceloneta` and `sagrada_familia` in its place
 
-1. Do: stand still and zoom right in. Expect: a flat tile with the flower
-   pressed into it in thin lines, nothing standing up.
-2. Do: zoom back out. Expect: flowers round the pair, melting into plain stone
-   far off, with no flicker as the camera moves.
-3. Do: hold it beside the real pavement, or a photo. Expect: the same tile. Say
-   which part is off: petals, middle, grooves, size.
+1. Do: in the Eixample, stand by the shops and zoom right in. Expect: one
+   flower tile, cut into a flat face, nothing standing up. Say which part is
+   off: petals, middle, grooves, size, color.
+2. Do: zoom out and walk. Expect: panot by the houses only, granite down the
+   middle, and no flicker as the camera moves.
+3. Do: walk the Rambla in the Gòtic. Expect: long brown and beige waves, dark
+   strips each side, and old stone with a gutter in the lanes.
+4. Do: cross the squares of Gràcia. Expect: stone, not panot, Plaça del Sol in
+   buff and blue-grey. Say which square is wrong: four are guesses.
+5. Do: walk the seafront in the Barceloneta. Expect: granite, then boards along
+   the sand.
 
 Fun 1-5, and why:
 Result:

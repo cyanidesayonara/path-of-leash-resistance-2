@@ -141,7 +141,7 @@ func _build() -> void:
 	var ground := PlaneMesh.new()
 	ground.size = Vector2(24.0, 12.0)
 	var panot := ShaderMaterial.new()
-	panot.shader = BarriStyle.PANOT_SHADER
+	panot.shader = Paving.PANOT_SHADER
 	_mesh(ground, panot, Vector3.ZERO)
 	var wall := BoxMesh.new()
 	wall.size = Vector3(24.0, 8.0, 0.2)

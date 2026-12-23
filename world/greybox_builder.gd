@@ -89,6 +89,8 @@ static func _sculpted(
 	materials: Dictionary[String, Material],
 	meshes: Dictionary[String, Mesh]
 ) -> Mesh:
+	if s.kind.id == "ground":
+		return GroundMesh.mesh_for(s, layout, style, materials)
 	if s.kind.id == "fountain":
 		return BarcelonaLandmarks.fountain_basin(s, materials)
 	if s.kind.id == "garland" and s.id.begins_with(BeachDressing.VOLLEY):
