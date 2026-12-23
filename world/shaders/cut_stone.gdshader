@@ -75,11 +75,17 @@ void fragment() {
 	is_other = other_share > 0.0 ? mix(other_share, is_other, near) : 0.0;
 	vec3 stone = mix(stone_color, other_color, is_other);
 	stone *= 1.0 + (hash21(id + 9.1) - 0.5) * 2.0 * uneven * near;
-	float fine = 1.0 - smoothstep(0.004, 0.016, max(fw.x, fw.y));
-	stone *= 1.0 + (hash21(floor(q * 160.0)) - 0.5) * 0.5 * speckle * fine;
+	float px = max(fw.x, fw.y);
+	float fine = 1.0 - smoothstep(0.004, 0.016, px);
+	// Two sizes of grain, each gone before a pixel is as wide as its cell, and
+	// wrapped: the hash turns to stripes past a few thousand cells.
+	float small = 1.0 - smoothstep(0.002, 0.005, px);
+	float large = 1.0 - smoothstep(0.007, 0.018, px);
+	stone *= 1.0 + (hash21(mod(floor(q * 160.0), 512.0)) - 0.5) * 0.5 * speckle * small;
+	stone *= 1.0 + (value_noise(mod(q * 50.0, 512.0)) - 0.5) * 0.3 * speckle * large;
 	stone *= 1.0 + (value_noise(q * 14.0) - 0.5) * 0.16 * speckle * near;
 	float lines_of_wood = value_noise(vec2(q.x * 1.5 + one * 40.0, q.y * 90.0));
-	stone *= 1.0 + (lines_of_wood - 0.5) * 0.35 * grain * near;
+	stone *= 1.0 + (lines_of_wood - 0.5) * 0.35 * grain * (1.0 - smoothstep(0.004, 0.01, fw.y));
 	stone *= 1.0 + (value_noise(w * 1.7) - 0.5) * 0.08;
 
 	vec3 col = stone;

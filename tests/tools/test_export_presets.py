@@ -37,6 +37,10 @@ class PresetsTest(unittest.TestCase):
         for name in ["Web", "Web (CrazyGames)"]:
             self.assertEqual(self.p[name]["variant/thread_support"], "false", name)
 
+    def test_no_build_carries_an_earlier_build(self):
+        for name, preset in self.p.items():
+            self.assertIn("build/*", preset["exclude_filter"], name)
+
     def test_the_crazygames_build_defines_what_portal_sdk_calls(self):
         cg = self.p["Web (CrazyGames)"]
         self.assertEqual(cg["custom_features"], '"crazygames"')

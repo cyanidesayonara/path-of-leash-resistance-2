@@ -67,7 +67,7 @@ void fragment() {
 	float raked = smoothstep(0.42, 0.6, noise(w * vec2(0.03, 0.11) + 4.0)) * (1.0 - damp);
 	float px = length(fwidth(w));
 	float detail = 1.0 - smoothstep(0.05, 0.22, px);
-	float grit = (hash21(floor(w * 70.0)) - 0.5) * 0.07 * (1.0 - smoothstep(0.008, 0.03, px));
+	float grit = (hash21(mod(floor(w * 70.0), 512.0)) - 0.5) * 0.07 * (1.0 - smoothstep(0.005, 0.014, px));
 
 	float e = 0.035;
 	float dry = 1.0 - damp * 0.85;

@@ -152,6 +152,9 @@ Found while building M1; each one fails the parse:
 - A float literal is read to within an ulp, not exactly (`1.57079632673412561417`
   comes out one bit off). Where the bits matter (`sim/sim_math.gd`), write
   the constant as an integer over a power of two: `1686629713 / float(1 << 30)`.
+- A bare call to a function named like a built-in (`atan2(` inside a class with
+  its own `static func atan2`) runs the built-in, silently: name the class,
+  `SimMath.atan2(`.
 - A new `class_name` is unknown to a headless run until the class cache is
   rebuilt: `godot --headless --path . --import`.
 - A copy of a `class_name` script anywhere under the project, `out/`

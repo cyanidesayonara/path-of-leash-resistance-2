@@ -35,7 +35,7 @@ void fragment() {
 	float fw = max(length(fwidth(w * 30.0)), 0.001);
 	float detail = 1.0 - smoothstep(0.5, 2.0, fw);
 	// Grit: two scales of speckle, faded out where they would shimmer.
-	float grit = (hash21(floor(w * 60.0)) - 0.5) * 0.12 * detail;
+	float grit = (hash21(mod(floor(w * 60.0), 512.0)) - 0.5) * 0.12 * (1.0 - smoothstep(0.18, 0.5, fw));
 	grit += (value_noise(w * 12.0) - 0.5) * 0.1;
 	// Small stones: a scatter of darker and paler pebbles.
 	vec2 sc = floor(w * 9.0);

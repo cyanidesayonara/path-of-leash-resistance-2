@@ -254,7 +254,7 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	camera.frame_overview(layout.world_bounds, layout.ground_y)
-	flythrough.configure(layout.world_bounds, layout.ground_y)
+	flythrough.over(layout, world.dogs[0].position)
 	if want_fly or show_title:
 		flythrough.start()
 	camera.set_mounts(SurveillanceRig.spots_of(layout))

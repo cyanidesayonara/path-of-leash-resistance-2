@@ -392,8 +392,22 @@ Result:
    street twice; pale ground keeps its pattern in both.
 2. Do: press K for golden hour. Expect: warm pink ground in the sun, blue
    shade, and whole buildings' shadows across the street.
-3. Do: turn the camera until a building stands in the way. Expect: it goes,
+3. Do: look at the ground of the first square, still and walking. Expect:
+   flecked stone, no stripes and no shimmer, in both.
+4. Do: turn the camera until a building stands in the way. Expect: it goes,
    balconies and all, its shadow stays, and it comes back behind you.
+
+Fun 1-5, and why:
+Result:
+
+## 2x. The title's view (look)
+
+No flags.
+
+1. Do: leave the title alone for a minute and a half. Expect: the camera
+   circles Plaça de la Vila low over the ground: long shadows, the clock
+   tower, the giant and your dog with your human, never only roofs.
+2. Do: look at the logo. Expect: nothing lies over it.
 
 Fun 1-5, and why:
 Result:
@@ -475,10 +489,10 @@ heavy or unfair, and whether the bungee wants a fling. Result:
 Open http://localhost:8000 in Chrome. The first export needs the web
 templates (Editor, Manage Export Templates, or the 4.7 template package).
 
-- It loads (about 12 MB), the title appears, a click starts the sound.
+- It loads (about 16 MB), the title appears, a click starts the sound.
 - Play the first walk. Note the frame rate (`docs/research/2026-12-21-web-build.md`
-  says what to look for): day light is brighter and flatter than on
-  desktop; golden hour (`K`) should look close.
+  says what to look for): day and golden hour (`K`)
+  should both look close to the desktop.
 - Key names in the controls (`H`) read QWERTY on every layout.
 - Resize the browser window to about 1280x720: the title, the map and the
   pause menu still fit, and there is no Quit.

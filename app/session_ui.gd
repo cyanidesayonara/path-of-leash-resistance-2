@@ -13,6 +13,9 @@ const ARRIVAL := "res://data/cutscenes/arrival.json"
 ## instead when that stamp was the last.
 const STAMP := "res://data/cutscenes/stamp.json"
 const FINALE := "res://data/cutscenes/finale.json"
+## The title's hour, from day (0) to golden (1): evening, with the sun still
+## high enough to reach the ground of a square.
+const TITLE_LIGHT := 0.6
 
 ## The network, read once: it is data and does not change while running.
 static var _net: Progression
@@ -410,6 +413,7 @@ static func mount(sess: Session, show_title: bool) -> void:
 		sess.llista_run = SessionLlista.start(sess, layout_path_of(sess))
 	sess.pause_menu.settings_picked.connect(func() -> void: open_settings(sess, "pause"))
 	if show_title:
+		sess.look.hold_light(TITLE_LIGHT)
 		sess.title_screen = TitleScreen.new()
 		sess.add_child(sess.title_screen)
 		if sess.progress != null:
@@ -462,7 +466,7 @@ static func open_settings(sess: Session, from: String) -> void:
 	sess.settings_menu.open()
 
 
-## The HUD and the controls legend stay off the title; the legend also
+## The HUD, the place name and the controls legend stay off the title; the legend also
 ## follows its setting.
 static func sync_hud(sess: Session) -> void:
 	var on_title := sess.title_screen != null and sess.title_screen.visible
@@ -471,3 +475,7 @@ static func sync_hud(sess: Session) -> void:
 		sess.controls_legend.visible = hints and not on_title
 	if sess.hud != null:
 		sess.hud.visible = not on_title
+	if sess.place_banner != null:
+		sess.place_banner.visible = not on_title
+	if sess.place_labels != null:
+		sess.place_labels.visible = not on_title

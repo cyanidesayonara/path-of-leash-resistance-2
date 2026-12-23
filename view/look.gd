@@ -79,10 +79,16 @@ func set_light(s: LightPreset.Setting, animate := false) -> void:
 	light = s
 	_light_target = 1.0 if s == LightPreset.Setting.GOLDEN else 0.0
 	if not animate:
-		_light_t = _light_target
-		LightPreset.apply_blend(_light_t, _sun, _sky, env, style)
-		light_blended.emit(_light_t)
+		hold_light(_light_target)
 	_announce()
+
+
+## Holds the light at `t` between day (0) and golden hour (1).
+func hold_light(t: float) -> void:
+	_light_target = clampf(t, 0.0, 1.0)
+	_light_t = _light_target
+	LightPreset.apply_blend(_light_t, _sun, _sky, env, style)
+	light_blended.emit(_light_t)
 
 
 ## Towards the sun, world space (Look sits at the origin).

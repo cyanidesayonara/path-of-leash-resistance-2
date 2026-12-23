@@ -165,14 +165,15 @@ SIM_LIBM = re.compile(
 
 def check_determinism(root: Path) -> list[str]:
     """sim/ calls SimMath, never the C library's trigonometry, exp, log or
-    pow, directly or through an engine method that does."""
+    pow, directly or through an engine method that does. sim_math.gd is held
+    to it too: a bare `atan2(` there is the engine's, not its own."""
     problems = []
     for p in files(root, {".gd"}):
         r = rel(root, p)
-        if not r.startswith("sim/") or r == "sim/sim_math.gd":
+        if not r.startswith("sim/"):
             continue
         for i, line in code_lines(p):
-            m = SIM_LIBM.search(line)
+            m = SIM_LIBM.search(re.sub(r"^\s*static func \w+\(", "", line))
             if m:
                 problems.append(f"{r}:{i}: {m.group(0).rstrip('(')} differs by platform; use SimMath "
                                 "(docs/specs/determinism.md)")

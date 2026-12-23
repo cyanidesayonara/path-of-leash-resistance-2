@@ -6,7 +6,9 @@ extends RefCounted
 ## apart; these use only + - * / and floor, which IEEE 754 makes exact
 ## everywhere. The polynomials and constants are fdlibm's, in double
 ## precision. Everything under sim/ calls these, never the built-ins
-## (tools/check.py determinism).
+## (tools/check.py determinism). In here too a call names the class: GDScript
+## takes a bare `atan2(` for its own built-in, the C library's, even beside a
+## function of that name.
 
 ## 2^-28 and 2^66, from integers: exact. A float literal is not always:
 ## Godot reads one to within an ulp, so the constants below are written as
@@ -134,7 +136,7 @@ static func exp(x: float) -> float:
 
 ## The angle of v from +x, as Vector2.angle().
 static func angle(v: Vector2) -> float:
-	return atan2(v.y, v.x)
+	return SimMath.atan2(v.y, v.x)
 
 
 ## The signed angle from a to b, as Vector2.angle_to().
@@ -146,13 +148,13 @@ static func angle_to(a: Vector2, b: Vector2) -> float:
 ## precision: one atan2 of their cross and dot products, where the angle of
 ## each and their wrapped difference would take two.
 static func turn(ax: float, ay: float, bx: float, by: float) -> float:
-	return atan2(ax * by - ay * bx, ax * bx + ay * by)
+	return SimMath.atan2(ax * by - ay * bx, ax * bx + ay * by)
 
 
 ## v turned by `a` radians, as Vector2.rotated().
 static func rotated(v: Vector2, a: float) -> Vector2:
-	var s := sin(a)
-	var c := cos(a)
+	var s := SimMath.sin(a)
+	var c := SimMath.cos(a)
 	var x: float = v.x
 	var y: float = v.y
 	return Vector2(x * c - y * s, x * s + y * c)

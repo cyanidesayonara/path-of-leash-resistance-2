@@ -23,15 +23,15 @@
     "yanks/0 == 1"
   ],
   "pin": {
-    "platform": "Windows",
+    "platform": "Linux",
     "hashes": {
       "600": "0e8494bff131879aeef4b5b3687a79117035476f32a3de10f87b6092611185cb",
       "1200": "52c5984e1522a2501741c38d11a977d190d59cc11602db2bd521eff4064cc82d",
-      "1800": "fc311f184338fb2702a31f5f18c10dafc88420ad74720e39f33cbfc62d36f390",
-      "2400": "fe79c72e1e5c1e49d210cccf814b844861d1d3c274b494ed0ac488954fe7777a",
-      "3000": "d543b01feb0fbbe4b69eca0103eb8625fd58718d59b7a71d52fa7e61fd3f4c6e",
-      "3600": "161fecfeda3634d49ed2f73295656329b85b1527bd4edc9d5518bfb9eb52615a",
-      "3984": "c07237db971e4fbe4ee76bedea555cc2fe095933544f448417758e276c642f22"
+      "1800": "2484270f74d64cad874e476fe367995637829e5ded5a3058f9dc5348f1687847",
+      "2400": "2a8614d68f1be471f7b737b16f729e07d220e4080f7b2a1a19ede2a9ad88a028",
+      "3000": "2648b28100e95c9894a208d02eda7ec53ed66f2627544764e34a96c886eade8f",
+      "3600": "ed52a0fa9dba3cff9d27a7fd9eac63fa63736aa4f9fa68272e8f19aec4ae672a",
+      "3984": "8e89236bd9ad1c6c2e2efc030515c68831115c6e59d9d76abecd9230dd7123e4"
     },
     "numbers": [
       {
@@ -103,6 +103,13 @@
       "platform": "Windows",
       "reason": "The state hash now carries each pair's combo (backlog 53, docs/specs/combos.md): its score, open chain and window. The combo only reads the sim, so the play is unchanged.",
       "final": "c07237db971e4fbe4ee76bedea555cc2fe095933544f448417758e276c642f22"
+    },
+    {
+      "date": "2026-12-23",
+      "commit": "dc728f2+",
+      "platform": "Linux",
+      "reason": "SimMath's angle, turn and rotated call its own atan2, sin and cos, not the C library's, whose last bit differs in a browser",
+      "final": "8e89236bd9ad1c6c2e2efc030515c68831115c6e59d9d76abecd9230dd7123e4"
     }
   ]
 }

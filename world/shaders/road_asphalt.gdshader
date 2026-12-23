@@ -72,7 +72,9 @@ void fragment() {
 	float edge = half_size.z - abs(across);  // distance to the nearer kerb
 
 	// Tarmac: fine aggregate, broad tonal drift, wear in the wheel paths.
-	float grain = (hash21(floor(w * 24.0)) - 0.5) * 0.07;
+	float px = max(length(dFdx(w)), length(dFdy(w)));
+	float grain = (hash21(mod(floor(w * 24.0), 512.0)) - 0.5) * 0.07;
+	grain *= 1.0 - smoothstep(0.015, 0.04, px);
 	float drift = (noise(w * 0.18) - 0.5) * 0.10;
 	vec3 col = asphalt_color * (1.0 + grain + drift);
 	float lane = half_size.z * 0.5;

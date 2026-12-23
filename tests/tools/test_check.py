@@ -140,11 +140,17 @@ var c := v.length()
 var s := "cos(x)"
 var g := is_sin(t)
 """
-        root = self.tree({"sim/bad.gd": bad, "sim/good.gd": good, "sim/sim_math.gd": "return sin(x)",
+        own = """static func atan2(y: float, x: float) -> float:
+\treturn _atan(y / x)
+static func angle(v: Vector2) -> float: return atan2(v.y, v.x)
+static func rotated(v: Vector2, a: float) -> Vector2: return v * SimMath.cos(a)
+"""
+        root = self.tree({"sim/bad.gd": bad, "sim/good.gd": good, "sim/sim_math.gd": own,
                           "view/look.gd": "var a := sin(t)"})
         problems = check.check_determinism(root)
-        self.assertEqual(len(problems), 11, problems)
-        self.assertTrue(all(p.startswith("sim/bad.gd") for p in problems), problems)
+        self.assertEqual(len(problems), 12, problems)
+        self.assertEqual([p for p in problems if not p.startswith("sim/bad.gd")],
+                         [p for p in problems if p.startswith("sim/sim_math.gd:3:")], problems)
 
     def test_goldens_catch_a_pin_not_last_blessed(self):
         import json
