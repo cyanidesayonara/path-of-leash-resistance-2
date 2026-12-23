@@ -233,7 +233,7 @@ static func _dress_building(node: Node3D, s: Solid, cache: Dictionary[String, Ma
 	node.add_child(chim)
 
 
-## Vila de Gracia's iconic 1864 Torre del Rellotge (octagonal clock tower).
+## Vila de Gràcia's iconic 1864 Torre del Rellotge (octagonal clock tower).
 static func _dress_clock_tower(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
 	var stone := _std(cache, "_tower_stone", Color("#d9ccb4"), 0.82)
 	var trim := _std(cache, "_tower_trim", Color("#b8a88d"), 0.85)

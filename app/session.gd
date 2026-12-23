@@ -4,7 +4,7 @@ extends Node3D
 ## clock, draws it, and records every input. Command-line options, after
 ## `--` on the Godot command line:
 ##   --layout=res://data/layouts/test_street.json
-##   --players=2 --seed=7
+##   --players=2 --seed=7 --lang=en|ca|es
 ##   --leash=standard|chain|bungee      the leash kind (LeashKind, docs/specs/leash-types.md)
 ##   --replay=user://replays/last.plr2   play a recording instead of devices
 ##   --shot=user://shot.png              save one frame after SHOT_FRAMES, then quit
@@ -201,11 +201,11 @@ func _ready() -> void:
 	if live_play:
 		save_path = opts.get("save", save_path)
 		progress = SaveProgress.load_save(save_path)
-		var settings_path: String = opts.get("settings", GameSettings.PATH)
-		settings = GameSettings.load_from(settings_path)
+		settings = GameSettings.load_from(str(opts.get("settings", GameSettings.PATH)))
 		settings.apply(get_viewport(), not own_options)
 		# Before any player starts: muted means silent from the first frame.
 		AudioMute.set_muted(progress.muted)
+	SessionUi.speak(self, opts)
 	view.bind(world)
 	SessionDogs.dress(self, opts)
 	rope_view.bind(world, view)
@@ -314,7 +314,7 @@ func restart() -> void:
 	queue_free()
 
 
-## Switches live play to another mission (or "" for Free Walk on Gracia).
+## Switches live play to another mission (or "" for Free Walk on Gràcia).
 func switch_walk(next_mission: String, players := 0, by_metro := false) -> void:
 	var base := options if own_options else command_line_options()
 	var next_opts: Dictionary[String, String] = base.duplicate()

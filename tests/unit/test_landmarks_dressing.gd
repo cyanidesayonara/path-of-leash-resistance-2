@@ -1,6 +1,6 @@
 extends TestCase
-## Sculpted Barcelona landmark dressing: Placa Reial fountain, Sagrada Familia
-## basilica spires, and Park Guell Trencadis mosaic benches.
+## Sculpted Barcelona landmark dressing: Plaça Reial fountain, Sagrada Família
+## basilica spires, and Park Güell Trencadis mosaic benches.
 
 
 func test_sculpted_fountain_spires_and_trencadis_benches() -> void:
@@ -11,7 +11,7 @@ func test_sculpted_fountain_spires_and_trencadis_benches() -> void:
 		if c.has_meta(GreyboxBuilder.META) and c.get_meta(GreyboxBuilder.META) == "reial_fountain":
 			fountain_children = c.get_child_count()
 	check(
-		fountain_children >= 5, "Placa Reial fountain: basin solid, water, stem, bowl and collider"
+		fountain_children >= 5, "Plaça Reial fountain: basin solid, water, stem, bowl and collider"
 	)
 	built.free()
 	var cache: Dictionary[String, Material] = {}

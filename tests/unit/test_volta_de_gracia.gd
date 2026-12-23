@@ -1,5 +1,5 @@
 extends TestCase
-## Third mission (La Volta de Gracia), live Gracia crowd/hazards, Free Walk and
+## Third mission (La Volta de Gràcia), live Gràcia crowd/hazards, Free Walk and
 ## MissionMenu switcher (backlog 34).
 
 const VOLTA := "res://data/missions/volta_de_gracia.json"

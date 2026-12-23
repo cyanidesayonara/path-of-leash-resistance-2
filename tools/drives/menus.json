@@ -1,5 +1,5 @@
 {
-  "notes": "The menus on the UI theme (ART_DIRECTION.md, UI; docs/specs/settings.md): the title over golden-hour Gracia, the metro map, the walks menu, the pause menu, the settings and a walk's results card. Each screen is shown by a ui step and settles for its motion before its shot.",
+  "notes": "The menus on the UI theme (ART_DIRECTION.md, UI; docs/specs/settings.md): the title over golden-hour Gràcia, the metro map, the walks menu, the pause menu, the settings and a walk's results card. Each screen is shown by a ui step and settles for its motion before its shot.",
   "mission": "res://data/missions/first_walk.json",
   "steps": [
     {
@@ -30,7 +30,7 @@
     {
       "do": "shot",
       "name": "01_title",
-      "note": "the title: PoLR 1's wordmark with a big 2, and the menu on a navy scrim, Gracia behind"
+      "note": "the title: PoLR 1's wordmark with a big 2, and the menu on a navy scrim, Gràcia behind"
     },
     {
       "do": "state",
@@ -53,7 +53,7 @@
     {
       "do": "shot",
       "name": "02_metro_map",
-      "note": "the metro map: Gracia open, the rest locked"
+      "note": "the metro map: Gràcia open, the rest locked"
     },
     {
       "do": "state",
@@ -95,7 +95,7 @@
     {
       "do": "shot",
       "name": "02b_metro_map_bosses",
-      "note": "far along: El Gegant settled at Gracia, La Gavina awake at Barceloneta and last in its walks"
+      "note": "far along: El Gegant settled at Gràcia, La Gavina awake at Barceloneta and last in its walks"
     },
     {
       "do": "state",
@@ -307,7 +307,8 @@
       "stars": 2,
       "done": 6,
       "cracks": 1,
-      "stamp": "Stamped: Vila de Gràcia. Now open: Park Güell, Eixample, Sagrada Família."
+      "stamp": "gracia",
+      "opened": "park_guell,eixample,sagrada"
     },
     {
       "do": "wait",

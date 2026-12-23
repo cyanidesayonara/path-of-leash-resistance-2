@@ -1,13 +1,13 @@
 {
   "id": "park_guell_far",
   "title": "Volta pels Pavellons",
-  "notes": "Backlog 61: Park Guell's third walk: down the dragon stairs, round the garden's edge and between the gate pavilions.",
+  "notes": "Backlog 61: Park Güell's third walk: down the dragon stairs, round the garden's edge and between the gate pavilions.",
   "layout": "res://data/layouts/park_guell.json",
   "route": "far",
   "cracks": 2,
   "goals": [
     {"id": "sniff_dragon", "kind": "sniff", "label": "Sniff the dragon kiosk", "solid": "dragon_kiosk"},
-    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff a trencadis bench on the far side", "solid": "trencadis_bench_4"},
+    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff a trencadís bench on the far side", "solid": "trencadis_bench_4"},
     {"id": "mark_pine", "kind": "mark", "label": "Mark the east pine", "solid": "guell_pine_e"},
     {"id": "wrap_palm", "kind": "wrap", "label": "Wrap a south-east palm", "solid": "palm_guell_se", "turns": 1},
     {"id": "visit_dragon", "kind": "visit", "label": "Reach the dragon stairs", "anchor": "place_dragon", "radius": 12.0},

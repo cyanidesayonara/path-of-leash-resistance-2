@@ -25,8 +25,8 @@ func test_golden_is_low_warm_and_hazy() -> void:
 	sun.free()
 
 
-## Backlog 48: in the same preset the Gotic is darker, cooler, hazier and
-## greyer than Gracia; no style leaves the preset untouched.
+## Backlog 48: in the same preset the Gòtic is darker, cooler, hazier and
+## greyer than Gràcia; no style leaves the preset untouched.
 func test_a_barri_bends_the_light() -> void:
 	var r := DataReader.new()
 	var gracia := BarriStyle.load_id("gracia", r)
@@ -39,21 +39,21 @@ func test_a_barri_bends_the_light() -> void:
 	LightPreset.apply(LightPreset.Setting.DAY, sun, sky, a, gracia)
 	var gracia_sun := sun.light_energy
 	LightPreset.apply(LightPreset.Setting.DAY, sun, sky, b, gotic)
-	check(sun.light_energy < gracia_sun, "a dimmer sun in the Gotic")
+	check(sun.light_energy < gracia_sun, "a dimmer sun in the Gòtic")
 	check(b.tonemap_exposure < a.tonemap_exposure, "a darker picture")
 	check(b.ambient_light_energy < a.ambient_light_energy, "a dimmer fill")
 	check(b.ambient_light_color.b > b.ambient_light_color.r, "a cool fill")
 	check(b.fog_enabled and b.fog_density > a.fog_density, "haze in the alleys at noon")
 	var ga := LightPreset.grade(LightPreset.Setting.DAY, gracia)
 	var gb := LightPreset.grade(LightPreset.Setting.DAY, gotic)
-	check(gb.x < ga.x and gb.y > ga.y, "greyer and harder in the Gotic")
+	check(gb.x < ga.x and gb.y > ga.y, "greyer and harder in the Gòtic")
 	LightPreset.apply(LightPreset.Setting.GOLDEN, sun, sky, b, gotic)
 	var down_ferran := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(sun.rotation_degrees.y))
-	check(down_ferran.x > 0.99, "the Gotic's low sun runs down Carrer de Ferran (%s)" % down_ferran)
+	check(down_ferran.x > 0.99, "the Gòtic's low sun runs down Carrer de Ferran (%s)" % down_ferran)
 	LightPreset.apply(LightPreset.Setting.GOLDEN, sun, sky, a, gracia)
 	check(
 		is_equal_approx(sun.rotation_degrees.y, LightPreset.GOLDEN_SUN.y),
-		"Gracia keeps the preset's sun"
+		"Gràcia keeps the preset's sun"
 	)
 	var plain := Environment.new()
 	LightPreset.apply(LightPreset.Setting.DAY, sun, sky, plain)

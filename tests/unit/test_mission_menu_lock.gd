@@ -9,7 +9,7 @@ func test_locked_walk_cannot_be_started_by_key_or_click() -> void:
 	var picked: Array[String] = []
 	menu.selected.connect(func(path: String) -> void: picked.append(path))
 	menu.set_locked([PARK] as Array[String])
-	check(menu.is_locked(PARK), "Park Guell is locked")
+	check(menu.is_locked(PARK), "Park Güell is locked")
 	menu.visible = true
 	var park_key := KEY_1
 	for i in MissionMenu.WALKS.size():

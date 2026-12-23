@@ -11,7 +11,7 @@
     {"id": "sniff_table", "kind": "sniff", "label": "Sniff a xiringuito table", "solid": "xiringuito_t3"},
     {"id": "mark_lamp", "kind": "mark", "label": "Mark the plaza lamp", "solid": "barc_plaza_lamp"},
     {"id": "sniff_bin", "kind": "sniff", "label": "Sniff the promenade bin", "solid": "prom_bin_1"},
-    {"id": "visit_plaza", "kind": "visit", "label": "Reach Placa de la Barceloneta", "anchor": "place_placa_barc", "radius": 8.0},
+    {"id": "visit_plaza", "kind": "visit", "label": "Reach Plaça de la Barceloneta", "anchor": "place_placa_barc", "radius": 8.0},
     {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of beach pigeons", "count": 2}
   ]
 }

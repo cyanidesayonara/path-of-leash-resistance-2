@@ -14,13 +14,13 @@ func test_gracia_labels_cover_all_five_plazas_and_streets() -> void:
 	check(labels.places.size() >= 11, "5 plazas + 6 streets labeled (%d)" % labels.places.size())
 	check_eq(
 		labels.nearest_label(Vector3(120.0, 0.0, 314.0)),
-		"Travessera de Gracia",
-		"identifies Travessera de Gracia"
+		"Travessera de Gràcia",
+		"identifies Travessera de Gràcia"
 	)
 	check_eq(
 		labels.nearest_label(Vector3(65.0, 0.0, 278.0)),
-		"Placa de la Vila de Gracia",
-		"identifies Placa de la Vila"
+		"Plaça de la Vila de Gràcia",
+		"identifies Plaça de la Vila"
 	)
 	check_eq(
 		labels.nearest_label(Vector3(115.0, 0.0, 270.0)),

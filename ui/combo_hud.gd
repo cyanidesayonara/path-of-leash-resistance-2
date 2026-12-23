@@ -60,11 +60,11 @@ func _process(delta: float) -> void:
 		var c := _world.combos[i]
 		if c.banks > _banks_seen[i]:
 			_banks_seen[i] = c.banks
-			_flash[i] = "BANKED +%d" % c.last_banked
+			_flash[i] = Words.t("BANKED +%d") % c.last_banked
 			_flash_left[i] = FLASH
 		if c.losses > _losses_seen[i]:
 			_losses_seen[i] = c.losses
-			_flash[i] = "PHONE! LOST %d" % c.last_lost
+			_flash[i] = Words.t("PHONE! LOST %d") % c.last_lost
 			_flash_left[i] = FLASH
 		_flash_left[i] = maxf(0.0, _flash_left[i] - delta)
 		var flashing := _flash_left[i] > 0.0
@@ -121,14 +121,14 @@ static func describe(c: ComboSim, flash: String, name_pair: bool) -> String:
 		var names: Array[String] = []
 		for k in order:
 			var times: int = count[k]
-			names.append(ComboSim.NAMES[k] + (" x%d" % times if times > 1 else ""))
+			names.append(Words.t(ComboSim.NAMES[k]) + (" x%d" % times if times > 1 else ""))
 		var full := roundi(clampf(c.window / ComboSim.WINDOW, 0.0, 1.0) * BAR)
 		var bar := "#".repeat(full) + "-".repeat(BAR - full)
 		parts.append("%s  %d x%d  [%s]" % [" + ".join(names), c.points, c.multiplier, bar])
 	elif flash != "":
 		parts.append(flash)
 	if c.score > 0 or c.multiplier > 0 or flash != "":
-		parts.append("Score %d" % c.score)
+		parts.append(Words.t("Score %d") % c.score)
 	if parts.size() <= (1 if name_pair else 0):
 		return ""
 	return "   ".join(parts)

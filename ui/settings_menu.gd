@@ -21,6 +21,8 @@ var _sliders: Dictionary[String, HSlider] = {}
 var _switches: Dictionary[String, CheckButton] = {}
 var _scale: OptionButton
 var _scales: Array[float] = []
+var _language: OptionButton
+var _langs: Array[String] = [""]
 var _back: Button
 var _quiet := false
 
@@ -78,6 +80,17 @@ func build() -> void:
 	box.add_child(HSeparator.new())
 	box.add_child(_label("Game", "Subhead"))
 	_switch(box, "show_hints", "Controls legend in play")
+	row = _row(box, "Language")
+	_language = OptionButton.new()
+	_language.custom_minimum_size = Vector2(220, 0)
+	_language.add_item("As the system")
+	for lang in Words.LANGS:
+		_langs.append(lang)
+		_language.add_item(Words.LANGS[lang])
+	_language.item_selected.connect(
+		func(i: int) -> void: _emit("language", _langs[clampi(i, 0, _langs.size() - 1)])
+	)
+	row.add_child(_language)
 	box.add_child(HSeparator.new())
 	var foot := HBoxContainer.new()
 	foot.alignment = BoxContainer.ALIGNMENT_END
@@ -112,6 +125,8 @@ func set_values(values: Dictionary[String, Variant]) -> void:
 		for i in _scales.size():
 			if absf(_scales[i] - want) < 0.01:
 				_scale.select(i)
+	if _language != null:
+		_language.select(maxi(0, _langs.find(str(values.get("language", "")))))
 	_quiet = false
 
 
@@ -138,6 +153,11 @@ func handle_key(code: Key) -> bool:
 	if code == KEY_ESCAPE:
 		close()
 	return true
+
+
+## The language picker, for tests and tools.
+func language_box() -> OptionButton:
+	return _language
 
 
 ## The controls, for tests and tools: slider and switch by key.

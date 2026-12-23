@@ -41,7 +41,7 @@
       "do": "expect",
       "path": "cast.waiting",
       "min": 2,
-      "note": "Lola and Mochi are out in Gracia"
+      "note": "Lola and Mochi are out in Gràcia"
     },
     {
       "do": "shot",

@@ -1,7 +1,7 @@
 """Generates data/layouts/park_guell.json (M5 Season 1: sixth playable barri).
 
-Park Guell Mosaic Terraces in TownMapV2 format (160 x 140 m, open south):
-  - Elevated sandstone Placa de la Natura terrace framed by serpentine
+Park Güell Mosaic Terraces in TownMapV2 format (160 x 140 m, open south):
+  - Elevated sandstone Plaça de la Natura terrace framed by serpentine
     Trencadis mosaic benches along the south balcony overlook
   - Twin fairytale gatehouse pavilions at the north crown
   - Hypostyle stone colonnade pillars, Mediterranean palms & pines, and
@@ -33,13 +33,13 @@ FAR_WALK = [
 ]
 
 Y = 0.15  # stone walkway elevation (m)
-TERRACE_Y = 0.22  # elevated sandy Placa de la Natura terrace
+TERRACE_Y = 0.22  # elevated sandy Plaça de la Natura terrace
 
 
 def build() -> dict:
     surfaces = [
         {"id": "guell_garden_base", "kind": "paving", "x0": 10, "x1": 150, "z0": 10, "z1": 130, "elevation": Y},
-        # Warm sandstone-gravel Placa de la Natura terrace
+        # Warm sandstone-gravel Plaça de la Natura terrace
         {"id": "beach_sand_natura", "kind": "paving", "x0": 34, "x1": 126, "z0": 42, "z1": 104, "elevation": TERRACE_Y},
     ]
 
@@ -98,9 +98,9 @@ def build() -> dict:
         {"id": "pigeon_1", "kind": "flock", "label": "Natura south pigeons", "x": 68, "z": 94, "y": TERRACE_Y},
         {"id": "pigeon_2", "kind": "flock", "label": "Gatehouse pigeons", "x": 64, "z": 42, "y": TERRACE_Y},
         # Place labels
-        {"id": "place_natura", "kind": "place", "label": "Placa de la Natura", "x": 80, "z": 76, "y": TERRACE_Y},
+        {"id": "place_natura", "kind": "place", "label": "Plaça de la Natura", "x": 80, "z": 76, "y": TERRACE_Y},
         {"id": "place_dragon", "kind": "place", "label": "Escalinata del Drac", "x": 80, "z": 114, "y": Y},
-        {"id": "place_pavilions", "kind": "place", "label": "Pavellons del Park Guell", "x": 80, "z": 24, "y": Y},
+        {"id": "place_pavilions", "kind": "place", "label": "Pavellons del Park Güell", "x": 80, "z": 24, "y": Y},
         # Llista hidden finds (docs/specs/llista.md): off the route, in reach of the leash.
         {"id": "find_parakeets", "kind": "poi", "label": "Parakeets' palm", "x": 47, "z": 55, "y": Y},
         {"id": "find_columns", "kind": "poi", "label": "Stairs down to the columns", "x": 80, "z": 91, "y": Y},
@@ -133,7 +133,7 @@ def build() -> dict:
         "districts": [
             {
                 "id": "park_guell",
-                "label": "Park Guell Mosaic Terraces",
+                "label": "Park Güell Mosaic Terraces",
                 "bounds": {"x0": 0, "x1": 160, "z0": 0, "z1": 140},
                 "surfaces": surfaces,
                 "roads": [],

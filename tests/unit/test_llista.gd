@@ -94,7 +94,7 @@ func test_a_combo_item_needs_one_banked_chain_worth_its_points() -> void:
 	var l: Llista = got[0]
 	var lay: Layout = got[1]
 	var i := l.ids().find("big_combo")
-	check(i >= 0, "Gracia lists a combo")
+	check(i >= 0, "Gràcia lists a combo")
 	check_eq(l.mission.goals[i].kind, MissionGoal.Kind.COMBO, "read as a combo")
 	var w := SimWorld.new(1, 1, lay)
 	var watch := LlistaWatch.new(l, w)
@@ -147,10 +147,10 @@ func test_the_footer_says_what_the_core_is_for() -> void:
 	var panel := LlistaPanel.new()
 	panel.set_counts_for_stamp(false)
 	panel._ready()
-	check_eq(panel._foot.text, LlistaPanel.FOOT_PRIDE, "Gracia's list is for the nose")
+	check_eq(panel._foot.text, LlistaPanel.FOOT_PRIDE, "Gràcia's list is for the nose")
 	panel.set_counts_for_stamp(true)
-	check_eq(panel._foot.text, LlistaPanel.FOOT_STAMPS, "past Gracia the core stamps the card")
+	check_eq(panel._foot.text, LlistaPanel.FOOT_STAMPS, "past Gràcia the core stamps the card")
 	panel.free()
 	var net := SessionUi.network()
-	check(not net.items.has("gracia"), "Gracia's core does not count")
-	check(net.items.has("gotic"), "the Gotic's does")
+	check(not net.items.has("gracia"), "Gràcia's core does not count")
+	check(net.items.has("gotic"), "the Gòtic's does")

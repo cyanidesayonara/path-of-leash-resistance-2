@@ -1,5 +1,5 @@
 extends TestCase
-## The grey-box Placa del Sol (backlog 19) and its loose props: the plaza
+## The grey-box Plaça del Sol (backlog 19) and its loose props: the plaza
 ## loads clean and passes the audit, loose kinds stay out of the sim, the
 ## pushers stand where the sim's bodies are, and a drive names its layout.
 

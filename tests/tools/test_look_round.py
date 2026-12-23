@@ -11,8 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import look_round  # noqa: E402
 import play  # noqa: E402
 
-CARD = "## Feel card\n\n1. Do: walk Placa del Sol. Expect: grime on the facades.\n" \
-       "2. Do: zoom out. Expect: the lamps read as Gracia's.\n"
+CARD = "## Feel card\n\n1. Do: walk Plaça del Sol. Expect: grime on the facades.\n" \
+       "2. Do: zoom out. Expect: the lamps read as Gràcia's.\n"
 
 
 def pr(number, labels=("look",), merged="2026-12-14T10:00:00Z", body=CARD, title="Lamps"):

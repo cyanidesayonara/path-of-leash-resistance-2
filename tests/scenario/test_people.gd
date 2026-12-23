@@ -1,5 +1,5 @@
 extends TestCase
-## People on Placa del Sol (docs/specs/people.md): player leash wraps a
+## People on Plaça del Sol (docs/specs/people.md): player leash wraps a
 ## pedestrian body, and crosses/catches an NPC dog walker's leash via RopeCross.
 
 const TIER := "full"

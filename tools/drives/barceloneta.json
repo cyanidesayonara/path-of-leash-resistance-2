@@ -1,5 +1,5 @@
 {
-  "notes": "Barceloneta beach barri (M5 Season 1): overview diorama framing fisherfolk blocks, Passeig Maritim, golden beach sand and turquoise Mediterranean sea, plus street-level xiringuito and plaza views.",
+  "notes": "Barceloneta beach barri (M5 Season 1): overview diorama framing fisherfolk blocks, Passeig Marítim, golden beach sand and turquoise Mediterranean sea, plus street-level xiringuito and plaza views.",
   "layout": "res://data/layouts/barceloneta.json",
   "steps": [
     {"do": "overview", "on": true},
@@ -10,7 +10,7 @@
     {"do": "camera", "at": [58, 1.2, 102], "offset": [16, 10, 18]},
     {"do": "shot", "name": "02_xiringuito_beach", "note": "Xiringuito terrace on golden Platja de la Barceloneta sand"},
     {"do": "camera", "at": [90, 1.5, 58], "offset": [0, 10, 28]},
-    {"do": "shot", "name": "03_passeig_and_plaza", "note": "Passeig Maritim palms looking north into Placa de la Barceloneta"},
+    {"do": "shot", "name": "03_passeig_and_plaza", "note": "Passeig Marítim palms looking north into Plaça de la Barceloneta"},
     {"do": "camera", "at": [46, 1.5, 103], "offset": [4.5, 1.2, 7]},
     {"do": "shot", "name": "04_xiringuito", "note": "the beach hut: planks, straw roof, bottles on the shelf"},
     {"do": "camera", "at": [84, 0.6, 120], "offset": [-9, 3.2, -9]},

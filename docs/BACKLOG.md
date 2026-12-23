@@ -717,11 +717,14 @@ sights. Each starts with its spec; feel and choice items carry a card.
     - Where each dog is met is built (`docs/specs/meeting-dogs.md`), one
       or two a barri, and awaits a feel play (2p). Left: a film for a
       meeting, if the play says it wants one.
-64. **In step with the series.** `docs/SERIES.md` (its master is in PoLR
-    1's repo) outranks this game's docs. Done: the file is here; your
-    human's default look, Millie's collar and the dogs follow it. The
-    title wears PoLR 1's wordmark with a big red "2" (`ui/wordmark.gd`).
-    Left: the game in Catalan and Spanish as well as English, as PoLR 1 is; a check that this copy matches the master.
+64. **In step with the series.** `SERIES.md` in `polr-series` outranks this
+    game's docs. Done: your human's default look, Millie's collar and the dogs
+    follow it; the title wears PoLR 1's wordmark with a big red "2"
+    (`ui/wordmark.gd`); the game speaks Catalan and Spanish as well as English
+    (`docs/specs/languages.md`). Left: Millie's red and black harness, which
+    `SERIES.md` puts over her collar on a walk; somebody who grew up with
+    Catalan, and somebody with Spanish, to read theirs; the plazas and streets
+    of the six barris past Gràcia have no name signs or banners.
 65. **Fewer triangles and draws.** A walk in El Barri drew 2.4 million
     triangles at 1080p, mostly shadows; it now draws 1.0 million. Fur, the crowd
     and balconies cast theirs from plainer twins, and fur thins with
@@ -734,11 +737,10 @@ sights. Each starts with its spec; feel and choice items carry a card.
     of their own and a place on the map (decision 42), and await a feel play (`docs/play/campaign-and-polish.md`,
     2e, 2g, 2q and 2r). A lost fight restarts at its part. PoLR 1's statues wait
     on decision 34's opinion.
-67. **What the other games asked for.** Open in `polr-series`, 2026-12-22,
-    to be put in order by Santtu: go through the shared `RULES.md` and stop
-    repeating it in `AGENTS.md` (its #7); replace `docs/SERIES.md` by a
-    pointer to the only copy (its #3); load the Badalona draft and say what
-    the format is missing (its #1).
+67. **What the other games asked for.** In `polr-series`. Done: `AGENTS.md`
+    points to the shared `RULES.md` (its #7) and `docs/SERIES.md` to the only
+    copy (its #3). Left: load the Badalona draft and say what the format is
+    missing (its #1), which waits for Gràcia (decision 5).
 
 ## Testing by machine (decision 28)
 

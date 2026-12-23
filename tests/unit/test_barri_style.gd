@@ -91,10 +91,10 @@ func test_pines_grow_on_the_hills_and_palms_by_the_sea() -> void:
 		if s.kind.id == "tree" and s.variant == "" and not s.id.begins_with("palm_"):
 			tree = s
 			break
-	check(tree != null, "Montjuic has a street tree")
+	check(tree != null, "Montjuïc has a street tree")
 	if tree == null:
 		return
-	check_eq(BarriTrees.kind_of(tree, montjuic), "pine", "an umbrella pine on Montjuic")
+	check_eq(BarriTrees.kind_of(tree, montjuic), "pine", "an umbrella pine on Montjuïc")
 	check_eq(BarriTrees.kind_of(tree, barceloneta), "palm", "a palm in the Barceloneta")
 	var node := Node3D.new()
 	var cache: Dictionary[String, Material] = {}
@@ -119,7 +119,7 @@ func test_gracia_and_gotic_draw_differently() -> void:
 	check(floor_a != floor_b, "ground floors")
 	var ga: ShaderMaterial = gracia.ground_material(false)
 	var gb: ShaderMaterial = gotic.ground_material(false)
-	check(ga.shader != gb.shader, "panot underfoot in Gracia, slabs in the Gotic")
+	check(ga.shader != gb.shader, "panot underfoot in Gràcia, slabs in the Gòtic")
 
 
 func test_balconies_hang_on_free_walls_a_storey_up() -> void:
@@ -147,7 +147,7 @@ func test_balconies_hang_on_free_walls_a_storey_up() -> void:
 				if o != b and _inside(o, p + out):
 					check(false, "%s: balcony against %s at %s" % [b.id, o.id, p])
 					break
-	check(placed > 100, "the Gotic has balconies (%d)" % placed)
+	check(placed > 100, "the Gòtic has balconies (%d)" % placed)
 	root.free()
 
 

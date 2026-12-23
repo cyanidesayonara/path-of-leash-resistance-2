@@ -129,7 +129,7 @@ func ridge(crest: PackedVector2Array, depth: float, z: float, t: Color) -> void:
 
 
 ## A tapering spire `height` tall from radius `base`, parabolic like
-## Gaudi's towers, to a point.
+## Gaudí's towers, to a point.
 static func spire(base: float, height: float) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for i in 11:

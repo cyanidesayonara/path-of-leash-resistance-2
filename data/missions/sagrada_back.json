@@ -1,7 +1,7 @@
 {
   "id": "sagrada_back",
-  "title": "Matinada a la Sagrada Familia",
-  "notes": "Backlog 59: the Sagrada Familia's second walk, the first one backwards: round the basilica the other way before the tour groups.",
+  "title": "Matinada a la Sagrada Família",
+  "notes": "Backlog 59: the Sagrada Família's second walk, the first one backwards: round the basilica the other way before the tour groups.",
   "layout": "res://data/layouts/sagrada_familia.json",
   "start_human": "back_human",
   "start_dog": "back_dog",

@@ -1,13 +1,13 @@
 extends TestCase
 ## Distant Barcelona skyline landmarks (docs/WORLD_MAP.md Principle 5):
-## Tibidabo/Collserola, Sagrada Familia, Torre Glories, Montjuic & the sea.
+## Tibidabo/Collserola, Sagrada Família, Torre Glories, Montjuïc & the sea.
 
 
 func test_skyline_places_four_landmark_groups_outside_bounds() -> void:
 	var lay := LayoutFiles.load_layout("res://data/layouts/gracia_loop.json", DataReader.new())
 	var sky := SkylineLandmarks.new()
 	sky.bind(lay)
-	check_eq(sky.landmark_count, 4, "Tibidabo, Sagrada Familia, Torre Glories, Montjuic/Sea")
+	check_eq(sky.landmark_count, 4, "Tibidabo, Sagrada Família, Torre Glories, Montjuic/Sea")
 	check_eq(sky.dropped_parts, 0, "every silhouette triangulates")
 	for child in sky.get_children():
 		var n: Node3D = child

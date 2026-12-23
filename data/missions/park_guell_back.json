@@ -1,14 +1,14 @@
 {
   "id": "park_guell_back",
-  "title": "Baixada del Park Guell",
-  "notes": "Backlog 59: Park Guell's second walk, the first one backwards: down past the pavilions and home.",
+  "title": "Baixada del Park Güell",
+  "notes": "Backlog 59: Park Güell's second walk, the first one backwards: down past the pavilions and home.",
   "layout": "res://data/layouts/park_guell.json",
   "start_human": "back_human",
   "start_dog": "back_dog",
   "route": "back",
   "cracks": 2,
   "goals": [
-    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff a trencadis bench", "solid": "trencadis_bench_2"},
+    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff a trencadís bench", "solid": "trencadis_bench_2"},
     {"id": "dig_bed", "kind": "dig", "label": "Dig in the east flower bed", "solid": "guell_bed_e"},
     {"id": "mark_pillar", "kind": "mark", "label": "Mark the east terrace pillar", "solid": "guell_pillar_e"},
     {"id": "wrap_pillar", "kind": "wrap", "label": "Wrap the west terrace pillar", "solid": "guell_pillar_w", "turns": 1},

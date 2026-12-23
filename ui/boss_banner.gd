@@ -3,7 +3,7 @@ extends CanvasLayer
 ## A boss's name, how worn out she is and what to do now, bottom center
 ## (docs/specs/bosses.md). Reads the sim, never writes it.
 
-const FROM_BOTTOM := 44
+const FROM_BOTTOM := 66  # px, over the controls legend
 const PIP := 13.0
 const LEFT := Color("#f5a524")
 const GONE := Color(1, 1, 1, 0.22)

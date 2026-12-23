@@ -18,7 +18,7 @@ func test_eixample_layout_mission_and_sim_step() -> void:
 	check_eq(LayoutAudit.routes(layout), [] as Array[String], "route audit passes")
 	built.free()
 	var w := SimWorld.new(7, 1, layout)
-	check(w.hazards != null, "eixample has live Arago traffic hazards")
+	check(w.hazards != null, "eixample has live Aragó traffic hazards")
 	check(w.crowd != null, "eixample has live superilla pedestrians and dog walkers")
 	w.start_mission(mission)
 	var idle: Array[InputFrame] = [InputFrame.make(Vector2.ZERO, 0)]

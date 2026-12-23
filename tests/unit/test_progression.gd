@@ -14,7 +14,7 @@ func _net() -> Progression:
 func test_new_save_opens_only_gracia() -> void:
 	var net := _net()
 	var none: Array[String] = []
-	check_eq(net.open(none), ["gracia"] as Array[String], "a new save opens Gracia only")
+	check_eq(net.open(none), ["gracia"] as Array[String], "a new save opens Gràcia only")
 	check_eq(net.stamped(none), [] as Array[String], "nothing stamped")
 
 
@@ -22,13 +22,13 @@ func test_first_walk_stamps_gracia_and_opens_its_lines() -> void:
 	var net := _net()
 	var none: Array[String] = []
 	var got := net.gained(none, M + "first_walk.json")
-	check_eq(got["stamp"], "gracia", "the first walk stamps Gracia")
+	check_eq(got["stamp"], "gracia", "the first walk stamps Gràcia")
 	var opened: Array[String] = got["opened"]
 	opened.sort()
 	check_eq(
 		opened,
 		["eixample", "park_guell", "sagrada"] as Array[String],
-		"Gracia's lines open its nearest barris"
+		"Gràcia's lines open its nearest barris"
 	)
 	var other: Array[String] = [M + "first_walk.json"]
 	var again := net.gained(other, M + "el_barri.json")
@@ -40,10 +40,10 @@ func test_first_walk_stamps_gracia_and_opens_its_lines() -> void:
 func test_lines_pass_through_stations_without_a_barri() -> void:
 	var net := _net()
 	var n := net.neighbors("eixample")
-	check(n.has("montjuic"), "L3 passes Raval to reach Montjuic")
+	check(n.has("montjuic"), "L3 passes Raval to reach Montjuïc")
 	check(not n.has("raval"), "Raval has no barri yet")
 	check(not net.neighbors("sagrada").has("horta"), "Horta has no barri yet")
-	check(net.neighbors("gotic").has("barceloneta"), "L4 runs Gotic to Barceloneta")
+	check(net.neighbors("gotic").has("barceloneta"), "L4 runs Gòtic to Barceloneta")
 
 
 func test_stars_gate_nothing_and_unlock_opens_all() -> void:
@@ -111,17 +111,17 @@ func test_all_stamped_only_when_every_core_is() -> void:
 	for id: String in net.barris:
 		var core: Array[String] = net.barris[id]["core"]
 		every.append_array(core)
-	check(not net.all_stamped(every), "walks alone do not stamp past Gracia")
+	check(not net.all_stamped(every), "walks alone do not stamp past Gràcia")
 	check(net.all_stamped(every, net.all_items_met()), "walks and every Llista core do")
 
 
 func test_a_barri_past_gracia_needs_its_llista_core() -> void:
 	var net := _net()
-	check(not net.items.has("gracia"), "Gracia, the tutorial, needs no list items")
+	check(not net.items.has("gracia"), "Gràcia, the tutorial, needs no list items")
 	var core: Array = net.items["gotic"]
-	check(core.size() >= 3, "the Gotic needs its list's core")
+	check(core.size() >= 3, "the Gòtic needs its list's core")
 	var walks: Array[String] = [M + "first_walk.json", M + "gotic_walk.json"]
-	check_eq(net.stamped(walks), ["gracia"] as Array[String], "the Gotic walk alone stamps nothing")
+	check_eq(net.stamped(walks), ["gracia"] as Array[String], "the Gòtic walk alone stamps nothing")
 	var some: Dictionary[String, PackedStringArray] = {"gotic": PackedStringArray([core[0]])}
 	check(not net.stamped(walks, some).has("gotic"), "part of the core is not enough")
 	var all_of: Dictionary[String, PackedStringArray] = {"gotic": PackedStringArray(core)}

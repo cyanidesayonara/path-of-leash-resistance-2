@@ -29,6 +29,11 @@ func _init() -> void:
 	visible = false
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_rebuild()
+
+
 func _ready() -> void:
 	build()
 
@@ -92,7 +97,7 @@ func build() -> void:
 
 
 ## What the core is for: a barri past the tutorial needs its core items to
-## be stamped (decision 36); Gracia stamps on its first walk.
+## be stamped (decision 36); Gràcia stamps on its first walk.
 func set_counts_for_stamp(counts: bool) -> void:
 	_counts = counts
 	if _foot != null:
@@ -151,7 +156,7 @@ func handle_key(code: Key) -> bool:
 static func row_text(item: Dictionary) -> String:
 	var met: bool = item.get("met", false) == true
 	if item.get("hidden", false) == true and not met:
-		return "Hidden: %s" % str(item.get("hint", ""))
+		return Words.t("Hidden: %s") % Words.t(str(item.get("hint", "")))
 	return str(item.get("label", ""))
 
 

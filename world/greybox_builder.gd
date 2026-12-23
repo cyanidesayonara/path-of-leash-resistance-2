@@ -130,7 +130,7 @@ static func _loose(
 	return body
 
 
-## The layout's style; a broken style file is reported and drawn as Gracia.
+## The layout's style; a broken style file is reported and drawn as Gràcia.
 static func load_style(layout: Layout) -> BarriStyle:
 	var r := DataReader.new()
 	var style := BarriStyle.load_id(layout.style, r)

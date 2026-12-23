@@ -36,7 +36,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `step(intent: InputFrame, dt: float) -> void`; `immovable() -> bool`; `collar() -> Vector3`; `footing() -> Vector3`; `collide(grid: SolidGrid) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **GegantBossSim** `sim/gegant_boss_sim.gd`: El Gegant, loose from the parade (docs/specs/bosses.md), in grey box: he charges, he twirls, and he asks your human to dance.
   `settled() -> bool`; `holds(i: int) -> bool`; `filmed() -> bool`; `warning() -> float`; `step(world: SimWorld, dt: float) -> void`; `carry(human: HumanSim) -> void`; `nose() -> Vector3`; `for_camera() -> Array[Vector4]`; `write_state(out: StreamPeerBuffer) -> void`
-- **GegantSim** `sim/gegant_sim.gd`: El Gegant, the Festa de Gracia festival giant (backlog 35, docs/specs/festa-de-gracia.md): patrols the plaza, telegraphs 0.8 s before twirling, drops rosettes to snatch, and lets the player wrap its legs.
+- **GegantSim** `sim/gegant_sim.gd`: El Gegant, the Festa de Gràcia festival giant (backlog 35, docs/specs/festa-de-gracia.md): patrols the plaza, telegraphs 0.8 s before twirling, drops rosettes to snatch, and lets the player wrap its legs.
   `static route_of(layout: Layout) -> Array[Vector3]`; `step(dogs: Array[DogSim], humans: Array[HumanSim], ropes: Array[RopeSim], dt: float) -> void`; `append_bodies(out: Array[Vector4]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **GullSim** `sim/gull_sim.gd`: La Gavina, the gull of Barceloneta (docs/specs/bosses.md), in grey box: her attacks, what wears her out and what she costs the phone.
   `settled() -> bool`; `holds(i: int) -> bool`; `filmed() -> bool`; `warning() -> float`; `splashed() -> bool`; `step(world: SimWorld, dt: float) -> void`; `carry(human: HumanSim) -> void`; `for_camera() -> Array[Vector4]`; `write_state(out: StreamPeerBuffer) -> void`
@@ -117,11 +117,11 @@ Builds the 3D scene from data and the registry.
 
 - **BarcelonaDressing** `world/barcelona_dressing.gd`: Stylized toy-town Barcelona materials, sculpted street furniture details and diorama tabletop plinth (docs/ART_DIRECTION.md).
   `static material_for(cache: Dictionary[String, Material], s: Solid, style: BarriStyle = null) -> Material`; `static dress_solid(node: Node3D, s: Solid, cache: Dictionary[String, Material], style: BarriStyle = null, meshes: Dictionary[String, Mesh] = {}) -> void`; `static add_diorama_plinth(root: Node3D, layout: Layout) -> void`; `static set_evening(root: Node3D, t: float) -> void`
-- **BarcelonaLandmarks** `world/barcelona_landmarks.gd`: Bespoke sculpted silhouettes for signature Barcelona landmarks (Placa Reial fountain, Sagrada Familia basilica spires, Park Guell Trencadis benches).
+- **BarcelonaLandmarks** `world/barcelona_landmarks.gd`: Bespoke sculpted silhouettes for signature Barcelona landmarks (Plaça Reial fountain, Sagrada Família basilica spires, Park Güell Trencadis benches).
   `static fountain_basin(s: Solid, cache: Dictionary[String, Material]) -> Mesh`; `static dress_fountain(node: Node3D, s: Solid, cache: Dictionary[String, Material], sea_shader: Shader) -> void`; `static dress_basilica_spires(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static dress_trencadis_bench(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`
 - **BarriStyle** `world/barri_style.gd`: How one barri looks, read from data/styles/<id>.json (docs/specs/barri-style.md): its wall and shutter colours, the rhythm of its facades, what stands at street level, how worn it is, what lies underfoot, and how crowded its balconies are, and what stands in its streets.
   `facade_material(cache: Dictionary[String, Material], h: int) -> Material`; `ground_material(sidewalk: bool) -> Material`; `static load_id(style_id: String, r: DataReader) -> BarriStyle`; `static from_dict(d: Dictionary, r: DataReader) -> BarriStyle`
-- **BarriTrees** `world/barri_trees.gd`: Trees other than the plane (docs/specs/barri-style.md, Street furniture): which tree a solid is, and the umbrella pine of Montjuic's and Park Guell's slopes and the date palm of the seafront.
+- **BarriTrees** `world/barri_trees.gd`: Trees other than the plane (docs/specs/barri-style.md, Street furniture): which tree a solid is, and the umbrella pine of Montjuïc's and Park Güell's slopes and the date palm of the seafront.
   `static kind_of(s: Solid, style: BarriStyle) -> String`; `static pine(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static palm_trunk(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`; `static palm(node: Node3D, s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> void`
 - **BeachDressing** `world/beach_dressing.gd`: What makes the Barceloneta's sand a beach (docs/specs/barri-style.md, The beach): the waterline both shaders meet at, towels laid on the sand, and boats and buoys moored past the swim line.
   `static add(root: Node3D, layout: Layout) -> void`; `static shoreline(sand: Solid, sea: Solid) -> Vector4`; `static dress_post(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static net(s: Solid, cache: Dictionary[String, Material]) -> Mesh`
@@ -248,7 +248,7 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `draw(noses: PackedVector3Array, dt: float) -> void`; `static strength(d: DogSim, gap: float) -> float`; `static whereabouts(g: MissionGoal, world: SimWorld) -> Vector3`; `around(p: Vector3) -> Array[Dictionary]`
 - **SkinMesh** `view/skin_mesh.gd`: Smooth skins for living things: lofted through oval rings, colored per vertex, with fur where asked (docs/specs/dog-body.md).
   `static part(parent: Node3D, mesh: Mesh, mat: Material) -> MeshInstance3D`; `static shell(rings: Array[Vector4], sides: int, smooth: int) -> Array`; `static fur_material(rim: bool, pepper := 0.12) -> ShaderMaterial`; `static material(rim: bool) -> StandardMaterial3D`; `static flat(col: Color, rough := 0.7) -> StandardMaterial3D`
-- **SkylineLandmarks** `view/skyline_landmarks.gd`: Distant Barcelona skyline landmarks (docs/WORLD_MAP.md Principle 5; backlog 49, decision 27): Tibidabo and Collserola to the north-west, the Sagrada Familia and Torre Glories to the east, Montjuic and the sea to the south.
+- **SkylineLandmarks** `view/skyline_landmarks.gd`: Distant Barcelona skyline landmarks (docs/WORLD_MAP.md Principle 5; backlog 49, decision 27): Tibidabo and Collserola to the north-west, the Sagrada Família and Torre Glories to the east, Montjuïc and the sea to the south.
   `bind(layout: Layout) -> void`; `set_light(t: float, to_sun: Vector3) -> void`
 - **SkylineShapes** `view/skyline_shapes.gd`: One skyline landmark's mesh, built from parts (backlog 49, SkylineLandmarks): flat silhouettes extruded to a depth for hills, walls and cranes, lathes for round towers, bars and rings for frames.
   `static tag(tone: float, pattern: Pattern, paint := Paint.BASE, haze := 0.0) -> Color`; `extrude(poly: PackedVector2Array, depth: float, z: float, t: Color) -> void`; `lathe(profile: PackedVector2Array, at: Vector3, t: Color) -> void`; `bar(a: Vector2, b: Vector2, width: float, depth: float, z: float, t: Color) -> void`; `ring(center: Vector2, radius: float, width: float, segments: int, depth: float, z: float, t: Color) -> void`; `ridge(crest: PackedVector2Array, depth: float, z: float, t: Color) -> void`; `static spire(base: float, height: float) -> PackedVector2Array`; `mesh() -> ArrayMesh`
@@ -289,7 +289,7 @@ Menus, HUD, text.
   `bind(world: SimWorld, keys: Array[Dictionary]) -> void`; `static describe(b: DogBusiness, i: int, p: Vector3, keys: Dictionary) -> String`; `static spot_name(s: Solid) -> String`
 - **ComboHud** `ui/combo_hud.gd`: Each pair's combo on screen (docs/specs/combos.md): the open chain's tricks, points and multiplier with its window running out, the banked score, and a line when a chain banks or is lost.
   `static of(world: SimWorld) -> ComboHud`; `static describe(c: ComboSim, flash: String, name_pair: bool) -> String`
-- **ControlsLegend** `ui/controls_legend.gd`: Subtle bottom-right controls legend pill (H toggles visibility) so a new player sitting down at the Gracia slice knows every move at a glance.
+- **ControlsLegend** `ui/controls_legend.gd`: Subtle bottom-right controls legend pill (H toggles visibility) so a new player sitting down at the Gràcia slice knows every move at a glance.
   `toggle() -> bool`
 - **DogPicker** `ui/dog_picker.gd`: Choose your dog (docs/specs/dog-picker.md): the nine by name down the left, the one under the cursor standing on the right.
   `build() -> void`; `set_dogs(dogs: Array[Dictionary]) -> void`; `open(chosen: Array[String]) -> void`; `close() -> void`; `handle_key(code: Key) -> bool`; `choose_for(p_who: int) -> void`; `knows(id: String) -> bool`; `pick(id: String) -> void`; `look_at_dog(id: String) -> void`; `row(id: String) -> Button`; `looking_at() -> String`
@@ -305,7 +305,7 @@ Menus, HUD, text.
   `static destination_for(mission_path: String) -> Dictionary`; `start_ride(mission_path: String) -> void`; `step_ride(dt: float) -> void`; `finish_now() -> void`
 - **MissionHud** `ui/mission_hud.gd`: The mission's HUD (docs/specs/missions.md, item 8), diegetic as ART_DIRECTION.md (UI) asks: the goals are a to-do list on the human's phone, top left, and each crack the phone takes is drawn across its screen.
   `bind(world: SimWorld) -> void`; `static of(world: SimWorld) -> MissionHud`; `static describe(m: MissionSim) -> String`; `static phone(cracks: int, most: int) -> String`
-- **MissionMenu** `ui/mission_menu.gd`: Minimal Gracia walk switcher (backlog 34): pick any of the slice's missions or Free Walk (no goals, full five-plaza loop).
+- **MissionMenu** `ui/mission_menu.gd`: Minimal Gràcia walk switcher (backlog 34): pick any of the slice's missions or Free Walk (no goals, full five-plaza loop).
   `set_progress(stars_by_walk: Dictionary[String, int]) -> void`; `set_locked(paths: Array[String]) -> void`; `is_locked(mission_path: String) -> bool`; `static possible_stars() -> int`; `static star_badge(stars: int) -> String`; `toggle() -> void`; `handle_key(keycode: Key) -> bool`
 - **PauseMenu** `ui/pause_menu.gd`: The pause menu for standalone play (Esc in live play, Tab anywhere).
   `open(can_restart := true) -> void`; `close() -> void`; `toggle(can_restart := true) -> bool`; `handle_key(code: Key, esc_opens := false, can_restart := true) -> bool`
@@ -318,8 +318,8 @@ Menus, HUD, text.
 - **ResultsCard** `ui/results_card.gd`: End-of-walk results card (backlog 40, "Show it to strangers"): pops up when a mission finishes or fails, showing stars that land one by one, goals, phone cracks and the combo score as tiles, a dry dog-POV quip, the stamp, and one-click/one-key Replay (R) or the metro map (T).
   `show_mission(m: MissionSim) -> void`; `static again_for(m: MissionSim) -> String`; `show_result(finished: bool, title: String, star_count: int, done: int, total: int, cracks: int, limit: int) -> void`; `show_stamp(text: String) -> void`; `show_score(scores: PackedInt32Array) -> void`; `hide_card() -> void`; `static format_stars(star_count: int) -> String`; `static quip_for(finished: bool, star_count: int) -> String`
 - **SettingsMenu** `ui/settings_menu.gd`: Settings (docs/specs/settings.md): sound, picture and game, opened from the title and the pause menu.
-  `build() -> void`; `set_values(values: Dictionary[String, Variant]) -> void`; `open() -> void`; `close() -> void`; `handle_key(code: Key) -> bool`; `slider(key: String) -> HSlider`; `switch(key: String) -> CheckButton`
-- **TitleScreen** `ui/title_screen.gd`: Live-diorama title screen for default launches (no --mission/--layout/--drive) and --title=1: the logo (Wordmark) and the menu over a navy scrim on the left, so Vila de Gracia stays visible behind it.
+  `build() -> void`; `set_values(values: Dictionary[String, Variant]) -> void`; `open() -> void`; `close() -> void`; `handle_key(code: Key) -> bool`; `language_box() -> OptionButton`; `slider(key: String) -> HSlider`; `switch(key: String) -> CheckButton`
+- **TitleScreen** `ui/title_screen.gd`: Live-diorama title screen for default launches (no --mission/--layout/--drive) and --title=1: the logo (Wordmark) and the menu over a navy scrim on the left, so Vila de Gràcia stays visible behind it.
   `open() -> void`; `close() -> void`; `set_stars(earned: int, possible := 12) -> void`; `set_continue(on: bool) -> void`; `play_label() -> String`; `buttons() -> Array[Button]`; `static should_show(opts: Dictionary[String, String], own_options: bool) -> bool`
 - **TransitMap** `ui/transit_map.gd`: The metro map (docs/WORLD_MAP.md Principle 6, docs/specs/loop.md): our own Barcelona transit diagram with the real line colors.
   `set_network(p_stations: Array[Dictionary], p_routes: Array[Dictionary]) -> void`; `set_state(p_open: Array[String], p_stamped: Array[String], p_walks: Dictionary[String, Array], p_selected: String, p_fresh: Array[String] = []) -> void`; `set_counts(p_counts: Dictionary[String, Dictionary]) -> void`; `set_bosses(p_bosses: Dictionary[String, Dictionary]) -> void`; `point_of(st: Dictionary, on: Vector2) -> Vector2`; `badge_at(id: String, on: Vector2) -> Vector2`; `static boss_text(stars: int) -> String`; `count_line(id: String) -> String`; `static stars_text(stars: int) -> String`; `toggle() -> bool`; `set_stars(earned: int, possible := 12) -> void`; `handle_key(keycode: Key) -> bool`; `select_station(id: String) -> void`; `buttons() -> Array[Button]`; `station_label(id: String) -> String`
@@ -333,6 +333,8 @@ Menus, HUD, text.
   `static display(weight := 700, width := 100) -> Font`; `static body(weight := 400) -> Font`; `static install() -> void`; `static engine_face() -> Font`; `static theme() -> Theme`; `static build() -> Theme`
 - **Wordmark** `ui/wordmark.gd`: The series' logo (docs/SERIES.md): PoLR 1's box-art lettering, three stacked lines fitted to one measure and tilted up toward the leash's pull, cut thick here because this game is the toy version, with a big red "2" after RESISTANCE.
   `lines() -> Array[Dictionary]`; `static face(px: int, track: float) -> FontVariation`; `static width_of(text: String, px: int, track: float) -> float`; `static fit(text: String, span: float, track: float) -> int`
+- **Words** `ui/words.gd`: What a player reads, in their language (docs/specs/languages.md).
+  `static t(line: String) -> String`; `static use(lang: String) -> void`; `static table() -> Dictionary[String, PackedStringArray]`
 
 ## app/
 
@@ -351,7 +353,7 @@ Boot, the frame loop, input, saves, the test API.
 - **DriveState** `app/drive_state.gd`: What a drive's `state` and `expect` steps read from a session (Drive): kept apart from the step runner so each stays under the size cap.
   `static of(s: Session, name: String, cutscene_last: Dictionary) -> Dictionary`
 - **DriveUi** `app/drive_ui.gd`: A drive's `ui` step: shows one screen of the menus over the world, so a capture sheet and CI's proof show the UI (drives otherwise mount none).
-  `static show(s: Session, st: Dictionary) -> String`; `static fits(s: Session) -> Dictionary`
+  `static show(s: Session, st: Dictionary) -> String`; `static reading(s: Session) -> Dictionary`; `static fits(s: Session) -> Dictionary`; `static english(s: Session) -> Array[String]`
 - **GameSettings** `app/game_settings.gd`: The player's settings (docs/specs/settings.md): volumes, the window and the picture, in user://settings.cfg apart from the progress save, so a new save keeps them.
   `static load_from(path := PATH) -> GameSettings`; `save_to(path := PATH) -> bool`; `clamp_values() -> void`; `to_dict() -> Dictionary[String, Variant]`; `set_value(key: String, value: Variant) -> bool`; `apply(viewport: Viewport, window_too := true) -> void`
 - **InputSetup** `app/input_setup.gd`: Builds the InputMap from code: named actions per player (p1_, p2_).
@@ -382,7 +384,7 @@ Boot, the frame loop, input, saves, the test API.
 - **SessionLlista** `app/session_llista.gd`: The barri's Llista in live play (docs/specs/llista.md): watches the walk after each sim step, saves the items met, toasts each one and feeds the paper list.
   `static start(sess: Session, layout_path: String) -> SessionLlista`; `step(world: SimWorld) -> void`; `stage(world: SimWorld, met: Array[String]) -> void`; `items() -> Array[Dictionary]`
 - **SessionUi** `app/session_ui.gd`: Wires live-play UI overlays onto Session so Session stays under the file-size limit.
-  `static handle_overlay_key(sess: Session, code: Key) -> bool`; `static layout_path_of(sess: Session) -> String`; `static llista_takes(sess: Session, code: Key) -> bool`; `static esc_pauses(sess: Session) -> bool`; `static open_map_from_title(sess: Session) -> void`; `static back_to_title(sess: Session) -> void`; `static toggle_overlay(sess: Session, which: String) -> void`; `static open_overlays(sess: Session) -> Array[String]`; `static apply_saved_camera(sess: Session, opts: Dictionary[String, String]) -> void`; `static check_mission_done(sess: Session) -> void`; `static claim_stamp(sess: Session) -> Dictionary`; `static show_stamp_film(sess: Session, stamp: String) -> void`; `static stamp_line(stamp: String, opened: Array[String]) -> String`; `static network() -> Progression`; `static unlocked(sess: Session) -> bool`; `static refresh_map(sess: Session, fresh: Array[String] = []) -> void`; `static remember_station(sess: Session) -> void`; `static play_arrival(sess: Session) -> void`; `static play_film(sess: Session, path: String, fill: Dictionary[String, String]) -> void`; `static mount(sess: Session, show_title: bool) -> void`; `static mount_settings(sess: Session) -> void`; `static open_settings(sess: Session, from: String) -> void`; `static sync_hud(sess: Session) -> void`
+  `static handle_overlay_key(sess: Session, code: Key) -> bool`; `static layout_path_of(sess: Session) -> String`; `static llista_takes(sess: Session, code: Key) -> bool`; `static esc_pauses(sess: Session) -> bool`; `static open_map_from_title(sess: Session) -> void`; `static back_to_title(sess: Session) -> void`; `static toggle_overlay(sess: Session, which: String) -> void`; `static open_overlays(sess: Session) -> Array[String]`; `static apply_saved_camera(sess: Session, opts: Dictionary[String, String]) -> void`; `static check_mission_done(sess: Session) -> void`; `static claim_stamp(sess: Session) -> Dictionary`; `static show_stamp_film(sess: Session, stamp: String) -> void`; `static stamp_line(stamp: String, opened: Array[String]) -> String`; `static network() -> Progression`; `static speak(sess: Session, opts: Dictionary[String, String]) -> void`; `static unlocked(sess: Session) -> bool`; `static refresh_map(sess: Session, fresh: Array[String] = []) -> void`; `static remember_station(sess: Session) -> void`; `static play_arrival(sess: Session) -> void`; `static play_film(sess: Session, path: String, fill: Dictionary[String, String]) -> void`; `static mount(sess: Session, show_title: bool) -> void`; `static mount_settings(sess: Session) -> void`; `static open_settings(sess: Session, from: String) -> void`; `static sync_hud(sess: Session) -> void`
 
 ## tools/
 
@@ -390,7 +392,7 @@ Audits, capture, map generation, the test runner.
 
 - `tools/bench/rope_step_bench.gd`: (no doc comment)
 - `tools/leash_lab.gd`: The leash lab (docs/specs/leash.md, Measuring it): every LeashScenario, measured.
-- `tools/loop_walk.gd`: Plays the whole loop through the real session and its overlays (backlog 52, docs/specs/loop.md): a new save clicks Play on the title, Gracia and the first walk on the metro map, and rides in; the mission bot (backlog T13) plays the walk through the session's step_sim; the results card must name the stamp, the map must open the stations the stamp opened, and a new session over the same save must offer Continue and open the map on Gracia with the stamp.
+- `tools/loop_walk.gd`: Plays the whole loop through the real session and its overlays (backlog 52, docs/specs/loop.md): a new save clicks Play on the title, Gràcia and the first walk on the metro map, and rides in; the mission bot (backlog T13) plays the walk through the session's step_sim; the results card must name the stamp, the map must open the stations the stamp opened, and a new session over the same save must offer Continue and open the map on Gràcia with the stamp.
 - `tools/make_splash.gd`: Photographs boot_splash.png: what is on screen while the game loads, in place of the engine's own logo.
 - `tools/mission_bots.gd`: Plays each mission with its bot (backlog T13, tests/lib/mission_bot.gd) and prints what each goal took.
   `static mission_paths() -> Array[String]`; `static play(path: String, seed_value: int, breaking: bool, trace := false) -> Dictionary`; `static llista_line(watch: LlistaWatch) -> String`; `static play_llista(path: String, seed_value: int) -> Dictionary`; `static obstacle_of(w: SimWorld, s: Solid) -> int`
@@ -431,8 +433,8 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_el_gegant.gd`: El Gegant, the second boss, in grey box (docs/specs/bosses.md).
 - `tests/scenario/test_everyones_darling.gd`: Lola's admirers (docs/specs/dog-traits.md): she stands still, people come over, and while they coo nobody gets past them.
 - `tests/scenario/test_goldens.gd`: Every golden replay in tests/goldens/ (README.md there) still plays out the way it was last blessed: the same hashes and leash numbers on every platform, its expectations met and the soak's invariants held.
-- `tests/scenario/test_gracia_soak.gd`: Short soak on the Gracia five-plaza loop (backlog 29, docs/specs/gracia.md): seeded random play with all soak invariants held every tick.
-- `tests/scenario/test_hazards.gd`: Hazards on Placa del Sol (docs/specs/hazards.md): a scooter from behind is framed >= 1.5 s before contact (camera.md rule 3), a hit fails the mission, and dodging a pass counts a near miss.
+- `tests/scenario/test_gracia_soak.gd`: Short soak on the Gràcia five-plaza loop (backlog 29, docs/specs/gracia.md): seeded random play with all soak invariants held every tick.
+- `tests/scenario/test_hazards.gd`: Hazards on Plaça del Sol (docs/specs/hazards.md): a scooter from behind is framed >= 1.5 s before contact (camera.md rule 3), a hit fails the mission, and dodging a pass counts a near miss.
 - `tests/scenario/test_herding.gd`: Bruna's herding (docs/specs/dog-traits.md): close by her human at a trot, she turns and hurries them, and in front she only leads.
 - `tests/scenario/test_human_autopilot.gd`: Telegraphed human on the plaza (docs/specs/human-autopilot.md): walking into a lamppost cracks the phone unless the dog steers them clear, and slamming into a wall in a hard fling falls and breaks the phone.
 - `tests/scenario/test_la_gavina.gd`: La Gavina, the first boss, in grey box (docs/specs/bosses.md): a dog who reads her wins, one who does not loses, and no walk without her changes.
@@ -441,9 +443,9 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_leash_on_leash.gd`: Leash on leash (backlog 23 and 23b, docs/specs/rope.md, Leash on leash), in the plaza: two pairs get a cross and one pair none; two dogs circling each other or sprinting round each other meet leashes without either ever passing through the other; and two dogs circling the centre lamp wind both leashes round it together, braided where they press on each other, then circling back unwind both.
 - `tests/scenario/test_meeting_dogs.gd`: Where each dog is met (docs/specs/meeting-dogs.md): the data, the places, the meeting, the save and who can be picked.
 - `tests/scenario/test_mission_plaza.gd`: The test mission on the plaza (docs/specs/missions.md, Tests): played with inputs from the start to three stars, teleporting the pair to the goals that sit off the route, and a replay of a mission session plays back to the same hashes.
-- `tests/scenario/test_people.gd`: People on Placa del Sol (docs/specs/people.md): player leash wraps a pedestrian body, and crosses/catches an NPC dog walker's leash via RopeCross.
+- `tests/scenario/test_people.gd`: People on Plaça del Sol (docs/specs/people.md): player leash wraps a pedestrian body, and crosses/catches an NPC dog walker's leash via RopeCross.
 - `tests/scenario/test_playtest_runner.gd`: A feel card played in the game (docs/specs/playtest.md) with stand-in sessions: Enter alone plays a whole card, retry starts a new session, a (no game) item starts none, and a bare fail asks once for a note.
-- `tests/scenario/test_plaza_soak.gd`: The short soak on the grey-box Placa del Sol: seeded random play among the terrace, the bollards and the stair rails with every invariant checked every tick (docs/specs/soak.md).
+- `tests/scenario/test_plaza_soak.gd`: The short soak on the grey-box Plaça del Sol: seeded random play among the terrace, the bollards and the stair rails with every invariant checked every tick (docs/specs/soak.md).
 - `tests/scenario/test_replays.gd`: Every replay case in tests/replays/ (README.md there): a playtest's failed moment played into today's sim, the soak's invariants held every tick and the case's expectations met.
 - `tests/scenario/test_rope_pair.gd`: The rope in the street (docs/specs/rope.md): each pair is joined, the stretch cap drags an idle dog after her human, a lap of a lamppost wraps it, the rope is in the state hash, and two ropes stay within budget.
 - `tests/scenario/test_scents.gd`: Millie's nose (docs/specs/dog-traits.md): what there is to smell, from how far, and that it is only drawn.
@@ -460,7 +462,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_castellers.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35).
 - `tests/unit/test_character_animation.gd`: Bodies posed by code (docs/specs/dog-body.md, docs/specs/human-body.md): feet on the ground, hands where the leash is, whatever they are up to.
-- `tests/unit/test_clock_tower.gd`: Vila de Gracia's Torre del Rellotge clock tower and rooftop architectural dressing (cornices + chimneys), passing LayoutAudit cleanly.
+- `tests/unit/test_clock_tower.gd`: Vila de Gràcia's Torre del Rellotge clock tower and rooftop architectural dressing (cornices + chimneys), passing LayoutAudit cleanly.
 - `tests/unit/test_combo_sim.gd`: The combo's rules (docs/specs/combos.md) on a world that stands still: points, repeats, the window, a held window, cracks and a mission's end.
 - `tests/unit/test_crowd_look.gd`: The crowd is people, not capsules (backlog 47, docs/specs/people.md, How they look): every part of the person and dog meshes is tagged for the shader, outfits vary, dog walkers hold the leash and not a phone, and a walker's gait advances with the distance walked and stops when they do.
 - `tests/unit/test_cutscene.gd`: Cutscenes (docs/specs/cutscenes.md): keys ease and cut as written, the leash sags and resolves, cues fire once in order, skipping waits for SKIP_AFTER, the film finishes once, and Walkies? reads whole.
@@ -472,16 +474,16 @@ Unit, scenario and tool tests.
 - `tests/unit/test_drive_expect.gd`: A drive's expect step (DriveExpect, backlog T11) reads a path in the state a `state` step records and judges it.
 - `tests/unit/test_eixample.gd`: Dreta de l'Eixample Superilla (M5 Season 1): layout audit, route audit, 5 mission goals, live traffic & crowd, and 120-tick sim step.
 - `tests/unit/test_every_layout_audited.gd`: Backlog T15: colliders match the look everywhere.
-- `tests/unit/test_first_walk.gd`: The first walk (backlog 32, decision 19): seven lessons taught by doing across Placa de la Vila and Placa del Sol on gracia_loop.json.
-- `tests/unit/test_gegant.gd`: Festa de Gracia: El Gegant and overhead garlands (backlog 35, docs/specs/festa-de-gracia.md).
-- `tests/unit/test_gotic.gd`: Barri Gotic & Placa Reial (M5 Season 1): layout audit, route audit, 5 mission goals, 120-tick sim step, and dynamic possible_stars count.
-- `tests/unit/test_gracia.gd`: The Gracia five-plaza block-out (backlog 29, docs/specs/gracia.md): loads clean, passes LayoutAudit.audit and LayoutAudit.routes, keeps the open south diorama front, frames in Overview, and the human walks the loop.
-- `tests/unit/test_gracia_budgets.gd`: Gracia barri budgets (backlog 30): visibility ranges by prop size and BoxOccluder3D on buildings, while LayoutAudit still passes.
-- `tests/unit/test_gracia_surveillance.gd`: Surveillance mounts for the Gracia barri (backlog 31): mounts in every plaza and street, and a coverage check that some mount within SurveillanceRig.RANGE sees every sampled walkable point along the loop and mission routes.
+- `tests/unit/test_first_walk.gd`: The first walk (backlog 32, decision 19): seven lessons taught by doing across Plaça de la Vila and Plaça del Sol on gracia_loop.json.
+- `tests/unit/test_gegant.gd`: Festa de Gràcia: El Gegant and overhead garlands (backlog 35, docs/specs/festa-de-gracia.md).
+- `tests/unit/test_gotic.gd`: Barri Gòtic & Plaça Reial (M5 Season 1): layout audit, route audit, 5 mission goals, 120-tick sim step, and dynamic possible_stars count.
+- `tests/unit/test_gracia.gd`: The Gràcia five-plaza block-out (backlog 29, docs/specs/gracia.md): loads clean, passes LayoutAudit.audit and LayoutAudit.routes, keeps the open south diorama front, frames in Overview, and the human walks the loop.
+- `tests/unit/test_gracia_budgets.gd`: Gràcia barri budgets (backlog 30): visibility ranges by prop size and BoxOccluder3D on buildings, while LayoutAudit still passes.
+- `tests/unit/test_gracia_surveillance.gd`: Surveillance mounts for the Gràcia barri (backlog 31): mounts in every plaza and street, and a coverage check that some mount within SurveillanceRig.RANGE sees every sampled walkable point along the loop and mission routes.
 - `tests/unit/test_hazards.gd`: HazardSim alone (docs/specs/hazards.md): routes from layout, vehicle speeds and looping, camera TTC entries, hits and cooldowns, near misses, near_miss mission goal, and state hash.
 - `tests/unit/test_human_autopilot.gd`: HumanAutopilot alone (docs/specs/human-autopilot.md): 0.8 s telegraph before every event, each event's motion and duration, CALL once per walk, yank/whirl cancellation, lamppost bump warning and stumble, hard fall and broken phone, and determinism.
 - `tests/unit/test_input_setup.gd`: Alone, player 1 moves with WASD and the arrows.
-- `tests/unit/test_landmarks_dressing.gd`: Sculpted Barcelona landmark dressing: Placa Reial fountain, Sagrada Familia basilica spires, and Park Guell Trencadis mosaic benches.
+- `tests/unit/test_landmarks_dressing.gd`: Sculpted Barcelona landmark dressing: Plaça Reial fountain, Sagrada Família basilica spires, and Park Güell Trencadis mosaic benches.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
 - `tests/unit/test_leash_hand.gd`: The leash hand (docs/specs/leash.md, promise 1): it follows the leash round the body and stays on the human's side of whatever stands at its height.
 - `tests/unit/test_light_preset.gd`: The light presets (LightPreset, backlog 22): names round-trip, K cycles both, and golden hour is low, warm and hazy where day is not.
@@ -490,10 +492,10 @@ Unit, scenario and tool tests.
 - `tests/unit/test_metro_ride.gd`: Animated Barcelona Metro ride transition (docs/WORLD_MAP.md Principle 2).
 - `tests/unit/test_mission.gd`: Missions as data (docs/specs/missions.md): a mission loads and is checked against its layout, its goals are met from the sim's own state, a yank cracks the phone and the third breaks it, a finish scores stars, and the mission is in the state hash.
 - `tests/unit/test_mission_menu_lock.gd`: Walks in barris not yet open stay shut in the walks menu (docs/specs/loop.md).
-- `tests/unit/test_montjuic.gd`: Montjuic Castle, Font Magica & Gardens (M5 Season 1): layout audit, route audit, 5 mission goals, garden crowd, and 120-tick sim step.
+- `tests/unit/test_montjuic.gd`: Montjuïc Castle, Font Màgica & Gardens (M5 Season 1): layout audit, route audit, 5 mission goals, garden crowd, and 120-tick sim step.
 - `tests/unit/test_occlusion_fader.gd`: The camera fade takes a solid's dressing with it: a building between the camera and the dog fades its balconies, laundry and cornice too, so none of them is left hanging in the air (the look-first pass, 2026-12-14).
 - `tests/unit/test_overview.gd`: Overview (DECISIONS.md 23): the zoom out to the whole layout and back, eased, and a pose that frames the layout from the side play faces.
-- `tests/unit/test_park_guell.gd`: Park Guell Mosaic Terraces (M5 Season 1): layout audit, route audit, 5 mission goals, park crowd, and 120-tick sim step.
+- `tests/unit/test_park_guell.gd`: Park Güell Mosaic Terraces (M5 Season 1): layout audit, route audit, 5 mission goals, park crowd, and 120-tick sim step.
 - `tests/unit/test_pause_menu.gd`: PauseMenu key handling: Tab opens/closes everywhere; Esc closes and is consumed; Esc opens only in standalone play (never hijacking PlaytestHub).
 - `tests/unit/test_people.gd`: CrowdSim alone (docs/specs/people.md): routes from layout, ping-pong patrol, body cylinders for rope clearance, NPC walker leashes, 20 walkers, and determinism.
 - `tests/unit/test_petanca.gd`: Petanca and El Barri (backlog 33, docs/specs/el-barri.md): boule rolls toward the jack, dog boop kicks it away and counts, boop mission goal completes, and el_barri.json loads clean against gracia_loop.json.
@@ -502,7 +504,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_pigeon_sim.gd`: The pigeons (docs/specs/pigeons.md): pecking, what bursts the flock, where it flies, and that it lands.
 - `tests/unit/test_place_labels.gd`: Plaza and street labels (PlaceLabels + PlaceBanner) so players always know where Plaça de la Vila, Sol, Diamant, Virreina, Revolució and Travessera are.
 - `tests/unit/test_playtest_card.gd`: The feel card inside the game (docs/specs/playtest.md): reading card.json, the option allow-list, the answer grammar shared with tools/play.py, the hub's cursor, and results.json.
-- `tests/unit/test_plaza.gd`: The grey-box Placa del Sol (backlog 19) and its loose props: the plaza loads clean and passes the audit, loose kinds stay out of the sim, the pushers stand where the sim's bodies are, and a drive names its layout.
+- `tests/unit/test_plaza.gd`: The grey-box Plaça del Sol (backlog 19) and its loose props: the plaza loads clean and passes the audit, loose kinds stay out of the sim, the pushers stand where the sim's bodies are, and a drive names its layout.
 - `tests/unit/test_plaza_furniture.gd`: Plaza furniture and the beach (backlog 51): every sculpted piece is drawn inside its collider, chairs face their tables, a beach's sand and sea agree where the waterline is, and nothing laid on the sand is in the way.
 - `tests/unit/test_portal_sdk.gd`: PortalSdk (docs/specs/portal.md): a no-op off the portal; on it, one gameplayStart per start and one gameplayStop per stop, never repeated.
 - `tests/unit/test_progression.gd`: The loop's network (docs/specs/loop.md): open, stamped and newly opened stations from finished walks, and the network data's integrity.
@@ -513,19 +515,19 @@ Unit, scenario and tool tests.
 - `tests/unit/test_rope_cross.gd`: Leash on leash, two ropes alone (RopeCross, docs/specs/rope.md, Leash on leash): a slack leash over a taut one drapes on it, pulled down it drags the other down instead of passing through, lifted it lets go, and the cross is in the state hash.
 - `tests/unit/test_rope_height.gd`: RopeSim with height (docs/specs/rope.md, Height): sag, the ground, a kerb, over and round a bollard, across a bench, and the heights in the state.
 - `tests/unit/test_rope_lift.gd`: RopeLift (backlog 19b): a determined pull held while the leash is caught round a low snag box lifts it over low snag boxes, and nothing else does.
-- `tests/unit/test_sagrada.gd`: Sagrada Familia & Twin Ponds (M5 Season 1): layout audit, route audit, 5 mission goals, tourist crowd, L5 MetroRide color, and 120-tick sim step.
+- `tests/unit/test_sagrada.gd`: Sagrada Família & Twin Ponds (M5 Season 1): layout audit, route audit, 5 mission goals, tourist crowd, L5 MetroRide color, and 120-tick sim step.
 - `tests/unit/test_save_progress.gd`: Versioned SaveProgress persistence, fixture loading, and non-regressing stars.
 - `tests/unit/test_second_walks.gd`: Each barri's third walk (backlog 61): drawn through streets its first walk never takes, so most of it is new ground.
 - `tests/unit/test_settings.gd`: The settings (docs/specs/settings.md): kept apart from the save, read back as written, clamped, and the menu emits each change and closes on Esc back to the screen that opened it.
 - `tests/unit/test_sim_core.gd`: The sim's clock, RNG streams, input quantization and determinism.
 - `tests/unit/test_sim_math.gd`: SimMath (docs/specs/determinism.md): the C library's sin, cos, atan2 and exp to within a last bit, and the very same bits on every platform.
-- `tests/unit/test_skyline_landmarks.gd`: Distant Barcelona skyline landmarks (docs/WORLD_MAP.md Principle 5): Tibidabo/Collserola, Sagrada Familia, Torre Glories, Montjuic & the sea.
+- `tests/unit/test_skyline_landmarks.gd`: Distant Barcelona skyline landmarks (docs/WORLD_MAP.md Principle 5): Tibidabo/Collserola, Sagrada Família, Torre Glories, Montjuïc & the sea.
 - `tests/unit/test_slice_ui.gd`: End-of-walk ResultsCard and toggleable ControlsLegend (backlog 40).
 - `tests/unit/test_soak.gd`: The soak's checks (docs/specs/soak.md): each invariant catches a planted fault, a clean world passes, the tolerances let through what the spec says they let through, and the monkey is deterministic.
 - `tests/unit/test_solid_grid.gd`: SolidGrid gives Collide the same answers as every solid, bit for bit: bodies collide through it, so a solid it left out would move a replay.
 - `tests/unit/test_sound_synth.gd`: The grey-box sounds (docs/specs/pigeons.md, The first sounds): each is mono 16-bit, as long as it says, never silent and never clipped.
 - `tests/unit/test_split_screen.gd`: The co-op split screen (SplitScreen, PairSlice; docs/specs/camera.md, Co-op): it cuts when the pairs are far apart, the cut faces from one pair to the other, neither player's controls turn, and it joins again.
-- `tests/unit/test_street_furniture.gd`: Street furniture comes from the barri's style (backlog 46): Gracia and the Gotic share no bench, lamp or tree pit; a sculpted piece is drawn inside its collider; the Gracia promenade has its recycling row and bike dock; Placa Reial's lamps are Gaudi's; the Gotic's wall lanterns light at dusk.
+- `tests/unit/test_street_furniture.gd`: Street furniture comes from the barri's style (backlog 46): Gràcia and the Gòtic share no bench, lamp or tree pit; a sculpted piece is drawn inside its collider; the Gràcia promenade has its recycling row and bike dock; Plaça Reial's lamps are Gaudí's; the Gòtic's wall lanterns light at dusk.
 - `tests/unit/test_surveillance_rig.gd`: The surveillance camera mode (SurveillanceRig, docs/specs/camera.md, Surveillance): it reads the plaza's mounts, picks one that sees the pair, holds a pick for MIN_HOLD, never cuts while a leash is wound, and cuts when another mount is clearly better.
 - `tests/unit/test_tilt_shift.gd`: TiltShiftLens (docs/specs/tilt-shift.md, backlog 20): the band framed round what must stay sharp, the strength by setting and view, and the rule that gameplay is never blurred, from real camera spots.
 - `tests/unit/test_title_screen.gd`: Live-diorama title screen activation rules and button intents.
@@ -533,6 +535,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_tug.gd`: TugSim alone (docs/specs/tug.md): shield and pulley curves, round_pole_dir, the leash conversation state machine (CALM -> WAIT -> WARN -> YANK -> GRACE), slack cancel during WARN, and write_state coverage.
 - `tests/unit/test_ui_fit.gd`: UiFit: menus laid out for 1600x900 scale down to fit a smaller window, never up, so at 1280x720 nothing runs off the bottom.
 - `tests/unit/test_ui_theme.gd`: The UI theme (ART_DIRECTION.md, UI): both faces load, every role a screen names is a variation the theme defines, and no screen sets its own colours or sizes where a role says it.
-- `tests/unit/test_volta_de_gracia.gd`: Third mission (La Volta de Gracia), live Gracia crowd/hazards, Free Walk and MissionMenu switcher (backlog 34).
+- `tests/unit/test_volta_de_gracia.gd`: Third mission (La Volta de Gràcia), live Gràcia crowd/hazards, Free Walk and MissionMenu switcher (backlog 34).
 - `tests/unit/test_weather.gd`: Dynamic Barcelona rain shower ("El Diluvi", J key / --weather=rain).
 - `tests/unit/test_whirl.gd`: WhirlSim alone (docs/specs/whirl.md): arming, orbiting, fling speed and free_slip, timeout safety, cooldown, and write_state coverage.
+- `tests/unit/test_words.gd`: The game's languages (docs/specs/languages.md): a line in each, English where the table has none, the setting kept, the menu's picker, and every letter the two translations need in both faces.

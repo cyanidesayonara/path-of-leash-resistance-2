@@ -1,5 +1,5 @@
 extends TestCase
-## Gracia barri budgets (backlog 30): visibility ranges by prop size and
+## Gràcia barri budgets (backlog 30): visibility ranges by prop size and
 ## BoxOccluder3D on buildings, while LayoutAudit still passes.
 
 const GRACIA := "res://data/layouts/gracia_loop.json"

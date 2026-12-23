@@ -99,7 +99,7 @@ func test_sand_and_sea_share_a_waterline() -> void:
 func test_a_square_of_sand_has_no_surf() -> void:
 	var lay := LayoutFiles.load_layout("res://data/layouts/park_guell.json", DataReader.new())
 	var root := GreyboxBuilder.build(lay)
-	check(not root.has_node("OpenSea"), "no sea at Park Guell")
+	check(not root.has_node("OpenSea"), "no sea at Park Güell")
 	var got: Variant = _solid_mesh(root, _by_id(lay, "beach_sand_natura")).get(
 		"instance_shader_parameters/shore"
 	)

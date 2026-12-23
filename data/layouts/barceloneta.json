@@ -17,7 +17,7 @@
   "districts": [
     {
       "id": "barceloneta",
-      "label": "Barceloneta (Passeig Maritim & Beach)",
+      "label": "Barceloneta (Passeig Marítim & Beach)",
       "bounds": {
         "x0": 0,
         "x1": 180,
@@ -480,7 +480,7 @@
         {
           "id": "route_5",
           "kind": "route",
-          "label": "Placa south",
+          "label": "Plaça south",
           "x": 84,
           "z": 62,
           "y": 0.15
@@ -488,7 +488,7 @@
         {
           "id": "route_6",
           "kind": "route",
-          "label": "Placa north",
+          "label": "Plaça north",
           "x": 84,
           "z": 36,
           "y": 0.15
@@ -528,7 +528,7 @@
         {
           "id": "place_placa_barc",
           "kind": "place",
-          "label": "Placa de la Barceloneta",
+          "label": "Plaça de la Barceloneta",
           "x": 90,
           "z": 46,
           "y": 0.15
@@ -536,7 +536,7 @@
         {
           "id": "place_passeig",
           "kind": "place",
-          "label": "Passeig Maritim",
+          "label": "Passeig Marítim",
           "x": 90,
           "z": 79,
           "y": 0.15
@@ -608,7 +608,7 @@
         {
           "id": "cam_plaza",
           "kind": "camera",
-          "label": "Placa Barceloneta cam",
+          "label": "Plaça Barceloneta cam",
           "x": 90,
           "z": 32,
           "y": 9.0
@@ -768,7 +768,7 @@
         {
           "id": "back_0",
           "kind": "route",
-          "label": "Back: Placa north",
+          "label": "Back: Plaça north",
           "x": 84,
           "z": 36,
           "y": 0.15
@@ -776,7 +776,7 @@
         {
           "id": "back_1",
           "kind": "route",
-          "label": "Back: Placa south",
+          "label": "Back: Plaça south",
           "x": 84,
           "z": 62,
           "y": 0.15

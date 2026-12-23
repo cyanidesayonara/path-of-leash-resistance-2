@@ -2,7 +2,7 @@ class_name TitleScreen
 extends CanvasLayer
 ## Live-diorama title screen for default launches (no --mission/--layout/--drive)
 ## and --title=1: the logo (Wordmark) and the menu over a navy scrim
-## on the left, so Vila de Gracia stays visible behind it.
+## on the left, so Vila de Gràcia stays visible behind it.
 ## Pure ui/: emits intents and never imports app/.
 
 signal start_walk(mission_path: String, players: int)
@@ -42,6 +42,11 @@ var _menu: VBoxContainer
 
 func _init() -> void:
 	visible = false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_refresh_stars()
 
 
 func _ready() -> void:
@@ -171,7 +176,7 @@ func buttons() -> Array[Button]:
 
 func _refresh_stars() -> void:
 	if _stars_label != null:
-		_stars_label.text = "T-Passeig  %d of %d stars" % [_earned, _possible]
+		_stars_label.text = Words.t("T-Passeig  %d of %d stars") % [_earned, _possible]
 
 
 ## True on a bare launch (double-clicking the game) or with --title=1.

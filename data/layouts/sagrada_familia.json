@@ -17,7 +17,7 @@
   "districts": [
     {
       "id": "sagrada_familia",
-      "label": "Sagrada Familia & Twin Ponds",
+      "label": "Sagrada Família & Twin Ponds",
       "bounds": {
         "x0": 0,
         "x1": 180,
@@ -386,7 +386,7 @@
         {
           "id": "route_0",
           "kind": "route",
-          "label": "Gaudi south",
+          "label": "Gaudí south",
           "x": 64,
           "z": 106,
           "y": 0.15
@@ -394,7 +394,7 @@
         {
           "id": "route_1",
           "kind": "route",
-          "label": "Gaudi west",
+          "label": "Gaudí west",
           "x": 18,
           "z": 100,
           "y": 0.15
@@ -402,7 +402,7 @@
         {
           "id": "route_2",
           "kind": "route",
-          "label": "Gaudi north",
+          "label": "Gaudí north",
           "x": 18,
           "z": 60,
           "y": 0.15
@@ -490,7 +490,7 @@
         {
           "id": "place_basilica",
           "kind": "place",
-          "label": "Sagrada Familia",
+          "label": "Sagrada Família",
           "x": 90,
           "z": 44,
           "y": 0.15
@@ -498,7 +498,7 @@
         {
           "id": "place_gaudi",
           "kind": "place",
-          "label": "Placa de Gaudi",
+          "label": "Plaça de Gaudí",
           "x": 40,
           "z": 80,
           "y": 0.15
@@ -506,7 +506,7 @@
         {
           "id": "place_sf_park",
           "kind": "place",
-          "label": "Placa de la Sagrada Familia",
+          "label": "Plaça de la Sagrada Família",
           "x": 140,
           "z": 80,
           "y": 0.15
@@ -554,7 +554,7 @@
         {
           "id": "cam_sf_w",
           "kind": "camera",
-          "label": "Gaudi pond cam",
+          "label": "Gaudí pond cam",
           "x": 20,
           "z": 80,
           "y": 9.0
@@ -746,7 +746,7 @@
         {
           "id": "back_6",
           "kind": "route",
-          "label": "Back: Gaudi north",
+          "label": "Back: Gaudí north",
           "x": 18,
           "z": 60,
           "y": 0.15
@@ -754,7 +754,7 @@
         {
           "id": "back_7",
           "kind": "route",
-          "label": "Back: Gaudi west",
+          "label": "Back: Gaudí west",
           "x": 18,
           "z": 100,
           "y": 0.15
@@ -762,7 +762,7 @@
         {
           "id": "back_8",
           "kind": "route",
-          "label": "Back: Gaudi south",
+          "label": "Back: Gaudí south",
           "x": 64,
           "z": 106,
           "y": 0.15

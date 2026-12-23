@@ -61,6 +61,11 @@ static func of(world: SimWorld) -> MissionHud:
 	return h
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_shown = ""
+
+
 func _ready() -> void:
 	layer = 10
 	_root = PanelContainer.new()
@@ -155,12 +160,12 @@ static func _footer(m: MissionSim) -> String:
 	var phones: Array[String] = []
 	for c in m.cracks:
 		phones.append(phone(c, m.mission.cracks))
-	var line := "Phone %s" % ", ".join(phones)
+	var line := Words.t("Phone %s") % ", ".join(phones)
 	match m.state:
 		MissionSim.State.FINISHED:
-			line = "Home. R to walk it again."
+			line = Words.t("Home. R to walk it again.")
 		MissionSim.State.FAILED:
-			line = "The phone broke. R to try again."
+			line = Words.t("The phone broke. R to try again.")
 	return line
 
 
@@ -226,7 +231,7 @@ static func describe(m: MissionSim) -> String:
 ## A phone with `cracks` of the `most` it takes, in words.
 static func phone(cracks: int, most: int) -> String:
 	if cracks >= most:
-		return "broken"
+		return Words.t("broken")
 	if cracks < PHONES.size():
-		return PHONES[cracks]
-	return "cracked %d times" % cracks
+		return Words.t(PHONES[cracks])
+	return Words.t("cracked %d times") % cracks

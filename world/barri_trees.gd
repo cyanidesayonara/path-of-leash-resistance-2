@@ -1,8 +1,8 @@
 class_name BarriTrees
 extends RefCounted
 ## Trees other than the plane (docs/specs/barri-style.md, Street furniture):
-## which tree a solid is, and the umbrella pine of Montjuic's and Park
-## Guell's slopes and the date palm of the seafront. The plane tree is
+## which tree a solid is, and the umbrella pine of Montjuïc's and Park
+## Güell's slopes and the date palm of the seafront. The plane tree is
 ## StreetFurniture's.
 
 const FROND_SHADER := preload("res://world/shaders/palm_frond.gdshader")

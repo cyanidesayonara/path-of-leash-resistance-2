@@ -1,5 +1,5 @@
 extends TestCase
-## Vila de Gracia's Torre del Rellotge clock tower and rooftop architectural
+## Vila de Gràcia's Torre del Rellotge clock tower and rooftop architectural
 ## dressing (cornices + chimneys), passing LayoutAudit cleanly.
 
 const TIER := "full"  # a few seconds: the fast tier stays under 30 s

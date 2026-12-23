@@ -17,6 +17,8 @@ var vsync := true
 var render_scale := 1.0
 ## The controls legend at the bottom right of play (H toggles it too).
 var show_hints := true
+## "" for the system's, or one of Words.LANGS.
+var language := ""
 
 
 static func load_from(path := PATH) -> GameSettings:
@@ -31,6 +33,9 @@ static func load_from(path := PATH) -> GameSettings:
 	out.vsync = _bool(cfg, "display", "vsync", out.vsync)
 	out.render_scale = _num(cfg, "display", "render_scale", out.render_scale)
 	out.show_hints = _bool(cfg, "game", "show_hints", out.show_hints)
+	var lang: Variant = cfg.get_value("game", "language", "")
+	if typeof(lang) == TYPE_STRING:
+		out.set_value("language", lang)
 	out.clamp_values()
 	return out
 
@@ -46,6 +51,7 @@ func save_to(path := PATH) -> bool:
 	cfg.set_value("display", "vsync", vsync)
 	cfg.set_value("display", "render_scale", render_scale)
 	cfg.set_value("game", "show_hints", show_hints)
+	cfg.set_value("game", "language", language)
 	return cfg.save(path) == OK
 
 
@@ -70,6 +76,7 @@ func to_dict() -> Dictionary[String, Variant]:
 		"vsync": vsync,
 		"render_scale": render_scale,
 		"show_hints": show_hints,
+		"language": language,
 	}
 
 
@@ -86,6 +93,13 @@ func set_value(key: String, value: Variant) -> bool:
 				return false
 			var b: bool = value
 			set(key, b)
+		"language":
+			if typeof(value) != TYPE_STRING:
+				return false
+			var lang: String = value
+			if lang != "" and not Words.LANGS.has(lang):
+				return false
+			language = lang
 		_:
 			return false
 	clamp_values()

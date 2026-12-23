@@ -1,8 +1,8 @@
 """Generates data/layouts/montjuic.json (M5 Season 1: seventh playable barri).
 
-Montjuic Castle, Font Magica & Gardens in TownMapV2 format (170 x 140 m, open south):
-  - Castell de Montjuic fortress bastions along the north ridge
-  - Font Magica shimmering central reflecting basin framed by low stone walls
+Montjuïc Castle, Font Màgica & Gardens in TownMapV2 format (170 x 140 m, open south):
+  - Castell de Montjuïc fortress bastions along the north ridge
+  - Font Màgica shimmering central reflecting basin framed by low stone walls
   - Terraced botanical gardens with palms, pines, flower beds & cafe overlook
   - Open south Mirador del Migdia promenade facing the Mediterranean
 """
@@ -31,24 +31,24 @@ FAR_WALK = [
 ]
 
 Y = 0.15  # garden terrace elevation (m)
-BASIN_Y = 0.19  # shimmering Font Magica water slightly above paving
+BASIN_Y = 0.19  # shimmering Font Màgica water slightly above paving
 
 
 def build() -> dict:
     surfaces = [
         {"id": "montjuic_gardens", "kind": "paving", "x0": 10, "x1": 160, "z0": 10, "z1": 130, "elevation": Y},
-        # Grand Font Magica shimmering reflecting basin
+        # Grand Font Màgica shimmering reflecting basin
         {"id": "sea_water_magica", "kind": "paving", "x0": 62, "x1": 108, "z0": 56, "z1": 84, "elevation": BASIN_Y},
     ]
 
-    # Castell de Montjuic fortress blocks along the north ridge; south overlook open
+    # Castell de Montjuïc fortress blocks along the north ridge; south overlook open
     parcels = [
         {"id": "montjuic_castle_w", "x0": 18, "x1": 56, "z0": 14, "z1": 34, "floors": 3, "color": "#cbb89a", "faces": ["+z", "+x"]},
         {"id": "montjuic_keep", "x0": 62, "x1": 108, "z0": 12, "z1": 36, "floors": 4, "color": "#d4c1a2", "faces": ["+z", "+x", "-x"]},
         {"id": "montjuic_castle_e", "x0": 114, "x1": 152, "z0": 14, "z1": 34, "floors": 3, "color": "#c7b294", "faces": ["+z", "-x"]},
     ]
 
-    # Low stone curbs framing Font Magica + south Mirador parapet
+    # Low stone curbs framing Font Màgica + south Mirador parapet
     barriers = [
         {"id": "magica_n", "kind": "guardrail", "points": [[62, 56], [108, 56]], "y": Y, "height": 0.45},
         {"id": "magica_s", "kind": "guardrail", "points": [[62, 84], [108, 84]], "y": Y, "height": 0.45},
@@ -59,7 +59,7 @@ def build() -> dict:
     ]
 
     props = [
-        # Font Magica perimeter lamps
+        # Font Màgica perimeter lamps
         {"id": "magica_lamp_nw", "kind": "lamppost", "x": 54, "z": 52, "y": Y, "height": 5.8},
         {"id": "magica_lamp_ne", "kind": "lamppost", "x": 116, "z": 52, "y": Y, "height": 5.8},
         {"id": "magica_lamp_sw", "kind": "lamppost", "x": 54, "z": 88, "y": Y, "height": 5.8},
@@ -86,7 +86,7 @@ def build() -> dict:
     anchors = [
         {"id": "spawn_dog", "kind": "start", "label": "Start dog", "x": 76, "z": 96, "y": Y},
         {"id": "spawn_human", "kind": "start", "label": "Start human", "x": 78, "z": 96, "y": Y},
-        # Clear scenic garden circuit around Font Magica
+        # Clear scenic garden circuit around Font Màgica
         {"id": "route_0", "kind": "route", "label": "Gardens SW", "x": 38, "z": 96, "y": Y},
         {"id": "route_1", "kind": "route", "label": "Gardens west", "x": 38, "z": 62, "y": Y},
         {"id": "route_2", "kind": "route", "label": "Castle terrace W", "x": 58, "z": 46, "y": Y},
@@ -99,12 +99,12 @@ def build() -> dict:
         {"id": "pigeon_1", "kind": "flock", "label": "West garden pigeons", "x": 50, "z": 90, "y": Y},
         {"id": "pigeon_2", "kind": "flock", "label": "Mirador pigeons", "x": 120, "z": 102, "y": Y},
         # Place labels
-        {"id": "place_castle", "kind": "place", "label": "Castell de Montjuic", "x": 85, "z": 24, "y": Y},
-        {"id": "place_magica", "kind": "place", "label": "Font Magica", "x": 85, "z": 70, "y": Y},
+        {"id": "place_castle", "kind": "place", "label": "Castell de Montjuïc", "x": 85, "z": 24, "y": Y},
+        {"id": "place_magica", "kind": "place", "label": "Font Màgica", "x": 85, "z": 70, "y": Y},
         {"id": "place_mirador", "kind": "place", "label": "Mirador del Migdia", "x": 85, "z": 118, "y": Y},
         # Llista hidden finds (docs/specs/llista.md): off the route, in reach of the leash.
         {"id": "find_cannon", "kind": "poi", "label": "Cannon on the castle walk", "x": 57, "z": 42, "y": Y},
-        {"id": "find_magica_back", "kind": "poi", "label": "Behind the Font Magica", "x": 85, "z": 92, "y": Y},
+        {"id": "find_magica_back", "kind": "poi", "label": "Behind the Font Màgica", "x": 85, "z": 92, "y": Y},
         {"id": "find_cable_car", "kind": "poi", "label": "Cable car stop", "x": 135, "z": 99, "y": Y},
         # Surveillance camera mounts
         {"id": "cam_mont_s", "kind": "camera", "label": "Mirador cam", "x": 85, "z": 124, "y": 10.0},
@@ -134,7 +134,7 @@ def build() -> dict:
         "districts": [
             {
                 "id": "montjuic",
-                "label": "Montjuic Castle & Gardens",
+                "label": "Montjuïc Castle & Gardens",
                 "bounds": {"x0": 0, "x1": 170, "z0": 0, "z1": 140},
                 "surfaces": surfaces,
                 "roads": [],

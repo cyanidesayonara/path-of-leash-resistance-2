@@ -1,5 +1,5 @@
 {
-  "notes": "The grey-box Placa del Sol (backlog 19): the whole plaza from above, then the dog barging through the terrace's flower pots and into the boxes by the kiosk, which are loose props (engine rigid bodies the sim never sees).",
+  "notes": "The grey-box Plaça del Sol (backlog 19): the whole plaza from above, then the dog barging through the terrace's flower pots and into the boxes by the kiosk, which are loose props (engine rigid bodies the sim never sees).",
   "layout": "res://data/layouts/placa_del_sol.json",
   "steps": [
     {"do": "camera", "at": [32, 0.15, 24], "offset": [0, 34, 26]},

@@ -108,8 +108,11 @@ func _met(i: int) -> void:
 		return
 	if _sess.llista_run != null:
 		var b := DogBreeds.breed(id)
-		var title := "%s, %s" % [b["name"], str(b["breed"]).to_lower()]
+		var title := "%s, %s" % [b["name"], Words.t(str(b["breed"])).to_lower()]
 		var hello: String = _rows[i]["hello"]
 		_sess.llista_run.toast.show_card(
-			"YOU HAVE MET", title, "%s\nB: change who is on the leash" % hello, CARD_TIME
+			"YOU HAVE MET",
+			title,
+			"%s\n%s" % [Words.t(hello), Words.t("B: change who is on the leash")],
+			CARD_TIME
 		)

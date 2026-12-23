@@ -17,7 +17,7 @@
   "districts": [
     {
       "id": "park_guell",
-      "label": "Park Guell Mosaic Terraces",
+      "label": "Park Güell Mosaic Terraces",
       "bounds": {
         "x0": 0,
         "x1": 160,
@@ -345,7 +345,7 @@
         {
           "id": "place_natura",
           "kind": "place",
-          "label": "Placa de la Natura",
+          "label": "Plaça de la Natura",
           "x": 80,
           "z": 76,
           "y": 0.22
@@ -361,7 +361,7 @@
         {
           "id": "place_pavilions",
           "kind": "place",
-          "label": "Pavellons del Park Guell",
+          "label": "Pavellons del Park Güell",
           "x": 80,
           "z": 24,
           "y": 0.15

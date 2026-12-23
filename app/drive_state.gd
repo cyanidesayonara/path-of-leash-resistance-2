@@ -68,7 +68,7 @@ static func of(s: Session, name: String, cutscene_last: Dictionary) -> Dictionar
 	if not cutscene_last.is_empty():
 		state["cutscene"] = cutscene_last
 	if s.pause_menu != null:
-		state["ui"] = DriveUi.fits(s)
+		state["ui"] = DriveUi.reading(s)
 	var m := s.world.mission
 	if m != null:
 		state["mission"] = {

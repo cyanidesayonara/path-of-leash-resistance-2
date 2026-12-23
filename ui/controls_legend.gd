@@ -1,7 +1,7 @@
 class_name ControlsLegend
 extends CanvasLayer
 ## Subtle bottom-right controls legend pill (H toggles visibility) so a new
-## player sitting down at the Gracia slice knows every move at a glance.
+## player sitting down at the Gràcia slice knows every move at a glance.
 ## Pure ui/ layer: never imports app/.
 
 const TEXT := (

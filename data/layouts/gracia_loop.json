@@ -17,7 +17,7 @@
   "districts": [
     {
       "id": "gracia_loop",
-      "label": "Vila de Gracia (five-plaza loop)",
+      "label": "Vila de Gràcia (five-plaza loop)",
       "bounds": {
         "x0": 0,
         "x1": 240,
@@ -146,7 +146,7 @@
       "roads": [
         {
           "id": "travessera_gracia",
-          "name": "Travessera de Gracia",
+          "name": "Travessera de Gràcia",
           "points": [
             [
               15,
@@ -1096,7 +1096,7 @@
         {
           "id": "route_0",
           "kind": "poi",
-          "label": "Placa de la Vila (Cafe del Rellotge)",
+          "label": "Plaça de la Vila (Cafè del Rellotge)",
           "x": 55,
           "z": 282,
           "y": 0.15
@@ -1104,7 +1104,7 @@
         {
           "id": "route_1",
           "kind": "poi",
-          "label": "Placa de la Vila east",
+          "label": "Plaça de la Vila east",
           "x": 88,
           "z": 270,
           "y": 0.15
@@ -1112,7 +1112,7 @@
         {
           "id": "route_2",
           "kind": "poi",
-          "label": "Placa del Sol (Bar La Terrasseta)",
+          "label": "Plaça del Sol (Bar La Terrasseta)",
           "x": 142,
           "z": 270,
           "y": 0.15
@@ -1120,7 +1120,7 @@
         {
           "id": "route_3",
           "kind": "poi",
-          "label": "Placa del Sol north",
+          "label": "Plaça del Sol north",
           "x": 170,
           "z": 255,
           "y": 0.15
@@ -1128,7 +1128,7 @@
         {
           "id": "route_4",
           "kind": "poi",
-          "label": "Placa del Diamant (Vermuteria El Diamantet)",
+          "label": "Plaça del Diamant (Vermuteria El Diamantet)",
           "x": 170,
           "z": 167,
           "y": 0.15
@@ -1144,7 +1144,7 @@
         {
           "id": "route_6",
           "kind": "poi",
-          "label": "Placa de la Virreina east",
+          "label": "Plaça de la Virreina east",
           "x": 144,
           "z": 78,
           "y": 0.15
@@ -1152,7 +1152,7 @@
         {
           "id": "route_7",
           "kind": "poi",
-          "label": "Placa de la Virreina (Gelateria Virreina)",
+          "label": "Plaça de la Virreina (Gelateria Virreina)",
           "x": 120,
           "z": 78,
           "y": 0.15
@@ -1168,7 +1168,7 @@
         {
           "id": "route_9",
           "kind": "poi",
-          "label": "Placa de la Revolucio east",
+          "label": "Plaça de la Revolució east",
           "x": 94,
           "z": 167,
           "y": 0.15
@@ -1176,7 +1176,7 @@
         {
           "id": "route_10",
           "kind": "poi",
-          "label": "Placa de la Revolucio (Llibreria Revolucio)",
+          "label": "Plaça de la Revolució (Llibreria Revolució)",
           "x": 65,
           "z": 167,
           "y": 0.15
@@ -1192,7 +1192,7 @@
         {
           "id": "route_12",
           "kind": "poi",
-          "label": "Back at Placa de la Vila",
+          "label": "Back at Plaça de la Vila",
           "x": 55,
           "z": 282,
           "y": 0.15
@@ -1200,7 +1200,7 @@
         {
           "id": "first_walk_0",
           "kind": "poi",
-          "label": "Start in Placa de la Vila",
+          "label": "Start in Plaça de la Vila",
           "x": 55,
           "z": 282,
           "y": 0.15
@@ -1216,7 +1216,7 @@
         {
           "id": "first_walk_2",
           "kind": "poi",
-          "label": "Enter Placa del Sol",
+          "label": "Enter Plaça del Sol",
           "x": 142,
           "z": 270,
           "y": 0.15
@@ -1224,7 +1224,7 @@
         {
           "id": "first_walk_3",
           "kind": "poi",
-          "label": "Cross Placa del Sol",
+          "label": "Cross Plaça del Sol",
           "x": 165,
           "z": 276,
           "y": 0.15
@@ -1240,7 +1240,7 @@
         {
           "id": "flock_vila",
           "kind": "flock",
-          "label": "Pigeons in Placa de la Vila",
+          "label": "Pigeons in Plaça de la Vila",
           "x": 50,
           "z": 260,
           "y": 0.15
@@ -1248,7 +1248,7 @@
         {
           "id": "flock_sol",
           "kind": "flock",
-          "label": "Pigeons in Placa del Sol",
+          "label": "Pigeons in Plaça del Sol",
           "x": 152,
           "z": 255,
           "y": 0.15
@@ -1256,7 +1256,7 @@
         {
           "id": "flock_diamant",
           "kind": "flock",
-          "label": "Pigeons in Placa del Diamant",
+          "label": "Pigeons in Plaça del Diamant",
           "x": 185,
           "z": 155,
           "y": 0.15
@@ -1264,7 +1264,7 @@
         {
           "id": "flock_virreina",
           "kind": "flock",
-          "label": "Pigeons in Placa de la Virreina",
+          "label": "Pigeons in Plaça de la Virreina",
           "x": 108,
           "z": 56,
           "y": 0.15
@@ -1272,7 +1272,7 @@
         {
           "id": "flock_rev",
           "kind": "flock",
-          "label": "Pigeons in Placa de la Revolucio",
+          "label": "Pigeons in Plaça de la Revolució",
           "x": 48,
           "z": 178,
           "y": 0.15
@@ -1280,7 +1280,7 @@
         {
           "id": "plaza_vila",
           "kind": "poi",
-          "label": "Placa de la Vila de Gracia",
+          "label": "Plaça de la Vila de Gràcia",
           "x": 65,
           "z": 278,
           "y": 0.15
@@ -1288,7 +1288,7 @@
         {
           "id": "plaza_sol",
           "kind": "poi",
-          "label": "Placa del Sol",
+          "label": "Plaça del Sol",
           "x": 165,
           "z": 274,
           "y": 0.15
@@ -1296,7 +1296,7 @@
         {
           "id": "plaza_diamant",
           "kind": "poi",
-          "label": "Placa del Diamant",
+          "label": "Plaça del Diamant",
           "x": 177,
           "z": 174,
           "y": 0.15
@@ -1304,7 +1304,7 @@
         {
           "id": "plaza_virreina",
           "kind": "poi",
-          "label": "Placa de la Virreina",
+          "label": "Plaça de la Virreina",
           "x": 120,
           "z": 74,
           "y": 0.15
@@ -1312,7 +1312,7 @@
         {
           "id": "plaza_revolucio",
           "kind": "poi",
-          "label": "Placa de la Revolucio",
+          "label": "Plaça de la Revolució",
           "x": 62,
           "z": 174,
           "y": 0.15
@@ -1320,7 +1320,7 @@
         {
           "id": "street_travessera",
           "kind": "poi",
-          "label": "Travessera de Gracia",
+          "label": "Travessera de Gràcia",
           "x": 120,
           "z": 306,
           "y": 0.15
@@ -1408,7 +1408,7 @@
         {
           "id": "el_barri_0",
           "kind": "poi",
-          "label": "Start in Placa de la Revolucio",
+          "label": "Start in Plaça de la Revolució",
           "x": 65,
           "z": 167,
           "y": 0.15
@@ -1424,7 +1424,7 @@
         {
           "id": "el_barri_2",
           "kind": "poi",
-          "label": "Enter Placa de la Virreina",
+          "label": "Enter Plaça de la Virreina",
           "x": 94,
           "z": 78,
           "y": 0.15
@@ -1448,7 +1448,7 @@
         {
           "id": "el_barri_5",
           "kind": "poi",
-          "label": "Arrive by Placa del Diamant",
+          "label": "Arrive by Plaça del Diamant",
           "x": 144,
           "z": 167,
           "y": 0.15
@@ -1456,7 +1456,7 @@
         {
           "id": "el_barri_6",
           "kind": "poi",
-          "label": "Finish in Placa del Diamant",
+          "label": "Finish in Plaça del Diamant",
           "x": 170,
           "z": 167,
           "y": 0.15
@@ -1576,7 +1576,7 @@
         {
           "id": "festa_0",
           "kind": "poi",
-          "label": "Start in Placa de la Vila",
+          "label": "Start in Plaça de la Vila",
           "x": 55,
           "z": 282,
           "y": 0.15
@@ -1592,7 +1592,7 @@
         {
           "id": "festa_2",
           "kind": "poi",
-          "label": "Arrive in Placa del Sol",
+          "label": "Arrive in Plaça del Sol",
           "x": 142,
           "z": 270,
           "y": 0.15
@@ -1600,7 +1600,7 @@
         {
           "id": "festa_3",
           "kind": "poi",
-          "label": "Finish in Placa del Sol",
+          "label": "Finish in Plaça del Sol",
           "x": 172,
           "z": 274,
           "y": 0.15
@@ -1752,7 +1752,7 @@
         {
           "id": "cam_rev_se",
           "kind": "camera",
-          "label": "Camera over Revolucio south-east",
+          "label": "Camera over Revolució south-east",
           "x": 82,
           "z": 185,
           "y": 9.0
@@ -1760,7 +1760,7 @@
         {
           "id": "cam_rev_nw",
           "kind": "camera",
-          "label": "Camera over Revolucio north-west",
+          "label": "Camera over Revolució north-west",
           "x": 44,
           "z": 150,
           "y": 9.0
@@ -1896,7 +1896,7 @@
         {
           "id": "crowd_ped_e_0",
           "kind": "crowd",
-          "label": "Revolucio walkers west",
+          "label": "Revolució walkers west",
           "x": 48,
           "z": 169,
           "y": 0.15
@@ -1904,7 +1904,7 @@
         {
           "id": "crowd_ped_e_1",
           "kind": "crowd",
-          "label": "Revolucio walkers east",
+          "label": "Revolució walkers east",
           "x": 78,
           "z": 169,
           "y": 0.15

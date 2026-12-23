@@ -1,5 +1,5 @@
 {
-  "notes": "Streets (docs/ART_DIRECTION.md, Streets): Travessera de Gracia's tarmac up close and from the promenade: gutters, lane dashes, the mid-block zebra, patches and manhole covers. Then two facades at a dog's-eye height: Carrer de la Virtut and the east side of Placa del Diamant.",
+  "notes": "Streets (docs/ART_DIRECTION.md, Streets): Travessera de Gràcia's tarmac up close and from the promenade: gutters, lane dashes, the mid-block zebra, patches and manhole covers. Then two facades at a dog's-eye height: Carrer de la Virtut and the east side of Plaça del Diamant.",
   "layout": "res://data/layouts/gracia_loop.json",
   "steps": [
     {

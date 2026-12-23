@@ -192,7 +192,7 @@ static func _plane_tree(
 	node.add_child(canopy)
 
 
-## An iron grate (Gracia) or a stone curb round bare soil (Gotic): ground
+## An iron grate (Gràcia) or a stone curb round bare soil (Gòtic): ground
 ## cover a curb high, walked over.
 static func _tree_pit(
 	node: Node3D, s: Solid, style: BarriStyle, cache: Dictionary[String, Material]
@@ -240,7 +240,7 @@ static func _tree_pit(
 	node.add_child(mi)
 
 
-## Gracia: a slim steel column with a flared foot and an arm holding a flat
+## Gràcia: a slim steel column with a flared foot and an arm holding a flat
 ## lamp head over the street.
 static func _column_lamp(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
 	var steel := _mat(cache, "_steel", STEEL, 0.45, Color.BLACK, 0.5)
@@ -260,7 +260,7 @@ static func _column_lamp(node: Node3D, s: Solid, cache: Dictionary[String, Mater
 	node.add_child(glow)
 
 
-## Gotic: a black cast-iron post on a fluted foot, crowned by a four-sided
+## Gòtic: a black cast-iron post on a fluted foot, crowned by a four-sided
 ## glass lantern under a pyramid cap.
 static func _lantern_lamp(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
 	var iron := _mat(cache, "_sf_iron", IRON, 0.45, Color.BLACK, 0.35)
@@ -273,7 +273,7 @@ static func _lantern_lamp(node: Node3D, s: Solid, cache: Dictionary[String, Mate
 	_lantern(node, Vector3(0.0, s.half.y, 0.0), 1.0, iron, cache)
 
 
-## Placa Reial's lampposts: a red-painted post with six arms of lanterns and
+## Plaça Reial's lampposts: a red-painted post with six arms of lanterns and
 ## a bronze helmet on top.
 static func _gaudi_lamp(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
 	var red := _mat(cache, "_gaudi_post", GAUDI_RED, 0.5, Color.BLACK, 0.3)

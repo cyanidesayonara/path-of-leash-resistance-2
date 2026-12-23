@@ -2,7 +2,7 @@ class_name SkylineLandmarks
 extends Node3D
 ## Distant Barcelona skyline landmarks (docs/WORLD_MAP.md Principle 5;
 ## backlog 49, decision 27): Tibidabo and Collserola to the north-west,
-## the Sagrada Familia and Torre Glories to the east, Montjuic and the sea
+## the Sagrada Família and Torre Glories to the east, Montjuïc and the sea
 ## to the south. Painted backdrops, not stacked primitives: each is one
 ## mesh of silhouettes and lathes (SkylineShapes) in a hazy, unshaded
 ## material (skyline_backdrop.gdshader) lit by the scene's sun, turned to
@@ -24,7 +24,7 @@ const DAY_SHADE := Color("#9aa6bd")
 const GOLDEN_SHADE := Color("#6c78a6")
 ## Their foot sits this far under the ground, below any street.
 const SINK := 2.0
-## The sea lies this far beyond Montjuic, away from the city (m).
+## The sea lies this far beyond Montjuïc, away from the city (m).
 const SEA_BEYOND := 110.0
 
 var landmark_count := 0
@@ -227,7 +227,7 @@ func _tibidabo_crest(x: float) -> float:
 	return maxf(18.0, 64.0 - pow(x / 95.0, 2.0) * 30.0 + 4.0 * sin(x / 17.0))
 
 
-## Montjuic from the city: a long slope up from the west, the castle's
+## Montjuïc from the city: a long slope up from the west, the castle's
 ## star-fort walls and keep on the summit, the cliff dropping to the port,
 ## the Palau Nacional's dome on the slope and Calatrava's leaning
 ## telecommunications needle with its ring.
@@ -270,7 +270,7 @@ func _montjuic() -> MeshInstance3D:
 	s.ring(foot.lerp(tip, 0.55), 5.5, 0.7, 16, 0.8, 8.0, white)
 	var mi := _instance(s, [CASTLE_STONE, WOODS, SANDSTONE], 0.3)
 	# Drawn with the cliff to the east; seen from the city, looking south,
-	# Montjuic stands to the right (west) and the port to the left.
+	# Montjuïc stands to the right (west) and the port to the left.
 	mi.scale.x = -1.0
 	return mi
 
@@ -303,7 +303,7 @@ func _torre_glories() -> MeshInstance3D:
 	return _instance(s, [GLORIES, GLORIES_RED, GLORIES], 0.25)
 
 
-## The sea beyond Montjuic, in the group's frame: away from the city is -z.
+## The sea beyond Montjuïc, in the group's frame: away from the city is -z.
 func _sea() -> MeshInstance3D:
 	var sea := MeshInstance3D.new()
 	var box := BoxMesh.new()
@@ -328,7 +328,7 @@ static func _rect(x0: float, y0: float, x1: float, y1: float) -> PackedVector2Ar
 	return PackedVector2Array([Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, y1), Vector2(x0, y1)])
 
 
-## A small round finial: Gaudi's crowned tops on the spires.
+## A small round finial: Gaudí's crowned tops on the spires.
 static func _bulb(r: float) -> PackedVector2Array:
 	return PackedVector2Array(
 		[Vector2(r * 0.4, 0), Vector2(r, r * 0.8), Vector2(r * 0.9, r * 1.6), Vector2(0, r * 2.4)]

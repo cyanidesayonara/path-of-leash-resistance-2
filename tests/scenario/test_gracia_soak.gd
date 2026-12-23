@@ -1,5 +1,5 @@
 extends TestCase
-## Short soak on the Gracia five-plaza loop (backlog 29, docs/specs/gracia.md):
+## Short soak on the Gràcia five-plaza loop (backlog 29, docs/specs/gracia.md):
 ## seeded random play with all soak invariants held every tick.
 
 const TIER := "full"

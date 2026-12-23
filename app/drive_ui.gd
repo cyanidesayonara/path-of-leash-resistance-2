@@ -6,7 +6,8 @@ extends RefCounted
 ## results, settings, llista, dogs (with `dog`, the one looked at, and `met`,
 ## the ids known besides the first), off.
 ## `results` shows the walk's own card, or with
-## `stars` (and `finished`, `done`, `cracks`, `stamp`) a staged one. Follow
+## `stars` (and `finished`, `done`, `cracks`, `stamp`, the station stamped, and
+## `opened`, those it opened, with commas) a staged one. Follow
 ## `llista` shows the barri's list with the ids in `met` ticked ("*" for all). Follow
 ## it with a `wait` so the screen's motion settles before a shot. The save
 ## is an empty one in memory and is never written.
@@ -14,6 +15,13 @@ extends RefCounted
 const SCREENS: Array[String] = [
 	"title", "map", "walks", "pause", "results", "settings", "llista", "dogs", "off"
 ]
+## The smallest window the menus must fit (UiFit).
+const SMALLEST := Vector2i(1280, 720)
+
+static var _letters := RegEx.create_from_string("\\p{L}{3,}")
+static var _marked := RegEx.create_from_string(
+	"%s[^%s%s]*%s" % [Words.OPEN, Words.OPEN, Words.SHUT, Words.SHUT]
+)
 
 
 static func show(s: Session, st: Dictionary) -> String:
@@ -24,6 +32,8 @@ static func show(s: Session, st: Dictionary) -> String:
 		if s.progress == null:
 			s.progress = SaveProgress.new()
 		s.save_path = ""
+		if DisplayServer.get_name() == "headless":
+			s.get_window().size = SMALLEST  # else 100 pixels, too few to measure in
 		SessionUi.mount(s, true)
 	_close_all(s)
 	match screen:
@@ -67,7 +77,12 @@ static func show(s: Session, st: Dictionary) -> String:
 					_int(st, "cracks", 0),
 					m.mission.cracks
 				)
-				s.results_card.show_stamp(str(st.get("stamp", "")))
+				var stamp := str(st.get("stamp", ""))
+				var opened: Array[String] = []
+				opened.assign(str(st.get("opened", "")).split(",", false))
+				s.results_card.show_stamp(
+					"" if stamp == "" else SessionUi.stamp_line(stamp, opened)
+				)
 			elif s.world.mission != null:
 				s.results_card.show_mission(s.world.mission)
 				var scores := PackedInt32Array()
@@ -128,6 +143,16 @@ static func _int(st: Dictionary, key: String, fallback: int) -> int:
 	return fallback
 
 
+## What the screen says, for checks: `fits` and `off`, and in the tests' own
+## language (Words.TEST_LANG) `english`, every line shown that never came from
+## the table of translations.
+static func reading(s: Session) -> Dictionary:
+	var out := fits(s)
+	if TranslationServer.get_locale() == Words.TEST_LANG:
+		out["english"] = english(s)
+	return out
+
+
 ## Whether everything there is to read or press on the open menus is on the
 ## screen: {fits, off}, `off` naming what is not. A scrolled list may run on.
 static func fits(s: Session) -> Dictionary:
@@ -153,3 +178,43 @@ static func _look(on: Control, screen: Rect2, off: Array[String]) -> void:
 		if text != "" and not screen.encloses(c.get_global_rect()):
 			off.append(text)
 		_look(c, screen, off)
+
+
+## The lines on show that are still English, but for names.
+static func english(s: Session) -> Array[String]:
+	var names: Array[String] = ["Esc", "WASD", "Tab"]
+	for lang: String in Words.LANGS.values():
+		names.append(lang)
+	for st in SessionUi.network().stations:
+		var n := str(st["name"])
+		names.append_array([n, n.to_upper()])
+	# what the city says for itself is in Catalan in every language
+	names.append_array(Kiosks.SIGNS)
+	names.append("XIRINGUITO")
+	names.append_array(s.layout.anchor_labels.values())
+	# the longest first: a plaza can hold its barri's name
+	names.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
+	var out: Array[String] = []
+	for found in s.find_children("*", "Node", true, false):
+		var text := ""
+		if found is Label:
+			text = (found as Label).text if (found as Label).is_visible_in_tree() else ""
+		elif found is Button:
+			text = (found as Button).text if (found as Button).is_visible_in_tree() else ""
+		elif found is Label3D:
+			text = (found as Label3D).text if (found as Label3D).is_visible_in_tree() else ""
+		var left := _unmarked(found.atr(text))
+		for n in names:
+			left = left.replace(n, "")
+		if _letters.search(left) != null and not out.has(text):
+			out.append(text)
+	return out
+
+
+## `text` without what stands in the table's marks, one inside another too.
+static func _unmarked(text: String) -> String:
+	var was := ""
+	while was != text:
+		was = text
+		text = _marked.sub(text, "", true)
+	return text

@@ -1,17 +1,17 @@
 {
   "id": "gotic_far",
-  "title": "Carrers Amagats del Gotic",
-  "notes": "Backlog 61: the Gotic's third walk, drawn through streets the first never takes: the east alley, Ferran's far end and the Rambla's east side.",
+  "title": "Carrers Amagats del Gòtic",
+  "notes": "Backlog 61: the Gòtic's third walk, drawn through streets the first never takes: the east alley, Ferran's far end and the Rambla's east side.",
   "layout": "res://data/layouts/gotic.json",
   "route": "far",
   "cracks": 2,
   "goals": [
-    {"id": "wrap_gaudi_w", "kind": "wrap", "label": "Wrap Gaudi's west lamp on the way back in", "solid": "gaudi_lamp_w", "turns": 1},
-    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff the north bench of Placa Reial", "solid": "reial_bench_n"},
+    {"id": "wrap_gaudi_w", "kind": "wrap", "label": "Wrap Gaudí's west lamp on the way back in", "solid": "gaudi_lamp_w", "turns": 1},
+    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff the north bench of Plaça Reial", "solid": "reial_bench_n"},
     {"id": "mark_palm", "kind": "mark", "label": "Mark the south-east palm", "solid": "palm_reial_se"},
     {"id": "dig_bed", "kind": "dig", "label": "Dig in the east flower bed", "solid": "reial_bed_e"},
     {"id": "visit_ferran", "kind": "visit", "label": "Reach Carrer de Ferran from the east", "anchor": "place_ferran", "radius": 8.0},
-    {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of Gotic pigeons", "count": 2},
+    {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of Gòtic pigeons", "count": 2},
     {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a post", "count": 1}
   ]
 }

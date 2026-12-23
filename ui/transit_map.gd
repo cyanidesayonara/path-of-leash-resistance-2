@@ -232,6 +232,11 @@ func _init() -> void:
 	visible = false
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_rebuild()
+
+
 func _ready() -> void:
 	layer = 22
 	var root := Control.new()
@@ -360,9 +365,9 @@ func badge_at(id: String, on: Vector2) -> Vector2:
 	return Vector2.ZERO
 
 
-## "awake", "settled  ·  2 stars".
+## "awake" or "settled": the word a boss's line in the table ends in.
 static func boss_text(stars: int) -> String:
-	return "awake" if stars <= 0 else "settled  ·  " + stars_text(stars)
+	return "awake" if stars <= 0 else "settled"
 
 
 ## "2 of 4 walks  ·  La Llista 9 of 15" for a barri, "" with no counts.
@@ -374,23 +379,25 @@ func count_line(id: String) -> String:
 	var walks: int = c["walks"]
 	var met: int = c["met"]
 	var items: int = c["items"]
-	var line := "%d of %d walks" % [walked, walks]
+	var line := Words.t("%d of %d walks") % [walked, walks]
 	if items > 0:
-		line += "  ·  La Llista %d of %d" % [met, items]
+		line += "  ·  " + Words.t("La Llista %d of %d") % [met, items]
 	var dogs: int = c.get("dogs", 0)
 	if dogs > 0:
-		line += "  ·  %s to meet" % ("a dog" if dogs == 1 else "%d dogs" % dogs)
+		line += (
+			"  ·  " + (Words.t("a dog to meet") if dogs == 1 else Words.t("%d dogs to meet") % dogs)
+		)
 	if bosses.has(id):
 		var beaten: int = bosses[id]["stars"]
-		line += "  ·  %s %s" % [bosses[id]["title"], "awake" if beaten <= 0 else "settled"]
+		line += "  ·  " + Words.t("%s %s" % [bosses[id]["title"], boss_text(beaten)])
 	return line
 
 
 ## "not walked yet", "1 star", "3 stars".
 static func stars_text(stars: int) -> String:
 	if stars <= 0:
-		return "not walked yet"
-	return "1 star" if stars == 1 else "%d stars" % stars
+		return Words.t("not walked yet")
+	return Words.t("1 star") if stars == 1 else Words.t("%d stars") % stars
 
 
 func toggle() -> bool:
@@ -451,15 +458,15 @@ func _refresh_head() -> void:
 		var n: int = c["items"]
 		met += m
 		items += n
-	var line := "%d of %d stars" % [_earned, _possible]
+	var line := Words.t("%d of %d stars") % [_earned, _possible]
 	if items > 0:
-		line += "  ·  La Llista %d of %d" % [met, items]
-	line += "  ·  T or Esc to close"
+		line += "  ·  " + Words.t("La Llista %d of %d") % [met, items]
+	line += "  ·  " + Words.t("T or Esc to close")
 	if not fresh_ids.is_empty():
 		var names: Array[String] = []
 		for id in fresh_ids:
 			names.append(station_label(id))
-		line = "Now open: %s\n%s" % [", ".join(names), line]
+		line = Words.t("Now open: %s") % ", ".join(names) + "\n" + line
 	_head.text = line
 
 
@@ -478,15 +485,15 @@ func _rebuild() -> void:
 		var btn := Button.new()
 		btn.add_theme_font_size_override("font_size", 16)
 		var is_open := open_ids.has(id)
-		var mark := "  ·  stamped" if stamped_ids.has(id) else ("" if is_open else "  ·  locked")
-		btn.text = str(st["name"]) + mark
+		var mark := "stamped" if stamped_ids.has(id) else ("" if is_open else "locked")
+		btn.text = str(st["name"]) + ("" if mark == "" else "  ·  " + Words.t(mark))
 		btn.disabled = not is_open
 		btn.toggle_mode = true
 		btn.button_pressed = id == selected
 		btn.pressed.connect(func() -> void: select_station(id))
 		_station_row.add_child(btn)
 	if _walk_label != null:
-		_walk_label.text = "WALKS FROM %s" % station_label(selected).to_upper()
+		_walk_label.text = Words.t("WALKS FROM %s") % station_label(selected).to_upper()
 		_walk_label.visible = selected != ""
 		_walk_counts.text = count_line(selected)
 	if selected != "" and walks_at.has(selected):
@@ -497,7 +504,7 @@ func _rebuild() -> void:
 			var btn := Button.new()
 			btn.theme_type_variation = "MenuRow"
 			btn.custom_minimum_size = Vector2(0, 46)
-			btn.text = str(walk.get("title", walk.get("path", "")))
+			btn.text = Words.t(str(walk.get("title", walk.get("path", ""))))
 			if walk.has("stars"):
 				var got: int = walk["stars"]
 				btn.text += "  ·  " + stars_text(got)
@@ -519,7 +526,9 @@ func _boss_button(boss: Dictionary) -> Button:
 	btn.theme_type_variation = "MenuRow"
 	btn.custom_minimum_size = Vector2(0, 46)
 	var stars: int = boss["stars"]
-	btn.text = "%s  ·  %s" % [boss["title"], boss_text(stars)]
+	btn.text = Words.t("%s  ·  %s" % [boss["title"], boss_text(stars)])
+	if stars > 0:
+		btn.text += "  ·  " + stars_text(stars)
 	btn.add_theme_color_override("font_color", UiTheme.SAFFRON)
 	btn.pressed.connect(func() -> void: _pick(str(boss["path"])))
 	return btn

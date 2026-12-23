@@ -76,7 +76,7 @@
       "core": true
     },
     {
-      "id": "xamfra",
+      "id": "xamfrà",
       "kind": "sniff",
       "label": "Inspect a xamfrà terrace",
       "solid": "xamfra_t1"

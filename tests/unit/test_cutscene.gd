@@ -250,10 +250,10 @@ func test_the_arrival_reads_whole_and_names_its_barri() -> void:
 	var up: Vector3 = c.actor_at("millie", 2.0)["at"]
 	var below: Vector3 = c.actor_at("human", 2.0)["at"]
 	check(up.y > below.y, "Millie comes up first, hauling her human")
-	c.fill({"barri": "Gracia"} as Dictionary[String, String])
+	c.fill({"barri": "Gràcia"} as Dictionary[String, String])
 	var named := false
 	for cap in c.captions:
-		named = named or cap["text"] == "Gracia"
+		named = named or cap["text"] == "Gràcia"
 		check(not str(cap["text"]).contains("{"), "no caption is left unfilled")
 	check(named, "the caption names the barri")
 
@@ -314,10 +314,10 @@ func test_the_stamp_validates_when_millie_rears() -> void:
 		var off := Cutscene.box_at(light, beep - 0.1)
 		var on := Cutscene.box_at(light, beep + 0.1)
 		check(not off.is_equal_approx(on), "the green light shows at the beep, not before")
-	c.fill({"barri": "Gracia"} as Dictionary[String, String])
+	c.fill({"barri": "Gràcia"} as Dictionary[String, String])
 	var named := false
 	for cap in c.captions:
-		named = named or str(cap["text"]).ends_with("Gracia")
+		named = named or str(cap["text"]).ends_with("Gràcia")
 	check(named, "the caption names the barri")
 
 

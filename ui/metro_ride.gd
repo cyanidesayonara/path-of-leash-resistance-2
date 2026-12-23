@@ -8,12 +8,12 @@ signal arrived(mission_path: String)
 const RIDE_SECONDS := 2.4
 const LINE_INFO: Dictionary[String, Dictionary] = {
 	"barceloneta": {"line": "L4", "color": Color("#f5c231"), "stop": "Barceloneta"},
-	"gotic": {"line": "L3", "color": Color("#2fa84f"), "stop": "Liceu -- Barri Gotic"},
-	"eixample": {"line": "L3", "color": Color("#2fa84f"), "stop": "Passeig de Gracia"},
-	"sagrada": {"line": "L5", "color": Color("#2a74c9"), "stop": "Sagrada Familia"},
-	"park_guell": {"line": "L3", "color": Color("#2fa84f"), "stop": "Vallcarca -- Park Guell"},
-	"montjuic": {"line": "L3", "color": Color("#2fa84f"), "stop": "Espanya -- Montjuic"},
-	"gracia": {"line": "L3", "color": Color("#2fa84f"), "stop": "Fontana -- Vila de Gracia"},
+	"gotic": {"line": "L3", "color": Color("#2fa84f"), "stop": "Liceu -- Barri Gòtic"},
+	"eixample": {"line": "L3", "color": Color("#2fa84f"), "stop": "Passeig de Gràcia"},
+	"sagrada": {"line": "L5", "color": Color("#2a74c9"), "stop": "Sagrada Família"},
+	"park_guell": {"line": "L3", "color": Color("#2fa84f"), "stop": "Vallcarca -- Park Güell"},
+	"montjuic": {"line": "L3", "color": Color("#2fa84f"), "stop": "Espanya -- Montjuïc"},
+	"gracia": {"line": "L3", "color": Color("#2fa84f"), "stop": "Fontana -- Vila de Gràcia"},
 }
 
 var riding := false
@@ -21,7 +21,7 @@ var elapsed := 0.0
 var _target_path := ""
 var _line_code := "L3"
 var _line_color := Color("#2fa84f")
-var _stop_name := "Fontana -- Vila de Gracia"
+var _stop_name := "Fontana -- Vila de Gràcia"
 var _canvas: _CarView
 
 
@@ -74,7 +74,7 @@ class _CarView:
 		draw_string(
 			font,
 			Vector2(badge.position.x + 74.0, badge.position.y + 27.0),
-			"Propera estacio: %s" % ride._stop_name,
+			"Propera estació: %s" % ride._stop_name,
 			HORIZONTAL_ALIGNMENT_LEFT,
 			-1,
 			22,

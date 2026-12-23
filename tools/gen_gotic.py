@@ -1,8 +1,8 @@
 """Generates data/layouts/gotic.json (M5 Season 1: third playable barri).
 
-Barri Gotic & Placa Reial in TownMapV2 format (160 x 140 m, open south front):
+Barri Gòtic & Plaça Reial in TownMapV2 format (160 x 140 m, open south front):
   - Narrow medieval alleys (Carrer de Ferran, Carrer del Vidre, Carrer de Colom)
-  - Arcaded Placa Reial courtyard with central fountain, Gaudi lampposts,
+  - Arcaded Plaça Reial courtyard with central fountain, Gaudí lampposts,
     palms, terrace cafes, and pigeon flocks
   - Open south La Rambla promenade strip for the diorama overview
 """
@@ -36,7 +36,7 @@ Y = 0.15  # stone paving elevation (m)
 
 def build() -> dict:
     surfaces = [
-        # Placa Reial courtyard
+        # Plaça Reial courtyard
         {"id": "placa_reial", "kind": "paving", "x0": 46, "x1": 114, "z0": 44, "z1": 98, "elevation": Y},
         # Medieval alleys
         {"id": "carrer_ferran", "kind": "paving", "x0": 14, "x1": 146, "z0": 24, "z1": 34, "elevation": Y},
@@ -47,7 +47,7 @@ def build() -> dict:
         {"id": "rambla_promenade", "kind": "paving", "x0": 14, "x1": 146, "z0": 98, "z1": 126, "elevation": Y},
     ]
 
-    # Medieval Gotic blocks framing Placa Reial; open south front (z > 98)
+    # Medieval Gòtic blocks framing Plaça Reial; open south front (z > 98)
     parcels = [
         {"id": "gotic_n_west", "x0": 14, "x1": 75, "z0": 10, "z1": 24, "floors": 5, "color": "#d4b496", "faces": ["+z"]},
         {"id": "gotic_n_east", "x0": 85, "x1": 146, "z0": 10, "z1": 24, "floors": 5, "color": "#cfa67e", "faces": ["+z"]},
@@ -60,11 +60,11 @@ def build() -> dict:
     ]
 
     props = [
-        # Central Placa Reial fountain (the basin is the solid) & twin Gaudi lampposts
+        # Central Plaça Reial fountain (the basin is the solid) & twin Gaudí lampposts
         {"id": "reial_fountain", "kind": "fountain", "x": 80, "z": 71, "y": Y},
         {"id": "gaudi_lamp_w", "kind": "lamppost", "variant": "gaudi", "x": 68, "z": 71, "y": Y, "height": 5.8},
         {"id": "gaudi_lamp_e", "kind": "lamppost", "variant": "gaudi", "x": 92, "z": 71, "y": Y, "height": 5.8},
-        # Placa Reial courtyard palms
+        # Plaça Reial courtyard palms
         {"id": "palm_reial_nw", "kind": "tree", "x": 58, "z": 54, "y": Y},
         {"id": "palm_reial_ne", "kind": "tree", "x": 102, "z": 54, "y": Y},
         {"id": "palm_reial_sw", "kind": "tree", "x": 58, "z": 88, "y": Y},
@@ -112,7 +112,7 @@ def build() -> dict:
         {"id": "pigeon_1", "kind": "flock", "label": "Reial south pigeons", "x": 73, "z": 88, "y": Y},
         {"id": "pigeon_2", "kind": "flock", "label": "Rambla pigeons", "x": 68, "z": 112, "y": Y},
         # Place labels
-        {"id": "place_reial", "kind": "place", "label": "Placa Reial", "x": 80, "z": 71, "y": Y},
+        {"id": "place_reial", "kind": "place", "label": "Plaça Reial", "x": 80, "z": 71, "y": Y},
         {"id": "place_ferran", "kind": "place", "label": "Carrer de Ferran", "x": 80, "z": 29, "y": Y},
         {"id": "place_vidre", "kind": "place", "label": "Carrer del Vidre", "x": 80, "z": 39, "y": Y},
         {"id": "place_rambla", "kind": "place", "label": "La Rambla", "x": 80, "z": 112, "y": Y},
@@ -121,8 +121,8 @@ def build() -> dict:
         {"id": "find_flower_stall", "kind": "poi", "label": "Flower stall on La Rambla", "x": 60, "z": 110, "y": Y},
         {"id": "find_water_bowl", "kind": "poi", "label": "Water bowl on Carrer de Colom", "x": 31, "z": 66, "y": Y},
         # Surveillance camera mounts
-        {"id": "cam_reial_nw", "kind": "camera", "label": "Placa Reial NW cam", "x": 50, "z": 48, "y": 9.0},
-        {"id": "cam_reial_se", "kind": "camera", "label": "Placa Reial SE cam", "x": 110, "z": 94, "y": 9.0},
+        {"id": "cam_reial_nw", "kind": "camera", "label": "Plaça Reial NW cam", "x": 50, "z": 48, "y": 9.0},
+        {"id": "cam_reial_se", "kind": "camera", "label": "Plaça Reial SE cam", "x": 110, "z": 94, "y": 9.0},
         {"id": "cam_ferran", "kind": "camera", "label": "Carrer de Ferran cam", "x": 60, "z": 29, "y": 8.5},
         {"id": "cam_rambla", "kind": "camera", "label": "La Rambla cam", "x": 80, "z": 122, "y": 9.0},
         # Crowd walkers
@@ -149,7 +149,7 @@ def build() -> dict:
         "districts": [
             {
                 "id": "gotic",
-                "label": "Barri Gotic & Placa Reial",
+                "label": "Barri Gòtic & Plaça Reial",
                 "bounds": {"x0": 0, "x1": 160, "z0": 0, "z1": 140},
                 "surfaces": surfaces,
                 "roads": [],

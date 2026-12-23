@@ -123,6 +123,7 @@ func _build_plate() -> void:
 	_does = _label("", "Accent")
 	for l: Label in [_breed, _name, _line, _does]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		col.add_child(l)
 	_root.add_child(plate)
 
@@ -236,7 +237,7 @@ func look_at_dog(id: String) -> void:
 			_looking = id
 			var known := knows(id)
 			_name.text = d["name"] if known else STRANGER
-			_breed.text = (str(d["breed"]) if known else UNMET).to_upper()
+			_breed.text = Words.t(str(d["breed"]) if known else UNMET).to_upper()
 			_line.text = d["line"] if known else str(d.get("hint", ""))
 			_does.text = d.get("does", "") if known else "Go and say hello."
 			looked.emit(id)

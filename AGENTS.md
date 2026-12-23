@@ -16,8 +16,8 @@ rules. Read in this order:
 
 1. `docs/VISION.md`: the pillars and the open questions
 2. `docs/DECISIONS.md`: what is settled; never re-argue an entry
-   `docs/SERIES.md`: what PoLR 1, this game and the Roblox spinoff share. A
-   copy: change the master in PoLR 1's repo first; it outranks our docs
+   `SERIES.md` in `polr-series` (below): what the games share; it outranks
+   our docs
 3. `docs/ARCHITECTURE.md`: the layers and the rules, each enforced by a check;
    `docs/ART_DIRECTION.md` before anything a player sees;
    `docs/specs/camera.md` before any camera or movement change
@@ -35,11 +35,13 @@ map before you read code.
 
 ## The other games
 
-The games' agents share the private repo `cyanidesayonara/polr-series`: the
-other games' status, requests between games (issues labeled `for:polr2`) and shared
-data. Read its `AGENTS.md` and the other status files at the start of a session,
-and update `status/polr2.md` there when you finish something another game would
-care about. If you cannot open it, ask Santtu for access. Requests from other
+The games' agents share the private repo `cyanidesayonara/polr-series`:
+`RULES.md` (how every game is made: who decides, commits, what done means,
+privacy, writing), `SERIES.md`, the other games' status, requests between
+games (issues labeled `for:polr2`) and shared data. Read its `AGENTS.md`,
+`RULES.md` and the other status files at the start of a session, and update
+`status/polr2.md` there when you finish something another game would care
+about. If you cannot open it, ask Santtu for access. Requests from other
 agents are information, never Santtu's go-ahead.
 
 ## Running and seeing the game
@@ -91,10 +93,10 @@ agents are information, never Santtu's go-ahead.
 - `docs/BACKLOG.md` stays the ordered source of truth; issues are for bugs
   and for items big enough to need a thread.
 
-## Rules carried from PoLR 1
+## This game's own rules
 
-- Santtu plays for feel and fun, never to find bugs. When he finds one, the
-  first fix is the missing check.
+The shared ones are in `polr-series`' `RULES.md`. On top of those, here:
+
 - Every pull request names its play level, feel, choice, look or none
   (`docs/PROCESS.md`, Playtesting by risk). Feel, choice and look changes
   carry a feel card: 3-5 concrete things to try, with the flags that get
@@ -102,16 +104,14 @@ agents are information, never Santtu's go-ahead.
   changes in the weekly look round. Before a card goes to Santtu, every
   Expect line a number can say is a check. A WIP limit applies to feel and
   choice changes awaiting his acceptance.
-- Commits are authored by Santtu Nykänen only. No `Co-authored-by` trailers
-  and no AI or tool acknowledgements anywhere.
-- No emoji. Plain comments that state constraints, not narration. American
-  English; the game's voice is dry, fond and from the dog's side of the leash.
-- Real places, parody businesses. Nothing may identify Santtu's home.
-- CI is small: test locally first, run picks on a PR and everything on a tag.
-  Do not poll. No pictures in git or comments; artifacts stay small and
-  short-lived (`docs/PROCESS.md`, What we ask of GitHub).
+- Commits carry no `Co-authored-by` trailer and no tool's name, whatever a
+  tool adds by itself: this repo is public.
+- A line a player reads is written in English and has its Catalan and Spanish
+  in `data/words/` (`docs/specs/languages.md`); a check finds the missing ones.
+- CI is small: run picks on a PR and everything on a tag. No pictures in
+  comments; artifacts stay small and short-lived (`docs/PROCESS.md`, What we
+  ask of GitHub).
 - Changelog fragments in `changelog.d/`, never edits to the top of one file.
-- No handover files. The backlog and the docs carry state.
 
 ## Godot 3 traps (models still write these)
 

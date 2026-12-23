@@ -73,7 +73,7 @@ func test_the_session_counts_every_barris_walks_and_list() -> void:
 	SessionUi.refresh_map(sess)
 	var c: Dictionary = sess.transit_map.counts["gracia"]
 	check_eq(c["walked"], 1, "the first walk finished")
-	check_eq(c["walks"], 4, "of Gracia's four")
+	check_eq(c["walks"], 4, "of Gràcia's four")
 	check_eq(c["met"], 1, "one item met")
 	var items: int = c["items"]
 	check(items >= 10, "of a list of ten or more")
@@ -95,12 +95,12 @@ func test_a_stamp_lands_once_and_waits_for_the_llista_core() -> void:
 	sess.save_path = ""
 	sess.progress.record_walk("res://data/missions/first_walk.json", 1)
 	var got := SessionUi.claim_stamp(sess)
-	check_eq(got["stamp"], "gracia", "the tutorial walk stamps Gracia")
+	check_eq(got["stamp"], "gracia", "the tutorial walk stamps Gràcia")
 	var opened: Array[String] = got["opened"]
 	check(opened.has("park_guell"), "and opens its lines")
 	check_eq(SessionUi.claim_stamp(sess)["stamp"], "", "a stamp lands once")
 	sess.progress.record_walk("res://data/missions/park_guell_walk.json", 3)
-	check_eq(SessionUi.claim_stamp(sess)["stamp"], "", "Park Guell's walk alone is not enough")
+	check_eq(SessionUi.claim_stamp(sess)["stamp"], "", "Park Güell's walk alone is not enough")
 	var core: Array = SessionUi.network().items["park_guell"]
 	var ids: Array[String] = []
 	for id: String in core:
@@ -142,7 +142,7 @@ func test_a_boss_wakes_when_its_barri_is_stamped() -> void:
 	check(not SessionUi.stamp_line("gotic", opened).contains("awake"), "and only where it is true")
 	SessionUi.refresh_map(sess)
 	var there: Dictionary = sess.transit_map.bosses.get("gracia", {})
-	check_eq(there.get("path"), GEGANT, "Gracia stamped, the giant is out")
+	check_eq(there.get("path"), GEGANT, "Gràcia stamped, the giant is out")
 	check_eq(there.get("title"), "El Gegant", "by his name")
 	check(not sess.transit_map.bosses.has("barceloneta"), "the gull waits for her own barri")
 	check(not sess.mission_menu.is_locked(GEGANT), "the walks menu lets him in")
@@ -181,4 +181,4 @@ func test_the_metro_takes_you_to_a_boss() -> void:
 	check_eq(
 		MetroRide.destination_for("res://data/bosses/la_gavina.json")["stop"], "Barceloneta", "L4"
 	)
-	check(str(MetroRide.destination_for(GEGANT)["stop"]).contains("Gracia"), "L3")
+	check(str(MetroRide.destination_for(GEGANT)["stop"]).contains("Gràcia"), "L3")

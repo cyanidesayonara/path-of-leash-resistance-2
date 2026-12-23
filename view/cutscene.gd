@@ -288,7 +288,8 @@ func leash_at(t: float) -> Array:
 ## barris names the one it plays in.
 func fill(values: Dictionary[String, String]) -> void:
 	for c in captions:
-		var text: String = c["text"]
+		var line: String = c["text"]
+		var text := String(TranslationServer.translate(line))
 		for k: String in values:
 			text = text.replace("{%s}" % k, values[k])
 		c["text"] = text

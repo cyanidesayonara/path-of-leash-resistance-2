@@ -17,7 +17,7 @@
   "districts": [
     {
       "id": "gotic",
-      "label": "Barri Gotic & Placa Reial",
+      "label": "Barri Gòtic & Plaça Reial",
       "bounds": {
         "x0": 0,
         "x1": 160,
@@ -496,7 +496,7 @@
         {
           "id": "place_reial",
           "kind": "place",
-          "label": "Placa Reial",
+          "label": "Plaça Reial",
           "x": 80,
           "z": 71,
           "y": 0.15
@@ -552,7 +552,7 @@
         {
           "id": "cam_reial_nw",
           "kind": "camera",
-          "label": "Placa Reial NW cam",
+          "label": "Plaça Reial NW cam",
           "x": 50,
           "z": 48,
           "y": 9.0
@@ -560,7 +560,7 @@
         {
           "id": "cam_reial_se",
           "kind": "camera",
-          "label": "Placa Reial SE cam",
+          "label": "Plaça Reial SE cam",
           "x": 110,
           "z": 94,
           "y": 9.0

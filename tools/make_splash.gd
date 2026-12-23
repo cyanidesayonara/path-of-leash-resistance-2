@@ -1,7 +1,7 @@
 extends SceneTree
 ## Photographs boot_splash.png: what is on screen while the game loads, in
 ## place of the engine's own logo. The game's own Millie sits in the game's
-## own Gracia, and the series logo (Wordmark, docs/SERIES.md) stands by her,
+## own Gràcia, and the series logo (Wordmark, docs/SERIES.md) stands by her,
 ## cut out of a block in 3D. Needs a window (xvfb-run does):
 ##
 ##   godot --path . --script res://tools/make_splash.gd [-- --out=PATH]
@@ -84,7 +84,7 @@ func _num(key: String, plain: float) -> float:
 	return _args[key].to_float() if _args.has(key) else plain
 
 
-## Gracia in the day's light, and Millie on the end of the leash.
+## Gràcia in the day's light, and Millie on the end of the leash.
 func _street(port: SubViewport) -> void:
 	var reader := DataReader.new()
 	var layout := LayoutFiles.load_layout(LAYOUT, reader)

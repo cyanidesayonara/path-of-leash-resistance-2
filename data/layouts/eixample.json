@@ -65,7 +65,7 @@
       "roads": [
         {
           "id": "carrer_arago",
-          "name": "Carrer d'Arago",
+          "name": "Carrer d'Aragó",
           "points": [
             [
               12,
@@ -504,7 +504,7 @@
         {
           "id": "place_arago",
           "kind": "place",
-          "label": "Carrer d'Arago",
+          "label": "Carrer d'Aragó",
           "x": 90,
           "z": 120,
           "y": 0.15
@@ -560,7 +560,7 @@
         {
           "id": "cam_arago",
           "kind": "camera",
-          "label": "Arago cam",
+          "label": "Aragó cam",
           "x": 90,
           "z": 122,
           "y": 9.0
@@ -568,7 +568,7 @@
         {
           "id": "hazard_scooter_0",
           "kind": "hazard",
-          "label": "Arago scooter W",
+          "label": "Aragó scooter W",
           "x": 20,
           "z": 130.5,
           "y": 0.0
@@ -576,7 +576,7 @@
         {
           "id": "hazard_scooter_1",
           "kind": "hazard",
-          "label": "Arago scooter E",
+          "label": "Aragó scooter E",
           "x": 160,
           "z": 130.5,
           "y": 0.0
@@ -584,7 +584,7 @@
         {
           "id": "hazard_bike_0",
           "kind": "hazard",
-          "label": "Arago bike W",
+          "label": "Aragó bike W",
           "x": 20,
           "z": 128.8,
           "y": 0.0
@@ -592,7 +592,7 @@
         {
           "id": "hazard_bike_1",
           "kind": "hazard",
-          "label": "Arago bike E",
+          "label": "Aragó bike E",
           "x": 160,
           "z": 128.8,
           "y": 0.0

@@ -16,7 +16,7 @@ var routes: Array[Dictionary] = []
 ## station id -> {walks, core}, each an Array[String] of mission paths.
 var barris: Dictionary[String, Dictionary] = {}
 ## station id -> the Llista core item ids its stamp also needs (decision
-## 36); a barri with `"llista_core": false` (Gracia, the tutorial) needs
+## 36); a barri with `"llista_core": false` (Gràcia, the tutorial) needs
 ## none and is missing here.
 var items: Dictionary[String, Array] = {}
 ## station id -> the mission of the boss that wakes there once its barri is

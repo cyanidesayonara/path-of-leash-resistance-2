@@ -1,7 +1,7 @@
 class_name BarcelonaLandmarks
 extends RefCounted
-## Bespoke sculpted silhouettes for signature Barcelona landmarks (Placa Reial
-## fountain, Sagrada Familia basilica spires, Park Guell Trencadis benches).
+## Bespoke sculpted silhouettes for signature Barcelona landmarks (Plaça Reial
+## fountain, Sagrada Família basilica spires, Park Güell Trencadis benches).
 
 const FALLING_WATER := preload("res://world/shaders/falling_water.gdshader")
 const FOUNTAIN_STONE := Color("#b9ab92")

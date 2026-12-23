@@ -58,7 +58,7 @@ Press `K` in each: both lights changed on the beach.
 
 - The beach: walk down to the waterline, along the towels, past the net.
 - The xiringuito and the plaza kiosk: circle each one.
-- Placa Reial's fountain, close enough to see the water fall.
+- Plaça Reial's fountain, close enough to see the water fall.
 - A terrace: tug your human through the chairs.
 
 Expect: nothing left that looks like a placeholder box, sand that is not
@@ -313,6 +313,22 @@ Result:
 Fun 1-5, and why:
 Result:
 
+## 2s. Catalan and Spanish (look)
+
+Settings, Language, or `--lang=ca` and `--lang=es`.
+
+1. Do: pick Català in the settings, from the pause menu. Expect: the menu
+   changes under you, and the walk behind it too.
+2. Do: play the first walk in Catalan. Expect: goals and mutterings that sound
+   said, not translated. Note any that do not.
+3. Do: the same in Spanish, and open the dog picker. Expect: still dry, still
+   fond, still the dog talking.
+4. Do: take the metro in English. Expect: accents on every place, and the next
+   stop announced in Catalan.
+
+Fun 1-5, and why:
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.
@@ -354,8 +370,8 @@ Rules now (decisions 36 and 37):
   and third walks break the phone at two cracks, not three.
 
 Try: `--save=user://test.json --unlock=1`, then in Gòtic play
-`Laberint del Gotic`, then `La Tornada pel Gotic`, then
-`Carrers Amagats del Gotic`. Open the map between them.
+`Laberint del Gòtic`, then `La Tornada pel Gòtic`, then
+`Carrers Amagats del Gòtic`. Open the map between them.
 
 - The map shows "2 of 3 walks · La Llista 7 of 15" per barri, stars on
   each walk, the city total in the heading.

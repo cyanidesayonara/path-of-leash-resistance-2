@@ -4,7 +4,7 @@ extends RefCounted
 ## its wall and shutter colours, the rhythm of its facades, what stands at
 ## street level, how worn it is, what lies underfoot, and how crowded its
 ## balconies are, and what stands in its streets. A layout names its style
-## in the manifest; one without a style is Gracia.
+## in the manifest; one without a style is Gràcia.
 
 const DIR := "res://data/styles/"
 const DEFAULT_ID := "gracia"

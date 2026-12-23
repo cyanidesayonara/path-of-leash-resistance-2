@@ -1,14 +1,14 @@
 {
   "id": "barceloneta_walk",
   "title": "Passeig de la Barceloneta",
-  "notes": "M5 Season 1: second playable barri on Metro L4 (Passeig Maritim, golden beach sand, xiringuito terrace, and Platja de la Barceloneta).",
+  "notes": "M5 Season 1: second playable barri on Metro L4 (Passeig Marítim, golden beach sand, xiringuito terrace, and Platja de la Barceloneta).",
   "layout": "res://data/layouts/barceloneta.json",
   "cracks": 3,
   "goals": [
     {"id": "sniff_xiringuito", "kind": "sniff", "label": "Sniff the Xiringuito seafood grill", "solid": "xiringuito_bar"},
     {"id": "dig_sand", "kind": "dig", "label": "Dig in the Barceloneta beach sand", "solid": "beach_dig_1"},
-    {"id": "mark_palm", "kind": "mark", "label": "Mark a Passeig Maritim palm", "solid": "palm_c1"},
+    {"id": "mark_palm", "kind": "mark", "label": "Mark a Passeig Marítim palm", "solid": "palm_c1"},
     {"id": "scatter_pigeons", "kind": "scatter", "label": "Scatter the beach pigeons", "count": 1},
-    {"id": "visit_plaza", "kind": "visit", "label": "Visit Placa de la Barceloneta", "anchor": "place_placa_barc", "radius": 9.0}
+    {"id": "visit_plaza", "kind": "visit", "label": "Visit Plaça de la Barceloneta", "anchor": "place_placa_barc", "radius": 9.0}
   ]
 }

@@ -152,7 +152,7 @@ func show_mission(m: MissionSim) -> void:
 ## What R does next: after a lost fight, back to the part it was lost in.
 static func again_for(m: MissionSim) -> String:
 	if m.state == MissionSim.State.FAILED and m.boss_part > 1:
-		return "Back to part %s   R" % ["two", "three"][m.boss_part - 2]
+		return ["Back to part two   R", "Back to part three   R"][m.boss_part - 2]
 	return "Walk again   R"
 
 
@@ -175,7 +175,7 @@ func show_result(
 	_goals_val.text = "%d/%d" % [done, total]
 	_cracks_val.text = "%d/%d" % [cracks, limit]
 	_score_card.visible = false
-	_quip.text = '"%s"' % quip_for(finished, star_count)
+	_quip.text = '"%s"' % Words.t(quip_for(finished, star_count))
 	if finished:
 		_land_stars(clampi(star_count, 0, 3))
 	_again.grab_focus()

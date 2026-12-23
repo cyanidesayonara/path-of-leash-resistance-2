@@ -5,7 +5,8 @@ extends CanvasLayer
 ## fills, how far along it is. One line per dog, bottom centre. Text only
 ## until ART_DIRECTION.md's look for it; reads the sim, never writes it.
 
-const MARGIN := 24
+const MARGIN := 66  # px, over the controls legend
+const OVER_BOSS := 156  # px, over a boss's banner too
 const FONT_SIZE := 20
 const BACKGROUND := Color(0.08, 0.08, 0.1, 0.72)
 const BAR_STEPS := 10
@@ -65,10 +66,9 @@ func _process(_delta: float) -> void:
 		_panel.reset_size()
 	_panel.visible = text != ""
 	if _panel.visible:
+		var up := OVER_BOSS if _world.boss != null else MARGIN
 		var screen := get_viewport().get_visible_rect().size
-		_panel.position = Vector2(
-			(screen.x - _panel.size.x) * 0.5, screen.y - _panel.size.y - MARGIN
-		)
+		_panel.position = Vector2((screen.x - _panel.size.x) * 0.5, screen.y - _panel.size.y - up)
 
 
 ## Dog i's prompt at `p`: what is filling and how far, else what she could
@@ -77,18 +77,18 @@ static func describe(b: DogBusiness, i: int, p: Vector3, keys: Dictionary) -> St
 	if b.act[i] != DogBusiness.Act.NONE:
 		var filled := roundi(b.share(i) * BAR_STEPS)
 		var bar := "#".repeat(filled) + ".".repeat(BAR_STEPS - filled)
-		return "%s %s  [%s]" % [DOING[b.act[i]], spot_name(b.spots[b.spot[i]]), bar]
+		return "%s %s  [%s]" % [Words.t(DOING[b.act[i]]), spot_name(b.spots[b.spot[i]]), bar]
 	var offer := b.offer(i, p)
 	if offer[0] < 0 or offer[1] == 0:
 		return ""
 	var parts: Array[String] = []
 	for act: int in VERBS:
 		if offer[1] & act != 0:
-			parts.append("%s %s" % [keys.get(act, "?"), VERBS[act]])
+			parts.append("%s %s" % [keys.get(act, "?"), Words.t(VERBS[act])])
 	var called := spot_name(b.spots[offer[0]])
 	return "%s: %s" % [called[0].to_upper() + called.substr(1), ", ".join(parts)]
 
 
 ## "the lamppost", "the cafe table".
 static func spot_name(s: Solid) -> String:
-	return "the " + s.kind.id.replace("_", " ")
+	return Words.t("the " + s.kind.id.replace("_", " "))

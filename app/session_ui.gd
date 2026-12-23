@@ -239,16 +239,16 @@ static func show_stamp_film(sess: Session, stamp: String) -> void:
 	play_film(sess, FINALE if last else STAMP, {"barri": net.station_name(stamp)})
 
 
-## "Stamped: Vila de Gracia. Now open: Park Guell, Eixample."
+## "Stamped: Vila de Gràcia. Now open: Park Güell, Eixample."
 static func stamp_line(stamp: String, opened: Array[String]) -> String:
-	var line := "Stamped: %s." % network().station_name(stamp)
+	var line := Words.t("Stamped: %s.") % network().station_name(stamp)
 	if not opened.is_empty():
 		var names: Array[String] = []
 		for id in opened:
 			names.append(network().station_name(id))
-		line += " Now open: %s." % ", ".join(names)
+		line += " " + Words.t("Now open: %s.") % ", ".join(names)
 	if network().bosses.has(stamp):
-		line += " Something is awake there. It is not the neighbors."
+		line += " " + Words.t("Something is awake there. It is not the neighbors.")
 	return line
 
 
@@ -258,6 +258,14 @@ static func network() -> Progression:
 		for e in _net.errors:
 			printerr("network: ", e)
 	return _net
+
+
+## The player's language, by --lang or their settings. A drive, a replay and
+## a session a tool starts speak English whatever the machine does.
+static func speak(sess: Session, opts: Dictionary[String, String]) -> void:
+	var theirs := sess.settings != null and not sess.own_options
+	var lang: String = opts.get("lang", sess.settings.language if theirs else "en")
+	Words.use(lang)
 
 
 ## True with --unlock=1: every station open, for testing.
@@ -430,6 +438,8 @@ static func mount_settings(sess: Session) -> void:
 			if not sess.settings.set_value(key, value):
 				return
 			sess.settings.apply(sess.get_viewport(), not sess.own_options)
+			if key == "language":
+				Words.use(sess.settings.language)
 			if sess.save_path != "":
 				sess.settings.save_to()
 			sync_hud(sess)

@@ -1,8 +1,8 @@
 """Generates data/layouts/sagrada_familia.json (M5 Season 1: fifth playable barri).
 
-Sagrada Familia & twin park ponds in TownMapV2 format (180 x 150 m, open south):
+Sagrada Família & twin park ponds in TownMapV2 format (180 x 150 m, open south):
   - Stylized central Modernista Basilica monument (basilica_temple)
-  - Twin reflecting ponds: Placa de Gaudi (west) & Placa de la Sagrada Familia (east)
+  - Twin reflecting ponds: Plaça de Gaudí (west) & Plaça de la Sagrada Família (east)
   - Shaded park paths, souvenir kiosks, tourist crowds & NPC dog walkers
   - Open south Carrer de Mallorca promenade for the diorama overview
 """
@@ -86,9 +86,9 @@ def build() -> dict:
         {"id": "spawn_dog", "kind": "start", "label": "Start dog", "x": 86, "z": 96, "y": Y},
         {"id": "spawn_human", "kind": "start", "label": "Start human", "x": 88, "z": 96, "y": Y},
         # Clear circuit around both ponds and the basilica
-        {"id": "route_0", "kind": "route", "label": "Gaudi south", "x": 64, "z": 106, "y": Y},
-        {"id": "route_1", "kind": "route", "label": "Gaudi west", "x": 18, "z": 100, "y": Y},
-        {"id": "route_2", "kind": "route", "label": "Gaudi north", "x": 18, "z": 60, "y": Y},
+        {"id": "route_0", "kind": "route", "label": "Gaudí south", "x": 64, "z": 106, "y": Y},
+        {"id": "route_1", "kind": "route", "label": "Gaudí west", "x": 18, "z": 100, "y": Y},
+        {"id": "route_2", "kind": "route", "label": "Gaudí north", "x": 18, "z": 60, "y": Y},
         {"id": "route_3", "kind": "route", "label": "Basilica west", "x": 62, "z": 48, "y": Y},
         {"id": "route_4", "kind": "route", "label": "Basilica NW", "x": 62, "z": 18, "y": Y},
         {"id": "route_5", "kind": "route", "label": "Basilica NE", "x": 118, "z": 18, "y": Y},
@@ -101,9 +101,9 @@ def build() -> dict:
         {"id": "pigeon_1", "kind": "flock", "label": "South plaza pigeons", "x": 96, "z": 116, "y": Y},
         {"id": "pigeon_2", "kind": "flock", "label": "West park pigeons", "x": 64, "z": 64, "y": Y},
         # Place labels
-        {"id": "place_basilica", "kind": "place", "label": "Sagrada Familia", "x": 90, "z": 44, "y": Y},
-        {"id": "place_gaudi", "kind": "place", "label": "Placa de Gaudi", "x": 40, "z": 80, "y": Y},
-        {"id": "place_sf_park", "kind": "place", "label": "Placa de la Sagrada Familia", "x": 140, "z": 80, "y": Y},
+        {"id": "place_basilica", "kind": "place", "label": "Sagrada Família", "x": 90, "z": 44, "y": Y},
+        {"id": "place_gaudi", "kind": "place", "label": "Plaça de Gaudí", "x": 40, "z": 80, "y": Y},
+        {"id": "place_sf_park", "kind": "place", "label": "Plaça de la Sagrada Família", "x": 140, "z": 80, "y": Y},
         {"id": "place_mallorca", "kind": "place", "label": "Carrer de Mallorca", "x": 90, "z": 124, "y": Y},
         # Llista hidden finds (docs/specs/llista.md): off the route, in reach of the leash.
         {"id": "find_pond_bank", "kind": "poi", "label": "West bank of the pond", "x": 22, "z": 80, "y": Y},
@@ -111,7 +111,7 @@ def build() -> dict:
         {"id": "find_mallorca_bench", "kind": "poi", "label": "Last bench on Mallorca", "x": 146, "z": 106, "y": Y},
         # Surveillance camera mounts
         {"id": "cam_sf_s", "kind": "camera", "label": "Mallorca cam", "x": 90, "z": 128, "y": 10.0},
-        {"id": "cam_sf_w", "kind": "camera", "label": "Gaudi pond cam", "x": 20, "z": 80, "y": 9.0},
+        {"id": "cam_sf_w", "kind": "camera", "label": "Gaudí pond cam", "x": 20, "z": 80, "y": 9.0},
         {"id": "cam_sf_e", "kind": "camera", "label": "SF pond cam", "x": 160, "z": 80, "y": 9.0},
         {"id": "cam_sf_n", "kind": "camera", "label": "Basilica north cam", "x": 90, "z": 16, "y": 9.5},
         # Bustling tourist crowds & NPC dog walkers
@@ -140,7 +140,7 @@ def build() -> dict:
         "districts": [
             {
                 "id": "sagrada_familia",
-                "label": "Sagrada Familia & Twin Ponds",
+                "label": "Sagrada Família & Twin Ponds",
                 "bounds": {"x0": 0, "x1": 180, "z0": 0, "z1": 150},
                 "surfaces": surfaces,
                 "roads": [],

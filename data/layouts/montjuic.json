@@ -17,7 +17,7 @@
   "districts": [
     {
       "id": "montjuic",
-      "label": "Montjuic Castle & Gardens",
+      "label": "Montjuïc Castle & Gardens",
       "bounds": {
         "x0": 0,
         "x1": 170,
@@ -425,7 +425,7 @@
         {
           "id": "place_castle",
           "kind": "place",
-          "label": "Castell de Montjuic",
+          "label": "Castell de Montjuïc",
           "x": 85,
           "z": 24,
           "y": 0.15
@@ -433,7 +433,7 @@
         {
           "id": "place_magica",
           "kind": "place",
-          "label": "Font Magica",
+          "label": "Font Màgica",
           "x": 85,
           "z": 70,
           "y": 0.15
@@ -457,7 +457,7 @@
         {
           "id": "find_magica_back",
           "kind": "poi",
-          "label": "Behind the Font Magica",
+          "label": "Behind the Font Màgica",
           "x": 85,
           "z": 92,
           "y": 0.15

@@ -1,10 +1,10 @@
 {
-  "notes": "Dreta de l'Eixample Superilla (M5 Season 1): overview diorama framing chamfered xamfra corners plus street-level Superilla and Enric Granados boulevard views.",
+  "notes": "Dreta de l'Eixample Superilla (M5 Season 1): overview diorama framing chamfered xamfrà corners plus street-level Superilla and Enric Granados boulevard views.",
   "layout": "res://data/layouts/eixample.json",
   "steps": [
     {"do": "overview", "on": true},
     {"do": "hold", "move": [0, 0], "ticks": 12},
-    {"do": "shot", "name": "01_eixample_overview", "note": "zoomed-out diorama overview of the Eixample Superilla & xamfra blocks"},
+    {"do": "shot", "name": "01_eixample_overview", "note": "zoomed-out diorama overview of the Eixample Superilla & xamfrà blocks"},
     {"do": "readable", "name": "overview_landmarks", "kinds": ["landmark"], "need": 2, "note": "two skyline landmarks or more read from the overview (T14)"},
     {"do": "overview", "on": false},
     {"do": "camera", "at": [90, 1.5, 76], "offset": [16, 12, 26]},

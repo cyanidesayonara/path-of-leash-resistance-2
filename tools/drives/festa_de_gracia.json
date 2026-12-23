@@ -1,5 +1,5 @@
 {
-  "notes": "Festa de Gracia (backlog 35, docs/specs/festa-de-gracia.md): El Gegant twirling and dropping a rosette in Placa de la Vila, and overhead garlands spanning Carrer de la Virtut.",
+  "notes": "Festa de Gràcia (backlog 35, docs/specs/festa-de-gracia.md): El Gegant twirling and dropping a rosette in Plaça de la Vila, and overhead garlands spanning Carrer de la Virtut.",
   "mission": "res://data/missions/festa_de_gracia.json",
   "steps": [
     {"do": "teleport", "player": 0, "at": [58, 0.15, 280], "human": [55, 0.15, 282], "human_stop": true},

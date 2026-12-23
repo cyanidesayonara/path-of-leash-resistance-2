@@ -1,6 +1,6 @@
 class_name MissionMenu
 extends CanvasLayer
-## Minimal Gracia walk switcher (backlog 34): pick any of the slice's
+## Minimal Gràcia walk switcher (backlog 34): pick any of the slice's
 ## missions or Free Walk (no goals, full five-plaza loop). Pure ui/ layer: emits
 ## selected(mission_path) with "" for Free Walk, never imports app/.
 
@@ -21,13 +21,13 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "3",
-		"title": "La Volta de Gracia",
+		"title": "La Volta de Gràcia",
 		"sub": "Full five-plaza loop with traffic & crowd",
 		"path": "res://data/missions/volta_de_gracia.json",
 	},
 	{
 		"key": "4",
-		"title": "Festa de Gracia",
+		"title": "Festa de Gràcia",
 		"sub": "El Gegant & overhead garlands in Vila",
 		"path": "res://data/missions/festa_de_gracia.json",
 	},
@@ -39,38 +39,38 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "6",
-		"title": "Laberint del Gotic",
-		"sub": "Metro L3: Placa Reial courtyard & medieval alleys",
+		"title": "Laberint del Gòtic",
+		"sub": "Metro L3: Plaça Reial courtyard & medieval alleys",
 		"path": "res://data/missions/gotic_walk.json",
 	},
 	{
 		"key": "7",
 		"title": "La Superilla de l'Eixample",
-		"sub": "Metro L3/FGC: chamfered xamfra & Consell de Cent",
+		"sub": "Metro L3/FGC: chamfered xamfrà & Consell de Cent",
 		"path": "res://data/missions/eixample_walk.json",
 	},
 	{
 		"key": "8",
-		"title": "Volta a la Sagrada Familia",
+		"title": "Volta a la Sagrada Família",
 		"sub": "Metro L5: central monument, twin ponds & crowds",
 		"path": "res://data/missions/sagrada_walk.json",
 	},
 	{
 		"key": "9",
-		"title": "Terrasses del Park Guell",
-		"sub": "Metro L3: Placa de la Natura mosaic terrace & palms",
+		"title": "Terrasses del Park Güell",
+		"sub": "Metro L3: Plaça de la Natura mosaic terrace & palms",
 		"path": "res://data/missions/park_guell_walk.json",
 	},
 	{
 		"key": "0",
-		"title": "Jardins de Montjuic",
-		"sub": "Metro L3: Castle ridge, Font Magica & botanical gardens",
+		"title": "Jardins de Montjuïc",
+		"sub": "Metro L3: Castle ridge, Font Màgica & botanical gardens",
 		"path": "res://data/missions/montjuic_walk.json",
 	},
 	{
 		"key": "",
-		"title": "La Tornada pel Gotic",
-		"sub": "The Gotic backwards: Ferran, La Rambla, Placa Reial",
+		"title": "La Tornada pel Gòtic",
+		"sub": "The Gòtic backwards: Ferran, La Rambla, Plaça Reial",
 		"path": "res://data/missions/gotic_back.json",
 	},
 	{
@@ -81,20 +81,20 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
-		"title": "Matinada a la Sagrada Familia",
+		"title": "Matinada a la Sagrada Família",
 		"sub": "Round the basilica the other way, before the tour groups",
 		"path": "res://data/missions/sagrada_back.json",
 	},
 	{
 		"key": "",
-		"title": "Baixada del Park Guell",
+		"title": "Baixada del Park Güell",
 		"sub": "Down past the gate pavilions and home",
 		"path": "res://data/missions/park_guell_back.json",
 	},
 	{
 		"key": "",
-		"title": "Baixada de Montjuic",
-		"sub": "Down the gardens by the Font Magica",
+		"title": "Baixada de Montjuïc",
+		"sub": "Down the gardens by the Font Màgica",
 		"path": "res://data/missions/montjuic_back.json",
 	},
 	{
@@ -105,14 +105,14 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
-		"title": "Carrers Amagats del Gotic",
+		"title": "Carrers Amagats del Gòtic",
 		"sub": "The east alley, Ferran's far end and Vidre",
 		"path": "res://data/missions/gotic_far.json",
 	},
 	{
 		"key": "",
-		"title": "D'Arago a Granados",
-		"sub": "Arago end to end, up to the top of Granados",
+		"title": "D'Aragó a Granados",
+		"sub": "Aragó end to end, up to the top of Granados",
 		"path": "res://data/missions/eixample_far.json",
 	},
 	{
@@ -155,7 +155,7 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "F",
-		"title": "Free Walk (Gracia)",
+		"title": "Free Walk (Gràcia)",
 		"sub": "Roam all five plazas with no goals",
 		"path": "",
 	},
@@ -174,6 +174,11 @@ var _locked: Array[String] = []
 
 func _init() -> void:
 	visible = false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_refresh_labels()
 
 
 func _ready() -> void:
@@ -354,10 +359,14 @@ func _refresh_labels() -> void:
 		if stars != null:
 			stars.visible = target != ""
 			stars.set_lit(got, 3)
-		btn.tooltip_text = "%s%s" % [w["title"], "" if target == "" else "  " + star_badge(got)]
+		btn.tooltip_text = (
+			"%s%s" % [Words.t(str(w["title"])), "" if target == "" else "  " + star_badge(got)]
+		)
 		btn.disabled = locked
 		btn.modulate.a = 0.45 if locked else 1.0
-	_head.text = "%d of %d stars  ·  number keys, F or click  ·  Esc to close" % [earned, max_total]
+	_head.text = (
+		Words.t("%d of %d stars  ·  number keys, F or click  ·  Esc to close") % [earned, max_total]
+	)
 
 
 func toggle() -> void:
