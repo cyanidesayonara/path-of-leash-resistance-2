@@ -253,6 +253,19 @@ var g := is_sin(t)
         self.assertEqual(len(problems), 4, problems)
         self.assertEqual(sorted(p.split(":")[0] for p in problems), ["app/bad.gd"] * 3 + ["ui/bad.gd"])
 
+    def test_a_shader_that_encodes_a_color_again_is_caught(self):
+        body = "if (OUTPUT_IS_SRGB) {\n\tcoat = pow(coat, vec3(%s));\n}\n"
+        for power in ("1.0 / 2.2", "1.0/2.4", "0.4545"):
+            root = self.tree({"view/shaders/a.gdshader": body % power})
+            problems = check.check_shader_colors(root)
+            self.assertEqual(len(problems), 1, (power, problems))
+            self.assertIn("a.gdshader:2", problems[0])
+
+    def test_a_shader_that_makes_a_color_linear_is_fine(self):
+        root = self.tree({"view/shaders/a.gdshader": (
+            "// not 1.0 / 2.2\nMETALLIC = 0.45;\nif (!OUTPUT_IS_SRGB) {\n\tcoat = pow(coat, vec3(2.2));\n}\n")})
+        self.assertEqual(check.check_shader_colors(root), [])
+
     def test_emoji_caught(self):
         root = self.tree({"docs/a.md": "fine\nnot fine \U0001F436\n"})
         self.assertEqual(len(check.check_emoji(root)), 1)

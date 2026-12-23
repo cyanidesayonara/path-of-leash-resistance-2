@@ -51,6 +51,7 @@ SIM_ASSIGN = re.compile(
     r"(?<![\w.])_?world(?:\.\w+|\[[^\]]*\])+\s*"
     r"(?:\+=|-=|\*=|/=|%=|&=|\|=|\^=|<<=|>>=|:=|(?<![<>!=])=(?!=))"
 )
+SRGB_ENCODE = re.compile(r"1(\.0?)?\s*/\s*2\.[24]\b|\b0\.45(45)+\d*\b|\b0\.4166\d*\b")
 EMOJI = re.compile(
     "[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F000-\U0001F2FF\U0001F900-\U0001F9FF]"
 )
@@ -246,6 +247,20 @@ def check_control_yaw(root: Path) -> list[str]:
     return problems
 
 
+def check_shader_colors(root: Path) -> list[str]:
+    """No shader raises a color to 1 / 2.2: Godot hands a `source_color`
+    uniform over in the renderer's own space, so encoding it again washes it
+    out in the web build. The one conversion a shader needs is a hand-made
+    sRGB color made linear when not `OUTPUT_IS_SRGB` (AGENTS.md)."""
+    problems = []
+    for p in files(root, {".gdshader", ".gdshaderinc"}):
+        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            if SRGB_ENCODE.search(line.split("//")[0]):
+                problems.append(f"{rel(root, p)}:{i}: encodes a color to sRGB; a source_color uniform already "
+                                "suits the renderer (AGENTS.md, Godot 3 traps)")
+    return problems
+
+
 def check_emoji(root: Path) -> list[str]:
     problems = []
     for p in files(root, TEXT_SUFFIXES):
@@ -422,6 +437,7 @@ CHECKS = {
     "autoloads": check_autoloads,
     "coords": check_coords,
     "control-yaw": check_control_yaw,
+    "shader-colors": check_shader_colors,
     "emoji": check_emoji,
     "scenes": check_scenes,
     "map": check_map,

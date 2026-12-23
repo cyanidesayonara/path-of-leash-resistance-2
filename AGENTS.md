@@ -123,7 +123,8 @@ connections. Physics interpolation (`physics/common/physics_interpolation`)
 stays off: the view moves nodes in `_process`, and the engine would draw
 them up to a physics tick late by the wall clock. In the Compatibility renderer (the web build)
 `OUTPUT_IS_SRGB` is true, so a shader that converts sRGB colors by hand must
-check it. An `ArrayMesh.shadow_mesh` was not picked up for a MultiMesh; use a
+check it; a `source_color` uniform is already right in both renderers, and
+encoding it again washes it out on the web (`check.py`, shader-colors). An `ArrayMesh.shadow_mesh` was not picked up for a MultiMesh; use a
 shadow-only twin. Add a trap to this list whenever you find one.
 
 ## Strict-typing traps (warnings are errors here)

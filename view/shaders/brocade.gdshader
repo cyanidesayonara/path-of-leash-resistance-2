@@ -60,9 +60,6 @@ void fragment() {
 		coat = mix(coat, mix(vec3(0.012), thread * 0.35, bars), glass);
 		coat = mix(coat, thread, front * step(box, 1.14) * (1.0 - glass));
 	}
-	if (OUTPUT_IS_SRGB) {
-		coat = pow(coat, vec3(1.0 / 2.2));
-	}
 	ALBEDO = coat;
 	METALLIC = 0.45 * gold * (1.0 - glass);
 	ROUGHNESS = mix(0.86, 0.38, gold * (1.0 - glass));

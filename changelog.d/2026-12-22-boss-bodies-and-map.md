@@ -2,7 +2,7 @@
 
 - La Gavina is a proper gull: every feather in her wings folds, her bill
   opens and her eye follows your lunch.
-- El Gegant is proper papier-mache: a carved face, a brocade robe, ermine and
+- El Gegant is proper papier-mache, in the browser too: a carved face, a brocade robe, ermine and
   a paw print on his chain. The Festa's giant is the same king, with somebody
   in espadrilles under him.
 - Stamp Gràcia or Barceloneta and something wakes up there. It has a badge on
