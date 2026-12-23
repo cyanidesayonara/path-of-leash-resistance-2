@@ -98,3 +98,41 @@ func test_a_dog_under_the_balconies_does_not_fade_the_facade() -> void:
 	check(tried > 0, "the street has dressed facades to try")
 	fader.free()
 	built.free()
+
+
+## The web's renderer draws nothing half see-through, so there a building in
+## the way is left out whole, keeps its shadow and comes back as it was.
+func test_the_web_leaves_out_a_building_in_the_way() -> void:
+	var lay := LayoutFiles.load_layout("res://data/layouts/gotic.json", DataReader.new())
+	var built := GreyboxBuilder.build(lay)
+	var fader := OcclusionFader.new()
+	fader.bind(built, lay)
+	var main: MeshInstance3D = null
+	for c in built.get_node("reial_west").get_children():
+		if c is MeshInstance3D and c.has_meta(GreyboxBuilder.META):
+			main = c
+	var all := fader.dressing_of(main)
+	all.append(main)
+	var before: Array[Vector2i] = []
+	for g in all:
+		before.append(Vector2i(int(g.cast_shadow), int(g.visible)))
+	var box := OcclusionFader.placed(main) * main.get_aabb()
+	var mid := box.get_center()
+	var out := Vector3(box.size.x + 5.0, 0.0, 0.0)
+	var was := OcclusionFader.compatibility
+	for web: bool in [false, true]:
+		OcclusionFader.compatibility = web
+		for i in 60:
+			fader.update_from([mid + out], [mid - out], 1.0 / 60.0)
+		const ONLY := GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		check_eq(main.cast_shadow == ONLY, web, "only its shadow is left on the web")
+		for g in all:
+			check(not web or not g.visible or g.cast_shadow == ONLY, "%s is out too" % g.name)
+		for i in 240:
+			fader.update_from([mid + out], [mid + out * 2.0], 1.0 / 60.0)
+		for i in all.size():
+			var now := Vector2i(int(all[i].cast_shadow), int(all[i].visible))
+			check_eq(now, before[i], "%s comes back as it was" % all[i].name)
+	OcclusionFader.compatibility = was
+	fader.free()
+	built.free()

@@ -383,6 +383,21 @@ Result:
 Fun 1-5, and why:
 Result:
 
+## 2w. The web's light (look)
+
+`--rendering-method gl_compatibility` before the `--`, then
+`--mission=res://data/missions/first_walk.json`
+
+1. Do: play a minute at noon, then the same without the flag. Expect: the same
+   street twice; pale ground keeps its pattern in both.
+2. Do: press K for golden hour. Expect: warm pink ground in the sun, blue
+   shade, and whole buildings' shadows across the street.
+3. Do: turn the camera until a building stands in the way. Expect: it goes,
+   balconies and all, its shadow stays, and it comes back behind you.
+
+Fun 1-5, and why:
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

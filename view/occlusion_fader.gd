@@ -8,6 +8,12 @@ const FADED := 0.85  # 15% visible when in the way (docs/specs/camera.md)
 const FADE_IN_TIME := 0.12  # s
 const FADE_OUT_TIME := 0.4  # s
 const NEAR_CUT := 1.5  # m, facade within this of near plane cuts away fully
+## The web's renderer cannot draw a mesh half see-through (`transparency` does
+## nothing there), so past this much fade it leaves the mesh out, shadow kept.
+const GONE := 0.5
+
+## True under the web's renderer; a test sets it.
+static var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
 var _meshes: Array[MeshInstance3D] = []
 ## Per mesh: the dressing under the same solid (cornices, canopies, balconies),
@@ -20,6 +26,8 @@ var _followers: Array[Array] = []
 ## crown, a balcony), kept apart so a balcony does not widen the facade's
 ## box down to the pavement.
 var _boxes: Array[Array] = []
+## What the web has left out, and the shadow setting each goes back to.
+var _gone: Dictionary[GeometryInstance3D, GeometryInstance3D.ShadowCastingSetting] = {}
 
 
 ## Collects every camera_fade mesh under a GreyboxBuilder root.
@@ -102,3 +110,24 @@ func update_from(eyes: Array[Vector3], targets: Array[Vector3], dt: float) -> vo
 		m.transparency = lerpf(m.transparency, want, k_in if want > m.transparency else k_out)
 		for g: GeometryInstance3D in _followers[i]:
 			g.transparency = m.transparency
+		if compatibility:
+			_leave_out(m, m.transparency > GONE)
+			for g: GeometryInstance3D in _followers[i]:
+				_leave_out(g, m.transparency > GONE)
+
+
+## Leaves `g` out of the picture but not out of the sun, or puts it back.
+## What casts no shadow anyway is hidden; what is drawn only as a shadow stays.
+func _leave_out(g: GeometryInstance3D, out: bool) -> void:
+	if out == _gone.has(g):
+		return
+	if not out:
+		g.cast_shadow = _gone[g]
+		g.visible = true
+		_gone.erase(g)
+	elif g.visible:
+		_gone[g] = g.cast_shadow
+		if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			g.visible = false
+		else:
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY

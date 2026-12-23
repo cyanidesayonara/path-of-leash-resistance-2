@@ -105,6 +105,8 @@ of a pair 5 m apart. So:
    fades with it when either is in the way, each tested by its own box, so
    a crown fades its tree but a balcony does not widen its facade down to
    the pavement. A facade within 1.5 m of the near plane is cut away fully.
+   The web's renderer cannot draw a mesh half see-through, so there anything
+   past half faded is left out whole and keeps its shadow.
 4. Push in, only as a last resort.
 
 Fallback: the pair and the rope draw a depth-fail silhouette in the player's

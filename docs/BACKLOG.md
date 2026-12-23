@@ -690,8 +690,10 @@ sights. Each starts with its spec; feel and choice items carry a card.
     load. The CrazyGames build is `docs/specs/portal.md`: its own preset
     with SDK v3, gameplay start and stop, happytime and the portal's mute,
     run in Chromium against a stand-in SDK; every menu fits 1280x720.
-    Noon under Compatibility is brought down to the desktop's
-    (`LightPreset`, `_tame_noon`).
+    The sun under Compatibility is worked out from the desktop's
+    (`LightPreset.web_sun`), low suns cast whole buildings' shadows, and a
+    building in the way is left out, since that renderer draws nothing half
+    see-through. Left there: a dithered fade in place of the cut.
     Left: saves through the SDK's Data module (Full launch), a play in a real browser at the budget, covers and videos.
 
 61. **Third walks.** Each barri past Gràcia gains a walk through streets
@@ -767,8 +769,7 @@ sights. Each starts with its spec; feel and choice items carry a card.
     (`docs/research/2026-12-23-paving.md` says what is sourced and what is
     guessed). The tile is 30 cm, not the real 20: at 20 the play camera
     shows a blank street. Left: photos of the four squares of Gràcia we
-    guessed; the web renderer draws every barri paler than the desktop's,
-    ground most of all.
+    guessed.
 
 ## Testing by machine (decision 28)
 

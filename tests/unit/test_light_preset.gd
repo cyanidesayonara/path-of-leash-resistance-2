@@ -94,19 +94,48 @@ func test_a_barri_has_its_own_exposure_at_dusk() -> void:
 	sun.free()
 
 
-func test_the_webs_noon_is_brought_down_and_its_dusk_is_not() -> void:
+## What a floor reads on the screen in each renderer, channel by channel: the
+## web adds its two passes after encoding them, Forward+ before.
+func test_a_sunlit_floor_reads_the_same_on_the_web() -> void:
 	var was := LightPreset.compatibility
 	var sun := DirectionalLight3D.new()
 	var env := Environment.new()
 	var sky := ProceduralSkyMaterial.new()
-	var got: Dictionary[String, Vector2] = {}
-	for web: bool in [false, true]:
-		LightPreset.compatibility = web
-		for t: float in [0.0, 1.0]:
-			LightPreset.apply_blend(t, sun, sky, env)
-			got["%s %.0f" % [web, t]] = Vector2(sun.light_energy, env.ambient_light_energy)
+	for id: String in ["", "gracia", "gotic", "barceloneta", "eixample", "sagrada_familia"]:
+		var style := null if id == "" else BarriStyle.load_id(id, DataReader.new())
+		for t: float in [0.0, 0.5, 1.0]:
+			LightPreset.compatibility = false
+			LightPreset.apply_blend(t, sun, sky, env, style)
+			var full := sun.light_color.srgb_to_linear() * sun.light_energy
+			var fill_energy := env.ambient_light_energy
+			LightPreset.compatibility = true
+			LightPreset.apply_blend(t, sun, sky, env, style)
+			var web := sun.light_color.srgb_to_linear() * sun.light_energy
+			var top := sky.sky_top_color.srgb_to_linear()
+			var above := top.lerp(sky.sky_horizon_color.srgb_to_linear(), 0.5)
+			var flat := env.ambient_light_color.srgb_to_linear() * env.ambient_light_energy
+			var fill := flat.lerp(above * LightPreset.SKY_FILL, env.ambient_light_sky_contribution)
+			var slant := sin(deg_to_rad(-sun.rotation_degrees.x))
+			var channels: Array[Vector3] = [
+				Vector3(fill.r, full.r, web.r),
+				Vector3(fill.g, full.g, web.g),
+				Vector3(fill.b, full.b, web.b)
+			]
+			for c in channels:
+				var want := pow(c.x + c.y * slant, 1.0 / 2.2)
+				var got := pow(c.x, 1.0 / 2.2) + pow(c.z * slant, 1.0 / 2.2)
+				check(absf(got - want) < 0.01, "%s %.1f: %.3f for %.3f" % [id, t, got, want])
+			check_eq(env.ambient_light_energy, fill_energy, "the shade is right as it is")
 	LightPreset.compatibility = was
-	check(got["true 0"].x < got["false 0"].x * 0.5, "a lower sun at noon on the web")
-	check(got["true 0"].y < got["false 0"].y * 0.5, "and a lower fill")
-	check_eq(got["true 1"], got["false 1"], "golden hour is the same everywhere")
+	sun.free()
+
+
+func test_the_web_finds_the_buildings_a_low_sun_shines_past() -> void:
+	var was := LightPreset.compatibility
+	var sun := DirectionalLight3D.new()
+	LightPreset.compatibility = true
+	LightPreset.apply_blend(1.0, sun, ProceduralSkyMaterial.new(), Environment.new())
+	LightPreset.compatibility = was
+	var tallest := 25.0 / sin(deg_to_rad(-sun.rotation_degrees.x))
+	check(sun.directional_shadow_pancake_size > tallest, "a tall roof is still in its reach")
 	sun.free()
