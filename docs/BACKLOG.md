@@ -747,10 +747,12 @@ sights. Each starts with its spec; feel and choice items carry a card.
     a camera turned and tilted at will (`docs/specs/camera.md`, Input). Done
     when he finds the flock by zooming out and turning, and the recentre leaves
     his turn alone.
-69. **A HUD drawn as one set.** Santtu, 2026-12-16: the whole HUD should look
-    really good. The goals list and the menus are done; the combo bar, the place
-    banner, the boss banner and the business prompt still wear plain boxes. Each
-    has a place of its own (`ui/hud_spots.gd` holds the top ones).
+69. **A HUD drawn as one set.** Built, awaiting the look round. Santtu,
+    2026-12-16: the whole HUD should look really good. The combo bar, the
+    business prompt and the boss banner are drawn from one kit
+    (`ui/hud_kit.gd`); the place name is a street plaque. Each has a spot of
+    its own (`ui/hud_spots.gd`) and fits it in every language
+    (`tools/hud_fit.gd`).
 70. **The chassis, what is left.** Credits; a pause when the window loses focus;
     keys and pad buttons of the player's own choosing; a check that walks every
     screen by pad alone. Settings, saves, the title and the way back from each

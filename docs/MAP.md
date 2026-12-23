@@ -290,17 +290,19 @@ Menus, HUD, text.
 - **BossBanner** `ui/boss_banner.gd`: A boss's name, how worn out she is and what to do now, bottom center (docs/specs/bosses.md).
   `static of(world: SimWorld) -> BossBanner`; `static gull_hint(g: GullSim) -> String`; `static gegant_hint(g: GegantBossSim) -> String`
 - **BusinessPrompt** `ui/business_prompt.gd`: The dog business prompt (docs/specs/dog-business.md, item 5): near a spot with something left to do, which key does what there; while an act fills, how far along it is.
-  `bind(world: SimWorld, keys: Array[Dictionary]) -> void`; `static describe(b: DogBusiness, i: int, p: Vector3, keys: Dictionary) -> String`; `static spot_name(s: Solid) -> String`
-- **ComboHud** `ui/combo_hud.gd`: Each pair's combo on screen (docs/specs/combos.md): the open chain's tricks, points and multiplier with its window running out, the banked score, and a line when a chain banks or is lost.
-  `static of(world: SimWorld) -> ComboHud`; `static describe(c: ComboSim, flash: String, name_pair: bool) -> String`
+  `bind(world: SimWorld, keys: Array[Dictionary]) -> void`; `static offer(b: DogBusiness, i: int, p: Vector3) -> Dictionary`; `static spot_name(s: Solid) -> String`
+- **ComboHud** `ui/combo_hud.gd`: Each pair's combo on screen (docs/specs/combos.md): the open chain's multiplier, tricks and points over its window running out, the banked score, and a line when a chain banks or is lost.
+  `static of(world: SimWorld) -> ComboHud`; `static tricks(c: ComboSim) -> String`
 - **ControlsLegend** `ui/controls_legend.gd`: Subtle bottom-right controls legend pill (H toggles visibility) so a new player sitting down at the Gràcia slice knows every move at a glance.
   `toggle() -> bool`
 - **DogPicker** `ui/dog_picker.gd`: Choose your dog (docs/specs/dog-picker.md): the nine by name down the left, the one under the cursor standing on the right.
   `build() -> void`; `set_dogs(dogs: Array[Dictionary]) -> void`; `open(chosen: Array[String]) -> void`; `close() -> void`; `handle_key(code: Key) -> bool`; `choose_for(p_who: int) -> void`; `knows(id: String) -> bool`; `pick(id: String) -> void`; `look_at_dog(id: String) -> void`; `row(id: String) -> Button`; `looking_at() -> String`
 - **FeelCardPanel** `ui/feel_card_panel.gd`: Playtest aid, never in a release: the feel card item being tried and the build it runs on, in the top-right corner (HudSpots.CARD; the goals list has the top-left) (`--card=<file>`, written by tools/play.py).
   `show_card(text: String) -> void`
-- **HudSpots** `ui/hud_spots.gd`: Where the HUD's corner panels live, so no two cover each other: Santtu's PR 116 playtest found the feel card drawn over the walk's goals list, both in the top-left corner.
-  `static place(spot: Dictionary, size: Vector2, screen: Vector2) -> Vector2`; `static rect(spot: Dictionary, screen: Vector2) -> Rect2`; `static width(spot: Dictionary) -> float`
+- **HudKit** `ui/hud_kit.gd`: The parts the play HUD is drawn from (docs/ART_DIRECTION.md, UI), so the combo bar, the business prompt and the boss banner are one set: a navy panel with a cream hairline, key caps, a meter, pips and player tags.
+  `static panel() -> PanelContainer`; `static label(role: String, text := "") -> Label`; `static row(gap := 10) -> HBoxContainer`; `static tag(pair: int) -> Label`; `static pop(c: Control, from := 1.35) -> void`
+- **HudSpots** `ui/hud_spots.gd`: Where the HUD's panels live, so no two cover each other: Santtu's PR 116 playtest found the feel card drawn over the walk's goals list, both in the top-left corner.
+  `static place(spot: Dictionary, size: Vector2, screen: Vector2) -> Vector2`; `static pin(panel: Control, spot: Dictionary) -> void`; `static rect(spot: Dictionary, screen: Vector2) -> Rect2`; `static width(spot: Dictionary) -> float`
 - **LlistaPanel** `ui/llista_panel.gd`: The barri's Llista on screen (docs/specs/llista.md): a paper list of things to do, find and reach, each ticked when met; core items marked, hidden ones a hint until found.
   `build() -> void`; `set_counts_for_stamp(counts: bool) -> void`; `set_list(title: String, items: Array[Dictionary]) -> void`; `met_count() -> int`; `open() -> void`; `close() -> void`; `toggle() -> bool`; `handle_key(code: Key) -> bool`; `static row_text(item: Dictionary) -> String`
 - **LlistaToast** `ui/llista_toast.gd`: A Llista item met (docs/specs/llista.md): a card slides in at the top right with the item and the count, holds, and slides out.
@@ -315,7 +317,7 @@ Menus, HUD, text.
   `set_progress(stars_by_walk: Dictionary[String, int]) -> void`; `set_locked(paths: Array[String]) -> void`; `is_locked(mission_path: String) -> bool`; `static possible_stars() -> int`; `static star_badge(stars: int) -> String`; `toggle() -> void`; `handle_key(keycode: Key) -> bool`
 - **PauseMenu** `ui/pause_menu.gd`: The pause menu for standalone play (Esc in live play, Tab anywhere).
   `open(can_restart := true) -> void`; `close() -> void`; `toggle(can_restart := true) -> bool`; `handle_key(code: Key, esc_opens := false, can_restart := true) -> bool`
-- **PlaceBanner** `ui/place_banner.gd`: Top-center Catalan street/plaza plaque showing the current plaza or street as the dog walks through the barri.
+- **PlaceBanner** `ui/place_banner.gd`: The name of the plaza or street the dog is in, top center, on the pale stone plaque Barcelona hangs on its street corners.
   `set_place(place_name: String) -> void`
 - **PlaytestCard** `ui/playtest_card.gd`: A feel card played inside the game (docs/specs/playtest.md): its items, their results so far and the cursor on the hub.
   `static read(path: String) -> PlaytestCard`; `static parse(text: String) -> PlaytestCard`; `static parse_options(list: Array, problems: Array[String] = []) -> Dictionary[String, String]`; `static answer(text: String, retry := true) -> Array[String]`; `static note_result(text: String, retry := true) -> String`; `next_unplayed() -> int`; `all_played() -> bool`; `move_cursor(step: int) -> void`; `record(index: int, result: String, note: String, replay := "") -> void`; `add_flag(index: int, flag: Dictionary) -> void`; `flag_count(index: int) -> int`; `results_json() -> String`; `write_results(path: String) -> Error`
@@ -398,6 +400,7 @@ Boot, the frame loop, input, saves, the test API.
 Audits, capture, map generation, the test runner.
 
 - `tools/bench/rope_step_bench.gd`: (no doc comment)
+- `tools/hud_fit.gd`: Does all the play HUD can say fit its spot (HudSpots) in every language? Sizes are only true in a running tree, so this is a script of its own and not a unit test.
 - `tools/leash_lab.gd`: The leash lab (docs/specs/leash.md, Measuring it): every LeashScenario, measured.
 - `tools/loop_walk.gd`: Plays the whole loop through the real session and its overlays (backlog 52, docs/specs/loop.md): a new save clicks Play on the title, Gràcia and the first walk on the metro map, and rides in; the mission bot (backlog T13) plays the walk through the session's step_sim; the results card must name the stamp, the map must open the stations the stamp opened, and a new session over the same save must offer Continue and open the map on Gràcia with the stamp.
 - `tools/make_splash.gd`: Photographs boot_splash.png: what is on screen while the game loads, in place of the engine's own logo.

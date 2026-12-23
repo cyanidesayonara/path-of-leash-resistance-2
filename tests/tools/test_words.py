@@ -22,6 +22,7 @@ KEYS = re.compile(r"\b(?:WASD|Esc|Tab)\b|\(\w+ [EQF]\)|\b[EQFVCLHTBR]\b")
 SAYS = [
     (re.compile(r'Words\.t\("((?:[^"\\]|\\.)*)"\)'), ["ui", "app"]),
     (re.compile(r'_label\("((?:[^"\\]|\\.)+)", "'), ["ui"]),
+    (re.compile(r'HudKit\.label\("\w+", "((?:[^"\\]|\\.)+)"'), ["ui"]),
     (re.compile(r'_(?:slider|switch)\(box, "\w+", "((?:[^"\\]|\\.)+)"\)'), ["ui"]),
     (re.compile(r'_row\(box, "((?:[^"\\]|\\.)+)"\)'), ["ui"]),
     (re.compile(r'\.text = "((?:[^"\\]|\\.)+)"'), ["ui", "view"]),
@@ -131,6 +132,15 @@ class WordsTest(unittest.TestCase):
         bare = re.compile(r"\b(Placa|Gracia|Guell|Gotic|Familia|Montjuic|Magica|Revolucio|Arago|Gaudi)\b")
         for text, at in {**said_in_data(), **said_in_code()}.items():
             self.assertIsNone(bare.search(text), f"{at}: {text}")
+
+
+class HudFitTest(unittest.TestCase):
+    def test_all_the_hud_says_fits_its_spot_in_every_language(self):
+        run = subprocess.run([godot(), "--headless", "--path", str(ROOT), "-s", "tools/hud_fit.gd"],
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        self.assertEqual(run.returncode, 0, run.stdout[-3000:])
+        self.assertIn(", 0 too big", run.stdout)
+        self.assertNotIn("SCRIPT ERROR", run.stdout + run.stderr)
 
 
 @full_tier

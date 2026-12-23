@@ -361,6 +361,22 @@ Result:
 Fun 1-5, and why:
 Result:
 
+## 2v. The HUD as one set (look)
+
+`--mission=res://data/missions/first_walk.json`
+
+1. Do: walk from one plaza into a street. Expect: the name at the top changes
+   on a pale street plaque that drops into place.
+2. Do: stand by a lamppost, then hold E. Expect: the keys drawn as key caps,
+   then a bar that fills as she sniffs.
+3. Do: wind the leash round a lamppost and whirl your human. Expect: a combo
+   bar with the multiplier, the tricks and a line running out, then BANKED.
+4. Do: start with `--mission=res://data/bosses/la_gavina.json`. Expect: her
+   name, a row of dots for what she has left, and one plain hint.
+
+Fun 1-5, and why:
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

@@ -1,17 +1,15 @@
 class_name BossBanner
 extends CanvasLayer
 ## A boss's name, how worn out she is and what to do now, bottom center
-## (docs/specs/bosses.md). Reads the sim, never writes it.
+## (docs/specs/bosses.md). Drawn with HudKit; reads the sim, never writes it.
 
-const FROM_BOTTOM := 66  # px, over the controls legend
-const PIP := 13.0
-const LEFT := Color("#f5a524")
-const GONE := Color(1, 1, 1, 0.22)
+## The hint's width, so the panel holds still as the words change.
+const WIDE := 430
 
 var _world: SimWorld
 var _panel: PanelContainer
 var _hint: Label
-var _pips: Array[ColorRect] = []
+var _pips: HudKit.Pips
 
 
 static func of(world: SimWorld) -> BossBanner:
@@ -72,42 +70,20 @@ static func gegant_hint(g: GegantBossSim) -> String:
 
 func _ready() -> void:
 	layer = 9
-	_panel = PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.05, 0.07, 0.11, 0.82)
-	style.set_corner_radius_all(14)
-	style.content_margin_left = 22
-	style.content_margin_right = 22
-	style.content_margin_top = 10
-	style.content_margin_bottom = 12
-	_panel.add_theme_stylebox_override("panel", style)
-	_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_panel.offset_bottom = -FROM_BOTTOM
-	_panel.offset_top = -FROM_BOTTOM
+	_panel = HudKit.panel()
+	HudSpots.pin(_panel, HudSpots.BOSS)
 	add_child(_panel)
 	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
 	_panel.add_child(col)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 7)
+	var row := HudKit.row(14)
 	col.add_child(row)
-	var who := Label.new()
-	var gull := _world.boss is GullSim
-	who.text = "LA GAVINA" if gull else "EL GEGANT"
-	who.theme_type_variation = "Kicker"
-	row.add_child(who)
-	for i in _world.boss.parts()[1] + 1:
-		var pip := ColorRect.new()
-		pip.custom_minimum_size = Vector2(PIP, PIP)
-		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(pip)
-		_pips.append(pip)
-	_hint = Label.new()
-	_hint.theme_type_variation = "Subhead"
+	row.add_child(HudKit.label("Accent", "LA GAVINA" if _world.boss is GullSim else "EL GEGANT"))
+	_pips = HudKit.Pips.new(_world.boss.parts()[1] + 1)
+	row.add_child(_pips)
+	_hint = HudKit.label("Body")
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.custom_minimum_size = Vector2(430, 0)
+	_hint.custom_minimum_size = Vector2(WIDE, 0)
 	col.add_child(_hint)
 
 
@@ -126,6 +102,4 @@ func _process(_delta: float) -> void:
 	# between attacks the last word stands
 	if text != "":
 		_hint.text = text
-	var worn := _pips.size() if b.settled() else b.wear
-	for i in _pips.size():
-		_pips[i].color = GONE if i >= _pips.size() - worn else LEFT
+	_pips.show_left(0 if b.settled() else _pips.count - b.wear)

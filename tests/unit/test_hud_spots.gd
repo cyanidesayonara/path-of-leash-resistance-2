@@ -31,3 +31,12 @@ func test_the_goals_and_the_card_take_their_own_corners() -> void:
 	check(room.has_point(at), "the card sits in its own spot (%s)" % at)
 	check(not spot.has_point(at), "not on the goals list")
 	card.free()
+
+
+func test_a_panel_already_on_screen_is_pinned_too() -> void:
+	var p := HudKit.panel()
+	p.position = Vector2(-300, 40)
+	HudSpots.pin(p, HudSpots.BOSS)
+	check_eq([p.offset_left, p.offset_right], [0.0, 0.0], "in the middle")
+	check_eq(p.offset_bottom, -66.0, "over the controls legend")
+	p.free()
