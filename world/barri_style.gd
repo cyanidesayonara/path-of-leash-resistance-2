@@ -120,7 +120,6 @@ func ground_material(sidewalk: bool) -> Material:
 	else:
 		sm.shader = PANOT_SHADER
 		sm.set_shader_parameter("base_color", col)
-		sm.set_shader_parameter("ridge_color", col.lightened(0.12))
 		sm.set_shader_parameter("groove_color", col.darkened(0.38))
 		sm.set_shader_parameter("grout_color", col.darkened(0.5))
 	sm.set_shader_parameter("grime", grime)

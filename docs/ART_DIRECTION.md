@@ -66,8 +66,8 @@ shadow, 5% accents.
 
 ## Barcelona signatures (the hooks only this game has)
 
-- **Panot de flor:** the four-petal pavement tile on every pavement, as a
-  height and normal pattern. An instant sense of place. PoLR 1 and the walk
+- **Panot de flor:** the four-petal pavement tile on every pavement, its
+  flower pressed into a flat face by thin grooves, never raised. An instant sense of place. PoLR 1 and the walk
   already draw it.
 - **Trencadis:** mosaic accents on benches and fountains; a shader that
   shatters into mosaic shards on impacts and UI transitions; the UI's

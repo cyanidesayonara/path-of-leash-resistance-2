@@ -15,7 +15,6 @@ const WALL_AT := -2.6  # m behind the dog
 const PRANCE := 1.1  # s a picked dog trots on the spot
 const PRANCE_SPEED := 2.6
 const SUN_YAW := 1.42  # rad, the light brought round to the dog's face
-const TILE := 0.42  # m, a panot under her
 const SHADE := Color("#1d2c52")
 const POP := 9.0  # 1/s, how fast a new dog arrives at her size
 
@@ -143,7 +142,6 @@ func _build() -> void:
 	ground.size = Vector2(24.0, 12.0)
 	var panot := ShaderMaterial.new()
 	panot.shader = BarriStyle.PANOT_SHADER
-	panot.set_shader_parameter("tile_size", TILE)
 	_mesh(ground, panot, Vector3.ZERO)
 	var wall := BoxMesh.new()
 	wall.size = Vector3(24.0, 8.0, 0.2)

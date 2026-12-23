@@ -755,12 +755,12 @@ sights. Each starts with its spec; feel and choice items carry a card.
     keys and pad buttons of the player's own choosing; a check that walks every
     screen by pad alone. Settings, saves, the title and the way back from each
     screen are done.
-71. **The panots, true to the street.** Santtu, 2026-12-16: the panot de flor is
-    iconic and must look right. Ours is a 70 cm tile with raised rings that read
-    too thick; the real one is 20 cm with its flower pressed in. A thinner
-    relief, the grooves catching the shadow, and the petals measured against the
-    real tile. Done when a close shot beside a reference photo reads as the same
-    tile, and the look round passes it.
+71. **The panots, true to the street.** Built, awaiting the look round. Santtu,
+    2026-12-16: the panot de flor is iconic and must look right, and ours was
+    too thick and raised. The face is flat now and the flower is pressed in by
+    narrow grooves, to PoLR 1's measures. The tile is 30 cm, not the real 20:
+    at 20 the play camera shows a blank street. Left: a photo of a real one to
+    measure the petals against.
 
 ## Testing by machine (decision 28)
 

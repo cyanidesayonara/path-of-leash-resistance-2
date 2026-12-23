@@ -506,6 +506,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_montjuic.gd`: Montjuïc Castle, Font Màgica & Gardens (M5 Season 1): layout audit, route audit, 5 mission goals, garden crowd, and 120-tick sim step.
 - `tests/unit/test_occlusion_fader.gd`: The camera fade takes a solid's dressing with it: a building between the camera and the dog fades its balconies, laundry and cornice too, so none of them is left hanging in the air (the look-first pass, 2026-12-14).
 - `tests/unit/test_overview.gd`: Overview (DECISIONS.md 23): the zoom out to the whole layout and back, eased, and a pose that frames the layout from the side play faces.
+- `tests/unit/test_panot.gd`: The panot de flor (world/shaders/panot_paving.gdshader): its flower fits its tile, and what it fades to far off is its own average, so a street does not change shade as the camera pulls away.
 - `tests/unit/test_park_guell.gd`: Park Güell Mosaic Terraces (M5 Season 1): layout audit, route audit, 5 mission goals, park crowd, and 120-tick sim step.
 - `tests/unit/test_pause_menu.gd`: PauseMenu key handling: Tab opens/closes everywhere; Esc closes and is consumed; Esc opens only in standalone play (never hijacking PlaytestHub).
 - `tests/unit/test_people.gd`: CrowdSim alone (docs/specs/people.md): routes from layout, ping-pong patrol, body cylinders for rope clearance, NPC walker leashes, 20 walkers, and determinism.

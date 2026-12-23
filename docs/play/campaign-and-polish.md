@@ -347,6 +347,20 @@ Result:
 Fun 1-5, and why:
 Result:
 
+## 2u. The panots (look)
+
+`--mission=res://data/missions/first_walk.json`
+
+1. Do: stand still and zoom right in. Expect: a flat tile with the flower
+   pressed into it in thin lines, nothing standing up.
+2. Do: zoom back out. Expect: flowers round the pair, melting into plain stone
+   far off, with no flicker as the camera moves.
+3. Do: hold it beside the real pavement, or a photo. Expect: the same tile. Say
+   which part is off: petals, middle, grooves, size.
+
+Fun 1-5, and why:
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.
