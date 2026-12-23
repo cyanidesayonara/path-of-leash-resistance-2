@@ -24,6 +24,18 @@ How a playable area is described. Code: `sim/layout/`, `world/`. Data:
 exactly when `body` is not `walk_through` (ground always has one), and the
 audit (`LayoutAudit`) fails any build where that does not hold.
 
+What is drawn matches what blocks, both ways, at body height (from just
+above ground cover to a standing human's head; all of a bar):
+`LayoutAudit.dressing_inside` fails a drawn part, the solid's own mesh
+included, that reaches more than 0.2 m past its collider, and
+`LayoutAudit.collider_drawn` fails a collider that reaches more than
+0.2 m past what is drawn. `tests/unit/test_collider_audit.gd` runs both
+on every layout and on a test row of every blocking prop kind, each
+variant and each specially dressed prop id, in every barri style
+(buildings through the real layouts; backlog T15). "Collider" is the
+solid's footprint, what the sim blocks; `collider_drawn` also checks the
+built collider spans it.
+
 ## Layout files
 
 A layout is a TownMapV2 document (`docs/reference/townmap-v2/schema.ts`),

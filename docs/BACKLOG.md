@@ -742,6 +742,26 @@ sights. Each starts with its spec; feel and choice items carry a card.
     copy (its #3). Left: load the Badalona draft and say what the format is
     missing (its #1), which waits for Gràcia (decision 5).
 
+68. **The player's hand on the camera.** Built, awaiting Santtu. He asked on
+    2026-12-16 for a more gradual wheel zoom, to see where the pigeons are, and
+    a camera turned and tilted at will (`docs/specs/camera.md`, Input). Done
+    when he finds the flock by zooming out and turning, and the recentre leaves
+    his turn alone.
+69. **A HUD drawn as one set.** Santtu, 2026-12-16: the whole HUD should look
+    really good. The goals list and the menus are done; the combo bar, the place
+    banner, the boss banner and the business prompt still wear plain boxes. Each
+    has a place of its own (`ui/hud_spots.gd` holds the top ones).
+70. **The chassis, what is left.** Credits; a pause when the window loses focus;
+    keys and pad buttons of the player's own choosing; a check that walks every
+    screen by pad alone. Settings, saves, the title and the way back from each
+    screen are done.
+71. **The panots, true to the street.** Santtu, 2026-12-16: the panot de flor is
+    iconic and must look right. Ours is a 70 cm tile with raised rings that read
+    too thick; the real one is 20 cm with its flower pressed in. A thinner
+    relief, the grooves catching the shadow, and the petals measured against the
+    real tile. Done when a close shot beside a reference photo reads as the same
+    tile, and the look round passes it.
+
 ## Testing by machine (decision 28)
 
 Santtu's play time goes to feel, fun and choices; the machine plays the
@@ -813,16 +833,17 @@ T14. **Readable at a distance.** Done (tools/readable). Place labels and
      above the follow, shoulder and street cameras' frames; only the side
      camera shows them (issue 112). Signs and clock faces are marked when
      they exist.
-T15. **Colliders match the look everywhere.** PR 91's audit (dressing
-     wider than its collider) runs on every barri and every prop kind.
-     Done: `tests/unit/test_every_layout_audited.gd` (full tier) audits
-     every layout in `data/layouts`, and builds the kinds no layout places
-     yet (rail_fence, retaining_wall, canal_wall) in a copy of the test
-     street; all clean.
-T16. **The laptop runs the suite.** A scheduled run on the playtest laptop
-     when it is idle: main and every open pull request, the full tier and
-     the budgets on its own CPU and GPU, one line per pull request only
-     when something fails. PR 17 and PR 26's findings came this way.
+T15. **Colliders match the look everywhere.** Done. Every layout and every
+     blocking prop kind, variant and dressed prop, in every barri style, is
+     checked both ways: nothing drawn wider than its collider, and no collider
+     wider than what is drawn (`LayoutAudit.collider_drawn`), an invisible wall
+     (`tests/unit/test_collider_audit.gd`, `test_every_layout_audited.gd`).
+T16. **The laptop runs the suite.** Built. `python tools/laptop_run.py`
+     (`docs/PROCESS.md`, The laptop runs the suite): main and the owner's open
+     pull requests, each head once, the full tier and the Gràcia budgets on the
+     laptop's own CPU and GPU, one line on a pull request only when it fails.
+     `--schedule` prints the command for an idle-time run; registering it waits
+     on Santtu, and it has not run on Windows yet.
 T17. **Play stats.** `python tools/play_stats.py` counts what each play
      level found, from `out/playtest/` and the look rounds, for the
      milestone check and the retro log (`docs/PROCESS.md`, Measuring it).

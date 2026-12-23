@@ -38,11 +38,15 @@ var _tug_was := PackedByteArray()
 var _whirl_was := PackedByteArray()
 var _bumps_was := PackedInt32Array()
 var _falls_was := PackedInt32Array()
+## Per goal, 1 once a dog has been off its area: a walk that starts on a
+## plaza has not arrived there (MissionGoal.area).
+var _off_area := PackedByteArray()
 
 
 func _init(m: Mission, world: SimWorld) -> void:
 	mission = m
 	done.resize(m.goals.size())
+	_off_area.resize(m.goals.size())
 	cracks.resize(world.humans.size())
 	_tug_was.resize(world.tugs.size())
 	_whirl_was.resize(world.whirls.size())
@@ -93,7 +97,7 @@ func step(world: SimWorld) -> void:
 			cracks[i] = maxi(cracks[i], mission.cracks)
 			_falls_was[i] = ap.falls
 	for g in mission.goals.size():
-		if done[g] == 0 and _met(mission.goals[g], world):
+		if done[g] == 0 and _met(g, world):
 			done[g] = 1
 	if world.hazards != null and world.hazards.hits > _hits_at_start:
 		var hit_p := clampi(world.hazards.last_hit_pair, 0, cracks.size() - 1)
@@ -129,7 +133,7 @@ func _step_watch(world: SimWorld) -> void:
 			whirls += 1
 		_whirl_was[i] = whirl
 	for g in mission.goals.size():
-		if done[g] == 0 and _met(mission.goals[g], world):
+		if done[g] == 0 and _met(g, world):
 			done[g] = 1
 
 
@@ -174,6 +178,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_32(n)
 	for n in _falls_was:
 		out.put_32(n)
+	out.put_data(_off_area)
 
 
 func _end(s: State, tick: int) -> void:
@@ -181,9 +186,12 @@ func _end(s: State, tick: int) -> void:
 	ended = tick
 
 
-func _met(g: MissionGoal, world: SimWorld) -> bool:
+func _met(index: int, world: SimWorld) -> bool:
+	var g := mission.goals[index]
 	var ok := false
 	match g.kind:
+		MissionGoal.Kind.VISIT when g.area != null:
+			ok = _arrived(index, world)
 		MissionGoal.Kind.VISIT:
 			for d in world.dogs:
 				var off := d.position - g.at
@@ -220,6 +228,16 @@ func _met(g: MissionGoal, world: SimWorld) -> bool:
 			for c in world.combos:
 				ok = ok or c.last_banked >= g.amount
 	return ok
+
+
+## A dog is on goal `index`'s area, having been off it this walk.
+func _arrived(index: int, world: SimWorld) -> bool:
+	var on := false
+	for d in world.dogs:
+		on = on or Collide.gap(mission.goals[index].area, d.position) <= 0.0
+	if not on:
+		_off_area[index] = 1
+	return on and _off_area[index] == 1
 
 
 func _business_met(g: MissionGoal, b: DogBusiness) -> bool:

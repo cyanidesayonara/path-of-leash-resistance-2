@@ -394,6 +394,7 @@ static func mount(sess: Session, show_title: bool) -> void:
 		refresh_map(sess)
 	sess.results_card.replay_requested.connect(sess.restart)
 	sess.results_card.menu_requested.connect(func() -> void: toggle_overlay(sess, "map"))
+	sess.add_child(CameraInput.new(sess))
 	var ride := MetroRide.new()
 	sess.add_child(ride)
 	ride.arrived.connect(func(path: String) -> void: sess.switch_walk(path, 0, true))

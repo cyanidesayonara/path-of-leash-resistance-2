@@ -9,6 +9,6 @@
     {"id": "dig_sand", "kind": "dig", "label": "Dig in the Barceloneta beach sand", "solid": "beach_dig_1"},
     {"id": "mark_palm", "kind": "mark", "label": "Mark a Passeig Marítim palm", "solid": "palm_c1"},
     {"id": "scatter_pigeons", "kind": "scatter", "label": "Scatter the beach pigeons", "count": 1},
-    {"id": "visit_plaza", "kind": "visit", "label": "Visit Plaça de la Barceloneta", "anchor": "place_placa_barc", "radius": 9.0}
+    {"id": "visit_plaza", "kind": "visit", "label": "Visit Plaça de la Barceloneta", "anchor": "place_placa_barc", "area": "placa_barceloneta"}
   ]
 }

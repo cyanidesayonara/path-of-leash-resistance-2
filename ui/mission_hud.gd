@@ -5,7 +5,6 @@ extends CanvasLayer
 ## phone, top left, and each crack the phone takes is drawn across its
 ## screen. A goal met ticks with a pop. Reads the sim, never writes it.
 
-const MARGIN := 22
 const PHONES: Array[String] = ["whole", "cracked once", "cracked twice"]
 const BODY := Color("#0d111c")
 const SCREEN := Color("#1b2540")
@@ -78,7 +77,7 @@ func _ready() -> void:
 	body.shadow_offset = Vector2(0, 6)
 	body.anti_aliasing = true
 	_root.add_theme_stylebox_override("panel", body)
-	_root.position = Vector2(MARGIN, MARGIN)
+	_root.position = Vector2(HudSpots.MARGIN, HudSpots.MARGIN)
 	_root.custom_minimum_size = Vector2(370, 0)
 	add_child(_root)
 	var screen := PanelContainer.new()

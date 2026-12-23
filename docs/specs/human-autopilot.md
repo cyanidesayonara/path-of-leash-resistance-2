@@ -70,8 +70,12 @@ lands so the dog can brace, steer around it, or exploit it.
    in backlog 27 will also call `trigger_fall()`]:
    - `WhirlSim` ends the fling into `COOLDOWN`, and `HumanAutopilot` enters
      `FALLEN` for `FALL_TIME` (2.0 s).
-   - While `FALLEN`, the human cannot walk (`paused = true`), lies flat on
-     the ground in `CapsuleView`, and has double mass in `TugSim`
+   - While `FALLEN`, the human cannot walk (`paused = true`), sits on
+     the ground in `CapsuleView`, clear of walls, poles and benches
+     (`FallenSeat`: the seat is moved clear and the legs go the way they face
+     if there is room, else the nearest way that has it, chosen again if the
+     leash drags them; Santtu's PR 115 playtest found one half inside a wall;
+     `tests/unit/test_fallen_seat.gd`), and has double mass in `TugSim`
      (`FALLEN_MASS_MULT := 2.0`, PoLR 1 `port-audit.md`: `HUMAN_MASS 4 (x2 fallen)`).
    - `falls` increments by 1 and `phone_broken = true`.
    - In a mission, a hard fall breaks the phone immediately (`cracks[i] =
@@ -96,7 +100,7 @@ lands so the dog can brace, steer around it, or exploit it.
      - `STOP` / `CALL`: hunched slightly forward over the phone.
      - `SELFIE` / `SIGNAL`: phone held high above the head.
      - `STUMBLE`: tilted backward.
-     - `FALLEN`: lying flat on the ground, tinted red.
+     - `FALLEN`: sitting on the ground, tinted red.
 
 ## Constants
 

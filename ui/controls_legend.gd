@@ -6,7 +6,8 @@ extends CanvasLayer
 
 const TEXT := (
 	"WASD move   ·   Shift plant   ·   E sniff   Q mark   F dig   ·   "
-	+ "V zoom   C camera   L list   Tab pause   H hide"
+	+ "Wheel zoom   Right-drag turn   V overview   C camera   "
+	+ "L list   Tab pause   H hide"
 )
 
 var _panel: PanelContainer

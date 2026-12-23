@@ -11,6 +11,8 @@ var toast: LlistaToast
 var _progress: SaveProgress
 var _save_path := ""
 var _scents: Scents
+var _sess: Session
+var _played := false
 
 
 ## The run for this session's layout, or null when the layout has no list.
@@ -25,6 +27,7 @@ static func start(sess: Session, layout_path: String) -> SessionLlista:
 		return null
 	var run := SessionLlista.new()
 	run.llista = found
+	run._sess = sess
 	run._progress = sess.progress
 	run._save_path = sess.save_path
 	run.watch = LlistaWatch.new(found, sess.world, sess.progress.llista_met(found.id))
@@ -39,8 +42,15 @@ static func start(sess: Session, layout_path: String) -> SessionLlista:
 	return run
 
 
-## After a sim step: newly met items are saved, toasted and ticked.
-func step(world: SimWorld) -> void:
+## After a sim step: newly met items are saved, toasted and ticked. Only a
+## walk somebody plays: not the title's, and not before the first move.
+func step(world: SimWorld, inputs: Array[InputFrame]) -> void:
+	if _sess.title_screen != null and _sess.title_screen.visible:
+		return
+	for input in inputs:
+		_played = _played or input.move != Vector2.ZERO or input.buttons != 0
+	if not _played:
+		return
 	var fresh := watch.step(world)
 	if fresh.is_empty():
 		return

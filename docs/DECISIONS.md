@@ -236,6 +236,14 @@ change one, add a new entry that supersedes it; never edit an old one.
    music is placed in the barri as spatial sources (a busker, skaters with
    a speaker, dancers filming to a phone, a festival band), and the
    soundtrack ducks under it nearby.
+33. **One identity across the series.** Santtu, 2026-12-16. PoLR 1, this
+    game and the Roblox spinoff Leash Party share one identity: the logo,
+    Millie with her red collar and yellow tag (as decision 30), your human
+    and PoLR 1's default look for them, the Trencadis palette, the fonts and
+    the voice. How it is rendered stays this game's own
+    (`docs/ART_DIRECTION.md`). It is written down in `SERIES.md` in
+    `polr-series`, and a change goes there first.
+
 34. **No sight is modeled before a legal opinion.** Santtu, 2026-12-16.
    Before any of Barcelona's sights is modeled as a hero model (decision
    31), a Spanish intellectual property lawyer gives a definitive written

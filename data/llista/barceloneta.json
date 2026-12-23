@@ -10,7 +10,7 @@
       "id": "plaza",
       "kind": "visit",
       "anchor": "place_placa_barc",
-      "radius": 8.0,
+      "area": "placa_barceloneta",
       "label": "Find Plaça de la Barceloneta",
       "core": true
     },

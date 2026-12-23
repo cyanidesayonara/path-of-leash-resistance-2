@@ -329,6 +329,24 @@ Settings, Language, or `--lang=ca` and `--lang=es`.
 Fun 1-5, and why:
 Result:
 
+## 2t. The camera in your hand (feel)
+
+`--mission=res://data/missions/first_walk.json`
+
+1. Do: roll the wheel, or press - and =. Expect: a smooth glide in and out,
+   and from far out you can see where the pigeons are.
+2. Do: hold the right button and drag. Expect: the camera turns and tilts with
+   the mouse, never upside down, never under the street.
+3. Do: turn it, then walk on. Expect: it stays yours for about two seconds,
+   then swings back behind the pair without a jerk.
+4. Do: stand under a tree and zoom out. Expect: the crown fades and the dog
+   stays in sight.
+5. Do: walk into Plaça del Sol. Expect: the goal ticks at the edge of the
+   paving, not in the middle.
+
+Fun 1-5, and why:
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

@@ -13,6 +13,11 @@ const DRESSING_SLACK := 0.2  # m
 ## Dressing no taller than a curb above the solid's foot (a tree pit) is
 ## ground cover, walked over.
 const DRESSING_STEP := 0.12  # m
+## How far a collider may reach past what is drawn at body height before a
+## body visibly stops against nothing: under a dog's radius, as above.
+const COLLIDER_SLACK := 0.2  # m
+## A built collider's box against its solid's footprint: rounding only.
+const COLLIDER_FIT := 0.01  # m
 
 
 static func audit(layout: Layout, root: Node) -> Array[String]:
@@ -63,31 +68,23 @@ static func audit(layout: Layout, root: Node) -> Array[String]:
 			problems.append("%s: geometry with no registry solid" % id)
 	problems.append_array(routes(layout))
 	problems.append_array(dressing_inside(layout, root))
+	problems.append_array(collider_drawn(layout, root))
 	return problems
 
 
 ## Dressing a body can reach stays over its solid's footprint: a fountain
 ## basin drawn 5.6 m wide on a 2.4 m kiosk let the dog walk through the
-## stone (PR 87's playtest). Parts above a standing human, flat ground
-## cover, and dressing on kinds that block nothing may overhang freely.
+## stone (PR 87's playtest). Every drawn part counts, the solid's own mesh
+## included. Parts above a standing human, flat ground cover, and dressing
+## on kinds that block nothing may overhang freely. A bar (a handrail) is
+## checked whole, at any height.
 static func dressing_inside(layout: Layout, root: Node) -> Array[String]:
 	var problems: Array[String] = []
-	var by_id: Dictionary[String, Solid] = {}
-	for s in layout.solids:
-		by_id[s.id] = s
-	for node in root.get_children():
-		if not node.has_meta(GreyboxBuilder.META) or not node is Node3D:
-			continue
-		var s: Solid = by_id.get(str(node.get_meta(GreyboxBuilder.META)), null)
-		if s == null or s.kind.shape == KindRecord.Shape.GROUND or not s.kind.is_solid():
-			continue
-		if s.kind.shape == KindRecord.Shape.BAR:
-			continue
-		var reach := -s.half.y + HumanSim.HEIGHT
-		for part in _dressing(node as Node3D, Transform3D.IDENTITY):
+	for pair in _blocking(layout, root):
+		var s: Solid = pair[0]
+		var node: Node3D = pair[1]
+		for part in _reachable(s, node):
 			var box: AABB = part[1]
-			if box.position.y >= reach or box.end.y <= -s.half.y + DRESSING_STEP:
-				continue
 			var over := maxf(
 				maxf(-box.position.x, box.end.x) - s.half.x,
 				maxf(-box.position.z, box.end.z) - s.half.z
@@ -102,11 +99,98 @@ static func dressing_inside(layout: Layout, root: Node) -> Array[String]:
 	return problems
 
 
-## [name, AABB in the solid node's frame] for every dressing mesh under n.
+## The reverse (backlog T15): a collider reaches no farther than what is
+## drawn at body height, on each side, so nothing stops a body in thin air
+## beside a slim post or short of a bench's drawn edge. Also checks that
+## the built collider is the solid's footprint, which is what the sim
+## blocks. Drawn parts are measured by their enclosing boxes: a part turned
+## in its frame reads a little wider than it is drawn.
+static func collider_drawn(layout: Layout, root: Node) -> Array[String]:
+	var problems: Array[String] = []
+	for pair in _blocking(layout, root):
+		var s: Solid = pair[0]
+		var node: Node3D = pair[1]
+		var lo := Vector2(INF, INF)
+		var hi := Vector2(-INF, -INF)
+		for part in _reachable(s, node):
+			var box: AABB = part[1]
+			lo = lo.min(Vector2(box.position.x, box.position.z))
+			hi = hi.max(Vector2(box.end.x, box.end.z))
+		var short := maxf(
+			maxf(s.half.x + lo.x, s.half.x - hi.x), maxf(s.half.z + lo.y, s.half.z - hi.y)
+		)
+		problems.append_array(_built_collider(s, node))
+		if short > COLLIDER_SLACK:
+			problems.append(
+				(
+					"%s (%s): its collider reaches %.2f m past what is drawn at body height"
+					% [s.id, s.kind.id, short]
+				)
+			)
+	return problems
+
+
+## The collider GreyboxBuilder built under `node` spans the solid's
+## footprint: a builder slip (a bar's collider left upright) fails here.
+static func _built_collider(s: Solid, node: Node3D) -> Array[String]:
+	for c in node.get_children():
+		if not c is StaticBody3D:
+			continue
+		for cs in c.get_children():
+			if not cs is CollisionShape3D:
+				continue
+			var col: CollisionShape3D = cs
+			var body: StaticBody3D = c
+			var box := body.transform * col.transform * col.shape.get_debug_mesh().get_aabb()
+			var want := AABB(-s.half, s.half * 2.0)
+			if not (
+				box.grow(COLLIDER_FIT).encloses(want) and want.grow(COLLIDER_FIT).encloses(box)
+			):
+				return [
+					(
+						"%s (%s): its built collider %s is not its footprint %s"
+						% [s.id, s.kind.id, box, want]
+					)
+				]
+	return []
+
+
+## [solid, its node] for every solid that blocks bodies, ground aside.
+static func _blocking(layout: Layout, root: Node) -> Array[Array]:
+	var by_id: Dictionary[String, Solid] = {}
+	for s in layout.solids:
+		by_id[s.id] = s
+	var out: Array[Array] = []
+	for node in root.get_children():
+		if not node.has_meta(GreyboxBuilder.META) or not node is Node3D:
+			continue
+		var s: Solid = by_id.get(str(node.get_meta(GreyboxBuilder.META)), null)
+		if s == null or s.kind.shape == KindRecord.Shape.GROUND or not s.kind.is_solid():
+			continue
+		out.append([s, node])
+	return out
+
+
+## The drawn parts of `s` a body can reach: between ground cover and a
+## standing human's head, or all of a bar.
+static func _reachable(s: Solid, node: Node3D) -> Array[Array]:
+	var out: Array[Array] = []
+	var bar := s.kind.shape == KindRecord.Shape.BAR
+	var reach := -s.half.y + HumanSim.HEIGHT
+	for part in _dressing(node, Transform3D.IDENTITY):
+		var box: AABB = part[1]
+		if not bar and (box.position.y >= reach or box.end.y <= -s.half.y + DRESSING_STEP):
+			continue
+		out.append(part)
+	return out
+
+
+## [name, AABB in the solid node's frame] for every mesh drawn under n, the
+## solid's own included.
 static func _dressing(n: Node3D, xf: Transform3D) -> Array[Array]:
 	var out: Array[Array] = []
 	for c in n.get_children():
-		if not c is Node3D or c.has_meta(GreyboxBuilder.META):
+		if not c is Node3D:
 			continue
 		var c3: Node3D = c
 		var cx := xf * c3.transform

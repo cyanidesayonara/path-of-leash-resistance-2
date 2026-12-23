@@ -108,6 +108,30 @@ func _apply_rig() -> void:
 		basis = Basis.looking_at(look - at, Vector3.UP)
 
 
+## The player zooms by `notches` of the wheel (positive out), turns and
+## tilts the camera by a right drag of `px` pixels, or holds a stick or the
+## turn keys at `rate` (CameraHand). The side-on and surveillance cameras
+## take none of it (unseen there, it would show on return); the overview
+## draws without it.
+func zoom_by(notches: float) -> void:
+	if _handed():
+		rig.hand.wheel(notches)
+
+
+func drag(px: Vector2) -> void:
+	if _handed():
+		rig.hand.drag(px, rig.pitch_deg)
+
+
+func hold(rate: Vector2, dt: float) -> void:
+	if _handed():
+		rig.hand.hold(rate, rig.pitch_deg, dt)
+
+
+func _handed() -> bool:
+	return rig.mode != CameraRig.Mode.SIDE and rig.mode != CameraRig.Mode.SURVEILLANCE
+
+
 ## The yaw the keys and stick turn by (rad, as CameraRig.yaw): the side this
 ## camera looks from as drawn, so up on the keys is up on screen in the
 ## overview too, where play's yaw keeps turning out of sight.

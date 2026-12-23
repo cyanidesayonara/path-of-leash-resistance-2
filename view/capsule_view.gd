@@ -48,6 +48,7 @@ var _dogs: Array[DogBody] = []
 var _dogs_at: PackedVector3Array = []  # where each was last drawn
 var _humans: Array[HumanBody] = []
 var _humans_at: PackedVector3Array = []
+var _seats: Array[FallenSeat] = []  # one a human, for falls
 var _human_colors: Array[Color] = []
 var _human_bubbles: Array[Label3D] = []
 var _prev: PackedVector3Array = []
@@ -131,6 +132,10 @@ func _draw_human(k: int, alpha: float, dt: float) -> void:
 	body.screen.albedo_color = PHONE_COLOR
 	if k < _world.autopilots.size():
 		col = _draw_autopilot(k, _world.autopilots[k], col)
+		var seat := _seats[k]
+		seat.step(_world.solid_grid, at, h.facing, _world.autopilots[k].is_fallen(), dt)
+		body.position += seat.shift
+		body.basis = Basis(Vector3.UP, seat.turn) * body.basis
 	if _world.boss != null and _world.boss.holds(k):
 		body.mood = HumanBody.Mood.STOP
 	elif _world.boss != null and _world.boss.filmed():
@@ -302,6 +307,7 @@ func _add_human(color: Color) -> HumanBody:
 	add_child(body)
 	_humans.append(body)
 	_humans_at.append(Vector3.ZERO)
+	_seats.append(FallenSeat.new())
 	_human_colors.append(color)
 	var bubble := Label3D.new()
 	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED

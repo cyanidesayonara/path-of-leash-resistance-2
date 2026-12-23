@@ -44,7 +44,7 @@
   "Controls legend in play": ["Llegenda de controls en joc", "Leyenda de controles en juego"],
   "Esc to go back": ["Esc per tornar", "Esc para volver"],
   "Done": ["Fet", "Listo"],
-  "WASD move   ·   Shift plant   ·   E sniff   Q mark   F dig   ·   V zoom   C camera   L list   Tab pause   H hide": ["WASD mou-te   ·   Maj planta't   ·   E ensuma   Q marca   F excava   ·   V zoom   C càmera   L llista   Tab pausa   H amaga", "WASD muévete   ·   Mayús plántate   ·   E huele   Q marca   F cava   ·   V zoom   C cámara   L lista   Tab pausa   H oculta"],
+  "WASD move   ·   Shift plant   ·   E sniff   Q mark   F dig   ·   Wheel zoom   Right-drag turn   V overview   C camera   L list   Tab pause   H hide": ["WASD mou-te   ·   Maj planta't   ·   E ensuma   Q marca   F excava   ·   Roda zoom   Botó dret gira   V des de dalt   C càmera   L llista   Tab pausa   H amaga", "WASD muévete   ·   Mayús plántate   ·   E huele   Q marca   F cava   ·   Rueda zoom   Botón derecho gira   V desde arriba   C cámara   L lista   Tab pausa   H oculta"],
   "WHO WALKS THE HUMAN TODAY": ["QUI PASSEJA L'HUMÀ AVUI", "QUIÉN PASEA HOY AL HUMANO"],
   "First dog": ["Primer gos", "Primer perro"],
   "Second dog": ["Segon gos", "Segundo perro"],

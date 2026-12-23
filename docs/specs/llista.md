@@ -26,7 +26,8 @@ barri's own; finds are hidden until found.
    cracks and the walk never ends. The watch steps after the world,
    reads it and never writes it, so it is out of the state hash: a replay
    plays the same with or without it. Items met in an earlier walk start
-   met.
+   met. Only a walk somebody plays is watched: not the title's, whose human
+   walks the whole barri, and not before the player's first move.
 5. **Kept in the save.** `SaveProgress` version 4 keeps each list's met
    item ids (`llista`), migrated as empty from versions 1 to 3. An item
    met stays met; a save naming an item a list no longer has keeps it
@@ -57,7 +58,8 @@ barri's own; finds are hidden until found.
 |---|---|
 | Items per barri | about 12, plus about 3 hidden |
 | A hidden find's radius | 1.6 m [inference: close enough to mean you looked] |
-| A plaza visit's radius | 8 m, wider where the plaza's centre is off the route: the route's distance less 5 m (9 to 23 m) |
+| A plaza visit | its whole paving (`area`), from its edge |
+| Another place's radius | 8 m, wider where the plaza's centre is off the route: the route's distance less 5 m (9 to 23 m) |
 | A place's reach past the route | 6 m [inference: the 5 m reel and a step] |
 | The toast's hold | 2.6 s |
 
@@ -77,6 +79,8 @@ no list plays with no watch.
   and starts with the save's items met; watching leaves the state hash
   alone; a combo item; repeats, missing hints and no core are refused;
   the panel's hidden hints.
+- `tests/unit/test_session_llista.gd`: nothing is met on the title or before
+  the first move.
 - `tests/unit/test_save_progress.gd`: version 4, the list round trip and
   the migrations (fixture `tests/fixtures/saves/v3_sample.json`).
 - `tools/drives/llista.json`: the panel part met and all met, on a

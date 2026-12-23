@@ -10,7 +10,7 @@
       "id": "five_diamant",
       "kind": "visit",
       "anchor": "plaza_diamant",
-      "radius": 8.0,
+      "area": "plaza_diamant",
       "core": true,
       "label": "Find Plaça del Diamant"
     },
@@ -18,7 +18,7 @@
       "id": "five_revolucio",
       "kind": "visit",
       "anchor": "plaza_revolucio",
-      "radius": 8.0,
+      "area": "plaza_revolucio",
       "core": true,
       "label": "Make it to Plaça de la Revolució"
     },
@@ -26,7 +26,7 @@
       "id": "five_virreina",
       "kind": "visit",
       "anchor": "plaza_virreina",
-      "radius": 8.0,
+      "area": "plaza_virreina",
       "core": true,
       "label": "Climb up to Plaça de la Virreina"
     },

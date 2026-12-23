@@ -367,7 +367,7 @@ func step_sim(inputs: Array[InputFrame]) -> void:
 	gegant_view.before_step()
 	world.step(inputs)
 	if llista_run != null:
-		llista_run.step(world)
+		llista_run.step(world, inputs)
 	if recording != null:
 		recording.record(inputs)
 		recording.maybe_checkpoint(world)

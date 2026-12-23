@@ -23,7 +23,10 @@ starting points; lines marked [inference] are our own design reasoning.
    an id, a label the HUD shows and a kind. A goal is done once and stays
    done; any pair's dog counts in co-op. The kinds, each measured from
    what the sim already keeps:
-   - `visit`: a dog within `radius` (default 1.5 m) of `anchor`.
+   - `visit`: a dog within `radius` (default 1.5 m) of `anchor`; or, with an
+     `area` (a ground's id: a plaza's paving), a dog stepping onto it anywhere
+     along its edge, having been off it this walk (Santtu, PR 116's playtest:
+     "dont make me walk too deeply in there").
    - `wrap`: a leash wound `turns` (default 1) round the solid `solid`,
      counted as the leash's turns round its centre, dog to hand, so a coil
      lying on another leash's coil counts (backlog 23b).

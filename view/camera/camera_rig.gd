@@ -74,6 +74,8 @@ var target_distance := FOLLOW_DIST_MIN
 var arm_distance := FOLLOW_DIST_MIN
 var fov_deg := FOV_DEG
 var split := false
+## The player's own zoom, turn and tilt (CameraHand).
+var hand := CameraHand.new()
 
 var _lookahead := Vector3.ZERO
 var _yaw_vel := 0.0
@@ -155,8 +157,8 @@ func snap_world(world: SimWorld) -> void:
 	pivot = g["center"]
 	var rad: float = g["radius"]
 	var t := _zoom_t(rad)
-	pitch_deg = _mode_pitch(t)
-	target_distance = _mode_dist(t)
+	pitch_deg = _mode_pitch(t) if mode == Mode.SIDE else hand.pitch(_mode_pitch(t))
+	target_distance = _mode_dist(t) * (1.0 if mode == Mode.SIDE else hand.zoom)
 	if world.dogs.size() > 1 and mode == Mode.STREET:
 		target_distance = _fit_dogs(
 			world, maxf(target_distance, _needed_dist(rad)), pitch_deg, COOP_FIT_NDC
@@ -179,6 +181,7 @@ func step_world(world: SimWorld, dt: float, hazards: Array[Vector4] = []) -> voi
 	if world.dogs.is_empty() or dt <= 0.0:
 		return
 	_manual_timer = maxf(0.0, _manual_timer - dt)
+	_take_hand()
 	_update_split(world, dt)
 	var pole_info := _detect_pole_mode(world)
 	var in_pole: bool = pole_info["active"]
@@ -222,7 +225,9 @@ func step_world(world: SimWorld, dt: float, hazards: Array[Vector4] = []) -> voi
 	var t := _zoom_t(want_radius)
 	var base_pitch := _mode_pitch(t)
 	var want_pitch := lerpf(base_pitch, POLE_PITCH, _pole_blend)
-	var want_dist := _mode_dist(t)
+	if mode != Mode.SIDE:
+		want_pitch = hand.pitch(want_pitch)
+	var want_dist := _mode_dist(t) * (1.0 if mode == Mode.SIDE else hand.zoom)
 	var coop := world.dogs.size() > 1 and mode == Mode.STREET
 	if coop:
 		want_dist = _fit_dogs(
@@ -328,6 +333,16 @@ func _step_yaw(world: SimWorld, dt: float, frozen: bool) -> void:
 	var max_v := deg_to_rad(AUTO_YAW_MAX_DEG) * maxf(auto_center, 0.1)
 	_yaw_vel = clampf(_yaw_vel, -max_v, max_v)
 	yaw = wrapf(yaw + _yaw_vel * dt, -PI, PI)
+
+
+## The player's turn (CameraHand); any touch holds off the recentre for
+## MANUAL_LOCK_TIME. The side-on camera keeps its fixed yaw.
+func _take_hand() -> void:
+	var turn := hand.take_yaw()
+	if hand.take_touched():
+		_manual_timer = MANUAL_LOCK_TIME
+	if mode != Mode.SIDE:
+		yaw = wrapf(yaw + turn, -PI, PI)
 
 
 ## Pulls the arm in for a solid it cannot go over. A bollard, bench or bin

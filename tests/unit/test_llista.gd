@@ -46,6 +46,8 @@ func test_every_place_is_in_reach_of_the_route_and_clear_of_solids() -> void:
 			if g.kind != MissionGoal.Kind.VISIT:
 				continue
 			var off := _off_route(route, g.at) - g.radius
+			if g.area != null:  # a plaza: any point of its paving will do
+				off = _area_off_route(route, g.area)
 			check(off <= REACH, "%s %s is %.1f m past the route" % [l.id, g.id, off])
 			for s in lay.solids:
 				var d := Vector2(g.at.x - s.center.x, g.at.z - s.center.z)
@@ -53,7 +55,7 @@ func test_every_place_is_in_reach_of_the_route_and_clear_of_solids() -> void:
 				# low solids are ground: paving, sand, water under a barrier
 				# a plaza's big circle may hold a lamp; a find's small one may not
 				check(
-					s.top() < 1.0 or g.radius > 2.0 or s.yaw != 0.0 or not inside,
+					s.top() < 1.0 or g.radius > 2.0 or g.area != null or s.yaw != 0.0 or not inside,
 					"%s %s is clear of %s" % [l.id, g.id, s.id]
 				)
 
@@ -71,6 +73,22 @@ func test_items_are_met_from_the_sim_and_saved_ones_start_met() -> void:
 	check(fresh.has("find_cinema"), "standing on a find meets it")
 	check(not fresh.has("five_virreina"), "a saved item is not met again")
 	check(watch.step(w).is_empty(), "an item is met once")
+
+
+func test_a_plaza_is_reached_at_its_edge_and_not_by_starting_on_it() -> void:
+	var got := _load(GRACIA)
+	var l: Llista = got[0]
+	var lay: Layout = got[1]
+	var w := SimWorld.new(1, 1, lay)
+	var area := lay.solid("plaza_diamant")
+	var inside := area.center - Vector3(area.half.x - 0.5, 0.0, 0.0)
+	w.dogs[0].position = inside
+	var watch := LlistaWatch.new(l, w)
+	check(not watch.step(w).has("five_diamant"), "a walk that starts there has not arrived")
+	w.dogs[0].position = inside - Vector3(1.0, 0.0, 0.0)
+	check(not watch.step(w).has("five_diamant"), "the street outside is not the plaza")
+	w.dogs[0].position = inside
+	check(watch.step(w).has("five_diamant"), "half a meter in is")
 
 
 func test_watching_leaves_the_state_hash_alone() -> void:
@@ -131,6 +149,14 @@ func test_the_panel_shows_hints_until_found() -> void:
 	check(LlistaPanel.row_text(hid).contains("Look up."), "a hidden item shows its hint")
 	hid["met"] = true
 	check_eq(LlistaPanel.row_text(hid), "The cat", "found, it shows its name")
+
+
+static func _area_off_route(route: Array[Vector3], area: Solid) -> float:
+	var least := INF
+	for i in route.size() - 1:
+		for k in 41:
+			least = minf(least, Collide.gap(area, route[i].lerp(route[i + 1], k / 40.0)))
+	return least
 
 
 static func _off_route(route: Array[Vector3], p: Vector3) -> float:

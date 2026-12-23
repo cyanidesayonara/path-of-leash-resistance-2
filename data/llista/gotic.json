@@ -10,7 +10,7 @@
       "id": "reial",
       "kind": "visit",
       "anchor": "place_reial",
-      "radius": 11.0,
+      "area": "placa_reial",
       "label": "Stand in the middle of Plaça Reial",
       "core": true
     },

@@ -10,7 +10,7 @@
     {"id": "mark_vila", "kind": "mark", "label": "Mark Vila's big lamp (hold Q)", "solid": "vila_lamp_c"},
     {"id": "dig_vila", "kind": "dig", "label": "Dig at a tree pit (hold F)", "solid": "vila_tree_s1"},
     {"id": "pigeons", "kind": "scatter", "label": "Charge a flock of pigeons", "count": 1},
-    {"id": "visit_sol", "kind": "visit", "label": "Follow your human into Plaça del Sol", "anchor": "plaza_sol", "radius": 8.0},
+    {"id": "visit_sol", "kind": "visit", "label": "Follow your human into Plaça del Sol", "anchor": "plaza_sol", "area": "plaza_sol"},
     {"id": "wrap_sol", "kind": "wrap", "label": "Wind your leash round Sol's big lamp", "solid": "sol_lamp_c", "turns": 1},
     {"id": "whirl_sol", "kind": "whirl", "label": "Pull taut to whirl your human", "count": 1}
   ]
