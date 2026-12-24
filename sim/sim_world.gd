@@ -41,6 +41,9 @@ var rng_crowd: SimRng
 var flock: PigeonSim
 ## Moving traffic hazards (docs/specs/hazards.md); null when the layout has none.
 var hazards: HazardSim
+## The funicular beside the walk (docs/specs/tibidabo.md); null without one. It
+## runs by the tick alone, so it is not in the state hash.
+var funicular: Funicular
 ## Pedestrians and other dog walkers (docs/specs/people.md); null when none.
 var crowd: CrowdSim
 ## Petanca court (docs/specs/el-barri.md); null when the layout has none.
@@ -84,6 +87,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var h_routes := HazardSim.routes_of(layout)
 	if not h_routes.is_empty():
 		hazards = HazardSim.new(h_routes, players)
+	var stops := Funicular.stops_of(layout)
+	if not stops.is_empty():
+		funicular = Funicular.new(stops)
 	var c_defs := CrowdSim.routes_of(layout)
 	if not c_defs.is_empty():
 		crowd = CrowdSim.new(c_defs)

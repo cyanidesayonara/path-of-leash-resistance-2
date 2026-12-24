@@ -12,6 +12,11 @@ and the sea to the south. `SkylineLandmarks` (`view/skyline_landmarks.gd`)
 places them from the layout's bounds and turns each to face the barri's
 centre; small plazas pull them closer and scale them down.
 
+On a mountaintop (`hilltop` in the barri's style) `Hilltop` lays wooded slopes
+and a city far below instead. The church, the needle and the wheel then stand
+next door, without their ridges, and the other three are small in the city
+(`docs/specs/tibidabo.md`).
+
 ## How they are drawn
 
 Each landmark is one mesh, built by `SkylineShapes` (`view/skyline_shapes.gd`)

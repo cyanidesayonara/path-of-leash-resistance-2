@@ -24,6 +24,7 @@ every style file and reports every mistake in one.
 | `places` | what single streets and squares are paved with, by their id in the layout (Ground, below) |
 | `balconies`, `balcony_depth` | the share of upper-floor bays with a real balcony, and how far it sticks out |
 | `plants`, `laundry`, `ac_units` | the share of bays with pot plants, washing on the railing, an air-conditioning unit |
+| `hilltop` | optional: on a mountaintop, slopes and the city below in place of the tabletop (`docs/specs/tibidabo.md`) |
 | `leaf_color` | the plane trees' leaves (Gracia a fresh green, the Gotic dustier) |
 | `tree` | the street tree: `plane`, `palm` or `pine` (an umbrella pine: bare trunk, two limbs, a flat dark crown; `world/barri_trees.gd`). A tree whose id starts with `palm_`, or whose variant names a tree, keeps its own |
 | `tree_pit` | `grate` (a square iron grate) or `curb` (a stone curb round bare soil) |
@@ -140,7 +141,7 @@ slab meets a `sea_water*` one and hands both shaders that waterline:
   ground cover, no solids); boats and buoys ride past the swim line; and a
   backdrop sea runs from the tabletop's edge out to the haze.
 
-## The seven barris
+## The eight barris
 
 Backlog 50 gave every barri its own style; no two are drawn alike
 (`test_barri_style.gd`):
@@ -153,6 +154,7 @@ Backlog 50 gave every barri its own style; no two are drawn alike
 | Eixample | stone-coloured modernista, wide bays, deep iron balconies | granite between flower panot | plane | crisp, clear |
 | Montjuic | warm noucentista stone, arcades | sauló | umbrella pine | airy, green fill |
 | Park Guell | ochre rubble stone, arcades, plants | sauló | umbrella pine | warm, rich colour |
+| Tibidabo | painted funfair halls, arcades, iron window rails | stone, setts, granite, sauló under the pines | umbrella pine | thin and clear, blue fill |
 | Sagrada Familia | warm busy Eixample blocks, shops half shuttered | granite between sauló parks | plane | dusty warm haze |
 
 ## Light

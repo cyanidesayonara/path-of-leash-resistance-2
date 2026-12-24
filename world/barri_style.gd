@@ -54,6 +54,9 @@ var lamp := "column"
 var bench := "romantic"
 ## Fraction of street-level bays with an iron lantern on a bracket.
 var wall_lanterns := 0.0
+## On a mountaintop: no tabletop under it, slopes and the city below
+## (docs/specs/tibidabo.md).
+var hilltop := false
 ## Light and haze (docs/specs/barri-style.md, Light): how this barri bends
 ## the light preset. Neutral values leave the preset as it is.
 var sun_energy := 1.0
@@ -162,6 +165,7 @@ static func from_dict(d: Dictionary, r: DataReader) -> BarriStyle:
 		for place: String in pd:
 			var one := r.obj(pd, place, ctx + " places")
 			st.places[place] = Paving.from_dict(one, "%s place %s" % [ctx, place], barri, r)
+	st.hilltop = r.flag(d, "hilltop", ctx)
 	var lv: Variant = d.get("light", {})
 	if typeof(lv) != TYPE_DICTIONARY:
 		r.fail(ctx, "light must be an object")

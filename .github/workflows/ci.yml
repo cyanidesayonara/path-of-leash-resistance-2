@@ -243,6 +243,8 @@ jobs:
         name: Shots before
         if: ${{ steps.before.outputs.cache-hit != 'true' }}
         continue-on-error: true
+        # what does not fit goes without a before: the sheets still come out
+        timeout-minutes: 5
         run: xvfb-run -a -s "-screen 0 1280x720x24" bash tools/proof.sh --project "${RUNNER_TEMP}/base" --out out/proof/before
       - name: Keep a complete base run
         if: ${{ steps.before.outputs.cache-hit != 'true' && steps.base_shots.outcome == 'success' }}

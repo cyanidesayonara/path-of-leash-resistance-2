@@ -15,7 +15,7 @@ the story and the barris, not bought with stars). Code: `data/cast.json`
    | Dog | Barri | Where |
    |---|---|---|
    | Lola | Gràcia | on the first walk, between the two plazas |
-   | Mochi | Gràcia | by the Virreina, on the El Barri walk |
+   | Mochi | Tibidabo | on the summit, under the church, facing away from the view |
    | Pep | Eixample | the terrace on the cut corner |
    | Bruna | Sagrada Família | in front of the basilica |
    | Tito | Gòtic | the west street |

@@ -27,7 +27,8 @@ when built; no real brands, clubs or transit logos.
 - **Bike lane derby (Diagonal):** gentle clotheslining earns cartoon stars.
 - **Montjuïc cable car:** the leash snags a gondola, your human dangles;
   swing them like a pendulum to grab the dropped phone.
-- **Tibidabo:** your human freewheels downhill on a dropped pram.
+- **Tibidabo:** your human freewheels downhill on a dropped pram; a pin that
+  slips from the juggler can be snatched; a bark spins him round (all PoLR 1).
 - **Metro doors:** get both in before the doors close, or the train leaves
   with you on opposite sides. A soft fail: you meet at the next station.
 - **Tram sync (Diagonal Mar):** time crossings to the tram's pulse.

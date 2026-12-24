@@ -27,7 +27,7 @@ real one would obviously go.
 - **The map is a transit map.** The world menu is our own transit diagram:
   the line colours and numbers people know, our own drawing and names.
 
-## Candidate barris (32)
+## Candidate barris (35)
 
 | # | Barri | Character for a dog walk | Terrain | Linked by |
 |---|---|---|---|---|
@@ -63,6 +63,9 @@ real one would obviously go.
 | 30 | Castelldefels | a long beach, a castle on a hill | beach | R2 Sud |
 | 31 | Sitges | whitewashed old town, the church on the rock | beach, small hill | R2 Sud (the excursion) |
 | 32 | Badalona | the pier, Pont del Petroli, seafront | beach | R1, L2, tram T5 (the portfolio walk's town) |
+| 33 | Santa Coloma de Gramenet | a riverside park, steep streets, a hill with an Iberian village | river flat to steep | L1, L9 Nord; walk along the river to 34 |
+| 34 | Sant Adrià: the Three Chimneys | a closed power station on the beach, the Besòs river mouth | flat, beach | R1, tram T4-T6; walk to 27, 32 |
+| 35 | Tarragona | a Roman amphitheatre by the sea, the Balcony | terraces over a beach | a long train (excursion) |
 
 ## Transit, as it stands in 2026
 
@@ -95,9 +98,17 @@ real one would obviously go.
 5. **Montjuïc:** the Port cable car from Barceloneta. Gardens, the castle.
 6. **Poblenou / Glòries:** L4 and the tram. Industrial contrast.
 
-Then outward: Sants and Les Corts on L3; Sarrià, Tibidabo and Sant Cugat on
-FGC; the R2 Sud excursion to Castelldefels and Sitges; R1 to Badalona; R2
-Nord to El Prat.
+7. **Tibidabo:** built (decision 43, `docs/specs/tibidabo.md`): the FGC from
+   Gràcia.
+
+Next, by decision 43, each copying what PoLR 1 did there first:
+
+8. **Badalona:** the pier and the seafront (R1).
+9. **Santa Coloma** and **the Three Chimneys**, up the river from the coast.
+10. **Sitges**, then **Tarragona**: the excursions by train.
+
+Then outward: Sants and Les Corts on L3; Sarrià and Sant Cugat on
+FGC; Castelldefels on R2 Sud; R2 Nord to El Prat.
 
 ## Names and brands
 

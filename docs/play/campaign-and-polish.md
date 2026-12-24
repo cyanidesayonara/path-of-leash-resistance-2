@@ -477,6 +477,29 @@ The main menu, DOGS.
 Fun 1-5, and why:
 Result:
 
+## 2ac. Tibidabo (feel)
+
+    --save=user://test.json --mission=res://data/missions/tibidabo_walk.json
+
+The eighth barri, after PoLR 1's walk 21. On the map it is on the FGC line,
+opened by Gracia's stamp; `--unlock` opens it at once.
+
+- Walk to the balustrade and turn the camera south: the city, the Diagonal
+  and the sea. Is it worth stopping for?
+- Wait at the fence by the striped signal for the funicular (every 20 s or
+  so). Expect the signal to flash first. Is the wait right?
+- Lead your human past the juggler on his unicycle. He knocks the phone
+  (one crack), he does not break it. Did you see him in time?
+- Look at the carousel's dogs, and listen: the organ should fade as you leave.
+- Meet Mochi on the summit, moved here from Gracia so that every barri has
+  somebody to meet. Fine by you?
+- `V`: the whole mountaintop, with slopes under it and no wooden board.
+
+Then `tibidabo_back.json` and `tibidabo_far.json` the same way.
+
+Expect: a place unlike the other seven. Say whether the first walk is too
+long. Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

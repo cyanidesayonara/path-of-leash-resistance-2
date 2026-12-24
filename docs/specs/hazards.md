@@ -12,13 +12,16 @@ and PoLR 1's near-miss saves.
 
 1. **Routes from layout data.** Any route prefix in the layout whose `_0`
    anchor has `kind: "hazard"` spawns one hazard in `HazardSim`. Its kind
-   comes from the prefix (`scooter`, `bike`, `van`). Layouts without hazard
+   comes from the prefix (`scooter`, `bike`, `van`, `unicycle`). Layouts without hazard
    anchors (such as `test_street`) have `world.hazards == null` and hash
    unchanged.
-2. **Three vehicle kinds:**
+2. **Four kinds:**
    - **Scooter (`SCOOTER`):** speed `7.5 m/s`, radius `0.45 m`, height `1.2 m`.
    - **Bike (`BIKE`):** speed `5.5 m/s`, radius `0.38 m`, height `1.1 m`.
    - **Delivery van (`VAN`):** speed `6.0 m/s`, radius `1.05 m`, height `2.2 m`.
+   - **Unicycle (`UNICYCLE`):** speed `2.4 m/s`, radius `0.35 m`, height `2.3 m`:
+     Tibidabo's juggler (`docs/specs/tibidabo.md`). Riding into somebody, he
+     cracks the phone once (`knocks`) instead of breaking it.
    Each drives point to point along its route; at the end it pauses
    (`PAUSE_TIME := 2.5 s`, staggered by index at start so routes do not fire
    in lockstep) and restarts at waypoint 0.
@@ -53,6 +56,8 @@ Each kind keeps its color, so what is coming reads from afar: a red delivery
 scooter with a box of somebody's dinner, a turquoise bicycle with bread in
 its basket, a saffron van from Tard i Mai ("Late and Never", a parody).
 
+- A ride that ends where it began waits there in sight; the others are away
+  until they start again.
 - Wheels turn by the distance driven; two wheels lean into a bend.
 - Whoever rides is one of the crowd (`docs/specs/people.md`) in a helmet.
   The shader bends arms and legs to reach the bars, the footboard and the

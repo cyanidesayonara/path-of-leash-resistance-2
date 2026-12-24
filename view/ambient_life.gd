@@ -2,7 +2,8 @@ class_name AmbientLife
 extends Node3D
 ## Golden-scene ambient life (backlog 38, docs/ART_DIRECTION.md): circling
 ## Mediterranean swifts high over the plazas and sunlit plane-tree pollen motes
-## drifting through the air (a MultiMesh each), and Tofu on her bench.
+## drifting through the air (a MultiMesh each), Tofu on her
+## bench and the carousel's dogs going round.
 
 const SWIFT_COUNT := 12
 const MOTE_COUNT := 48
@@ -12,6 +13,7 @@ const MOTE_MIN_Y := 0.8  # m
 const MOTE_MAX_Y := 4.5  # m
 
 var tofu := Tofu.new()
+var ride := CarouselRide.new()
 var _t := 0.0
 var _bounds := Rect2(0.0, 0.0, 60.0, 50.0)
 var _ground_y := 0.0
@@ -35,7 +37,9 @@ func bind(layout: Layout) -> void:
 	_setup_motes(rng)
 	if tofu.get_parent() == null:
 		add_child(tofu)
+		add_child(ride)
 	tofu.bind(layout)
+	ride.bind(layout)
 	update(0.0)
 
 
@@ -46,6 +50,7 @@ func update(dt: float, world: SimWorld = null) -> void:
 		for d in world.dogs:
 			dogs.append(d.position)
 	tofu.update(dt, dogs)
+	ride.update(dt)
 	if _swifts != null:
 		for i in SWIFT_COUNT:
 			var ang := _swift_phases[i] + _t * _swift_speeds[i]

@@ -170,6 +170,6 @@ func test_she_steps_aside_and_comes_back() -> void:
 
 func test_the_map_says_who_is_left() -> void:
 	var saved := SaveProgress.new()
-	check_eq(SessionCast.unmet_at("gracia", saved), 2, "Lola and Mochi")
+	check_eq(SessionCast.unmet_at("gracia", saved), 1, "Lola")
 	saved.record_met("bichon", "")
-	check_eq(SessionCast.unmet_at("gracia", saved), 1, "Mochi")
+	check_eq(SessionCast.unmet_at("gracia", saved), 0, "nobody left")

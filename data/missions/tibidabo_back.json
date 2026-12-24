@@ -1,0 +1,18 @@
+{
+  "id": "tibidabo_back",
+  "title": "Baixada del Tibidabo",
+  "notes": "The eighth barri's second walk (backlog 59): the first one backwards, the track first.",
+  "layout": "res://data/layouts/tibidabo.json",
+  "start_human": "back_human",
+  "start_dog": "back_dog",
+  "route": "back",
+  "cracks": 2,
+  "goals": [
+    {"id": "mark_signal", "kind": "mark", "label": "Mark the funicular's signal", "solid": "track_signal"},
+    {"id": "dodge", "kind": "near_miss", "label": "Let the juggler or a cyclist by, only just", "count": 1},
+    {"id": "sniff_churros", "kind": "sniff", "label": "Sniff the churro kiosk", "solid": "churro_kiosk"},
+    {"id": "dig_bed", "kind": "dig", "label": "Dig in the summit's north bed", "solid": "tib_bed_ne"},
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a post", "count": 1},
+    {"id": "wrap_post", "kind": "wrap", "label": "Wrap a post by the juggler", "solid": "stage_post_ne", "turns": 1}
+  ]
+}

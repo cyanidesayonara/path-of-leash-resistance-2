@@ -106,6 +106,8 @@ static func dress_solid(
 			BarcelonaLandmarks.dress_fountain(node, s, cache, SEA_SHADER)
 		"garland":
 			_dress_garland(node, s, cache)
+		"carousel", "candy_cart":
+			FairFurniture.dress(node, s, cache)
 
 
 ## Adds a warm wooden diorama tabletop plinth underneath the layout's bounds.
@@ -126,6 +128,7 @@ static func add_diorama_plinth(root: Node3D, layout: Layout) -> void:
 		layout.ground_y - thick * 0.5 - 0.12,
 		b.position.y + b.size.y * 0.5
 	)
+	plinth.name = "Plinth"
 	root.add_child(plinth)
 
 

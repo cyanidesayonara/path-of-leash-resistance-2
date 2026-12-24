@@ -26,6 +26,11 @@ const GOLDEN_SHADE := Color("#6c78a6")
 const SINK := 2.0
 ## The sea lies this far beyond Montjuïc, away from the city (m).
 const SEA_BEYOND := 110.0
+## Seen from Tibidabo's top: the church next door, the rest in the city below.
+const CHURCH_SCALE := 0.8
+const CHURCH_X := 20.0  # m east of the middle, over the gap in the halls
+const CHURCH_BEYOND := 26.0  # m north of the bounds
+const FAR_SCALE := 0.6
 
 var landmark_count := 0
 ## Parts that would not triangulate and were left out (a test keeps it 0).
@@ -34,6 +39,10 @@ var _materials: Array[ShaderMaterial] = []
 
 
 func bind(layout: Layout) -> void:
+	if GreyboxBuilder.load_style(layout).hilltop:
+		_from_the_hill(layout)
+		set_light(0.0, Vector3(-0.5, 0.7, 0.3))
+		return
 	var b := layout.world_bounds
 	var y := layout.ground_y - SINK
 	var cx := b.position.x + b.size.x * 0.5
@@ -61,6 +70,30 @@ func bind(layout: Layout) -> void:
 	)
 	montjuic.add_child(_sea())
 	set_light(0.0, Vector3(-0.5, 0.7, 0.3))
+
+
+## From a mountaintop (docs/specs/tibidabo.md) the church and the needle are
+## next door, and the rest stands small in the city below, by the sea.
+func _from_the_hill(layout: Layout) -> void:
+	var hill := Hilltop.new()
+	hill.name = "Hilltop"
+	add_child(hill)
+	var b := layout.world_bounds
+	var cx := b.get_center().x
+	hill.bind(layout, Vector2(cx + CHURCH_X, b.position.y - CHURCH_BEYOND))
+	_materials.append_array(hill.materials)
+	var center := Vector3(cx, 0.0, b.get_center().y)
+	var foot := layout.ground_y - (_tibidabo_crest(0.0) - 2.0) * CHURCH_SCALE
+	var church := Vector3(cx + CHURCH_X, foot, b.position.y - CHURCH_BEYOND)
+	_place("Tibidabo", _tibidabo(false), church, CHURCH_SCALE, Vector3(church.x, foot, center.z))
+	var low := layout.ground_y - Hilltop.CITY_DEPTH
+	var south := b.end.y
+	var temple := Vector3(cx + 210.0, low, south + 560.0)
+	_place("SagradaFamilia", _sagrada_familia(), temple, FAR_SCALE, center)
+	var tower := Vector3(cx + 400.0, low, south + 800.0)
+	_place("TorreGlories", _torre_glories(), tower, FAR_SCALE, center)
+	var castle := Vector3(cx - 620.0, low, south + 1080.0)
+	_place("MontjuicAndSea", _montjuic(), castle, 1.0, center)
 
 
 ## Paints every landmark for a day (0) to golden-hour (1) blend, with the
@@ -167,7 +200,9 @@ func _crane(s: SkylineShapes, x: float, jib_y: float) -> void:
 
 ## Collserola's two ridges, the Sagrat Cor on the summit with Christ on its
 ## tower, the Torre de Collserola's needle and the amusement park's wheel.
-func _tibidabo() -> MeshInstance3D:
+## `from_afar` off, it is next door on a mountain that is there already: no
+## ridges, and the statue in its green bronze.
+func _tibidabo(from_afar := true) -> MeshInstance3D:
 	var s := SkylineShapes.new(136.0)
 	var woods := SkylineShapes.Pattern.WOODS
 	var far := PackedVector2Array()
@@ -179,8 +214,9 @@ func _tibidabo() -> MeshInstance3D:
 	for i in 33:
 		var x := -256.0 + 16.0 * i
 		near.append(Vector2(x, maxf(0.5, _tibidabo_crest(x) * _ends(x, 256.0))))
-	s.ridge(far, 20.0, -45.0, _tag(0.55, woods, SkylineShapes.Paint.ACCENT, 0.14))
-	s.ridge(near, 24.0, 0.0, _tag(0.42, woods, SkylineShapes.Paint.ACCENT))
+	if from_afar:
+		s.ridge(far, 20.0, -45.0, _tag(0.55, woods, SkylineShapes.Paint.ACCENT, 0.14))
+		s.ridge(near, 24.0, 0.0, _tag(0.42, woods, SkylineShapes.Paint.ACCENT))
 	var y := _tibidabo_crest(0.0) - 2.0
 	s.extrude(_rect(-15, y, 15, y + 10), 20.0, 4.0, _tag(0.6, SkylineShapes.Pattern.WINDOWS))
 	var church := PackedVector2Array(
@@ -201,9 +237,12 @@ func _tibidabo() -> MeshInstance3D:
 		[Vector2(3.4, 0), Vector2(3.2, 12), Vector2(2.4, 14), Vector2(2.4, 18), Vector2(0.6, 21)]
 	)
 	s.lathe(tower, Vector3(0.0, y + 24.0, 4.0), _tag(0.76, SkylineShapes.Pattern.OPENINGS))
-	var christ := _tag(0.6, SkylineShapes.Pattern.NONE, SkylineShapes.Paint.ACCENT2)
-	s.bar(Vector2(0, y + 44.5), Vector2(0, y + 52), 1.3, 1.3, 4.0, christ)
-	s.bar(Vector2(-3.2, y + 50), Vector2(3.2, y + 50), 0.8, 0.8, 4.0, christ)
+	if from_afar:
+		var christ := _tag(0.6, SkylineShapes.Pattern.NONE, SkylineShapes.Paint.ACCENT2)
+		s.bar(Vector2(0, y + 44.5), Vector2(0, y + 52), 1.3, 1.3, 4.0, christ)
+		s.bar(Vector2(-3.2, y + 50), Vector2(3.2, y + 50), 0.8, 0.8, 4.0, christ)
+	else:
+		_statue(s, Vector3(0.0, y + 44.5, 4.0))
 	var tx := -80.0
 	var grey := _tag(0.5, SkylineShapes.Pattern.NONE, SkylineShapes.Paint.BASE, 0.18)
 	s.lathe(_needle(), Vector3(tx, _tibidabo_crest(tx) - 2.0, -6.0), grey)
@@ -215,7 +254,21 @@ func _tibidabo() -> MeshInstance3D:
 		s.bar(hub - d, hub + d, 0.3, 0.6, 10.0, wheel)
 	s.bar(hub, hub + Vector2(-4.5, -10.0), 0.6, 1.0, 10.0, wheel)
 	s.bar(hub, hub + Vector2(4.5, -10.0), 0.6, 1.0, 10.0, wheel)
-	return _instance(s, [TEMPLE_STONE, WOODS, WHEEL], 0.38)
+	return _instance(s, [TEMPLE_STONE, WOODS, WHEEL], 0.38 if from_afar else 0.12)
+
+
+## The figure on the church's tower, in green bronze: a robe, a head and two
+## arms held out and a little up.
+func _statue(s: SkylineShapes, at: Vector3) -> void:
+	var bronze := _tag(0.5, SkylineShapes.Pattern.NONE, SkylineShapes.Paint.ACCENT)
+	var robe := PackedVector2Array(
+		[Vector2(1.2, 0), Vector2(0.95, 2.6), Vector2(1.05, 4.9), Vector2(0.4, 5.7)]
+	)
+	s.lathe(robe, at, bronze)
+	s.lathe(_bulb(0.55), at + Vector3.UP * 6.3, bronze)
+	for side: float in [-1.0, 1.0]:
+		var shoulder := Vector2(at.x + side * 0.5, at.y + 4.9)
+		s.bar(shoulder, shoulder + Vector2(side * 2.6, 0.9), 0.65, 0.65, at.z, bronze)
 
 
 ## A ridge sinks into the haze at its ends instead of stopping in a cliff.

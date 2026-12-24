@@ -237,7 +237,12 @@ static func roof_over(
 	top.mesh = t.mesh()
 	top.visibility_range_end = GreyboxBuilder.RANGE_LARGE
 	node.add_child(top)
-	node.add_child(_sign(half, beach, absi(s.id.hash())))
+	var sells := SIGNS[absi(s.id.hash()) % SIGNS.size()]
+	if s.id.begins_with("churro"):
+		sells = "XURROS"
+	elif s.id.begins_with("ticket"):
+		sells = "ENTRADES"
+	node.add_child(_sign(half, beach, sells))
 	var lamp := MeshInstance3D.new()
 	lamp.name = "Lamp"
 	var tube := BoxMesh.new()
@@ -250,10 +255,10 @@ static func roof_over(
 
 
 ## What it sells, lettered on the fascia.
-static func _sign(half: Vector3, beach: bool, pick: int) -> Label3D:
+static func _sign(half: Vector3, beach: bool, sells: String) -> Label3D:
 	var text := Label3D.new()
 	text.name = "Sign"
-	text.text = "XIRINGUITO" if beach else SIGNS[pick % SIGNS.size()]
+	text.text = "XIRINGUITO" if beach else sells
 	# the game's own face, set as the fallback by the theme, made heavier
 	var face := FontVariation.new()
 	face.base_font = ThemeDB.fallback_font

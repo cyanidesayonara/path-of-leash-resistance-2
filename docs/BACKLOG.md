@@ -560,8 +560,7 @@ capture sheet read side by side with the other barri and a feel card.
     27 asks for both: grimy, lived in, each with its own vibe). Each barri
     compared with reference photos of the real place, what is missing
     listed per barri, and worked down. Decision 27's freeze on new barris
-    holds until Santtu says the pair (Placa del Sol and Placa Reial) looks
-    authentic.
+    is lifted (decision 43): new ones are built beside this work (72).
     Progress: the stand-in furniture is gone (`docs/specs/barri-style.md`,
     Street furniture and The beach): kiosks, terraces, palms, bollards,
     railings and Placa Reial's fountain are modelled in every barri, and
@@ -773,6 +772,15 @@ sights. Each starts with its spec; feel and choice items carry a card.
     guessed). The tile is 30 cm, not the real 20: at 20 the play camera
     shows a blank street. Left: photos of the four squares of Gràcia we
     guessed.
+
+72. **New barris.** Decision 43, each with its spec first, copying what
+    PoLR 1 did there (its `systems/`, the catalogue in `docs/research/`).
+    Tibidabo is built (`docs/specs/tibidabo.md`), awaiting its feel play.
+    Next: Badalona (the pier, the seafront, the firecrackers), Santa Coloma
+    (the domino slam), Sant Adria's Three Chimneys (the muralist), Sitges
+    (the wave over the seawall), Tarragona (the castell crowd), then the
+    rest of the catalogue. Each done when its three walks and Llista are
+    played to the end by the bots and its feel card is written.
 
 ## Testing by machine (decision 28)
 

@@ -1,27 +1,31 @@
 class_name HazardView
 extends Node3D
 ## The traffic (docs/specs/hazards.md, How it looks): a delivery scooter, a
-## bicycle and a van, sculpted by `tools/sculpt/traffic.py`, their wheels and
-## pedals turned by the distance they go, ridden by people of the crowd's own
-## make (`CrowdBodies`). Reads HazardSim, never writes it.
+## bicycle, a van and Tibidabo's juggler (Unicycle), sculpted by
+## `tools/sculpt/traffic.py`, their wheels and pedals turned by the distance
+## they go, ridden by people of the crowd's own make (`CrowdBodies`). Reads
+## HazardSim, never writes it.
 
 const MODEL := preload("res://view/models/traffic.glb")
 const NAMES: Dictionary[int, String] = {
 	HazardSim.Kind.SCOOTER: "Scooter",
 	HazardSim.Kind.BIKE: "Bike",
 	HazardSim.Kind.VAN: "Van",
+	HazardSim.Kind.UNICYCLE: "Unicycle",
 }
 ## Each kind keeps its color, so what is coming reads from afar.
 const COLORS: Dictionary[int, Color] = {
 	HazardSim.Kind.SCOOTER: Color("#e5484d"),
 	HazardSim.Kind.BIKE: Color("#16b8c4"),
 	HazardSim.Kind.VAN: Color("#f5a524"),
+	HazardSim.Kind.UNICYCLE: Color("#7a4bb0"),
 }
 # shared with tools/sculpt/traffic.py: wheel radius, how far fore and aft
 const WHEELS: Dictionary[int, Vector2] = {
 	HazardSim.Kind.SCOOTER: Vector2(0.2, 0.6),
 	HazardSim.Kind.BIKE: Vector2(0.32, 0.53),
 	HazardSim.Kind.VAN: Vector2(0.36, 1.22),
+	HazardSim.Kind.UNICYCLE: Vector2(Unicycle.HUB, 0.0),
 }
 const VAN_HALF := 0.86  # m, its wheels to the side
 const CRANK_AT := Vector3(0.0, 0.3, 0.02)
@@ -33,8 +37,13 @@ const SEATS: Dictionary[int, Dictionary] = {
 	{"at": Vector3(0.0, 0.17, 0.16), "foot": Vector2(0.4, -0.13), "grip": Vector2(1.03, -0.33)},
 	HazardSim.Kind.BIKE:
 	{"at": Vector3(0.0, 0.185, 0.2), "foot": Vector2(0.38, 0.02), "grip": Vector2(1.01, -0.21)},
+	HazardSim.Kind.UNICYCLE:
+	{"at": Vector3(0.0, 0.6, 0.03), "foot": Vector2(0.83, 0.0), "grip": Vector2(1.58, -0.33)},
 }
-const LEAN: Dictionary[int, float] = {HazardSim.Kind.SCOOTER: 0.3, HazardSim.Kind.BIKE: 0.24}
+const LEAN: Dictionary[int, float] = {
+	HazardSim.Kind.SCOOTER: 0.3, HazardSim.Kind.BIKE: 0.24, HazardSim.Kind.UNICYCLE: 0.02
+}
+const ROCK := 0.075  # rad, a unicycle balancing on the spot, and less as it goes
 const BANK := 0.35  # rad most, into a turn
 const SIGN := "Tard i Mai\nenviaments"  # "Late and Never, deliveries"
 
@@ -47,12 +56,18 @@ var _cranks: Dictionary[int, Node3D] = {}
 var _riders: Dictionary[int, Array] = {}  # the bodies and their shadow
 var _gone := PackedFloat32Array()  # m each has been drawn going
 var _bank := PackedFloat32Array()
+var _pins: Dictionary[int, Array] = {}  # Array[Node3D], in the air over a juggler
+var _rails := FunicularView.new()
 var _prev: PackedVector3Array = []
 var _prev_facing: PackedVector3Array = []
 
 
 func bind(world: SimWorld) -> void:
 	_world = world
+	if world.funicular != null:
+		if _rails.get_parent() == null:
+			add_child(_rails)
+		_rails.bind(world)
 	if world.hazards == null:
 		return
 	for i in world.hazards.kinds.size():
@@ -71,11 +86,15 @@ func before_step() -> void:
 
 
 func draw(alpha: float) -> void:
-	if _world == null or _world.hazards == null:
+	if _world == null:
+		return
+	_rails.draw(alpha)
+	if _world.hazards == null:
 		return
 	var hz := _world.hazards
 	for i in _nodes.size():
-		var show_it := hz.active(i)
+		var route: PackedVector3Array = hz.routes[i]
+		var show_it := hz.active(i) or _laps(route)
 		_nodes[i].visible = show_it
 		if not show_it:
 			continue
@@ -92,6 +111,26 @@ func draw(alpha: float) -> void:
 			_roll(
 				i, hz.kinds[i], went if went < 2.0 else 0.0, was.signed_angle_to(flat, Vector3.UP)
 			)
+		if _pins.has(i):
+			_balance(i, (_world.tick + alpha) * SimClock.DT, hz.active(i))
+
+
+## A ride that ends where it began: between laps whoever rides it waits there
+## in sight.
+static func _laps(route: PackedVector3Array) -> bool:
+	var from := route[0]
+	var to := route[-1]
+	return from.is_equal_approx(to)
+
+
+## A juggler keeps the pins up and wobbles, most of all standing still.
+func _balance(i: int, time: float, going: bool) -> void:
+	var pins: Array[Node3D] = []
+	pins.assign(_pins[i])
+	Unicycle.throw(pins, time)
+	var rock := ROCK * (0.4 if going else 1.0)
+	var way := Vector3(sin(time * 3.1), 0.0, sin(time * 4.3 + 1.0)) * rock
+	_nodes[i].basis *= Basis.from_euler(way)
 
 
 ## How far round its wheels and pedals are (rad), for tests.
@@ -110,13 +149,22 @@ func _roll(i: int, kind: int, went: float, turn: float) -> void:
 	_bank[i] = lerpf(_bank[i], want, 0.12)
 	_nodes[i].basis *= Basis(Vector3.BACK, _bank[i])
 	if _cranks.has(i):
-		var phase := fmod(_gone[i] / PEDALLED * TAU, TAU)
+		var turn_every := TAU * WHEELS[kind].x if _pins.has(i) else PEDALLED
+		var phase := fmod(_gone[i] / turn_every * TAU, TAU)
 		_cranks[i].rotation.x = -phase
 		_seat_rider(i, phase)
 
 
 func _build(kind: int, i: int) -> Node3D:
 	var root := Node3D.new()
+	if kind == HazardSim.Kind.UNICYCLE:
+		_pins[i] = Unicycle.build(root)
+		_wheels.append([_part(root, "BikeWheel", kind, Vector3.UP * Unicycle.HUB)])
+		_cranks[i] = _part(root, "Crank", kind, Vector3.UP * Unicycle.PEDALS)
+		_ride(root, kind, i)
+		Unicycle.throw(_pins[i], 0.0)
+		add_child(root)
+		return root
 	var label: String = NAMES.get(kind, "Scooter")
 	_part(root, label, kind)
 	var spin: Array[Node3D] = []
@@ -165,7 +213,7 @@ func _ride(root: Node3D, kind: int, i: int) -> void:
 	mat.set_shader_parameter("foot", foot - from)
 	mat.set_shader_parameter("grip", grip - from)
 	mat.set_shader_parameter("lean", LEAN[kind])
-	mat.set_shader_parameter("pedal", CRANK if kind == HazardSim.Kind.BIKE else 0.0)
+	mat.set_shader_parameter("pedal", CRANK if _cranks.has(i) else 0.0)
 	var both: Array[MultiMesh] = []
 	for shade: bool in [false, true]:
 		var mesh := CrowdBodies.shade_mesh(false) if shade else CrowdBodies.person_mesh()

@@ -1,11 +1,18 @@
 extends TestCase
 ## Barri styles (docs/specs/barri-style.md): every style file reads clean,
 ## mistakes in one are reported, every layout names a style that exists, the
-## seven barris are each drawn in their own style and no two alike, and
+## eight barris are each drawn in their own style and no two alike, and
 ## facade details hang only on free walls, a storey up or more.
 
 const BARRIS: Array[String] = [
-	"gracia", "gotic", "barceloneta", "eixample", "montjuic", "park_guell", "sagrada_familia"
+	"gracia",
+	"gotic",
+	"barceloneta",
+	"eixample",
+	"montjuic",
+	"park_guell",
+	"sagrada_familia",
+	"tibidabo",
 ]
 
 

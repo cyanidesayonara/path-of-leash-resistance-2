@@ -1,0 +1,2 @@
+- Added Tibidabo, the eighth barri, after PoLR 1's (`docs/specs/tibidabo.md`): a mountaintop over the city with a funfair, a carousel of the game's own nine dogs, a juggler on a unicycle, coin viewfinders and a funicular that climbs beside the walk. Three walks and a Llista, on the FGC line from Gracia.
+- Added the goal kind `funicular`, the hazard kind `unicycle` (it cracks the phone once instead of breaking it) and the barri style field `hilltop` (slopes and a city below instead of the tabletop).

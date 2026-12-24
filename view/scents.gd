@@ -96,7 +96,7 @@ static func strength(d: DogSim, gap: float) -> float:
 ## near miss is anywhere, and a boss needs no finding.
 static func whereabouts(g: MissionGoal, world: SimWorld) -> Vector3:
 	match g.kind:
-		MissionGoal.Kind.VISIT, MissionGoal.Kind.WRAP:
+		MissionGoal.Kind.VISIT, MissionGoal.Kind.WRAP, MissionGoal.Kind.FUNICULAR:
 			return g.at
 		MissionGoal.Kind.SNIFF, MissionGoal.Kind.MARK, MissionGoal.Kind.DIG:
 			return g.solid.center if g.solid != null else _spot(g, world)

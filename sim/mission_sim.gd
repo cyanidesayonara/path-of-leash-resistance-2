@@ -28,6 +28,8 @@ var _boops_at_start := 0
 var _rosettes_at_start := 0
 var _gegant_wraps_at_start := 0
 var _gegant_bumps_was := 0
+## Per pair, the unicycle's knocks already counted.
+var _knocks_was := PackedInt32Array()
 ## Per pair, the boss's hits already counted.
 var _boss_hits := PackedInt32Array()
 ## The sniffs, marks and digs at the start.
@@ -62,6 +64,7 @@ func _init(m: Mission, world: SimWorld) -> void:
 	if world.hazards != null:
 		_near_misses_at_start = world.hazards.near_misses
 		_hits_at_start = world.hazards.hits
+		_knocks_was = world.hazards.knocks.duplicate()
 	_boops_at_start = world.petanca.boops if world.petanca != null else 0
 	if world.gegant != null:
 		_rosettes_at_start = world.gegant.rosettes
@@ -103,6 +106,11 @@ func step(world: SimWorld) -> void:
 		var hit_p := clampi(world.hazards.last_hit_pair, 0, cracks.size() - 1)
 		cracks[hit_p] = maxi(cracks[hit_p], mission.cracks)
 		_hits_at_start = world.hazards.hits
+	if world.hazards != null:
+		_knocks_was.resize(cracks.size())
+		for i in cracks.size():
+			cracks[i] += world.hazards.knocks[i] - _knocks_was[i]
+			_knocks_was[i] = world.hazards.knocks[i]
 	if world.gegant != null and world.gegant.bumps > _gegant_bumps_was:
 		var bump_p := clampi(world.gegant.last_bump_pair, 0, cracks.size() - 1)
 		cracks[bump_p] += world.gegant.bumps - _gegant_bumps_was
@@ -224,6 +232,9 @@ func _met(index: int, world: SimWorld) -> bool:
 			ok = w_cnt - _gegant_wraps_at_start >= g.amount
 		MissionGoal.Kind.BOSS:
 			ok = world.boss != null and world.boss.parts_done() >= g.amount
+		MissionGoal.Kind.FUNICULAR:
+			for d in world.dogs:
+				ok = ok or world.funicular.passes(d.position, g.radius, world.tick)
 		MissionGoal.Kind.COMBO:
 			for c in world.combos:
 				ok = ok or c.last_banked >= g.amount

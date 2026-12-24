@@ -300,3 +300,11 @@ change one, add a new entry that supersedes it; never edit an old one.
    places". La Gavina and El Gegant are past decision 41's grey box and off
    the map, ahead of their feel play, which they still need: a part he does
    not find fun is still cut.
+43. **New barris start again, with Tibidabo first, copying PoLR 1.** Santtu,
+   2026-12-24: "start on Tibidabo", and "we should start just mostly copy
+   ideas from PoLR 1". This lifts decision 27's freeze on new barris
+   (backlog 51 goes on beside them). After it he wants Badalona, Santa
+   Coloma, perhaps the Three Chimneys in Sant Adria, and a lot more from
+   PoLR 1: Sitges, Tarragona and the rest. The game stays one version on
+   every store: an area is some tens of kilobytes, so the web's download
+   has room for them.

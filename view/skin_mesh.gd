@@ -17,6 +17,10 @@ const BARE_SLIP := 0.035
 const CASTS_FROM := 0.03  # m, a ball smaller than this casts no shadow
 const SHORTEST := 0.0008  # m, below this it is skin
 
+## Set while something is carved after a dog (CarouselRide): lofts come out
+## coarse and without fur.
+static var carving := false
+
 
 ## A closed skin through `rings` in the y-z plane. `paint` colors a point
 ## from its place and normal; `curls` roughs the surface into a fleece.
@@ -47,6 +51,8 @@ static func loft(
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	var coarse := _coarse(points, normals, int(count))
+	if carving:
+		return Carved.mesh(points, normals, coarse, colors)
 	var lods := {COARSE_SLIP: coarse}
 	var skin: Array = []
 	if hair.is_valid():

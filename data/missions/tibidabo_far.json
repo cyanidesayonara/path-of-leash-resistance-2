@@ -1,0 +1,17 @@
+{
+  "id": "tibidabo_far",
+  "title": "La Carretera de Dalt",
+  "notes": "The eighth barri's third walk (backlog 61): the pine garden, the road and the far side of the summit.",
+  "layout": "res://data/layouts/tibidabo.json",
+  "route": "far",
+  "cracks": 2,
+  "goals": [
+    {"id": "mark_pine", "kind": "mark", "label": "Mark a pine in the garden", "solid": "tib_pine_5"},
+    {"id": "sniff_bin", "kind": "sniff", "label": "Sniff the bin by the road", "solid": "tib_bin_road"},
+    {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap the summit's south lamp", "solid": "tib_lamp_s", "turns": 1},
+    {"id": "sniff_table", "kind": "sniff", "label": "Check the churro tables", "solid": "churro_t2"},
+    {"id": "funicular", "kind": "funicular", "label": "Watch the funicular go by, from the fence", "anchor": "watch_funicular"},
+    {"id": "mark_viewfinder", "kind": "mark", "label": "Mark the middle viewfinder", "solid": "viewfinder_m"},
+    {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of mountain pigeons", "count": 2}
+  ]
+}

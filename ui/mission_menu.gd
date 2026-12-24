@@ -69,6 +69,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "La Volta del Tibidabo",
+		"sub": "FGC: the mountaintop funfair, the funicular, the whole city",
+		"path": "res://data/missions/tibidabo_walk.json",
+	},
+	{
+		"key": "",
 		"title": "La Tornada pel Gòtic",
 		"sub": "The Gòtic backwards: Ferran, La Rambla, Plaça Reial",
 		"path": "res://data/missions/gotic_back.json",
@@ -105,6 +111,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "Baixada del Tibidabo",
+		"sub": "The mountain backwards: track, terrace, gate, mirador",
+		"path": "res://data/missions/tibidabo_back.json",
+	},
+	{
+		"key": "",
 		"title": "Carrers Amagats del Gòtic",
 		"sub": "The east alley, Ferran's far end and Vidre",
 		"path": "res://data/missions/gotic_far.json",
@@ -138,6 +150,12 @@ const WALKS: Array[Dictionary] = [
 		"title": "De Punta a Punta",
 		"sub": "The plaza street end to end, then the whole beach",
 		"path": "res://data/missions/barceloneta_far.json",
+	},
+	{
+		"key": "",
+		"title": "La Carretera de Dalt",
+		"sub": "The pine garden, the cyclists' road, the far side",
+		"path": "res://data/missions/tibidabo_far.json",
 	},
 	{
 		"key": "",

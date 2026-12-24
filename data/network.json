@@ -229,6 +229,17 @@
       ]
     },
     {
+      "station": "tibidabo",
+      "walks": [
+        "res://data/missions/tibidabo_walk.json",
+        "res://data/missions/tibidabo_back.json",
+        "res://data/missions/tibidabo_far.json"
+      ],
+      "core": [
+        "res://data/missions/tibidabo_walk.json"
+      ]
+    },
+    {
       "station": "barceloneta",
       "walks": [
         "res://data/missions/barceloneta_walk.json",

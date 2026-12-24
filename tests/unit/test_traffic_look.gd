@@ -35,7 +35,12 @@ func test_a_vehicle_fits_what_the_sim_hits() -> void:
 		var node: Node3D = view.call("_build", kind, 0)
 		var box := AABB()
 		for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
-			box = box.merge(mi.transform * mi.get_aabb())
+			var at := mi.transform
+			var up: Node3D = mi.get_parent()
+			while up != node:  # a part hung on a part
+				at = up.transform * at
+				up = up.get_parent()
+			box = box.merge(at * mi.get_aabb())
 		check(box.position.y > -0.03, "%s: wheels on the ground" % HazardView.NAMES[kind])
 		check(
 			box.size.x * 0.5 < HazardSim.radius_of(kind) + 0.12,
@@ -52,7 +57,7 @@ func test_riders_reach() -> void:
 		var grip: Vector2 = seat["grip"]
 		var hip := Vector2(at.y + CrowdBodies.HIP_Y, at.z)
 		var label: String = HazardView.NAMES[kind]
-		var crank := HazardView.CRANK if kind == HazardSim.Kind.BIKE else 0.0
+		var crank := HazardView.CRANK if kind != HazardSim.Kind.SCOOTER else 0.0
 		check(foot.distance_to(hip) + crank < LEG + 0.02, "%s: feet on it" % label)
 		# up from the hips, leaning forward (y, z)
 		var back := CrowdBodies.SHOULDER_Y - CrowdBodies.HIP_Y

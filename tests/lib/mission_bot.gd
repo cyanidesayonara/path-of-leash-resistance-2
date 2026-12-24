@@ -298,6 +298,8 @@ func _work(g: MissionGoal) -> InputFrame:
 			f = _rosette()
 		MissionGoal.Kind.WRAP_GEGANT:
 			f = _wrap_gegant()
+		MissionGoal.Kind.FUNICULAR:
+			f = _goto(g.at, 1.0)  # and waits there for it
 		_:
 			f = _goto(g.at, g.radius * 0.5)
 	return f

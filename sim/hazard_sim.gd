@@ -2,9 +2,10 @@ class_name HazardSim
 extends RefCounted
 ## Moving traffic hazards on routes (docs/specs/hazards.md, backlog 27):
 ## scooters, bikes and delivery vans, fed to CameraRig's hazard pull, with
-## hit detection (soft failure) and near-miss tracking (goal kind).
+## hit detection (soft failure) and near-miss tracking (goal kind). A juggler
+## on a unicycle (docs/specs/tibidabo.md) only knocks the phone.
 
-enum Kind { SCOOTER, BIKE, VAN }
+enum Kind { SCOOTER, BIKE, VAN, UNICYCLE }
 
 const PAUSE_TIME := 2.5  # s between route loops
 const STAGGER := 1.8  # s initial offset per hazard index
@@ -24,6 +25,8 @@ var pause := PackedFloat64Array()
 var hits := 0
 var near_misses := 0
 var last_hit_pair := -1
+## Per pair, how often a unicycle has ridden into them: a crack each.
+var knocks := PackedInt32Array()
 ## Per hazard, 1 while it waits for people in its lane (CrowdMinds).
 var held := PackedByteArray()
 var _pair_cd := PackedFloat64Array()
@@ -37,6 +40,8 @@ static func speed_of(k: int) -> float:
 			return 5.5
 		Kind.VAN:
 			return 6.0
+		Kind.UNICYCLE:
+			return 2.4
 		_:
 			return 7.5
 
@@ -47,6 +52,8 @@ static func radius_of(k: int) -> float:
 			return 0.38
 		Kind.VAN:
 			return 1.05
+		Kind.UNICYCLE:
+			return 0.35
 		_:
 			return 0.45
 
@@ -57,6 +64,8 @@ static func height_of(k: int) -> float:
 			return 1.1
 		Kind.VAN:
 			return 2.2
+		Kind.UNICYCLE:
+			return 2.3
 		_:
 			return 1.2
 
@@ -72,7 +81,9 @@ static func routes_of(layout: Layout) -> Array[Dictionary]:
 		if pts.size() < 2:
 			continue
 		var kind := Kind.SCOOTER
-		if prefix.contains("bike"):
+		if prefix.contains("unicycle"):
+			kind = Kind.UNICYCLE
+		elif prefix.contains("bike"):
 			kind = Kind.BIKE
 		elif prefix.contains("van"):
 			kind = Kind.VAN
@@ -91,6 +102,7 @@ func _init(defs: Array[Dictionary], players: int) -> void:
 	_close.resize(n)
 	held.resize(n)
 	_pair_cd.resize(players)
+	knocks.resize(players)
 	for i in n:
 		var k: int = defs[i]["kind"]
 		var rt: Array[Vector3] = defs[i]["route"]
@@ -190,6 +202,9 @@ func write_state(out: StreamPeerBuffer) -> void:
 	for p in _pair_cd:
 		out.put_double(p)
 	out.put_data(_close)
+	for k in knocks:
+		if k > 0:  # a world without a unicycle hashes as before
+			out.put_32(k)
 	for i in kinds.size():
 		out.put_32(seg[i])
 		out.put_double(pause[i])
@@ -256,8 +271,11 @@ func _record_hit(i: int, pair: int) -> void:
 	_close[i] = 0
 	if pair < _pair_cd.size() and _pair_cd[pair] > 0.0:
 		return
-	hits += 1
-	last_hit_pair = pair
+	if kinds[i] == Kind.UNICYCLE and pair < knocks.size():
+		knocks[pair] += 1
+	else:
+		hits += 1
+		last_hit_pair = pair
 	if pair < _pair_cd.size():
 		_pair_cd[pair] = HIT_COOLDOWN
 

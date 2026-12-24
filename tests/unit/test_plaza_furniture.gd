@@ -6,7 +6,13 @@ extends TestCase
 const TIER := "full"  # builds every barri
 
 const BARRIS: Array[String] = [
-	"barceloneta", "gotic", "montjuic", "park_guell", "placa_del_sol", "sagrada_familia"
+	"barceloneta",
+	"gotic",
+	"montjuic",
+	"park_guell",
+	"placa_del_sol",
+	"sagrada_familia",
+	"tibidabo",
 ]
 const SCULPTED: Array[String] = [
 	"kiosk", "cafe_table", "cafe_chair", "bollard", "hydrant", "guardrail", "fountain"

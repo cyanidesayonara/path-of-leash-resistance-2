@@ -27,7 +27,7 @@ func test_first_walk_stamps_gracia_and_opens_its_lines() -> void:
 	opened.sort()
 	check_eq(
 		opened,
-		["eixample", "park_guell", "sagrada"] as Array[String],
+		["eixample", "park_guell", "sagrada", "tibidabo"] as Array[String],
 		"Gràcia's lines open its nearest barris"
 	)
 	var other: Array[String] = [M + "first_walk.json"]
@@ -42,6 +42,7 @@ func test_lines_pass_through_stations_without_a_barri() -> void:
 	var n := net.neighbors("eixample")
 	check(n.has("montjuic"), "L3 passes Raval to reach Montjuïc")
 	check(not n.has("raval"), "Raval has no barri yet")
+	check(net.neighbors("gracia").has("tibidabo"), "the FGC passes Sarrià to reach Tibidabo")
 	check(not net.neighbors("sagrada").has("horta"), "Horta has no barri yet")
 	check(net.neighbors("gotic").has("barceloneta"), "L4 runs Gòtic to Barceloneta")
 

@@ -16,7 +16,8 @@ enum Kind {
 	ROSETTE,
 	WRAP_GEGANT,
 	COMBO,
-	BOSS
+	BOSS,
+	FUNICULAR
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -33,6 +34,7 @@ const KINDS: Dictionary[String, Kind] = {
 	"wrap_gegant": Kind.WRAP_GEGANT,
 	"combo": Kind.COMBO,
 	"boss": Kind.BOSS,
+	"funicular": Kind.FUNICULAR,
 }
 ## Each business kind's DogBusiness act.
 const ACTS: Dictionary[Kind, DogBusiness.Act] = {
@@ -93,6 +95,13 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 			g.amount = r.num(d, "turns", here, 1.0, false)
 		Kind.SCATTER, Kind.WHIRL, Kind.NEAR_MISS, Kind.BOOP, Kind.ROSETTE, Kind.WRAP_GEGANT, Kind.BOSS:
 			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.FUNICULAR:
+			var by := r.text(d, "anchor", here)
+			if not layout.anchors.has(by) or Funicular.stops_of(layout).is_empty():
+				r.fail(here, "no funicular passes anchor %s in the layout" % by)
+				return null
+			g.at = layout.anchors[by]
+			g.radius = r.num(d, "radius", here, Funicular.WATCH_RADIUS, false)
 		Kind.COMBO:
 			g.amount = r.num(d, "points", here, 500.0, false)
 		Kind.SNIFF, Kind.MARK, Kind.DIG:

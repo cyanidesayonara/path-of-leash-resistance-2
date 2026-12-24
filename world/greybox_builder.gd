@@ -21,6 +21,9 @@ const LOOSE_BOUNCE := 0.15
 ## Visibility ranges (backlog 30, docs/specs/gracia.md): buildings and ground
 ## stay visible for the overview; props cull by size across the barri.
 const RANGE_LARGE := 140.0  # m (kiosk, fountain, tree, lamppost)
+const LARGE_KINDS: Array[String] = [
+	"kiosk", "fountain", "tree", "lamppost", "carousel", "balustrade", "fair_post"
+]
 const RANGE_SMALL := 75.0  # m (bench, bin, bollard, terrace, flower bed)
 const RANGE_LOOSE := 45.0  # m (cups, bottles, boxes, cones)
 const RANGE_MARGIN := 10.0  # m fade/hysteresis band
@@ -68,7 +71,9 @@ static func build(layout: Layout) -> Node3D:
 			body.add_child(col)
 			node.add_child(body)
 		root.add_child(node)
-	BarcelonaDressing.add_diorama_plinth(root, layout)
+	if not style.hilltop:  # a mountain has slopes instead (view/hilltop.gd)
+		BarcelonaDressing.add_diorama_plinth(root, layout)
+	FairFurniture.add_marquee(root, layout)
 	FacadeDetails.add(root, layout, style)
 	BeachDressing.add(root, layout)
 	var physics := PhysicsMaterial.new()
@@ -99,6 +104,9 @@ static func _sculpted(
 		if BarriTrees.kind_of(s, style) == "palm":
 			return BarriTrees.palm_trunk(s, materials, meshes)
 		return null
+	var fair := FairFurniture.mesh_for(s, materials, meshes)
+	if fair != null:
+		return fair
 	var street := StreetFurniture.mesh_for(s, style, materials, meshes)
 	if street != null:
 		return street
@@ -144,7 +152,7 @@ static func load_style(layout: Layout) -> BarriStyle:
 static func visibility_range_of(s: Solid) -> float:
 	if s.kind.shape == KindRecord.Shape.GROUND or s.kind.id == "building":
 		return 0.0
-	if s.kind.id in ["kiosk", "fountain", "tree", "lamppost"]:
+	if s.kind.id in LARGE_KINDS:
 		return RANGE_LARGE
 	return RANGE_SMALL
 
