@@ -462,6 +462,19 @@ Result:
 Fun 1-5, and why:
 Result:
 
+## 2ab. Eight dogs' eyes (look)
+
+The main menu, DOGS.
+
+1. Do: go through all nine. Expect: every one is looking at something, blinks,
+   and nobody seems to be plotting.
+2. Do: compare each with Millie. Expect: the same family of drawing.
+3. Do: walk a while as your second favorite. Expect: the eyes hold up from
+   where the camera usually is.
+
+Fun 1-5, and why:
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

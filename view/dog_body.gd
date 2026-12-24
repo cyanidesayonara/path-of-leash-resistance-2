@@ -73,7 +73,7 @@ var head: Node3D
 var legs: Array[Array] = []  # per Leg: its parts, hip to paw
 var ears: Array[Node3D] = []
 var tail_links: Array[Node3D] = []
-var eyes: Array[Node3D] = []
+var eyes: Array[DogEye] = []
 var phase := 0.0  # cycles
 
 var _pose: Dictionary[String, float] = {}
@@ -219,16 +219,11 @@ func _face(b: Dictionary, skin: Material) -> void:
 	var nose := _part(head, "Nose", _ball(0.024), ink)
 	nose.position = Vector3(0.0, 0.017, tip + 0.012)
 	nose.scale = Vector3(1.15, 0.85, 0.9)
-	var white := SkinMesh.flat(DogShapes.EYE, 0.25)
 	for side: float in [-1.0, 1.0]:
-		var eye := _joint(head, "Eye%d" % eyes.size(), EYE_AT * Vector3(side, 1.0, 1.0))
-		_part(eye, "White", _ball(EYE_R, true), white)
-		var iris := _part(eye, "Iris", _ball(0.0262, true), SkinMesh.flat(DogShapes.IRIS, 0.2))
-		iris.position = Vector3(side * 0.003, 0.0, -0.0075)
-		var pupil := _part(eye, "Pupil", _ball(0.0135, true), ink)
-		pupil.position = Vector3(side * 0.006, 0.0, -0.0235)
-		var glint := _part(eye, "Glint", _ball(0.005), white)
-		glint.position = Vector3(side * 0.006 - 0.005, 0.008, -0.033)
+		var eye := DogEye.make(b, side, EYE_R)
+		eye.name = "Eye%d" % eyes.size()
+		eye.position = EYE_AT * Vector3(side, 1.0, 1.0)
+		head.add_child(eye)
 		eyes.append(eye)
 	var tongue := _part(head, "Tongue", _ball(0.02), SkinMesh.flat(DogShapes.TONGUE))
 	tongue.position = Vector3(0.012, -0.045, tip + 0.04)
@@ -265,8 +260,9 @@ func _brows(b: Dictionary, skin: Material) -> void:
 	var dark := SkinMesh.flat(black, 0.9)
 	for side: float in [-1.0, 1.0]:
 		var middle := EYE_AT * Vector3(side, 1.0, 1.0)
-		var lid := _part(head, "Lid", _ball(EYE_R + 0.0018, true), dark)
-		lid.position = middle + Vector3(side * 0.002, 0.0055, 0.0045)
+		if b.has("mask"):
+			var lid := _part(head, "Lid", _ball(EYE_R + 0.0018, true), dark)
+			lid.position = middle + Vector3(side * 0.002, 0.0055, 0.0045)
 		var brow := _part(head, "Brow", DogShapes.brow(b), skin)
 		brow.position = middle + Vector3(-side * 0.002, EYE_R + 0.002, 0.004)
 		brow.rotation = Vector3(-0.25, 0.0, side * -0.3)
@@ -460,7 +456,8 @@ func _set_head() -> void:
 		_pose["head"] + level * 0.4 - nod * 0.6 + up * 0.6, look * 0.55, cock + _felt.y
 	)
 	for eye in eyes:
-		eye.scale.y = 0.15 if _blink > 0.0 else _felt.x
+		var lead := Vector2(clampf(-look * 0.5, -0.25, 0.25), clampf(up * 0.4, -0.2, 0.2))
+		eye.look(lead, 0.15 if _blink > 0.0 else _felt.x)
 	var bob := absf(sin(phase * TAU)) * minf(speed / 6.0, 1.0)
 	for i in ears.size():
 		var side := -1.0 if i == 0 else 1.0

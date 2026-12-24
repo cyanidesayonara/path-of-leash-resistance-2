@@ -90,3 +90,21 @@ func test_fur_casts_no_shadow_and_thins_far_off() -> void:
 	if tag.has("lods"):  # a headless renderer keeps none
 		var lods: Array = tag["lods"]
 		check_eq(lods.size(), 3, "three lesser levels of a furry head")
+
+
+## Eight of them stared: only Millie had lids.
+func test_every_dog_can_shut_its_eyes() -> void:
+	for id in DogBreeds.ORDER:
+		var d := DogBody.new()
+		d.build(id)
+		check_eq(d.eyes.size(), 2, "%s has two eyes" % id)
+		var eye := d.eyes[1]
+		if id != "mutt":
+			var lids := eye.find_children("Lid*", "MeshInstance3D", true, false)
+			check_eq(lids.size(), 2, "%s: an upper and a lower lid" % id)
+			var lid := (lids[0] as Node3D).get_parent_node_3d()
+			eye.look(Vector2.ZERO, 1.0)
+			var open := lid.rotation.x
+			eye.look(Vector2.ZERO, 0.0)
+			check(open - lid.rotation.x > 0.8, "%s: it comes down" % id)
+		d.free()

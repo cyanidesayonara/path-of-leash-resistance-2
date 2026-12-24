@@ -1,7 +1,7 @@
 # The dog's body (and the cat's)
 
 Backlog 55. Millie as Santtu's photos and clips of the real one show her,
-built and posed by code; the other four breeds on the same frame; and Tofu,
+built and posed by code; the other eight on the same frame; and Tofu,
 who is a cat and has a body of her own. Drawing only: nothing here is read
 by the sim. The photos show a home, so they are not in this repository.
 
@@ -29,6 +29,13 @@ by the sim. The photos show a home, so they are not in this repository.
   belly and socks, and a curly bichon.
 - **The leash ends at the collar as drawn** (`DogBody.collar_at`), at any
   size and in any pose. The sim's clip is the same for every dog.
+
+## Eyes
+
+`DogEye` (`view/dog_eye.gd`). Millie's are amber under black lids. The
+others' are mostly iris, wet (the human's and Tofu's eye shader), turned out
+to the sides, with lids in their own coat and a dark rim. They blink, narrow
+and widen with a feeling, and get to a look before the head does.
 
 ## Fur
 

@@ -196,6 +196,8 @@ Reads the sim and draws it. Never writes to it.
   `build(id: String, collar := Color.TRANSPARENT) -> void`; `collar_at() -> Vector3`; `head_at(p: Vector3) -> Vector3`; `tick(dt: float, went := -1.0) -> void`; `static reach_of(from: Vector3, to: Vector3, most: float) -> Vector3`; `static bend(from: Vector3, to: Vector3, a: float, b: float, pole: Vector3) -> Vector3`; `static hang(n: Node3D, from: Vector3, to: Vector3) -> void`
 - **DogBreeds** `view/dog_breeds.gd`: The dogs you can be: how each is built and what coat it wears (docs/specs/dog-body.md).
   `static breed(id: String) -> Dictionary`; `static title(id: String) -> String`
+- **DogEye** `view/dog_eye.gd`: One eye of a dog (docs/specs/dog-body.md, Eyes).
+  `static make(b: Dictionary, side: float, r: float) -> DogEye`; `look(gaze: Vector2, wide: float) -> void`
 - **DogShapes** `view/dog_shapes.gd`: The dog's meshes (docs/specs/dog-body.md): smooth skins lofted through oval rings (SkinMesh), their markings painted per vertex.
   `static torso(b: Dictionary) -> ArrayMesh`; `static neck(b: Dictionary) -> ArrayMesh`; `static head(b: Dictionary, eye_at: Vector3) -> ArrayMesh`; `static bone(b: Dictionary, span: float, top: float, foot: float, lower := false) -> ArrayMesh`; `static brow(b: Dictionary) -> ArrayMesh`; `static paw(b: Dictionary, size: float) -> ArrayMesh`; `static tail(b: Dictionary, span: float, from_r: float, to_r: float, tip := false) -> ArrayMesh`; `static ear_inside(b: Dictionary) -> ArrayMesh`; `static ear(b: Dictionary, shape: String) -> ArrayMesh`
 - **DogStage** `view/dog_stage.gd`: The patch of pavement a dog stands on while you choose one (docs/specs/dog-picker.md): its own small world, so nothing in the walk moves for it.
