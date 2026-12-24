@@ -75,6 +75,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "De la Vila al Pont",
+		"sub": "Metro L2: Carrer del Mar, the beach, the pier, firecrackers",
+		"path": "res://data/missions/badalona_walk.json",
+	},
+	{
+		"key": "",
 		"title": "La Tornada pel Gòtic",
 		"sub": "The Gòtic backwards: Ferran, La Rambla, Plaça Reial",
 		"path": "res://data/missions/gotic_back.json",
@@ -117,6 +123,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "Del Pont a la Vila",
+		"sub": "Badalona backwards: pier, promenade, Rambla, square",
+		"path": "res://data/missions/badalona_back.json",
+	},
+	{
+		"key": "",
 		"title": "Carrers Amagats del Gòtic",
 		"sub": "The east alley, Ferran's far end and Vidre",
 		"path": "res://data/missions/gotic_far.json",
@@ -156,6 +168,12 @@ const WALKS: Array[Dictionary] = [
 		"title": "La Carretera de Dalt",
 		"sub": "The pine garden, the cyclists' road, the far side",
 		"path": "res://data/missions/tibidabo_far.json",
+	},
+	{
+		"key": "",
+		"title": "Per Sota la Via",
+		"sub": "The lanes, the far underpass, the sand",
+		"path": "res://data/missions/badalona_far.json",
 	},
 	{
 		"key": "",

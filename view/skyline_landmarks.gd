@@ -18,6 +18,7 @@ const SPIRE_TOPS := Color("#c48d4e")
 const CRANE := Color("#c99a3c")
 const WHEEL := Color("#b0503f")
 const GLORIES := Color("#7182a6")
+const CHIMNEYS := Color("#b9b2a4")
 const GLORIES_RED := Color("#a65446")
 ## The light they are painted in, by day and at golden hour (LightPreset).
 const DAY_SHADE := Color("#9aa6bd")
@@ -41,6 +42,10 @@ var _materials: Array[ShaderMaterial] = []
 func bind(layout: Layout) -> void:
 	if GreyboxBuilder.load_style(layout).hilltop:
 		_from_the_hill(layout)
+		set_light(0.0, Vector3(-0.5, 0.7, 0.3))
+		return
+	if GreyboxBuilder.load_style(layout).coast:
+		_down_the_coast(layout)
 		set_light(0.0, Vector3(-0.5, 0.7, 0.3))
 		return
 	var b := layout.world_bounds
@@ -94,6 +99,40 @@ func _from_the_hill(layout: Layout) -> void:
 	_place("TorreGlories", _torre_glories(), tower, FAR_SCALE, center)
 	var castle := Vector3(cx - 620.0, low, south + 1080.0)
 	_place("MontjuicAndSea", _montjuic(), castle, 1.0, center)
+
+
+## From Badalona's beach (docs/specs/badalona.md) the city is down the coast to
+## the south-west: the Three Chimneys near, the tower and the temple behind
+## them, Montjuïc out over the water; the hills stand inland.
+func _down_the_coast(layout: Layout) -> void:
+	var b := layout.world_bounds
+	var y := layout.ground_y - SINK
+	var mid := b.get_center()
+	var center := Vector3(mid.x, y, mid.y)
+	var shore := Coast.land(layout).end.y
+	_place("Tibidabo", _tibidabo(), Vector3(mid.x - 190.0, y, b.position.y - 190.0), 0.75, center)
+	var west := b.position.x
+	_place("ThreeChimneys", _three_chimneys(), Vector3(west - 300.0, y, shore - 10.0), 0.4, center)
+	_place("TorreGlories", _torre_glories(), Vector3(west - 420.0, y, shore - 90.0), 0.55, center)
+	_place(
+		"SagradaFamilia", _sagrada_familia(), Vector3(west - 400.0, y, shore - 200.0), 0.55, center
+	)
+	_place("MontjuicAndSea", _montjuic(), Vector3(west - 480.0, y, shore + 90.0), 0.7, center)
+
+
+## The old power station at Sant Adrià: three round shafts on one long hall.
+func _three_chimneys() -> MeshInstance3D:
+	var s := SkylineShapes.new(200.0)
+	var hall := PackedVector2Array(
+		[Vector2(-58, 0), Vector2(-58, 62), Vector2(58, 62), Vector2(58, 0)]
+	)
+	s.extrude(hall, 34.0, 0.0, _tag(0.5, SkylineShapes.Pattern.OPENINGS))
+	for x: float in [-38.0, 0.0, 38.0]:
+		var shaft := PackedVector2Array(
+			[Vector2(9.5, 56), Vector2(8.0, 120), Vector2(7.4, 198), Vector2(0, 199)]
+		)
+		s.lathe(shaft, Vector3(x, 0.0, 0.0), _tag(0.6, SkylineShapes.Pattern.COURSES))
+	return _instance(s, [CHIMNEYS, CHIMNEYS, CHIMNEYS], 0.3)
 
 
 ## Paints every landmark for a day (0) to golden-hour (1) blend, with the

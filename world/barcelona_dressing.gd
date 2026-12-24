@@ -108,11 +108,13 @@ static func dress_solid(
 			_dress_garland(node, s, cache)
 		"carousel", "candy_cart":
 			FairFurniture.dress(node, s, cache)
+		"parasol", "beach_shower":
+			CoastFurniture.dress(node, s, cache)
 
 
 ## Adds a warm wooden diorama tabletop plinth underneath the layout's bounds.
-static func add_diorama_plinth(root: Node3D, layout: Layout) -> void:
-	var b := layout.world_bounds
+static func add_diorama_plinth(root: Node3D, layout: Layout, over := Rect2()) -> void:
+	var b := over if over.has_area() else layout.world_bounds
 	var pad := 1.6
 	var thick := 1.4
 	var plinth := MeshInstance3D.new()
@@ -173,6 +175,10 @@ static func _dress_garland(node: Node3D, s: Solid, cache: Dictionary[String, Mat
 		Color("#1fc9b7"),
 		Color("#f5ead6"),
 	]
+	var set_of := "_pennant"
+	if s.id.begins_with("dimoni_flags"):  # the fiesta's own (docs/specs/badalona.md)
+		colors = [Color("#d1241a"), Color("#1f1a1a"), Color("#f5c742")]
+		set_of = "_pennant_dimoni"
 	var span := s.half.x * 1.8
 	for k in 7:
 		var flag := MeshInstance3D.new()
@@ -180,7 +186,7 @@ static func _dress_garland(node: Node3D, s: Solid, cache: Dictionary[String, Mat
 		pr.size = PENNANT_SIZE
 		flag.mesh = pr
 		var ci := k % colors.size()
-		flag.material_override = _std(cache, "_pennant_%d" % ci, colors[ci], 0.75)
+		flag.material_override = _std(cache, "%s_%d" % [set_of, ci], colors[ci], 0.75)
 		var ox := -span * 0.5 + float(k) * (span / 6.0)
 		flag.position = Vector3(ox, s.half.y - 0.32, 0.0)
 		flag.rotation.z = PI

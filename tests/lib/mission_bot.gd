@@ -135,6 +135,8 @@ func next() -> InputFrame:
 			met_at[g] = world.tick
 	var waiting := goal >= 0 and m.mission.goals[goal].kind == MissionGoal.Kind.NEAR_MISS
 	var dodge := BotTraffic.dodge(world, waiting)
+	if dodge == null:
+		dodge = BotTraffic.hold_back(world)
 	if dodge != null:
 		return dodge
 	if mode == Mode.BREAK:
@@ -298,8 +300,10 @@ func _work(g: MissionGoal) -> InputFrame:
 			f = _rosette()
 		MissionGoal.Kind.WRAP_GEGANT:
 			f = _wrap_gegant()
-		MissionGoal.Kind.FUNICULAR:
+		MissionGoal.Kind.FUNICULAR, MissionGoal.Kind.TRAIN:
 			f = _goto(g.at, 1.0)  # and waits there for it
+		MissionGoal.Kind.TRACA:
+			f = _heel()  # their human lights it, and she holds them back
 		_:
 			f = _goto(g.at, g.radius * 0.5)
 	return f

@@ -17,7 +17,9 @@ enum Kind {
 	WRAP_GEGANT,
 	COMBO,
 	BOSS,
-	FUNICULAR
+	FUNICULAR,
+	TRACA,
+	TRAIN
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -35,6 +37,8 @@ const KINDS: Dictionary[String, Kind] = {
 	"combo": Kind.COMBO,
 	"boss": Kind.BOSS,
 	"funicular": Kind.FUNICULAR,
+	"traca": Kind.TRACA,
+	"train": Kind.TRAIN,
 }
 ## Each business kind's DogBusiness act.
 const ACTS: Dictionary[Kind, DogBusiness.Act] = {
@@ -102,6 +106,20 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				return null
 			g.at = layout.anchors[by]
 			g.radius = r.num(d, "radius", here, Funicular.WATCH_RADIUS, false)
+		Kind.TRACA:
+			if TracaSim.ends_of(layout).is_empty():
+				r.fail(here, "no firecrackers hang in the layout")
+				return null
+			g.at = (layout.anchors[TracaSim.WEST] + layout.anchors[TracaSim.EAST]) * 0.5
+			g.at.y = layout.ground_y
+			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.TRAIN:
+			var under := r.text(d, "anchor", here)
+			if not layout.anchors.has(under) or CoastTrain.ends_of(layout).is_empty():
+				r.fail(here, "no train passes over anchor %s in the layout" % under)
+				return null
+			g.at = layout.anchors[under]
+			g.radius = r.num(d, "radius", here, CoastTrain.OVER_RADIUS, false)
 		Kind.COMBO:
 			g.amount = r.num(d, "points", here, 500.0, false)
 		Kind.SNIFF, Kind.MARK, Kind.DIG:

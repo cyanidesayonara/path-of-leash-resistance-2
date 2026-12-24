@@ -9,6 +9,7 @@ const DODGE_CLEAR := 0.6  # m beyond the hit radii
 const LOOK_AHEAD := 2.5  # s
 ## Near misses: wait this far beyond a vehicle's hit radius (margin 1.2).
 const NEAR_WAIT := 0.7  # m
+const HELD_AT := 2.6  # m behind her human, where she digs in
 
 
 ## Out of the way of a vehicle about to pass too near her or her human:
@@ -39,6 +40,25 @@ static func dodge(world: SimWorld, waiting: bool) -> InputFrame:
 			var away := side.normalized() if side.length() > 1e-3 else Vector2(-dir.y, dir.x)
 			return InputFrame.make(away, InputFrame.Act.SPRINT)
 	return null
+
+
+## The firecrackers are lit and her human would walk under them: she runs
+## back the way they came and digs in until the smoke clears
+## (docs/specs/badalona.md). Null when there is nothing to hold back from.
+static func hold_back(world: SimWorld) -> InputFrame:
+	var string := world.traca
+	if string == null or not string.lit():
+		return null
+	var human := world.humans[0].position
+	var gap := string.gap(human)
+	if gap > TracaSim.NOTICE + 0.6 or gap < 0.2:
+		return null
+	var mid := (string.from + string.to) * 0.5
+	var across := flat(string.to - string.from).orthogonal().normalized()
+	var away := across * signf(flat(human - mid).dot(across))
+	if flat(world.dogs[0].position - human).dot(away) > HELD_AT:
+		return InputFrame.make(Vector2.ZERO, InputFrame.Act.PLANT)
+	return InputFrame.make(away, InputFrame.Act.SPRINT)
 
 
 ## The waiting spot nearest the dog, beside a lane, open ground.

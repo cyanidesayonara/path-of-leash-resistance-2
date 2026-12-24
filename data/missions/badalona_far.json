@@ -1,0 +1,17 @@
+{
+  "id": "badalona_far",
+  "title": "Per Sota la Via",
+  "notes": "Badalona's third walk (backlog 61): the east lane, the sand, the far underpass and the west lane.",
+  "layout": "res://data/layouts/badalona.json",
+  "route": "far",
+  "cracks": 2,
+  "goals": [
+    {"id": "mark_lamp", "kind": "mark", "label": "Mark the lamp on the way to the east lane", "solid": "bad_cross_lamp2"},
+    {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap a lamp on the Rambla", "solid": "bad_rambla_lamp3", "turns": 1},
+    {"id": "train", "kind": "train", "label": "Stand under the bridge as the train goes over", "anchor": "under_train"},
+    {"id": "scatter", "kind": "scatter", "label": "Scatter the seaside pigeons", "count": 1},
+    {"id": "dig", "kind": "dig", "label": "Dig in the sand by the lifeguard", "solid": "dig_w"},
+    {"id": "sniff_tower", "kind": "sniff", "label": "Sniff the lifeguard's tower", "solid": "lifeguard"},
+    {"id": "mark_shower", "kind": "mark", "label": "Mark the shower on the west beach", "solid": "shower_w"}
+  ]
+}

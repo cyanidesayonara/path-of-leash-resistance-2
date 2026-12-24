@@ -25,10 +25,11 @@ var _bursts_at_start := 0
 var _near_misses_at_start := 0
 var _hits_at_start := 0
 var _boops_at_start := 0
+var _saves_at_start := 0
 var _rosettes_at_start := 0
 var _gegant_wraps_at_start := 0
 var _gegant_bumps_was := 0
-## Per pair, the unicycle's knocks already counted.
+## Per pair, the knocks already counted: the unicycle's, the firecrackers'.
 var _knocks_was := PackedInt32Array()
 ## Per pair, the boss's hits already counted.
 var _boss_hits := PackedInt32Array()
@@ -64,7 +65,9 @@ func _init(m: Mission, world: SimWorld) -> void:
 	if world.hazards != null:
 		_near_misses_at_start = world.hazards.near_misses
 		_hits_at_start = world.hazards.hits
-		_knocks_was = world.hazards.knocks.duplicate()
+	for i in cracks.size():
+		_knocks_was.append(_knocks(world, i))
+	_saves_at_start = world.traca.saves if world.traca != null else 0
 	_boops_at_start = world.petanca.boops if world.petanca != null else 0
 	if world.gegant != null:
 		_rosettes_at_start = world.gegant.rosettes
@@ -106,11 +109,10 @@ func step(world: SimWorld) -> void:
 		var hit_p := clampi(world.hazards.last_hit_pair, 0, cracks.size() - 1)
 		cracks[hit_p] = maxi(cracks[hit_p], mission.cracks)
 		_hits_at_start = world.hazards.hits
-	if world.hazards != null:
-		_knocks_was.resize(cracks.size())
-		for i in cracks.size():
-			cracks[i] += world.hazards.knocks[i] - _knocks_was[i]
-			_knocks_was[i] = world.hazards.knocks[i]
+	for i in cracks.size():
+		var knocks := _knocks(world, i)
+		cracks[i] += knocks - _knocks_was[i]
+		_knocks_was[i] = knocks
 	if world.gegant != null and world.gegant.bumps > _gegant_bumps_was:
 		var bump_p := clampi(world.gegant.last_bump_pair, 0, cracks.size() - 1)
 		cracks[bump_p] += world.gegant.bumps - _gegant_bumps_was
@@ -235,10 +237,22 @@ func _met(index: int, world: SimWorld) -> bool:
 		MissionGoal.Kind.FUNICULAR:
 			for d in world.dogs:
 				ok = ok or world.funicular.passes(d.position, g.radius, world.tick)
+		MissionGoal.Kind.TRACA:
+			ok = world.traca.saves - _saves_at_start >= g.amount
+		MissionGoal.Kind.TRAIN:
+			for d in world.dogs:
+				var off := d.position - g.at
+				var under := Vector2(off.x, off.z).length() <= g.radius
+				ok = ok or (under and world.train.over(d.position, world.tick))
 		MissionGoal.Kind.COMBO:
 			for c in world.combos:
 				ok = ok or c.last_banked >= g.amount
 	return ok
+
+
+static func _knocks(world: SimWorld, pair: int) -> int:
+	var n := world.hazards.knocks[pair] if world.hazards != null else 0
+	return n + (world.traca.knocks[pair] if world.traca != null else 0)
 
 
 ## A dog is on goal `index`'s area, having been off it this walk.

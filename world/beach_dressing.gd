@@ -34,7 +34,7 @@ const OPEN_SEA_DROP := 0.4  # m under the tabletop
 
 
 ## Meets every beach's sand to its sea and dresses it.
-static func add(root: Node3D, layout: Layout) -> void:
+static func add(root: Node3D, layout: Layout, coast := false) -> void:
 	for sand in layout.solids:
 		if not sand.id.begins_with(SAND):
 			continue
@@ -44,13 +44,21 @@ static func add(root: Node3D, layout: Layout) -> void:
 			var line := shoreline(sand, sea)
 			if line.w < 0.5:
 				continue
+			if coast:
+				line = Coast.waterline(line)
+				var dry := _mesh_of(root, sand)
+				var shelf := Coast.shelf(sand, sea, dry.material_override)
+				root.add_child(shelf)
+				shelf.set_instance_shader_parameter("shore", line)
 			for s: Solid in [sand, sea]:
 				var mesh := _mesh_of(root, s)
 				if mesh != null:
 					mesh.set_instance_shader_parameter("shore", line)
 			_towels(root, layout, sand, line)
+			if coast and root.has_node("OpenSea"):
+				continue
 			_afloat(root, sea, line)
-			_open_sea(root, layout, line)
+			_open_sea(root, layout, line, sea.top() if coast else NAN)
 
 
 ## The waterline between two slabs lying square to the world: a unit normal
@@ -225,7 +233,7 @@ static func net(s: Solid, cache: Dictionary[String, Material]) -> Mesh:
 ## The sea beyond the tabletop's edge, out to the haze, so a beach looks
 ## out on water. A backdrop: it lies under the plinth's rim and nothing
 ## reaches it.
-static func _open_sea(root: Node3D, layout: Layout, line: Vector4) -> void:
+static func _open_sea(root: Node3D, layout: Layout, line: Vector4, level := NAN) -> void:
 	var b := layout.world_bounds
 	var out := Vector3(line.x, 0.0, line.y)
 	var edge := out * Vector3(b.size.x * 0.5, 0.0, b.size.y * 0.5)
@@ -242,6 +250,9 @@ static func _open_sea(root: Node3D, layout: Layout, line: Vector4) -> void:
 	mi.position = (
 		Vector3(mid.x, layout.ground_y - OPEN_SEA_DROP, mid.y) + edge + out * OPEN_SEA.y * 0.5
 	)
+	if not is_nan(level):  # the coast's own sea, from the land's edge out
+		var start := line.z - Coast.SHELF
+		mi.position = Vector3(mid.x, level - 0.03, start + OPEN_SEA.y * 0.5)
 	root.add_child(mi)
 	mi.set_instance_shader_parameter("shore", line)
 

@@ -2,7 +2,7 @@
 # Visible proof for a pull request: plays every drive in a project's
 # tools/drives/ in proof mode (fast, no budget samples; app/drive.gd) and
 # writes each drive's shots and report.json to <out>/<drive>/.
-#   bash tools/proof.sh [--project DIR] [--out DIR] [--size WxH]
+#   bash tools/proof.sh [--project DIR] [--out DIR] [--size WxH] [--jobs N]
 # --project defaults to this checkout; CI also runs it on the base commit
 # so tools/contact_sheet.py --before can show before and after side by side.
 # A drive that fails is reported and the others still run; the exit code
@@ -14,11 +14,13 @@ HERE="$(pwd)"
 PROJECT="${HERE}"
 OUT="${HERE}/out/proof/after"
 SIZE="1280x720"
+JOBS=1  # drives side by side
 while [ $# -gt 0 ]; do
   case "$1" in
     --project) PROJECT="$(cd "$2" && pwd)"; shift 2 ;;
     --out) OUT="$2"; shift 2 ;;
     --size) SIZE="$2"; shift 2 ;;
+    --jobs) JOBS="$2"; shift 2 ;;
     *) echo "unknown option $1"; exit 2 ;;
   esac
 done
@@ -26,10 +28,12 @@ GODOT="$(bash tools/godot.sh)" || exit 1
 case "${GODOT}" in /*|[A-Za-z]:*) ;; *) GODOT="${HERE}/${GODOT}" ;; esac
 mkdir -p "${OUT}"
 OUT="$(cd "${OUT}" && pwd)"  # Godot runs in --project: keep paths absolute
-failed=0
-for f in "${PROJECT}"/tools/drives/*.json; do
-  [ -f "$f" ] || continue
-  name="$(basename "$f" .json)"
+
+# One drive, whole in its own folder and process; its line is one write, so
+# two side by side do not mix.
+play() {
+  local name dest start said
+  name="$(basename "$1" .json)"
   dest="${OUT}/${name}"
   rm -rf "${dest}"
   mkdir -p "${dest}"
@@ -37,15 +41,21 @@ for f in "${PROJECT}"/tools/drives/*.json; do
   timeout 900 "${GODOT}" --path "${PROJECT}" --fixed-fps 60 --resolution "${SIZE}" -- \
     --drive="res://tools/drives/${name}.json" --out="${dest}" --proof=1 --fps=60 > "${dest}/godot.log" 2>&1
   if [ -f "${dest}/report.json" ] && grep -qE '"failed": [1-9]' "${dest}/report.json"; then
-    echo "FAIL  ${name}: an expect failed (log: ${dest}/godot.log)"
-    grep "expect failed" "${dest}/godot.log"
-    failed=1
+    said="$(grep "expect failed" "${dest}/godot.log")"
+    printf 'FAIL  %s: an expect failed (log: %s)\n%s\n' "${name}" "${dest}/godot.log" "${said}"
+    return 1
   elif [ -f "${dest}/report.json" ]; then
     echo "ok    ${name} ($(( $(date +%s) - start )) s)"
   else
-    echo "FAIL  ${name}: no report.json (log: ${dest}/godot.log)"
-    tail -20 "${dest}/godot.log"
-    failed=1
+    said="$(tail -20 "${dest}/godot.log")"
+    printf 'FAIL  %s: no report.json (log: %s)\n%s\n' "${name}" "${dest}/godot.log" "${said}"
+    return 1
   fi
-done
-exit ${failed}
+}
+export -f play
+export OUT PROJECT SIZE GODOT
+shopt -s nullglob
+drives=("${PROJECT}"/tools/drives/*.json)
+[ ${#drives[@]} -eq 0 ] && exit 0
+# xargs is 123 when any of them failed
+printf '%s\0' "${drives[@]}" | xargs -0 -P "${JOBS}" -I{} bash -c 'play "$1"' _ {} || exit 1

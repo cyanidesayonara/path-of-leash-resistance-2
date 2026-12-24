@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "id": "badalona",
+  "note": "Badalona (docs/specs/badalona.md): low houses in cream, ochre and pink off a pedestrian street hung for the fiesta, a Rambla of palms, a brick works by the railway, then the promenade, wide sand and the pier.",
+  "walls": [
+    "#ead9b8",
+    "#dcae86",
+    "#e6c4b0",
+    "#efe6d2",
+    "#d9c08c",
+    "#c9b7a4"
+  ],
+  "shutters": [
+    "#35584a",
+    "#5a3b2c",
+    "#3f6a7c",
+    "#7a3f35"
+  ],
+  "plinth": "#a39a8c",
+  "bay_width": 3.0,
+  "ground_floor": "shopfront",
+  "roll_shutters": 0.3,
+  "grime": 0.25,
+  "flaking": 0.18,
+  "ground": "panot_squares",
+  "ground_color": "#b9b0a0",
+  "sidewalk_color": "#b2a998",
+  "places": {
+    "bad_placa": {
+      "ground": "slabs",
+      "color": "#a09784",
+      "strips": [
+        {
+          "at": "round",
+          "width": 1.2,
+          "ground": "granite",
+          "color": "#807a70"
+        }
+      ]
+    },
+    "bad_mar": {
+      "ground": "granite",
+      "color": "#98907f",
+      "strips": [
+        {
+          "at": "sides",
+          "width": 2.0,
+          "ground": "panot_squares"
+        }
+      ]
+    },
+    "bad_cross": {
+      "ground": "granite",
+      "color": "#8e8b84",
+      "strips": [
+        {
+          "at": "sides",
+          "width": 2.0,
+          "ground": "panot_squares"
+        },
+        {
+          "at": "sides",
+          "width": 0.3,
+          "ground": "kerb",
+          "color": "#a8a49a"
+        }
+      ]
+    },
+    "bad_lane_w": {
+      "ground": "setts",
+      "color": "#857d71"
+    },
+    "bad_lane_e": {
+      "ground": "setts",
+      "color": "#857d71"
+    },
+    "bad_rambla": {
+      "ground": "saulo",
+      "color": "#b0986f",
+      "strips": [
+        {
+          "at": "sides",
+          "width": 3.0,
+          "ground": "panot_squares"
+        },
+        {
+          "at": "sides",
+          "width": 0.3,
+          "ground": "kerb",
+          "color": "#a8a49a"
+        }
+      ]
+    },
+    "bad_under": {
+      "ground": "granite",
+      "color": "#87837b"
+    },
+    "bad_passeig": {
+      "ground": "slabs",
+      "color": "#a79c88",
+      "strips": [
+        {
+          "at": "low",
+          "width": 4.6,
+          "ground": "granite",
+          "color": "#8a5f50"
+        }
+      ]
+    },
+    "bad_pont": {
+      "ground": "timber",
+      "color": "#8f7a62"
+    },
+    "bad_pont_head": {
+      "ground": "timber",
+      "color": "#8f7a62"
+    }
+  },
+  "balconies": 0.75,
+  "balcony_depth": 0.4,
+  "plants": 0.45,
+  "laundry": 0.25,
+  "ac_units": 0.15,
+  "leaf_color": "#86a24a",
+  "tree": "palm",
+  "tree_pit": "curb",
+  "lamp": "column",
+  "bench": "romantic",
+  "wall_lanterns": 0.0,
+  "light": {
+    "note": "Open coast: a bright sun off a wide sea, a blue fill, thin haze over the water.",
+    "sun_energy": 1.08,
+    "sun_tint": "#fff8ee",
+    "ambient": "#9cc0d8",
+    "ambient_share": 0.3,
+    "ambient_energy": 0.86,
+    "haze": "#d9e6ea",
+    "haze_density": 0.0011,
+    "exposure": 0.86,
+    "golden_exposure": 1.14,
+    "saturation": 1.1,
+    "contrast": 1.06
+  },
+  "coast": true
+}

@@ -1,0 +1,91 @@
+# Spec: Badalona
+
+Status: built, awaiting its feel play, 2026-12-24 (decisions 43 and 44). The
+ninth barri, after PoLR 1's walks 4 and 27 (`systems/passeig.gd`,
+`systems/cremada.gd` and `entities/dimoni_threat.gd` there): from the town
+square to the end of the pier, in the week of the Cremada.
+
+## What comes from PoLR 1
+
+| PoLR 1 | Here |
+|---|---|
+| The traca across the street, lit by whoever comes near | `sim/traca_sim.gd`, the goal kind `traca` |
+| Red, black and gold pennants from wall to wall | garlands whose ids begin `dimoni_flags` |
+| The underpass, the train rumbling over it | `sim/coast_train.gd`, the goal kind `train` |
+| The Dimoni parked on his float before he burns | the kind `dimoni`, on the beach |
+| The volleyball court, the churro cart, the showers | the net, a kiosk, the kind `beach_shower` |
+
+New here: the Pont del Petroli to walk out on, over real water, and a bronze
+dog with a bottle at its end.
+
+Left out for now: the Dimoni at large at night, the kite flyer, players on the
+court (`docs/IDEAS.md`).
+
+## What it must do
+
+1. **The traca.** A layout with anchors `traca_west` and `traca_east` has one
+   string of firecrackers between them. A human within 5.6 m of it lights the
+   fuse. It fizzes for 2.2 s, then the bangs cross the street in 2 s. A human
+   within 1.5 m of it on the ground while it bangs drops back and the phone
+   takes one crack, never more than one a string. Left alone they walk right
+   under it. The dog can hold them back until it is over or hurry them through
+   before it starts: both count as a save. After 20 s, and once everybody is
+   9 m off, a neighbor has hung another.
+2. **The warning is readable.** The spark climbs the fuse, the fuse gets
+   louder and the ground under the string glows, faster as it nears.
+3. **The goal `traca`**: `count` strings (default 1) gone off with no phone
+   knocked, since the walk began.
+4. **The train runs by the clock.** Anchors `train_west` and `train_east` are
+   the ends of the line. Every 34 s a train of four cars crosses, one way and
+   then the other. It depends on the tick alone and adds nothing to the state
+   hash. It comes out of the station and goes into the works, on a bank nobody
+   can climb.
+5. **The goal `train`**: a dog within `radius` (default 3.5 m) of `anchor`
+   while any of the train is over her.
+6. **The open coast.** A style with `"coast": true` ends its tabletop at the
+   beach: the sand shelves down to a sea 1.4 m lower than the streets, which
+   runs to the horizon, and the pier stands in it on piles. A rope along the
+   sand and the pier's rails keep everybody dry. The skyline is what is seen
+   from there: the Three Chimneys and the city down the coast to the
+   south-west, Collserola inland (`docs/specs/skyline.md`).
+7. **Public places only.** The square, Carrer del Mar, the Rambla, the
+   promenade, the beach and the pier keep their names; every other street has
+   none. The works is ANÍS DEL GOS, nobody's brand.
+8. **Three walks and a Llista**: De la Vila al Pont, the same backwards, and
+   Per Sota la Via through the lanes and over the sand. L2 opens it with the
+   Sagrada Familia's stamp.
+
+## The map
+
+190 x 206 m, open to the south. From north to south: the square under the town
+hall, the street across, Carrer del Mar between two lanes, the Rambla under its
+palms, the railway on its bank with two underpasses, the promenade, the beach,
+the sea with the pier out into it.
+
+The human walks to exact points, so every goal is within a leash of the walk
+that asks for it. Cyclists keep to the promenade west of the first underpass,
+which no walk goes along.
+
+## Nobody to meet yet
+
+All nine dogs have a barri. Badalona has none until there is a tenth or one
+moves; `tests/scenario/test_meeting_dogs.gd` names it as waiting.
+
+## Tests
+
+- `tests/unit/test_badalona.gd`: the walks load, the map audits clean, the
+  string waits for somebody, knocks once, is a save when they are held back
+  and is hung again; the train takes its own length to pass and runs there and
+  back; the view follows the sim.
+- `tests/unit/test_way_round.gd`: a human pulled round a wall
+  (`docs/specs/human-autopilot.md`).
+- `tests/unit/test_collider_audit.gd` builds every new kind in every style.
+- The mission bots play the three walks and the Llista.
+- Drive `tools/drives/badalona.json`.
+
+## For the feel play
+
+- Do you see the firecrackers in time, the first time? Is one crack fair?
+- Is holding them back or running them through the more natural answer?
+- Is the walk out on the pier worth its length?
+- Is a train every 34 s too seldom to wait for?

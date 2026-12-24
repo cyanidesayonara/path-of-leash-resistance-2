@@ -27,6 +27,9 @@ when built; no real brands, clubs or transit logos.
 - **Bike lane derby (Diagonal):** gentle clotheslining earns cartoon stars.
 - **Montjuïc cable car:** the leash snags a gondola, your human dangles;
   swing them like a pendulum to grab the dropped phone.
+- **Badalona:** the Dimoni loose at night with his fork; a kite flyer whose
+  string is one more leash; two people playing on the volleyball court; the
+  wave that comes over the promenade.
 - **Tibidabo:** your human freewheels downhill on a dropped pram; a pin that
   slips from the juggler can be snatched; a bark spins him round (all PoLR 1).
 - **Metro doors:** get both in before the doors close, or the train leaves

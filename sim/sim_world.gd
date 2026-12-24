@@ -44,6 +44,13 @@ var hazards: HazardSim
 ## The funicular beside the walk (docs/specs/tibidabo.md); null without one. It
 ## runs by the tick alone, so it is not in the state hash.
 var funicular: Funicular
+## The firecrackers across the street (docs/specs/badalona.md); null without.
+var traca: TracaSim
+## The train on its bank (docs/specs/badalona.md), by the tick alone as the
+## funicular is; null without one.
+var train: CoastTrain
+## Sees humans past corners they were pulled round.
+var way_round: WayRound
 ## Pedestrians and other dog walkers (docs/specs/people.md); null when none.
 var crowd: CrowdSim
 ## Petanca court (docs/specs/el-barri.md); null when the layout has none.
@@ -80,6 +87,7 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	solids = layout.solids
 	rope_obstacles = RopeObstacles.from_solids(solids)
 	solid_grid = SolidGrid.new(solids)
+	way_round = WayRound.new(solid_grid)
 	business = DogBusiness.new(solids, players)
 	var spots := PigeonSim.spots_of(layout)
 	if not spots.is_empty():
@@ -90,6 +98,12 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var stops := Funicular.stops_of(layout)
 	if not stops.is_empty():
 		funicular = Funicular.new(stops)
+	var string := TracaSim.ends_of(layout)
+	if not string.is_empty():
+		traca = TracaSim.new(string, players)
+	var line := CoastTrain.ends_of(layout)
+	if not line.is_empty():
+		train = CoastTrain.new(line)
 	var c_defs := CrowdSim.routes_of(layout)
 	if not c_defs.is_empty():
 		crowd = CrowdSim.new(c_defs)
@@ -163,6 +177,7 @@ func step(inputs: Array[InputFrame]) -> void:
 			and tugs[i].state != TugSim.Conv.GRACE
 		)
 		var busy := (i < whirls.size() and whirls[i].is_active()) or tug_busy
+		way_round.step(humans[i], tick)
 		var ap := autopilots[i]
 		var before := humans[i].position
 		if not ap.step(humans[i], rope_obstacles, solid_grid, busy, SimClock.DT):
@@ -175,6 +190,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		flock.step(dogs, humans, SimClock.DT)
 	if hazards != null:
 		hazards.step(dogs, humans, SimClock.DT, crowd)
+	if traca != null:
+		traca.step(self, SimClock.DT)
 	if crowd != null:
 		crowd.step(SimClock.DT)
 		crowd.minds.step(self, SimClock.DT)
@@ -411,6 +428,8 @@ func state_hash() -> String:
 		flock.write_state(buf)
 	if hazards != null:
 		hazards.write_state(buf)
+	if traca != null:
+		traca.write_state(buf)
 	if crowd != null:
 		crowd.write_state(buf)
 	if petanca != null:

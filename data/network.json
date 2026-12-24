@@ -109,6 +109,15 @@
         0.62
       ],
       "line": "L4"
+    },
+    {
+      "id": "badalona",
+      "name": "Badalona",
+      "pt": [
+        0.9,
+        0.34
+      ],
+      "line": "L2"
     }
   ],
   "routes": [
@@ -155,6 +164,13 @@
         "raval",
         "gotic",
         "poblenou"
+      ]
+    },
+    {
+      "line": "L2",
+      "stops": [
+        "sagrada",
+        "badalona"
       ]
     }
   ],
@@ -237,6 +253,17 @@
       ],
       "core": [
         "res://data/missions/tibidabo_walk.json"
+      ]
+    },
+    {
+      "station": "badalona",
+      "walks": [
+        "res://data/missions/badalona_walk.json",
+        "res://data/missions/badalona_back.json",
+        "res://data/missions/badalona_far.json"
+      ],
+      "core": [
+        "res://data/missions/badalona_walk.json"
       ]
     },
     {

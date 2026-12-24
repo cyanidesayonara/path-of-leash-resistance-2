@@ -1,0 +1,121 @@
+{
+  "id": "badalona",
+  "title": "La Llista de Badalona",
+  "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
+  "station": "badalona",
+  "layout": "res://data/layouts/badalona.json",
+  "route": "route",
+  "goals": [
+    {
+      "id": "pont",
+      "kind": "visit",
+      "label": "Walk out to the end of the pier",
+      "anchor": "route_7",
+      "radius": 4.0,
+      "core": true
+    },
+    {
+      "id": "dimoni",
+      "kind": "sniff",
+      "label": "Sniff the Dimoni before they burn him",
+      "solid": "dimoni",
+      "core": true
+    },
+    {
+      "id": "traca",
+      "kind": "traca",
+      "label": "Get your human past the firecrackers with the phone in one piece",
+      "core": true
+    },
+    {
+      "id": "train",
+      "kind": "train",
+      "label": "Hear the train from right underneath",
+      "anchor": "under_train",
+      "core": true
+    },
+    {
+      "id": "churros",
+      "kind": "sniff",
+      "label": "Sniff the churro stand on the Rambla",
+      "solid": "churro_cart",
+      "core": true
+    },
+    {
+      "id": "bronze",
+      "kind": "mark",
+      "label": "Mark the bronze dog. It has it coming",
+      "solid": "bronze_dog"
+    },
+    {
+      "id": "cyclist",
+      "kind": "near_miss",
+      "label": "Let a cyclist by on the promenade, only just",
+      "count": 1
+    },
+    {
+      "id": "palm_wrap",
+      "kind": "wrap",
+      "label": "Two turns round a palm on the Rambla",
+      "solid": "bad_palm_n5",
+      "turns": 2.0
+    },
+    {
+      "id": "two_flocks",
+      "kind": "scatter",
+      "label": "Scatter two flocks of seaside pigeons",
+      "count": 2
+    },
+    {
+      "id": "bed",
+      "kind": "dig",
+      "label": "Dig in a flower bed on the Rambla",
+      "solid": "bad_rambla_bed3"
+    },
+    {
+      "id": "shower",
+      "kind": "mark",
+      "label": "Mark the shower by the Dimoni",
+      "solid": "shower_e"
+    },
+    {
+      "id": "whirl",
+      "kind": "whirl",
+      "label": "Whirl your human on the way to the beach",
+      "count": 1
+    },
+    {
+      "id": "combo",
+      "kind": "combo",
+      "label": "Bank a combo worth 800",
+      "points": 800
+    },
+    {
+      "id": "find_bank",
+      "kind": "visit",
+      "label": "Up against the railway",
+      "anchor": "find_bank",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "By the bridge, on the town side. The wall hums before the train does."
+    },
+    {
+      "id": "find_pier",
+      "kind": "visit",
+      "label": "Where the rail begins",
+      "anchor": "find_pier",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "On the sand, on the side of the rail nobody leans on."
+    },
+    {
+      "id": "find_head",
+      "kind": "visit",
+      "label": "The pier's near corner",
+      "anchor": "find_head",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Where the pier turns wide, turn back at once."
+    }
+  ]
+}

@@ -491,14 +491,32 @@ opened by Gracia's stamp; `--unlock` opens it at once.
 - Lead your human past the juggler on his unicycle. He knocks the phone
   (one crack), he does not break it. Did you see him in time?
 - Look at the carousel's dogs, and listen: the organ should fade as you leave.
-- Meet Mochi on the summit, moved here from Gracia so that every barri has
-  somebody to meet. Fine by you?
 - `V`: the whole mountaintop, with slopes under it and no wooden board.
 
 Then `tibidabo_back.json` and `tibidabo_far.json` the same way.
 
-Expect: a place unlike the other seven. Say whether the first walk is too
+Expect: a place unlike any before it. Say whether the first walk is too
 long. Result:
+
+## 2ad. Badalona (feel)
+
+    --save=user://test.json --mission=res://data/missions/badalona_walk.json
+
+The ninth barri, after PoLR 1's walks 4 and 27. On the map it is at the end of
+L2, opened by the Sagrada Familia's stamp; `--unlock` opens it at once.
+
+- Walk down Carrer del Mar. The firecrackers light when your human gets near:
+  hold them back until the smoke clears, or run them through. Which did you do,
+  and did you see it in time?
+- Sniff the Dimoni on the beach. Does he make you laugh or shudder?
+- Wait under the railway bridge for the train (every 34 s). Is the noise right?
+- Walk out to the end of the pier and mark the bronze dog.
+- Pull your human round a building, past a corner they meant to take. They
+  should go on from where they are, not walk into the wall.
+
+Then `badalona_back.json` and `badalona_far.json` the same way.
+
+Expect: the sea opening up as you come out from under the railway. Result:
 
 ## 3. The Llista (feel)
 

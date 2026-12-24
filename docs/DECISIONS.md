@@ -308,3 +308,5 @@ change one, add a new entry that supersedes it; never edit an old one.
    PoLR 1: Sitges, Tarragona and the rest. The game stays one version on
    every store: an area is some tens of kilobytes, so the web's download
    has room for them.
+44. **Mochi stays on Tibidabo, and Badalona is the ninth barri.** Santtu,
+   2026-12-24: "yes, keep Mochi on Tibidabo and start on Badalona".

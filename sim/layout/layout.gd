@@ -27,6 +27,8 @@ const ANCHOR_KINDS: Array[String] = [
 	"spawn",
 	"spot",
 	"start",
+	"traca",
+	"train",
 ]
 
 var world_bounds := Rect2()

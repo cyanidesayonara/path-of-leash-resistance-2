@@ -103,7 +103,8 @@ real one would obviously go.
 
 Next, by decision 43, each copying what PoLR 1 did there first:
 
-8. **Badalona:** the pier and the seafront (R1).
+8. **Badalona:** built (decision 44, `docs/specs/badalona.md`): from the town
+   square to the end of the pier, on L2 from the Sagrada Família.
 9. **Santa Coloma** and **the Three Chimneys**, up the river from the coast.
 10. **Sitges**, then **Tarragona**: the excursions by train.
 

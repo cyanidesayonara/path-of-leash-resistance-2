@@ -9,6 +9,7 @@ extends CanvasLayer
 signal walk_selected(mission_path: String)
 
 const LINE_COLORS: Dictionary[String, Color] = {
+	"L2": Color("#8e3f97"),
 	"L3": Color("#2fa84f"),
 	"L4": Color("#f5c231"),
 	"L5": Color("#2a74c9"),

@@ -6,6 +6,8 @@ const REACHABLE := 4.2  # m from a walk's line: the reel's length less a body
 const CLEAR := 0.6  # m of floor round her
 const OFF_LINE := 1.4  # m off anybody's line, so nobody walks through her
 const OFF_TRAFFIC := 2.5
+## Barris still waiting for a dog of their own: all nine have a place already.
+const WAITING: Array[String] = ["badalona"]
 
 
 func _cast() -> Array[Dictionary]:
@@ -37,7 +39,7 @@ func test_everyone_but_millie_is_met_once_and_every_barri_has_somebody() -> void
 	nine.sort()
 	check_eq(ids, nine, "each of the nine, once")
 	for at: String in Progression.load_network().barris:
-		check(stations.has(at), "%s has somebody to meet" % at)
+		check(stations.has(at) != WAITING.has(at), "%s has somebody to meet" % at)
 
 
 func test_each_waits_in_reach_and_in_nobodys_way() -> void:

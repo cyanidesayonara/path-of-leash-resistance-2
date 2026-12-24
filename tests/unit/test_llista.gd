@@ -19,7 +19,7 @@ func _load(path: String) -> Array:
 
 func test_every_list_loads_with_core_items_and_hints() -> void:
 	var paths := LlistaFiles.paths()
-	check_eq(paths.size(), 8, "a list for each of the eight barris")
+	check_eq(paths.size(), 9, "a list for each of the nine barris")
 	var stations: Array[String] = []
 	for path in paths:
 		var got := _load(path)

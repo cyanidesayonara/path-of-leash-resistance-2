@@ -1,0 +1,137 @@
+extends TestCase
+## Badalona (docs/specs/badalona.md): its walks load and its map audits clean,
+## the firecrackers knock a phone unless its owner is kept out from under
+## them, and the train runs by the clock alone.
+
+const TIER := "full"  # plays the street and builds the town
+const WALKS: Array[String] = ["walk", "back", "far"]
+const FIRST := "res://data/missions/badalona_walk.json"
+const PLAIN := "res://data/layouts/montjuic.json"
+
+
+func _layout() -> Layout:
+	return LayoutFiles.load_layout("res://data/layouts/badalona.json", DataReader.new())
+
+
+func _world() -> SimWorld:
+	var w := SimWorld.new(3, 1, _layout())
+	var got := MissionFiles.load_mission(FIRST, DataReader.new())
+	var mission: Mission = got[0]
+	w.start_mission(mission)
+	return w
+
+
+## Player 0 at `human`, her dog `behind` it on the way they came.
+func _stand(w: SimWorld, human: Vector3, behind: float) -> void:
+	w.humans[0].position = human
+	w.dogs[0].position = human + Vector3.FORWARD * behind
+
+
+func test_the_walks_load_and_the_map_audits_clean() -> void:
+	for walk in WALKS:
+		var r := DataReader.new()
+		MissionFiles.load_mission("res://data/missions/badalona_%s.json" % walk, r)
+		check_eq(r.errors, [] as Array[String], "badalona_%s loads" % walk)
+	var lay := _layout()
+	var built := GreyboxBuilder.build(lay)
+	check_eq(LayoutAudit.audit(lay, built), [] as Array[String], "layout audit")
+	check_eq(LayoutAudit.routes(lay), [] as Array[String], "route audit")
+	for part: String in ["WorksChimney", "Mouth_bad_station", "Piles_bad_pont", "OpenSea"]:
+		check(built.find_child(part, true, false) != null, "%s is there" % part)
+	built.free()
+
+
+func test_the_string_waits_for_somebody() -> void:
+	var w := _world()
+	var string := w.traca
+	var far := string.from.lerp(string.to, 0.5) + Vector3.BACK * 30.0
+	for _t in SimClock.HZ * 5:
+		w.humans[0].position = Vector3(far.x, w.humans[0].position.y, far.z)
+		string.step(w, SimClock.DT)
+	check_eq(string.state, TracaSim.State.HUNG, "nobody near, nothing lit")
+	check(string.gap(string.from) < 1e-4, "the street under its end is under it")
+
+
+func test_the_bangs_knock_whoever_is_under_them_once() -> void:
+	var w := _world()
+	var string := w.traca
+	var under := string.from.lerp(string.to, 0.5)
+	under.y = w.humans[0].position.y
+	var bang := (TracaSim.FUSE_TIME + TracaSim.POP_TIME + 0.5) * SimClock.HZ
+	for _t in int(bang):
+		w.humans[0].position = under
+		string.step(w, SimClock.DT)
+	check_eq(string.state, TracaSim.State.SPENT, "it has gone off")
+	check_eq(string.knocks[0], 1, "one knock, however long they stand there")
+	check_eq(string.saves, 0, "which is no save")
+	for _t in int(TracaSim.REST * 2.0) * SimClock.HZ:
+		w.humans[0].position = under
+		string.step(w, SimClock.DT)
+	check_eq(string.state, TracaSim.State.SPENT, "nobody hangs another over their head")
+	w.humans[0].position = under + Vector3.BACK * TracaSim.REHANG_CLEAR * 1.2
+	string.step(w, SimClock.DT)
+	check_eq(string.state, TracaSim.State.HUNG, "once they are gone, somebody does")
+
+
+func test_left_alone_they_walk_into_it_and_held_back_they_do_not() -> void:
+	for held: bool in [false, true]:
+		var w := _world()
+		var string := w.traca
+		var mid := string.from.lerp(string.to, 0.5)
+		var start := Vector3(mid.x, w.humans[0].position.y, 50.0)
+		_stand(w, start, -1.0)
+		for _t in SimClock.HZ * 20:
+			var act := BotTraffic.hold_back(w) if held else null
+			if act == null:  # at heel, in nobody's way
+				var to := w.humans[0].position - w.dogs[0].position
+				var near := to.length() < 1.5
+				act = InputFrame.make(Vector2.ZERO if near else Vector2(to.x, to.z).normalized(), 0)
+			var frames: Array[InputFrame] = [act]
+			w.step(frames)
+			if string.state == TracaSim.State.SPENT:
+				break
+		check_eq(string.state, TracaSim.State.SPENT, "it went off (held %s)" % held)
+		check_eq(string.knocks[0], 0 if held else 1, "knocks, held %s" % held)
+		check_eq(w.mission.cracks[0], string.knocks[0], "a crack for a knock")
+		check_eq(string.saves, 1 if held else 0, "saves, held %s" % held)
+
+
+func test_the_train_runs_by_the_clock() -> void:
+	var train := _world().train
+	var lap := CoastTrain.PERIOD * SimClock.HZ
+	check(not train.here(0.0), "not at the start")
+	var under := _layout().anchors["under_train"]
+	var over := 0
+	for t in int(lap):
+		over += 1 if train.over(under, t) else 0
+	var takes := CoastTrain.LENGTH / CoastTrain.SPEED * SimClock.HZ
+	check_near(float(over), takes, 2.0, "it takes its own length to go by")
+	check(train.back(lap * 1.5) and not train.back(lap * 2.5), "there and back again")
+	var out := train.point(train.car(0, lap * 0.4))
+	var home := train.point(train.car(0, lap * 1.4))
+	check_near(out.x + home.x, train.from.x + train.to.x, 1e-3, "the same trip mirrored")
+	check(train.nose(lap - 1.0) > train.span + CoastTrain.LENGTH, "gone before the next")
+
+
+func test_a_goal_needs_what_it_asks_for() -> void:
+	var lay := LayoutFiles.load_layout(PLAIN, DataReader.new())
+	for kind: String in ["traca", "train"]:
+		var r := DataReader.new()
+		var d := {"id": "f", "kind": kind, "label": "x", "anchor": "spawn_dog"}
+		MissionGoal.from_dict(d, lay, "goal", r)
+		check(not r.errors.is_empty(), "a map without one cannot ask for the %s" % kind)
+
+
+func test_the_view_follows_the_sim() -> void:
+	var w := _world()
+	var life := CoastLife.new()
+	life.bind(w)
+	check_eq(life.cars.size(), CoastTrain.CARS, "its cars")
+	check(life.bronze != null, "the bronze dog is on its plinth")
+	check(not life.cars[0].visible, "no train yet")
+	var idle: Array[InputFrame] = [InputFrame.make(Vector2.ZERO, 0)]
+	while w.train.car(1, w.tick) < w.train.span * 0.5:
+		w.step(idle)
+	life.draw(0.0)
+	check(life.cars[1].visible, "the train is over the bank")
+	life.free()

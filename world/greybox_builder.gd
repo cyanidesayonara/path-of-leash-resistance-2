@@ -22,7 +22,18 @@ const LOOSE_BOUNCE := 0.15
 ## stay visible for the overview; props cull by size across the barri.
 const RANGE_LARGE := 140.0  # m (kiosk, fountain, tree, lamppost)
 const LARGE_KINDS: Array[String] = [
-	"kiosk", "fountain", "tree", "lamppost", "carousel", "balustrade", "fair_post"
+	"kiosk",
+	"fountain",
+	"tree",
+	"lamppost",
+	"carousel",
+	"balustrade",
+	"fair_post",
+	"rail_bank",
+	"rail_deck",
+	"dimoni",
+	"lifeguard_tower",
+	"pier_rail"
 ]
 const RANGE_SMALL := 75.0  # m (bench, bin, bollard, terrace, flower bed)
 const RANGE_LOOSE := 45.0  # m (cups, bottles, boxes, cones)
@@ -71,11 +82,14 @@ static func build(layout: Layout) -> Node3D:
 			body.add_child(col)
 			node.add_child(body)
 		root.add_child(node)
-	if not style.hilltop:  # a mountain has slopes instead (view/hilltop.gd)
+	if style.coast:
+		BarcelonaDressing.add_diorama_plinth(root, layout, Coast.land(layout))
+		Coast.add(root, layout)
+	elif not style.hilltop:  # a mountain has slopes instead (view/hilltop.gd)
 		BarcelonaDressing.add_diorama_plinth(root, layout)
 	FairFurniture.add_marquee(root, layout)
 	FacadeDetails.add(root, layout, style)
-	BeachDressing.add(root, layout)
+	BeachDressing.add(root, layout, style.coast)
 	var physics := PhysicsMaterial.new()
 	physics.friction = LOOSE_FRICTION
 	physics.bounce = LOOSE_BOUNCE
@@ -107,6 +121,9 @@ static func _sculpted(
 	var fair := FairFurniture.mesh_for(s, materials, meshes)
 	if fair != null:
 		return fair
+	var coast := CoastFurniture.mesh_for(s, materials, meshes)
+	if coast != null:
+		return coast
 	var street := StreetFurniture.mesh_for(s, style, materials, meshes)
 	if street != null:
 		return street

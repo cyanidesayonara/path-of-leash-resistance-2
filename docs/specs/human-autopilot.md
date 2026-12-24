@@ -44,6 +44,12 @@ lands so the dog can brace, steer around it, or exploit it.
      - **CALL** ("Hello? Oh hi!"): once per walk (`call_used`), stops for
        16.0-21.0 s — a long window for the dog to explore or sniff.
 
+   - **Round a wall** (`sim/way_round.gd`, 2026-12-24): humans walk to exact
+     points. One pulled round a building used to walk into its wall for good,
+     back to a corner behind it. Twice a second, if a wall (3 m half length,
+     0.9 m high) hides their next point, they take the first of the three
+     after it that they can see. In plain sight nothing changes.
+
 2. **Walking into a lamppost unless steered.** Eyes on the phone, the human
    does not dodge poles (lampposts, trees, bollards: any solid in
    `RopeObstacles` with `is_pole` and `top >= BUMP_MIN_TOP`, 0.9 m).

@@ -24,6 +24,7 @@ every style file and reports every mistake in one.
 | `places` | what single streets and squares are paved with, by their id in the layout (Ground, below) |
 | `balconies`, `balcony_depth` | the share of upper-floor bays with a real balcony, and how far it sticks out |
 | `plants`, `laundry`, `ac_units` | the share of bays with pot plants, washing on the railing, an air-conditioning unit |
+| `coast` | optional: the land ends at a beach and a sea lower than the streets (`docs/specs/badalona.md`) |
 | `hilltop` | optional: on a mountaintop, slopes and the city below in place of the tabletop (`docs/specs/tibidabo.md`) |
 | `leaf_color` | the plane trees' leaves (Gracia a fresh green, the Gotic dustier) |
 | `tree` | the street tree: `plane`, `palm` or `pine` (an umbrella pine: bare trunk, two limbs, a flat dark crown; `world/barri_trees.gd`). A tree whose id starts with `palm_`, or whose variant names a tree, keeps its own |
@@ -155,6 +156,7 @@ Backlog 50 gave every barri its own style; no two are drawn alike
 | Montjuic | warm noucentista stone, arcades | sauló | umbrella pine | airy, green fill |
 | Park Guell | ochre rubble stone, arcades, plants | sauló | umbrella pine | warm, rich colour |
 | Tibidabo | painted funfair halls, arcades, iron window rails | stone, setts, granite, sauló under the pines | umbrella pine | thin and clear, blue fill |
+| Badalona | low cream, ochre and pink houses, shopfronts, a brick chimney | slabs, granite, sauló, timber on the pier | palm | bright sea sun, thin haze |
 | Sagrada Familia | warm busy Eixample blocks, shops half shuttered | granite between sauló parks | plane | dusty warm haze |
 
 ## Light

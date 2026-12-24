@@ -1,0 +1,18 @@
+{
+  "id": "badalona_back",
+  "title": "Del Pont a la Vila",
+  "notes": "Badalona's second walk (backlog 59): the first one backwards, the sea first.",
+  "layout": "res://data/layouts/badalona.json",
+  "start_human": "back_human",
+  "start_dog": "back_dog",
+  "route": "back",
+  "cracks": 2,
+  "goals": [
+    {"id": "sniff_finder", "kind": "sniff", "label": "Sniff the viewfinder at the end of the pier", "solid": "pont_finder"},
+    {"id": "mark_lamp", "kind": "mark", "label": "Mark a lamp on the pier", "solid": "pont_lamp1"},
+    {"id": "train", "kind": "train", "label": "Stand under the bridge as the train goes over", "anchor": "under_train"},
+    {"id": "wrap_palm", "kind": "wrap", "label": "Wrap a palm on the Rambla", "solid": "bad_palm_n5", "turns": 1},
+    {"id": "traca", "kind": "traca", "label": "Keep your human out from under the firecrackers"},
+    {"id": "sniff_fountain", "kind": "sniff", "label": "Sniff the fountain in the square", "solid": "bad_fountain"}
+  ]
+}

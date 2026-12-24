@@ -1,0 +1,14 @@
+{
+  "id": "badalona_walk",
+  "title": "De la Vila al Pont",
+  "notes": "Decision 43: Badalona's first walk, after PoLR 1's walks 4 and 27: Carrer del Mar, the Rambla, the beach, the pier.",
+  "layout": "res://data/layouts/badalona.json",
+  "cracks": 3,
+  "goals": [
+    {"id": "traca", "kind": "traca", "label": "Keep your human out from under the firecrackers"},
+    {"id": "sniff_churros", "kind": "sniff", "label": "Sniff the churro stand on the Rambla", "solid": "churro_cart"},
+    {"id": "sniff_dimoni", "kind": "sniff", "label": "Sniff the Dimoni on the beach", "solid": "dimoni"},
+    {"id": "scatter", "kind": "scatter", "label": "Scatter the seaside pigeons", "count": 1},
+    {"id": "mark_bronze", "kind": "mark", "label": "Mark the bronze dog at the end of the pier", "solid": "bronze_dog"}
+  ]
+}

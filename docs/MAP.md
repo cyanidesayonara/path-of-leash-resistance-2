@@ -16,6 +16,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `static missing(kind: String, layout: Layout) -> String`; `static of(m: Mission, pairs: int) -> BossSim`
 - **CastellersSim** `sim/castellers_sim.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35): cycles through PINYA -> CLIMB -> CROWN (enxaneta raises hand) -> DESCENT.
   `static spot_of(layout: Layout) -> Array[Vector3]`; `step(dogs: Array[DogSim], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+- **CoastTrain** `sim/coast_train.gd`: The coast line's train (docs/specs/badalona.md): it crosses the map on its bank, over the underpasses, by the tick alone, one way and then the other.
+  `static ends_of(layout: Layout) -> Array[Vector3]`; `back(tick: float) -> bool`; `nose(tick: float) -> float`; `here(tick: float) -> bool`; `car(k: int, tick: float) -> float`; `point(s: float) -> Vector3`; `over(p: Vector3, tick: float) -> bool`
 - **Collide** `sim/collide.gd`: Bodies against the layout's solids, in the ground plane.
   `static floor_y(solids: Array[Solid], p: Vector3, fallback: float) -> float`; `static push_out(solids: Array[Solid], p: Vector3, radius: float, height: float, ducks := false, over := -INF) -> Vector3`; `static floor_near(grid: SolidGrid, p: Vector3, fallback: float) -> float`; `static push_out_near(grid: SolidGrid, p: Vector3, radius: float, height: float, ducks := false, over := -INF) -> Vector3`; `static gap(s: Solid, p: Vector3) -> float`
 - **ComboSim** `sim/combo_sim.gd`: One pair's combo (docs/specs/combos.md): the leash's verbs scored as tricks, chained inside a window into a multiplier, banked when the window runs out and lost when the pair's phone takes a knock.
@@ -108,8 +110,12 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `use_leash(kind: String) -> void`; `set_dog(i: int, kind: String) -> void`; `step(inputs: Array[InputFrame]) -> void`; `start_mission(m: Mission, part := 1) -> void`; `reset_leash(i: int) -> void`; `state_hash() -> String`
 - **SolidGrid** `sim/solid_grid.gd`: The layout's solids by where they stand, for Collide: a body tests the solids near it, not every solid in the barri.
   `near(x: float, z: float, half: float, reach: float, out: PackedInt32Array) -> void`
+- **TracaSim** `sim/traca_sim.gd`: A traca: a string of firecrackers hung across the street from balcony to balcony (docs/specs/badalona.md), after PoLR 1's.
+  `static ends_of(layout: Layout) -> Array[Vector3]`; `lit() -> bool`; `share() -> float`; `gap(p: Vector3) -> float`; `step(world: SimWorld, dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **TugSim** `sim/tug_sim.gd`: Tug of war, plant grip, pole shield/pulley, magnetic-owner guard, and the leash conversation with eased yank (docs/specs/tug.md).
   `reset(rest := RopeSim.REST) -> void`; `static pole_shield(contacts: int) -> float`; `static pulley_mult(static_winding: float) -> float`; `static round_pole_dir(dir: Vector3, human_pos: Vector3, obs: RopeObstacles, pole_id: int, coil: float) -> Vector3`; `step(dog: DogSim, human: HumanSim, rope: RopeSim, intent: InputFrame, obs: RopeObstacles, grid: SolidGrid, dt: float, fallen := false) -> void`; `hang(dog: DogSim, intent: InputFrame) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+- **WayRound** `sim/way_round.gd`: A human pulled round a building forgets the corner they were pulled past (docs/specs/human-autopilot.md): when a wall hides the point they are walking to and they can see one a little further on, they go there.
+  `step(human: HumanSim, tick: int) -> void`; `clear(a: Vector3, b: Vector3) -> bool`
 - **WhirlSim** `sim/whirl_sim.gd`: Whirl and fling around a pole (docs/specs/whirl.md): the other way a coil comes off a lamppost.
   `is_active() -> bool`; `reset() -> void`; `static dog_strains(dog: DogSim, intent: InputFrame, rope: RopeSim) -> bool`; `step(human: HumanSim, rope: RopeSim, tug: TugSim, strain: bool, obs: RopeObstacles, grid: SolidGrid, dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 
@@ -118,7 +124,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 Builds the 3D scene from data and the registry.
 
 - **BarcelonaDressing** `world/barcelona_dressing.gd`: Stylized toy-town Barcelona materials, sculpted street furniture details and diorama tabletop plinth (docs/ART_DIRECTION.md).
-  `static material_for(cache: Dictionary[String, Material], s: Solid, style: BarriStyle = null) -> Material`; `static dress_solid(node: Node3D, s: Solid, cache: Dictionary[String, Material], style: BarriStyle = null, meshes: Dictionary[String, Mesh] = {}) -> void`; `static add_diorama_plinth(root: Node3D, layout: Layout) -> void`; `static set_evening(root: Node3D, t: float) -> void`
+  `static material_for(cache: Dictionary[String, Material], s: Solid, style: BarriStyle = null) -> Material`; `static dress_solid(node: Node3D, s: Solid, cache: Dictionary[String, Material], style: BarriStyle = null, meshes: Dictionary[String, Mesh] = {}) -> void`; `static set_evening(root: Node3D, t: float) -> void`
 - **BarcelonaLandmarks** `world/barcelona_landmarks.gd`: Bespoke sculpted silhouettes for signature Barcelona landmarks (Plaça Reial fountain, Sagrada Família basilica spires, Park Güell Trencadis benches).
   `static fountain_basin(s: Solid, cache: Dictionary[String, Material]) -> Mesh`; `static dress_fountain(node: Node3D, s: Solid, cache: Dictionary[String, Material], sea_shader: Shader) -> void`; `static dress_basilica_spires(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static dress_trencadis_bench(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`
 - **BarriStyle** `world/barri_style.gd`: How one barri looks, read from data/styles/<id>.json (docs/specs/barri-style.md): its wall and shutter colours, the rhythm of its facades, what stands at street level, how worn it is, what lies underfoot, and how crowded its balconies are, and what stands in its streets.
@@ -126,9 +132,13 @@ Builds the 3D scene from data and the registry.
 - **BarriTrees** `world/barri_trees.gd`: Trees other than the plane (docs/specs/barri-style.md, Street furniture): which tree a solid is, and the umbrella pine of Montjuïc's and Park Güell's slopes and the date palm of the seafront.
   `static kind_of(s: Solid, style: BarriStyle) -> String`; `static pine(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static palm_trunk(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`; `static palm(node: Node3D, s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> void`
 - **BeachDressing** `world/beach_dressing.gd`: What makes the Barceloneta's sand a beach (docs/specs/barri-style.md, The beach): the waterline both shaders meet at, towels laid on the sand, and boats and buoys moored past the swim line.
-  `static add(root: Node3D, layout: Layout) -> void`; `static shoreline(sand: Solid, sea: Solid) -> Vector4`; `static dress_post(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static net(s: Solid, cache: Dictionary[String, Material]) -> Mesh`
+  `static add(root: Node3D, layout: Layout, coast := false) -> void`; `static shoreline(sand: Solid, sea: Solid) -> Vector4`; `static dress_post(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static net(s: Solid, cache: Dictionary[String, Material]) -> Mesh`
 - **CastFiles** `world/cast_files.gd`: Reads where each dog is met (docs/specs/meeting-dogs.md) from data/cast.json: {id, station, layout, at (Vector2, x and z), hint, hello}.
   `static all(r: DataReader) -> Array[Dictionary]`; `static on_layout(path: String, r: DataReader) -> Array[Dictionary]`
+- **Coast** `world/coast.gd`: A barri on the open coast (docs/specs/badalona.md; "coast" in its style): the tabletop ends where the beach does, the sand shelves down into a sea that lies lower than the streets and runs to the horizon, and the pier stands in it on its piles.
+  `static waterline(line: Vector4) -> Vector4`; `static add(root: Node3D, layout: Layout) -> void`; `static land(layout: Layout) -> Rect2`; `static shelf(sand: Solid, sea: Solid, mat: Material) -> MeshInstance3D`
+- **CoastFurniture** `world/coast_furniture.gd`: Badalona's own things (docs/specs/badalona.md): the railway's bank and bridges, the ropes and rails of the beach and the pier, the Dimoni on his float, the lifeguard's tower, parasols, showers and the bronze dog's plinth.
+  `static mesh_for(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`; `static dress(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`
 - **FacadeDetails** `world/facade_details.gd`: What hangs off a barri's facades, in the barri's style (docs/specs/barri-style.md): balconies with iron railings, pot plants, laundry, air-conditioning units and iron wall lanterns, laid on the facade shader's bays so a balcony stands in front of a balcony door.
   `static add(root: Node3D, layout: Layout, style: BarriStyle) -> void`
 - **FairFurniture** `world/fair_furniture.gd`: Tibidabo's own things (docs/specs/tibidabo.md): balustrade, fence, the carousel, the cotton candy cart, the viewfinders, the funicular's signal and the funfair's striped posts with the marquee between two of them.
@@ -186,6 +196,8 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `draw(dt: float) -> void`
 - **CatBody** `view/cat_body.gd`: Tofu, from Santtu's photos: white below, ginger and charcoal above, a ringed tail, a pink harness.
   `static piece(what: String) -> Mesh`; `tick(dt: float) -> void`
+- **CoastLife** `view/coast_life.gd`: What moves in Badalona, and its bronze dog (docs/specs/badalona.md): the firecrackers, the train over its bridges where CoastTrain says it is, and Millie in bronze at the end of the pier with a bottle.
+  `bind(world: SimWorld) -> void`; `draw(alpha: float) -> void`
 - **CrowdBodies** `view/crowd_bodies.gd`: The crowd's meshes and outfits (docs/specs/people.md, How they look): one person mesh and one dog mesh, sculpted by `tools/sculpt/crowd.py` with every part tagged in its vertex colour for `crowd_body.gdshader`, which swings the limbs, dresses each instance and draws the faces.
   `static person_mesh() -> ArrayMesh`; `static dog_mesh() -> ArrayMesh`; `static shade_mesh(dog: bool) -> ArrayMesh`; `static outfit_mask(i: int, walker: bool) -> int`; `static dog_mask(i: int) -> int`; `static seed_of(i: int, dog: bool) -> int`; `static pack(who: int, mask: int, phase: float, swing: float, bow := 0.0) -> Color`; `static build(i: int, dog: bool) -> Vector3`; `static material(dog: bool) -> ShaderMaterial`; `static multimesh(mesh: Mesh, count: int) -> MultiMesh`; `static drawn(mm: MultiMesh, shade: bool) -> MultiMeshInstance3D`
 - **CrowdView** `view/crowd_view.gd`: Pedestrians and NPC dog walkers (docs/specs/people.md): every person in one MultiMesh and every NPC dog in a second (two draw calls for twenty walkers, and as many for their shadows), dressed and walked by `crowd_body.gdshader` from per-instance data (`CrowdBodies`), plus one tube mesh per NPC walker leash.
@@ -294,6 +306,8 @@ Reads the sim and draws it. Never writes to it.
   `static makers() -> Dictionary[String, Callable]`; `bind(world: SimWorld) -> void`; `update(dt: float) -> void`
 - **BossSynth** `view/sound/boss_synth.gd`: The bosses' voices (docs/specs/bosses.md, What it sounds like), made from a fixed seed as SoundSynth's are.
   `static cry() -> AudioStreamWAV`; `static mark() -> AudioStreamWAV`; `static thump() -> AudioStreamWAV`; `static squawk() -> AudioStreamWAV`; `static inhale() -> AudioStreamWAV`; `static gust() -> AudioStreamWAV`; `static flap() -> AudioStreamWAV`; `static pant() -> AudioStreamWAV`; `static splash() -> AudioStreamWAV`; `static content() -> AudioStreamWAV`; `static step() -> AudioStreamWAV`; `static crash() -> AudioStreamWAV`; `static gralla() -> AudioStreamWAV`; `static wind_up() -> AudioStreamWAV`; `static creak() -> AudioStreamWAV`; `static twirl() -> AudioStreamWAV`; `static dizzy() -> AudioStreamWAV`; `static ask() -> AudioStreamWAV`; `static tune() -> AudioStreamWAV`
+- **CoastSynth** `view/sound/coast_synth.gd`: Badalona's sounds (docs/specs/badalona.md), made as SoundSynth makes its own: the firecrackers' fuse and bangs, and the train on its bridge.
+  `static fuse(time: float) -> AudioStreamWAV`; `static bangs(time: float) -> AudioStreamWAV`; `static train_loop() -> AudioStreamWAV`
 - **FilmSounds** `view/sound/film_sounds.gd`: A film's cues, heard (docs/specs/cutscenes.md): each is made the first time it is wanted and plays on the film's own bus.
   `static makers() -> Dictionary[String, Callable]`; `play(cue: String) -> void`; `static beep() -> AudioStreamWAV`; `static surf() -> AudioStreamWAV`; `static drums() -> AudioStreamWAV`; `static door() -> AudioStreamWAV`; `static mug() -> AudioStreamWAV`
 - **SoundSynth** `view/sound/sound_synth.gd`: Procedural audio synthesis (docs/specs/pigeons.md, backlog 39): mono 16-bit PCM SFX and seamless looping adaptive Mediterranean music stems, each made from a fixed seed so it sounds the same every session.
@@ -306,6 +320,8 @@ Reads the sim and draws it. Never writes to it.
   `static parse(text: String) -> Setting`; `static setting_name(s: Setting) -> String`; `static next_setting(s: Setting) -> Setting`; `static setting_share(s: Setting) -> float`; `frame(sharp: PackedVector2Array, setting: Setting, share: float) -> void`; `weight(ndc_y: float, depth: float) -> float`; `static max_blur_px(lines: float) -> float`
 - **Tofu** `view/tofu.gd`: Tofu the cat got out again (PoLR 1's runaway).
   `bind(layout: Layout) -> void`; `static seat_in(solids: Array[Solid]) -> Vector3`; `update(dt: float, dogs: PackedVector3Array) -> void`
+- **TracaView** `view/traca_view.gd`: The firecrackers across Carrer del Mar (docs/specs/badalona.md), drawn from TracaSim: a red paper string sagging from balcony to balcony, the spark climbing its fuse, the bangs and the smoke running along it, scraps on the ground.
+  `bind(world: SimWorld) -> void`; `draw(alpha: float) -> void`; `along(u: float) -> Vector3`
 - **Unicycle** `view/unicycle.gd`: What the juggler of Tibidabo rides and throws (docs/specs/tibidabo.md), after PoLR 1's: a tall unicycle, its saddle over a chain and a pair of pedals, and four pins in the air between two hands.
   `static build(root: Node3D) -> Array[Node3D]`; `static throw(pins: Array[Node3D], time: float) -> void`
 - **WaitingDog** `view/waiting_dog.gd`: A dog out on her own in a barri, until you meet her and after (docs/specs/meeting-dogs.md): sits with the leash she slipped lying behind her, gets up and wags when a dog comes near, and dances when they meet.
@@ -498,9 +514,10 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_whirl_and_fling.gd`: Whirl and fling in the street (docs/specs/whirl.md): wrapping a lamppost and pulling taut whirls the human around it, flings them off, frees the coil, and replays deterministically.
 - `tests/unit/test_ambient_life.gd`: Barri dressing (terrace umbrellas, garland pennants) and golden-scene ambient life (circling swifts, floating dust motes) (backlogs 37-38).
 - `tests/unit/test_audio_mute.gd`: The one mute is the Master bus: muting silences every player, music or effect, at once.
+- `tests/unit/test_badalona.gd`: Badalona (docs/specs/badalona.md): its walks load and its map audits clean, the firecrackers knock a phone unless its owner is kept out from under them, and the train runs by the clock alone.
 - `tests/unit/test_barcelona_look.gd`: Barcelona look pass (docs/ART_DIRECTION.md): Panot de flor paving, Catalan facade shader, asphalt road shader, sculpted trees/furniture and diorama plinth all pass LayoutAudit cleanly.
 - `tests/unit/test_barceloneta.gd`: Barceloneta beach barri (M5 Season 1): layout audit, mission goals, 120-tick sim soak, and Metro L4 unlock.
-- `tests/unit/test_barri_style.gd`: Barri styles (docs/specs/barri-style.md): every style file reads clean, mistakes in one are reported, every layout names a style that exists, the eight barris are each drawn in their own style and no two alike, and facade details hang only on free walls, a storey up or more.
+- `tests/unit/test_barri_style.gd`: Barri styles (docs/specs/barri-style.md): every style file reads clean, mistakes in one are reported, every layout names a style that exists, the nine barris are each drawn in their own style and no two alike, and facade details hang only on free walls, a storey up or more.
 - `tests/unit/test_boot_splash.gd`: The window opens on the game's own picture, never the engine's logo, and the picture covers a window of any shape without cutting the logo.
 - `tests/unit/test_boss_films.gd`: The bosses' films (docs/specs/bosses.md, Films) and what they needed of cutscenes: a stage in the walk's own world, bosses who act, things that are carried, and cues that are heard.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
@@ -591,6 +608,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_ui_fit.gd`: UiFit: menus laid out for 1600x900 scale down to fit a smaller window, never up, so at 1280x720 nothing runs off the bottom.
 - `tests/unit/test_ui_theme.gd`: The UI theme (ART_DIRECTION.md, UI): both faces load, every role a screen names is a variation the theme defines, and no screen sets its own colours or sizes where a role says it.
 - `tests/unit/test_volta_de_gracia.gd`: Third mission (La Volta de Gràcia), live Gràcia crowd/hazards, Free Walk and MissionMenu switcher (backlog 34).
+- `tests/unit/test_way_round.gd`: A human pulled round a building (docs/specs/human-autopilot.md): they go on to a point they can see, and otherwise keep to their route.
 - `tests/unit/test_weather.gd`: Dynamic Barcelona rain shower ("El Diluvi", J key / --weather=rain).
 - `tests/unit/test_whirl.gd`: WhirlSim alone (docs/specs/whirl.md): arming, orbiting, fling speed and free_slip, timeout safety, cooldown, and write_state coverage.
 - `tests/unit/test_words.gd`: The game's languages (docs/specs/languages.md): a line in each, English where the table has none, the setting kept, the menu's picker, and every letter the two translations need in both faces.

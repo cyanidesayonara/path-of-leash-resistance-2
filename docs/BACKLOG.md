@@ -776,8 +776,8 @@ sights. Each starts with its spec; feel and choice items carry a card.
 72. **New barris.** Decision 43, each with its spec first, copying what
     PoLR 1 did there (its `systems/`, the catalogue in `docs/research/`).
     Tibidabo is built (`docs/specs/tibidabo.md`), awaiting its feel play.
-    Next: Badalona (the pier, the seafront, the firecrackers), Santa Coloma
-    (the domino slam), Sant Adria's Three Chimneys (the muralist), Sitges
+    Badalona is built (`docs/specs/badalona.md`), awaiting its feel play and
+    a dog to meet there. Next: Santa Coloma (the domino slam), Sant Adria's Three Chimneys (the muralist), Sitges
     (the wave over the seawall), Tarragona (the castell crowd), then the
     rest of the catalogue. Each done when its three walks and Llista are
     played to the end by the bots and its feel card is written.
