@@ -70,7 +70,7 @@
   `requirements.txt`. Tools may read any layer;
   game code never loads `res://tools/`.
 - `sculpt/`: the scripts that make `view/models/*.glb`: `human.py`,
-  `piso.py`, `sets.py` on `kit.py` (distance fields) and `room.py` (one baked
+  `cat.py` (Tofu), `piso.py`, `sets.py` on `kit.py` (distance fields) and `room.py` (one baked
   mesh). They need `pip install bpy scikit-image scipy` in an environment of
   its own; nothing else in the repo does. Import after (`godot --import`).
 - `paint_portrait.gd`: Millie's portrait in the flat, from the game's model.

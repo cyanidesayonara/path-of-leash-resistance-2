@@ -29,6 +29,7 @@ beside each file and the credits name both faces.
 |---|---|---|---|
 | `view/models/human_*.glb` | the human: body, two heads, hands, phone, reel, shoes | ours: shapes written as distance fields, meshed and shaded by a script | `tools/sculpt/human.py` (Blender's Python module, for thinning and baked shade) |
 | `view/models/piso.glb` | the flat in the films | ours: built by a script, its light baked | `tools/sculpt/piso.py` (the same) |
+| `view/models/tofu.glb` | Tofu, sitting and asleep, and her harness | ours: shapes and coat written by a script, from Santtu's own photos of her (not in the repo) | `tools/sculpt/cat.py` (the same) |
 | `view/models/plaza.glb`, `station.glb`, `lookout.glb` | the other films' sets | ours, the same way; no real place | `tools/sculpt/sets.py` (the same) |
 
 Nothing in them is anybody else's: no downloaded model, texture or scan.

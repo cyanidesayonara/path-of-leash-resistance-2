@@ -52,7 +52,14 @@ static func loft(
 	if hair.is_valid():
 		var bare := index.duplicate()
 		skin = [points.duplicate(), normals.duplicate(), bare]
-		var layers := _fur(points, normals, colors, index, hair, comb, arrays)
+		var tall := PackedFloat32Array()
+		var combs := PackedVector3Array()
+		combs.resize(points.size())
+		combs.fill(comb)
+		for i in points.size():
+			var span: float = hair.call(points[i], normals[i])
+			tall.append(span)
+		var layers := _fur(points, normals, colors, index, tall, combs, arrays)
 		if layers > 0:
 			lods = _thinner(index, bare, coarse, layers)
 	arrays[Mesh.ARRAY_VERTEX] = points
@@ -108,7 +115,9 @@ static func _skin_only(skin: Array, coarse: PackedInt32Array) -> ArrayMesh:
 	arrays[Mesh.ARRAY_NORMAL] = skin[1]
 	arrays[Mesh.ARRAY_INDEX] = skin[2]
 	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {COARSE_SLIP: coarse})
+	var full: PackedInt32Array = skin[2]
+	var less := {COARSE_SLIP: coarse} if coarse.size() < full.size() else {}
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], less)
 	return out
 
 
@@ -231,17 +240,15 @@ static func _fur(
 	normals: PackedVector3Array,
 	colors: PackedColorArray,
 	index: PackedInt32Array,
-	hair: Callable,
-	comb: Vector3,
+	tall: PackedFloat32Array,
+	combs: PackedVector3Array,
 	arrays: Array
 ) -> int:
 	var skin := points.size()
 	var faces := index.size()
-	var tall := PackedFloat32Array()
 	var most := 0.0
 	for i in skin:
-		var span: float = hair.call(points[i], normals[i])
-		tall.append(span if span > SHORTEST else 0.0)
+		tall[i] = tall[i] if tall[i] > SHORTEST else 0.0
 		most = maxf(most, tall[i])
 	var shells := clampi(ceili(most / SHELL_GAP), 3, SHELLS_MOST) if most > 0.0 else 0
 	var uv := PackedVector2Array()
@@ -255,6 +262,7 @@ static func _fur(
 			if layer == 0:
 				continue
 			var n := normals[i]
+			var comb := combs[i]
 			var lie := (comb - n * comb.dot(n)) * 0.9
 			points.append(p + (n * out * 0.8 + lie * out * sqrt(out)) * tall[i])
 			normals.append((n + lie * 0.25 * out).normalized())
@@ -268,6 +276,37 @@ static func _fur(
 	arrays[Mesh.ARRAY_TEX_UV] = uv
 	arrays[Mesh.ARRAY_TEX_UV2] = uv2
 	return shells
+
+
+## Fur on a sculpt (tools/sculpt/cat.py): its UV.x says how long the hair is
+## at a point (m), UV.y and UV2 which way it lies: y, then x and z.
+static func fleece(sculpt: Mesh) -> ArrayMesh:
+	var arrays := sculpt.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var uv2: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+	var tall := PackedFloat32Array()
+	var combs := PackedVector3Array()
+	for i in points.size():
+		tall.append(uv[i].x)
+		combs.append(Vector3(uv2[i].x, uv[i].y, uv2[i].y))
+	var bare := index.duplicate()
+	var skin := [points.duplicate(), normals.duplicate(), bare]
+	var out := []
+	out.resize(Mesh.ARRAY_MAX)
+	var layers := _fur(points, normals, colors, index, tall, combs, out)
+	out[Mesh.ARRAY_VERTEX] = points
+	out[Mesh.ARRAY_NORMAL] = normals
+	out[Mesh.ARRAY_COLOR] = colors
+	out[Mesh.ARRAY_INDEX] = index
+	var mesh := ArrayMesh.new()
+	var lods := _thinner(index, bare, bare, layers) if layers > 0 else {}
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out, [], lods)
+	mesh.set_meta("skin", _skin_only(skin, bare))
+	return mesh
 
 
 ## The material of a skin with fur on it, its colors painted.

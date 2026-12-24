@@ -26,7 +26,7 @@ const POSES: Dictionary[String, Array] = {
 		"fallen",
 		"stop",
 	],
-	"cat": ["sit", "wash", "wary", "swipe"],
+	"cat": ["sit", "wash", "wary", "swipe", "sleep"],
 	"gull": GullBody.ACTS,
 	"gegant": GegantBody.ACTS,
 }

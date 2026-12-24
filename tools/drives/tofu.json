@@ -1,0 +1,17 @@
+{
+  "notes": "Tofu on her bench in the Gràcia loop (docs/specs/dog-body.md, Tofu): asleep with nobody near, awake once Millie comes close, ears flat when she is too close.",
+  "layout": "res://data/layouts/gracia_loop.json",
+  "steps": [
+    {"do": "teleport", "at": [53.4, 0.15, 166.0], "human": [54.5, 0.15, 167.0]},
+    {"do": "camera", "at": [53.4, 0.72, 153.6], "offset": [0.7, 0.55, 1.5]},
+    {"do": "wait", "frames": 60},
+    {"do": "shot", "name": "01_asleep", "note": "curled up on the bench, nose under her tail"},
+    {"do": "teleport", "at": [51.5, 0.15, 157.2], "human": [51.0, 0.15, 158.6]},
+    {"do": "wait", "frames": 90},
+    {"do": "shot", "name": "02_awake", "note": "sitting up, her head turned to Millie"},
+    {"do": "teleport", "at": [53.6, 0.15, 154.9], "human": [52.6, 0.15, 156.4]},
+    {"do": "camera", "at": [53.4, 0.75, 153.9], "offset": [1.9, 0.9, 1.6]},
+    {"do": "wait", "frames": 60},
+    {"do": "shot", "name": "03_too_near", "note": "ears flat, tail going"}
+  ]
+}

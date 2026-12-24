@@ -58,8 +58,27 @@ of nothing.
 
 ## Tofu
 
-`CatBody` (`view/cat_body.gd`) sculpts her sitting: white with ginger and
-grey over the top, a ringed tail, green-yellow eyes, a pink harness.
+`CatBody` (`view/cat_body.gd`), from Santtu's photos and videos, which stay
+out of the repo. Sculpted by `tools/sculpt/cat.py` into
+`view/models/tofu.glb`; each furry piece says in its UVs how long its hair is
+and which way it lies, and `SkinMesh.fleece` grows it.
+
+- **Face.** A short muzzle and wide cheeks (a long wedge is a dog). Eyes sunk
+  four fifths into the face, their lids cut to an almond with a dark rim
+  drawn toward the ears, and pupils that point ahead even though the eyes
+  turn out. A line down from the nose to a shallow w whose ends turn up.
+- **Coat.** White below. Charcoal crown and ears, ginger round the eyes, a
+  thin blaze that opens over the muzzle; ginger back with charcoal down the
+  spine and a ragged edge; a gray smudge on each thigh; a bushy ringed tail,
+  nearly black at the tip. A pink harness with black piping, and a tag.
+- **Poses** (0 to 1, mixed): `wary` (ears flat, pupils wide, tail lashing),
+  `wash`, `reach` (a paw at something breakable) and `asleep`: curled up, a
+  second sculpt that takes over halfway, where both are low.
+- Her eyes go first, then her head, then the rest of her.
+
 `Tofu` (`view/tofu.gd`) puts her on one bench in each barri that has any,
-the same one every time. She watches a dog within 9 m, flattens her ears
-within 2.2 m, and washes when nobody is about.
+the same one every time, asleep. A dog within 6 m wakes her. She watches it
+for as long as it is within 9 m, turning no further than her backrest lets
+her, flattens her ears under 2.2 m, washes once it has gone, and goes back to
+sleep. She never leaves and nothing in the sim knows her. Tests:
+`tests/unit/test_ambient_life.gd`.

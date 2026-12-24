@@ -124,7 +124,8 @@ must stand clear, which a test holds every film to.
 - `hops`: `[from, to, height]`. A hop crouches before, stretches through the
   air, and lands flat and wobbling (`FilmActing.stretch`), keeping its volume.
 - `shakes`: `[t, size]`, a knock the camera feels.
-- A `cat` sits, washes, is `wary` or puts a paw out (`swipe`).
+- A `cat` sits, washes, is `wary`, puts a paw out (`swipe`)
+  or sleeps curled up (`sleep`).
 - A human being pulled is `fly`, then `stumble`: their arm goes to the leash.
 - `ease` may also be `in` (gathers speed) or `out` (loses it).
 - What somebody says is a paper bubble over their head (`FilmBubble`); a line

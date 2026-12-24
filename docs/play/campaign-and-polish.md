@@ -430,6 +430,21 @@ A save with nothing played, then Play on the title.
 Fun 1-5, and why:
 Result:
 
+## 2z. Tofu (look)
+
+`--mission=res://data/missions/el_barri.json`. With Millie, holding `E`
+shows the way to her (the pink ribbon).
+
+1. Do: come slowly up to the bench Tofu sleeps on. Expect: she is curled up
+   asleep, and wakes when you are a few steps away.
+2. Do: walk past her, then right up to her. Expect: her eyes and head follow
+   first, the rest of her only when it must; ears flat when you are too close.
+3. Do: go ten meters off and wait. Expect: she washes, then curls up again.
+4. Do: look at her face in photo mode (`P`). Expect: a cat, and that cat.
+
+Fun 1-5, and why:
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

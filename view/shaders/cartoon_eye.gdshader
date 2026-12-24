@@ -6,6 +6,7 @@ uniform vec3 iris : source_color = vec3(0.42, 0.25, 0.12);
 uniform vec2 gaze = vec2(0.0);  // rad: right, up
 uniform float pupil = 0.27;  // rad
 uniform float iris_size = 0.5;  // rad
+uniform float slit = 1.0;  // over 1, a cat's: this much taller than wide
 uniform vec2 glint = vec2(-0.3, 0.36);  // rad
 
 varying vec3 v_way;
@@ -29,7 +30,13 @@ void fragment() {
 	vec3 tone = iris * mix(0.75, 1.75, smoothstep(0.3, -0.45, way.y - eye.y));
 	tone *= 1.0 - 0.6 * smoothstep(0.72, 1.0, r);
 	col = mix(col, tone, 1.0 - smoothstep(iris_size - px, iris_size + px, off));
-	col = mix(col, vec3(0.012), 1.0 - smoothstep(pupil - px, pupil + px, off));
+	float hole = off;
+	if (slit > 1.0) {
+		vec3 right = normalize(cross(eye, vec3(0.0, 1.0, 0.0)));
+		hole = length(vec2(dot(way, right) * slit, dot(way, cross(right, eye)))) + step(dot(way, eye), 0.0) * 9.0;
+	}
+	float soft = px * slit;
+	col = mix(col, vec3(0.012), 1.0 - smoothstep(pupil - soft, pupil + soft, hole));
 	float spark = acos(clamp(dot(way, toward(gaze * 0.6 + glint)), -1.0, 1.0));
 	float small = acos(clamp(dot(way, toward(gaze * 0.6 - glint * 0.75)), -1.0, 1.0));
 	float shine = 1.0 - smoothstep(0.13 - px, 0.13 + px, spark);

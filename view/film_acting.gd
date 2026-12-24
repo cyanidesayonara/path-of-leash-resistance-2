@@ -96,6 +96,7 @@ static func cat(body: CatBody, pose: String, seen: Vector3, dt: float) -> void:
 	body.wash = lerpf(body.wash, 1.0 if pose == "wash" else 0.0, k)
 	body.reach = lerpf(body.reach, 1.0 if pose == "swipe" else 0.0, 1.0 - exp(-22.0 * dt))
 	body.wary = lerpf(body.wary, 1.0 if pose == "wary" else 0.0, 1.0 - exp(-18.0 * dt))
+	body.asleep = lerpf(body.asleep, 1.0 if pose == "sleep" else 0.0, k * 0.5)
 	var to := Vector2.ZERO
 	if seen.is_finite():
 		var way := seen - CatBody.HEAD_AT
