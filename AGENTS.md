@@ -128,6 +128,10 @@ encoding it again washes it out on the web (`check.py`, shader-colors).
 `DEPTH` is built in, so no shader constant can have that name. An `ArrayMesh.shadow_mesh` was not picked up for a MultiMesh; use a
 shadow-only twin. Quitting with a low-priority `WorkerThreadPool` job queued, as shaders compiled
 in the background are, hangs the engine for good; `QuitGuard` waits for them.
+The web renderer keeps a MultiMesh's custom data
+as half floats (whole up to 2048): pack small numbers, wrap angles. A varying
+runs past its ends at an antialiased edge, and `pow` of a negative is NaN,
+which draws colored specks: clamp it first.
 Add a trap to this list whenever you find one.
 
 ## Strict-typing traps (warnings are errors here)

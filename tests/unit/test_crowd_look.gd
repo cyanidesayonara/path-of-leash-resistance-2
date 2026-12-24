@@ -17,20 +17,24 @@ func test_every_part_is_tagged() -> void:
 		CrowdBodies.Region.HAIR,
 		CrowdBodies.Region.SHOES,
 		CrowdBodies.Region.ACCENT,
-		CrowdBodies.Region.LOWER_LEG,
 		CrowdBodies.Region.SCREEN,
+		CrowdBodies.Region.EYES,
+		CrowdBodies.Region.DARK,
 	]:
 		check(tags[0].has(region), "person region %d" % region)
-	for limb in 8:
-		if limb != CrowdBodies.Limb.TAIL:
-			check(tags[1].has(limb), "person limb %d" % limb)
-	for feature in 7:
+	for limb in CrowdBodies.Limb.TAIL:
+		check(tags[1].has(limb), "person limb %d" % limb)
+	for feature in CrowdBodies.Feature.size():
 		check(tags[2].has(feature), "person feature %d" % feature)
 	var dog := _tags(CrowdBodies.dog_mesh())
 	for limb in 6:
 		check(dog[1].has(limb), "dog limb %d" % limb)
+	for feature in CrowdBodies.DogFeature.size():
+		check(dog[2].has(feature), "dog feature %d" % feature)
 	var box := person.get_aabb()
-	check(box.end.y > 1.7 and box.end.y < 1.8, "a person stands 1.7 to 1.8 m (%s)" % box)
+	check(
+		box.end.y > 1.6 and box.end.y < 1.8, "a person stands 1.6 to 1.8 m, hair and all (%s)" % box
+	)
 	check(box.position.y > -0.01, "feet on the ground")
 
 
@@ -38,19 +42,28 @@ func test_outfits_vary_and_walkers_hold_the_leash() -> void:
 	var seen: Dictionary[int, int] = {}
 	for i in 40:
 		var mask := CrowdBodies.outfit_mask(i, false)
-		var long := mask & (1 << CrowdBodies.Feature.LONG_HAIR) != 0
-		var short := mask & (1 << CrowdBodies.Feature.SHORT_HAIR) != 0
-		check(long != short, "%d: one hairstyle" % i)
-		for f in 7:
+		var hair := 0
+		for f: int in [
+			CrowdBodies.Feature.SHORT_HAIR,
+			CrowdBodies.Feature.LONG_HAIR,
+			CrowdBodies.Feature.BUN,
+			CrowdBodies.Feature.CURLS,
+		]:
+			hair += 1 if mask & (1 << f) != 0 else 0
+		check_eq(hair, 1, "%d: one hairstyle" % i)
+		for f in CrowdBodies.Feature.size():
 			if mask & (1 << f) != 0:
 				seen[f] = seen.get(f, 0) + 1
 		var walker := CrowdBodies.outfit_mask(i, true)
 		check(walker & (1 << CrowdBodies.Feature.PHONE) == 0, "%d: a dog walker has no phone" % i)
+		check(walker & (1 << CrowdBodies.Feature.LEASH) != 0, "%d: but a leash" % i)
 	for f: int in [
 		CrowdBodies.Feature.SKIRT,
 		CrowdBodies.Feature.BAG,
 		CrowdBodies.Feature.CAP,
 		CrowdBodies.Feature.PHONE,
+		CrowdBodies.Feature.BEARD,
+		CrowdBodies.Feature.GLASSES,
 	]:
 		var n: int = seen.get(f, 0)
 		check(n >= 3 and n <= 30, "feature %d on some, not all (%d of 40)" % [f, n])
@@ -64,6 +77,8 @@ func test_gait_follows_the_walk() -> void:
 	var mm: MultiMesh = (view.get_child(0) as MultiMeshInstance3D).multimesh
 	check_eq(mm.instance_count, w.crowd.size(), "one person per walker")
 	check(mm.use_custom_data, "outfits and gait ride on custom data")
+	view.draw(1.0)
+	_leashes_end_where_they_should(view, w)
 	var start := view.gait_of(0)
 	for _t in 30:
 		view.before_step()
@@ -104,3 +119,24 @@ func test_a_walkers_shadow_is_cheap() -> void:
 		var a := full.get_aabb().size
 		var b := shade.get_aabb().size
 		check(a.distance_to(b) < 0.06, "and as tall and wide as the body")
+
+
+## The web renderer keeps instance data as half floats, whole up to 2048: a
+## phase that grows, or a mask past that, jerks and undresses people there.
+func test_what_the_shader_reads_survives_the_web() -> void:
+	for i in 60:
+		var bow := float(i % 16) / 15.0
+		var who := CrowdBodies.seed_of(i, false)
+		var c := CrowdBodies.pack(who, CrowdBodies.outfit_mask(i, i % 2 == 0), i * 40.0, 0.5, bow)
+		check(c.r >= 0.0 and c.r < TAU, "the phase stays in one turn")
+		check(c.b < 2048.0 and c.b == floorf(c.b), "seed and bow fit")
+		check(c.a < 2048.0 and c.a == floorf(c.a), "the mask fits")
+		check_eq(int(c.b) % CrowdBodies.SEEDS, who, "the seed comes back out")
+
+
+func _leashes_end_where_they_should(view: CrowdView, w: SimWorld) -> void:
+	for k in w.crowd.ropes.size():
+		var ends := view.leash_ends(k)
+		var sim := w.crowd.ropes[k].points
+		check(ends[0].distance_to(sim[0]) < 0.45, "the drawn collar is near the sim's")
+		check(ends[1].distance_to(sim[RopeSim.N - 1]) < 0.25, "and the drawn hand near its hand")

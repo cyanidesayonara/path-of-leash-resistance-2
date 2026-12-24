@@ -214,7 +214,9 @@ def write_glb(path: Path, meshes: dict, bones: dict | None = None) -> None:
         for mat, m in parts.items():
             if mat not in mats:
                 mats.append(mat)
-            rgba = np.concatenate([m["col"], np.ones((len(m["col"]), 1))], axis=1)
+            rgba = m["col"]
+            if rgba.shape[1] == 3:
+                rgba = np.concatenate([rgba, np.ones((len(rgba), 1))], axis=1)
             attr = {
                 "POSITION": put(m["pos"].astype(np.float32), "VEC3", 34962, span=True),
                 "NORMAL": put(m["nor"].astype(np.float32), "VEC3", 34962),

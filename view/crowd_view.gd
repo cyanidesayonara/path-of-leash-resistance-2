@@ -14,6 +14,7 @@ const COOS: Array[String] = ["Que maca!", "Awww.", "Hola, bonica!"]
 const SAY_HEIGHT := 1.85  # m
 const SAY_TIME := 1.8  # s
 const BOW_RATE := 3.0  # 1/s, down to her and up again
+const ENDS := 6  # points at either end of a leash that lead to collar and hand
 const SWING_EASE := 0.25  # per tick, toward walking or standing
 
 var _world: SimWorld
@@ -36,6 +37,10 @@ var _dog_swing := PackedFloat32Array()
 var _dog_drawn := PackedVector3Array()
 var _bow := PackedFloat32Array()
 var _mask := PackedInt32Array()
+var _dog_mask := PackedInt32Array()
+## Where each stands, as drawn: reading it back from a MultiMesh is slow.
+var _at: Array[Transform3D] = []
+var _dog_at: Array[Transform3D] = []
 var _says: Label3D
 var _rope_meshes: Array[ArrayMesh] = []
 var _center := PackedVector3Array()
@@ -88,6 +93,7 @@ func draw(alpha: float) -> void:
 		var look := _facing(c.facing[i])
 		var size := CrowdBodies.build(i, false)
 		var at := Transform3D(look.scaled_local(size), p)
+		_at[i] = at
 		_humans_mm.set_instance_transform(i, at)
 		_humans_shade.set_instance_transform(i, at)
 		_walk(_humans_mm, _humans_shade, i, p, false)
@@ -96,8 +102,9 @@ func draw(alpha: float) -> void:
 		var dp := _prev_dog[wi].lerp(c.dog_pos[wi], alpha)
 		var size := CrowdBodies.build(wi, true)
 		var look := _facing(c.dog_facing[wi]).scaled_local(size)
-		_dogs_mm.set_instance_transform(di, Transform3D(look, dp))
-		_dogs_shade.set_instance_transform(di, Transform3D(look, dp))
+		_dog_at[di] = Transform3D(look, dp)
+		_dogs_mm.set_instance_transform(di, _dog_at[di])
+		_dogs_shade.set_instance_transform(di, _dog_at[di])
 		_walk(_dogs_mm, _dogs_shade, di, dp, true)
 	_draw_says(c)
 	for k in c.ropes.size():
@@ -151,7 +158,6 @@ func _walk(mm: MultiMesh, shade: MultiMesh, i: int, p: Vector3, dog: bool) -> vo
 		moved = 0.0
 	var stride := CrowdBodies.DOG_STRIDE if dog else CrowdBodies.STRIDE
 	var phase := (_dog_phase[i] if dog else _phase[i]) + moved / stride * TAU
-	phase = fmod(phase, TAU * 64.0)
 	var swing := _dog_swing[i] if dog else _swing[i]
 	if dog:
 		_dog_drawn[i] = p
@@ -159,11 +165,12 @@ func _walk(mm: MultiMesh, shade: MultiMesh, i: int, p: Vector3, dog: bool) -> vo
 	else:
 		_drawn[i] = p
 		_phase[i] = phase
-	var custom := mm.get_instance_custom_data(i)
-	var features := custom.a
-	if not dog:
-		features = _mask[i] + 128 * roundi(_bow[i] * 15.0)
-	var gait := Color(phase, swing, custom.b, features)
+	var gait: Color
+	if dog:
+		var who := CrowdBodies.seed_of(_dog_indices[i], true)
+		gait = CrowdBodies.pack(who, _dog_mask[i], phase, swing)
+	else:
+		gait = CrowdBodies.pack(CrowdBodies.seed_of(i, false), _mask[i], phase, swing, _bow[i])
 	mm.set_instance_custom_data(i, gait)
 	shade.set_instance_custom_data(i, gait)
 
@@ -183,9 +190,12 @@ func _make_humans_multimesh(c: CrowdSim) -> MultiMesh:
 	var mm := _multimesh(CrowdBodies.person_mesh(), c.size())
 	for i in c.size():
 		var mask := CrowdBodies.outfit_mask(i, c.is_walker[i] == 1)
-		mm.set_instance_custom_data(i, Color(0.0, 0.0, float(i * 7 + 3), float(mask)))
+		mm.set_instance_custom_data(
+			i, CrowdBodies.pack(CrowdBodies.seed_of(i, false), mask, 0.0, 0.0)
+		)
 		_drawn.append(c.pos[i])
 		_mask.append(mask)
+	_at.resize(c.size())
 	_bow.resize(c.size())
 	_phase.resize(c.size())
 	_swing.resize(c.size())
@@ -200,36 +210,25 @@ func _make_dogs_multimesh(c: CrowdSim) -> MultiMesh:
 	var mm := _multimesh(CrowdBodies.dog_mesh(), _dog_indices.size())
 	for di in _dog_indices.size():
 		var wi := _dog_indices[di]
-		mm.set_instance_custom_data(di, Color(0.0, 0.0, float(wi * 5 + 1), 0.0))
+		var mask := CrowdBodies.dog_mask(wi)
+		mm.set_instance_custom_data(
+			di, CrowdBodies.pack(CrowdBodies.seed_of(wi, true), mask, 0.0, 0.0)
+		)
+		_dog_mask.append(mask)
 		_dog_drawn.append(c.dog_pos[wi])
+	_dog_at.resize(_dog_indices.size())
 	_dog_phase.resize(_dog_indices.size())
 	_dog_swing.resize(_dog_indices.size())
 	return mm
 
 
 func _shade_of(mm: MultiMesh, dog: bool) -> MultiMesh:
-	const ONLY := GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	return _multimesh(CrowdBodies.shade_mesh(dog), mm.instance_count, ONLY)
+	return _multimesh(CrowdBodies.shade_mesh(dog), mm.instance_count, true)
 
 
-func _multimesh(
-	mesh: Mesh, count: int, cast := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-) -> MultiMesh:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_custom_data = true
-	# white instance colors: the Compatibility renderer (the web build,
-	# backlog 60) multiplies them into the vertex COLOR that tags each body
-	# region, and without them every region read as the top's
-	mm.use_colors = true
-	mm.mesh = mesh
-	mm.instance_count = count
-	for i in count:
-		mm.set_instance_color(i, Color.WHITE)
-	var inst := MultiMeshInstance3D.new()
-	inst.multimesh = mm
-	inst.cast_shadow = cast
-	add_child(inst)
+func _multimesh(mesh: Mesh, count: int, shade := false) -> MultiMesh:
+	var mm := CrowdBodies.multimesh(mesh, count)
+	add_child(CrowdBodies.drawn(mm, shade))
 	return mm
 
 
@@ -252,11 +251,24 @@ func _build_npc_ropes(c: CrowdSim) -> void:
 		_rope_meshes.append(mesh)
 
 
+## Where a leash is drawn from and to: the dog's own collar and the hand held
+## out for it. The sim's ends are on nobody in particular.
+func leash_ends(k: int) -> PackedVector3Array:
+	return [_dog_at[k] * CrowdBodies.DOG_COLLAR, _at[_dog_indices[k]] * CrowdBodies.HAND]
+
+
 func _draw_rope(k: int, rope: RopeSim, alpha: float) -> void:
 	var pts := PackedVector3Array()
 	pts.resize(RopeSim.N)
 	for j in RopeSim.N:
 		pts[j] = _prev_rope[k][j].lerp(rope.points[j], alpha)
+	var ends := leash_ends(k)
+	var dog := ends[0] - pts[0]
+	var hand := ends[1] - pts[RopeSim.N - 1]
+	for j in ENDS:
+		var share := 1.0 - float(j) / ENDS
+		pts[j] += dog * share
+		pts[RopeSim.N - 1 - j] += hand * share
 	RopeView.sample_catmull_rom(pts, _center)
 	RopeView.write_tube(_center, ROPE_RADIUS, _pos, _nor)
 	var arrays: Array = []

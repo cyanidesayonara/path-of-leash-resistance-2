@@ -445,6 +445,23 @@ shows the way to her (the pink ribbon).
 Fun 1-5, and why:
 Result:
 
+## 2aa. People and traffic (look)
+
+`--mission=res://data/missions/plaza_lap.json`. Photo mode (`P`) gets close.
+
+1. Do: stand in the plaza and look at faces. Expect: people who belong in the
+   same film as your human, no two alike, some of them reading a phone.
+2. Do: follow a dog walker. Expect: the leash runs from the dog's collar to
+   their hand, and nobody's feet slide.
+3. Do: watch the street until all three have passed. Expect: a scooter, a
+   bicycle whose rider pedals, a van. You see each in time to get away.
+4. Do: with Lola (`--dog=bichon`), stand still near people. Expect: they bend
+   down to her, delighted.
+5. Do: note the frame rate with the most people in view.
+
+Fun 1-5, and why:
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.
