@@ -20,7 +20,7 @@ const STAGE_FRAMES := 600
 const BOOT_FRAMES := 3
 ## Seconds of the intro watched before a key skips it.
 const INTRO_WATCH := 1.0
-const OPENED := ["park_guell", "eixample", "sagrada", "tibidabo", "badalona"]
+const OPENED := ["park_guell", "eixample", "sagrada", "tibidabo"]
 
 var session: Session
 var failures: Array[String] = []
