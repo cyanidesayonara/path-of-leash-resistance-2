@@ -38,6 +38,9 @@ var ac_units := 0.1
 var grime := 0.4
 ## Render flaked off to the brick, 0..1.
 var flaking := 0.1
+## How this barri builds (docs/specs/barri-style.md, Houses); null draws each
+## building as its one box.
+var houses: Houses = null
 var ground := "panot"
 var ground_color := Color("#c9bfae")
 var sidewalk_color := Color("#c4b8a3")
@@ -87,8 +90,8 @@ var contrast := 1.0
 ## One facade material per wall colour; `h` (a solid id's hash) picks the
 ## colour and the shutters.
 func facade_material(cache: Dictionary[String, Material], h: int) -> Material:
-	var wi := h % walls.size()
-	var si := (h >> 4) % shutters.size()
+	var wi := 0 if houses != null else h % walls.size()
+	var si := 0 if houses != null else (h >> 4) % shutters.size()
 	var key := "facade_%s_%d_%d" % [id, wi, si]
 	if not cache.has(key):
 		var sm := ShaderMaterial.new()
@@ -102,6 +105,11 @@ func facade_material(cache: Dictionary[String, Material], h: int) -> Material:
 		sm.set_shader_parameter("grime", grime)
 		sm.set_shader_parameter("flaking", flaking)
 		sm.set_shader_parameter("painted_rails", balconies <= 0.0)
+		if houses != null:
+			sm.set_shader_parameter("row", true)
+			sm.set_shader_parameter("walls", PackedColorArray(walls))
+			sm.set_shader_parameter("shutters", PackedColorArray(shutters))
+			sm.set_shader_parameter("floor_height", houses.storey)
 		cache[key] = sm
 	return cache[key]
 
@@ -111,6 +119,10 @@ func facade_material(cache: Dictionary[String, Material], h: int) -> Material:
 func paving_of(place: String) -> Paving:
 	if places.has(place):
 		return places[place]
+	# a step is paved as its flight is
+	var flight := place.rstrip("0123456789").trim_suffix("_")
+	if places.has(flight):
+		return places[flight]
 	return Paving.make(ground, ground_color, grime)
 
 
@@ -162,6 +174,8 @@ static func from_dict(d: Dictionary, r: DataReader) -> BarriStyle:
 	st.bench = _one_of(d, "bench", ctx, st.bench, BENCHES, r)
 	st.wall_lanterns = _unit(d, "wall_lanterns", ctx, st.wall_lanterns, r)
 	st.flaking = _unit(d, "flaking", ctx, st.flaking, r)
+	if d.has("houses"):
+		st.houses = Houses.from_dict(r.obj(d, "houses", ctx), ctx + " houses", r)
 	if d.has("places"):
 		var barri := Paving.make(st.ground, st.ground_color, st.grime)
 		var pd := r.obj(d, "places", ctx)

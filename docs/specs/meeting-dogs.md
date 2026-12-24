@@ -52,5 +52,8 @@ the story and the barris, not bought with stars). Code: `data/cast.json`
 - `--dog=` walks anybody, and `--unlock=1` opens the picker as it does the
   map.
 
+Next (decision 47, backlog 75): nine dogs stay nine, met about every third
+level rather than one a barri. A barri with nobody to meet is meant.
+
 Left for the feel play: is 0.7 s of standing noticed, or does it happen
 before you meant it; and does a walk with a phone to save leave time to stop?

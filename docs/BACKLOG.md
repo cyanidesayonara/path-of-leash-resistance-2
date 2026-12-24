@@ -773,12 +773,11 @@ sights. Each starts with its spec; feel and choice items carry a card.
     shows a blank street. Left: photos of the four squares of Gràcia we
     guessed.
 
-72. **New barris.** Decision 43, each with its spec first, copying what
+72. **New barris.** Paused by decision 46 until backlog 74 is done. Decision 43, each with its spec first, copying what
     PoLR 1 did there (its `systems/`, the catalogue in `docs/research/`).
     Tibidabo is built (`docs/specs/tibidabo.md`), awaiting its feel play.
-    Badalona is built (`docs/specs/badalona.md`), awaiting its feel play and
-    a dog to meet there. Santa Coloma is built
-    (`docs/specs/santa-coloma.md`), awaiting the same two. Next: Sant
+    Badalona is built (`docs/specs/badalona.md`), awaiting its feel play. Santa Coloma is
+    built (`docs/specs/santa-coloma.md`), awaiting the same. After the pause: Sant
     Adria's Three Chimneys (the muralist), Sitges
     (the wave over the seawall), Tarragona (the castell crowd), then the
     rest of the catalogue. Each done when its three walks and Llista are
@@ -800,7 +799,9 @@ sights. Each starts with its spec; feel and choice items carry a card.
     Done when every part can be picked by pad alone and every choice reads
     as head, phone and a scrolling posture from the play camera.
 
-74. **Each barri its own buildings.** Santtu, 2026-12-24: "all the level look
+74. **Each barri its own buildings.** Built (`docs/specs/barri-style.md`,
+    Houses), awaiting his look; what is left is the frame rate on a real GPU
+    and the grey picture test. Santtu, 2026-12-24: "all the level look
     much more similar than they did in PoLR 1 ... all the buildings look
     essentially the same, just the same flat 2-3 storey boxy building.
     [...] Santa Coloma in reality looks nothing like, say, Barceloneta. And
@@ -815,6 +816,12 @@ sights. Each starts with its spec; feel and choice items carry a card.
     first, with a steeper hill (he: "super hilly"): brick blocks of six to
     nine storeys, stepping up it. Then the others, side by side on one sheet.
     Done when he can name each barri from a grey picture without signs.
+
+75. **A new dog about every third level.** Decision 47. Now eight of the ten
+    barris have a dog each, so they are met too fast and the later barris
+    will have none. Decide which stay and which move as barris are added,
+    and what a save that has already met one keeps (`docs/specs/meeting-dogs.md`).
+    Done when the order is in `data/cast.json` and the meeting test holds it.
 
 ## Testing by machine (decision 28)
 

@@ -7,8 +7,9 @@ joined by narrow streets at real width (8-10 m), squeezed to 240 x 330 m,
 with an open south front for the diorama overview (docs/WORLD_MAP.md).
 """
 
-import json
 from pathlib import Path
+
+from layout_json import compact
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "layouts" / "gracia_loop.json"
@@ -325,7 +326,7 @@ def build() -> dict:
 
 
 def main() -> None:
-    OUT.write_text(json.dumps(build(), indent=2) + "\n", encoding="utf-8")
+    OUT.write_text(compact(build()) + "\n", encoding="utf-8")
     print(f"wrote {OUT}")
 
 

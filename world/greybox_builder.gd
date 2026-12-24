@@ -61,7 +61,8 @@ static func build(layout: Layout) -> Node3D:
 		if shaped != null:
 			mesh.mesh = shaped
 		else:
-			mesh.mesh = _mesh(s)
+			var houses := s.kind.id == "building" and style.houses != null
+			mesh.mesh = HouseMesh.build(s, style) if houses else _mesh(s)
 			mesh.material_override = mat
 			mesh.transform = _shape_offset(s)
 			if mat is ShaderMaterial and s.kind.id == "road":
@@ -75,6 +76,10 @@ static func build(layout: Layout) -> Node3D:
 			var occ := OccluderInstance3D.new()
 			var box_occ := BoxOccluder3D.new()
 			box_occ.size = s.half * 2.0
+			if style.houses != null:  # no higher than its lowest house
+				var top := minf(s.top(), style.houses.lowest(s, style))
+				box_occ.size.y = top - s.bottom()
+				occ.position.y = (top - s.top()) * 0.5
 			occ.occluder = box_occ
 			node.add_child(occ)
 		if s.kind.is_solid():

@@ -24,6 +24,7 @@ every style file and reports every mistake in one.
 | `places` | what single streets and squares are paved with, by their id in the layout (Ground, below) |
 | `balconies`, `balcony_depth` | the share of upper-floor bays with a real balcony, and how far it sticks out |
 | `plants`, `laundry`, `ac_units` | the share of bays with pot plants, washing on the railing, an air-conditioning unit |
+| `houses` | how the barri builds (Houses, below); without it a building is drawn as its one box |
 | `coast` | optional: the land ends at a beach and a sea lower than the streets (`docs/specs/badalona.md`) |
 | `hilltop` | optional: on a mountaintop, slopes and the city below in place of the tabletop (`docs/specs/tibidabo.md`) |
 | `leaf_color` | the plane trees' leaves (Gracia a fresh green, the Gotic dustier) |
@@ -58,6 +59,50 @@ Rules, each checked by `test_paving.gd`:
 - A barri has one panot, so no two designs meet.
 - Where two pieces of ground overlap, the one the layout names first is drawn
   and the other is cut away: every spot is drawn once.
+
+## Houses
+
+A building in a layout is one box, 30 to 80 m long. `Houses`
+(`world/houses.gd`) says which houses stand there and `HouseMesh`
+(`world/house_mesh.gd`) draws them as one mesh in one material, so it costs no
+draw call more than the box did. The box stays the collider, the rope's
+obstacle and what the camera fades: the sim never knows (decision 46).
+
+A slim building is a row. One 26 m or more across both ways is a ring of four
+rows, 10 m deep, round a courtyard, as the city's blocks are. A house's number
+in its building decides its width, height, colour and roof, so they are the
+same every time.
+
+| Field of `houses` | What it sets |
+|---|---|
+| `narrowest`, `widest` | a house's width, m, rounded to whole bays |
+| `under`, `over` | storeys a house may stand below and above its box |
+| `storey` | m |
+| `pattern` | the facade: `balconies`, `flats` (brick, wide windows, roller blinds), `quarts` (one tall window a bay, folded shutters), `stone` (ashlar, small deep windows), `eixample` (sgraffito, carved heads, pilasters), `palace` (a round arch a bay) |
+| `balcony` | `iron` railings, or `solid`: walled in below the rail |
+| `tiled`, `attic` | the share of houses with a pitched roof, and with a top storey set back; the rest have a flat roof with a parapet |
+| `awnings`, `awning_colors` | the share of balconies with one pulled out |
+| `clutter` | how much stands on the flat roofs: stairheads, tanks, aerials |
+| `cornice` | a stone cornice and a string course |
+| `landmarks` | buildings that are one thing, by id: `church`, `fort`, `works` or `palace`. No balconies, nothing hung out |
+
+| Barri | Told by |
+|---|---|
+| Santa Coloma | brick flats up a hill, walled balconies, green awnings, aerials |
+| Barceloneta | the narrowest houses, low storeys, blue shutters, washing |
+| Eixample | wide, tall, one height, sgraffito, attics |
+| Gòtic | dark ashlar, blind bays, half the roofs tiled |
+| Gràcia | mixed low pastel houses with green blinds |
+| Badalona | low painted houses with shutters and cornices |
+| Sagrada Família | cream flats with awnings round the church |
+| Montjuïc | the fort: blocks, slits, battlements |
+| Park Güell | rubble lodges under tiled roofs |
+| Tibidabo | painted funfair halls with great arched windows |
+
+Checked by `test_houses.gd`: no two barris build alike; rows fill their
+building with whole bays and no two neighbours in one colour; houses keep to
+their ground plan; and what a building hides (its occluder) is no higher than
+its lowest roof. Nothing hangs lower than 2.6 m over a hill's streets.
 
 ## Facade details
 

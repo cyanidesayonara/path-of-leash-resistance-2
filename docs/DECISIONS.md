@@ -312,3 +312,13 @@ change one, add a new entry that supersedes it; never edit an old one.
    2026-12-24: "yes, keep Mochi on Tibidabo and start on Badalona".
 45. **Santa Coloma is the tenth barri.** Santtu, 2026-12-24: "start on Santa
    Coloma next".
+46. **New barris pause; the ones there are get their own buildings.**
+   Santtu, 2026-12-24: "Yeah pause new barris and polish the existing ones."
+   The ten that are built stay, and each is made to look like nowhere else
+   (backlog 74), Santa Coloma first. This pauses decision 43's list: the
+   Three Chimneys, Sitges, Tarragona and the rest wait.
+47. **Nine dogs stay nine, and are spread over the game.** Santtu,
+   2026-12-24: "I think we can stick with 9 dogs for now. It could be like
+   every 3rd level that unlocks a new one". So a barri without a dog to meet
+   is not a gap to fill, and with some 25 levels one comes every third or so.
+   Which of the eight move, and when, is backlog 75.

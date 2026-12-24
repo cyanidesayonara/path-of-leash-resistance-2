@@ -537,6 +537,21 @@ Then `santa_coloma_far.json` the same way.
 
 Expect: a hill you feel, and a view you earned. Result:
 
+## 2af. The buildings (look)
+
+    --save=user://test.json --unlock
+
+Every barri now builds in its own way: rows of houses with their own widths,
+heights, colours and roofs in place of one long box, and landmarks that look
+like themselves.
+
+- Ride the metro to Santa Coloma, Barceloneta, the Gòtic and Montjuïc one after
+  another. Would you know each without its name?
+- Look at the roofs from the overview camera.
+- Write down the frame rate in Gràcia, which has the most houses.
+
+Expect: no two alike. Say which one is still the dullest. Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

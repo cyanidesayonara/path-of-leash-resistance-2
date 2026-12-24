@@ -9,10 +9,10 @@ Barceloneta in TownMapV2 format (180 x 140 m, open south Mediterranean front):
   - Turquoise Mediterranean sea band along the open south diorama plinth
 """
 
-import json
 from pathlib import Path
 
 from barri_routes import drawn_walk, reverse_walk
+from layout_json import compact
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "layouts" / "barceloneta.json"
@@ -148,6 +148,19 @@ def build() -> dict:
 
     anchors += drawn_walk(anchors, FAR_WALK)
     anchors += reverse_walk(anchors)
+    # after the walks are drawn: La Gavina's bout (docs/specs/bosses.md)
+    anchors += [
+        {"id": "gull_home", "kind": "boss", "label": "La Gavina: where she stands", "x": 129, "z": 109, "y": SAND_Y},
+        {"id": "gull_sea", "kind": "boss", "label": "La Gavina: the water line", "x": 129, "z": 122.5, "y": SAND_Y},
+        {"id": "bout_dog", "kind": "start", "label": "Start dog, the gull", "x": 127, "z": 99, "y": SAND_Y},
+        {"id": "bout_human", "kind": "start", "label": "Start human, the gull", "x": 126, "z": 98, "y": SAND_Y},
+        {"id": "bout_0", "kind": "route", "label": "The gull: round the net", "x": 133, "z": 99, "y": SAND_Y},
+        {"id": "bout_1", "kind": "route", "label": "The gull: round the net", "x": 134, "z": 112, "y": SAND_Y},
+        {"id": "bout_2", "kind": "route", "label": "The gull: round the net", "x": 124, "z": 112, "y": SAND_Y},
+        {"id": "bout_3", "kind": "route", "label": "The gull: round the net", "x": 125, "z": 99, "y": SAND_Y},
+        {"id": "bout_4", "kind": "route", "label": "The gull: off the sand", "x": 138, "z": 96, "y": SAND_Y},
+        {"id": "bout_5", "kind": "route", "label": "The gull: home", "x": 138, "z": 80, "y": Y},
+    ]
 
     return {
         "manifest": {
@@ -178,7 +191,7 @@ def build() -> dict:
 
 
 def main() -> None:
-    OUT.write_text(json.dumps(build(), indent=2) + "\n", encoding="utf-8")
+    OUT.write_text(compact(build()) + "\n", encoding="utf-8")
     print(f"wrote {OUT}")
 
 

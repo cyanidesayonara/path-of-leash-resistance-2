@@ -86,7 +86,7 @@ shadow, 5% accents.
 ## Each barri its own place (decision 27)
 
 Every barri is drawn from its style file (`docs/specs/barri-style.md`):
-its colours, facade rhythm, what stands at street level, what lies
+how its houses are built, its colours, facade rhythm, what stands at street level, what lies
 underfoot and how worn it is. Two barris that look alike fail the art
 direction even if each passes the slop list alone. Wear is part of the
 look: splash dirt, streaks, gum, tags on roll shutters, laundry and plants

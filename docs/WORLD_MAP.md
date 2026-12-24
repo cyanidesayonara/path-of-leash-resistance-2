@@ -101,7 +101,8 @@ real one would obviously go.
 7. **Tibidabo:** built (decision 43, `docs/specs/tibidabo.md`): the FGC from
    Gràcia.
 
-Next, by decision 43, each copying what PoLR 1 did there first:
+By decision 43, each copying what PoLR 1 did there first. Paused after Santa
+Coloma by decision 46, until the ten there are have buildings of their own:
 
 8. **Badalona:** built (decision 44, `docs/specs/badalona.md`): from the town
    square to the end of the pier, on L2 from the Sagrada Família.

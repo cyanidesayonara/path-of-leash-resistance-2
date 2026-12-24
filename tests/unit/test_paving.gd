@@ -31,6 +31,8 @@ func test_every_place_is_on_the_map() -> void:
 		for s in lay.solids:
 			if GroundMesh.is_paved(s):
 				known["%s %s" % [lay.style, s.id]] = true
+				var flight := s.id.rstrip("0123456789").trim_suffix("_")
+				known["%s %s" % [lay.style, flight]] = true
 	for id: String in styles:
 		for place: String in styles[id].places:
 			check(known.has("%s %s" % [id, place]), "%s paves %s, which exists" % [id, place])

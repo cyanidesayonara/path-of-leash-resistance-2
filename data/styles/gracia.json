@@ -21,6 +21,7 @@
   ],
   "plinth": "#a89a86",
   "bay_width": 3.2,
+  "houses": {"landmarks": {"virreina_church": "church"}, "narrowest": 6.4, "widest": 12.8, "under": 1, "over": 1, "storey": 3.2, "pattern": "balconies", "balcony": "iron", "tiled": 0.3, "attic": 0.1, "awnings": 0.1, "awning_colors": ["#e3d9c0", "#4d7a58"], "clutter": 0.5, "cornice": true},
   "ground_floor": "shopfront",
   "roll_shutters": 0.45,
   "grime": 0.55,

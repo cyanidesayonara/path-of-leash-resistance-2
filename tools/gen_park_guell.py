@@ -8,10 +8,10 @@ Park Güell Mosaic Terraces in TownMapV2 format (160 x 140 m, open south):
     switchback garden paths overlooking Barcelona
 """
 
-import json
 from pathlib import Path
 
 from barri_routes import drawn_walk, reverse_walk
+from layout_json import compact
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "layouts" / "park_guell.json"
@@ -148,7 +148,7 @@ def build() -> dict:
 
 
 def main() -> None:
-    OUT.write_text(json.dumps(build(), indent=2) + "\n", encoding="utf-8")
+    OUT.write_text(compact(build()) + "\n", encoding="utf-8")
     print(f"wrote {OUT}")
 
 

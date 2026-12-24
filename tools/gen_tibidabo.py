@@ -10,11 +10,11 @@ after PoLR 1's walk 21. North to south:
 The funicular climbs the east side behind its fence.
 """
 
-import json
 import math
 from pathlib import Path
 
 from barri_routes import drawn_walk, reverse_walk
+from layout_json import compact
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "layouts" / "tibidabo.json"
@@ -261,7 +261,7 @@ def build() -> dict:
 
 
 def main() -> None:
-    OUT.write_text(json.dumps(build(), indent=2) + "\n", encoding="utf-8")
+    OUT.write_text(compact(build()) + "\n", encoding="utf-8")
     print(f"wrote {OUT}")
 
 

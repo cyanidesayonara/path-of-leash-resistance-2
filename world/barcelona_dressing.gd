@@ -83,7 +83,8 @@ static func dress_solid(
 		return
 	match s.kind.id:
 		"building":
-			_dress_building(node, s, cache)
+			if style == null or style.houses == null:
+				_dress_building(node, s, cache)
 			if s.id == "basilica_temple":
 				BarcelonaLandmarks.dress_basilica_spires(node, s, cache)
 		"tree":

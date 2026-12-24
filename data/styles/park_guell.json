@@ -14,6 +14,7 @@
   ],
   "plinth": "#8f7656",
   "bay_width": 2.8,
+  "houses": {"narrowest": 8.4, "widest": 14.0, "under": 1, "over": 0, "storey": 3.2, "pattern": "stone", "balcony": "iron", "tiled": 1.0, "attic": 0.0, "awnings": 0.0, "clutter": 0.0, "cornice": false},
   "ground_floor": "arcade",
   "roll_shutters": 0.1,
   "grime": 0.55,

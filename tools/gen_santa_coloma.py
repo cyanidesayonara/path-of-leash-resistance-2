@@ -12,17 +12,17 @@ own ground:
 Three stairs climb it side by side as far as the square, one goes on up.
 """
 
-import json
 from pathlib import Path
 
 from barri_routes import drawn_walk, reverse_walk
+from layout_json import compact
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "layouts" / "santa_coloma.json"
 
 RISE = 0.16  # m a step, under the 0.2 m a body steps up (sim/collide.gd)
 TREAD = 0.6
-STEPS = (10, 12, 12, 13, 13)
+STEPS = (28, 31, 34, 13, 13)
 PARK = 0.15  # the ground of each level
 STREET = round(PARK + RISE * STEPS[0], 2)
 FONDO = round(STREET + RISE * STEPS[1], 2)
@@ -54,13 +54,8 @@ def ground(gid: str, x: tuple, z: tuple, y: float) -> dict:
 
 def stairs(sid: str, x: tuple, bottom: float, top: float, y: float, steps: int) -> list[dict]:
     """Up from `y` at z `bottom` to a landing that ends at z `top`."""
-    out = []
-    z = bottom
-    for n in range(1, steps + 1):
-        end = z - TREAD if n < steps else top
-        out.append(ground(f"{sid}_{n}", x, (end, z), round(y + RISE * n, 2)))
-        z = end
-    return out
+    flight = {"steps": steps, "rise": RISE, "tread": TREAD}
+    return [{**ground(sid, x, (top, bottom), y), "stairs": flight}]
 
 
 def prop(pid: str, kind: str, x: float, z: float, y: float, **more: object) -> dict:
@@ -81,6 +76,9 @@ def block(pid: str, x: tuple, z: tuple, y: float, floors: int, color: str, *face
             "faces": list(faces)}
 
 
+bases: list[dict] = []  # filled as the rows are laid
+
+
 def row(rid: str, z: tuple, split: float, low: float, high: float, floors: list[tuple[int, int]]) -> list[dict]:
     """Houses between two levels, back to back: some look down, some up."""
     colors = ["#c98f6b", "#ddc49c", "#b97a5e", "#d9b48c", "#cfa27a", "#e2cfae", "#c4855f", "#d6b592"]
@@ -90,6 +88,9 @@ def row(rid: str, z: tuple, split: float, low: float, high: float, floors: list[
     for n, (x, sides) in enumerate(columns):
         down, up = floors[n]
         out.append(block(f"{rid}_s{n}", x, (split, z[1]), low, down, colors[(n * 2 + len(rid)) % 8], "+z", *sides))
+        for m, side in enumerate(sides):  # the stone it stands on, beside the stairs
+            edge = x[0] + 0.2 if side == "-x" else x[1] - 0.2
+            bases.append(wall(f"{rid}_base{n}{m}", low, high, (edge, z[0] + 0.3), (edge, split)))
         out.append(block(f"{rid}_n{n}", x, (z[0], split), high, up, colors[(n * 2 + 1) % 8], "-z", *sides))
     return out
 
@@ -181,13 +182,13 @@ def walls() -> list[dict]:
 def parcels() -> list[dict]:
     wing = (2, 66)
     return [
-        *row("sc_riu", (150, 168), 159, PARK, STREET, [(3, 3), (3, 2), (4, 2), (3, 3)]),
-        *row("sc_mig", (118, 138), 128, STREET, FONDO, [(4, 3), (3, 2), (3, 2), (4, 3)]),
-        *row("sc_alt", (78, 100), 89, FONDO, SQUARE, [(4, 3), (3, 1), (3, 1), (4, 3)]),
-        block("sc_placa_w", (WEST, TOWN[0]), wing, SQUARE, 3, "#d0a47c", "+x", "+z"),
-        block("sc_placa_e", (TOWN[1], EAST), wing, SQUARE, 3, "#c18c68", "-x", "+z"),
-        block("sc_dalt_w", (TOWN[0], 70), (2, 10), LOOKOUT, 2, "#e0cba8", "+z"),
-        block("sc_dalt_e", (70, TOWN[1]), (2, 10), LOOKOUT, 1, "#cf9f79", "+z"),
+        *row("sc_riu", (150, 168), 159, PARK, STREET, [(6, 5), (5, 5), (6, 6), (5, 5)]),
+        *row("sc_mig", (118, 138), 128, STREET, FONDO, [(6, 6), (6, 5), (5, 6), (6, 5)]),
+        *row("sc_alt", (78, 100), 89, FONDO, SQUARE, [(6, 5), (6, 4), (6, 4), (6, 5)]),
+        block("sc_placa_w", (WEST, TOWN[0]), wing, SQUARE, 6, "#d0a47c", "+x", "+z"),
+        block("sc_placa_e", (TOWN[1], EAST), wing, SQUARE, 6, "#c18c68", "-x", "+z"),
+        block("sc_dalt_w", (TOWN[0], 70), (2, 10), LOOKOUT, 4, "#e0cba8", "+z"),
+        block("sc_dalt_e", (70, TOWN[1]), (2, 10), LOOKOUT, 5, "#cf9f79", "+z"),
     ]
 
 
@@ -209,7 +210,7 @@ def props() -> list[dict]:
         *[prop(f"sc_tree_{n}", "tree", x, z, p) for n, (x, z) in enumerate(trees)],
         *[prop(f"sc_lamp_{n}", "lamppost", x, z, y) for n, x, z, y in lamps],
         # the domino tables, each within a slam of somebody's way
-        prop("domino_scala", "domino_table", 71.9, 152.4, s),
+        prop("domino_scala", "domino_table", 71.9, 147, s),
         prop("domino_placa", "domino_table", 71.9, 64, q),
         prop("domino_wing", "domino_table", 98, 74.1, q),
         prop("domino_ponent", "domino_table", 49.4, 74.1, q),
@@ -297,8 +298,8 @@ def anchors() -> list[dict]:
         # who is about
         anchor("crowd_ped_a_0", "crowd", "Market W", 36, 108.4, f),
         anchor("crowd_ped_a_1", "crowd", "Market E", 112, 108.4, f),
-        anchor("crowd_ped_b_0", "crowd", "Street W", 36, 146, s),
-        anchor("crowd_ped_b_1", "crowd", "Street E", 82, 146, s),
+        anchor("crowd_ped_b_0", "crowd", "Street W", 36, 142, s),
+        anchor("crowd_ped_b_1", "crowd", "Street E", 82, 142, s),
         anchor("crowd_walker_a_0", "crowd", "Dog walker, river W", 14, 183.4, p),
         anchor("crowd_walker_a_1", "crowd", "Dog walker, river E", 52, 183.4, p),
     ]
@@ -309,6 +310,7 @@ def anchors() -> list[dict]:
 
 
 def build() -> dict:
+    bases.clear()
     bounds = {"x0": 0, "x1": 150, "z0": 0, "z1": 214}
     return {
         "manifest": {
@@ -318,22 +320,10 @@ def build() -> dict:
         "districts": [
             {
                 "id": "santa_coloma", "label": "Santa Coloma", "bounds": bounds, "surfaces": surfaces(), "roads": [],
-                "parcels": parcels(), "barriers": walls(), "crossings": [], "props": props(), "anchors": anchors(),
+                "parcels": parcels(), "barriers": walls() + bases, "crossings": [], "props": props(), "anchors": anchors(),
             }
         ],
     }
-
-
-def compact(value: object, pad: str = "") -> str:
-    """JSON with a record a line: a hill of steps, indented, is half spaces."""
-    flat = json.dumps(value, ensure_ascii=False)
-    if not isinstance(value, dict | list) or not value or "{" not in flat[1:]:
-        return flat
-    deep = pad + " "
-    if isinstance(value, dict):
-        parts = [f"{deep}{json.dumps(k, ensure_ascii=False)}: {compact(v, deep)}" for k, v in value.items()]
-        return "{\n" + ",\n".join(parts) + f"\n{pad}}}"
-    return "[\n" + ",\n".join(deep + compact(v, deep) for v in value) + f"\n{pad}]"
 
 
 def main() -> None:

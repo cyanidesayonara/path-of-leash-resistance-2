@@ -45,7 +45,10 @@ be inline or in separate files listed in `manifest.districtRefs`.
 How each part is built:
 
 - **surfaces**: a ground slab with its top at `elevation` (default
-  `groundY`). A `grade` is drawn flat at its mean height for now.
+  `groundY`). A `grade` is drawn flat at its mean height for now. With
+  `stairs` (`steps`, `rise`, `tread`) it is a flight up from `elevation` at
+  its z1 toward its z0, a slab a step named `<id>_1` on; the last is the
+  landing. A style paves the whole flight by `<id>`.
 - **roads**: per segment, a carriageway slab with its top at `groundY` and
   sidewalk slabs raised by `curbHeight`. Left is the walker's left facing
   from one point to the next (up cross forward: a road running +x has its

@@ -181,11 +181,32 @@ static func _reachable(s: Solid, node: Node3D) -> Array[Array]:
 		var box: AABB = part[1]
 		if not bar and (box.position.y >= reach or box.end.y <= -s.half.y + DRESSING_STEP):
 			continue
+		if s.kind.id == "building" and part[2] is ArrayMesh:
+			var houses: ArrayMesh = part[2]
+			out.append([part[0], _below(houses, box, reach)])
+			continue
 		out.append(part)
 	return out
 
 
-## [name, AABB in the solid node's frame] for every mesh drawn under n, the
+## What of a building's houses stands under `reach`: their eaves do not. The
+## mesh sits at its node's origin, so its frame is the solid's.
+static func _below(mesh: ArrayMesh, box: AABB, reach: float) -> AABB:
+	var out := AABB()
+	var none := true
+	for surface in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(surface)
+		var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i in range(0, at.size() - 2, 3):
+			if minf(at[i].y, minf(at[i + 1].y, at[i + 2].y)) >= reach:
+				continue
+			for k in 3:
+				out = AABB(at[i + k], Vector3.ZERO) if none else out.expand(at[i + k])
+				none = false
+	return box if none else out
+
+
+## [name, AABB in the solid node's frame, mesh] for every mesh drawn under n, the
 ## solid's own included.
 static func _dressing(n: Node3D, xf: Transform3D) -> Array[Array]:
 	var out: Array[Array] = []
@@ -197,7 +218,7 @@ static func _dressing(n: Node3D, xf: Transform3D) -> Array[Array]:
 		if c3 is MeshInstance3D:
 			var mi: MeshInstance3D = c3
 			if mi.mesh != null:
-				out.append([String(mi.name), cx * mi.get_aabb()])
+				out.append([String(mi.name), cx * mi.get_aabb(), mi.mesh])
 		out.append_array(_dressing(c3, cx))
 	return out
 

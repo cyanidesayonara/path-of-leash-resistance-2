@@ -1,915 +1,137 @@
 {
-  "manifest": {
-    "version": 2,
-    "units": "meters",
-    "worldBounds": {
-      "x0": 0,
-      "x1": 180,
-      "z0": 0,
-      "z1": 140
-    },
-    "seaLevel": 0.03,
-    "style": "barceloneta",
-    "groundY": 0,
-    "tracks": [],
-    "districtRefs": []
-  },
-  "districts": [
-    {
-      "id": "barceloneta",
-      "label": "Barceloneta (Passeig Marítim & Beach)",
-      "bounds": {
-        "x0": 0,
-        "x1": 180,
-        "z0": 0,
-        "z1": 140
-      },
-      "surfaces": [
-        {
-          "id": "placa_barceloneta",
-          "kind": "paving",
-          "x0": 65,
-          "x1": 115,
-          "z0": 28,
-          "z1": 66,
-          "elevation": 0.15
-        },
-        {
-          "id": "carrer_sant_carles",
-          "kind": "paving",
-          "x0": 85,
-          "x1": 95,
-          "z0": 10,
-          "z1": 74,
-          "elevation": 0.15
-        },
-        {
-          "id": "carrer_cervera",
-          "kind": "paving",
-          "x0": 15,
-          "x1": 165,
-          "z0": 44,
-          "z1": 54,
-          "elevation": 0.15
-        },
-        {
-          "id": "passeig_maritim",
-          "kind": "paving",
-          "x0": 10,
-          "x1": 170,
-          "z0": 66,
-          "z1": 92,
-          "elevation": 0.15
-        },
-        {
-          "id": "beach_sand_main",
-          "kind": "paving",
-          "x0": 10,
-          "x1": 170,
-          "z0": 92,
-          "z1": 124,
-          "elevation": 0.08
-        },
-        {
-          "id": "sea_water_med",
-          "kind": "paving",
-          "x0": 10,
-          "x1": 170,
-          "z0": 124,
-          "z1": 138,
-          "elevation": 0.03
-        }
-      ],
-      "roads": [],
-      "parcels": [
-        {
-          "id": "barc_nw_block",
-          "x0": 15,
-          "x1": 65,
-          "z0": 10,
-          "z1": 44,
-          "floors": 4,
-          "color": "#dfc39c",
-          "faces": [
-            "+x",
-            "+z"
-          ]
-        },
-        {
-          "id": "barc_ne_block",
-          "x0": 115,
-          "x1": 165,
-          "z0": 10,
-          "z1": 44,
-          "floors": 4,
-          "color": "#d6ab83",
-          "faces": [
-            "-x",
-            "+z"
-          ]
-        },
-        {
-          "id": "barc_sw_block",
-          "x0": 15,
-          "x1": 65,
-          "z0": 54,
-          "z1": 66,
-          "floors": 3,
-          "color": "#e3c9a0",
-          "faces": [
-            "+z",
-            "+x",
-            "-z"
-          ]
-        },
-        {
-          "id": "barc_se_block",
-          "x0": 115,
-          "x1": 165,
-          "z0": 54,
-          "z1": 66,
-          "floors": 3,
-          "color": "#cfa07a",
-          "faces": [
-            "+z",
-            "-x",
-            "-z"
-          ]
-        },
-        {
-          "id": "barc_church_n",
-          "x0": 65,
-          "x1": 85,
-          "z0": 10,
-          "z1": 28,
-          "floors": 5,
-          "color": "#e5d0ad",
-          "faces": [
-            "+z",
-            "+x"
-          ]
-        },
-        {
-          "id": "barc_market_n",
-          "x0": 95,
-          "x1": 115,
-          "z0": 10,
-          "z1": 28,
-          "floors": 4,
-          "color": "#d9b48f",
-          "faces": [
-            "+z",
-            "-x"
-          ]
-        }
-      ],
-      "barriers": [
-        {
-          "id": "volley_net_1",
-          "kind": "garland",
-          "points": [
-            [
-              122,
-              106
-            ],
-            [
-              136,
-              106
-            ]
-          ],
-          "y": 0.08,
-          "height": 2.3
-        },
-        {
-          "id": "sea_edge_rail",
-          "kind": "guardrail",
-          "points": [
-            [
-              10,
-              123.6
-            ],
-            [
-              170,
-              123.6
-            ]
-          ],
-          "y": 0.08,
-          "height": 0.45
-        }
-      ],
-      "crossings": [],
-      "props": [
-        {
-          "id": "barc_plaza_lamp",
-          "kind": "lamppost",
-          "x": 90,
-          "z": 46,
-          "y": 0.15,
-          "height": 5.5
-        },
-        {
-          "id": "barc_plaza_kiosk",
-          "kind": "kiosk",
-          "x": 74,
-          "z": 36,
-          "y": 0.15
-        },
-        {
-          "id": "barc_plaza_bed",
-          "kind": "flower_bed",
-          "x": 106,
-          "z": 36,
-          "y": 0.15
-        },
-        {
-          "id": "barc_plaza_bench1",
-          "kind": "bench",
-          "x": 76,
-          "z": 58,
-          "y": 0.15
-        },
-        {
-          "id": "barc_plaza_bench2",
-          "kind": "bench",
-          "x": 104,
-          "z": 58,
-          "y": 0.15
-        },
-        {
-          "id": "palm_w1",
-          "kind": "tree",
-          "x": 28,
-          "z": 72,
-          "y": 0.15
-        },
-        {
-          "id": "palm_w2",
-          "kind": "tree",
-          "x": 54,
-          "z": 72,
-          "y": 0.15
-        },
-        {
-          "id": "palm_c1",
-          "kind": "tree",
-          "x": 74,
-          "z": 72,
-          "y": 0.15
-        },
-        {
-          "id": "palm_c2",
-          "kind": "tree",
-          "x": 104,
-          "z": 72,
-          "y": 0.15
-        },
-        {
-          "id": "palm_e1",
-          "kind": "tree",
-          "x": 130,
-          "z": 72,
-          "y": 0.15
-        },
-        {
-          "id": "palm_e2",
-          "kind": "tree",
-          "x": 154,
-          "z": 72,
-          "y": 0.15
-        },
-        {
-          "id": "prom_lamp_1",
-          "kind": "lamppost",
-          "x": 40,
-          "z": 88,
-          "y": 0.15
-        },
-        {
-          "id": "prom_lamp_2",
-          "kind": "lamppost",
-          "x": 90,
-          "z": 88,
-          "y": 0.15
-        },
-        {
-          "id": "prom_lamp_3",
-          "kind": "lamppost",
-          "x": 140,
-          "z": 88,
-          "y": 0.15
-        },
-        {
-          "id": "prom_bin_1",
-          "kind": "bin",
-          "x": 66,
-          "z": 88,
-          "y": 0.15
-        },
-        {
-          "id": "prom_bollard_1",
-          "kind": "bollard",
-          "x": 86,
-          "z": 90.5,
-          "y": 0.15
-        },
-        {
-          "id": "prom_bollard_2",
-          "kind": "bollard",
-          "x": 94,
-          "z": 90.5,
-          "y": 0.15
-        },
-        {
-          "id": "xiringuito_bar",
-          "kind": "kiosk",
-          "x": 46,
-          "z": 102,
-          "y": 0.08
-        },
-        {
-          "id": "xiringuito_t1",
-          "kind": "cafe_table",
-          "x": 56,
-          "z": 101,
-          "y": 0.08
-        },
-        {
-          "id": "xiringuito_t2",
-          "kind": "cafe_table",
-          "x": 62,
-          "z": 101,
-          "y": 0.08
-        },
-        {
-          "id": "xiringuito_t3",
-          "kind": "cafe_table",
-          "x": 56,
-          "z": 107,
-          "y": 0.08
-        },
-        {
-          "id": "xiringuito_t4",
-          "kind": "cafe_table",
-          "x": 62,
-          "z": 107,
-          "y": 0.08
-        },
-        {
-          "id": "xiringuito_c1",
-          "kind": "cafe_chair",
-          "x": 56,
-          "z": 102.4,
-          "y": 0.08
-        },
-        {
-          "id": "xiringuito_c2",
-          "kind": "cafe_chair",
-          "x": 62,
-          "z": 102.4,
-          "y": 0.08
-        },
-        {
-          "id": "beach_dig_1",
-          "kind": "flower_bed",
-          "x": 90,
-          "z": 108,
-          "y": 0.08
-        },
-        {
-          "id": "beach_dig_2",
-          "kind": "flower_bed",
-          "x": 112,
-          "z": 112,
-          "y": 0.08
-        },
-        {
-          "id": "volley_pole_w",
-          "kind": "lamppost",
-          "x": 122,
-          "z": 106,
-          "y": 0.08,
-          "height": 2.5
-        },
-        {
-          "id": "volley_pole_e",
-          "kind": "lamppost",
-          "x": 136,
-          "z": 106,
-          "y": 0.08,
-          "height": 2.5
-        },
-        {
-          "id": "xiri_cup_1",
-          "kind": "cup",
-          "x": 56.1,
-          "z": 101.0,
-          "y": 0.83
-        },
-        {
-          "id": "xiri_bot_1",
-          "kind": "bottle",
-          "x": 62.1,
-          "z": 101.0,
-          "y": 0.83
-        },
-        {
-          "id": "beach_cone_1",
-          "kind": "traffic_cone",
-          "x": 118,
-          "z": 98,
-          "y": 0.08
-        }
-      ],
-      "anchors": [
-        {
-          "id": "spawn_dog",
-          "kind": "start",
-          "label": "Start dog",
-          "x": 76,
-          "z": 80,
-          "y": 0.15
-        },
-        {
-          "id": "spawn_human",
-          "kind": "start",
-          "label": "Start human",
-          "x": 78,
-          "z": 80,
-          "y": 0.15
-        },
-        {
-          "id": "route_0",
-          "kind": "route",
-          "label": "Passeig west",
-          "x": 42,
-          "z": 80,
-          "y": 0.15
-        },
-        {
-          "id": "route_1",
-          "kind": "route",
-          "label": "Xiringuito edge",
-          "x": 42,
-          "z": 96,
-          "y": 0.08
-        },
-        {
-          "id": "route_2",
-          "kind": "route",
-          "label": "Beach center",
-          "x": 96,
-          "z": 96,
-          "y": 0.08
-        },
-        {
-          "id": "route_3",
-          "kind": "route",
-          "label": "Volley side",
-          "x": 138,
-          "z": 96,
-          "y": 0.08
-        },
-        {
-          "id": "route_4",
-          "kind": "route",
-          "label": "Passeig east",
-          "x": 138,
-          "z": 80,
-          "y": 0.15
-        },
-        {
-          "id": "route_5",
-          "kind": "route",
-          "label": "Plaça south",
-          "x": 84,
-          "z": 62,
-          "y": 0.15
-        },
-        {
-          "id": "route_6",
-          "kind": "route",
-          "label": "Plaça north",
-          "x": 84,
-          "z": 36,
-          "y": 0.15
-        },
-        {
-          "id": "route_7",
-          "kind": "route",
-          "label": "Return Passeig",
-          "x": 84,
-          "z": 80,
-          "y": 0.15
-        },
-        {
-          "id": "pigeon_0",
-          "kind": "flock",
-          "label": "Promenade pigeons",
-          "x": 66,
-          "z": 86,
-          "y": 0.15
-        },
-        {
-          "id": "pigeon_1",
-          "kind": "flock",
-          "label": "Beach pigeons",
-          "x": 100,
-          "z": 104,
-          "y": 0.08
-        },
-        {
-          "id": "pigeon_2",
-          "kind": "flock",
-          "label": "Plaza pigeons",
-          "x": 90,
-          "z": 52,
-          "y": 0.15
-        },
-        {
-          "id": "place_placa_barc",
-          "kind": "place",
-          "label": "Plaça de la Barceloneta",
-          "x": 90,
-          "z": 46,
-          "y": 0.15
-        },
-        {
-          "id": "place_passeig",
-          "kind": "place",
-          "label": "Passeig Marítim",
-          "x": 90,
-          "z": 79,
-          "y": 0.15
-        },
-        {
-          "id": "place_platja",
-          "kind": "place",
-          "label": "Platja de la Barceloneta",
-          "x": 90,
-          "z": 110,
-          "y": 0.08
-        },
-        {
-          "id": "place_xiringuito",
-          "kind": "place",
-          "label": "Xiringuito del Mar",
-          "x": 54,
-          "z": 104,
-          "y": 0.08
-        },
-        {
-          "id": "find_church_door",
-          "kind": "poi",
-          "label": "Sant Miquel del Port",
-          "x": 82,
-          "z": 31,
-          "y": 0.15
-        },
-        {
-          "id": "find_market",
-          "kind": "poi",
-          "label": "Market side door",
-          "x": 88,
-          "z": 33,
-          "y": 0.15
-        },
-        {
-          "id": "find_flipflop",
-          "kind": "poi",
-          "label": "Lost flip-flop",
-          "x": 120,
-          "z": 100,
-          "y": 0.15
-        },
-        {
-          "id": "cam_prom_w",
-          "kind": "camera",
-          "label": "Passeig west cam",
-          "x": 38,
-          "z": 76,
-          "y": 8.5
-        },
-        {
-          "id": "cam_prom_c",
-          "kind": "camera",
-          "label": "Passeig center cam",
-          "x": 90,
-          "z": 76,
-          "y": 9.0
-        },
-        {
-          "id": "cam_prom_e",
-          "kind": "camera",
-          "label": "Passeig east cam",
-          "x": 142,
-          "z": 76,
-          "y": 8.5
-        },
-        {
-          "id": "cam_plaza",
-          "kind": "camera",
-          "label": "Plaça Barceloneta cam",
-          "x": 90,
-          "z": 32,
-          "y": 9.0
-        },
-        {
-          "id": "crowd_ped_a_0",
-          "kind": "crowd",
-          "label": "Promenade walkers west",
-          "x": 30,
-          "z": 84,
-          "y": 0.15
-        },
-        {
-          "id": "crowd_ped_a_1",
-          "kind": "crowd",
-          "label": "Promenade walkers east",
-          "x": 150,
-          "z": 84,
-          "y": 0.15
-        },
-        {
-          "id": "crowd_walker_a_0",
-          "kind": "crowd",
-          "label": "Beach dog walker west",
-          "x": 70,
-          "z": 114,
-          "y": 0.08
-        },
-        {
-          "id": "crowd_walker_a_1",
-          "kind": "crowd",
-          "label": "Beach dog walker east",
-          "x": 118,
-          "z": 114,
-          "y": 0.08
-        },
-        {
-          "id": "far_0",
-          "kind": "route",
-          "label": "Far 0",
-          "x": 90,
-          "z": 48,
-          "y": 0.15
-        },
-        {
-          "id": "far_1",
-          "kind": "route",
-          "label": "Far 1",
-          "x": 20,
-          "z": 48,
-          "y": 0.15
-        },
-        {
-          "id": "far_2",
-          "kind": "route",
-          "label": "Far 2",
-          "x": 150,
-          "z": 48,
-          "y": 0.15
-        },
-        {
-          "id": "far_3",
-          "kind": "route",
-          "label": "Far 3",
-          "x": 105,
-          "z": 53,
-          "y": 0.15
-        },
-        {
-          "id": "far_4",
-          "kind": "route",
-          "label": "Far 4",
-          "x": 90,
-          "z": 60,
-          "y": 0.15
-        },
-        {
-          "id": "far_5",
-          "kind": "route",
-          "label": "Far 5",
-          "x": 49,
-          "z": 100,
-          "y": 0.15
-        },
-        {
-          "id": "far_6",
-          "kind": "route",
-          "label": "Far 6",
-          "x": 49,
-          "z": 104,
-          "y": 0.15
-        },
-        {
-          "id": "far_7",
-          "kind": "route",
-          "label": "Far 7",
-          "x": 40,
-          "z": 110,
-          "y": 0.15
-        },
-        {
-          "id": "far_8",
-          "kind": "route",
-          "label": "Far 8",
-          "x": 107,
-          "z": 111,
-          "y": 0.15
-        },
-        {
-          "id": "far_9",
-          "kind": "route",
-          "label": "Far 9",
-          "x": 110,
-          "z": 109,
-          "y": 0.15
-        },
-        {
-          "id": "far_10",
-          "kind": "route",
-          "label": "Far 10",
-          "x": 140,
-          "z": 110,
-          "y": 0.15
-        },
-        {
-          "id": "far_11",
-          "kind": "route",
-          "label": "Far 11",
-          "x": 100,
-          "z": 105,
-          "y": 0.15
-        },
-        {
-          "id": "far_12",
-          "kind": "route",
-          "label": "Far 12",
-          "x": 90,
-          "z": 100,
-          "y": 0.15
-        },
-        {
-          "id": "back_dog",
-          "kind": "start",
-          "label": "Start dog, the way back",
-          "x": 82,
-          "z": 80,
-          "y": 0.15
-        },
-        {
-          "id": "back_human",
-          "kind": "start",
-          "label": "Start human, the way back",
-          "x": 84,
-          "z": 80,
-          "y": 0.15
-        },
-        {
-          "id": "back_0",
-          "kind": "route",
-          "label": "Back: Plaça north",
-          "x": 84,
-          "z": 36,
-          "y": 0.15
-        },
-        {
-          "id": "back_1",
-          "kind": "route",
-          "label": "Back: Plaça south",
-          "x": 84,
-          "z": 62,
-          "y": 0.15
-        },
-        {
-          "id": "back_2",
-          "kind": "route",
-          "label": "Back: Passeig east",
-          "x": 138,
-          "z": 80,
-          "y": 0.15
-        },
-        {
-          "id": "back_3",
-          "kind": "route",
-          "label": "Back: Volley side",
-          "x": 138,
-          "z": 96,
-          "y": 0.08
-        },
-        {
-          "id": "back_4",
-          "kind": "route",
-          "label": "Back: Beach center",
-          "x": 96,
-          "z": 96,
-          "y": 0.08
-        },
-        {
-          "id": "back_5",
-          "kind": "route",
-          "label": "Back: Xiringuito edge",
-          "x": 42,
-          "z": 96,
-          "y": 0.08
-        },
-        {
-          "id": "back_6",
-          "kind": "route",
-          "label": "Back: Passeig west",
-          "x": 42,
-          "z": 80,
-          "y": 0.15
-        },
-        {
-          "id": "back_7",
-          "kind": "route",
-          "label": "Back: Start human",
-          "x": 78,
-          "z": 80,
-          "y": 0.15
-        },
-        {
-          "id": "gull_home",
-          "kind": "boss",
-          "label": "La Gavina: where she stands",
-          "x": 129,
-          "z": 109,
-          "y": 0.08
-        },
-        {
-          "id": "gull_sea",
-          "kind": "boss",
-          "label": "La Gavina: the water line",
-          "x": 129,
-          "z": 122.5,
-          "y": 0.08
-        },
-        {
-          "id": "bout_dog",
-          "kind": "start",
-          "label": "Start dog, the gull",
-          "x": 127,
-          "z": 99,
-          "y": 0.08
-        },
-        {
-          "id": "bout_human",
-          "kind": "start",
-          "label": "Start human, the gull",
-          "x": 126,
-          "z": 98,
-          "y": 0.08
-        },
-        {
-          "id": "bout_0",
-          "kind": "route",
-          "label": "The gull: round the net",
-          "x": 133,
-          "z": 99,
-          "y": 0.08
-        },
-        {
-          "id": "bout_1",
-          "kind": "route",
-          "label": "The gull: round the net",
-          "x": 134,
-          "z": 112,
-          "y": 0.08
-        },
-        {
-          "id": "bout_2",
-          "kind": "route",
-          "label": "The gull: round the net",
-          "x": 124,
-          "z": 112,
-          "y": 0.08
-        },
-        {
-          "id": "bout_3",
-          "kind": "route",
-          "label": "The gull: round the net",
-          "x": 125,
-          "z": 99,
-          "y": 0.08
-        },
-        {
-          "id": "bout_4",
-          "kind": "route",
-          "label": "The gull: off the sand",
-          "x": 138,
-          "z": 96,
-          "y": 0.08
-        },
-        {
-          "id": "bout_5",
-          "kind": "route",
-          "label": "The gull: home",
-          "x": 138,
-          "z": 80,
-          "y": 0.15
-        }
-      ]
-    }
-  ]
+ "manifest": {
+  "version": 2,
+  "units": "meters",
+  "worldBounds": {"x0": 0, "x1": 180, "z0": 0, "z1": 140},
+  "seaLevel": 0.03,
+  "style": "barceloneta",
+  "groundY": 0,
+  "tracks": [],
+  "districtRefs": []
+ },
+ "districts": [
+  {
+   "id": "barceloneta",
+   "label": "Barceloneta (Passeig Marítim & Beach)",
+   "bounds": {"x0": 0, "x1": 180, "z0": 0, "z1": 140},
+   "surfaces": [
+    {"id": "placa_barceloneta", "kind": "paving", "x0": 65, "x1": 115, "z0": 28, "z1": 66, "elevation": 0.15},
+    {"id": "carrer_sant_carles", "kind": "paving", "x0": 85, "x1": 95, "z0": 10, "z1": 74, "elevation": 0.15},
+    {"id": "carrer_cervera", "kind": "paving", "x0": 15, "x1": 165, "z0": 44, "z1": 54, "elevation": 0.15},
+    {"id": "passeig_maritim", "kind": "paving", "x0": 10, "x1": 170, "z0": 66, "z1": 92, "elevation": 0.15},
+    {"id": "beach_sand_main", "kind": "paving", "x0": 10, "x1": 170, "z0": 92, "z1": 124, "elevation": 0.08},
+    {"id": "sea_water_med", "kind": "paving", "x0": 10, "x1": 170, "z0": 124, "z1": 138, "elevation": 0.03}
+   ],
+   "roads": [],
+   "parcels": [
+    {"id": "barc_nw_block", "x0": 15, "x1": 65, "z0": 10, "z1": 44, "floors": 4, "color": "#dfc39c", "faces": ["+x", "+z"]},
+    {"id": "barc_ne_block", "x0": 115, "x1": 165, "z0": 10, "z1": 44, "floors": 4, "color": "#d6ab83", "faces": ["-x", "+z"]},
+    {"id": "barc_sw_block", "x0": 15, "x1": 65, "z0": 54, "z1": 66, "floors": 3, "color": "#e3c9a0", "faces": ["+z", "+x", "-z"]},
+    {"id": "barc_se_block", "x0": 115, "x1": 165, "z0": 54, "z1": 66, "floors": 3, "color": "#cfa07a", "faces": ["+z", "-x", "-z"]},
+    {"id": "barc_church_n", "x0": 65, "x1": 85, "z0": 10, "z1": 28, "floors": 5, "color": "#e5d0ad", "faces": ["+z", "+x"]},
+    {"id": "barc_market_n", "x0": 95, "x1": 115, "z0": 10, "z1": 28, "floors": 4, "color": "#d9b48f", "faces": ["+z", "-x"]}
+   ],
+   "barriers": [
+    {"id": "volley_net_1", "kind": "garland", "points": [[122, 106], [136, 106]], "y": 0.08, "height": 2.3},
+    {"id": "sea_edge_rail", "kind": "guardrail", "points": [[10, 123.6], [170, 123.6]], "y": 0.08, "height": 0.45}
+   ],
+   "crossings": [],
+   "props": [
+    {"id": "barc_plaza_lamp", "kind": "lamppost", "x": 90, "z": 46, "y": 0.15, "height": 5.5},
+    {"id": "barc_plaza_kiosk", "kind": "kiosk", "x": 74, "z": 36, "y": 0.15},
+    {"id": "barc_plaza_bed", "kind": "flower_bed", "x": 106, "z": 36, "y": 0.15},
+    {"id": "barc_plaza_bench1", "kind": "bench", "x": 76, "z": 58, "y": 0.15},
+    {"id": "barc_plaza_bench2", "kind": "bench", "x": 104, "z": 58, "y": 0.15},
+    {"id": "palm_w1", "kind": "tree", "x": 28, "z": 72, "y": 0.15},
+    {"id": "palm_w2", "kind": "tree", "x": 54, "z": 72, "y": 0.15},
+    {"id": "palm_c1", "kind": "tree", "x": 74, "z": 72, "y": 0.15},
+    {"id": "palm_c2", "kind": "tree", "x": 104, "z": 72, "y": 0.15},
+    {"id": "palm_e1", "kind": "tree", "x": 130, "z": 72, "y": 0.15},
+    {"id": "palm_e2", "kind": "tree", "x": 154, "z": 72, "y": 0.15},
+    {"id": "prom_lamp_1", "kind": "lamppost", "x": 40, "z": 88, "y": 0.15},
+    {"id": "prom_lamp_2", "kind": "lamppost", "x": 90, "z": 88, "y": 0.15},
+    {"id": "prom_lamp_3", "kind": "lamppost", "x": 140, "z": 88, "y": 0.15},
+    {"id": "prom_bin_1", "kind": "bin", "x": 66, "z": 88, "y": 0.15},
+    {"id": "prom_bollard_1", "kind": "bollard", "x": 86, "z": 90.5, "y": 0.15},
+    {"id": "prom_bollard_2", "kind": "bollard", "x": 94, "z": 90.5, "y": 0.15},
+    {"id": "xiringuito_bar", "kind": "kiosk", "x": 46, "z": 102, "y": 0.08},
+    {"id": "xiringuito_t1", "kind": "cafe_table", "x": 56, "z": 101, "y": 0.08},
+    {"id": "xiringuito_t2", "kind": "cafe_table", "x": 62, "z": 101, "y": 0.08},
+    {"id": "xiringuito_t3", "kind": "cafe_table", "x": 56, "z": 107, "y": 0.08},
+    {"id": "xiringuito_t4", "kind": "cafe_table", "x": 62, "z": 107, "y": 0.08},
+    {"id": "xiringuito_c1", "kind": "cafe_chair", "x": 56, "z": 102.4, "y": 0.08},
+    {"id": "xiringuito_c2", "kind": "cafe_chair", "x": 62, "z": 102.4, "y": 0.08},
+    {"id": "beach_dig_1", "kind": "flower_bed", "x": 90, "z": 108, "y": 0.08},
+    {"id": "beach_dig_2", "kind": "flower_bed", "x": 112, "z": 112, "y": 0.08},
+    {"id": "volley_pole_w", "kind": "lamppost", "x": 122, "z": 106, "y": 0.08, "height": 2.5},
+    {"id": "volley_pole_e", "kind": "lamppost", "x": 136, "z": 106, "y": 0.08, "height": 2.5},
+    {"id": "xiri_cup_1", "kind": "cup", "x": 56.1, "z": 101.0, "y": 0.83},
+    {"id": "xiri_bot_1", "kind": "bottle", "x": 62.1, "z": 101.0, "y": 0.83},
+    {"id": "beach_cone_1", "kind": "traffic_cone", "x": 118, "z": 98, "y": 0.08}
+   ],
+   "anchors": [
+    {"id": "spawn_dog", "kind": "start", "label": "Start dog", "x": 76, "z": 80, "y": 0.15},
+    {"id": "spawn_human", "kind": "start", "label": "Start human", "x": 78, "z": 80, "y": 0.15},
+    {"id": "route_0", "kind": "route", "label": "Passeig west", "x": 42, "z": 80, "y": 0.15},
+    {"id": "route_1", "kind": "route", "label": "Xiringuito edge", "x": 42, "z": 96, "y": 0.08},
+    {"id": "route_2", "kind": "route", "label": "Beach center", "x": 96, "z": 96, "y": 0.08},
+    {"id": "route_3", "kind": "route", "label": "Volley side", "x": 138, "z": 96, "y": 0.08},
+    {"id": "route_4", "kind": "route", "label": "Passeig east", "x": 138, "z": 80, "y": 0.15},
+    {"id": "route_5", "kind": "route", "label": "Plaça south", "x": 84, "z": 62, "y": 0.15},
+    {"id": "route_6", "kind": "route", "label": "Plaça north", "x": 84, "z": 36, "y": 0.15},
+    {"id": "route_7", "kind": "route", "label": "Return Passeig", "x": 84, "z": 80, "y": 0.15},
+    {"id": "pigeon_0", "kind": "flock", "label": "Promenade pigeons", "x": 66, "z": 86, "y": 0.15},
+    {"id": "pigeon_1", "kind": "flock", "label": "Beach pigeons", "x": 100, "z": 104, "y": 0.08},
+    {"id": "pigeon_2", "kind": "flock", "label": "Plaza pigeons", "x": 90, "z": 52, "y": 0.15},
+    {"id": "place_placa_barc", "kind": "place", "label": "Plaça de la Barceloneta", "x": 90, "z": 46, "y": 0.15},
+    {"id": "place_passeig", "kind": "place", "label": "Passeig Marítim", "x": 90, "z": 79, "y": 0.15},
+    {"id": "place_platja", "kind": "place", "label": "Platja de la Barceloneta", "x": 90, "z": 110, "y": 0.08},
+    {"id": "place_xiringuito", "kind": "place", "label": "Xiringuito del Mar", "x": 54, "z": 104, "y": 0.08},
+    {"id": "find_church_door", "kind": "poi", "label": "Sant Miquel del Port", "x": 82, "z": 31, "y": 0.15},
+    {"id": "find_market", "kind": "poi", "label": "Market side door", "x": 88, "z": 33, "y": 0.15},
+    {"id": "find_flipflop", "kind": "poi", "label": "Lost flip-flop", "x": 120, "z": 100, "y": 0.15},
+    {"id": "cam_prom_w", "kind": "camera", "label": "Passeig west cam", "x": 38, "z": 76, "y": 8.5},
+    {"id": "cam_prom_c", "kind": "camera", "label": "Passeig center cam", "x": 90, "z": 76, "y": 9.0},
+    {"id": "cam_prom_e", "kind": "camera", "label": "Passeig east cam", "x": 142, "z": 76, "y": 8.5},
+    {"id": "cam_plaza", "kind": "camera", "label": "Plaça Barceloneta cam", "x": 90, "z": 32, "y": 9.0},
+    {"id": "crowd_ped_a_0", "kind": "crowd", "label": "Promenade walkers west", "x": 30, "z": 84, "y": 0.15},
+    {"id": "crowd_ped_a_1", "kind": "crowd", "label": "Promenade walkers east", "x": 150, "z": 84, "y": 0.15},
+    {"id": "crowd_walker_a_0", "kind": "crowd", "label": "Beach dog walker west", "x": 70, "z": 114, "y": 0.08},
+    {"id": "crowd_walker_a_1", "kind": "crowd", "label": "Beach dog walker east", "x": 118, "z": 114, "y": 0.08},
+    {"id": "far_0", "kind": "route", "label": "Far 0", "x": 90, "z": 48, "y": 0.15},
+    {"id": "far_1", "kind": "route", "label": "Far 1", "x": 20, "z": 48, "y": 0.15},
+    {"id": "far_2", "kind": "route", "label": "Far 2", "x": 150, "z": 48, "y": 0.15},
+    {"id": "far_3", "kind": "route", "label": "Far 3", "x": 105, "z": 53, "y": 0.15},
+    {"id": "far_4", "kind": "route", "label": "Far 4", "x": 90, "z": 60, "y": 0.15},
+    {"id": "far_5", "kind": "route", "label": "Far 5", "x": 49, "z": 100, "y": 0.15},
+    {"id": "far_6", "kind": "route", "label": "Far 6", "x": 49, "z": 104, "y": 0.15},
+    {"id": "far_7", "kind": "route", "label": "Far 7", "x": 40, "z": 110, "y": 0.15},
+    {"id": "far_8", "kind": "route", "label": "Far 8", "x": 107, "z": 111, "y": 0.15},
+    {"id": "far_9", "kind": "route", "label": "Far 9", "x": 110, "z": 109, "y": 0.15},
+    {"id": "far_10", "kind": "route", "label": "Far 10", "x": 140, "z": 110, "y": 0.15},
+    {"id": "far_11", "kind": "route", "label": "Far 11", "x": 100, "z": 105, "y": 0.15},
+    {"id": "far_12", "kind": "route", "label": "Far 12", "x": 90, "z": 100, "y": 0.15},
+    {"id": "back_dog", "kind": "start", "label": "Start dog, the way back", "x": 82, "z": 80, "y": 0.15},
+    {"id": "back_human", "kind": "start", "label": "Start human, the way back", "x": 84, "z": 80, "y": 0.15},
+    {"id": "back_0", "kind": "route", "label": "Back: Plaça north", "x": 84, "z": 36, "y": 0.15},
+    {"id": "back_1", "kind": "route", "label": "Back: Plaça south", "x": 84, "z": 62, "y": 0.15},
+    {"id": "back_2", "kind": "route", "label": "Back: Passeig east", "x": 138, "z": 80, "y": 0.15},
+    {"id": "back_3", "kind": "route", "label": "Back: Volley side", "x": 138, "z": 96, "y": 0.08},
+    {"id": "back_4", "kind": "route", "label": "Back: Beach center", "x": 96, "z": 96, "y": 0.08},
+    {"id": "back_5", "kind": "route", "label": "Back: Xiringuito edge", "x": 42, "z": 96, "y": 0.08},
+    {"id": "back_6", "kind": "route", "label": "Back: Passeig west", "x": 42, "z": 80, "y": 0.15},
+    {"id": "back_7", "kind": "route", "label": "Back: Start human", "x": 78, "z": 80, "y": 0.15},
+    {"id": "gull_home", "kind": "boss", "label": "La Gavina: where she stands", "x": 129, "z": 109, "y": 0.08},
+    {"id": "gull_sea", "kind": "boss", "label": "La Gavina: the water line", "x": 129, "z": 122.5, "y": 0.08},
+    {"id": "bout_dog", "kind": "start", "label": "Start dog, the gull", "x": 127, "z": 99, "y": 0.08},
+    {"id": "bout_human", "kind": "start", "label": "Start human, the gull", "x": 126, "z": 98, "y": 0.08},
+    {"id": "bout_0", "kind": "route", "label": "The gull: round the net", "x": 133, "z": 99, "y": 0.08},
+    {"id": "bout_1", "kind": "route", "label": "The gull: round the net", "x": 134, "z": 112, "y": 0.08},
+    {"id": "bout_2", "kind": "route", "label": "The gull: round the net", "x": 124, "z": 112, "y": 0.08},
+    {"id": "bout_3", "kind": "route", "label": "The gull: round the net", "x": 125, "z": 99, "y": 0.08},
+    {"id": "bout_4", "kind": "route", "label": "The gull: off the sand", "x": 138, "z": 96, "y": 0.08},
+    {"id": "bout_5", "kind": "route", "label": "The gull: home", "x": 138, "z": 80, "y": 0.15}
+   ]
+  }
+ ]
 }

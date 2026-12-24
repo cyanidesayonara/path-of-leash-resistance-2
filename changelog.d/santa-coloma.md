@@ -1,4 +1,4 @@
-- Santa Coloma, the tenth barri and the first on a hill: from the Besòs up five flights of real stairs, through the Fondo market and the Plaça del Rellotge, to a lookout. Three walks and a Llista, on L1.
+- Santa Coloma, the tenth barri and the first on a hill: from the Besòs up five flights of real stairs, 19 m in all, through the Fondo market and the Plaça del Rellotge, to a lookout. Three walks and a Llista, on L1.
 - Dominoes: come near a table and an elder holds up the winning tile. "Capicua!" Keep your human out of reach before he slams it.
 - Dogs and humans are drawn climbing a step or a kerb instead of jumping onto it.
-- A human pulled behind a corner keeps to their route again; only one stuck at a wall for a few seconds gives the corner up.
+- A human pulled behind a corner keeps to their route again; only one stuck at a wall for a few seconds gives the corner up. With everything on the list done, they no longer go back for a corner they lost sight of long ago.
