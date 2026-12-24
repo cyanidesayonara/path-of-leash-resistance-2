@@ -33,6 +33,16 @@ const AP_MOODS: Dictionary[HumanAutopilot.State, HumanBody.Mood] = {
 	HumanAutopilot.State.SELFIE: HumanBody.Mood.SELFIE,
 	HumanAutopilot.State.SIGNAL: HumanBody.Mood.SIGNAL,
 }
+## A film's poses that are moods of the walk's (Cutscene.POSES).
+const FILM_MOODS: Dictionary[String, HumanBody.Mood] = {
+	"film": HumanBody.Mood.SELFIE,
+	"call": HumanBody.Mood.CALL,
+	"fly": HumanBody.Mood.FLUNG,
+	"stumble": HumanBody.Mood.STUMBLE,
+	"yank": HumanBody.Mood.YANK,
+	"fallen": HumanBody.Mood.FALLEN,
+	"stop": HumanBody.Mood.STOP,
+}
 const BREED_ORDER := DogBreeds.ORDER
 ## A second dog wears her player's color; the first keeps her own collar.
 const COLLARS: Array[Color] = [Color.TRANSPARENT, Color("#1fc9b7")]
@@ -350,13 +360,14 @@ func play_part(dog: bool, k: int, speed: float, pose: String, dt := SimClock.DT)
 	if dog:
 		_dogs[k].speed = speed
 		_dogs[k].act = DogBusiness.Act.SNIFF if pose == "sniff" else DogBusiness.Act.NONE
-		_dogs[k].planted = pose == "plant"
+		_dogs[k].planted = pose == "plant" or pose == "pull"
+		_dogs[k].sitting = pose == "sit"
 		_dogs[k].woof = maxf(0.0, _dogs[k].woof - dt / Barking.AGAIN)
 		_dogs[k].tick(dt)
 	else:
 		_humans[k].speed = speed
 		_humans[k].seated = pose == "sit"
-		_humans[k].mood = HumanBody.Mood.SELFIE if pose == "film" else HumanBody.Mood.WALK
+		_humans[k].mood = FILM_MOODS.get(pose, HumanBody.Mood.WALK)
 		_humans[k].tick(dt)
 
 

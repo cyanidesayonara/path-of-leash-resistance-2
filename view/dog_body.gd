@@ -47,6 +47,8 @@ const CHANNELS: Array[String] = [
 	"drop", "pitch", "roll", "back", "neck", "head", "tail", "front", "hind", "sit", "lift", "ears"
 ]
 
+const MOUTH := Vector3(0.0, -0.03, -0.2)  # from the head's joint
+
 var breed := "mutt"
 var speed := 0.0
 var planted := false
@@ -60,6 +62,10 @@ var pull := 0.0  # 0-1, how hard the leash holds her
 var act := 0  # DogBusiness.Act
 var alert := false  # somebody she wants to meet is near
 var turn := 0.0  # rad/s, left positive
+var sitting := false
+## A film's: a feeling (FilmActing.FEELINGS), and a point to look at in this frame.
+var feeling := ""
+var look_at_point := Vector3.INF
 
 var trunk: Node3D
 var neck: Node3D
@@ -81,6 +87,8 @@ var _run := 0.0
 var _swing := 0.0  # rad, the tail's and ears' late swing
 var _swing_rate := 0.0
 var _blink := 0.0
+var _felt := Vector2(1.0, 0.0)  # a film's: how wide her eyes are, her head aside
+var _watch := Vector2.ZERO
 
 
 ## Builds her as `id`, wearing `collar` instead of the breed's own if given.
@@ -125,6 +133,11 @@ func build(id: String, collar := Color.TRANSPARENT) -> void:
 func collar_at() -> Vector3:
 	var at := trunk.transform * neck.transform * COLLAR_AT
 	return transform * (_frame.transform * at)
+
+
+## A point on her head, in the space she stands in.
+func head_at(p: Vector3) -> Vector3:
+	return transform * (_frame.transform * (trunk.transform * neck.transform * head.transform * p))
 
 
 func _trunk_y() -> float:
@@ -319,6 +332,13 @@ func tick(dt: float, went := -1.0) -> void:
 	var resting := speed < MOVING and not planted and act == 0 and pull < 0.1 and not alert
 	_idle = _idle + dt if resting else 0.0
 	var want := _want()
+	var felt: Dictionary = FilmActing.FEELINGS.get(feeling, {})
+	for c: String in felt:
+		var more: float = felt[c]
+		want[c] = want.get(c, 0.0) + more
+	var eyes_to: float = felt.get("eyes", 1.0)
+	var aside: float = felt.get("cock", 0.0)
+	_felt = _felt.lerp(Vector2(eyes_to, aside), 1.0 - exp(-9.0 * dt))
 	var k := 1.0 - exp(-BLEND * dt) if dt > 0.0 else 0.0
 	for c in CHANNELS:
 		var goal: float = want.get(c, 0.0)
@@ -362,7 +382,7 @@ func _want() -> Dictionary[String, float]:
 		w = {"neck": -0.18 * go - 0.35 * _run, "head": 0.12 * go + 0.25 * _run}
 		w.merge({"tail": 0.85 - 1.0 * _run, "ears": 0.25 * go + 0.9 * _run, "drop": 0.025 * _run})
 		w["roll"] = clampf(turn * speed * 0.012, -0.24, 0.24)
-	elif _idle > SIT_AFTER:
+	elif _idle > SIT_AFTER or sitting:
 		w = {"sit": 1.0, "neck": 0.05, "head": -0.1, "tail": -0.2}
 	else:
 		w = {"tail": 1.0 if alert else 0.35}
@@ -422,10 +442,25 @@ func _set_head() -> void:
 		look += sin(_time * 0.7) * sin(_time * 0.43 + 1.0) * 0.55
 		cock = sin(_time * 0.37) * 0.16
 	var level := -trunk.rotation.x * 0.8
-	neck.rotation = Vector3(_pose["neck"] + level * 0.6 + nod, look * 0.45, 0.0)
-	head.rotation = Vector3(_pose["head"] + level * 0.4 - nod * 0.6, look * 0.55, cock)
+	var up := 0.0
+	if look_at_point.is_finite():
+		var to := look_at_point / _size - trunk.transform * (NECK_AT + HEAD_AT)
+		_watch = _watch.lerp(
+			Vector2(
+				clampf(atan2(to.y, Vector2(to.x, to.z).length()), -0.8, 0.9),
+				clampf(atan2(-to.x, -to.z), -1.5, 1.5)
+			),
+			0.2
+		)
+		up = _watch.x
+		look = _watch.y
+		cock = 0.0
+	neck.rotation = Vector3(_pose["neck"] + level * 0.6 + nod + up * 0.35, look * 0.45, 0.0)
+	head.rotation = Vector3(
+		_pose["head"] + level * 0.4 - nod * 0.6 + up * 0.6, look * 0.55, cock + _felt.y
+	)
 	for eye in eyes:
-		eye.scale.y = 0.15 if _blink > 0.0 else 1.0
+		eye.scale.y = 0.15 if _blink > 0.0 else _felt.x
 	var bob := absf(sin(phase * TAU)) * minf(speed / 6.0, 1.0)
 	for i in ears.size():
 		var side := -1.0 if i == 0 else 1.0

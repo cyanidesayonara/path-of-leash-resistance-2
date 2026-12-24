@@ -1,0 +1,22 @@
+{
+  "notes": "The four films at home (docs/specs/cutscenes.md, At home), played through: their beats for the capture sheet and a budget sample each. The layout behind them does not matter.",
+  "layout": "res://data/layouts/test_street.json",
+  "steps": [
+    {"do": "cutscene", "path": "res://data/cutscenes/home.json", "shots": [0.6, 2.4, 4.4, 6.0, 8.2, 9.8], "budget": "home"},
+    {"do": "state", "name": "home"},
+    {"do": "expect", "path": "cutscene.done", "is": true, "note": "home played to its end"},
+    {"do": "expect", "path": "cutscene.t", "min": 10.5, "note": "all of it"},
+    {"do": "cutscene", "path": "res://data/cutscenes/mug.json", "shots": [1.0, 3.0, 4.3, 5.95, 6.6, 8.4, 10.4], "budget": "mug"},
+    {"do": "state", "name": "mug"},
+    {"do": "expect", "path": "cutscene.done", "is": true, "note": "mug played to its end"},
+    {"do": "expect", "path": "cutscene.t", "min": 11.0, "note": "all of it"},
+    {"do": "cutscene", "path": "res://data/cutscenes/nap.json", "shots": [1.0, 3.5, 5.7, 7.8, 9.2, 11.0], "budget": "nap"},
+    {"do": "state", "name": "nap"},
+    {"do": "expect", "path": "cutscene.done", "is": true, "note": "nap played to its end"},
+    {"do": "expect", "path": "cutscene.t", "min": 12.0, "note": "all of it"},
+    {"do": "cutscene", "path": "res://data/cutscenes/cracked.json", "shots": [1.0, 3.0, 5.8, 7.5, 9.0], "budget": "cracked"},
+    {"do": "state", "name": "cracked"},
+    {"do": "expect", "path": "cutscene.done", "is": true, "note": "cracked played to its end"},
+    {"do": "expect", "path": "cutscene.t", "min": 9.5, "note": "all of it"}
+  ]
+}

@@ -21,25 +21,29 @@ const FADE := 0.5  # s, to black at the end
 ## A drive steps the film one frame at a time at this.
 const STEP := 1.0 / 60.0
 const SETTLE := 5.0  # s, longer than any pose takes
-const LEASH_LENGTH := 1.8  # m, as the walk's rope at rest
-const LEASH_RADIUS := 0.016
-const LEASH_SAMPLES := 10  # per span between anchors
-const FLOOR_CLEAR := 0.02  # m, the lowest a sagging leash hangs
 const DOOR_SWING := 0.35  # s
 const DOOR_ANGLE := 100.0  # degrees, outward (-z), clear of whoever leaves
-const SIT_DROP := 0.36  # m, hip to sofa seat
-const CROUCH_DROP := 0.08
+const CROUCH_DROP := 0.05
 const REAR_LIFT := 0.12
+const TILT_BLEND := 16.0  # 1/s
+const BAR := 0.075  # of the picture, above and below
+const BAR_IN := 0.5  # s
 ## Pose tilts about the body's own x: up lifts the nose.
 const TILTS: Dictionary[String, float] = {
-	"crouch": -0.15, "pull": 0.3, "rear": 0.8, "look_up": 0.1, "stand": 0.0, "sit": 0.0
+	"crouch": -0.15,
+	"pull": 0.3,
+	"rear": 0.8,
+	"look_up": 0.1,
+	"stand": 0.0,
+	"sit": 0.0,
+	"fly": -0.42,
+	"stumble": -0.12,
 }
 ## Above the head, clear of the face, sitting or standing.
 const CAPTION_HEIGHT: Dictionary[String, float] = {
-	"dog": 1.1, "human": 2.25, "gull": 2.7, "gegant": 4.4
+	"dog": 1.0, "human": 1.72, "cat": 0.62, "gull": 2.7, "gegant": 4.4
 }
-const BOSS_FACE: Dictionary[String, float] = {"gull": 2.0, "gegant": 3.6}
-const CAPTION_FONT := 64
+const BOSS_FACE: Dictionary[String, float] = {"cat": 0.4, "gull": 2.0, "gegant": 3.6}
 ## The diorama lens all the way: a staged shot (decision 23).
 const LENS_SHARE := 1.0
 
@@ -60,6 +64,7 @@ var fired: Array[String] = []
 var _cue := 0
 var _bodies: Dictionary[String, Node3D] = {}
 var _index: Dictionary[String, int] = {}
+var _tilts: Dictionary[String, float] = {}
 var _view: CapsuleView
 var _camera: Camera3D
 var _look: Look
@@ -67,17 +72,14 @@ var _root: Node3D
 var _doors: Array[Dictionary] = []
 ## Set boxes with moves: {"node", "box"}.
 var _movers: Array[Dictionary] = []
-var _leash: MeshInstance3D
-var _leash_mat: StandardMaterial3D
-var _leash_mesh := ArrayMesh.new()
-var _leash_index := PackedInt32Array()
-var _leash_pos := PackedVector3Array()
-var _leash_nor := PackedVector3Array()
+var _leash: FilmLeash
+var _room: FilmRoom
+var _bars: Array[ColorRect] = []
 ## Holding the game's 3D and sound since entering the tree.
 var _holding := false
 var _hid_3d := false
 var _sounds: FilmSounds
-var _labels: Dictionary[String, Label3D] = {}
+var _bubbles: Dictionary[String, FilmBubble] = {}
 var _caption: Label
 var _hint: Label
 var _fade: ColorRect
@@ -137,6 +139,11 @@ func build() -> void:
 		_root.add_child(_look)
 		var opts: Dictionary[String, String] = {"lens": "full", "light": cutscene.light}
 		_look.setup(opts, null)
+		if cutscene.room != "":
+			_room = FilmRoom.new()
+			_root.add_child(_room)
+			_room.build(cutscene.room, cutscene.light == "golden")
+			_room.light(_look)
 	else:
 		_root.position = stage.at
 		_camera.compositor = stage.lens_for_film()
@@ -150,6 +157,10 @@ func build() -> void:
 	var count: Dictionary[String, int] = {"dog": 0, "human": 0}
 	for actor_name: String in cutscene.actors:
 		var kind: String = cutscene.actors[actor_name]["kind"]
+		if kind == "cat":
+			_bodies[actor_name] = CatBody.new()
+			_root.add_child(_bodies[actor_name])
+			continue
 		if not count.has(kind):
 			_bodies[actor_name] = _boss(kind, str(cutscene.actor_at(actor_name, 0.0)["pose"]))
 			_root.add_child(_bodies[actor_name])
@@ -162,11 +173,7 @@ func build() -> void:
 		if kind == "dog" and stage != null and count[kind] == 0:
 			_view.set_breed(stage.breed)
 		count[kind] += 1
-	_leash = MeshInstance3D.new()
-	_leash.mesh = _leash_mesh
-	_leash_mat = StandardMaterial3D.new()
-	_leash_mat.albedo_color = RopeView.COLORS[0]
-	_leash_mat.roughness = 0.6
+	_leash = FilmLeash.new()
 	_root.add_child(_leash)
 	_build_screen()
 	_apply()
@@ -289,7 +296,9 @@ func _apply(dt := STEP) -> void:
 	var eye: Vector3 = c["eye"]
 	var target: Vector3 = c["target"]
 	_camera.fov = c["fov"]
-	_camera.transform = Transform3D(Basis.looking_at(target - eye, Vector3.UP), eye)
+	var shaken := FilmActing.shake(cutscene.shakes, t)
+	var way := (target - eye).normalized() + shaken * 0.4
+	_camera.transform = Transform3D(Basis.looking_at(way, Vector3.UP), eye + shaken * 0.25)
 	for m in _movers:
 		var node: Node3D = m["node"]
 		var box: Dictionary = m["box"]
@@ -303,8 +312,14 @@ func _apply(dt := STEP) -> void:
 		var k := clampf((t - Cutscene.num(d["open_at"])) / DOOR_SWING, 0.0, 1.0)
 		var pivot: Node3D = d["pivot"]
 		pivot.rotation.y = deg_to_rad(DOOR_ANGLE) * Cutscene.eased(Cutscene.Ease.IO, k)
+	if _room != null and _room.pieces.has("Door") and cutscene.door_at >= 0.0:
+		var since := t - cutscene.door_at
+		_room.pieces["Door"].rotation.y = deg_to_rad(FilmRoom.DOOR_ANGLE) * FilmActing.flung(since)
 	_fire_cues()
 	_show_captions()
+	var shut := BAR * Cutscene.eased(Cutscene.Ease.IO, clampf(t / BAR_IN, 0.0, 1.0))
+	_bars[0].anchor_bottom = shut
+	_bars[1].anchor_top = 1.0 - shut
 	_hint.modulate.a = clampf((t - HINT_AT) / HINT_IN, 0.0, 1.0)
 	_fade.color.a = clampf((t - (cutscene.length - FADE)) / FADE, 0.0, 1.0)
 	var sharp: Array[Vector3] = []
@@ -335,24 +350,58 @@ func _fire_cues() -> void:
 func _place(actor_name: String, dt: float) -> void:
 	var s := cutscene.actor_at(actor_name, t)
 	var n := _bodies[actor_name]
-	var kind: String = cutscene.actors[actor_name]["kind"]
+	var actor := cutscene.actors[actor_name]
+	var kind: String = actor["kind"]
 	var pose: String = s["pose"]
 	var at: Vector3 = s["at"]
-	at.y -= SIT_DROP if pose == "sit" else (CROUCH_DROP if pose == "crouch" else 0.0)
+	at.y -= HumanBody.SIT_DROP if pose == "sit" and kind == "human" else 0.0
+	at.y -= CROUCH_DROP if pose == "crouch" else 0.0
 	at.y += REAR_LIFT if pose == "rear" else 0.0
+	var hops: Array[Dictionary] = actor["hops"]
+	at.y += FilmActing.height(hops, t)
 	n.position = at
 	var yaw: float = s["yaw"]
 	var speed: float = s["speed"]
-	var tilt: float = TILTS.get(pose, 0.0)
-	n.basis = Basis(Vector3.UP, deg_to_rad(yaw)) * Basis(Vector3.RIGHT, tilt)
+	var tilt: float = _tilts.get(actor_name, 0.0)
+	var leaning: float = TILTS.get(pose, 0.0)
+	_tilts[actor_name] = lerpf(tilt, leaning, 1.0 - exp(-TILT_BLEND * dt))
+	var turned := Basis(Vector3.UP, deg_to_rad(yaw)) * Basis(Vector3.RIGHT, _tilts[actor_name])
+	n.basis = turned.scaled_local(FilmActing.stretch(hops, t))
 	if n is GullBody:
 		var gull: GullBody = n
 		gull.act(pose, dt)
 	elif n is GegantBody:
 		var giant: GegantBody = n
 		giant.act(pose, dt)
+	elif n is CatBody:
+		var cat: CatBody = n
+		FilmActing.cat(cat, pose, _seen(actor_name), dt)
 	else:
+		FilmActing.brief(n, cutscene.face_at(actor_name, t), _seen(actor_name))
+		if n is HumanBody:
+			_reach_for_leash(actor_name, pose)
 		_view.play_part(kind == "dog", _index[actor_name], speed, pose, dt)
+
+
+## What `actor_name` looks at, in their own frame, or INF.
+func _seen(actor_name: String) -> Vector3:
+	var at: Variant = cutscene.look_at(actor_name, t)
+	if at == null:
+		return Vector3.INF
+	return _bodies[actor_name].transform.affine_inverse() * anchor_point(at)
+
+
+## A human being pulled along is all arm.
+func _reach_for_leash(actor_name: String, pose: String) -> void:
+	var person: HumanBody = _bodies[actor_name]
+	var goal := HumanBody.REST_HAND
+	var held := cutscene.leash_at(t)
+	if pose in ["fly", "stumble", "yank"] and held.size() == 2 and held.has(actor_name + ".hand"):
+		var other: Variant = held[1 - held.find(actor_name + ".hand")]
+		var to := person.transform.affine_inverse() * anchor_point(other)
+		var from := Vector3(0.15, 1.1, 0.0)
+		goal = from + (to - from).normalized() * 0.52
+	person.leash_hand = person.leash_hand.lerp(goal, 0.35)
 
 
 ## Where anchor `a` is now: a fixed point, or a point on an actor's body.
@@ -363,62 +412,27 @@ func anchor_point(a: Variant) -> Vector3:
 	var parts := str(a).split(".")
 	var actor_name := parts[0]
 	var kind: String = cutscene.actors[actor_name]["kind"]
-	if stage != null and kind == "dog" and parts[1] == "collar":
+	if kind == "dog":
 		var dog: DogBody = _bodies[actor_name]
-		return dog.collar_at()  # any breed's, on the walk's own dog
+		if parts[1] == "collar":
+			return dog.collar_at()
+		return dog.head_at(
+			DogBody.MOUTH if parts[1] == "mouth" else DogBody.EYE_AT * Vector3(0, 1, 1)
+		)
+	if kind == "human":
+		var person: HumanBody = _bodies[actor_name]
+		return person.transform * person.point(parts[1])
 	if kind == "gull":
 		var gull: GullBody = _bodies[actor_name]
 		return gull.where(Cutscene.ANCHORS["gull.%s" % parts[1]])
 	return _bodies[actor_name].transform * Cutscene.ANCHORS["%s.%s" % [kind, parts[1]]]
 
 
-## The leash's center line through `points`, sagging between each two by
-## its share of the slack, never through the floor.
-static func leash_line(points: PackedVector3Array) -> PackedVector3Array:
-	var out := PackedVector3Array()
-	if points.size() < 2:
-		return out
-	var total := 0.0
-	for i in points.size() - 1:
-		total += points[i].distance_to(points[i + 1])
-	var slack := maxf(LEASH_LENGTH - total, 0.0)
-	for i in points.size() - 1:
-		var a := points[i]
-		var b := points[i + 1]
-		var span := a.distance_to(b)
-		# a parabola of span s and depth d is s + 8d²/3s long
-		var depth := sqrt(3.0 * span * slack * span / maxf(total, 1e-6) / 8.0)
-		for j in LEASH_SAMPLES + (1 if i == points.size() - 2 else 0):
-			var u := Cutscene.num(j) / LEASH_SAMPLES
-			var p := a.lerp(b, u) + Vector3.DOWN * depth * 4.0 * u * (1.0 - u)
-			p.y = maxf(p.y, FLOOR_CLEAR)
-			out.append(p)
-	return out
-
-
 func _draw_leash() -> void:
-	var pts := PackedVector3Array()
+	var points := PackedVector3Array()
 	for a: Variant in cutscene.leash_at(t):
-		pts.append(anchor_point(a))
-	var center := leash_line(pts)
-	if center.size() < 2:
-		_leash.visible = false
-		return
-	_leash.visible = true
-	var n := center.size() * RopeView.SIDES
-	if _leash_pos.size() != n:
-		_leash_pos.resize(n)
-		_leash_nor.resize(n)
-		_leash_index = RopeView.tube_index(center.size(), RopeView.SIDES)
-	RopeView.write_tube(center, LEASH_RADIUS, _leash_pos, _leash_nor)
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = _leash_pos
-	arrays[Mesh.ARRAY_NORMAL] = _leash_nor
-	arrays[Mesh.ARRAY_INDEX] = _leash_index
-	_leash_mesh.clear_surfaces()
-	_leash_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	_leash_mesh.surface_set_material(0, _leash_mat)
+		points.append(anchor_point(a))
+	_leash.draw(points)
 
 
 func _build_set() -> void:
@@ -429,6 +443,8 @@ func _build_set() -> void:
 		if b["round"]:
 			mi.mesh = SphereMesh.new()  # 1 m across
 			mi.scale = size
+		elif b["mug"]:
+			mi.mesh = FilmRoom.mug(size)
 		else:
 			var mesh := BoxMesh.new()
 			mesh.size = size
@@ -438,7 +454,14 @@ func _build_set() -> void:
 		mat.roughness = 0.85
 		if b["glow"]:
 			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mi.material_override = mat
+		if b["mug"]:
+			var tea := StandardMaterial3D.new()
+			tea.albedo_color = Color("#3a2014")
+			mi.set_surface_override_material(0, mat)
+			mi.set_surface_override_material(1, mat)
+			mi.set_surface_override_material(2, tea)
+		else:
+			mi.material_override = mat
 		if not b["shadow"]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var open_at: float = b["open_at"]
@@ -467,14 +490,17 @@ func _build_set() -> void:
 
 func _build_screen() -> void:
 	_caption = Label.new()
-	_caption.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_caption.offset_top = 60.0
+	_caption.anchor_right = 1.0
+	_caption.anchor_top = 0.76
+	_caption.anchor_bottom = 0.9
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_caption.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_caption.add_theme_font_size_override("font_size", 56)
-	_caption.add_theme_color_override("font_color", Color("#fff1d6"))
-	_caption.add_theme_color_override("font_outline_color", Color(0.04, 0.08, 0.19, 0.92))
-	_caption.add_theme_constant_override("outline_size", 14)
+	_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_caption.theme_type_variation = FilmBubble.ROLE
+	_caption.add_theme_font_size_override("font_size", 76)
+	_caption.add_theme_color_override("font_color", FilmBubble.PAPER)
+	_caption.add_theme_color_override("font_shadow_color", Color(0.08, 0.04, 0.12, 0.55))
+	_caption.add_theme_constant_override("shadow_offset_y", 5)
+	_caption.add_theme_constant_override("shadow_outline_size", 16)
 	add_child(_caption)
 	_hint = Label.new()
 	_hint.text = HINT_TEXT
@@ -482,12 +508,22 @@ func _build_screen() -> void:
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_hint.offset_right = -28.0
-	_hint.offset_bottom = -22.0
+	_hint.offset_bottom = -20.0
 	_hint.add_theme_font_size_override("font_size", 18)
 	_hint.add_theme_color_override("font_color", Color(1.0, 0.97, 0.9, 0.9))
 	_hint.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.07, 0.9))
 	_hint.add_theme_constant_override("outline_size", 6)
 	add_child(_hint)
+	for top: bool in [true, false]:
+		var bar := ColorRect.new()
+		bar.color = Color("#0c0a0d")
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.anchor_right = 1.0
+		bar.anchor_top = 0.0 if top else 1.0
+		bar.anchor_bottom = bar.anchor_top
+		add_child(bar)
+		move_child(bar, 1)
+		_bars.append(bar)
 	_fade = ColorRect.new()
 	_fade.color = Color(0.0, 0.0, 0.0, 0.0)
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -497,26 +533,24 @@ func _build_screen() -> void:
 
 func _show_captions() -> void:
 	var screen: Array[String] = []
-	for lbl: Label3D in _labels.values():
-		lbl.visible = false
+	for bubble: FilmBubble in _bubbles.values():
+		bubble.visible = false
 	for c in cutscene.captions_at(t):
 		var who: String = c["actor"]
 		if who == "" or not _bodies.has(who):
 			screen.append(str(c["text"]))
 			continue
-		if not _labels.has(who):
-			var l3 := Label3D.new()
-			l3.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			l3.no_depth_test = true
-			l3.font_size = CAPTION_FONT
-			l3.outline_size = 14
-			l3.pixel_size = 0.006
-			_root.add_child(l3)
-			_labels[who] = l3
+		if not _bubbles.has(who):
+			_bubbles[who] = FilmBubble.new()
+			add_child(_bubbles[who])
+			move_child(_bubbles[who], 1)
 		var kind: String = cutscene.actors[who]["kind"]
-		_labels[who].text = str(c["text"])
-		_labels[who].position = _bodies[who].position + Vector3.UP * CAPTION_HEIGHT[kind]
-		_labels[who].visible = true
+		var since := t - Cutscene.num(c["from"])
+		var left := Cutscene.num(c["to"]) - t
+		_bubbles[who].say(str(c["text"]), since, left)
+		if _camera.is_inside_tree():
+			var over := _bodies[who].position + Vector3.UP * CAPTION_HEIGHT[kind]
+			_bubbles[who].point_at(_camera.unproject_position(_root.to_global(over)))
 	_caption.text = "\n".join(screen)
 
 

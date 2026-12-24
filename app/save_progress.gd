@@ -29,6 +29,8 @@ var intro_seen := false
 var llista: Dictionary[String, PackedStringArray] = {}
 ## The stations whose arrival film has played (docs/specs/cutscenes.md).
 var arrived := PackedStringArray()
+## The films at home that have played (SessionHome), by id.
+var films := PackedStringArray()
 ## The stamps the player has been shown (decision 36): a stamp is worked
 ## out from walks and Llista items, and lands once, on the results card or
 ## when the map opens. A save from before version 5 has not said which it
@@ -93,6 +95,7 @@ static func from_dict(raw: Dictionary) -> SaveProgress:
 				stars = _as_int(entry.get("stars", 0))
 			out.walks[key] = clampi(stars, 0, MAX_STARS)
 	out.arrived = _texts(migrated.get("arrived", []))
+	out.films = _texts(migrated.get("films", []))
 	var stamps_v: Variant = migrated.get("stamps", null)
 	out.stamps_known = typeof(stamps_v) == TYPE_ARRAY
 	out.stamps = _texts(stamps_v)
@@ -187,6 +190,7 @@ func to_dict() -> Dictionary:
 		"walks": wout,
 		"llista": lout,
 		"arrived": Array(arrived),
+		"films": Array(films),
 		"stamps": Array(stamps),
 		"dogs_met": Array(dogs_met),
 	}
@@ -269,6 +273,16 @@ func record_arrival(station: String, path := DEFAULT_PATH) -> bool:
 	if arrived.has(station):
 		return false
 	arrived.append(station)
+	if path != "":
+		save_to(path)
+	return true
+
+
+## Records a film at home as played; true the first time.
+func record_film(id: String, path := DEFAULT_PATH) -> bool:
+	if films.has(id):
+		return false
+	films.append(id)
 	if path != "":
 		save_to(path)
 	return true

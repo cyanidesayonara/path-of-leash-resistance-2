@@ -21,9 +21,22 @@ beside each file and the credits name both faces.
 |---|---|---|---|
 | `boot_splash.png` | what is on screen while the game loads: Millie in Gràcia, the leash and the series logo | ours: a photograph of the game's own models; the letters are cut from the engine's built-in face (Open Sans, SIL OFL), as the title's are | `tools/make_splash.gd` |
 
+| `view/models/millie_portrait.png` | Millie in oils, over the sofa in the films | ours: the game's own Millie, brushed over by a filter | `tools/paint_portrait.gd` |
+
+## Models
+
+| File | What | Source and licence | Made with |
+|---|---|---|---|
+| `view/models/human_*.glb` | the human: body, two heads, hands, phone, reel, shoes | ours: shapes written as distance fields, meshed and shaded by a script | `tools/sculpt/human.py` (Blender's Python module, for thinning and baked shade) |
+| `view/models/piso.glb` | the flat in the films | ours: built by a script, its light baked | `tools/sculpt/piso.py` (the same) |
+| `view/models/plaza.glb`, `station.glb`, `lookout.glb` | the other films' sets | ours, the same way; no real place | `tools/sculpt/sets.py` (the same) |
+
+Nothing in them is anybody else's: no downloaded model, texture or scan.
+Blender's licence does not reach what it makes.
+
 ## Everything else
 
-Drawn in code: meshes, shaders, the UI's stars, switches and rope
+Drawn in code: the other meshes, shaders, the UI's stars, switches and rope
 flourish (`ui/ui_shapes.gd`, `ui/ui_theme.gd`), and the synthesized
 sounds (`view/sound/sound_synth.gd`). No AI-generated asset is in the
 game.

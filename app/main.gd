@@ -9,6 +9,7 @@ const CAPABILITIES := {"playtest": 1}
 
 
 func _ready() -> void:
+	add_child(QuitGuard.new())
 	InputSetup.install()
 	UiTheme.install()
 	AudioBuses.ensure()

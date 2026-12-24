@@ -272,6 +272,18 @@ static func rotated(v: Vector2, a: float) -> Vector2: return v * SimMath.cos(a)
             "// not 1.0 / 2.2\nMETALLIC = 0.45;\nif (!OUTPUT_IS_SRGB) {\n\tcoat = pow(coat, vec3(2.2));\n}\n")})
         self.assertEqual(check.check_shader_colors(root), [])
 
+    def test_only_baked_light_is_encoded_and_only_for_the_web(self):
+        encode = "pow(light, vec3(1.0 / 2.2))"
+        for line, bad in (
+            (f"EMISSION = OUTPUT_IS_SRGB ? {encode} : light;  // baked light", 0),
+            (f"EMISSION = OUTPUT_IS_SRGB ? {encode} : light;", 1),
+            (f"EMISSION = {encode};  // baked light", 1),
+        ):
+            with self.subTest(line=line), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "a.gdshader").write_text(line + "\n", encoding="utf-8")
+                self.assertEqual(len(check.check_shader_colors(root)), bad)
+
     def test_emoji_caught(self):
         root = self.tree({"docs/a.md": "fine\nnot fine \U0001F436\n"})
         self.assertEqual(len(check.check_emoji(root)), 1)

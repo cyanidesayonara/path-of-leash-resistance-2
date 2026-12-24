@@ -4,6 +4,16 @@ Backlog 36. `HumanBody` (`view/human_body.gd`), to
 `docs/specs/character-brief.md`: an adult in a hoodie and headphones, a
 phone in one hand and the leash reel in the other. Drawing only.
 
+- **Sculpted, a cartoon.** `tools/sculpt/human.py` shapes the body, two heads,
+  hands, phone, reel and shoes as distance fields and writes
+  `view/models/human_*.glb`; `HumanBody` poses them on ten bones. A big round
+  head on a small body, thick simple shapes, one idea each: never a puppet's
+  separate parts.
+- **A face that acts** (`HumanFace`): eyes that look at a place, pupils, two
+  lids, brows and a drawn mouth, on channels (`lid`, `worry`, `smile`,
+  `open`...) that every mood sets and a film may set by name
+  (`HumanBody.EXPRESSIONS`). They blink.
+
 - **Two looks** (`LOOKS`), one per player, so couch co-op tells them apart
   by hair, skin, trousers and shoes as well as by hoodie.
 - **The leash hand is where the rope ends**, every frame, whatever the body

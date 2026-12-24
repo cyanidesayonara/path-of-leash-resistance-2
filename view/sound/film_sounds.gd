@@ -8,6 +8,8 @@ const PAW_TIME := 0.36  # s
 const RUSTLE_TIME := 0.3  # s
 const TAP_TIME := 0.12  # s
 const SIGH_TIME := 0.8  # s
+const MUG_TIME := 0.8  # s
+const SNORE_TIME := 2.6  # s
 const BEEP_TIME := 0.34  # s
 const DOOR_TIME := 0.5  # s
 const SNIFF_TIME := 0.5  # s
@@ -34,6 +36,8 @@ static func makers() -> Dictionary[String, Callable]:
 		"sigh": func() -> AudioStreamWAV: return _breath(SIGH_TIME, 1, 45),
 		"sniff": func() -> AudioStreamWAV: return _breath(SNIFF_TIME, 3, 46),
 		"swoop": func() -> AudioStreamWAV: return _breath(SWOOP_TIME, 1, 47),
+		"mug": mug,
+		"snore": func() -> AudioStreamWAV: return _breath(SNORE_TIME, 2, 49),
 		"beep": beep,
 		"door": door,
 		"surf": surf,
@@ -112,6 +116,21 @@ static func door() -> AudioStreamWAV:
 		if t > 0.2:
 			var lt := t - 0.2
 			out[i] += sin(TAU * 105.0 * lt) * exp(-lt * 16.0)
+	return SoundSynth._wav(out)
+
+
+## A mug that was somebody's favorite meets the tiles.
+static func mug() -> AudioStreamWAV:
+	var out := BossSynth._empty(MUG_TIME)
+	var rng := BossSynth._rng(50)
+	for i in out.size():
+		var t := float(i) / SoundSynth.RATE
+		var hit := rng.randf_range(-1.0, 1.0) * exp(-t * 60.0)
+		for k in 6:  # the pieces, each with a note of its own
+			var lt := t - k * k * 0.017
+			if lt > 0.0:
+				hit += sin(TAU * (2300.0 + 570.0 * ((k * 5) % 6)) * lt) * exp(-lt * 34.0) * 0.3
+		out[i] = hit * 0.7
 	return SoundSynth._wav(out)
 
 

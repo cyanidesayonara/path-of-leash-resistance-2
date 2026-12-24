@@ -67,24 +67,22 @@ func test_the_leash_sags_and_never_through_the_floor() -> void:
 	var c := _film(_doc())
 	check_eq(c.leash_at(0.5).size(), 2, "the first key's anchors")
 	check_eq(c.leash_at(1.5)[0], "rex.collar", "the next key's from its time")
-	var line := CutscenePlayer.leash_line(PackedVector3Array([Vector3(0, 1, 0), Vector3(1, 1, 0)]))
-	check_eq(line.size(), CutscenePlayer.LEASH_SAMPLES + 1, "one span sampled")
+	var line := FilmLeash.line(PackedVector3Array([Vector3(0, 1, 0), Vector3(1, 1, 0)]))
+	check_eq(line.size(), FilmLeash.LEASH_SAMPLES + 1, "one span sampled")
 	var lowest := INF
 	for p in line:
 		lowest = minf(lowest, p.y)
 	check(lowest < 0.8, "a loose leash sags (%.2f)" % lowest)
-	var taut := CutscenePlayer.leash_line(PackedVector3Array([Vector3(0, 1, 0), Vector3(3, 1, 0)]))
+	var taut := FilmLeash.line(PackedVector3Array([Vector3(0, 1, 0), Vector3(3, 1, 0)]))
 	check_near(
-		taut[roundi(CutscenePlayer.LEASH_SAMPLES * 0.5)].y,
+		taut[roundi(FilmLeash.LEASH_SAMPLES * 0.5)].y,
 		1.0,
 		1e-4,
 		"a leash past its length is straight"
 	)
-	var low := CutscenePlayer.leash_line(
-		PackedVector3Array([Vector3(0, 0.2, 0), Vector3(0.1, 0.2, 0)])
-	)
+	var low := FilmLeash.line(PackedVector3Array([Vector3(0, 0.2, 0), Vector3(0.1, 0.2, 0)]))
 	for p in low:
-		check(p.y >= CutscenePlayer.FLOOR_CLEAR - 1e-6, "never through the floor")
+		check(p.y >= FilmLeash.FLOOR_CLEAR - 1e-6, "never through the floor")
 
 
 func test_cues_fire_once_in_order_and_the_film_finishes_once() -> void:
@@ -178,7 +176,8 @@ func test_the_player_builds_and_draws_walkies() -> void:
 		var got := p.body(actor_name).position
 		check_near(got.x, want.x, 1e-4, "%s stands where its keys say (x)" % actor_name)
 		check_near(got.z, want.z, 1e-4, "%s stands where its keys say (z)" % actor_name)
-	var collar := p.body("millie").transform * Cutscene.ANCHORS["dog.collar"]
+	var dog: DogBody = p.body("millie")
+	var collar := dog.collar_at()
 	check_vec_near(p.anchor_point("millie.collar"), collar, 1e-5, "an anchor rides its body")
 	check(p.leash_shown(), "the leash shows once she carries it")
 	check_eq(p.fade(), 0.0, "no fade mid-film")
@@ -376,3 +375,72 @@ func test_nobody_walks_through_a_door() -> void:
 						check(false, "%s %.2f s: %s is %.2f m from the door" % [path, t, who, gap])
 						return
 	check(true, "every door is walked through open")
+
+
+## A room's own door, which swings in: the same rule, for every film at home.
+func test_nobody_stands_in_the_door_of_the_piso() -> void:
+	var hinge := FilmRoom.HINGES["Door"]
+	for id: String in ["walkies"] + SessionHome.AFTER.keys() + [SessionHome.LOST]:
+		var r := DataReader.new()
+		var c := Cutscene.load_file("res://data/cutscenes/%s.json" % id, r)
+		check_eq(r.errors, [] as Array[String], "%s reads" % id)
+		if c == null:
+			continue
+		check_eq(c.room, "piso", "%s is at home" % id)
+		if c.door_at < 0.0:
+			continue
+		for i in int(c.length * 50.0):
+			var t := i / 50.0
+			var turned := deg_to_rad(FilmRoom.DOOR_ANGLE) * FilmActing.flung(t - c.door_at)
+			var edge := hinge + Vector3(-cos(turned), 0.0, sin(turned)) * 0.9
+			for who: String in ["millie", "human"]:
+				var at: Vector3 = c.actor_at(who, t)["at"]
+				var near := Geometry3D.get_closest_point_to_segment(at, hinge, edge)
+				near.y = at.y
+				if at.distance_to(near) < 0.2:
+					check(false, "%s %.2f s: %s is in the door" % [id, t, who])
+					return
+
+
+func test_acting_that_cannot_be_played_says_why() -> void:
+	var doc := _doc()
+	doc["room"] = "castle"
+	doc["actors"]["rex"]["faces"] = [[0.0, "smug"]]
+	doc["actors"]["rex"]["looks"] = [[0.0, "nobody.head"]]
+	doc["actors"]["rex"]["hops"] = [[2.0, 1.0, 0.3]]
+	var r := DataReader.new()
+	Cutscene.from_dict(doc, "bad", r)
+	var all := " ".join(r.errors)
+	check(all.contains("room castle"), "an unknown room")
+	check(all.contains("face smug"), "an unknown face")
+	check(all.contains("nobody.head names no actor"), "a look at nobody")
+	check(all.contains("lands before it starts"), "a hop backwards")
+
+
+## A hop squashes, stretches, squashes, and leaves everybody their own size.
+func test_a_hop_keeps_its_volume_and_settles() -> void:
+	var hops: Array[Dictionary] = [{"from": 1.0, "to": 1.5, "high": 0.4}]
+	check_near(FilmActing.height(hops, 1.25), 0.4, 1e-6, "highest in the middle")
+	check(FilmActing.stretch(hops, 0.98).y < 0.9, "down before")
+	check(FilmActing.stretch(hops, 1.02).y > 1.05, "long going up")
+	check(FilmActing.stretch(hops, 1.51).y < 0.9, "flat on landing")
+	check(FilmActing.stretch(hops, 3.0).is_equal_approx(Vector3.ONE), "then as before")
+	for t: float in [0.9, 1.1, 1.52, 1.7]:
+		var s := FilmActing.stretch(hops, t)
+		check_near(s.x * s.y * s.z, 1.0, 1e-4, "the same dog at %.2f" % t)
+
+
+func test_home_films_come_in_order_and_once() -> void:
+	var p := SaveProgress.new()
+	check_eq(SessionHome.next(p, false), "", "nothing before a walk")
+	check_eq(SessionHome.next(p, true), "cracked", "a lost walk is mourned")
+	check(p.record_film("cracked", ""), "the first time")
+	check(not p.record_film("cracked", ""), "and only then")
+	check_eq(SessionHome.next(p, true), "", "not twice")
+	for i in 6:
+		p.record_walk("walk%d" % i, 1)
+	for id: String in ["home", "mug", "nap"]:
+		check_eq(SessionHome.next(p, false), id, "%s in its turn" % id)
+		p.record_film(id, "")
+	check_eq(SessionHome.next(p, false), "", "then no more")
+	check(SaveProgress.from_dict(p.to_dict()).films.has("nap"), "the save remembers")

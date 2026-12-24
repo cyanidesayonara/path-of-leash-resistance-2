@@ -634,7 +634,9 @@ sights. Each starts with its spec; feel and choice items carry a card.
     over a contactless validator, Millie rears, it beeps green) plays over
     the results card when a walk stamps a barri, and the finale (12 s, a
     golden-hour lookout over the city) when it stamps the last one
-    (`tools/drives/stamp.json`, `finale.json`).
+    (`tools/drives/stamp.json`, `finale.json`). Staged again with a
+    sculpted human, modeled sets, glances and faces, and four films at home
+    (`tools/drives/at_home.json`), awaiting the look round (card 2y).
 57. **The sights as hero models.** Item 49's painted backdrops
     (`docs/specs/skyline.md`) are replaced by hero models (decision 31).
     How to model them first (Blender scripts, procedural meshes in code, a

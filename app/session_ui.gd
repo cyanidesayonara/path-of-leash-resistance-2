@@ -239,6 +239,7 @@ static func show_stamp_film(sess: Session, stamp: String) -> void:
 		return
 	var net := network()
 	var last := net.all_stamped(sess.progress.finished_walks(), sess.progress.llista)
+	sess.set_meta(SessionHome.FILMED, true)
 	play_film(sess, FINALE if last else STAMP, {"barri": net.station_name(stamp)})
 
 
@@ -396,7 +397,7 @@ static func mount(sess: Session, show_title: bool) -> void:
 			claim_stamp(sess)
 		refresh_map(sess)
 	sess.results_card.replay_requested.connect(sess.restart)
-	sess.results_card.menu_requested.connect(func() -> void: toggle_overlay(sess, "map"))
+	sess.results_card.menu_requested.connect(func() -> void: SessionHome.leave(sess))
 	sess.add_child(CameraInput.new(sess))
 	var ride := MetroRide.new()
 	sess.add_child(ride)

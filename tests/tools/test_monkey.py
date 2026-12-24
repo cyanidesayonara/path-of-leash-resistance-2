@@ -18,7 +18,7 @@ from test_drive_repeat import ROOT, godot  # noqa: E402
 from tiers import full_tier  # noqa: E402
 
 # what a headless run of the game reads: code, data, the class cache and
-# the one imported resource (the tilt-shift shader)
+# the imported resources scripts need (the tilt-shift shader, the models)
 COPIED = ["app", "data", "sim", "tools", "ui", "view", "world", "project.godot"]
 CACHE = ["global_script_class_cache.cfg", "uid_cache.bin"]
 IMPORTED = "tilt_shift.glsl-"
@@ -74,8 +74,11 @@ def scratch_copy(dest: Path) -> None:
     (dest / ".godot" / "imported").mkdir(parents=True)
     for name in CACHE:
         shutil.copy2(ROOT / ".godot" / name, dest / ".godot" / name)
-    for f in (ROOT / ".godot" / "imported").glob(IMPORTED + "*"):
-        shutil.copy2(f, dest / ".godot" / "imported" / f.name)
+    # the tilt-shift shader, and the models the scripts preload
+    models = [p.name.removesuffix(".import") for p in (ROOT / "view" / "models").glob("*.import")]
+    for name in [IMPORTED, *models]:
+        for f in (ROOT / ".godot" / "imported").glob(name + "*"):
+            shutil.copy2(f, dest / ".godot" / "imported" / f.name)
 
 
 def plant(project: Path, name: str) -> None:

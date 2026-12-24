@@ -4,22 +4,43 @@ extends RefCounted
 ## the leash's anchors, the camera's shots, cues and captions, and where
 ## each stands at a time. Pure data and math; CutscenePlayer draws it.
 
-enum Ease { CUT, LINEAR, IO }
+enum Ease { CUT, LINEAR, IO, IN, OUT }
 
-const EASES: Array[String] = ["cut", "linear", "io"]
+const EASES: Array[String] = ["cut", "linear", "io", "in", "out"]
 ## Who may act, and the poses each has.
 const POSES: Dictionary[String, Array] = {
 	"dog": ["stand", "sit", "crouch", "pull", "rear", "look_up", "sniff", "plant"],
-	"human": ["stand", "sit", "crouch", "pull", "rear", "look_up", "film"],
+	"human":
+	[
+		"stand",
+		"sit",
+		"crouch",
+		"pull",
+		"rear",
+		"look_up",
+		"film",
+		"call",
+		"fly",
+		"stumble",
+		"yank",
+		"fallen",
+		"stop",
+	],
+	"cat": ["sit", "wash", "wary", "swipe"],
 	"gull": GullBody.ACTS,
 	"gegant": GegantBody.ACTS,
 }
-## Points on a body a leash may hang from, in the body's own frame (-z is
-## forward): the dog's mouth and collar, the human's free right hand.
+## Points on a body a leash may hang from or an eye rest on, in the body's
+## own frame (-z is forward). A dog's and a human's are asked of the body
+## itself, which moves; these are where they are at rest.
 const ANCHORS: Dictionary[String, Vector3] = {
 	"dog.mouth": Vector3(0.0, 0.58, -0.6),
 	"dog.collar": Vector3(0.0, 0.48, -0.28),
+	"dog.head": Vector3(0.0, 0.68, -0.4),
 	"human.hand": Vector3(0.3, 0.86, -0.05),
+	"human.head": Vector3(0.0, 1.41, -0.13),
+	"human.phone": Vector3(-0.05, 1.15, -0.35),
+	"cat.head": Vector3(0.0, 0.36, -0.1),
 	"gull.beak": Vector3(0.0, 1.88, -1.27),
 }
 
@@ -32,12 +53,20 @@ var light := "day"
 var stage := ""
 ## Each {center: Vector3, size: Vector3, color: Color, shadow: bool,
 ## glow: bool, open_at: float (a door's swing, or -1), hinge: float (x),
-## round: bool, carried: Array of {t, by: String or Vector3}, offset: Vector3}.
+## round: bool, mug: bool, carried: Array of {t, by: String or Vector3}, offset: Vector3}.
 var boxes: Array[Dictionary] = []
+## A modeled set (FilmRoom.ROOMS), "" for none, and when its door flies open
+## (s, -1 for never).
+var room := ""
+var door_at := -1.0
+## Each {t, size}: a knock the camera feels.
+var shakes: Array[Dictionary] = []
 ## Each {at: Vector3, color: Color, energy: float, range: float}.
 var lights: Array[Dictionary] = []
 ## actor name -> {kind: String, keys: Array of {t, at, yaw, pose, ease},
-## color: String ("" for the game's color of its kind)}.
+## color: String ("" for the game's color of its kind), looks: Array of {t,
+## at: String, Vector3 or null}, faces: Array of {t, name}, hops: Array of
+## {from, to, high}}.
 var actors: Dictionary[String, Dictionary] = {}
 ## Each {t, anchors: Array of String or Vector3}.
 var leash: Array[Dictionary] = []
@@ -71,7 +100,13 @@ static func from_dict(doc: Dictionary, ctx: String, r: DataReader) -> Cutscene:
 	if c.light not in ["day", "golden"]:
 		r.fail(ctx, "light %s is not day or golden" % c.light)
 	c.stage = r.text(doc, "stage", ctx, "", false)
+	c.room = r.text(doc, "room", ctx, "", false)
+	if c.room != "" and not FilmRoom.known(c.room):
+		r.fail(ctx, "room %s is not one of %s" % [c.room, FilmRoom.ROOMS.keys()])
+	c.door_at = r.num(doc, "door_at", ctx, -1.0, false)
 	c._read_actors(doc, ctx, r)
+	for row in _rows(doc, "shakes", "%s: shakes" % ctx, 2, c.length, r):
+		c.shakes.append({"t": num(row[0]), "size": _num(row[1], ctx, "a shake", r)})
 	for b in r.dicts(doc, "set", ctx):
 		var box := {
 			"center": r.vec3(b, "box", ctx) if b.has("box") else Vector3.ZERO,
@@ -82,6 +117,7 @@ static func from_dict(doc: Dictionary, ctx: String, r: DataReader) -> Cutscene:
 			"open_at": r.num(b, "open_at", ctx, -1.0, false),
 			"hinge": r.num(b, "hinge", ctx, 0.0, false),
 			"round": r.flag(b, "round", ctx),
+			"mug": r.flag(b, "mug", ctx),
 			"offset": r.vec3(b, "offset", ctx) if b.has("offset") else Vector3.ZERO,
 		}
 		var moves: Array[Dictionary] = []
@@ -176,6 +212,37 @@ func _read_actors(doc: Dictionary, ctx: String, r: DataReader) -> void:
 		if tint != "":
 			_color(tint, where, r)
 		actors[actor_name] = {"kind": kind, "keys": keys, "color": tint}
+	for name_v: Variant in acts:  # what they look at may be somebody read later
+		var a: Variant = acts[name_v]
+		if typeof(a) == TYPE_DICTIONARY:
+			var row: Dictionary = a
+			_read_acting(str(name_v), row, "%s: %s" % [ctx, name_v], r)
+
+
+## Glances, faces and hops: how an actor's keys are played.
+func _read_acting(actor_name: String, a: Dictionary, where: String, r: DataReader) -> void:
+	var looks: Array[Dictionary] = []
+	for row in _rows(a, "looks", where, 2, length, r):
+		var at: Variant = null if row[1] == null else _anchor(row[1], where, r)
+		looks.append({"t": num(row[0]), "at": at})
+	var known: Array = []
+	if actors[actor_name]["kind"] == "human":
+		known = HumanBody.EXPRESSIONS.keys()
+	elif actors[actor_name]["kind"] == "dog":
+		known = FilmActing.FEELINGS.keys()
+	var faces: Array[Dictionary] = []
+	for row in _rows(a, "faces", where, 2, length, r):
+		if str(row[1]) != "" and not known.has(str(row[1])):
+			r.fail(where, "face %s is not one of %s" % [row[1], known])
+		faces.append({"t": num(row[0]), "name": str(row[1])})
+	var hops: Array[Dictionary] = []
+	for row in _rows(a, "hops", where, 3, length, r):
+		var to := _num(row[1], where, "a hop's end", r)
+		var high := _num(row[2], where, "a hop's height", r)
+		if to <= num(row[0]):
+			r.fail(where, "a hop at %.2f lands before it starts" % num(row[0]))
+		hops.append({"from": num(row[0]), "to": to, "high": high})
+	actors[actor_name].merge({"looks": looks, "faces": faces, "hops": hops})
 
 
 ## A point on an actor ("millie.collar") or a fixed one, checked.
@@ -197,6 +264,10 @@ static func eased(e: Ease, k: float) -> float:
 			return 0.0 if k < 1.0 else 1.0
 		Ease.LINEAR:
 			return k
+		Ease.IN:
+			return k * k
+		Ease.OUT:
+			return k * (2.0 - k)
 	return k * k * (3.0 - 2.0 * k)
 
 
@@ -232,6 +303,26 @@ func actor_at(actor_name: String, t: float) -> Dictionary:
 		"pose": a["pose"],
 		"speed": at_a.distance_to(at_b) / span if moving and e != Ease.CUT else 0.0,
 	}
+
+
+## What an actor looks at, at `t`: a point, an anchor's name, or null.
+func look_at(actor_name: String, t: float) -> Variant:
+	var out: Variant = null
+	var rows: Array[Dictionary] = actors[actor_name]["looks"]
+	for row in rows:
+		if num(row["t"]) <= t:
+			out = row["at"]
+	return out
+
+
+## The face an actor wears at `t`, "" for the pose's own.
+func face_at(actor_name: String, t: float) -> String:
+	var out := ""
+	var rows: Array[Dictionary] = actors[actor_name]["faces"]
+	for row in rows:
+		if num(row["t"]) <= t:
+			out = str(row["name"])
+	return out
 
 
 ## Where a set box's centre is at `t`: its `box`, or along its `moves`.

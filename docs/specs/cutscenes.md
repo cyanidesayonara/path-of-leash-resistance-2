@@ -14,7 +14,7 @@ cutscene names:
 - `length`, in seconds.
 - `light`: `day` (the default) or `golden`, the lens's light presets
   (`LightPreset`).
-- `set`: the room or street it plays in, boxes for now (`box` center,
+- `room`: the modeled set it plays in (Sets, below), and `set`: boxes (`box` center,
   `size`, `color`; `glow` draws one unlit, a lamp or a screen; `moves`,
   keys `[t, [x, y, z], ease]`, carry one about, a light that comes on is
   a lit box cut out from inside its housing; a door, `open_at`, swings outward,
@@ -90,15 +90,59 @@ actor (`human.hand`, `gull.beak`, `millie.mouth`) or a fixed one, with an
   skip is a real key press, and the film's last state is the drive
   state's `cutscene`.
 
+## Sets
+
+A film with a `room` plays in a modeled set (`FilmRoom.ROOMS`): `piso`, the
+flat; `plaza`, a square with a metro mouth; `station`, the gates; `lookout`,
+a terrace over the city at sunset. Each is one mesh, built and baked by
+`tools/sculpt/piso.py` and `tools/sculpt/sets.py` (run them again to change
+one; never edit a `.glb`). The soft light, sky and bounces are in its
+vertices, the sun is live on top, and `FilmRoom.LIGHTS` says how the set and
+the actors are lit. `"light": "golden"` gives the piso its evening. A film may
+still add `set` boxes: a light that changes, a mug (`"mug": true`).
+
+No place is a real one and no sight of Barcelona is modeled (decision 34).
+
+### The piso
+
+Invented, and nobody's: a rented flat in an old house. Vaults between beams,
+a floor of hydraulic tiles in a pattern of our own, a kilim, striped paper up
+to the picture rail, a teal sofa that has seen things, books, plants that are
+winning, the washing by the balcony, a butane bottle and a guitar. Millie's
+portrait in oils over the sofa is the game's own Millie, painted by
+`tools/paint_portrait.gd`. Tofu has the arm of the sofa. The front door is
+hinged on the right and swings into the flat (`door_at`): whoever is near
+must stand clear, which a test holds every film to.
+
+## Acting
+
+- `looks`: `[t, at]`, what an actor looks at from `t`: an anchor
+  (`human.phone`, `millie.head`, `tofu.head`), a point, or null. Eyes go
+  first and all the way, the head most of it.
+- `faces`: `[t, name]`, over the pose's own: `HumanBody.EXPRESSIONS` for a
+  human, `FilmActing.FEELINGS` for a dog (ears, tail, neck, eyes).
+- `hops`: `[from, to, height]`. A hop crouches before, stretches through the
+  air, and lands flat and wobbling (`FilmActing.stretch`), keeping its volume.
+- `shakes`: `[t, size]`, a knock the camera feels.
+- A `cat` sits, washes, is `wary` or puts a paw out (`swipe`).
+- A human being pulled is `fly`, then `stumble`: their arm goes to the leash.
+- `ease` may also be `in` (gathers speed) or `out` (loses it).
+- What somebody says is a paper bubble over their head (`FilmBubble`); a line
+  with no actor is a title low in the frame. A film is letterboxed.
+
+Each beat gets one idea and one look to carry it: who sees what, then who
+sees that they saw.
+
 ## Walkies?
 
-The intro, 12.5 s, no words. Morning in the flat. The human on the sofa,
-face lit by the phone. Millie by the door looks from the leash on its hook
-to them and back, jumps for it, trots over and drops the loop on their
-knee. Waits. She noses the phone: "...". Their hand closes on the loop
-without looking up, and she turns, crouches and yanks: the leash snaps
-straight, they leave the sofa, and the two of them go out of the door into
-the sun.
+The intro, 16.5 s, no words. Morning in the piso. The human on the sofa with
+the phone, Tofu washing on its arm, Millie sitting by the door. She looks at
+them, at the leash on its hook, at them, and jumps for it. She trots it over,
+sits and hopes. They glance at her ("...") and go back to the phone. She
+looks at Tofu, who has seen this before; puts the reel in their hand; turns,
+goes low, and looks fierce. They look up a moment too late: off the sofa and
+across the room by one arm. Millie leaps at the door's handle, the door swings
+in, and they are gone. Tofu goes on washing.
 
 It plays when Play is chosen on the title with a save that has no
 progress (no finished walk, no station but the first) and has not seen it
@@ -107,10 +151,24 @@ Play again, after Esc or a relaunch, opens the map at once. Continue never
 plays it. A save without `intro_seen` has not seen it, so no older save
 needs a migration.
 
+## At home
+
+What happens in the piso between walks, on the way from the results card to
+the map (`SessionHome`): one film at most, each once a save
+(`SaveProgress.films`), and none after a walk that already showed a stamp's
+film. They hold for a player's own walks only, never a drive or a replay.
+
+| Film | When | What |
+|---|---|---|
+| Home (`home`, 10.5 s) | one walk finished | Her human falls onto the sofa for the rest of the year. When they open their eyes she has the leash in her mouth. |
+| The mug (`mug`, 11 s) | three different walks finished | Tofu, a mug, and a long look. It goes over the edge. The human looks at Millie. |
+| The nap (`nap`, 12 s) | six finished | Evening. They are asleep with the phone in their hand, and Millie gets up beside them. |
+| The crack (`cracked`, 9.5 s) | the first walk lost | The phone is mourned. She comes over, low, and is forgiven. |
+
 ## Arrival
 
 The first time the metro brings the dog to a barri, 6.5 s, one word.
-A stair mouth in a plaza, a red metro sign on a pole. Nothing, then
+A stair mouth in a plaza, a red diamond with a paw on it over the steps. Nothing, then
 Millie bursts up the steps first, the leash taut down the stairs behind
 her; her human comes up after, phone first, and looks up from it ("...")
 while she checks left and right. The barri's name hangs over the shot.
@@ -141,7 +199,8 @@ The last barri stamped plays the finale instead (`Progression.all_stamped`),
 of lit windows and a sea glow. Millie pulls to the wall and rears on it;
 her human comes after, looks up from the phone at 5.2 s and stays looking
 ("..."). "Every barri, walked." The camera cranes back to the wide shot.
-The city is boxes until item 57's hero models.
+The city is roofs, water tanks, aerials and lit windows, and no sight of
+Barcelona's among them (decision 34).
 
 ## Checks
 
@@ -157,7 +216,7 @@ The city is boxes until item 57's hero models.
   progress, and an older save has not seen the intro.
 - `tools/drives/walkies.json` (CI's proof and the full tier, with its
   expects): plays the intro through (finished, not skipped, every cue
-  fired, 12.5 s) as a budget sample, and again skipped by a real key press
+  fired, 16.5 s) as a budget sample, and again skipped by a real key press
   at 2 s (skipped, under 2.1 s), with shots for the capture sheet.
 - `tools/loop_walk.gd` (full tier): Play on a new save plays the intro, a
   key skips it and the map opens; Play again opens the map with no film;
@@ -175,3 +234,8 @@ The city is boxes until item 57's hero models.
 - `tests/unit/test_progression.gd`: `all_stamped` only once every core is.
 - `tools/drives/stamp.json`, `tools/drives/finale.json` (with expects):
   each played through and skipped.
+- `tests/unit/test_cutscene.gd`: every film in the piso reads, and nobody is
+  in the way of its door; a face, a look, a room or a hop that cannot be
+  played says why; a hop keeps its volume and settles; the films at home come
+  in their order, once each, and the save remembers.
+- `tools/drives/at_home.json` (with expects): the four at home, to the end.

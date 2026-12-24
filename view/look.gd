@@ -91,6 +91,27 @@ func hold_light(t: float) -> void:
 	light_blended.emit(_light_t)
 
 
+## A film's room (one of FilmRoom.LIGHTS): the sun where its windows want it,
+## and one even fill in place of the sky's.
+func indoors(lit: Dictionary) -> void:
+	hold_light(0.0)
+	_sun.rotation_degrees = lit["sun"]
+	_sun.light_color = lit["sun_color"]
+	_sun.light_energy = lit["sun_energy"]
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = lit["behind"]
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = lit["fill"]
+	env.ambient_light_energy = lit["fill_energy"]
+	env.ambient_light_sky_contribution = 0.0
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = 1.25
+	env.glow_enabled = true
+	env.glow_intensity = 0.4
+	env.ssao_intensity = 1.4
+
+
 ## Towards the sun, world space (Look sits at the origin).
 func to_sun() -> Vector3:
 	return _sun.transform.basis.z

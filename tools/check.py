@@ -252,11 +252,17 @@ def check_shader_colors(root: Path) -> list[str]:
     """No shader raises a color to 1 / 2.2: Godot hands a `source_color`
     uniform over in the renderer's own space, so encoding it again washes it
     out in the web build. The one conversion a shader needs is a hand-made
-    sRGB color made linear when not `OUTPUT_IS_SRGB` (AGENTS.md)."""
+    sRGB color made linear when not `OUTPUT_IS_SRGB` (AGENTS.md).
+
+    Baked light is not a color: the web renderer adds EMISSION already
+    encoded, so a shader that adds its own light encodes it. Such a line
+    names `OUTPUT_IS_SRGB` and ends in `// baked light`."""
     problems = []
     for p in files(root, {".gdshader", ".gdshaderinc"}):
         for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
-            if SRGB_ENCODE.search(line.split("//")[0]):
+            code, _, note = line.partition("//")
+            baked = note.strip() == "baked light" and "OUTPUT_IS_SRGB" in code
+            if SRGB_ENCODE.search(code) and not baked:
                 problems.append(f"{rel(root, p)}:{i}: encodes a color to sRGB; a source_color uniform already "
                                 "suits the renderer (AGENTS.md, Godot 3 traps)")
     return problems

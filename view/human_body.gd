@@ -1,106 +1,114 @@
 class_name HumanBody
 extends Node3D
 ## The payload: an adult in a hoodie and headphones, a phone in one hand and
-## the leash reel in the other (docs/specs/character-brief.md). Posed by code
-## as DogBody is: set what they are doing and call `tick`. The feet are
-## placed on the ground, the arms reach for the phone and the leash.
+## the leash reel in the other (docs/specs/character-brief.md), sculpted by
+## tools/sculpt/human.py. Posed by code as DogBody is: set what they are
+## doing and call `tick`. The feet are placed on the ground, the arms reach
+## for the phone and the leash, and the clothes bend on ten bones after them.
 ## Drawing only. Feet at y 0, facing -z.
 
 enum Mood { WALK, STOP, CALL, SELFIE, SIGNAL, STUMBLE, FALLEN, WHIRL, FLUNG, WARN, YANK }
 
-const HIP_Y := 0.85
-const HIP_X := 0.088
-const THIGH := 0.4
-const SHANK := 0.385
+# The sculpt's own measures (tools/sculpt/human.py).
+const HIP_Y := 0.68
+const CHEST_UP := 0.2
+const HIP_X := 0.078
+const HIP_DROP := 0.02
+const THIGH := 0.3
+const SHANK := 0.29
 const ANKLE_Y := 0.085
-const SHOULDER := Vector3(0.158, 0.418, 0.004)  # from the hips
-const UPPER := 0.255
-const FOREARM := 0.235
-const NECK := Vector3(0.0, 0.53, -0.012)
+const SHOULDER := Vector3(0.15, 0.235, 0.005)  # from the chest
+const UPPER := 0.22
+const FOREARM := 0.21
+const NECK := Vector3(0.0, 0.325, -0.006)  # from the chest
 const REST_HAND := Vector3(0.3, 0.86, -0.05)  # the leash hand with no leash
-const STRIDE := 1.4  # m a full cycle
+## The wrist in each hand's own frame, and the thumb's root on the phone.
+const PHONE_WRIST := Vector3(0.0, -0.125, -0.048)
+const REEL_WRIST := Vector3(0.006, 0.055, 0.011)
+const THUMB := Vector3(-0.042, -0.078, -0.022)
+const SIT_DROP := 0.13  # m the hips come down onto a sofa
+
+const STRIDE := 1.2  # m a full cycle
+const REACH := 0.17
 const LIFT := 0.1
 const BLEND := 9.0  # 1/s
 const MOVING := 0.12  # m/s
-const STRETCH := 1.3  # how far past its length an arm may reach (a toy's)
+const STRETCH := 1.35  # how far past its length an arm may reach (a toy's)
+
+const BODY := preload("res://view/models/human_body.glb")
+const BITS := preload("res://view/models/human_bits.glb")
 
 ## The two players' humans: neither has looked up in years.
 const LOOKS: Array[Dictionary] = [
 	{
-		"skin": Color("#e6b48e"),
-		"hair": Color("#6b4026"),
-		"pants": Color("#40455c"),
-		"shoes": Color("#f2ede0"),
+		"skin": Color("#eab08c"),
+		"hair": Color("#7a4526"),
+		"iris": Color("#4f7f8c"),
+		"pants": Color("#454b66"),
+		"shoes": Color("#f4efe3"),
 		"sole": Color("#d9583f"),
+		"sock": Color("#f0b429"),
 		"cans": Color("#2c2f38"),
 		"reel": Color("#ffb020"),
-		"bun": false,
 	},
 	{
-		"skin": Color("#9c6644"),
-		"hair": Color("#1f1719"),
-		"pants": Color("#5a5148"),
+		"skin": Color("#a5694a"),
+		"hair": Color("#2a1d20"),
+		"iris": Color("#6b3f1d"),
+		"pants": Color("#6a5d50"),
 		"shoes": Color("#e8c15a"),
 		"sole": Color("#f1ece2"),
+		"sock": Color("#1fc9b7"),
 		"cans": Color("#ece6da"),
 		"reel": Color("#1fc9b7"),
-		"bun": true,
 	},
 ]
 
-## Rings: [z, y, half width, half depth], from the hips up.
-const HOODIE: Array[Vector4] = [
-	Vector4(0.0, -0.085, 0.02, 0.02),
-	Vector4(0.0, -0.08, 0.146, 0.116),
-	Vector4(0.0, -0.05, 0.164, 0.13),
-	Vector4(-0.004, 0.06, 0.166, 0.134),
-	Vector4(0.0, 0.2, 0.168, 0.128),
-	Vector4(0.004, 0.34, 0.182, 0.124),
-	Vector4(0.006, 0.43, 0.166, 0.11),
-	Vector4(0.004, 0.495, 0.092, 0.084),
-	Vector4(0.0, 0.52, 0.02, 0.02),
-]
-const HOOD: Array[Vector4] = [
-	Vector4(0.03, 0.4, 0.02, 0.02),
-	Vector4(0.05, 0.42, 0.09, 0.07),
-	Vector4(0.045, 0.485, 0.118, 0.1),
-	Vector4(0.02, 0.525, 0.1, 0.096),
-	Vector4(0.01, 0.53, 0.07, 0.07),
-]
-const SKULL: Array[Vector4] = [
-	Vector4(0.01, -0.04, 0.045, 0.045),
-	Vector4(0.005, 0.02, 0.052, 0.056),
-	Vector4(-0.012, 0.045, 0.078, 0.082),
-	Vector4(-0.01, 0.09, 0.114, 0.118),
-	Vector4(-0.004, 0.16, 0.13, 0.136),
-	Vector4(0.002, 0.23, 0.122, 0.13),
-	Vector4(0.006, 0.285, 0.078, 0.084),
-	Vector4(0.006, 0.302, 0.01, 0.01),
-]
-const HAIR: Array[Vector4] = [
-	Vector4(0.085, 0.07, 0.02, 0.02),
-	Vector4(0.07, 0.1, 0.1, 0.07),
-	Vector4(0.045, 0.16, 0.139, 0.106),
-	Vector4(0.026, 0.215, 0.143, 0.128),
-	Vector4(0.0, 0.26, 0.127, 0.134),
-	Vector4(-0.004, 0.305, 0.082, 0.09),
-	Vector4(-0.004, 0.325, 0.01, 0.01),
-]
-const SHOE: Array[Vector4] = [
-	Vector4(0.085, -0.028, 0.01, 0.01),
-	Vector4(0.074, -0.026, 0.04, 0.042),
-	Vector4(0.02, -0.018, 0.05, 0.056),
-	Vector4(-0.06, -0.034, 0.054, 0.042),
-	Vector4(-0.13, -0.046, 0.05, 0.03),
-	Vector4(-0.16, -0.05, 0.02, 0.014),
-	Vector4(-0.164, -0.05, 0.004, 0.004),
-]
-const PHONE_SIZE := Vector3(0.076, 0.15, 0.012)
-const SCREEN_SIZE := Vector3(0.066, 0.134, 0.004)
-
 const CHANNELS: Array[String] = [
-	"lean", "roll", "drop", "nod", "phone_x", "phone_y", "phone_z", "tip", "sit", "wild", "brow"
+	"lean", "curl", "drop", "nod", "phone_x", "phone_y", "phone_z", "tip", "sit", "wild"
 ]
+
+## What each mood does to the face (HumanFace.REST for the rest).
+const FACES: Dictionary[Mood, Dictionary] = {
+	Mood.STOP: {"lid": 0.38, "brow": 0.25, "smile": 0.05, "worry": 0.3},
+	Mood.CALL: {"lid": 0.25, "brow": 0.35, "smile": 0.35},
+	Mood.SELFIE:
+	{"lid": 0.18, "cheek": 0.75, "brow": 0.7, "smile": 1.0, "open": 0.42, "wide": 1.15},
+	Mood.SIGNAL: {"lid": 0.1, "brow": 0.6, "worry": 0.9, "smile": -0.5, "open": 0.12, "wide": 0.7},
+	Mood.STUMBLE:
+	{"lid": 0.0, "brow": 1.0, "worry": 0.6, "smile": -0.4, "open": 0.8, "wide": 0.8, "pupil": 0.17},
+	Mood.FALLEN: {"lid": 0.15, "brow": 0.5, "worry": 1.0, "smile": -1.0, "open": 0.2, "wide": 0.9},
+	Mood.WHIRL:
+	{"lid": 0.0, "brow": 1.0, "worry": 0.8, "open": 1.0, "wide": 0.95, "smile": 0.2, "pupil": 0.14},
+	Mood.FLUNG:
+	{"lid": 0.0, "brow": 1.0, "worry": 1.0, "open": 1.0, "wide": 0.8, "smile": -0.5, "pupil": 0.14},
+	Mood.WARN: {"lid": 0.35, "brow": -0.6, "worry": -0.7, "smile": -0.45, "skew": 0.8},
+	Mood.YANK:
+	{
+		"lid": 0.3,
+		"cheek": 0.6,
+		"brow": -0.8,
+		"worry": -1.0,
+		"smile": -0.2,
+		"open": 0.35,
+		"grit": 1.0,
+		"wide": 1.2
+	},
+}
+## Faces a film may ask for by name.
+const EXPRESSIONS: Dictionary[String, Dictionary] = {
+	"blank": {"lid": 0.4, "smile": 0.0, "worry": 0.0, "brow": 0.0},
+	"smirk": {"lid": 0.4, "cheek": 0.5, "smile": 0.8, "skew": 0.7, "brow": 0.3},
+	"grin": {"lid": 0.2, "cheek": 0.8, "smile": 1.0, "open": 0.45, "wide": 1.15, "brow": 0.6},
+	"soft": {"lid": 0.22, "cheek": 0.4, "smile": 0.7, "worry": 0.45, "brow": 0.35, "pupil": 0.34},
+	"hm": {"lid": 0.2, "smile": -0.1, "skew": -0.8, "brow": 0.5, "wide": 0.8, "worry": -0.1},
+	"startled": {"lid": 0.0, "brow": 1.0, "open": 0.35, "wide": 0.6, "smile": 0.0, "pupil": 0.18},
+	"panic": {"lid": 0.0, "brow": 1.0, "worry": 0.9, "open": 1.0, "wide": 0.95, "pupil": 0.13},
+	"sorry": {"lid": 0.3, "brow": 0.5, "worry": 1.0, "smile": -0.6, "wide": 0.8},
+	"asleep": {"lid": 1.0, "smile": 0.35, "open": 0.12, "brow": 0.2, "worry": 0.15},
+	"awe":
+	{"lid": 0.02, "brow": 0.8, "worry": 0.4, "open": 0.3, "wide": 0.7, "smile": 0.4, "pupil": 0.36},
+}
 
 var mood := Mood.WALK
 var speed := 0.0
@@ -110,260 +118,247 @@ var strain := 0.0  # 0-1, how hard the leash pulls
 var alert := false  # about to do something: the phone comes up
 var eyes_up := false  # off the phone, for once
 var seated := false  # on a sofa, in a film
+## A film's face over the mood's own (EXPRESSIONS), and what it has them look
+## at, in this body's frame; INF leaves the eyes to the mood.
+var expression := ""
+var look_at_point := Vector3.INF
 
 var jacket: StandardMaterial3D
 var screen: StandardMaterial3D
-var torso: Node3D
-var head: Node3D
+var torso: Node3D  # turns at the hips
+var chest: Node3D
+var face: HumanFace
 var phone: Node3D
-var reel: Node3D
 var legs: Array[Array] = []  # left, right: thigh, shank, shoe
 var arms: Array[Array] = []  # phone arm, leash arm: upper, fore, hand
 var phase := 0.0
 
-var _brows: Array[Node3D] = []
-var _lids: Array[Node3D] = []
+var _bones: Skeleton3D
+var _on_bones: Dictionary[int, Node3D] = {}
+var _thumb: Node3D
 var _pose: Dictionary[String, float] = {}
 var _look := 0.0
+var _head_to := Vector2.ZERO  # pitch and yaw a film turns the head to
+var _told := 0.0  # 0-1, how far it has
 var _time := 0.0
 
 
 func build(color: Color, who := 0) -> void:
 	var k := LOOKS[who % LOOKS.size()]
-	jacket = SkinMesh.flat(color, 0.82)
+	jacket = paint(color, 0.85, 0.12)
+	var paints: Dictionary[String, Material] = {
+		"jacket": jacket,
+		"knit": jacket,
+		"cord": paint(Color("#efe8da"), 0.8, 0.0),
+		"pants": paint(color_of(k, "pants"), 0.85, 0.12),
+		"skin": paint(color_of(k, "skin"), 0.62, 0.25),
+		"shoe": paint(color_of(k, "shoes"), 0.55, 0.2),
+		"sole": paint(color_of(k, "sole"), 0.7, 0.1),
+		"lace": paint(Color("#fffaf0"), 0.8, 0.0),
+		"sock": paint(color_of(k, "sock"), 0.9, 0.2),
+		"reel": paint(Color("#2b2f38"), 0.4, 0.3),
+		"accent": paint(color_of(k, "reel"), 0.4, 0.3),
+		"phone": paint(Color("#22242b"), 0.3, 0.3),
+	}
+	var model: Node3D = BODY.instantiate()
+	add_child(model)
+	_bones = model.find_children("*", "Skeleton3D", true, false)[0]
+	for skin: MeshInstance3D in _bones.find_children("*", "MeshInstance3D", true, false):
+		dress(skin, paints)
+		skin.extra_cull_margin = 1.0  # the bones carry it past its resting box
 	torso = _joint(self, Vector3.UP * HIP_Y)
-	_part(torso, SkinMesh.loft(HOODIE, _plain), jacket)
-	_part(torso, SkinMesh.loft(HOOD, _plain), jacket)
-	var cream := SkinMesh.flat(Color("#efe8da"), 0.8)
-	for side: float in [-1.0, 1.0]:
-		var cord := _rod(torso, 0.0045, 0.13, cream)
-		cord.position = Vector3(side * 0.035, 0.38, -0.122)
-		cord.rotation = Vector3(0.1, 0.0, side * 0.08)
-	var pocket := _bead(torso, Vector3(0.11, 0.06, 0.03), Vector3(0.0, 0.06, -0.118), jacket)
-	pocket.name = "Pocket"
-	_head(k)
-	var pants := SkinMesh.flat(_color(k, "pants"), 0.85)
-	_bead(torso, Vector3(0.15, 0.1, 0.115), Vector3(0.0, -0.075, 0.0), pants)
+	chest = _joint(torso, Vector3.UP * CHEST_UP)
+	face = HumanFace.new()
+	face.position = NECK
+	chest.add_child(face)
+	face.build(who, k)
+	var bits := parts_of(BITS, paints)
+	_things(bits)
+	_on_bones[_bones.find_bone("hips")] = torso
+	_on_bones[_bones.find_bone("chest")] = chest
 	for i in 2:
-		legs.append(_leg(k, pants))
-		arms.append(_arm(k))
-	_things(k)
+		var tag := "l" if i == 0 else "r"
+		var leg: Array[Node3D] = [_joint(self), _joint(self), _joint(self)]
+		leg[2].add_child(bits["Shoe"].duplicate())
+		legs.append(leg)
+		arms.append([_joint(self), _joint(self), phone if i == 0 else _grip(bits)])
+		for part in 2:
+			var leg_bone := ("thigh_" if part == 0 else "shank_") + tag
+			var arm_bone := ("upper_" if part == 0 else "fore_") + tag
+			_on_bones[_bones.find_bone(leg_bone)] = leg[part]
+			_on_bones[_bones.find_bone(arm_bone)] = arms[i][part]
+	for spare: String in bits:
+		if bits[spare].get_parent() == null:
+			bits[spare].free()
 	var start := _want()
 	for c in CHANNELS:
 		_pose[c] = start.get(c, 0.0)
 	tick(0.0)
 
 
-static func _color(k: Dictionary, what: String) -> Color:
+## A place on them a film may name, in this body's frame.
+func point(what: String) -> Vector3:
+	match what:
+		"phone":
+			return phone.position
+		"head":
+			return torso.transform * chest.transform * face.transform * Vector3(0.0, 0.2, -0.12)
+	return leash_hand
+
+
+static func color_of(k: Dictionary, what: String) -> Color:
 	var c: Color = k[what]
 	return c
 
 
-static func _plain(_p: Vector3, _n: Vector3) -> Color:
-	return Color.WHITE
+## A painted, slightly soft surface: light wraps round it, and the hollows
+## are darkened by the sculpt's own colors.
+static func paint(col: Color, rough: float, rim: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.vertex_color_use_as_albedo = true
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+	m.roughness = rough
+	m.metallic_specular = 0.35
+	m.rim_enabled = rim > 0.0
+	m.rim = rim
+	m.rim_tint = 0.75
+	return m
 
 
-static func _joint(parent: Node3D, at: Vector3) -> Node3D:
+## Puts `paints` on a sculpt's surfaces, each by its material's name.
+static func dress(mi: MeshInstance3D, paints: Dictionary[String, Material]) -> void:
+	for i in mi.mesh.get_surface_count():
+		var label := mi.mesh.surface_get_material(i).resource_name
+		mi.set_surface_override_material(i, paints[label])
+
+
+## A sculpt's pieces by name, dressed and loose.
+static func parts_of(
+	model: PackedScene, paints: Dictionary[String, Material]
+) -> Dictionary[String, MeshInstance3D]:
+	var out: Dictionary[String, MeshInstance3D] = {}
+	var whole := model.instantiate()
+	for mi: MeshInstance3D in whole.find_children("*", "MeshInstance3D", true, false):
+		out[String(mi.name)] = mi
+		mi.get_parent().remove_child(mi)
+		mi.owner = null
+		dress(mi, paints)
+	whole.free()
+	return out
+
+
+static func _joint(parent: Node3D, at := Vector3.ZERO) -> Node3D:
 	var n := Node3D.new()
 	n.position = at
 	parent.add_child(n)
 	return n
 
 
-static func _part(parent: Node3D, mesh: Mesh, mat: Material) -> MeshInstance3D:
-	return SkinMesh.part(parent, mesh, mat)
-
-
-## A ball squashed to `size` (half extents).
-static func _bead(parent: Node3D, size: Vector3, at: Vector3, mat: Material) -> MeshInstance3D:
-	var ball := SphereMesh.new()
-	ball.radius = 1.0
-	ball.height = 2.0
-	ball.radial_segments = 28
-	ball.rings = 14
-	var mi := _part(parent, ball, mat)
-	mi.position = at
-	mi.scale = size
-	return mi
-
-
-static func _rod(parent: Node3D, r: float, span: float, mat: Material) -> MeshInstance3D:
-	var rod := CylinderMesh.new()
-	rod.top_radius = r
-	rod.bottom_radius = r
-	rod.height = span
-	rod.radial_segments = 8
-	rod.rings = 1
-	return _part(parent, rod, mat)
-
-
-static func _box(parent: Node3D, size: Vector3, at: Vector3, mat: Material) -> MeshInstance3D:
-	var kit := ToyMesh.new()
-	kit.box(mat, size, Vector3.ZERO)
-	var mi := _part(parent, kit.mesh(), null)
-	mi.position = at
-	return mi
-
-
-func _head(k: Dictionary) -> void:
-	head = _joint(torso, NECK)
-	var skin := SkinMesh.flat(_color(k, "skin"), 0.65)
-	var hair := SkinMesh.flat(_color(k, "hair"), 0.85)
-	var ink := SkinMesh.flat(Color("#231c1e"), 0.3)
-	var white := SkinMesh.flat(Color("#fbf7ee"), 0.4)
-	_part(head, SkinMesh.loft(SKULL, _plain), skin)
-	var brown := _color(k, "hair")
-	var dye := func(_p: Vector3, _n: Vector3) -> Color: return brown
-	var messy := func(_p: Vector3, n: Vector3) -> float: return 0.02 * smoothstep(-0.6, 0.0, n.y)
-	var mop := SkinMesh.loft(HAIR, dye, 0.004, messy, Vector3(0.1, 0.2, 0.5))
-	_part(head, mop, SkinMesh.fur_material(false))
-	if k["bun"]:
-		_bead(head, Vector3(0.062, 0.056, 0.058), Vector3(0.0, 0.33, 0.075), hair)
-	_bead(head, Vector3(0.019, 0.022, 0.026), Vector3(0.0, 0.118, -0.138), skin)
-	var mouth := _bead(head, Vector3(0.026, 0.005, 0.008), Vector3(0.0, 0.071, -0.112), ink)
-	mouth.name = "Mouth"
-	for side: float in [-1.0, 1.0]:
-		var eye := _joint(head, Vector3(side * 0.048, 0.158, -0.114))
-		eye.rotation.y = -side * 0.3
-		_bead(eye, Vector3(0.026, 0.024, 0.017), Vector3.ZERO, white)
-		_bead(eye, Vector3(0.0115, 0.0125, 0.006), Vector3(side * -0.003, -0.006, -0.0145), ink)
-		# half shut, as eyes are that live on a phone
-		var lid := _joint(eye, Vector3.ZERO)
-		_bead(lid, Vector3(0.0285, 0.0165, 0.0195), Vector3(0.0, 0.0135, 0.0), skin)
-		_lids.append(lid)
-		var brow := _bead(head, Vector3(0.028, 0.0065, 0.008), Vector3.ZERO, hair)
-		brow.position = Vector3(side * 0.05, 0.202, -0.126)
-		_brows.append(brow)
-	_headphones(SkinMesh.flat(_color(k, "cans"), 0.4), SkinMesh.flat(_color(k, "reel"), 0.5))
-
-
-func _headphones(cans: Material, accent: Material) -> void:
-	var kit := ToyMesh.new()
-	var arc := PackedVector3Array()
-	for i in 13:
-		var a := PI * i / 12.0
-		arc.append(Vector3(cos(a) * 0.153, 0.165 + sin(a) * 0.172, 0.012))
-	kit.tube(cans, arc, 0.0125, 8)
-	_part(head, kit.mesh(), null)
-	for side: float in [-1.0, 1.0]:
-		_bead(head, Vector3(0.027, 0.05, 0.044), Vector3(side * 0.142, 0.152, 0.008), cans)
-		_bead(head, Vector3(0.012, 0.026, 0.023), Vector3(side * 0.163, 0.152, 0.008), accent)
-
-
-static func _bone(span: float, top: float, mid: float, foot: float) -> ArrayMesh:
-	var rings: Array[Vector4] = [
-		Vector4(0.0, top * 0.85, 0.004, 0.004),
-		Vector4(0.0, top * 0.5, top * 0.82, top * 0.82),
-		Vector4(0.0, 0.0, top, top),
-		Vector4(0.0, -span * 0.55, mid, mid),
-		Vector4(0.0, -span, foot, foot),
-		Vector4(0.0, -span - foot * 0.6, foot * 0.75, foot * 0.75),
-		Vector4(0.0, -span - foot * 0.9, 0.004, 0.004),
-	]
-	return SkinMesh.loft(rings, _plain)
-
-
-func _leg(k: Dictionary, pants: Material) -> Array[Node3D]:
-	var out: Array[Node3D] = []
-	out.append(_part(self, _bone(THIGH, 0.086, 0.076, 0.064), pants))
-	out.append(_part(self, _bone(SHANK, 0.064, 0.062, 0.053), pants))
-	var shoe := _joint(self, Vector3.ZERO)
-	_part(shoe, SkinMesh.loft(SHOE, _plain), SkinMesh.flat(_color(k, "shoes"), 0.6))
-	var sole := SkinMesh.flat(_color(k, "sole"), 0.7)
-	_bead(shoe, Vector3(0.056, 0.014, 0.123), Vector3(0.0, -0.07, -0.038), sole)
-	out.append(shoe)
-	return out
-
-
-func _arm(k: Dictionary) -> Array[Node3D]:
-	var out: Array[Node3D] = []
-	out.append(_part(self, _bone(UPPER, 0.066, 0.057, 0.052), jacket))
-	out.append(_part(self, _bone(FOREARM, 0.052, 0.051, 0.043), jacket))
-	var hand := _joint(self, Vector3.ZERO)
-	var skin := SkinMesh.flat(_color(k, "skin"), 0.65)
-	_bead(hand, Vector3(0.036, 0.044, 0.04), Vector3.ZERO, skin)
-	_bead(hand, Vector3(0.012, 0.026, 0.013), Vector3(0.025, 0.02, -0.02), skin)
-	out.append(hand)
-	return out
-
-
-func _things(k: Dictionary) -> void:
-	phone = _joint(self, Vector3.ZERO)
-	_box(phone, PHONE_SIZE, Vector3.ZERO, SkinMesh.flat(Color("#22242b"), 0.35))
+## The phone, its hand and the thumb that never stops.
+func _things(bits: Dictionary[String, MeshInstance3D]) -> void:
+	phone = _joint(self)
+	phone.add_child(bits["Phone"])
+	phone.add_child(bits["PhoneHand"])
+	_thumb = _joint(phone, THUMB)
+	_thumb.add_child(bits["Thumb"])
 	screen = SkinMesh.flat(Color("#e8eef2"), 0.2)
 	screen.emission_enabled = true
 	screen.emission = Color("#b8dcff")
 	screen.emission_energy_multiplier = 0.65
-	_box(phone, SCREEN_SIZE, Vector3(0.0, 0.0, 0.0065), screen)
-	reel = _joint(self, Vector3.ZERO)
-	_bead(reel, Vector3(0.029, 0.052, 0.064), Vector3(0.0, -0.045, -0.02), _dark())
-	var disc := SkinMesh.flat(_color(k, "reel"), 0.5)
-	_bead(reel, Vector3(0.034, 0.03, 0.036), Vector3(0.0, -0.045, -0.02), disc)
+	var glass := MeshInstance3D.new()
+	var pane := QuadMesh.new()
+	pane.size = Vector2(0.086, 0.182)
+	glass.mesh = pane
+	glass.position.z = 0.0084
+	glass.material_override = screen
+	glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	phone.add_child(glass)
 
 
-static func _dark() -> StandardMaterial3D:
-	return SkinMesh.flat(Color("#2b2f38"), 0.45)
+func _grip(bits: Dictionary[String, MeshInstance3D]) -> Node3D:
+	var hand := _joint(self)
+	hand.add_child(bits["Fist"])
+	hand.add_child(bits["Reel"])
+	return hand
 
 
 func tick(dt: float, went := -1.0) -> void:
 	_time += dt
 	var gone := went if went >= 0.0 else speed * dt
 	if speed > MOVING:
-		phase = fposmod(phase + gone / (STRIDE * clampf(speed / 1.3, 0.55, 1.5)), 1.0)
+		phase = fposmod(phase + gone / (STRIDE * clampf(speed / 1.3, 0.55, 1.6)), 1.0)
 	var want := _want()
 	var k := 1.0 - exp(-BLEND * dt)
 	for c in CHANNELS:
 		var goal: float = want.get(c, 0.0)
 		_pose[c] = lerpf(_pose[c], goal, k)
+	if look_at_point.is_finite():
+		var way := look_at_point - Vector3(0.0, HIP_Y + CHEST_UP + NECK.y + HumanFace.EYE.y, 0.0)
+		var flat := Vector2(way.x, way.z).length()
+		_head_to = _head_to.lerp(
+			Vector2(
+				clampf(atan2(way.y, flat) * 0.7, -0.6, 0.5),
+				clampf(atan2(-way.x, -way.z) * 0.7, -1.1, 1.1)
+			),
+			k
+		)
+	_told = lerpf(_told, 1.0 if look_at_point.is_finite() else 0.0, k)
 	var bothered := mood == Mood.WARN or mood == Mood.YANK or eyes_up
 	_look = lerpf(_look, clampf(look, -1.2, 1.2) if bothered else 0.0, k)
 	_set_torso()
 	_set_legs()
 	_set_arms()
-	_set_face()
+	_set_face(dt)
+	for b in _on_bones:
+		var on := _on_bones[b]
+		_bones.set_bone_global_pose(
+			b, torso.transform * on.transform if on == chest else on.transform
+		)
 
 
 ## Where each part of the pose is heading: phone_* is the phone hand's place,
-## `nod` the head's pitch (down is negative), `tip` the phone's.
+## `nod` the head's pitch (down is negative), `tip` the phone's, `curl` the
+## spine's.
 func _want() -> Dictionary[String, float]:
-	var w: Dictionary[String, float] = {"lean": -0.04, "nod": -0.42, "tip": -0.62}
-	var at := Vector3(-0.055, 1.17, -0.33)
+	var w: Dictionary[String, float] = {"lean": -0.02, "curl": -0.1, "nod": -0.3, "tip": -0.75}
+	var at := Vector3(-0.05, 1.09, -0.34)
 	match mood:
 		Mood.STOP:
-			w.merge({"lean": -0.16, "nod": -0.6}, true)
-			at = Vector3(-0.04, 1.15, -0.31)
+			w.merge({"lean": -0.06, "curl": -0.22, "nod": -0.38}, true)
+			at = Vector3(-0.04, 1.07, -0.34)
 		Mood.CALL:
-			w.merge({"lean": 0.02, "nod": 0.0, "tip": 0.0}, true)
-			at = Vector3(-0.185, 1.5, -0.03)
+			w.merge({"lean": 0.02, "curl": 0.02, "nod": 0.02, "tip": 0.0}, true)
+			at = Vector3(-0.235, 1.35, -0.045)
 		Mood.SELFIE:
-			w.merge({"lean": 0.1, "nod": 0.2, "tip": 0.35, "brow": 0.8}, true)
-			at = Vector3(-0.2, 1.68, -0.42)
+			w.merge({"lean": 0.04, "curl": 0.12, "nod": 0.12, "tip": 0.12}, true)
+			at = Vector3(-0.33, 1.46, -0.4)
 		Mood.SIGNAL:
-			w.merge({"lean": 0.08, "nod": 0.5, "tip": 0.9, "brow": 0.6}, true)
-			at = Vector3(-0.2, 1.86, -0.1)
+			w.merge({"lean": 0.04, "curl": 0.1, "nod": 0.4, "tip": 0.7}, true)
+			at = Vector3(-0.23, 1.58, -0.15)
 		Mood.STUMBLE:
-			w.merge({"lean": 0.42, "nod": 0.25, "wild": 0.55, "drop": 0.07, "brow": 1.0}, true)
-			at = Vector3(-0.42, 1.45, -0.25)
+			w.merge({"lean": 0.36, "curl": 0.16, "nod": 0.2, "wild": 0.55, "drop": 0.05}, true)
+			at = Vector3(-0.4, 1.3, -0.25)
 		Mood.FALLEN:
-			w.merge({"sit": 1.0, "lean": 0.12, "nod": -0.5, "brow": 1.0}, true)
-			at = Vector3(-0.03, 0.56, -0.34)
+			w.merge({"sit": 1.0, "lean": 0.14, "curl": -0.3, "nod": -0.35}, true)
+			at = Vector3(-0.03, 0.58, -0.36)
 		Mood.WHIRL, Mood.FLUNG:
-			w.merge({"wild": 1.0, "nod": 0.25, "brow": 1.0, "lean": 0.1}, true)
-			at = Vector3(-0.5, 1.5, -0.05)
+			w.merge({"wild": 1.0, "nod": 0.25, "lean": 0.08, "curl": 0.14}, true)
+			at = Vector3(-0.46, 1.32, -0.05)
 		Mood.WARN:
-			w.merge({"nod": -0.05, "lean": 0.05, "brow": -0.7}, true)
+			w.merge({"nod": -0.02, "lean": 0.03, "curl": 0.0}, true)
 		Mood.YANK:
-			w.merge({"nod": 0.0, "lean": 0.16, "drop": 0.05, "brow": -1.0}, true)
-			at = Vector3(-0.16, 1.2, -0.27)
+			w.merge({"nod": 0.0, "lean": 0.16, "curl": 0.08, "drop": 0.05}, true)
+			at = Vector3(-0.16, 1.1, -0.3)
 	if alert and mood == Mood.WALK:
-		w["brow"] = 1.0
-		w["nod"] = -0.2
+		w["nod"] = -0.12
 		at.y += 0.12
 	if eyes_up and mood == Mood.WALK:
-		w.merge({"brow": 0.9, "nod": 0.06, "lean": 0.02, "tip": -1.0}, true)
-		at.y -= 0.16
+		w.merge({"nod": 0.06, "lean": 0.02, "curl": 0.0, "tip": -1.0}, true)
+		at.y -= 0.14
 	if seated:
-		w["lean"] = 0.1
+		w["lean"] = 0.12
+		at.y -= 0.02
 	w["phone_x"] = at.x
 	w["phone_y"] = at.y
 	w["phone_z"] = at.z
@@ -374,19 +369,30 @@ func _set_torso() -> void:
 	var go := clampf(speed / 1.4, 0.0, 1.3)
 	var bob := cos(phase * TAU * 2.0) * 0.016 * go
 	var breath := sin(_time * 1.8) * 0.003
-	var y := lerpf(HIP_Y - _pose["drop"] + bob + breath, 0.135, _pose["sit"])
+	var y := lerpf(HIP_Y - _pose["drop"] - 0.012 + bob + breath, 0.125, _pose["sit"])
 	# the leash pulls the shoulder round and over
 	var away := Vector3(leash_hand.x, 0.0, leash_hand.z).normalized()
 	var twist := atan2(-away.x, -away.z)
 	twist = clampf(angle_difference(-1.4, twist) * 0.3, -0.55, 0.55)
-	var sway := sin(phase * TAU) * 0.07 * go
+	var step := sin(phase * TAU)
+	var sway := step * 0.09 * go
 	var pitch := _pose["lean"] - away.z * strain * -0.2
-	torso.position = Vector3(sin(phase * TAU) * 0.012 * go, y, 0.0)
-	torso.rotation = Vector3(pitch, twist + sway, -away.x * strain * 0.22)
+	var tilt := -away.x * strain * 0.22
+	torso.position = Vector3(step * 0.018 * go, y, 0.0)
+	# hips and shoulders turn against each other, and the hips drop each step
+	torso.rotation = Vector3(pitch, twist * 0.5 - sway * 0.6, tilt * 0.6 + step * 0.05 * go)
+	chest.rotation = Vector3(
+		_pose["curl"] - bob * 1.6, twist * 0.5 + sway * 1.5, tilt * 0.6 - step * 0.085 * go
+	)
+	var puff := 1.0 + bob * 1.1 + breath * 1.5
+	chest.scale = Vector3(1.0 / sqrt(puff), puff, 1.0 / sqrt(puff))
 	var calm := 1.0 - _pose["wild"]
 	var idle := sin(_time * 0.6) * 0.05
-	head.rotation = Vector3(
-		_pose["nod"] - pitch * 0.4, _look - (twist + sway) * 0.8 * calm + idle, 0.0
+	var nod := _pose["nod"] - (pitch + _pose["curl"]) * 0.45
+	face.rotation = Vector3(
+		lerpf(nod, _head_to.x - pitch - _pose["curl"], _told) + bob * 2.2,
+		lerpf(_look, _head_to.y, _told) - (twist + sway) * 0.8 * calm + idle,
+		sin(_time * 0.43) * 0.05 + step * 0.03 * go
 	)
 
 
@@ -395,12 +401,12 @@ func _set_legs() -> void:
 	var sit := _pose["sit"]
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
-		var hip := torso.position + Vector3(side * HIP_X, -0.02, 0.0)
+		var hip := torso.position + torso.basis * Vector3(side * HIP_X, -HIP_DROP, 0.0)
 		var ankle := Vector3(side * (HIP_X + 0.012), ANKLE_Y, 0.02)
 		var pitch := 0.0
 		if speed > MOVING and wild < 0.5:
 			var p := fposmod(phase + 0.5 * i, 1.0)
-			var reach := 0.2 * clampf(speed / 1.2, 0.45, 1.5)
+			var reach := REACH * clampf(speed / 1.2, 0.45, 1.5)
 			if p < 0.6:
 				ankle.z += lerpf(-reach, reach, p / 0.6)
 				pitch = lerpf(0.28, -0.3, p / 0.6)
@@ -410,8 +416,8 @@ func _set_legs() -> void:
 				ankle.y += sin(u * PI) * LIFT * clampf(speed, 0.5, 1.4)
 				pitch = lerpf(-0.5, 0.28, u)
 		if seated:
-			ankle = Vector3(side * 0.12, ANKLE_Y + 0.36, -0.42)
-		ankle = ankle.lerp(Vector3(side * 0.17, ANKLE_Y + 0.02, -0.66), sit)
+			ankle = Vector3(side * 0.11, ANKLE_Y + SIT_DROP, -0.34)
+		ankle = ankle.lerp(Vector3(side * 0.17, ANKLE_Y + 0.01, -0.52), sit)
 		pitch = lerpf(pitch, 0.7, sit)
 		if wild > 0.05:  # legs all over the place
 			var kick := sin(_time * 13.0 + i * PI)
@@ -437,21 +443,36 @@ func _set_arms() -> void:
 		at += Vector3(-0.05, sin(a) * 0.24, cos(a) * 0.24) * wild
 	elif mood == Mood.STOP or mood == Mood.WALK:
 		at.y += sin(_time * 5.0) * 0.004  # thumbs
-	_reach(0, at)
 	phone.position = at + Vector3(0.0, 0.055, -0.012)
 	var ear := 1.0 if mood == Mood.CALL else 0.0
 	phone.rotation = Vector3(_pose["tip"], -PI * 0.5 * ear, 0.25 * ear)
-	_reach(1, leash_hand)
-	reel.position = leash_hand
+	# a flick every so often, and a tap when something was worth it
+	var scroll := fposmod(_time * 0.62, 1.0)
+	var flick := smoothstep(0.0, 0.1, scroll) - smoothstep(0.1, 0.32, scroll)
+	_thumb.rotation = Vector3(-0.32 * flick, 0.0, -0.12 * flick) * (1.0 - ear)
+	_reach(0, phone.transform * PHONE_WRIST)
+	_hold_leash()
+
+
+## The fist on the reel: its knuckles toward the rope, its wrist toward the
+## shoulder.
+func _hold_leash() -> void:
+	var grip: Node3D = arms[1][2]
+	var from := torso.transform * chest.transform * SHOULDER
+	var up := (from - leash_hand).normalized().lerp(Vector3.UP, 0.35).normalized()
 	var out := Vector3(leash_hand.x, 0.0, leash_hand.z)
-	if out.length_squared() > 1e-6:
-		reel.rotation.y = atan2(-out.x, -out.z)
+	out = Vector3.FORWARD if out.length_squared() < 1e-6 else out.normalized()
+	out = (out + Vector3.FORWARD * 0.4).normalized()
+	if absf(out.dot(up)) > 0.95:
+		out = Vector3.RIGHT
+	grip.transform = Transform3D(Basis.looking_at(out, up), leash_hand)
+	_reach(1, grip.transform * REEL_WRIST)
 
 
 ## Bends arm `i` so its hand is at `at`, stretching it a little if it must.
 func _reach(i: int, at: Vector3) -> void:
 	var side := -1.0 if i == 0 else 1.0
-	var from := torso.transform * (SHOULDER * Vector3(side, 1.0, 1.0))
+	var from := torso.transform * chest.transform * (SHOULDER * Vector3(side, 1.0, 1.0))
 	var far := from.distance_to(at) / (UPPER + FOREARM)
 	var s := clampf(far * 1.01, 1.0, STRETCH)
 	var pole := Vector3(side * 0.7, -0.8, 0.5)
@@ -459,20 +480,38 @@ func _reach(i: int, at: Vector3) -> void:
 	var arm := arms[i]
 	var upper: Node3D = arm[0]
 	var fore: Node3D = arm[1]
-	var hand: Node3D = arm[2]
 	DogBody.hang(upper, from, elbow)
 	DogBody.hang(fore, elbow, at)
 	upper.scale.y = s
 	fore.scale.y = s
-	hand.position = at
 
 
-func _set_face() -> void:
-	var up := _pose["brow"]
-	var beat := fposmod(_time * 0.23, 1.0) < 0.03
-	for i in 2:
-		var side := -1.0 if i == 0 else 1.0
-		_brows[i].position.y = 0.202 + up * 0.014
-		_brows[i].rotation.z = side * (0.45 * minf(up, 0.0) * -1.0 + 0.12 * maxf(up, 0.0) * -1.0)
-		var open := 0.012 * absf(up)
-		_lids[i].position.y = -0.013 if beat else open
+func _set_face(dt: float) -> void:
+	var shape: Dictionary = FACES.get(mood, {})
+	face.want.clear()
+	for c: String in shape:
+		var to: float = shape[c]
+		face.want[c] = to
+	if mood == Mood.WALK:
+		if eyes_up:
+			face.want.assign({"lid": 0.08, "brow": 0.9, "open": 0.14, "wide": 0.55, "smile": 0.0})
+		elif alert:
+			face.want.assign({"lid": 0.15, "brow": 1.0, "smile": 0.5})
+		elif sin(_time * 0.37) > 0.55:  # something funny
+			face.want.assign({"smile": 0.75, "cheek": 0.45, "brow": 0.3, "skew": 0.5})
+	if EXPRESSIONS.has(expression):
+		face.want.assign(EXPRESSIONS[expression])
+	face.talking = mood == Mood.CALL
+	var seen := (
+		(chest.transform * face.transform).affine_inverse() * torso.transform.affine_inverse()
+	)
+	var off_phone := eyes_up or mood in [Mood.CALL, Mood.STUMBLE, Mood.WHIRL, Mood.FLUNG]
+	if look_at_point.is_finite():
+		face.gaze_at = seen * look_at_point
+	elif mood == Mood.WARN or mood == Mood.YANK:
+		face.gaze_at = seen * Vector3(-sin(look), 0.4, -cos(look))
+	elif off_phone:
+		face.gaze_at = Vector3.INF
+	else:
+		face.gaze_at = seen * phone.position
+	face.tick(dt)

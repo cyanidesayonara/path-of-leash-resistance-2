@@ -70,6 +70,7 @@ const PAW: Array[Vector4] = [
 	Vector4(-0.116, 0.012, 0.018, 0.011),
 	Vector4(-0.121, 0.012, 0.003, 0.003),
 ]
+const SHOULDER := Vector3(0.0, 0.17, -0.056)
 const HEAD_AT := Vector3(0.0, 0.352, -0.05)
 const EAR_AT := Vector3(0.054, 0.052, 0.006)
 const EYE_AT := Vector3(0.036, 0.007, -0.0715)
@@ -79,6 +80,7 @@ const TAIL_LINK := 0.062
 const TAIL_WRAP := 0.42  # rad a link: round her side to her toes
 
 ## Where she looks, rad from her nose: x left, y up.
+var reach := 0.0  # 0-1, a paw put out at something breakable
 var gaze := Vector2.ZERO
 var wary := 0.0  # 0-1: ears flat, leaning away, tail lashing
 var wash := 0.0  # 0-1: licking her shoulder
@@ -89,6 +91,7 @@ var eyes: Array[Node3D] = []
 var tail: Array[Node3D] = []
 var _torso: Node3D
 var _time := 0.0
+var _paw: Node3D
 var _skin := SkinMesh.fur_material(false)
 
 
@@ -100,8 +103,12 @@ func _init() -> void:
 		var white := func(_p: Vector3, n: Vector3) -> Color:
 			return WHITE.lerp(SHADE, smoothstep(0.2, -0.8, n.y))
 		_part(self, SkinMesh.loft(HAUNCH, _haunch, 0.0, _short), Vector3(0.078, 0.0, 0.0) * out)
-		_part(self, SkinMesh.loft(FORELEG, white), Vector3(0.034, 0.0, 0.0) * out)
-		_part(self, SkinMesh.loft(PAW, white), Vector3(0.034, 0.0, 0.0) * out)
+		var leg := Node3D.new()
+		leg.position = Vector3(0.034, 0.0, 0.0) * out + SHOULDER
+		add_child(leg)
+		_part(leg, SkinMesh.loft(FORELEG, white), -SHOULDER)
+		_part(leg, SkinMesh.loft(PAW, white), -SHOULDER)
+		_paw = leg
 	head = _joint(self, HEAD_AT)
 	_part(head, SkinMesh.loft(HEAD, _face, 0.0, _cheek))
 	_features()
@@ -245,6 +252,7 @@ func _make_tail() -> void:
 
 
 func tick(dt: float) -> void:
+	_paw.rotation.x = 1.15 * reach
 	_time += dt
 	var breath := 1.0 + sin(_time * 1.9) * 0.008
 	_torso.scale = Vector3(breath, 1.0, breath)

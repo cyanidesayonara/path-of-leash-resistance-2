@@ -412,6 +412,24 @@ No flags.
 Fun 1-5, and why:
 Result:
 
+## 2y. The films (look)
+
+A save with nothing played, then Play on the title.
+
+1. Do: watch Walkies? to its end. Expect: a cartoon, not puppets: you know
+   what each of the three is thinking without a word.
+2. Do: watch the front door. Expect: it opens into the flat, against the
+   right wall, once Millie has hit the handle.
+3. Do: look round the flat. Expect: a lived-in Barcelona piso: tiles, kilim,
+   Millie's portrait, Tofu on the arm of the sofa.
+4. Do: finish a walk or two, and lose one; leave each results card for the
+   map. Expect: a short film at home, a different one each time, never twice.
+5. Do: look at your human in play. Expect: the same person as in the films,
+   easy to read from the play camera.
+
+Fun 1-5, and why:
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.
