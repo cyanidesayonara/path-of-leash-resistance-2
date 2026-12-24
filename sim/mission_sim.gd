@@ -26,6 +26,7 @@ var _near_misses_at_start := 0
 var _hits_at_start := 0
 var _boops_at_start := 0
 var _saves_at_start := 0
+var _slams_at_start := 0
 var _rosettes_at_start := 0
 var _gegant_wraps_at_start := 0
 var _gegant_bumps_was := 0
@@ -68,6 +69,7 @@ func _init(m: Mission, world: SimWorld) -> void:
 	for i in cracks.size():
 		_knocks_was.append(_knocks(world, i))
 	_saves_at_start = world.traca.saves if world.traca != null else 0
+	_slams_at_start = world.domino.saves if world.domino != null else 0
 	_boops_at_start = world.petanca.boops if world.petanca != null else 0
 	if world.gegant != null:
 		_rosettes_at_start = world.gegant.rosettes
@@ -145,6 +147,10 @@ func _step_watch(world: SimWorld) -> void:
 	for g in mission.goals.size():
 		if done[g] == 0 and _met(g, world):
 			done[g] = 1
+
+
+func all_done() -> bool:
+	return goals_done() == mission.goals.size()
 
 
 func goals_done() -> int:
@@ -239,6 +245,8 @@ func _met(index: int, world: SimWorld) -> bool:
 				ok = ok or world.funicular.passes(d.position, g.radius, world.tick)
 		MissionGoal.Kind.TRACA:
 			ok = world.traca.saves - _saves_at_start >= g.amount
+		MissionGoal.Kind.DOMINO:
+			ok = world.domino.saves - _slams_at_start >= g.amount
 		MissionGoal.Kind.TRAIN:
 			for d in world.dogs:
 				var off := d.position - g.at
@@ -252,6 +260,7 @@ func _met(index: int, world: SimWorld) -> bool:
 
 static func _knocks(world: SimWorld, pair: int) -> int:
 	var n := world.hazards.knocks[pair] if world.hazards != null else 0
+	n += world.domino.knocks[pair] if world.domino != null else 0
 	return n + (world.traca.knocks[pair] if world.traca != null else 0)
 
 

@@ -518,6 +518,25 @@ Then `badalona_back.json` and `badalona_far.json` the same way.
 
 Expect: the sea opening up as you come out from under the railway. Result:
 
+## 2ae. Santa Coloma (feel)
+
+    --save=user://test.json --mission=res://data/missions/santa_coloma_walk.json
+
+The tenth barri, after PoLR 1's walk 47, and the first on a hill. On the map it
+is at the end of L1, opened by the Gòtic's stamp; `--unlock` opens it at once.
+
+- Climb the first stairs beside your human, then at a run. Do you both look as
+  if you climb them?
+- In the square an elder holds up a domino when your human comes near. Get them
+  out of the chalk ring before it comes down. Was there time?
+- Go on up through the garden and look back from the lookout's viewfinder.
+- Come down again with `santa_coloma_back.json`. Does the camera cope with a
+  street that falls away?
+
+Then `santa_coloma_far.json` the same way.
+
+Expect: a hill you feel, and a view you earned. Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

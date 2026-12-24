@@ -1,0 +1,14 @@
+{
+  "id": "santa_coloma_walk",
+  "title": "Costa Amunt",
+  "notes": "Decision 45: Santa Coloma's first walk, after PoLR 1's walk 47: the river, the Fondo market, the Plaça del Rellotge, the lookout, stairs all the way.",
+  "layout": "res://data/layouts/santa_coloma.json",
+  "cracks": 3,
+  "goals": [
+    {"id": "mark_barber", "kind": "mark", "label": "Mark the barber's pole at the top of the first stairs", "solid": "barber_0"},
+    {"id": "sniff_spices", "kind": "sniff", "label": "Sniff the spice stall in the Fondo market", "solid": "stall_0"},
+    {"id": "domino", "kind": "domino", "label": "Keep your human's phone clear of a Capicua slam"},
+    {"id": "scatter", "kind": "scatter", "label": "Scatter some pigeons on the way up", "count": 1},
+    {"id": "sniff_finder", "kind": "sniff", "label": "Sniff the viewfinder at the lookout", "solid": "mirador_finder"}
+  ]
+}

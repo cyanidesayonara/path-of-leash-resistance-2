@@ -46,6 +46,8 @@ var hazards: HazardSim
 var funicular: Funicular
 ## The firecrackers across the street (docs/specs/badalona.md); null without.
 var traca: TracaSim
+## The domino tables (docs/specs/santa-coloma.md); null without any.
+var domino: DominoSim
 ## The train on its bank (docs/specs/badalona.md), by the tick alone as the
 ## funicular is; null without one.
 var train: CoastTrain
@@ -101,6 +103,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var string := TracaSim.ends_of(layout)
 	if not string.is_empty():
 		traca = TracaSim.new(string, players)
+	var tables := DominoSim.tables_of(layout)
+	if not tables.is_empty():
+		domino = DominoSim.new(tables, players)
 	var line := CoastTrain.ends_of(layout)
 	if not line.is_empty():
 		train = CoastTrain.new(line)
@@ -177,7 +182,7 @@ func step(inputs: Array[InputFrame]) -> void:
 			and tugs[i].state != TugSim.Conv.GRACE
 		)
 		var busy := (i < whirls.size() and whirls[i].is_active()) or tug_busy
-		way_round.step(humans[i], tick)
+		way_round.step(humans[i], tick, mission != null and mission.all_done())
 		var ap := autopilots[i]
 		var before := humans[i].position
 		if not ap.step(humans[i], rope_obstacles, solid_grid, busy, SimClock.DT):
@@ -192,6 +197,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		hazards.step(dogs, humans, SimClock.DT, crowd)
 	if traca != null:
 		traca.step(self, SimClock.DT)
+	if domino != null:
+		domino.step(self, SimClock.DT)
 	if crowd != null:
 		crowd.step(SimClock.DT)
 		crowd.minds.step(self, SimClock.DT)
@@ -430,6 +437,8 @@ func state_hash() -> String:
 		hazards.write_state(buf)
 	if traca != null:
 		traca.write_state(buf)
+	if domino != null:
+		domino.write_state(buf)
 	if crowd != null:
 		crowd.write_state(buf)
 	if petanca != null:

@@ -112,8 +112,9 @@ static func dress_solid(
 			CoastFurniture.dress(node, s, cache)
 
 
-## Adds a warm wooden diorama tabletop plinth underneath the layout's bounds.
-static func add_diorama_plinth(root: Node3D, layout: Layout, over := Rect2()) -> void:
+## Adds a warm wooden diorama tabletop plinth underneath the layout's bounds,
+## `drop` lower where a river runs under the streets.
+static func add_diorama_plinth(root: Node3D, layout: Layout, over := Rect2(), drop := 0.0) -> void:
 	var b := over if over.has_area() else layout.world_bounds
 	var pad := 1.6
 	var thick := 1.4
@@ -127,7 +128,7 @@ static func add_diorama_plinth(root: Node3D, layout: Layout, over := Rect2()) ->
 	plinth.material_override = mat
 	plinth.position = Vector3(
 		b.position.x + b.size.x * 0.5,
-		layout.ground_y - thick * 0.5 - 0.12,
+		layout.ground_y - thick * 0.5 - 0.12 - drop,
 		b.position.y + b.size.y * 0.5
 	)
 	plinth.name = "Plinth"

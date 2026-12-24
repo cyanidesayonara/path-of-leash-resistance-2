@@ -19,7 +19,7 @@ func _load(path: String) -> Array:
 
 func test_every_list_loads_with_core_items_and_hints() -> void:
 	var paths := LlistaFiles.paths()
-	check_eq(paths.size(), 9, "a list for each of the nine barris")
+	check_eq(paths.size(), 10, "a list for each of the ten barris")
 	var stations: Array[String] = []
 	for path in paths:
 		var got := _load(path)
@@ -52,10 +52,16 @@ func test_every_place_is_in_reach_of_the_route_and_clear_of_solids() -> void:
 			for s in lay.solids:
 				var d := Vector2(g.at.x - s.center.x, g.at.z - s.center.z)
 				var inside := absf(d.x) < s.half.x + 0.3 and absf(d.y) < s.half.z + 0.3
-				# low solids are ground: paving, sand, water under a barrier
+				# solids low beside where she stands are ground: paving, sand, water under a barrier
 				# a plaza's big circle may hold a lamp; a find's small one may not
 				check(
-					s.top() < 1.0 or g.radius > 2.0 or g.area != null or s.yaw != 0.0 or not inside,
+					(
+						s.top() - g.at.y < 0.85
+						or g.radius > 2.0
+						or g.area != null
+						or s.yaw != 0.0
+						or not inside
+					),
 					"%s %s is clear of %s" % [l.id, g.id, s.id]
 				)
 

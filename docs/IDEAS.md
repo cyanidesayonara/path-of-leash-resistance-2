@@ -27,6 +27,9 @@ when built; no real brands, clubs or transit logos.
 - **Bike lane derby (Diagonal):** gentle clotheslining earns cartoon stars.
 - **Montjuïc cable car:** the leash snags a gondola, your human dangles;
   swing them like a pendulum to grab the dropped phone.
+- **Santa Coloma:** the clock tower chimes when a dog barks at it; an empanada
+  to steal from the bakery stall; the barber's dare; a street escalator that
+  carries a human who stands still, dog or no dog.
 - **Badalona:** the Dimoni loose at night with his fork; a kite flyer whose
   string is one more leash; two people playing on the volleyball court; the
   wave that comes over the promenade.

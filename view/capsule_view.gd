@@ -62,6 +62,9 @@ var _seats: Array[FallenSeat] = []  # one a human, for falls
 var _human_colors: Array[Color] = []
 var _human_bubbles: Array[Label3D] = []
 var _prev: PackedVector3Array = []
+## How far under the sim each body is still drawn, for the stair it has just
+## taken: dogs, then humans.
+var _stairs: Array[StairEase] = []
 var _prev_facing: PackedVector3Array = []
 var _noses := PackedVector3Array()
 var _throws := PackedInt32Array()
@@ -73,6 +76,8 @@ func bind(world: SimWorld) -> void:
 		_add_dog(BREED_ORDER[0], COLLARS[i % COLLARS.size()])
 	for i in world.humans.size():
 		_add_human(HUMAN_COLORS[i % HUMAN_COLORS.size()])
+	for _k in world.dogs.size() + world.humans.size():
+		_stairs.append(StairEase.new())
 	for d in world.dogs:
 		_noses.append(Vector3.INF)
 		_throws.append(d.throws)
@@ -109,7 +114,7 @@ func _draw_human(k: int, alpha: float, dt: float) -> void:
 	var h := _world.humans[k]
 	var body := _humans[k]
 	var i := _world.dogs.size() + k
-	var at := _prev[i].lerp(h.position, alpha)
+	var at := _stairs[i].ease_in(_prev[i].lerp(h.position, alpha), dt)
 	_place(body, at, _prev_facing[i].slerp(h.facing, alpha))
 	var moved := h.position - _prev[i]
 	body.speed = Vector2(moved.x, moved.z).length() / SimClock.DT
@@ -162,7 +167,9 @@ func _draw_human(k: int, alpha: float, dt: float) -> void:
 func _draw_dog(k: int, alpha: float, dt: float) -> void:
 	var d := _world.dogs[k]
 	var body := _dogs[k]
-	_place(body, _prev[k].lerp(d.position, alpha), _prev_facing[k].slerp(d.facing, alpha))
+	var at := _prev[k].lerp(d.position, alpha)
+	at = _stairs[k].ease_in(at, dt, d.air_left > 0.0)
+	_place(body, at, _prev_facing[k].slerp(d.facing, alpha))
 	body.speed = Vector2(d.velocity.x, d.velocity.z).length()
 	body.planted = d.planted
 	body.low = d.ducks and Headroom.over(_world.solid_grid, body.position, DUCK_FROM) < INF

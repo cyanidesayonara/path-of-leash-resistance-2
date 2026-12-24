@@ -310,3 +310,5 @@ change one, add a new entry that supersedes it; never edit an old one.
    has room for them.
 44. **Mochi stays on Tibidabo, and Badalona is the ninth barri.** Santtu,
    2026-12-24: "yes, keep Mochi on Tibidabo and start on Badalona".
+45. **Santa Coloma is the tenth barri.** Santtu, 2026-12-24: "start on Santa
+   Coloma next".

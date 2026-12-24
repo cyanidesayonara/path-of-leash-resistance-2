@@ -36,6 +36,8 @@ starting points; lines marked [inference] are our own design reasoning.
      goes by; `anchor` is where to stand (`docs/specs/tibidabo.md`).
    - `traca`: `count` strings of firecrackers (default 1) gone off with no
      phone knocked (`docs/specs/badalona.md`).
+   - `domino`: `count` domino slams (default 1) held up for a human and
+     catching nobody (`docs/specs/santa-coloma.md`).
    - `train`: a dog within `radius` (default 3.5 m) of `anchor` while the
      train is over her.
    Dog business (sniff, mark, dig) joins as kinds in backlog 25.

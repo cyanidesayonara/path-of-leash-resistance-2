@@ -81,6 +81,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "Costa Amunt",
+		"sub": "Metro L1: the river, the Fondo market, dominoes, stairs",
+		"path": "res://data/missions/santa_coloma_walk.json",
+	},
+	{
+		"key": "",
 		"title": "La Tornada pel Gòtic",
 		"sub": "The Gòtic backwards: Ferran, La Rambla, Plaça Reial",
 		"path": "res://data/missions/gotic_back.json",
@@ -129,6 +135,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "Costa Avall",
+		"sub": "Santa Coloma downhill: lookout, square, market, river",
+		"path": "res://data/missions/santa_coloma_back.json",
+	},
+	{
+		"key": "",
 		"title": "Carrers Amagats del Gòtic",
 		"sub": "The east alley, Ferran's far end and Vidre",
 		"path": "res://data/missions/gotic_far.json",
@@ -174,6 +186,12 @@ const WALKS: Array[Dictionary] = [
 		"title": "Per Sota la Via",
 		"sub": "The lanes, the far underpass, the sand",
 		"path": "res://data/missions/badalona_far.json",
+	},
+	{
+		"key": "",
+		"title": "Escales de Veïns",
+		"sub": "The side stairs, up one and down the other",
+		"path": "res://data/missions/santa_coloma_far.json",
 	},
 	{
 		"key": "",

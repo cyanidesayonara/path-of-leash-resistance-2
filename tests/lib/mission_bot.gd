@@ -163,7 +163,9 @@ func next() -> InputFrame:
 		tries[goal] += 1
 		_begin()
 	_t += SimClock.DT
-	if _t > TRY_TIME:
+	# the walk itself has to bring her to a table
+	var slow := world.mission.mission.goals[goal].kind == MissionGoal.Kind.DOMINO
+	if _t > TRY_TIME * (2.0 if slow else 1.0):
 		if tries[goal] >= MAX_TRIES:
 			gave_up[goal] = 1
 			goal = -1
@@ -264,19 +266,22 @@ func _pick() -> int:
 
 ## Where goal g's work is, for picking the next.
 func _where(g: MissionGoal) -> Vector3:
+	var at := g.at
 	match g.kind:
 		MissionGoal.Kind.SNIFF, MissionGoal.Kind.MARK, MissionGoal.Kind.DIG:
 			var s := _spot(g)
-			return s.center if s != null else world.dogs[0].position
+			at = s.center if s != null else world.dogs[0].position
 		MissionGoal.Kind.SCATTER:
-			return world.flock.spots[world.flock.spot] if world.flock != null else Vector3.INF
+			at = world.flock.spots[world.flock.spot] if world.flock != null else Vector3.INF
 		MissionGoal.Kind.BOOP:
-			return world.petanca.boule if world.petanca != null else Vector3.INF
+			at = world.petanca.boule if world.petanca != null else Vector3.INF
 		MissionGoal.Kind.ROSETTE, MissionGoal.Kind.WRAP_GEGANT:
-			return world.gegant.pos if world.gegant != null else Vector3.INF
+			at = world.gegant.pos if world.gegant != null else Vector3.INF
+		MissionGoal.Kind.DOMINO:
+			at = BotSpots.table_on_the_way(world)
 		MissionGoal.Kind.WHIRL, MissionGoal.Kind.NEAR_MISS:
-			return world.dogs[0].position
-	return g.at
+			at = world.dogs[0].position
+	return at
 
 
 func _work(g: MissionGoal) -> InputFrame:
@@ -302,7 +307,7 @@ func _work(g: MissionGoal) -> InputFrame:
 			f = _wrap_gegant()
 		MissionGoal.Kind.FUNICULAR, MissionGoal.Kind.TRAIN:
 			f = _goto(g.at, 1.0)  # and waits there for it
-		MissionGoal.Kind.TRACA:
+		MissionGoal.Kind.TRACA, MissionGoal.Kind.DOMINO:
 			f = _heel()  # their human lights it, and she holds them back
 		_:
 			f = _goto(g.at, g.radius * 0.5)

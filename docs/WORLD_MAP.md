@@ -105,7 +105,9 @@ Next, by decision 43, each copying what PoLR 1 did there first:
 
 8. **Badalona:** built (decision 44, `docs/specs/badalona.md`): from the town
    square to the end of the pier, on L2 from the Sagrada Família.
-9. **Santa Coloma** and **the Three Chimneys**, up the river from the coast.
+9. **Santa Coloma:** built (decision 45, `docs/specs/santa-coloma.md`): from
+   the river up its stairs to the lookout, on L1 from the Gòtic.
+   Then **the Three Chimneys**, down the river at the coast.
 10. **Sitges**, then **Tarragona**: the excursions by train.
 
 Then outward: Sants and Les Corts on L3; Sarrià and Sant Cugat on

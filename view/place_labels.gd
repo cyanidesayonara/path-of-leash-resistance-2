@@ -13,6 +13,7 @@ const PLAY_PIXEL_SIZE := 0.018
 const OVERVIEW_PIXEL_SIZE := 0.38  # ~14 m tall for plazas, bold and readable from 280 m up
 const TEXT_COLOR := Color("#fff8eb")
 const OUTLINE_COLOR := Color("#14203d")
+const RAISED := 1.0  # m over the lowest ground, a place is up the hill
 const MAX_PLACE_DIST := 42.0  # m for current-place banner lookup
 
 var places: Array[Dictionary] = []
@@ -38,7 +39,9 @@ func bind(layout: Layout, show_3d := true) -> void:
 		lbl.outline_modulate = OUTLINE_COLOR
 		lbl.no_depth_test = false
 		var pos: Vector3 = p["pos"]
-		var by := layout.ground_y + (PLAZA_Y if is_plaza else STREET_Y)
+		# over its own ground, where the town climbs (docs/specs/santa-coloma.md)
+		var street := pos.y if pos.y > layout.ground_y + RAISED else layout.ground_y
+		var by := street + (PLAZA_Y if is_plaza else STREET_Y)
 		lbl.position = Vector3(pos.x, by, pos.z)
 		add_child(lbl)
 		Readable.mark(lbl, "place_label", str(p["id"]))

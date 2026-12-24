@@ -110,3 +110,19 @@ static func near_pole(
 
 static func flat(v: Vector3) -> Vector2:
 	return Vector2(v.x, v.z)
+
+
+## The nearest domino table her human's walk goes by, to pick the goal there.
+static func table_on_the_way(world: SimWorld) -> Vector3:
+	var dog := world.dogs[0].position
+	var route := world.humans[0].route
+	var best := Vector3.INF
+	for t in world.domino.tables:
+		if t.distance_to(dog) >= best.distance_to(dog):
+			continue
+		for i in route.size() - 1:
+			var by := Geometry3D.get_closest_point_to_segment(t, route[i], route[i + 1])
+			if by.distance_to(t) < DominoSim.NOTICE:
+				best = t
+				break
+	return best

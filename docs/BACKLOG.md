@@ -777,10 +777,44 @@ sights. Each starts with its spec; feel and choice items carry a card.
     PoLR 1 did there (its `systems/`, the catalogue in `docs/research/`).
     Tibidabo is built (`docs/specs/tibidabo.md`), awaiting its feel play.
     Badalona is built (`docs/specs/badalona.md`), awaiting its feel play and
-    a dog to meet there. Next: Santa Coloma (the domino slam), Sant Adria's Three Chimneys (the muralist), Sitges
+    a dog to meet there. Santa Coloma is built
+    (`docs/specs/santa-coloma.md`), awaiting the same two. Next: Sant
+    Adria's Three Chimneys (the muralist), Sitges
     (the wave over the seawall), Tarragona (the castell crowd), then the
     rest of the catalogue. Each done when its three walks and Llista are
     played to the end by the bots and its feel card is written.
+
+73. **Who holds the leash: a character editor.** Santtu, 2026-12-24: "We
+    should probably have some kind of proper character editor/selector, not
+    just a boy/girl switch like we've had so far in these PoLR games." Here
+    there is not even the switch: `HumanBody.LOOKS` is one fixed look for
+    each player. PoLR 1 has him or her, eight hairstyles, and palettes for
+    skin, hair, shirt, trousers and shoes, picked by a switch and a "new
+    look" dice. Spec first (`docs/specs/your-human.md`). To settle in it:
+    parts chosen one by one with the human turning on a stage as the dogs do
+    in `ui/dog_picker.gd`; body, hair, skin, clothes and headphones not tied
+    to him or her; a dice; a look for each player in co-op; saved, and worn
+    in the films and on the results card. The default stays the series' him
+    on the first screen and in the key art (`SERIES.md`, Your human). Whether
+    the other games share the list of parts is a question for `polr-series`.
+    Done when every part can be picked by pad alone and every choice reads
+    as head, phone and a scrolling posture from the play camera.
+
+74. **Each barri its own buildings.** Santtu, 2026-12-24: "all the level look
+    much more similar than they did in PoLR 1 ... all the buildings look
+    essentially the same, just the same flat 2-3 storey boxy building.
+    [...] Santa Coloma in reality looks nothing like, say, Barceloneta. And
+    that's what makes it cool". He is right, and decision 27 already asks for
+    it. Every building in the game is one box, 30 to 60 m long as a rule, in
+    one colour, with the same 3.2 m storeys, cornice and tiled roof; a style
+    changes only colours, bay width and what hangs on it. Draw a box as a row
+    of houses instead, by code: plots with their own width, height, colour
+    and roof, and a building type per barri. The collider stays as it is, so
+    the sim and the goldens do not move. It adds code, not models, so next to
+    nothing to the download; the frame rate is what to measure. Santa Coloma
+    first, with a steeper hill (he: "super hilly"): brick blocks of six to
+    nine storeys, stepping up it. Then the others, side by side on one sheet.
+    Done when he can name each barri from a grey picture without signs.
 
 ## Testing by machine (decision 28)
 

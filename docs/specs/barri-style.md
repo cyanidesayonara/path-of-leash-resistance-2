@@ -156,6 +156,7 @@ Backlog 50 gave every barri its own style; no two are drawn alike
 | Montjuic | warm noucentista stone, arcades | sauló | umbrella pine | airy, green fill |
 | Park Guell | ochre rubble stone, arcades, plants | sauló | umbrella pine | warm, rich colour |
 | Tibidabo | painted funfair halls, arcades, iron window rails | stone, setts, granite, sauló under the pines | umbrella pine | thin and clear, blue fill |
+| Santa Coloma | brick and render flats up a hill, washing on every balcony, roll-down shops | granite stairs, slabs, sauló and grass by the river | plane | clear hillside sun |
 | Badalona | low cream, ochre and pink houses, shopfronts, a brick chimney | slabs, granite, sauló, timber on the pier | palm | bright sea sun, thin haze |
 | Sagrada Familia | warm busy Eixample blocks, shops half shuttered | granite between sauló parks | plane | dusty warm haze |
 

@@ -17,6 +17,7 @@ const LAYER_STATIC := 1
 const LAYER_LOOSE := 2
 const LAYER_PUSHER := 4
 const LOOSE_FRICTION := 0.8
+const RIVER_LOW := 0.5  # m under the streets, water is a river between banks
 const LOOSE_BOUNCE := 0.15
 ## Visibility ranges (backlog 30, docs/specs/gracia.md): buildings and ground
 ## stay visible for the overview; props cull by size across the barri.
@@ -33,7 +34,10 @@ const LARGE_KINDS: Array[String] = [
 	"rail_deck",
 	"dimoni",
 	"lifeguard_tower",
-	"pier_rail"
+	"pier_rail",
+	"spice_stall",
+	"clock_tower",
+	"retaining_wall"
 ]
 const RANGE_SMALL := 75.0  # m (bench, bin, bollard, terrace, flower bed)
 const RANGE_LOOSE := 45.0  # m (cups, bottles, boxes, cones)
@@ -86,7 +90,7 @@ static func build(layout: Layout) -> Node3D:
 		BarcelonaDressing.add_diorama_plinth(root, layout, Coast.land(layout))
 		Coast.add(root, layout)
 	elif not style.hilltop:  # a mountain has slopes instead (view/hilltop.gd)
-		BarcelonaDressing.add_diorama_plinth(root, layout)
+		BarcelonaDressing.add_diorama_plinth(root, layout, Rect2(), _river_depth(layout))
 	FairFurniture.add_marquee(root, layout)
 	FacadeDetails.add(root, layout, style)
 	BeachDressing.add(root, layout, style.coast)
@@ -97,6 +101,16 @@ static func build(layout: Layout) -> Node3D:
 		var drawn := PlazaFurniture.loose_mesh(s, materials, sculpted)
 		root.add_child(_loose(s, BarcelonaDressing.material_for(materials, s), physics, drawn))
 	return root
+
+
+## How far under the streets a river's surface lies, with its bed's worth more
+## (docs/specs/santa-coloma.md); 0 where all the water is level with the land.
+static func _river_depth(layout: Layout) -> float:
+	var low := layout.ground_y - RIVER_LOW
+	for s in layout.solids:
+		if s.kind.shape == KindRecord.Shape.GROUND:
+			low = minf(low, s.top())
+	return layout.ground_y - low if low < layout.ground_y - RIVER_LOW else 0.0
 
 
 ## The one mesh of a solid with a sculpted drawing, in its node's frame;
@@ -124,6 +138,9 @@ static func _sculpted(
 	var coast := CoastFurniture.mesh_for(s, materials, meshes)
 	if coast != null:
 		return coast
+	var hill := HillFurniture.mesh_for(s, materials, meshes)
+	if hill != null:
+		return hill
 	var street := StreetFurniture.mesh_for(s, style, materials, meshes)
 	if street != null:
 		return street

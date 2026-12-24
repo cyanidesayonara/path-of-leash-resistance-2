@@ -118,6 +118,15 @@
         0.34
       ],
       "line": "L2"
+    },
+    {
+      "id": "santa_coloma",
+      "name": "Santa Coloma",
+      "pt": [
+        0.9,
+        0.15
+      ],
+      "line": "L1"
     }
   ],
   "routes": [
@@ -163,7 +172,8 @@
       "stops": [
         "raval",
         "gotic",
-        "poblenou"
+        "poblenou",
+        "santa_coloma"
       ]
     },
     {
@@ -264,6 +274,17 @@
       ],
       "core": [
         "res://data/missions/badalona_walk.json"
+      ]
+    },
+    {
+      "station": "santa_coloma",
+      "walks": [
+        "res://data/missions/santa_coloma_walk.json",
+        "res://data/missions/santa_coloma_back.json",
+        "res://data/missions/santa_coloma_far.json"
+      ],
+      "core": [
+        "res://data/missions/santa_coloma_walk.json"
       ]
     },
     {

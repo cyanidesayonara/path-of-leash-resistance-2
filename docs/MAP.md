@@ -36,6 +36,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `static try(dog: DogSim, intent: InputFrame, grid: SolidGrid, hand: Vector3, reach: float) -> void`; `static landing(dog: DogSim, way: Vector3, grid: SolidGrid) -> float`; `static what(grid: SolidGrid, p: Vector3, radius: float) -> int`; `static clears(s: Solid, y: float) -> bool`; `static height(left: float, time: float) -> float`
 - **DogSim** `sim/dog_sim.gd`: The dog's body on the ground plane: intent in, motion out.
   `step(intent: InputFrame, dt: float) -> void`; `immovable() -> bool`; `collar() -> Vector3`; `footing() -> Vector3`; `collide(grid: SolidGrid) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+- **DominoSim** `sim/domino_sim.gd`: The domino tables of Santa Coloma (docs/specs/santa-coloma.md), after PoLR 1's: somebody comes near, an elder holds up the winning tile ("Capicua!") and slams it down.
+  `static tables_of(layout: Layout) -> Array[Vector3]`; `raised(i: int) -> float`; `gap(i: int, p: Vector3) -> float`; `step(world: SimWorld, dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **Funicular** `sim/funicular.gd`: The funicular beside a walk (docs/specs/tibidabo.md): up out of the woods, over the edge, along its anchors to the top station, a stop, and back down.
   `static stops_of(layout: Layout) -> Array[Vector3]`; `static drop(past: float) -> float`; `point(at: float) -> Vector3`; `along(ticks: float) -> float`; `moving(ticks: float) -> bool`; `passes(p: Vector3, radius: float, tick: int) -> bool`
 - **GegantBossSim** `sim/gegant_boss_sim.gd`: El Gegant, loose from the parade (docs/specs/bosses.md), in grey box: he charges, he twirls, and he asks your human to dance.
@@ -77,7 +79,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **MissionGoal** `sim/mission_goal.gd`: One goal of a mission (docs/specs/missions.md, item 3): what to do and where, resolved against the layout when the mission loads.
   `static from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader) -> MissionGoal`
 - **MissionSim** `sim/mission_sim.gd`: A mission being played (docs/specs/missions.md): which goals are done, each phone's cracks, and whether it is playing, finished or failed.
-  `step(world: SimWorld) -> void`; `goals_done() -> int`; `stars() -> int`; `write_state(out: StreamPeerBuffer) -> void`; `static turns_round(rope: RopeSim, center: Vector3) -> float`
+  `step(world: SimWorld) -> void`; `all_done() -> bool`; `goals_done() -> int`; `stars() -> int`; `write_state(out: StreamPeerBuffer) -> void`; `static turns_round(rope: RopeSim, center: Vector3) -> float`
 - **PetancaSim** `sim/petanca_sim.gd`: Petanca court in a plaza (backlog 33, docs/specs/el-barri.md): a steel boule rolls toward the jack (bolig) and the dog can boop it off course.
   `static court_of(layout: Layout) -> Array[Vector3]`; `step(dogs: Array[DogSim], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **PigeonSim** `sim/pigeon_sim.gd`: A flock of pigeons, the first temptation (docs/specs/pigeons.md): it pecks on one of the layout's flock spots, bursts when a dog charges it or a human walks into it, and flies to the spot farthest from everyone.
@@ -114,8 +116,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `static ends_of(layout: Layout) -> Array[Vector3]`; `lit() -> bool`; `share() -> float`; `gap(p: Vector3) -> float`; `step(world: SimWorld, dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **TugSim** `sim/tug_sim.gd`: Tug of war, plant grip, pole shield/pulley, magnetic-owner guard, and the leash conversation with eased yank (docs/specs/tug.md).
   `reset(rest := RopeSim.REST) -> void`; `static pole_shield(contacts: int) -> float`; `static pulley_mult(static_winding: float) -> float`; `static round_pole_dir(dir: Vector3, human_pos: Vector3, obs: RopeObstacles, pole_id: int, coil: float) -> Vector3`; `step(dog: DogSim, human: HumanSim, rope: RopeSim, intent: InputFrame, obs: RopeObstacles, grid: SolidGrid, dt: float, fallen := false) -> void`; `hang(dog: DogSim, intent: InputFrame) -> void`; `write_state(out: StreamPeerBuffer) -> void`
-- **WayRound** `sim/way_round.gd`: A human pulled round a building forgets the corner they were pulled past (docs/specs/human-autopilot.md): when a wall hides the point they are walking to and they can see one a little further on, they go there.
-  `step(human: HumanSim, tick: int) -> void`; `clear(a: Vector3, b: Vector3) -> bool`
+- **WayRound** `sim/way_round.gd`: A human pulled round a building forgets the corner they were pulled past (docs/specs/human-autopilot.md): when a wall hides the point they are walking to, they have stood stuck at it for a while and they can see one a little further on, they go there.
+  `step(human: HumanSim, tick: int, done := false) -> void`; `clear(a: Vector3, b: Vector3, strict := false) -> bool`
 - **WhirlSim** `sim/whirl_sim.gd`: Whirl and fling around a pole (docs/specs/whirl.md): the other way a coil comes off a lamppost.
   `is_active() -> bool`; `reset() -> void`; `static dog_strains(dog: DogSim, intent: InputFrame, rope: RopeSim) -> bool`; `step(human: HumanSim, rope: RopeSim, tug: TugSim, strain: bool, obs: RopeObstacles, grid: SolidGrid, dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 
@@ -147,6 +149,8 @@ Builds the 3D scene from data and the registry.
   `static build(layout: Layout) -> Node3D`; `static load_style(layout: Layout) -> BarriStyle`; `static visibility_range_of(s: Solid) -> float`
 - **GroundMesh** `world/ground_mesh.gd`: Draws a layout's streets and squares as what they are paved with (docs/specs/barri-style.md, Ground).
   `static mesh_for(s: Solid, layout: Layout, style: BarriStyle, materials: Dictionary[String, Material]) -> ArrayMesh`; `static is_paved(s: Solid) -> bool`; `static rect_of(s: Solid) -> Rect2`
+- **HillFurniture** `world/hill_furniture.gd`: Santa Coloma's own things (docs/specs/santa-coloma.md): the walls that hold its terraces, the Fondo market's stalls, barber poles, the glazed clock tower and the domino tables with four at each.
+  `static mesh_for(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`; `static round_at(a: float, r: float, y := 0.0) -> Vector3`
 - **Kiosks** `world/kiosks.gd`: The plaza's news kiosk, the beach's plank hut and the clock tower's foot (docs/specs/barri-style.md, Street furniture): bodies inside the solid's box, roofs and awnings over a standing human.
   `static body(t: ToyMesh, half: Vector3, beach: bool, style: BarriStyle, cache: Dictionary[String, Material]) -> void`; `static tower_base(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void`; `static roof_over(node: Node3D, s: Solid, beach: bool, style: BarriStyle, cache: Dictionary[String, Material]) -> void`
 - **LayoutAudit** `world/layout_audit.gd`: Checks a built layout against its registry records: every solid has exactly one mesh, every mesh and collider belongs to a solid, and a collider exists exactly where the record says bodies are blocked; every loose prop is one rigid body with one mesh.
@@ -222,6 +226,8 @@ Reads the sim and draws it. Never writes to it.
   `show_stage() -> void`; `hide_stage() -> void`; `present(id: String, known := true) -> void`; `prance() -> void`; `shown() -> DogBody`; `advance(dt: float) -> void`
 - **DogVfx** `view/dog_vfx.gd`: Tactile gameplay VFX (1 pooled MultiMesh draw call): sprint/brake dust puffs, sniff/mark/dig bursts, lamppost bonk/fall impact sparks, and petanca/rosette pops.
   `bind(world: SimWorld) -> void`; `update(dt: float) -> void`; `burst(origin: Vector3, count: int, col: Color, speed: float, lift: float, rad: float, ttl: float, grav := GRAVITY) -> void`; `spray(from: Vector3, back: Vector3) -> void`; `ring(from: Vector3, col: Color) -> void`
+- **DominoView** `view/domino_view.gd`: What moves at Santa Coloma's domino tables (docs/specs/santa-coloma.md), drawn from DominoSim: the elder's arm going up with the winning tile, a chalk ring on the ground closing in while he holds it there, "Capicua!", and the slam that makes every tile jump.
+  `bind(world: SimWorld) -> void`; `draw(alpha: float) -> void`
 - **DugHoles** `view/dug_holes.gd`: The holes a dog who digs anywhere leaves (Digging): a pit, a rim and the heap behind it, one MultiMesh.
   `dig(p: Vector3, facing: Vector3) -> void`; `static hole_mesh() -> ArrayMesh`
 - **EaseSpring** `view/ease_spring.gd`: Something that goes where it is sent without a jolt: it gathers speed and slows down, however far it goes and however long a frame takes (a critically damped spring, solved exactly).
@@ -310,10 +316,14 @@ Reads the sim and draws it. Never writes to it.
   `static fuse(time: float) -> AudioStreamWAV`; `static bangs(time: float) -> AudioStreamWAV`; `static train_loop() -> AudioStreamWAV`
 - **FilmSounds** `view/sound/film_sounds.gd`: A film's cues, heard (docs/specs/cutscenes.md): each is made the first time it is wanted and plays on the film's own bus.
   `static makers() -> Dictionary[String, Callable]`; `play(cue: String) -> void`; `static beep() -> AudioStreamWAV`; `static surf() -> AudioStreamWAV`; `static drums() -> AudioStreamWAV`; `static door() -> AudioStreamWAV`; `static mug() -> AudioStreamWAV`
+- **HillSynth** `view/sound/hill_synth.gd`: Santa Coloma's sounds (docs/specs/santa-coloma.md), made as SoundSynth makes its own: a tile tapped on the table, faster and faster, and the slam.
+  `static taps(time: float) -> AudioStreamWAV`; `static slam() -> AudioStreamWAV`
 - **SoundSynth** `view/sound/sound_synth.gd`: Procedural audio synthesis (docs/specs/pigeons.md, backlog 39): mono 16-bit PCM SFX and seamless looping adaptive Mediterranean music stems, each made from a fixed seed so it sounds the same every session.
   `static flutter() -> AudioStreamWAV`; `static coo() -> AudioStreamWAV`; `static taut() -> AudioStreamWAV`; `static bonk() -> AudioStreamWAV`; `static phone_crack() -> AudioStreamWAV`; `static telegraph() -> AudioStreamWAV`; `static business_done() -> AudioStreamWAV`; `static bark() -> AudioStreamWAV`; `static boule_clink() -> AudioStreamWAV`; `static near_miss() -> AudioStreamWAV`; `static goal_chime() -> AudioStreamWAV`; `static music_calm() -> AudioStreamWAV`; `static music_tension() -> AudioStreamWAV`; `static rain_loop() -> AudioStreamWAV`; `static organ_loop() -> AudioStreamWAV`
 - **SplitScreen** `view/split_screen.gd`: The co-op dynamic split (docs/specs/camera.md, Co-op): while the shared camera's rig says the pairs are too far apart, each pair gets its own street-camera rig over a `PairSlice`, and the screen is cut by a line perpendicular to the line between them, so each half sits on the side its pair is on.
   `bind(root: Viewport) -> void`; `camera_for(p: int, main: FollowCamera) -> FollowCamera`; `update(world: SimWorld, main: FollowCamera, dt: float, holding: bool) -> void`; `snap(world: SimWorld, main: FollowCamera) -> void`
+- **StairEase** `view/stair_ease.gd`: A body going up or down a stair, drawn climbing it: the sim puts its feet on the next tread in one tick, and the view takes a moment over it (docs/specs/santa-coloma.md).
+  `ease_in(at: Vector3, dt: float, flying := false) -> Vector3`
 - **TiltShiftEffect** `view/tilt_shift_effect.gd`: The tilt-shift lens drawn (docs/specs/tilt-shift.md): after transparent geometry the picture is halved, blurred across then down by each pixel's TiltShiftLens.weight, and laid back over the picture where that weight is above 0, through view/shaders/tilt_shift.glsl.
   `show_lens(lens: TiltShiftLens) -> void`; `gpu_ms() -> float`; `can_draw() -> bool`
 - **TiltShiftLens** `view/tilt_shift_lens.gd`: The tilt-shift lens's numbers (docs/specs/tilt-shift.md): where the band in focus lies and how much a pixel blurs.
@@ -517,7 +527,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_badalona.gd`: Badalona (docs/specs/badalona.md): its walks load and its map audits clean, the firecrackers knock a phone unless its owner is kept out from under them, and the train runs by the clock alone.
 - `tests/unit/test_barcelona_look.gd`: Barcelona look pass (docs/ART_DIRECTION.md): Panot de flor paving, Catalan facade shader, asphalt road shader, sculpted trees/furniture and diorama plinth all pass LayoutAudit cleanly.
 - `tests/unit/test_barceloneta.gd`: Barceloneta beach barri (M5 Season 1): layout audit, mission goals, 120-tick sim soak, and Metro L4 unlock.
-- `tests/unit/test_barri_style.gd`: Barri styles (docs/specs/barri-style.md): every style file reads clean, mistakes in one are reported, every layout names a style that exists, the nine barris are each drawn in their own style and no two alike, and facade details hang only on free walls, a storey up or more.
+- `tests/unit/test_barri_style.gd`: Barri styles (docs/specs/barri-style.md): every style file reads clean, mistakes in one are reported, every layout names a style that exists, the ten barris are each drawn in their own style and no two alike, and facade details hang only on free walls, a storey up or more.
 - `tests/unit/test_boot_splash.gd`: The window opens on the game's own picture, never the engine's logo, and the picture covers a window of any shape without cutting the logo.
 - `tests/unit/test_boss_films.gd`: The bosses' films (docs/specs/bosses.md, Films) and what they needed of cutscenes: a stage in the walk's own world, bosses who act, things that are carried, and cues that are heard.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
@@ -585,6 +595,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_rope_height.gd`: RopeSim with height (docs/specs/rope.md, Height): sag, the ground, a kerb, over and round a bollard, across a bench, and the heights in the state.
 - `tests/unit/test_rope_lift.gd`: RopeLift (backlog 19b): a determined pull held while the leash is caught round a low snag box lifts it over low snag boxes, and nothing else does.
 - `tests/unit/test_sagrada.gd`: Sagrada Família & Twin Ponds (M5 Season 1): layout audit, route audit, 5 mission goals, tourist crowd, L5 MetroRide color, and 120-tick sim step.
+- `tests/unit/test_santa_coloma.gd`: Santa Coloma (docs/specs/santa-coloma.md): its walks load and its map audits clean, everybody and the leash climb its stairs, and the domino slam knocks a phone unless its owner is kept away from the table.
 - `tests/unit/test_save_progress.gd`: Versioned SaveProgress persistence, fixture loading, and non-regressing stars.
 - `tests/unit/test_second_walks.gd`: Each barri's third walk (backlog 61): drawn through streets its first walk never takes, so most of it is new ground.
 - `tests/unit/test_session_llista.gd`: The Llista in live play (SessionLlista): only a walk somebody plays counts.

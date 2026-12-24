@@ -10,6 +10,7 @@ const LOOK_AHEAD := 2.5  # s
 ## Near misses: wait this far beyond a vehicle's hit radius (margin 1.2).
 const NEAR_WAIT := 0.7  # m
 const HELD_AT := 2.6  # m behind her human, where she digs in
+const OFF_AT := 5.4  # m, from a table: its slam reaches further
 
 
 ## Out of the way of a vehicle about to pass too near her or her human:
@@ -48,7 +49,7 @@ static func dodge(world: SimWorld, waiting: bool) -> InputFrame:
 static func hold_back(world: SimWorld) -> InputFrame:
 	var string := world.traca
 	if string == null or not string.lit():
-		return null
+		return _off_the_table(world)
 	var human := world.humans[0].position
 	var gap := string.gap(human)
 	if gap > TracaSim.NOTICE + 0.6 or gap < 0.2:
@@ -56,7 +57,25 @@ static func hold_back(world: SimWorld) -> InputFrame:
 	var mid := (string.from + string.to) * 0.5
 	var across := flat(string.to - string.from).orthogonal().normalized()
 	var away := across * signf(flat(human - mid).dot(across))
-	if flat(world.dogs[0].position - human).dot(away) > HELD_AT:
+	return _hold(world, away, HELD_AT)
+
+
+## The same at a domino table with the winning tile up
+## (docs/specs/santa-coloma.md).
+static func _off_the_table(world: SimWorld) -> InputFrame:
+	if world.domino == null:
+		return null
+	var human := world.humans[0].position
+	for i in world.domino.tables.size():
+		var gap := world.domino.gap(i, human)
+		if world.domino.raised(i) > 0.0 and gap < DominoSim.NOTICE + 0.8 and gap > 0.2:
+			return _hold(world, flat(human - world.domino.tables[i]).normalized(), OFF_AT)
+	return null
+
+
+## Runs `away` from her human till she is `out` from them, and digs in.
+static func _hold(world: SimWorld, away: Vector2, out: float) -> InputFrame:
+	if flat(world.dogs[0].position - world.humans[0].position).dot(away) > out:
 		return InputFrame.make(Vector2.ZERO, InputFrame.Act.PLANT)
 	return InputFrame.make(away, InputFrame.Act.SPRINT)
 

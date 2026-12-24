@@ -19,7 +19,8 @@ enum Kind {
 	BOSS,
 	FUNICULAR,
 	TRACA,
-	TRAIN
+	TRAIN,
+	DOMINO
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -39,6 +40,7 @@ const KINDS: Dictionary[String, Kind] = {
 	"funicular": Kind.FUNICULAR,
 	"traca": Kind.TRACA,
 	"train": Kind.TRAIN,
+	"domino": Kind.DOMINO,
 }
 ## Each business kind's DogBusiness act.
 const ACTS: Dictionary[Kind, DogBusiness.Act] = {
@@ -112,6 +114,13 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				return null
 			g.at = (layout.anchors[TracaSim.WEST] + layout.anchors[TracaSim.EAST]) * 0.5
 			g.at.y = layout.ground_y
+			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.DOMINO:
+			var tables := DominoSim.tables_of(layout)
+			if tables.is_empty():
+				r.fail(here, "nobody plays dominoes in the layout")
+				return null
+			g.at = tables[0]
 			g.amount = r.num(d, "count", here, 1.0, false)
 		Kind.TRAIN:
 			var under := r.text(d, "anchor", here)

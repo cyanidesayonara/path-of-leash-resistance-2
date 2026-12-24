@@ -59,6 +59,7 @@ var _bank := PackedFloat32Array()
 var _pins: Dictionary[int, Array] = {}  # Array[Node3D], in the air over a juggler
 var _rails := FunicularView.new()
 var _coast := CoastLife.new()
+var _dominoes := DominoView.new()
 var _prev: PackedVector3Array = []
 var _prev_facing: PackedVector3Array = []
 
@@ -73,6 +74,10 @@ func bind(world: SimWorld) -> void:
 		if _coast.get_parent() == null:
 			add_child(_coast)
 		_coast.bind(world)
+	if world.domino != null:
+		if _dominoes.get_parent() == null:
+			add_child(_dominoes)
+		_dominoes.bind(world)
 	if world.hazards == null:
 		return
 	for i in world.hazards.kinds.size():
@@ -95,6 +100,7 @@ func draw(alpha: float) -> void:
 		return
 	_rails.draw(alpha)
 	_coast.draw(alpha)
+	_dominoes.draw(alpha)
 	if _world.hazards == null:
 		return
 	var hz := _world.hazards

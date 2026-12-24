@@ -46,9 +46,15 @@ lands so the dog can brace, steer around it, or exploit it.
 
    - **Round a wall** (`sim/way_round.gd`, 2026-12-24): humans walk to exact
      points. One pulled round a building used to walk into its wall for good,
-     back to a corner behind it. Twice a second, if a wall (3 m half length,
-     0.9 m high) hides their next point, they take the first of the three
-     after it that they can see. In plain sight nothing changes.
+     back to a corner behind it. Twice a second they look; once a wall (3 m
+     half length, 0.6 m high: a parapet counts) has hidden their next point for 4 s while they
+     got no more than 1.5 m anywhere, they take the first of the six after
+     it that they can see, with a meter to spare past every post on the way
+     (after 12 s any they can see will do). With every goal
+     met, twenty seconds out of its sight does the same, wherever the leash
+     has had them: one led 130 m off by the dog turned back for the first
+     corner when all was done. One merely tugged behind a corner keeps to the
+     route: skipping at once cut the Volta de Gràcia's loop in half.
 
 2. **Walking into a lamppost unless steered.** Eyes on the phone, the human
    does not dodge poles (lampposts, trees, bollards: any solid in
