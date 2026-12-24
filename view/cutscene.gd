@@ -271,6 +271,20 @@ static func eased(e: Ease, k: float) -> float:
 	return k * k * (3.0 - 2.0 * k)
 
 
+## How fast `eased` goes at `k`: 1 is an even pace.
+static func slope(e: Ease, k: float) -> float:
+	match e:
+		Ease.CUT:
+			return 0.0
+		Ease.LINEAR:
+			return 1.0
+		Ease.IN:
+			return 2.0 * k
+		Ease.OUT:
+			return 2.0 * (1.0 - k)
+	return 6.0 * k * (1.0 - k)
+
+
 ## The segment of `keys` round `t`: [i, k], k eased toward key i + 1.
 static func segment(keys: Array[Dictionary], t: float) -> Array:
 	if keys.is_empty() or t <= num(keys[0]["t"]):
@@ -301,7 +315,8 @@ func actor_at(actor_name: String, t: float) -> Dictionary:
 		"at": at_a.lerp(at_b, k),
 		"yaw": rad_to_deg(lerp_angle(deg_to_rad(num(a["yaw"])), deg_to_rad(num(b["yaw"])), k)),
 		"pose": a["pose"],
-		"speed": at_a.distance_to(at_b) / span if moving and e != Ease.CUT else 0.0,
+		"speed":
+		at_a.distance_to(at_b) / span * slope(e, (t - num(a["t"])) / span) if moving else 0.0,
 	}
 
 

@@ -18,7 +18,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kit import *  # noqa: E402,F403
+from slim import slimmed  # noqa: E402
 
+CLOSE = 0.001  # m a surface may move to save triangles
 OUT = Path(__file__).resolve().parent.parent.parent / "view" / "models"
 
 INK, STEEL, SEAT = "#26262b", "#a9adb3", "#3a2f2b"
@@ -325,7 +327,7 @@ def bake():
                 idx.append(m["idx"] + base)
                 base += len(m["pos"])
             parts[mat] = {k: np.concatenate([m[k] for m in many]) for k in ("pos", "nor", "col")} | {"idx": np.concatenate(idx)}
-    write_glb(OUT / "traffic.glb", meshes)
+    write_glb(OUT / "traffic.glb", slimmed(meshes, CLOSE))
 
 
 if __name__ == "__main__":

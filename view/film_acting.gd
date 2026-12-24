@@ -17,6 +17,7 @@ const FEELINGS: Dictionary[String, Dictionary] = {
 
 const READY := 0.2  # s of crouching before a hop
 const LAND := 0.42  # s of settling after it
+const SNAP := 0.06  # s a shape takes to change as feet leave the ground, and meet it
 const SQUASH := 0.16
 const STRETCH := 0.13
 const SHAKE_TIME := 0.38  # s
@@ -43,10 +44,12 @@ static func stretch(hops: Array[Dictionary], t: float) -> Vector3:
 			tall = 1.0 - SQUASH * sin((t - from + READY) / READY * PI * 0.5)
 		elif t >= from and t < to:
 			var u := (t - from) / (to - from)
-			tall = 1.0 + STRETCH * absf(1.0 - 2.0 * u)
-		elif t >= to and t < to + LAND:
-			var w := (t - to) / LAND
-			tall = 1.0 - SQUASH * exp(-3.6 * w) * cos(w * 9.0) * (1.0 - w)
+			var long := 1.0 + STRETCH * absf(1.0 - 2.0 * u)
+			tall = lerpf(1.0 - SQUASH, long, smoothstep(0.0, SNAP, t - from))
+		elif t >= to and t < to + SNAP + LAND:
+			var w := maxf(t - to - SNAP, 0.0) / LAND
+			var flat := 1.0 - SQUASH * exp(-3.6 * w) * cos(w * 9.0) * (1.0 - w)
+			tall = lerpf(1.0 + STRETCH, flat, smoothstep(0.0, SNAP, t - to))
 	return Vector3(1.0 / sqrt(tall), tall, 1.0 / sqrt(tall))
 
 

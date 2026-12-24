@@ -18,7 +18,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kit import *  # noqa: E402,F403
+from slim import slimmed  # noqa: E402
 
+CLOSE = 0.0004  # m her surface may move to save triangles: a film sees her from 1.5 m
 OUT = Path(__file__).resolve().parent.parent.parent / "view" / "models"
 
 EYE_AT = v(0.0375, 0.006, -0.0595)
@@ -492,7 +494,7 @@ def bake():
     meshes = {}
     for (name, paint), m in zip(PIECES, made):
         meshes.setdefault(name, {})[paint] = m
-    write_glb(OUT / "tofu.glb", meshes)
+    write_glb(OUT / "tofu.glb", slimmed(meshes, CLOSE))
 
 
 if __name__ == "__main__":

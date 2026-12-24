@@ -426,6 +426,8 @@ A save with nothing played, then Play on the title.
    map. Expect: a short film at home, a different one each time, never twice.
 5. Do: look at your human in play. Expect: the same person as in the films,
    easy to read from the play camera.
+6. Do: in play, stop, start and turn, watching her head and paws. Expect: no
+   part of her ever jumps; she still answers the stick at once.
 
 Fun 1-5, and why:
 Result:
@@ -552,7 +554,7 @@ heavy or unfair, and whether the bungee wants a fling. Result:
 Open http://localhost:8000 in Chrome. The first export needs the web
 templates (Editor, Manage Export Templates, or the 4.7 template package).
 
-- It loads (about 16 MB), the title appears, a click starts the sound.
+- It loads (about 20 MB), the title appears, a click starts the sound.
 - Play the first walk. Note the frame rate (`docs/research/2026-12-21-web-build.md`
   says what to look for): day and golden hour (`K`)
   should both look close to the desktop.

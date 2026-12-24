@@ -14,8 +14,10 @@ extends RefCounted
 
 ## Frames a pressed key may take to reach the film before the step gives up.
 const SKIP_WAIT := 10
-## Film steps a proof takes for each frame it draws, between shots.
-const HASTE := 8
+## Film steps a proof takes at most for a frame it draws between shots, and how
+## many before a shot it draws one by one, for whatever settles over frames.
+const HASTE := 120
+const LEAD := 4
 
 var player: CutscenePlayer
 ## The last film's state(), or {"error": ...}.
@@ -52,13 +54,11 @@ func frame(s: Session, st: Dictionary, d: Drive) -> bool:
 	else:
 		player.advance(CutscenePlayer.STEP)
 		# a proof wants the shots: the frames between need stepping, not drawing
-		if d.proof and skip_at < 0.0 and not _shot_due(st):
+		if d.proof and skip_at < 0.0:
 			for _i in HASTE - 1:
-				if player.done:
+				if player.done or _shot_due(st, LEAD):
 					break
 				player.advance(CutscenePlayer.STEP)
-				if _shot_due(st):
-					break
 	var shots: Array = st.get("shots", [])
 	while _shot < shots.size() and typeof(shots[_shot]) not in [TYPE_FLOAT, TYPE_INT]:
 		printerr("drive: cutscene shot %s is not a time; skipped" % str(shots[_shot]))
@@ -76,10 +76,10 @@ func frame(s: Session, st: Dictionary, d: Drive) -> bool:
 	return true
 
 
-## Whether the film has come to its next shot.
-func _shot_due(st: Dictionary) -> bool:
+## Whether the film has come to within `lead` steps of its next shot.
+func _shot_due(st: Dictionary, lead: int) -> bool:
 	var shots: Array = st.get("shots", [])
-	return _shot < shots.size() and player.t >= _num(shots[_shot])
+	return _shot < shots.size() and player.t + lead * CutscenePlayer.STEP >= _num(shots[_shot])
 
 
 func _start(s: Session, st: Dictionary) -> bool:

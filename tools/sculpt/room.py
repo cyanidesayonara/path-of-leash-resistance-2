@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy  # noqa: E402  (first: it brings bmesh)
 import bmesh  # noqa: E402, I001
 from kit import sculpt, turn, v, write_glb  # noqa: E402
+from slim import LIMIT, slimmed  # noqa: E402
 
 RNG = np.random.default_rng(20261223)
 
@@ -63,6 +64,7 @@ class Room:
         self.tint = (1.0, 0.9, 0.72)
         self.glow = []
         self.lumps = (26, 36)  # rings and sides of a cushion
+        self.limit, self.soft = LIMIT, 1.0  # slim.py's: how near it is seen, how strong its light
         self.marks = {}  # a movable piece's name -> its span of vertices
         self._open = None
 
@@ -316,7 +318,7 @@ class Room:
                     "idx": renum[t],
                 }
             }
-        write_glb(path, meshes)
+        write_glb(path, slimmed(meshes, self.limit, True, self.soft))
         print(path.name, len(p), "points", len(tri), "faces, light up to", light.max().round(2), "middling", np.median(light).round(3))
 
 

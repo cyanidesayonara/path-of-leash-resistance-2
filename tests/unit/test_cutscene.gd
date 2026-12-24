@@ -422,10 +422,10 @@ func test_a_hop_keeps_its_volume_and_settles() -> void:
 	var hops: Array[Dictionary] = [{"from": 1.0, "to": 1.5, "high": 0.4}]
 	check_near(FilmActing.height(hops, 1.25), 0.4, 1e-6, "highest in the middle")
 	check(FilmActing.stretch(hops, 0.98).y < 0.9, "down before")
-	check(FilmActing.stretch(hops, 1.02).y > 1.05, "long going up")
-	check(FilmActing.stretch(hops, 1.51).y < 0.9, "flat on landing")
+	check(FilmActing.stretch(hops, 1.06).y > 1.05, "long going up")
+	check(FilmActing.stretch(hops, 1.56).y < 0.9, "flat on landing")
 	check(FilmActing.stretch(hops, 3.0).is_equal_approx(Vector3.ONE), "then as before")
-	for t: float in [0.9, 1.1, 1.52, 1.7]:
+	for t: float in [0.9, 1.03, 1.1, 1.52, 1.7]:
 		var s := FilmActing.stretch(hops, t)
 		check_near(s.x * s.y * s.z, 1.0, 1e-4, "the same dog at %.2f" % t)
 
@@ -444,3 +444,25 @@ func test_home_films_come_in_order_and_once() -> void:
 		p.record_film(id, "")
 	check_eq(SessionHome.next(p, false), "", "then no more")
 	check(SaveProgress.from_dict(p.to_dict()).films.has("nap"), "the save remembers")
+
+
+func test_every_caption_fits_a_small_window() -> void:
+	var face := UiTheme.display(800, 100)
+	var net := Progression.load_network()
+	var table := Words.table()
+	for file in DirAccess.get_files_at("res://data/cutscenes"):
+		var c := Cutscene.load_file("res://data/cutscenes/" + file, DataReader.new())
+		for said in c.captions:
+			var en: String = said["text"]
+			if said["actor"] != "":
+				continue
+			var lines := PackedStringArray([en])
+			if table.has(en):
+				lines.append_array(table[en])
+			for line in lines:
+				for st in net.stations:
+					var text := line.format({"barri": st["name"]})
+					for wide: float in [640.0, 836.0, 1280.0, 1920.0]:
+						var px := CutscenePlayer.caption_px(wide)
+						var took := face.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+						check(took < wide * 0.95, "%s: %d of %d px" % [text, took, wide])

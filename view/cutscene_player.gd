@@ -14,6 +14,8 @@ signal finished(skipped: bool)
 const LAYER := 40
 ## A press this early started the film; it does not skip it.
 const SKIP_AFTER := 0.25  # s
+const CAPTION_PX := 76
+const CAPTION_WIDE := 0.065  # of the window's width at most: the longest name still fits
 const HINT_AT := 1.2  # s
 const HINT_IN := 0.6  # s
 const HINT_TEXT := "any key skips"
@@ -21,11 +23,12 @@ const FADE := 0.5  # s, to black at the end
 ## A drive steps the film one frame at a time at this.
 const STEP := 1.0 / 60.0
 const SETTLE := 5.0  # s, longer than any pose takes
+const OPENING := 1.0  # s of settling into the pose a film finds its cast in
 const DOOR_SWING := 0.35  # s
 const DOOR_ANGLE := 100.0  # degrees, outward (-z), clear of whoever leaves
-const CROUCH_DROP := 0.05
-const REAR_LIFT := 0.12
-const TILT_BLEND := 16.0  # 1/s
+const LIFTS: Dictionary[String, float] = {"crouch": -0.05, "rear": 0.12}  # m
+const LEAN_RATE := 20.0  # 1/s, how fast a body tips into a pose
+const ARM_RATE := 30.0  # 1/s, how fast an arm is pulled straight
 const BAR := 0.075  # of the picture, above and below
 const BAR_IN := 0.5  # s
 ## Pose tilts about the body's own x: up lifts the nose.
@@ -64,7 +67,9 @@ var fired: Array[String] = []
 var _cue := 0
 var _bodies: Dictionary[String, Node3D] = {}
 var _index: Dictionary[String, int] = {}
-var _tilts: Dictionary[String, float] = {}
+## How far each actor has tipped (rad) and risen (m) into a pose.
+var _leans: Dictionary[String, EaseSpring] = {}
+var _arms: Dictionary[String, EaseSpring] = {}
 var _view: CapsuleView
 var _camera: Camera3D
 var _look: Look
@@ -176,7 +181,7 @@ func build() -> void:
 	_leash = FilmLeash.new()
 	_root.add_child(_leash)
 	_build_screen()
-	_apply()
+	_apply(OPENING)
 
 
 ## A boss, already in the pose the film finds it in.
@@ -354,18 +359,21 @@ func _place(actor_name: String, dt: float) -> void:
 	var kind: String = actor["kind"]
 	var pose: String = s["pose"]
 	var at: Vector3 = s["at"]
-	at.y -= HumanBody.SIT_DROP if pose == "sit" and kind == "human" else 0.0
-	at.y -= CROUCH_DROP if pose == "crouch" else 0.0
-	at.y += REAR_LIFT if pose == "rear" else 0.0
+	var up: float = LIFTS.get(pose, 0.0)
+	var leaning: float = TILTS.get(pose, 0.0)
+	if not _leans.has(actor_name):
+		_leans[actor_name] = EaseSpring.new()
+	var lean := _leans[actor_name].step(Vector3(leaning, up, 0.0), LEAN_RATE, dt)
+	at.y += lean.y
+	if n is HumanBody:
+		var person: HumanBody = n
+		at.y -= HumanBody.SIT_DROP * person.sat
 	var hops: Array[Dictionary] = actor["hops"]
 	at.y += FilmActing.height(hops, t)
 	n.position = at
 	var yaw: float = s["yaw"]
 	var speed: float = s["speed"]
-	var tilt: float = _tilts.get(actor_name, 0.0)
-	var leaning: float = TILTS.get(pose, 0.0)
-	_tilts[actor_name] = lerpf(tilt, leaning, 1.0 - exp(-TILT_BLEND * dt))
-	var turned := Basis(Vector3.UP, deg_to_rad(yaw)) * Basis(Vector3.RIGHT, _tilts[actor_name])
+	var turned := Basis(Vector3.UP, deg_to_rad(yaw)) * Basis(Vector3.RIGHT, lean.x)
 	n.basis = turned.scaled_local(FilmActing.stretch(hops, t))
 	if n is GullBody:
 		var gull: GullBody = n
@@ -379,7 +387,7 @@ func _place(actor_name: String, dt: float) -> void:
 	else:
 		FilmActing.brief(n, cutscene.face_at(actor_name, t), _seen(actor_name))
 		if n is HumanBody:
-			_reach_for_leash(actor_name, pose)
+			_reach_for_leash(actor_name, pose, dt)
 		_view.play_part(kind == "dog", _index[actor_name], speed, pose, dt)
 
 
@@ -392,7 +400,7 @@ func _seen(actor_name: String) -> Vector3:
 
 
 ## A human being pulled along is all arm.
-func _reach_for_leash(actor_name: String, pose: String) -> void:
+func _reach_for_leash(actor_name: String, pose: String, dt: float) -> void:
 	var person: HumanBody = _bodies[actor_name]
 	var goal := HumanBody.REST_HAND
 	var held := cutscene.leash_at(t)
@@ -401,7 +409,10 @@ func _reach_for_leash(actor_name: String, pose: String) -> void:
 		var to := person.transform.affine_inverse() * anchor_point(other)
 		var from := Vector3(0.15, 1.1, 0.0)
 		goal = from + (to - from).normalized() * 0.52
-	person.leash_hand = person.leash_hand.lerp(goal, 0.35)
+	if not _arms.has(actor_name):
+		_arms[actor_name] = EaseSpring.new()
+		_arms[actor_name].at = goal
+	person.leash_hand = _arms[actor_name].step(goal, ARM_RATE, dt)
 
 
 ## Where anchor `a` is now: a fixed point, or a point on an actor's body.
@@ -496,7 +507,6 @@ func _build_screen() -> void:
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_caption.theme_type_variation = FilmBubble.ROLE
-	_caption.add_theme_font_size_override("font_size", 76)
 	_caption.add_theme_color_override("font_color", FilmBubble.PAPER)
 	_caption.add_theme_color_override("font_shadow_color", Color(0.08, 0.04, 0.12, 0.55))
 	_caption.add_theme_constant_override("shadow_offset_y", 5)
@@ -552,6 +562,14 @@ func _show_captions() -> void:
 			var over := _bodies[who].position + Vector3.UP * CAPTION_HEIGHT[kind]
 			_bubbles[who].point_at(_camera.unproject_position(_root.to_global(over)))
 	_caption.text = "\n".join(screen)
+	if _caption.is_inside_tree():
+		var px := caption_px(_caption.get_viewport_rect().size.x)
+		_caption.add_theme_font_size_override("font_size", px)
+
+
+## The caption's size in a window `wide` pixels wide.
+static func caption_px(wide: float) -> int:
+	return mini(CAPTION_PX, int(wide * CAPTION_WIDE))
 
 
 ## Body `actor_name`'s node, for checks.

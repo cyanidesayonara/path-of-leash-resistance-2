@@ -72,6 +72,7 @@
 - `sculpt/`: the scripts that make `view/models/*.glb`: `human.py`,
   `cat.py` (Tofu), `crowd.py`,
   `traffic.py`, `piso.py`, `sets.py` on `kit.py` (distance fields) and `room.py` (one baked
-  mesh). They need `pip install bpy scikit-image scipy` in an environment of
+  mesh); `slim.py` takes out what nobody can see as each is written. They
+  need `pip install bpy scikit-image scipy meshoptimizer` in an environment of
   its own; nothing else in the repo does. Import after (`godot --import`).
 - `paint_portrait.gd`: Millie's portrait in the flat, from the game's model.

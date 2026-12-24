@@ -42,8 +42,9 @@ cutscene names:
   in order and recorded, and played by `FilmSounds`, which must know every
   name. `surf` and `drums` loop quietly under a film.
 - `captions`: `[from, to, text, actor]`, a word over the scene, such as
-  the phone's "...": over the named actor's head, or with no actor at the
-  top of the screen.
+  the phone's "...": over the named actor's head, or with no actor
+  across the foot of the screen, smaller in a narrow window so the longest
+  name fits in every language (`test_cutscene.gd` measures them).
 
 Keys between two values ease as the later key says (`io` by default).
 Every time is a number within 0 and `length`, in order; every actor has
@@ -96,9 +97,12 @@ A film with a `room` plays in a modeled set (`FilmRoom.ROOMS`): `piso`, the
 flat; `plaza`, a square with a metro mouth; `station`, the gates; `lookout`,
 a terrace over the city at sunset. Each is one mesh, built and baked by
 `tools/sculpt/piso.py` and `tools/sculpt/sets.py` (run them again to change
-one; never edit a `.glb`). The soft light, sky and bounces are in its
-vertices, the sun is live on top, and `FilmRoom.LIGHTS` says how the set and
-the actors are lit. `"light": "golden"` gives the piso its evening. A film may
+one; never edit a `.glb`). As it is written, `tools/sculpt/slim.py` takes out
+what moves the picture less than a pixel, more the further off it is, and the
+backs of solid things past the stage: a film's camera stays within 3.6 m of
+the middle to each side, 3 m up, and 4.5 m behind to 5.5 m before it. The soft
+light, sky and bounces are in its vertices, the sun is live on top, and
+`FilmRoom.LIGHTS` says how the set and the actors are lit. `"light": "golden"` gives the piso its evening. A film may
 still add `set` boxes: a light that changes, a mug (`"mug": true`).
 
 No place is a real one and no sight of Barcelona is modeled (decision 34).
@@ -127,7 +131,12 @@ must stand clear, which a test holds every film to.
 - A `cat` sits, washes, is `wary`, puts a paw out (`swipe`)
   or sleeps curled up (`sleep`).
 - A human being pulled is `fly`, then `stumble`: their arm goes to the leash.
-- `ease` may also be `in` (gathers speed) or `out` (loses it).
+- `ease` may also be `in` (gathers speed) or `out` (loses it). Feet go at the
+  speed the ease has at that moment, so they do not slide.
+- Nobody jumps. A body eases into every pose (`EaseSpring`, and the bodies'
+  own blends), and starts the film already in its first one. A `cut` in an
+  actor's keys belongs on a cut of the camera, and a thing changes hands where
+  the two hands are.
 - What somebody says is a paper bubble over their head (`FilmBubble`); a line
   with no actor is a title low in the frame. A film is letterboxed.
 
@@ -239,4 +248,8 @@ Barcelona's among them (decision 34).
   in the way of its door; a face, a look, a room or a hop that cannot be
   played says why; a hop keeps its volume and settles; the films at home come
   in their order, once each, and the save remembers.
+- `tests/unit/test_film_motion.gd` (full tier): every film stepped at 60
+  frames a second; no hand, foot, head or tail changes its step by more than
+  20 cm in a frame, but at a cut of the camera; no camera leaves the stage of
+  its set; and the gull's sandwich changes hands within 12 cm.
 - `tools/drives/at_home.json` (with expects): the four at home, to the end.

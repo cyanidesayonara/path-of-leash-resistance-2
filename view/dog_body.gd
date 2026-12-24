@@ -37,6 +37,8 @@ const LIFT := 0.085
 const BLEND := 11.0  # 1/s, how fast a pose arrives
 const SIT_AFTER := 5.0  # s idle before she sits down to wait
 const MOVING := 0.25  # m/s
+const SETTLE := 14.0  # 1/s, how fast a stride starts and stops
+const GAZE := 16.0  # 1/s, how fast her head goes where she looks
 ## Where in the cycle each leg is: a trot pairs diagonals, a gallop runs the
 ## hind pair and then the front.
 const TROT_PHASE: Array[float] = [0.0, 0.5, 0.5, 0.0]
@@ -84,11 +86,15 @@ var _size := 1.0
 var _leg_scale := 1.0
 var _length := 1.0
 var _run := 0.0
+var _pace := 0.0  # m/s, `speed` without its jumps
+var _gait := 0.0  # 0-1, how much of a stride her legs take
+var _beat := 0.0  # rad, the tail's
+var _wag := 0.0  # 0-1, how much of a wag it has in it
 var _swing := 0.0  # rad, the tail's and ears' late swing
 var _swing_rate := 0.0
 var _blink := 0.0
 var _felt := Vector2(1.0, 0.0)  # a film's: how wide her eyes are, her head aside
-var _watch := Vector2.ZERO
+var _gaze := EaseSpring.new()  # her head's pitch, yaw and tilt
 
 
 ## Builds her as `id`, wearing `collar` instead of the breed's own if given.
@@ -322,7 +328,10 @@ func _leg(b: Dictionary, i: int, skin: Material) -> void:
 func tick(dt: float, went := -1.0) -> void:
 	var gone := (went if went >= 0.0 else speed * dt) / _size
 	_time += dt
-	_run = smoothstep(RUN_FROM, RUN_FULL, speed)
+	var soon := 1.0 - exp(-SETTLE * dt)
+	_pace = lerpf(_pace, speed, soon)
+	_gait = lerpf(_gait, 1.0 if speed > MOVING and not planted else 0.0, soon)
+	_run = smoothstep(RUN_FROM, RUN_FULL, _pace)
 	if speed > MOVING:
 		phase = fposmod(phase + gone / (lerpf(TROT_STRIDE, RUN_STRIDE, _run) * _stride()), 1.0)
 	var resting := speed < MOVING and not planted and act == 0 and pull < 0.1 and not alert
@@ -341,14 +350,14 @@ func tick(dt: float, went := -1.0) -> void:
 		_pose[c] = lerpf(_pose[c], goal, k)
 	_follow_through(dt)
 	_set_trunk()
-	_set_head()
-	_set_tail()
+	_set_head(dt)
+	_set_tail(dt)
 	for i in 4:
 		_set_leg(i)
 
 
 func _stride() -> float:
-	return lerpf(0.6, 1.0, minf(speed / 4.0, 1.0)) * lerpf(0.55, 1.0, _leg_scale)
+	return lerpf(0.6, 1.0, minf(_pace / 4.0, 1.0)) * lerpf(0.55, 1.0, _leg_scale)
 
 
 ## The pose she is heading for.
@@ -405,11 +414,11 @@ func _set_trunk() -> void:
 	var rock := 0.0
 	if air >= 0.0:
 		rock = lerpf(0.5, -0.42, air)  # nose up, then nose down
-	elif speed > MOVING:
-		var go := minf(speed / 4.0, 1.0)
+	else:
+		var go := minf(_pace / 4.0, 1.0)
 		var trot := absf(sin(phase * TAU)) * 0.028 * go
-		bounce = lerpf(trot, sin(phase * TAU + 0.6) * 0.045 + 0.02, _run)
-		rock = lerpf(0.0, sin(phase * TAU - 0.5) * 0.17, _run)
+		bounce = lerpf(trot, sin(phase * TAU + 0.6) * 0.045 + 0.02, _run) * _gait
+		rock = sin(phase * TAU - 0.5) * 0.17 * _run * _gait
 	if planted and pull > 0.3:
 		rock += sin(_time * 34.0) * 0.012 * pull  # straining
 	if act == DogBusiness.Act.DIG:
@@ -425,38 +434,30 @@ func _set_trunk() -> void:
 	trunk.transform = Transform3D(rot, at)
 
 
-func _set_head() -> void:
-	var nod := 0.0
+func _set_head(dt: float) -> void:
+	var nod := sin(phase * TAU * 2.0) * 0.035 * (1.0 - _run) * _gait
 	var look := clampf(turn * 0.09, -0.5, 0.5)
 	var cock := 0.0
-	if speed > MOVING:
-		nod = sin(phase * TAU * 2.0) * 0.035 * (1.0 - _run)
-	elif act == DogBusiness.Act.SNIFF:
+	if act == DogBusiness.Act.SNIFF and speed <= MOVING:
 		nod = sin(_time * 17.0) * 0.05
 		look = sin(_time * 1.9) * 0.3
-	elif act == 0 and not planted and pull < 0.1:
+	elif act == 0 and not planted and pull < 0.1 and speed <= MOVING:
 		look += sin(_time * 0.7) * sin(_time * 0.43 + 1.0) * 0.55
 		cock = sin(_time * 0.37) * 0.16
 	var level := -trunk.rotation.x * 0.8
 	var up := 0.0
 	if look_at_point.is_finite():
 		var to := look_at_point / _size - trunk.transform * (NECK_AT + HEAD_AT)
-		_watch = _watch.lerp(
-			Vector2(
-				clampf(atan2(to.y, Vector2(to.x, to.z).length()), -0.8, 0.9),
-				clampf(atan2(-to.x, -to.z), -1.5, 1.5)
-			),
-			0.2
-		)
-		up = _watch.x
-		look = _watch.y
+		up = clampf(atan2(to.y, Vector2(to.x, to.z).length()), -0.8, 0.9)
+		look = clampf(atan2(-to.x, -to.z), -1.5, 1.5)
 		cock = 0.0
-	neck.rotation = Vector3(_pose["neck"] + level * 0.6 + nod + up * 0.35, look * 0.45, 0.0)
+	var aim := _gaze.step(Vector3(up, look, cock), GAZE, dt)
+	neck.rotation = Vector3(_pose["neck"] + level * 0.6 + nod + aim.x * 0.35, aim.y * 0.45, 0.0)
 	head.rotation = Vector3(
-		_pose["head"] + level * 0.4 - nod * 0.6 + up * 0.6, look * 0.55, cock + _felt.y
+		_pose["head"] + level * 0.4 - nod * 0.6 + aim.x * 0.6, aim.y * 0.55, aim.z + _felt.y
 	)
 	for eye in eyes:
-		var lead := Vector2(clampf(-look * 0.5, -0.25, 0.25), clampf(up * 0.4, -0.2, 0.2))
+		var lead := Vector2(clampf(-aim.y * 0.5, -0.25, 0.25), clampf(aim.x * 0.4, -0.2, 0.2))
 		eye.look(lead, 0.15 if _blink > 0.0 else _felt.x)
 	var bob := absf(sin(phase * TAU)) * minf(speed / 6.0, 1.0)
 	for i in ears.size():
@@ -478,13 +479,14 @@ func _set_head() -> void:
 				fold.rotation.x = 0.25 + bob * 0.6 - laid * 0.2
 
 
-func _set_tail() -> void:
+func _set_tail(dt: float) -> void:
 	var happy := clampf(_pose["tail"], -1.0, 1.0)
-	var beat := 15.0 if speed > MOVING else 8.5
-	var wide := 0.0 if planted else (0.12 + 0.3 * maxf(happy, 0.0)) * (1.0 - _run * 0.7)
+	_beat += (15.0 if speed > MOVING else 8.5) * dt
+	_wag = lerpf(_wag, 0.0 if planted else 1.0, 1.0 - exp(-BLEND * dt))
+	var wide := _wag * (0.12 + 0.3 * maxf(happy, 0.0)) * (1.0 - _run * 0.7)
 	for i in tail_links.size():
 		var late := i * 0.7
-		var wag := sin(_time * beat - late) * wide - _swing * (0.5 + i * 0.4)
+		var wag := sin(_beat - late) * wide - _swing * (0.5 + i * 0.4)
 		# links point up +y: lean the root back, then curl each up a little
 		var lean := (
 			lerpf(2.2, 0.35, happy * 0.5 + 0.5) if i == 0 else -0.12 - maxf(happy, 0.0) * 0.6
@@ -509,19 +511,21 @@ func _paw_target(i: int) -> Vector3:
 		at.x += side * 0.045 * sit
 	if air >= 0.0:
 		return at + _tuck(front)
-	if speed > MOVING and not planted:
+	if _gait > 0.001:
 		var turnover := lerpf(TROT_PHASE[i], RUN_PHASE[i], _run)
 		var p := fposmod(phase + turnover, 1.0)
 		var duty := lerpf(0.56, 0.36, _run)
 		var stride := lerpf(TROT_STRIDE, RUN_STRIDE, _run) * _stride()
 		var reach := minf(stride * duty * 0.5, REACH_MOST * lerpf(1.0, 1.25, _run) * _leg_scale)
 		if p < duty:
-			at.z += lerpf(-reach, reach, p / duty)
+			at.z += lerpf(-reach, reach, p / duty) * _gait
 		else:
 			var u := (p - duty) / (1.0 - duty)
-			at.z += lerpf(reach, -reach, smoothstep(0.0, 1.0, u))
-			at.y += sin(u * PI) * LIFT * _leg_scale * lerpf(0.5, 1.2, minf(speed / 5.0, 1.0))
-	elif act == DogBusiness.Act.DIG and front:
+			at.z += lerpf(reach, -reach, smoothstep(0.0, 1.0, u)) * _gait
+			at.y += (
+				sin(u * PI) * LIFT * _leg_scale * lerpf(0.5, 1.2, minf(_pace / 5.0, 1.0)) * _gait
+			)
+	if act == DogBusiness.Act.DIG and front and speed <= MOVING:
 		var u := fposmod(_time * 3.6 + (0.5 if i == 0 else 0.0), 1.0)
 		at.z += -0.1 + sin(u * TAU) * 0.085
 		at.y += maxf(0.0, cos(u * TAU)) * 0.09

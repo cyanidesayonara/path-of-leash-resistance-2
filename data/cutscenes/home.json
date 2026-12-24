@@ -15,13 +15,13 @@
         [2.4, [1.5, 0, -1.35], 140, "stand", "linear"],
         [3.3, [0.1, 0, -0.6], 105, "stand"],
         [3.7, [0.1, 0, -0.6], 70, "stand"],
-        [6.3, [-0.2, 0, -0.5], 60, "stand", "cut"],
+        [5.72, [1.1, 0, -0.35], 72, "stand", "cut"],
         [6.9, [-0.62, 0, -0.9], 44, "stand"],
         [7.2, [-0.62, 0, -0.9], 44, "sit"],
         [10.5, [-0.62, 0, -0.9], 44, "sit"]
       ],
       "looks": [[0, null], [3.3, "human.head"], [8.9, "tofu.head"], [9.5, "human.head"]],
-      "faces": [[0, "joy"], [6.3, "hope"], [9.9, "joy"]]
+      "faces": [[0, "joy"], [5.72, "hope"], [9.9, "joy"]]
     },
     "human": {
       "kind": "human",
@@ -54,7 +54,7 @@
   "leash": [
     [0, ["millie.collar", "human.hand"]],
     [5.35, ["millie.collar", [0.1, 0.05, -1.0]]],
-    [6.3, ["millie.collar", "millie.mouth"]]
+    [5.72, ["millie.collar", "millie.mouth"]]
   ],
   "camera": [
     [0, [0.3, 1.5, 2.6], [1.3, 1.0, -1.9], 46],

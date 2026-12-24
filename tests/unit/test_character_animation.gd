@@ -110,3 +110,42 @@ func test_the_collar_lies_over_the_fur() -> void:
 				most = maxf(most, Vector2(at.x, at.z).length())
 		check(most < band.top_radius, "%s: fur to %.3f under the collar" % [id, most])
 		dog.free()
+
+
+## A stride starts and stops, and a head turns, without a jump in between.
+func test_a_dog_stops_and_looks_round_without_a_jump() -> void:
+	var dog := DogBody.new()
+	dog.build("mutt")
+	var last: Array[Vector3] = []
+	for t in 240:
+		dog.speed = 2.0 if t % 80 < 40 else 0.0
+		dog.look_at_point = Vector3(-2.0, 0.5, 0.5) if t % 60 < 30 else Vector3.INF
+		dog.tick(1.0 / 60.0)
+		var now: Array[Vector3] = [dog.head_at(DogBody.MOUTH)]
+		for leg in dog.legs:
+			var paw: Node3D = leg.back()
+			now.append(paw.position)
+		for i in last.size():
+			var went := now[i].distance_to(last[i])
+			check(went < 0.09, "tick %d: part %d goes %.2f m in a frame" % [t, i, went])
+		last = now
+	dog.free()
+
+
+func test_a_human_stops_and_sits_without_a_jump() -> void:
+	var body := HumanBody.new()
+	body.build(Color.RED)
+	var last: Array[Vector3] = []
+	for t in 240:
+		body.speed = 1.3 if t % 80 < 40 else 0.0
+		body.seated = t % 80 > 60
+		body.tick(1.0 / 60.0)
+		var now: Array[Vector3] = [body.phone.position]
+		for leg in body.legs:
+			var shoe: Node3D = leg[2]
+			now.append(shoe.position)
+		for i in last.size():
+			var went := now[i].distance_to(last[i])
+			check(went < 0.09, "tick %d: part %d goes %.2f m in a frame" % [t, i, went])
+		last = now
+	body.free()

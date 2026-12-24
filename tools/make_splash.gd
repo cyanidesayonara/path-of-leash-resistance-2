@@ -33,6 +33,9 @@ const LOGO_TURN := Vector3(-4.0, -10.0, 0.0)  # degrees
 const LETTER_DEPTH := 0.2
 const RIM := 0.075  # of a line's size
 const GLYPH_PX := 200
+## Levels a color is rounded to: one off at most, which nobody can see, and a
+## third less to download. The web page and the game each carry the picture.
+const ROUNDED := 3
 
 var _args: Dictionary[String, String] = {}
 
@@ -61,12 +64,21 @@ func _run() -> void:
 	img.blend_rect(letters, used, Vector2i(mid - used.size * 0.5))
 	img.resize(SIZE.x, SIZE.y, Image.INTERPOLATE_LANCZOS)
 	img.convert(Image.FORMAT_RGB8)
+	img = _rounded(img)
 	var out: String = _args.get("out", OUT)
 	var err := img.save_png(out)
 	print(
 		"splash: ", "OK" if err == OK else "FAILED", " corner ", img.get_pixel(2, 2).to_html(false)
 	)
 	quit(0 if err == OK else 1)
+
+
+static func _rounded(img: Image) -> Image:
+	var bytes := img.get_data()
+	for i in bytes.size():
+		@warning_ignore("integer_division")
+		bytes[i] = mini((bytes[i] + 1) / ROUNDED * ROUNDED, 255)
+	return Image.create_from_data(img.get_width(), img.get_height(), false, img.get_format(), bytes)
 
 
 func _port(clear: bool) -> SubViewport:

@@ -696,6 +696,7 @@ sights. Each starts with its spec; feel and choice items carry a card.
     (`LightPreset.web_sun`), low suns cast whole buildings' shadows, and a
     building in the way is left out, since that renderer draws nothing half
     see-through. Left there: a dithered fade in place of the cut.
+    The pack is held to 10 MB by a test, 50 with the engine; 0.3 MB is left.
     Left: saves through the SDK's Data module (Full launch), a play in a real browser at the budget, covers and videos.
 
 61. **Third walks.** Each barri past Gràcia gains a walk through streets

@@ -33,6 +33,7 @@ const REACH := 0.17
 const LIFT := 0.1
 const BLEND := 9.0  # 1/s
 const MOVING := 0.12  # m/s
+const SETTLE := 14.0  # 1/s, how fast a stride starts and stops
 const STRETCH := 1.35  # how far past its length an arm may reach (a toy's)
 
 const BODY := preload("res://view/models/human_body.glb")
@@ -118,6 +119,7 @@ var strain := 0.0  # 0-1, how hard the leash pulls
 var alert := false  # about to do something: the phone comes up
 var eyes_up := false  # off the phone, for once
 var seated := false  # on a sofa, in a film
+var sat := 0.0  # 0-1, how far down onto it they are
 ## A film's face over the mood's own (EXPRESSIONS), and what it has them look
 ## at, in this body's frame; INF leaves the eyes to the mood.
 var expression := ""
@@ -140,6 +142,9 @@ var _pose: Dictionary[String, float] = {}
 var _look := 0.0
 var _head_to := Vector2.ZERO  # pitch and yaw a film turns the head to
 var _told := 0.0  # 0-1, how far it has
+var _pace := 0.0  # m/s, `speed` without its jumps
+var _gait := 0.0  # 0-1, how much of a stride the legs take
+var _ear := 0.0  # 0-1, how far the phone is up at an ear
 var _time := 0.0
 
 
@@ -288,8 +293,13 @@ func tick(dt: float, went := -1.0) -> void:
 	var gone := went if went >= 0.0 else speed * dt
 	if speed > MOVING:
 		phase = fposmod(phase + gone / (STRIDE * clampf(speed / 1.3, 0.55, 1.6)), 1.0)
+	var soon := 1.0 - exp(-SETTLE * dt)
+	_pace = lerpf(_pace, speed, soon)
+	_gait = lerpf(_gait, 1.0 if speed > MOVING and _pose.get("wild", 0.0) < 0.5 else 0.0, soon)
 	var want := _want()
 	var k := 1.0 - exp(-BLEND * dt)
+	sat = lerpf(sat, 1.0 if seated else 0.0, k)
+	_ear = lerpf(_ear, 1.0 if mood == Mood.CALL else 0.0, k)
 	for c in CHANNELS:
 		var goal: float = want.get(c, 0.0)
 		_pose[c] = lerpf(_pose[c], goal, k)
@@ -366,7 +376,7 @@ func _want() -> Dictionary[String, float]:
 
 
 func _set_torso() -> void:
-	var go := clampf(speed / 1.4, 0.0, 1.3)
+	var go := clampf(_pace / 1.4, 0.0, 1.3)
 	var bob := cos(phase * TAU * 2.0) * 0.016 * go
 	var breath := sin(_time * 1.8) * 0.003
 	var y := lerpf(HIP_Y - _pose["drop"] - 0.012 + bob + breath, 0.125, _pose["sit"])
@@ -404,19 +414,19 @@ func _set_legs() -> void:
 		var hip := torso.position + torso.basis * Vector3(side * HIP_X, -HIP_DROP, 0.0)
 		var ankle := Vector3(side * (HIP_X + 0.012), ANKLE_Y, 0.02)
 		var pitch := 0.0
-		if speed > MOVING and wild < 0.5:
+		if _gait > 0.001:
 			var p := fposmod(phase + 0.5 * i, 1.0)
-			var reach := REACH * clampf(speed / 1.2, 0.45, 1.5)
+			var reach := REACH * clampf(_pace / 1.2, 0.45, 1.5) * _gait
 			if p < 0.6:
 				ankle.z += lerpf(-reach, reach, p / 0.6)
 				pitch = lerpf(0.28, -0.3, p / 0.6)
 			else:
 				var u := (p - 0.6) / 0.4
 				ankle.z += lerpf(reach, -reach, smoothstep(0.0, 1.0, u))
-				ankle.y += sin(u * PI) * LIFT * clampf(speed, 0.5, 1.4)
-				pitch = lerpf(-0.5, 0.28, u)
-		if seated:
-			ankle = Vector3(side * 0.11, ANKLE_Y + SIT_DROP, -0.34)
+				ankle.y += sin(u * PI) * LIFT * clampf(_pace, 0.5, 1.4) * _gait
+				pitch = lerpf(-0.3, 0.28, u) - 0.2 * sin(u * PI)
+			pitch *= _gait
+		ankle = ankle.lerp(Vector3(side * 0.11, ANKLE_Y + SIT_DROP, -0.34), sat)
 		ankle = ankle.lerp(Vector3(side * 0.17, ANKLE_Y + 0.01, -0.52), sit)
 		pitch = lerpf(pitch, 0.7, sit)
 		if wild > 0.05:  # legs all over the place
@@ -444,12 +454,11 @@ func _set_arms() -> void:
 	elif mood == Mood.STOP or mood == Mood.WALK:
 		at.y += sin(_time * 5.0) * 0.004  # thumbs
 	phone.position = at + Vector3(0.0, 0.055, -0.012)
-	var ear := 1.0 if mood == Mood.CALL else 0.0
-	phone.rotation = Vector3(_pose["tip"], -PI * 0.5 * ear, 0.25 * ear)
+	phone.rotation = Vector3(_pose["tip"], -PI * 0.5 * _ear, 0.25 * _ear)
 	# a flick every so often, and a tap when something was worth it
 	var scroll := fposmod(_time * 0.62, 1.0)
 	var flick := smoothstep(0.0, 0.1, scroll) - smoothstep(0.1, 0.32, scroll)
-	_thumb.rotation = Vector3(-0.32 * flick, 0.0, -0.12 * flick) * (1.0 - ear)
+	_thumb.rotation = Vector3(-0.32 * flick, 0.0, -0.12 * flick) * (1.0 - _ear)
 	_reach(0, phone.transform * PHONE_WRIST)
 	_hold_leash()
 

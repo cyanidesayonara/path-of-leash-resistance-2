@@ -508,4 +508,5 @@ if __name__ == "__main__":
         part(r)
         print(part.__name__, r.count - before, flush=True)
     dark = [((0, TALL + 0.6, -0.25), (6.6, 0.1, 5.2)), ((0, 1.6, FRONT + 1.2), (6.6, 4.0, 0.1))]
+    r.limit, r.soft = 0.001, 4.0  # cameras come within a meter; FilmRoom draws its light at 4
     r.bake(OUT, lights, int(sys.argv[1]) if len(sys.argv) > 1 else 192, dark, {"Door": (DOOR_X + DOOR_W / 2, 0, BACK - 0.03)})
