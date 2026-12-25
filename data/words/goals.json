@@ -474,5 +474,9 @@
   "De la Rambla a l'Arena": ["=", "="],
   "Toca Ferro": ["=", "="],
   "La Porta dels Gladiadors": ["=", "="],
-  "La Llista de Tarragona": ["=", "="]
+  "La Llista de Tarragona": ["=", "="],
+  "La Neteja": ["=", "="],
+  "Pull 3 bins over with the leash, into its brushes": ["Tomba 3 contenidors amb la corretja i que se'ls empassi", "Vuelca 3 cubos con la correa y que se los trague"],
+  "Ride the spray right by the brushes, 8 seconds in all": ["Patina arran dels raspalls, 8 segons en total", "Patina pegado a los cepillos, 8 segundos en total"],
+  "Get your human up to 20 km/h": ["Posa el teu humà a 20 km/h", "Pon a tu humano a 20 km/h"]
 }

@@ -248,6 +248,9 @@ func _met(index: int, world: SimWorld) -> bool:
 			ok = w_cnt - _gegant_wraps_at_start >= g.amount
 		MissionGoal.Kind.BOSS:
 			ok = world.boss != null and world.boss.parts_done() >= g.amount
+		MissionGoal.Kind.CHASE:
+			var chase := world.boss as SweeperSim
+			ok = chase != null and chase.tally(g.what) >= g.amount
 		MissionGoal.Kind.FUNICULAR:
 			for d in world.dogs:
 				ok = ok or world.funicular.passes(d.position, g.radius, world.tick)

@@ -25,6 +25,7 @@ const PAPER := Color("#f6f0e2")
 const GRID := Color(0.08, 0.13, 0.24, 0.05)
 const STAMP_RED := Color("#c8372d")
 const NAVY := Color("#14203d")
+const BRISTLE := Color("#7a4a2c")
 const CREAM := Color("#fff8eb")
 const LOCKED_FILL := Color("#d8d2c5")
 const LOCKED_TEXT := Color("#4a5568")
@@ -153,11 +154,27 @@ class _Diagram:
 		draw_circle(c, 15.5, CREAM)
 		if str(boss["path"]).contains("gavina"):
 			_gull(c)
+		elif str(boss["path"]).contains("neteja"):
+			_sweeper(c)
 		else:
 			_king(c)
 		if not up:
 			draw_circle(c + Vector2(13.0, 13.0), 8.0, NAVY)
 			UiShapes.draw_star(self, c + Vector2(13.0, 13.0), 5.5, true, OPEN_RING)
+
+	## Two lamps in a scowl over a bristle moustache.
+	func _sweeper(c: Vector2) -> void:
+		for side: float in [-1.0, 1.0]:
+			var eye := c + Vector2(side * 5.5, -2.5)
+			draw_circle(eye, 4.2, Color.WHITE)
+			draw_arc(eye, 4.2, 0.0, TAU, 20, NAVY, 1.3, true)
+			draw_circle(eye + Vector2(-side * 0.8, 0.8), 1.7, NAVY)
+			var inner := eye + Vector2(-side * 4.5, -2.6)
+			draw_line(inner, eye + Vector2(side * 4.0, -6.0), NAVY, 2.4, true)
+			for k in 4:
+				var root := c + Vector2(side * (1.0 + k * 2.6), 4.0 + k * 0.4)
+				var tip := root + Vector2(side * (0.6 + k * 0.7), 5.0 - k * 0.6)
+				draw_line(root, tip, BRISTLE, 2.3, true)
 
 	func _gull(c: Vector2) -> void:
 		draw_circle(c + Vector2(3.0, 0.0), 8.5, Color.WHITE)

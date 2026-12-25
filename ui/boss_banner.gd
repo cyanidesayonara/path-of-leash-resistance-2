@@ -5,10 +5,14 @@ extends CanvasLayer
 
 ## The hint's width, so the panel holds still as the words change.
 const WIDE := 430
+const CHASE_SAYS := 4.0  # s
 
 var _world: SimWorld
 var _panel: PanelContainer
 var _hint: Label
+## A chase needs the bottom of the screen for the street ahead: what it says
+## stands this long, and then the panel goes.
+var _stands := 0.0
 var _pips: HudKit.Pips
 
 
@@ -68,6 +72,23 @@ static func gegant_hint(g: GegantBossSim) -> String:
 	return ""
 
 
+## The same, for La Neteja, and how fast your human is going.
+static func sweeper_hint(g: SweeperSim) -> String:
+	match g.state:
+		SweeperSim.State.START:
+			return "It is six in the morning, and it is not stopping. Run."
+		SweeperSim.State.JAM:
+			return "Stuck on a scooter. Get a head start."
+		SweeperSim.State.SWEEP:
+			if g.choke > 0.0:
+				return "It has swallowed a bin."
+			if g.part() == 1 and g.fed == 0:  # later they know
+				return "The street is wet and they slide. Tow them. Swing them past the bins."
+		SweeperSim.State.DONE:
+			return "Home, and very clean."
+	return ""
+
+
 func _ready() -> void:
 	layer = 9
 	_panel = HudKit.panel()
@@ -78,7 +99,7 @@ func _ready() -> void:
 	_panel.add_child(col)
 	var row := HudKit.row(14)
 	col.add_child(row)
-	row.add_child(HudKit.label("Accent", "LA GAVINA" if _world.boss is GullSim else "EL GEGANT"))
+	row.add_child(HudKit.label("Accent", _title(_world.boss)))
 	_pips = HudKit.Pips.new(_world.boss.parts()[1] + 1)
 	row.add_child(_pips)
 	_hint = HudKit.label("Body")
@@ -87,7 +108,13 @@ func _ready() -> void:
 	col.add_child(_hint)
 
 
-func _process(_delta: float) -> void:
+static func _title(b: BossSim) -> String:
+	if b is SweeperSim:
+		return "LA NETEJA"
+	return "LA GAVINA" if b is GullSim else "EL GEGANT"
+
+
+func _process(delta: float) -> void:
 	var b := _world.boss if _world != null else null
 	_panel.visible = b != null
 	if b == null:
@@ -99,7 +126,13 @@ func _process(_delta: float) -> void:
 	elif b is GegantBossSim:
 		var giant: GegantBossSim = b
 		text = gegant_hint(giant)
+	elif b is SweeperSim:
+		var sweeper: SweeperSim = b
+		text = sweeper_hint(sweeper)
 	# between attacks the last word stands
-	if text != "":
+	if text != "" and text != _hint.text:
 		_hint.text = text
+		_stands = CHASE_SAYS
+	_stands -= delta
+	_panel.visible = _stands > 0.0 or not b is SweeperSim
 	_pips.show_left(0 if b.settled() else _pips.count - b.wear)

@@ -17,9 +17,21 @@ static func open(sess: Session) -> void:
 		sess.add_child(giant)
 		giant.bind(sess.world)
 		body = giant
+	elif boss is SweeperSim:
+		var sweeper := SweeperView.new()
+		sess.add_child(sweeper)
+		sweeper.bind(sess.world)
+		body = sweeper
 	if boss != null:
 		sess.add_child(BossBanner.of(sess.world))
 		SessionFilms.open(sess, body)
+
+
+## The light the walk is always taken in, whatever the player's own is.
+static func light(sess: Session, opts: Dictionary[String, String]) -> void:
+	var m := sess.world.mission
+	if m != null and m.mission.light != "" and not opts.has("light"):
+		sess.look.set_light(LightPreset.parse(m.mission.light))
 
 
 ## Starts the mission, a boss at the part this try begins with, and has the

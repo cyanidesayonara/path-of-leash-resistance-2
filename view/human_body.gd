@@ -7,7 +7,7 @@ extends Node3D
 ## for the phone and the leash, and the clothes bend on ten bones after them.
 ## Drawing only. Feet at y 0, facing -z.
 
-enum Mood { WALK, STOP, CALL, SELFIE, SIGNAL, STUMBLE, FALLEN, WHIRL, FLUNG, WARN, YANK }
+enum Mood { WALK, STOP, CALL, SELFIE, SIGNAL, STUMBLE, FALLEN, WHIRL, FLUNG, WARN, YANK, SLIDE }
 
 # The sculpt's own measures (tools/sculpt/human.py).
 const HIP_Y := 0.68
@@ -40,7 +40,7 @@ const BODY := preload("res://view/models/human_body.glb")
 const BITS := preload("res://view/models/human_bits.glb")
 
 const CHANNELS: Array[String] = [
-	"lean", "curl", "drop", "nod", "phone_x", "phone_y", "phone_z", "tip", "sit", "wild"
+	"lean", "curl", "drop", "nod", "phone_x", "phone_y", "phone_z", "tip", "sit", "wild", "ski"
 ]
 
 ## What each mood does to the face (HumanFace.REST for the rest).
@@ -338,6 +338,9 @@ func _want() -> Dictionary[String, float]:
 		Mood.WHIRL, Mood.FLUNG:
 			w.merge({"wild": 1.0, "nod": 0.25, "lean": 0.08, "curl": 0.14}, true)
 			at = Vector3(-0.46, 1.32, -0.05)
+		Mood.SLIDE:  # a water-skier who has not noticed
+			w.merge({"lean": 0.3, "curl": -0.24, "nod": -0.34, "drop": 0.13, "ski": 1.0}, true)
+			at = Vector3(-0.06, 1.0, -0.36)
 		Mood.WARN:
 			w.merge({"nod": -0.02, "lean": 0.03, "curl": 0.0}, true)
 		Mood.YANK:
@@ -392,6 +395,7 @@ func _set_torso() -> void:
 func _set_legs() -> void:
 	var wild := _pose["wild"]
 	var sit := _pose["sit"]
+	var ski := _pose["ski"]
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
 		var hip := torso.position + torso.basis * Vector3(side * HIP_X, -HIP_DROP, 0.0)
@@ -412,6 +416,11 @@ func _set_legs() -> void:
 		ankle = ankle.lerp(Vector3(side * 0.11, ANKLE_Y + SIT_DROP, -0.34), sat)
 		ankle = ankle.lerp(Vector3(side * 0.17, ANKLE_Y + 0.01, -0.52), sit)
 		pitch = lerpf(pitch, 0.7, sit)
+		if ski > 0.01:  # knees bent, one foot leading
+			var glide := Vector3(side * 0.16, ANKLE_Y, -0.3 - side * 0.13)
+			glide.x += sin(_time * 7.0) * 0.012
+			ankle = ankle.lerp(glide, ski)
+			pitch = lerpf(pitch, 0.16, ski)
 		if wild > 0.05:  # legs all over the place
 			var kick := sin(_time * 13.0 + i * PI)
 			var fly := Vector3(side * 0.2, 0.2 + 0.1 * kick, 0.3 * kick)

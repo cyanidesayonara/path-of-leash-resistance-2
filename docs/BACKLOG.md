@@ -831,6 +831,25 @@ sights. Each starts with its spec; feel and choice items carry a card.
     its fountain, hedged gardens and castle walk; the Sagrada Família is a
     building with its streets and parks. Left: the frame rate on a real GPU.
 
+77. **The chases.** La Neteja is built (decision 51, `docs/specs/chases.md`),
+    awaiting his play. After it, in his order: the Dimoni's float at night in
+    Badalona, the boars of Collserola, the mad goats. Each is a skin and a
+    twist on the slide, not a copy. Done for each when any dog can win it, a
+    bot that does nothing loses, and he wants another go.
+
+78. **Collserola, and the barris after it.** Decision 50. The forest beside
+    Tibidabo first: trails, the reservoir, wild boars, a mushroom forager who
+    has not noticed either. Then the Raval, Poblenou and the Encants, Horta,
+    a day trip; and the Fòrum. Done as item 72's are.
+
+79. **Night, wind and weather.** Decision 52. Dawn is built, for the chase.
+    Spec first (`docs/specs/weather.md`). Night: lamps, windows, a moon, and
+    everything the play needs still readable. Wind: gusts one can see coming,
+    which push the slack leash, clothes, laundry and umbrellas, and a light
+    dog; the rope's part is in the sim, so replays hold. Rain has its look
+    already (`view/weather_view.gd`). Done when a gust changes what a player
+    does with the leash.
+
 ## Testing by machine (decision 28)
 
 Santtu's play time goes to feel, fun and choices; the machine plays the

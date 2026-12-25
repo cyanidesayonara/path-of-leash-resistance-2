@@ -154,6 +154,9 @@ func _draw_human(k: int, alpha: float, dt: float) -> void:
 		body.mood = HumanBody.Mood.STOP
 	elif _world.boss != null and _world.boss.filmed():
 		body.mood = HumanBody.Mood.SELFIE
+	elif _world.boss != null and _world.boss.slides(k):
+		body.mood = HumanBody.Mood.SLIDE
+		body.speed = 0.0
 	body.jacket.albedo_color = _human_colors[k].lerp(col, TINT)
 	# the rope ends at this hand, whatever the body is doing
 	var held := at + h.hand_off + Vector3.UP * HumanSim.HAND_HEIGHT

@@ -8,7 +8,7 @@ extends Node3D
 ## DECISIONS.md 23); play stays sharp. Options,
 ## after `--`:
 ##   --lens=off|subtle|full (full)   --gi=none|ssao|ssil|sdfgi   --outline=1
-##   --light=day|golden (day)
+##   --light=day|golden|dawn (day)
 ## The renderer is Godot's own option, before `--`: --rendering-method mobile.
 
 signal changed(text: String)
@@ -82,6 +82,14 @@ func setup(opts: Dictionary[String, String], ropes: RopeView, barri: BarriStyle 
 
 func set_light(s: LightPreset.Setting, animate := false) -> void:
 	light = s
+	if s == LightPreset.Setting.DAWN:
+		_light_t = 1.0
+		_light_target = 1.0
+		LightPreset.apply_dawn(_sun, _sky, env, style)
+		_haze = env.fog_density
+		light_blended.emit(LightPreset.DAWN_EVENING)
+		_announce()
+		return
 	_light_target = 1.0 if s == LightPreset.Setting.GOLDEN else 0.0
 	if not animate:
 		hold_light(_light_target)

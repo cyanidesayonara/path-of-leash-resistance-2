@@ -12,6 +12,8 @@ const EASE := 4.0  # 1/s
 var rig := CameraRig.new()
 var overview := Overview.new()
 var surveillance := SurveillanceRig.new()
+## The camera of a chase, in place of play's; null without one.
+var chase: ChaseRig
 var _target := Vector3.ZERO
 var _bounds := Rect2()
 var _ground_y := 0.0
@@ -54,6 +56,9 @@ func set_mounts(spots: Array[Vector3]) -> void:
 
 func snap_world(world: SimWorld) -> void:
 	rig.snap_world(world)
+	chase = ChaseRig.new() if world.boss is SweeperSim else null
+	if chase != null:
+		chase.snap(world)
 	if _surveilling():
 		surveillance.snap(world)
 	overview.snap()
@@ -67,6 +72,8 @@ func follow_world(world: SimWorld, dt: float) -> void:
 	if world.boss != null:
 		hz.append_array(world.boss.for_camera())
 	rig.step_world(world, dt, hz)
+	if chase != null:
+		chase.step(world, dt)
 	if _surveilling():
 		surveillance.step(world, dt)
 	overview.step(dt)
@@ -98,6 +105,10 @@ func _apply_rig() -> void:
 		fov = surveillance.fov_deg
 		at = surveillance.position
 		look = surveillance.look
+	if chase != null:
+		fov = ChaseRig.FOV
+		at = chase.position
+		look = chase.look
 	var e := overview.eased()
 	if e > 0.0 and _bounds.has_area():
 		var zoomed := Overview.pose(_bounds, _ground_y, overview.yaw, rig.fov_deg)
@@ -129,6 +140,8 @@ func hold(rate: Vector2, dt: float) -> void:
 
 
 func _handed() -> bool:
+	if chase != null:
+		return false
 	return rig.mode != CameraRig.Mode.SIDE and rig.mode != CameraRig.Mode.SURVEILLANCE
 
 
@@ -147,4 +160,6 @@ func control_yaw() -> float:
 ## A player's keys or stick (`raw`, screen-relative) as a world move, through
 ## their held `frame`, by this camera's `control_yaw`.
 func steer(frame: ControlFrame, raw: Vector2, dt: float) -> Vector2:
+	if chase != null:
+		frame.reset(control_yaw())  # toward the camera is onward, corners too
 	return frame.to_world(raw, control_yaw(), dt)

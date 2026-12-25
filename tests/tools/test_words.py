@@ -32,7 +32,7 @@ SAYS = [
 ]
 # whole functions whose every returned line is shown
 RETURNS = {
-    "ui/boss_banner.gd": ["gull_hint", "gegant_hint"],
+    "ui/boss_banner.gd": ["gull_hint", "gegant_hint", "sweeper_hint"],
     "ui/results_card.gd": ["quip_for"],
     "ui/title_screen.gd": ["play_label"],
     "view/capsule_view.gd": ["callout_of"],
@@ -69,7 +69,7 @@ def said_in_code() -> dict[str, str]:
 
 def said_in_data() -> dict[str, str]:
     out = {}
-    for kind, lists in (("missions", ["goals"]), ("bosses", ["goals"]), ("llista", ["goals", "items"])):
+    for kind, lists in (("missions", ["goals"]), ("bosses", ["goals"]), ("chases", ["goals"]), ("llista", ["goals", "items"])):
         for path in sorted((ROOT / "data" / kind).glob("*.json")):
             doc = json.loads(path.read_text(encoding="utf-8"))
             out[doc["title"]] = path.name

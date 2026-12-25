@@ -198,7 +198,7 @@ func step(inputs: Array[InputFrame]) -> void:
 		dogs[i].step(inputs[i], SimClock.DT)
 		dogs[i].collide(solid_grid)
 	for i in humans.size():
-		if boss != null and (boss.holds(i) or boss.filmed()):
+		if boss != null and (boss.holds(i) or boss.filmed() or boss.slides(i)):
 			continue
 		var tug_busy := (
 			i < tugs.size()
@@ -289,10 +289,20 @@ func start_mission(m: Mission, part := 1) -> void:
 	boss = Bosses.of(m, dogs.size())
 	if boss != null:
 		boss.start_at(part)
+		boss.place(self)
 	if boss is GegantBossSim:
 		gegant = null  # he has left the parade
+	if m.quiet:
+		_empty_streets()
 	mission = MissionSim.new(m, self)
 	_new_combos()
+
+
+## Nobody is up yet: no walkers, no traffic.
+func _empty_streets() -> void:
+	crowd = null
+	hazards = null
+	cross = RopeCross.new(ropes.size()) if ropes.size() > 1 else null
 
 
 ## A fresh combo per pair: the score starts at nothing with each walk.
@@ -364,6 +374,12 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 		tug.hang(dog, intent)
 		_hold_cap(dog, human, rope, tug, whirl)
 		boss.carry(human)
+		return
+	tug.slip = boss.slip(i) if boss != null else 0.0
+	if tug.slip > 0.0:
+		whirl.reset()
+		tug.step(dog, human, rope, intent, rope_obstacles, solid_grid, SimClock.DT)
+		_hold_cap(dog, human, rope, tug, whirl)
 		return
 	var strain := WhirlSim.dog_strains(dog, intent, rope)
 	whirl.step(human, rope, tug, strain, rope_obstacles, solid_grid, SimClock.DT)

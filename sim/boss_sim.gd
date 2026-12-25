@@ -49,6 +49,20 @@ func filmed() -> bool:
 	return false
 
 
+## Whether pair i's human is sliding on what it has put down, and how much.
+func slides(_i: int) -> bool:
+	return false
+
+
+func slip(_i: int) -> float:
+	return 0.0
+
+
+## Its own say in where everyone starts, once the mission has put them there.
+func place(_world: SimWorld) -> void:
+	pass
+
+
 ## How far its telegraph has run, 0 to 1; 0 when there is none.
 func warning() -> float:
 	return 0.0

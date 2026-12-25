@@ -262,6 +262,13 @@ const WALKS: Array[Dictionary] = [
 		"boss": true,
 	},
 	{
+		"key": "",
+		"title": "La Neteja",
+		"sub": "Six in the morning. The street sweeper is not stopping",
+		"path": "res://data/chases/la_neteja.json",
+		"boss": true,
+	},
+	{
 		"key": "F",
 		"title": "Free Walk (Gràcia)",
 		"sub": "Roam all five plazas with no goals",

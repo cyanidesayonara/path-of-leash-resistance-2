@@ -237,6 +237,7 @@ func _ready() -> void:
 	look.light_blended.connect(func(t: float) -> void: skyline.set_light(t, look.to_sun()))
 	look.setup(opts, rope_view, BarriStyle.load_id(layout.style, DataReader.new()))
 	look.changed.connect(func(text: String) -> void: print("look: ", text))
+	SessionBoss.light(self, opts)
 	# drawn under drives too, so a drive sees and measures them (Readable)
 	place_labels = PlaceLabels.new()
 	add_child(place_labels)

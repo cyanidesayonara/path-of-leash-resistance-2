@@ -138,14 +138,17 @@ func test_a_barri_past_gracia_needs_its_llista_core() -> void:
 
 func test_every_boss_belongs_to_a_barri_and_stands_in_nobodys_way() -> void:
 	var net := _net()
-	check_eq(net.bosses.size(), 2, "La Gavina and El Gegant")
-	for file in DirAccess.get_files_at("res://data/bosses"):
-		var path := "res://data/bosses/" + file
+	check_eq(net.bosses.size(), 3, "La Gavina, El Gegant and La Neteja")
+	var files: Array[String] = []
+	for dir: String in ["res://data/bosses/", "res://data/chases/"]:
+		for file in DirAccess.get_files_at(dir):
+			files.append(dir + file)
+	for path in files:
 		var at := net.station_of(path)
-		check(net.is_boss(path) and at != "", "%s has a barri" % file)
-		check(not net.walks_at(at).has(path), "%s is no walk of it" % file)
+		check(net.is_boss(path) and at != "", "%s has a barri" % path)
+		check(not net.walks_at(at).has(path), "%s is no walk of it" % path)
 		var core: Array[String] = net.barris[at]["core"]
-		check(not core.has(path), "%s does not hold up its stamp" % file)
+		check(not core.has(path), "%s does not hold up its stamp" % path)
 	var none: Array[String] = []
 	check(net.awake(none).is_empty(), "they sleep until a stamp")
-	check_eq(net.awake(none, true).size(), 2, "--unlock wakes them")
+	check_eq(net.awake(none, true).size(), 3, "--unlock wakes them")

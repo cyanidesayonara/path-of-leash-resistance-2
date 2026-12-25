@@ -31,6 +31,11 @@ FAR_WALK = [
     (68, 78),
 ]
 
+# The street sweeper's way (docs/specs/chases.md): the alleys only, a wall close
+# on either side, never the square. It starts where the human stands.
+CHASE = [(29, 29), (131, 29), (131, 97)]
+CHASE_START = (29, 84)
+
 Y = 0.15  # stone paving elevation (m)
 
 
@@ -137,6 +142,12 @@ def build() -> dict:
 
     anchors += drawn_walk(anchors, FAR_WALK)
     anchors += reverse_walk(anchors)
+    x, z = CHASE_START
+    anchors += [
+        {"id": "chase_human", "kind": "start", "label": "Start human, the chase", "x": x, "z": z, "y": Y},
+        {"id": "chase_dog", "kind": "start", "label": "Start dog, the chase", "x": x, "z": z - 2, "y": Y},
+    ]
+    anchors += drawn_walk(anchors, CHASE, "chase", "Chase")
 
     return {
         "manifest": {
