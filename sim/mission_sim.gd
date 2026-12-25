@@ -6,6 +6,9 @@ extends RefCounted
 
 enum State { PLAYING, FINISHED, FAILED }
 
+## s a human stands waiting for a lesson before they walk on without it.
+const WAIT_MOST := 150.0
+
 var mission: Mission
 var state: State = State.PLAYING
 ## Per goal, 1 once done.
@@ -29,6 +32,7 @@ var _saves_at_start := 0
 var _slams_at_start := 0
 var _clean_at_start := 0
 var _dry_at_start := 0
+var _ollies_at_start := 0
 var _castells_at_start := 0
 var _kites_at_start := 0
 var _boars_at_start := 0
@@ -50,6 +54,9 @@ var _falls_was := PackedInt32Array()
 ## Per goal, 1 once a dog has been off its area: a walk that starts on a
 ## plaza has not arrived there (MissionGoal.area).
 var _off_area := PackedByteArray()
+## Per human, the ticks they have waited for lessons, and 1 while they do.
+var _waited := PackedInt32Array()
+var _waiting := PackedByteArray()
 
 
 func _init(m: Mission, world: SimWorld) -> void:
@@ -57,6 +64,8 @@ func _init(m: Mission, world: SimWorld) -> void:
 	done.resize(m.goals.size())
 	_off_area.resize(m.goals.size())
 	cracks.resize(world.humans.size())
+	_waited.resize(world.humans.size())
+	_waiting.resize(world.humans.size())
 	_tug_was.resize(world.tugs.size())
 	_whirl_was.resize(world.whirls.size())
 	_bumps_was.resize(world.autopilots.size())
@@ -75,6 +84,7 @@ func _init(m: Mission, world: SimWorld) -> void:
 		_knocks_was.append(_knocks(world, i))
 	_saves_at_start = world.traca.saves if world.traca != null else 0
 	_clean_at_start = world.spray.clean if world.spray != null else 0
+	_ollies_at_start = world.skater.jumped if world.skater != null else 0
 	_dry_at_start = world.wave.clean if world.wave != null else 0
 	_kites_at_start = world.kite.caught if world.kite != null else 0
 	_boars_at_start = world.boars.seen_off if world.boars != null else 0
@@ -97,6 +107,8 @@ func step(world: SimWorld) -> void:
 	if watch_only:
 		_step_watch(world)
 		return
+	if mission.lessons:
+		_step_waits(world)
 	for i in world.tugs.size():
 		# Normal leash yanks reel the dog back without cracking the human's
 		# phone; cracks come from actual impacts (lamppost bumps, Gegant hits,
@@ -135,6 +147,9 @@ func step(world: SimWorld) -> void:
 		for i in cracks.size():
 			cracks[i] += world.boss.hits[i] - _boss_hits[i]
 			_boss_hits[i] = world.boss.hits[i]
+	if mission.lessons:  # the whirl it asks for can end in a kiosk
+		for i in cracks.size():
+			cracks[i] = mini(cracks[i], mission.cracks - 1)
 	for c in cracks:
 		if c >= mission.cracks:
 			_end(State.FAILED, world.tick)
@@ -157,6 +172,30 @@ func _step_watch(world: SimWorld) -> void:
 	for g in mission.goals.size():
 		if done[g] == 0 and _met(g, world):
 			done[g] = 1
+
+
+## The goal a walk of lessons is at: the first not met, -1 when all are.
+func lesson() -> int:
+	return done.find(0)
+
+
+## A human stands at a lesson's route point until it is met, quietly: an
+## event of the autopilot's would walk them into the lamp they wait by.
+func _step_waits(world: SimWorld) -> void:
+	for i in world.humans.size():
+		var h := world.humans[i]
+		var wait := false
+		for g in mission.goals.size():
+			var at := mission.goals[g].waits
+			wait = wait or (at >= 0 and done[g] == 0 and h.next == at + 1)
+		wait = wait and _waited[i] < WAIT_MOST * SimClock.HZ
+		if wait:
+			_waited[i] += 1
+		if wait == (_waiting[i] == 1):
+			continue
+		_waiting[i] = 1 if wait else 0
+		h.paused = wait
+		world.autopilots[i].enabled = not wait
 
 
 func all_done() -> bool:
@@ -205,6 +244,10 @@ func write_state(out: StreamPeerBuffer) -> void:
 	for n in _falls_was:
 		out.put_32(n)
 	out.put_data(_off_area)
+	if mission.lessons:
+		for n in _waited:
+			out.put_32(n)
+		out.put_data(_waiting)
 
 
 func _end(s: State, tick: int) -> void:
@@ -262,6 +305,8 @@ func _met(index: int, world: SimWorld) -> bool:
 			ok = world.domino.saves - _slams_at_start >= g.amount
 		MissionGoal.Kind.SPRAY:
 			ok = world.spray.clean - _clean_at_start >= g.amount
+		MissionGoal.Kind.OLLIE when world.skater != null:
+			ok = world.skater.jumped - _ollies_at_start >= g.amount
 		MissionGoal.Kind.WAVE:
 			ok = world.wave.clean - _dry_at_start >= g.amount
 		MissionGoal.Kind.KITE:
@@ -284,6 +329,7 @@ func _met(index: int, world: SimWorld) -> bool:
 static func _knocks(world: SimWorld, pair: int) -> int:
 	var n := world.hazards.knocks[pair] if world.hazards != null else 0
 	n += world.spray.hits[pair] if world.spray != null else 0
+	n += world.skater.hits[pair] if world.skater != null else 0
 	n += world.wave.hits[pair] if world.wave != null else 0
 	n += world.kite.hits[pair] if world.kite != null else 0
 	n += world.boars.hits[pair] if world.boars != null else 0

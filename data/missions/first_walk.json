@@ -1,17 +1,20 @@
 {
   "id": "first_walk",
   "title": "The first walk",
-  "notes": "Backlog 32 (decision 19): seven lessons taught by doing across Plaça de la Vila and Plaça del Sol.",
+  "notes": "Backlog 32 (decision 19), docs/specs/first-walk.md: seven lessons, one at a time, the leash first, across Plaça de la Vila and Plaça del Sol.",
   "layout": "res://data/layouts/gracia_loop.json",
   "route": "first_walk",
   "cracks": 3,
+  "lessons": true,
+  "start_human": "lesson_human",
+  "start_dog": "lesson_dog",
   "goals": [
-    {"id": "sniff_vila", "kind": "sniff", "label": "Sniff the kiosk in Vila (hold E)", "solid": "vila_clock_kiosk"},
-    {"id": "mark_vila", "kind": "mark", "label": "Mark Vila's big lamp (hold Q)", "solid": "vila_lamp_c"},
-    {"id": "dig_vila", "kind": "dig", "label": "Dig at a tree pit (hold F)", "solid": "vila_tree_s1"},
-    {"id": "pigeons", "kind": "scatter", "label": "Charge a flock of pigeons", "count": 1},
-    {"id": "visit_sol", "kind": "visit", "label": "Follow your human into Plaça del Sol", "anchor": "plaza_sol", "area": "plaza_sol"},
-    {"id": "wrap_sol", "kind": "wrap", "label": "Wind your leash round Sol's big lamp", "solid": "sol_lamp_c", "turns": 1},
-    {"id": "whirl_sol", "kind": "whirl", "label": "Pull taut to whirl your human", "count": 1}
+    {"id": "wrap_vila", "kind": "wrap", "label": "Run once round the big lamp", "hint": "WASD or the left stick. The leash winds on as you go.", "solid": "vila_lamp_c", "turns": 0.7, "shown": "vila_lamp_c", "waits": 1},
+    {"id": "whirl_vila", "kind": "whirl", "label": "Now pull away from it, hard", "hint": "Straight out, till the leash is tight, and keep pulling.", "count": 1, "shown": "vila_lamp_c", "waits": 1},
+    {"id": "sniff_vila", "kind": "sniff", "label": "Sniff the kiosk", "hint": "Stand by it and hold E.", "solid": "vila_clock_kiosk", "waits": 1},
+    {"id": "mark_vila", "kind": "mark", "label": "Mark the big lamp", "hint": "It is yours now. Hold Q to make it official.", "solid": "vila_lamp_c", "waits": 1},
+    {"id": "visit_sol", "kind": "visit", "label": "Bring your human to Plaça del Sol", "hint": "They know the way. Pull when they stop; Space digs your paws in.", "anchor": "plaza_sol", "area": "plaza_sol"},
+    {"id": "pigeons", "kind": "scatter", "label": "Charge the pigeons", "hint": "Hold Shift to sprint. Your human comes too, like it or not.", "count": 1},
+    {"id": "dig_sol", "kind": "dig", "label": "Dig at a tree in the plaza", "hint": "Hold F at the foot of it.", "solid": "sol_tree_s1"}
   ]
 }

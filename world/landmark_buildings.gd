@@ -19,6 +19,8 @@ static func mesh_for(s: Solid, cache: Dictionary[String, Material]) -> Mesh:
 		return SitgesTown.mesh(s, cache)
 	if TarracoTown.is_part(s.id):
 		return TarracoTown.mesh(s, cache)
+	if RavalTown.is_part(s.id):
+		return RavalTown.mesh(s, cache)
 	return null
 
 
@@ -36,4 +38,6 @@ static func hides_to(s: Solid) -> float:
 		share = SitgesTown.WALLS
 	elif TarracoTown.is_part(s.id):
 		share = TarracoTown.WALLS
+	elif RavalTown.is_part(s.id):
+		share = RavalTown.WALLS
 	return s.bottom() + s.half.y * 2.0 * share

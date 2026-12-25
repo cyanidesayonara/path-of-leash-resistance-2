@@ -355,3 +355,8 @@ change one, add a new entry that supersedes it; never edit an old one.
    various kinds of weather, like strong wind that blows the leash around,
    and as well as people's clothing and umbrellas". Dawn is the first, for
    the sweeper; the rest is backlog 79.
+53. **The statues may be built.** Santtu, 2026-12-25: "my lawyer has informed
+   me that the statues are fine. We can build them as we like. If there are
+   issues, we can always change them later." This lifts the wait in decisions
+   34 and 40: PoLR 1's statue bosses and the city's sights may be modeled.
+   Real businesses, brands and clubs stay made up (decision 35).

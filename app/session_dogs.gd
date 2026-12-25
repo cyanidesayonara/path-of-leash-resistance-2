@@ -11,6 +11,7 @@ static func dress(sess: Session, opts: Dictionary[String, String]) -> void:
 	sess.view.vfx = sess.dog_vfx
 	if sess.layout != null:
 		SessionCast.start(sess, SessionUi.layout_path_of(sess))
+	SessionLessons.mount(sess)
 	if sess.playback != null:
 		follow(sess)
 		return

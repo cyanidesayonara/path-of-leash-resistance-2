@@ -72,3 +72,10 @@ common/physics_interpolation=false
 [rendering]
 
 renderer/rendering_method="forward_plus"
+
+[shader_globals]
+
+gust={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}

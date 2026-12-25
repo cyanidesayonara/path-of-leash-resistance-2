@@ -69,6 +69,7 @@ var stretch_cap := STRETCH_CAP
 var damping := DAMPING
 ## Seconds left in which nothing grips the rope (after a fling, backlog 17).
 var free_slip := 0.0
+var blown := 0.0  # 0-1, how much of its reel a gust plays out (WindSim)
 ## Set by SimWorld: this leash's dog ducks, and it goes under what she does.
 var ducks := false
 ## Set while the human whirls round a pole (backlog 17).
@@ -172,7 +173,7 @@ func step(
 	var chord := d.distance_to(h)
 	var free := not whirl and contacts == 0 and crossing == 0 and free_slip <= 0.0
 	free = free and not _near_line(d, h)
-	var seg := (minf(rest, chord * FREE_SLACK) if free else rest) / (N - 1)
+	var seg := (minf(rest, lerpf(chord * FREE_SLACK, rest, blown)) if free else rest) / (N - 1)
 	if free_slip > 0.0:
 		free_slip -= SimClock.DT
 	if _last.size() != N:

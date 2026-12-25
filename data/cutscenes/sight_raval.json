@@ -1,0 +1,15 @@
+{
+ "id": "sight_raval",
+ "title": "El Raval",
+ "notes": "First sight (docs/specs/cutscenes.md): along the white museum over the skaters' square, then down the palms of the Rambla. In the layout's own coordinates.",
+ "length": 6.8,
+ "stage": "world",
+ "actors": {},
+ "camera": [
+  [0, [44, 5, 54], [70, 4, 28], 54],
+  [3.39, [62, 4, 55], [90, 5, 28], 52, "io"],
+  [3.4, [76, 7, 208], [76, 4, 170], 50, "cut"],
+  [6.8, [76, 4, 200], [76, 5, 160], 48, "io"]
+ ],
+ "captions": [[0.9, 5.9, "El Raval"]]
+}

@@ -74,7 +74,11 @@ func bind(layout: Layout) -> void:
 	_place("Tibidabo", _tibidabo(), Vector3(cx - pad * 0.32, y, b.position.y - pad), sc, center)
 	if layout.solid(Basilica.CROSSING) == null:  # not twice, where it stands
 		var east := Vector3(b.end.x + pad * 0.85, y, b.position.y - pad * 0.35)
-		_place("SagradaFamilia", _sagrada_familia(), east, sc, center)
+		var tall := sc
+		if layout.solid(RavalTown.MUSEUM) != null:  # over white walls it would loom
+			east += Vector3(150.0, 0.0, -210.0)
+			tall = 0.55
+		_place("SagradaFamilia", _sagrada_familia(), east, tall, center)
 	_place(
 		"TorreGlories",
 		_torre_glories(),

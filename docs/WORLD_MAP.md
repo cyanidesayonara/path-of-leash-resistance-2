@@ -120,6 +120,8 @@ Coloma by decision 46, until the ten there are have buildings of their own:
 12. **Collserola**: built (decision 50, `docs/specs/collserola.md`): the woods
    round the Pantà de Vallvidrera and the boars, one stop past Tibidabo on the
    FGC.
+13. **El Raval**: built (decision 50, `docs/specs/raval.md`): the skaters'
+   square, the old hospital and the palms, one stop on from the Gòtic on L3.
 
 Then outward: Sants and Les Corts on L3; Sarrià and Sant Cugat on
 FGC; Castelldefels on R2 Sud; R2 Nord to El Prat.

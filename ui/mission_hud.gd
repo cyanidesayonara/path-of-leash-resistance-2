@@ -10,8 +10,11 @@ const BODY := Color("#0d111c")
 const SCREEN := Color("#1b2540")
 const DONE := Color("#7ee0b0")
 
+## A lesson is being shown (SessionLessons): watch, do not try yet.
+var watching := false
 var _world: SimWorld
 var _root: PanelContainer
+var _app: Label
 var _title: Label
 var _rows: VBoxContainer
 var _foot: Label
@@ -95,9 +98,9 @@ func _ready() -> void:
 	screen.add_child(col)
 	var bar := HBoxContainer.new()
 	col.add_child(bar)
-	var app := _label("TO DO", "Kicker")
-	app.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.add_child(app)
+	_app = _label("TO DO", "Kicker")
+	_app.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(_app)
 	var notch := ColorRect.new()
 	notch.custom_minimum_size = Vector2(46, 5)
 	notch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -122,15 +125,21 @@ func _process(_delta: float) -> void:
 		return
 	_root.visible = true
 	var m := _world.mission
-	var text := describe(m)
+	var text := describe(m) + ("\nwatch" if watching else "")
 	if text == _shown:
 		return
 	_shown = text
+	_app.text = Words.t("TO DO")
 	_title.text = m.mission.title
 	for c in _rows.get_children():
 		_rows.remove_child(c)
 		c.queue_free()
+	var at := m.lesson() if m.mission.lessons else -1
+	if at >= 0:
+		_teach(m, at)
 	for g in m.mission.goals.size():
+		if at >= 0:
+			break
 		var met := m.done[g] == 1
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
@@ -153,6 +162,20 @@ func _process(_delta: float) -> void:
 	_cracks.cracks = worst
 	_cracks.queue_redraw()
 	_root.reset_size()
+
+
+## One lesson, and how it is done, in place of the list.
+func _teach(m: MissionSim, at: int) -> void:
+	var g := m.mission.goals[at]
+	_app.text = Words.t("LESSON %d OF %d") % [at + 1, m.mission.goals.size()]
+	if watching:
+		_app.text = Words.t("WATCH")
+	_title.text = g.label
+	var how := _label(g.hint, "Body")
+	how.add_theme_font_size_override("font_size", 16)
+	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	how.custom_minimum_size = Vector2(300, 0)
+	_rows.add_child(how)
 
 
 static func _footer(m: MissionSim) -> String:

@@ -1,0 +1,18 @@
+{
+  "id": "raval_back",
+  "title": "Amunt pel Raval",
+  "notes": "The fifteenth barri's second walk: the first one backwards, the old church first.",
+  "layout": "res://data/layouts/raval.json",
+  "start_human": "back_human",
+  "start_dog": "back_dog",
+  "route": "back",
+  "cracks": 2,
+  "goals": [
+    {"id": "dig_bed", "kind": "dig", "label": "Dig in the Rambla's flower bed", "solid": "rav_bed_n"},
+    {"id": "sniff_gat", "kind": "sniff", "label": "Sniff the big cat. It does not smell of cat", "solid": "rav_gat"},
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a palm", "count": 1},
+    {"id": "mark_orange", "kind": "mark", "label": "Mark an orange tree in the courtyard", "solid": "orange_pati_2"},
+    {"id": "ollie", "kind": "ollie", "label": "Get a skater to ollie your leash: hold it low across the line", "count": 1},
+    {"id": "sniff_ledge", "kind": "sniff", "label": "Sniff the waxed ledge under the museum", "solid": "ledge_museu_1/0"}
+  ]
+}

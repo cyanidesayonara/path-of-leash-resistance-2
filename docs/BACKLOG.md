@@ -462,7 +462,11 @@ agent cannot finish alone.
 32. **The first walk.** Done: `data/missions/first_walk.json`, seven lessons
     taught by doing (sniff, mark, dig, scatter pigeons, visit Plaça del Sol,
     wrap and whirl) across two plazas of `gracia_loop.json`
-    (`tests/unit/test_first_walk.gd`, drive `first_walk`).
+    (`tests/unit/test_first_walk.gd`, drive `first_walk`). Rebuilt for the
+    first ten minutes (`docs/specs/first-walk.md`): one lesson at a time, the
+    human waits, and two ghosts show each leash trick first. Santtu: "The
+    tutorial could even give the player a little demonstration before asking
+    them to do the trick." Awaiting his play.
 33. **El Barri.** Done (docs/specs/el-barri.md): petanca court in Plaça de la
     Virreina (`PetancaSim`, `PetancaView`), rolling boule you can boop off
     course, `boop` mission goal kind, and `data/missions/el_barri.json`
@@ -649,8 +653,7 @@ sights. Each starts with its spec; feel and choice items carry a card.
     backdrops as the same mesh's far LOD at each sight's real bearing,
     Torre Glòries first in a test layout until its barri can start
     (decision 27), Blender only as an escape hatch for sculpture.
-    Blocked by decision 34 on a lawyer's written opinion (the brief is in
-    the note). Two questions for Santtu remain: his own reference photos,
+    No longer blocked: the lawyer has cleared them (decision 53). Two questions for Santtu remain: his own reference photos,
     and whether the unbuilt Glory façade shows as works
     (the default) or is left out.
 58. **Music.** The soundtrack system (decision 32): songs as sections and
@@ -741,8 +744,8 @@ sights. Each starts with its spec; feel and choice items carry a card.
     Gavina, the gull of Barceloneta, and El Gegant, the Festa's giant, are
     built on one grammar, with their final bodies, two films each, sounds
     of their own and a place on the map (decision 42), and await a feel play (`docs/play/campaign-and-polish.md`,
-    2e, 2g, 2q and 2r). A lost fight restarts at its part. PoLR 1's statues wait
-    on decision 34's opinion.
+    2e, 2g, 2q and 2r). A lost fight restarts at its part. PoLR 1's statues
+    are cleared (decision 53): El Gat next, his cat stands in the Raval.
 67. **What the other games asked for.** In `polr-series`. Done: `AGENTS.md`
     points to the shared `RULES.md` (its #7) and `docs/SERIES.md` to the only
     copy (its #3). Left: load the Badalona draft and say what the format is
@@ -841,11 +844,15 @@ sights. Each starts with its spec; feel and choice items carry a card.
 
 78. **Collserola, and the barris after it.** Decision 50. Collserola is built
     (`docs/specs/collserola.md`), awaiting his look: trails, the reservoir,
-    wild boars, a mushroom forager who has not noticed either. Then the Raval, Poblenou and the Encants, Horta,
+    wild boars, a mushroom forager who has not noticed either. The Raval is
+    built too (`docs/specs/raval.md`), awaiting his look: a skater who ollies a
+    low leash, the white museum, palms. Then Poblenou and the Encants, Horta,
     a day trip; and the Fòrum. Done as item 72's are.
 
 79. **Night, wind and weather.** Decision 52. Dawn is built, for the chase.
-    Spec first (`docs/specs/weather.md`). Night: lamps, windows, a moon, and
+    The wind is built on one walk, Badalona's third (`docs/specs/weather.md`,
+    `sim/wind_sim.gd`), awaiting his play: a gust carries a slack leash
+    downwind, a taut one stays. Night: lamps, windows, a moon, and
     everything the play needs still readable. Wind: gusts one can see coming,
     which push the slack leash, clothes, laundry and umbrellas, and a light
     dog; the rope's part is in the sim, so replays hold. Rain has its look

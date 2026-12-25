@@ -1,0 +1,14 @@
+{
+  "id": "raval_walk",
+  "title": "Dels Àngels a Sant Pau",
+  "notes": "Decision 50: the fifteenth barri's first walk: under the white museum, across the skater's line, through the old hospital and down the Rambla.",
+  "layout": "res://data/layouts/raval.json",
+  "cracks": 3,
+  "goals": [
+    {"id": "ollie", "kind": "ollie", "label": "Get a skater to ollie your leash: hold it low across the line", "count": 1},
+    {"id": "sniff_fountain", "kind": "sniff", "label": "Sniff the fountain among the orange trees", "solid": "pati_font"},
+    {"id": "mark_gat", "kind": "mark", "label": "Mark the big cat. It will not say a thing", "solid": "rav_gat"},
+    {"id": "wrap_palm", "kind": "wrap", "label": "Wrap a palm on the Rambla", "solid": "palm_rav_w_3", "turns": 1},
+    {"id": "scatter", "kind": "scatter", "label": "Scatter the Raval's pigeons", "count": 1}
+  ]
+}

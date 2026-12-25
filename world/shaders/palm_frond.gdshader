@@ -10,16 +10,19 @@ uniform vec3 leaf_light : source_color = vec3(0.47, 0.6, 0.27);
 uniform vec3 dry_color : source_color = vec3(0.62, 0.52, 0.3);
 uniform float sway_amp = 0.22;
 uniform float sway_speed = 1.15;
+global uniform vec3 gust; // downwind, 0-1 long (docs/specs/weather.md)
 
 varying float v_age;
 
 void vertex() {
 	float phase = UV.y * 41.0 + MODEL_MATRIX[3].x * 0.31 + MODEL_MATRIX[3].z * 0.47;
 	float tip = UV.x * UV.x;
-	float gust = 0.7 + 0.3 * sin(TIME * 0.31 + MODEL_MATRIX[3].x * 0.05);
-	VERTEX.y += sin(TIME * sway_speed + phase) * sway_amp * tip * gust;
-	VERTEX.x += sin(TIME * sway_speed * 0.8 + phase * 1.7) * sway_amp * 0.7 * tip * gust;
-	VERTEX.z += cos(TIME * sway_speed * 0.7 + phase) * sway_amp * 0.4 * tip * gust;
+	float breeze = 0.7 + 0.3 * sin(TIME * 0.31 + MODEL_MATRIX[3].x * 0.05);
+	VERTEX.y += sin(TIME * sway_speed + phase) * sway_amp * tip * breeze;
+	VERTEX.x += sin(TIME * sway_speed * 0.8 + phase * 1.7) * sway_amp * 0.7 * tip * breeze;
+	VERTEX.z += cos(TIME * sway_speed * 0.7 + phase) * sway_amp * 0.4 * tip * breeze;
+	vec3 wind = inverse(mat3(MODEL_MATRIX)) * gust;
+	VERTEX += wind * tip * (0.85 + 0.2 * sin(TIME * 9.0 + phase));
 	v_age = UV.y;
 }
 

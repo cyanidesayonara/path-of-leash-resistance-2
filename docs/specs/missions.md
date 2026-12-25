@@ -47,6 +47,8 @@ starting points; lines marked [inference] are our own design reasoning.
    - `train`: a dog within `radius` (default 3.5 m) of `anchor` while the
      train is over her.
    Dog business (sniff, mark, dig) joins as kinds in backlog 25.
+   A mission with `"lessons": true` is taught a goal at a time: a goal's
+   `hint`, `shown` and `waits` are `docs/specs/first-walk.md`'s.
 4. **A finish.** The mission is finished when every human has walked to the
    end of the route (a human a drive told to stand still has not). Then it scores: one star for finishing, two with at
    least half the goals (rounded up) done, three with all of them. Stars

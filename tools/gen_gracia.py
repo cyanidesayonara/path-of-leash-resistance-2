@@ -217,12 +217,16 @@ def build() -> dict:
 
     # Two-plaza tutorial route for "The first walk" (backlog 32): Vila -> Virtut -> Sol
     first_walk_pts = [
-        (55, 282, "Start in Plaça de la Vila"),
+        (60.6, 277.2, "Start in Plaça de la Vila"),
+        (63.4, 275.4, "Wait by Vila's big lamp"),
         (88, 270, "Leave Vila by Carrer de la Virtut"),
         (142, 270, "Enter Plaça del Sol"),
+        (153, 262, "Past Sol's pigeons"),
         (165, 276, "Cross Plaça del Sol"),
         (184, 276, "Finish by Bar La Terrasseta"),
     ]
+    anchors.append({"id": "lesson_human", "kind": "spawn", "label": "The first walk: human", "x": 60.6, "z": 277.2, "y": Y})
+    anchors.append({"id": "lesson_dog", "kind": "spawn", "label": "The first walk: dog", "x": 61.6, "z": 274.6, "y": Y})
     for i, (rx, rz, label) in enumerate(first_walk_pts):
         anchors.append({"id": f"first_walk_{i}", "kind": "poi", "label": label, "x": rx, "z": rz, "y": Y})
     # Pigeon flock spots (clear of solids and off the human's route)

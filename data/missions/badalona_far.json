@@ -4,6 +4,7 @@
   "notes": "Badalona's third walk (backlog 61): the east lane, the sand, the far underpass and the west lane.",
   "layout": "res://data/layouts/badalona.json",
   "route": "far",
+  "wind": 270,
   "cracks": 2,
   "goals": [
     {"id": "mark_lamp", "kind": "mark", "label": "Mark the lamp on the way to the east lane", "solid": "bad_cross_lamp2"},

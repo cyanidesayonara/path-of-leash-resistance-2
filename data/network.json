@@ -332,6 +332,17 @@
       ]
     },
     {
+      "station": "raval",
+      "walks": [
+        "res://data/missions/raval_walk.json",
+        "res://data/missions/raval_back.json",
+        "res://data/missions/raval_far.json"
+      ],
+      "core": [
+        "res://data/missions/raval_walk.json"
+      ]
+    },
+    {
       "station": "collserola",
       "walks": [
         "res://data/missions/collserola_walk.json",

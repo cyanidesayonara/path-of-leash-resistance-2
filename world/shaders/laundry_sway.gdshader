@@ -6,6 +6,7 @@ render_mode cull_disabled;
 
 uniform float sway = 0.07; // m at the hem
 uniform float speed = 1.6;
+global uniform vec3 gust; // downwind, 0-1 long (docs/specs/weather.md)
 
 void vertex() {
 	vec3 origin = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
@@ -13,6 +14,9 @@ void vertex() {
 	float hang = clamp(0.25 - VERTEX.y, 0.0, 0.5) * 2.0;
 	VERTEX.z += sin(TIME * speed + phase) * sway * hang;
 	VERTEX.x += sin(TIME * speed * 0.7 + phase * 1.3) * sway * 0.3 * hang;
+	vec3 wind = inverse(mat3(MODEL_MATRIX)) * gust;
+	float flap = 0.75 + 0.25 * sin(TIME * 17.0 + phase + VERTEX.x * 6.0);
+	VERTEX += (wind * 0.5 * flap + vec3(0.0, 0.3, 0.0) * length(gust) * flap) * hang;
 }
 
 void fragment() {

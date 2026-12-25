@@ -1,7 +1,7 @@
 extends SceneTree
 ## Plays the whole loop through the real session and its overlays (backlog
-## 52, docs/specs/loop.md): a new save clicks Play on the title, Gràcia and
-## the first walk on the metro map, and rides in; the mission bot (backlog
+## 52, docs/specs/loop.md): a new save clicks Play on the title and goes from
+## the intro straight into the first walk; the mission bot (backlog
 ## T13) plays the walk through the session's step_sim; the results card must
 ## name the stamp, the map must open the stations the stamp opened, and a new
 ## session over the same save must offer Continue and open the map on Gràcia
@@ -29,8 +29,6 @@ var _stage := "boot"
 var _stage_frames := 0
 var _wait := BOOT_FRAMES
 var _save := ""
-var _escaped := false
-var _intro_done := false
 
 
 func _initialize() -> void:
@@ -77,10 +75,8 @@ func _process(_delta: float) -> bool:
 			_on_title(false, "intro")
 		"intro":
 			_on_intro()
-		"map":
-			_on_map()
-		"ride":
-			_on_ride()
+		"street":
+			_on_street()
 		"walk":
 			_on_walk()
 		"results":
@@ -126,34 +122,25 @@ func _on_title(resuming: bool, next: String) -> void:
 	_go(next)
 
 
-## Play on a new save plays the intro (backlog 56) before the map, and a
-## key press, then its release, skips it; Play again goes straight to the
-## map.
+## Play on a new save plays the intro (backlog 56) before the walk, and a
+## key press, then its release, skips it.
 func _on_intro() -> void:
 	var film := _film()
-	if _intro_done:
-		if film != null:
-			_fail("Play played the intro a second time")
-			_go("done")
-		elif session.transit_map.visible:
-			_go("map")
-		return
 	if film == null:
-		if session.transit_map.visible:
-			_fail("Play on a new save opened the map without the intro")
+		if session.transit_map.visible or session.mission_path == FIRST_WALK:
+			_fail("Play on a new save skipped the intro")
 			_go("done")
 		return
 	if film.t < INTRO_WATCH:
 		return
-	_expect(not session.transit_map.visible, "the map waits for the intro")
+	_expect(not session.transit_map.visible, "no map under the intro")
 	for down: bool in [true, false]:
 		var ev := InputEventKey.new()
 		ev.keycode = KEY_SPACE
 		ev.physical_keycode = KEY_SPACE
 		ev.pressed = down
 		Input.parse_input_event(ev)
-	_intro_done = true
-	_go("map")
+	_go("street")
 
 
 ## The intro, if it is playing over the session.
@@ -173,33 +160,13 @@ func _no_film_on_continue() -> bool:
 	return false
 
 
-func _on_map() -> void:
-	var tm := session.transit_map
-	if tm == null or not tm.visible:
-		return
-	var only: Array[String] = ["gracia"]
-	_expect(tm.open_ids == only, "a new save opens Gràcia only")
-	_expect(tm.selected == "gracia", "the map opens on Gràcia")
-	if not _escaped:
-		# Esc on the map opened from the title goes back to the title
-		_escaped = true
-		SessionUi.handle_overlay_key(session, KEY_ESCAPE)
-		_expect(session.title_screen.visible, "Esc on the map goes back to the title")
-		_go("boot")
-		return
-	var walk := _button(tm, "The First Walk")
-	if walk == null:
-		_fail("the map lists no First Walk at Gràcia")
-		_go("done")
-		return
-	_press(walk, "map")
-	_go("ride")
-
-
-func _on_ride() -> void:
+## The first walk begins with no map, ride or arrival in between
+## (docs/specs/first-walk.md).
+func _on_street() -> void:
 	if not _live() or session.mission_path != FIRST_WALK:
 		return
-	_expect(session.film != null, "the first ride into Gràcia plays its arrival")
+	_expect(session.film == null, "no arrival film: they live here")
+	_expect(not session.transit_map.visible, "no map before the first walk")
 	# the walk's own session: the bot plays it, the session's clock stands still
 	session.set_process(false)
 	bot = MissionBot.new(session.world, session.layout, 1)

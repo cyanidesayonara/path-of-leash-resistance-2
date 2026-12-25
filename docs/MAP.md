@@ -30,6 +30,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `own(i: int) -> bool`; `in_the_way(i: int) -> bool`; `step(world: SimWorld, dt: float) -> void`; `startle(c: CrowdSim, from: Vector3, reach: float) -> int`; `round(c: CrowdSim, p: Vector3, reach: float) -> int`; `write_state(out: StreamPeerBuffer) -> void`
 - **CrowdSim** `sim/crowd_sim.gd`: Pedestrians and other dog walkers crossing the plaza (docs/specs/people.md, backlog 28): bodies every player's leash catches and slides round, and NPC dog walkers whose real RopeSim leashes tangle with yours through RopeCross.
   `static routes_of(layout: Layout) -> Array[Dictionary]`; `size() -> int`; `step(dt: float) -> void`; `step_ropes(obs: RopeObstacles, bodies: Array[Vector4]) -> void`; `append_bodies(out: Array[Vector4]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+- **DemoTrick** `sim/demo_trick.gd`: The whirl shown before it is asked for (docs/specs/first-walk.md): a small world of its own holding one pole and what stands near it, where a pair runs the trick by itself on the real rope.
+  `step() -> void`
 - **Digging** `sim/digging.gd`: A dog who digs anywhere (docs/specs/dog-traits.md, Perla): Dig held in the open fills as it does at a flower bed, and each time it is full the dirt goes out behind her.
   `static step(world: SimWorld, i: int, intent: InputFrame, speed: float, dt: float) -> void`; `static hits(dog: DogSim, p: Vector3) -> bool`
 - **DogBusiness** `sim/dog_business.gd`: Sniff, mark and dig (docs/specs/dog-business.md): held on their own buttons near a spot that offers them, each fills while the dog is nearly still and is done once per dog per spot.
@@ -85,7 +87,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **MissionGoal** `sim/mission_goal.gd`: One goal of a mission (docs/specs/missions.md, item 3): what to do and where, resolved against the layout when the mission loads.
   `static from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader) -> MissionGoal`
 - **MissionSim** `sim/mission_sim.gd`: A mission being played (docs/specs/missions.md): which goals are done, each phone's cracks, and whether it is playing, finished or failed.
-  `step(world: SimWorld) -> void`; `all_done() -> bool`; `goals_done() -> int`; `stars() -> int`; `write_state(out: StreamPeerBuffer) -> void`; `static turns_round(rope: RopeSim, center: Vector3) -> float`
+  `step(world: SimWorld) -> void`; `lesson() -> int`; `all_done() -> bool`; `goals_done() -> int`; `stars() -> int`; `write_state(out: StreamPeerBuffer) -> void`; `static turns_round(rope: RopeSim, center: Vector3) -> float`
 - **PetancaSim** `sim/petanca_sim.gd`: Petanca court in a plaza (backlog 33, docs/specs/el-barri.md): a steel boule rolls toward the jack (bolig) and the dog can boop it off course.
   `static court_of(layout: Layout) -> Array[Vector3]`; `step(dogs: Array[DogSim], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **PigeonSim** `sim/pigeon_sim.gd`: A flock of pigeons, the first temptation (docs/specs/pigeons.md): it pecks on one of the layout's flock spots, bursts when a dog charges it or a human walks into it, and flies to the spot farthest from everyone.
@@ -120,6 +122,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `static fnv1a(text: String, basis: int = FNV_BASIS) -> int`; `static for_system(world_seed: int, system: String) -> SimRng`; `next_float() -> float`; `range_float(lo: float, hi: float) -> float`; `range_int(lo: int, hi: int) -> int`; `get_state() -> int`
 - **SimWorld** `sim/sim_world.gd`: The whole simulation: pure data stepped at a fixed rate.
   `use_leash(kind: String) -> void`; `set_dog(i: int, kind: String) -> void`; `step(inputs: Array[InputFrame]) -> void`; `start_mission(m: Mission, part := 1) -> void`; `reset_leash(i: int) -> void`; `state_hash() -> String`
+- **SkaterSim** `sim/skater_sim.gd`: The skater of Plaça dels Àngels (docs/specs/raval.md), after PoLR 1's: up and down one line across the square, whoever is on it.
+  `static ends_of(layout: Layout) -> Array[Vector3]`; `position() -> Vector3`; `facing() -> Vector3`; `height() -> float`; `calling() -> bool`; `coming() -> bool`; `gap(p: Vector3) -> float`; `step(world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **SolidGrid** `sim/solid_grid.gd`: The layout's solids by where they stand, for Collide: a body tests the solids near it, not every solid in the barri.
   `near(x: float, z: float, half: float, reach: float, out: PackedInt32Array) -> void`
 - **SpraySim** `sim/spray_sim.gd`: The muralist at the Three Chimneys (docs/specs/sant-adria.md), after PoLR 1's: she shakes her can, sprays a burst across the walk and steps back to look, by the clock, whoever comes.
@@ -136,6 +140,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `step(human: HumanSim, tick: int, done := false) -> void`; `clear(a: Vector3, b: Vector3, strict := false) -> bool`
 - **WhirlSim** `sim/whirl_sim.gd`: Whirl and fling around a pole (docs/specs/whirl.md): the other way a coil comes off a lamppost.
   `is_active() -> bool`; `reset() -> void`; `static dog_strains(dog: DogSim, intent: InputFrame, rope: RopeSim) -> bool`; `step(human: HumanSim, rope: RopeSim, tug: TugSim, strain: bool, obs: RopeObstacles, grid: SolidGrid, dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+- **WindSim** `sim/wind_sim.gd`: Gusts (docs/specs/weather.md): one way for the whole walk, calm between them, and a warning before each.
+  `static towards(degrees: float) -> Vector3`; `warning() -> float`; `step(world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`; `push(rope: RopeSim, tick: int) -> void`
 
 ## world/
 
@@ -153,6 +159,8 @@ Builds the 3D scene from data and the registry.
   `static is_part(id: String) -> bool`; `static mesh(s: Solid, cache: Dictionary[String, Material]) -> ArrayMesh`
 - **BeachDressing** `world/beach_dressing.gd`: What makes the Barceloneta's sand a beach (docs/specs/barri-style.md, The beach): the waterline both shaders meet at, towels laid on the sand, and boats and buoys moored past the swim line.
   `static add(root: Node3D, layout: Layout, coast := false) -> void`; `static shoreline(sand: Solid, sea: Solid) -> Vector4`; `static dress_post(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static net(s: Solid, cache: Dictionary[String, Material]) -> Mesh`
+- **BigCat** `world/big_cat.gd`: The big bronze cat of the Rambla del Raval (docs/specs/raval.md), after Fernando Botero's: a barrel on four stumps, a small round face with its eyes wide open, and a tail like a rolled rug.
+  `static mesh_for(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`
 - **BikeDocks** `world/bike_docks.gd`: Where the bikes stand (docs/specs/barri-style.md, Street furniture): the city's shared red ones, the metropolitan ones of the towns round it, red with a blue basket and a blue cover over the back wheel, or a plain rack of the neighbors' own.
   `static mesh(half: Vector3, share: String, cache: Dictionary[String, Material]) -> ArrayMesh`; `static dress(node: Node3D, s: Solid, style: BarriStyle) -> void`
 - **BrokenTiles** `world/broken_tiles.gd`: The materials laid piece by piece (world/shaders/broken_tiles.gdshader): Park Güell's mosaics and rubble, and the hedges and flower borders of the parks.
@@ -219,6 +227,8 @@ Builds the 3D scene from data and the registry.
   `static mesh_for(s: Solid, style: BarriStyle, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh], face := 0) -> Mesh`; `static loose_mesh(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`; `static facing(layout: Layout, s: Solid) -> int`; `static dress(node: Node3D, s: Solid, style: BarriStyle, cache: Dictionary[String, Material]) -> void`
 - **PowerStation** `world/power_station.gd`: The closed power station by the beach (docs/specs/sant-adria.md), after the real one: three round concrete silos, each split down both sides so the rusting floors of its boiler show, a square head jutting out over each split, a chimney flaring out of the roof with a thin steel tube on top, and one long turbine hall between them and the sea.
   `static is_part(id: String) -> bool`; `static mesh(s: Solid, cache: Dictionary[String, Material]) -> ArrayMesh`; `static silo(t: ToyMesh, s: Solid, cache: Dictionary[String, Material]) -> void`; `static concrete(cache: Dictionary[String, Material], key: String, col: Color, tagged := 0.0, about := Vector3.ZERO, strips := 0.0) -> Material`; `static mural(cache: Dictionary[String, Material], pick: int) -> ShaderMaterial`
+- **RavalTown** `world/raval_town.gd`: The Raval's three buildings that are nothing but themselves (docs/specs/raval.md): the white museum over the skaters' square, the old hospital round its courtyard, and the little church in the fields that a city grew round.
+  `static is_part(id: String) -> bool`; `static mesh(s: Solid, cache: Dictionary[String, Material]) -> ArrayMesh`
 - **SitgesTown** `world/sitges_town.gd`: What stands on the rock at Sitges (docs/specs/sitges.md), sculpted: the church of Sant Bartomeu i Santa Tecla with its eight-sided bell tower, its square clock tower and the wavy front between them, and the white palace behind it with its porch of old columns.
   `static is_part(id: String) -> bool`; `static mesh(s: Solid, cache: Dictionary[String, Material]) -> ArrayMesh`
 - **StreetFurniture** `world/street_furniture.gd`: Street furniture in the barri's style (docs/specs/barri-style.md, Street furniture).
@@ -286,6 +296,8 @@ Reads the sim and draws it. Never writes to it.
   `static of(path: String, fill: Dictionary[String, String] = {}) -> CutscenePlayer`; `build() -> void`; `advance(dt: float) -> void`; `skip() -> bool`; `static is_skip(event: InputEvent) -> bool`; `hear(event: InputEvent) -> bool`; `state() -> Dictionary`; `anchor_point(a: Variant) -> Vector3`; `static caption_px(wide: float) -> int`; `body(actor_name: String) -> Node3D`; `leash_shown() -> bool`; `fade() -> float`; `camera_pose() -> Dictionary`
 - **DebugOverlay** `view/debug_overlay.gd`: Lines drawn over the world for shots and debugging: every solid's footprint at its top, coloured by what it does to bodies, plus anchors, the human's route, and every rope point as a cross coloured by what it rests on (docs/specs/rope.md, Height).
   `build(layout: Layout) -> void`; `draw_ropes(world: SimWorld) -> void`
+- **DemoGhost** `view/demo_ghost.gd`: The pair of a DemoTrick, drawn as ghosts (docs/specs/first-walk.md): the walk's own bodies and leash in one glowing color, fading in and out.
+  `play(ticks: int, dt: float) -> void`; `gone() -> bool`
 - **DioramaFlythrough** `view/diorama_flythrough.gd`: Smooth golden-hour diorama flythrough camera for the Title Screen backdrop and --flythrough=1 trailer capture (M4 #42).
   `configure(bounds: Rect2, ground_y: float) -> void`; `over(layout: Layout, dog: Vector3) -> void`; `start(p_time := 0.0) -> void`; `stop() -> void`; `step(dt: float, rate := 1.0) -> void`; `camera_position() -> Vector3`; `look_target() -> Vector3`; `apply(cam: Camera3D) -> void`
 - **DogBody** `view/dog_body.gd`: One dog, built from DogShapes and posed by code (docs/specs/dog-body.md).
@@ -384,6 +396,8 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld, bodies: CapsuleView = null) -> void`; `set_outline(grow: float, color: Color) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `center_line() -> PackedVector3Array`; `static ring_count(n: int) -> int`; `static tube_uv(rings: int, sides: int) -> PackedVector2Array`; `static tube_index(rings: int, sides: int) -> PackedInt32Array`; `static sample_catmull_rom(src: PackedVector3Array, out: PackedVector3Array) -> void`; `static write_tube(center: PackedVector3Array, radius: float, pos: PackedVector3Array, nor: PackedVector3Array) -> void`
 - **Scents** `view/scents.gd`: What a dog with a nose smells (docs/specs/dog-traits.md, Millie): ribbons of scent drifting in from what is left to do, what the Llista still hides the cat and dogs she has not met.
   `bind(world: SimWorld) -> void`; `draw(noses: PackedVector3Array, dt: float) -> void`; `static strength(d: DogSim, gap: float) -> float`; `static whereabouts(g: MissionGoal, world: SimWorld) -> Vector3`; `around(p: Vector3) -> Array[Dictionary]`
+- **SkaterView** `view/skater_view.gd`: The skater of Plaça dels Àngels (docs/specs/raval.md), drawn from SkaterSim: someone with the human's own body, side on to where they are going, on a board that rolls, pops up under them and gets away; the line they ride, chalked along the stone and lit while they are coming; what they say to a leash.
+  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static showy(leap: int) -> bool`
 - **SkinMesh** `view/skin_mesh.gd`: Smooth skins for living things: lofted through oval rings, colored per vertex, with fur where asked (docs/specs/dog-body.md).
   `static part(parent: Node3D, mesh: Mesh, mat: Material) -> MeshInstance3D`; `static shell(rings: Array[Vector4], sides: int, smooth: int) -> Array`; `static fleece(sculpt: Mesh) -> ArrayMesh`; `static fur_material(rim: bool, pepper := 0.12) -> ShaderMaterial`; `static material(rim: bool) -> StandardMaterial3D`; `static flat(col: Color, rough := 0.7) -> StandardMaterial3D`
 - **SkylineLandmarks** `view/skyline_landmarks.gd`: Distant Barcelona skyline landmarks (docs/WORLD_MAP.md Principle 5; backlog 49, decision 27): Tibidabo and Collserola to the north-west, the Sagrada Família and Torre Glories to the east, Montjuïc and the sea to the south.
@@ -414,6 +428,8 @@ Reads the sim and draws it. Never writes to it.
   `static flap(time: float) -> AudioStreamWAV`; `static rush(time: float) -> AudioStreamWAV`
 - **PinyaSynth** `view/sound/pinya_synth.gd`: The colla's sounds (docs/specs/tarragona.md), made as SoundSynth makes its own: a gralla and a drum, the pinya running in and the tower going up, and the square when the child's hand is raised.
   `static call_in(time: float) -> AudioStreamWAV`; `static climb(time: float) -> AudioStreamWAV`; `static cheer(time: float) -> AudioStreamWAV`
+- **SkateSynth** `view/sound/skate_synth.gd`: The skater's sounds (docs/specs/raval.md), made as SoundSynth makes its own: hard wheels over stone joints, the pop of a tail, a board let go of.
+  `static roll() -> AudioStreamWAV`; `static pop() -> AudioStreamWAV`; `static clatter() -> AudioStreamWAV`
 - **SoundSynth** `view/sound/sound_synth.gd`: Procedural audio synthesis (docs/specs/pigeons.md, backlog 39): mono 16-bit PCM SFX and seamless looping adaptive Mediterranean music stems, each made from a fixed seed so it sounds the same every session.
   `static flutter() -> AudioStreamWAV`; `static coo() -> AudioStreamWAV`; `static taut() -> AudioStreamWAV`; `static bonk() -> AudioStreamWAV`; `static phone_crack() -> AudioStreamWAV`; `static telegraph() -> AudioStreamWAV`; `static business_done() -> AudioStreamWAV`; `static bark() -> AudioStreamWAV`; `static boule_clink() -> AudioStreamWAV`; `static near_miss() -> AudioStreamWAV`; `static goal_chime() -> AudioStreamWAV`; `static music_calm() -> AudioStreamWAV`; `static music_tension() -> AudioStreamWAV`; `static rain_loop() -> AudioStreamWAV`; `static organ_loop() -> AudioStreamWAV`
 - **SpraySynth** `view/sound/spray_synth.gd`: The muralist's sounds (docs/specs/sant-adria.md), made as SoundSynth makes its own: the ball rattling in the can, and the hiss of a burst.
@@ -424,6 +440,8 @@ Reads the sim and draws it. Never writes to it.
   `static drone() -> AudioStreamWAV`; `static grind() -> AudioStreamWAV`; `static clatter() -> AudioStreamWAV`; `static burst() -> AudioStreamWAV`; `static scrub() -> AudioStreamWAV`
 - **WaveSynth** `view/sound/wave_synth.gd`: The big wave's sounds (docs/specs/sitges.md), made as SoundSynth makes its own: the roar that heaps up behind the wall, and the crash and the wash.
   `static roar(time: float) -> AudioStreamWAV`; `static crash(time: float) -> AudioStreamWAV`
+- **WindSynth** `view/sound/wind_synth.gd`: The wind's sound (docs/specs/weather.md), made as SoundSynth makes its own: a low roar with a whistle moving about in it, to loop.
+  `static loop() -> AudioStreamWAV`
 - **SplitScreen** `view/split_screen.gd`: The co-op dynamic split (docs/specs/camera.md, Co-op): while the shared camera's rig says the pairs are too far apart, each pair gets its own street-camera rig over a `PairSlice`, and the screen is cut by a line perpendicular to the line between them, so each half sits on the side its pair is on.
   `bind(root: Viewport) -> void`; `camera_for(p: int, main: FollowCamera) -> FollowCamera`; `update(world: SimWorld, main: FollowCamera, dt: float, holding: bool) -> void`; `snap(world: SimWorld, main: FollowCamera) -> void`
 - **SprayView** `view/spray_view.gd`: What moves at the muralist's wall (docs/specs/sant-adria.md), drawn from SpraySim: her arm rattling the can, the burst on the wall and the cloud the sea wind blows back over the walk, the ring on the ground that says where it comes down, the wall filling up burst by burst, and the colored paws of a dog who went through it.
@@ -450,6 +468,8 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `draw(alpha: float) -> void`
 - **WeatherView** `view/weather_view.gd`: Dynamic Mediterranean rain shower ("El Diluvi", PoLR 1 catalogue #9): press J or pass --weather=rain to toggle slanted rain streaks, expanding puddle splash rings on the Panot paving, and soft rain patter audio.
   `bind(ground_y: float, start_rain := false, play_audio := true) -> void`; `toggle() -> bool`; `update(focus: Vector3, dt: float) -> void`
+- **WindView** `view/wind_view.gd`: A gust one can see coming (docs/specs/weather.md), drawn from WindSim: dry leaves and scraps of paper run past low down, pale streaks over them, the washing, palms and trees lean by the `gust` shader global, and the sound rises.
+  `bind(world: SimWorld) -> void`; `draw(alpha: float) -> void`
 - **Woods** `view/woods.gd`: What a barri in the forest stands in (docs/specs/collserola.md): the valley it is the floor of, rising in wooded slopes to a ridge on the west, north and east and falling away to the south, with a couple of thousand trees on it.
   `bind(layout: Layout) -> void`; `height(p: Vector2) -> float`; `static crown() -> Mesh`
 
@@ -571,6 +591,8 @@ Boot, the frame loop, input, saves, the test API.
   `static dress(sess: Session) -> void`; `static mount(sess: Session) -> void`; `static open(sess: Session, from: String) -> void`; `static choose(sess: Session, look: Dictionary, who: int) -> void`
 - **SessionKeys** `app/session_keys.gd`: Live play's keys for a Session (moved out of session.gd for its size): overlays first, then the toggles each key names in the pause menu and the controls legend.
   `static handle(sess: Session, k: InputEventKey) -> bool`
+- **SessionLessons** `app/session_lessons.gd`: The first walk's teacher (docs/specs/first-walk.md): shows a trick once before asking for it, and again when it is taking a while.
+  `static mount(sess: Session) -> void`
 - **SessionLlista** `app/session_llista.gd`: The barri's Llista in live play (docs/specs/llista.md): watches the walk after each sim step, saves the items met, toasts each one and feeds the paper list.
   `static start(sess: Session, layout_path: String) -> SessionLlista`; `step(world: SimWorld, inputs: Array[InputFrame]) -> void`; `stage(world: SimWorld, met: Array[String]) -> void`; `items() -> Array[Dictionary]`
 - **SessionUi** `app/session_ui.gd`: Wires live-play UI overlays onto Session so Session stays under the file-size limit.
@@ -585,7 +607,7 @@ Audits, capture, map generation, the test runner.
 - `tools/bench/rope_step_bench.gd`: (no doc comment)
 - `tools/hud_fit.gd`: Does all the play HUD can say fit its spot (HudSpots) in every language? Sizes are only true in a running tree, so this is a script of its own and not a unit test.
 - `tools/leash_lab.gd`: The leash lab (docs/specs/leash.md, Measuring it): every LeashScenario, measured.
-- `tools/loop_walk.gd`: Plays the whole loop through the real session and its overlays (backlog 52, docs/specs/loop.md): a new save clicks Play on the title, Gràcia and the first walk on the metro map, and rides in; the mission bot (backlog T13) plays the walk through the session's step_sim; the results card must name the stamp, the map must open the stations the stamp opened, and a new session over the same save must offer Continue and open the map on Gràcia with the stamp.
+- `tools/loop_walk.gd`: Plays the whole loop through the real session and its overlays (backlog 52, docs/specs/loop.md): a new save clicks Play on the title and goes from the intro straight into the first walk; the mission bot (backlog T13) plays the walk through the session's step_sim; the results card must name the stamp, the map must open the stations the stamp opened, and a new session over the same save must offer Continue and open the map on Gràcia with the stamp.
 - `tools/make_splash.gd`: Photographs boot_splash.png: what is on screen while the game loads, in place of the engine's own logo.
 - `tools/mission_bots.gd`: Plays each mission with its bot (backlog T13, tests/lib/mission_bot.gd) and prints what each goal took.
   `static mission_paths() -> Array[String]`; `static play(path: String, seed_value: int, breaking: bool, trace := false) -> Dictionary`; `static llista_line(watch: LlistaWatch) -> String`; `static play_llista(path: String, seed_value: int) -> Dictionary`; `static obstacle_of(w: SimWorld, s: Solid) -> int`
@@ -699,6 +721,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
 - `tests/unit/test_layout_slots.gd`: Nobody can be wedged between two props (LayoutAudit.slots): the bots found a human held for two and a half minutes between a cafe table and its chair.
 - `tests/unit/test_leash_hand.gd`: The leash hand (docs/specs/leash.md, promise 1): it follows the leash round the body and stays on the human's side of whatever stands at its height.
+- `tests/unit/test_lessons.gd`: The first walk's lessons (docs/specs/first-walk.md): the trick shown ends in a whirl, the human waits for a lesson and not for ever, and no phone breaks.
 - `tests/unit/test_light_preset.gd`: The light presets (LightPreset, backlog 22): names round-trip, K cycles both, and golden hour is low, warm and hazy where day is not.
 - `tests/unit/test_llista.gd`: The Llista (docs/specs/llista.md): every barri's list loads against its layout, every place on it is in reach of the leash from the walk's route and clear of solids, items are met from the sim's own state, met items start met, and watching never touches the state hash.
 - `tests/unit/test_look.gd`: Look (backlog 20): options and keys switch the lens, the light and the outline, and each switch reaches what it drives.
@@ -724,6 +747,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_plaza_furniture.gd`: Plaza furniture and the beach (backlog 51): every sculpted piece is drawn inside its collider, chairs face their tables, a beach's sand and sea agree where the waterline is, and nothing laid on the sand is in the way.
 - `tests/unit/test_portal_sdk.gd`: PortalSdk (docs/specs/portal.md): a no-op off the portal; on it, one gameplayStart per start and one gameplayStop per stop, never repeated.
 - `tests/unit/test_progression.gd`: The loop's network (docs/specs/loop.md): open, stamped and newly opened stations from finished walks, and the network data's integrity.
+- `tests/unit/test_raval.gd`: The Raval and its skater (docs/specs/raval.md): what a leash across the line does at each height, that the walk by itself is safe to learn from, and that the barri has what makes it itself.
 - `tests/unit/test_readable.gd`: Readable at a distance (backlog T14): view/readable.gd's projection and floors against hand-worked numbers.
 - `tests/unit/test_replay.gd`: A recorded session replays to the identical world, survives bytes, and a tampered replay is caught at the right checkpoint.
 - `tests/unit/test_rope.gd`: RopeSim alone (docs/specs/rope.md, Tests): straight, wrap, unwrap, no tunnelling, grip, slack, a hard pull.
@@ -763,4 +787,5 @@ Unit, scenario and tool tests.
 - `tests/unit/test_weather.gd`: Dynamic Barcelona rain shower ("El Diluvi", J key / --weather=rain).
 - `tests/unit/test_web_page.gd`: The web build's address and what leaves it (docs/specs/web-release.md): only the game's own files and listed values are taken from an address, a playtest's results go into one zip and come back on the next visit.
 - `tests/unit/test_whirl.gd`: WhirlSim alone (docs/specs/whirl.md): arming, orbiting, fling speed and free_slip, timeout safety, cooldown, and write_state coverage.
+- `tests/unit/test_wind.gd`: The wind (docs/specs/weather.md): the same gusts for the same seed, always with a warning, a slack leash carried downwind and into what stands there, a taut one left alone, and a still day no different from before.
 - `tests/unit/test_words.gd`: The game's languages (docs/specs/languages.md): a line in each, English where the table has none, the setting kept, the menu's picker, and every letter the two translations need in both faces.

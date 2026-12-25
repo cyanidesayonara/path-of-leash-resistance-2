@@ -1,5 +1,7 @@
 {
   "TO DO": ["PER FER", "POR HACER"],
+  "LESSON %d OF %d": ["LLIÇÓ %d DE %d", "LECCIÓN %d DE %d"],
+  "WATCH": ["MIRA", "MIRA"],
   "Phone %s": ["Mòbil %s", "Móvil %s"],
   "whole": ["sencer", "entero"],
   "cracked once": ["amb una esquerda", "con una grieta"],
@@ -123,5 +125,9 @@
   "The street is wet and they slide. Tow them. Swing them past the bins.": ["El carrer és moll i patinen. Estira'ls. Fes-los esquivar els contenidors.", "La calle está mojada y patinan. Tira de ellos. Haz que esquiven los cubos."],
   "Home, and very clean.": ["A casa, i ben nets.", "En casa, y bien limpios."],
   "GRRRNK!": ["=", "="],
-  "Collserola": ["=", "="]
+  "Collserola": ["=", "="],
+  "El Raval": ["=", "="],
+  "OLLIE!": ["=", "="],
+  "KICKFLIP!": ["=", "="],
+  "Hey! The leash!": ["Ei! La corretja!", "¡Eh! ¡La correa!"]
 }
