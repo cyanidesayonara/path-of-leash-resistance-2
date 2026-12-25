@@ -88,7 +88,7 @@ def dressing() -> tuple[list[dict], list[dict]]:
     for square, spots in TERRACES.items():
         for n, (x, z) in enumerate(spots, 1):
             props.append({"id": f"{square}_bar_table_{n}", "kind": "cafe_table", "x": x, "z": z, "y": Y})
-            props.append({"id": f"{square}_bar_chair_{n}", "kind": "cafe_chair", "x": x, "z": z + 1.0, "y": Y})
+            props.append({"id": f"{square}_bar_chair_{n}", "kind": "cafe_chair", "x": x, "z": z + 0.7, "y": Y})
             if n % 2:
                 props.append({"id": f"{square}_bar_parasol_{n}", "kind": "parasol", "x": x + 0.9, "z": z + 2.0, "y": Y})
     props += [{"id": f"gracia_tree_{n}", "kind": "tree", "x": x, "z": z, "y": Y} for n, (x, z) in enumerate(TREES, 1)]

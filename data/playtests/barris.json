@@ -85,6 +85,13 @@
       "options": [
         "--mission=res://data/missions/sitges_walk.json"
       ]
+    },
+    {
+      "do": "Tarragona: down the Rambla to the iron rail, then past the colla to the arena.",
+      "expect": "Three levels you can read, and the PINYA! call reaches you before the crowd closes in.",
+      "options": [
+        "--mission=res://data/missions/tarragona_walk.json"
+      ]
     }
   ]
 }

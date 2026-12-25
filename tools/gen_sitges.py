@@ -180,7 +180,7 @@ def props() -> list[dict]:
     # the bars' terraces between the road and the walk
     spots = [(x, z) for x in (18.4, 21.4, 36.4, 39.4, 72.4, 75.4, 46.4, 82.4) for z in (60.9,)]
     out += row("ribera_table", "cafe_table", Y, *spots)
-    out += row("ribera_chair", "cafe_chair", Y, *[(x + 0.95, z + 0.1) for x, z in spots], *[(x - 0.95, z) for x, z in spots])
+    out += row("ribera_chair", "cafe_chair", Y, *[(x + 0.7, z + 0.1) for x, z in spots], *[(x - 0.7, z) for x, z in spots])
     out += row("ribera_parasol", "parasol", Y, *[(x + 1.5, z + 0.8) for x, z in spots[::2]])
     out += row("placa_tree", "tree", T, (136, 31), (136, 39), (198.6, 24), (206, 24), variant="pine")
     out += row("sit_table", "cafe_table", SAND, (77, 84.4), (82, 86), (78, 88))

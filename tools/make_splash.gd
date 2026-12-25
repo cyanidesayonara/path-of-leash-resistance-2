@@ -7,7 +7,8 @@ extends SceneTree
 ##   godot --path . --script res://tools/make_splash.gd [-- --out=PATH]
 ##
 ## Run it again when Millie or the street change; never hand-edit the
-## picture. tests/unit/test_boot_splash.gd holds the settings to it.
+## picture. Then `python tools/pack_splash.py`, which halves its size: the
+## web pack is short of room. tests/unit/test_boot_splash.gd holds the settings to it.
 
 const OUT := "res://boot_splash.png"
 const SIZE := Vector2i(1920, 1080)

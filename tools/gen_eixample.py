@@ -168,7 +168,7 @@ def build() -> dict:
         {"id": "chess_c2", "kind": "cafe_chair", "x": 101.6, "z": 99.0, "y": Y},
         {"id": "eix_bikes", "kind": "bike_dock", "x": 140, "z": 110.0, "y": Y},
         {"id": "eix_glass", "kind": "container", "variant": "vidre", "x": 36, "z": 110.0, "y": Y},
-        {"id": "eix_paper", "kind": "container", "variant": "paper", "x": 38.2, "z": 110.0, "y": Y},
+        {"id": "eix_paper", "kind": "container", "variant": "paper", "x": 37.9, "z": 110.0, "y": Y},
         # Xamfra NE terrace cafe
         {"id": "xamfra_t1", "kind": "cafe_table", "x": 114, "z": 52, "y": Y},
         {"id": "xamfra_t2", "kind": "cafe_table", "x": 120, "z": 52, "y": Y},

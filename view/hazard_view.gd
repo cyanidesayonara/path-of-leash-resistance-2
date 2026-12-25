@@ -90,11 +90,12 @@ func bind(world: SimWorld, fader: OcclusionFader = null) -> void:
 		if _wave.get_parent() == null:
 			add_child(_wave)
 		_wave.bind(world)
-	if _vans.get_parent() == null:
-		add_child(_vans)
-	_vans.bind(world)
-	if fader != null:
-		_vans.fade_with(fader)
+	if FurgonetaView.has_one(world):
+		if _vans.get_parent() == null:
+			add_child(_vans)
+		_vans.bind(world)
+		if fader != null:
+			_vans.fade_with(fader)
 	if world.pinya != null:
 		if _colla.get_parent() == null:
 			add_child(_colla)

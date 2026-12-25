@@ -166,7 +166,7 @@
     {"id": "chess_c2", "kind": "cafe_chair", "x": 101.6, "z": 99.0, "y": 0.15},
     {"id": "eix_bikes", "kind": "bike_dock", "x": 140, "z": 110.0, "y": 0.15},
     {"id": "eix_glass", "kind": "container", "variant": "vidre", "x": 36, "z": 110.0, "y": 0.15},
-    {"id": "eix_paper", "kind": "container", "variant": "paper", "x": 38.2, "z": 110.0, "y": 0.15},
+    {"id": "eix_paper", "kind": "container", "variant": "paper", "x": 37.9, "z": 110.0, "y": 0.15},
     {"id": "xamfra_t1", "kind": "cafe_table", "x": 114, "z": 52, "y": 0.15},
     {"id": "xamfra_t2", "kind": "cafe_table", "x": 120, "z": 52, "y": 0.15},
     {"id": "xamfra_t3", "kind": "cafe_table", "x": 114, "z": 58, "y": 0.15},

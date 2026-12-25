@@ -6,6 +6,7 @@ extends RefCounted
 
 ## Options a card may set; never an output path or a drive.
 const ALLOWED_OPTIONS: Array[String] = [
+	"title",
 	"layout",
 	"players",
 	"seed",

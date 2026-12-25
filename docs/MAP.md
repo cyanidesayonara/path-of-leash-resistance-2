@@ -182,7 +182,7 @@ Builds the 3D scene from data and the registry.
 - **LandmarkBuildings** `world/landmark_buildings.gd`: Buildings sculpted for what they are, by their parcel's id, where a style's `houses` would draw a row of homes or a plain church (docs/specs/barri-style.md, Houses).
   `static mesh_for(s: Solid, cache: Dictionary[String, Material]) -> Mesh`; `static hides_to(s: Solid) -> float`
 - **LayoutAudit** `world/layout_audit.gd`: Checks a built layout against its registry records: every solid has exactly one mesh, every mesh and collider belongs to a solid, and a collider exists exactly where the record says bodies are blocked; every loose prop is one rigid body with one mesh.
-  `static audit(layout: Layout, root: Node) -> Array[String]`; `static dressing_inside(layout: Layout, root: Node) -> Array[String]`; `static collider_drawn(layout: Layout, root: Node) -> Array[String]`; `static routes(layout: Layout) -> Array[String]`
+  `static audit(layout: Layout, root: Node) -> Array[String]`; `static dressing_inside(layout: Layout, root: Node) -> Array[String]`; `static collider_drawn(layout: Layout, root: Node) -> Array[String]`; `static routes(layout: Layout) -> Array[String]`; `static slots(layout: Layout) -> Array[String]`
 - **LayoutFiles** `world/layout_files.gd`: Reads the registry and a layout from data/ into sim data.
   `static read_json(path: String, r: DataReader) -> Dictionary`; `static load_registry(r: DataReader, path := REGISTRY_PATH) -> Registry`; `static load_layout(path: String, r: DataReader) -> Layout`
 - **LedgeAudit** `world/ledge_audit.gd`: Ground higher than a body can step up needs something in the way (docs/specs/layout.md, Levels): ground blocks nobody, so without a wall a dog walks in under a terrace, or under a flight of stairs from its side, and walks off the top of it.
@@ -299,7 +299,7 @@ Reads the sim and draws it. Never writes to it.
 - **FunicularView** `view/funicular_view.gd`: The funicular (docs/specs/tibidabo.md): its track up out of the woods and the old red and cream carriage on it, where Funicular says it is.
   `bind(world: SimWorld) -> void`; `draw(alpha: float) -> void`
 - **FurgonetaView** `view/furgoneta_view.gd`: What moves on the Fur-goneta (docs/specs/furgoneta.md).
-  `bind(world: SimWorld) -> void`; `fade_with(fader: OcclusionFader) -> void`; `draw(alpha: float) -> void`
+  `static has_one(world: SimWorld) -> bool`; `bind(world: SimWorld) -> void`; `fade_with(fader: OcclusionFader) -> void`; `draw(alpha: float) -> void`
 - **GegantBody** `view/gegant_body.gd`: El Gegant for a film: the Festa's giant (GegantFigure), feet at the origin, front at -z, tipped and swayed by hand as he has no joints.
   `act(what: String, delta: float) -> void`
 - **GegantBossView** `view/gegant_boss_view.gd`: El Gegant as a boss (docs/specs/bosses.md): the Festa's giant, off his carrier's shoulders, and what he is about to do drawn on the ground.
@@ -418,7 +418,7 @@ Menus, HUD, text.
 - **DogPicker** `ui/dog_picker.gd`: Choose your dog (docs/specs/dog-picker.md): the nine by name down the left, the one under the cursor standing on the right.
   `build() -> void`; `set_dogs(dogs: Array[Dictionary]) -> void`; `open(chosen: Array[String]) -> void`; `close() -> void`; `handle_key(code: Key) -> bool`; `choose_for(p_who: int) -> void`; `knows(id: String) -> bool`; `pick(id: String) -> void`; `look_at_dog(id: String) -> void`; `row(id: String) -> Button`; `looking_at() -> String`
 - **FeelCardPanel** `ui/feel_card_panel.gd`: Playtest aid, never in a release: the feel card item being tried and the build it runs on, in the top-right corner (HudSpots.CARD; the goals list has the top-left) (`--card=<file>`, written by tools/play.py).
-  `show_card(text: String) -> void`
+  `show_card(card: String, short := "") -> void`; `fold(on: bool) -> void`; `shown() -> String`
 - **HudKit** `ui/hud_kit.gd`: The parts the play HUD is drawn from (docs/ART_DIRECTION.md, UI), so the combo bar, the business prompt and the boss banner are one set: a navy panel with a cream hairline, key caps, a meter, pips and player tags.
   `static panel() -> PanelContainer`; `static label(role: String, text := "") -> Label`; `static row(gap := 10) -> HBoxContainer`; `static tag(pair: int) -> Label`; `static pop(c: Control, from := 1.35) -> void`
 - **HudSpots** `ui/hud_spots.gd`: Where the HUD's panels live, so no two cover each other: Santtu's PR 116 playtest found the feel card drawn over the walk's goals list, both in the top-left corner.
@@ -442,7 +442,7 @@ Menus, HUD, text.
 - **PlaytestCard** `ui/playtest_card.gd`: A feel card played inside the game (docs/specs/playtest.md): its items, their results so far and the cursor on the hub.
   `static read(path: String) -> PlaytestCard`; `static parse(text: String) -> PlaytestCard`; `static parse_options(list: Array, problems: Array[String] = []) -> Dictionary[String, String]`; `static answer(text: String, retry := true) -> Array[String]`; `static note_result(text: String, retry := true) -> String`; `next_unplayed() -> int`; `all_played() -> bool`; `move_cursor(step: int) -> void`; `record(index: int, result: String, note: String, replay := "") -> void`; `add_flag(index: int, flag: Dictionary) -> void`; `flag_count(index: int) -> int`; `results_json() -> String`; `restore(text: String) -> void`; `write_results(path: String) -> Error`
 - **PlaytestHub** `ui/playtest_hub.gd`: The playtest's screens over the game (docs/specs/playtest.md): the hub (the card's items and their results) and the verdict line after a try.
-  `show_hub(card: PlaytestCard) -> void`; `show_playing(free := false) -> void`; `show_flag(seconds: float) -> void`; `show_flagged(text: String) -> void`; `flagged_showing() -> bool`; `static clock(seconds: float) -> String`; `show_verdict(item: PlaytestCard.Item, asking_note := false) -> void`; `show_which(item: PlaytestCard.Item, note: String) -> void`
+  `show_hub(card: PlaytestCard) -> void`; `static hub_scale(panel: Vector2, room: Vector2) -> float`; `show_playing(free := false) -> void`; `show_flag(seconds: float) -> void`; `show_flagged(text: String) -> void`; `flagged_showing() -> bool`; `static clock(seconds: float) -> String`; `show_verdict(item: PlaytestCard.Item, asking_note := false) -> void`; `show_which(item: PlaytestCard.Item, note: String) -> void`
 - **ResultsCard** `ui/results_card.gd`: End-of-walk results card (backlog 40, "Show it to strangers"): pops up when a mission finishes or fails, showing stars that land one by one, goals, phone cracks and the combo score as tiles, a dry dog-POV quip, the stamp, and one-click/one-key Replay (R) or the metro map (T).
   `show_mission(m: MissionSim) -> void`; `static again_for(m: MissionSim) -> String`; `show_result(finished: bool, title: String, star_count: int, done: int, total: int, cracks: int, limit: int) -> void`; `show_stamp(text: String) -> void`; `show_score(scores: PackedInt32Array) -> void`; `hide_card() -> void`; `static format_stars(star_count: int) -> String`; `static quip_for(finished: bool, star_count: int) -> String`
 - **SettingsMenu** `ui/settings_menu.gd`: Settings (docs/specs/settings.md): sound, picture and game, opened from the title and the pause menu.
@@ -605,6 +605,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_clock_tower.gd`: Vila de Gràcia's Torre del Rellotge clock tower and rooftop architectural dressing (cornices + chimneys), passing LayoutAudit cleanly.
 - `tests/unit/test_collider_audit.gd`: Backlog T15: what is drawn matches what blocks, both ways, for every prop kind in every barri style, not only the props today's layouts happen to place (LayoutAudit.dressing_inside, LayoutAudit.collider_drawn).
 - `tests/unit/test_combo_sim.gd`: The combo's rules (docs/specs/combos.md) on a world that stands still: points, repeats, the window, a held window, cracks and a mission's end.
+- `tests/unit/test_controls_legend.gd`: The key bar names the keys the game listens to: it said Shift planted long after Space did.
 - `tests/unit/test_crowd_look.gd`: The crowd is people, not capsules (backlog 47, docs/specs/people.md, How they look): every part of the person and dog meshes is tagged for the shader, outfits vary, dog walkers hold the leash and not a phone, and a walker's gait advances with the distance walked and stops when they do.
 - `tests/unit/test_cutscene.gd`: Cutscenes (docs/specs/cutscenes.md): keys ease and cut as written, the leash sags and resolves, cues fire once in order, skipping waits for SKIP_AFTER, the film finishes once, and Walkies? reads whole.
 - `tests/unit/test_diorama_flythrough.gd`: DioramaFlythrough smooth camera orbit, altitude bounds, and Esc exit.
@@ -616,6 +617,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_eixample.gd`: Dreta de l'Eixample Superilla (M5 Season 1): layout audit, route audit, 5 mission goals, live traffic & crowd, and 120-tick sim step.
 - `tests/unit/test_every_layout_audited.gd`: Backlog T15: colliders match the look everywhere.
 - `tests/unit/test_fallen_seat.gd`: A fallen human is drawn clear of what stands round them (FallenSeat).
+- `tests/unit/test_feel_card_panel.gd`: The playtest card over the game folds once it has been read: at 1280x720 it stood over the human.
 - `tests/unit/test_film_motion.gd`: Nobody in a film jumps (docs/specs/cutscenes.md, Checks): every film is stepped at 60 frames a second, and what each hand, foot, head and tail does from one frame to the next is measured.
 - `tests/unit/test_first_sights.gd`: A barri's first sight (docs/specs/cutscenes.md, First sights): every barri has a short film of what it is known by, in its own streets, with nobody in it, and the camera never goes through anything.
 - `tests/unit/test_first_walk.gd`: The first walk (backlog 32, decision 19): seven lessons taught by doing across Plaça de la Vila and Plaça del Sol on gracia_loop.json.
@@ -633,6 +635,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_input_setup.gd`: Alone, player 1 moves with WASD and the arrows.
 - `tests/unit/test_landmarks_dressing.gd`: Sculpted Barcelona landmark dressing: Plaça Reial fountain, Sagrada Família basilica spires, and Park Güell Trencadis mosaic benches.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
+- `tests/unit/test_layout_slots.gd`: Nobody can be wedged between two props (LayoutAudit.slots): the bots found a human held for two and a half minutes between a cafe table and its chair.
 - `tests/unit/test_leash_hand.gd`: The leash hand (docs/specs/leash.md, promise 1): it follows the leash round the body and stays on the human's side of whatever stands at its height.
 - `tests/unit/test_light_preset.gd`: The light presets (LightPreset, backlog 22): names round-trip, K cycles both, and golden hour is low, warm and hazy where day is not.
 - `tests/unit/test_llista.gd`: The Llista (docs/specs/llista.md): every barri's list loads against its layout, every place on it is in reach of the leash from the walk's route and clear of solids, items are met from the sim's own state, met items start met, and watching never touches the state hash.

@@ -1,1 +1,3 @@
 - The game can be played in the browser on its own site, at `/play/`. A link opens a walk or a test card, and a test card ends in one file of results to send, with the frame rate measured.
+- The key bar says what the keys do: Space plants and Shift runs. It said Shift planted.
+- Nobody gets wedged between a cafe table and its chair any more, in Barceloneta, Gràcia, Sitges and Tarragona.

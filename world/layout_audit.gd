@@ -20,6 +20,13 @@ const DRESSING_STEP := 0.12  # m
 const COLLIDER_SLACK := 0.2  # m
 ## A built collider's box against its solid's footprint: rounding only.
 const COLLIDER_FIT := 0.01  # m
+## A gap between two props narrower than a human but wide enough to press one
+## into: pulled there by the leash they stood wedged for minutes (a cafe chair
+## half a meter from its table).
+const SLOT_FROM := 0.35  # m
+const SLOT_TO := 0.6  # m, as wide as a human (HumanSim.RADIUS twice)
+const SLOT_LONG := 0.15  # m of the two facing each other
+const PROP_HALF := 1.5  # m, anything longer is a wall
 
 
 static func audit(layout: Layout, root: Node) -> Array[String]:
@@ -273,6 +280,34 @@ static func _route_clear(layout: Layout, name: String, pair: int) -> Array[Strin
 				)
 				break
 	return problems
+
+
+## Pairs of props a human can be wedged between.
+static func slots(layout: Layout) -> Array[String]:
+	var props: Array[Solid] = []
+	for s in layout.solids:
+		if s.kind.shape == KindRecord.Shape.BOX and s.kind.is_solid():
+			if maxf(s.half.x, s.half.z) <= PROP_HALF:
+				props.append(s)
+	var problems: Array[String] = []
+	for i in props.size():
+		var a := _footprint(props[i])
+		for k in range(i + 1, props.size()):
+			if absf(props[i].bottom() - props[k].bottom()) > HumanSim.HEIGHT:
+				continue
+			var b := _footprint(props[k])
+			var gap := (b.get_center() - a.get_center()).abs() - (a.size + b.size) * 0.5
+			var across := maxf(gap.x, gap.y)
+			if minf(gap.x, gap.y) < -SLOT_LONG and across > SLOT_FROM and across < SLOT_TO:
+				problems.append("%s and %s: a %.2f m slot" % [props[i].id, props[k].id, across])
+	return problems
+
+
+static func _footprint(s: Solid) -> Rect2:
+	var c := absf(s.cos_yaw)
+	var n := absf(s.sin_yaw)
+	var half := Vector2(s.half.x * c + s.half.z * n, s.half.x * n + s.half.z * c)
+	return Rect2(Vector2(s.center.x, s.center.z) - half, half * 2.0)
 
 
 ## A loose body falls through nothing and rests on nothing it should not:

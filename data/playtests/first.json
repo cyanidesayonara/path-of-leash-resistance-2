@@ -6,6 +6,7 @@
       "do": "Choose Play and watch the opening film to its end, sound on.",
       "expect": "You know what each of the three is thinking without a word.",
       "options": [
+        "--title=1",
         "--save=user://playtest_save.json"
       ]
     },
@@ -49,6 +50,7 @@
       "do": "Open the metro map (T), ride to another barri and start its walk.",
       "expect": "The map is easy to read, and the ride and the arrival film make you want to look around.",
       "options": [
+        "--title=1",
         "--unlock=1",
         "--save=user://playtest_save.json"
       ]

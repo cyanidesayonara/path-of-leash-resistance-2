@@ -101,3 +101,15 @@ static func _card() -> PlaytestCard:
 	for _k in 2:
 		card.items.append(PlaytestCard.Item.new())
 	return card
+
+
+func test_a_long_item_list_is_drawn_whole_in_a_small_window() -> void:
+	check_near(
+		PlaytestHub.hub_scale(Vector2(1080, 400), Vector2(1248, 688)), 1.0, 0.0001, "never up"
+	)
+	check_near(
+		PlaytestHub.hub_scale(Vector2(1080, 640), Vector2(928, 508)), 0.79375, 0.0001, "whole"
+	)
+	check_near(
+		PlaytestHub.hub_scale(Vector2.ZERO, Vector2(928, 508)), 1.0, 0.0001, "not laid out yet"
+	)

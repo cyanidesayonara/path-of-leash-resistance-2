@@ -58,7 +58,7 @@ def terraces() -> list[dict]:
     out = []
     for n, x in enumerate((20, 24, 34, 38, 46, 58, 122, 126, 144, 148, 160)):
         out.append({"id": f"barc_table_{n}", "kind": "cafe_table", "x": x, "z": 69, "y": Y})
-        out.append({"id": f"barc_chair_{n}", "kind": "cafe_chair", "x": x + 1.1, "z": 69.1, "y": Y})
+        out.append({"id": f"barc_chair_{n}", "kind": "cafe_chair", "x": x + 0.7, "z": 69.1, "y": Y})
         if n % 2 == 0:
             out.append({"id": f"barc_parasol_{n}", "kind": "parasol", "x": x + 2, "z": 70, "y": Y})
     for n, (x, z) in enumerate([(100, 36), (74, 41.4), (109, 41), (70, 62), (16, 87), (160, 87), (118, 87.6), (52, 87.6)]):

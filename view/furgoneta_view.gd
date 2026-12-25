@@ -49,6 +49,10 @@ class Van:
 	var acts := 0  # what the dogs had done to her at the last look
 
 
+static func has_one(world: SimWorld) -> bool:
+	return world.solids.any(func(s: Solid) -> bool: return s.kind.id == Furgoneta.KIND)
+
+
 func bind(world: SimWorld) -> void:
 	_world = world
 	for c in get_children():

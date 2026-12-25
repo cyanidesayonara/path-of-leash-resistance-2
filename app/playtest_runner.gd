@@ -62,6 +62,7 @@ func on_the_web() -> void:
 	card.restore(FileAccess.get_file_as_string(out_dir.path_join(RESULTS_FILE)))
 	card.machine = WebPage.machine()
 	quit = _hand_over
+	hub.on_web = true
 	hub.show_hub(card)
 
 
@@ -244,7 +245,7 @@ func _start_session(opts: Dictionary[String, String], text: String) -> void:
 	_meter = FrameMeter.new()
 	_panel = FeelCardPanel.new()
 	add_child(_panel)
-	_panel.show_card(text)
+	_panel.show_card(text, "The card: F1")
 
 
 func _watch(s: Node) -> void:
@@ -317,8 +318,8 @@ func _new_session(opts: Dictionary[String, String]) -> Node:
 
 func _hand_over() -> void:
 	var file := WebPage.hand_over(out_dir)
+	hub.left_word = "In your downloads: %s. Send it along." % file if file != "" else ""
 	hub.show_hub(card)
-	hub.show_flagged("In your downloads: %s. Send it along." % file if file != "" else "")
 
 
 func _quit() -> void:

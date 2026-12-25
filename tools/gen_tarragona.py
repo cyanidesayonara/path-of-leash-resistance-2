@@ -302,7 +302,7 @@ def props() -> list[dict]:
     out += row("tar_lamp", "lamppost", M, (31, 24.4), (31, 40), (52.6, 32), (52.6, 55), (17, 80.6), (44, 80.6), (60, 80.6),
                (90, 80.6), (78, 62.4), (122, 56.8), (142, 56.8), (178, 58.4), (218.4, 61.6))
     out += row("tar_table", "cafe_table", M, (46, 50), (47.4, 53), (45.6, 56))
-    out += row("tar_chair", "cafe_chair", M, (46.9, 50.4), (46.4, 53.4), (46.5, 55.4), (45.2, 49.6))
+    out += row("tar_chair", "cafe_chair", M, (46.9, 50.4), (46.7, 53.4), (46.5, 55.4), (45.2, 49.6))
     out += row("palm_balco", "tree", M, (12, 68.8), (28, 68.8), (67, 70.2), (85.4, 70.2), (106, 68.2), (103.6, 76), (3, 62.4),
                (20, 62.4))
     out += row("tar_ruin", "old_column", M, (121, 61.2), (125.6, 61.2), height=3.2)
@@ -349,9 +349,9 @@ def anchors() -> list[dict]:
             ("Into the arena", 194, 84, Y), ("On the sand", 178, 92, Y),
         ])],
         anchor("pinya_0", "pinya", "The colla rehearses", 124, 41.4, T),
-        anchor("flock_1", "flock", "Rambla pigeons", 42, 25, M),
-        anchor("flock_2", "flock", "Balco pigeons", 56, 77.6, M),
-        anchor("flock_3", "flock", "Cathedral pigeons", 170, 26, C),
+        anchor("flock_1", "flock", "Rambla pigeons", 45.4, 24.6, M),
+        anchor("flock_2", "flock", "Balco pigeons", 56, 70, M),
+        anchor("flock_3", "flock", "Cathedral pigeons", 181.5, 24, C),
         anchor("flock_4", "flock", "Arena pigeons", 186, 77.6, Y),
         anchor("place_rambla", "place", "Rambla Nova", 40, 34, M),
         anchor("place_balco", "place", "Balcó del Mediterrani", 46, 77, M),

@@ -5,7 +5,7 @@ extends CanvasLayer
 ## Pure ui/ layer: never imports app/.
 
 const TEXT := (
-	"WASD move   ·   Shift plant   ·   E sniff   Q mark   F dig   ·   "
+	"WASD move   ·   Shift run   Space plant   ·   E sniff   Q mark   F dig   ·   "
 	+ "Wheel zoom   Right-drag turn   V overview   C camera   "
 	+ "L list   Tab pause   H hide"
 )
