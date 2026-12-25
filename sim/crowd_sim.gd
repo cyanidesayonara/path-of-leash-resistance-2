@@ -4,6 +4,8 @@ extends RefCounted
 ## backlog 28): bodies every player's leash catches and slides round, and NPC
 ## dog walkers whose real RopeSim leashes tangle with yours through RopeCross.
 
+enum Still { WALKS, STANDS, SITS }
+
 const PED_SPEED := 1.15  # m/s
 const WALKER_SPEED := 1.2  # m/s
 const HUMAN_RADIUS := 0.28  # m
@@ -15,10 +17,17 @@ const DOG_SIDE := 0.45  # m to the right of their human
 const NPC_LEASH_REST := 3.2  # m
 const HAND_HEIGHT := 0.9  # m
 const COLLAR_HEIGHT := 0.35  # m
+## What an anchor of this kind has: somebody standing about, or sitting on
+## what is there (docs/specs/people.md, Standing about).
+const STILL := {"stand": Still.STANDS, "sit": Still.SITS}
+const SEATED_HEIGHT := 1.3  # m
 const PED_PER_ROUTE := 6  # 3 ped routes * 6 + 2 walkers = 20 on the plaza
 
 var routes: Array = []  # Array[Array[Vector3]] per walker
 var is_walker := PackedByteArray()
+## Still, and where they look when nothing is going on.
+var still := PackedByteArray()
+var rests := PackedVector3Array()
 var pos := PackedVector3Array()
 var facing := PackedVector3Array()
 var seg := PackedInt32Array()
@@ -44,6 +53,20 @@ static func routes_of(layout: Layout) -> Array[Dictionary]:
 			continue
 		var walker := prefix.contains("walker")
 		out.append({"walker": walker, "route": pts, "count": 1 if walker else PED_PER_ROUTE})
+	out.append_array(_still_of(layout))
+	return out
+
+
+static func _still_of(layout: Layout) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var ids := layout.anchor_kinds.keys()
+	ids.sort()
+	for id: String in ids:
+		if STILL.has(layout.anchor_kinds[id]):
+			var at: Array[Vector3] = [layout.anchors[id]]
+			var yaw: float = layout.anchor_yaws.get(id, 0.0)
+			var face := Vector3(SimMath.sin(yaw), 0.0, SimMath.cos(yaw))
+			out.append({"route": at, "still": STILL[layout.anchor_kinds[id]], "face": face})
 	return out
 
 
@@ -52,6 +75,11 @@ func _init(defs: Array[Dictionary]) -> void:
 		var walker: bool = d.get("walker", false)
 		var rt: Array[Vector3] = d["route"]
 		var count: int = d.get("count", 1)
+		if d.has("still"):
+			var how: int = d["still"]
+			var face: Vector3 = d["face"]
+			_stand(rt, how, face)
+			continue
 		for k in count:
 			var frac := (float(k) + 0.5) / float(maxi(count, 1))
 			var start_p := rt[0].lerp(rt[1], frac)
@@ -62,6 +90,8 @@ func _init(defs: Array[Dictionary]) -> void:
 			var idx := pos.size()
 			routes.append(rt)
 			is_walker.append(1 if walker else 0)
+			still.append(Still.WALKS)
+			rests.append(Vector3.ZERO)
 			pos.append(start_p)
 			facing.append(face * float(d_sign))
 			seg.append(0 if d_sign > 0 else 1)
@@ -78,6 +108,25 @@ func _init(defs: Array[Dictionary]) -> void:
 	minds = CrowdMinds.new(pos.size())
 
 
+func _stand(rt: Array[Vector3], how: int, face: Vector3) -> void:
+	routes.append(rt)
+	is_walker.append(0)
+	still.append(how)
+	rests.append(face)
+	pos.append(rt[0])
+	facing.append(face)
+	seg.append(0)
+	dir.append(1)
+	dog_pos.append(rt[0])
+	dog_facing.append(face)
+
+
+## Whether nothing takes passerby `i` from what they are at: a dog walker has
+## their hands full, and whoever sits, sits.
+func settled(i: int) -> bool:
+	return is_walker[i] == 1 or still[i] == Still.SITS
+
+
 func size() -> int:
 	return pos.size()
 
@@ -85,6 +134,9 @@ func size() -> int:
 func step(dt: float) -> void:
 	for i in pos.size():
 		if not minds.own(i):
+			continue
+		if still[i] != Still.WALKS and pos[i] == rests_at(i):
+			facing[i] = rests[i]
 			continue
 		var rt: Array[Vector3] = routes[i]
 		var spd := WALKER_SPEED if is_walker[i] == 1 else PED_SPEED
@@ -125,10 +177,17 @@ func step_ropes(obs: RopeObstacles, bodies: Array[Vector4]) -> void:
 func append_bodies(out: Array[Vector4]) -> void:
 	for i in pos.size():
 		var p := pos[i]
-		out.append(Vector4(p.x, p.y + HUMAN_HEIGHT, p.z, HUMAN_RADIUS))
+		var tall := SEATED_HEIGHT if still[i] == Still.SITS else HUMAN_HEIGHT
+		out.append(Vector4(p.x, p.y + tall, p.z, HUMAN_RADIUS))
 		if is_walker[i] == 1:
 			var dp := dog_pos[i]
 			out.append(Vector4(dp.x, dp.y + DOG_HEIGHT, dp.z, DOG_RADIUS))
+
+
+## Where they stand about, and come back to.
+func rests_at(i: int) -> Vector3:
+	var rt: Array[Vector3] = routes[i]
+	return rt[0]
 
 
 func write_state(out: StreamPeerBuffer) -> void:

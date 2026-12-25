@@ -15,10 +15,13 @@ const SAY_HEIGHT := 1.85  # m
 const SAY_TIME := 1.8  # s
 const BOW_RATE := 3.0  # 1/s, down to her and up again
 const ENDS := 6  # points at either end of a leash that lead to collar and hand
+const NEAR := 15.0  # m within which somebody is drawn in full
 const SWING_EASE := 0.25  # per tick, toward walking or standing
 
 var _world: SimWorld
 var _humans_mm: MultiMesh
+## Those too far off for their eyelids to show: the coarse twin, dressed.
+var _humans_far: MultiMesh
 var _dogs_mm: MultiMesh
 ## Their coarse twins, which cast the shadows.
 var _humans_shade: MultiMesh
@@ -57,6 +60,7 @@ func bind(world: SimWorld) -> void:
 	_humans_mm = _make_humans_multimesh(c)
 	_dogs_mm = _make_dogs_multimesh(c)
 	_humans_shade = _shade_of(_humans_mm, false)
+	_humans_far = _multimesh(CrowdBodies.shade_mesh(false), c.size())
 	_dogs_shade = _shade_of(_dogs_mm, true)
 	_build_npc_ropes(c)
 	before_step()
@@ -71,8 +75,12 @@ func before_step() -> void:
 	for i in mini(_prev_pos.size(), _swing.size()):
 		var on := _flat(c.pos[i] - _prev_pos[i]) > SimClock.DT * 0.2
 		var bent := 1.0 if c.minds.mind[i] == CrowdMinds.Mind.COOING else 0.0
+		if c.still[i] == CrowdSim.Still.SITS:
+			_swing[i] = CrowdBodies.SEATED
+			continue
+		var idle := CrowdBodies.CHATTING if c.still[i] == CrowdSim.Still.STANDS else 0.0
 		_bow[i] = move_toward(_bow[i], bent, BOW_RATE * SimClock.DT)
-		_swing[i] = lerpf(_swing[i], CrowdBodies.SWING if on else 0.0, SWING_EASE)
+		_swing[i] = lerpf(_swing[i], CrowdBodies.SWING if on else idle, SWING_EASE)
 	for di in _dog_indices.size():
 		var wi := _dog_indices[di]
 		if wi < _prev_dog.size():
@@ -88,15 +96,30 @@ func draw(alpha: float) -> void:
 	if _world == null or _world.crowd == null:
 		return
 	var c := _world.crowd
+	var eyes := _eyes()
+	var near := 0
+	var far := 0
 	for i in c.size():
 		var p := _prev_pos[i].lerp(c.pos[i], alpha)
 		var look := _facing(c.facing[i])
 		var size := CrowdBodies.build(i, false)
+		if c.still[i] == CrowdSim.Still.SITS:
+			p.y -= CrowdBodies.SEAT_DROP * size.y
 		var at := Transform3D(look.scaled_local(size), p)
 		_at[i] = at
-		_humans_mm.set_instance_transform(i, at)
 		_humans_shade.set_instance_transform(i, at)
-		_walk(_humans_mm, _humans_shade, i, p, false)
+		var gait := _walk(i, p, false)
+		_humans_shade.set_instance_custom_data(i, gait)
+		if _is_near(p, eyes):
+			_humans_mm.set_instance_transform(near, at)
+			_humans_mm.set_instance_custom_data(near, gait)
+			near += 1
+		else:
+			_humans_far.set_instance_transform(far, at)
+			_humans_far.set_instance_custom_data(far, gait)
+			far += 1
+	_humans_mm.visible_instance_count = near
+	_humans_far.visible_instance_count = far
 	for di in _dog_indices.size():
 		var wi := _dog_indices[di]
 		var dp := _prev_dog[wi].lerp(c.dog_pos[wi], alpha)
@@ -105,10 +128,31 @@ func draw(alpha: float) -> void:
 		_dog_at[di] = Transform3D(look, dp)
 		_dogs_mm.set_instance_transform(di, _dog_at[di])
 		_dogs_shade.set_instance_transform(di, _dog_at[di])
-		_walk(_dogs_mm, _dogs_shade, di, dp, true)
+		var gait := _walk(di, dp, true)
+		_dogs_mm.set_instance_custom_data(di, gait)
+		_dogs_shade.set_instance_custom_data(di, gait)
 	_draw_says(c)
 	for k in c.ropes.size():
 		_draw_rope(k, c.ropes[k], alpha)
+
+
+## Where the crowd is seen up close from: the cameras, and each dog, whom the
+## second player's camera is never far from.
+func _eyes() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for d in _world.dogs:
+		out.append(d.position)
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam != null:
+		out.append(cam.global_position)
+	return out
+
+
+static func _is_near(p: Vector3, eyes: PackedVector3Array) -> bool:
+	for e in eyes:
+		if p.distance_squared_to(e) < NEAR * NEAR:
+			return true
+	return false
 
 
 ## One of those bent over her says so, and then the next.
@@ -149,9 +193,9 @@ func gait_of(i: int) -> Vector2:
 
 
 ## Advances one instance's gait phase by the distance it moved since the
-## last frame and hands the shader its phase, swing, outfit and features.
+## last frame. What the shader reads of it: phase, swing, outfit, features.
 ## Packed arrays are copied into calls, so this writes the members itself.
-func _walk(mm: MultiMesh, shade: MultiMesh, i: int, p: Vector3, dog: bool) -> void:
+func _walk(i: int, p: Vector3, dog: bool) -> Color:
 	var last := _dog_drawn[i] if dog else _drawn[i]
 	var moved := _flat(p - last)
 	if moved > 0.5:
@@ -165,14 +209,10 @@ func _walk(mm: MultiMesh, shade: MultiMesh, i: int, p: Vector3, dog: bool) -> vo
 	else:
 		_drawn[i] = p
 		_phase[i] = phase
-	var gait: Color
 	if dog:
 		var who := CrowdBodies.seed_of(_dog_indices[i], true)
-		gait = CrowdBodies.pack(who, _dog_mask[i], phase, swing)
-	else:
-		gait = CrowdBodies.pack(CrowdBodies.seed_of(i, false), _mask[i], phase, swing, _bow[i])
-	mm.set_instance_custom_data(i, gait)
-	shade.set_instance_custom_data(i, gait)
+		return CrowdBodies.pack(who, _dog_mask[i], phase, swing)
+	return CrowdBodies.pack(CrowdBodies.seed_of(i, false), _mask[i], phase, swing, _bow[i])
 
 
 static func _flat(v: Vector3) -> float:

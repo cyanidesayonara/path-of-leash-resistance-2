@@ -13,7 +13,7 @@ const VALUES: Dictionary[String, Array] = {
 	"players": ["1", "2"],
 	"lang": ["en", "ca", "es"],
 	"unlock": ["1"],
-	"light": ["day", "golden"],
+	"light": ["day", "golden", "dawn", "night"],
 	"overlay": ["1"],
 	"leash": ["standard", "chain", "bungee"],
 }

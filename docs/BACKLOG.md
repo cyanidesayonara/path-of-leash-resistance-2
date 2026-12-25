@@ -852,12 +852,18 @@ sights. Each starts with its spec; feel and choice items carry a card.
 79. **Night, wind and weather.** Decision 52. Dawn is built, for the chase.
     The wind is built on one walk, Badalona's third (`docs/specs/weather.md`,
     `sim/wind_sim.gd`), awaiting his play: a gust carries a slack leash
-    downwind, a taut one stays. Night: lamps, windows, a moon, and
-    everything the play needs still readable. Wind: gusts one can see coming,
+    downwind, a taut one stays. Night is built (`docs/specs/look.md`),
+    awaiting his look: the Raval's second walk is one, and the light key comes
+    to it. Wind: gusts one can see coming,
     which push the slack leash, clothes, laundry and umbrellas, and a light
     dog; the rope's part is in the sim, so replays hold. Rain has its look
     already (`view/weather_view.gd`). Done when a gust changes what a player
     does with the leash.
+
+80. **Streets with somebody in them.** Santtu, 2026-12-25: "Many of the levels
+    look very barren." Built in every barri (`docs/specs/street-life.md`),
+    awaiting his look, with less boxy houses (`barri-style.md`, House
+    relief). Left: a market day, people in doorways, more of it moving.
 
 ## Testing by machine (decision 28)
 

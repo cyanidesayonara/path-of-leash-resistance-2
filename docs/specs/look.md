@@ -14,7 +14,7 @@ each pick on both of the laptop's GPUs (DECISIONS.md 14).
 | Switch | Key | Option | Settings |
 |---|---|---|---|
 | The overview (`camera.md`, Overview) | V | `--view=overview` | play, zoomed out |
-| The light (`LightPreset`, below) | K | `--light=` | day (default), golden; dawn (`--light=dawn`, and a walk that asks for it) |
+| The light (`LightPreset`, below) | K | `--light=` | day (default), golden, night; dawn (`--light=dawn`, and a walk that asks for it) |
 | The tilt-shift lens (`tilt-shift.md`), zoomed out only | L | `--lens=` | full (default), off, subtle |
 | Global illumination | G | `--gi=` | ssao (as before), ssil, sdfgi, none |
 | The leash's outline | O | `--outline=1` | off, on |
@@ -56,6 +56,15 @@ terrace corner from three fixed bookmarks and from play in each light.
   east, rose on the top floors, blue in the street, a thin mist, and the
   lamps still lit. A mission asks for it with `"light": "dawn"`; K goes back
   to day.
+- **Night** (`NightLight`, `NightGlow`, decision 52): a cool moon at 38
+  degrees that throws shadows, a deep blue ambient that is never black, the
+  city's glow along the horizon, stars. Every lamp of the barri has a painted
+  pool, a halo and the haze in its cone; the five nearest the player are real
+  lights as well (the web renderer lights a mesh by eight at most), fading as
+  they hand over. A phone lights the face over it. Windows, shop signs,
+  awnings, bulbs and the skyline's flats follow the evening share they
+  already had. A mission asks for it with `"light": "night"`; K comes to it
+  after golden hour.
 
 Measured 2026-12-12 at the terrace bookmark, GPU mean / 95th percentile:
 

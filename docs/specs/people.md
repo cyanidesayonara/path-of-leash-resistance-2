@@ -45,6 +45,20 @@ Two dogs take passersby off their way (`CrowdMinds`,
 block your human and stop traffic, and they jump back from Pep's bark. They
 go round solids while they are off it. In the hash only for those touched.
 
+## Standing about
+
+An anchor of kind `stand` or `sit` has one person at it, looking along its
+`yaw` (degrees, 0 is south). They are bodies the leash catches, as walkers
+are, and in the hash. Whoever stands talks with their hands and shifts their
+weight; Lola and a bark move them as they do a walker, and they come back.
+Whoever sits on a bench or a chair stays there. `tools/street_life.py` places
+them (`street-life.md`): on seats that exist, and in twos and threes where
+there is room beside a walk.
+
+Beyond 15 m of the camera and of every dog a person is drawn as the coarse
+twin that also casts their shadow, in the same clothes: a sixth of the
+triangles.
+
 ## How they look
 
 Backlog 47: people of the same make as the player's human, not pastel

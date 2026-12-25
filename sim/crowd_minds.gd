@@ -80,7 +80,7 @@ func startle(c: CrowdSim, from: Vector3, reach: float) -> int:
 	for i in mind.size():
 		var to := Vector3(from.x - c.pos[i].x, 0.0, from.z - c.pos[i].z)
 		var gap := to.length()
-		if c.is_walker[i] == 1 or gap > reach or gap < 1e-3 or absf(from.y - c.pos[i].y) > LEVEL:
+		if c.settled(i) or gap > reach or gap < 1e-3 or absf(from.y - c.pos[i].y) > LEVEL:
 			continue
 		mind[i] = Mind.STARTLED
 		left[i] = JUMPS_FOR
@@ -122,7 +122,7 @@ func _call(c: CrowdSim, dog: DogSim, k: int) -> void:
 	for i in mind.size():
 		if room <= 0:
 			return
-		if mind[i] != Mind.OWN or sated[i] > 0.0 or c.is_walker[i] == 1:
+		if mind[i] != Mind.OWN or sated[i] > 0.0 or c.settled(i):
 			continue
 		if _flat(c.pos[i], dog.position) > CALLS or absf(c.pos[i].y - dog.position.y) > LEVEL:
 			continue

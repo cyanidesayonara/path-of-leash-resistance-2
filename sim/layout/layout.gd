@@ -27,10 +27,12 @@ const ANCHOR_KINDS: Array[String] = [
 	"place",
 	"poi",
 	"route",
+	"sit",
 	"skate",
 	"spawn",
 	"spot",
 	"spray",
+	"stand",
 	"start",
 	"traca",
 	"train",
@@ -51,6 +53,8 @@ var loose: Array[Solid] = []
 var anchors: Dictionary[String, Vector3] = {}
 var anchor_kinds: Dictionary[String, String] = {}
 var anchor_labels: Dictionary[String, String] = {}
+## Which way whoever is there looks, where the data says (0 is south, +z).
+var anchor_yaws: Dictionary[String, float] = {}
 ## Parts of the document read but not built yet (crossings, grades).
 var notes: Array[String] = []
 
@@ -318,6 +322,8 @@ func _anchor(a: Dictionary, district: String, b: Rect2, r: DataReader) -> void:
 	if anchor_kinds[id] not in ANCHOR_KINDS:
 		r.fail(ctx, "unknown kind %s" % anchor_kinds[id])
 	anchor_labels[id] = r.text(a, "label", ctx, id, false)
+	if a.has("yaw"):
+		anchor_yaws[id] = deg_to_rad(r.num(a, "yaw", ctx))
 
 
 func _add(s: Solid, r: DataReader) -> void:

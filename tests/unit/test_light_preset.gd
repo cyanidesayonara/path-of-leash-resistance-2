@@ -6,7 +6,10 @@ extends TestCase
 func test_names_and_cycle() -> void:
 	check_eq(LightPreset.parse("golden"), LightPreset.Setting.GOLDEN, "golden parses")
 	check_eq(LightPreset.parse("nonsense"), LightPreset.Setting.DAY, "unknown is day")
-	check_eq(LightPreset.next(LightPreset.Setting.GOLDEN), LightPreset.Setting.DAY, "wraps")
+	check_eq(LightPreset.parse("night"), LightPreset.Setting.NIGHT, "night parses")
+	var after := LightPreset.next(LightPreset.Setting.GOLDEN)
+	check_eq(after, LightPreset.Setting.NIGHT, "night after golden hour")
+	check_eq(LightPreset.next(after), LightPreset.Setting.DAY, "wraps")
 	check_eq(LightPreset.NAMES.size(), LightPreset.Setting.size(), "a name per setting")
 
 
@@ -22,6 +25,26 @@ func test_golden_is_low_warm_and_hazy() -> void:
 	LightPreset.apply(LightPreset.Setting.DAY, sun, sky, env)
 	check(not env.fog_enabled and not env.glow_enabled, "day: no haze, no glow")
 	check_eq(LightPreset.grade(LightPreset.Setting.DAY), Vector2.ONE, "day: no base grade")
+	sun.free()
+
+
+## Dark and blue, but never black, and day comes back whole.
+func test_night_is_blue_and_still_seen() -> void:
+	var sun := DirectionalLight3D.new()
+	var sky := ProceduralSkyMaterial.new()
+	var env := Environment.new()
+	LightPreset.apply(LightPreset.Setting.DAY, sun, sky, env)
+	var day := Vector2(sun.light_energy, env.ambient_light_energy)
+	var blue := sky.sky_top_color
+	NightLight.apply(sun, sky, env)
+	check(sun.light_color.b > sun.light_color.r, "the moon is cool")
+	check(sun.light_energy < day.x * 0.6, "and dimmer than the sun")
+	check(env.ambient_light_energy > 0.4, "the shade can still be seen into")
+	check(sky.sky_cover != null, "stars")
+	LightPreset.apply(LightPreset.Setting.DAY, sun, sky, env)
+	check_eq(sky.sky_cover_modulate, Color.BLACK, "none of them by day")
+	check_eq(Vector2(sun.light_energy, env.ambient_light_energy), day, "day as before")
+	check_eq(sky.sky_top_color, blue, "and its sky")
 	sun.free()
 
 

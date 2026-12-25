@@ -29,7 +29,7 @@ address never names a path, a save or a drive.
 
 ## Testing it (`data/playtests/`)
 
-`second` (what is new in the second version), `first` (a new player's start), `barris` (one item a barri) and `extras`
+`fourth`, `third` and `second` (what is new in each), `first` (a new player's start), `barris` (one item a barri) and `extras`
 (bosses, two players, leashes). A card is played by the playtest inside the
 game (`docs/specs/playtest.md`), with three differences in a browser:
 

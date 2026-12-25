@@ -1,12 +1,13 @@
 {
   "id": "raval_back",
   "title": "Amunt pel Raval",
-  "notes": "The fifteenth barri's second walk: the first one backwards, the old church first.",
+  "notes": "The fifteenth barri's second walk: the first one backwards, the old church first, after dark.",
   "layout": "res://data/layouts/raval.json",
   "start_human": "back_human",
   "start_dog": "back_dog",
   "route": "back",
   "cracks": 2,
+  "light": "night",
   "goals": [
     {"id": "dig_bed", "kind": "dig", "label": "Dig in the Rambla's flower bed", "solid": "rav_bed_n"},
     {"id": "sniff_gat", "kind": "sniff", "label": "Sniff the big cat. It does not smell of cat", "solid": "rav_gat"},

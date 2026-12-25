@@ -69,7 +69,10 @@ func test_k_swings_the_sun_smoothly_between_day_and_golden() -> void:
 	look.step_light(Look.LIGHT_TRANSITION)
 	check_near(sun.rotation_degrees.x, LightPreset.GOLDEN_SUN.x, 1e-3, "reaches golden pitch")
 	check_near(sun.rotation_degrees.y, LightPreset.GOLDEN_SUN.y, 1e-3, "reaches golden yaw")
-	# Switching back with K swings back to DAY_SUN.
+	# After golden hour comes the night, all at once, and then the day again.
+	look.handle_key(KEY_K)
+	check(look.is_night(), "night next")
+	check_near(sun.rotation_degrees.x, NightLight.MOON.x, 1e-3, "the moon is up")
 	look.handle_key(KEY_K)
 	look.step_light(Look.LIGHT_TRANSITION * 2.0)
 	check_near(sun.rotation_degrees.y, LightPreset.DAY_SUN.y, 1e-3, "returns to day yaw")

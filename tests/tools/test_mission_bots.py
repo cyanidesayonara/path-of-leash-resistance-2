@@ -7,6 +7,7 @@ needing 3 m/s, out of reach of any fling), planted back into a scratch copy
 of the project, fails the fall run. Needs Godot, as run_tests.sh does.
 Run: python -m unittest discover -s tests/tools"""
 
+import json
 import os
 import re
 import shutil
@@ -133,7 +134,8 @@ class MissionBotsTest(unittest.TestCase):
             with self.subTest(mission=m):
                 code, out = self.runs[("break", m)]
                 self.assertEqual(code, 0, out[-1500:])
-                self.assertIn("phone broken", out)
+                lessons = json.loads((ROOT / "data" / "missions" / f"{m}.json").read_text(encoding="utf-8")).get("lessons")
+                self.assertIn("phone whole" if lessons else "phone broken", out)
 
     def test_the_plaza_phone_breaks_by_a_hard_fall(self):
         _, out = self.runs[("break", FALL_MISSION)]

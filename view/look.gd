@@ -25,6 +25,7 @@ const OUTLINE_COLOR := Color("#2b2118")
 const OVERVIEW_HAZE := 0.25
 ## Seconds for the sun to swing between day and golden hour when K is pressed.
 const LIGHT_TRANSITION := 1.4  # s
+const DUSK_LAMPS := 0.6  # how much the lamps show while there is a sun
 
 var light := LightPreset.Setting.DAY
 var lens_setting := TiltShiftLens.Setting.FULL
@@ -44,6 +45,24 @@ var _light_t := 0.0
 var _light_target := 0.0
 ## The light's own haze, before the overview thins it.
 var _haze := 0.0
+var _lamps: NightGlow
+
+
+## The barri whose windows, lamps and far hills follow the light.
+func city(greybox: Node3D, layout: Layout, skyline: SkylineLandmarks) -> void:
+	_lamps = NightGlow.new()
+	add_child(_lamps)
+	_lamps.bind(greybox, layout, BarriStyle.load_id(layout.style, DataReader.new()))
+	light_blended.connect(
+		func(t: float) -> void:
+			BarcelonaDressing.set_evening(greybox, t)
+			skyline.set_light(t, to_sun(), is_night())
+			_lamps.set_strength(1.0 if is_night() else maxf(t - 0.6, 0.0) * DUSK_LAMPS)
+	)
+
+
+func is_night() -> bool:
+	return light == LightPreset.Setting.NIGHT
 
 
 static func parse_gi(text: String) -> Gi:
@@ -88,6 +107,14 @@ func set_light(s: LightPreset.Setting, animate := false) -> void:
 		LightPreset.apply_dawn(_sun, _sky, env, style)
 		_haze = env.fog_density
 		light_blended.emit(LightPreset.DAWN_EVENING)
+		_announce()
+		return
+	if s == LightPreset.Setting.NIGHT:
+		_light_t = 1.0
+		_light_target = 1.0
+		NightLight.apply(_sun, _sky, env, style)
+		_haze = env.fog_density
+		light_blended.emit(1.0)
 		_announce()
 		return
 	_light_target = 1.0 if s == LightPreset.Setting.GOLDEN else 0.0
@@ -177,6 +204,8 @@ func set_outline(on: bool) -> void:
 ## its strength. The haze thins with it, but not in a film's close shot.
 func update(camera: Camera3D, sharp: Array[Vector3], share: float, film := false) -> void:
 	env.fog_density = haze_at(0.0 if film else share)
+	if _lamps != null and not sharp.is_empty():
+		_lamps.update(sharp[0])
 	var to_view := camera.global_transform.affine_inverse()
 	var size := camera.get_viewport().get_visible_rect().size
 	_sharp.clear()

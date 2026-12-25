@@ -1,0 +1,42 @@
+{
+  "title": "Fourth version: what is new",
+  "build": "The fourth version on the site",
+  "items": [
+    {
+      "do": "Walk home up the Raval at night.",
+      "expect": "It is dark and pretty, and you can still see your dog, the leash and what is coming.",
+      "options": [
+        "--mission=res://data/missions/raval_back.json"
+      ]
+    },
+    {
+      "do": "The same Rambla by day: stop halfway and look round.",
+      "expect": "It is the real Rambla del Raval, and the houses no longer look like boxes.",
+      "options": [
+        "--mission=res://data/missions/raval_walk.json"
+      ]
+    },
+    {
+      "do": "The Gòtic: walk the whole of it.",
+      "expect": "Somebody lives here. Nothing in the street feels dropped there at random, or in your way for no reason.",
+      "options": [
+        "--mission=res://data/missions/gotic_walk.json"
+      ]
+    },
+    {
+      "do": "Pick the barri you thought was the emptiest, and walk it.",
+      "expect": "It is not empty now. If it still is, say which corner.",
+      "options": [
+        "--title=1",
+        "--unlock=1"
+      ]
+    },
+    {
+      "do": "Any walk: watch how smoothly it runs with the new streets.",
+      "expect": "As smooth as the third version. If not, say where it stutters.",
+      "options": [
+        "--mission=res://data/missions/sagrada_walk.json"
+      ]
+    }
+  ]
+}

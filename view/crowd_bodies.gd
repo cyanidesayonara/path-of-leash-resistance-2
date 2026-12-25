@@ -37,6 +37,10 @@ const STRIDE := 1.15  # m walked per full gait cycle
 const DOG_STRIDE := 0.8
 const SWING := 0.5  # rad, legs at a walk
 const DOG_SWING := 0.55
+## In place of a swing: how somebody who is not walking holds themselves.
+const CHATTING := -0.3
+const SEATED := -1.0
+const SEAT_DROP := 0.17  # m their hips come down onto a seat
 const SEEDS := 128
 const BOWS := 15.0
 
