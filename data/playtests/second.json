@@ -1,0 +1,49 @@
+{
+  "title": "Second version: what is new",
+  "build": "The second version on the site",
+  "items": [
+    {
+      "do": "Run from the street sweeper to the end of the alleys.",
+      "expect": "It is close enough to scare you, and a hit feels like your own fault.",
+      "options": [
+        "--mission=res://data/chases/la_neteja.json"
+      ]
+    },
+    {
+      "do": "Run from it again, and pull the bins over with the leash as you pass.",
+      "expect": "The sliding is funny, you can still steer it, and the bins choke the machine.",
+      "options": [
+        "--mission=res://data/chases/la_neteja.json"
+      ]
+    },
+    {
+      "do": "Collserola: walk up through the woods to the reservoir.",
+      "expect": "It feels like a forest, unlike any barri before it.",
+      "options": [
+        "--mission=res://data/missions/collserola_walk.json"
+      ]
+    },
+    {
+      "do": "Go near the wild boars and deal with one charge.",
+      "expect": "The snort gives you just enough time to act.",
+      "options": [
+        "--mission=res://data/missions/collserola_walk.json"
+      ]
+    },
+    {
+      "do": "Choose your human from the title.",
+      "expect": "You can make somebody you would like to walk with.",
+      "options": [
+        "--title=1",
+        "--save=user://playtest_save.json"
+      ]
+    },
+    {
+      "do": "Barceloneta: go down to the beach and pin the kite when it dives.",
+      "expect": "You see it coming, and pinning it feels good.",
+      "options": [
+        "--mission=res://data/missions/barceloneta_walk.json"
+      ]
+    }
+  ]
+}

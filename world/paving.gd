@@ -8,6 +8,7 @@ const PANOT_SHADER := preload("res://world/shaders/panot_paving.gdshader")
 ## Kept for the day the Passeig de Gràcia is a street: nowhere else has it.
 const HEX_SHADER := preload("res://world/shaders/hex_paving.gdshader")
 const SLABS_SHADER := preload("res://world/shaders/stone_slabs.gdshader")
+const LITTER_SHADER := preload("res://world/shaders/forest_floor.gdshader")
 const SAULO_SHADER := preload("res://world/shaders/saulo_ground.gdshader")
 const STONE_SHADER := preload("res://world/shaders/cut_stone.gdshader")
 const YARD_SHADER := preload("res://world/shaders/cracked_yard.gdshader")
@@ -41,6 +42,7 @@ const KINDS := [
 	"slabs",
 	"hex",
 	"saulo",
+	"litter",
 	"stone",
 	"granite",
 	"square",
@@ -139,6 +141,10 @@ func material(along_z: bool) -> ShaderMaterial:
 	elif kind == "saulo":
 		sm.shader = SAULO_SHADER
 		sm.set_shader_parameter("sand_color", color)
+	elif kind == "litter":
+		sm.shader = LITTER_SHADER
+		sm.set_shader_parameter("leaf_color", color)
+		sm.set_shader_parameter("moss_color", other)
 	elif kind == "slabs":
 		sm.shader = SLABS_SHADER
 		sm.set_shader_parameter("stone_color", color)

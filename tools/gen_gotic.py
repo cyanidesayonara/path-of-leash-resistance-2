@@ -31,6 +31,11 @@ FAR_WALK = [
     (68, 78),
 ]
 
+# The street sweeper's way (docs/specs/chases.md): the alleys only, a wall close
+# on either side, never the square. It starts where the human stands.
+CHASE = [(29, 29), (131, 29), (131, 97)]
+CHASE_START = (29, 84)
+
 Y = 0.15  # stone paving elevation (m)
 
 
@@ -88,6 +93,9 @@ def build() -> dict:
         {"id": "rambla_tree_3", "kind": "tree", "x": 122, "z": 116, "y": Y},
         {"id": "rambla_lamp_1", "kind": "lamppost", "x": 58, "z": 116, "y": Y},
         {"id": "rambla_lamp_2", "kind": "lamppost", "x": 102, "z": 116, "y": Y},
+        # The bollards that rise out of Carrer de Ferran, across the walk's line
+        # (docs/specs/pilones.md)
+        *[{"id": f"ferran_pilona_{n}", "kind": "pilona", "x": 48, "z": z, "y": Y} for n, z in enumerate((26.6, 29, 31.4), 1)],
         {"id": "rambla_bollard_1", "kind": "bollard", "x": 76, "z": 100, "y": Y},
         {"id": "rambla_bollard_2", "kind": "bollard", "x": 84, "z": 100, "y": Y},
         # Loose cafe props
@@ -134,6 +142,12 @@ def build() -> dict:
 
     anchors += drawn_walk(anchors, FAR_WALK)
     anchors += reverse_walk(anchors)
+    x, z = CHASE_START
+    anchors += [
+        {"id": "chase_human", "kind": "start", "label": "Start human, the chase", "x": x, "z": z, "y": Y},
+        {"id": "chase_dog", "kind": "start", "label": "Start dog, the chase", "x": x, "z": z - 2, "y": Y},
+    ]
+    anchors += drawn_walk(anchors, CHASE, "chase", "Chase")
 
     return {
         "manifest": {

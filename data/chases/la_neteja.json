@@ -1,0 +1,17 @@
+{
+  "id": "la_neteja",
+  "title": "La Neteja",
+  "notes": "Backlog 77 (docs/specs/chases.md): the street sweeper of the Gòtic, just after dawn. Any barri with narrow streets can carry the same chase.",
+  "layout": "res://data/layouts/gotic.json",
+  "start_human": "chase_human",
+  "start_dog": "chase_dog",
+  "route": "chase",
+  "boss": "sweeper",
+  "light": "dawn",
+  "quiet": true,
+  "goals": [
+    {"id": "feed", "kind": "chase", "what": "fed", "label": "Pull 3 bins over with the leash, into its brushes", "count": 3},
+    {"id": "spray", "kind": "chase", "what": "spray", "label": "Ride the spray right by the brushes, 8 seconds in all", "count": 8},
+    {"id": "fast", "kind": "chase", "what": "speed", "label": "Get your human up to 20 km/h", "count": 20}
+  ]
+}

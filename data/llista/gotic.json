@@ -51,6 +51,13 @@
       "core": true
     },
     {
+      "id": "pilona",
+      "kind": "wrap",
+      "label": "Wind the leash round a rising bollard before it sinks",
+      "solid": "ferran_pilona_2",
+      "turns": 1.0
+    },
+    {
       "id": "palm_mark",
       "kind": "mark",
       "label": "Mark a palm in the plaza",

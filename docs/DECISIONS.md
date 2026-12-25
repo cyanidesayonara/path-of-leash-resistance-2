@@ -335,3 +335,23 @@ change one, add a new entry that supersedes it; never edit an old one.
    The same day, on that build: "let's try to put out the first version on
    the site and test it extensively. I can do the user testing." Later
    versions go up when he says (`docs/specs/web-release.md`).
+50. **The next barris, in this order.** Santtu, 2026-12-25, on the list below:
+   "All the new level ideas sound good. And the order sounds fine too."
+   Collserola, the forest beside Tibidabo; the Raval; Poblenou with the
+   Encants; Horta and its hedge maze; then Montserrat or Girona as a day
+   trip. And the Fòrum, "basically between Poblenou and Sant Adrià. It could
+   be part of either of those, or [...] its own thing": which, is settled when
+   Poblenou is drawn.
+51. **Chases, with a mechanic of their own.** Santtu, 2026-12-25: "I don't
+   know if we can do the chases exactly like we did in the first game. Maybe
+   we need some kind of fresh mechanic for it." The street sweeper first, to
+   "see how that goes, what it looks like, is it fun, challenging". It "could
+   be in any [barri], pretty much", early in the morning, on narrow streets and
+   not a square ("why is it chasing them on a plaza also?"). Then the Dimoni's
+   float, wild boars in Collserola and the mad goats. The Besòs flood he
+   doubts, so it waits. Ours: the human slides (`docs/specs/chases.md`).
+52. **Night, other times of day and weather.** Santtu, 2026-12-25: "of course
+   we should have night and some other times of day too [...]. As well as
+   various kinds of weather, like strong wind that blows the leash around,
+   and as well as people's clothing and umbrellas". Dawn is the first, for
+   the sweeper; the rest is backlog 79.

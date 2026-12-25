@@ -68,7 +68,7 @@ func bind(world: SimWorld, play_music := true) -> void:
 	_rosettes_was = world.gegant.rosettes if world.gegant != null else 0
 	_gegant_warn_was = world.gegant != null and world.gegant.state == GegantSim.State.WARN
 	if world.boss != null:
-		_boss = BossAudio.new()
+		_boss = SweeperAudio.new() if world.boss is SweeperSim else BossAudio.new()
 		add_child(_boss)
 		_boss.bind(world)
 	if play_music:

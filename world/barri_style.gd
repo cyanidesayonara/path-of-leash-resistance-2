@@ -8,9 +8,9 @@ extends RefCounted
 
 const DIR := "res://data/styles/"
 const DEFAULT_ID := "gracia"
-const GROUND_FLOORS := ["shopfront", "arcade"]
-const TREES := ["plane", "palm", "pine", "cypress"]
-const TREE_PITS := ["grate", "curb"]
+const GROUND_FLOORS := ["shopfront", "arcade", "farm"]
+const TREES := ["plane", "palm", "pine", "cypress", "oak"]
+const TREE_PITS := ["grate", "curb", "none"]
 const LAMPS := ["column", "lantern", "mast"]
 const BENCHES := ["romantic", "stone", "block"]
 ## Bounds on the light fields: a style bends the preset, never replaces it.
@@ -63,6 +63,9 @@ var wall_lanterns := 0.0
 ## On a mountaintop: no tabletop under it, slopes and the city below
 ## (docs/specs/tibidabo.md).
 var hilltop := false
+## In the forest: no tabletop under it, wooded slopes behind
+## (docs/specs/collserola.md).
+var woods := false
 ## On the open coast: the land ends at a sea lower than its streets
 ## (docs/specs/badalona.md).
 var coast := false
@@ -190,6 +193,7 @@ static func from_dict(d: Dictionary, r: DataReader) -> BarriStyle:
 			var one := r.obj(pd, place, ctx + " places")
 			st.places[place] = Paving.from_dict(one, "%s place %s" % [ctx, place], barri, r)
 	st.hilltop = r.flag(d, "hilltop", ctx)
+	st.woods = r.flag(d, "woods", ctx)
 	st.coast = r.flag(d, "coast", ctx)
 	st.excursion = r.flag(d, "excursion", ctx)
 	var lv: Variant = d.get("light", {})

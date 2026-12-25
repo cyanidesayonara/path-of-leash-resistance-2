@@ -8,6 +8,8 @@ extends RefCounted
 
 const CREAM := Color("#d9cdb4")
 const DARK := Color("#2a2826")
+const PILONA := Color("#4b5054")
+const BAND := Color("#e9e6da")
 const IRON := Color("#262c30")
 const ALUMINIUM := Color("#a9adac")
 const MARBLE := Color("#bdb7aa")
@@ -40,7 +42,7 @@ const GORES := 8  # a parasol's panels
 const RAIL_STEP := 1.6  # m between railing posts
 const FLOAT_STEP := 2.0  # m between the swim line's floats
 const KINDS: Array[String] = [
-	"kiosk", "cafe_table", "cafe_chair", "bollard", "hydrant", "flower_bed", "guardrail"
+	"kiosk", "cafe_table", "cafe_chair", "bollard", "hydrant", "flower_bed", "guardrail", "pilona"
 ]
 
 
@@ -71,6 +73,8 @@ static func mesh_for(
 				_chair(t, s.half, face, look == "beach", style, cache)
 			"bollard":
 				_bollard(t, s.half, style, cache)
+			"pilona":
+				_pilona(t, s.half, cache)
 			"hydrant":
 				_hydrant(t, s.half, cache)
 			"flower_bed":
@@ -297,6 +301,28 @@ static func _chair(
 
 
 ## Barcelona's cast bollard: a flared foot, a waist and a ringed head.
+## One that rises (docs/specs/pilones.md): a steel tube with two white bands,
+## its lit cap left to PilonaView.
+static func _pilona(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void:
+	var steel := ToyMesh.paint(cache, "_pf_pilona", PILONA, 0.4, 0.5)
+	var band := ToyMesh.paint(cache, "_pf_pilona_band", BAND, 0.6)
+	var r := half.x
+	var h := half.y * 2.0
+	var last := 0.0
+	for cut: Vector2 in [
+		Vector2(0.6, 0), Vector2(0.7, 1), Vector2(0.78, 0), Vector2(0.88, 1), Vector2(0.96, 0)
+	]:
+		var side := PackedVector2Array(
+			[Vector2(r, -half.y + last * h), Vector2(r, -half.y + cut.x * h)]
+		)
+		t.lathe(band if cut.y > 0.0 else steel, side, Vector3.ZERO, 16)
+		last = cut.x
+	var top := PackedVector2Array(
+		[Vector2(r, half.y - 0.04 * h), Vector2(r * 0.9, half.y), Vector2(0.0, half.y)]
+	)
+	t.lathe(steel, top, Vector3.ZERO, 16)
+
+
 static func _bollard(
 	t: ToyMesh, half: Vector3, style: BarriStyle, cache: Dictionary[String, Material]
 ) -> void:

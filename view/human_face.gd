@@ -21,6 +21,12 @@ const MODELS: Array[PackedScene] = [
 	preload("res://view/models/human_head_0.glb"),
 	preload("res://view/models/human_head_1.glb"),
 ]
+const HAIR := preload("res://view/models/human_hair.glb")
+## Which head brings which hair; the rest are pieces of HAIR.
+const OWN_HAIR: Array[String] = ["mop", "bun"]
+const RIM := 0.0056  # m, half as thick as a frame is
+const LENS := Vector3(0.0635, 0.206, -0.181)
+const FRAME := Color("#2b2430")
 const FACE := preload("res://view/shaders/cartoon_face.gdshader")
 const EYEBALL := preload("res://view/shaders/cartoon_eye.gdshader")
 
@@ -62,7 +68,7 @@ var _swing_rate := Vector2.ZERO
 var _was := Vector2.ZERO
 
 
-func build(who: int, k: Dictionary) -> void:
+func build(k: Dictionary) -> void:
 	var paints: Dictionary[String, Material] = {
 		"hair": HumanBody.paint(HumanBody.color_of(k, "hair"), 0.55, 0.45),
 		"cans": HumanBody.paint(HumanBody.color_of(k, "cans"), 0.35, 0.3),
@@ -73,11 +79,17 @@ func build(who: int, k: Dictionary) -> void:
 	_skin.shader = FACE
 	_skin.set_shader_parameter("skin", HumanBody.color_of(k, "skin"))
 	paints["skin"] = _skin
-	var parts := HumanBody.parts_of(MODELS[who % MODELS.size()], paints)
+	var which: int = k["face"]
+	var parts := HumanBody.parts_of(MODELS[which], paints)
 	add_child(parts["Face"])
 	_hair = Node3D.new()
 	add_child(_hair)
-	_hair.add_child(parts["Hair"])
+	var style: String = k["hair_style"]
+	if OWN_HAIR.find(style) == which:
+		_hair.add_child(parts["Hair"])
+	else:
+		parts["Hair"].free()
+		_other_hair(style, paints)
 	add_child(parts["Cans"])
 	var lid_paint := HumanBody.paint(HumanBody.color_of(k, "skin").darkened(0.07), 0.6, 0.2)
 	var lash := HumanBody.paint(HumanBody.color_of(k, "hair").darkened(0.45), 0.7, 0.0)
@@ -90,7 +102,67 @@ func build(who: int, k: Dictionary) -> void:
 		_brows.append(tilt)
 		_eye(side, k, lid_paint, lash)
 	parts["Brow"].free()
+	var glasses: int = k["glasses"]
+	if glasses > 0:
+		_glasses(glasses == 2)
 	tick(0.0)
+
+
+## Hair that is not this head's own: the other head's, one of the styles, or
+## none at all.
+func _other_hair(style: String, paints: Dictionary[String, Material]) -> void:
+	var own := OWN_HAIR.find(style)
+	var piece := "Hair" if own >= 0 else style.capitalize()
+	var pieces := HumanBody.parts_of(MODELS[own] if own >= 0 else HAIR, paints)
+	for label in pieces:
+		if label == piece:
+			_hair.add_child(pieces[label])
+		else:
+			pieces[label].free()
+
+
+func _glasses(square: bool) -> void:
+	var paint := HumanBody.paint(FRAME, 0.35, 0.3)
+	for side: float in [-1.0, 1.0]:
+		var at := LENS * Vector3(side, 1.0, 1.0)
+		var rim := TorusMesh.new()
+		rim.inner_radius = EYE_R + 0.001
+		rim.outer_radius = rim.inner_radius + RIM * 2.0
+		rim.rings = 4 if square else 28
+		rim.ring_segments = 8
+		var ring := _bar(rim, paint, at)
+		ring.rotation = Vector3(PI * 0.5, 0.0, side * 0.12)
+		if square:  # four corners, turned to stand on a side
+			ring.basis = ring.basis * Basis(Vector3.UP, PI * 0.25)
+			ring.scale *= 1.24
+		_rod(
+			paint,
+			at + Vector3(side * (EYE_R + RIM), 0.012, 0.0),
+			Vector3(side * 0.176, 0.216, -0.02)
+		)
+	var inner := LENS - Vector3(EYE_R + RIM * 0.4, -0.012, 0.0)
+	_rod(paint, inner * Vector3(-1.0, 1.0, 1.0), inner)
+
+
+func _rod(paint: Material, from: Vector3, to: Vector3) -> void:
+	var rod := CylinderMesh.new()
+	rod.top_radius = RIM
+	rod.bottom_radius = RIM
+	rod.height = from.distance_to(to)
+	rod.radial_segments = 8
+	rod.rings = 1
+	var bar := _bar(rod, paint, Vector3.ZERO)
+	DogBody.hang(bar, from, to)
+	bar.position = (from + to) * 0.5
+
+
+func _bar(mesh: PrimitiveMesh, paint: Material, at: Vector3) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = paint
+	mi.position = at
+	add_child(mi)
+	return mi
 
 
 func _eye(side: float, k: Dictionary, skin: Material, lash: Material) -> void:

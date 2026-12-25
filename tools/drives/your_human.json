@@ -1,0 +1,72 @@
+{
+  "notes": "The human picker (docs/specs/your-human.md): the usual him, all of him, and three of the hairs with glasses.",
+  "mission": "res://data/missions/first_walk.json",
+  "steps": [
+    {
+      "do": "look",
+      "light": "golden"
+    },
+    {
+      "do": "ui",
+      "screen": "human",
+      "look": {},
+      "row": "hair"
+    },
+    {
+      "do": "wait",
+      "frames": 10
+    },
+    {
+      "do": "shot",
+      "name": "01_usual",
+      "note": "the usual him from near, on the Hair row"
+    },
+    {
+      "do": "ui",
+      "screen": "human",
+      "look": {
+        "hair": 3,
+        "hair_color": 3,
+        "glasses": 2,
+        "hoodie": 3,
+        "trousers": 3,
+        "shoes": 2,
+        "cans": 3
+      },
+      "row": "shoes"
+    },
+    {
+      "do": "wait",
+      "frames": 10
+    },
+    {
+      "do": "shot",
+      "name": "02_all_of_them",
+      "note": "curls and square glasses, all of him, on the Shoes row"
+    },
+    {
+      "do": "ui",
+      "screen": "human",
+      "look": {
+        "hair": 6,
+        "hair_color": 6,
+        "face": 1,
+        "glasses": 1,
+        "hoodie": 6
+      },
+      "row": "glasses"
+    },
+    {
+      "do": "wait",
+      "frames": 10
+    },
+    {
+      "do": "shot",
+      "name": "03_long",
+      "note": "long hair in teal, round glasses"
+    },
+    {
+      "do": "quit"
+    }
+  ]
+}

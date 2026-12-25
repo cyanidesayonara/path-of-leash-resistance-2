@@ -10,14 +10,14 @@
       ]
     },
     {
-      "do": "Gòtic: walk it, then press K for golden hour.",
+      "do": "Gòtic: walk it, wind the leash round a rising bollard, then press K for golden hour.",
       "expect": "Narrow, old and a bit dark, and you never lose sight of the dog.",
       "options": [
         "--mission=res://data/missions/gotic_walk.json"
       ]
     },
     {
-      "do": "Barceloneta: go down to the water and along the front.",
+      "do": "Barceloneta: go down to the beach and pin the kite when it dives.",
       "expect": "It smells of sun cream. The surf, the kiosk and the paving look right.",
       "options": [
         "--mission=res://data/missions/barceloneta_walk.json"
@@ -91,6 +91,13 @@
       "expect": "Three levels you can read, and the PINYA! call reaches you before the crowd closes in.",
       "options": [
         "--mission=res://data/missions/tarragona_walk.json"
+      ]
+    },
+    {
+      "do": "Collserola: through the woods to the reservoir. Get too near the boars on purpose.",
+      "expect": "It feels like a forest, not a street. You see her line in time, and there is more than one way out of it.",
+      "options": [
+        "--mission=res://data/missions/collserola_walk.json"
       ]
     }
   ]

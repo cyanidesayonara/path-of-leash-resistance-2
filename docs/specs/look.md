@@ -14,7 +14,7 @@ each pick on both of the laptop's GPUs (DECISIONS.md 14).
 | Switch | Key | Option | Settings |
 |---|---|---|---|
 | The overview (`camera.md`, Overview) | V | `--view=overview` | play, zoomed out |
-| The light (`LightPreset`, below) | K | `--light=` | day (default), golden |
+| The light (`LightPreset`, below) | K | `--light=` | day (default), golden; dawn (`--light=dawn`, and a walk that asks for it) |
 | The tilt-shift lens (`tilt-shift.md`), zoomed out only | L | `--lens=` | full (default), off, subtle |
 | Global illumination | G | `--gi=` | ssao (as before), ssil, sdfgi, none |
 | The leash's outline | O | `--outline=1` | off, on |
@@ -51,6 +51,11 @@ terrace corner from three fixed bookmarks and from play in each light.
   (`#3d5aa8`, the palette's shadow tint) so shade reads blue, never grey;
   a warm haze, a soft glow, the AgX tone mapper, and saturation and
   contrast lifted a little under whatever the overview lens adds.
+
+- **Dawn** (`LightPreset.DAWN_*`, decision 52): the sun 11 degrees up in the
+  east, rose on the top floors, blue in the street, a thin mist, and the
+  lamps still lit. A mission asks for it with `"light": "dawn"`; K goes back
+  to day.
 
 Measured 2026-12-12 at the terrace bookmark, GPU mean / 95th percentile:
 

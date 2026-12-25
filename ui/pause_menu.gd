@@ -13,7 +13,9 @@ signal walks_picked
 signal settings_picked
 ## Choose your dog, B in the walk.
 signal dogs_picked
+signal human_picked
 
+const ROW_TEXT := 17
 const ITEMS: Array[Dictionary] = [
 	{"id": "resume", "label": "Resume walk", "key": KEY_ESCAPE, "hint": "Esc"},
 	{"id": "restart", "label": "Restart walk", "key": KEY_R, "hint": "R"},
@@ -22,6 +24,7 @@ const ITEMS: Array[Dictionary] = [
 	{"id": "photo", "label": "Photo mode", "key": KEY_P, "hint": "P"},
 	{"id": "llista", "label": "La Llista", "key": KEY_L, "hint": "L"},
 	{"id": "dogs", "label": "Choose your dog", "key": KEY_B, "hint": "B"},
+	{"id": "human", "label": "Choose your human", "key": KEY_NONE, "hint": ""},
 	{"id": "settings", "label": "Settings", "key": KEY_NONE, "hint": ""},
 	{"id": "controls", "label": "Controls legend", "key": KEY_H, "hint": "H"},
 	{"id": "sun", "label": "Day or golden hour", "key": KEY_K, "hint": "K"},
@@ -72,7 +75,7 @@ func _ready() -> void:
 	box.add_child(sub)
 	box.add_child(HSeparator.new())
 	_list = VBoxContainer.new()
-	_list.add_theme_constant_override("separation", 2)
+	_list.add_theme_constant_override("separation", 0)
 	box.add_child(_list)
 	for it in ITEMS:
 		var aid: String = it["id"]
@@ -83,7 +86,8 @@ func _ready() -> void:
 		btn.theme_type_variation = "MenuRow"
 		btn.text = str(it["label"])
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.custom_minimum_size = Vector2(0, 42)
+		btn.add_theme_font_size_override("font_size", ROW_TEXT)  # fourteen of them
+		btn.custom_minimum_size = Vector2(0, 38)
 		var hint := str(it["hint"])
 		if hint != "":
 			var key_lbl := Label.new()
@@ -171,6 +175,8 @@ func _pick(action_id: String, kcode: Key) -> void:
 		walks_picked.emit()
 	elif action_id == "dogs":
 		dogs_picked.emit()
+	elif action_id == "human":
+		human_picked.emit()
 	elif action_id == "settings":
 		settings_picked.emit()
 	elif action_id != "resume":

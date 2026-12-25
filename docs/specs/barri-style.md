@@ -27,9 +27,10 @@ every style file and reports every mistake in one.
 | `houses` | how the barri builds (Houses, below); without it a building is drawn as its one box |
 | `coast` | optional: the land ends at a beach and a sea lower than the streets (`docs/specs/badalona.md`) |
 | `hilltop` | optional: on a mountaintop, slopes and the city below in place of the tabletop (`docs/specs/tibidabo.md`) |
+| `woods` | optional: in a forest, wooded slopes behind in place of the tabletop, paths where the walks go and ferns between them (`docs/specs/collserola.md`) |
 | `leaf_color` | the plane trees' leaves (Gracia a fresh green, the Gotic dustier) |
-| `tree` | the street tree: `plane`, `palm` or `pine` (an umbrella pine: bare trunk, two limbs, a flat dark crown; `world/barri_trees.gd`). A tree whose id starts with `palm_`, or whose variant names a tree, keeps its own |
-| `tree_pit` | `grate` (a square iron grate) or `curb` (a stone curb round bare soil) |
+| `tree` | the street tree: `plane`, `palm`, `oak` (a holm oak: a round dark crown) or `pine` (an umbrella pine: bare trunk, two limbs, a flat dark crown; `world/barri_trees.gd`). A tree whose id starts with `palm_`, or whose variant names a tree, keeps its own |
+| `tree_pit` | `grate` (a square iron grate) or `curb` (a stone curb round bare soil) or `none` |
 | `lamp` | `column` (a slim steel column with an arm and a flat head) `lantern` (a black cast-iron post with a glass lantern) or `mast` (a seafront's bare pole with four floodlights). A lamppost whose variant names one keeps its own |
 | `bench` | `romantic` (wooden slats on cast-iron sides) `stone` (a worn sandstone slab on two blocks) or `block` (a concrete block with a timber seat let into it) |
 | `bikes` | whose stand in the docks (`world/bike_docks.gd`): `city` (Barcelona's shared red ones on a rail), `metro` (the towns round it: red with a blue basket and a blue shell over the back wheel, on round posts with blue caps, the terminal lettered AmbiGos) or `rack` (the neighbors' own on hoops, where nobody runs a share) |
@@ -56,6 +57,7 @@ in metres, a ground of its own and an `at`: `sides` (both long sides),
 |---|---|
 | `panot`, `panot_rings`, `panot_small_rings`, `panot_squares` | the sidewalk tiles, `panot_paving.gdshader` |
 | `stone`, `granite`, `square`, `setts`, `concrete`, `kerb`, `timber` | pieces in courses, `cut_stone.gdshader`: long mixed slabs, a shared street's granite, a grid, small blocks, big poured slabs, an edge or gutter, boards. `piece` and `piece_deep` (m) give a place its own size of slab |
+| `litter` | a forest floor, `forest_floor.gdshader`: fallen leaves in `color`, moss in `other` |
 | `slabs` | the Gotic's worn sandstone, `stone_slabs.gdshader` |
 | `waves` | the Rambla's, `wave_paving.gdshader` |
 | `games` | a superilla: rings, bows, stripes, dots and hopscotch in road paint, `painted_games.gdshader` |
@@ -212,6 +214,7 @@ Backlog 50 gave every barri its own style; no two are drawn alike
 | Montjuic | a stone castle, two warm palaces with arcades | sauló, slabs round the fountain, lawns | umbrella pine | airy, green fill |
 | Park Guell | rubble stone, white and broken-tile roofs | sauló, pale slabs in the hall, lawns | umbrella pine | warm, rich colour |
 | Tibidabo | painted funfair halls, arcades, iron window rails | stone, setts, granite, sauló under the pines | umbrella pine | thin and clear, blue fill |
+| Collserola | none: a stone farmhouse and a halt | fallen leaves, moss, sand paths, log steps | holm oak, umbrella pine | warm sun, green fill, a little mist |
 | Santa Coloma | brick and render flats up a hill, washing on every balcony, roll-down shops | granite stairs, slabs, sauló and grass by the river | plane | clear hillside sun |
 | Badalona | low cream, ochre and pink houses, shopfronts, a brick chimney | slabs, granite, sauló, timber on the pier | palm | bright sea sun, thin haze |
 | Sant Adrià | a closed power station in rust-washed concrete, brick sheds, flats along the avenue | cracked yard, boards by the sea | palm | bright sea sun, dry haze |

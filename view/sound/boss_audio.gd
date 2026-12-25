@@ -84,7 +84,7 @@ func bind(world: SimWorld) -> void:
 	if world.boss is GullSim:
 		wanted.append_array(["flap", "splash"])
 		wanted.append_array(GULL.values())
-	else:
+	elif world.boss is GegantBossSim:
 		wanted.append_array(["step", "tune"])
 		wanted.append_array(GEGANT.values())
 	var make := makers()

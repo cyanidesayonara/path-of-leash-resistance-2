@@ -139,7 +139,9 @@ func test_a_boss_wakes_when_its_barri_is_stamped() -> void:
 	var got := SessionUi.claim_stamp(sess)
 	var opened: Array[String] = got["opened"]
 	check(SessionUi.stamp_line("gracia", opened).contains("awake"), "the card says so")
-	check(not SessionUi.stamp_line("gotic", opened).contains("awake"), "and only where it is true")
+	check(
+		not SessionUi.stamp_line("eixample", opened).contains("awake"), "and only where it is true"
+	)
 	SessionUi.refresh_map(sess)
 	var there: Dictionary = sess.transit_map.bosses.get("gracia", {})
 	check_eq(there.get("path"), GEGANT, "Gràcia stamped, the giant is out")

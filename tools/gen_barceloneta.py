@@ -137,6 +137,8 @@ def build() -> dict:
         {"id": "beach_dig_2", "kind": "flower_bed", "x": 112, "z": 112, "y": SAND_Y},
         {"id": "volley_pole_w", "kind": "lamppost", "x": 122, "z": 106, "y": SAND_Y, "height": 2.5},
         {"id": "volley_pole_e", "kind": "lamppost", "x": 136, "z": 106, "y": SAND_Y, "height": 2.5},
+        # The man with the kite (docs/specs/kite.md); he faces where it comes down
+        {"id": "barc_kite_man", "kind": "kite_man", "x": 112, "z": 102, "y": SAND_Y, "yaw": 45},
         # Loose beach/cafe props
         {"id": "xiri_cup_1", "kind": "cup", "x": 56.1, "z": 101.0, "y": SAND_Y + 0.75},
         {"id": "xiri_bot_1", "kind": "bottle", "x": 62.1, "z": 101.0, "y": SAND_Y + 0.75},
@@ -160,6 +162,11 @@ def build() -> dict:
         {"id": "pigeon_0", "kind": "flock", "label": "Promenade pigeons", "x": 66, "z": 86, "y": Y},
         {"id": "pigeon_1", "kind": "flock", "label": "Beach pigeons", "x": 100, "z": 104, "y": SAND_Y},
         {"id": "pigeon_2", "kind": "flock", "label": "Plaza pigeons", "x": 90, "z": 52, "y": Y},
+        # The kite: its flyer, its place over the water, where it dives, where it is hauled
+        {"id": "kite_flyer", "kind": "kite", "label": "The kite flyer", "x": 112, "z": 102, "y": SAND_Y},
+        {"id": "kite_home", "kind": "kite", "label": "The kite in the sky", "x": 101, "z": 118, "y": 11},
+        {"id": "kite_land", "kind": "kite", "label": "Where the kite dives", "x": 106, "z": 96, "y": SAND_Y},
+        {"id": "kite_haul", "kind": "kite", "label": "Where the kite is hauled", "x": 109.3, "z": 99.9, "y": SAND_Y},
         # Place labels (3D signs + top-center banner)
         {"id": "place_placa_barc", "kind": "place", "label": "Plaça de la Barceloneta", "x": 90, "z": 46, "y": Y},
         {"id": "place_passeig", "kind": "place", "label": "Passeig Marítim", "x": 90, "z": 79, "y": Y},

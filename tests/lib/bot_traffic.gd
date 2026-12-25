@@ -54,6 +54,8 @@ static func dodge(world: SimWorld, waiting: bool) -> InputFrame:
 ## back the way they came and digs in until the smoke clears
 ## (docs/specs/badalona.md). Null when there is nothing to hold back from.
 static func hold_back(world: SimWorld) -> InputFrame:
+	if world.boars != null and world.boars.minds():
+		return _off_her_line(world)
 	var string := world.traca
 	if string == null or not string.lit():
 		return _off_the_table(world)
@@ -65,6 +67,16 @@ static func hold_back(world: SimWorld) -> InputFrame:
 	var across := flat(string.to - string.from).orthogonal().normalized()
 	var away := across * signf(flat(human - mid).dot(across))
 	return _hold(world, away, HELD_AT)
+
+
+## The sow has seen them (docs/specs/collserola.md): her human is towed out
+## of her line, to the side they are nearest.
+static func _off_her_line(world: SimWorld) -> InputFrame:
+	var line := flat(world.boars.facing).orthogonal()
+	var off := flat(world.humans[0].position - world.boars.pos).dot(line)
+	if absf(off) < 0.1:
+		off = flat(world.dogs[0].position - world.boars.pos).dot(line)
+	return InputFrame.make(line * (1.0 if off >= 0.0 else -1.0), InputFrame.Act.SPRINT)
 
 
 ## The same at a domino table with the winning tile up
@@ -130,7 +142,7 @@ static func _off_the_wave(world: SimWorld) -> InputFrame:
 static func _off_the_pinya(world: SimWorld) -> InputFrame:
 	var sim := world.pinya
 	if sim == null:
-		return null
+		return _off_the_pilones(world)
 	var h := world.humans[0]
 	var gap := sim.gap(h.position)
 	var off := flat(h.position - sim.middle)
@@ -150,6 +162,52 @@ static func _off_the_pinya(world: SimWorld) -> InputFrame:
 	if sim.until_close() > across + 0.8:
 		return null
 	return _hold(world, off.normalized(), OFF_AT)
+
+
+## The bollards are up, or will be before her human is over them
+## (docs/specs/pilones.md): held off until they sink.
+static func _off_the_pilones(world: SimWorld) -> InputFrame:
+	var sim := world.pilones
+	if sim == null:
+		return _off_the_kite(world)
+	var h := world.humans[0]
+	for foot in sim.feet:
+		var off := flat(h.position - foot)
+		if off.length() > 1.9 or off.dot(flat(h.facing)) > 0.0:
+			continue
+		if sim.until_clear() <= 0.0 and sim.until_rise() > off.length() / HumanSim.WALK_SPEED + 0.8:
+			return null
+		return _hold(world, off.normalized(), HELD_AT + 1.0)
+	return null
+
+
+## The kite comes down on her human's way (docs/specs/kite.md): held off
+## until it climbs, or hurried out from under it.
+static func _off_the_kite(world: SimWorld) -> InputFrame:
+	var sim := world.kite
+	if sim == null or sim.phase == KiteSim.Phase.PINNED:
+		return null
+	var h := world.humans[0]
+	var gap := sim.gap(h.position)
+	var off := flat(h.position - (sim.land + sim.haul) * 0.5)
+	var ahead := flat(h.facing)
+	var across := 2.0 * (KiteSim.REACH + HumanSim.RADIUS) / HumanSim.WALK_SPEED
+	if gap > 1.6 or sim.until_down() > across + 1.4:
+		return null
+	if off.dot(ahead) > 0.0:
+		return null  # already through
+	return _hold(world, off.normalized(), OFF_AT)
+
+
+## Where a goal that moves about is: where to pounce on the kite or wait for
+## it, near enough to the boars for them to mind, the table on the way.
+static func haunt(world: SimWorld, g: MissionGoal) -> Vector3:
+	if g.kind == MissionGoal.Kind.BOAR:
+		return world.boars.pos
+	if g.kind == MissionGoal.Kind.DOMINO:
+		return BotSpots.table_on_the_way(world)
+	var sim := world.kite
+	return sim.pos if sim.low() else (sim.land + sim.haul) * 0.5
 
 
 ## Runs `away` from her human till she is `out` from them, and digs in.

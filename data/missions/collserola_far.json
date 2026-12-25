@@ -1,0 +1,16 @@
+{
+  "id": "collserola_far",
+  "title": "La Volta Llarga",
+  "notes": "The fourteenth barri's third walk: under the clearing, up the east steps and right round the reservoir.",
+  "layout": "res://data/layouts/collserola.json",
+  "route": "far",
+  "cracks": 2,
+  "goals": [
+    {"id": "sniff_log", "kind": "sniff", "label": "Sniff the log on the south path", "solid": "log_5"},
+    {"id": "boars", "kind": "boar", "label": "Get past the boars: step aside, or trip them", "count": 1},
+    {"id": "dig_east", "kind": "dig", "label": "Dig up the rovellons under the east oaks", "solid": "rovellons_4"},
+    {"id": "mark_log", "kind": "mark", "label": "Mark the log by the east steps", "solid": "log_4"},
+    {"id": "wrap_shore", "kind": "wrap", "label": "Wrap the signpost on the east shore", "solid": "shore_post", "turns": 1},
+    {"id": "sniff_north", "kind": "sniff", "label": "Sniff the bench behind the water", "solid": "panta_bench_3"}
+  ]
+}

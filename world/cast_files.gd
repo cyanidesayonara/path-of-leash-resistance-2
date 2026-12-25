@@ -4,6 +4,7 @@ extends RefCounted
 ## data/cast.json: {id, station, layout, at (Vector2, x and z), hint, hello}.
 
 const PATH := "res://data/cast.json"
+const SKY := 100.0  # m, over everything a barri has
 
 
 ## Every dog who is met somewhere, in the file's order; the reasons for any
@@ -25,3 +26,10 @@ static func all(r: DataReader) -> Array[Dictionary]:
 
 static func on_layout(path: String, r: DataReader) -> Array[Dictionary]:
 	return all(r).filter(func(d: Dictionary) -> bool: return d["layout"] == path)
+
+
+## Where she stands: on the highest ground there, the top of a hill and not
+## the street it was built on.
+static func foot(at: Vector2, lay: Layout) -> Vector3:
+	var over := Vector3(at.x, SKY, at.y)
+	return Vector3(at.x, Collide.floor_y(lay.solids, over, lay.ground_y), at.y)

@@ -7,7 +7,7 @@ extends Node3D
 ## for the phone and the leash, and the clothes bend on ten bones after them.
 ## Drawing only. Feet at y 0, facing -z.
 
-enum Mood { WALK, STOP, CALL, SELFIE, SIGNAL, STUMBLE, FALLEN, WHIRL, FLUNG, WARN, YANK }
+enum Mood { WALK, STOP, CALL, SELFIE, SIGNAL, STUMBLE, FALLEN, WHIRL, FLUNG, WARN, YANK, SLIDE }
 
 # The sculpt's own measures (tools/sculpt/human.py).
 const HIP_Y := 0.68
@@ -39,34 +39,8 @@ const STRETCH := 1.35  # how far past its length an arm may reach (a toy's)
 const BODY := preload("res://view/models/human_body.glb")
 const BITS := preload("res://view/models/human_bits.glb")
 
-## The two players' humans: neither has looked up in years.
-const LOOKS: Array[Dictionary] = [
-	{
-		"skin": Color("#eab08c"),
-		"hair": Color("#7a4526"),
-		"iris": Color("#4f7f8c"),
-		"pants": Color("#454b66"),
-		"shoes": Color("#f4efe3"),
-		"sole": Color("#d9583f"),
-		"sock": Color("#f0b429"),
-		"cans": Color("#2c2f38"),
-		"reel": Color("#ffb020"),
-	},
-	{
-		"skin": Color("#a5694a"),
-		"hair": Color("#2a1d20"),
-		"iris": Color("#6b3f1d"),
-		"pants": Color("#6a5d50"),
-		"shoes": Color("#e8c15a"),
-		"sole": Color("#f1ece2"),
-		"sock": Color("#1fc9b7"),
-		"cans": Color("#ece6da"),
-		"reel": Color("#1fc9b7"),
-	},
-]
-
 const CHANNELS: Array[String] = [
-	"lean", "curl", "drop", "nod", "phone_x", "phone_y", "phone_z", "tip", "sit", "wild"
+	"lean", "curl", "drop", "nod", "phone_x", "phone_y", "phone_z", "tip", "sit", "wild", "ski"
 ]
 
 ## What each mood does to the face (HumanFace.REST for the rest).
@@ -134,6 +108,7 @@ var phone: Node3D
 var legs: Array[Array] = []  # left, right: thigh, shank, shoe
 var arms: Array[Array] = []  # phone arm, leash arm: upper, fore, hand
 var phase := 0.0
+var slide := SlidePose.new()  # what Mood.SLIDE does
 
 var _bones: Skeleton3D
 var _on_bones: Dictionary[int, Node3D] = {}
@@ -148,9 +123,17 @@ var _ear := 0.0  # 0-1, how far the phone is up at an ear
 var _time := 0.0
 
 
-func build(color: Color, who := 0) -> void:
-	var k := LOOKS[who % LOOKS.size()]
-	jacket = paint(color, 0.85, 0.12)
+## Makes them player `who`'s human, wearing `outfit` (HumanLook). Again for a
+## new look: the pose and the place stay.
+func build(outfit: Dictionary, who := 0) -> void:
+	for old in get_children():
+		remove_child(old)
+		old.free()
+	legs.clear()
+	arms.clear()
+	_on_bones.clear()
+	var k := HumanLook.paints(outfit, who)
+	jacket = paint(color_of(k, "jacket"), 0.85, 0.12)
 	var paints: Dictionary[String, Material] = {
 		"jacket": jacket,
 		"knit": jacket,
@@ -176,7 +159,7 @@ func build(color: Color, who := 0) -> void:
 	face = HumanFace.new()
 	face.position = NECK
 	chest.add_child(face)
-	face.build(who, k)
+	face.build(k)
 	var bits := parts_of(BITS, paints)
 	_things(bits)
 	_on_bones[_bones.find_bone("hips")] = torso
@@ -195,9 +178,10 @@ func build(color: Color, who := 0) -> void:
 	for spare: String in bits:
 		if bits[spare].get_parent() == null:
 			bits[spare].free()
-	var start := _want()
-	for c in CHANNELS:
-		_pose[c] = start.get(c, 0.0)
+	if _pose.is_empty():
+		var start := _want()
+		for c in CHANNELS:
+			_pose[c] = start.get(c, 0.0)
 	tick(0.0)
 
 
@@ -355,6 +339,11 @@ func _want() -> Dictionary[String, float]:
 		Mood.WHIRL, Mood.FLUNG:
 			w.merge({"wild": 1.0, "nod": 0.25, "lean": 0.08, "curl": 0.14}, true)
 			at = Vector3(-0.46, 1.32, -0.05)
+		Mood.SLIDE:  # all of it in SlidePose
+			w.merge({"lean": slide.lean, "drop": slide.drop, "ski": 1.0}, true)
+			w["curl"] = -0.22 + 0.1 * slide.fright
+			w["nod"] = lerpf(-0.34, 0.1, slide.fright)
+			at = slide.phone
 		Mood.WARN:
 			w.merge({"nod": -0.02, "lean": 0.03, "curl": 0.0}, true)
 		Mood.YANK:
@@ -394,6 +383,9 @@ func _set_torso() -> void:
 	chest.rotation = Vector3(
 		_pose["curl"] - bob * 1.6, twist * 0.5 + sway * 1.5, tilt * 0.6 - step * 0.085 * go
 	)
+	if _pose["ski"] > 0.01:  # hips one way, shoulders the other
+		torso.rotation.z += slide.roll * _pose["ski"]
+		chest.rotation.z -= slide.roll * 1.5 * _pose["ski"]
 	var puff := 1.0 + bob * 1.1 + breath * 1.5
 	chest.scale = Vector3(1.0 / sqrt(puff), puff, 1.0 / sqrt(puff))
 	var calm := 1.0 - _pose["wild"]
@@ -409,6 +401,7 @@ func _set_torso() -> void:
 func _set_legs() -> void:
 	var wild := _pose["wild"]
 	var sit := _pose["sit"]
+	var ski := _pose["ski"]
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
 		var hip := torso.position + torso.basis * Vector3(side * HIP_X, -HIP_DROP, 0.0)
@@ -429,6 +422,9 @@ func _set_legs() -> void:
 		ankle = ankle.lerp(Vector3(side * 0.11, ANKLE_Y + SIT_DROP, -0.34), sat)
 		ankle = ankle.lerp(Vector3(side * 0.17, ANKLE_Y + 0.01, -0.52), sit)
 		pitch = lerpf(pitch, 0.7, sit)
+		if ski > 0.01:
+			ankle = ankle.lerp(slide.feet[i], ski)
+			pitch = lerpf(pitch, slide.toes[i], ski)
 		if wild > 0.05:  # legs all over the place
 			var kick := sin(_time * 13.0 + i * PI)
 			var fly := Vector3(side * 0.2, 0.2 + 0.1 * kick, 0.3 * kick)
@@ -508,6 +504,8 @@ func _set_face(dt: float) -> void:
 			face.want.assign({"lid": 0.15, "brow": 1.0, "smile": 0.5})
 		elif sin(_time * 0.37) > 0.55:  # something funny
 			face.want.assign({"smile": 0.75, "cheek": 0.45, "brow": 0.3, "skew": 0.5})
+	elif mood == Mood.SLIDE and slide.fright > 0.45:
+		face.want.assign(EXPRESSIONS["panic"])
 	if EXPRESSIONS.has(expression):
 		face.want.assign(EXPRESSIONS[expression])
 	face.talking = mood == Mood.CALL
@@ -515,6 +513,7 @@ func _set_face(dt: float) -> void:
 		(chest.transform * face.transform).affine_inverse() * torso.transform.affine_inverse()
 	)
 	var off_phone := eyes_up or mood in [Mood.CALL, Mood.STUMBLE, Mood.WHIRL, Mood.FLUNG]
+	off_phone = off_phone or (mood == Mood.SLIDE and slide.fright > 0.45)
 	if look_at_point.is_finite():
 		face.gaze_at = seen * look_at_point
 	elif mood == Mood.WARN or mood == Mood.YANK:

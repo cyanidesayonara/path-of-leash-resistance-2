@@ -8,9 +8,9 @@ extends RefCounted
 ## saturation. Santtu picks by playing (K cycles them); nothing here is the
 ## final light.
 
-enum Setting { DAY, GOLDEN }
+enum Setting { DAY, GOLDEN, DAWN }
 
-const NAMES: Array[String] = ["day", "golden"]
+const NAMES: Array[String] = ["day", "golden", "dawn"]
 
 ## The sun: rotation (deg), color, energy.
 const DAY_SUN := Vector3(-55.0, -35.0, 0.0)
@@ -25,6 +25,21 @@ const DAY_GROUND := Color("#c9b99a")
 const GOLDEN_SKY_TOP := Color("#5f7fae")
 const GOLDEN_SKY_HORIZON := Color("#f2c08c")
 const GOLDEN_GROUND := Color("#b89a7a")
+
+## Dawn (docs/specs/look.md): the sun barely over the roofs to the east, rose on
+## the top floors, the street still blue, a mist in it.
+const DAWN_SUN := Vector3(-11.0, 62.0, 0.0)
+const DAWN_SUN_COLOR := Color("#ffb48c")
+const DAWN_SUN_ENERGY := 2.6
+const DAWN_SKY_TOP := Color("#6f86bd")
+const DAWN_SKY_HORIZON := Color("#ffc7b4")
+const DAWN_GROUND := Color("#9a93a8")
+const DAWN_AMBIENT := Color("#a3aede")
+const DAWN_AMBIENT_ENERGY := 1.45
+const DAWN_SKY_SHARE := 0.45
+const DAWN_MIST := Color("#c9bfd6")
+const DAWN_MIST_DENSITY := 0.005
+const DAWN_EVENING := 0.75  # the lamps and some windows are still lit
 
 ## Shadows lean to the palette's navy (#14203d), lifted to read as light.
 const GOLDEN_AMBIENT := Color("#3d5aa8")
@@ -57,7 +72,7 @@ static func parse(text: String) -> Setting:
 
 
 static func next(s: Setting) -> Setting:
-	return ((int(s) + 1) % Setting.size()) as Setting
+	return Setting.GOLDEN if s == Setting.DAY else Setting.DAY
 
 
 ## Sets the sun, the sky and the environment to `s`.
@@ -112,6 +127,29 @@ static func apply_blend(
 	env.tonemap_exposure = 1.0
 	if style != null:
 		_bend(style, sun, env, e)
+	_for_web(sun, sky, env)
+
+
+static func apply_dawn(
+	sun: DirectionalLight3D, sky: ProceduralSkyMaterial, env: Environment, style: BarriStyle = null
+) -> void:
+	apply_blend(1.0, sun, sky, env, style)
+	sun.rotation_degrees = DAWN_SUN
+	sun.light_color = DAWN_SUN_COLOR
+	sun.light_energy = DAWN_SUN_ENERGY
+	sky.sky_top_color = DAWN_SKY_TOP
+	sky.sky_horizon_color = DAWN_SKY_HORIZON
+	sky.ground_horizon_color = DAWN_SKY_HORIZON
+	sky.ground_bottom_color = DAWN_GROUND
+	env.ambient_light_color = DAWN_AMBIENT
+	env.ambient_light_energy = DAWN_AMBIENT_ENERGY
+	env.ambient_light_sky_contribution = DAWN_SKY_SHARE
+	env.fog_light_color = DAWN_MIST
+	env.fog_density = DAWN_MIST_DENSITY
+	_for_web(sun, sky, env)
+
+
+static func _for_web(sun: DirectionalLight3D, sky: ProceduralSkyMaterial, env: Environment) -> void:
 	if compatibility:
 		var web := web_sun(sun, sky, env)
 		var most := maxf(web.r, maxf(web.g, web.b))

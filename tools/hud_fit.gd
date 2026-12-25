@@ -6,7 +6,7 @@ extends SceneTree
 ## Usage: godot --headless --path . -s tools/hud_fit.gd
 
 const PLAZA := "res://data/layouts/placa_del_sol.json"
-const BOSSES: Array[String] = ["la_gavina", "el_gegant"]
+const BOSSES: Array[String] = ["bosses/la_gavina", "bosses/el_gegant", "chases/la_neteja"]
 ## No walk scores this much, nor has a longer key.
 const MOST := 88888
 const LONG_KEY := "Num 7"
@@ -71,7 +71,7 @@ func _prompts(b: DogBusiness, lang: String) -> void:
 
 
 func _boss(id: String, lang: String) -> void:
-	var read := MissionFiles.load_mission("res://data/bosses/%s.json" % id, DataReader.new())
+	var read := MissionFiles.load_mission("res://data/%s.json" % id, DataReader.new())
 	var mission: Mission = read[0]
 	var layout: Layout = read[1]
 	var w := SimWorld.new(1, 1, layout)
@@ -79,6 +79,8 @@ func _boss(id: String, lang: String) -> void:
 	var banner := BossBanner.of(w)
 	root.add_child(banner)
 	var states := GullSim.State.size() if w.boss is GullSim else GegantBossSim.State.size()
+	if w.boss is SweeperSim:
+		states = SweeperSim.State.size()
 	for state in states:
 		w.boss.set("state", state)
 		banner._process(0.0)

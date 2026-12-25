@@ -12,6 +12,7 @@ const WALK_AROUND_CLEARANCE := 1.5  # m, as in schema.ts
 ## their pigeons "pigeon", which nothing read, so no flock landed there
 ## (backlog T13). Some kinds are read by kind, some by id prefix.
 const ANCHOR_KINDS: Array[String] = [
+	"boar",
 	"camera",
 	"castellers",
 	"crowd",
@@ -20,6 +21,7 @@ const ANCHOR_KINDS: Array[String] = [
 	"gegant",
 	"boss",
 	"hazard",
+	"kite",
 	"petanca",
 	"pinya",
 	"place",

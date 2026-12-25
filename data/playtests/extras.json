@@ -3,6 +3,13 @@
   "build": "The first version on the site",
   "items": [
     {
+      "do": "Outrun La Neteja, the street sweeper, at dawn.",
+      "expect": "You get that the wet street is your speed, you laugh when they slide, and losing makes you want another go. Say if it is too easy.",
+      "options": [
+        "--mission=res://data/chases/la_neteja.json"
+      ]
+    },
+    {
       "do": "Beat La Gavina, the giant gull.",
       "expect": "You work out what hurts her within two tries, and she is a fight, not a chore.",
       "options": [
@@ -22,6 +29,13 @@
       "options": [
         "--players=2",
         "--mission=res://data/missions/gotic_far.json"
+      ]
+    },
+    {
+      "do": "On the title, Choose your human: make yourself, then somebody nobody would trust with a dog.",
+      "expect": "You find a look you want to keep, and it is them in the walk and in the films.",
+      "options": [
+        "--title=1"
       ]
     },
     {

@@ -80,6 +80,7 @@ var save_path := SaveProgress.DEFAULT_PATH
 var pause_menu: PauseMenu
 var settings_menu: SettingsMenu
 var dog_picker: DogPicker
+var human_picker: HumanPicker
 ## The player's settings (GameSettings); live play reads them at start.
 var settings: GameSettings
 ## The barri's Llista in live play, or null (docs/specs/llista.md).
@@ -206,6 +207,7 @@ func _ready() -> void:
 		# Before any player starts: muted means silent from the first frame.
 		AudioMute.set_muted(progress.muted)
 	SessionUi.speak(self, opts)
+	SessionHumans.dress(self)
 	view.bind(world)
 	SessionDogs.dress(self, opts)
 	rope_view.bind(world, view)
@@ -235,6 +237,7 @@ func _ready() -> void:
 	look.light_blended.connect(func(t: float) -> void: skyline.set_light(t, look.to_sun()))
 	look.setup(opts, rope_view, BarriStyle.load_id(layout.style, DataReader.new()))
 	look.changed.connect(func(text: String) -> void: print("look: ", text))
+	SessionBoss.light(self, opts)
 	# drawn under drives too, so a drive sees and measures them (Readable)
 	place_labels = PlaceLabels.new()
 	add_child(place_labels)
@@ -466,16 +469,13 @@ func _on_pause_key(code: Key) -> void:
 	handle_unhandled_key(ev)
 
 
-## The pause menu, the Llista, the dog picker, or the settings opened over a walk, holds
-## the walk still.
+## Whether a menu opened over a walk holds it still.
 func menus_freeze() -> bool:
 	if pause_menu != null and pause_menu.showing:
 		return true
 	if llista_run != null and llista_run.panel.showing:
 		return true
-	if dog_picker != null and dog_picker.showing:
-		return true
-	if film != null and is_instance_valid(film):
+	if SessionUi.picking(self) or is_instance_valid(film):
 		return true
 	return (
 		settings_menu != null

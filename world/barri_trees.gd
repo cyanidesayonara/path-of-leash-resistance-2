@@ -12,6 +12,10 @@ const PINE_NEEDLES := Color("#3f5a2e")
 ## An umbrella crown: wide, flat, dark; its blobs squashed to a lid.
 const PINE_SQUASH := Vector3(1.0, 0.38, 1.0)
 const PINE_RING := 7
+const OAK_BARK := Color("#5d5044")
+const OAK_LEAVES := Color("#4c6a34")
+const OAK_SHAPES := 4  # crowns shared by a whole forest
+const OAK_BLOBS := 11
 const CYPRESS := Color("#38542f")
 const CYPRESS_FROM := 1.95  # m over the ground
 const CYPRESS_STRETCH := Vector3(1.0, 1.5, 1.0)
@@ -86,6 +90,54 @@ static func pine(node: Node3D, s: Solid, cache: Dictionary[String, Material]) ->
 	crown.name = "Crown"
 	crown.position = Vector3(0.0, top + 1.0 * grow, 0.0) + lean
 	node.add_child(crown)
+
+
+## A holm oak: a short dark trunk under a round, close crown, evergreen. A
+## forest of them shares OAK_SHAPES crowns, turned and stretched.
+static func oak(
+	node: Node3D, s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]
+) -> void:
+	var h := absi(s.id.hash())
+	var key := "oak_crown_%d" % (h % OAK_SHAPES)
+	if not cache.has("_oak_leaves"):
+		var sm := ShaderMaterial.new()
+		sm.shader = StreetFurniture.FOLIAGE_SHADER
+		sm.set_shader_parameter("leaf_dark", OAK_LEAVES.darkened(0.5))
+		sm.set_shader_parameter("leaf_light", OAK_LEAVES.lightened(0.14))
+		sm.set_shader_parameter("sway_amp", 0.02)
+		cache["_oak_leaves"] = sm
+	if not meshes.has(key):
+		meshes[key] = _oak_crown(h % OAK_SHAPES)
+	var tall := s.half.y * 2.0
+	var crown := MeshInstance3D.new()
+	crown.mesh = meshes[key]
+	crown.material_override = cache["_oak_leaves"]
+	crown.name = "Crown"
+	var wide := tall * (0.9 + 0.05 * float((h >> 5) % 5))
+	crown.scale = Vector3(wide, tall, wide)
+	crown.rotation.y = float((h >> 3) % 360) * PI / 180.0
+	crown.position = Vector3.DOWN * s.half.y
+	node.add_child(crown)
+
+
+## One a metre tall from the ground: lumps round a dome that starts over
+## anybody's head.
+static func _oak_crown(shape: int) -> Mesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in OAK_BLOBS:
+		var f := (k + 0.5) / OAK_BLOBS
+		var a := GOLDEN_ANGLE * (k + shape * 3)
+		var out := 0.3 * sqrt(1.0 - f * f) * (0.8 + 0.25 * absf(sin(k * 1.3 + shape)))
+		var r := lerpf(0.2, 0.16, f) * (0.9 + 0.2 * absf(cos(k * 2.1 + shape)))
+		var ball := SphereMesh.new()
+		ball.radius = r
+		ball.height = r * 1.7
+		ball.radial_segments = 9
+		ball.rings = 5
+		var at := Vector3(sin(a) * out, 0.58 + 0.34 * f, cos(a) * out)
+		st.append_from(ball, 0, Transform3D(Basis(Vector3.UP, a), at))
+	return st.commit()
 
 
 ## A cypress: a dark flame of a crown from over anybody's head to the tip,

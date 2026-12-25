@@ -30,6 +30,8 @@ var _slams_at_start := 0
 var _clean_at_start := 0
 var _dry_at_start := 0
 var _castells_at_start := 0
+var _kites_at_start := 0
+var _boars_at_start := 0
 var _rosettes_at_start := 0
 var _gegant_wraps_at_start := 0
 var _gegant_bumps_was := 0
@@ -74,6 +76,8 @@ func _init(m: Mission, world: SimWorld) -> void:
 	_saves_at_start = world.traca.saves if world.traca != null else 0
 	_clean_at_start = world.spray.clean if world.spray != null else 0
 	_dry_at_start = world.wave.clean if world.wave != null else 0
+	_kites_at_start = world.kite.caught if world.kite != null else 0
+	_boars_at_start = world.boars.seen_off if world.boars != null else 0
 	_castells_at_start = world.pinya.clean if world.pinya != null else 0
 	_slams_at_start = world.domino.saves if world.domino != null else 0
 	_boops_at_start = world.petanca.boops if world.petanca != null else 0
@@ -246,6 +250,9 @@ func _met(index: int, world: SimWorld) -> bool:
 			ok = w_cnt - _gegant_wraps_at_start >= g.amount
 		MissionGoal.Kind.BOSS:
 			ok = world.boss != null and world.boss.parts_done() >= g.amount
+		MissionGoal.Kind.CHASE:
+			var chase := world.boss as SweeperSim
+			ok = chase != null and chase.tally(g.what) >= g.amount
 		MissionGoal.Kind.FUNICULAR:
 			for d in world.dogs:
 				ok = ok or world.funicular.passes(d.position, g.radius, world.tick)
@@ -257,6 +264,10 @@ func _met(index: int, world: SimWorld) -> bool:
 			ok = world.spray.clean - _clean_at_start >= g.amount
 		MissionGoal.Kind.WAVE:
 			ok = world.wave.clean - _dry_at_start >= g.amount
+		MissionGoal.Kind.KITE:
+			ok = world.kite.caught - _kites_at_start >= g.amount
+		MissionGoal.Kind.BOAR:
+			ok = world.boars.seen_off - _boars_at_start >= g.amount
 		MissionGoal.Kind.CASTELL:
 			ok = world.pinya.clean - _castells_at_start >= g.amount
 		MissionGoal.Kind.TRAIN:
@@ -274,6 +285,9 @@ static func _knocks(world: SimWorld, pair: int) -> int:
 	var n := world.hazards.knocks[pair] if world.hazards != null else 0
 	n += world.spray.hits[pair] if world.spray != null else 0
 	n += world.wave.hits[pair] if world.wave != null else 0
+	n += world.kite.hits[pair] if world.kite != null else 0
+	n += world.boars.hits[pair] if world.boars != null else 0
+	n += world.pilones.hits[pair] if world.pilones != null else 0
 	n += world.pinya.hits[pair] if world.pinya != null else 0
 	n += world.domino.knocks[pair] if world.domino != null else 0
 	return n + (world.traca.knocks[pair] if world.traca != null else 0)

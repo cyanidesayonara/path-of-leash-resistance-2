@@ -17,6 +17,7 @@ const PULLEY_PER_TURN := 0.4
 const PULLEY_MAX_TURNS := 3.0
 const DOG_PULL_DAMP := 6.0  # 1/s, damping on leash-induced dog drag
 const HUMAN_PULL_DAMP := 12.0  # 1/s
+const SLIDE_DAMP := 0.8  # 1/s, on wet soles
 const PATIENCE_HARD := 13.2  # m/s^2 (900 px/s^2)
 const PATIENCE_DRAIN := 0.14  # 1/s
 const PATIENCE_REFILL := 0.18  # 1/s
@@ -39,6 +40,9 @@ var base_rest := RopeSim.REST
 var dog_mass := DOG_MASS
 var human_mass := HUMAN_MASS
 var dog_pull_vel := Vector3.ZERO
+## How much their soles slide, 0 to 1 (SweeperSim): sliding, nothing but the
+## leash stops them and there is nothing to talk about.
+var slip := 0.0
 
 
 func reset(rest := RopeSim.REST) -> void:
@@ -104,7 +108,10 @@ func step(
 		base_rest = rope.rest
 	var over := maxf(0.0, rope.length - rope.rest)
 	tension = minf(over * LEASH_K, TENSION_CAP)
-	_step_conversation(dog, human, rope, dt)
+	if slip > 0.0:
+		_say_nothing(rope)
+	else:
+		_step_conversation(dog, human, rope, dt)
 	if state == Conv.YANK:
 		over = maxf(0.0, rope.length - rope.rest)
 		tension = minf(over * LEASH_K, TENSION_CAP)
@@ -144,7 +151,7 @@ func step(
 	else:
 		dog_pull_vel = Vector3.ZERO
 	if tension > 0.0 or human.velocity.length_squared() > 1e-6:
-		human.velocity *= SimMath.exp(-HUMAN_PULL_DAMP * dt)
+		human.velocity *= SimMath.exp(-lerpf(HUMAN_PULL_DAMP, SLIDE_DAMP, slip) * dt)
 		human.position += human.velocity * dt
 		human.collide(grid)
 	else:
@@ -182,6 +189,15 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_double(human_mass)
 	out.put_double(dog_pull_vel.x)
 	out.put_double(dog_pull_vel.z)
+	if slip > 0.0:
+		out.put_double(slip)
+
+
+func _say_nothing(rope: RopeSim) -> void:
+	rope.rest = base_rest
+	state = Conv.CALM
+	patience = 1.0
+	state_timer = 0.0
 
 
 func _step_conversation(dog: DogSim, human: HumanSim, rope: RopeSim, dt: float) -> void:

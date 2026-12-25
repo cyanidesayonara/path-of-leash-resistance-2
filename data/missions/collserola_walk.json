@@ -1,0 +1,14 @@
+{
+  "id": "collserola_walk",
+  "title": "El Camí del Pantà",
+  "notes": "Decision 50: the fourteenth barri's first walk: from the halt through the woods, past the boars, up to the reservoir and round by the farm.",
+  "layout": "res://data/layouts/collserola.json",
+  "cracks": 3,
+  "goals": [
+    {"id": "mark_post", "kind": "mark", "label": "Mark the signpost at the halt", "solid": "halt_post"},
+    {"id": "dig_rovellons", "kind": "dig", "label": "Dig up the forager's rovellons", "solid": "rovellons_1"},
+    {"id": "boars", "kind": "boar", "label": "Get past the boars: step aside, or trip them", "count": 1},
+    {"id": "wrap_post", "kind": "wrap", "label": "Wrap the signpost by the dam", "solid": "dam_post", "turns": 1},
+    {"id": "scatter_dam", "kind": "scatter", "label": "Scatter the pigeons on the dam", "count": 1}
+  ]
+}

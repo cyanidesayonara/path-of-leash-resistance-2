@@ -17,6 +17,13 @@
     {"do": "shot", "name": "05_surf", "note": "looking out to sea: raked sand, towels, surf running up, the swim line and moored boats"},
     {"do": "camera", "at": [74, 4.0, 72], "offset": [5, -1.5, 11]},
     {"do": "shot", "name": "06_palms", "note": "date palms on the Passeig"},
+    {"do": "teleport", "player": 0, "at": [101, 0.08, 99], "human": [99, 0.08, 97], "human_stop": true},
+    {"do": "camera", "at": [107, 3.5, 103], "offset": [-9, 2, -13]},
+    {"do": "hold", "move": [0, 0], "ticks": 898},
+    {"do": "shot", "name": "07_kite_stalls", "note": "the kite over the water shivers, its flyer shouts, a ring on the sand says where it lands"},
+    {"do": "camera", "at": [108, 0.8, 100], "offset": [-4.5, 2.6, -5]},
+    {"do": "hold", "move": [0, 0], "ticks": 290},
+    {"do": "shot", "name": "08_kite_skids", "note": "red and yellow on the sand, two lines to his hands, bows trailing"},
     {"do": "state", "name": "barceloneta"},
     {"do": "budget", "name": "barceloneta_promenade", "frames": 120},
     {"do": "quit"}

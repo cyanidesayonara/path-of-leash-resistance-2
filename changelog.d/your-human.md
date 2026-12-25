@@ -1,0 +1,1 @@
+- Choose your human, on the title and in the pause menu: eight hairs, faces, skin, glasses, headphones and clothes, each picked by itself, or a surprise. They wear it in the walk and in every film, and each player in co-op has their own.

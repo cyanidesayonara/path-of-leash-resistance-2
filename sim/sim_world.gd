@@ -59,6 +59,12 @@ var wave: WaveSim
 var pinya: PinyaSim
 ## Sees humans past corners they were pulled round.
 var way_round: WayRound
+## The kite over the beach; null where a layout has none.
+var kite: KiteSim
+## The boars of the forest; null where a layout has none.
+var boars: BoarSim
+## The bollards that rise; null where a layout has none.
+var pilones: PilonaSim
 ## Pedestrians and other dog walkers (docs/specs/people.md); null when none.
 var crowd: CrowdSim
 ## Petanca court (docs/specs/el-barri.md); null when the layout has none.
@@ -92,9 +98,11 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 		dogs.append(DogSim.new())
 	if layout == null:
 		return
-	solids = layout.solids
+	solids = PilonaSim.own(layout.solids)
 	rope_obstacles = RopeObstacles.from_solids(solids)
 	solid_grid = SolidGrid.new(solids)
+	if not PilonaSim.none_in(solids):
+		pilones = PilonaSim.new(solids, solid_grid, rope_obstacles, players)
 	way_round = WayRound.new(solid_grid)
 	business = DogBusiness.new(solids, players)
 	var spots := PigeonSim.spots_of(layout)
@@ -121,6 +129,12 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var tower := PinyaSim.spot_of(layout)
 	if not tower.is_empty():
 		pinya = PinyaSim.new(tower[0], players)
+	var sky := KiteSim.spots_of(layout)
+	if not sky.is_empty():
+		kite = KiteSim.new(sky, players)
+	var herd := BoarSim.round_of(layout)
+	if not herd.is_empty():
+		boars = BoarSim.new(herd, players)
 	var line := CoastTrain.ends_of(layout)
 	if not line.is_empty():
 		train = CoastTrain.new(line)
@@ -189,7 +203,7 @@ func step(inputs: Array[InputFrame]) -> void:
 		dogs[i].step(inputs[i], SimClock.DT)
 		dogs[i].collide(solid_grid)
 	for i in humans.size():
-		if boss != null and (boss.holds(i) or boss.filmed()):
+		if boss != null and (boss.holds(i) or boss.filmed() or boss.slides(i)):
 			continue
 		var tug_busy := (
 			i < tugs.size()
@@ -220,6 +234,12 @@ func step(inputs: Array[InputFrame]) -> void:
 		wave.step(self)
 	if pinya != null:
 		pinya.step(self)
+	if pilones != null:
+		pilones.step(self)
+	if kite != null:
+		kite.step(self)
+	if boars != null:
+		boars.step(self)
 	if crowd != null:
 		crowd.step(SimClock.DT)
 		crowd.minds.step(self, SimClock.DT)
@@ -276,10 +296,20 @@ func start_mission(m: Mission, part := 1) -> void:
 	boss = Bosses.of(m, dogs.size())
 	if boss != null:
 		boss.start_at(part)
+		boss.place(self)
 	if boss is GegantBossSim:
 		gegant = null  # he has left the parade
+	if m.quiet:
+		_empty_streets()
 	mission = MissionSim.new(m, self)
 	_new_combos()
+
+
+## Nobody is up yet: no walkers, no traffic.
+func _empty_streets() -> void:
+	crowd = null
+	hazards = null
+	cross = RopeCross.new(ropes.size()) if ropes.size() > 1 else null
 
 
 ## A fresh combo per pair: the score starts at nothing with each walk.
@@ -351,6 +381,12 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 		tug.hang(dog, intent)
 		_hold_cap(dog, human, rope, tug, whirl)
 		boss.carry(human)
+		return
+	tug.slip = boss.slip(i) if boss != null else 0.0
+	if tug.slip > 0.0:
+		whirl.reset()
+		tug.step(dog, human, rope, intent, rope_obstacles, solid_grid, SimClock.DT)
+		_hold_cap(dog, human, rope, tug, whirl)
 		return
 	var strain := WhirlSim.dog_strains(dog, intent, rope)
 	whirl.step(human, rope, tug, strain, rope_obstacles, solid_grid, SimClock.DT)
@@ -466,6 +502,12 @@ func state_hash() -> String:
 		wave.write_state(buf)
 	if pinya != null:
 		pinya.write_state(buf)
+	if pilones != null:
+		pilones.write_state(buf)
+	if kite != null:
+		kite.write_state(buf)
+	if boars != null:
+		boars.write_state(buf)
 	if crowd != null:
 		crowd.write_state(buf)
 	if petanca != null:

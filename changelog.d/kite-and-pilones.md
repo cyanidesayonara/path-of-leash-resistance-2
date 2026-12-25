@@ -1,0 +1,2 @@
+- Barceloneta: a man flies a kite on the beach. It dives across the walk when the breeze drops. Pin it, bark it back up or keep your human out from under it.
+- El Gòtic: three bollards rise out of Carrer de Ferran after an amber strobe. They trip a human who stands on one, and for nine seconds they are poles to wind a leash round.

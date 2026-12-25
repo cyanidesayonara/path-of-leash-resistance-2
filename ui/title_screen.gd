@@ -12,6 +12,7 @@ signal open_map
 signal quit_requested
 signal open_settings
 signal open_dogs
+signal open_human
 
 const FIRST_WALK := "res://data/missions/first_walk.json"
 const BYPASS_KEYS: Array[String] = [
@@ -67,7 +68,7 @@ func _ready() -> void:
 	col.add_theme_constant_override("separation", 0)
 	margin.add_child(col)
 	col.add_child(_label("VILA DE GRÀCIA  ·  BARCELONA", "Kicker"))
-	col.add_child(_gap(20))
+	col.add_child(_gap(10))
 	col.add_child(Wordmark.new(LOGO_WIDE))
 	col.add_child(_gap(8))
 	var sub := _label(
@@ -75,7 +76,7 @@ func _ready() -> void:
 	)
 	sub.add_theme_font_size_override("font_size", 18)
 	col.add_child(sub)
-	col.add_child(_gap(20))
+	col.add_child(_gap(10))
 	_menu = VBoxContainer.new()
 	_menu.add_theme_constant_override("separation", 4)
 	_menu.custom_minimum_size = Vector2(360, 0)
@@ -88,6 +89,7 @@ func _ready() -> void:
 	_add_btn(_menu, "Couch co-op, two dogs", func() -> void: _launch("", 2))
 	_add_btn(_menu, "Choose a walk", _on_choose)
 	_add_btn(_menu, "Choose your dog", _on_dogs)
+	_add_btn(_menu, "Choose your human", _on_human)
 	_add_btn(_menu, "Settings", _on_settings)
 	if not OS.has_feature("web"):  # a browser tab has no desktop to quit to
 		_add_btn(_menu, "Quit", func() -> void: quit_requested.emit())
@@ -204,6 +206,11 @@ func _on_choose() -> void:
 func _on_dogs() -> void:
 	close()
 	open_dogs.emit()
+
+
+func _on_human() -> void:
+	close()
+	open_human.emit()
 
 
 func _on_settings() -> void:

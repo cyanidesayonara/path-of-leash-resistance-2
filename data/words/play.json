@@ -115,5 +115,13 @@
   "FUR-GONETA": ["=", "="],
   "AmbiGos": ["=", "="],
   "Sitges": ["=", "="],
-  "Tarragona": ["=", "="]
+  "Tarragona": ["=", "="],
+  "LA NETEJA": ["=", "="],
+  "It is six in the morning, and it is not stopping. Run.": ["Són les sis del matí i no pensa parar. Corre.", "Son las seis de la mañana y no piensa parar. Corre."],
+  "Stuck on a scooter. Get a head start.": ["Encallada amb un patinet. Aprofita-ho.", "Atascada con un patinete. Aprovecha."],
+  "It has swallowed a bin.": ["S'ha empassat un contenidor.", "Se ha tragado un cubo."],
+  "The street is wet and they slide. Tow them. Swing them past the bins.": ["El carrer és moll i patinen. Estira'ls. Fes-los esquivar els contenidors.", "La calle está mojada y patinan. Tira de ellos. Haz que esquiven los cubos."],
+  "Home, and very clean.": ["A casa, i ben nets.", "En casa, y bien limpios."],
+  "GRRRNK!": ["=", "="],
+  "Collserola": ["=", "="]
 }

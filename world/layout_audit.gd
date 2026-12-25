@@ -265,13 +265,15 @@ static func _route_clear(layout: Layout, name: String, pair: int) -> Array[Strin
 	var problems: Array[String] = []
 	var route := layout.route(name)
 	var shift := SimWorld.PAIR_OFFSET * pair
+	# the bollards that rise may stand in the way: half the time they do not
+	var standing := layout.solids.filter(func(s: Solid) -> bool: return s.kind.id != PilonaSim.KIND)
 	for i in range(1, route.size()):
 		var a := route[i - 1] + shift
 		var b := route[i] + shift
 		var steps := maxi(1, ceili(a.distance_to(b) / ROUTE_SAMPLE))
 		for k in steps + 1:
 			var p := a.lerp(b, float(k) / steps)
-			if Collide.push_out(layout.solids, p, HumanSim.RADIUS, HumanSim.HEIGHT) != p:
+			if Collide.push_out(standing, p, HumanSim.RADIUS, HumanSim.HEIGHT) != p:
 				problems.append(
 					(
 						"route %s, pair %d: blocked near (%.1f, %.1f) between points %d and %d"

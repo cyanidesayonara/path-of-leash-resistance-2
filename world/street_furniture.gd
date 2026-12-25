@@ -60,6 +60,8 @@ static func pole_material(
 					return null
 				"pine":
 					return _mat(cache, "_pine_bark", BarriTrees.PINE_BARK, 0.92)
+				"oak":
+					return _mat(cache, "_oak_bark", BarriTrees.OAK_BARK, 0.95)
 			return _mat(cache, "_bark", BARK, 0.9)
 		"lamppost":
 			if s.variant == "gaudi":
@@ -206,6 +208,8 @@ static func _plane_tree(
 static func _tree_pit(
 	node: Node3D, s: Solid, style: BarriStyle, cache: Dictionary[String, Material]
 ) -> void:
+	if style.tree_pit == "none":
+		return
 	var foot := -s.half.y
 	var parts: Array[Array] = []
 	if style.tree_pit == "grate":

@@ -170,11 +170,9 @@ func build() -> void:
 			_bodies[actor_name] = _boss(kind, str(cutscene.actor_at(actor_name, 0.0)["pose"]))
 			_root.add_child(_bodies[actor_name])
 			continue
-		var colors := CapsuleView.HUMAN_COLORS
 		_index[actor_name] = count[kind]
 		var tint: String = cutscene.actors[actor_name]["color"]
-		var col := Color(tint) if tint != "" else colors[count[kind] % colors.size()]
-		_bodies[actor_name] = _view.add_body(kind == "dog", col)
+		_bodies[actor_name] = _view.add_body(kind == "dog", tint)
 		if kind == "dog" and stage != null and count[kind] == 0:
 			_view.set_breed(stage.breed)
 		count[kind] += 1

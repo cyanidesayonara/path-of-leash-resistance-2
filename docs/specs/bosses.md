@@ -39,6 +39,9 @@ human has not noticed. The leash is the weapon.
 | **El Gat** (PoLR 1) | the Raval | the pounce, onto a taut leash | the lawyer, and the barri |
 | **Els Lleons** (PoLR 1) | Port Vell | the double rush; one lion a player | the lawyer, and the barri |
 
+La Neteja, the street sweeper, sits where a boss would on the map but is a
+chase, not a fight (`docs/specs/chases.md`).
+
 El Mamut and La Lleona come after these, if they do: the Ciutadella and
 Girona are not on the map yet.
 

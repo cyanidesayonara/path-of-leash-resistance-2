@@ -105,6 +105,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "El Camí del Pantà",
+		"sub": "FGC: Collserola's woods, the boars, the reservoir",
+		"path": "res://data/missions/collserola_walk.json",
+	},
+	{
+		"key": "",
 		"title": "La Tornada pel Gòtic",
 		"sub": "The Gòtic backwards: Ferran, La Rambla, Plaça Reial",
 		"path": "res://data/missions/gotic_back.json",
@@ -174,6 +180,12 @@ const WALKS: Array[Dictionary] = [
 		"title": "Toca Ferro",
 		"sub": "Tarragona from the arena: up to the cathedral and home for luck",
 		"path": "res://data/missions/tarragona_back.json",
+	},
+	{
+		"key": "",
+		"title": "Baixada del Pantà",
+		"sub": "Collserola backwards: the farm, the dam, the woods",
+		"path": "res://data/missions/collserola_back.json",
 	},
 	{
 		"key": "",
@@ -249,6 +261,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "La Volta Llarga",
+		"sub": "The clearing, the east steps, right round the water",
+		"path": "res://data/missions/collserola_far.json",
+	},
+	{
+		"key": "",
 		"title": "La Gavina",
 		"sub": "The gull of Barceloneta. She has had the sandwich",
 		"path": "res://data/bosses/la_gavina.json",
@@ -259,6 +277,13 @@ const WALKS: Array[Dictionary] = [
 		"title": "El Gegant",
 		"sub": "The giant of the Festa, out of the parade",
 		"path": "res://data/bosses/el_gegant.json",
+		"boss": true,
+	},
+	{
+		"key": "",
+		"title": "La Neteja",
+		"sub": "Six in the morning. The street sweeper is not stopping",
+		"path": "res://data/chases/la_neteja.json",
 		"boss": true,
 	},
 	{

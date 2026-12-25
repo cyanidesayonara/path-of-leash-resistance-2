@@ -59,6 +59,9 @@
     {"id": "rambla_tree_3", "kind": "tree", "x": 122, "z": 116, "y": 0.15},
     {"id": "rambla_lamp_1", "kind": "lamppost", "x": 58, "z": 116, "y": 0.15},
     {"id": "rambla_lamp_2", "kind": "lamppost", "x": 102, "z": 116, "y": 0.15},
+    {"id": "ferran_pilona_1", "kind": "pilona", "x": 48, "z": 26.6, "y": 0.15},
+    {"id": "ferran_pilona_2", "kind": "pilona", "x": 48, "z": 29, "y": 0.15},
+    {"id": "ferran_pilona_3", "kind": "pilona", "x": 48, "z": 31.4, "y": 0.15},
     {"id": "rambla_bollard_1", "kind": "bollard", "x": 76, "z": 100, "y": 0.15},
     {"id": "rambla_bollard_2", "kind": "bollard", "x": 84, "z": 100, "y": 0.15},
     {"id": "reial_cup_1", "kind": "cup", "x": 52.1, "z": 66.0, "y": 0.9},
@@ -114,7 +117,12 @@
     {"id": "back_4", "kind": "route", "label": "Back: Carrer del Vidre", "x": 80, "z": 46, "y": 0.15},
     {"id": "back_5", "kind": "route", "label": "Back: Reial north-west", "x": 64, "z": 62, "y": 0.15},
     {"id": "back_6", "kind": "route", "label": "Back: Reial south-west", "x": 64, "z": 82, "y": 0.15},
-    {"id": "back_7", "kind": "route", "label": "Back: Start human", "x": 76, "z": 82, "y": 0.15}
+    {"id": "back_7", "kind": "route", "label": "Back: Start human", "x": 76, "z": 82, "y": 0.15},
+    {"id": "chase_human", "kind": "start", "label": "Start human, the chase", "x": 29, "z": 84, "y": 0.15},
+    {"id": "chase_dog", "kind": "start", "label": "Start dog, the chase", "x": 29, "z": 82, "y": 0.15},
+    {"id": "chase_0", "kind": "route", "label": "Chase 0", "x": 29, "z": 29, "y": 0.15},
+    {"id": "chase_1", "kind": "route", "label": "Chase 1", "x": 131, "z": 29, "y": 0.15},
+    {"id": "chase_2", "kind": "route", "label": "Chase 2", "x": 131, "z": 97, "y": 0.15}
    ]
   }
  ]

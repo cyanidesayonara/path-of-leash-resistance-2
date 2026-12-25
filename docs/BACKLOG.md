@@ -695,7 +695,9 @@ sights. Each starts with its spec; feel and choice items carry a card.
     (`LightPreset.web_sun`), low suns cast whole buildings' shadows, and a
     building in the way is left out, since that renderer draws nothing half
     see-through. Left there: a dithered fade in place of the cut.
-    The pack is held to 10 MB by a test, 50 with the engine; 0.3 MB is left.
+    The pack is held to 10 MB by a test. For CrazyGames `tools/pack_web.py`
+    squeezes the whole build from 50.8 to 20.4 MB. When their QA Tool has
+    taken it, that limit can go up.
     Left: saves through the SDK's Data module (Full launch), a play in a real browser at the budget, covers and videos.
 
 61. **Third walks.** Each barri past Gràcia gains a walk through streets
@@ -784,7 +786,8 @@ sights. Each starts with its spec; feel and choice items carry a card.
     the same. Next: the rest of the catalogue. Each done when its three walks and Llista are
     played to the end by the bots and its feel card is written.
 
-73. **Who holds the leash: a character editor.** Santtu, 2026-12-24: "We
+73. **Who holds the leash: a character editor.** Built
+    (`docs/specs/your-human.md`), awaiting his look. Santtu, 2026-12-24: "We
     should probably have some kind of proper character editor/selector, not
     just a boy/girl switch like we've had so far in these PoLR games." Here
     there is not even the switch: `HumanBody.LOOKS` is one fixed look for
@@ -818,11 +821,10 @@ sights. Each starts with its spec; feel and choice items carry a card.
     nine storeys, stepping up it. Then the others, side by side on one sheet.
     Done when he can name each barri from a grey picture without signs.
 
-75. **A new dog about every third level.** Decision 47. Now eight of the ten
-    barris have a dog each, so they are met too fast and the later barris
-    will have none. Decide which stay and which move as barris are added,
-    and what a save that has already met one keeps (`docs/specs/meeting-dogs.md`).
-    Done when the order is in `data/cast.json` and the meeting test holds it.
+75. **A new dog about every third level.** Built (decision 47,
+    `docs/specs/meeting-dogs.md`): Bruna, Pipa and Duna wait in Santa Coloma,
+    Sitges and Tarragona, so that the far barris have somebody too. Mochi
+    stays on Tibidabo.
 
 76. **Fill the empty barris.** Built (`docs/specs/park-guell.md`,
     `docs/specs/montjuic.md`, `docs/specs/sagrada-familia.md`), awaiting his
@@ -830,6 +832,25 @@ sights. Each starts with its spec; feel and choice items carry a card.
     few props: Park Güell has its levels, stairs, hall and bench; Montjuïc
     its fountain, hedged gardens and castle walk; the Sagrada Família is a
     building with its streets and parks. Left: the frame rate on a real GPU.
+
+77. **The chases.** La Neteja is built (decision 51, `docs/specs/chases.md`),
+    awaiting his play. After it, in his order: the Dimoni's float at night in
+    Badalona, the boars of Collserola, the mad goats. Each is a skin and a
+    twist on the slide, not a copy. Done for each when any dog can win it, a
+    bot that does nothing loses, and he wants another go.
+
+78. **Collserola, and the barris after it.** Decision 50. Collserola is built
+    (`docs/specs/collserola.md`), awaiting his look: trails, the reservoir,
+    wild boars, a mushroom forager who has not noticed either. Then the Raval, Poblenou and the Encants, Horta,
+    a day trip; and the Fòrum. Done as item 72's are.
+
+79. **Night, wind and weather.** Decision 52. Dawn is built, for the chase.
+    Spec first (`docs/specs/weather.md`). Night: lamps, windows, a moon, and
+    everything the play needs still readable. Wind: gusts one can see coming,
+    which push the slack leash, clothes, laundry and umbrellas, and a light
+    dog; the rope's part is in the sim, so replays hold. Rain has its look
+    already (`view/weather_view.gd`). Done when a gust changes what a player
+    does with the leash.
 
 ## Testing by machine (decision 28)
 

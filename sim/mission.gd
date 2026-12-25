@@ -15,6 +15,10 @@ var start_dog := Vector3.ZERO
 var route: Array[Vector3] = []
 var goals: Array[MissionGoal] = []
 var cracks := CRACKS
+## The light it is walked in, "" for the player's own; and whether the streets
+## are empty, as they are at dawn (docs/specs/chases.md).
+var light := ""
+var quiet := false
 ## The boss to fight there (Bosses), "" without one.
 var boss := ""
 ## The layout whose anchors place the boss; null without one.
@@ -34,6 +38,8 @@ static func from_dict(doc: Dictionary, layout: Layout, ctx: String, r: DataReade
 	if m.route.is_empty():
 		r.fail(ctx, "no route %s_0 in the layout" % prefix)
 	m.cracks = maxi(1, roundi(r.num(doc, "cracks", ctx, CRACKS, false)))
+	m.light = r.text(doc, "light", ctx, "", false)
+	m.quiet = r.flag(doc, "quiet", ctx, false)
 	m.boss = r.text(doc, "boss", ctx, "", false)
 	if m.boss != "":
 		m.boss_layout = layout

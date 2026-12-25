@@ -22,6 +22,9 @@ static func open(sess: Session, boss_view: Node3D) -> void:
 	out._boss_view = boss_view
 	out.name = "Films"
 	sess.add_child(out)
+	if sess.world.boss is SweeperSim:
+		out._wait = 0.0
+		return  # a chase has no film of its own yet
 	if sess.progress == null:
 		return  # a drive, a shot or a replay
 	if sess.world.boss.part() == 1 and sess.options.get(WOKE, "") != sess.mission_path:

@@ -29,8 +29,8 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 		return
 	var grid := SolidGrid.new(layout.solids)
 	var cache: Dictionary[String, Material] = {}
-	var green := _tuft(cache, GRASS, 0.34)
-	var dry := _tuft(cache, DRY, 0.42)
+	var green := tuft(cache, GRASS, 0.34)
+	var dry := tuft(cache, DRY, 0.42)
 	var chunks := _rubble(cache)
 	for s in yards:
 		var box := Rect2(
@@ -78,8 +78,13 @@ static func _scatter(
 	share: float,
 	salt: int
 ) -> void:
+	lay(root, mesh, spots(grid, box, y, every, share, salt), y, salt)
+
+
+## `mesh` at each of `stands`, a MultiMesh to each CELL square of them.
+static func lay(root: Node3D, mesh: Mesh, stands: Array[Transform3D], y: float, salt: int) -> void:
 	var cells: Dictionary[Vector2i, Array] = {}
-	for xf in spots(grid, box, y, every, share, salt):
+	for xf in stands:
 		var cell := Vector2i((Vector2(xf.origin.x, xf.origin.z) / CELL).floor())
 		if not cells.has(cell):
 			cells[cell] = []
@@ -104,7 +109,7 @@ static func _scatter(
 
 
 ## Blades out of one root, bending over; lit from both sides.
-static func _tuft(cache: Dictionary[String, Material], col: Color, tall: float) -> Mesh:
+static func tuft(cache: Dictionary[String, Material], col: Color, tall: float) -> Mesh:
 	var t := ToyMesh.new()
 	var mat: StandardMaterial3D = ToyMesh.paint(cache, "weed " + col.to_html(), col, 0.95)
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED

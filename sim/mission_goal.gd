@@ -23,7 +23,10 @@ enum Kind {
 	DOMINO,
 	SPRAY,
 	WAVE,
-	CASTELL
+	CASTELL,
+	KITE,
+	BOAR,
+	CHASE
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -47,6 +50,9 @@ const KINDS: Dictionary[String, Kind] = {
 	"spray": Kind.SPRAY,
 	"wave": Kind.WAVE,
 	"castell": Kind.CASTELL,
+	"kite": Kind.KITE,
+	"boar": Kind.BOAR,
+	"chase": Kind.CHASE,
 }
 ## Each business kind's DogBusiness act.
 const ACTS: Dictionary[Kind, DogBusiness.Act] = {
@@ -65,6 +71,8 @@ var radius := VISIT_RADIUS
 ## Turns to wind (wrap), bursts (scatter), whirls (whirl), acts or the
 ## points one banked chain must reach (combo).
 var amount := 1.0
+## What a chase goal counts (SweeperSim.tally).
+var what := ""
 ## The one solid a business goal names; null for any.
 var solid: Solid
 ## A visit to a whole plaza (its paving): met where she steps onto it, not
@@ -107,6 +115,12 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 			g.amount = r.num(d, "turns", here, 1.0, false)
 		Kind.SCATTER, Kind.WHIRL, Kind.NEAR_MISS, Kind.BOOP, Kind.ROSETTE, Kind.WRAP_GEGANT, Kind.BOSS:
 			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.CHASE:
+			g.what = r.text(d, "what", here)
+			g.amount = r.num(d, "count", here)
+			if not SweeperSim.TALLIES.has(g.what):
+				r.fail(here, "a chase does not count %s" % g.what)
+				return null
 		Kind.FUNICULAR:
 			var by := r.text(d, "anchor", here)
 			if not layout.anchors.has(by) or Funicular.stops_of(layout).is_empty():
@@ -141,6 +155,20 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				return null
 			var mid := washed.get_center()
 			g.at = Vector3(mid.x, layout.ground_y, mid.y)
+			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.KITE:
+			var sky := KiteSim.spots_of(layout)
+			if sky.is_empty():
+				r.fail(here, "nobody flies a kite in the layout")
+				return null
+			g.at = sky[2]
+			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.BOAR:
+			var herd := BoarSim.round_of(layout)
+			if herd.is_empty():
+				r.fail(here, "no boars live in the layout")
+				return null
+			g.at = herd[0]
 			g.amount = r.num(d, "count", here, 1.0, false)
 		Kind.CASTELL:
 			var towers := PinyaSim.spot_of(layout)

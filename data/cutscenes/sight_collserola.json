@@ -1,0 +1,15 @@
+{
+ "id": "sight_collserola",
+ "title": "Collserola",
+ "notes": "First sight (docs/specs/cutscenes.md): out of the trees at the halt, then the reservoir under the ridge. In the layout's own coordinates.",
+ "length": 6.8,
+ "stage": "world",
+ "actors": {},
+ "camera": [
+  [0, [44, 5, 136], [60, 2, 110], 52],
+  [3.39, [56, 6, 130], [78, 2, 100], 50, "io"],
+  [3.4, [84, 7, 62], [88, 2, 34], 52, "cut"],
+  [6.8, [88, 11, 66], [92, 8, 20], 50, "io"]
+ ],
+ "captions": [[0.9, 5.9, "Collserola"]]
+}
