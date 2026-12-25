@@ -1,7 +1,7 @@
 class_name BarcelonaLandmarks
 extends RefCounted
 ## Bespoke sculpted silhouettes for signature Barcelona landmarks (Plaça Reial
-## fountain, Sagrada Família basilica spires, Park Güell Trencadis benches).
+## fountain, Park Güell Trencadis benches).
 
 const FALLING_WATER := preload("res://world/shaders/falling_water.gdshader")
 const FOUNTAIN_STONE := Color("#b9ab92")
@@ -131,28 +131,6 @@ static func _fall(
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = GreyboxBuilder.RANGE_SMALL
 	return mi
-
-
-static func dress_basilica_spires(
-	node: Node3D, s: Solid, cache: Dictionary[String, Material]
-) -> void:
-	var stone := _std(cache, "_basilica_stone", Color("#d9c29c"), 0.86)
-	var gold := _std(cache, "_basilica_gold", Color("#ffb020"), 0.35, Color("#ffd166"))
-	var offsets := [[-9.0, -8.0], [9.0, -8.0], [-9.0, 8.0], [9.0, 8.0], [0.0, 0.0]]
-	for i in offsets.size():
-		var ox: float = offsets[i][0]
-		var oz: float = offsets[i][1]
-		var tall := 26.0 if i == 4 else 18.0
-		var base_r := 2.6 if i == 4 else 1.75
-		node.add_child(_cyl(0.45, base_r, tall, 8, stone, Vector3(ox, s.half.y + tall * 0.5, oz)))
-		var fin := MeshInstance3D.new()
-		var sp := SphereMesh.new()
-		sp.radius = 0.85 if i == 4 else 0.58
-		sp.height = sp.radius * 2.2
-		fin.mesh = sp
-		fin.material_override = gold
-		fin.position = Vector3(ox, s.half.y + tall + sp.radius * 0.7, oz)
-		node.add_child(fin)
 
 
 static func dress_trencadis_bench(

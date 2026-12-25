@@ -9,6 +9,9 @@ const DODGE_CLEAR := 0.6  # m beyond the hit radii
 const LOOK_AHEAD := 2.5  # s
 ## Near misses: wait this far beyond a vehicle's hit radius (margin 1.2).
 const NEAR_WAIT := 0.7  # m
+## Goals her human has to walk into by themselves: a try lasts longer.
+const LONG_TRIES: Array[MissionGoal.Kind] = [MissionGoal.Kind.DOMINO]
+const FAR_BIRDS := 160  # steps of path, a flock right across the barri: the same
 const HELD_AT := 2.6  # m behind her human, where she digs in
 const OFF_AT := 5.4  # m, from a table: its slam reaches further
 
@@ -122,3 +125,8 @@ static func lane_clear(world: SimWorld, p: Vector3, clear: float) -> bool:
 
 static func flat(v: Vector3) -> Vector2:
 	return Vector2(v.x, v.z)
+
+
+## Whether a try at a goal of `kind`, `steps` of path away, lasts longer.
+static func takes_long(kind: MissionGoal.Kind, steps: int) -> bool:
+	return kind in LONG_TRIES or (kind == MissionGoal.Kind.SCATTER and steps > FAR_BIRDS)

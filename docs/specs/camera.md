@@ -128,7 +128,9 @@ V zooms out from play to the whole layout and back (`Overview`,
 look down at 52 degrees from the side play faced when it zoomed out, held
 there while play's camera turns underneath, close enough that the view's
 half-height spans 0.8 of the layout's half diagonal (its corners may leave
-the frame), and the tilt-shift lens eases in with it. Zooming in drops back
+the frame), and the tilt-shift lens eases in with it. The barri's haze thins
+to a quarter on the way up (`Look.OVERVIEW_HAZE`): from there the whole barri
+is as far off as a hill is in play. Zooming in drops back
 to the dog the same way. Play goes on underneath, steered from the side
 the overview looks from (Input, below); only the pair and the leash are kept sharp, so before anything
 else that moves matters (a threat, a telegraph), the overview either pauses

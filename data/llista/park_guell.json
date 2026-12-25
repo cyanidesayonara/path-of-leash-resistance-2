@@ -32,8 +32,8 @@
     {
       "id": "pillar_wrap",
       "kind": "wrap",
-      "label": "Two turns round a column",
-      "solid": "guell_pillar_c",
+      "label": "Two turns round a palm in the gardens",
+      "solid": "palm_guell_se",
       "turns": 2.0,
       "core": true
     },
@@ -47,14 +47,14 @@
     {
       "id": "dragon_kiosk",
       "kind": "sniff",
-      "label": "Sniff the kiosk by the dragon",
-      "solid": "dragon_kiosk"
+      "label": "Sniff the mosaic dragon",
+      "solid": "guell_dragon"
     },
     {
       "id": "bench",
       "kind": "sniff",
       "label": "Sniff the mosaic bench",
-      "solid": "trencadis_bench_2"
+      "solid": "trencadis_bench_10/0"
     },
     {
       "id": "pine_mark",
@@ -103,7 +103,7 @@
       "radius": 1.6,
       "hidden": true,
       "hint": "Columns and shade, under the terrace.",
-      "label": "The stairs down to the columns"
+      "label": "Among the columns"
     },
     {
       "id": "find_viaduct",

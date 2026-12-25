@@ -141,7 +141,8 @@ func _surface(s: Dictionary, district: String, b: Rect2, reg: Registry, r: DataR
 		return
 	var c := Vector3(rect.get_center().x, top - SLAB * 0.5, rect.get_center().y)
 	var h := Vector3(rect.size.x * 0.5, SLAB * 0.5, rect.size.y * 0.5)
-	_add(Solid.make(id, reg.get_kind("ground"), district, c, h), r)
+	var deck := r.flag(s, "deck", ctx)  # a floor over another one
+	_add(Solid.make(id, reg.get_kind("deck" if deck else "ground"), district, c, h), r)
 
 
 ## A flight up from `low` at the surface's z1 toward its z0, a slab a step

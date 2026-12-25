@@ -50,7 +50,7 @@ static func material_for(
 		return cache[kid]
 	var mat: Material
 	match kid:
-		"ground", "sidewalk":
+		"ground", "deck", "sidewalk":
 			mat = style.ground_material(kid == "sidewalk")
 		"road":
 			var sm := ShaderMaterial.new()
@@ -85,8 +85,6 @@ static func dress_solid(
 		"building":
 			if style == null or style.houses == null:
 				_dress_building(node, s, cache)
-			if s.id == "basilica_temple":
-				BarcelonaLandmarks.dress_basilica_spires(node, s, cache)
 		"tree":
 			if StreetFurniture.is_sculpted_tree(s, style):
 				StreetFurniture.dress(node, s, style, cache)
@@ -105,6 +103,8 @@ static func dress_solid(
 				PlazaFurniture.dress(node, s, style, cache)
 		"fountain":
 			BarcelonaLandmarks.dress_fountain(node, s, cache, SEA_SHADER)
+		"deck":
+			GuellFurniture.dress_deck(node, s, cache)
 		"garland":
 			_dress_garland(node, s, cache)
 		"carousel", "candy_cart":

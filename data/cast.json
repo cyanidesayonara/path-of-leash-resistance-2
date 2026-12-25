@@ -39,8 +39,8 @@
       "station": "sagrada",
       "layout": "res://data/layouts/sagrada_familia.json",
       "at": [
-        61,
-        52
+        60.5,
+        47
       ],
       "hint": "In front of the basilica, counting tourists. They keep moving.",
       "hello": "She had forty in a group. You made her lose count."
@@ -72,8 +72,8 @@
       "station": "park_guell",
       "layout": "res://data/layouts/park_guell.json",
       "at": [
-        106,
-        52
+        115.5,
+        62
       ],
       "hint": "On a terrace in Park Güell, listening to the whole city.",
       "hello": "Heard you coming from the metro."

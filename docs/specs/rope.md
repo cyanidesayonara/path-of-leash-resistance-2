@@ -127,6 +127,9 @@ on XZ inside their height).
   horizontal velocity a step (friction), so a slack rope lies still on the
   pavement. The ground is not a rope obstacle: it never counts as a
   contact, never grips by stick-slip and never makes a winding.
+- **Under a deck.** The floor is asked for at the point's own height: a deck
+  whose underside is over the point is a ceiling, not its floor, so a leash
+  in Park Güell's hall is not flung up onto the square above it.
 - **Lifts keep no speed.** A point lifted this step, onto its floor or a
   top, keeps none of the lift as upward velocity (found in review: a slack
   rope dragged over a kerb took the 0.15 m step as 18 m/s and flew).

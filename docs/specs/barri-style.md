@@ -198,12 +198,12 @@ Backlog 50 gave every barri its own style; no two are drawn alike
 | Gotic | soot-grey stone, narrow bays, arcades, wall lanterns | sandstone lanes, the waves | plane, dusty | dim, cool, hazy |
 | Barceloneta | salt-faded pastels, blue shutters, tiny bays, laundry everywhere | granite, boards, square panot | palm | bright sea light, blue-white haze |
 | Eixample | stone-coloured modernista, wide bays, deep iron balconies | granite between flower panot | plane | crisp, clear |
-| Montjuic | warm noucentista stone, arcades | sauló | umbrella pine | airy, green fill |
-| Park Guell | ochre rubble stone, arcades, plants | sauló | umbrella pine | warm, rich colour |
+| Montjuic | a stone castle, two warm palaces with arcades | sauló, slabs round the fountain, lawns | umbrella pine | airy, green fill |
+| Park Guell | rubble stone, white and broken-tile roofs | sauló, pale slabs in the hall, lawns | umbrella pine | warm, rich colour |
 | Tibidabo | painted funfair halls, arcades, iron window rails | stone, setts, granite, sauló under the pines | umbrella pine | thin and clear, blue fill |
 | Santa Coloma | brick and render flats up a hill, washing on every balcony, roll-down shops | granite stairs, slabs, sauló and grass by the river | plane | clear hillside sun |
 | Badalona | low cream, ochre and pink houses, shopfronts, a brick chimney | slabs, granite, sauló, timber on the pier | palm | bright sea sun, thin haze |
-| Sagrada Familia | warm busy Eixample blocks, shops half shuttered | granite between sauló parks | plane | dusty warm haze |
+| Sagrada Familia | the church in carved stone and glass, warm busy Eixample blocks | asphalt-grey streets with panot, sauló parks | plane | dusty warm haze |
 
 ## Light
 

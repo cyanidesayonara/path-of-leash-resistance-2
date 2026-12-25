@@ -45,7 +45,7 @@ static func mesh_for(
 
 
 static func is_paved(s: Solid) -> bool:
-	if s.kind.id != "ground":
+	if not s.kind.id in ["ground", "deck"]:
 		return false
 	return not (s.id.begins_with("beach_sand") or s.id.begins_with("sea_water"))
 

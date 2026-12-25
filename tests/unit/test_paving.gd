@@ -88,8 +88,8 @@ func test_the_ground_is_drawn_once_everywhere() -> void:
 		var tops: Array[Rect2] = []
 		var paved: Array[Rect2] = []
 		for s in lay.solids:
-			if not GroundMesh.is_paved(s):
-				continue
+			if not GroundMesh.is_paved(s) or s.kind.id == "deck":
+				continue  # a deck is a floor over another, seen from below too
 			var rect := GroundMesh.rect_of(s)
 			paved.append(rect)
 			tops.append_array(_tops(GroundMesh.mesh_for(s, lay, style, cache), rect.get_center()))

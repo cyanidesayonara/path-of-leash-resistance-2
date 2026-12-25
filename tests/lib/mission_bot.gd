@@ -164,7 +164,7 @@ func next() -> InputFrame:
 		_begin()
 	_t += SimClock.DT
 	# the walk itself has to bring her to a table
-	var slow := world.mission.mission.goals[goal].kind == MissionGoal.Kind.DOMINO
+	var slow := BotTraffic.takes_long(world.mission.mission.goals[goal].kind, _path.size())
 	if _t > TRY_TIME * (2.0 if slow else 1.0):
 		if tries[goal] >= MAX_TRIES:
 			gave_up[goal] = 1
@@ -216,8 +216,10 @@ func status() -> String:
 	var id := world.mission.mission.goals[goal].id if goal >= 0 else "-"
 	var d := world.dogs[0].position
 	var h := world.humans[0].position
+	var line := "%6.1f s %s try %d %.0f dog (%.1f, %.2f, %.1f) human (%.1f, %.2f, %.1f) "
+	line += "rope %.1f/%d tug %d path %d/%d %s"
 	return (
-		"%6.1f s %s try %d t %.0f dog (%.1f, %.2f, %.1f) human (%.1f, %.1f) tug %d path %d/%d to %s"
+		line
 		% [
 			world.tick / float(SimClock.HZ),
 			id,
@@ -227,7 +229,10 @@ func status() -> String:
 			d.y,
 			d.z,
 			h.x,
+			h.y,
 			h.z,
+			world.ropes[0].static_winding,
+			world.ropes[0].contacts,
 			world.tugs[0].state,
 			_path_i,
 			_path.size(),
@@ -378,7 +383,7 @@ func _business(g: MissionGoal) -> InputFrame:
 		}
 		var bits: int = button[act]
 		return InputFrame.make(Vector2.ZERO, bits | InputFrame.Act.PLANT)
-	return _goto(BotSpots.beside(s, dog), 0.05)
+	return _goto(BotSpots.beside(s, dog, nav), 0.05)
 
 
 ## The goal's spot: the one it names, else the nearest that offers its act

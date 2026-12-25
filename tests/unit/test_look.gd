@@ -22,6 +22,17 @@ func test_no_options_keep_play_as_it_was() -> void:
 	look.free()
 
 
+func test_the_haze_thins_seen_from_above() -> void:
+	var look := _look({})
+	look.style = BarriStyle.load_id("sagrada_familia", DataReader.new())
+	look.hold_light(0.0)
+	var street := look.env.fog_density
+	check(street > 0.0, "dust in the street")
+	check_near(look.haze_at(0.0), street, 1e-9, "all of it in play")
+	check_near(look.haze_at(1.0), street * Look.OVERVIEW_HAZE, 1e-9, "a quarter from above")
+	look.free()
+
+
 func test_keys_cycle_each_switch() -> void:
 	var look := _look({})
 	var said: Array[String] = []

@@ -86,6 +86,19 @@ func test_a_parapet_is_a_wall_too() -> void:
 	check(eyes.clear(lay.anchors["route_3"], lay.anchors["route_4"]), "the stairs are the way")
 
 
+func test_a_floor_hides_what_is_under_it() -> void:
+	# Dragged up the wrong stairs, they walked at the hall through the square
+	# over it, for good.
+	var lay := LayoutFiles.load_layout("res://data/layouts/park_guell.json", DataReader.new())
+	var eyes := WayRound.new(SolidGrid.new(lay.solids))
+	var on := lay.anchors["route_4"]
+	var under := lay.anchors["route_1"]
+	check(not eyes.clear(on, under), "from the square, not the hall")
+	check(not eyes.clear(under, on), "nor from the hall the square")
+	check(eyes.clear(on, lay.anchors["route_5"]), "but along the bench, on the square")
+	check(eyes.clear(under, lay.anchors["route_10"]), "and through the court, under it")
+
+
 func test_nobody_is_sent_at_a_tree() -> void:
 	var lay := LayoutFiles.load_layout("res://data/layouts/gracia_loop.json", DataReader.new())
 	var eyes := WayRound.new(SolidGrid.new(lay.solids))

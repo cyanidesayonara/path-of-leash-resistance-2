@@ -550,6 +550,16 @@ like themselves.
 - Look at the roofs from the overview camera.
 - Write down the frame rate in Gràcia, which has the most houses.
 
+Park Güell, Montjuïc and the Sagrada Família are filled in
+(`docs/specs/park-guell.md`, `montjuic.md`, `sagrada-familia.md`).
+
+- Climb Park Güell from the dragon to the bench, then walk back through the hall
+  under the square. Does the leash ever catch or jump?
+- Walk round the Sagrada Família. Does it feel as tall as it should from the
+  street, and does the camera let you look up at it?
+- Take Montjuïc's stairs to the castle. Do the human and the leash manage
+  them?
+
 Expect: no two alike. Say which one is still the dullest. Result:
 
 ## 3. The Llista (feel)

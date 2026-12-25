@@ -25,3 +25,13 @@ func test_park_guell_layout_mission_and_sim_step() -> void:
 		w.step(idle)
 	check(w.dogs[0].position.is_finite(), "dog position finite after 120 ticks")
 	check(w.mission.state == MissionSim.State.PLAYING, "mission stays live on opening walk")
+
+
+func test_every_corner_of_every_walk_stands_on_its_ground() -> void:
+	var lay := LayoutFiles.load_layout("res://data/layouts/park_guell.json", DataReader.new())
+	for id: String in lay.anchors:
+		var at := lay.anchors[id]
+		if id.begins_with("cam_"):
+			continue
+		var floor_at := Collide.floor_y(lay.solids, at + Vector3.UP * 0.1, -9.0)
+		check_near(floor_at, at.y, 0.01, "%s is on the ground" % id)

@@ -8,10 +8,10 @@
   "route": "back",
   "cracks": 2,
   "goals": [
-    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff a trencadís bench", "solid": "trencadis_bench_2"},
+    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff a trencadís bench", "solid": "trencadis_bench_10/0"},
     {"id": "dig_bed", "kind": "dig", "label": "Dig in the east flower bed", "solid": "guell_bed_e"},
-    {"id": "mark_pillar", "kind": "mark", "label": "Mark the east terrace pillar", "solid": "guell_pillar_e"},
-    {"id": "wrap_pillar", "kind": "wrap", "label": "Wrap the west terrace pillar", "solid": "guell_pillar_w", "turns": 1},
+    {"id": "mark_pillar", "kind": "mark", "label": "Mark the east column of the hall", "solid": "guell_pillar_e"},
+    {"id": "wrap_pillar", "kind": "wrap", "label": "Wrap the west column of the hall", "solid": "guell_pillar_w", "turns": 1},
     {"id": "sniff_bin", "kind": "sniff", "label": "Sniff the park bin, thoroughly", "solid": "guell_bin_1"},
     {"id": "visit_pavilions", "kind": "visit", "label": "Reach the gate pavilions", "anchor": "place_pavilions", "radius": 10.0},
     {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of park pigeons", "count": 2}

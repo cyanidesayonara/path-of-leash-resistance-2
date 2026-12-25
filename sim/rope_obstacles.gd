@@ -44,6 +44,8 @@ var ground_half := PackedVector2Array()
 var ground_cos := PackedFloat64Array()
 var ground_sin := PackedFloat64Array()
 var ground_top := PackedFloat64Array()
+## What a point must be above to rest on the slab: a deck has room under it.
+var ground_over := PackedFloat64Array()
 var ground_extent := PackedVector2Array()
 
 
@@ -128,6 +130,7 @@ func _add_ground(s: Solid) -> void:
 	ground_cos.append(s.cos_yaw)
 	ground_sin.append(s.sin_yaw)
 	ground_top.append(s.top())
+	ground_over.append(s.bottom() if s.kind.id == "deck" else -INF)
 	ground_extent.append(_aabb(s, absf(s.cos_yaw), absf(s.sin_yaw)))
 
 
@@ -196,12 +199,12 @@ func near_ground_into(lo: Vector2, hi: Vector2, pad: float, out: PackedInt32Arra
 			out.append(i)
 
 
-## The highest top of the given ground slabs under p, or FLOOR.
-func floor_at(slabs: PackedInt32Array, p: Vector2) -> float:
+## The highest top of the given ground slabs under p at height y, or FLOOR.
+func floor_at(slabs: PackedInt32Array, p: Vector2, y: float) -> float:
 	var best := -INF
 	for i in slabs:
 		var t := ground_top[i]
-		if t <= best:
+		if t <= best or y < ground_over[i]:
 			continue
 		var d := p - ground_center[i]
 		var c := ground_cos[i]
@@ -222,7 +225,7 @@ func floors_into(
 		return
 	for i in range(1, points.size() - 1):
 		var p := points[i]
-		out[i] = floor_at(slabs, Vector2(p.x, p.z)) + clear
+		out[i] = floor_at(slabs, Vector2(p.x, p.z), p.y) + clear
 
 
 ## Distance from p to the obstacle's surface on XZ; negative inside it.

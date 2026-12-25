@@ -322,3 +322,9 @@ change one, add a new entry that supersedes it; never edit an old one.
    every 3rd level that unlocks a new one". So a barri without a dog to meet
    is not a gap to fill, and with some 25 levels one comes every third or so.
    Which of the eight move, and when, is backlog 75.
+48. **New barris again, each with its own real buildings.** Santtu,
+   2026-12-24, on the rebuilt Park Güell, Montjuïc and Sagrada Família:
+   "starting to look much much better, finally recognizable. keep polishing
+   and cranking out more levels and realistic buildings". This ends the pause of
+   decision 46; its rule stays: a barri is recognizable without its name.
+   Decision 43's list goes on, the Three Chimneys first.

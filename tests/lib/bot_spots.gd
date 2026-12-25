@@ -5,11 +5,31 @@ extends RefCounted
 ## stand within a fling of a pole.
 
 
-## A point MissionBot.SPOT_GAP off s's footprint, on the side facing `from`.
-static func beside(s: Solid, from: Vector3) -> Vector3:
+## A point MissionBot.SPOT_GAP off s's footprint, on the side facing `from`
+## or the nearest to it with the floor s stands on: a bench at the edge of a
+## terrace has nothing in front of it, and a niche has no way in.
+static func beside(s: Solid, from: Vector3, nav: BotNav) -> Vector3:
 	var dir := Vector3(from.x - s.center.x, 0.0, from.z - s.center.z)
 	dir = dir.normalized() if dir.length_squared() > 1e-6 else Vector3.RIGHT
-	var p := Vector3(s.center.x, from.y, s.center.z)
+	for turn: float in [0.0, 0.5, -0.5, PI, 2.3, -2.3, 1.6, -1.6, 1.0, -1.0]:
+		var way := dir.rotated(Vector3.UP, turn)
+		var p := _off(s, way)
+		var out := p + way * (BotNav.CLEAR - MissionBot.SPOT_GAP + 0.02)
+		# not on a ledge either: nobody gets round to one
+		var level := true
+		for far: float in [0.0, 1.0, 3.0]:
+			var low := Collide.floor_near(nav.grid, out + way * (far * BotNav.CLEAR), -INF)
+			level = level and absf(low - p.y) <= Collide.STEP_UP
+		if not level:
+			continue
+		var free := Collide.push_out_near(nav.grid, out, BotNav.CLEAR, BotNav.BODY_HEIGHT)
+		if free.is_equal_approx(out) and not nav.in_niche(out):
+			return p
+	return _off(s, dir)
+
+
+static func _off(s: Solid, dir: Vector3) -> Vector3:
+	var p := Vector3(s.center.x, s.bottom(), s.center.z)
 	for _i in 200:
 		if Collide.gap(s, p) >= MissionBot.SPOT_GAP:
 			break
@@ -42,8 +62,9 @@ static func wall_by(world: SimWorld, c: Vector3, r: float, from: float, reach: f
 
 
 ## Where to stand her human so that the way to their next route point runs
-## through a lamppost: the nearest such spot on open ground.
-static func bonk_spot(world: SimWorld, nav: BotNav) -> Vector3:
+## through a lamppost: the nearest such spot on open ground, but for those
+## `failed` before.
+static func bonk_spot(world: SimWorld, nav: BotNav, failed: Array[Vector3]) -> Vector3:
 	var h := world.humans[0]
 	if h.arrived or h.next >= h.route.size():
 		return Vector3.INF
@@ -59,6 +80,8 @@ static func bonk_spot(world: SimWorld, nav: BotNav) -> Vector3:
 		if along.length() < MissionBreakBot.BONK_ROOM:
 			continue
 		var spot := c - Vector3(along.x, 0.0, along.y).normalized() * MissionBreakBot.BONK_RUN
+		if failed.any(func(f: Vector3) -> bool: return flat(f - spot).length() < 0.5):
+			continue
 		var d := flat(spot - h.position).length()
 		if d < best_d and nav.open_at(spot) and nav.open_at(c.lerp(spot, 0.5)):
 			best = spot

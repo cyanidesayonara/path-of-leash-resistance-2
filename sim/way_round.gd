@@ -22,6 +22,8 @@ const ROOMY := 1.0  # m, the same past a post: they weave, and look at a phone
 var walls: Array[Solid] = []
 ## All a body would walk into, posts too: nobody is sent at a lamppost.
 var posts: Array[Solid] = []
+## Floors over other floors: a point on the other one is out of sight.
+var decks: Array[Solid] = []
 ## Per human, looks spent stuck and where. Follows from where they have been,
 ## so it is left out of the state hash.
 var _looks: Dictionary[HumanSim, int] = {}
@@ -32,6 +34,8 @@ var _unseen: Dictionary[HumanSim, int] = {}
 func _init(grid: SolidGrid) -> void:
 	for i in grid.solids.size():
 		var s := grid.solids[i]
+		if s.kind.id == "deck":
+			decks.append(s)
 		if grid.blocker[i] == 1:
 			posts.append(s)
 		if grid.blocker[i] == 1 and maxf(s.half.x, s.half.z) >= LONG:
@@ -60,9 +64,12 @@ func step(human: HumanSim, tick: int, done := false) -> void:
 			return
 
 
-## Whether no wall stands across the straight way from `a` to `b`; with
-## `strict`, nor any post.
+## Whether no wall stands across the straight way from `a` to `b`, nor a floor
+## between the two; with `strict`, nor any post.
 func clear(a: Vector3, b: Vector3, strict := false) -> bool:
+	for s in decks:
+		if (a.y < s.bottom()) != (b.y < s.bottom()) and _crosses(s, a, b, 0.0):
+			return false
 	for s in posts if strict else walls:
 		if (
 			s.top() > a.y + TALL

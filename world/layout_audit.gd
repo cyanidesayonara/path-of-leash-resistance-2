@@ -7,6 +7,8 @@ extends RefCounted
 ## PoLR 1 shipped 265 of 351 hydrants walk-through; this is why.
 
 const ROUTE_SAMPLE := 0.25  # m between checked points along a route
+## Kinds measured by what of them is in reach: they are wider over a head.
+const EAVED: Array[String] = ["building", "giant_column"]
 ## How far body-height dressing may overhang its collider before a body
 ## visibly sinks into it: under a dog's radius.
 const DRESSING_SLACK := 0.2  # m
@@ -67,6 +69,7 @@ static func audit(layout: Layout, root: Node) -> Array[String]:
 		if not known.has(id):
 			problems.append("%s: geometry with no registry solid" % id)
 	problems.append_array(routes(layout))
+	problems.append_array(LedgeAudit.problems(layout))
 	problems.append_array(dressing_inside(layout, root))
 	problems.append_array(collider_drawn(layout, root))
 	return problems
@@ -181,7 +184,7 @@ static func _reachable(s: Solid, node: Node3D) -> Array[Array]:
 		var box: AABB = part[1]
 		if not bar and (box.position.y >= reach or box.end.y <= -s.half.y + DRESSING_STEP):
 			continue
-		if s.kind.id == "building" and part[2] is ArrayMesh:
+		if s.kind.id in EAVED and part[2] is ArrayMesh:
 			var houses: ArrayMesh = part[2]
 			out.append([part[0], _below(houses, box, reach)])
 			continue
@@ -189,14 +192,15 @@ static func _reachable(s: Solid, node: Node3D) -> Array[Array]:
 	return out
 
 
-## What of a building's houses stands under `reach`: their eaves do not. The
+## What of a building's houses stands under `reach`: their eaves do not, nor
+## does a great column's capital. The
 ## mesh sits at its node's origin, so its frame is the solid's.
 static func _below(mesh: ArrayMesh, box: AABB, reach: float) -> AABB:
 	var out := AABB()
 	var none := true
 	for surface in mesh.get_surface_count():
 		var arrays := mesh.surface_get_arrays(surface)
-		var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var at := _corners(arrays)
 		for i in range(0, at.size() - 2, 3):
 			if minf(at[i].y, minf(at[i + 1].y, at[i + 2].y)) >= reach:
 				continue
@@ -204,6 +208,21 @@ static func _below(mesh: ArrayMesh, box: AABB, reach: float) -> AABB:
 				out = AABB(at[i + k], Vector3.ZERO) if none else out.expand(at[i + k])
 				none = false
 	return box if none else out
+
+
+## A surface's triangles, three points each, whether it is indexed or not.
+static func _corners(arrays: Array) -> PackedVector3Array:
+	var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	if typeof(arrays[Mesh.ARRAY_INDEX]) != TYPE_PACKED_INT32_ARRAY:
+		return at
+	var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	if order.is_empty():
+		return at
+	var out := PackedVector3Array()
+	out.resize(order.size())
+	for i in order.size():
+		out[i] = at[order[i]]
+	return out
 
 
 ## [name, AABB in the solid node's frame, mesh] for every mesh drawn under n, the

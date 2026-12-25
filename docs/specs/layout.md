@@ -105,6 +105,19 @@ the stand-ins still jump a frame's ticks at once, so props there are
 pushed more coarsely than in play. In play, and in a replay, the props are
 not reproduced exactly; nothing depends on them.
 
+## Floors over floors
+
+A surface with `"deck": true` is a floor one can also walk under: the kind
+`deck`, the square over Park Güell's hall. What asks for the floor at a point
+asks with a height, and a deck whose underside is above that height is not it
+(`RopeObstacles.floor_at`, `Collide.floor_near`). A deck between two points
+hides one from the other (`WayRound`). No pole stands on a deck.
+
+Raised ground has edges. `world/ledge_audit.gd` walks every one and reports
+where a body could step off it or walk in under it: a wall, a rail, stairs or a
+building has to stand there. Water is left out. `world/layout_audit.gd` calls it for
+every layout.
+
 ## Validation
 
 Everything `validateTownMapV2` checks, plus: kinds exist, ids are unique

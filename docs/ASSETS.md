@@ -9,8 +9,8 @@ from this file.
 
 | File | What | Source | Licence | Changed |
 |---|---|---|---|---|
-| `ui/fonts/BricolageGrotesque.ttf` | display face: titles, headings, buttons | Bricolage Grotesque by Mathieu Triay, google/fonts `ofl/bricolagegrotesque` (variable: opsz, wdth, wght) | SIL Open Font License 1.1 (`ui/fonts/OFL-BricolageGrotesque.txt`) | nothing; weights picked with `FontVariation` |
-| `ui/fonts/Inter.ttf` | body face: text, the HUD, labels | Inter by Rasmus Andersson, google/fonts `ofl/inter` (variable: opsz, wght) | SIL Open Font License 1.1 (`ui/fonts/OFL-Inter.txt`) | nothing; weights picked with `FontVariation` |
+| `ui/fonts/BricolageGrotesque.ttf` | display face: titles, headings, buttons | Bricolage Grotesque by Mathieu Triay, google/fonts `ofl/bricolagegrotesque` (variable: opsz, wdth, wght) | SIL Open Font License 1.1 (`ui/fonts/OFL-BricolageGrotesque.txt`) | only the letters the game can show (`tools/subset_fonts.py`); weights picked with `FontVariation` |
+| `ui/fonts/Inter.ttf` | body face: text, the HUD, labels | Inter by Rasmus Andersson, google/fonts `ofl/inter` (variable: opsz, wght) | SIL Open Font License 1.1 (`ui/fonts/OFL-Inter.txt`) | only the letters the game can show (`tools/subset_fonts.py`); weights picked with `FontVariation` |
 
 The OFL allows bundling and selling with the game; the licence text ships
 beside each file and the credits name both faces.

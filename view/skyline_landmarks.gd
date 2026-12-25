@@ -56,13 +56,9 @@ func bind(layout: Layout) -> void:
 	var pad := clampf(span * 0.42, 26.0, 150.0)
 	var center := Vector3(cx, y, b.position.y + b.size.y * 0.5)
 	_place("Tibidabo", _tibidabo(), Vector3(cx - pad * 0.32, y, b.position.y - pad), sc, center)
-	_place(
-		"SagradaFamilia",
-		_sagrada_familia(),
-		Vector3(b.end.x + pad * 0.85, y, b.position.y - pad * 0.35),
-		sc,
-		center
-	)
+	if layout.solid(Basilica.CROSSING) == null:  # not twice, where it stands
+		var east := Vector3(b.end.x + pad * 0.85, y, b.position.y - pad * 0.35)
+		_place("SagradaFamilia", _sagrada_familia(), east, sc, center)
 	_place(
 		"TorreGlories",
 		_torre_glories(),

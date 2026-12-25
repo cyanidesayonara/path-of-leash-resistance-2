@@ -256,7 +256,7 @@ func _rope_checks(i: int, rope: RopeSim, obs: RopeObstacles) -> void:
 	for k in rope.points.size():
 		var p := rope.points[k]
 		var xz := Vector2(p.x, p.z)
-		var f := obs.floor_at(slabs, xz)
+		var f := obs.floor_at(slabs, xz, p.y)
 		var low := p.y < f - FLOOR_TOL
 		if low and _low[i][k] != 0:
 			_breach("rope above floor", "rope %d point %d at y %.3f, floor %.3f" % [i, k, p.y, f])

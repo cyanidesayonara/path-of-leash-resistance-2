@@ -773,11 +773,11 @@ sights. Each starts with its spec; feel and choice items carry a card.
     shows a blank street. Left: photos of the four squares of Gràcia we
     guessed.
 
-72. **New barris.** Paused by decision 46 until backlog 74 is done. Decision 43, each with its spec first, copying what
+72. **New barris.** On again (decision 48). Decision 43, each with its spec first, copying what
     PoLR 1 did there (its `systems/`, the catalogue in `docs/research/`).
     Tibidabo is built (`docs/specs/tibidabo.md`), awaiting its feel play.
     Badalona is built (`docs/specs/badalona.md`), awaiting its feel play. Santa Coloma is
-    built (`docs/specs/santa-coloma.md`), awaiting the same. After the pause: Sant
+    built (`docs/specs/santa-coloma.md`), awaiting the same. Next: Sant
     Adria's Three Chimneys (the muralist), Sitges
     (the wave over the seawall), Tarragona (the castell crowd), then the
     rest of the catalogue. Each done when its three walks and Llista are
@@ -822,6 +822,13 @@ sights. Each starts with its spec; feel and choice items carry a card.
     will have none. Decide which stay and which move as barris are added,
     and what a save that has already met one keeps (`docs/specs/meeting-dogs.md`).
     Done when the order is in `data/cast.json` and the meeting test holds it.
+
+76. **Fill the empty barris.** Built (`docs/specs/park-guell.md`,
+    `docs/specs/montjuic.md`, `docs/specs/sagrada-familia.md`), awaiting his
+    play. Santtu, 2026-12-24: "Fill the empty barris". Three were an open field with a
+    few props: Park Güell has its levels, stairs, hall and bench; Montjuïc
+    its fountain, hedged gardens and castle walk; the Sagrada Família is a
+    building with its streets and parks. Left: the frame rate on a real GPU.
 
 ## Testing by machine (decision 28)
 

@@ -37,7 +37,17 @@ const LARGE_KINDS: Array[String] = [
 	"pier_rail",
 	"spice_stall",
 	"clock_tower",
-	"retaining_wall"
+	"retaining_wall",
+	"arcade_wall",
+	"hall_column",
+	"hall_front",
+	"mosaic_bench",
+	"hedge",
+	"border",
+	"water_jets",
+	"cascade",
+	"giant_column",
+	"cable_stop"
 ]
 const RANGE_SMALL := 75.0  # m (bench, bin, bollard, terrace, flower bed)
 const RANGE_LOOSE := 45.0  # m (cups, bottles, boxes, cones)
@@ -77,7 +87,7 @@ static func build(layout: Layout) -> Node3D:
 			var box_occ := BoxOccluder3D.new()
 			box_occ.size = s.half * 2.0
 			if style.houses != null:  # no higher than its lowest house
-				var top := minf(s.top(), style.houses.lowest(s, style))
+				var top := minf(LandmarkBuildings.hides_to(s), style.houses.lowest(s, style))
 				box_occ.size.y = top - s.bottom()
 				occ.position.y = (top - s.top()) * 0.5
 			occ.occluder = box_occ
@@ -127,8 +137,10 @@ static func _sculpted(
 	materials: Dictionary[String, Material],
 	meshes: Dictionary[String, Mesh]
 ) -> Mesh:
-	if s.kind.id == "ground":
+	if s.kind.id in ["ground", "deck"]:
 		return GroundMesh.mesh_for(s, layout, style, materials)
+	if s.kind.id == "building":
+		return LandmarkBuildings.mesh_for(s, materials)
 	if s.kind.id == "fountain":
 		return BarcelonaLandmarks.fountain_basin(s, materials)
 	if s.kind.id == "garland" and s.id.begins_with(BeachDressing.VOLLEY):
@@ -146,6 +158,12 @@ static func _sculpted(
 	var hill := HillFurniture.mesh_for(s, materials, meshes)
 	if hill != null:
 		return hill
+	var guell := GuellFurniture.mesh_for(s, materials, meshes)
+	if guell != null:
+		return guell
+	var garden := GardenFurniture.mesh_for(s, materials, meshes)
+	if garden != null:
+		return garden
 	var street := StreetFurniture.mesh_for(s, style, materials, meshes)
 	if street != null:
 		return street

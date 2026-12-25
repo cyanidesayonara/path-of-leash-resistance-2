@@ -336,7 +336,7 @@ func _apply(dt := STEP) -> void:
 	if not _camera.is_inside_tree():
 		return
 	if stage == null:
-		_look.update(_camera, sharp, LENS_SHARE)
+		_look.update(_camera, sharp, LENS_SHARE, true)
 	else:
 		stage.focus(_camera, sharp, LENS_SHARE)
 

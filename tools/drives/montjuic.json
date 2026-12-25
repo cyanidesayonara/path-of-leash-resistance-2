@@ -1,5 +1,5 @@
 {
-  "notes": "Montjuïc Castle & Gardens (M5 Season 1): overview diorama framing the castle ridge & Font Màgica plus street-level garden views.",
+  "notes": "Montjuïc: from above, the fountain below its cascade, the gardens and the castle walk.",
   "layout": "res://data/layouts/montjuic.json",
   "steps": [
     {"do": "overview", "on": true},

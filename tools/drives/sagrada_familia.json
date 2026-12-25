@@ -1,16 +1,16 @@
 {
-  "notes": "Sagrada Família & Twin Ponds (M5 Season 1): overview diorama framing the monument & twin ponds plus street-level views.",
+  "notes": "The Sagrada Família: from above, its Glory front, its Nativity over Gaudí's pond and the street under it.",
   "layout": "res://data/layouts/sagrada_familia.json",
   "steps": [
     {"do": "overview", "on": true},
     {"do": "hold", "move": [0, 0], "ticks": 12},
-    {"do": "shot", "name": "01_sagrada_overview", "note": "zoomed-out diorama overview of Sagrada Família & twin reflecting ponds"},
+    {"do": "shot", "name": "01_sagrada_overview", "note": "from above: the church, its four streets and a park either side"},
     {"do": "readable", "name": "overview_landmarks", "kinds": ["landmark"], "need": 2, "note": "two skyline landmarks or more read from the overview (T14)"},
     {"do": "overview", "on": false},
-    {"do": "camera", "at": [90, 6.0, 54], "offset": [0, 14, 52]},
-    {"do": "shot", "name": "02_basilica_front", "note": "Central basilica monument, souvenir kiosk & tourist crowds"},
-    {"do": "camera", "at": [44, 1.5, 80], "offset": [24, 10, 22]},
-    {"do": "shot", "name": "03_gaudi_pond", "note": "Plaça de Gaudí reflecting pond and park trees"},
+    {"do": "camera", "at": [88, 20, 60], "offset": [-5, -8, 62]},
+    {"do": "shot", "name": "02_basilica_front", "note": "the Glory front, still being built, over its square"},
+    {"do": "camera", "at": [66, 17, 50], "offset": [-46, -11, 32]},
+    {"do": "shot", "name": "03_gaudi_pond", "note": "the Nativity over Gaudí's pond"},
     {"do": "state", "name": "sagrada_familia"},
     {"do": "budget", "name": "sagrada_plaza", "frames": 120},
     {"do": "quit"}

@@ -50,6 +50,8 @@ func test_every_place_is_in_reach_of_the_route_and_clear_of_solids() -> void:
 				off = _area_off_route(route, g.area)
 			check(off <= REACH, "%s %s is %.1f m past the route" % [l.id, g.id, off])
 			for s in lay.solids:
+				if s.kind.id == "deck":
+					continue  # a roof over the place
 				var d := Vector2(g.at.x - s.center.x, g.at.z - s.center.z)
 				var inside := absf(d.x) < s.half.x + 0.3 and absf(d.y) < s.half.z + 0.3
 				# solids low beside where she stands are ground: paving, sand, water under a barrier

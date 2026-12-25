@@ -104,14 +104,10 @@ func test_sand_and_sea_share_a_waterline() -> void:
 	root.free()
 
 
-func test_a_square_of_sand_has_no_surf() -> void:
+func test_a_park_has_no_surf() -> void:
 	var lay := LayoutFiles.load_layout("res://data/layouts/park_guell.json", DataReader.new())
 	var root := GreyboxBuilder.build(lay)
 	check(not root.has_node("OpenSea"), "no sea at Park Güell")
-	var got: Variant = _solid_mesh(root, _by_id(lay, "beach_sand_natura")).get(
-		"instance_shader_parameters/shore"
-	)
-	check(got == null, "its sand keeps the shader's default, no shore")
 	root.free()
 
 

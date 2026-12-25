@@ -114,6 +114,9 @@ lands so the dog can brace, steer around it, or exploit it.
      - `STUMBLE`: tilted backward.
      - `FALLEN`: sitting on the ground, tinted red.
 
+**Two floors.** A deck between the human and where they are going hides it
+(`WayRound.decks`): they go round by the stairs, not at the wall under it.
+
 ## Constants
 
 | Constant | Value | Origin |
