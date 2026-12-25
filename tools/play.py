@@ -83,8 +83,8 @@ ITEM = re.compile(r"^(?:\d+[.)]|[-*])[ \t]+(?:\[[ xX]\][ \t]+)?(.*\S)")  # top l
 OPTION = re.compile(r"^--([a-z][\w-]*)=\S+$")
 # Game options a feel card may set (app/session.gd); output paths stay play.py's.
 ALLOWED = {"layout", "players", "seed", "replay", "overlay", "camera", "lens", "gi", "outline", "view",
-           "leash"}
-PATH_OPTIONS = {"layout", "replay"}
+           "leash", "mission", "unlock", "light", "lang", "save"}
+PATH_OPTIONS = {"layout", "replay", "mission", "save"}
 TICK = re.compile(r"`([^`]+)`")
 PLAY = re.compile(r"^[ \t]*(?:[-*][ \t]*)?play[ \t]*:[ \t]*(feel|choice|look|none)\b", re.I | re.M)
 DO_EXPECT = re.compile(r"\bdo:\s*(?P<do>.*?)\s*\bexpect:\s*(?P<expect>.*)", re.I | re.S)

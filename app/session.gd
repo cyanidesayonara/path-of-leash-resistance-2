@@ -210,7 +210,7 @@ func _ready() -> void:
 	SessionDogs.dress(self, opts)
 	rope_view.bind(world, view)
 	pigeons.bind(world)
-	hazard_view.bind(world)
+	hazard_view.bind(world, fader)
 	crowd_view.bind(world)
 	petanca_view.bind(world)
 	gegant_view.bind(world)
@@ -592,7 +592,7 @@ func _show_card(path: String) -> void:
 
 
 static func command_line_options() -> Dictionary[String, String]:
-	var out: Dictionary[String, String] = {}
+	var out := WebPage.options()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--") and arg.contains("="):
 			var kv := arg.trim_prefix("--").split("=", true, 1)

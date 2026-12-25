@@ -1,0 +1,52 @@
+{
+  "title": "First version: bosses, two players and other leashes",
+  "build": "The first version on the site",
+  "items": [
+    {
+      "do": "Beat La Gavina, the giant gull.",
+      "expect": "You work out what hurts her within two tries, and she is a fight, not a chore.",
+      "options": [
+        "--mission=res://data/bosses/la_gavina.json"
+      ]
+    },
+    {
+      "do": "Beat El Gegant.",
+      "expect": "Each part asks for something new, and losing makes you want another go.",
+      "options": [
+        "--mission=res://data/bosses/el_gegant.json"
+      ]
+    },
+    {
+      "do": "With a second person or both halves of the keyboard: cross your leashes on purpose.",
+      "expect": "The tangle is the joke, and you can both get out of it.",
+      "options": [
+        "--players=2",
+        "--mission=res://data/missions/gotic_far.json"
+      ]
+    },
+    {
+      "do": "Play on a chain.",
+      "expect": "Heavy, and different enough to choose. Or say that it is not.",
+      "options": [
+        "--leash=chain",
+        "--mission=res://data/missions/el_barri.json"
+      ]
+    },
+    {
+      "do": "Play on a bungee.",
+      "expect": "Stretchy and silly, still under your control.",
+      "options": [
+        "--leash=bungee",
+        "--mission=res://data/missions/el_barri.json"
+      ]
+    },
+    {
+      "do": "Rain: press J, then walk Badalona's front at golden hour.",
+      "expect": "Wet ground, umbrellas, a mood of its own, and still smooth.",
+      "options": [
+        "--light=golden",
+        "--mission=res://data/missions/badalona_far.json"
+      ]
+    }
+  ]
+}

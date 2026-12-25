@@ -2,8 +2,9 @@
 
 Santtu plays a pull request's feel card in one game window, mostly on Enter
 or a pad's A button. `tools/play.py` fetches the build, writes the card,
-starts the game once and posts what comes back. A developer tool: never in a
-release, not translated.
+starts the game once and posts what comes back. A developer tool, not
+translated. In the web build it opens only from an address
+(`docs/specs/web-release.md`).
 
 ## Flow
 
@@ -46,6 +47,10 @@ release, not translated.
    summary, `results.json` and the post (Enter posts).
 
 Free play has no verdict: Esc returns to the hub.
+
+Every try is timed (`app/frame_meter.gd`): `verdicts.json` keeps, per item,
+`frames`: the frames a second on average, the time 95 of 100 frames stay
+under, and the percent slower than 30 a second, from two seconds in.
 
 ## Flagging a moment (backlog T2b)
 
@@ -105,8 +110,9 @@ item, in order.
 ## Rules
 
 - **Options are allow-listed in the game too:** `layout`, `players`, `seed`,
-  `overlay`, `camera`, `replay`. A card never sets an output path or a drive,
-  and `layout` and `replay` must be `res://` or `user://` paths, never a disk
+  `overlay`, `camera`, `replay`, `mission`, `unlock`, `light`, `lang`, `save`
+  and the look's. A card never sets an output path or a drive, and `layout`,
+  `replay`, `mission` and `save` must be `res://` or `user://` paths, never a disk
   or network path (in `play.py` as well).
 - **One window for the whole card.** A new session per try; the hub and the
   verdict line are a `CanvasLayer` above it.

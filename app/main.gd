@@ -30,6 +30,11 @@ func _ready() -> void:
 			get_tree().quit(1)
 			return
 		var out_dir: String = opts.get("playtest-out", "")
-		add_child(PlaytestRunner.new(card, out_dir))
+		if OS.has_feature("web"):
+			DirAccess.make_dir_recursive_absolute(out_dir)
+		var runner := PlaytestRunner.new(card, out_dir)
+		add_child(runner)
+		if OS.has_feature("web"):
+			runner.on_the_web()
 		return
 	add_child(Session.new())
