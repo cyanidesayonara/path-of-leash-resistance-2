@@ -10,6 +10,7 @@ const SHELF := 9.0  # m, from the last flat sand to the waterline
 const SHELF_END := 16.0  # m, and on under the water
 const SHELF_ROWS := 9
 const SHELF_STEP := 4.0  # m
+const RIVER := "sea_water_besos"  # runs down the west side into the sea
 const PIER := "bad_pont"
 const PILE_STEP := 9.0  # m
 const PILE := 0.34  # m
@@ -54,9 +55,15 @@ static func add(root: Node3D, layout: Layout) -> void:
 ## How far the tabletop reaches: to the sea's near edge.
 static func land(layout: Layout) -> Rect2:
 	var b := layout.world_bounds
+	var near := -INF  # a river beside the land starts further up
 	for s in layout.solids:
 		if s.id.begins_with(BeachDressing.SEA):
-			b.size.y = s.center.z - s.half.z - b.position.y
+			near = maxf(near, s.center.z - s.half.z)
+			var bank := s.center.x + s.half.x
+			if s.id == RIVER and bank < b.end.x:
+				b = Rect2(bank, b.position.y, b.end.x - bank, b.size.y)
+	if near > -INF:
+		b.size.y = near - b.position.y
 	return b
 
 

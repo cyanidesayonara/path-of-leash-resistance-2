@@ -99,5 +99,16 @@
   "Nobody in there.": ["No hi ha ningú a dins.", "No hay nadie dentro."],
   "Every barri, walked.": ["Tots els barris, passejats.", "Todos los barrios, paseados."],
   "Settled.": ["Tot en calma.", "Todo en calma."],
-  "Validated: {barri}": ["Validat: {barri}", "Validado: {barri}"]
+  "Validated: {barri}": ["Validat: {barri}", "Validado: {barri}"],
+  "El Pont del Petroli": ["=", "="],
+  "La Barceloneta": ["=", "="],
+  "L'Eixample": ["=", "="],
+  "Plaça Reial": ["=", "="],
+  "Plaça de la Vila": ["=", "="],
+  "Montjuïc": ["=", "="],
+  "Park Güell": ["=", "="],
+  "La Sagrada Família": ["=", "="],
+  "Les Tres Xemeneies": ["=", "="],
+  "Santa Coloma": ["=", "="],
+  "El Tibidabo": ["=", "="]
 }

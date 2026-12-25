@@ -51,6 +51,8 @@ var domino: DominoSim
 ## The train on its bank (docs/specs/badalona.md), by the tick alone as the
 ## funicular is; null without one.
 var train: CoastTrain
+## The muralist (docs/specs/sant-adria.md); null where nobody paints.
+var spray: SpraySim
 ## Sees humans past corners they were pulled round.
 var way_round: WayRound
 ## Pedestrians and other dog walkers (docs/specs/people.md); null when none.
@@ -106,6 +108,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var tables := DominoSim.tables_of(layout)
 	if not tables.is_empty():
 		domino = DominoSim.new(tables, players)
+	var cloud := SpraySim.spots_of(layout)
+	if not cloud.is_empty():
+		spray = SpraySim.new(cloud, players)
 	var line := CoastTrain.ends_of(layout)
 	if not line.is_empty():
 		train = CoastTrain.new(line)
@@ -199,6 +204,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		traca.step(self, SimClock.DT)
 	if domino != null:
 		domino.step(self, SimClock.DT)
+	if spray != null:
+		spray.step(self)
 	if crowd != null:
 		crowd.step(SimClock.DT)
 		crowd.minds.step(self, SimClock.DT)
@@ -439,6 +446,8 @@ func state_hash() -> String:
 		traca.write_state(buf)
 	if domino != null:
 		domino.write_state(buf)
+	if spray != null:
+		spray.write_state(buf)
 	if crowd != null:
 		crowd.write_state(buf)
 	if petanca != null:

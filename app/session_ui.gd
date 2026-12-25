@@ -9,6 +9,8 @@ extends RefCounted
 const INTRO := "res://data/cutscenes/walkies.json"
 ## Played the first time the metro brings the dog to a barri.
 const ARRIVAL := "res://data/cutscenes/arrival.json"
+## A barri's first sight, by its station (docs/specs/cutscenes.md).
+const SIGHT := "res://data/cutscenes/sight_%s.json"
 ## Played over the results card when a walk stamps a barri; the finale
 ## instead when that stamp was the last.
 const STAMP := "res://data/cutscenes/stamp.json"
@@ -346,31 +348,40 @@ static func remember_station(sess: Session) -> void:
 		sess.progress.save_station(at, sess.save_path)
 
 
-## The first metro ride into a barri plays its arrival, once a save.
+## The first metro ride into a barri plays its arrival and then its first
+## sight, each once a save. Skipping the arrival skips both.
 static func play_arrival(sess: Session) -> void:
 	var p := sess.progress
 	if p == null or sess.options.get("by_metro", "") != "1" or sess.mission_path == "":
 		return
 	var at := network().station_of(sess.mission_path)
 	# a boss brings a film of its own
-	if at == "" or network().is_boss(sess.mission_path) or not p.record_arrival(at, sess.save_path):
+	if at == "" or network().is_boss(sess.mission_path):
 		return
-	play_film(sess, ARRIVAL, {"barri": network().station_name(at)})
+	var sight := func(skipped: bool) -> void:
+		if p.record_film("sight_" + at, sess.save_path) and not skipped:
+			play_film(sess, SIGHT % at, {})
+	if not p.record_arrival(at, sess.save_path):
+		sight.call(false)
+		return
+	if play_film(sess, ARRIVAL, {"barri": network().station_name(at)}):
+		sess.film.finished.connect(sight)
 
 
 ## Plays a film over the walk, which holds still under it, and frees it at
-## its end.
-static func play_film(sess: Session, path: String, fill: Dictionary[String, String]) -> void:
+## its end. False when it cannot play here.
+static func play_film(sess: Session, path: String, fill: Dictionary[String, String]) -> bool:
 	var film := CutscenePlayer.of(path, fill)
 	if film == null:
-		return
+		return false
 	film.stage = SessionFilms.stage_of(sess, film.cutscene)
 	if film.stage == null and film.cutscene.stage != "":
 		film.free()
-		return
+		return false
 	sess.film = film
 	sess.add_child(film)
 	film.finished.connect(func(_skipped: bool) -> void: film.queue_free())
+	return true
 
 
 static func mount(sess: Session, show_title: bool) -> void:

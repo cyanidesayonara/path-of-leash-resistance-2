@@ -11,6 +11,8 @@ static func mesh_for(s: Solid, cache: Dictionary[String, Material]) -> Mesh:
 		return Basilica.mesh(s, cache)
 	if GuellLodges.is_lodge(s.id):
 		return GuellLodges.mesh(s, cache)
+	if PowerStation.is_part(s.id):
+		return PowerStation.mesh(s, cache)
 	return null
 
 

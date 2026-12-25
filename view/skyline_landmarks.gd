@@ -19,6 +19,7 @@ const CRANE := Color("#c99a3c")
 const WHEEL := Color("#b0503f")
 const GLORIES := Color("#7182a6")
 const CHIMNEYS := Color("#b9b2a4")
+const CHIMNEY_TIPS := Color("#b3463c")
 const GLORIES_RED := Color("#a65446")
 ## The light they are painted in, by day and at golden hour (LightPreset).
 const DAY_SHADE := Color("#9aa6bd")
@@ -108,7 +109,10 @@ func _down_the_coast(layout: Layout) -> void:
 	var shore := Coast.land(layout).end.y
 	_place("Tibidabo", _tibidabo(), Vector3(mid.x - 190.0, y, b.position.y - 190.0), 0.75, center)
 	var west := b.position.x
-	_place("ThreeChimneys", _three_chimneys(), Vector3(west - 300.0, y, shore - 10.0), 0.4, center)
+	if not layout.solids.any(func(o: Solid) -> bool: return o.kind.id == PowerStation.SILO):
+		_place(
+			"ThreeChimneys", _three_chimneys(), Vector3(west - 300.0, y, shore - 10.0), 0.4, center
+		)
 	_place("TorreGlories", _torre_glories(), Vector3(west - 420.0, y, shore - 90.0), 0.55, center)
 	_place(
 		"SagradaFamilia", _sagrada_familia(), Vector3(west - 400.0, y, shore - 200.0), 0.55, center
@@ -116,19 +120,38 @@ func _down_the_coast(layout: Layout) -> void:
 	_place("MontjuicAndSea", _montjuic(), Vector3(west - 480.0, y, shore + 90.0), 0.7, center)
 
 
-## The old power station at Sant Adrià: three round shafts on one long hall.
+## The old power station at Sant Adrià (docs/specs/sant-adria.md): three round
+## concrete silos with square heads jutting out, a flared chimney on each and
+## the long hall before them.
 func _three_chimneys() -> MeshInstance3D:
 	var s := SkylineShapes.new(200.0)
 	var hall := PackedVector2Array(
-		[Vector2(-58, 0), Vector2(-58, 62), Vector2(58, 62), Vector2(58, 0)]
+		[Vector2(-92, 0), Vector2(-92, 30), Vector2(92, 30), Vector2(92, 0)]
 	)
-	s.extrude(hall, 34.0, 0.0, _tag(0.5, SkylineShapes.Pattern.OPENINGS))
-	for x: float in [-38.0, 0.0, 38.0]:
-		var shaft := PackedVector2Array(
-			[Vector2(9.5, 56), Vector2(8.0, 120), Vector2(7.4, 198), Vector2(0, 199)]
+	s.extrude(hall, 24.0, 40.0, _tag(0.5, SkylineShapes.Pattern.OPENINGS))
+	var silo := PackedVector2Array([Vector2(22, 0), Vector2(22, 88), Vector2(0, 89)])
+	var shaft := PackedVector2Array(
+		[Vector2(12, 88), Vector2(8, 116), Vector2(6, 178), Vector2(3.6, 179), Vector2(3.6, 196)]
+	)
+	var tip := PackedVector2Array([Vector2(4, 192), Vector2(4, 199), Vector2(0, 200)])
+	for x: float in [-72.0, 0.0, 72.0]:
+		s.lathe(silo, Vector3(x, 0.0, 0.0), _tag(0.55, SkylineShapes.Pattern.COURSES))
+		s.lathe(shaft, Vector3(x, 0.0, 0.0), _tag(0.62, SkylineShapes.Pattern.COURSES))
+		s.lathe(
+			tip,
+			Vector3(x, 0.0, 0.0),
+			_tag(0.6, SkylineShapes.Pattern.NONE, SkylineShapes.Paint.ACCENT)
 		)
-		s.lathe(shaft, Vector3(x, 0.0, 0.0), _tag(0.6, SkylineShapes.Pattern.COURSES))
-	return _instance(s, [CHIMNEYS, CHIMNEYS, CHIMNEYS], 0.3)
+		var heads := PackedVector2Array(
+			[
+				Vector2(x - 30.0, 58),
+				Vector2(x - 30.0, 84),
+				Vector2(x + 30.0, 84),
+				Vector2(x + 30.0, 58)
+			]
+		)
+		s.extrude(heads, 20.0, 0.0, _tag(0.5, SkylineShapes.Pattern.NONE))
+	return _instance(s, [CHIMNEYS, CHIMNEY_TIPS, CHIMNEYS], 0.3)
 
 
 ## Paints every landmark for a day (0) to golden-hour (1) blend, with the

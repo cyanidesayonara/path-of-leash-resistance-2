@@ -10,9 +10,11 @@ const LOOK_AHEAD := 2.5  # s
 ## Near misses: wait this far beyond a vehicle's hit radius (margin 1.2).
 const NEAR_WAIT := 0.7  # m
 ## Goals her human has to walk into by themselves: a try lasts longer.
-const LONG_TRIES: Array[MissionGoal.Kind] = [MissionGoal.Kind.DOMINO]
+const LONG_TRIES: Array[MissionGoal.Kind] = [MissionGoal.Kind.DOMINO, MissionGoal.Kind.SPRAY]
 const FAR_BIRDS := 160  # steps of path, a flock right across the barri: the same
 const HELD_AT := 2.6  # m behind her human, where she digs in
+## The muralist's cloud: the seconds a human needs to be past it.
+const CROSS_TIME := 3.9
 const OFF_AT := 5.4  # m, from a table: its slam reaches further
 
 
@@ -67,13 +69,29 @@ static func hold_back(world: SimWorld) -> InputFrame:
 ## (docs/specs/santa-coloma.md).
 static func _off_the_table(world: SimWorld) -> InputFrame:
 	if world.domino == null:
-		return null
+		return _out_of_the_cloud(world)
 	var human := world.humans[0].position
 	for i in world.domino.tables.size():
 		var gap := world.domino.gap(i, human)
 		if world.domino.raised(i) > 0.0 and gap < DominoSim.NOTICE + 0.8 and gap > 0.2:
 			return _hold(world, flat(human - world.domino.tables[i]).normalized(), OFF_AT)
 	return null
+
+
+## The muralist will spray before her human is past her cloud
+## (docs/specs/sant-adria.md): held off until it has blown away.
+static func _out_of_the_cloud(world: SimWorld) -> InputFrame:
+	var sim := world.spray
+	if sim == null:
+		return null
+	var human := world.humans[0].position
+	var gap := sim.gap(human)
+	if gap > SpraySim.RADIUS + 1.8 or sim.until_spray() > CROSS_TIME:
+		return null
+	var off := flat(human - sim.zone)
+	if off.dot(flat(world.humans[0].facing)) > 0.0 and gap > SpraySim.RADIUS + 0.4:
+		return null  # already through
+	return _hold(world, off.normalized(), OFF_AT)
 
 
 ## Runs `away` from her human till she is `out` from them, and digs in.

@@ -1,0 +1,17 @@
+{
+  "id": "sant_adria_far",
+  "title": "On Acaba el Besòs",
+  "notes": "Sant Adrià's third walk (backlog 61): the avenue, the east gate, the sand and back up the river.",
+  "layout": "res://data/layouts/sant_adria.json",
+  "route": "far",
+  "cracks": 2,
+  "goals": [
+    {"id": "sniff_kiosk", "kind": "sniff", "label": "Sniff the kiosk on the avenue", "solid": "adr_kiosk"},
+    {"id": "mark_hydrant", "kind": "mark", "label": "Mark the hydrant outside the works", "solid": "adr_hydrant"},
+    {"id": "sniff_guard", "kind": "sniff", "label": "Sniff the xiringuito on the sand", "solid": "adr_xiringuito"},
+    {"id": "dig", "kind": "dig", "label": "Dig on the beach", "solid": "adr_dig"},
+    {"id": "visit_mouth", "kind": "visit", "label": "Walk down to where the river ends", "anchor": "find_mouth", "radius": 9.0},
+    {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap a lamp by the river", "solid": "adr_lamp_11", "turns": 1},
+    {"id": "scatter", "kind": "scatter", "label": "Scatter some pigeons", "count": 1}
+  ]
+}

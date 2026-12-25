@@ -60,6 +60,7 @@ var _pins: Dictionary[int, Array] = {}  # Array[Node3D], in the air over a juggl
 var _rails := FunicularView.new()
 var _coast := CoastLife.new()
 var _dominoes := DominoView.new()
+var _spray := SprayView.new()
 var _prev: PackedVector3Array = []
 var _prev_facing: PackedVector3Array = []
 
@@ -78,6 +79,10 @@ func bind(world: SimWorld) -> void:
 		if _dominoes.get_parent() == null:
 			add_child(_dominoes)
 		_dominoes.bind(world)
+	if world.spray != null:
+		if _spray.get_parent() == null:
+			add_child(_spray)
+		_spray.bind(world)
 	if world.hazards == null:
 		return
 	for i in world.hazards.kinds.size():
@@ -101,6 +106,7 @@ func draw(alpha: float) -> void:
 	_rails.draw(alpha)
 	_coast.draw(alpha)
 	_dominoes.draw(alpha)
+	_spray.draw(alpha)
 	if _world.hazards == null:
 		return
 	var hz := _world.hazards

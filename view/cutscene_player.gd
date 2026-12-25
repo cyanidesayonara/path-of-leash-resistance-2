@@ -114,7 +114,7 @@ func _enter_tree() -> void:
 	_holding = true
 	_hid_3d = not vp.disable_3d
 	vp.disable_3d = true
-	AudioBuses.hush(true)
+	AudioBuses.hush(cutscene.hushes())
 	if stage != null:
 		stage.clear()
 
@@ -333,6 +333,8 @@ func _apply(dt := STEP) -> void:
 		sharp.append(n.position + Vector3.UP * 0.6)
 		if not _index.has(actor_name):  # a boss is sharp to the top
 			sharp.append(n.position + Vector3.UP * BOSS_FACE[cutscene.actors[actor_name]["kind"]])
+	if _bodies.is_empty():
+		sharp.append(c["target"])
 	if not _camera.is_inside_tree():
 		return
 	if stage == null:

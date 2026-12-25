@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "id": "sant_adria",
+  "note": "Sant Adrià (docs/specs/sant-adria.md): the closed power station's raw concrete and its murals, brick and render flats of the seventies along the avenue, weeds in the yard, then boards, sand and the open sea.",
+  "walls": [
+    "#c98f6a",
+    "#d8c3a0",
+    "#b9785a",
+    "#cbbfa8",
+    "#a9674e",
+    "#e0d2b4"
+  ],
+  "shutters": [
+    "#35584a",
+    "#5a3b2c",
+    "#3f6a7c",
+    "#7a3f35"
+  ],
+  "plinth": "#a39a8c",
+  "bay_width": 3.0,
+  "houses": {
+    "landmarks": {
+      "adr_sheds": "works",
+      "adr_gatehouse": "works",
+      "works_hall": "works"
+    },
+    "narrowest": 13.0,
+    "widest": 20.0,
+    "under": 1,
+    "over": 1,
+    "storey": 2.95,
+    "pattern": "flats",
+    "balcony": "solid",
+    "tiled": 0.0,
+    "attic": 0.2,
+    "awnings": 0.55,
+    "awning_colors": [
+      "#3f7a55",
+      "#c9772f",
+      "#4a7fa5"
+    ],
+    "clutter": 0.7,
+    "cornice": false
+  },
+  "ground_floor": "shopfront",
+  "roll_shutters": 0.3,
+  "grime": 0.25,
+  "flaking": 0.18,
+  "ground": "panot",
+  "ground_color": "#b3aca0",
+  "sidewalk_color": "#aea698",
+  "places": {
+    "adr_avinguda": {
+      "ground": "granite",
+      "color": "#7f7d78",
+      "strips": [
+        {
+          "at": "sides",
+          "width": 5.2,
+          "ground": "panot"
+        },
+        {
+          "at": "sides",
+          "width": 0.3,
+          "ground": "kerb",
+          "color": "#a39f96"
+        }
+      ]
+    },
+    "adr_flats": {
+      "ground": "panot",
+      "color": "#b3aca0"
+    },
+    "adr_riba": {
+      "ground": "saulo",
+      "color": "#b7a57c"
+    },
+    "adr_escullera": {
+      "ground": "yard",
+      "color": "#8f8c85"
+    },
+    "adr_yard": {
+      "ground": "yard",
+      "color": "#9a958c"
+    },
+    "adr_passeig": {
+      "ground": "timber",
+      "color": "#9a8468"
+    }
+  },
+  "balconies": 0.75,
+  "balcony_depth": 0.4,
+  "plants": 0.45,
+  "laundry": 0.25,
+  "ac_units": 0.15,
+  "leaf_color": "#86a24a",
+  "tree": "plane",
+  "tree_pit": "grate",
+  "lamp": "column",
+  "bench": "romantic",
+  "wall_lanterns": 0.0,
+  "light": {
+    "note": "By the sea and the concrete: a hard clean sun, a cool fill off the water, thin haze.",
+    "sun_energy": 1.06,
+    "sun_tint": "#fff8ee",
+    "ambient": "#9cc0d8",
+    "ambient_share": 0.3,
+    "ambient_energy": 0.86,
+    "haze": "#d6e0e4",
+    "haze_density": 0.0012,
+    "exposure": 0.86,
+    "golden_exposure": 1.14,
+    "saturation": 1.12,
+    "contrast": 1.06
+  },
+  "coast": true
+}

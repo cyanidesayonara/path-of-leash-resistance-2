@@ -8,7 +8,7 @@ extends RefCounted
 
 const ROUTE_SAMPLE := 0.25  # m between checked points along a route
 ## Kinds measured by what of them is in reach: they are wider over a head.
-const EAVED: Array[String] = ["building", "giant_column"]
+const EAVED: Array[String] = ["building", "giant_column", "works_silo", "lattice_mast"]
 ## How far body-height dressing may overhang its collider before a body
 ## visibly sinks into it: under a dog's radius.
 const DRESSING_SLACK := 0.2  # m

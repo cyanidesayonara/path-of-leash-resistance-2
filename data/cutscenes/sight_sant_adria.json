@@ -1,0 +1,15 @@
+{
+ "id": "sight_sant_adria",
+ "title": "Les Tres Xemeneies",
+ "notes": "First sight (docs/specs/cutscenes.md): up between two silos, then all three from the sea. In the layout's own coordinates.",
+ "length": 7.4,
+ "stage": "world",
+ "actors": {},
+ "camera": [
+  [0, [90, 1.6, 45.5], [84, 10, 61], 62],
+  [3.59, [92, 2.4, 43.4], [80, 46, 62], 60, "io"],
+  [3.6, [56, 34, 236], [110, 48, 66], 56, "cut"],
+  [7.4, [82, 24, 214], [110, 50, 66], 54, "io"]
+ ],
+ "captions": [[0.9, 6.5, "Les Tres Xemeneies"]]
+}

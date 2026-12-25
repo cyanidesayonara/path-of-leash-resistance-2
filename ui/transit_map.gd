@@ -14,6 +14,7 @@ const LINE_COLORS: Dictionary[String, Color] = {
 	"L4": Color("#f5c231"),
 	"L5": Color("#2a74c9"),
 	"L1": Color("#df3638"),
+	"R1": Color("#6fb6dc"),
 	"FGC": Color("#e87a24"),
 }
 const OPEN_RING := Color("#ffb020")

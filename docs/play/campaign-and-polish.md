@@ -562,6 +562,24 @@ Park Güell, Montjuïc and the Sagrada Família are filled in
 
 Expect: no two alike. Say which one is still the dullest. Result:
 
+## 2ag. Sant Adrià (feel)
+
+    --save=user://test.json --mission=res://data/missions/sant_adria_walk.json
+
+The eleventh barri: the big Three Chimneys, on the beach by the Besòs. On the
+map it is on the R1 between Poblenou and Badalona; `--unlock` opens it at once.
+
+- Walk in at the gate and between two silos. Is it as big as it should be, and
+  can you still see your dog?
+- The muralist is behind the hall. Listen for the can: hold your human back
+  while she sprays and hurry them past while she looks. Did you see it in time?
+- Walk into the cloud yourself. Do you like your new color?
+- Look at the walls, the yard and the windows. Run down enough, or too much?
+
+Then `sant_adria_back.json` and `sant_adria_far.json` the same way.
+
+Expect: to feel small, and to know at once which building this is. Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

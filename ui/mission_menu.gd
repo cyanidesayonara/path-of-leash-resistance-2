@@ -87,6 +87,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "Sota les Xemeneies",
+		"sub": "Rodagossos R1: the power station, its murals, the beach",
+		"path": "res://data/missions/sant_adria_walk.json",
+	},
+	{
+		"key": "",
 		"title": "La Tornada pel Gòtic",
 		"sub": "The Gòtic backwards: Ferran, La Rambla, Plaça Reial",
 		"path": "res://data/missions/gotic_back.json",
@@ -141,6 +147,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "Del Mar a l'Avinguda",
+		"sub": "Sant Adrià from the sea: the boards, the muralist, the avenue",
+		"path": "res://data/missions/sant_adria_back.json",
+	},
+	{
+		"key": "",
 		"title": "Carrers Amagats del Gòtic",
 		"sub": "The east alley, Ferran's far end and Vidre",
 		"path": "res://data/missions/gotic_far.json",
@@ -192,6 +204,12 @@ const WALKS: Array[Dictionary] = [
 		"title": "Escales de Veïns",
 		"sub": "The side stairs, up one and down the other",
 		"path": "res://data/missions/santa_coloma_far.json",
+	},
+	{
+		"key": "",
+		"title": "On Acaba el Besòs",
+		"sub": "The avenue, the sand and back up the river",
+		"path": "res://data/missions/sant_adria_far.json",
 	},
 	{
 		"key": "",

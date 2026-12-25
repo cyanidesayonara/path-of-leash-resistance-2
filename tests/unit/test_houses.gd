@@ -12,6 +12,7 @@ const LAYOUTS := [
 	"park_guell",
 	"sagrada_familia",
 	"santa_coloma",
+	"sant_adria",
 	"tibidabo",
 ]
 ## m, what may stand out from a wall: eaves, a coping, an attic's lid.

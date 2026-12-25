@@ -124,6 +124,33 @@ func lathe(
 			_tri(mat, verts, norms, [0, 2, 3], xf)
 
 
+## An upright wall along `plan` (x, z), smooth from one point to the next, facing
+## away from `inside`, or toward it when `turned` in.
+func curtain(
+	mat: Material,
+	plan: PackedVector2Array,
+	inside: Vector2,
+	foot: float,
+	top: float,
+	turned := false
+) -> void:
+	for k in plan.size() - 1:
+		var p := plan[k]
+		var q := plan[k + 1]
+		var np := (p - inside).normalized() * (-1.0 if turned else 1.0)
+		var nq := (q - inside).normalized() * (-1.0 if turned else 1.0)
+		var a := Vector3(np.x, 0.0, np.y)
+		var b := Vector3(nq.x, 0.0, nq.y)
+		var verts: Array[Vector3] = [
+			Vector3(p.x, foot, p.y),
+			Vector3(p.x, top, p.y),
+			Vector3(q.x, top, q.y),
+			Vector3(q.x, foot, q.y)
+		]
+		_tri(mat, verts, [a, a, b, b], [0, 1, 2], Transform3D.IDENTITY)
+		_tri(mat, verts, [a, a, b, b], [0, 2, 3], Transform3D.IDENTITY)
+
+
 func cylinder(
 	mat: Material,
 	bottom_r: float,

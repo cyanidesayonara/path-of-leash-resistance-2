@@ -47,8 +47,12 @@ const LARGE_KINDS: Array[String] = [
 	"water_jets",
 	"cascade",
 	"giant_column",
-	"cable_stop"
+	"cable_stop",
+	"mural_wall",
+	"oil_tank",
+	"lattice_mast"
 ]
+const TOWERS_OVER := 15.0  # m, half its height: seen from anywhere
 const RANGE_SMALL := 75.0  # m (bench, bin, bollard, terrace, flower bed)
 const RANGE_LOOSE := 45.0  # m (cups, bottles, boxes, cones)
 const RANGE_MARGIN := 10.0  # m fade/hysteresis band
@@ -109,6 +113,7 @@ static func build(layout: Layout) -> Node3D:
 	FairFurniture.add_marquee(root, layout)
 	FacadeDetails.add(root, layout, style)
 	BeachDressing.add(root, layout, style.coast)
+	WildWeeds.add(root, layout, style)
 	var physics := PhysicsMaterial.new()
 	physics.friction = LOOSE_FRICTION
 	physics.bounce = LOOSE_BOUNCE
@@ -164,6 +169,9 @@ static func _sculpted(
 	var garden := GardenFurniture.mesh_for(s, materials, meshes)
 	if garden != null:
 		return garden
+	var works := WorksFurniture.mesh_for(s, materials, meshes)
+	if works != null:
+		return works
 	var street := StreetFurniture.mesh_for(s, style, materials, meshes)
 	if street != null:
 		return street
@@ -208,6 +216,8 @@ static func load_style(layout: Layout) -> BarriStyle:
 
 static func visibility_range_of(s: Solid) -> float:
 	if s.kind.shape == KindRecord.Shape.GROUND or s.kind.id == "building":
+		return 0.0
+	if s.half.y > TOWERS_OVER:
 		return 0.0
 	if s.kind.id in LARGE_KINDS:
 		return RANGE_LARGE

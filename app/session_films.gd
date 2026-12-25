@@ -6,6 +6,8 @@ extends Node
 
 const AFTER := 0.9  # s from the last boop to its film
 const DIR := "res://data/cutscenes/%s_%s.json"
+## A film staged here is written in the layout's own coordinates.
+const WORLD := "world"
 ## The walk's option that names the walk whose first film has been seen.
 const WOKE := "woke"
 
@@ -48,12 +50,14 @@ func _play(which: String) -> void:
 static func stage_of(sess: Session, film: Cutscene) -> FilmStage:
 	if film.stage == "":
 		return null
-	if not sess.layout.anchors.has(film.stage):
+	if film.stage != WORLD and not sess.layout.anchors.has(film.stage):
 		printerr("cutscene: no anchor %s in this walk for %s" % [film.stage, film.id])
 		return null
 	var off: Array[Node3D] = [sess.view, sess.rope_view, sess.crowd_view, sess.pigeons]
 	off.append(sess.dog_vfx)
+	off.append(sess.place_labels)
 	var mine := sess.get_node_or_null("Films") as SessionFilms
 	if mine != null:
 		off.append(mine._boss_view)
-	return FilmStage.of(sess.layout.anchor(film.stage), sess.view.breed_name, off)
+	var at := Vector3.ZERO if film.stage == WORLD else sess.layout.anchor(film.stage)
+	return FilmStage.of(at, sess.view.breed_name, off)

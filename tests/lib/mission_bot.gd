@@ -312,7 +312,7 @@ func _work(g: MissionGoal) -> InputFrame:
 			f = _wrap_gegant()
 		MissionGoal.Kind.FUNICULAR, MissionGoal.Kind.TRAIN:
 			f = _goto(g.at, 1.0)  # and waits there for it
-		MissionGoal.Kind.TRACA, MissionGoal.Kind.DOMINO:
+		MissionGoal.Kind.TRACA, MissionGoal.Kind.DOMINO, MissionGoal.Kind.SPRAY:
 			f = _heel()  # their human lights it, and she holds them back
 		_:
 			f = _goto(g.at, g.radius * 0.5)

@@ -777,9 +777,9 @@ sights. Each starts with its spec; feel and choice items carry a card.
     PoLR 1 did there (its `systems/`, the catalogue in `docs/research/`).
     Tibidabo is built (`docs/specs/tibidabo.md`), awaiting its feel play.
     Badalona is built (`docs/specs/badalona.md`), awaiting its feel play. Santa Coloma is
-    built (`docs/specs/santa-coloma.md`), awaiting the same. Next: Sant
-    Adria's Three Chimneys (the muralist), Sitges
-    (the wave over the seawall), Tarragona (the castell crowd), then the
+    built (`docs/specs/santa-coloma.md`), awaiting the same. Sant Adrià's
+    Three Chimneys are built (`docs/specs/sant-adria.md`), awaiting the same.
+    Next: Sitges (the wave over the seawall), Tarragona (the castell crowd), then the
     rest of the catalogue. Each done when its three walks and Llista are
     played to the end by the bots and its feel card is written.
 

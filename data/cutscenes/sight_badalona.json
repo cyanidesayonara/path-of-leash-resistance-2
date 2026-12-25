@@ -1,0 +1,15 @@
+{
+ "id": "sight_badalona",
+ "title": "El Pont del Petroli",
+ "notes": "First sight (docs/specs/cutscenes.md): out along the pier, then back at the town. In the layout's own coordinates.",
+ "length": 6.8,
+ "stage": "world",
+ "actors": {},
+ "camera": [
+  [0, [127, 7, 136], [153, 1, 165], 50],
+  [3.39, [134, 9, 146], [153, 1, 176], 48, "io"],
+  [3.4, [150, 14, 196], [110, 5, 110], 46, "cut"],
+  [6.8, [144, 18, 190], [104, 4, 104], 44, "io"]
+ ],
+ "captions": [[0.9, 5.9, "El Pont del Petroli"]]
+}

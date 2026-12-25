@@ -4,16 +4,19 @@ extends RefCounted
 ## business, short of a lamppost to walk her human into, and which solids
 ## stand within a fling of a pole.
 
+const LONG := 2.5  # m, half of it: a wall, not a prop
+
 
 ## A point MissionBot.SPOT_GAP off s's footprint, on the side facing `from`
 ## or the nearest to it with the floor s stands on: a bench at the edge of a
 ## terrace has nothing in front of it, and a niche has no way in.
 static func beside(s: Solid, from: Vector3, nav: BotNav) -> Vector3:
-	var dir := Vector3(from.x - s.center.x, 0.0, from.z - s.center.z)
+	var by := _nearest(s, from)
+	var dir := Vector3(from.x - by.x, 0.0, from.z - by.z)
 	dir = dir.normalized() if dir.length_squared() > 1e-6 else Vector3.RIGHT
 	for turn: float in [0.0, 0.5, -0.5, PI, 2.3, -2.3, 1.6, -1.6, 1.0, -1.0]:
 		var way := dir.rotated(Vector3.UP, turn)
-		var p := _off(s, way)
+		var p := _off(s, by, way)
 		var out := p + way * (BotNav.CLEAR - MissionBot.SPOT_GAP + 0.02)
 		# not on a ledge either: nobody gets round to one
 		var level := true
@@ -25,11 +28,22 @@ static func beside(s: Solid, from: Vector3, nav: BotNav) -> Vector3:
 		var free := Collide.push_out_near(nav.grid, out, BotNav.CLEAR, BotNav.BODY_HEIGHT)
 		if free.is_equal_approx(out) and not nav.in_niche(out):
 			return p
-	return _off(s, dir)
+	return _off(s, by, dir)
 
 
-static func _off(s: Solid, dir: Vector3) -> Vector3:
-	var p := Vector3(s.center.x, s.bottom(), s.center.z)
+## The middle of a prop, and of a long wall the place in it nearest `from`:
+## from its middle, she would dither between its two ends.
+static func _nearest(s: Solid, from: Vector3) -> Vector3:
+	var mid := Vector3(s.center.x, s.bottom(), s.center.z)
+	if s.kind.shape == KindRecord.Shape.POLE or s.half.x < LONG:
+		return mid
+	var along := Vector3(s.cos_yaw, 0.0, -s.sin_yaw)
+	var room := s.half.x - LONG * 0.5
+	return mid + along * clampf((from - mid).dot(along), -room, room)
+
+
+static func _off(s: Solid, by: Vector3, dir: Vector3) -> Vector3:
+	var p := by
 	for _i in 200:
 		if Collide.gap(s, p) >= MissionBot.SPOT_GAP:
 			break

@@ -7,7 +7,7 @@ const CLEAR := 0.6  # m of floor round her
 const OFF_LINE := 1.4  # m off anybody's line, so nobody walks through her
 const OFF_TRAFFIC := 2.5
 ## Barris still waiting for a dog of their own: all nine have a place already.
-const WAITING: Array[String] = ["badalona", "santa_coloma"]
+const WAITING: Array[String] = ["badalona", "santa_coloma", "sant_adria"]
 
 
 func _cast() -> Array[Dictionary]:

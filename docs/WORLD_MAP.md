@@ -108,7 +108,9 @@ Coloma by decision 46, until the ten there are have buildings of their own:
    square to the end of the pier, on L2 from the Sagrada Família.
 9. **Santa Coloma:** built (decision 45, `docs/specs/santa-coloma.md`): from
    the river up its stairs to the lookout, on L1 from the Gòtic.
-   Then **the Three Chimneys**, down the river at the coast.
+   Then **Sant Adrià**: built (decision 48, `docs/specs/sant-adria.md`): the
+   Three Chimneys, down the river at the coast, on the R1 between Poblenou and
+   Badalona.
 10. **Sitges**, then **Tarragona**: the excursions by train.
 
 Then outward: Sants and Les Corts on L3; Sarrià and Sant Cugat on

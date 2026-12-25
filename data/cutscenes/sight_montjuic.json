@@ -1,0 +1,15 @@
+{
+ "id": "sight_montjuic",
+ "title": "Montjuïc",
+ "notes": "First sight (docs/specs/cutscenes.md): the fountain, up to the palace and the castle. In the layout's own coordinates.",
+ "length": 6.8,
+ "stage": "world",
+ "actors": {},
+ "camera": [
+  [0, [85, 5.5, 112], [85, 6, 62], 50],
+  [3.59, [85, 12, 108], [85, 9, 40], 48, "io"],
+  [3.6, [50, 14, 70], [84, 10, 30], 46, "cut"],
+  [6.8, [58, 20, 68], [84, 12, 22], 44, "io"]
+ ],
+ "captions": [[0.9, 5.9, "Montjuïc"]]
+}

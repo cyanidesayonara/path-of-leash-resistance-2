@@ -20,7 +20,8 @@ enum Kind {
 	FUNICULAR,
 	TRACA,
 	TRAIN,
-	DOMINO
+	DOMINO,
+	SPRAY
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -41,6 +42,7 @@ const KINDS: Dictionary[String, Kind] = {
 	"traca": Kind.TRACA,
 	"train": Kind.TRAIN,
 	"domino": Kind.DOMINO,
+	"spray": Kind.SPRAY,
 }
 ## Each business kind's DogBusiness act.
 const ACTS: Dictionary[Kind, DogBusiness.Act] = {
@@ -121,6 +123,12 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				r.fail(here, "nobody plays dominoes in the layout")
 				return null
 			g.at = tables[0]
+			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.SPRAY:
+			if SpraySim.spots_of(layout).is_empty():
+				r.fail(here, "nobody paints a wall in the layout")
+				return null
+			g.at = layout.anchors[SpraySim.ZONE]
 			g.amount = r.num(d, "count", here, 1.0, false)
 		Kind.TRAIN:
 			var under := r.text(d, "anchor", here)

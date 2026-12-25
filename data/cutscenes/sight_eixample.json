@@ -1,0 +1,15 @@
+{
+ "id": "sight_eixample",
+ "title": "L'Eixample",
+ "notes": "First sight (docs/specs/cutscenes.md): the big fronts and the green street. In the layout's own coordinates.",
+ "length": 6.6,
+ "stage": "world",
+ "actors": {},
+ "camera": [
+  [0, [90, 4, 100], [90, 9, 52], 52],
+  [3.39, [90, 9, 92], [90, 9, 48], 50, "io"],
+  [3.4, [118, 30, 112], [88, 4, 66], 46, "cut"],
+  [6.6, [108, 34, 112], [88, 4, 62], 44, "io"]
+ ],
+ "captions": [[0.9, 5.7, "L'Eixample"]]
+}

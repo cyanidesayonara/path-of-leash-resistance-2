@@ -60,6 +60,18 @@ the walk's own world, with every coordinate measured from that anchor
 first dog is the breed on the leash, and the lens is on the film's camera
 alone. In a walk without that anchor it does not play, and says so.
 
+A stage called `world` is the layout itself: such a film is written in the
+layout's own coordinates and plays in any walk on it.
+
+### First sights
+
+From behind a dog you see the ground floor. So the first ride into a barri goes
+on from the arrival to `sight_<station>.json`: two moves of the camera over what
+the barri is known by, about 7 s, its name and nobody in it, with the barri's
+own sound. Each plays once a save, also for those who arrived before there were
+any; skipping the arrival skips both. `test_first_sights.gd` holds that every
+barri has one and that no camera goes through a wall or a roof.
+
 Such a film may also have a `gull` or a `gegant` among its actors, with poses
 of their own (`GullBody.ACTS`, `GegantBody.ACTS`); a dog may `sniff` or
 `plant`, and a human `film`.

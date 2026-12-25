@@ -353,6 +353,11 @@ static func box_at(box: Dictionary, t: float) -> Vector3:
 	return a.lerp(b, k)
 
 
+## A film silences the walk; a first sight, with nobody in it, does not.
+func hushes() -> bool:
+	return not actors.is_empty()
+
+
 ## The camera at `t`: {eye, target, fov}.
 func camera_at(t: float) -> Dictionary:
 	var seg := segment(camera, t)

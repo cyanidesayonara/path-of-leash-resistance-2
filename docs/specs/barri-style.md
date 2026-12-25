@@ -51,6 +51,7 @@ in metres, a ground of its own and an `at`: `sides` (both long sides),
 | `slabs` | the Gotic's worn sandstone, `stone_slabs.gdshader` |
 | `waves` | the Rambla's, `wave_paving.gdshader` |
 | `saulo` | packed granite sand, `saulo_ground.gdshader` |
+| `yard` | cracked concrete with moss in it, `cracked_yard.gdshader`; `WildWeeds` grows grass and rubble on it |
 | `hex` | Gaudi's hexagon, `hex_paving.gdshader`; for the Passeig de Gracia only, which no layout has yet |
 
 Rules, each checked by `test_paving.gd`:
@@ -94,6 +95,7 @@ same every time.
 | Gòtic | dark ashlar, blind bays, half the roofs tiled |
 | Gràcia | mixed low pastel houses with green blinds |
 | Badalona | low painted houses with shutters and cornices |
+| Sant Adrià | three giant concrete silos with chimneys, a hall of broken windows, graffiti |
 | Sagrada Família | cream flats with awnings round the church |
 | Montjuïc | the fort: blocks, slits, battlements |
 | Park Güell | rubble lodges under tiled roofs |
@@ -203,6 +205,7 @@ Backlog 50 gave every barri its own style; no two are drawn alike
 | Tibidabo | painted funfair halls, arcades, iron window rails | stone, setts, granite, sauló under the pines | umbrella pine | thin and clear, blue fill |
 | Santa Coloma | brick and render flats up a hill, washing on every balcony, roll-down shops | granite stairs, slabs, sauló and grass by the river | plane | clear hillside sun |
 | Badalona | low cream, ochre and pink houses, shopfronts, a brick chimney | slabs, granite, sauló, timber on the pier | palm | bright sea sun, thin haze |
+| Sant Adrià | a closed power station in rust-washed concrete, brick sheds, flats along the avenue | cracked yard, boards by the sea | palm | bright sea sun, dry haze |
 | Sagrada Familia | the church in carved stone and glass, warm busy Eixample blocks | asphalt-grey streets with panot, sauló parks | plane | dusty warm haze |
 
 ## Light

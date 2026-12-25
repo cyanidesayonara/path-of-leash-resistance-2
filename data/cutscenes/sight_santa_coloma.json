@@ -1,0 +1,15 @@
+{
+ "id": "sight_santa_coloma",
+ "title": "Santa Coloma",
+ "notes": "First sight (docs/specs/cutscenes.md): up the hill from the river, then down from its top. In the layout's own coordinates.",
+ "length": 6.8,
+ "stage": "world",
+ "actors": {},
+ "camera": [
+  [0, [74, 5, 206], [74, 12, 110], 50],
+  [3.59, [74, 16, 200], [74, 18, 90], 48, "io"],
+  [3.6, [84, 26, 22], [76, 8, 130], 50, "cut"],
+  [6.8, [80, 30, 26], [76, 6, 150], 48, "io"]
+ ],
+ "captions": [[0.9, 5.9, "Santa Coloma"]]
+}

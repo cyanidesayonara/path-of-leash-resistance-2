@@ -127,6 +127,15 @@
         0.15
       ],
       "line": "L1"
+    },
+    {
+      "id": "sant_adria",
+      "name": "Sant Adrià",
+      "pt": [
+        0.94,
+        0.49
+      ],
+      "line": "R1"
     }
   ],
   "routes": [
@@ -174,6 +183,14 @@
         "gotic",
         "poblenou",
         "santa_coloma"
+      ]
+    },
+    {
+      "line": "R1",
+      "stops": [
+        "poblenou",
+        "sant_adria",
+        "badalona"
       ]
     },
     {
@@ -285,6 +302,17 @@
       ],
       "core": [
         "res://data/missions/santa_coloma_walk.json"
+      ]
+    },
+    {
+      "station": "sant_adria",
+      "walks": [
+        "res://data/missions/sant_adria_walk.json",
+        "res://data/missions/sant_adria_back.json",
+        "res://data/missions/sant_adria_far.json"
+      ],
+      "core": [
+        "res://data/missions/sant_adria_walk.json"
       ]
     },
     {

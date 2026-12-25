@@ -14,7 +14,8 @@ centre; small plazas pull them closer and scale them down.
 
 On the coast at Badalona (`coast` in the style) the city is down the shore:
 the Three Chimneys nearest, Torre Glories and the Sagrada Familia behind them
-and Montjuic past the water to the south-west, Collserola inland.
+and Montjuic past the water to the south-west, Collserola inland. Sant Adrià
+has the same view without the chimneys, which stand there.
 
 On a mountaintop (`hilltop` in the barri's style) `Hilltop` lays wooded slopes
 and a city far below instead. The church, the needle and the wheel then stand
