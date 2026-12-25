@@ -18,7 +18,7 @@
   ],
   "plinth": "#9a9284",
   "bay_width": 3.9,
-  "houses": {"narrowest": 11.7, "widest": 19.5, "under": 0, "over": 1, "storey": 3.8, "pattern": "eixample", "balcony": "iron", "tiled": 0.0, "attic": 0.55, "awnings": 0.0, "clutter": 0.4, "cornice": true},
+  "houses": {"landmarks": {"pg_batllo_e": "church", "pg_amatller_e": "church", "pg_pedrera_w": "church"}, "narrowest": 11.7, "widest": 19.5, "under": 0, "over": 1, "storey": 3.8, "pattern": "eixample", "balcony": "iron", "tiled": 0.0, "attic": 0.55, "awnings": 0.0, "clutter": 0.4, "cornice": true},
   "ground_floor": "shopfront",
   "roll_shutters": 0.25,
   "grime": 0.3,
@@ -29,7 +29,11 @@
   "places": {
     "superilla_core": {"ground": "granite", "color": "#8b8881"},
     "consell_de_cent": {"ground": "granite", "color": "#8b8881", "strips": [{"at": "sides", "width": 6, "ground": "panot"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a19d94"}]},
-    "enric_granados": {"ground": "granite", "color": "#8b8881", "strips": [{"at": "sides", "width": 6, "ground": "panot"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a19d94"}]}
+    "enric_granados": {"ground": "granite", "color": "#8b8881", "strips": [{"at": "sides", "width": 6, "ground": "panot"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a19d94"}]},
+    "superilla_sand_w": {"ground": "saulo", "color": "#cdb283"},
+    "superilla_sand_e": {"ground": "saulo", "color": "#cdb283"},
+    "passeig_west": {"ground": "hex", "color": "#8c9088"},
+    "passeig_east": {"ground": "hex", "color": "#8c9088"}
   },
   "balconies": 1.0,
   "balcony_depth": 0.65,

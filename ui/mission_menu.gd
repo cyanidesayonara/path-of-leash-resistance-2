@@ -159,8 +159,8 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
-		"title": "D'Aragó a Granados",
-		"sub": "Aragó end to end, up to the top of Granados",
+		"title": "El Passeig de Gràcia",
+		"sub": "Aragó to the famous houses, back and up Granados",
 		"path": "res://data/missions/eixample_far.json",
 	},
 	{

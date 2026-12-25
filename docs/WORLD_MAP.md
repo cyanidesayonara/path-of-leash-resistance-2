@@ -38,7 +38,7 @@ real one would obviously go.
 | 5 | Raval | gritty, lively, skaters at MACBA, the big cat | flat | L3, L2; walk to 4, 7 |
 | 6 | Port Vell | boats, Columbus column, Rambla de Mar | flat | L3 Drassanes, harbour boats; walk to 2, 4 |
 | 7 | Sant Antoni | the market, superilla streets, chamfered corners | flat | L2, L1; walk to 5, 11 |
-| 8 | Dreta de l'Eixample | modernista facades, boulevards | flat | L2/L3/L4 Pg. de Gràcia, FGC; walk to 1 |
+| 8 | Dreta de l'Eixample | modernista facades, the Passeig de Gràcia and its three famous houses | flat | L2/L3/L4 Pg. de Gràcia, FGC; walk to 1 |
 | 9 | Sagrada Família | crowds round a monument, two ponds | flat | L2/L5; walk to 1, 10, 25 |
 | 10 | Sant Pau | a pedestrian avenue to a modernista hospital | gentle slope | L5, L4; walk to 9 |
 | 11 | Poble-sec | Blai tapas street, stairs up the hill | flat to stairs | L3, L2/L3 plus funicular; walk to 7, 12 |

@@ -73,6 +73,8 @@ static func pole_material(
 		"lamppost":
 			if s.variant == "gaudi":
 				return _mat(cache, "_gaudi_post", GAUDI_RED, 0.5, Color.BLACK, 0.3)
+			if s.variant == PasseigFurniture.WAY:
+				return PasseigFurniture.iron(cache)
 			if style.lamp == "column":
 				return _mat(cache, "_steel", STEEL, 0.45, Color.BLACK, 0.5)
 			return _mat(cache, "_sf_iron", IRON, 0.45, Color.BLACK, 0.35)
@@ -92,7 +94,7 @@ static func mesh_for(
 		"bench":
 			if s.id.begins_with("trencadis_bench"):
 				return null
-			key = "bench_" + style.bench
+			key = "bench_" + (s.variant if s.variant else style.bench)
 		"bin":
 			key = "bin"
 		"container":
@@ -102,6 +104,8 @@ static func mesh_for(
 		_:
 			return null
 	key += "_%.2f_%.2f_%.2f" % [s.half.x, s.half.y, s.half.z]
+	if not meshes.has(key) and s.variant == PasseigFurniture.WAY:
+		meshes[key] = PasseigFurniture.bench(s.half, cache)
 	if not meshes.has(key):
 		var parts: Array[Array] = []
 		match s.kind.id:
@@ -134,6 +138,8 @@ static func dress(
 		"lamppost":
 			if s.variant == "gaudi":
 				_gaudi_lamp(node, s, cache)
+			elif s.variant == PasseigFurniture.WAY:
+				node.add_child(PasseigFurniture.lamp(s, cache, _glow(cache)))
 			elif style.lamp == "column":
 				_column_lamp(node, s, cache)
 			else:

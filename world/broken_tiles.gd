@@ -53,6 +53,51 @@ const KINDS: Dictionary[String, Dictionary] = {
 		"mortar": "#cdbf9f",
 		"colors": ["#b9744a", "#c98a5a", "#a9633f", "#d8b58a", "#b06c46", "#e6dcc6"]
 	},
+	"batllo":
+	{
+		"cell": 0.15,
+		"patch_size": 1.5,
+		"mixed": 0.42,
+		"gloss": 0.75,
+		"mortar": "#cfc9bb",
+		"colors": ["#e4dfd0", "#8fb0c4", "#d9d2bd", "#9dbb9c", "#5f86b4", "#c9a86e"]
+	},
+	"scales":
+	{
+		"cell": 0.3,
+		"patch_size": 1.1,
+		"mixed": 0.4,
+		"gloss": 0.85,
+		"mortar": "#2c4a63",
+		"colors": ["#3f78a6", "#5a6fae", "#3f8f9c", "#6d8fc0", "#4a5f9a", "#58a08e"]
+	},
+	"scales_pink":
+	{
+		"cell": 0.3,
+		"patch_size": 1.1,
+		"mixed": 0.4,
+		"gloss": 0.85,
+		"mortar": "#7a5560",
+		"colors": ["#c98a86", "#d9a48c", "#b8788e", "#d7b19a", "#a77fa3", "#cf9270"]
+	},
+	"amatller":
+	{
+		"cell": 0.24,
+		"patch_size": 0.24,
+		"mixed": 0.5,
+		"gloss": 0.75,
+		"mortar": "#b9b3a4",
+		"colors": ["#e3e0d2", "#a9bccb", "#d9d6c4", "#8da9c2", "#e9e3cf", "#c3a78c"]
+	},
+	"sgraffito":
+	{
+		"cell": 0.17,
+		"patch_size": 0.17,
+		"mixed": 0.5,
+		"gloss": 0.1,
+		"mortar": "#e3cfab",
+		"colors": ["#d2b48c", "#d9bd96", "#cfb089", "#dcc29d", "#d5b891", "#dfc7a3"]
+	},
 	"rubble":
 	{
 		"cell": 0.34,

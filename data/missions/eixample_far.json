@@ -1,16 +1,16 @@
 {
   "id": "eixample_far",
-  "title": "D'Aragó a Granados",
-  "notes": "Backlog 61: the Eixample's third walk: Aragó end to end, then up through the Superilla to the top of Enric Granados.",
+  "title": "El Passeig de Gràcia",
+  "notes": "Backlog 61: the Eixample's third walk: along Aragó to the Passeig de Gràcia, past the three famous houses, back by Consell de Cent and up Enric Granados.",
   "layout": "res://data/layouts/eixample.json",
   "route": "far",
   "cracks": 2,
   "goals": [
     {"id": "mark_bollard", "kind": "mark", "label": "Mark an Aragó bollard", "solid": "arago_bollard_1"},
     {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap the central Superilla lamp", "solid": "superilla_lamp_c", "turns": 1},
-    {"id": "dig_planter", "kind": "dig", "label": "Dig in the north-east planter", "solid": "superilla_planter_ne"},
-    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff the Superilla's north bench", "solid": "superilla_bench_n"},
-    {"id": "visit_arago", "kind": "visit", "label": "Reach Carrer d'Aragó", "anchor": "place_arago", "radius": 8.0},
+    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff a bench of broken tiles", "solid": "passeig_bench_1n_e"},
+    {"id": "mark_passeig", "kind": "mark", "label": "Mark a lamppost on the Passeig de Gràcia", "solid": "passeig_lamp_0_e"},
+    {"id": "visit_discordia", "kind": "visit", "label": "Reach the house of bones", "anchor": "place_discordia", "radius": 8.0},
     {"id": "visit_granados", "kind": "visit", "label": "Reach the top of Enric Granados", "anchor": "place_granados", "radius": 8.0},
     {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of Superilla pigeons", "count": 2}
   ]

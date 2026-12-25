@@ -13,6 +13,8 @@ static func mesh_for(s: Solid, cache: Dictionary[String, Material]) -> Mesh:
 		return GuellLodges.mesh(s, cache)
 	if PowerStation.is_part(s.id):
 		return PowerStation.mesh(s, cache)
+	if PasseigHouses.is_house(s.id):
+		return PasseigHouses.mesh(s, cache)
 	return null
 
 
@@ -24,4 +26,6 @@ static func hides_to(s: Solid) -> float:
 		share = Basilica.WALL_TOP
 	elif GuellLodges.is_lodge(s.id):
 		share = GuellLodges.WALLS
+	elif PasseigHouses.is_house(s.id):
+		share = PasseigHouses.WALLS
 	return s.bottom() + s.half.y * 2.0 * share

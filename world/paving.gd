@@ -117,7 +117,7 @@ func material(along_z: bool) -> ShaderMaterial:
 	elif kind == "hex":
 		sm.shader = HEX_SHADER
 		sm.set_shader_parameter("base_color", color)
-		sm.set_shader_parameter("joint_color", color.darkened(0.55))
+		sm.set_shader_parameter("joint_color", color.darkened(0.38))
 	elif kind == "saulo":
 		sm.shader = SAULO_SHADER
 		sm.set_shader_parameter("sand_color", color)
@@ -137,7 +137,7 @@ func material(along_z: bool) -> ShaderMaterial:
 		sm.shader = STONE_SHADER
 		sm.set_shader_parameter("stone_color", color)
 		sm.set_shader_parameter("other_color", other)
-		sm.set_shader_parameter("joint_color", color.darkened(0.55))
+		sm.set_shader_parameter("joint_color", color.darkened(0.38))
 		sm.set_shader_parameter("turned", along_z)
 		for key: String in CUT[kind]:
 			sm.set_shader_parameter(key, CUT[kind][key])

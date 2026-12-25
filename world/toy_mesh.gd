@@ -10,6 +10,8 @@ const BEVEL_SHARE := 0.28  # of a box's thinnest side, for slats and rails
 ## A lathe edge sharper than this keeps its crease (cosine).
 const CREASE := 0.8
 
+## Everything added lands through this: a building modelled facing +z, turned.
+var frame := Transform3D.IDENTITY
 var _tools: Dictionary[Material, SurfaceTool] = {}
 var _order: Array[Material] = []
 
@@ -194,6 +196,36 @@ func tube(mat: Material, points: PackedVector3Array, r: float, sides := 6) -> vo
 		cylinder(mat, r, r, d.length() + r * 0.6, points[i] + d * 0.5, sides, rot)
 
 
+## A smooth skin over a grid of points, `cols` to a row, its rows going up:
+## each square in the material `pick` names for it, none for a hole. Seen
+## from outside, a row runs left to right.
+func skin(
+	points: PackedVector3Array, cols: int, mats: Array[Material], pick: PackedInt32Array
+) -> void:
+	var rows := floori(points.size() / float(cols))
+	var norms := PackedVector3Array()
+	for i in points.size():
+		var c := i % cols
+		var r := floori(i / float(cols))
+		var along := points[i + (1 if c < cols - 1 else 0)] - points[i - (1 if c > 0 else 0)]
+		var up := points[i + (cols if r < rows - 1 else 0)] - points[i - (cols if r > 0 else 0)]
+		norms.append(along.cross(up).normalized())
+	for r in rows - 1:
+		for c in cols - 1:
+			var m := pick[r * (cols - 1) + c]
+			if m < 0:
+				continue
+			var i := r * cols + c
+			var four: Array[int] = [i, i + cols, i + cols + 1, i + 1]
+			var verts: Array[Vector3] = []
+			var ns: Array[Vector3] = []
+			for k in four:
+				verts.append(points[k])
+				ns.append(norms[k])
+			_tri(mats[m], verts, ns, [0, 1, 2], Transform3D.IDENTITY)
+			_tri(mats[m], verts, ns, [0, 2, 3], Transform3D.IDENTITY)
+
+
 ## A flat four-cornered sheet facing `normal`; its material decides whether
 ## the back shows.
 func sheet(mat: Material, corners: Array[Vector3], normal: Vector3) -> void:
@@ -228,6 +260,7 @@ func _tri(
 	xf: Transform3D,
 	uvs: Array[Vector2] = []
 ) -> void:
+	xf = frame * xf
 	var a := xf * verts[pick[0]]
 	var b := xf * verts[pick[1]]
 	var c := xf * verts[pick[2]]
