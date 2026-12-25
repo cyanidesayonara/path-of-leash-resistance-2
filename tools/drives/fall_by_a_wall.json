@@ -1,0 +1,19 @@
+{
+  "notes": "A fallen human sits clear of what stands round them (docs/specs/human-autopilot.md, rule 3; Santtu's PR 115 playtest found one half inside a wall): beside lamp_n1, and with their face to the north wall.",
+  "layout": "res://data/layouts/test_street.json",
+  "steps": [
+    {"do": "teleport", "player": 0, "at": [13, 0.15, -2.0], "human": [10.45, 0.15, -3.6], "human_stop": true},
+    {"do": "camera", "at": [10.4, 0.4, -4.4], "offset": [2.2, 2.2, 3.6]},
+    {"do": "human_event", "player": 0, "event": "fall"},
+    {"do": "hold", "move": [0, 0], "ticks": 40},
+    {"do": "shot", "name": "01_by_the_pole", "note": "sitting clear of the lamp"},
+    {"do": "expect", "path": "autopilots.0.state", "is": 8, "note": "fallen (HumanAutopilot.State.FALLEN)"},
+    {"do": "hold", "move": [0, 0], "ticks": 200},
+    {"do": "teleport", "player": 0, "at": [13, 0.15, -4.0], "human": [12.0, 0.15, -5.65], "human_stop": true},
+    {"do": "camera", "at": [12.0, 0.4, -5.6], "offset": [2.2, 2.2, 3.6]},
+    {"do": "human_event", "player": 0, "event": "fall"},
+    {"do": "hold", "move": [0, 0], "ticks": 40},
+    {"do": "shot", "name": "02_by_the_wall", "note": "sitting clear of the wall, legs along the pavement"},
+    {"do": "quit"}
+  ]
+}

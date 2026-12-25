@@ -1,0 +1,118 @@
+{
+  "id": "sagrada",
+  "title": "La Llista de la Sagrada Família",
+  "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
+  "station": "sagrada",
+  "layout": "res://data/layouts/sagrada_familia.json",
+  "route": "route",
+  "goals": [
+    {
+      "id": "gaudi",
+      "kind": "visit",
+      "anchor": "place_gaudi",
+      "radius": 17.0,
+      "label": "Find Plaça de Gaudí",
+      "core": true
+    },
+    {
+      "id": "sf_park",
+      "kind": "visit",
+      "anchor": "place_sf_park",
+      "radius": 17.0,
+      "label": "Cross to Plaça de la Sagrada Família",
+      "core": true
+    },
+    {
+      "id": "mallorca",
+      "kind": "visit",
+      "anchor": "place_mallorca",
+      "radius": 24.0,
+      "label": "Walk down to Carrer de Mallorca"
+    },
+    {
+      "id": "lamp_wrap",
+      "kind": "wrap",
+      "label": "Two turns round a lamp on the south side",
+      "solid": "sf_lamp_s",
+      "turns": 2.0,
+      "core": true
+    },
+    {
+      "id": "two_flocks",
+      "kind": "scatter",
+      "label": "Scatter two flocks of pigeons",
+      "count": 2,
+      "core": true
+    },
+    {
+      "id": "souvenir",
+      "kind": "sniff",
+      "label": "Sniff the souvenir kiosk",
+      "solid": "sf_souvenir_kiosk"
+    },
+    {
+      "id": "tree_mark",
+      "kind": "mark",
+      "label": "Mark a tree on the west side",
+      "solid": "sf_tree_w2"
+    },
+    {
+      "id": "bed",
+      "kind": "dig",
+      "label": "Dig in Gaudí's flower bed",
+      "solid": "sf_bed_gaudi"
+    },
+    {
+      "id": "whirl",
+      "kind": "whirl",
+      "label": "Whirl your human among the tourists",
+      "count": 1,
+      "core": true
+    },
+    {
+      "id": "cafe",
+      "kind": "sniff",
+      "label": "Check a cafe table for crumbs",
+      "solid": "sf_cafe_t1"
+    },
+    {
+      "id": "bench",
+      "kind": "sniff",
+      "label": "Sniff a bench in the shade",
+      "solid": "sf_bench_2"
+    },
+    {
+      "id": "combo",
+      "kind": "combo",
+      "label": "Bank a combo worth 800",
+      "points": 800
+    },
+    {
+      "id": "find_pond",
+      "kind": "visit",
+      "anchor": "find_pond_bank",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Ducks, by the pond on the west side.",
+      "label": "The west bank of Gaudí's pond"
+    },
+    {
+      "id": "find_steps",
+      "kind": "visit",
+      "anchor": "find_nativity_steps",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Everyone looks up here. Look down.",
+      "label": "The steps under the west façade"
+    },
+    {
+      "id": "find_mallorca",
+      "kind": "visit",
+      "anchor": "find_mallorca_bench",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "A quiet bench, south-east.",
+      "label": "The last bench on Mallorca"
+    }
+  ]
+}

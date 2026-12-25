@@ -4,12 +4,11 @@ extends Node3D
 ## base, three rising tiers, the red-helmeted enxaneta raising one hand at the
 ## summit, wobble sway, and a crisp "Aleta!" / "Equilibri!" callout.
 
-const SHIRT_COLOR := Color("#9e2234")
-const PANTS_COLOR := Color("#f2ede4")
-const SASH_COLOR := Color("#1c1e24")
-const SKIN_COLOR := Color("#e8c39e")
-const HELMET_COLOR := Color("#d93829")
-const TIER_H := 1.45  # m per tier
+const ADULT := 1.1  # over the crowd's size
+const CHILD := 0.72
+const TIER_H := 1.25  # m per tier: shoulder height
+const ARMS_UP := 2.5  # rad, to hold whoever stands on the shoulders
+const ALETA := Vector2(0.4, 2.9)  # the enxaneta: one hand up, the other not
 
 var _world: SimWorld
 var _tower: Node3D
@@ -25,38 +24,18 @@ func bind(world: SimWorld) -> void:
 		return
 	var c := world.castellers
 	position = c.origin
-	var shirt := _mat(SHIRT_COLOR)
-	var pants := _mat(PANTS_COLOR)
-	var sash := _mat(SASH_COLOR)
-	var skin := _mat(SKIN_COLOR)
-	var helmet := _mat(HELMET_COLOR)
 	# Circular pinya base (8 castellers ringed together)
-	for i in 8:
-		var ang := float(i) * TAU / 8.0
-		var p := _casteller(shirt, pants, sash, skin, false, helmet)
-		p.position = Vector3(cos(ang) * 1.15, 0.0, sin(ang) * 1.15)
-		p.rotation.y = -ang + PI * 0.5
-		add_child(p)
+	add_child(ring(8, 1.15, 0.0, 0))
 	# Swaying upper tower container
 	_tower = Node3D.new()
 	add_child(_tower)
-	# Three rising tiers (3, 2, 1 castellers)
-	var tier_counts := [3, 2, 1]
-	var tier_radii := [0.55, 0.34, 0.0]
-	for t_idx in tier_counts.size():
-		var tnode := Node3D.new()
-		var cnt: int = tier_counts[t_idx]
-		var rad: float = tier_radii[t_idx]
-		for k in cnt:
-			var ang := float(k) * TAU / float(cnt)
-			var m := _casteller(shirt, pants, sash, skin, false, helmet)
-			m.position = Vector3(cos(ang) * rad, 0.0, sin(ang) * rad)
-			tnode.add_child(m)
-		_tower.add_child(tnode)
-		_tiers.append(tnode)
+	# Three rising tiers (3, 2, 1 castellers), each over the gaps of the last
+	_tiers = [ring(3, 0.55, 0.0, 8), ring(2, 0.34, PI * 0.5, 11), ring(1, 0.0, 0.0, 13)]
+	for tier in _tiers:
+		_tower.add_child(tier)
 	# Little enxaneta at the summit with red helmet
-	_enxaneta = _casteller(shirt, pants, sash, skin, true, helmet)
-	_enxaneta.scale = Vector3.ONE * 0.72
+	_enxaneta = ring(1, 0.0, 0.0, 14, true)
+	_enxaneta.scale = Vector3.ONE * CHILD
 	_tower.add_child(_enxaneta)
 	# Callout label above the summit
 	_callout = Label3D.new()
@@ -66,7 +45,7 @@ func bind(world: SimWorld) -> void:
 	_callout.pixel_size = 0.016
 	_callout.modulate = Color("#ffb020")
 	_callout.outline_modulate = Color("#14203d")
-	_callout.position = Vector3(0.0, 6.8, 0.0)
+	_callout.position = Vector3(0.0, 6.4, 0.0)
 	_callout.visible = false
 	add_child(_callout)
 
@@ -97,60 +76,32 @@ func draw(dt: float) -> void:
 		_callout.visible = false
 
 
-static func _casteller(
-	shirt: Material,
-	pants: Material,
-	sash: Material,
-	skin: Material,
-	is_child: bool,
-	helmet: Material
-) -> Node3D:
-	var root := Node3D.new()
-	var legs := MeshInstance3D.new()
-	var lc := CylinderMesh.new()
-	lc.top_radius = 0.18
-	lc.bottom_radius = 0.16
-	lc.height = 0.72
-	lc.radial_segments = 8
-	legs.mesh = lc
-	legs.material_override = pants
-	legs.position = Vector3(0.0, 0.36, 0.0)
-	root.add_child(legs)
-	var faixa := MeshInstance3D.new()
-	var fc := CylinderMesh.new()
-	fc.top_radius = 0.21
-	fc.bottom_radius = 0.21
-	fc.height = 0.18
-	fc.radial_segments = 8
-	faixa.mesh = fc
-	faixa.material_override = sash
-	faixa.position = Vector3(0.0, 0.76, 0.0)
-	root.add_child(faixa)
-	var torso := MeshInstance3D.new()
-	var tc := CylinderMesh.new()
-	tc.top_radius = 0.22
-	tc.bottom_radius = 0.20
-	tc.height = 0.56
-	tc.radial_segments = 8
-	torso.mesh = tc
-	torso.material_override = shirt
-	torso.position = Vector3(0.0, 1.12, 0.0)
-	root.add_child(torso)
-	var head := MeshInstance3D.new()
-	var hs := SphereMesh.new()
-	hs.radius = 0.18
-	hs.height = 0.36
-	hs.radial_segments = 8
-	hs.rings = 5
-	head.mesh = hs
-	head.material_override = helmet if is_child else skin
-	head.position = Vector3(0.0, 1.56, 0.0)
-	root.add_child(head)
-	return root
-
-
-static func _mat(col: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = col
-	m.roughness = 0.78
-	return m
+## `count` castellers in a ring facing its middle, arms up to hold whoever
+## stands on their shoulders: the crowd's bodies in the colla's clothes. The
+## enxaneta has a helmet on and one hand raised, the aleta.
+static func ring(count: int, radius: float, turned: float, first: int, child := false) -> Node3D:
+	var out := Node3D.new()
+	var mat := CrowdBodies.material(false)
+	mat.set_shader_parameter("colla", true)
+	mat.set_shader_parameter("helmet", child)
+	mat.set_shader_parameter("lift", ALETA if child else Vector2(ARMS_UP, ARMS_UP))
+	for shade: bool in [false, true]:
+		var mesh := CrowdBodies.shade_mesh(false) if shade else CrowdBodies.person_mesh()
+		var mm := CrowdBodies.multimesh(mesh, count)
+		for i in count:
+			var ang := turned + float(i) * TAU / float(count)
+			var at := Vector3(cos(ang), 0.0, sin(ang)) * radius
+			var facing := Basis(Vector3.UP, PI * 0.5 - ang if radius > 0.0 else 0.0)
+			var who := first + i
+			var size := Vector3.ONE if child else CrowdBodies.build(who, false) * ADULT
+			mm.set_instance_transform(i, Transform3D(facing.scaled_local(size), at))
+			var hair := CrowdBodies.Feature.SHORT_HAIR if who % 3 else CrowdBodies.Feature.BUN
+			var mask := 1 << hair
+			if child:
+				mask = 1 << CrowdBodies.Feature.CAP
+			var clothes := CrowdBodies.seed_of(who, false)
+			mm.set_instance_custom_data(i, CrowdBodies.pack(clothes, mask, 0.0, 0.0))
+		var bodies := CrowdBodies.drawn(mm, shade)
+		bodies.material_override = mat
+		out.add_child(bodies)
+	return out

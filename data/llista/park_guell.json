@@ -1,0 +1,118 @@
+{
+  "id": "park_guell",
+  "title": "La Llista del Park Güell",
+  "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
+  "station": "park_guell",
+  "layout": "res://data/layouts/park_guell.json",
+  "route": "route",
+  "goals": [
+    {
+      "id": "natura",
+      "kind": "visit",
+      "anchor": "place_natura",
+      "radius": 8.0,
+      "label": "Stand on Plaça de la Natura",
+      "core": true
+    },
+    {
+      "id": "dragon",
+      "kind": "visit",
+      "anchor": "place_dragon",
+      "radius": 23.0,
+      "label": "Greet the dragon stairs",
+      "core": true
+    },
+    {
+      "id": "pavilions",
+      "kind": "visit",
+      "anchor": "place_pavilions",
+      "radius": 9.0,
+      "label": "Visit the pavilions"
+    },
+    {
+      "id": "pillar_wrap",
+      "kind": "wrap",
+      "label": "Two turns round a palm in the gardens",
+      "solid": "palm_guell_se",
+      "turns": 2.0,
+      "core": true
+    },
+    {
+      "id": "two_flocks",
+      "kind": "scatter",
+      "label": "Scatter two flocks of pigeons",
+      "count": 2,
+      "core": true
+    },
+    {
+      "id": "dragon_kiosk",
+      "kind": "sniff",
+      "label": "Sniff the mosaic dragon",
+      "solid": "guell_dragon"
+    },
+    {
+      "id": "bench",
+      "kind": "sniff",
+      "label": "Sniff the mosaic bench",
+      "solid": "trencadis_bench_10/0"
+    },
+    {
+      "id": "pine_mark",
+      "kind": "mark",
+      "label": "Mark the west pine",
+      "solid": "guell_pine_w"
+    },
+    {
+      "id": "bed",
+      "kind": "dig",
+      "label": "Dig in the east flower bed",
+      "solid": "guell_bed_e"
+    },
+    {
+      "id": "whirl",
+      "kind": "whirl",
+      "label": "Whirl your human on the terrace",
+      "count": 1,
+      "core": true
+    },
+    {
+      "id": "palm",
+      "kind": "mark",
+      "label": "Mark a palm by the terrace",
+      "solid": "palm_guell_sw"
+    },
+    {
+      "id": "combo",
+      "kind": "combo",
+      "label": "Bank a combo worth 800",
+      "points": 800
+    },
+    {
+      "id": "find_parakeets",
+      "kind": "visit",
+      "anchor": "find_parakeets",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Something green and loud lives in a palm, north-west.",
+      "label": "The parakeets' palm"
+    },
+    {
+      "id": "find_columns",
+      "kind": "visit",
+      "anchor": "find_columns",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Columns and shade, under the terrace.",
+      "label": "Among the columns"
+    },
+    {
+      "id": "find_viaduct",
+      "kind": "visit",
+      "anchor": "find_viaduct",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Stone arches, east side of the terrace.",
+      "label": "The terrace edge by the viaduct"
+    }
+  ]
+}

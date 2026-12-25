@@ -41,14 +41,36 @@ var rng_crowd: SimRng
 var flock: PigeonSim
 ## Moving traffic hazards (docs/specs/hazards.md); null when the layout has none.
 var hazards: HazardSim
+## The funicular beside the walk (docs/specs/tibidabo.md); null without one. It
+## runs by the tick alone, so it is not in the state hash.
+var funicular: Funicular
+## The firecrackers across the street (docs/specs/badalona.md); null without.
+var traca: TracaSim
+## The domino tables (docs/specs/santa-coloma.md); null without any.
+var domino: DominoSim
+## The train on its bank (docs/specs/badalona.md), by the tick alone as the
+## funicular is; null without one.
+var train: CoastTrain
+## The muralist (docs/specs/sant-adria.md); null where nobody paints.
+var spray: SpraySim
+## The wave over the seawall; null where a layout has none.
+var wave: WaveSim
+## The colla that rehearses (docs/specs/tarragona.md); null where none does.
+var pinya: PinyaSim
+## Sees humans past corners they were pulled round.
+var way_round: WayRound
 ## Pedestrians and other dog walkers (docs/specs/people.md); null when none.
 var crowd: CrowdSim
 ## Petanca court (docs/specs/el-barri.md); null when the layout has none.
 var petanca: PetancaSim
 ## El Gegant set piece (docs/specs/festa-de-gracia.md); null when absent.
 var gegant: GegantSim
+## The boss of the mission being played, if it has one (docs/specs/bosses.md).
+var boss: BossSim
 ## Castellers human tower (PoLR 1 catalogue #3); null when absent.
 var castellers: CastellersSim
+## Every pair's leash kind (LeashKind; use_leash before the first step).
+var leash := LeashKind.STANDARD
 ## What bodies collide with; empty without a layout.
 var solids: Array[Solid] = []
 var rope_obstacles := RopeObstacles.new()
@@ -73,6 +95,7 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	solids = layout.solids
 	rope_obstacles = RopeObstacles.from_solids(solids)
 	solid_grid = SolidGrid.new(solids)
+	way_round = WayRound.new(solid_grid)
 	business = DogBusiness.new(solids, players)
 	var spots := PigeonSim.spots_of(layout)
 	if not spots.is_empty():
@@ -80,6 +103,27 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var h_routes := HazardSim.routes_of(layout)
 	if not h_routes.is_empty():
 		hazards = HazardSim.new(h_routes, players)
+	var stops := Funicular.stops_of(layout)
+	if not stops.is_empty():
+		funicular = Funicular.new(stops)
+	var string := TracaSim.ends_of(layout)
+	if not string.is_empty():
+		traca = TracaSim.new(string, players)
+	var tables := DominoSim.tables_of(layout)
+	if not tables.is_empty():
+		domino = DominoSim.new(tables, players)
+	var cloud := SpraySim.spots_of(layout)
+	if not cloud.is_empty():
+		spray = SpraySim.new(cloud, players)
+	var washed := WaveSim.ground_of(layout)
+	if washed.has_area():
+		wave = WaveSim.new(washed, players)
+	var tower := PinyaSim.spot_of(layout)
+	if not tower.is_empty():
+		pinya = PinyaSim.new(tower[0], players)
+	var line := CoastTrain.ends_of(layout)
+	if not line.is_empty():
+		train = CoastTrain.new(line)
 	var c_defs := CrowdSim.routes_of(layout)
 	if not c_defs.is_empty():
 		crowd = CrowdSim.new(c_defs)
@@ -114,37 +158,77 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	_new_combos()
 
 
+## Gives every pair's rope `kind`'s numbers (LeashKind) before tick 0; an
+## unknown kind is standard. The replay carries it, as it does the seed.
+func use_leash(kind: String) -> void:
+	assert(tick == 0, "a leash is chosen before the walk starts")
+	leash = kind if LeashKind.known(kind) else LeashKind.STANDARD
+	for i in ropes.size():
+		LeashKind.apply(ropes[i], leash)
+		tugs[i].reset(ropes[i].rest)
+
+
+## Makes dog `i` a `kind` (DogKind), before a step; the replay records it.
+func set_dog(i: int, kind: String) -> void:
+	if i < dogs.size():
+		DogKind.apply(dogs[i], kind)
+		if i < ropes.size():
+			ropes[i].ducks = dogs[i].ducks
+		if business != null:
+			business.dig_rate[i] = dogs[i].digs
+
+
 ## One fixed step. `inputs[i]` is player i's intent for this tick.
 func step(inputs: Array[InputFrame]) -> void:
 	_was.resize(dogs.size())
 	for i in dogs.size():
 		_was[i] = dogs[i].position
 	for i in dogs.size():
+		if i < ropes.size():
+			DogLeap.try(dogs[i], inputs[i], solid_grid, humans[i].hand(), ropes[i].rest)
 		dogs[i].step(inputs[i], SimClock.DT)
 		dogs[i].collide(solid_grid)
 	for i in humans.size():
+		if boss != null and (boss.holds(i) or boss.filmed()):
+			continue
 		var tug_busy := (
 			i < tugs.size()
 			and tugs[i].state != TugSim.Conv.CALM
 			and tugs[i].state != TugSim.Conv.GRACE
 		)
 		var busy := (i < whirls.size() and whirls[i].is_active()) or tug_busy
+		way_round.step(humans[i], tick, mission != null and mission.all_done())
 		var ap := autopilots[i]
-		if ap.step(humans[i], rope_obstacles, solid_grid, busy, SimClock.DT):
-			continue
 		var before := humans[i].position
-		humans[i].step(SimClock.DT, solid_grid)
-		ap.check_bump(humans[i], before, rope_obstacles, SimClock.DT)
+		if not ap.step(humans[i], rope_obstacles, solid_grid, busy, SimClock.DT):
+			humans[i].step(SimClock.DT, solid_grid)
+			ap.sidestep(humans[i], rope_obstacles, solid_grid, SimClock.DT)
+			ap.check_bump(humans[i], before, rope_obstacles, SimClock.DT)
+		if i < dogs.size():
+			Herding.step(dogs[i], humans[i], ap, self, before, SimClock.DT)
 	if flock != null:
 		flock.step(dogs, humans, SimClock.DT)
 	if hazards != null:
-		hazards.step(dogs, humans, SimClock.DT)
+		hazards.step(dogs, humans, SimClock.DT, crowd)
+	if traca != null:
+		traca.step(self, SimClock.DT)
+	if domino != null:
+		domino.step(self, SimClock.DT)
+	if spray != null:
+		spray.step(self)
+	if wave != null:
+		wave.step(self)
+	if pinya != null:
+		pinya.step(self)
 	if crowd != null:
 		crowd.step(SimClock.DT)
+		crowd.minds.step(self, SimClock.DT)
 	if petanca != null:
 		petanca.step(dogs, SimClock.DT)
 	if gegant != null:
 		gegant.step(dogs, humans, ropes, SimClock.DT)
+	if boss != null:
+		boss.step(self, SimClock.DT)
 	if castellers != null:
 		castellers.step(dogs, SimClock.DT)
 	_fill_bodies()
@@ -162,7 +246,9 @@ func step(inputs: Array[InputFrame]) -> void:
 		for i in dogs.size():
 			var moved := dogs[i].position - _was[i]
 			var speed := Vector2(moved.x, moved.z).length() / SimClock.DT
+			Barking.step(self, i, inputs[i], SimClock.DT)
 			business.step(i, dogs[i].position, speed, inputs[i], SimClock.DT)
+			Digging.step(self, i, inputs[i], speed, SimClock.DT)
 	tick += 1
 	if mission != null:
 		mission.step(self)
@@ -174,7 +260,8 @@ func step(inputs: Array[InputFrame]) -> void:
 
 ## Starts `m` at tick 0: every pair at the mission's start, side by side,
 ## each human wanting its route (docs/specs/missions.md).
-func start_mission(m: Mission) -> void:
+## `part` is where a boss lost to is met again (docs/specs/bosses.md, rule 7).
+func start_mission(m: Mission, part := 1) -> void:
 	for i in dogs.size():
 		var wanted: Array[Vector3] = []
 		for p in m.route:
@@ -184,6 +271,13 @@ func start_mission(m: Mission) -> void:
 		dogs[i].velocity = Vector3.ZERO
 		autopilots[i].reset_all()
 		reset_leash(i)
+	if boss != null:
+		boss.leave(self)
+	boss = Bosses.of(m, dogs.size())
+	if boss != null:
+		boss.start_at(part)
+	if boss is GegantBossSim:
+		gegant = null  # he has left the parade
 	mission = MissionSim.new(m, self)
 	_new_combos()
 
@@ -253,13 +347,25 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 	human.follow_leash(rope.points, SimClock.DT)
 	human.fit_hand(rope_obstacles)
 	rope.step(dog.collar(), human.hand(), rope_obstacles, _bodies, i, dogs.size() + i)
+	if boss != null and boss.holds(i):
+		tug.hang(dog, intent)
+		_hold_cap(dog, human, rope, tug, whirl)
+		boss.carry(human)
+		return
 	var strain := WhirlSim.dog_strains(dog, intent, rope)
 	whirl.step(human, rope, tug, strain, rope_obstacles, solid_grid, SimClock.DT)
 	if whirl.hard_hit and i < autopilots.size():
 		autopilots[i].trigger_fall(human)
 	var fallen := i < autopilots.size() and autopilots[i].is_fallen()
 	if not whirl.is_active():
+		var yanking := tug.state == TugSim.Conv.YANK
 		tug.step(dog, human, rope, intent, rope_obstacles, solid_grid, SimClock.DT, fallen)
+		if yanking and tug.state == TugSim.Conv.GRACE and dog.immovable() and not fallen:
+			autopilots[i].stumble_to(human, dog.position)
+	if dog.gallop > 0.0 and rope.stretch >= 1.0:
+		if dog.gallop >= DogSim.GALLOP_HAULS and not whirl.is_active() and not fallen:
+			autopilots[i].stumble_to(human, dog.position, HumanAutopilot.HAUL_LURCH)
+		dog.gallop = 0.0
 	_hold_cap(dog, human, rope, tug, whirl)
 	var pulling := strain and not whirl.is_active() and tug.tension >= TugSim.PATIENCE_HARD
 	RopeLift.step(rope, rope_obstacles, pulling)
@@ -284,7 +390,9 @@ func _hold_cap(dog: DogSim, human: HumanSim, rope: RopeSim, tug: TugSim, whirl: 
 	# height at once: the human takes that too, or the release would pull
 	# back the dog it frees.
 	var first_human := whirl.is_active() or rope.lift > 0.0
-	var share := 0.0 if first_human else RopeEnds.cap_share(tug.dog_mass, tug.human_mass)
+	var share := (
+		0.0 if first_human or dog.immovable() else RopeEnds.cap_share(tug.dog_mass, tug.human_mass)
+	)
 	var reach_d := RopeEnds.reach(rope, 0)
 	var want_d := minf(over * share, reach_d)
 	var got_d := _cap_body(dog, null, RopeEnds.cap_end(rope, 0, want_d), want_d)
@@ -293,7 +401,7 @@ func _hold_cap(dog: DogSim, human: HumanSim, rope: RopeSim, tug: TugSim, whirl: 
 	# An anchor stays put: what a flung human or lifted rope cannot take, the
 	# rope slides off (let_go), never the dog. While whirling, a dog sprinting
 	# away still meets the cap once the orbiting human cannot absorb the stretch.
-	var anchor := whirl.state == WhirlSim.State.FLUNG or rope.lift > 0.0
+	var anchor := whirl.state == WhirlSim.State.FLUNG or rope.lift > 0.0 or dog.immovable()
 	var more := 0.0 if anchor else minf(over - got_d - got_h, reach_d - want_d)
 	if more > 0.0:
 		got_d += _cap_body(dog, null, RopeEnds.cap_end(rope, 0, more), more)
@@ -348,12 +456,24 @@ func state_hash() -> String:
 		flock.write_state(buf)
 	if hazards != null:
 		hazards.write_state(buf)
+	if traca != null:
+		traca.write_state(buf)
+	if domino != null:
+		domino.write_state(buf)
+	if spray != null:
+		spray.write_state(buf)
+	if wave != null:
+		wave.write_state(buf)
+	if pinya != null:
+		pinya.write_state(buf)
 	if crowd != null:
 		crowd.write_state(buf)
 	if petanca != null:
 		petanca.write_state(buf)
 	if gegant != null:
 		gegant.write_state(buf)
+	if boss != null:
+		boss.write_state(buf)
 	if castellers != null:
 		castellers.write_state(buf)
 	if cross != null:

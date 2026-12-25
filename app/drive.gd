@@ -18,6 +18,10 @@ extends RefCounted
 ##   look      light: day | golden, lens: off | subtle | full,
 ##             gi: none | ssao | ssil | sdfgi, outline: true / false; each
 ##             optional (Look, backlog 20 and 22)
+##   camera_hand  zoom (wheel notches, + out), turn (deg, + right), tilt
+##             (deg, + higher): the player's hand on the follow camera
+##             (CameraHand), as a wheel and a drag: the turn lands at
+##             once, the zoom and tilt ease in
 ##   overview  on: true / false: zooms out to the whole layout, or back to
 ##             play, at once; the camera follows again (Overview)
 ##   wait      frames to render without stepping the sim
@@ -116,13 +120,28 @@ static func mission_of(path: String) -> String:
 
 
 static func layout_of(path: String, fallback: String) -> String:
+	return string_of(path, "layout", fallback)
+
+
+## The leash kind a session walks with (LeashKind): --leash= first, then a
+## drive's top-level "leash", else standard.
+static func leash_of(opts: Dictionary[String, String]) -> String:
+	if opts.has("leash"):
+		return opts["leash"]
+	if opts.has("drive"):
+		return string_of(opts["drive"], "leash", LeashKind.STANDARD)
+	return LeashKind.STANDARD
+
+
+## A drive's top-level string `key`, or `fallback`.
+static func string_of(path: String, key: String, fallback: String) -> String:
 	if not FileAccess.file_exists(path):
 		return fallback
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if typeof(doc) != TYPE_DICTIONARY:
 		return fallback
 	var d: Dictionary = doc
-	var named: Variant = d.get("layout")
+	var named: Variant = d.get(key)
 	if typeof(named) != TYPE_STRING:
 		return fallback
 	var text: String = named
@@ -308,6 +327,10 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 			s.camera.snap_world(s.world)
 		"overlay":
 			s.set_overlay(_flag(st, "on", true))
+		"camera_hand":
+			s.follow_camera = true
+			s.camera.zoom_by(_int(st, "zoom", 0))
+			s.camera.drag(Vector2(_int(st, "turn", 0), _int(st, "tilt", 0)) / CameraHand.MOUSE_DEG)
 		"overview":
 			s.follow_camera = true
 			s.camera.set_overview(_flag(st, "on", true), true)
@@ -345,6 +368,10 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 					)
 				)
 			_expects.append(e)
+		"ui":
+			var why := DriveUi.show(s, st)
+			if why != "":
+				printerr("drive: ui step: %s" % why)
 		"quit":
 			finish(s)
 		_:

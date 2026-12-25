@@ -1,0 +1,242 @@
+{
+  "notes": "Santa Coloma (docs/specs/santa-coloma.md): the hill, the river, the market, the stairs being climbed, the domino slam, the garden and the lookout.",
+  "layout": "res://data/layouts/santa_coloma.json",
+  "steps": [
+    {
+      "do": "overview",
+      "on": true
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 12
+    },
+    {
+      "do": "shot",
+      "name": "01_overview",
+      "note": "the hill: river, park, five levels, three stairs side by side"
+    },
+    {
+      "do": "overview",
+      "on": false
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 60
+    },
+    {
+      "do": "shot",
+      "name": "02_start",
+      "note": "the walk's first seconds by the river, the first stairs ahead"
+    },
+    {
+      "do": "camera",
+      "at": [
+        74,
+        0,
+        200
+      ],
+      "offset": [
+        -14,
+        7,
+        -16
+      ]
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 6
+    },
+    {
+      "do": "shot",
+      "name": "03_river",
+      "note": "the Besos below its banks, not hidden by the ground"
+    },
+    {
+      "do": "camera",
+      "at": [
+        74,
+        10.52,
+        110
+      ],
+      "offset": [
+        0,
+        3.2,
+        20
+      ]
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 6
+    },
+    {
+      "do": "shot",
+      "name": "04_market",
+      "note": "the Fondo market: stalls of spices, bread, fruit and tea"
+    },
+    {
+      "do": "teleport",
+      "player": 0,
+      "at": [
+        74,
+        9.59,
+        106
+      ],
+      "human": [
+        74,
+        9.59,
+        105
+      ],
+      "route_next": 3
+    },
+    {
+      "do": "camera",
+      "at": [
+        74,
+        10.72,
+        99
+      ],
+      "offset": [
+        4.5,
+        1.6,
+        7
+      ]
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        -0.6
+      ],
+      "ticks": 330
+    },
+    {
+      "do": "shot",
+      "name": "05_climbing",
+      "note": "both on the steps, feet on them, the leash over them"
+    },
+    {
+      "do": "teleport",
+      "player": 0,
+      "at": [
+        74,
+        15.03,
+        70.5
+      ],
+      "human": [
+        74,
+        15.03,
+        69.5
+      ],
+      "route_next": 4
+    },
+    {
+      "do": "camera",
+      "at": [
+        72.5,
+        15.84,
+        64.5
+      ],
+      "offset": [
+        2.6,
+        1.9,
+        4.6
+      ]
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 200
+    },
+    {
+      "do": "shot",
+      "name": "06_capicua",
+      "note": "an elder holds up the tile, the chalk ring closing, CAPICUA! over the table"
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 250
+    },
+    {
+      "do": "shot",
+      "name": "07_slam",
+      "note": "it is down, the tiles jump"
+    },
+    {
+      "do": "camera",
+      "at": [
+        74,
+        17.94,
+        44
+      ],
+      "offset": [
+        0,
+        5,
+        17
+      ]
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 6
+    },
+    {
+      "do": "shot",
+      "name": "08_garden",
+      "note": "the terraced garden, no grass through its walls"
+    },
+    {
+      "do": "camera",
+      "at": [
+        84,
+        19.04,
+        38
+      ],
+      "offset": [
+        2,
+        4,
+        -15
+      ]
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 6
+    },
+    {
+      "do": "shot",
+      "name": "09_view",
+      "note": "the view from the lookout: the way back down to the river"
+    },
+    {
+      "do": "quit"
+    }
+  ]
+}

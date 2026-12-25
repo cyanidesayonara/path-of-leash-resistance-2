@@ -3,6 +3,7 @@ extends RefCounted
 ## A drive's cutscene step (docs/specs/cutscenes.md):
 ##   {"do": "cutscene", "path": "res://data/cutscenes/walkies.json",
 ##    "skip_at": 2.0, "shots": [1.0, 5.0], "budget": "walkies"}
+## `fill` fills the captions' {keys}: {"barri": "Gràcia"} for the arrival.
 ## Plays the film over the session, one CutscenePlayer.STEP a drive frame,
 ## so a drive's report is the same on every run. At `skip_at` it presses
 ## and releases a real key through Input, as a player would; the film hears
@@ -13,6 +14,10 @@ extends RefCounted
 
 ## Frames a pressed key may take to reach the film before the step gives up.
 const SKIP_WAIT := 10
+## Film steps a proof takes at most for a frame it draws between shots, and how
+## many before a shot it draws one by one, for whatever settles over frames.
+const HASTE := 120
+const LEAD := 4
 
 var player: CutscenePlayer
 ## The last film's state(), or {"error": ...}.
@@ -48,6 +53,12 @@ func frame(s: Session, st: Dictionary, d: Drive) -> bool:
 			return false
 	else:
 		player.advance(CutscenePlayer.STEP)
+		# a proof wants the shots: the frames between need stepping, not drawing
+		if d.proof and skip_at < 0.0:
+			for _i in HASTE - 1:
+				if player.done or _shot_due(st, LEAD):
+					break
+				player.advance(CutscenePlayer.STEP)
 	var shots: Array = st.get("shots", [])
 	while _shot < shots.size() and typeof(shots[_shot]) not in [TYPE_FLOAT, TYPE_INT]:
 		printerr("drive: cutscene shot %s is not a time; skipped" % str(shots[_shot]))
@@ -65,12 +76,30 @@ func frame(s: Session, st: Dictionary, d: Drive) -> bool:
 	return true
 
 
+## Whether the film has come to within `lead` steps of its next shot.
+func _shot_due(st: Dictionary, lead: int) -> bool:
+	var shots: Array = st.get("shots", [])
+	return _shot < shots.size() and player.t + lead * CutscenePlayer.STEP >= _num(shots[_shot])
+
+
 func _start(s: Session, st: Dictionary) -> bool:
 	var path := str(st.get("path", ""))
-	player = CutscenePlayer.of(path)
+	var fill: Dictionary[String, String] = {}
+	var fill_v: Variant = st.get("fill", {})
+	if typeof(fill_v) == TYPE_DICTIONARY:
+		var fd: Dictionary = fill_v
+		for k: Variant in fd:
+			fill[str(k)] = str(fd[k])
+	player = CutscenePlayer.of(path, fill)
 	if player == null:
 		last = {"error": "cannot read %s" % path}
 		printerr("drive: cutscene: cannot read %s" % path)
+		return true
+	player.stage = SessionFilms.stage_of(s, player.cutscene)
+	if player.stage == null and player.cutscene.stage != "":
+		player.free()
+		player = null
+		last = {"error": "%s has nowhere to play" % path}
 		return true
 	player.manual = true
 	s.add_child(player)

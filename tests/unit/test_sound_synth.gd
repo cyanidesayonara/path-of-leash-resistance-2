@@ -2,6 +2,8 @@ extends TestCase
 ## The grey-box sounds (docs/specs/pigeons.md, The first sounds): each is
 ## mono 16-bit, as long as it says, never silent and never clipped.
 
+const TIER := "full"  # a few seconds: the fast tier stays under 30 s
+
 
 func test_each_sound_is_sound() -> void:
 	_check_sound("flutter", SoundSynth.flutter(), SoundSynth.FLUTTER_TIME)
@@ -11,6 +13,7 @@ func test_each_sound_is_sound() -> void:
 	_check_sound("phone_crack", SoundSynth.phone_crack(), SoundSynth.CRACK_TIME)
 	_check_sound("telegraph", SoundSynth.telegraph(), SoundSynth.TELEGRAPH_TIME)
 	_check_sound("business_done", SoundSynth.business_done(), SoundSynth.BUSINESS_TIME)
+	_check_sound("bark", SoundSynth.bark(), SoundSynth.BARK_TIME)
 	_check_sound("boule_clink", SoundSynth.boule_clink(), SoundSynth.BOULE_TIME)
 	_check_sound("near_miss", SoundSynth.near_miss(), SoundSynth.WHOOSH_TIME)
 	_check_sound("goal_chime", SoundSynth.goal_chime(), SoundSynth.GOAL_TIME)

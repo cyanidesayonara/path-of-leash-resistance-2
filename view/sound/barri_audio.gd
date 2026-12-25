@@ -25,11 +25,13 @@ var _bumps_was: PackedInt32Array = []
 var _falls_was: PackedInt32Array = []
 var _tele_was: PackedByteArray = []
 var _acts_was := 0
+var _woofs_was := 0
 var _boops_was := 0
 var _near_was := 0
 var _goals_was := 0
 var _rosettes_was := 0
 var _gegant_warn_was := false
+var _boss: BossAudio
 
 
 func bind(world: SimWorld, play_music := true) -> void:
@@ -42,10 +44,12 @@ func bind(world: SimWorld, play_music := true) -> void:
 		"boule": SoundSynth.boule_clink(),
 		"near_miss": SoundSynth.near_miss(),
 		"goal": SoundSynth.goal_chime(),
+		"bark": SoundSynth.bark(),
 	}
 	for _i in 6:
 		var p := AudioStreamPlayer3D.new()
 		p.volume_db = SFX_DB
+		p.bus = AudioBuses.EFFECTS
 		p.max_distance = SFX_RANGE
 		add_child(p)
 		_pool.append(p)
@@ -57,21 +61,28 @@ func bind(world: SimWorld, play_music := true) -> void:
 		_falls_was[i] = world.autopilots[i].falls
 		_tele_was[i] = 1 if world.autopilots[i].is_telegraphing() else 0
 	_acts_was = _business_total()
+	_woofs_was = _woofs()
 	_boops_was = world.petanca.boops if world.petanca != null else 0
 	_near_was = world.hazards.near_misses if world.hazards != null else 0
 	_goals_was = world.mission.goals_done() if world.mission != null else 0
 	_rosettes_was = world.gegant.rosettes if world.gegant != null else 0
 	_gegant_warn_was = world.gegant != null and world.gegant.state == GegantSim.State.WARN
+	if world.boss != null:
+		_boss = BossAudio.new()
+		add_child(_boss)
+		_boss.bind(world)
 	if play_music:
 		music_started_muted = AudioMute.is_muted()
 		_calm_player = AudioStreamPlayer.new()
 		_calm_player.stream = SoundSynth.music_calm()
 		_calm_player.volume_db = MUSIC_CALM_DB
+		_calm_player.bus = AudioBuses.MUSIC
 		add_child(_calm_player)
 		_calm_player.play()
 		_tension_player = AudioStreamPlayer.new()
 		_tension_player.stream = SoundSynth.music_tension()
 		_tension_player.volume_db = MUTE_DB
+		_tension_player.bus = AudioBuses.MUSIC
 		add_child(_tension_player)
 		_tension_player.play()
 
@@ -96,6 +107,9 @@ func update(dt: float) -> void:
 	if acts > _acts_was and not _world.dogs.is_empty():
 		_play("business", _world.dogs[0].position)
 		_acts_was = acts
+	if _woofs() != _woofs_was:
+		_woofs_was = _woofs()
+		_play("bark", _barker())
 	if _world.petanca != null and _world.petanca.boops > _boops_was:
 		_play("boule", _world.petanca.boule)
 		_boops_was = _world.petanca.boops
@@ -121,6 +135,8 @@ func update(dt: float) -> void:
 		if _world.gegant.rosettes > _rosettes_was:
 			_play("goal", _world.gegant.pos)
 			_rosettes_was = _world.gegant.rosettes
+	if _boss != null:
+		_boss.update(dt)
 	var target := excitement_of(_world)
 	_excitement = move_toward(_excitement, target, dt * EXCITE_RATE)
 	_apply_music_volumes()
@@ -136,6 +152,11 @@ static func excitement_of(world: SimWorld) -> float:
 			e = 1.0
 	if world.gegant != null and world.gegant.state != GegantSim.State.WALK:
 		e = maxf(e, 0.85)
+	var b := world.boss
+	if b != null and not b.settled():
+		e = maxf(e, 0.3 if b.filmed() else 0.65)
+		if b.warning() > 0.0 or b.holds(b.prey):
+			e = 1.0
 	return clampf(e, 0.0, 1.0)
 
 
@@ -143,6 +164,22 @@ func _business_total() -> int:
 	if _world == null or _world.business == null:
 		return 0
 	return _world.business.sniffs + _world.business.marks + _world.business.digs
+
+
+func _woofs() -> int:
+	var n := 0
+	for d in _world.dogs:
+		n += d.woofs
+	return n
+
+
+## Where whoever has just barked is.
+func _barker() -> Vector3:
+	var at := _world.dogs[0]
+	for d in _world.dogs:
+		if d.breath > at.breath:
+			at = d
+	return at.position
 
 
 func _play(key: String, at: Vector3) -> void:

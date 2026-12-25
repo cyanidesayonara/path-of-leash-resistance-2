@@ -36,6 +36,19 @@ const GOLDEN_GLOW := 0.35
 ## The picture's base grade, before the overview lens adds its own (Look).
 const GOLDEN_SATURATION := 1.12
 const GOLDEN_CONTRAST := 1.06
+## How bright a floor in the shade is for a sky this bright: fitted once, on
+## the web's sun against the desktop's in three barris at noon
+## (docs/research/2026-12-21-web-build.md, The sun on the web).
+const SKY_FILL := 1.26
+## The screen's encoding, near enough, as a power.
+const ENCODED := 1.0 / 2.2
+## How far towards the sun the web still finds what casts a shadow, m. At the
+## engine's 20 it cuts a tall building in two at golden hour and the sun comes
+## through it; Forward+ does not.
+const WEB_CASTER_REACH := 200.0
+
+## True under the web's renderer; a test sets it.
+static var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
 
 static func parse(text: String) -> Setting:
@@ -98,18 +111,50 @@ static func apply_blend(
 	env.glow_intensity = lerpf(0.0, GOLDEN_GLOW, e)
 	env.tonemap_exposure = 1.0
 	if style != null:
-		_bend(style, sun, env)
+		_bend(style, sun, env, e)
+	if compatibility:
+		var web := web_sun(sun, sky, env)
+		var most := maxf(web.r, maxf(web.g, web.b))
+		sun.light_color = Color(web.r / most, web.g / most, web.b / most).linear_to_srgb()
+		sun.light_energy = most
+		sun.directional_shadow_pancake_size = WEB_CASTER_REACH
+
+
+## The sun the web's renderer needs, as linear light. It draws a shadowed sun
+## in a second pass and adds the two passes as the screen encodes them, where
+## Forward+ adds the light itself, so a full sun comes out far too bright. A
+## floor lit by fill `f` and sun `s` should read encoded(f + s), so the sun's
+## pass gets what is missing from encoded(f). Every stone is off by the same
+## factor, so one sun is right for them all; each color channel has its own,
+## or a warm sun over a blue shade comes out gray.
+static func web_sun(sun: DirectionalLight3D, sky: ProceduralSkyMaterial, env: Environment) -> Color:
+	var top := sky.sky_top_color.srgb_to_linear()
+	var from_sky := top.lerp(sky.sky_horizon_color.srgb_to_linear(), 0.5) * SKY_FILL
+	var flat := env.ambient_light_color.srgb_to_linear() * env.ambient_light_energy
+	var fill := flat.lerp(from_sky, env.ambient_light_sky_contribution)
+	var full := sun.light_color.srgb_to_linear() * sun.light_energy
+	var on_floor := maxf(sin(deg_to_rad(-sun.rotation_degrees.x)), 0.05)
+	return Color(
+		_web_share(full.r * on_floor, fill.r) * full.r,
+		_web_share(full.g * on_floor, fill.g) * full.g,
+		_web_share(full.b * on_floor, fill.b) * full.b
+	)
+
+
+static func _web_share(lit: float, fill: float) -> float:
+	var over := maxf(lit / maxf(fill, 0.01), 0.01)
+	return pow(pow(1.0 + over, ENCODED) - 1.0, 1.0 / ENCODED) / over
 
 
 ## The barri's share of the light: scales and tints the preset's sun and
 ## fill, and adds the street haze, which the golden haze warms as it rises.
-static func _bend(st: BarriStyle, sun: DirectionalLight3D, env: Environment) -> void:
+static func _bend(st: BarriStyle, sun: DirectionalLight3D, env: Environment, e: float) -> void:
 	sun.light_color *= st.sun_tint
 	sun.light_energy *= st.sun_energy
 	env.ambient_light_color = env.ambient_light_color.lerp(st.ambient, st.ambient_share)
 	env.ambient_light_sky_contribution *= 1.0 - st.ambient_share
 	env.ambient_light_energy *= st.ambient_energy
-	env.tonemap_exposure = st.exposure
+	env.tonemap_exposure = lerpf(st.exposure, st.golden_exposure, e)
 	if st.haze_density > 0.0:
 		var golden := env.fog_density
 		env.fog_enabled = true

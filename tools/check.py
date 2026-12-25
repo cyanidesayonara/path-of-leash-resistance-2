@@ -51,6 +51,7 @@ SIM_ASSIGN = re.compile(
     r"(?<![\w.])_?world(?:\.\w+|\[[^\]]*\])+\s*"
     r"(?:\+=|-=|\*=|/=|%=|&=|\|=|\^=|<<=|>>=|:=|(?<![<>!=])=(?!=))"
 )
+SRGB_ENCODE = re.compile(r"1(\.0?)?\s*/\s*2\.[24]\b|\b0\.45(45)+\d*\b|\b0\.4166\d*\b")
 EMOJI = re.compile(
     "[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F000-\U0001F2FF\U0001F900-\U0001F9FF]"
 )
@@ -164,14 +165,15 @@ SIM_LIBM = re.compile(
 
 def check_determinism(root: Path) -> list[str]:
     """sim/ calls SimMath, never the C library's trigonometry, exp, log or
-    pow, directly or through an engine method that does."""
+    pow, directly or through an engine method that does. sim_math.gd is held
+    to it too: a bare `atan2(` there is the engine's, not its own."""
     problems = []
     for p in files(root, {".gd"}):
         r = rel(root, p)
-        if not r.startswith("sim/") or r == "sim/sim_math.gd":
+        if not r.startswith("sim/"):
             continue
         for i, line in code_lines(p):
-            m = SIM_LIBM.search(line)
+            m = SIM_LIBM.search(re.sub(r"^\s*static func \w+\(", "", line))
             if m:
                 problems.append(f"{r}:{i}: {m.group(0).rstrip('(')} differs by platform; use SimMath "
                                 "(docs/specs/determinism.md)")
@@ -243,6 +245,26 @@ def check_control_yaw(root: Path) -> list[str]:
                 if m:
                     problems.append(f"{rel(root, p)}:{i}: {m.group(0).rstrip('(')} is not the drawn camera; "
                                     "steer input with camera.steer() (docs/specs/camera.md, Input)")
+    return problems
+
+
+def check_shader_colors(root: Path) -> list[str]:
+    """No shader raises a color to 1 / 2.2: Godot hands a `source_color`
+    uniform over in the renderer's own space, so encoding it again washes it
+    out in the web build. The one conversion a shader needs is a hand-made
+    sRGB color made linear when not `OUTPUT_IS_SRGB` (AGENTS.md).
+
+    Baked light is not a color: the web renderer adds EMISSION already
+    encoded, so a shader that adds its own light encodes it. Such a line
+    names `OUTPUT_IS_SRGB` and ends in `// baked light`."""
+    problems = []
+    for p in files(root, {".gdshader", ".gdshaderinc"}):
+        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            code, _, note = line.partition("//")
+            baked = note.strip() == "baked light" and "OUTPUT_IS_SRGB" in code
+            if SRGB_ENCODE.search(code) and not baked:
+                problems.append(f"{rel(root, p)}:{i}: encodes a color to sRGB; a source_color uniform already "
+                                "suits the renderer (AGENTS.md, Godot 3 traps)")
     return problems
 
 
@@ -422,6 +444,7 @@ CHECKS = {
     "autoloads": check_autoloads,
     "coords": check_coords,
     "control-yaw": check_control_yaw,
+    "shader-colors": check_shader_colors,
     "emoji": check_emoji,
     "scenes": check_scenes,
     "map": check_map,

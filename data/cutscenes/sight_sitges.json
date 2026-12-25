@@ -1,0 +1,15 @@
+{
+ "id": "sight_sitges",
+ "title": "Sitges",
+ "notes": "First sight (docs/specs/cutscenes.md): the church on its rock from over the beach, then its front from the head of the stairs. In the layout's own coordinates.",
+ "length": 7.4,
+ "stage": "world",
+ "actors": {},
+ "camera": [
+  [0, [66, 10, 120], [150, 10, 52], 52],
+  [3.99, [92, 8, 116], [158, 13, 48], 50, "io"],
+  [4, [139, 8, 52], [160, 13, 35], 60, "cut"],
+  [7.4, [135, 9, 44], [160, 17, 34], 60, "io"]
+ ],
+ "captions": [[0.9, 6.5, "Sitges"]]
+}

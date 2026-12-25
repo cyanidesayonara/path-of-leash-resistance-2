@@ -236,6 +236,14 @@ change one, add a new entry that supersedes it; never edit an old one.
    music is placed in the barri as spatial sources (a busker, skaters with
    a speaker, dancers filming to a phone, a festival band), and the
    soundtrack ducks under it nearby.
+33. **One identity across the series.** Santtu, 2026-12-16. PoLR 1, this
+    game and the Roblox spinoff Leash Party share one identity: the logo,
+    Millie with her red collar and yellow tag (as decision 30), your human
+    and PoLR 1's default look for them, the Trencadis palette, the fonts and
+    the voice. How it is rendered stays this game's own
+    (`docs/ART_DIRECTION.md`). It is written down in `SERIES.md` in
+    `polr-series`, and a change goes there first.
+
 34. **No sight is modeled before a legal opinion.** Santtu, 2026-12-16.
    Before any of Barcelona's sights is modeled as a hero model (decision
    31), a Spanish intellectual property lawyer gives a definitive written
@@ -250,3 +258,80 @@ change one, add a new entry that supersedes it; never edit an old one.
    look allows, and parody only for businesses. Where a legal issue
    arises, that one thing is dialed back a little (stylized, altered or
    renamed), not the whole city. Decision 34 still holds for the sights.
+36. **A stamp takes the barri's first walk and its Llista core.** Santtu,
+   2026-12-21. Past Gràcia, a barri is stamped, and its lines open, when
+   its core walks are finished and every core item on its Llista is met,
+   in any of its walks or the free walk. Gràcia, the tutorial barri,
+   stamps on its first walk alone (`"llista_core": false` in
+   `data/network.json`), so the tutorial opens the map. A stamp lands at
+   the end of a walk, on the results card with the validator film, never
+   mid-walk; one earned in the free walk lands when the map opens. The
+   save keeps the stamps shown (version 5). The bots showed why it needs
+   saying: no core walk meets its barri's core alone.
+37. **Second walks are harder: the phone takes two cracks.** Santtu,
+   2026-12-21. A barri's second walk (backlog 59) breaks the phone at two
+   cracks, not three, so it reads as the harder variant. The bots play
+   each to three stars at two cracks. Third walks (backlog 61) take two
+   cracks too, by the same reading.
+38. **First players on itch.io and CrazyGames, as with PoLR 1.** Santtu,
+   2026-12-21 (VISION.md question 7). The game reaches its first players
+   where PoLR 1 did, on itch.io and CrazyGames, before a full Steam
+   release. CrazyGames plays in the browser, so this asks for a web build;
+   what that costs the look and the budgets is backlog 60.
+39. **Nine dogs, the same nine as Leash Party.** Santtu, 2026-12-22.
+   PoLR 1's seven all return (Millie, Pipa, Mochi, Bruna, Tito, Perla and
+   Duna), with Pep the corgi and Lola the bichon, and that is the cast for
+   now. PoLR 2 keeps in step with PoLR 1 and the Roblox spinoff: the same
+   dogs, names, breeds and coats, by `docs/SERIES.md`. Dogs are met through
+   the story and the barris, not bought with stars (his call in
+   `docs/research/2026-12-06-polr1-content-catalogue.md`, section 6).
+40. **The bosses come back, with new ones among them.** Santtu, 2026-12-22.
+   At least some of PoLR 1's statue bosses return, and new ones are added.
+   Who, where and in what order is proposed in `docs/specs/bosses.md`.
+   Decision 34 still holds: a boss that is a Barcelona statue is not
+   modeled before the lawyer's opinion, so the first one is new.
+41. **Feel plays come as a package.** Santtu, 2026-12-22: "I'd rather test
+   later when we have a somewhat finished package of features". Feel and
+   choice changes may queue past the WIP limit until he asks for the
+   package. Each still brings its feel card, its checks and a bot that has
+   played it. Until he has played one it stays grey box, or off the map.
+42. **The bosses get their final bodies and their places on the map.**
+   Santtu, 2026-12-22: "keep going with the bosses' final models and map
+   places". La Gavina and El Gegant are past decision 41's grey box and off
+   the map, ahead of their feel play, which they still need: a part he does
+   not find fun is still cut.
+43. **New barris start again, with Tibidabo first, copying PoLR 1.** Santtu,
+   2026-12-24: "start on Tibidabo", and "we should start just mostly copy
+   ideas from PoLR 1". This lifts decision 27's freeze on new barris
+   (backlog 51 goes on beside them). After it he wants Badalona, Santa
+   Coloma, perhaps the Three Chimneys in Sant Adria, and a lot more from
+   PoLR 1: Sitges, Tarragona and the rest. The game stays one version on
+   every store: an area is some tens of kilobytes, so the web's download
+   has room for them.
+44. **Mochi stays on Tibidabo, and Badalona is the ninth barri.** Santtu,
+   2026-12-24: "yes, keep Mochi on Tibidabo and start on Badalona".
+45. **Santa Coloma is the tenth barri.** Santtu, 2026-12-24: "start on Santa
+   Coloma next".
+46. **New barris pause; the ones there are get their own buildings.**
+   Santtu, 2026-12-24: "Yeah pause new barris and polish the existing ones."
+   The ten that are built stay, and each is made to look like nowhere else
+   (backlog 74), Santa Coloma first. This pauses decision 43's list: the
+   Three Chimneys, Sitges, Tarragona and the rest wait.
+47. **Nine dogs stay nine, and are spread over the game.** Santtu,
+   2026-12-24: "I think we can stick with 9 dogs for now. It could be like
+   every 3rd level that unlocks a new one". So a barri without a dog to meet
+   is not a gap to fill, and with some 25 levels one comes every third or so.
+   Which of the eight move, and when, is backlog 75.
+48. **New barris again, each with its own real buildings.** Santtu,
+   2026-12-24, on the rebuilt Park Güell, Montjuïc and Sagrada Família:
+   "starting to look much much better, finally recognizable. keep polishing
+   and cranking out more levels and realistic buildings". This ends the pause of
+   decision 46; its rule stays: a barri is recognizable without its name.
+   Decision 43's list goes on, the Three Chimneys first.
+49. **The campaign merges before it is played, and is played on the live
+   site.** Santtu, 2026-12-25: "feel free to merge PR132. We can test the
+   game when we have something actually finished. I'd rather test it on the
+   live site." So its feel card waits for a build he can open in a browser.
+   The same day, on that build: "let's try to put out the first version on
+   the site and test it extensively. I can do the user testing." Later
+   versions go up when he says (`docs/specs/web-release.md`).

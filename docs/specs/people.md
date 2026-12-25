@@ -38,30 +38,49 @@ Budget: twenty walkers on the integrated GPU.
    `MultiMeshInstance3D` (two draw calls total for 20 walkers), plus one
    tube mesh per NPC walker leash.
 
+## Off their routes
+
+Two dogs take passersby off their way (`CrowdMinds`,
+`docs/specs/dog-traits.md`): they come over to coo at Lola, and only then
+block your human and stop traffic, and they jump back from Pep's bark. They
+go round solids while they are off it. In the hash only for those touched.
+
 ## How they look
 
-Backlog 47: people with a silhouette, a gait and a few outfits, not pastel
-capsules. `CrowdBodies` (`view/crowd_bodies.gd`) builds one person mesh
-and one dog mesh; `view/shaders/crowd_body.gdshader` poses and dresses
-every instance, so the crowd stays two draw calls.
+Backlog 47: people of the same make as the player's human, not pastel
+capsules. `tools/sculpt/crowd.py` sculpts one person and one dog into
+`view/models/crowd.glb`, each with everything they might wear at once;
+`view/shaders/crowd_body.gdshader` poses and dresses every instance, so the
+crowd stays two draw calls (`CrowdBodies`, `view/crowd_bodies.gd`).
 
-- **Tagged parts.** Each part of a mesh carries a tag in its vertex
-  colour: the region it is coloured as (top, bottom, skin, hair, shoes,
-  accent, lower leg, phone screen), the limb it swings with (legs, upper
-  arms, forearms, a dog's four legs and tail), and an optional feature.
-- **Outfits.** Per instance, the outfit seed picks a top, bottoms, skin,
-  hair, shoes and an accent from palettes in the shader, and the feature
-  mask (`CrowdBodies.outfit_mask`) shows a skirt (skin below the knee),
-  long or short hair, a cap, a shoulder bag or a phone. Dog walkers hold
-  the leash, never a phone. `CrowdBodies.build` varies height and breadth
-  by a few percent; dogs vary in size and coat.
+- **Tagged parts.** Each part carries a tag in its vertex color: the region
+  it is colored as, the limb it swings with, the feature that shows it, and
+  in alpha how deep a hollow it lies in.
+- **Outfits.** The seed picks top, bottoms, skin, hair, shoes and accent; the
+  mask (`CrowdBodies.outfit_mask`) one of four heads of hair (cropped, long,
+  a bun, curls), and maybe a cap, a beard, glasses, a skirt, a shoulder bag
+  or a phone. T-shirts more often than not, some shorts, some stripes, dots,
+  open jackets and prints. Noses, jaws and bellies vary; so do height and
+  breadth, a little. Dogs have ears that hang or stand, a tail that whips or
+  curls, one of five coats and now and then a bandana.
+- **Faces** are drawn by the shader on the head and the eyeballs: they look
+  about, blink, smile or do not, look down at a phone, and beam at a dog.
 - **Gait.** `CrowdView` advances each instance's phase by the distance it
-  was drawn moving (a stride of 1.35 m, a dog's 0.8 m), so feet do not
+  was drawn moving (a stride of 1.15 m, a dog's 0.8 m), so feet do not
   slide at any speed. Walking or standing is judged once a sim tick from
   the last tick's move, and the swing eases to it, so a walker who stops
-  settles. Arms swing against the legs with a slight elbow bend; a phone
-  arm holds the phone up at the chest and the head tips down over it.
-  Dogs trot on diagonal pairs and wag.
+  settles. Knees and elbows bend softly, shoulders turn against hips, a skirt
+  follows the leg. Dogs trot on diagonal pairs and wag.
+- **A leash** is drawn from the dog's own collar to the hand held out for it;
+  the sim's ends are close to both.
+- **Numbers stay small.** The web renderer keeps instance data as half
+  floats, whole only up to 2048: the phase stays within one turn, seed and
+  bow share one number, and the mask has eleven bits (a test).
+- **Cost.** 9,700 triangles a person and 4,100 a dog, most of them clothes
+  not worn, which collapse to a point; coarse twins of 1,700 and 800 cast the
+  shadows. The busiest walk, the Gràcia loop, has 32 people.
+- **The castellers** (`CastellersView`) and whoever rides the traffic
+  (`docs/specs/hazards.md`) are the same bodies in other clothes.
 - **Never the sim.** The look reads `CrowdSim` and writes nothing back;
   bodies for the rope are still the sim's cylinders.
 

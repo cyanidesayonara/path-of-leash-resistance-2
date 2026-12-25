@@ -1,5 +1,5 @@
 extends TestCase
-## The short soak on the grey-box Placa del Sol: seeded random play among
+## The short soak on the grey-box Plaça del Sol: seeded random play among
 ## the terrace, the bollards and the stair rails with every invariant
 ## checked every tick (docs/specs/soak.md). The long soak plays it too.
 

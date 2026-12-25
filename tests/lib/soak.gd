@@ -180,7 +180,15 @@ func check_world(world: SimWorld) -> void:
 	for i in world.dogs.size():
 		var d := world.dogs[i]
 		_finite("dog %d" % i, [d.position, d.velocity])
-		_body_clear("dog %d" % i, world, d.position, DogSim.RADIUS, DogSim.HEIGHT)
+		_body_clear(
+			"dog %d" % i,
+			world,
+			d.position,
+			world.dogs[i].radius,
+			DogSim.HEIGHT,
+			world.dogs[i].ducks,
+			d.air_floor + DogLeap.CLEARS if d.air_left > 0.0 else -INF
+		)
 	for i in world.humans.size():
 		var h := world.humans[i]
 		_finite("human %d" % i, [h.position, h.velocity])
@@ -248,12 +256,14 @@ func _rope_checks(i: int, rope: RopeSim, obs: RopeObstacles) -> void:
 	for k in rope.points.size():
 		var p := rope.points[k]
 		var xz := Vector2(p.x, p.z)
-		var f := obs.floor_at(slabs, xz)
+		var f := obs.floor_at(slabs, xz, p.y)
 		var low := p.y < f - FLOOR_TOL
 		if low and _low[i][k] != 0:
 			_breach("rope above floor", "rope %d point %d at y %.3f, floor %.3f" % [i, k, p.y, f])
 		_low[i][k] = ((_low[i][k] << 1) & 2) | (1 if low else 0)
 		for o in near:
+			if rope.ducks and obs.under[o] == 1:
+				continue
 			if obs.is_bar(o) or p.y >= obs.top[o] or p.y <= obs.bottom[o]:
 				continue
 			var depth := obs.distance(o, xz)
@@ -295,8 +305,16 @@ func _finite(what: String, vecs: Array[Vector3]) -> void:
 			_breach("finite", "%s %s" % [what, v])
 
 
-func _body_clear(what: String, world: SimWorld, p: Vector3, radius: float, height: float) -> void:
-	var out := Collide.push_out(world.solids, p, radius, height)
+func _body_clear(
+	what: String,
+	world: SimWorld,
+	p: Vector3,
+	radius: float,
+	height: float,
+	ducks := false,
+	over := -INF
+) -> void:
+	var out := Collide.push_out(world.solids, p, radius, height, ducks, over)
 	var moved := Vector2(out.x - p.x, out.z - p.z).length()
 	if moved > BODY_TOL:
 		_breach("bodies outside solids", "%s %.3f m inside a solid at %s" % [what, moved, p])

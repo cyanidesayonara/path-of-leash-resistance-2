@@ -22,3 +22,18 @@ func test_the_save_keeps_the_mute() -> void:
 	saved.save_muted(false, path)
 	check(not SaveProgress.load_save(path).muted, "and so does unmuting")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func test_the_portals_mute_and_the_players_are_kept_apart() -> void:
+	var was := AudioMute.is_muted()
+	var bus := AudioServer.get_bus_index("Master")
+	AudioMute.set_muted(false)
+	AudioMute.set_portal(true)
+	check(AudioServer.is_bus_mute(bus), "the portal mutes the bus")
+	check(not AudioMute.is_muted(), "without the player's mute")
+	AudioMute.set_muted(true)
+	AudioMute.set_portal(false)
+	check(AudioServer.is_bus_mute(bus), "the player's mute holds when the portal's lifts")
+	AudioMute.set_muted(false)
+	check(not AudioServer.is_bus_mute(bus), "and both lifted, the bus plays")
+	AudioMute.set_muted(was)

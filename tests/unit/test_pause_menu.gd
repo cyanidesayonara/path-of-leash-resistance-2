@@ -108,3 +108,20 @@ func test_switch_walk_is_picked_by_click_and_never_quits() -> void:
 	check(pm.handle_key(KEY_M, false), "M is taken while the menu shows")
 	check(pm.showing and walks.size() == 1, "but picks nothing")
 	pm.free()
+
+
+func test_tab_closes_the_menu_while_a_button_has_focus() -> void:
+	# found by the monkey: Esc, Tab, Enter restarted the walk, since the
+	# focused Resume took Tab as "next button" and Enter pressed Restart
+	var pm := PauseMenu.new()
+	var root := Engine.get_main_loop() as SceneTree
+	root.root.add_child(pm)
+	pm._ready()
+	pm.open()
+	check(pm.showing, "open")
+	var tab := InputEventKey.new()
+	tab.keycode = KEY_TAB
+	tab.pressed = true
+	pm._input(tab)  # the runner delivers no input: call what the viewport calls
+	check(not pm.showing, "Tab closed the menu, not moved its focus")
+	pm.free()

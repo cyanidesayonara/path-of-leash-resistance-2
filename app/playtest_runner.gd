@@ -33,6 +33,7 @@ var quit: Callable
 var sessions_started := 0
 
 var _panel: FeelCardPanel
+var _meter: FrameMeter
 ## The flag just made, in card's list, waiting for its note; empty when none.
 var _open_flag: Dictionary = {}
 
@@ -53,6 +54,21 @@ func _init(p_card: PlaytestCard, p_out_dir: String) -> void:
 	hub.flag.connect(flag_moment)
 	hub.flag_note.connect(keep_flag)
 	hub.show_hub(card)
+
+
+## In a browser there is no program to end and no folder to look in: what an
+## earlier visit played is kept, and finishing downloads the results.
+func on_the_web() -> void:
+	card.restore(FileAccess.get_file_as_string(out_dir.path_join(RESULTS_FILE)))
+	card.machine = WebPage.machine()
+	quit = _hand_over
+	hub.on_web = true
+	hub.show_hub(card)
+
+
+func _process(delta: float) -> void:
+	if _meter != null and session != null and session.can_process():
+		_meter.frame(delta)
 
 
 func start_item(index: int) -> void:
@@ -210,6 +226,7 @@ func _record(result: String, note: String) -> void:
 	if it.no_game or not FileAccess.file_exists(out_dir.path_join(replay)):
 		replay = ""
 	card.record(current, result, note, replay)
+	it.frames = _meter.report() if _meter != null and not it.no_game else {}
 	current = -1
 	asking_note = false
 	pending_note = ""
@@ -225,9 +242,10 @@ func _start_session(opts: Dictionary[String, String], text: String) -> void:
 	_watch(session)
 	add_child(session)
 	sessions_started += 1
+	_meter = FrameMeter.new()
 	_panel = FeelCardPanel.new()
 	add_child(_panel)
-	_panel.show_card(text)
+	_panel.show_card(text, "The card: F1")
 
 
 func _watch(s: Node) -> void:
@@ -296,6 +314,12 @@ func _new_session(opts: Dictionary[String, String]) -> Node:
 	s.options = opts
 	s.own_options = true
 	return s
+
+
+func _hand_over() -> void:
+	var file := WebPage.hand_over(out_dir)
+	hub.left_word = "In your downloads: %s. Send it along." % file if file != "" else ""
+	hub.show_hub(card)
 
 
 func _quit() -> void:

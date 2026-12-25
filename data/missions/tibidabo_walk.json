@@ -1,0 +1,14 @@
+{
+  "id": "tibidabo_walk",
+  "title": "La Volta del Tibidabo",
+  "notes": "Decision 43: the eighth barri's first walk, after PoLR 1's walk 21: the mirador, the funfair, the funicular.",
+  "layout": "res://data/layouts/tibidabo.json",
+  "cracks": 3,
+  "goals": [
+    {"id": "sniff_candy", "kind": "sniff", "label": "Sniff the cotton candy cart", "solid": "cotton_candy"},
+    {"id": "funicular", "kind": "funicular", "label": "Watch the funicular go by, from the fence", "anchor": "watch_funicular"},
+    {"id": "mark_viewfinder", "kind": "mark", "label": "Mark a viewfinder over the city", "solid": "viewfinder_e"},
+    {"id": "wrap_post", "kind": "wrap", "label": "Wrap a post under the garlands", "solid": "fair_post_se", "turns": 1},
+    {"id": "scatter_fair", "kind": "scatter", "label": "Scatter the fairground pigeons", "count": 1}
+  ]
+}

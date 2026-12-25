@@ -1,0 +1,5 @@
+- Added Badalona, the ninth barri, after PoLR 1's (`docs/specs/badalona.md`): from the town square down a street hung for the fiesta, over the Rambla and under the railway to the beach, the Dimoni on his float and a pier out over the open sea with a bronze dog at its end. Three walks and a Llista, on L2 from the Sagrada Familia.
+- Added firecrackers across the street: your human lights them by coming near, and the dog holds them back or runs them through. Added a train that crosses overhead. Their goal kinds are `traca` and `train`.
+- Added the barri style field `coast`: a beach that shelves into a sea lower than the streets.
+- Fixed: a human pulled round a building, past a corner of their route, walked into its wall for good. They now go on to the next point they can see.
+- `tools/proof.sh --jobs N` plays drives side by side. CI plays two at a time and stops in time to post the sheets.

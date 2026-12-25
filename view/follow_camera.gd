@@ -64,6 +64,8 @@ func follow_world(world: SimWorld, dt: float) -> void:
 	var hz: Array[Vector4] = []
 	if world.hazards != null:
 		hz = world.hazards.for_camera(world.dogs, world.humans)
+	if world.boss != null:
+		hz.append_array(world.boss.for_camera())
 	rig.step_world(world, dt, hz)
 	if _surveilling():
 		surveillance.step(world, dt)
@@ -104,6 +106,30 @@ func _apply_rig() -> void:
 	position = at
 	if at.distance_squared_to(look) > 1e-4:
 		basis = Basis.looking_at(look - at, Vector3.UP)
+
+
+## The player zooms by `notches` of the wheel (positive out), turns and
+## tilts the camera by a right drag of `px` pixels, or holds a stick or the
+## turn keys at `rate` (CameraHand). The side-on and surveillance cameras
+## take none of it (unseen there, it would show on return); the overview
+## draws without it.
+func zoom_by(notches: float) -> void:
+	if _handed():
+		rig.hand.wheel(notches)
+
+
+func drag(px: Vector2) -> void:
+	if _handed():
+		rig.hand.drag(px, rig.pitch_deg)
+
+
+func hold(rate: Vector2, dt: float) -> void:
+	if _handed():
+		rig.hand.hold(rate, rig.pitch_deg, dt)
+
+
+func _handed() -> bool:
+	return rig.mode != CameraRig.Mode.SIDE and rig.mode != CameraRig.Mode.SURVEILLANCE
 
 
 ## The yaw the keys and stick turn by (rad, as CameraRig.yaw): the side this

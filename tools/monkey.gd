@@ -46,6 +46,7 @@ const KEYS := {
 	KEY_P: 3,
 	KEY_TAB: 3,
 	KEY_H: 2,
+	KEY_B: 2,
 	KEY_C: 1,
 	KEY_V: 1,
 	KEY_K: 1,
@@ -68,7 +69,7 @@ const CLICK := -1
 const END_WALK := -2
 const PSEUDO := {CLICK: 6, END_WALK: 1}
 ## Pause menu items that leave the program: never clicked.
-const NEVER_CLICK := ["Quit Game", "Quit"]
+const NEVER_CLICK := ["Quit Game", "Quit", "Quit to desktop"]
 
 var mode := PLAYTEST
 var mission := DEFAULT_MISSION
@@ -330,16 +331,15 @@ func _buttons(node: Node) -> Array[Button]:
 
 
 func _overlay_node(name: String) -> Node:
-	match name:
-		"walks":
-			return session.mission_menu
-		"map":
-			return session.transit_map
-		"pause":
-			return session.pause_menu
-		"results":
-			return session.results_card
-	return null
+	var nodes := {
+		"walks": session.mission_menu,
+		"map": session.transit_map,
+		"pause": session.pause_menu,
+		"dogs": session.dog_picker,
+		"results": session.results_card,
+		"llista": session.llista_run.panel if session.llista_run != null else null,
+	}
+	return nodes.get(name)
 
 
 func _top(before: Dictionary) -> String:
@@ -356,6 +356,7 @@ func _top(before: Dictionary) -> String:
 func _state() -> Dictionary:
 	var modal: Array[String] = []
 	var s := session
+	var dogs_back := ""
 	var results := false
 	var riding := false
 	var legend := false
@@ -368,6 +369,11 @@ func _state() -> Dictionary:
 			modal.append("photo")
 		if s.pause_menu != null and s.pause_menu.showing:
 			modal.append("pause")
+		if s.dog_picker != null and s.dog_picker.showing:
+			modal.append("dogs")
+			dogs_back = s.dog_picker.get_meta("back", "")
+		if s.llista_run != null and s.llista_run.panel.showing:
+			modal.append("llista")
 		results = s.results_card != null and s.results_card.shown
 		legend = s.controls_legend != null and s.controls_legend.visible
 		for child in s.get_children():
@@ -379,8 +385,10 @@ func _state() -> Dictionary:
 		ended = runner.hub.mode != PlaytestHub.Mode.FLAG
 	return {
 		"modal": modal,
+		"dogs_back": dogs_back,
 		"results": results,
 		"riding": riding,
+		"film": _live() and s.film != null and is_instance_valid(s.film),
 		"legend": legend,
 		"ended": ended,
 		"verdict": mode == PLAYTEST and runner.hub.mode == PlaytestHub.Mode.VERDICT,
@@ -404,6 +412,8 @@ func _check(p: Dictionary) -> void:
 			_fail("%s ended the walk with %s open (%s)" % [label, _open_list(before), how])
 		return
 	_update_stack(now)
+	if before["film"]:
+		return  # a film playing takes the press, which only skips it
 	if key == KEY_ESCAPE:
 		_check_esc(before, now)
 	if was != now and _live():
@@ -431,8 +441,10 @@ func _may_end(key: int, label: String, before: Dictionary, after: Dictionary) ->
 		)
 	)
 	var menu_pick: bool = modal.has("walks") and key in [KEY_F, KEY_1, KEY_2]
-	# Space and Enter press the focused button of an open walks menu or map
-	var menu_open := modal.has("walks") or modal.has("map")
+	# Space and Enter press the focused button of an open walks menu, map or
+	# results card (which focuses Walk again)
+	var shown: bool = before["results"]
+	var menu_open := modal.has("walks") or modal.has("map") or shown
 	menu_pick = menu_pick or (menu_open and key in [KEY_SPACE, KEY_ENTER])
 	return key == KEY_R or picked or menu_pick
 
@@ -450,6 +462,8 @@ func _check_esc(before: Dictionary, now: Array) -> void:
 	var top: String = before["top"]
 	var expected := was.duplicate()
 	expected.erase(top)
+	if top == "dogs" and before["dogs_back"] == "pause":
+		expected.append("pause")  # the picker goes back to the menu that opened it
 	if now != expected:
 		_fail(
 			(

@@ -7,6 +7,17 @@ extends RefCounted
 
 ## The intro played before a new save's first walk (backlog 56).
 const INTRO := "res://data/cutscenes/walkies.json"
+## Played the first time the metro brings the dog to a barri.
+const ARRIVAL := "res://data/cutscenes/arrival.json"
+## A barri's first sight, by its station (docs/specs/cutscenes.md).
+const SIGHT := "res://data/cutscenes/sight_%s.json"
+## Played over the results card when a walk stamps a barri; the finale
+## instead when that stamp was the last.
+const STAMP := "res://data/cutscenes/stamp.json"
+const FINALE := "res://data/cutscenes/finale.json"
+## The title's hour, from day (0) to golden (1): evening, with the sun still
+## high enough to reach the ground of a square.
+const TITLE_LIGHT := 0.6
 
 ## The network, read once: it is data and does not change while running.
 static var _net: Progression
@@ -17,8 +28,14 @@ static var _net: Progression
 ## others; the pause menu opens over any of them and takes every key while
 ## it shows. So Esc always closes the one on top.
 static func handle_overlay_key(sess: Session, code: Key) -> bool:
+	if sess.settings_menu != null and sess.settings_menu.handle_key(code):
+		return true
+	if sess.dog_picker != null and sess.dog_picker.handle_key(code):
+		return true
 	if sess.pause_menu != null and sess.pause_menu.showing:
 		sess.pause_menu.handle_key(code, false, sess._can_restart())
+		return true
+	if llista_takes(sess, code):
 		return true
 	var handled := true
 	if sess.mission_menu != null and sess.mission_menu.handle_key(code):
@@ -44,6 +61,27 @@ static func handle_overlay_key(sess: Session, code: Key) -> bool:
 	else:
 		handled = false
 	return handled
+
+
+## The layout file the session plays: every layout lives in data/layouts/.
+static func layout_path_of(sess: Session) -> String:
+	return "res://data/layouts/%s.json" % sess.layout_id
+
+
+## L opens the barri's Llista over the walk; while it shows it takes every
+## key. Not over the title or another overlay.
+static func llista_takes(sess: Session, code: Key) -> bool:
+	var run := sess.llista_run
+	if run == null or (sess.title_screen != null and sess.title_screen.visible):
+		return false
+	if run.panel.showing:
+		return run.panel.handle_key(code)
+	var busy := (
+		(sess.mission_menu != null and sess.mission_menu.visible)
+		or (sess.transit_map != null and sess.transit_map.visible)
+		or sess.photo_mode.active
+	)
+	return code == KEY_L and not busy and run.panel.handle_key(code)
 
 
 ## Esc with nothing open pauses, except in a playtest's try, where it ends the
@@ -96,7 +134,13 @@ static func toggle_overlay(sess: Session, which: String) -> void:
 		"walks":
 			sess.mission_menu.toggle()
 		"map":
+			# a stamp earned outside a mission, in the free walk, lands here
+			var got := claim_stamp(sess)
+			var opened: Array[String] = got["opened"]
+			if str(got["stamp"]) != "":
+				refresh_map(sess, opened)
 			sess.transit_map.toggle()
+			show_stamp_film(sess, str(got["stamp"]))
 		"photo":
 			sess._toggle_photo_mode()
 
@@ -137,12 +181,8 @@ static func check_mission_done(sess: Session) -> void:
 		scores.append(c.score)
 	sess.results_card.show_score(scores)
 	if m.state == MissionSim.State.FINISHED and sess.progress != null:
-		var got := network().gained(sess.progress.finished_walks(), sess.mission_path)
-		var stamp: String = got["stamp"]
-		var opened: Array[String] = got["opened"]
-		if stamp != "":
-			sess.results_card.show_stamp(stamp_line(stamp, opened))
 		if sess.progress.record_walk(sess.mission_path, m.stars()):
+			PortalSdk.happytime()
 			sess.progress.save_to(sess.save_path)
 			if sess.mission_menu != null:
 				sess.mission_menu.set_progress(sess.progress.walks)
@@ -150,17 +190,71 @@ static func check_mission_done(sess: Session) -> void:
 				sess.transit_map.set_stars(
 					sess.progress.total_stars(), MissionMenu.possible_stars()
 				)
+		var got := claim_stamp(sess)
+		var stamp: String = got["stamp"]
+		var opened: Array[String] = got["opened"]
+		if stamp != "":
+			sess.results_card.show_stamp(stamp_line(stamp, opened))
 		refresh_map(sess, opened)
+		show_stamp_film(sess, stamp)
 
 
-## "Stamped: Vila de Gracia. Now open: Park Guell, Eixample."
+## A stamp the save has earned and not yet shown (decision 36: a barri's
+## core walks and its Llista core), recorded as shown:
+## {stamp: station or "", opened: the stations it opened}. A save from
+## before version 5 takes what it has earned as shown, silently.
+static func claim_stamp(sess: Session) -> Dictionary:
+	var none: Array[String] = []
+	var out := {"stamp": "", "opened": none}
+	if sess.progress == null:
+		return out
+	var net := network()
+	var now := net.stamped(sess.progress.finished_walks(), sess.progress.llista)
+	if not sess.progress.stamps_known:
+		for id in now:
+			sess.progress.record_stamp(id, "")
+		sess.progress.stamps_known = true
+		if sess.save_path != "":
+			sess.progress.save_to(sess.save_path)
+		return out
+	var seen: Array[String] = []
+	for id in sess.progress.stamps:
+		seen.append(id)
+	for id in now:
+		if seen.has(id):
+			continue
+		var with_it := seen.duplicate()
+		with_it.append(id)
+		var before := net.open_from(seen)
+		var opened: Array[String] = []
+		for at in net.open_from(with_it):
+			if not before.has(at):
+				opened.append(at)
+		sess.progress.record_stamp(id, sess.save_path)
+		return {"stamp": id, "opened": opened}
+	return out
+
+
+## The validator film for a stamp just shown, or the finale for the last.
+static func show_stamp_film(sess: Session, stamp: String) -> void:
+	if stamp == "" or sess.driver != null:
+		return
+	var net := network()
+	var last := net.all_stamped(sess.progress.finished_walks(), sess.progress.llista)
+	sess.set_meta(SessionHome.FILMED, true)
+	play_film(sess, FINALE if last else STAMP, {"barri": net.station_name(stamp)})
+
+
+## "Stamped: Vila de Gràcia. Now open: Park Güell, Eixample."
 static func stamp_line(stamp: String, opened: Array[String]) -> String:
-	var line := "Stamped: %s." % network().station_name(stamp)
+	var line := Words.t("Stamped: %s.") % network().station_name(stamp)
 	if not opened.is_empty():
 		var names: Array[String] = []
 		for id in opened:
 			names.append(network().station_name(id))
-		line += " Now open: %s." % ", ".join(names)
+		line += " " + Words.t("Now open: %s.") % ", ".join(names)
+	if network().bosses.has(stamp):
+		line += " " + Words.t("Something is awake there. It is not the neighbors.")
 	return line
 
 
@@ -170,6 +264,14 @@ static func network() -> Progression:
 		for e in _net.errors:
 			printerr("network: ", e)
 	return _net
+
+
+## The player's language, by --lang or their settings. A drive, a replay and
+## a session a tool starts speak English whatever the machine does.
+static func speak(sess: Session, opts: Dictionary[String, String]) -> void:
+	var theirs := sess.settings != null and not sess.own_options
+	var lang: String = opts.get("lang", sess.settings.language if theirs else "en")
+	Words.use(lang)
 
 
 ## True with --unlock=1: every station open, for testing.
@@ -190,20 +292,49 @@ static func refresh_map(sess: Session, fresh: Array[String] = []) -> void:
 	for w in MissionMenu.WALKS:
 		titles[str(w["path"])] = str(w["title"])
 	var walks: Dictionary[String, Array] = {}
+	var counts: Dictionary[String, Dictionary] = {}
+	var lists := LlistaFiles.by_station()
 	for at: String in net.barris:
 		var list: Array = []
+		var done := 0
 		for path in net.walks_at(at):
-			list.append({"path": path, "title": titles.get(path, path.get_file())})
+			var stars := sess.progress.stars_for(path)
+			done += 1 if finished.has(path) else 0
+			list.append({"path": path, "title": titles.get(path, path.get_file()), "stars": stars})
 		walks[at] = list
-	var open_ids := net.open(finished, unlocked(sess))
-	sess.transit_map.set_state(
-		open_ids, net.stamped(finished), walks, sess.progress.last_station, fresh
-	)
+		var met := 0
+		var total := 0
+		if lists.has(at):
+			total = lists[at]["total"]
+			met = sess.progress.llista_met(str(lists[at]["id"])).size()
+		counts[at] = {"walked": done, "walks": list.size(), "met": met, "items": total}
+		counts[at]["dogs"] = SessionCast.unmet_at(at, sess.progress)
+	# the map shows the stamps shown, so one earned lands on the results
+	# card or the map, never on its own
+	var stamps: Array[String] = []
+	for id in sess.progress.stamps:
+		stamps.append(id)
+	var open_ids := net.open_from(stamps, unlocked(sess))
+	sess.transit_map.set_state(open_ids, stamps, walks, sess.progress.last_station, fresh)
+	sess.transit_map.set_counts(counts)
+	var awake := net.awake(stamps, unlocked(sess))
+	var bosses: Dictionary[String, Dictionary] = {}
+	for at in awake:
+		var path := awake[at]
+		bosses[at] = {
+			"path": path,
+			"title": titles.get(path, path.get_file()),
+			"stars": sess.progress.stars_for(path),
+		}
+	sess.transit_map.set_bosses(bosses)
 	if sess.mission_menu != null:
 		var locked: Array[String] = []
 		for at: String in net.barris:
 			if not open_ids.has(at):
 				locked.append_array(net.walks_at(at))
+		for at: String in net.bosses:
+			if not awake.has(at):
+				locked.append(net.bosses[at])
 		sess.mission_menu.set_locked(locked)
 
 
@@ -215,6 +346,42 @@ static func remember_station(sess: Session) -> void:
 	var at := network().station_of(sess.mission_path)
 	if at != "" and at != sess.progress.last_station:
 		sess.progress.save_station(at, sess.save_path)
+
+
+## The first metro ride into a barri plays its arrival and then its first
+## sight, each once a save. Skipping the arrival skips both.
+static func play_arrival(sess: Session) -> void:
+	var p := sess.progress
+	if p == null or sess.options.get("by_metro", "") != "1" or sess.mission_path == "":
+		return
+	var at := network().station_of(sess.mission_path)
+	# a boss brings a film of its own
+	if at == "" or network().is_boss(sess.mission_path):
+		return
+	var sight := func(skipped: bool) -> void:
+		if p.record_film("sight_" + at, sess.save_path) and not skipped:
+			play_film(sess, SIGHT % at, {})
+	if not p.record_arrival(at, sess.save_path):
+		sight.call(false)
+		return
+	if play_film(sess, ARRIVAL, {"barri": network().station_name(at)}):
+		sess.film.finished.connect(sight)
+
+
+## Plays a film over the walk, which holds still under it, and frees it at
+## its end. False when it cannot play here.
+static func play_film(sess: Session, path: String, fill: Dictionary[String, String]) -> bool:
+	var film := CutscenePlayer.of(path, fill)
+	if film == null:
+		return false
+	film.stage = SessionFilms.stage_of(sess, film.cutscene)
+	if film.stage == null and film.cutscene.stage != "":
+		film.free()
+		return false
+	sess.film = film
+	sess.add_child(film)
+	film.finished.connect(func(_skipped: bool) -> void: film.queue_free())
+	return true
 
 
 static func mount(sess: Session, show_title: bool) -> void:
@@ -237,17 +404,28 @@ static func mount(sess: Session, show_title: bool) -> void:
 	if sess.progress != null:
 		sess.mission_menu.set_progress(sess.progress.walks)
 		sess.transit_map.set_stars(sess.progress.total_stars(), MissionMenu.possible_stars())
+		if not sess.progress.stamps_known:
+			claim_stamp(sess)
 		refresh_map(sess)
 	sess.results_card.replay_requested.connect(sess.restart)
-	sess.results_card.menu_requested.connect(func() -> void: toggle_overlay(sess, "map"))
+	sess.results_card.menu_requested.connect(func() -> void: SessionHome.leave(sess))
+	sess.add_child(CameraInput.new(sess))
 	var ride := MetroRide.new()
 	sess.add_child(ride)
-	ride.arrived.connect(sess.switch_walk)
+	ride.arrived.connect(func(path: String) -> void: sess.switch_walk(path, 0, true))
 	sess.transit_map.walk_selected.connect(ride.start_ride)
 	remember_station(sess)
+	play_arrival(sess)
 	sess.pause_menu.key_picked.connect(sess._on_pause_key)
 	sess.pause_menu.walks_picked.connect(func() -> void: toggle_overlay(sess, "walks"))
+	mount_settings(sess)
+	SessionDogs.mount(sess)
+	sess.pause_menu.dogs_picked.connect(func() -> void: SessionDogs.open(sess, "pause"))
+	if sess.driver == null:
+		sess.llista_run = SessionLlista.start(sess, layout_path_of(sess))
+	sess.pause_menu.settings_picked.connect(func() -> void: open_settings(sess, "pause"))
 	if show_title:
+		sess.look.hold_light(TITLE_LIGHT)
 		sess.title_screen = TitleScreen.new()
 		sess.add_child(sess.title_screen)
 		if sess.progress != null:
@@ -257,4 +435,59 @@ static func mount(sess: Session, show_title: bool) -> void:
 		sess.title_screen.open_map.connect(func() -> void: open_map_from_title(sess))
 		sess.title_screen.open_walks.connect(func() -> void: toggle_overlay(sess, "walks"))
 		sess.title_screen.quit_requested.connect(func() -> void: sess.get_tree().quit())
+		sess.title_screen.open_settings.connect(func() -> void: open_settings(sess, "title"))
+		sess.title_screen.open_dogs.connect(func() -> void: SessionDogs.open(sess, "title"))
+		sess.title_screen.visibility_changed.connect(func() -> void: sync_hud(sess))
 		sess.title_screen.open()
+
+
+## The settings menu (docs/specs/settings.md): each change is applied and
+## saved at once; closing it goes back to the screen that opened it.
+static func mount_settings(sess: Session) -> void:
+	if sess.settings == null:
+		sess.settings = GameSettings.new()
+	sess.settings_menu = SettingsMenu.new()
+	sess.add_child(sess.settings_menu)
+	sess.settings_menu.set_values(sess.settings.to_dict())
+	sync_hud(sess)
+	sess.settings_menu.changed.connect(
+		func(key: String, value: Variant) -> void:
+			if not sess.settings.set_value(key, value):
+				return
+			sess.settings.apply(sess.get_viewport(), not sess.own_options)
+			if key == "language":
+				Words.use(sess.settings.language)
+			if sess.save_path != "":
+				sess.settings.save_to()
+			sync_hud(sess)
+	)
+	sess.settings_menu.closed.connect(
+		func() -> void:
+			var back: String = sess.settings_menu.get_meta("back", "")
+			if back == "title" and sess.title_screen != null:
+				sess.title_screen.open()
+			elif back == "pause":
+				sess.pause_menu.open(sess._can_restart())
+	)
+
+
+## Opens the settings from the title or the pause menu, which close under it.
+static func open_settings(sess: Session, from: String) -> void:
+	sess.settings_menu.set_meta("back", from)
+	sess.settings_menu.set_values(sess.settings.to_dict())
+	sess.settings_menu.open()
+
+
+## The HUD, the place name and the controls legend stay off the title; the legend also
+## follows its setting.
+static func sync_hud(sess: Session) -> void:
+	var on_title := sess.title_screen != null and sess.title_screen.visible
+	if sess.controls_legend != null:
+		var hints := sess.settings == null or sess.settings.show_hints
+		sess.controls_legend.visible = hints and not on_title
+	if sess.hud != null:
+		sess.hud.visible = not on_title
+	if sess.place_banner != null:
+		sess.place_banner.visible = not on_title
+	if sess.place_labels != null:
+		sess.place_labels.visible = not on_title

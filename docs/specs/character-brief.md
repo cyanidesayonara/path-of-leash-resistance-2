@@ -20,7 +20,8 @@ colours carry the character, not small details.
   high and folded over so the pointed tips fall forward; a longer head with
   a soft wiry beard and brows; silver grizzle on the crown and a grey-brown
   face; a white blaze; dark feet with white toes; her red collar with its
-  grey lining and yellow tag. PoLR 1's film puppet of her adds big googly
+  grey lining and yellow tag. The body built from photos of the real one is
+  described in `docs/specs/dog-body.md`. PoLR 1's film puppet of her adds big googly
   eyes, a light grey freckled muzzle and a bold warm-black outline.
 - Scrappy, curious, a bit of a menace with a good heart. The leash is in
   the player's colour, and a second player's dog wears a collar in theirs.

@@ -3,7 +3,7 @@ extends TestCase
 ## stretch cap drags an idle dog after her human, a lap of a lamppost wraps
 ## it, the rope is in the state hash, and two ropes stay within budget.
 
-const TIER := "full"  # run_tests.sh --fast skips this file
+const TIER := "timed"  # measures the rope: run_tests.sh runs it last and alone
 
 const STREET := "res://data/layouts/test_street.json"
 const SIDEWALK_Y := 0.15

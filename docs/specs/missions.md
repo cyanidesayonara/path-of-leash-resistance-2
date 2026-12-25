@@ -23,12 +23,29 @@ starting points; lines marked [inference] are our own design reasoning.
    an id, a label the HUD shows and a kind. A goal is done once and stays
    done; any pair's dog counts in co-op. The kinds, each measured from
    what the sim already keeps:
-   - `visit`: a dog within `radius` (default 1.5 m) of `anchor`.
+   - `visit`: a dog within `radius` (default 1.5 m) of `anchor`; or, with an
+     `area` (a ground's id: a plaza's paving), a dog stepping onto it anywhere
+     along its edge, having been off it this walk (Santtu, PR 116's playtest:
+     "dont make me walk too deeply in there").
    - `wrap`: a leash wound `turns` (default 1) round the solid `solid`,
      counted as the leash's turns round its centre, dog to hand, so a coil
      lying on another leash's coil counts (backlog 23b).
    - `scatter`: the pigeons burst `count` times (default 1) since the start.
    - `whirl`: `count` whirls (default 1) begun since the start.
+   - `funicular`: a dog within `radius` (default 9 m) of the funicular as it
+     goes by; `anchor` is where to stand (`docs/specs/tibidabo.md`).
+   - `traca`: `count` strings of firecrackers (default 1) gone off with no
+     phone knocked (`docs/specs/badalona.md`).
+   - `domino`: `count` domino slams (default 1) held up for a human and
+     catching nobody (`docs/specs/santa-coloma.md`).
+   - `spray`: `count` of the muralist's bursts (default 1) gone off with a
+     human near and none in the cloud (`docs/specs/sant-adria.md`).
+   - `wave`: `count` big waves (default 1) broken with a human near and none in
+     the wash (`docs/specs/sitges.md`).
+   - `castell`: `count` times (default 1) a human got past the colla without
+     being swept up in its pinya (`docs/specs/tarragona.md`).
+   - `train`: a dog within `radius` (default 3.5 m) of `anchor` while the
+     train is over her.
    Dog business (sniff, mark, dig) joins as kinds in backlog 25.
 4. **A finish.** The mission is finished when every human has walked to the
    end of the route (a human a drive told to stand still has not). Then it scores: one star for finishing, two with at
@@ -58,7 +75,8 @@ starting points; lines marked [inference] are our own design reasoning.
 ## How to play one
 
 `--mission=res://data/missions/<id>.json` starts it; its layout comes
-from the mission, so `--layout` is not needed. R restarts it at any time.
+from the mission, so `--layout` is not needed. R restarts it at any time;
+after a lost boss fight, at the part it was lost in (`docs/specs/bosses.md`).
 A drive names one with a top-level `"mission"`.
 
 ## Tests
@@ -122,6 +140,36 @@ teleports.
   too short); its `mission-bots` job plays them on a version tag, weekly
   and by hand. A run is about as long as the walk: the Volta's
   five plazas take the bot about 20 minutes of sim time.
+
+## Second walks
+
+Backlog 59. Each barri past Gràcia has a second walk, `<barri>_back`: its
+first walk run backwards. The layout's generator adds the route with
+`tools/barri_routes.py`: the human starts where the first walk ends
+(`back_human`, the dog 2 m west at `back_dog`), walks its corners in
+reverse (`back_0`, ...) and ends where the first walk starts (the Sagrada Família
+at its first corner: walked backwards, the leg home puts the co-op pair
+into a wall), so every leg
+is a street the first walk already proved clear. Its goals are new ones in
+the same streets: other props, other plazas, two flocks where the first
+walk asks one. A second walk is never core: it adds stars and its share of
+the barri, not the stamp. `tests/unit/test_second_walks.gd` checks each one
+reverses its first, and the bots play each to three stars.
+
+## Third walks
+
+Backlog 61. Each barri past Gràcia has a third walk, `<barri>_far`, drawn
+through the streets its first walk never takes: the Gòtic's east alley,
+Park Güell's dragon stairs and gate pavilions, the length of Mallorca, the
+Eixample from Aragó to the top of Granados, Montjuïc's mirador and outer
+gardens, Barceloneta's plaza street and the whole beach. `tools/plan_walk.py`
+plans the corners (the shortest clear path through chosen targets, both
+pairs kept clear of blocks, props and barriers), the generator keeps them
+as `FAR_WALK`, and `drawn_walk` writes the `far_*` anchors from spawn. Its
+goals sit on the new ground. The phone breaks at two cracks, as on the
+second walks (decision 37). Never core. `tests/unit/test_second_walks.gd`
+checks that over half of each third walk lies more than 8 m from its first
+walk, and the bots play each to three stars.
 
 ## Out of scope here
 

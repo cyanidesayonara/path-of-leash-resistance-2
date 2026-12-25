@@ -41,8 +41,12 @@ static func of(s: Session, name: String, cutscene_last: Dictionary) -> Dictionar
 		"hash": s.world.state_hash(),
 		"bodies": bodies,
 		"loose": _loose_spots(s),
-		"ropes": ropes
+		"ropes": ropes,
+		"leash": s.world.leash,
 	}
+	var cast := SessionCast.of(s)
+	if cast != null:
+		state["cast"] = {"waiting": cast.waiting.size(), "met": cast.met_count()}
 	var f := s.world.flock
 	if f != null:
 		state["flock"] = {"state": f.state, "spot": f.spot, "bursts": f.bursts}
@@ -63,6 +67,8 @@ static func of(s: Session, name: String, cutscene_last: Dictionary) -> Dictionar
 		}
 	if not cutscene_last.is_empty():
 		state["cutscene"] = cutscene_last
+	if s.pause_menu != null:
+		state["ui"] = DriveUi.reading(s)
 	var m := s.world.mission
 	if m != null:
 		state["mission"] = {

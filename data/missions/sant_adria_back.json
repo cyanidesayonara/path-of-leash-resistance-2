@@ -1,0 +1,18 @@
+{
+  "id": "sant_adria_back",
+  "title": "Del Mar a l'Avinguda",
+  "notes": "Sant Adrià's second walk (backlog 59): the first one backwards, in from the sea.",
+  "layout": "res://data/layouts/sant_adria.json",
+  "start_human": "back_human",
+  "start_dog": "back_dog",
+  "route": "back",
+  "cracks": 2,
+  "goals": [
+    {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap a lamp on the boards", "solid": "adr_lamp_8", "turns": 1},
+    {"id": "sniff_seat", "kind": "sniff", "label": "Sniff a bench on the promenade", "solid": "adr_seat_1"},
+    {"id": "mark_ledge", "kind": "mark", "label": "Mark a ledge the skaters waxed", "solid": "ledge_2/0"},
+    {"id": "spray", "kind": "spray", "label": "Get your human past the muralist without a faceful"},
+    {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of pigeons", "count": 2},
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a post", "count": 1}
+  ]
+}

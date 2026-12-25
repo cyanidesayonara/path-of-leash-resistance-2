@@ -85,7 +85,8 @@ Online multiplayer, a web build, mobile, procedural missions, voice acting.
 4. Which PoLR 1 walks or ideas must come back?
 5. ~~Co-op~~: decided, couch only, Remote Play Together on Steam (DECISIONS.md 8).
 6. ~~Look~~: decided, toy-town diorama with the Trencadis palette (DECISIONS.md 7).
-7. Where does PoLR 2 find its first players and money before Steam
+7. ~~First players~~: decided, itch.io and CrazyGames as with PoLR 1
+   (DECISIONS.md 38). The question as it was: where does PoLR 2 find its first players and money before Steam
    (DECISIONS.md 21)? itch.io, the Microsoft Store, PoLR 1 on CrazyGames as
    the funnel, a Roblox spin-off (a separate project, DECISIONS.md 24),
    something else. Paid from day one, or a

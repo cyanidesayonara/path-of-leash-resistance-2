@@ -1,0 +1,722 @@
+# Campaign and polish: what to play on this branch
+
+Everything built on `claude/tender-mendel-dws61s`, in the order worth
+playing it. Each section says how to get there fastest, what to try, and
+what you should see. The machine already checked what a number can say
+(full tier ALL OK, the mission bots at three stars on every walk), so this
+is for feel, fun and look. Write a line under each Result as you go.
+
+## Before you start
+
+    git fetch origin claude/tender-mendel-dws61s
+    git checkout claude/tender-mendel-dws61s
+    python tools/doctor.py
+    godot/Godot_v4.7-stable_win64_console.exe --headless --path . --import
+
+All game commands below are:
+
+    godot/Godot_v4.7-stable_win64_console.exe --path . -- <options>
+
+Use a throwaway save so first-time films play and your real save is kept:
+add `--save=user://test.json`. It lives in
+`%APPDATA%\Godot\app_userdata\Path of Leash Resistance 2\`; delete
+`test.json` there to start over.
+
+Keys: `Esc` pause, `T` metro map, `L` the Llista, `H` controls, `K` light,
+`J` rain, `C` camera, `V` overview, `P` photo mode, `R` restart a walk.
+
+## 1. Menus and settings (look)
+
+Run bare: `--save=user://test.json`.
+
+- The title: logo with the rope flourish, the menu, the version.
+- Settings (title or pause): every slider and switch, full screen, vsync,
+  3D resolution. Quit and relaunch: they stay.
+- Pause menu, the walks menu (scrolls now: 23 walks), the results card
+  (finish any walk), the metro map on paper.
+
+Expect: one theme everywhere, saffron focus, nothing clipped at 1280x720
+or at full screen. Result:
+
+## 2. Streets and facades (look)
+
+`--mission=res://data/missions/volta_de_gracia.json`, then `K` for golden
+hour, `V` for the overview.
+
+- Roads: gutters, dashed lane line, zebra crossings, patches, manholes.
+- Facades: the stone cornice at the roof and the string course over shops.
+- Travessera de Gràcia now has a pavement on the promenade side.
+
+Expect: streets that read as Barcelona at a glance, no seams at corners.
+Result:
+
+## 2b. Plaza furniture and the beach (look)
+
+`--mission=res://data/missions/barceloneta_walk.json`, then
+`gotic_walk.json` for the fountain and `el_barri.json` for a terrace.
+Press `K` in each: both lights changed on the beach.
+
+- The beach: walk down to the waterline, along the towels, past the net.
+- The xiringuito and the plaza kiosk: circle each one.
+- Plaça Reial's fountain, close enough to see the water fall.
+- A terrace: tug your human through the chairs.
+
+Expect: nothing left that looks like a placeholder box, sand that is not
+white at noon, and a leash that wraps and slips on the new shapes exactly
+as it did on the old ones.
+Result:
+
+## 2c. Millie, Tofu and everyone else (look)
+
+`--mission=res://data/missions/el_barri.json`. `P` for photo mode gets you
+close.
+
+- Millie standing, trotting, sprinting, planted, digging; then leave her
+  alone for five seconds.
+- `B` opens the dog picker (also on the title and in the pause menu). Look
+  at all nine (add `--unlock=1`, or most are still strangers): Pipa, Duna, Mochi, Bruna, Tito, Perla, Pep and Lola should
+  each be recognizable, the first six from PoLR 1, from the play camera too.
+- Your human through a stop, a selfie, a whirl round a pole and a bonk.
+- Find Tofu. Walk past her, then right up to her.
+- Walkies? from a new save, to the end: they leave by the door.
+
+Expect: Millie is Millie, Tofu is a cat, no fur through a collar or in an
+eye, the leash always in the human's hand. Note the frame rate if it drops
+when Millie fills the screen.
+Result:
+
+## 2d. Mochi's plant (feel)
+
+`--mission=res://data/missions/first_walk.json --dog=bulldog`. Space plants.
+
+1. Do: plant as Mochi while your human walks on. Expect: he does not slide
+   an inch, and they stop as if the leash were tied to a post.
+2. Do: keep planting until they yank. Expect: they come to him, stumbling,
+   and say so. The phone is not cracked.
+3. Do: press `B`, pick Millie, and do the same. Expect: she skids and is
+   reeled in; the two feel like different dogs.
+4. Do: trot and sprint as Mochi. Expect: a little slower, never a slog.
+
+Fun 1-5, and why:
+Result:
+
+## 2e. La Gavina, the first boss (feel)
+
+`--mission=res://data/bosses/la_gavina.json`, and `--dog=bulldog` for
+Mochi. R starts again.
+
+1. Do: when a red ring fills on the sand, run so the leash lies tight
+   across it. Expect: she lands on the leash and falls over.
+2. Do: when she beats her wings, plant, then run and boop her. Expect: you
+   both hold, and she is caught out of breath.
+3. Do: when she has your human, plant. Expect: a tug of war you can feel,
+   and a stumble when she drops them.
+4. Do: run rings round her leg, then to her beak. Expect: your human stops
+   to film it, the leash winds up, one boop ends it.
+5. Do: play it again as Mochi. Expect: she cannot shift him.
+
+Fun 1-5, and why:
+Result:
+
+## 2f. Tito, under things (feel)
+
+`--mission=res://data/missions/first_walk.json --dog=chihuahua`.
+
+1. Do: run at a bench, then a cafe table. Expect: he goes under, and the
+   leash slides under after him.
+2. Do: plant as your human walks on. Expect: he gives ground, more than
+   Millie would.
+3. Do: hold out until they yank. Expect: he comes back a long way, fast.
+4. Do: press `B`, pick Millie, and run at the same bench. Expect: she
+   stops, and the leash snags on it.
+
+Fun 1-5, and why:
+Result:
+
+## 2g. El Gegant, the second boss (feel)
+
+`--mission=res://data/bosses/el_gegant.json`. Any dog. R starts
+again.
+
+1. Do: when a red lane fills, step off it so the leash lies tight across.
+   Expect: he trips on it, flat on his face.
+2. Do: stand with a lamppost between you when he aims. Expect: he runs into
+   it.
+3. Do: when he twirls, drag your human clear, then boop him. Expect: time
+   enough to get out, and to get back.
+4. Do: when he dances with your human, run round the way the arrows go.
+   Expect: a race you can feel yourself winning, then a crash.
+5. Do: wind him up, then find his nose. Expect: he bows to you.
+
+Fun 1-5, and why:
+Result:
+
+## 2h. Pipa's run-up (feel)
+
+`--mission=res://data/missions/first_walk.json --dog=galgo`. Shift sprints.
+
+1. Do: sprint flat out across a plaza, then plant. Expect: she skids for
+   meters in her own dust, and you see it coming.
+2. Do: drop well behind your human, sprint past them to the end of the
+   leash. Expect: they are hauled along after you, on their feet, just.
+3. Do: sprint and turn sharply. Expect: the gallop goes, and you feel it go.
+4. Do: trot. Expect: nothing special. She is saving it.
+
+Fun 1-5, and why:
+Result:
+
+## 2i. Losing to a boss (choice)
+
+`--mission=res://data/bosses/el_gegant.json --part=2`.
+
+1. Do: stand still until the phone breaks. Expect: the card offers "Back to
+   part two", and R does it, with a whole phone.
+2. Do: win from there. Expect: three stars. Say whether a second try should
+   cost one.
+
+Fun 1-5, and why:
+Result:
+
+## 2j. Duna's leap (feel)
+
+`--mission=res://data/missions/first_walk.json --dog=podenco`. Shift sprints.
+
+1. Do: sprint at a bench, then at a bollard. Expect: over, and the leash
+   comes down across it behind her.
+2. Do: trot at the same bench. Expect: she stops at it, and can sniff it.
+3. Do: leap a bench and keep going. Expect: your human has to come round,
+   or the leash holds you to it.
+4. Do: sprint about a cafe terrace for a minute. Expect: no leap you did
+   not want. Say where, if there was one.
+
+Fun 1-5, and why:
+Result:
+
+## 2k. Bruna's herding (feel)
+
+`--mission=res://data/missions/first_walk.json --dog=gos`. Do not sprint.
+
+1. Do: trot close along one side of your human. Expect: she goes low, and
+   they turn away from you.
+2. Do: weave behind them. Expect: they walk faster and do not know why.
+3. Do: when they drift at a lamppost, get between. Expect: they miss it.
+4. Do: walk along at arm's length for a while. Expect: no herding you did
+   not mean.
+
+Fun 1-5, and why:
+Result:
+
+## 2l. Perla's digging (feel)
+
+`--mission=res://data/missions/first_walk.json --dog=ratonero`
+
+1. Do: get ahead of your human, face away and hold F. Expect: dirt flies at
+   them, they stop and wipe their phone.
+2. Do: turn your back on the pigeons, 2 m off, and dig. Expect: they leave,
+   and the combo counts it.
+3. Do: when "Typing..." comes up, dig in front of them. Expect: they forget
+   it and never reach the lamppost.
+4. Do: dig one hole for a while, then walk off. Expect: a hole, a heap and
+   some paving left behind.
+
+Fun 1-5, and why:
+Result:
+
+## 2m. Millie's nose (feel)
+
+`--mission=res://data/missions/first_walk.json`
+
+1. Do: hold E in the middle of the plaza. Expect: ribbons drift to her nose,
+   saffron for errands, cream for the Llista, pink for the cat.
+2. Do: follow the pink one. Expect: Tofu, on a bench, unimpressed.
+3. Do: put the list out of your mind and play a walk by nose. Expect: you
+   find every errand that has a place.
+4. Do: trot past an errand you have left. Expect: a faint ribbon, and none
+   at a sprint.
+
+Fun 1-5, and why:
+Result:
+
+## 2n. Pep's bark (feel)
+
+`--mission=res://data/missions/first_walk.json --dog=corgi`
+
+1. Do: press Q in the open, near some people. Expect: a woof, and they jump
+   back and stare.
+2. Do: bark when your human is about to meet a lamppost. Expect: "What?
+   What is it?", and they step round it.
+3. Do: bark again at once. Expect: your human does not care.
+4. Do: press Q at a lamppost, then again. Expect: a mark, then a bark.
+
+Fun 1-5, and why:
+Result:
+
+## 2o. Lola's admirers (feel)
+
+`--mission=res://data/missions/first_walk.json --dog=bichon`
+
+1. Do: stand still where people pass. Expect: they come over, bend down and
+   coo.
+2. Do: do it just ahead of your human. Expect: "Sorry. Can I just...", and
+   they have to edge round.
+3. Do: stand by the road while people coo in the lane. Expect: the scooter
+   waits.
+4. Do: trot off. Expect: they go back to where they were going.
+
+Fun 1-5, and why:
+Result:
+
+## 2p. Meeting the dogs (feel)
+
+`--save=user://meet.json` (a new save, so nobody is met yet)
+
+1. Do: play the first walk, and between the plazas look for a white dog.
+   Expect: she gets up and wags when you come near.
+2. Do: stand nose to nose with her. Expect: a card says you have met Lola.
+3. Do: press B. Expect: Millie and Lola by name, the rest Somebody, with a
+   line on where to look.
+4. Do: hold Sniff near a dog you have not met (first walk, or `T` to another
+   barri). Expect: a teal ribbon that leads to them.
+
+Fun 1-5, and why:
+Result:
+
+## 2q. The bosses' films and sounds (choice)
+
+`--mission=res://data/bosses/la_gavina.json`, then `el_gegant.json`. Sound on.
+
+1. Do: watch each fight's first film without skipping. Expect: who it is and
+   what is wrong with it, without a word of explanation.
+2. Do: press R. Expect: straight to the fight, no film.
+3. Do: fight with your eyes off the red shapes for a while. Expect: you can
+   tell from the sound what is coming, and when.
+4. Do: get ahead in El Gegant's dance. Expect: the tune hurries with you.
+5. Do: win. Expect: a second film, then the walk home. Say which sound you
+   would throw in the sea first.
+
+Fun 1-5, and why:
+Result:
+
+## 2r. The bosses' bodies and the map (look)
+
+`--unlock=1`, then the metro map (T).
+
+1. Do: open the map. Expect: a gull by Barceloneta and a crowned head by
+   Gràcia, each with a red ring that will not keep still.
+2. Do: pick Barceloneta, then La Gavina. Expect: a gull you believe in, and
+   do not like the look of.
+3. Do: watch her wings as she lands. Expect: they fold like a wing, not like
+   a door.
+4. Do: pick El Gegant and get close. Expect: painted paper, a hand-made king.
+5. Do: win one and open the map. Expect: the ring is gone and there is a star.
+
+Fun 1-5, and why:
+Result:
+
+## 2s. Catalan and Spanish (look)
+
+Settings, Language, or `--lang=ca` and `--lang=es`.
+
+1. Do: pick Català in the settings, from the pause menu. Expect: the menu
+   changes under you, and the walk behind it too.
+2. Do: play the first walk in Catalan. Expect: goals and mutterings that sound
+   said, not translated. Note any that do not.
+3. Do: the same in Spanish, and open the dog picker. Expect: still dry, still
+   fond, still the dog talking.
+4. Do: take the metro in English. Expect: accents on every place, and the next
+   stop announced in Catalan.
+
+Fun 1-5, and why:
+Result:
+
+## 2t. The camera in your hand (feel)
+
+`--mission=res://data/missions/first_walk.json`
+
+1. Do: roll the wheel, or press - and =. Expect: a smooth glide in and out,
+   and from far out you can see where the pigeons are.
+2. Do: hold the right button and drag. Expect: the camera turns and tilts with
+   the mouse, never upside down, never under the street.
+3. Do: turn it, then walk on. Expect: it stays yours for about two seconds,
+   then swings back behind the pair without a jerk.
+4. Do: stand under a tree and zoom out. Expect: the crown fades and the dog
+   stays in sight.
+5. Do: walk into Plaça del Sol. Expect: the goal ticks at the edge of the
+   paving, not in the middle.
+
+Fun 1-5, and why:
+Result:
+
+## 2u. What the streets are paved with (look)
+
+`--layout=res://data/layouts/eixample.json`, then `gotic`, `gracia_loop`,
+`barceloneta` and `sagrada_familia` in its place
+
+1. Do: in the Eixample, stand by the shops and zoom right in. Expect: one
+   flower tile, cut into a flat face, nothing standing up. Say which part is
+   off: petals, middle, grooves, size, color.
+2. Do: zoom out and walk. Expect: panot by the houses only, granite down the
+   middle, and no flicker as the camera moves.
+3. Do: walk the Rambla in the Gòtic. Expect: long brown and beige waves, dark
+   strips each side, and old stone with a gutter in the lanes.
+4. Do: cross the squares of Gràcia. Expect: stone, not panot, Plaça del Sol in
+   buff and blue-grey. Say which square is wrong: four are guesses.
+5. Do: walk the seafront in the Barceloneta. Expect: granite, then boards along
+   the sand.
+
+Fun 1-5, and why:
+Result:
+
+## 2v. The HUD as one set (look)
+
+`--mission=res://data/missions/first_walk.json`
+
+1. Do: walk from one plaza into a street. Expect: the name at the top changes
+   on a pale street plaque that drops into place.
+2. Do: stand by a lamppost, then hold E. Expect: the keys drawn as key caps,
+   then a bar that fills as she sniffs.
+3. Do: wind the leash round a lamppost and whirl your human. Expect: a combo
+   bar with the multiplier, the tricks and a line running out, then BANKED.
+4. Do: start with `--mission=res://data/bosses/la_gavina.json`. Expect: her
+   name, a row of dots for what she has left, and one plain hint.
+
+Fun 1-5, and why:
+Result:
+
+## 2w. The web's light (look)
+
+`--rendering-method gl_compatibility` before the `--`, then
+`--mission=res://data/missions/first_walk.json`
+
+1. Do: play a minute at noon, then the same without the flag. Expect: the same
+   street twice; pale ground keeps its pattern in both.
+2. Do: press K for golden hour. Expect: warm pink ground in the sun, blue
+   shade, and whole buildings' shadows across the street.
+3. Do: look at the ground of the first square, still and walking. Expect:
+   flecked stone, no stripes and no shimmer, in both.
+4. Do: turn the camera until a building stands in the way. Expect: it goes,
+   balconies and all, its shadow stays, and it comes back behind you.
+
+Fun 1-5, and why:
+Result:
+
+## 2x. The title's view (look)
+
+No flags.
+
+1. Do: leave the title alone for a minute and a half. Expect: the camera
+   circles Plaça de la Vila low over the ground: long shadows, the clock
+   tower, the giant and your dog with your human, never only roofs.
+2. Do: look at the logo. Expect: nothing lies over it.
+
+Fun 1-5, and why:
+Result:
+
+## 2y. The films (look)
+
+A save with nothing played, then Play on the title.
+
+1. Do: watch Walkies? to its end. Expect: a cartoon, not puppets: you know
+   what each of the three is thinking without a word.
+2. Do: watch the front door. Expect: it opens into the flat, against the
+   right wall, once Millie has hit the handle.
+3. Do: look round the flat. Expect: a lived-in Barcelona piso: tiles, kilim,
+   Millie's portrait, Tofu on the arm of the sofa.
+4. Do: finish a walk or two, and lose one; leave each results card for the
+   map. Expect: a short film at home, a different one each time, never twice.
+5. Do: look at your human in play. Expect: the same person as in the films,
+   easy to read from the play camera.
+6. Do: in play, stop, start and turn, watching her head and paws. Expect: no
+   part of her ever jumps; she still answers the stick at once.
+
+Fun 1-5, and why:
+Result:
+
+## 2z. Tofu (look)
+
+`--mission=res://data/missions/el_barri.json`. With Millie, holding `E`
+shows the way to her (the pink ribbon).
+
+1. Do: come slowly up to the bench Tofu sleeps on. Expect: she is curled up
+   asleep, and wakes when you are a few steps away.
+2. Do: walk past her, then right up to her. Expect: her eyes and head follow
+   first, the rest of her only when it must; ears flat when you are too close.
+3. Do: go ten meters off and wait. Expect: she washes, then curls up again.
+4. Do: look at her face in photo mode (`P`). Expect: a cat, and that cat.
+
+Fun 1-5, and why:
+Result:
+
+## 2aa. People and traffic (look)
+
+`--mission=res://data/missions/plaza_lap.json`. Photo mode (`P`) gets close.
+
+1. Do: stand in the plaza and look at faces. Expect: people who belong in the
+   same film as your human, no two alike, some of them reading a phone.
+2. Do: follow a dog walker. Expect: the leash runs from the dog's collar to
+   their hand, and nobody's feet slide.
+3. Do: watch the street until all three have passed. Expect: a scooter, a
+   bicycle whose rider pedals, a van. You see each in time to get away.
+4. Do: with Lola (`--dog=bichon`), stand still near people. Expect: they bend
+   down to her, delighted.
+5. Do: note the frame rate with the most people in view.
+
+Fun 1-5, and why:
+Result:
+
+## 2ab. Eight dogs' eyes (look)
+
+The main menu, DOGS.
+
+1. Do: go through all nine. Expect: every one is looking at something, blinks,
+   and nobody seems to be plotting.
+2. Do: compare each with Millie. Expect: the same family of drawing.
+3. Do: walk a while as your second favorite. Expect: the eyes hold up from
+   where the camera usually is.
+
+Fun 1-5, and why:
+Result:
+
+## 2ac. Tibidabo (feel)
+
+    --save=user://test.json --mission=res://data/missions/tibidabo_walk.json
+
+The eighth barri, after PoLR 1's walk 21. On the map it is on the FGC line,
+opened by Gracia's stamp; `--unlock` opens it at once.
+
+- Walk to the balustrade and turn the camera south: the city, the Diagonal
+  and the sea. Is it worth stopping for?
+- Wait at the fence by the striped signal for the funicular (every 20 s or
+  so). Expect the signal to flash first. Is the wait right?
+- Lead your human past the juggler on his unicycle. He knocks the phone
+  (one crack), he does not break it. Did you see him in time?
+- Look at the carousel's dogs, and listen: the organ should fade as you leave.
+- `V`: the whole mountaintop, with slopes under it and no wooden board.
+
+Then `tibidabo_back.json` and `tibidabo_far.json` the same way.
+
+Expect: a place unlike any before it. Say whether the first walk is too
+long. Result:
+
+## 2ad. Badalona (feel)
+
+    --save=user://test.json --mission=res://data/missions/badalona_walk.json
+
+The ninth barri, after PoLR 1's walks 4 and 27. On the map it is at the end of
+L2, opened by the Sagrada Familia's stamp; `--unlock` opens it at once.
+
+- Walk down Carrer del Mar. The firecrackers light when your human gets near:
+  hold them back until the smoke clears, or run them through. Which did you do,
+  and did you see it in time?
+- Sniff the Dimoni on the beach. Does he make you laugh or shudder?
+- Wait under the railway bridge for the train (every 34 s). Is the noise right?
+- Walk out to the end of the pier and mark the bronze dog.
+- Pull your human round a building, past a corner they meant to take. They
+  should go on from where they are, not walk into the wall.
+
+Then `badalona_back.json` and `badalona_far.json` the same way.
+
+Expect: the sea opening up as you come out from under the railway. Result:
+
+## 2ae. Santa Coloma (feel)
+
+    --save=user://test.json --mission=res://data/missions/santa_coloma_walk.json
+
+The tenth barri, after PoLR 1's walk 47, and the first on a hill. On the map it
+is at the end of L1, opened by the Gòtic's stamp; `--unlock` opens it at once.
+
+- Climb the first stairs beside your human, then at a run. Do you both look as
+  if you climb them?
+- In the square an elder holds up a domino when your human comes near. Get them
+  out of the chalk ring before it comes down. Was there time?
+- Go on up through the garden and look back from the lookout's viewfinder.
+- Come down again with `santa_coloma_back.json`. Does the camera cope with a
+  street that falls away?
+
+Then `santa_coloma_far.json` the same way.
+
+Expect: a hill you feel, and a view you earned. Result:
+
+## 2af. The buildings (look)
+
+    --save=user://test.json --unlock
+
+Every barri now builds in its own way: rows of houses with their own widths,
+heights, colours and roofs in place of one long box, and landmarks that look
+like themselves.
+
+- Ride the metro to Santa Coloma, Barceloneta, the Gòtic and Montjuïc one after
+  another. Would you know each without its name?
+- Look at the roofs from the overview camera.
+- Write down the frame rate in Gràcia, which has the most houses.
+
+Park Güell, Montjuïc and the Sagrada Família are filled in
+(`docs/specs/park-guell.md`, `montjuic.md`, `sagrada-familia.md`).
+
+- Climb Park Güell from the dragon to the bench, then walk back through the hall
+  under the square. Does the leash ever catch or jump?
+- Walk round the Sagrada Família. Does it feel as tall as it should from the
+  street, and does the camera let you look up at it?
+- Take Montjuïc's stairs to the castle. Do the human and the leash manage
+  them?
+
+Expect: no two alike. Say which one is still the dullest. Result:
+
+## 2ag. Sant Adrià (feel)
+
+    --save=user://test.json --mission=res://data/missions/sant_adria_walk.json
+
+The eleventh barri: the big Three Chimneys, on the beach by the Besòs. On the
+map it is on the R1 between Poblenou and Badalona; `--unlock` opens it at once.
+
+- Walk in at the gate and between two silos. Is it as big as it should be, and
+  can you still see your dog?
+- The muralist is behind the hall. Listen for the can: hold your human back
+  while she sprays and hurry them past while she looks. Did you see it in time?
+- Walk into the cloud yourself. Do you like your new color?
+- Look at the walls, the yard and the windows. Run down enough, or too much?
+
+Then `sant_adria_back.json` and `sant_adria_far.json` the same way.
+
+Expect: to feel small, and to know at once which building this is. Result:
+
+## 2ah. Sitges (feel)
+
+    --save=user://test.json --mission=res://data/missions/sitges_walk.json
+
+The twelfth barri, a train ride away: on the map it is on the R2 from the
+Passeig de Gràcia; `--unlock` opens it at once.
+
+- Walk along the palms to the bend. Listen: the sea roars before it comes over
+  the wall. Hold your human back, or hurry them through once it has drained.
+  Did you see it in time?
+- Walk into the wave yourself.
+- Climb the stairs to the church, then look for the quiet corner behind it.
+- Look out from the cannons, then take the other stairs to the little beach.
+
+Then `sitges_back.json` and `sitges_far.json` the same way.
+
+Expect: a day at the sea, and a church you would know from a postcard. Result:
+
+## 2ai. Tarragona (feel)
+
+    --save=user://test.json --mission=res://data/missions/tarragona_walk.json
+
+The thirteenth barri, down the coast from Sitges on the R16; `--unlock` opens it
+at once.
+
+- Down the Rambla to the Balcó and along the railing. Look over it.
+- Up through the wall to the square. When the gralla plays, everybody on the
+  square runs to its middle: hold your human back, or hurry them past before.
+  Did you know it was coming?
+- Run in among the legs yourself.
+- Climb to the cathedral, then find your way down to the sand of the arena.
+
+Then `tarragona_back.json` and `tarragona_far.json` the same way.
+
+Expect: old gold stone everywhere, three heights and the sea from two of them.
+Result:
+
+## 3. The Llista (feel)
+
+Any walk, press `L`.
+
+- The list on paper, about fifteen items a barri, core items marked.
+- Meet one (a whirl, two turns round a lamp): a toast names it.
+- Three hidden finds a barri show as hints until her nose finds them.
+
+Expect: you want to tick the next one. Result:
+
+## 4. Films: arrival, stamp, finale (look)
+
+Fresh save, `--save=user://test.json --unlock=1`. Open the map (`T`) and
+ride to any barri past Gràcia: the arrival film plays once (any key
+skips). Finish `The first walk` for the Gràcia stamp film: the human taps
+the phone on a contactless validator without noticing, Millie rears, it
+beeps green, "Validated: Gràcia".
+
+The finale only plays on the last stamp, so watch it in a window:
+
+    bash tools/capture.sh finale
+    bash tools/capture.sh stamp
+    bash tools/capture.sh arrival
+
+Expect: each film short, readable without words, and dry. Result:
+
+## 5. The campaign: stamps, second and third walks (choice)
+
+Rules now (decisions 36 and 37):
+
+- Gràcia is stamped by its first walk (the tutorial opens the map).
+- Every other barri is stamped by its first walk plus its Llista core
+  (five items: a plaza, a landmark, two turns round a lamp, two pigeon
+  scatters, a whirl), met in any of its walks or the free walk. The
+  stamp lands at the end of a walk, or when the map opens after a free
+  walk, never mid-walk.
+- Each barri past Gràcia has three walks: the first, a second (the first
+  backwards) and a third through streets the first never takes. Second
+  and third walks break the phone at two cracks, not three.
+
+Try: `--save=user://test.json --unlock=1`, then in Gòtic play
+`Laberint del Gòtic`, then `La Tornada pel Gòtic`, then
+`Carrers Amagats del Gòtic`. Open the map between them.
+
+- The map shows "2 of 3 walks · La Llista 7 of 15" per barri, stars on
+  each walk, the city total in the heading.
+- Finish the first walk without the core: no stamp yet, and the Llista's
+  foot says the core and the first walk stamp the card.
+- Meet the rest of the core in the second or third walk: the stamp film
+  plays at that walk's end.
+
+Expect: the third walks feel like new ground (Gòtic's back alleys, the
+length of Mallorca, Montjuïc's mirador, the whole Barceloneta beach). Two
+cracks is hard but fair. Result:
+
+## 6. Leash types (feel)
+
+    --mission=res://data/missions/el_barri.json --leash=chain
+    --mission=res://data/missions/el_barri.json --leash=bungee
+
+- Chain: short (4 m), steel, gives nothing. A pull drags him at once; he
+  never gets to warn or yank, since the chain never stretches.
+- Bungee: 4.5 m that stretches to 7, thinning as it goes, and pulls her
+  back when she stops. A hard pull may slip its wraps off a lamp.
+
+Expect: each a different game for a minute. Say whether the chain feels
+heavy or unfair, and whether the bungee wants a fling. Result:
+
+## 7. A web build (look)
+
+    godot/Godot_v4.7-stable_win64_console.exe --headless --path . --export-release "Web" build/web/index.html
+    cd build/web
+    python -m http.server 8000
+
+Open http://localhost:8000 in Chrome. The first export needs the web
+templates (Editor, Manage Export Templates, or the 4.7 template package).
+
+- It loads (about 20 MB), the title appears, a click starts the sound.
+- Play the first walk. Note the frame rate (`docs/research/2026-12-21-web-build.md`
+  says what to look for): day and golden hour (`K`)
+  should both look close to the desktop.
+- Key names in the controls (`H`) read QWERTY on every layout.
+- Resize the browser window to about 1280x720: the title, the map and the
+  pause menu still fit, and there is no Quit.
+
+The CrazyGames build is the same plus the portal's SDK
+(`docs/specs/portal.md`). Export it with
+`--export-release "Web (CrazyGames)" build/crazygames/index.html` (make the
+folder first), zip the folder's contents and try it in CrazyGames' QA Tool:
+the tool should see gameplay start when a walk begins, stop on pause, and
+its mute switch should silence the game.
+
+Expect: playable at the low-end budget on your laptop. Result:
+
+## 8. Co-op (feel)
+
+`--players=2 --mission=res://data/missions/gotic_far.json`: the new walks
+with two pairs. Expect: both pairs fit through every street. Result:
+
+## If something is wrong
+
+A bug you find is a missing check (`AGENTS.md`). Note the walk, the flags
+and what you did; the replay is in `user://replays/`.

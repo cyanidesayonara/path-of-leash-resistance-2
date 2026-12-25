@@ -7,7 +7,7 @@ func test_metro_ride_maps_barri_lines_and_arrives() -> void:
 	check_eq(barc["line"], "L4", "Barceloneta rides L4")
 	check_eq(barc["stop"], "Barceloneta", "Barceloneta stop name")
 	var gracia := MetroRide.destination_for("res://data/missions/first_walk.json")
-	check_eq(gracia["line"], "L3", "Gracia rides L3")
+	check_eq(gracia["line"], "L3", "Gràcia rides L3")
 	var ride := MetroRide.new()
 	var got: Array[String] = []
 	ride.arrived.connect(func(p: String) -> void: got.append(p))

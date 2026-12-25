@@ -120,6 +120,19 @@ grew from playtests (BACKLOG.md, Testing by machine) cover the kinds of
 finding that playtests kept making; a finding of a new kind gets its
 check (AGENTS.md).
 
+### The laptop runs the suite
+
+`python tools/laptop_run.py` runs the full tier and the Gràcia budgets
+(`tools/drives/gracia_budgets.json`, in a real window) on the playtest
+laptop, for main and each of the owner's own open pull requests, once per
+head commit. It runs in a worktree beside the project and never runs a
+fork's or a stranger's code. A pull request that fails gets one line on
+GitHub (`--post`); a pass says nothing. It steps aside while Godot runs
+(a playtest, a capture) or another run holds its lock, so it measures an
+idle machine. `--schedule` prints the Task Scheduler command that starts
+it when the laptop has idled for 15 minutes; registering it is Santtu's
+call. Logs and what ran stay in `out/laptop_run/`.
+
 ### Playing a feel or choice change
 
 1. **The pull request carries its feel card** (template): 3-5 numbered
@@ -326,6 +339,20 @@ fragments; commits by Santtu only, no AI attribution; small CI; skills for
 recurring jobs; no handover files.
 
 ## Retro log
+
+- **2026-12-25, draft 13.** Each new barri brings tests, and Sitges took the
+  full tier past its 300 s and CI's test job past its 15 minutes. The job
+  has four cores and used one. The tool tests now run beside the boss
+  fights, and the full-tier files are dealt over three processes. A file
+  that measures time says `const TIER := "timed"` and runs last, alone. New
+  number: none.
+
+- **2026-12-22, draft 12.** Santtu would rather play a package of features
+  later than each one now (decision 41). The WIP limit on feel and choice
+  changes is lifted until he asks for the package; cards, checks and bots
+  stay as they are. The boss fights, each played whole by a bot once per
+  dog, had filled the full tier's 300 s: they now run side by side in
+  processes of their own, before the timed tests. New number: none.
 
 - **2026-12-15, draft 11.** The mission bots (BACKLOG T13) take about
   5 minutes on 12 processes, too long for CI's 15-minute pull request job

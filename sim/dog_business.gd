@@ -28,6 +28,8 @@ var act := PackedInt32Array()
 var spot := PackedInt32Array()
 var progress := PackedFloat64Array()
 var bladder := PackedFloat64Array()
+## Per dog: how fast she digs, times Millie (DogKind, hashed with her).
+var dig_rate := PackedFloat64Array()
 ## Per dog, per spot: the Act bits done there.
 var done: Array[PackedByteArray] = []
 ## Acts finished, over every dog: sniffs, marks and digs.
@@ -46,6 +48,8 @@ func _init(solids: Array[Solid], dogs: int) -> void:
 	progress.resize(dogs)
 	bladder.resize(dogs)
 	bladder.fill(1.0)
+	dig_rate.resize(dogs)
+	dig_rate.fill(1.0)
 	for _i in dogs:
 		var bits := PackedByteArray()
 		bits.resize(spots.size())
@@ -65,7 +69,7 @@ func step(i: int, p: Vector3, speed: float, intent: InputFrame, dt: float) -> vo
 	spot[i] = at
 	if at < 0 or speed > STILL:
 		return
-	progress[i] += dt
+	progress[i] += dt * (dig_rate[i] if want == Act.DIG else 1.0)
 	if want == Act.MARK:
 		bladder[i] = maxf(0.0, bladder[i] - MARK_DRAIN * dt)
 	if progress[i] >= time_of(want):

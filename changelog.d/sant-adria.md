@@ -1,0 +1,3 @@
+- Sant Adrià, the eleventh barri: the big Three Chimneys on the beach by the Besòs, built from photos: split concrete silos with rusted floors, square heads, flared chimneys, a turbine hall with broken windows. Left as it is, with graffiti, a cracked yard, weeds and rubble. Three walks and a Llista, on the R1.
+- The muralist: she shakes the can, then sprays across the walk. Hold your human back or hurry them past. A dog who walks into it comes out in color.
+- The Three Chimneys seen from Badalona have their real outline.

@@ -17,10 +17,49 @@ const LAYER_STATIC := 1
 const LAYER_LOOSE := 2
 const LAYER_PUSHER := 4
 const LOOSE_FRICTION := 0.8
+const RIVER_LOW := 0.5  # m under the streets, water is a river between banks
 const LOOSE_BOUNCE := 0.15
 ## Visibility ranges (backlog 30, docs/specs/gracia.md): buildings and ground
 ## stay visible for the overview; props cull by size across the barri.
 const RANGE_LARGE := 140.0  # m (kiosk, fountain, tree, lamppost)
+const LARGE_KINDS: Array[String] = [
+	"kiosk",
+	"fountain",
+	"tree",
+	"lamppost",
+	"carousel",
+	"balustrade",
+	"fair_post",
+	"rail_bank",
+	"rail_deck",
+	"dimoni",
+	"lifeguard_tower",
+	"pier_rail",
+	"spice_stall",
+	"clock_tower",
+	"retaining_wall",
+	"arcade_wall",
+	"hall_column",
+	"hall_front",
+	"mosaic_bench",
+	"hedge",
+	"border",
+	"water_jets",
+	"cascade",
+	"giant_column",
+	"cable_stop",
+	"mural_wall",
+	"oil_tank",
+	"lattice_mast",
+	"iron_rail",
+	"roman_wall",
+	"sea_cliff",
+	"arena_wall",
+	"gothic_pier",
+	"casteller_bronze",
+	"admiral"
+]
+const TOWERS_OVER := 15.0  # m, half its height: seen from anywhere
 const RANGE_SMALL := 75.0  # m (bench, bin, bollard, terrace, flower bed)
 const RANGE_LOOSE := 45.0  # m (cups, bottles, boxes, cones)
 const RANGE_MARGIN := 10.0  # m fade/hysteresis band
@@ -39,21 +78,29 @@ static func build(layout: Layout) -> Node3D:
 		node.transform = Transform3D(Basis(Vector3.UP, s.yaw), s.center)
 		node.set_meta(META, s.id)
 		var mesh := MeshInstance3D.new()
-		var shaped := StreetFurniture.mesh_for(s, style, materials, sculpted)
+		var shaped := _sculpted(s, layout, style, materials, sculpted)
 		if shaped != null:
 			mesh.mesh = shaped
 		else:
-			mesh.mesh = _mesh(s)
+			var houses := s.kind.id == "building" and style.houses != null
+			mesh.mesh = HouseMesh.build(s, style) if houses else _mesh(s)
 			mesh.material_override = mat
 			mesh.transform = _shape_offset(s)
+			if mat is ShaderMaterial and s.kind.id == "road":
+				# the road shader lays its marks in the box's own space
+				mesh.set_instance_shader_parameter("half_size", s.half)
 		mesh.set_meta(META, s.id)
 		_apply_visibility(mesh, visibility_range_of(s))
 		node.add_child(mesh)
-		BarcelonaDressing.dress_solid(node, s, materials, style)
+		BarcelonaDressing.dress_solid(node, s, materials, style, sculpted)
 		if s.kind.id == "building":
 			var occ := OccluderInstance3D.new()
 			var box_occ := BoxOccluder3D.new()
 			box_occ.size = s.half * 2.0
+			if style.houses != null:  # no higher than its lowest house
+				var top := minf(LandmarkBuildings.hides_to(s), style.houses.lowest(s, style))
+				box_occ.size.y = top - s.bottom()
+				occ.position.y = (top - s.top()) * 0.5
 			occ.occluder = box_occ
 			node.add_child(occ)
 		if s.kind.is_solid():
@@ -65,18 +112,87 @@ static func build(layout: Layout) -> Node3D:
 			body.add_child(col)
 			node.add_child(body)
 		root.add_child(node)
-	BarcelonaDressing.add_diorama_plinth(root, layout)
+	if style.coast:
+		BarcelonaDressing.add_diorama_plinth(root, layout, Coast.land(layout))
+		Coast.add(root, layout)
+	elif not style.hilltop:  # a mountain has slopes instead (view/hilltop.gd)
+		BarcelonaDressing.add_diorama_plinth(root, layout, Rect2(), _river_depth(layout))
+	FairFurniture.add_marquee(root, layout)
 	FacadeDetails.add(root, layout, style)
+	BeachDressing.add(root, layout, style.coast)
+	WildWeeds.add(root, layout, style)
+	TarracoArena.add(root, layout)
 	var physics := PhysicsMaterial.new()
 	physics.friction = LOOSE_FRICTION
 	physics.bounce = LOOSE_BOUNCE
 	for s in layout.loose:
-		root.add_child(_loose(s, BarcelonaDressing.material_for(materials, s), physics))
+		var drawn := PlazaFurniture.loose_mesh(s, materials, sculpted)
+		root.add_child(_loose(s, BarcelonaDressing.material_for(materials, s), physics, drawn))
 	return root
 
 
+## How far under the streets a river's surface lies, with its bed's worth more
+## (docs/specs/santa-coloma.md); 0 where all the water is level with the land.
+static func _river_depth(layout: Layout) -> float:
+	var low := layout.ground_y - RIVER_LOW
+	for s in layout.solids:
+		if s.kind.shape == KindRecord.Shape.GROUND:
+			low = minf(low, s.top())
+	return layout.ground_y - low if low < layout.ground_y - RIVER_LOW else 0.0
+
+
+## The one mesh of a solid with a sculpted drawing, in its node's frame;
+## null when the kind is drawn as its plain shape.
+static func _sculpted(
+	s: Solid,
+	layout: Layout,
+	style: BarriStyle,
+	materials: Dictionary[String, Material],
+	meshes: Dictionary[String, Mesh]
+) -> Mesh:
+	if s.kind.id in ["ground", "deck"]:
+		return GroundMesh.mesh_for(s, layout, style, materials)
+	if s.kind.id == "building":
+		return LandmarkBuildings.mesh_for(s, materials)
+	if s.kind.id == "fountain":
+		return BarcelonaLandmarks.fountain_basin(s, materials)
+	if s.kind.id == "garland" and s.id.begins_with(BeachDressing.VOLLEY):
+		return BeachDressing.net(s, materials)
+	if s.kind.id == "tree":
+		if BarriTrees.kind_of(s, style) == "palm":
+			return BarriTrees.palm_trunk(s, materials, meshes)
+		return null
+	var fair := FairFurniture.mesh_for(s, materials, meshes)
+	if fair != null:
+		return fair
+	var coast := CoastFurniture.mesh_for(s, materials, meshes)
+	if coast != null:
+		return coast
+	var hill := HillFurniture.mesh_for(s, materials, meshes)
+	if hill != null:
+		return hill
+	var guell := GuellFurniture.mesh_for(s, materials, meshes)
+	if guell != null:
+		return guell
+	var garden := GardenFurniture.mesh_for(s, materials, meshes)
+	if garden != null:
+		return garden
+	var works := WorksFurniture.mesh_for(s, materials, meshes)
+	if works != null:
+		return works
+	var roman := TarracoFurniture.mesh_for(s, materials, meshes)
+	if roman != null:
+		return roman
+	var street := StreetFurniture.mesh_for(s, style, materials, meshes)
+	if street != null:
+		return street
+	return PlazaFurniture.mesh_for(s, style, materials, meshes, PlazaFurniture.facing(layout, s))
+
+
 ## A loose prop as a rigid body, asleep until something touches it.
-static func _loose(s: Solid, mat: Material, physics: PhysicsMaterial) -> RigidBody3D:
+static func _loose(
+	s: Solid, mat: Material, physics: PhysicsMaterial, drawn: Mesh = null
+) -> RigidBody3D:
 	var body := RigidBody3D.new()
 	body.name = s.id.validate_node_name()
 	body.transform = Transform3D(Basis(Vector3.UP, s.yaw), s.center)
@@ -87,8 +203,10 @@ static func _loose(s: Solid, mat: Material, physics: PhysicsMaterial) -> RigidBo
 	body.collision_mask = LAYER_STATIC | LAYER_LOOSE | LAYER_PUSHER
 	body.sleeping = true
 	var mesh := MeshInstance3D.new()
-	mesh.mesh = _mesh(s)
-	mesh.material_override = mat
+	mesh.mesh = drawn
+	if drawn == null:
+		mesh.mesh = _mesh(s)
+		mesh.material_override = mat
 	mesh.set_meta(LOOSE_META, s.id)
 	_apply_visibility(mesh, RANGE_LOOSE)
 	body.add_child(mesh)
@@ -98,7 +216,7 @@ static func _loose(s: Solid, mat: Material, physics: PhysicsMaterial) -> RigidBo
 	return body
 
 
-## The layout's style; a broken style file is reported and drawn as Gracia.
+## The layout's style; a broken style file is reported and drawn as Gràcia.
 static func load_style(layout: Layout) -> BarriStyle:
 	var r := DataReader.new()
 	var style := BarriStyle.load_id(layout.style, r)
@@ -110,7 +228,9 @@ static func load_style(layout: Layout) -> BarriStyle:
 static func visibility_range_of(s: Solid) -> float:
 	if s.kind.shape == KindRecord.Shape.GROUND or s.kind.id == "building":
 		return 0.0
-	if s.kind.id in ["kiosk", "fountain", "tree", "lamppost"]:
+	if s.half.y > TOWERS_OVER:
+		return 0.0
+	if s.kind.id in LARGE_KINDS:
 		return RANGE_LARGE
 	return RANGE_SMALL
 
@@ -145,8 +265,9 @@ static func _mesh(s: Solid) -> Mesh:
 	match s.kind.shape:
 		KindRecord.Shape.POLE, KindRecord.Shape.BAR:
 			var c := CylinderMesh.new()
-			c.top_radius = s.radius()
-			c.bottom_radius = s.radius()
+			var drawn := s.kind.draw_radius if s.kind.draw_radius > 0.0 else s.radius()
+			c.top_radius = drawn
+			c.bottom_radius = drawn
 			c.height = _length(s)
 			c.radial_segments = POLE_SIDES
 			return c

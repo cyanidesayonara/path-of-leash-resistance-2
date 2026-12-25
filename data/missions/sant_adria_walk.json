@@ -1,0 +1,14 @@
+{
+  "id": "sant_adria_walk",
+  "title": "Sota les Xemeneies",
+  "notes": "Decision 48: Sant Adrià's first walk: in at the gate, under the chimneys, past the muralist and home along the sea.",
+  "layout": "res://data/layouts/sant_adria.json",
+  "cracks": 3,
+  "goals": [
+    {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap a lamp under the chimneys", "solid": "adr_lamp_5", "turns": 1},
+    {"id": "scatter", "kind": "scatter", "label": "Scatter the power station's pigeons", "count": 1},
+    {"id": "mark_mural", "kind": "mark", "label": "Mark a finished mural", "solid": "mural_e/0"},
+    {"id": "spray", "kind": "spray", "label": "Get your human past the muralist without a faceful"},
+    {"id": "sniff_cans", "kind": "sniff", "label": "Sniff the muralist's crate of cans", "solid": "paint_crate_1"}
+  ]
+}

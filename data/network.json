@@ -1,5 +1,5 @@
 {
-  "notes": "The metro map as data (docs/specs/loop.md): stations on the diagram (pt is a share of its width and height), each line's stops in order, and the barris: the station each sits at, its walks and the core walks whose finishing stamps it.",
+  "notes": "The metro map as data (docs/specs/loop.md): stations on the diagram (pt is a share of its width and height), each line's stops in order, and the barris: the station each sits at, its walks and the core walks whose finishing stamps it, and the boss that wakes once it is stamped.",
   "start": "gracia",
   "stations": [
     {
@@ -109,6 +109,51 @@
         0.62
       ],
       "line": "L4"
+    },
+    {
+      "id": "badalona",
+      "name": "Badalona",
+      "pt": [
+        0.9,
+        0.34
+      ],
+      "line": "L2"
+    },
+    {
+      "id": "santa_coloma",
+      "name": "Santa Coloma",
+      "pt": [
+        0.9,
+        0.15
+      ],
+      "line": "L1"
+    },
+    {
+      "id": "sant_adria",
+      "name": "Sant Adrià",
+      "pt": [
+        0.94,
+        0.49
+      ],
+      "line": "R1"
+    },
+    {
+      "id": "sitges",
+      "name": "Sitges",
+      "pt": [
+        0.1,
+        0.66
+      ],
+      "line": "R2"
+    },
+    {
+      "id": "tarragona",
+      "name": "Tarragona",
+      "pt": [
+        0.06,
+        0.9
+      ],
+      "line": "R16"
     }
   ],
   "routes": [
@@ -154,13 +199,44 @@
       "stops": [
         "raval",
         "gotic",
-        "poblenou"
+        "poblenou",
+        "santa_coloma"
+      ]
+    },
+    {
+      "line": "R1",
+      "stops": [
+        "poblenou",
+        "sant_adria",
+        "badalona"
+      ]
+    },
+    {
+      "line": "L2",
+      "stops": [
+        "sagrada",
+        "badalona"
+      ]
+    },
+    {
+      "line": "R2",
+      "stops": [
+        "eixample",
+        "sitges"
+      ]
+    },
+    {
+      "line": "R16",
+      "stops": [
+        "sitges",
+        "tarragona"
       ]
     }
   ],
   "barris": [
     {
       "station": "gracia",
+      "llista_core": false,
       "walks": [
         "res://data/missions/first_walk.json",
         "res://data/missions/el_barri.json",
@@ -169,12 +245,15 @@
       ],
       "core": [
         "res://data/missions/first_walk.json"
-      ]
+      ],
+      "boss": "res://data/bosses/el_gegant.json"
     },
     {
       "station": "park_guell",
       "walks": [
-        "res://data/missions/park_guell_walk.json"
+        "res://data/missions/park_guell_walk.json",
+        "res://data/missions/park_guell_back.json",
+        "res://data/missions/park_guell_far.json"
       ],
       "core": [
         "res://data/missions/park_guell_walk.json"
@@ -183,7 +262,9 @@
     {
       "station": "sagrada",
       "walks": [
-        "res://data/missions/sagrada_walk.json"
+        "res://data/missions/sagrada_walk.json",
+        "res://data/missions/sagrada_back.json",
+        "res://data/missions/sagrada_far.json"
       ],
       "core": [
         "res://data/missions/sagrada_walk.json"
@@ -192,7 +273,9 @@
     {
       "station": "eixample",
       "walks": [
-        "res://data/missions/eixample_walk.json"
+        "res://data/missions/eixample_walk.json",
+        "res://data/missions/eixample_back.json",
+        "res://data/missions/eixample_far.json"
       ],
       "core": [
         "res://data/missions/eixample_walk.json"
@@ -201,7 +284,9 @@
     {
       "station": "gotic",
       "walks": [
-        "res://data/missions/gotic_walk.json"
+        "res://data/missions/gotic_walk.json",
+        "res://data/missions/gotic_back.json",
+        "res://data/missions/gotic_far.json"
       ],
       "core": [
         "res://data/missions/gotic_walk.json"
@@ -210,20 +295,91 @@
     {
       "station": "montjuic",
       "walks": [
-        "res://data/missions/montjuic_walk.json"
+        "res://data/missions/montjuic_walk.json",
+        "res://data/missions/montjuic_back.json",
+        "res://data/missions/montjuic_far.json"
       ],
       "core": [
         "res://data/missions/montjuic_walk.json"
       ]
     },
     {
+      "station": "tibidabo",
+      "walks": [
+        "res://data/missions/tibidabo_walk.json",
+        "res://data/missions/tibidabo_back.json",
+        "res://data/missions/tibidabo_far.json"
+      ],
+      "core": [
+        "res://data/missions/tibidabo_walk.json"
+      ]
+    },
+    {
+      "station": "badalona",
+      "walks": [
+        "res://data/missions/badalona_walk.json",
+        "res://data/missions/badalona_back.json",
+        "res://data/missions/badalona_far.json"
+      ],
+      "core": [
+        "res://data/missions/badalona_walk.json"
+      ]
+    },
+    {
+      "station": "santa_coloma",
+      "walks": [
+        "res://data/missions/santa_coloma_walk.json",
+        "res://data/missions/santa_coloma_back.json",
+        "res://data/missions/santa_coloma_far.json"
+      ],
+      "core": [
+        "res://data/missions/santa_coloma_walk.json"
+      ]
+    },
+    {
+      "station": "sant_adria",
+      "walks": [
+        "res://data/missions/sant_adria_walk.json",
+        "res://data/missions/sant_adria_back.json",
+        "res://data/missions/sant_adria_far.json"
+      ],
+      "core": [
+        "res://data/missions/sant_adria_walk.json"
+      ]
+    },
+    {
+      "station": "sitges",
+      "walks": [
+        "res://data/missions/sitges_walk.json",
+        "res://data/missions/sitges_back.json",
+        "res://data/missions/sitges_far.json"
+      ],
+      "core": [
+        "res://data/missions/sitges_walk.json"
+      ]
+    },
+    {
+      "station": "tarragona",
+      "walks": [
+        "res://data/missions/tarragona_walk.json",
+        "res://data/missions/tarragona_back.json",
+        "res://data/missions/tarragona_far.json"
+      ],
+      "core": [
+        "res://data/missions/tarragona_walk.json"
+      ]
+    },
+    {
       "station": "barceloneta",
       "walks": [
-        "res://data/missions/barceloneta_walk.json"
+        "res://data/missions/barceloneta_walk.json",
+        "res://data/missions/barceloneta_back.json",
+        "res://data/missions/barceloneta_far.json"
       ],
       "core": [
         "res://data/missions/barceloneta_walk.json"
-      ]
+      ],
+      "boss": "res://data/bosses/la_gavina.json"
     }
   ]
 }

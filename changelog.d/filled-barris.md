@@ -1,0 +1,5 @@
+- Park Güell is the park now: up past the dragon, into the hall of columns, and out onto the square on its roof, with the long mosaic bench along the edge.
+- Montjuïc has its magic fountain, four great columns and a cascade, hedged gardens and a castle walk with cannons.
+- The Sagrada Família is a building: carved fronts, colored glass, fruit on the pinnacles and a crane, with streets, parks and city blocks around it.
+- The view from above is clear of haze.
+- The web build stays under its size limit: the two fonts carry only the letters our three languages can use.

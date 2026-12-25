@@ -1,0 +1,123 @@
+{
+  "id": "tibidabo",
+  "title": "La Llista del Tibidabo",
+  "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
+  "station": "tibidabo",
+  "layout": "res://data/layouts/tibidabo.json",
+  "route": "route",
+  "goals": [
+    {
+      "id": "city",
+      "kind": "visit",
+      "label": "See the whole city from the mirador",
+      "anchor": "place_mirador",
+      "radius": 6.0,
+      "core": true
+    },
+    {
+      "id": "funicular",
+      "kind": "funicular",
+      "label": "Watch the funicular climb the mountain",
+      "anchor": "watch_funicular",
+      "core": true
+    },
+    {
+      "id": "carousel",
+      "kind": "visit",
+      "label": "Go up to the carousel",
+      "anchor": "place_fair",
+      "radius": 6.0,
+      "core": true
+    },
+    {
+      "id": "candy",
+      "kind": "sniff",
+      "label": "Sniff the cotton candy cart",
+      "solid": "cotton_candy",
+      "core": true
+    },
+    {
+      "id": "viewfinder",
+      "kind": "sniff",
+      "label": "Sniff the viewfinder at the west end",
+      "solid": "viewfinder_w",
+      "core": true
+    },
+    {
+      "id": "signal",
+      "kind": "mark",
+      "label": "Mark the funicular's signal",
+      "solid": "track_signal"
+    },
+    {
+      "id": "juggler",
+      "kind": "near_miss",
+      "label": "Let the juggler or a cyclist by, only just",
+      "count": 1
+    },
+    {
+      "id": "post_wrap",
+      "kind": "wrap",
+      "label": "Two turns round a post under the garlands",
+      "solid": "fair_post_sw",
+      "turns": 2.0
+    },
+    {
+      "id": "two_flocks",
+      "kind": "scatter",
+      "label": "Scatter two flocks of mountain pigeons",
+      "count": 2
+    },
+    {
+      "id": "bed",
+      "kind": "dig",
+      "label": "Dig in the summit's east bed",
+      "solid": "tib_bed_e"
+    },
+    {
+      "id": "pine",
+      "kind": "mark",
+      "label": "Mark the pine by the crossing",
+      "solid": "tib_pine_5"
+    },
+    {
+      "id": "whirl",
+      "kind": "whirl",
+      "label": "Whirl your human at the funfair",
+      "count": 1
+    },
+    {
+      "id": "combo",
+      "kind": "combo",
+      "label": "Bank a combo worth 800",
+      "points": 800
+    },
+    {
+      "id": "find_church_steps",
+      "kind": "visit",
+      "label": "Below the church",
+      "anchor": "find_church_steps",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Between the mirrors and the station, looking straight up."
+    },
+    {
+      "id": "find_bikes_turn",
+      "kind": "visit",
+      "label": "Where the cyclists turn",
+      "anchor": "find_bikes_turn",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "The road ends. They pretend that was the plan."
+    },
+    {
+      "id": "find_west_corner",
+      "kind": "visit",
+      "label": "The mirador's corner",
+      "anchor": "find_west_corner",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "As far south and west as the mountain goes."
+    }
+  ]
+}

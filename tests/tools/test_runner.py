@@ -49,7 +49,7 @@ class TierTest(unittest.TestCase):
     def test_no_tier_runs_every_file(self):
         r = run_tiers()
         self.assertEqual(r.returncode, 0, r.stdout)
-        self.assertIn("2 passed, 0 failed", r.stdout)
+        self.assertIn("4 passed, 0 failed", r.stdout)
 
     def test_the_fast_tier_skips_a_file_marked_full(self):
         r = run_tiers("--tier=fast", "--filter=full")
@@ -62,6 +62,31 @@ class TierTest(unittest.TestCase):
         self.assertIn("0 passed, 0 failed", r.stdout)
         r = run_tiers("--tier=slow", "--filter=full")
         self.assertIn("1 passed, 0 failed", r.stdout)
+
+    def test_boss_fights_run_only_among_the_bouts(self):
+        for tier, ran in (("fast", 0), ("slow", 0), ("bouts", 1)):
+            r = run_tiers(f"--tier={tier}", "--filter=bouts")
+            self.assertIn(f"{ran} passed, 0 failed", r.stdout, tier)
+
+    def test_parts_deal_each_file_to_one_process(self):
+        ran = [run_tiers(f"--part={k}/2") for k in (1, 2)]
+        self.assertIn("2 passed, 0 failed", ran[0].stdout)
+        self.assertIn("2 passed, 0 failed", ran[1].stdout)
+        r = run_tiers("--part=3/2")
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+
+    def test_what_is_timed_runs_with_nothing_beside_it(self):
+        for tier, ran in (("fast", 0), ("slow", 0), ("bouts", 0), ("timed", 1)):
+            r = run_tiers(f"--tier={tier}", "--filter=timed")
+            self.assertIn(f"{ran} passed, 0 failed", r.stdout, tier)
+
+    def test_run_tests_sh_finds_every_bout(self):
+        """It starts them by a glob one folder deep; one deeper would never run."""
+        marked = {p for p in (ROOT / "tests").rglob("test_*.gd")
+                  if 'const TIER := "bouts"' in p.read_text(encoding="utf-8")
+                  and "fixtures" not in p.parts}
+        self.assertTrue(marked)
+        self.assertEqual(marked - set((ROOT / "tests").glob("*/test_*.gd")), set())
 
     def test_an_unknown_tier_fails(self):
         r = run_tiers("--tier=quick")

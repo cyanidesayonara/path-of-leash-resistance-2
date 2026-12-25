@@ -1,0 +1,93 @@
+{
+  "notes": "Where each dog is met (docs/specs/meeting-dogs.md): the barri's station, the layout, where on it (x, z), the picker's hint until then and what is said when they meet. Millie is yours from the start.",
+  "dogs": [
+    {
+      "id": "bichon",
+      "station": "gracia",
+      "layout": "res://data/layouts/gracia_loop.json",
+      "at": [
+        117,
+        267
+      ],
+      "hint": "Between two plazas in Gràcia, very white, holding still.",
+      "hello": "Stopped here to be looked at. It is going well."
+    },
+    {
+      "id": "bulldog",
+      "station": "tibidabo",
+      "layout": "res://data/layouts/tibidabo.json",
+      "at": [
+        116,
+        42
+      ],
+      "hint": "At the top of Tibidabo. Took the funicular, obviously.",
+      "hello": "Came up for the view on Tuesday. Has not turned round yet."
+    },
+    {
+      "id": "corgi",
+      "station": "eixample",
+      "layout": "res://data/layouts/eixample.json",
+      "at": [
+        113,
+        59
+      ],
+      "hint": "By a terrace in the Eixample, saying hello to all of it.",
+      "hello": "The whole terrace knows your name now."
+    },
+    {
+      "id": "gos",
+      "station": "sagrada",
+      "layout": "res://data/layouts/sagrada_familia.json",
+      "at": [
+        60.5,
+        47
+      ],
+      "hint": "In front of the basilica, counting tourists. They keep moving.",
+      "hello": "She had forty in a group. You made her lose count."
+    },
+    {
+      "id": "chihuahua",
+      "station": "gotic",
+      "layout": "res://data/layouts/gotic.json",
+      "at": [
+        26,
+        55
+      ],
+      "hint": "In the Gòtic, guarding a whole street.",
+      "hello": "You may pass. This once."
+    },
+    {
+      "id": "ratonero",
+      "station": "barceloneta",
+      "layout": "res://data/layouts/barceloneta.json",
+      "at": [
+        130,
+        74
+      ],
+      "hint": "By the palms in Barceloneta, sand on her nose.",
+      "hello": "There was a rat here in 1998. She is not giving up."
+    },
+    {
+      "id": "podenco",
+      "station": "park_guell",
+      "layout": "res://data/layouts/park_guell.json",
+      "at": [
+        115.5,
+        62
+      ],
+      "hint": "On a terrace in Park Güell, listening to the whole city.",
+      "hello": "Heard you coming from the metro."
+    },
+    {
+      "id": "galgo",
+      "station": "montjuic",
+      "layout": "res://data/layouts/montjuic.json",
+      "at": [
+        129,
+        70
+      ],
+      "hint": "Up on Montjuïc, resting between two naps.",
+      "hello": "Ran here. Cannot remember why."
+    }
+  ]
+}

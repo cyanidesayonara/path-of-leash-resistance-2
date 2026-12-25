@@ -1,0 +1,15 @@
+{
+ "id": "sight_gotic",
+ "title": "Plaça Reial",
+ "notes": "First sight (docs/specs/cutscenes.md): the arcades and palms, then down between the old walls. In the layout's own coordinates.",
+ "length": 6.6,
+ "stage": "world",
+ "actors": {},
+ "camera": [
+  [0, [80, 5, 96], [80, 5, 60], 50],
+  [3.39, [80, 11, 93], [80, 3, 66], 48, "io"],
+  [3.4, [40, 4, 29], [70, 4, 29], 48, "cut"],
+  [6.6, [46, 3, 29], [76, 3.4, 29], 46, "io"]
+ ],
+ "captions": [[0.9, 5.7, "Plaça Reial"]]
+}

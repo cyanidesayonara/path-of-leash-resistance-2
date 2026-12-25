@@ -40,6 +40,7 @@ func bind(ground_y: float, start_rain := false, play_audio := true) -> void:
 		_audio = AudioStreamPlayer.new()
 		_audio.stream = SoundSynth.rain_loop()
 		_audio.volume_db = RAIN_DB if start_rain else MUTE_DB
+		_audio.bus = AudioBuses.EFFECTS
 		add_child(_audio)
 		_audio.play()
 	_sync_visibility()

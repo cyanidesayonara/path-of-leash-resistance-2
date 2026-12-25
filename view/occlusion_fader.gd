@@ -8,11 +8,26 @@ const FADED := 0.85  # 15% visible when in the way (docs/specs/camera.md)
 const FADE_IN_TIME := 0.12  # s
 const FADE_OUT_TIME := 0.4  # s
 const NEAR_CUT := 1.5  # m, facade within this of near plane cuts away fully
+## The web's renderer cannot draw a mesh half see-through (`transparency` does
+## nothing there), so past this much fade it leaves the mesh out, shadow kept.
+const GONE := 0.5
+
+## True under the web's renderer; a test sets it.
+static var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
 var _meshes: Array[MeshInstance3D] = []
 ## Per mesh: the dressing under the same solid (cornices, canopies, balconies),
 ## which fades with it.
 var _followers: Array[Array] = []
+## Per mesh: the world box of it and its dressing together, built on the
+## first update (the layout never moves): a tree's crown blocks the view,
+## not its thin trunk, so the zoomed-out camera saw only leaves.
+## Per fadeable mesh: its own box, then one per piece of its dressing (a
+## crown, a balcony), kept apart so a balcony does not widen the facade's
+## box down to the pavement.
+var _boxes: Array[Array] = []
+## What the web has left out, and the shadow setting each goes back to.
+var _gone: Dictionary[GeometryInstance3D, GeometryInstance3D.ShadowCastingSetting] = {}
 
 
 ## Collects every camera_fade mesh under a GreyboxBuilder root.
@@ -32,6 +47,15 @@ func bind(greybox: Node, layout: Layout) -> void:
 			_followers.append(follow)
 
 
+## `parts`, drawn by a view on the solid `id`, fade with it from now on. Once
+## a session, before the first update.
+func fade_with(id: String, parts: Array[GeometryInstance3D]) -> void:
+	for i in _meshes.size():
+		if str(_meshes[i].get_meta(GreyboxBuilder.META, "")) == id:
+			_followers[i].append_array(parts)
+			return
+
+
 ## The dressing that fades with `m`; empty for a mesh that never fades.
 func dressing_of(m: MeshInstance3D) -> Array[GeometryInstance3D]:
 	var i := _meshes.find(m)
@@ -41,25 +65,78 @@ func dressing_of(m: MeshInstance3D) -> Array[GeometryInstance3D]:
 	return out
 
 
+## The world boxes of the `i`th fadeable mesh and of each piece of dressing
+## that fades with it, the mesh's first.
+func boxes_of(i: int) -> Array[AABB]:
+	var m := _meshes[i]
+	var out: Array[AABB] = [placed(m) * m.get_aabb()]
+	for g: GeometryInstance3D in _followers[i]:
+		out.append(placed(g) * g.get_aabb())
+	return out
+
+
+## `n`'s transform through its chain of 3D parents: its global transform in
+## play, and still known before the nodes enter a tree (the tests).
+static func placed(n: Node3D) -> Transform3D:
+	var out := n.transform
+	var up := n.get_parent() as Node3D
+	while up != null:
+		out = up.transform * out
+		up = up.get_parent() as Node3D
+	return out
+
+
 ## Eases each fadeable mesh towards faded while it stands between `camera`
 ## (and `second`, the other half's camera in a split screen) and any target.
 func update(camera: Camera3D, targets: Array[Vector3], dt: float, second: Camera3D = null) -> void:
-	var k_in := clampf(dt / FADE_IN_TIME, 0.0, 1.0)
-	var k_out := clampf(dt / FADE_OUT_TIME, 0.0, 1.0)
 	var eyes: Array[Vector3] = [camera.global_position]
 	if second != null:
 		eyes.append(second.global_position)
+	update_from(eyes, targets, dt)
+
+
+## As `update`, from the cameras' positions `eyes`.
+func update_from(eyes: Array[Vector3], targets: Array[Vector3], dt: float) -> void:
+	var k_in := clampf(dt / FADE_IN_TIME, 0.0, 1.0)
+	var k_out := clampf(dt / FADE_OUT_TIME, 0.0, 1.0)
+	if _boxes.size() != _meshes.size():
+		_boxes.clear()
+		for i in _meshes.size():
+			_boxes.append(boxes_of(i))
 	for i in _meshes.size():
 		var m := _meshes[i]
-		var box := m.global_transform * m.get_aabb()
+		var boxes: Array = _boxes[i]
+		var own: AABB = boxes[0]
 		var blocking := false
 		var near := false
 		for from in eyes:
-			near = near or box.grow(NEAR_CUT).has_point(from)
+			near = near or own.grow(NEAR_CUT).has_point(from)
 			for t in targets:
-				if not blocking and box.intersects_segment(from, t):
-					blocking = true
+				for box: AABB in boxes:
+					if not blocking and box.intersects_segment(from, t):
+						blocking = true
 		var want := 1.0 if near else (FADED if blocking else 0.0)
 		m.transparency = lerpf(m.transparency, want, k_in if want > m.transparency else k_out)
 		for g: GeometryInstance3D in _followers[i]:
 			g.transparency = m.transparency
+		if compatibility:
+			_leave_out(m, m.transparency > GONE)
+			for g: GeometryInstance3D in _followers[i]:
+				_leave_out(g, m.transparency > GONE)
+
+
+## Leaves `g` out of the picture but not out of the sun, or puts it back.
+## What casts no shadow anyway is hidden; what is drawn only as a shadow stays.
+func _leave_out(g: GeometryInstance3D, out: bool) -> void:
+	if out == _gone.has(g):
+		return
+	if not out:
+		g.cast_shadow = _gone[g]
+		g.visible = true
+		_gone.erase(g)
+	elif g.visible:
+		_gone[g] = g.cast_shadow
+		if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			g.visible = false
+		else:
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY

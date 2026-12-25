@@ -1,0 +1,118 @@
+{
+  "id": "sant_adria",
+  "title": "La Llista de Sant Adrià",
+  "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
+  "station": "sant_adria",
+  "layout": "res://data/layouts/sant_adria.json",
+  "route": "route",
+  "goals": [
+    {
+      "id": "xemeneies",
+      "kind": "visit",
+      "label": "Stand under the Three Chimneys",
+      "anchor": "place_xemeneies",
+      "radius": 12.0,
+      "core": true
+    },
+    {
+      "id": "platja",
+      "kind": "visit",
+      "label": "Find the beach behind the power station",
+      "anchor": "place_platja",
+      "radius": 14.0,
+      "core": true
+    },
+    {
+      "id": "river",
+      "kind": "visit",
+      "label": "Reach the Besòs",
+      "anchor": "place_besos",
+      "radius": 9.0,
+      "core": true
+    },
+    {
+      "id": "clean",
+      "kind": "spray",
+      "label": "Get your human past the muralist without a faceful",
+      "core": true
+    },
+    {
+      "id": "two_flocks",
+      "kind": "scatter",
+      "label": "Scatter two flocks of pigeons",
+      "count": 2,
+      "core": true
+    },
+    {
+      "id": "lamp_wrap",
+      "kind": "wrap",
+      "label": "Two turns round a lamp on the boards",
+      "solid": "adr_lamp_9",
+      "turns": 2.0
+    },
+    {
+      "id": "cans",
+      "kind": "sniff",
+      "label": "Sniff the muralist's crate of cans",
+      "solid": "paint_crate_2"
+    },
+    {
+      "id": "wall_mark",
+      "kind": "mark",
+      "label": "Mark a finished mural",
+      "solid": "mural_w/0"
+    },
+    {
+      "id": "bed",
+      "kind": "dig",
+      "label": "Dig in the bed by the gate",
+      "solid": "adr_bed_gate"
+    },
+    {
+      "id": "whirl",
+      "kind": "whirl",
+      "label": "Whirl your human under the chimneys",
+      "count": 1,
+      "core": true
+    },
+    {
+      "id": "shower",
+      "kind": "sniff",
+      "label": "Sniff the beach shower",
+      "solid": "adr_shower"
+    },
+    {
+      "id": "combo",
+      "kind": "combo",
+      "label": "Bank a combo worth 800",
+      "points": 800
+    },
+    {
+      "id": "find_between",
+      "kind": "visit",
+      "label": "Between two silos",
+      "anchor": "find_between",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "It is always in the shade, between two giants."
+    },
+    {
+      "id": "find_wall",
+      "kind": "visit",
+      "label": "Behind the painted wall",
+      "anchor": "find_wall",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Every mural has a side nobody painted."
+    },
+    {
+      "id": "find_mouth",
+      "kind": "visit",
+      "label": "Where the river ends",
+      "anchor": "find_mouth",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Sweet water on one side, salt on the other."
+    }
+  ]
+}

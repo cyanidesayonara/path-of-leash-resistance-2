@@ -15,12 +15,26 @@ How a playable area is described. Code: `sim/layout/`, `world/`. Data:
 | `threat` | `stops`, `plowable`, `breakable` | what a charging threat does |
 | `camera_fade` | true / false | dithered out instead of moving the camera |
 | `radius`, `height`, `size` | meters | prop defaults (pole, bar, box) |
+| `draw_radius` | meters | a bar's mesh radius when it is drawn thinner than the rope meets it (the garland's cord); presentation only |
+| `under` | meters | room beneath it: a dog that ducks and her leash go under (`docs/specs/dog-traits.md`); 0 when absent |
 | `thickness` | meters | wall thickness for barrier kinds |
 | `business` | list of `sniff`, `mark`, `dig` | what a dog can do at one (docs/specs/dog-business.md) |
 
 `ground`, `road`, `sidewalk` and `building` must exist. A collider is built
 exactly when `body` is not `walk_through` (ground always has one), and the
 audit (`LayoutAudit`) fails any build where that does not hold.
+
+What is drawn matches what blocks, both ways, at body height (from just
+above ground cover to a standing human's head; all of a bar):
+`LayoutAudit.dressing_inside` fails a drawn part, the solid's own mesh
+included, that reaches more than 0.2 m past its collider, and
+`LayoutAudit.collider_drawn` fails a collider that reaches more than
+0.2 m past what is drawn. `tests/unit/test_collider_audit.gd` runs both
+on every layout and on a test row of every blocking prop kind, each
+variant and each specially dressed prop id, in every barri style
+(buildings through the real layouts; backlog T15). "Collider" is the
+solid's footprint, what the sim blocks; `collider_drawn` also checks the
+built collider spans it.
 
 ## Layout files
 
@@ -31,7 +45,10 @@ be inline or in separate files listed in `manifest.districtRefs`.
 How each part is built:
 
 - **surfaces**: a ground slab with its top at `elevation` (default
-  `groundY`). A `grade` is drawn flat at its mean height for now.
+  `groundY`). A `grade` is drawn flat at its mean height for now. With
+  `stairs` (`steps`, `rise`, `tread`) it is a flight up from `elevation` at
+  its z1 toward its z0, a slab a step named `<id>_1` on; the last is the
+  landing. A style paves the whole flight by `<id>`.
 - **roads**: per segment, a carriageway slab with its top at `groundY` and
   sidewalk slabs raised by `curbHeight`. Left is the walker's left facing
   from one point to the next (up cross forward: a road running +x has its
@@ -87,6 +104,19 @@ puts the props in the same spots at any frame rate, which a drive's
 the stand-ins still jump a frame's ticks at once, so props there are
 pushed more coarsely than in play. In play, and in a replay, the props are
 not reproduced exactly; nothing depends on them.
+
+## Floors over floors
+
+A surface with `"deck": true` is a floor one can also walk under: the kind
+`deck`, the square over Park Güell's hall. What asks for the floor at a point
+asks with a height, and a deck whose underside is above that height is not it
+(`RopeObstacles.floor_at`, `Collide.floor_near`). A deck between two points
+hides one from the other (`WayRound`). No pole stands on a deck.
+
+Raised ground has edges. `world/ledge_audit.gd` walks every one and reports
+where a body could step off it or walk in under it: a wall, a rail, stairs or a
+building has to stand there. Water is left out. `world/layout_audit.gd` calls it for
+every layout.
 
 ## Validation
 

@@ -43,8 +43,17 @@ class HeaderTest(unittest.TestCase):
         self.assertEqual(head, {"seed": -3, "players": 2, "layout": "plaça", "version": "0.0.1",
                                 "ticks": 11})
 
+    def test_knows_the_sims_newest_version(self):
+        sim = (rt.ROOT / "sim" / "replay.gd").read_text(encoding="utf-8")
+        self.assertIn(f"const VERSION := {rt.VERSION}\n", sim, "tools/replay_to_test.py VERSION")
+
+    def test_reads_every_version_the_sim_has_written(self):
+        for version in range(1, rt.VERSION + 1):
+            self.assertEqual(rt.header(replay_bytes(ticks=4, version=version))["ticks"], 4)
+
     def test_refuses_anything_else(self):
-        for data in [b"PNG\x00" + bytes(40), replay_bytes(version=2), replay_bytes(players=0)]:
+        newer = replay_bytes(version=rt.VERSION + 1)
+        for data in [b"PNG\x00" + bytes(40), newer, replay_bytes(version=0), replay_bytes(players=0)]:
             with self.assertRaises(ValueError):
                 rt.header(data)
 

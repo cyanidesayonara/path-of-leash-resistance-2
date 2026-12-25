@@ -1,5 +1,5 @@
 extends TestCase
-## Hazards on Placa del Sol (docs/specs/hazards.md): a scooter from behind
+## Hazards on Plaça del Sol (docs/specs/hazards.md): a scooter from behind
 ## is framed >= 1.5 s before contact (camera.md rule 3), a hit fails the
 ## mission, and dodging a pass counts a near miss.
 

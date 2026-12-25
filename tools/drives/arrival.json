@@ -1,0 +1,53 @@
+{
+  "notes": "A barri's arrival (docs/specs/cutscenes.md, Arrival): up out of the metro, the dog first, the barri's name over the shot; played through, then skipped by a key at 1 s.",
+  "layout": "res://data/layouts/test_street.json",
+  "steps": [
+    {
+      "do": "cutscene",
+      "path": "res://data/cutscenes/arrival.json",
+      "fill": {
+        "barri": "Gràcia"
+      },
+      "shots": [
+        0.6,
+        1.6,
+        2.6,
+        3.6,
+        4.4,
+        6.2
+      ],
+      "budget": "arrival"
+    },
+    {
+      "do": "state",
+      "name": "played"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.done",
+      "is": true,
+      "note": "the film played to its end"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.t",
+      "min": 6.5,
+      "note": "all 6.5 s"
+    },
+    {
+      "do": "cutscene",
+      "path": "res://data/cutscenes/arrival.json",
+      "skip_at": 1.0
+    },
+    {
+      "do": "state",
+      "name": "skipped"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.skipped",
+      "is": true,
+      "note": "a key skips it"
+    }
+  ]
+}

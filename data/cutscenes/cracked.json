@@ -1,0 +1,61 @@
+{
+  "id": "cracked",
+  "title": "The crack",
+  "notes": "A walk that ended on the phone's last crack (docs/specs/cutscenes.md, The crack): it is mourned, and then it is forgiven. Coordinates as in walkies.json.",
+  "length": 9.5,
+  "room": "piso",
+  "actors": {
+    "human": {
+      "kind": "human",
+      "keys": [[0, [-1.4, 0, -1.7], 180, "sit"], [9.5, [-1.4, 0, -1.7], 180, "sit"]],
+      "looks": [[0, "human.phone"], [5.3, "millie.head"]],
+      "faces": [[0, "sorry"], [1.4, "panic"], [2.0, "sorry"], [5.6, "hm"], [6.4, "soft"]]
+    },
+    "millie": {
+      "kind": "dog",
+      "keys": [
+        [0, [1.0, 0, -1.1], 80, "sit"],
+        [2.9, [1.0, 0, -1.1], 80, "sit"],
+        [3.2, [0.95, 0, -1.1], 80, "crouch"],
+        [4.6, [-0.75, 0, -0.8], 55, "crouch"],
+        [5.0, [-0.98, 0, -1.0], 32, "sit"],
+        [9.5, [-0.98, 0, -1.0], 32, "sit"]
+      ],
+      "looks": [
+        [0, "human.head"],
+        [1.3, "tofu.head"],
+        [2.2, "human.phone"],
+        [3.2, null],
+        [4.8, "human.head"]
+      ],
+      "faces": [[0, "sigh"], [4.9, "hope"], [6.8, "joy"]]
+    },
+    "tofu": {
+      "kind": "cat",
+      "keys": [
+        [0, [-0.61, 0.735, -1.9], 165, "sit"],
+        [6.9, [-0.61, 0.735, -1.9], 165, "wash"],
+        [9.5, [-0.61, 0.735, -1.9], 165, "wash"]
+      ],
+      "looks": [
+        [0, "human.phone"],
+        [1.3, "millie.head"],
+        [2.3, "human.phone"],
+        [4.4, "millie.head"],
+        [6.9, null]
+      ]
+    }
+  },
+  "leash": [[0, [[1.45, 1.6, -2.51], [1.47, 1.59, -2.51]]]],
+  "camera": [
+    [0, [-1.0, 1.15, 0.45], [-1.35, 1.05, -1.7], 42],
+    [1.9, [-1.0, 1.13, 0.3], [-1.35, 1.05, -1.7], 40, "io"],
+    [1.92, [-1.9, 1.15, 1.0], [0.2, 0.65, -1.4], 46, "cut"],
+    [4.4, [-1.9, 1.12, 0.9], [-0.5, 0.7, -1.4], 44, "io"],
+    [4.42, [-2.55, 1.0, -0.3], [-1.05, 0.88, -1.25], 48, "cut"],
+    [7.0, [-2.45, 1.0, -0.2], [-1.05, 0.9, -1.25], 47, "io"],
+    [9.5, [0.7, 1.2, 1.2], [-0.95, 0.9, -1.5], 41, "io"]
+  ],
+  "cues": [[1.4, "sigh"], [3.4, "paws"], [6.6, "sigh"]],
+  "captions": [[5.6, 6.4, "...", "human"]]
+}

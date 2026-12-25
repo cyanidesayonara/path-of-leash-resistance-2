@@ -140,11 +140,17 @@ var c := v.length()
 var s := "cos(x)"
 var g := is_sin(t)
 """
-        root = self.tree({"sim/bad.gd": bad, "sim/good.gd": good, "sim/sim_math.gd": "return sin(x)",
+        own = """static func atan2(y: float, x: float) -> float:
+\treturn _atan(y / x)
+static func angle(v: Vector2) -> float: return atan2(v.y, v.x)
+static func rotated(v: Vector2, a: float) -> Vector2: return v * SimMath.cos(a)
+"""
+        root = self.tree({"sim/bad.gd": bad, "sim/good.gd": good, "sim/sim_math.gd": own,
                           "view/look.gd": "var a := sin(t)"})
         problems = check.check_determinism(root)
-        self.assertEqual(len(problems), 11, problems)
-        self.assertTrue(all(p.startswith("sim/bad.gd") for p in problems), problems)
+        self.assertEqual(len(problems), 12, problems)
+        self.assertEqual([p for p in problems if not p.startswith("sim/bad.gd")],
+                         [p for p in problems if p.startswith("sim/sim_math.gd:3:")], problems)
 
     def test_goldens_catch_a_pin_not_last_blessed(self):
         import json
@@ -252,6 +258,31 @@ var g := is_sin(t)
         problems = check.check_control_yaw(root)
         self.assertEqual(len(problems), 4, problems)
         self.assertEqual(sorted(p.split(":")[0] for p in problems), ["app/bad.gd"] * 3 + ["ui/bad.gd"])
+
+    def test_a_shader_that_encodes_a_color_again_is_caught(self):
+        body = "if (OUTPUT_IS_SRGB) {\n\tcoat = pow(coat, vec3(%s));\n}\n"
+        for power in ("1.0 / 2.2", "1.0/2.4", "0.4545"):
+            root = self.tree({"view/shaders/a.gdshader": body % power})
+            problems = check.check_shader_colors(root)
+            self.assertEqual(len(problems), 1, (power, problems))
+            self.assertIn("a.gdshader:2", problems[0])
+
+    def test_a_shader_that_makes_a_color_linear_is_fine(self):
+        root = self.tree({"view/shaders/a.gdshader": (
+            "// not 1.0 / 2.2\nMETALLIC = 0.45;\nif (!OUTPUT_IS_SRGB) {\n\tcoat = pow(coat, vec3(2.2));\n}\n")})
+        self.assertEqual(check.check_shader_colors(root), [])
+
+    def test_only_baked_light_is_encoded_and_only_for_the_web(self):
+        encode = "pow(light, vec3(1.0 / 2.2))"
+        for line, bad in (
+            (f"EMISSION = OUTPUT_IS_SRGB ? {encode} : light;  // baked light", 0),
+            (f"EMISSION = OUTPUT_IS_SRGB ? {encode} : light;", 1),
+            (f"EMISSION = {encode};  // baked light", 1),
+        ):
+            with self.subTest(line=line), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "a.gdshader").write_text(line + "\n", encoding="utf-8")
+                self.assertEqual(len(check.check_shader_colors(root)), bad)
 
     def test_emoji_caught(self):
         root = self.tree({"docs/a.md": "fine\nnot fine \U0001F436\n"})

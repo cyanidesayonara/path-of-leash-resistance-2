@@ -1,0 +1,74 @@
+class_name HudSpots
+extends RefCounted
+## Where the HUD's panels live, so no two cover each other: Santtu's PR 116
+## playtest found the feel card drawn over the walk's goals list, both in
+## the top-left corner. Each spot is a corner or a middle, how far in from
+## its edge it starts, and the most room its panel may take;
+## tests/unit/test_hud_spots.gd checks that no two overlap in the smallest
+## window laid out for, and tools/hud_fit.gd that what goes in a spot fits.
+
+enum Corner { TOP_LEFT, TOP_CENTER, TOP_RIGHT, BOTTOM_CENTER }
+
+const MARGIN := 16.0
+## The smallest window laid out for; under it the menus shrink (UiFit).
+const SMALLEST := Vector2(1280, 720)
+## The walk's goals and phone (MissionHud).
+const GOALS := {"corner": Corner.TOP_LEFT, "from": MARGIN, "room": Vector2(380, 340)}
+## The place banner, and under it a line per pair of the combo bar.
+const PLACE := {"corner": Corner.TOP_CENTER, "from": 10.0, "room": Vector2(480, 46)}
+const COMBOS := {"corner": Corner.TOP_CENTER, "from": 64.0, "room": Vector2(480, 134)}
+## The feel card item being tried (FeelCardPanel, playtests only).
+const CARD := {"corner": Corner.TOP_RIGHT, "from": MARGIN, "room": Vector2(380, 340)}
+## A boss's banner, over the controls legend, and the business prompt: in
+## the same place, or over the banner when there is a boss.
+const BOSS := {"corner": Corner.BOTTOM_CENTER, "from": 66.0, "room": Vector2(720, 84)}
+const PROMPT := {"corner": Corner.BOTTOM_CENTER, "from": 66.0, "room": Vector2(720, 90)}
+const PROMPT_OVER_BOSS := {"corner": Corner.BOTTOM_CENTER, "from": 160.0, "room": Vector2(720, 90)}
+const ALL := {
+	"goals": GOALS,
+	"place": PLACE,
+	"combos": COMBOS,
+	"card": CARD,
+	"boss": BOSS,
+	"prompt": PROMPT_OVER_BOSS,
+}
+
+
+## Where a panel of `size` in `spot` sits in a window of `screen`.
+static func place(spot: Dictionary, size: Vector2, screen: Vector2) -> Vector2:
+	var from: float = spot["from"]
+	match spot["corner"]:
+		Corner.TOP_RIGHT:
+			return Vector2(screen.x - MARGIN - size.x, from)
+		Corner.TOP_CENTER:
+			return Vector2((screen.x - size.x) * 0.5, from)
+		Corner.BOTTOM_CENTER:
+			return Vector2((screen.x - size.x) * 0.5, screen.y - from - size.y)
+	return Vector2(MARGIN, from)
+
+
+## Holds `panel` in a middle `spot`, whatever size it and the window take:
+## it grows sideways both ways and away from its edge.
+static func pin(panel: Control, spot: Dictionary) -> void:
+	var from: float = spot["from"]
+	var low: bool = spot["corner"] == Corner.BOTTOM_CENTER
+	panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM if low else Control.PRESET_CENTER_TOP)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN if low else Control.GROW_DIRECTION_END
+	panel.offset_top = -from if low else from
+	panel.offset_bottom = panel.offset_top
+	# the preset keeps a panel already on screen where it was
+	panel.offset_left = 0.0
+	panel.offset_right = 0.0
+
+
+## The room `spot` may take in a window of `screen`.
+static func rect(spot: Dictionary, screen: Vector2) -> Rect2:
+	var room: Vector2 = spot["room"]
+	return Rect2(place(spot, room, screen), room)
+
+
+## The widest a panel in `spot` may grow.
+static func width(spot: Dictionary) -> float:
+	var room: Vector2 = spot["room"]
+	return room.x

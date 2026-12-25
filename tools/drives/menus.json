@@ -1,0 +1,340 @@
+{
+  "notes": "The menus on the UI theme (ART_DIRECTION.md, UI; docs/specs/settings.md): the title over golden-hour Gràcia, the metro map, the walks menu, the pause menu, the settings and a walk's results card. Each screen is shown by a ui step and settles for its motion before its shot.",
+  "mission": "res://data/missions/first_walk.json",
+  "steps": [
+    {
+      "do": "look",
+      "light": "golden"
+    },
+    {
+      "do": "camera",
+      "at": [
+        165,
+        1.5,
+        267
+      ],
+      "offset": [
+        -26,
+        14,
+        22
+      ]
+    },
+    {
+      "do": "ui",
+      "screen": "title"
+    },
+    {
+      "do": "wait",
+      "frames": 30
+    },
+    {
+      "do": "shot",
+      "name": "01_title",
+      "note": "the title: PoLR 1's wordmark with a big 2, and the menu on a navy scrim, Gràcia behind"
+    },
+    {
+      "do": "state",
+      "name": "01_title"
+    },
+    {
+      "do": "expect",
+      "path": "ui.fits",
+      "is": true,
+      "note": "nothing on this screen runs off it"
+    },
+    {
+      "do": "ui",
+      "screen": "map"
+    },
+    {
+      "do": "wait",
+      "frames": 30
+    },
+    {
+      "do": "shot",
+      "name": "02_metro_map",
+      "note": "the metro map: Gràcia open, the rest locked"
+    },
+    {
+      "do": "state",
+      "name": "02_metro_map"
+    },
+    {
+      "do": "expect",
+      "path": "ui.fits",
+      "is": true,
+      "note": "nothing on this screen runs off it"
+    },
+    {
+      "do": "ui",
+      "screen": "map",
+      "station": "barceloneta",
+      "save": {
+        "version": 6,
+        "walks": {
+          "res://data/missions/first_walk.json": 3,
+          "res://data/missions/el_barri.json": 2,
+          "res://data/missions/park_guell_walk.json": 3,
+          "res://data/missions/sagrada_walk.json": 2,
+          "res://data/missions/gotic_walk.json": 3,
+          "res://data/missions/barceloneta_walk.json": 2,
+          "res://data/bosses/el_gegant.json": 3
+        },
+        "stamps": [
+          "gracia",
+          "sagrada",
+          "gotic",
+          "barceloneta"
+        ]
+      }
+    },
+    {
+      "do": "wait",
+      "frames": 30
+    },
+    {
+      "do": "shot",
+      "name": "02b_metro_map_bosses",
+      "note": "far along: El Gegant settled at Gràcia, La Gavina awake at Barceloneta and last in its walks"
+    },
+    {
+      "do": "state",
+      "name": "02b_metro_map_bosses"
+    },
+    {
+      "do": "expect",
+      "path": "ui.fits",
+      "is": true,
+      "note": "nothing on this screen runs off it"
+    },
+    {
+      "do": "ui",
+      "screen": "off"
+    },
+    {
+      "do": "ui",
+      "screen": "map",
+      "station": "gracia",
+      "save": {
+        "version": 6,
+        "walks": {
+          "res://data/missions/first_walk.json": 3,
+          "res://data/missions/el_barri.json": 2,
+          "res://data/missions/park_guell_walk.json": 3,
+          "res://data/missions/sagrada_walk.json": 2,
+          "res://data/missions/gotic_walk.json": 3,
+          "res://data/missions/barceloneta_walk.json": 2,
+          "res://data/bosses/el_gegant.json": 3
+        },
+        "stamps": [
+          "gracia",
+          "sagrada",
+          "gotic",
+          "barceloneta"
+        ]
+      }
+    },
+    {
+      "do": "wait",
+      "frames": 30
+    },
+    {
+      "do": "shot",
+      "name": "02c_metro_map_gracia",
+      "note": "the fullest barri: four walks and El Gegant"
+    },
+    {
+      "do": "state",
+      "name": "02c_metro_map_gracia"
+    },
+    {
+      "do": "expect",
+      "path": "ui.fits",
+      "is": true,
+      "note": "its walks are all on the screen"
+    },
+    {
+      "do": "ui",
+      "screen": "walks"
+    },
+    {
+      "do": "wait",
+      "frames": 30
+    },
+    {
+      "do": "shot",
+      "name": "03_walks",
+      "note": "the walks menu"
+    },
+    {
+      "do": "state",
+      "name": "03_walks"
+    },
+    {
+      "do": "expect",
+      "path": "ui.fits",
+      "is": true,
+      "note": "nothing on this screen runs off it"
+    },
+    {
+      "do": "camera",
+      "follow": true
+    },
+    {
+      "do": "ui",
+      "screen": "pause"
+    },
+    {
+      "do": "wait",
+      "frames": 30
+    },
+    {
+      "do": "shot",
+      "name": "04_pause",
+      "note": "the pause menu over the walk, each item with its key"
+    },
+    {
+      "do": "state",
+      "name": "04_pause"
+    },
+    {
+      "do": "expect",
+      "path": "ui.fits",
+      "is": true,
+      "note": "nothing on this screen runs off it"
+    },
+    {
+      "do": "ui",
+      "screen": "settings"
+    },
+    {
+      "do": "wait",
+      "frames": 30
+    },
+    {
+      "do": "shot",
+      "name": "05_settings",
+      "note": "the settings: sound, picture and game"
+    },
+    {
+      "do": "state",
+      "name": "05_settings"
+    },
+    {
+      "do": "expect",
+      "path": "ui.fits",
+      "is": true,
+      "note": "nothing on this screen runs off it"
+    },
+    {
+      "do": "ui",
+      "screen": "dogs"
+    },
+    {
+      "do": "wait",
+      "frames": 45
+    },
+    {
+      "do": "shot",
+      "name": "06_dogs",
+      "note": "the dog picker: nine names, Millie on the pavement, her plate under her"
+    },
+    {
+      "do": "state",
+      "name": "06_dogs"
+    },
+    {
+      "do": "expect",
+      "path": "ui.fits",
+      "is": true,
+      "note": "nothing on this screen runs off it"
+    },
+    {
+      "do": "ui",
+      "screen": "dogs",
+      "dog": "gos"
+    },
+    {
+      "do": "wait",
+      "frames": 45
+    },
+    {
+      "do": "shot",
+      "name": "07_dogs_bruna",
+      "note": "another dog looked at, Millie still on the leash"
+    },
+    {
+      "do": "state",
+      "name": "07_dogs_bruna"
+    },
+    {
+      "do": "expect",
+      "path": "ui.fits",
+      "is": true,
+      "note": "nothing on this screen runs off it"
+    },
+    {
+      "do": "ui",
+      "screen": "dogs",
+      "dog": "podenco",
+      "met": [
+        "bichon",
+        "bulldog"
+      ]
+    },
+    {
+      "do": "wait",
+      "frames": 45
+    },
+    {
+      "do": "shot",
+      "name": "07b_dogs_stranger",
+      "note": "three known, the rest Somebody: a shape on the stage and where to look"
+    },
+    {
+      "do": "state",
+      "name": "07b_dogs_stranger"
+    },
+    {
+      "do": "expect",
+      "path": "ui.fits",
+      "is": true,
+      "note": "nothing on this screen runs off it"
+    },
+    {
+      "do": "ui",
+      "screen": "results",
+      "stars": 2,
+      "done": 6,
+      "cracks": 1,
+      "stamp": "gracia",
+      "opened": "park_guell,eixample,sagrada"
+    },
+    {
+      "do": "wait",
+      "frames": 30
+    },
+    {
+      "do": "shot",
+      "name": "08_results",
+      "note": "a walk's results card"
+    },
+    {
+      "do": "state",
+      "name": "08_results"
+    },
+    {
+      "do": "expect",
+      "path": "ui.fits",
+      "is": true,
+      "note": "nothing on this screen runs off it"
+    },
+    {
+      "do": "ui",
+      "screen": "off"
+    },
+    {
+      "do": "quit"
+    }
+  ]
+}

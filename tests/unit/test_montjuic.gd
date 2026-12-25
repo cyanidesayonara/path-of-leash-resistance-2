@@ -1,5 +1,5 @@
 extends TestCase
-## Montjuic Castle, Font Magica & Gardens (M5 Season 1): layout audit, route
+## Montjuïc Castle, Font Màgica & Gardens (M5 Season 1): layout audit, route
 ## audit, 5 mission goals, garden crowd, and 120-tick sim step.
 
 
@@ -12,7 +12,7 @@ func test_montjuic_layout_mission_and_sim_step() -> void:
 	check(mission != null and layout != null, "mission and layout loaded")
 	if mission == null or layout == null:
 		return
-	check_eq(mission.goals.size(), 5, "five Montjuic goals")
+	check_eq(mission.goals.size(), 5, "five Montjuïc goals")
 	var built := GreyboxBuilder.build(layout)
 	check_eq(LayoutAudit.audit(layout, built), [] as Array[String], "layout audit passes")
 	check_eq(LayoutAudit.routes(layout), [] as Array[String], "route audit passes")

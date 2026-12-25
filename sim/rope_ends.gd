@@ -34,7 +34,7 @@ static func cap(rope: RopeSim, dog_mass: float, human_mass: float) -> Array[Vect
 
 ## How far the rope is past STRETCH_CAP times its reel, 0 within it.
 static func over_cap(rope: RopeSim) -> float:
-	return maxf(0.0, rope.length - rope.rest * RopeSim.STRETCH_CAP)
+	return maxf(0.0, rope.length - rope.rest * rope.stretch_cap)
 
 
 ## The dog's share of the cap's move, by inverse mass.

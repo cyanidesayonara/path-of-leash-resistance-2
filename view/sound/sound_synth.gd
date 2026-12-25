@@ -4,6 +4,12 @@ extends RefCounted
 ## PCM SFX and seamless looping adaptive Mediterranean music stems, each made
 ## from a fixed seed so it sounds the same every session.
 
+const ORGAN_BEAT := 0.32  # s
+## The waltz, a note a beat, and each bar's root (MIDI numbers).
+const ORGAN_TUNE: Array[int] = [
+	67, 72, 76, 79, 76, 72, 69, 74, 77, 74, 71, 67, 72, 76, 79, 84, 81, 77, 76, 74, 71, 72, 67, 64
+]
+const ORGAN_BASS: Array[int] = [48, 48, 50, 43, 48, 53, 43, 48]
 const RATE := 22050  # Hz
 const PEAK := 0.8  # of full scale, so nothing clips
 const FLUTTER_TIME := 0.9  # s
@@ -18,6 +24,7 @@ const BONK_TIME := 0.28  # s
 const CRACK_TIME := 0.42  # s
 const TELEGRAPH_TIME := 0.22  # s
 const BUSINESS_TIME := 0.24  # s
+const BARK_TIME := 0.17  # s
 const BOULE_TIME := 0.34  # s
 const WHOOSH_TIME := 0.32  # s
 const GOAL_TIME := 0.45  # s
@@ -131,6 +138,24 @@ static func business_done() -> AudioStreamWAV:
 		var lt := t if t < 0.1 else t - 0.1
 		var tone := sin(TAU * f * t) + 0.35 * sin(TAU * f * 2.0 * t)
 		out[i] = tone * exp(-lt * 18.0) * minf(1.0, lt * 160.0)
+	return _wav(out)
+
+
+## Pep's woof, after PoLR 1's: chest, throat and breath, falling.
+static func bark() -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED + 7
+	var n := int(BARK_TIME * RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var phase := 0.0
+	for i in n:
+		var u := float(i) / n
+		phase += TAU * lerpf(520.0, 230.0, u) / RATE
+		var env := minf(1.0, u * 14.0) * pow(1.0 - u, 1.4)
+		var throat := sin(phase) * 0.55 + sin(phase * 2.15) * 0.28
+		var grit := rng.randf_range(-0.2, 0.2) * (1.0 - u)
+		out[i] = (throat + sin(phase * 0.5) * 0.35 + grit) * env
 	return _wav(out)
 
 
@@ -258,6 +283,41 @@ static func rain_loop() -> AudioStreamWAV:
 	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	w.loop_end = n
 	return w
+
+
+## The carousel's band organ (docs/specs/tibidabo.md): eight bars of a waltz
+## of our own, reedy pipes over an oom-pah-pah, that ends where it began.
+static func organ_loop() -> AudioStreamWAV:
+	var beat := int(ORGAN_BEAT * RATE)
+	var n := beat * ORGAN_TUNE.size()
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for b in ORGAN_TUNE.size():
+		@warning_ignore("integer_division")
+		var root := ORGAN_BASS[b / 3]
+		if b % 3 == 0:
+			_pipe(out, b * beat, beat, root - 12, 0.5)
+		else:
+			for third: int in [4, 7]:
+				_pipe(out, b * beat, int(beat * 0.5), root + third, 0.2)
+		_pipe(out, b * beat, int(beat * 0.92), ORGAN_TUNE[b], 0.5)
+		_pipe(out, b * beat, int(beat * 0.92), ORGAN_TUNE[b] + 12, 0.16)
+	var w := _wav(_lowpass(out, 0.5))
+	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	w.loop_end = n
+	return w
+
+
+## One stopped pipe: odd harmonics, a chiff as it speaks, a soft end.
+static func _pipe(out: PackedFloat32Array, from: int, span: int, note: int, loud: float) -> void:
+	var pitch := 440.0 * pow(2.0, (note - 69) / 12.0)
+	for i in span:
+		var t := float(i) / RATE
+		var a := TAU * pitch * t
+		var env := minf(t * 60.0, 1.0) * minf((span - i) / (RATE * 0.03), 1.0)
+		var tone := sin(a) + 0.34 * sin(3.0 * a) + 0.14 * sin(5.0 * a)
+		tone += 0.25 * sin(6.02 * a) * exp(-t * 45.0)
+		out[from + i] += tone * env * loud
 
 
 ## One-pole low-pass: `k` near 0 is darker.

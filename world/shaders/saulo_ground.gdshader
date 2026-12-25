@@ -35,7 +35,7 @@ void fragment() {
 	float fw = max(length(fwidth(w * 30.0)), 0.001);
 	float detail = 1.0 - smoothstep(0.5, 2.0, fw);
 	// Grit: two scales of speckle, faded out where they would shimmer.
-	float grit = (hash21(floor(w * 60.0)) - 0.5) * 0.12 * detail;
+	float grit = (hash21(mod(floor(w * 60.0), 512.0)) - 0.5) * 0.12 * (1.0 - smoothstep(0.18, 0.5, fw));
 	grit += (value_noise(w * 12.0) - 0.5) * 0.1;
 	// Small stones: a scatter of darker and paler pebbles.
 	vec2 sc = floor(w * 9.0);
@@ -46,7 +46,7 @@ void fragment() {
 	float lane = smoothstep(0.4, 0.75, value_noise(w * 0.12));
 	float damp = smoothstep(0.55, 0.8, value_noise(w * 0.25 + 7.0));
 	float rut = smoothstep(0.08, 0.0, abs(value_noise(vec2(w.x * 0.6, w.y * 0.08)) - 0.5));
-	vec3 col = sand_color * (1.0 + grit);
+	vec3 col = sand_color * 0.93 * (1.0 + grit);
 	col *= mix(1.0, 1.08, lane);
 	col = mix(col, col * stone_tone, stone * detail * 0.8);
 	col = mix(col, col * vec3(0.78, 0.74, 0.7), damp * 0.6 * grime);

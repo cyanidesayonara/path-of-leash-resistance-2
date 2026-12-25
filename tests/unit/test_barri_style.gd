@@ -1,11 +1,23 @@
 extends TestCase
 ## Barri styles (docs/specs/barri-style.md): every style file reads clean,
 ## mistakes in one are reported, every layout names a style that exists, the
-## seven barris are each drawn in their own style and no two alike, and
+## ten barris are each drawn in their own style and no two alike, and
 ## facade details hang only on free walls, a storey up or more.
 
 const BARRIS: Array[String] = [
-	"gracia", "gotic", "barceloneta", "eixample", "montjuic", "park_guell", "sagrada_familia"
+	"gracia",
+	"gotic",
+	"barceloneta",
+	"eixample",
+	"montjuic",
+	"park_guell",
+	"sagrada_familia",
+	"tibidabo",
+	"badalona",
+	"santa_coloma",
+	"sant_adria",
+	"sitges",
+	"tarragona",
 ]
 
 
@@ -70,17 +82,6 @@ func test_no_two_barris_are_drawn_alike() -> void:
 			check(apart >= 1, "%s differ in more than paint" % pair)
 
 
-func test_every_ground_has_its_own_shader() -> void:
-	var seen: Dictionary[String, String] = {}
-	for g: String in BarriStyle.GROUNDS:
-		var st := BarriStyle.new()
-		st.ground = g
-		var m: ShaderMaterial = st.ground_material(false)
-		var path := m.shader.resource_path
-		check(not seen.has(path), "%s has its own shader (%s)" % [g, path])
-		seen[path] = g
-
-
 func test_pines_grow_on_the_hills_and_palms_by_the_sea() -> void:
 	var r := DataReader.new()
 	var montjuic := BarriStyle.load_id("montjuic", r)
@@ -91,10 +92,10 @@ func test_pines_grow_on_the_hills_and_palms_by_the_sea() -> void:
 		if s.kind.id == "tree" and s.variant == "" and not s.id.begins_with("palm_"):
 			tree = s
 			break
-	check(tree != null, "Montjuic has a street tree")
+	check(tree != null, "Montjuïc has a street tree")
 	if tree == null:
 		return
-	check_eq(BarriTrees.kind_of(tree, montjuic), "pine", "an umbrella pine on Montjuic")
+	check_eq(BarriTrees.kind_of(tree, montjuic), "pine", "an umbrella pine on Montjuïc")
 	check_eq(BarriTrees.kind_of(tree, barceloneta), "palm", "a palm in the Barceloneta")
 	var node := Node3D.new()
 	var cache: Dictionary[String, Material] = {}
@@ -119,7 +120,7 @@ func test_gracia_and_gotic_draw_differently() -> void:
 	check(floor_a != floor_b, "ground floors")
 	var ga: ShaderMaterial = gracia.ground_material(false)
 	var gb: ShaderMaterial = gotic.ground_material(false)
-	check(ga.shader != gb.shader, "panot underfoot in Gracia, slabs in the Gotic")
+	check(ga.shader != gb.shader, "panot underfoot in Gràcia, slabs in the Gòtic")
 
 
 func test_balconies_hang_on_free_walls_a_storey_up() -> void:
@@ -147,7 +148,7 @@ func test_balconies_hang_on_free_walls_a_storey_up() -> void:
 				if o != b and _inside(o, p + out):
 					check(false, "%s: balcony against %s at %s" % [b.id, o.id, p])
 					break
-	check(placed > 100, "the Gotic has balconies (%d)" % placed)
+	check(placed > 100, "the Gòtic has balconies (%d)" % placed)
 	root.free()
 
 

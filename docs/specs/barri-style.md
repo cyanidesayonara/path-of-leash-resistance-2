@@ -20,15 +20,100 @@ every style file and reports every mistake in one.
 | `roll_shutters` | the share of street-level bays behind a metal roll shutter, most of them tagged |
 | `grime` | wear, 0 to 1: splash dirt at the foot of walls, rain streaks, soot under slabs, sun-faded roofs; on the ground stains, gum, cracked and swapped tiles, grit in the seams |
 | `flaking` | how much render has fallen off to the brick |
-| `ground`, `ground_color`, `sidewalk_color` | `panot` (Gracia's flower tile), `slabs` (big worn sandstone, `world/shaders/stone_slabs.gdshader`), `hex` (the Eixample's grey-green hexagonal panot with its three-fold relief, `hex_paving.gdshader`) or `saulo` (the packed granite sand of parks and hill paths, `saulo_ground.gdshader`) |
+| `ground`, `ground_color`, `sidewalk_color` | the barri's own paving and its two shades; any kind under Ground below |
+| `places` | what single streets and squares are paved with, by their id in the layout (Ground, below) |
 | `balconies`, `balcony_depth` | the share of upper-floor bays with a real balcony, and how far it sticks out |
 | `plants`, `laundry`, `ac_units` | the share of bays with pot plants, washing on the railing, an air-conditioning unit |
+| `houses` | how the barri builds (Houses, below); without it a building is drawn as its one box |
+| `coast` | optional: the land ends at a beach and a sea lower than the streets (`docs/specs/badalona.md`) |
+| `hilltop` | optional: on a mountaintop, slopes and the city below in place of the tabletop (`docs/specs/tibidabo.md`) |
 | `leaf_color` | the plane trees' leaves (Gracia a fresh green, the Gotic dustier) |
 | `tree` | the street tree: `plane`, `palm` or `pine` (an umbrella pine: bare trunk, two limbs, a flat dark crown; `world/barri_trees.gd`). A tree whose id starts with `palm_`, or whose variant names a tree, keeps its own |
 | `tree_pit` | `grate` (a square iron grate) or `curb` (a stone curb round bare soil) |
-| `lamp` | `column` (a slim steel column with an arm and a flat head) or `lantern` (a black cast-iron post with a glass lantern) |
-| `bench` | `romantic` (wooden slats on cast-iron sides) or `stone` (a worn sandstone slab on two blocks) |
+| `lamp` | `column` (a slim steel column with an arm and a flat head) `lantern` (a black cast-iron post with a glass lantern) or `mast` (a seafront's bare pole with four floodlights). A lamppost whose variant names one keeps its own |
+| `bench` | `romantic` (wooden slats on cast-iron sides) `stone` (a worn sandstone slab on two blocks) or `block` (a concrete block with a timber seat let into it) |
+| `bikes` | whose stand in the docks (`world/bike_docks.gd`): `city` (Barcelona's shared red ones on a rail), `metro` (the towns round it: red with a blue basket and a blue shell over the back wheel, on round posts with blue caps, the terminal lettered AmbiGos) or `rack` (the neighbors' own on hoops, where nobody runs a share) |
 | `wall_lanterns` | the share of street-level bays with an iron lantern on a bracket over the arcade |
+
+### Shop windows
+
+A bay whose roll shutter is up has a shop behind it (`shop_window` in
+`catalan_facade.gdshader`): one of six, by the bay's number, with a glass door
+on the right. All of it is painted by the shader, so it costs no geometry and
+no download; past about 25 m the goods fade to their mean color.
+
+## Ground
+
+`Paving` (`world/paving.gd`) is what a piece of ground is paved with, and
+`GroundMesh` (`world/ground_mesh.gd`) lays it. What the real places have is
+in `docs/research/2026-12-23-paving.md`. A place is a `ground`, a `color`, for
+some an `other` color, and `strips` from the outside in, each with a `width`
+in metres, a ground of its own and an `at`: `sides` (both long sides),
+`ends`, `round`, `low` or `high` (one long side, by its coordinate) or
+`middle`. A place not named has the barri's `ground`.
+
+| Ground | What it is |
+|---|---|
+| `panot`, `panot_rings`, `panot_small_rings`, `panot_squares` | the sidewalk tiles, `panot_paving.gdshader` |
+| `stone`, `granite`, `square`, `setts`, `concrete`, `kerb`, `timber` | pieces in courses, `cut_stone.gdshader`: long mixed slabs, a shared street's granite, a grid, small blocks, big poured slabs, an edge or gutter, boards. `piece` and `piece_deep` (m) give a place its own size of slab |
+| `slabs` | the Gotic's worn sandstone, `stone_slabs.gdshader` |
+| `waves` | the Rambla's, `wave_paving.gdshader` |
+| `games` | a superilla: rings, bows, stripes, dots and hopscotch in road paint, `painted_games.gdshader` |
+| `saulo` | packed granite sand, `saulo_ground.gdshader` |
+| `yard` | cracked concrete with moss in it, `cracked_yard.gdshader`; `WildWeeds` grows grass and rubble on it |
+| `hex` | Gaudi's hexagon, `hex_paving.gdshader`; for the Passeig de Gracia only, which no layout has yet |
+
+Rules, each checked by `test_paving.gd`:
+
+- A square is not paved in panot; a sidewalk round it may be.
+- A barri has one panot, so no two designs meet.
+- Where two pieces of ground overlap, the one the layout names first is drawn
+  and the other is cut away: every spot is drawn once.
+
+## Houses
+
+A building in a layout is one box, 30 to 80 m long. `Houses`
+(`world/houses.gd`) says which houses stand there and `HouseMesh`
+(`world/house_mesh.gd`) draws them as one mesh in one material, so it costs no
+draw call more than the box did. The box stays the collider, the rope's
+obstacle and what the camera fades: the sim never knows (decision 46).
+
+A slim building is a row. One 26 m or more across both ways is a ring of four
+rows, 10 m deep, round a courtyard, as the city's blocks are. A house's number
+in its building decides its width, height, colour and roof, so they are the
+same every time.
+
+| Field of `houses` | What it sets |
+|---|---|
+| `narrowest`, `widest` | a house's width, m, rounded to whole bays |
+| `under`, `over` | storeys a house may stand below and above its box |
+| `storey` | m |
+| `pattern` | the facade: `balconies`, `flats` (brick, wide windows, roller blinds), `quarts` (one tall window a bay, folded shutters), `stone` (ashlar, small deep windows), `eixample` (sgraffito, carved heads, pilasters), `palace` (a round arch a bay) |
+| `balcony` | `iron` railings, or `solid`: walled in below the rail |
+| `tiled`, `attic` | the share of houses with a pitched roof, and with a top storey set back; the rest have a flat roof with a parapet |
+| `awnings`, `awning_colors` | the share of balconies with one pulled out |
+| `clutter` | how much stands on the flat roofs: stairheads, tanks, aerials |
+| `cornice` | a stone cornice and a string course |
+| `landmarks` | buildings that are one thing, by id: `church`, `fort`, `works` or `palace`. No balconies, nothing hung out |
+
+| Barri | Told by |
+|---|---|
+| Santa Coloma | brick flats up a hill, walled balconies, green awnings, aerials |
+| Barceloneta | the narrowest houses, low storeys, blue shutters, washing |
+| Eixample | wide, tall, one height, sgraffito, attics |
+| Gòtic | dark ashlar, blind bays, half the roofs tiled |
+| Gràcia | mixed low pastel houses with green blinds |
+| Badalona | low painted houses with shutters and cornices |
+| Sant Adrià | three giant concrete silos with chimneys, a hall of broken windows, graffiti |
+| Sagrada Família | cream flats with awnings round the church |
+| Montjuïc | the fort: blocks, slits, battlements |
+| Park Güell | rubble lodges under tiled roofs |
+| Tibidabo | painted funfair halls with great arched windows |
+
+Checked by `test_houses.gd`: no two barris build alike; rows fill their
+building with whole bays and no two neighbours in one colour; houses keep to
+their ground plan; and what a building hides (its occluder) is no higher than
+its lowest roof. Nothing hangs lower than 2.6 m over a hill's streets.
 
 ## Facade details
 
@@ -74,20 +159,63 @@ leaves and pits. The containers and the bike dock are kinds of their own
 (`data/registry.json`), placed only where a layout places them: Gracia's
 promenade has one row and one dock, the Gotic's alleys have neither.
 
-## The seven barris
+Plaza furniture is `PlazaFurniture` and `Kiosks`
+(`world/plaza_furniture.gd`, `world/kiosks.gd`), modelled with `ToyMesh`
+(`world/toy_mesh.gd`: beveled boxes, turned profiles and tubes, one bevel
+scale). The same rules hold: the solid's one mesh inside its box, awnings,
+roofs and parasols as dressing over a standing human.
+
+- A kiosk is panelled in the barri's first shutter colour, with covers on
+  its racks, papers on the counter, posters on its ends and a sign
+  (PREMSA, GELATS or QUIOSC by its id). `xiringuito*` is a plank hut under
+  straw; `vila_clock*` is the clock tower's stone foot.
+- Cafe chairs carry the shutter colour too, and turn to the nearest table
+  (`PlazaFurniture.facing`), whatever their yaw. Half the tables have a
+  parasol, straw on the beach.
+- A `guardrail` under half a metre high is a stone coping (ponds); a taller
+  one an iron railing; `sea_edge*` a swim line of floats.
+- A palm (`BarriTrees.palm`) is a ringed trunk and thirty arching fronds,
+  the old ones drooping and dry, swaying in `palm_frond.gdshader`.
+- Placa Reial's fountain is a turned stone basin, the solid's own cylinder,
+  and an iron column of two bowls with water coming off each.
+- Loose props (bottles, cups, pots, cones, boxes) are drawn within their
+  colliders by `PlazaFurniture.loose_mesh`.
+
+`test_plaza_furniture.gd` checks every piece in six barris against its box.
+
+## The beach
+
+`BeachDressing` (`world/beach_dressing.gd`) finds where a `beach_sand*`
+slab meets a `sea_water*` one and hands both shaders that waterline:
+
+- `beach_sand.gdshader`: rake lines, footprints, a damp band, a line of
+  weed, and surf that runs up the sand and slides back. Sand with no sea
+  beside it (Park Guell's square) keeps to the first two.
+- `med_sea.gdshader`: pale over the sand, deeper outward, foam rolling in;
+  a pond or a fountain, with no waterline, is still water with a net of
+  light on its floor.
+- Towels lie on the dry sand clear of props, routes and the surf (flat
+  ground cover, no solids); boats and buoys ride past the swim line; and a
+  backdrop sea runs from the tabletop's edge out to the haze.
+
+## The eight barris
 
 Backlog 50 gave every barri its own style; no two are drawn alike
 (`test_barri_style.gd`):
 
 | Barri | Facades | Underfoot | Trees | Light |
 |---|---|---|---|---|
-| Gracia | faded pastel plaster, green persianes, plants | panot | plane | bright, open |
-| Gotic | soot-grey stone, narrow bays, arcades, wall lanterns | slabs | plane, dusty | dim, cool, hazy |
-| Barceloneta | salt-faded pastels, blue shutters, tiny bays, laundry everywhere | panot | palm | bright sea light, blue-white haze |
-| Eixample | stone-coloured modernista, wide bays, deep iron balconies | hex | plane | crisp, clear |
-| Montjuic | warm noucentista stone, arcades | sauló | umbrella pine | airy, green fill |
-| Park Guell | ochre rubble stone, arcades, plants | sauló | umbrella pine | warm, rich colour |
-| Sagrada Familia | warm busy Eixample blocks, shops half shuttered | panot | plane | dusty warm haze |
+| Gracia | faded pastel plaster, green persianes, plants | stone squares, granite streets, flower panot | plane | bright, open |
+| Gotic | soot-grey stone, narrow bays, arcades, wall lanterns | sandstone lanes, the waves | plane, dusty | dim, cool, hazy |
+| Barceloneta | salt-faded pastels, blue shutters, tiny bays, laundry everywhere | granite, boards, square panot | palm | bright sea light, blue-white haze |
+| Eixample | stone-coloured modernista, wide bays, deep iron balconies | granite between flower panot | plane | crisp, clear |
+| Montjuic | a stone castle, two warm palaces with arcades | sauló, slabs round the fountain, lawns | umbrella pine | airy, green fill |
+| Park Guell | rubble stone, white and broken-tile roofs | sauló, pale slabs in the hall, lawns | umbrella pine | warm, rich colour |
+| Tibidabo | painted funfair halls, arcades, iron window rails | stone, setts, granite, sauló under the pines | umbrella pine | thin and clear, blue fill |
+| Santa Coloma | brick and render flats up a hill, washing on every balcony, roll-down shops | granite stairs, slabs, sauló and grass by the river | plane | clear hillside sun |
+| Badalona | low cream, ochre and pink houses, shopfronts, a brick chimney | slabs, granite, sauló, timber on the pier | palm | bright sea sun, thin haze |
+| Sant Adrià | a closed power station in rust-washed concrete, brick sheds, flats along the avenue | cracked yard, boards by the sea | palm | bright sea sun, dry haze |
+| Sagrada Familia | the church in carved stone and glass, warm busy Eixample blocks | asphalt-grey streets with panot, sauló parks | plane | dusty warm haze |
 
 ## Light
 
@@ -103,7 +231,9 @@ wash the preset out:
 - `haze` and `haze_density` (0-0.02): street haze in any light, on top of
   the golden preset's own, which warms it as it rises.
 - `exposure`, `saturation` and `contrast` (0.7-1.3) multiply the
-  preset's grade.
+  preset's grade. `golden_exposure` is the exposure at golden hour, where
+  a barri of pale sand needs less light at noon than at dusk; without it
+  `exposure` holds all day.
 - `golden_sun_yaw` and `golden_sun_pitch` (degrees, pitch -35 to -6):
   where the golden-hour sun stands. The preset's sun is low from the
   west-northwest and lights only the tops of the walls in narrow streets;
@@ -152,8 +282,9 @@ draw calls than the old three loose spheres.
 
 ## Not done yet
 
-- Kiosks, cafe tables and bollards are the same in every style.
+- Bollards and tables have one shape in every style, told apart only by the
+  colour round them.
 - The Sagrada Familia barri's basilica on the playfield is still a plain
   building with cones (decision 27); it is told apart by its warmer, dusty
-  blocks and plain panot, not yet by the temple itself.
+  blocks and sandy parks, not yet by the temple itself.
 - Park Guell has no trencadis beyond its benches; the mosaics would sell it.

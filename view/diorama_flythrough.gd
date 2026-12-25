@@ -5,6 +5,8 @@ extends RefCounted
 
 const LOOP_SECONDS := 36.0
 const TITLE_SPEED := 0.45
+## A piece of ground this wide is a square, not a street.
+const SQUARE := 40.0  # m
 
 var active := false
 var time := 0.0
@@ -21,6 +23,25 @@ func configure(bounds: Rect2, ground_y: float) -> void:
 	var span := minf(bounds.size.x, bounds.size.y)
 	_radius = clampf(span * 0.28, 16.0, 56.0)
 	_height = clampf(span * 0.16, 12.0, 32.0)
+
+
+## Circles the square the dog waits in, between its middle and her, below the
+## roofs: from over the whole barri they are all there is to see. With no
+## square under her, the whole layout.
+func over(layout: Layout, dog: Vector3) -> void:
+	var flat := Vector2(dog.x, dog.z)
+	var square := layout.world_bounds
+	for s in layout.solids:
+		if s.kind.id != "ground" or minf(s.half.x, s.half.z) * 2.0 < SQUARE:
+			continue
+		var half := Vector2(s.half.x, s.half.z)
+		var ground := Rect2(Vector2(s.center.x, s.center.z) - half, half * 2.0)
+		if ground.has_point(flat) and ground.get_area() < square.get_area():
+			square = ground
+	configure(square, layout.ground_y)
+	if square != layout.world_bounds:
+		_center.x = (_center.x + dog.x) * 0.5
+		_center.z = (_center.z + dog.z) * 0.5
 
 
 func start(p_time := 0.0) -> void:

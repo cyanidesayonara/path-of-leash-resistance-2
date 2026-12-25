@@ -47,6 +47,31 @@ func test_a_rope_with_both_ends_on_the_floor_lies_on_it() -> void:
 	check_eq(rope.contacts, 0, "the ground is not a contact")
 
 
+func test_a_rope_under_a_deck_stays_on_the_floor_it_is_over() -> void:
+	# A hall's floor at 0 and a square over it at 4 m: a leash in the hall was
+	# lifted onto the square, sixteen meters long.
+	var over := Vector3(0.0, 4.0, 0.0)
+	var slabs: Array[Solid] = [
+		_ground("hall", Vector3.ZERO, Vector3(10.0, 0.0, 10.0)),
+		_ground("square", over, Vector3(10.0, 0.3, 10.0), "deck"),
+	]
+	var obs := RopeObstacles.from_solids(slabs)
+	for y: float in [0.0, over.y]:
+		var rope := RopeSim.new()
+		var dog := Vector3(1.5, y + COLLAR, 0.0)
+		var hand := Vector3(-1.5, y + HAND_Y, 0.0)
+		rope.reset(dog, hand)
+		for _t in SETTLE:
+			rope.step(dog, hand, obs)
+		var low := INF
+		var high := -INF
+		for p in rope.points:
+			low = minf(low, p.y)
+			high = maxf(high, p.y)
+		check(low > y and high < y + 1.0, "from %.2f to %.2f m over %.0f" % [low, high, y])
+		check(rope.length < RopeSim.REST * 1.1, "%.2f m long" % rope.length)
+
+
 func test_a_rope_over_a_kerb_steps_up_onto_the_sidewalk() -> void:
 	# The sidewalk covers x > 0 at 0.15 m; the road is at 0.
 	var obs := (
@@ -301,9 +326,9 @@ static func _box(id: String, center: Vector3, half: Vector3) -> Solid:
 
 
 ## A ground slab whose top is at center.y.
-static func _ground(id: String, center: Vector3, half: Vector3) -> Solid:
+static func _ground(id: String, center: Vector3, half: Vector3, kind := "ground") -> Solid:
 	var k := KindRecord.new()
-	k.id = id
+	k.id = kind
 	k.shape = KindRecord.Shape.GROUND
 	k.body = KindRecord.Body.WALK_THROUGH
 	var h := Vector3(half.x, 0.05, half.z)

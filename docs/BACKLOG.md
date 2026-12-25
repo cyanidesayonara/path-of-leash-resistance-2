@@ -484,8 +484,10 @@ agent cannot finish alone.
 36. **The characters.** Procedural M3 pass done (PR #57, #62, #67): four-leg
     dog gait, ear bounce, five Barcelona dog breeds (`B` / `--dog=`), paw
     dust and sniff/mark/dig/bonk VFX, and human stride with sneakers and
-    arms. Full bespoke rigged 3D characters wait on Santtu's design sheets
-    (3b) and route to 3D.
+    arms. The human now has a jointed body of their own
+    (`docs/specs/human-body.md`), and the crowd, its dogs, the pigeons, the
+    gegant and the castellers are sculpted to match. Awaiting the look
+    round.
 37. **The barri dressed.** Procedural M3 pass done (PR #52, #53, #58, #59,
     #60, #61, #68): authentic 5-ring Panot de flor shader, Catalan facades
     with *persianes* and warm golden-hour lit windows, Vila de Gràcia clock
@@ -558,8 +560,14 @@ capture sheet read side by side with the other barri and a feel card.
     27 asks for both: grimy, lived in, each with its own vibe). Each barri
     compared with reference photos of the real place, what is missing
     listed per barri, and worked down. Decision 27's freeze on new barris
-    holds until Santtu says the pair (Placa del Sol and Placa Reial) looks
-    authentic.
+    is lifted (decision 43): new ones are built beside this work (72).
+    Progress: the stand-in furniture is gone (`docs/specs/barri-style.md`,
+    Street furniture and The beach): kiosks, terraces, palms, bollards,
+    railings and Placa Reial's fountain are modelled in every barri, and
+    the Barceloneta has a beach with surf, towels and boats. Awaiting a
+    look round. Found on the way: a garland placed as a barrier line (the
+    volleyball net) is a bar as thick as it is tall to the sim, catching
+    the leash from the sand up to 2.3 m; a prop with `to` is not.
 
 ## The game (decisions 29-32)
 
@@ -593,11 +601,21 @@ sights. Each starts with its spec; feel and choice items carry a card.
     list (`docs/IDEAS.md`): things to do, find and reach, met in missions
     or the free walk, its core opening the next line (decision 29). Spec
     first; Gràcia's list first. Done when Gràcia's list is data, shown in
-    the game, and a bot (T13) meets every item.
+    the game, and a bot (T13) meets every item. Done:
+    `docs/specs/llista.md`; a list for each of the seven barris in
+    `data/llista/` (three hidden finds each, anchors from the generators),
+    watched out of the state hash and kept in save version 4, shown by L
+    or the pause menu with a toast per item, and `mission_bots.gd
+    --llista` meets every item but the combo. Core items join the stamp
+    rule past Gràcia (decision 36); the metro map counts each barri's
+    list (backlog 59).
 55. **Millie.** The 3D Millie to `docs/specs/character-brief.md` (decision
     30), by the route `docs/ART_DIRECTION.md` (Who makes what) picks once
     3b's sheets exist. Done when Santtu, shown her beside PoLR 1's Millie,
-    says it is her.
+    says it is her. Built from Santtu's photos of the real one
+    (`docs/specs/dog-body.md`), with fur, and the other breeds and Tofu with
+    her; he liked her on the sheets and she awaits the look round in play.
+    Frame rate on both GPUs is still to be measured.
 56. **Cutscenes in 3D.** A cutscene player: camera moves, the characters
     animated, the diorama lens, skippable (decision 30). The first is PoLR
     1's "Walkies?" intro remade: Millie fetches the leash and drags her
@@ -608,7 +626,16 @@ sights. Each starts with its spec; feel and choice items carry a card.
     bodies and the full lens; Walkies? plays on Play from a new save, any
     key skips it, and `tools/drives/walkies.json` plays it through and
     skips it with expects. Its cues wait for item 58's sounds, and its
-    Millie for item 55.
+    Millie for item 55. Also: an arrival film (6.5 s, Millie hauls her
+    human up out of the metro, the barri's name over the shot) plays on
+    the first ride into each barri, kept in the save
+    (`tools/drives/arrival.json`). A stamp film (5.5 s: the human's phone
+    over a contactless validator, Millie rears, it beeps green) plays over
+    the results card when a walk stamps a barri, and the finale (12 s, a
+    golden-hour lookout over the city) when it stamps the last one
+    (`tools/drives/stamp.json`, `finale.json`). Staged again with a
+    sculpted human, modeled sets, glances and faces, and four films at home
+    (`tools/drives/at_home.json`), awaiting the look round (card 2y).
 57. **The sights as hero models.** Item 49's painted backdrops
     (`docs/specs/skyline.md`) are replaced by hero models (decision 31).
     How to model them first (Blender scripts, procedural meshes in code, a
@@ -635,6 +662,174 @@ sights. Each starts with its spec; feel and choice items carry a card.
     effects are another item's). Done when Gràcia
     plays a recorded song that rises into its chorus in a chase, and a
     busker in Plaça de la Virreina is heard over it as the dog walks by.
+59. **The campaign filled out.** Every barri past Gràcia had one walk.
+    Done when each has a second, its own goals, played by the bots to
+    three stars, and the metro map says how far along each barri is.
+    Done: `docs/specs/missions.md` (Second walks), six `<barri>_back`
+    walks, each the first run backwards (`tools/barri_routes.py`), in the
+    walks menu (now scrolling) and on the map; the map counts walks and
+    Llista items per barri and in all (`docs/specs/loop.md`). Third walks
+    are backlog 61. Second walks break the phone at two
+    cracks (decision 37); a barri past Gràcia is stamped by its first walk
+    and its Llista core (decision 36).
+60. **A web build.** Decision 38 puts the first players on itch.io and
+    CrazyGames, which plays in the browser. Research first, as a dated
+    note: what Godot 4.7's web export asks (the Compatibility renderer in
+    place of Forward+, single-threaded export for hosts without
+    cross-origin isolation, Jolt on the web), what of the look survives it
+    (tilt-shift, the light presets, shadows, the facade multimeshes), the
+    download size and CrazyGames' requirements (their SDK, ads, size and
+    load-time limits), each checked against the hosts' own documents.
+    Then a web export preset, a budget drive run in a browser, and a
+    Gràcia web build. Done when the Gràcia slice plays in a browser at the
+    low-end budget and the note says what the look gave up.
+    Progress: `docs/research/2026-12-21-web-build.md`. A single-threaded
+    `Web` preset exports (11.6 MB gzipped) and reaches the title in
+    headless Chromium; the crowd draws right under Compatibility; day
+    light washes out there. The hosts' requirements, from PoLR 1's
+    release docs, are in the note: 41.3 MB fits CrazyGames' 50 MB initial
+    load. The CrazyGames build is `docs/specs/portal.md`: its own preset
+    with SDK v3, gameplay start and stop, happytime and the portal's mute,
+    run in Chromium against a stand-in SDK; every menu fits 1280x720.
+    The sun under Compatibility is worked out from the desktop's
+    (`LightPreset.web_sun`), low suns cast whole buildings' shadows, and a
+    building in the way is left out, since that renderer draws nothing half
+    see-through. Left there: a dithered fade in place of the cut.
+    The pack is held to 10 MB by a test, 50 with the engine; 0.3 MB is left.
+    Left: saves through the SDK's Data module (Full launch), a play in a real browser at the budget, covers and videos.
+
+61. **Third walks.** Each barri past Gràcia gains a walk through streets
+    its first never takes. Done: `docs/specs/missions.md` (Third walks),
+    six `<barri>_far` walks planned by `tools/plan_walk.py` (63-97% new
+    ground), on the map and in the walks menu, each played by the bots to
+    three stars; the layout audit clears every route for both pairs.
+62. **Leash types.** From `docs/IDEAS.md`: a chain and a bungee beside the
+    standard leash, each a set of rope numbers, chosen by `--leash=` and
+    carried by the replay (`docs/specs/leash-types.md`). Built: the kinds,
+    their looks, tests and two drives. Left: a feel play of each (is a
+    chain that never yanks heavy or unfair?), their sounds, the bungee's
+    fling, and how a player gets one (a Llista reward or a find).
+63. **The cast.** Decision 39: nine dogs, PoLR 1's seven with Pep and Lola,
+    built and named (`view/dog_breeds.gd`, `docs/specs/dog-body.md`), and awaiting the look round. Still to do, in this order:
+    - One physical difference each, one at a time, as feel changes
+      (`docs/specs/dog-traits.md`). Mochi's plant, Tito's ducking,
+      Pipa's run-up, Duna's leap, Bruna's herding, Perla's digging,
+      Millie's nose, Pep's bark and Lola's admirers are built, all nine,
+      and await a feel play (`docs/play/campaign-and-polish.md`, 2d, 2f,
+      2h and 2j to 2o). The bots finish every walk with every dog before
+      Santtu plays it.
+    - Where each dog is met is built (`docs/specs/meeting-dogs.md`), one
+      or two a barri, and awaits a feel play (2p). Left: a film for a
+      meeting, if the play says it wants one.
+64. **In step with the series.** `SERIES.md` in `polr-series` outranks this
+    game's docs. Done: your human's default look, Millie's collar and the dogs
+    follow it; the title wears PoLR 1's wordmark with a big red "2"
+    (`ui/wordmark.gd`); the game speaks Catalan and Spanish as well as English
+    (`docs/specs/languages.md`). Left: Millie's red and black harness, which
+    `SERIES.md` puts over her collar on a walk; somebody who grew up with
+    Catalan, and somebody with Spanish, to read theirs; the plazas and streets
+    of the six barris past Gràcia have no name signs or banners.
+65. **Fewer triangles and draws.** A walk in El Barri drew 2.4 million
+    triangles at 1080p, mostly shadows; it now draws 1.0 million. Fur, the crowd
+    and balconies cast theirs from plainer twins, and fur thins with
+    distance. Left: draw calls (about 900, of which the pair's many small
+    parts are 380, each drawn again per shadow cascade), and the frame time
+    on both GPUs, which no machine here can measure.
+66. **The bosses.** Decision 40, spec `docs/specs/bosses.md`: La
+    Gavina, the gull of Barceloneta, and El Gegant, the Festa's giant, are
+    built on one grammar, with their final bodies, two films each, sounds
+    of their own and a place on the map (decision 42), and await a feel play (`docs/play/campaign-and-polish.md`,
+    2e, 2g, 2q and 2r). A lost fight restarts at its part. PoLR 1's statues wait
+    on decision 34's opinion.
+67. **What the other games asked for.** In `polr-series`. Done: `AGENTS.md`
+    points to the shared `RULES.md` (its #7) and `docs/SERIES.md` to the only
+    copy (its #3). Left: load the Badalona draft and say what the format is
+    missing (its #1), which waits for Gràcia (decision 5).
+
+68. **The player's hand on the camera.** Built, awaiting Santtu. He asked on
+    2026-12-16 for a more gradual wheel zoom, to see where the pigeons are, and
+    a camera turned and tilted at will (`docs/specs/camera.md`, Input). Done
+    when he finds the flock by zooming out and turning, and the recentre leaves
+    his turn alone.
+69. **A HUD drawn as one set.** Built, awaiting the look round. Santtu,
+    2026-12-16: the whole HUD should look really good. The combo bar, the
+    business prompt and the boss banner are drawn from one kit
+    (`ui/hud_kit.gd`); the place name is a street plaque. Each has a spot of
+    its own (`ui/hud_spots.gd`) and fits it in every language
+    (`tools/hud_fit.gd`).
+70. **The chassis, what is left.** Credits; a pause when the window loses focus;
+    keys and pad buttons of the player's own choosing; a check that walks every
+    screen by pad alone. Settings, saves, the title and the way back from each
+    screen are done.
+71. **The ground, true to the street.** Built, awaiting the look round.
+    Santtu, 2026-12-16: the panot de flor is iconic and must look right, and
+    ours was too thick and raised; 2026-12-23: panots do not mix and do not
+    cover squares. The flower is pressed into a flat face now, measured off a
+    photo of a real pavement, and every street and square is paved by name
+    in its style's `places`: sidewalks in one panot, squares in stone,
+    the Rambla in its waves, the seafront in granite and boards
+    (`docs/research/2026-12-23-paving.md` says what is sourced and what is
+    guessed). The tile is 30 cm, not the real 20: at 20 the play camera
+    shows a blank street. Left: photos of the four squares of Gràcia we
+    guessed.
+
+72. **New barris.** On again (decision 48). Decision 43, each with its spec first, copying what
+    PoLR 1 did there (its `systems/`, the catalogue in `docs/research/`).
+    Tibidabo is built (`docs/specs/tibidabo.md`), awaiting its feel play.
+    Badalona is built (`docs/specs/badalona.md`), awaiting its feel play. Santa Coloma is
+    built (`docs/specs/santa-coloma.md`), awaiting the same. Sant Adrià's
+    Three Chimneys are built (`docs/specs/sant-adria.md`), awaiting the same.
+    Sitges and its wave are built (`docs/specs/sitges.md`), awaiting the same.
+    Tarragona and its castell are built (`docs/specs/tarragona.md`), awaiting
+    the same. Next: the rest of the catalogue. Each done when its three walks and Llista are
+    played to the end by the bots and its feel card is written.
+
+73. **Who holds the leash: a character editor.** Santtu, 2026-12-24: "We
+    should probably have some kind of proper character editor/selector, not
+    just a boy/girl switch like we've had so far in these PoLR games." Here
+    there is not even the switch: `HumanBody.LOOKS` is one fixed look for
+    each player. PoLR 1 has him or her, eight hairstyles, and palettes for
+    skin, hair, shirt, trousers and shoes, picked by a switch and a "new
+    look" dice. Spec first (`docs/specs/your-human.md`). To settle in it:
+    parts chosen one by one with the human turning on a stage as the dogs do
+    in `ui/dog_picker.gd`; body, hair, skin, clothes and headphones not tied
+    to him or her; a dice; a look for each player in co-op; saved, and worn
+    in the films and on the results card. The default stays the series' him
+    on the first screen and in the key art (`SERIES.md`, Your human). Whether
+    the other games share the list of parts is a question for `polr-series`.
+    Done when every part can be picked by pad alone and every choice reads
+    as head, phone and a scrolling posture from the play camera.
+
+74. **Each barri its own buildings.** Built (`docs/specs/barri-style.md`,
+    Houses), awaiting his look; what is left is the frame rate on a real GPU
+    and the grey picture test. Santtu, 2026-12-24: "all the level look
+    much more similar than they did in PoLR 1 ... all the buildings look
+    essentially the same, just the same flat 2-3 storey boxy building.
+    [...] Santa Coloma in reality looks nothing like, say, Barceloneta. And
+    that's what makes it cool". He is right, and decision 27 already asks for
+    it. Every building in the game is one box, 30 to 60 m long as a rule, in
+    one colour, with the same 3.2 m storeys, cornice and tiled roof; a style
+    changes only colours, bay width and what hangs on it. Draw a box as a row
+    of houses instead, by code: plots with their own width, height, colour
+    and roof, and a building type per barri. The collider stays as it is, so
+    the sim and the goldens do not move. It adds code, not models, so next to
+    nothing to the download; the frame rate is what to measure. Santa Coloma
+    first, with a steeper hill (he: "super hilly"): brick blocks of six to
+    nine storeys, stepping up it. Then the others, side by side on one sheet.
+    Done when he can name each barri from a grey picture without signs.
+
+75. **A new dog about every third level.** Decision 47. Now eight of the ten
+    barris have a dog each, so they are met too fast and the later barris
+    will have none. Decide which stay and which move as barris are added,
+    and what a save that has already met one keeps (`docs/specs/meeting-dogs.md`).
+    Done when the order is in `data/cast.json` and the meeting test holds it.
+
+76. **Fill the empty barris.** Built (`docs/specs/park-guell.md`,
+    `docs/specs/montjuic.md`, `docs/specs/sagrada-familia.md`), awaiting his
+    play. Santtu, 2026-12-24: "Fill the empty barris". Three were an open field with a
+    few props: Park Güell has its levels, stairs, hall and bench; Montjuïc
+    its fountain, hedged gardens and castle walk; the Sagrada Família is a
+    building with its streets and parks. Left: the frame rate on a real GPU.
 
 ## Testing by machine (decision 28)
 
@@ -707,12 +902,17 @@ T14. **Readable at a distance.** Done (tools/readable). Place labels and
      above the follow, shoulder and street cameras' frames; only the side
      camera shows them (issue 112). Signs and clock faces are marked when
      they exist.
-T15. **Colliders match the look everywhere.** PR 91's audit (dressing
-     wider than its collider) runs on every barri and every prop kind.
-T16. **The laptop runs the suite.** A scheduled run on the playtest laptop
-     when it is idle: main and every open pull request, the full tier and
-     the budgets on its own CPU and GPU, one line per pull request only
-     when something fails. PR 17 and PR 26's findings came this way.
+T15. **Colliders match the look everywhere.** Done. Every layout and every
+     blocking prop kind, variant and dressed prop, in every barri style, is
+     checked both ways: nothing drawn wider than its collider, and no collider
+     wider than what is drawn (`LayoutAudit.collider_drawn`), an invisible wall
+     (`tests/unit/test_collider_audit.gd`, `test_every_layout_audited.gd`).
+T16. **The laptop runs the suite.** Built. `python tools/laptop_run.py`
+     (`docs/PROCESS.md`, The laptop runs the suite): main and the owner's open
+     pull requests, each head once, the full tier and the Gràcia budgets on the
+     laptop's own CPU and GPU, one line on a pull request only when it fails.
+     `--schedule` prints the command for an idle-time run; registering it waits
+     on Santtu, and it has not run on Windows yet.
 T17. **Play stats.** `python tools/play_stats.py` counts what each play
      level found, from `out/playtest/` and the look rounds, for the
      milestone check and the retro log (`docs/PROCESS.md`, Measuring it).

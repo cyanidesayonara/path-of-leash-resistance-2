@@ -1,0 +1,119 @@
+{
+  "id": "sitges",
+  "title": "La Llista de Sitges",
+  "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
+  "station": "sitges",
+  "layout": "res://data/layouts/sitges.json",
+  "route": "route",
+  "goals": [
+    {
+      "id": "church",
+      "kind": "visit",
+      "label": "Climb to Sant Bartomeu",
+      "anchor": "place_church",
+      "radius": 6.0,
+      "core": true
+    },
+    {
+      "id": "racco",
+      "kind": "visit",
+      "label": "Find the quiet corner behind the church",
+      "anchor": "place_racco",
+      "radius": 5.0,
+      "core": true
+    },
+    {
+      "id": "baluard",
+      "kind": "visit",
+      "label": "Look out from the bulwark",
+      "anchor": "place_baluard",
+      "radius": 8.0,
+      "core": true
+    },
+    {
+      "id": "sebastia",
+      "kind": "visit",
+      "label": "Reach the little beach on the other side",
+      "anchor": "place_sebastia",
+      "radius": 9.0,
+      "core": true
+    },
+    {
+      "id": "dry",
+      "kind": "wave",
+      "label": "Get your human past the big wave dry",
+      "core": true
+    },
+    {
+      "id": "two_flocks",
+      "kind": "scatter",
+      "label": "Scatter two flocks of pigeons",
+      "count": 2,
+      "core": true
+    },
+    {
+      "id": "palm_wrap",
+      "kind": "wrap",
+      "label": "Two turns round a palm on the promenade",
+      "solid": "palm_sit_4",
+      "turns": 2.0
+    },
+    {
+      "id": "cannons",
+      "kind": "mark",
+      "label": "Mark a cannon",
+      "solid": "cannon_3"
+    },
+    {
+      "id": "bar",
+      "kind": "sniff",
+      "label": "Sniff the xiringuito",
+      "solid": "sit_bar"
+    },
+    {
+      "id": "bed",
+      "kind": "dig",
+      "label": "Dig in the bed on the bulwark",
+      "solid": "sit_bed_2"
+    },
+    {
+      "id": "whirl",
+      "kind": "whirl",
+      "label": "Whirl your human before the church",
+      "count": 1
+    },
+    {
+      "id": "combo",
+      "kind": "combo",
+      "label": "Bank a combo worth 800",
+      "points": 800
+    },
+    {
+      "id": "find_porch",
+      "kind": "visit",
+      "label": "Under the old columns",
+      "anchor": "find_porch",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Old columns hold up a painted beam."
+    },
+    {
+      "id": "find_behind",
+      "kind": "visit",
+      "label": "Behind the church",
+      "anchor": "find_behind",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Every church has a back nobody photographs."
+    },
+    {
+      "id": "find_corner",
+      "kind": "visit",
+      "label": "The dry corner",
+      "anchor": "find_corner",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "One corner by the stairs never gets wet."
+    }
+  ]
+}

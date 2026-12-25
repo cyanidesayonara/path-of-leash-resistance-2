@@ -1,7 +1,10 @@
 class_name PlaceBanner
 extends CanvasLayer
-## Top-center Catalan street/plaza plaque showing the current plaza or street
-## as the dog walks through the barri. Pure ui/ layer: never imports app/.
+## The name of the plaza or street the dog is in, top center, on the pale
+## stone plaque Barcelona hangs on its street corners. It drops into place
+## when the name changes. Pure ui/ layer: never imports app/.
+
+const DROP := 0.3  # s
 
 var _label: Label
 var _panel: PanelContainer
@@ -10,26 +13,21 @@ var _current := ""
 
 func _ready() -> void:
 	layer = 10
-	var top := MarginContainer.new()
-	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top.add_theme_constant_override("margin_top", 10)
-	add_child(top)
-	var center := CenterContainer.new()
-	top.add_child(center)
 	_panel = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.13, 0.24, 0.82)
-	sb.border_color = Color("#fff8eb")
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(4)
-	sb.set_content_margin_all(6)
-	sb.content_margin_left = 14
-	sb.content_margin_right = 14
-	_panel.add_theme_stylebox_override("panel", sb)
+	var stone := UiTheme.panel_box(UiTheme.STONE, UiTheme.NAVY, 5)
+	stone.set_border_width_all(2)
+	stone.shadow_size = 10
+	stone.shadow_offset = Vector2(0, 3)
+	stone.set_content_margin_all(4)
+	stone.content_margin_left = 18
+	stone.content_margin_right = 18
+	stone.content_margin_bottom = 6
+	_panel.add_theme_stylebox_override("panel", stone)
 	_panel.visible = false
-	center.add_child(_panel)
-	_label = Label.new()
-	_label.add_theme_color_override("font_color", Color("#fff8eb"))
+	HudSpots.pin(_panel, HudSpots.PLACE)
+	add_child(_panel)
+	_label = HudKit.label("Subhead")
+	_label.add_theme_color_override("font_color", UiTheme.NAVY)
 	_panel.add_child(_label)
 
 
@@ -41,3 +39,8 @@ func set_place(place_name: String) -> void:
 		return
 	_panel.visible = place_name != ""
 	_label.text = place_name
+	if not _panel.visible or not is_inside_tree():
+		return
+	_panel.scale.y = 0.0
+	var tw := _panel.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_panel, "scale:y", 1.0, DROP)

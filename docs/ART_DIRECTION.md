@@ -66,8 +66,10 @@ shadow, 5% accents.
 
 ## Barcelona signatures (the hooks only this game has)
 
-- **Panot de flor:** the four-petal pavement tile on every pavement, as a
-  height and normal pattern. An instant sense of place. PoLR 1 and the walk
+- **Panot de flor:** the four-petal pavement tile, its flower pressed into a
+  flat face, never raised. It is a sidewalk's tile: squares and shared
+  streets are stone or sand, and a pavement never mixes two panots
+  (`docs/research/2026-12-23-paving.md`). An instant sense of place. PoLR 1 and the walk
   already draw it.
 - **Trencadis:** mosaic accents on benches and fountains; a shader that
   shatters into mosaic shards on impacts and UI transitions; the UI's
@@ -84,7 +86,7 @@ shadow, 5% accents.
 ## Each barri its own place (decision 27)
 
 Every barri is drawn from its style file (`docs/specs/barri-style.md`):
-its colours, facade rhythm, what stands at street level, what lies
+how its houses are built, its colours, facade rhythm, what stands at street level, what lies
 underfoot and how worn it is. Two barris that look alike fail the art
 direction even if each passes the slop list alone. Wear is part of the
 look: splash dirt, streaks, gum, tags on roll shutters, laundry and plants

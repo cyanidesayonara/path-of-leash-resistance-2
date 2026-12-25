@@ -1,0 +1,66 @@
+{
+ "id": "el_gegant_wakes",
+ "title": "El Gegant",
+ "notes": "He wakes (docs/specs/bosses.md): the giant stands in the plaza with nobody under him, the dog has a nose, and then he leans down to see whose. Plays in the plaza itself, from where he stands (gegant_home). Yaw 0 faces -z.",
+ "length": 10.6,
+ "stage": "gegant_home",
+ "set": [
+
+ ],
+ "actors": {
+  "millie": {"kind": "dog", "keys": [
+   [0, [-5.4, 0, -2.1], -95, "stand"],
+   [2.4, [-1.05, 0, -1.6], -146, "stand", "linear"],
+   [3.0, [-1.05, 0, -1.6], -146, "sniff"],
+   [4.7, [-1.05, 0, -1.6], -146, "stand"],
+   [5.6, [-1.05, 0, -1.6], -146, "crouch"],
+   [7.0, [-1.4, 0, -2.2], -146, "stand"],
+   [7.01, [-2.2, 0, -4.0], -146, "stand", "cut"],
+   [8.6, [-2.4, 0, -4.3], -146, "plant"]
+  ]},
+  "human": {"kind": "human", "keys": [
+   [0, [-7, 0, -3.0], -90, "stand"],
+   [3.0, [-2.6, 0, -3.0], -90, "stand", "linear"],
+   [7.0, [-2.6, 0, -3.0], -90, "stand"],
+   [7.01, [-3.9, 0, -4.6], -110, "stand", "cut"]
+  ]},
+  "giant": {"kind": "gegant", "keys": [
+   [0, [0, 0, 0], 0, "still"],
+   [4.6, [0, 0, 0], 0, "stir"],
+   [5.5, [0, 0, 0], 30, "lean"],
+   [7.0, [0, 0, 0], 30, "still"],
+   [7.4, [0, 0, 0], 30, "march"],
+   [9.5, [-0.7, 0, -1.2], 30, "still", "linear"]
+  ]}
+ },
+ "leash": [
+  [0, ["millie.collar", "human.hand"]]
+ ],
+ "camera": [
+  [0, [3.6, 1.3, -8.4], [-0.9, 1.75, -1], 42],
+  [3.0, [2.6, 1.2, -8.0], [-0.7, 1.75, -0.8], 42],
+  [3.01, [-3.0, 0.5, -1.0], [-0.75, 0.42, -1.25], 36, "cut"],
+  [5.2, [-2.9, 0.5, -0.9], [-0.75, 0.45, -1.2], 34],
+  [5.21, [-1.7, 0.28, -3.9], [-0.2, 2.35, -0.2], 50, "cut"],
+  [7.0, [-1.6, 0.26, -3.7], [-0.2, 2.3, -0.2], 48],
+  [7.01, [-5.2, 0.8, -8.2], [-1.3, 2.35, -1.4], 46, "cut"],
+  [10.6, [-4.9, 0.7, -7.7], [-1.4, 2.35, -1.6], 44]
+ ],
+ "cues": [
+  [0, "drums"],
+  [3.1, "sniff"],
+  [3.9, "sniff"],
+  [4.6, "wind_up"],
+  [5.5, "creak"],
+  [7.4, "step"],
+  [7.7, "gralla"],
+  [7.95, "step"],
+  [8.5, "step"],
+  [8.8, "bark"],
+  [9.05, "step"]
+ ],
+ "captions": [
+  [3.9, 5.15, "Nobody in there."],
+  [7.7, 10.1, "El Gegant"]
+ ]
+}

@@ -27,7 +27,14 @@ when built; no real brands, clubs or transit logos.
 - **Bike lane derby (Diagonal):** gentle clotheslining earns cartoon stars.
 - **Montjuïc cable car:** the leash snags a gondola, your human dangles;
   swing them like a pendulum to grab the dropped phone.
-- **Tibidabo:** your human freewheels downhill on a dropped pram.
+- **Santa Coloma:** the clock tower chimes when a dog barks at it; an empanada
+  to steal from the bakery stall; the barber's dare; a street escalator that
+  carries a human who stands still, dog or no dog.
+- **Badalona:** the Dimoni loose at night with his fork; a kite flyer whose
+  string is one more leash; two people playing on the volleyball court; the
+  wave that comes over the promenade.
+- **Tibidabo:** your human freewheels downhill on a dropped pram; a pin that
+  slips from the juggler can be snatched; a bark spins him round (all PoLR 1).
 - **Metro doors:** get both in before the doors close, or the train leaves
   with you on opposite sides. A soft fail: you meet at the next station.
 - **Tram sync (Diagonal Mar):** time crossings to the tram's pulse.
@@ -71,6 +78,33 @@ when built; no real brands, clubs or transit logos.
   the rope wraps as a pole and the tug can move.
 - Leash types as play styles: retractable, bungee (fling multiplier), double
   (two dogs, one human: a co-op mode), chain (no stretch), glow-in-the-dark.
+  Santtu, 2026-12-20, wants them beyond PoLR 1's single leash. How each
+  sits in the rope sim (`docs/specs/rope.md`): a chain is heavy, clanks,
+  never stretches and its wraps bite hard (more pole shield, less slip); a
+  bungee stores stretch and lets go as a slingshot (the fling's launch speed
+  from stored stretch); a retractable one changes its rest length and you
+  lock it (a held button). Unlocked as Llista rewards or found in barris;
+  each its own sound and look on the tube. Chain and bungee are built
+  behind `--leash=` (backlog 62, `docs/specs/leash-types.md`).
+
+## Minigames with their own camera and rules (Santtu, 2026-12-20)
+
+Short pieces inside a barri, each with a camera and a rule or two of its
+own, the leash still the verb. Decision 18's chases and bosses per barri
+are where they live.
+
+- **Side-scroller:** a 2.5D stretch played from the side camera mode
+  (`docs/specs/camera.md`), in the spirit of a cinematic platformer: the
+  dog leads the human over ledges, under scaffolding and past steam vents,
+  the leash as the rope that hauls them up or lowers them down. The
+  Sagrada scaffolding climb above is a first candidate.
+- **Stealth:** sneak past something that must not notice you: a guard dog
+  at a gate, a sleeping human on a bench, the butcher at La Boqueria. Sight
+  cones on the ground, a noise meter for the leash (a taut leash creaks, a
+  chain clanks), hiding behind your own human.
+- **Top-down chase:** the overview camera, a stolen phone and a pickpocket
+  through the Gotic's alleys.
+- **Rhythm:** the Festa's band sets a beat; wraps on the beat score double.
 - Breeds as play styles: dachshund, greyhound, mastiff.
 - The human's intent line: their phone's route drawn on the ground.
 - Chaos combo: wrap, whirl, fling, banked on arrival with the phone intact.
@@ -124,6 +158,13 @@ when built; no real brands, clubs or transit logos.
 - Boss and chase candidates: the **Park Güell salamander**, the **Sagrada
   scaffolding** boss, a **runaway tram** chase; an idea: a **rooftop terrats
   chase**.
+
+## Bring Tofu home (2026-12-22)
+
+- PoLR 1's runaway cat sits on a bench in every barri now, and only
+  watches. PoLR 1 had you herd her home. Here: she hops from bench to wall
+  to awning, never quite where you can reach, and the leash is how you close
+  off a corner. One a barri, as a Llista find or a walk of its own.
 
 ## Reach and money (2026-12-06)
 

@@ -1,0 +1,82 @@
+{
+  "title": "First version: a new player's start",
+  "build": "The first version on the site",
+  "items": [
+    {
+      "do": "Choose Play and watch the opening film to its end, sound on.",
+      "expect": "You know what each of the three is thinking without a word.",
+      "options": [
+        "--title=1",
+        "--save=user://playtest_save.json"
+      ]
+    },
+    {
+      "do": "Play the first walk to its end without reading anything outside the game.",
+      "expect": "You always know what to do next. Flag (M) any moment you did not.",
+      "options": [
+        "--mission=res://data/missions/first_walk.json",
+        "--save=user://playtest_save.json"
+      ]
+    },
+    {
+      "do": "Pull, plant (Space) and sprint (Shift) against your human for two minutes.",
+      "expect": "The leash feels like a rope with a person on it, and pulling them about is fun.",
+      "options": [
+        "--mission=res://data/missions/el_barri.json"
+      ]
+    },
+    {
+      "do": "Wrap your human round a lamppost, then whirl them off their feet.",
+      "expect": "You can do it on purpose, and the fall is funny.",
+      "options": [
+        "--mission=res://data/missions/plaza_lap.json"
+      ]
+    },
+    {
+      "do": "Cross the busiest plaza at a run, then stand in the crowd for ten seconds.",
+      "expect": "The game stays smooth. The frame rate is measured for you.",
+      "options": [
+        "--mission=res://data/missions/festa_de_gracia.json"
+      ]
+    },
+    {
+      "do": "Turn the view with the mouse, zoom with the wheel, press V, C and P.",
+      "expect": "The view goes where you want and never gets stuck behind a wall.",
+      "options": [
+        "--mission=res://data/missions/volta_de_gracia.json"
+      ]
+    },
+    {
+      "do": "Open the metro map (T), ride to another barri and start its walk.",
+      "expect": "The map is easy to read, and the ride and the arrival film make you want to look around.",
+      "options": [
+        "--title=1",
+        "--unlock=1",
+        "--save=user://playtest_save.json"
+      ]
+    },
+    {
+      "do": "Open the Llista (L), pick one item you do not know and do it.",
+      "expect": "You can tell from its line what to do, and there is a small reward in doing it.",
+      "options": [
+        "--mission=res://data/missions/gotic_walk.json"
+      ]
+    },
+    {
+      "do": "Play in Catalan for a minute: goals, prompts and the map.",
+      "expect": "It reads as a person from here would write it. Note any line that does not.",
+      "options": [
+        "--lang=ca",
+        "--mission=res://data/missions/badalona_walk.json"
+      ]
+    },
+    {
+      "do": "Play the same minute in Spanish.",
+      "expect": "The same: natural, nothing left in English, nothing cut off.",
+      "options": [
+        "--lang=es",
+        "--mission=res://data/missions/gotic_walk.json"
+      ]
+    }
+  ]
+}

@@ -237,13 +237,18 @@ jobs:
           git worktree add "${RUNNER_TEMP}/base" "${BASE}"
           ./Godot_v4.7-stable_linux.x86_64 --headless --path "${RUNNER_TEMP}/base" --import > /dev/null 2>&1 || true
       # a failed drive has no report.json; the sheets skip it, the rest post
+      # two at a time, and stopped in time for the sheets of what was played
       - name: Shots after
-        run: xvfb-run -a -s "-screen 0 1280x720x24" bash tools/proof.sh --out out/proof/after || echo "a drive failed; see its godot.log"
+        continue-on-error: true
+        timeout-minutes: 28
+        run: xvfb-run -a -s "-screen 0 1280x720x24" bash tools/proof.sh --jobs 2 --out out/proof/after || echo "a drive failed; see its godot.log"
       - id: base_shots
         name: Shots before
         if: ${{ steps.before.outputs.cache-hit != 'true' }}
         continue-on-error: true
-        run: xvfb-run -a -s "-screen 0 1280x720x24" bash tools/proof.sh --project "${RUNNER_TEMP}/base" --out out/proof/before
+        # what does not fit goes without a before: the sheets still come out
+        timeout-minutes: 5
+        run: xvfb-run -a -s "-screen 0 1280x720x24" bash tools/proof.sh --jobs 2 --project "${RUNNER_TEMP}/base" --out out/proof/before
       - name: Keep a complete base run
         if: ${{ steps.before.outputs.cache-hit != 'true' && steps.base_shots.outcome == 'success' }}
         uses: actions/cache/save@v4

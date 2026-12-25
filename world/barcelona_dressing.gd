@@ -7,14 +7,11 @@ extends RefCounted
 const FACADE_SHADER := preload("res://world/shaders/catalan_facade.gdshader")
 const ROAD_SHADER := preload("res://world/shaders/road_asphalt.gdshader")
 const FOLIAGE_SHADER := preload("res://world/shaders/foliage_sway.gdshader")
+const SAND_SHADER := preload("res://world/shaders/beach_sand.gdshader")
 const SEA_SHADER := preload("res://world/shaders/med_sea.gdshader")
 
-const IRON_COLOR := Color("#23292e")
 const WOOD_COLOR := Color("#9c6b3f")
-const AWNING_COLOR := Color("#ffb020")
-const TERRACOTTA := Color("#b85d3b")
 const PLINTH_WOOD := Color("#6e4f35")
-const PALM_FROND_SIZE := Vector3(0.46, 0.10, 2.35)
 const PENNANT_SIZE := Vector3(0.42, 0.48, 0.04)
 const CHIMNEY_SIZE := Vector3(0.95, 1.1, 0.75)
 const CLOCK_HAND_H := Vector3(0.06, 0.34, 0.04)
@@ -22,7 +19,6 @@ const CLOCK_HAND_M := Vector3(0.28, 0.06, 0.04)
 const CLOCK_DIAL_POS := Vector3(0.0, 0.0, 1.40)
 const CLOCK_H1_POS := Vector3(0.0, 0.14, 1.46)
 const CLOCK_H2_POS := Vector3(0.12, 0.0, 1.46)
-const FLOWER_COLORS: Array[Color] = [Color("#e5487a"), Color("#ffb020"), Color("#f4f1ea")]
 
 
 ## Returns a stylized Material for `s` in the barri's `style` (cached by
@@ -41,9 +37,8 @@ static func material_for(
 				sm.shader = SEA_SHADER
 				cache[bkey] = sm
 			else:
-				var bm := StandardMaterial3D.new()
-				bm.albedo_color = Color("#e6cb92")
-				bm.roughness = 0.94
+				var bm := ShaderMaterial.new()
+				bm.shader = SAND_SHADER
 				cache[bkey] = bm
 		return cache[bkey]
 	if kid == "building":
@@ -55,7 +50,7 @@ static func material_for(
 		return cache[kid]
 	var mat: Material
 	match kid:
-		"ground", "sidewalk":
+		"ground", "deck", "sidewalk":
 			mat = style.ground_material(kid == "sidewalk")
 		"road":
 			var sm := ShaderMaterial.new()
@@ -74,48 +69,58 @@ static func material_for(
 
 ## Adds decorative sculpted details (no solid_id meta) to a built solid node.
 static func dress_solid(
-	node: Node3D, s: Solid, cache: Dictionary[String, Material], style: BarriStyle = null
+	node: Node3D,
+	s: Solid,
+	cache: Dictionary[String, Material],
+	style: BarriStyle = null,
+	meshes: Dictionary[String, Mesh] = {}
 ) -> void:
 	if style == null:
 		style = BarriStyle.new()
+	if s.id.begins_with(BeachDressing.VOLLEY):
+		if s.kind.id == "lamppost":
+			BeachDressing.dress_post(node, s, cache)
+		return
 	match s.kind.id:
 		"building":
-			_dress_building(node, s, cache)
-			if s.id == "basilica_temple":
-				BarcelonaLandmarks.dress_basilica_spires(node, s, cache)
+			if style == null or style.houses == null:
+				_dress_building(node, s, cache)
 		"tree":
 			if StreetFurniture.is_sculpted_tree(s, style):
 				StreetFurniture.dress(node, s, style, cache)
 			else:
-				_dress_palm(node, s, cache)
+				BarriTrees.palm(node, s, cache, meshes)
 		"lamppost":
 			StreetFurniture.dress(node, s, style, cache)
 		"bench":
 			if s.id.begins_with("trencadis_bench"):
 				_dress_bench(node, s, cache)
 				BarcelonaLandmarks.dress_trencadis_bench(node, s, cache)
-		"kiosk":
+		"kiosk", "cafe_table":
 			if s.id == "vila_clock_kiosk":
 				_dress_clock_tower(node, s, cache)
 			else:
-				_dress_kiosk(node, s, cache)
+				PlazaFurniture.dress(node, s, style, cache)
 		"fountain":
 			BarcelonaLandmarks.dress_fountain(node, s, cache, SEA_SHADER)
-		"bollard":
-			_dress_bollard(node, s, cache)
-		"hydrant":
-			_dress_hydrant(node, s, cache)
-		"flower_bed":
-			_dress_flower_bed(node, s, cache)
-		"cafe_table":
-			_dress_cafe_table(node, s, cache)
+		"deck":
+			GuellFurniture.dress_deck(node, s, cache)
 		"garland":
 			_dress_garland(node, s, cache)
+		"carousel", "candy_cart":
+			FairFurniture.dress(node, s, cache)
+		"fur-goneta":
+			Furgoneta.dress(node, s)
+		"bike_dock":
+			BikeDocks.dress(node, s, style)
+		"parasol", "beach_shower":
+			CoastFurniture.dress(node, s, cache)
 
 
-## Adds a warm wooden diorama tabletop plinth underneath the layout's bounds.
-static func add_diorama_plinth(root: Node3D, layout: Layout) -> void:
-	var b := layout.world_bounds
+## Adds a warm wooden diorama tabletop plinth underneath the layout's bounds,
+## `drop` lower where a river runs under the streets.
+static func add_diorama_plinth(root: Node3D, layout: Layout, over := Rect2(), drop := 0.0) -> void:
+	var b := over if over.has_area() else layout.world_bounds
 	var pad := 1.6
 	var thick := 1.4
 	var plinth := MeshInstance3D.new()
@@ -128,9 +133,10 @@ static func add_diorama_plinth(root: Node3D, layout: Layout) -> void:
 	plinth.material_override = mat
 	plinth.position = Vector3(
 		b.position.x + b.size.x * 0.5,
-		layout.ground_y - thick * 0.5 - 0.12,
+		layout.ground_y - thick * 0.5 - 0.12 - drop,
 		b.position.y + b.size.y * 0.5
 	)
+	plinth.name = "Plinth"
 	root.add_child(plinth)
 
 
@@ -157,35 +163,6 @@ static func _std(
 	return cache[key]
 
 
-static func _dress_palm(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
-	var fmat := _foliage_mat(cache)
-	var top_y := s.half.y
-	var fronds := 7
-	for i in fronds:
-		var yaw := (float(i) / float(fronds)) * TAU
-		var frond := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = PALM_FROND_SIZE
-		frond.mesh = box
-		frond.material_override = fmat
-		var dir := Vector3(sin(yaw), 0.0, cos(yaw))
-		var rot := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, 0.34)
-		frond.transform = Transform3D(rot, Vector3(0.0, top_y + 0.15, 0.0) + dir * 1.05)
-		frond.visibility_range_end = 150.0
-		node.add_child(frond)
-	var crown := MeshInstance3D.new()
-	var sp := SphereMesh.new()
-	sp.radius = 0.32
-	sp.height = 0.52
-	sp.radial_segments = 8
-	sp.rings = 5
-	crown.mesh = sp
-	crown.material_override = _std(cache, "_palm_crown", Color("#7d5432"), 0.85)
-	crown.position = Vector3(0.0, top_y - 0.12, 0.0)
-	crown.visibility_range_end = 150.0
-	node.add_child(crown)
-
-
 static func _dress_bench(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
 	var wood := _std(cache, "_wood", WOOD_COLOR, 0.72)
 	var back := MeshInstance3D.new()
@@ -197,88 +174,6 @@ static func _dress_bench(node: Node3D, s: Solid, cache: Dictionary[String, Mater
 	node.add_child(back)
 
 
-static func _dress_kiosk(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
-	var awning := MeshInstance3D.new()
-	var abox := BoxMesh.new()
-	abox.size = Vector3(s.half.x * 2.25, 0.16, s.half.z * 2.3)
-	awning.mesh = abox
-	awning.material_override = _std(cache, "_awning", AWNING_COLOR, 0.78)
-	awning.position = Vector3(0.0, s.half.y + 0.06, 0.0)
-	node.add_child(awning)
-
-
-static func _dress_bollard(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
-	var cap := MeshInstance3D.new()
-	var sp := SphereMesh.new()
-	sp.radius = s.radius() * 1.05
-	sp.height = s.radius() * 2.0
-	sp.radial_segments = 8
-	sp.rings = 5
-	cap.mesh = sp
-	cap.material_override = _std(cache, "_iron", IRON_COLOR, 0.45)
-	cap.position = Vector3(0.0, s.half.y, 0.0)
-	node.add_child(cap)
-
-
-static func _dress_hydrant(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
-	var cap := MeshInstance3D.new()
-	var sp := SphereMesh.new()
-	sp.radius = s.radius() * 1.05
-	sp.height = s.radius() * 1.8
-	sp.radial_segments = 8
-	sp.rings = 5
-	cap.mesh = sp
-	cap.material_override = _std(cache, "_hydrant_cap", Color("#c93c32"), 0.4)
-	cap.position = Vector3(0.0, s.half.y, 0.0)
-	node.add_child(cap)
-
-
-static func _dress_flower_bed(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
-	for k in 5:
-		var tuft := MeshInstance3D.new()
-		var sp := SphereMesh.new()
-		sp.radius = 0.18
-		sp.height = 0.28
-		sp.radial_segments = 6
-		sp.rings = 4
-		tuft.mesh = sp
-		var col := FLOWER_COLORS[k % FLOWER_COLORS.size()]
-		tuft.material_override = _std(cache, "_flw_%d" % (k % 3), col, 0.7)
-		var ox := -s.half.x * 0.7 + float(k) * (s.half.x * 1.4 / 4.0)
-		var oz := 0.16 if (k % 2 == 0) else -0.16
-		tuft.position = Vector3(ox, s.half.y + 0.1, oz)
-		node.add_child(tuft)
-
-
-static func _dress_cafe_table(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
-	var h: int = absi(s.id.hash())
-	if h % 2 != 0:
-		return
-	var pole := MeshInstance3D.new()
-	var pc := CylinderMesh.new()
-	pc.top_radius = 0.03
-	pc.bottom_radius = 0.03
-	pc.height = 1.65
-	pole.mesh = pc
-	pole.material_override = _std(cache, "_umb_pole", Color("#5e4430"), 0.8)
-	pole.position = Vector3(0.0, s.half.y + 0.82, 0.0)
-	pole.visibility_range_end = 75.0
-	node.add_child(pole)
-	var canopy := MeshInstance3D.new()
-	var cc := CylinderMesh.new()
-	cc.top_radius = 0.06
-	cc.bottom_radius = 1.05
-	cc.height = 0.36
-	cc.radial_segments = 8
-	canopy.mesh = cc
-	var palette: Array[Color] = [Color("#f2e4c8"), Color("#c95d3e"), Color("#3c6e5c")]
-	var idx: int = h % palette.size()
-	canopy.material_override = _std(cache, "_umb_%d" % idx, palette[idx], 0.85)
-	canopy.position = Vector3(0.0, s.half.y + 1.62, 0.0)
-	canopy.visibility_range_end = 75.0
-	node.add_child(canopy)
-
-
 static func _dress_garland(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
 	var colors: Array[Color] = [
 		Color("#ffb020"),
@@ -286,6 +181,10 @@ static func _dress_garland(node: Node3D, s: Solid, cache: Dictionary[String, Mat
 		Color("#1fc9b7"),
 		Color("#f5ead6"),
 	]
+	var set_of := "_pennant"
+	if s.id.begins_with("dimoni_flags"):  # the fiesta's own (docs/specs/badalona.md)
+		colors = [Color("#d1241a"), Color("#1f1a1a"), Color("#f5c742")]
+		set_of = "_pennant_dimoni"
 	var span := s.half.x * 1.8
 	for k in 7:
 		var flag := MeshInstance3D.new()
@@ -293,7 +192,7 @@ static func _dress_garland(node: Node3D, s: Solid, cache: Dictionary[String, Mat
 		pr.size = PENNANT_SIZE
 		flag.mesh = pr
 		var ci := k % colors.size()
-		flag.material_override = _std(cache, "_pennant_%d" % ci, colors[ci], 0.75)
+		flag.material_override = _std(cache, "%s_%d" % [set_of, ci], colors[ci], 0.75)
 		var ox := -span * 0.5 + float(k) * (span / 6.0)
 		flag.position = Vector3(ox, s.half.y - 0.32, 0.0)
 		flag.rotation.z = PI
@@ -349,7 +248,7 @@ static func _dress_building(node: Node3D, s: Solid, cache: Dictionary[String, Ma
 	node.add_child(chim)
 
 
-## Vila de Gracia's iconic 1864 Torre del Rellotge (octagonal clock tower).
+## Vila de Gràcia's iconic 1864 Torre del Rellotge (octagonal clock tower).
 static func _dress_clock_tower(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
 	var stone := _std(cache, "_tower_stone", Color("#d9ccb4"), 0.82)
 	var trim := _std(cache, "_tower_trim", Color("#b8a88d"), 0.85)

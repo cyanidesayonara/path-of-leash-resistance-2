@@ -12,6 +12,19 @@ and the sea to the south. `SkylineLandmarks` (`view/skyline_landmarks.gd`)
 places them from the layout's bounds and turns each to face the barri's
 centre; small plazas pull them closer and scale them down.
 
+On the coast at Badalona (`coast` in the style) the city is down the shore:
+the Three Chimneys nearest, Torre Glories and the Sagrada Familia behind them
+and Montjuic past the water to the south-west, Collserola inland. Sant Adrià
+has the same view without the chimneys, which stand there.
+
+On a train ride out of town (`excursion`) there are only low hills inland
+(`docs/specs/sitges.md`, `docs/specs/tarragona.md`).
+
+On a mountaintop (`hilltop` in the barri's style) `Hilltop` lays wooded slopes
+and a city far below instead. The church, the needle and the wheel then stand
+next door, without their ridges, and the other three are small in the city
+(`docs/specs/tibidabo.md`).
+
 ## How they are drawn
 
 Each landmark is one mesh, built by `SkylineShapes` (`view/skyline_shapes.gd`)

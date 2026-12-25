@@ -9,13 +9,19 @@ lines). One flow that saves and resumes:
    title. Stations with a barri are
    open, locked or stamped; picking an open one lists its walks, and a walk
    starts the metro ride into it. The map opens on the station last played
-   from.
+   from. The barri picked says how far along it is ("1 of 2 walks  ·  La
+   Llista 6 of 15"), each walk its stars or "not walked yet", and the
+   heading the whole campaign's stars and Llista items.
 3. **A walk.** Unchanged: missions as `docs/specs/missions.md` has them.
    However it was picked (the map, the walks menu), the save remembers its
    station.
-4. **Results.** The card shows the stars and, when this walk cleared its
-   barri's core, the stamp and the stations it opened. Its T button goes
-   back to the map.
+4. **Results.** The card shows the stars and, when the save has earned a
+   stamp it has not shown (decision 36: a barri's core walks and, past
+   Gràcia, its Llista core), the stamp and the stations it opened, with
+   the validator film. A stamp earned in the free walk lands when the map
+   next opens. The save keeps the stamps shown (version 5); an older save
+   takes the stamps it has earned as shown. Its T button goes back to the
+   map.
 5. **Next line.** The map shows the new stamp and the opened stations.
 
 Quitting anywhere and launching again lands on the title with Continue,
@@ -38,6 +44,8 @@ station a barri sits at, its walks, its core walks). `Progression`
   save.
 - **Stars stay a score** (decision 19): they gate nothing. Finishing is
   what counts.
+- **A boss** (`docs/specs/bosses.md`, On the map) wakes at a stamped barri's
+  station. It gates nothing.
 - Gràcia's core is the first walk; each other barri's core is its one
   walk. Free Walk is always open.
 - `--unlock=1` opens every station, for testing and playtests; a
@@ -57,6 +65,12 @@ are a promise; fixtures in `tests/fixtures/saves/`). The session saves to
   (every walk a mission file, every station on a route, every route stop a
   station, every barri reachable from the start, the start the save's
   default).
+- `tests/unit/test_transit_map.gd`: a barri's count line and a walk's
+  stars as text; the session counts every barri's walks and list from the
+  save, and every barri has a second walk.
+- `tests/unit/test_transit_map.gd`: a stamp lands once, waits for the
+  Llista core past Gràcia, and an older save takes its stamps as shown;
+  `tests/unit/test_progression.gd`: the rule itself.
 - `tests/unit/test_mission_menu_lock.gd`: a locked walk's key and button
   start nothing.
 - `tests/unit/test_save_progress.gd`: version 3 and the migrations.

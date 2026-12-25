@@ -1,7 +1,7 @@
 {
   "version": 1,
   "id": "gotic",
-  "note": "Barri Gotic: tall narrow stone-and-plaster blocks gone grey-ochre with soot, flaking render showing brick, tiny balconies hung with laundry, arcades and tagged roll shutters at street level, big worn sandstone slabs underfoot.",
+  "note": "Barri Gòtic: tall narrow stone-and-plaster blocks gone grey-ochre with soot, flaking render showing brick, tiny balconies hung with laundry, arcades and tagged roll shutters at street level, big worn sandstone slabs underfoot.",
   "walls": [
     "#b8986f",
     "#a88b68",
@@ -18,6 +18,7 @@
   ],
   "plinth": "#8e8069",
   "bay_width": 2.4,
+  "houses": {"narrowest": 4.8, "widest": 12.0, "under": 1, "over": 1, "storey": 3.4, "pattern": "stone", "balcony": "iron", "tiled": 0.5, "attic": 0.0, "awnings": 0.0, "clutter": 0.25, "cornice": false},
   "ground_floor": "arcade",
   "roll_shutters": 0.5,
   "grime": 0.85,
@@ -25,6 +26,14 @@
   "ground": "slabs",
   "ground_color": "#9a8e7a",
   "sidewalk_color": "#938774",
+  "places": {
+    "placa_reial": {"ground": "square", "color": "#a99c85", "strips": [{"at": "round", "width": 3, "ground": "slabs"}]},
+    "carrer_ferran": {"ground": "slabs", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6a6358"}]},
+    "carrer_vidre": {"ground": "slabs", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6a6358"}]},
+    "carrer_colom": {"ground": "slabs", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6a6358"}]},
+    "carrer_escudellers": {"ground": "slabs", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6a6358"}]},
+    "rambla_promenade": {"ground": "waves", "color": "#aa9c85", "other": "#77685a", "strips": [{"at": "sides", "width": 2, "ground": "square", "color": "#6d6b68"}]}
+  },
   "balconies": 0.7,
   "balcony_depth": 0.4,
   "plants": 0.2,
@@ -35,6 +44,7 @@
   "tree_pit": "curb",
   "lamp": "lantern",
   "bench": "stone",
+  "bikes": "city",
   "wall_lanterns": 0.14,
   "light": {
     "note": "Tall walls over narrow alleys: at golden hour the low sun runs straight down Carrer de Ferran in a warm sliver while the cross streets stay in shade; everything else sits in a cool, dim fill under grey haze, colours drained, contrast up.",

@@ -2,7 +2,8 @@ class_name AmbientLife
 extends Node3D
 ## Golden-scene ambient life (backlog 38, docs/ART_DIRECTION.md): circling
 ## Mediterranean swifts high over the plazas and sunlit plane-tree pollen motes
-## drifting through the air. Pure view-layer MultiMesh (2 draw calls total).
+## drifting through the air (a MultiMesh each), Tofu on her
+## bench and the carousel's dogs going round.
 
 const SWIFT_COUNT := 12
 const MOTE_COUNT := 48
@@ -11,9 +12,12 @@ const SWIFT_MAX_Y := 17.5  # m
 const MOTE_MIN_Y := 0.8  # m
 const MOTE_MAX_Y := 4.5  # m
 
+var tofu := Tofu.new()
+var ride := CarouselRide.new()
 var _t := 0.0
 var _bounds := Rect2(0.0, 0.0, 60.0, 50.0)
 var _ground_y := 0.0
+var _street_y := 0.0  # m, the highest one: the swifts are over it
 var _swifts: MultiMesh
 var _motes: MultiMesh
 var _swift_centers: PackedVector2Array = []
@@ -28,15 +32,30 @@ var _mote_phases: PackedFloat32Array = []
 func bind(layout: Layout) -> void:
 	_bounds = layout.world_bounds
 	_ground_y = layout.ground_y
+	_street_y = _ground_y
+	for s in layout.solids:  # high over the highest street of a hill town too
+		if s.kind.id == "ground":
+			_street_y = maxf(_street_y, s.top())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261213
 	_setup_swifts(rng)
 	_setup_motes(rng)
+	if tofu.get_parent() == null:
+		add_child(tofu)
+		add_child(ride)
+	tofu.bind(layout)
+	ride.bind(layout)
 	update(0.0)
 
 
-func update(dt: float) -> void:
+func update(dt: float, world: SimWorld = null) -> void:
 	_t += dt
+	var dogs := PackedVector3Array()
+	if world != null:
+		for d in world.dogs:
+			dogs.append(d.position)
+	tofu.update(dt, dogs)
+	ride.update(dt)
 	if _swifts != null:
 		for i in SWIFT_COUNT:
 			var ang := _swift_phases[i] + _t * _swift_speeds[i]
@@ -64,7 +83,7 @@ func swift_position(i: int) -> Vector3:
 	var cx := _swift_centers[i].x
 	var cz := _swift_centers[i].y
 	return Vector3(
-		cx + cos(ang) * r, _ground_y + _swift_heights[i] + sin(ang * 2.0) * 0.8, cz + sin(ang) * r
+		cx + cos(ang) * r, _street_y + _swift_heights[i] + sin(ang * 2.0) * 0.8, cz + sin(ang) * r
 	)
 
 

@@ -1,48 +1,87 @@
 shader_type spatial;
+render_mode diffuse_lambert_wrap;
 // A crowd person or NPC dog (docs/specs/people.md, How they look): one mesh
 // for the whole crowd, posed and dressed per instance. Vertex COLOR tags
-// each part: r = region (what colour it wears), g = limb (what swings),
-// b = feature (shown only when the instance's mask has that bit).
-// INSTANCE_CUSTOM: x = gait phase (rad), y = swing (rad), z = outfit seed,
-// w = feature mask.
+// each part: r = region (what color it wears), g = limb (what swings),
+// b = feature (shown only when the instance's mask has that bit), a = how
+// dark the hollow it lies in is. INSTANCE_CUSTOM: x = gait phase (rad),
+// y = swing (rad), z = outfit seed (0-127) + 128 * bow (0-15), w = feature
+// mask. The web renderer keeps these as half floats: whole up to 2048.
 
 uniform bool quadruped = false;
-uniform float hip_y = 0.9;
-uniform float shoulder_y = 1.4;
-uniform float elbow_y = 1.12;
-uniform float knee_y = 0.51;
-uniform float leg_front_z = -0.2;
-uniform float tail_z = 0.34;
+uniform float hip_y = 0.66;
+uniform float shoulder_y = 1.115;
+uniform float elbow_y = 0.898;
+uniform float knee_y = 0.37;
+uniform float neck_y = 1.205;
+uniform float leg_z = 0.17;
+uniform vec3 tail = vec3(0.0, 0.43, 0.23);
+uniform vec3 eye_at = vec3(0.06, 1.411, -0.128);
+uniform float eye_r = 0.05;
+uniform float outward = 0.17;  // rad, the arms at rest
+uniform float shoulder_x = 0.15;
+// A casteller (CastellersView): the colla's shirt and white trousers, a black
+// sash, and arms up by this much (rad: left, right).
+uniform bool colla = false;
+uniform vec3 shirt : source_color = vec3(0.62, 0.13, 0.2);
+uniform vec2 lift = vec2(0.0);
+uniform bool helmet = false;  // the cap has no peak
+// Someone riding (HazardView): hips on the saddle, ankles and hands where
+// these say (y and z in their own frame), feet going round if they pedal.
+uniform bool riding = false;
+uniform vec2 foot = vec2(0.2, -0.3);
+uniform vec2 grip = vec2(0.8, -0.45);
+uniform float pedal = 0.0;  // m, the crank
+uniform float lean = 0.0;  // rad, over the bars
+
+const int TOP = 0, BOTTOM = 1, SKIN = 2, HAIR = 3, SHOES = 4, ACCENT = 5, SCREEN = 6, EYES = 7, DARK = 8;
+const int LEASH = 0, SKIRT = 1, LONG = 2, CAP = 4, PHONE = 5, SHORT = 6, BEARD = 9;
 
 // sRGB palettes; the seed picks one of each.
-const vec3 TOPS[10] = vec3[10](
-	vec3(0.78, 0.36, 0.26), vec3(0.24, 0.35, 0.47), vec3(0.93, 0.90, 0.83),
-	vec3(0.30, 0.45, 0.35), vec3(0.55, 0.38, 0.55), vec3(0.85, 0.67, 0.25),
-	vec3(0.16, 0.17, 0.20), vec3(0.62, 0.70, 0.78), vec3(0.70, 0.28, 0.34),
-	vec3(0.46, 0.40, 0.33));
-const vec3 BOTTOMS[6] = vec3[6](
-	vec3(0.17, 0.22, 0.33), vec3(0.15, 0.15, 0.16), vec3(0.50, 0.45, 0.36),
-	vec3(0.33, 0.38, 0.46), vec3(0.42, 0.30, 0.24), vec3(0.60, 0.58, 0.55));
-const vec3 SKINS[6] = vec3[6](
-	vec3(0.96, 0.80, 0.68), vec3(0.88, 0.69, 0.55), vec3(0.76, 0.57, 0.42),
-	vec3(0.58, 0.40, 0.29), vec3(0.42, 0.29, 0.21), vec3(0.93, 0.75, 0.62));
-const vec3 HAIRS[6] = vec3[6](
-	vec3(0.16, 0.11, 0.08), vec3(0.32, 0.21, 0.13), vec3(0.08, 0.07, 0.07),
-	vec3(0.66, 0.52, 0.33), vec3(0.72, 0.70, 0.68), vec3(0.50, 0.24, 0.14));
-const vec3 SHOES[4] = vec3[4](
-	vec3(0.93, 0.92, 0.89), vec3(0.12, 0.12, 0.13), vec3(0.40, 0.27, 0.18),
-	vec3(0.55, 0.58, 0.62));
-const vec3 ACCENTS[6] = vec3[6](
-	vec3(0.80, 0.72, 0.55), vec3(0.20, 0.30, 0.55), vec3(0.72, 0.20, 0.18),
-	vec3(0.25, 0.25, 0.27), vec3(0.85, 0.62, 0.20), vec3(0.35, 0.50, 0.40));
-const vec3 COATS[7] = vec3[7](
-	vec3(0.79, 0.49, 0.24), vec3(0.24, 0.22, 0.21), vec3(0.95, 0.94, 0.91),
-	vec3(0.72, 0.33, 0.18), vec3(0.78, 0.68, 0.52), vec3(0.45, 0.32, 0.22),
-	vec3(0.55, 0.55, 0.56));
-const vec3 SCREEN = vec3(0.80, 0.90, 1.0);
+const vec3 TOPS[12] = vec3[12](
+	vec3(0.86, 0.40, 0.28), vec3(0.22, 0.36, 0.52), vec3(0.95, 0.91, 0.82),
+	vec3(0.28, 0.50, 0.38), vec3(0.56, 0.40, 0.62), vec3(0.93, 0.70, 0.24),
+	vec3(0.19, 0.20, 0.25), vec3(0.56, 0.72, 0.84), vec3(0.76, 0.27, 0.34),
+	vec3(0.52, 0.45, 0.34), vec3(0.94, 0.66, 0.62), vec3(0.16, 0.52, 0.54));
+const vec3 BOTTOMS[7] = vec3[7](
+	vec3(0.20, 0.28, 0.44), vec3(0.18, 0.18, 0.21), vec3(0.66, 0.57, 0.42),
+	vec3(0.38, 0.48, 0.62), vec3(0.48, 0.33, 0.25), vec3(0.78, 0.74, 0.67),
+	vec3(0.36, 0.42, 0.30));
+const vec3 SKINS[7] = vec3[7](
+	vec3(0.98, 0.80, 0.68), vec3(0.93, 0.70, 0.54), vec3(0.82, 0.58, 0.41),
+	vec3(0.62, 0.41, 0.29), vec3(0.45, 0.29, 0.21), vec3(0.96, 0.75, 0.61),
+	vec3(0.87, 0.65, 0.47));
+const vec3 HAIRS[7] = vec3[7](
+	vec3(0.20, 0.13, 0.10), vec3(0.38, 0.23, 0.14), vec3(0.12, 0.10, 0.11),
+	vec3(0.80, 0.60, 0.32), vec3(0.80, 0.78, 0.76), vec3(0.62, 0.27, 0.13),
+	vec3(0.28, 0.17, 0.11));
+const vec3 SHOE[5] = vec3[5](
+	vec3(0.93, 0.91, 0.87), vec3(0.20, 0.20, 0.23), vec3(0.50, 0.32, 0.20),
+	vec3(0.80, 0.30, 0.25), vec3(0.32, 0.50, 0.64));
+const vec3 ACCENTS[7] = vec3[7](
+	vec3(0.84, 0.74, 0.54), vec3(0.20, 0.32, 0.58), vec3(0.78, 0.22, 0.20),
+	vec3(0.28, 0.28, 0.31), vec3(0.92, 0.66, 0.20), vec3(0.34, 0.54, 0.42),
+	vec3(0.90, 0.50, 0.40));
+const vec3 IRISES[5] = vec3[5](
+	vec3(0.42, 0.25, 0.12), vec3(0.30, 0.18, 0.10), vec3(0.26, 0.46, 0.58),
+	vec3(0.34, 0.48, 0.28), vec3(0.46, 0.32, 0.14));
+const vec3 COATS[8] = vec3[8](
+	vec3(0.86, 0.55, 0.28), vec3(0.25, 0.22, 0.22), vec3(0.96, 0.93, 0.87),
+	vec3(0.74, 0.36, 0.20), vec3(0.88, 0.75, 0.55), vec3(0.47, 0.32, 0.22),
+	vec3(0.58, 0.59, 0.62), vec3(0.92, 0.66, 0.38));
+const vec3 CREAM = vec3(0.97, 0.94, 0.88);
+const vec3 GLOW = vec3(0.80, 0.90, 1.0);
 
+varying vec3 v_rest;  // the point on the unposed body
 varying vec3 v_color;
-varying float v_glow;
+varying float v_shade;
+varying flat vec3 v_second;
+varying flat vec3 v_skin;
+varying flat vec3 v_iris;
+varying flat ivec4 v_what;  // region, pattern, limb, mask
+varying flat vec4 v_mood;  // gaze right and up (rad), lid (rad), smile
+varying flat vec2 v_cut;  // m down the arm and up the leg where cloth ends
+varying flat float v_open;  // the mouth, 0-1
 
 uint mix_seed(uint s, uint k) {
 	uint h = (s + 1u) * 2654435761u ^ (k * 40503u);
@@ -52,26 +91,33 @@ uint mix_seed(uint s, uint k) {
 	return h;
 }
 
-vec3 linear(vec3 c) {
-	return pow(c, vec3(2.2));
+float roll(uint seed, uint k) {
+	return float(mix_seed(seed, k) % 1000u) / 999.0;
+}
+
+// The web renderer (`srgb`) takes colors as they are.
+vec3 linear(vec3 c, bool srgb) {
+	return srgb ? c : pow(c, vec3(2.2));
 }
 
 vec3 pick(int region, uint seed) {
+	if (region == EYES) return CREAM;
+	if (region == DARK) return vec3(0.10, 0.09, 0.10);
+	if (region == ACCENT) return ACCENTS[mix_seed(seed, 6u) % 7u];
 	if (quadruped) {
-		vec3 coat = COATS[mix_seed(seed, 1u) % 7u];
-		if (region == 1) return coat * 0.62;  // ears and tail tip, darker
-		if (region == 3) return vec3(0.08, 0.07, 0.07);  // nose and eyes
-		if (region == 5) return ACCENTS[mix_seed(seed, 6u) % 6u];  // collar
-		return coat;
+		vec3 coat = COATS[mix_seed(seed, 1u) % 8u];
+		return region == HAIR && mix_seed(seed, 8u) % 3u > 0u ? coat * 0.62 : coat;  // darker ears
 	}
-	if (region == 0) return TOPS[mix_seed(seed, 1u) % 10u];
-	if (region == 1) return BOTTOMS[mix_seed(seed, 2u) % 6u];
-	if (region == 2) return SKINS[mix_seed(seed, 3u) % 6u];
-	if (region == 3) return HAIRS[mix_seed(seed, 4u) % 6u];
-	if (region == 4) return SHOES[mix_seed(seed, 5u) % 4u];
-	if (region == 5) return ACCENTS[mix_seed(seed, 6u) % 6u];
-	if (region == 7) return SCREEN;
-	return vec3(1.0, 0.0, 1.0);
+	if (region == TOP) return TOPS[mix_seed(seed, 1u) % 12u];
+	if (region == BOTTOM) return BOTTOMS[mix_seed(seed, 2u) % 7u];
+	uint tan = mix_seed(seed, 3u) % 7u;
+	if (region == SKIN) return SKINS[tan];
+	if (region == HAIR) {
+		uint hair = mix_seed(seed, 4u) % 7u;
+		return HAIRS[tan == 3u || tan == 4u ? (hair == 3u ? 2u : hair == 5u ? 6u : hair) : hair];
+	}
+	if (region == SHOES) return SHOE[mix_seed(seed, 5u) % 5u];
+	return GLOW;
 }
 
 mat3 about_x(float a) {
@@ -86,84 +132,384 @@ mat3 about_y(float a) {
 	return mat3(vec3(c, 0.0, -s), vec3(0.0, 1.0, 0.0), vec3(s, 0.0, c));
 }
 
-void vertex() {
-	int region = int(COLOR.r * 255.0 + 0.5);
-	int limb = int(COLOR.g * 255.0 + 0.5);
-	int feature = int(COLOR.b * 255.0 + 0.5);
-	float phase = INSTANCE_CUSTOM.x;
-	float swing = INSTANCE_CUSTOM.y;
-	uint seed = uint(INSTANCE_CUSTOM.z + 0.5);
-	int mask = int(INSTANCE_CUSTOM.w + 0.5);
-	bool shown = feature == 0 || ((mask >> feature) & 1) == 1;
-	// A skirt shows skin below the knee; trousers cover it.
-	if (region == 6) {
-		region = ((mask >> 1) & 1) == 1 ? 2 : 1;
+void swing_x(inout vec3 p, inout vec3 n, vec3 pivot, float a) {
+	mat3 m = about_x(a);
+	p = m * (p - pivot) + pivot;
+	n = m * n;
+}
+
+void swing_y(inout vec3 p, inout vec3 n, vec3 pivot, float a) {
+	mat3 m = about_y(a);
+	p = m * (p - pivot) + pivot;
+	n = m * n;
+}
+
+// How far down the arm a resting point is, and the arm's middle there.
+float down_arm(vec3 p, out vec3 middle) {
+	vec3 root = vec3(sign(p.x) * shoulder_x, shoulder_y, 0.005);
+	vec3 along = vec3(sign(p.x) * sin(outward), -cos(outward), 0.0);
+	float s = dot(p - root, along);
+	middle = root + along * s;
+	return s;
+}
+
+// No two of them quite the same: noses, jaws and what they had for lunch.
+void shape_person(inout vec3 p, int region, int limb, int feature, uint seed, int mask) {
+	if (limb == 0 && (region == SKIN || feature == BEARD)) {
+		vec3 tip = p - vec3(0.0, neck_y + 0.152, -0.186);
+		p += (tip + vec3(0.0, 0.0, -0.014)) * exp(-dot(tip, tip) / 0.0016) * mix(-0.3, 0.55, roll(seed, 11u));
+		p.x *= 1.0 + mix(-0.13, 0.15, roll(seed, 12u)) * smoothstep(0.22, 0.05, p.y - neck_y);
 	}
-	v_color = linear(pick(region, seed));
-	v_glow = region == 7 ? 1.0 : 0.0;
-	if (!shown) {
-		VERTEX = vec3(0.0);
-	} else if (quadruped) {
-		// Diagonal trot: front-left with back-right, the other pair opposite.
-		if (limb >= 1 && limb <= 4) {
-			bool front = limb <= 2;
-			float a = sin(phase + ((limb == 1 || limb == 4) ? 0.0 : PI)) * swing;
-			vec3 pivot = vec3(0.0, hip_y, front ? leg_front_z : -leg_front_z);
-			VERTEX = about_x(a) * (VERTEX - pivot) + pivot;
-			NORMAL = about_x(a) * NORMAL;
-		} else if (limb == 5) {
-			vec3 pivot = vec3(0.0, hip_y + 0.16, tail_z);
-			float wag = sin(TIME * 9.0 + float(seed)) * 0.5;
-			VERTEX = about_y(wag) * (VERTEX - pivot) + pivot;
-			NORMAL = about_y(wag) * NORMAL;
-		}
-		VERTEX.y += abs(cos(phase)) * swing * 0.05;
-	} else {
-		bool phone = ((mask >> 5) & 1) == 1;
-		if (limb == 1 || limb == 2) {
-			float s = sin(phase + (limb == 2 ? PI : 0.0));
-			float a = s * swing;
-			// The leg swinging forward lifts its foot: the knee folds as it
-			// comes through, which gives the stride its weight.
-			if (VERTEX.y < knee_y) {
-				float fold = max(0.0, cos(phase + (limb == 2 ? PI : 0.0))) * swing * 1.6;
-				vec3 knee = vec3(0.0, knee_y, 0.0);
-				VERTEX = about_x(-fold) * (VERTEX - knee) + knee;
-				NORMAL = about_x(-fold) * NORMAL;
-			}
-			vec3 pivot = vec3(0.0, hip_y, 0.0);
-			VERTEX = about_x(a) * (VERTEX - pivot) + pivot;
-			NORMAL = about_x(a) * NORMAL;
-		} else if (limb == 3 || limb == 4 || limb == 6 || limb == 7) {
-			// Arms swing against the leg on their side, elbows a little bent;
-			// a phone arm holds the phone up at the chest.
-			bool right = limb == 4 || limb == 7;
-			float a = sin(phase + (right ? 0.0 : PI)) * swing * 0.75;
-			float bend = 0.15 + swing * 0.35;
-			if (right && phone) {
-				a = 0.3;
-				bend = 1.35;
-			}
-			if (limb >= 6) {
-				vec3 elbow = vec3(0.0, elbow_y, 0.0);
-				VERTEX = about_x(bend) * (VERTEX - elbow) + elbow;
-				NORMAL = about_x(bend) * NORMAL;
-			}
-			vec3 pivot = vec3(0.0, shoulder_y, 0.0);
-			VERTEX = about_x(a) * (VERTEX - pivot) + pivot;
-			NORMAL = about_x(a) * NORMAL;
-		}
-		VERTEX.y += abs(cos(phase)) * swing * 0.06;
-		// Phone people look down at it.
-		if (phone && VERTEX.y > shoulder_y + 0.08 && limb == 0) {
-			vec3 pivot = vec3(0.0, shoulder_y + 0.08, 0.0);
-			VERTEX = about_x(-0.22) * (VERTEX - pivot) + pivot;
-		}
+	if (feature == SHORT && ((mask >> CAP) & 1) == 1) {
+		// flat under a cap
+		vec3 crown = vec3(0.0, neck_y + 0.24, 0.015);
+		p = mix(p, crown + (p - crown) * 0.76, smoothstep(neck_y + 0.26, neck_y + 0.36, p.y));
+	}
+	if (helmet && feature == CAP) {
+		p.y -= 0.022;
+		p.z = max(p.z, -0.205 + 0.35 * abs(p.x));  // a helmet has no peak
+	}
+	float stout = smoothstep(0.35, 1.0, roll(seed, 13u));
+	if (limb == 0 && p.y < shoulder_y) {
+		float at = (p.y - 0.82) / 0.17;
+		float belly = stout * exp(-at * at);
+		p.xz *= 1.0 + 0.24 * belly;
+		p.z *= p.z < 0.0 ? 1.0 + 0.3 * belly : 1.0;
+	} else if (limb >= 3) {
+		p.x += sign(p.x) * 0.03 * stout * smoothstep(1.1, 0.8, p.y);
 	}
 }
 
+// Two joints that reach: x is how far forward the first swings, y how much
+// the second folds, for an end at d (y, z) from the first.
+vec2 reach(vec2 d, float a, float b) {
+	float far = clamp(length(d), abs(a - b) + 0.001, a + b - 0.001);
+	float first = acos(clamp((a * a + far * far - b * b) / (2.0 * a * far), -1.0, 1.0));
+	float fold = PI - acos(clamp((a * a + b * b - far * far) / (2.0 * a * b), -1.0, 1.0));
+	return vec2(first, fold);
+}
+
+void pose_rider(inout vec3 p, inout vec3 n, vec3 rest, int region, int limb, float phase, float glance) {
+	if (limb == 1 || limb == 2) {
+		float turn = phase + (limb == 2 ? 0.0 : PI);
+		vec2 d = foot + pedal * vec2(cos(turn), -sin(turn)) - vec2(hip_y, 0.0);
+		vec2 bent = reach(d, hip_y - knee_y, knee_y - 0.07);
+		float thigh = atan(-d.y, -d.x) + bent.x;
+		if (region == SHOES) {
+			swing_x(p, n, vec3(0.0, 0.07, 0.0), bent.y - thigh);  // flat on whatever it is on
+		}
+		swing_x(p, n, vec3(0.0, knee_y, 0.0), -bent.y * smoothstep(knee_y + 0.05, knee_y - 0.05, rest.y));
+		swing_x(p, n, vec3(0.0, hip_y, 0.0), thigh);
+		return;
+	}
+	float up = limb == 0 ? smoothstep(hip_y, hip_y + 0.2, rest.y) : 1.0;
+	if (limb >= 3) {
+		// the bars, seen from a chest that leans over them
+		float c = cos(lean);
+		float s = sin(lean);
+		vec2 g = grip - vec2(hip_y, 0.0);
+		g = vec2(c * g.x - s * g.y, s * g.x + c * g.y) + vec2(hip_y - shoulder_y, -0.005);
+		vec2 bent = reach(g, shoulder_y - elbow_y, 0.265);
+		swing_x(p, n, vec3(0.0, elbow_y, 0.005), bent.y * smoothstep(elbow_y + 0.045, elbow_y - 0.045, rest.y));
+		swing_x(p, n, vec3(0.0, shoulder_y, 0.005), atan(-g.y, -g.x) - bent.x);
+	} else {
+		float on = smoothstep(neck_y - 0.035, neck_y + 0.025, rest.y);
+		swing_y(p, n, vec3(0.0, neck_y, 0.0), glance * on);
+		swing_x(p, n, vec3(0.0, neck_y, 0.0), lean * 0.8 * on);  // eyes on the road
+	}
+	swing_x(p, n, vec3(0.0, hip_y, 0.0), -lean * up);
+}
+
+void pose_person(inout vec3 p, inout vec3 n, vec3 rest, int limb, int feature, vec4 gait, int mask) {
+	float phase = gait.x;
+	float swing = gait.y;
+	float bow = gait.z;
+	bool phone = ((mask >> PHONE) & 1) == 1;
+	if (limb == 1 || limb == 2) {
+		// The leg swinging forward lifts its foot: the knee folds as it
+		// comes through, which gives the stride its weight.
+		float side = limb == 2 ? PI : 0.0;
+		float fold = max(0.0, cos(phase + side)) * swing * 2.0 + swing * 0.12;
+		swing_x(p, n, vec3(0.0, knee_y, 0.0), -fold * smoothstep(knee_y + 0.05, knee_y - 0.05, rest.y));
+		swing_x(p, n, vec3(0.0, hip_y, 0.0), sin(phase + side) * swing);
+	} else if (limb >= 3) {
+		// Arms swing against the leg on their side, elbows a little bent; a
+		// phone is held up to read, a leash out in front.
+		bool right = limb == 4;
+		float a = sin(phase + (right ? 0.0 : PI)) * swing * 0.8;
+		float bend = 0.2 + swing * 0.8;
+		if (right && phone) {
+			a = 0.45;
+			bend = 1.55;
+		} else if (right && (mask & 1) == 1) {
+			a = a * 0.2 + 0.05;
+			bend = 1.35;
+		}
+		if (colla) {
+			a = right ? lift.y : lift.x;
+			bend = 0.12;
+		}
+		swing_x(p, n, vec3(0.0, elbow_y, 0.005), bend * smoothstep(elbow_y + 0.045, elbow_y - 0.045, rest.y));
+		swing_x(p, n, vec3(0.0, shoulder_y, 0.005), a);
+	} else if (feature == SKIRT) {
+		// it follows whichever leg is out
+		float low = smoothstep(0.84, 0.42, rest.y);
+		p.z += low * sin(phase) * swing * 0.14 * -sign(p.x) * smoothstep(0.0, 0.08, abs(p.x));
+		p.z *= 1.0 + low * abs(sin(phase)) * swing * 0.7;
+	}
+	if (limb != 1 && limb != 2) {
+		// shoulders turn against the hips
+		float up = limb == 0 ? smoothstep(hip_y, shoulder_y, rest.y) : 1.0;
+		swing_y(p, n, vec3(0.0), sin(phase) * swing * 0.28 * up);
+		if (limb == 0) {
+			float on = feature == LONG ? smoothstep(0.98, 1.2, rest.y) : smoothstep(neck_y - 0.035, neck_y + 0.025, rest.y);
+			vec3 pivot = vec3(0.0, neck_y, 0.0);
+			swing_y(p, n, pivot, (gait.w - sin(phase) * swing * 0.28) * on);
+			swing_x(p, n, pivot, -(phone ? 0.24 : 0.0) * on);
+		}
+		// Bent over a dog, the free hand held out to her (CrowdView).
+		if (bow > 0.0) {
+			// the waist folds over a hand's breadth; arms go with the chest
+			float with = limb == 0 ? smoothstep(hip_y - 0.02, hip_y + 0.2, rest.y) : 1.0;
+			if (limb == 3) {
+				swing_x(p, n, vec3(0.0, shoulder_y, 0.0), bow * 0.9);
+			}
+			swing_x(p, n, vec3(0.0, hip_y, 0.0), -bow * 0.7 * with);
+		}
+	}
+	p.y += (abs(cos(phase)) - 0.5) * swing * 0.05;
+}
+
+void pose_dog(inout vec3 p, inout vec3 n, vec3 rest, int limb, vec4 gait, uint seed) {
+	float phase = gait.x;
+	float swing = gait.y;
+	if (limb >= 1 && limb <= 4) {
+		// Diagonal trot: front-left with back-right, the other pair opposite.
+		bool front = limb <= 2;
+		float a = phase + ((limb == 1 || limb == 4) ? 0.0 : PI);
+		float z = front ? -leg_z : leg_z;
+		float fold = max(0.0, cos(a)) * swing * 1.5;
+		swing_x(p, n, vec3(0.0, 0.17, z), (front ? -fold : fold * 0.6) * smoothstep(0.21, 0.13, rest.y));
+		swing_x(p, n, vec3(0.0, hip_y, z), sin(a) * swing * smoothstep(hip_y + 0.06, hip_y - 0.08, rest.y));
+	} else if (limb == 5) {
+		swing_y(p, n, tail, sin(TIME * 9.0 + float(seed)) * 0.5 * smoothstep(0.0, 0.1, length(rest - tail)));
+	} else {
+		float on = smoothstep(-0.2, -0.3, rest.z) * smoothstep(0.5, 0.6, rest.y);
+		swing_y(p, n, vec3(0.0, 0.5, -0.25), gait.w * on);
+	}
+	p.y += abs(cos(phase)) * swing * 0.04;
+}
+
+void vertex() {
+	ivec3 tag = ivec3(COLOR.rgb * 255.0 + 0.5);
+	int packed = int(INSTANCE_CUSTOM.z + 0.5);
+	uint seed = uint(packed & 127);
+	int mask = int(INSTANCE_CUSTOM.w + 0.5);
+	float bow = float(packed >> 7) / 15.0;
+	bool phone = !quadruped && ((mask >> PHONE) & 1) == 1;
+	float t = TIME + float(seed) * 1.7;
+	v_rest = VERTEX;
+	v_shade = COLOR.a;
+	v_color = linear(pick(tag.r, seed), OUTPUT_IS_SRGB);
+	v_skin = linear(pick(quadruped ? TOP : SKIN, seed), OUTPUT_IS_SRGB);
+	v_iris = linear(quadruped ? vec3(0.30, 0.17, 0.09) : IRISES[mix_seed(seed, 3u) % 7u == 3u || mix_seed(seed, 3u) % 7u == 4u ? seed % 2u : mix_seed(seed, 14u) % 5u], OUTPUT_IS_SRGB);
+	v_second = vec3(0.0);
+	int pattern = 0;
+	uint kind = mix_seed(seed, 7u) % 8u;
+	if (quadruped) {
+		pattern = int(kind % 5u);  // plain, bib, saddle, patches, socks
+		v_second = linear(pattern == 2 ? vec3(0.21, 0.17, 0.16) : CREAM, OUTPUT_IS_SRGB);
+	} else if (tag.r == TOP) {
+		pattern = kind < 6u ? int(kind) : 0;  // stripes, open jacket, a print, dots, a yoke
+		vec3 other = TOPS[mix_seed(seed, 9u) % 12u];
+		v_second = linear(pattern == 1 || other == pick(TOP, seed) ? CREAM : other, OUTPUT_IS_SRGB);
+	}
+	if (colla) {
+		pattern = 0;
+		v_second = linear(vec3(0.13, 0.12, 0.14), OUTPUT_IS_SRGB);
+		if (tag.r == TOP || tag.r == ACCENT) {
+			v_color = tag.r == TOP ? shirt : linear(vec3(0.85, 0.22, 0.16), OUTPUT_IS_SRGB);
+		} else if (tag.r == BOTTOM || tag.r == SHOES) {
+			v_color = linear(vec3(0.95, 0.93, 0.88), OUTPUT_IS_SRGB);
+		}
+	}
+	v_what = ivec4(tag.r, pattern, tag.g, mask);
+	// a glance about, a blink now and then, eyes on the phone or the dog
+	float wander = sin(t * 0.43) * sin(t * 0.29 + 2.0);
+	float stare = max(phone ? 1.0 : 0.0, bow);
+	float shut = smoothstep(0.985, 0.995, sin(t * 1.9) * 0.5 + 0.5) * step(0.3, fract(t * 0.111));
+	float lid = mix(mix(0.62, 1.15, roll(seed, 15u)), 0.3, stare);
+	v_mood = vec4(wander * 0.5 * (1.0 - stare), -0.45 * stare, mix(lid, -0.75, shut), max(mix(-0.25, 0.95, roll(seed, 16u)), bow));
+	v_open = max(bow * 0.7, roll(seed, 17u) > 0.8 ? 0.3 : 0.0);
+	// a T-shirt more often than not, and some shorts: it is Barcelona
+	bool sleeveless = pattern != 2 && roll(seed, 18u) < 0.6;
+	bool skirt = !quadruped && ((mask >> SKIRT) & 1) == 1;
+	v_cut = colla ? vec2(0.24, -9.0) : vec2(sleeveless ? 0.15 : 9.0, skirt ? 9.0 : (roll(seed, 19u) < 0.3 ? 0.39 : -9.0));
+	if (tag.b != 0 && ((mask >> tag.b) & 1) == 0) {
+		VERTEX = vec3(0.0);
+	} else {
+		vec4 gait = vec4(INSTANCE_CUSTOM.xy, bow, wander * mix(0.55, 0.15, smoothstep(0.1, 0.4, INSTANCE_CUSTOM.y)) * (1.0 - stare));
+		vec3 p = VERTEX;
+		vec3 n = NORMAL;
+		if (quadruped) {
+			pose_dog(p, n, v_rest, tag.g, gait, seed);
+		} else {
+			vec3 middle;
+			if (tag.g >= 3 && tag.r == TOP && down_arm(p, middle) > v_cut.x) {
+				p = mix(middle, p, 0.68);  // bare arms are thinner than sleeves
+			} else if ((tag.g == 1 || tag.g == 2) && tag.r == BOTTOM && p.y < v_cut.y) {
+				middle = vec3(sign(p.x) * 0.078, p.y, 0.0);
+				p = mix(middle, p, 0.68);
+			}
+			shape_person(p, tag.r, tag.g, tag.b, seed, mask);
+			if (riding) {
+				pose_rider(p, n, v_rest, tag.r, tag.g, gait.x, gait.w * 0.5);
+			} else {
+				pose_person(p, n, v_rest, tag.g, tag.b, gait, mask);
+			}
+		}
+		VERTEX = p;
+		NORMAL = n;
+	}
+}
+
+float within(float d, float px) {
+	return 1.0 - smoothstep(-px, px, d);
+}
+
+vec3 toward(vec2 a) {
+	return normalize(vec3(sin(a.x) * cos(a.y), sin(a.y), -cos(a.x) * cos(a.y)));
+}
+
+// An eyeball with its lids drawn on: skin above and below, a dark line between.
+vec3 eye(vec3 p, bool srgb, out float shine) {
+	vec3 way = normalize(p - vec3(sign(p.x) * eye_at.x, eye_at.yz));
+	vec3 look = toward(v_mood.xy);
+	float off = acos(clamp(dot(way, look), -1.0, 1.0));
+	float px = max(fwidth(off), 0.001);
+	vec3 col = linear(CREAM, srgb) * (1.0 - 0.2 * smoothstep(0.2, 1.1, way.y));
+	float iris = quadruped ? 0.95 : 0.56;
+	float hole = quadruped ? 0.62 : 0.3;
+	vec3 tone = v_iris * mix(0.75, 1.7, smoothstep(0.3, -0.45, way.y - look.y));
+	col = mix(col, tone * (1.0 - 0.6 * smoothstep(0.72, 1.0, off / iris)), within(off - iris, px));
+	col = mix(col, vec3(0.012), within(off - hole, px));
+	float spark = acos(clamp(dot(way, toward(v_mood.xy * 0.6 + vec2(-0.3, 0.36))), -1.0, 1.0));
+	shine = within(spark - 0.15, px);
+	col = mix(col, vec3(1.0), shine);
+	float up = asin(clamp(way.y, -1.0, 1.0)) - 0.12 * way.x * sign(p.x);
+	float over = up - v_mood.z;
+	float under = -0.8 - 0.2 * v_mood.w + v_open * 0.3 - up;
+	float lid = max(over, under);
+	float line = 0.13;
+	col = mix(col, vec3(0.03, 0.018, 0.015), within(-over - line, px));
+	vec3 skin = v_skin * mix(0.86, 0.7, smoothstep(0.35, 0.0, over));
+	col = mix(col, skin, within(-lid, px));
+	shine *= 1.0 - within(-lid - line, px);
+	return col;
+}
+
+// A mouth, cheeks and a chin, as the player's human has them.
+vec3 mouth(vec3 col, vec3 p, float px, bool srgb) {
+	vec2 q = p.xy - vec2(0.0, 0.092);
+	vec3 cheek = (vec3(abs(p.x), p.yz) - vec3(0.098, 0.125, -0.13)) / 0.036;
+	vec3 tip = (p - vec3(0.0, 0.15, -0.21)) / 0.034;
+	float warm = max(max(exp(-dot(cheek, cheek)), 0.8 * exp(-dot(tip, tip))), 0.6 * smoothstep(0.165, 0.185, abs(p.x)));
+	col *= 1.0 - warm * (srgb ? vec3(0.0, 0.15, 0.135) : vec3(0.0, 0.3, 0.27));
+	if (p.z > -0.06) {
+		return col;
+	}
+	float half_w = 0.043;
+	float x = q.x / half_w;
+	float arch = sqrt(max(1.0 - x * x, 0.0));
+	float mid = v_mood.w * 0.02 * (x * x - 0.45);
+	float low = mid - v_open * 0.045 * arch - 0.0028 * arch;
+	float gap = max(max(q.y - mid - 0.0028 * arch, low - q.y), abs(q.x) - half_w);
+	vec3 deep = mix(vec3(0.05, 0.012, 0.01), vec3(0.6, 0.12, 0.1), smoothstep(0.006, 0.0, q.y - low - 0.012 * v_open) * step(0.05, v_open));
+	deep = mix(deep, vec3(0.9, 0.86, 0.78), smoothstep(0.1, 0.3, v_open) * step(mid - 0.009, q.y));
+	return mix(col, deep, within(gap, px));
+}
+
+vec3 dress(vec3 col, vec3 p, int limb, int pattern, out bool bare) {
+	bare = false;
+	float mark = 0.0;
+	if (limb >= 3) {
+		vec3 middle;
+		float s = down_arm(p, middle);
+		bare = s > v_cut.x;
+		col *= s > 0.375 || (s > v_cut.x - 0.014 && s < v_cut.x) ? 0.78 : 1.0;  // cuffs
+	} else {
+		col *= p.y < 0.712 || p.y > 1.178 ? 0.78 : 1.0;  // hem and collar
+	}
+	if (pattern == 1) {
+		mark = smoothstep(-0.15, 0.15, sin(p.y * 118.0));
+	} else if (pattern == 2) {
+		mark = limb == 0 ? step(p.z, -0.03) * within(abs(p.x) - 0.036 - max(p.y - 0.9, 0.0) * 0.16, 0.002) : 0.0;
+	} else if (pattern == 3) {
+		vec2 q = vec2(abs(p.x), p.y - 0.985);
+		mark = limb == 0 && p.z < 0.0 ? within(length(q) - 0.052, 0.002) - within(length(q + vec2(0.0, 0.016)) - 0.03, 0.002) : 0.0;
+	} else if (pattern == 4) {
+		vec2 g = vec2(atan(p.x, -p.z) * 7.0, p.y * 26.0);
+		g.x += 0.5 * mod(floor(g.y), 2.0);
+		mark = within(length(fract(g) - 0.5) - 0.2, 0.06);
+	} else if (pattern == 5) {
+		mark = smoothstep(1.028, 1.034, p.y);
+	}
+	return mix(col, v_second, clamp(mark, 0.0, 1.0));
+}
+
+float marking(vec3 p, int pattern, int limb) {
+	bool leg = limb >= 1 && limb <= 4;
+	float blaze = step(p.z, -0.3) * step(0.55, p.y) * max(within(abs(p.x) - 0.014 - max(-0.41 - p.z, 0.0) * 0.5, 0.004), smoothstep(-0.425, -0.445, p.z));
+	if (pattern == 1) {
+		return max(blaze, max(smoothstep(0.02, -0.02, p.z + 0.25 + (p.y - 0.4) * 0.4) * step(p.y, 0.5), leg ? smoothstep(0.13, 0.11, p.y) : 0.0));
+	} else if (pattern == 2) {
+		return leg ? 0.0 : smoothstep(0.4, 0.425, p.y + 0.012 * sin(p.z * 55.0)) * smoothstep(-0.27, -0.25, p.z);
+	} else if (pattern == 3) {
+		return smoothstep(0.4, 0.5, sin(p.z * 15.0 + 1.0) + sin(p.x * 19.0 + p.y * 14.0));
+	} else if (pattern == 4) {
+		return max(blaze, leg ? smoothstep(0.17, 0.15, p.y) : limb == 5 ? smoothstep(0.62, 0.64, p.y) : 0.0);
+	}
+	return 0.0;
+}
+
 void fragment() {
-	ALBEDO = v_color;
-	ROUGHNESS = 0.82;
-	EMISSION = SCREEN * v_glow * 0.6;
+	vec3 p = v_rest;
+	int region = v_what.x;
+	vec3 col = v_color;
+	float shine = 0.0;
+	float px = max(length(vec2(dFdx(p.x), dFdy(p.x))) + length(vec2(dFdx(p.y), dFdy(p.y))), 1e-5) * 0.5;
+	ROUGHNESS = 0.8;
+	if (region == EYES) {
+		col = eye(p, OUTPUT_IS_SRGB, shine);
+		ROUGHNESS = 0.3;
+	} else if (quadruped) {
+		if (region == TOP) {
+			col = mix(col, v_second, marking(p, v_what.y, v_what.z));
+		}
+	} else if (region == TOP) {
+		bool bare;
+		col = dress(col, p, v_what.z, v_what.y, bare);
+		col = bare ? v_skin : col;
+		if (colla && v_what.z == 0) {
+			col = mix(col, v_second, within(abs(p.y - 0.77) - 0.075, 0.002));  // the sash
+		}
+	} else if (region == BOTTOM) {
+		bool leg = v_what.z == 1 || v_what.z == 2;
+		col *= leg && v_cut.y < 1.0 && (p.y < 0.115 || (v_cut.y > 0.0 && p.y < v_cut.y + 0.02)) ? 1.18 : 1.0;  // turned up
+		col = leg && p.y < v_cut.y ? v_skin : col;
+	} else if (region == SKIN && v_what.z == 0) {
+		col = mouth(col, p - vec3(0.0, neck_y, -0.006), px, OUTPUT_IS_SRGB);
+	} else if (region == SHOES) {
+		col = p.y < 0.026 ? linear(CREAM, OUTPUT_IS_SRGB) * 0.9 : col;
+	} else if (region == HAIR) {
+		col *= mix(0.78, 1.08, smoothstep(neck_y, neck_y + 0.42, p.y));
+	}
+	// hollows go warm, not grey
+	// (past an edge, antialiasing extrapolates it below 0: pow of that is green)
+	float shade = clamp(v_shade, 0.0, 1.0);
+	ALBEDO = col * vec3(pow(shade, 0.72), shade, pow(shade, 1.06));
+	RIM = 0.2;
+	RIM_TINT = 0.7;
+	SPECULAR = 0.35;
+	EMISSION = GLOW * (region == SCREEN ? 0.6 : 0.0) + vec3(0.35) * shine;
 }

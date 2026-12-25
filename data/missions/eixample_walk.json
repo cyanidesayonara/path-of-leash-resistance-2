@@ -1,7 +1,7 @@
 {
   "id": "eixample_walk",
   "title": "La Superilla de l'Eixample",
-  "notes": "M5 Season 1: fourth playable barri on Metro L3/FGC (chamfered xamfra corners, Consell de Cent Superilla, Enric Granados boulevard & Arago traffic).",
+  "notes": "M5 Season 1: fourth playable barri on Metro L3/FGC (chamfered xamfrà corners, Consell de Cent Superilla, Enric Granados boulevard & Aragó traffic).",
   "layout": "res://data/layouts/eixample.json",
   "cracks": 3,
   "goals": [

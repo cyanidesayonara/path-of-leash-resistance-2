@@ -25,8 +25,8 @@ func test_golden_is_low_warm_and_hazy() -> void:
 	sun.free()
 
 
-## Backlog 48: in the same preset the Gotic is darker, cooler, hazier and
-## greyer than Gracia; no style leaves the preset untouched.
+## Backlog 48: in the same preset the Gòtic is darker, cooler, hazier and
+## greyer than Gràcia; no style leaves the preset untouched.
 func test_a_barri_bends_the_light() -> void:
 	var r := DataReader.new()
 	var gracia := BarriStyle.load_id("gracia", r)
@@ -39,21 +39,21 @@ func test_a_barri_bends_the_light() -> void:
 	LightPreset.apply(LightPreset.Setting.DAY, sun, sky, a, gracia)
 	var gracia_sun := sun.light_energy
 	LightPreset.apply(LightPreset.Setting.DAY, sun, sky, b, gotic)
-	check(sun.light_energy < gracia_sun, "a dimmer sun in the Gotic")
+	check(sun.light_energy < gracia_sun, "a dimmer sun in the Gòtic")
 	check(b.tonemap_exposure < a.tonemap_exposure, "a darker picture")
 	check(b.ambient_light_energy < a.ambient_light_energy, "a dimmer fill")
 	check(b.ambient_light_color.b > b.ambient_light_color.r, "a cool fill")
 	check(b.fog_enabled and b.fog_density > a.fog_density, "haze in the alleys at noon")
 	var ga := LightPreset.grade(LightPreset.Setting.DAY, gracia)
 	var gb := LightPreset.grade(LightPreset.Setting.DAY, gotic)
-	check(gb.x < ga.x and gb.y > ga.y, "greyer and harder in the Gotic")
+	check(gb.x < ga.x and gb.y > ga.y, "greyer and harder in the Gòtic")
 	LightPreset.apply(LightPreset.Setting.GOLDEN, sun, sky, b, gotic)
 	var down_ferran := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(sun.rotation_degrees.y))
-	check(down_ferran.x > 0.99, "the Gotic's low sun runs down Carrer de Ferran (%s)" % down_ferran)
+	check(down_ferran.x > 0.99, "the Gòtic's low sun runs down Carrer de Ferran (%s)" % down_ferran)
 	LightPreset.apply(LightPreset.Setting.GOLDEN, sun, sky, a, gracia)
 	check(
 		is_equal_approx(sun.rotation_degrees.y, LightPreset.GOLDEN_SUN.y),
-		"Gracia keeps the preset's sun"
+		"Gràcia keeps the preset's sun"
 	)
 	var plain := Environment.new()
 	LightPreset.apply(LightPreset.Setting.DAY, sun, sky, plain)
@@ -78,3 +78,64 @@ func test_light_fields_are_bounded() -> void:
 	check(r2.errors.is_empty(), "a style without light reads: %s" % str(r2.errors))
 	check(is_equal_approx(neutral.exposure, 1.0), "no light block: neutral exposure")
 	check(neutral.haze_density == 0.0 and neutral.ambient_share == 0.0, "no haze, no tint")
+
+
+func test_a_barri_has_its_own_exposure_at_dusk() -> void:
+	var beach := BarriStyle.load_id("barceloneta", DataReader.new())
+	check(beach.golden_exposure > beach.exposure, "pale sand wants less light at noon")
+	var sun := DirectionalLight3D.new()
+	var env := Environment.new()
+	for t: float in [0.0, 1.0]:
+		LightPreset.apply_blend(t, sun, ProceduralSkyMaterial.new(), env, beach)
+		var want := beach.golden_exposure if t > 0.5 else beach.exposure
+		check(is_equal_approx(env.tonemap_exposure, want), "exposure at %.0f" % t)
+	var gotic := BarriStyle.load_id("gotic", DataReader.new())
+	check(is_equal_approx(gotic.golden_exposure, gotic.exposure), "the same all day unless said")
+	sun.free()
+
+
+## What a floor reads on the screen in each renderer, channel by channel: the
+## web adds its two passes after encoding them, Forward+ before.
+func test_a_sunlit_floor_reads_the_same_on_the_web() -> void:
+	var was := LightPreset.compatibility
+	var sun := DirectionalLight3D.new()
+	var env := Environment.new()
+	var sky := ProceduralSkyMaterial.new()
+	for id: String in ["", "gracia", "gotic", "barceloneta", "eixample", "sagrada_familia"]:
+		var style := null if id == "" else BarriStyle.load_id(id, DataReader.new())
+		for t: float in [0.0, 0.5, 1.0]:
+			LightPreset.compatibility = false
+			LightPreset.apply_blend(t, sun, sky, env, style)
+			var full := sun.light_color.srgb_to_linear() * sun.light_energy
+			var fill_energy := env.ambient_light_energy
+			LightPreset.compatibility = true
+			LightPreset.apply_blend(t, sun, sky, env, style)
+			var web := sun.light_color.srgb_to_linear() * sun.light_energy
+			var top := sky.sky_top_color.srgb_to_linear()
+			var above := top.lerp(sky.sky_horizon_color.srgb_to_linear(), 0.5)
+			var flat := env.ambient_light_color.srgb_to_linear() * env.ambient_light_energy
+			var fill := flat.lerp(above * LightPreset.SKY_FILL, env.ambient_light_sky_contribution)
+			var slant := sin(deg_to_rad(-sun.rotation_degrees.x))
+			var channels: Array[Vector3] = [
+				Vector3(fill.r, full.r, web.r),
+				Vector3(fill.g, full.g, web.g),
+				Vector3(fill.b, full.b, web.b)
+			]
+			for c in channels:
+				var want := pow(c.x + c.y * slant, 1.0 / 2.2)
+				var got := pow(c.x, 1.0 / 2.2) + pow(c.z * slant, 1.0 / 2.2)
+				check(absf(got - want) < 0.01, "%s %.1f: %.3f for %.3f" % [id, t, got, want])
+			check_eq(env.ambient_light_energy, fill_energy, "the shade is right as it is")
+	LightPreset.compatibility = was
+	sun.free()
+
+
+func test_the_web_finds_the_buildings_a_low_sun_shines_past() -> void:
+	var was := LightPreset.compatibility
+	var sun := DirectionalLight3D.new()
+	LightPreset.compatibility = true
+	LightPreset.apply_blend(1.0, sun, ProceduralSkyMaterial.new(), Environment.new())
+	LightPreset.compatibility = was
+	var tallest := 25.0 / sin(deg_to_rad(-sun.rotation_degrees.x))
+	check(sun.directional_shadow_pancake_size > tallest, "a tall roof is still in its reach")
+	sun.free()

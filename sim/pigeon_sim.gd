@@ -83,6 +83,13 @@ func step(dogs: Array[DogSim], humans: Array[HumanSim], dt: float) -> void:
 		_fly(dt)
 
 
+## Dog `by` has sent them up without going near (Digging).
+func startle(by: int, dogs: Array[DogSim], humans: Array[HumanSim]) -> void:
+	if state == State.PECKING:
+		burst_by = by
+		_burst(dogs, humans)
+
+
 ## True while bird i is off the ground.
 func airborne(i: int) -> bool:
 	return state == State.FLYING and _clock > _delay[i] and _clock < _delay[i] + _flight

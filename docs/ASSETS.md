@@ -1,8 +1,45 @@
 # Assets
 
-Every file in the build that is not code or data: where it came from, its
-licence, and how to make it again (ART_DIRECTION.md, decision 13).
+Every asset in the game that was not written as code here: its source,
+licence, the tool that made it and what was changed (ART_DIRECTION.md, AI-
+generated art; decision 32 for music). Steam's AI disclosure is answered
+from this file.
+
+## Fonts
+
+| File | What | Source | Licence | Changed |
+|---|---|---|---|---|
+| `ui/fonts/BricolageGrotesque.ttf` | display face: titles, headings, buttons | Bricolage Grotesque by Mathieu Triay, google/fonts `ofl/bricolagegrotesque` (variable: opsz, wdth, wght) | SIL Open Font License 1.1 (`ui/fonts/OFL-BricolageGrotesque.txt`) | only the letters the game can show (`tools/subset_fonts.py`); weights picked with `FontVariation` |
+| `ui/fonts/Inter.ttf` | body face: text, the HUD, labels | Inter by Rasmus Andersson, google/fonts `ofl/inter` (variable: opsz, wght) | SIL Open Font License 1.1 (`ui/fonts/OFL-Inter.txt`) | only the letters the game can show (`tools/subset_fonts.py`); weights picked with `FontVariation` |
+
+The OFL allows bundling and selling with the game; the licence text ships
+beside each file and the credits name both faces.
+
+## Pictures
 
 | File | What | Source and licence | Made with |
 |---|---|---|---|
-| `boot_splash.png` | the picture while the game loads: Millie, the leash and the series logo with its 2 | ours, built in 3D from code; the letters are cut from Inter (SIL OFL), read from the first game's `fonts/` | `tools/make_splash.gd` |
+| `boot_splash.png` | what is on screen while the game loads: Millie in Gràcia, the leash and the series logo | ours: a photograph of the game's own models; the letters are cut from the engine's built-in face (Open Sans, SIL OFL), as the title's are | `tools/make_splash.gd` |
+
+| `view/models/millie_portrait.png` | Millie in oils, over the sofa in the films | ours: the game's own Millie, brushed over by a filter | `tools/paint_portrait.gd` |
+
+## Models
+
+| File | What | Source and licence | Made with |
+|---|---|---|---|
+| `view/models/human_*.glb` | the human: body, two heads, hands, phone, reel, shoes | ours: shapes written as distance fields, meshed and shaded by a script | `tools/sculpt/human.py` (Blender's Python module, for thinning and baked shade) |
+| `view/models/piso.glb` | the flat in the films | ours: built by a script, its light baked | `tools/sculpt/piso.py` (the same) |
+| `view/models/crowd.glb` | passersby and their dogs | ours: written by a script | `tools/sculpt/crowd.py` (the same) |
+| `view/models/traffic.glb` | scooter, bicycle and van | ours: written by a script, no maker's model | `tools/sculpt/traffic.py` (the same) |
+| `view/models/tofu.glb` | Tofu, sitting and asleep, and her harness | ours: shapes and coat written by a script, from Santtu's own photos of her (not in the repo) | `tools/sculpt/cat.py` (the same) |
+| `view/models/plaza.glb`, `station.glb`, `lookout.glb` | the other films' sets | ours, the same way; no real place | `tools/sculpt/sets.py` (the same) |
+
+Nothing in them is anybody else's: no downloaded model, texture or scan.
+Blender's licence does not reach what it makes.
+
+## Everything else
+
+Drawn in code: the other meshes, shaders, the UI's stars, switches and rope
+flourish (`ui/ui_shapes.gd`, `ui/ui_theme.gd`), and the synthesized
+sounds (`view/sound/sound_synth.gd`). No AI-generated asset is in the
+game.

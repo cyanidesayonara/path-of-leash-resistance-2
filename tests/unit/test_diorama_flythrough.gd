@@ -23,6 +23,31 @@ func test_flythrough_orbits_above_ground_and_loops_cleanly() -> void:
 	check(not ft.active, "stops cleanly")
 
 
+## Over the middle of the whole barri the title showed roofs and nothing else.
+func test_the_title_circles_the_square_she_waits_in() -> void:
+	var lay := LayoutFiles.load_layout("res://data/layouts/gracia_loop.json", DataReader.new())
+	var dog := SimWorld.new(1, 1, lay).dogs[0].position
+	var ft := DioramaFlythrough.new()
+	ft.over(lay, dog)
+	ft.start()
+	var vila := lay.solid("plaza_vila")
+	for _i in 72:
+		var at := ft.camera_position()
+		var inside := (
+			absf(at.x - vila.center.x) < vila.half.x and absf(at.z - vila.center.z) < vila.half.z
+		)
+		check(inside, "over the square at %.1f s: %s" % [ft.time, at])
+		for s in lay.solids:
+			if not s.kind.camera_fade or s.half.y < 4.0 or s.half.x < 3.0:
+				continue
+			var box := AABB(s.center - s.half, s.half * 2.0)
+			var hidden := box.intersects_segment(at, dog) != null
+			check(not hidden, "%s hides her at %.1f s" % [s.id, ft.time])
+		ft.step(0.5)
+	ft.over(lay, Vector3(-500.0, 0.0, 0.0))
+	check(ft.camera_position().y > 20.0, "with no square under her, the whole layout from high up")
+
+
 func test_esc_exits_flythrough_and_is_consumed() -> void:
 	var sess := Session.new()
 	sess.flythrough.start()

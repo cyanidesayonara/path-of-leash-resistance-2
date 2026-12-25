@@ -1,0 +1,18 @@
+{
+  "id": "santa_coloma_back",
+  "title": "Costa Avall",
+  "notes": "Santa Coloma's second walk (backlog 59): the first one backwards, down every stair.",
+  "layout": "res://data/layouts/santa_coloma.json",
+  "start_human": "back_human",
+  "start_dog": "back_dog",
+  "route": "back",
+  "cracks": 2,
+  "goals": [
+    {"id": "mark_bench_lamp", "kind": "mark", "label": "Mark a lamp at the lookout", "solid": "sc_lamp_mirador2"},
+    {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap the lamp in the garden", "solid": "sc_lamp_jardi1", "turns": 1},
+    {"id": "domino", "kind": "domino", "label": "Keep your human's phone clear of a Capicua slam"},
+    {"id": "sniff_fruit", "kind": "sniff", "label": "Sniff the fruit stall in the Fondo market", "solid": "stall_1"},
+    {"id": "mark_hydrant", "kind": "mark", "label": "Mark the hydrant on the street", "solid": "sc_hydrant"},
+    {"id": "scatter", "kind": "scatter", "label": "Scatter some pigeons on the way down", "count": 1}
+  ]
+}

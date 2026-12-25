@@ -1,0 +1,15 @@
+{
+ "id": "sight_tibidabo",
+ "title": "El Tibidabo",
+ "notes": "First sight (docs/specs/cutscenes.md): the funfair under the church, then the city below. In the layout's own coordinates.",
+ "length": 6.8,
+ "stage": "world",
+ "actors": {},
+ "camera": [
+  [0, [62, 4, 92], [72, 8, 52], 52],
+  [3.39, [70, 8, 88], [88, 12, 30], 50, "io"],
+  [3.4, [78, 7, 122], [78, 1, 152], 52, "cut"],
+  [6.8, [78, 11, 118], [78, -2, 160], 50, "io"]
+ ],
+ "captions": [[0.9, 5.9, "El Tibidabo"]]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "finale",
+  "title": "Every barri",
+  "notes": "The finale (docs/specs/cutscenes.md, Finale): every barri stamped. A hill over the city at sunset; Millie drags her human to the wall and, for once, they look up and stay looking. No landmark is modeled (decision 34): the city is blocks and lit windows.",
+  "length": 12.0,
+  "actors": {
+    "millie": {
+      "kind": "dog",
+      "color": "#2a2624",
+      "keys": [
+        [0.0, [2.4, 0, 3.2], -30, "pull"],
+        [2.4, [0.5, 0, -1.2], 0, "pull"],
+        [3.4, [0.5, 0, -1.3], 0, "rear"],
+        [5.0, [0.5, 0, -1.3], 0, "rear"],
+        [5.6, [0.5, 0, -1.2], 0, "stand"],
+        [12.0, [0.5, 0, -1.2], 0, "stand"]
+      ],
+      "faces": [[0, "fierce"], [3.4, "joy"], [7.5, "hope"]],
+      "looks": [[0, null], [6.6, "human.head"], [8.4, [0, 1, -14]]]
+    },
+    "human": {
+      "kind": "human",
+      "keys": [
+        [0.0, [3.2, 0, 4.6], -30, "stand"],
+        [2.8, [-0.3, 0, -0.9], 0, "stand"],
+        [4.6, [-0.3, 0, -0.9], 0, "stand"],
+        [5.2, [-0.3, 0, -0.9], 0, "look_up"],
+        [12.0, [-0.3, 0, -0.9], 0, "look_up"]
+      ],
+      "faces": [[0, "panic"], [2.8, "blank"], [5.2, "awe"], [8.2, "soft"]],
+      "looks": [
+        [0, null],
+        [2.8, "human.phone"],
+        [5.2, [0.5, 2.0, -14]],
+        [7.6, "millie.head"],
+        [9.0, [0.5, 1.6, -14]]
+      ]
+    }
+  },
+  "leash": [[0.0, ["millie.collar", "human.hand"]]],
+  "camera": [
+    [0.0, [2.4, 1.0, 4.6], [0.7, 0.95, 0.4], 46],
+    [2.8, [1.5, 1.2, 2.6], [0.1, 0.95, -1.2], 44, "io"],
+    [5.0, [1.3, 1.3, 2.2], [0.1, 1.05, -1.4], 42, "io"],
+    [5.02, [1.7, 1.85, -3.3], [0.05, 1.0, -0.9], 42, "cut"],
+    [8.2, [1.2, 1.8, -3.4], [0.08, 0.98, -0.9], 40, "linear"],
+    [8.22, [0.9, 1.7, 2.9], [-0.2, 1.1, -4.0], 44, "cut"],
+    [12.0, [0.2, 2.7, 5.4], [-0.6, 0.7, -12.0], 46, "io"]
+  ],
+  "cues": [[0.5, "bark"], [3.4, "bark"]],
+  "captions": [[5.6, 7.0, "...", "human"], [7.2, 11.4, "Every barri, walked."]],
+  "room": "lookout",
+  "light": "golden"
+}

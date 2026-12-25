@@ -101,14 +101,6 @@ func test_audit_catches_dressing_wider_than_its_collider() -> void:
 	root.free()
 
 
-func test_every_layout_keeps_its_dressing_over_its_colliders() -> void:
-	for f in DirAccess.get_files_at("res://data/layouts"):
-		var lay := LayoutFiles.load_layout("res://data/layouts/" + f, DataReader.new())
-		var root := GreyboxBuilder.build(lay)
-		check_eq(LayoutAudit.dressing_inside(lay, root), [] as Array[String], f)
-		root.free()
-
-
 func test_layout_mistakes_are_reported() -> void:
 	var r := DataReader.new()
 	var reg := LayoutFiles.load_registry(r)

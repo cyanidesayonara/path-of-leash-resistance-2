@@ -1,29 +1,35 @@
 class_name GegantView
 extends Node3D
-## Grey-box festival giant (El Gegant) and its dropped rosette
-## (backlog 35, docs/specs/festa-de-gracia.md). Reads GegantSim, never writes it.
+## The festival giant (El Gegant), a papier-mache king on a carrier's
+## shoulders, and the rosette he drops (docs/specs/festa-de-gracia.md).
+## Reads GegantSim, never writes it.
 
-const SKIRT_COLOR := Color("#2b4c7e")
-const WARN_COLOR := Color("#f5a524")
-const TORSO_COLOR := Color("#b8352c")
-const CROWN_COLOR := Color("#ffd166")
-const HEAD_COLOR := Color("#e8c39e")
 const ROSETTE_COLOR := Color("#f15bb5")
+const SWAY := 0.035  # rad, side to side as he is carried
+const STEP := 0.16  # m, how far his carrier's feet show under the hem
+const PACE := 5.2  # rad/s
 
 var _world: SimWorld
-var _giant: Node3D
-var _skirt_mat: StandardMaterial3D
-var _rosette: MeshInstance3D
+var _giant: GegantFigure
+var _rosette: Node3D
 var _prev_pos := Vector3.ZERO
 var _prev_yaw := 0.0
+var _time := 0.0
+var _shoes: Array[MeshInstance3D] = []
 
 
 func bind(world: SimWorld) -> void:
 	_world = world
 	if world.gegant == null:
 		return
-	_giant = _build_giant()
+	_giant = GegantFigure.new()
 	add_child(_giant)
+	# somebody is in there, and in espadrilles
+	for side: float in [-1.0, 1.0]:
+		var rope := SkinMesh.flat(Color("#d9c08c"), 0.95)
+		_shoes.append(
+			Carved.ball(_giant, Vector3(0.065, 0.05, 0.15), Vector3(side * 0.17, 0.045, 0.0), rope)
+		)
 	_rosette = _build_rosette()
 	_rosette.visible = false
 	add_child(_rosette)
@@ -37,77 +43,42 @@ func before_step() -> void:
 	_prev_yaw = _world.gegant.yaw
 
 
-func draw(alpha: float) -> void:
+func draw(alpha: float, dt := SimClock.DT) -> void:
 	if _world == null or _world.gegant == null or _giant == null:
 		return
 	var g := _world.gegant
 	_giant.position = _prev_pos.lerp(g.pos, alpha)
 	_giant.rotation.y = lerpf(_prev_yaw, g.yaw, alpha)
-	_skirt_mat.albedo_color = WARN_COLOR if g.state == GegantSim.State.WARN else SKIRT_COLOR
+	_time += dt
+	_giant.rotation.z = sin(_time * 1.7) * SWAY
+	_giant.warn(g.state == GegantSim.State.WARN)
+	for i in 2:
+		_shoes[i].position.z = -0.82 + STEP * sin(_time * PACE + PI * i)
 	_rosette.visible = g.rosette_active
 	if g.rosette_active:
 		_rosette.position = g.rosette_pos + Vector3(0.0, 0.14, 0.0)
 
 
-func _build_giant() -> Node3D:
-	var root := Node3D.new()
-	var skirt := MeshInstance3D.new()
-	var scyl := CylinderMesh.new()
-	scyl.top_radius = 0.5
-	scyl.bottom_radius = 0.95
-	scyl.height = 2.1
-	skirt.mesh = scyl
-	_skirt_mat = _mat(SKIRT_COLOR)
-	skirt.material_override = _skirt_mat
-	skirt.position = Vector3(0.0, 1.05, 0.0)
-	root.add_child(skirt)
-	var torso := MeshInstance3D.new()
-	var tbox := BoxMesh.new()
-	tbox.size = Vector3(1.1, 1.1, 0.65)
-	torso.mesh = tbox
-	torso.material_override = _mat(TORSO_COLOR)
-	torso.position = Vector3(0.0, 2.6, 0.0)
-	root.add_child(torso)
-	var arms := MeshInstance3D.new()
-	var abox := BoxMesh.new()
-	abox.size = Vector3(2.3, 0.25, 0.25)
-	arms.mesh = abox
-	arms.material_override = _mat(TORSO_COLOR)
-	arms.position = Vector3(0.0, 2.85, 0.0)
-	root.add_child(arms)
-	var head := MeshInstance3D.new()
-	var hball := SphereMesh.new()
-	hball.radius = 0.35
-	hball.height = 0.7
-	head.mesh = hball
-	head.material_override = _mat(HEAD_COLOR)
-	head.position = Vector3(0.0, 3.45, 0.0)
-	root.add_child(head)
-	var crown := MeshInstance3D.new()
-	var ccyl := CylinderMesh.new()
-	ccyl.top_radius = 0.38
-	ccyl.bottom_radius = 0.3
-	ccyl.height = 0.35
-	crown.mesh = ccyl
-	crown.material_override = _mat(CROWN_COLOR)
-	crown.position = Vector3(0.0, 3.88, 0.0)
-	root.add_child(crown)
-	return root
-
-
-func _build_rosette() -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	var disc := CylinderMesh.new()
-	disc.top_radius = 0.32
-	disc.bottom_radius = 0.32
-	disc.height = 0.12
-	mi.mesh = disc
-	mi.material_override = _mat(ROSETTE_COLOR)
-	return mi
-
-
-static func _mat(c: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = c
-	m.roughness = 0.55
-	return m
+## A paper rosette: two rows of petals, a gold button and two ribbon ends.
+func _build_rosette() -> Node3D:
+	var out := Node3D.new()
+	var pink := SkinMesh.flat(ROSETTE_COLOR, 0.7)
+	var pale := SkinMesh.flat(ROSETTE_COLOR.lightened(0.35), 0.7)
+	for i in 14:
+		var a := TAU * i / 14.0
+		var way := Vector3(sin(a), 0.0, cos(a))
+		var petal := Carved.ball(out, Vector3(0.062, 0.022, 0.11), way * 0.22, pink)
+		petal.rotation = Vector3(0.25, a, 0.0)
+		if i % 2 == 0:
+			var inner := Carved.ball(
+				out, Vector3(0.06, 0.022, 0.08), way * 0.12 + Vector3.UP * 0.035, pale
+			)
+			inner.rotation = Vector3(0.35, a, 0.0)
+	var gold := SkinMesh.flat(GegantFigure.GOLD, 0.35)
+	Carved.ball(out, Vector3(0.07, 0.035, 0.07), Vector3.UP * 0.06, gold)
+	for side: float in [-1.0, 1.0]:
+		var end := Vector3(side * 0.13, -0.1, 0.52)
+		var ribbon := Carved.limb(out, Vector3(side * 0.04, -0.03, 0.1), end, 0.055, 0.065, pink)
+		ribbon.scale.y = 0.16
+	Carved.weld(out)
+	return out

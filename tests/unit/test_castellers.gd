@@ -32,7 +32,7 @@ func test_castellers_spawns_only_on_gracia_loop() -> void:
 	check(w_sol.castellers == null, "placa_del_sol keeps castellers null (goldens unchanged)")
 	var gr := LayoutFiles.load_layout("res://data/layouts/gracia_loop.json", DataReader.new())
 	var w_gr := SimWorld.new(1, 1, gr)
-	check(w_gr.castellers != null, "gracia_loop spawns Castellers in Placa del Diamant")
+	check(w_gr.castellers != null, "gracia_loop spawns Castellers in Plaça del Diamant")
 	var h0 := w_gr.state_hash()
 	w_gr.step([InputFrame.make(Vector2.ZERO)])
 	check(w_gr.state_hash() != h0, "castellers state is hashed")

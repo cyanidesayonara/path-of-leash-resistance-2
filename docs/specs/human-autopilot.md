@@ -44,6 +44,21 @@ lands so the dog can brace, steer around it, or exploit it.
      - **CALL** ("Hello? Oh hi!"): once per walk (`call_used`), stops for
        16.0-21.0 s — a long window for the dog to explore or sniff.
 
+   - **Round a wall** (`sim/way_round.gd`, 2026-12-24): humans walk to exact
+     points. One pulled round a building used to walk into its wall for good,
+     back to a corner behind it. Twice a second they look; once a wall (3 m
+     half length, 0.6 m high: a parapet counts, and
+     so does a 1.2 m piece of a wall over their head) has hidden their next point for 4 s while they
+     got no more than 1.5 m anywhere, they take the first of the six after
+     it that they can see, with a meter to spare past every post on the way
+     (after 12 s any they can see will do, after 20 s any on the whole route,
+     and failing that back to the last one they can see:
+     one led off before their first point can be nine short of the next in sight). With every goal
+     met, twenty seconds out of its sight does the same, wherever the leash
+     has had them: one led 130 m off by the dog turned back for the first
+     corner when all was done. One merely tugged behind a corner keeps to the
+     route: skipping at once cut the Volta de Gràcia's loop in half.
+
 2. **Walking into a lamppost unless steered.** Eyes on the phone, the human
    does not dodge poles (lampposts, trees, bollards: any solid in
    `RopeObstacles` with `is_pole` and `top >= BUMP_MIN_TOP`, 0.9 m).
@@ -70,8 +85,12 @@ lands so the dog can brace, steer around it, or exploit it.
    in backlog 27 will also call `trigger_fall()`]:
    - `WhirlSim` ends the fling into `COOLDOWN`, and `HumanAutopilot` enters
      `FALLEN` for `FALL_TIME` (2.0 s).
-   - While `FALLEN`, the human cannot walk (`paused = true`), lies flat on
-     the ground in `CapsuleView`, and has double mass in `TugSim`
+   - While `FALLEN`, the human cannot walk (`paused = true`), sits on
+     the ground in `CapsuleView`, clear of walls, poles and benches
+     (`FallenSeat`: the seat is moved clear and the legs go the way they face
+     if there is room, else the nearest way that has it, chosen again if the
+     leash drags them; Santtu's PR 115 playtest found one half inside a wall;
+     `tests/unit/test_fallen_seat.gd`), and has double mass in `TugSim`
      (`FALLEN_MASS_MULT := 2.0`, PoLR 1 `port-audit.md`: `HUMAN_MASS 4 (x2 fallen)`).
    - `falls` increments by 1 and `phone_broken = true`.
    - In a mission, a hard fall breaks the phone immediately (`cracks[i] =
@@ -96,7 +115,10 @@ lands so the dog can brace, steer around it, or exploit it.
      - `STOP` / `CALL`: hunched slightly forward over the phone.
      - `SELFIE` / `SIGNAL`: phone held high above the head.
      - `STUMBLE`: tilted backward.
-     - `FALLEN`: lying flat on the ground, tinted red.
+     - `FALLEN`: sitting on the ground, tinted red.
+
+**Two floors.** A deck between the human and where they are going hides it
+(`WayRound.decks`): they go round by the stairs, not at the wall under it.
 
 ## Constants
 

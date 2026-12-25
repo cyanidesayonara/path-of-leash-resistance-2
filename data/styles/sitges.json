@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "id": "sitges",
+  "note": "Sitges (docs/specs/sitges.md): whitewash and blue. Low white houses with painted shutters, iron balconies and pots of flowers, a palm promenade, warm stone on the rock, a hard sun off the sea.",
+  "walls": [
+    "#f3f0e8",
+    "#efe9da",
+    "#f5f3ee",
+    "#e9e4d6",
+    "#f1e6d2",
+    "#f4f1ea"
+  ],
+  "shutters": [
+    "#2f5fa8",
+    "#2b6f9e",
+    "#3f7ca8",
+    "#2f5fa8"
+  ],
+  "plinth": "#6f94bd",
+  "bay_width": 2.4,
+  "houses": {
+    "landmarks": {
+      "sitges_church_w": "church",
+      "sitges_porch_w": "church",
+      "sitges_maricel": "church"
+    },
+    "narrowest": 5.0,
+    "widest": 8.0,
+    "under": 1,
+    "over": 0,
+    "storey": 2.9,
+    "pattern": "quarts",
+    "balcony": "iron",
+    "tiled": 0.0,
+    "attic": 0.15,
+    "awnings": 0.4,
+    "awning_colors": [
+      "#2f5fa8",
+      "#f0ead8",
+      "#5b9ac4"
+    ],
+    "clutter": 0.4,
+    "cornice": false
+  },
+  "ground_floor": "shopfront",
+  "roll_shutters": 0.15,
+  "grime": 0.08,
+  "flaking": 0.1,
+  "ground": "granite",
+  "ground_color": "#b9ab92",
+  "sidewalk_color": "#c2b69f",
+  "places": {
+    "sit_dibuix": {
+      "ground": "waves",
+      "color": "#c2b299",
+      "other": "#9d7660"
+    },
+    "sit_placa": {
+      "ground": "square",
+      "color": "#ad9c80",
+      "strips": [
+        {
+          "at": "round",
+          "width": 1.4,
+          "ground": "granite",
+          "color": "#a89a82"
+        }
+      ]
+    },
+    "sit_calma": {
+      "ground": "setts",
+      "color": "#b8ab95"
+    },
+    "sit_jardi": {
+      "ground": "saulo",
+      "color": "#a98a68",
+      "strips": [
+        {
+          "at": "round",
+          "width": 0.4,
+          "ground": "kerb",
+          "color": "#d3cab8"
+        }
+      ]
+    },
+    "sit_ribera": {
+      "ground": "panot_squares",
+      "color": "#bd9f85",
+      "strips": [
+        {
+          "at": "low",
+          "width": 0.35,
+          "ground": "kerb",
+          "color": "#c9c2b4"
+        }
+      ]
+    },
+    "sit_carrers": {
+      "ground": "granite",
+      "color": "#a99f8e"
+    },
+    "sit_dalt": {
+      "ground": "slabs",
+      "color": "#b5a58a"
+    },
+    "sit_baluard": {
+      "ground": "slabs",
+      "color": "#b3a389"
+    },
+    "sit_sebastia": {
+      "ground": "panot_squares",
+      "color": "#cdb9a0"
+    },
+    "sit_carrer_e": {
+      "ground": "granite",
+      "color": "#a99f8e"
+    },
+    "sit_calcada": {
+      "ground": "granite",
+      "color": "#a39a8a"
+    }
+  },
+  "balconies": 0.8,
+  "balcony_depth": 0.45,
+  "plants": 0.85,
+  "laundry": 0.2,
+  "ac_units": 0.05,
+  "leaf_color": "#86a24a",
+  "tree": "palm",
+  "tree_pit": "curb",
+  "lamp": "column",
+  "bench": "romantic",
+  "bikes": "rack",
+  "wall_lanterns": 0.5,
+  "light": {
+    "note": "The brightest barri: white walls, a hard sun off the water, a blue fill, hardly any haze.",
+    "sun_energy": 1.1,
+    "sun_tint": "#fff8ee",
+    "ambient": "#9cc0d8",
+    "ambient_share": 0.3,
+    "ambient_energy": 0.86,
+    "haze": "#dbe8ee",
+    "haze_density": 0.0008,
+    "exposure": 0.86,
+    "golden_exposure": 1.14,
+    "saturation": 1.14,
+    "contrast": 1.06
+  },
+  "coast": true,
+  "excursion": true
+}

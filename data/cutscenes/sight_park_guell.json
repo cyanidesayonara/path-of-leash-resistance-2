@@ -1,0 +1,15 @@
+{
+ "id": "sight_park_guell",
+ "title": "Park Güell",
+ "notes": "First sight (docs/specs/cutscenes.md): the stairs and the hall, then the bench over them. In the layout's own coordinates.",
+ "length": 6.8,
+ "stage": "world",
+ "actors": {},
+ "camera": [
+  [0, [80, 3, 134], [80, 6, 100], 50],
+  [3.39, [80, 9, 128], [80, 7, 96], 48, "io"],
+  [3.4, [102, 18, 66], [80, 6, 90], 48, "cut"],
+  [6.8, [94, 16, 62], [80, 6, 92], 46, "io"]
+ ],
+ "captions": [[0.9, 5.9, "Park Güell"]]
+}

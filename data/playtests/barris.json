@@ -1,0 +1,97 @@
+{
+  "title": "First version: a tour of the barris",
+  "build": "The first version on the site",
+  "items": [
+    {
+      "do": "Gràcia: walk the loop of five squares.",
+      "expect": "You can tell the squares apart. Say which one is dullest.",
+      "options": [
+        "--mission=res://data/missions/volta_de_gracia.json"
+      ]
+    },
+    {
+      "do": "Gòtic: walk it, then press K for golden hour.",
+      "expect": "Narrow, old and a bit dark, and you never lose sight of the dog.",
+      "options": [
+        "--mission=res://data/missions/gotic_walk.json"
+      ]
+    },
+    {
+      "do": "Barceloneta: go down to the water and along the front.",
+      "expect": "It smells of sun cream. The surf, the kiosk and the paving look right.",
+      "options": [
+        "--mission=res://data/missions/barceloneta_walk.json"
+      ]
+    },
+    {
+      "do": "Eixample: walk the superilla and up past the three famous houses.",
+      "expect": "You recognize the houses at once, and the streets feel wide.",
+      "options": [
+        "--mission=res://data/missions/eixample_walk.json"
+      ]
+    },
+    {
+      "do": "Sagrada Família: walk round the church.",
+      "expect": "It is the church, not a model of one, from every side you see.",
+      "options": [
+        "--mission=res://data/missions/sagrada_walk.json"
+      ]
+    },
+    {
+      "do": "Montjuïc: up past the fountain to the castle.",
+      "expect": "A climb worth it. The stairs are easy on the human.",
+      "options": [
+        "--mission=res://data/missions/montjuic_walk.json"
+      ]
+    },
+    {
+      "do": "Park Güell: the dragon stairs, the hall and the long bench.",
+      "expect": "You recognize each, and there is room to play on the terrace.",
+      "options": [
+        "--mission=res://data/missions/park_guell_walk.json"
+      ]
+    },
+    {
+      "do": "Tibidabo: ride past the funfair, sniff about, meet Mochi.",
+      "expect": "It feels high up and a little silly.",
+      "options": [
+        "--mission=res://data/missions/tibidabo_walk.json"
+      ]
+    },
+    {
+      "do": "Badalona: down to the promenade. Find the red bikes and the Fur-goneta.",
+      "expect": "Pale concrete slabs, no red lane, and the van makes you laugh.",
+      "options": [
+        "--mission=res://data/missions/badalona_walk.json"
+      ]
+    },
+    {
+      "do": "Santa Coloma: climb to the lookout, and keep clear of the domino slam.",
+      "expect": "Properly hilly, and the slam feels fair.",
+      "options": [
+        "--mission=res://data/missions/santa_coloma_walk.json"
+      ]
+    },
+    {
+      "do": "Sant Adrià: past the three chimneys and the muralist.",
+      "expect": "The chimneys look huge and strange. The place looks left alone.",
+      "options": [
+        "--mission=res://data/missions/sant_adria_walk.json"
+      ]
+    },
+    {
+      "do": "Sitges: get your human past the big wave.",
+      "expect": "You hear it in time, and getting caught is your own fault.",
+      "options": [
+        "--mission=res://data/missions/sitges_walk.json"
+      ]
+    },
+    {
+      "do": "Tarragona: down the Rambla to the iron rail, then past the colla to the arena.",
+      "expect": "Three levels you can read, and the PINYA! call reaches you before the crowd closes in.",
+      "options": [
+        "--mission=res://data/missions/tarragona_walk.json"
+      ]
+    }
+  ]
+}

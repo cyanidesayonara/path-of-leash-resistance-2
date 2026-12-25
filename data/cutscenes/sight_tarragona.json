@@ -1,0 +1,15 @@
+{
+ "id": "sight_tarragona",
+ "title": "Tarragona",
+ "notes": "First sight (docs/specs/cutscenes.md): the arena from over the sea with the town behind it, then the cathedral from the foot of its steps. In the layout's own coordinates.",
+ "length": 7.4,
+ "stage": "world",
+ "actors": {},
+ "camera": [
+  [0, [206, 17, 128], [170, 6, 74], 52],
+  [3.99, [186, 14, 118], [170, 8, 64], 50, "io"],
+  [4, [164, 11.4, 46], [168, 20, 20], 62, "cut"],
+  [7.4, [166, 12.4, 41], [168, 22, 20], 62, "io"]
+ ],
+ "captions": [[0.9, 6.5, "Tarragona"]]
+}

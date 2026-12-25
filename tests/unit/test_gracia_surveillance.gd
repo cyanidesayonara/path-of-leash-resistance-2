@@ -1,5 +1,5 @@
 extends TestCase
-## Surveillance mounts for the Gracia barri (backlog 31): mounts in every plaza
+## Surveillance mounts for the Gràcia barri (backlog 31): mounts in every plaza
 ## and street, and a coverage check that some mount within SurveillanceRig.RANGE
 ## sees every sampled walkable point along the loop and mission routes.
 

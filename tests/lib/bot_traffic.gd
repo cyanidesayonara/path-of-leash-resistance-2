@@ -9,6 +9,15 @@ const DODGE_CLEAR := 0.6  # m beyond the hit radii
 const LOOK_AHEAD := 2.5  # s
 ## Near misses: wait this far beyond a vehicle's hit radius (margin 1.2).
 const NEAR_WAIT := 0.7  # m
+## Goals her human has to walk into by themselves: a try lasts longer.
+const LONG_TRIES: Array[MissionGoal.Kind] = [
+	MissionGoal.Kind.DOMINO, MissionGoal.Kind.SPRAY, MissionGoal.Kind.WAVE, MissionGoal.Kind.CASTELL
+]
+const FAR_BIRDS := 160  # steps of path, a flock right across the barri: the same
+const HELD_AT := 2.6  # m behind her human, where she digs in
+## The muralist's cloud: the seconds a human needs to be past it.
+const CROSS_TIME := 3.9
+const OFF_AT := 5.4  # m, from a table: its slam reaches further
 
 
 ## Out of the way of a vehicle about to pass too near her or her human:
@@ -39,6 +48,115 @@ static func dodge(world: SimWorld, waiting: bool) -> InputFrame:
 			var away := side.normalized() if side.length() > 1e-3 else Vector2(-dir.y, dir.x)
 			return InputFrame.make(away, InputFrame.Act.SPRINT)
 	return null
+
+
+## The firecrackers are lit and her human would walk under them: she runs
+## back the way they came and digs in until the smoke clears
+## (docs/specs/badalona.md). Null when there is nothing to hold back from.
+static func hold_back(world: SimWorld) -> InputFrame:
+	var string := world.traca
+	if string == null or not string.lit():
+		return _off_the_table(world)
+	var human := world.humans[0].position
+	var gap := string.gap(human)
+	if gap > TracaSim.NOTICE + 0.6 or gap < 0.2:
+		return null
+	var mid := (string.from + string.to) * 0.5
+	var across := flat(string.to - string.from).orthogonal().normalized()
+	var away := across * signf(flat(human - mid).dot(across))
+	return _hold(world, away, HELD_AT)
+
+
+## The same at a domino table with the winning tile up
+## (docs/specs/santa-coloma.md).
+static func _off_the_table(world: SimWorld) -> InputFrame:
+	if world.domino == null:
+		return _out_of_the_cloud(world)
+	var human := world.humans[0].position
+	for i in world.domino.tables.size():
+		var gap := world.domino.gap(i, human)
+		if world.domino.raised(i) > 0.0 and gap < DominoSim.NOTICE + 0.8 and gap > 0.2:
+			return _hold(world, flat(human - world.domino.tables[i]).normalized(), OFF_AT)
+	return null
+
+
+## The muralist will spray before her human is past her cloud
+## (docs/specs/sant-adria.md): held off until it has blown away.
+static func _out_of_the_cloud(world: SimWorld) -> InputFrame:
+	var sim := world.spray
+	if sim == null:
+		return _off_the_wave(world)
+	var human := world.humans[0].position
+	var gap := sim.gap(human)
+	if gap > SpraySim.RADIUS + 1.8 or sim.until_spray() > CROSS_TIME:
+		return null
+	var off := flat(human - sim.zone)
+	if off.dot(flat(world.humans[0].facing)) > 0.0 and gap > SpraySim.RADIUS + 0.4:
+		return null  # already through
+	return _hold(world, off.normalized(), OFF_AT)
+
+
+## Her human is about to walk under the wave (docs/specs/sitges.md) with too
+## little of the calm left to get across: held off until it has run back. One
+## who dawdles under it is pulled out, on or to the dry side.
+static func _off_the_wave(world: SimWorld) -> InputFrame:
+	var sim := world.wave
+	if sim == null:
+		return _off_the_pinya(world)
+	var h := world.humans[0]
+	var gap := sim.gap(h.position)
+	var ahead := signf(h.facing.x) if absf(h.facing.x) > 0.3 else 0.0
+	if gap < 0.2:
+		var past := sim.ground.end.x if ahead > 0.0 else sim.ground.position.x
+		var to_go := absf(past - h.position.x)
+		var needs := to_go / HumanSim.WALK_SPEED + 0.8
+		if sim.phase() == WaveSim.Phase.DRAIN or sim.until_wash() > needs:
+			return null
+		var up := h.position.z - sim.ground.position.y
+		var out := Vector2(0.0, -1.0) if up < to_go else Vector2(ahead, 0.0)
+		return _hold(world, out, OFF_AT)
+	var across := sim.ground.size.x / HumanSim.WALK_SPEED
+	if gap > 1.6 or sim.until_wash() > across + 0.8:
+		return null
+	var off := flat(h.position) - sim.ground.get_center()
+	if off.x * ahead > 0.0:
+		return null  # already through
+	return _hold(world, Vector2(signf(off.x), 0.0), OFF_AT)
+
+
+## Her human is about to walk over the colla's ground (docs/specs/tarragona.md)
+## and would still be on it when they run in: held off till the tower is down.
+## One who dawdles there is pulled out the nearest way.
+static func _off_the_pinya(world: SimWorld) -> InputFrame:
+	var sim := world.pinya
+	if sim == null:
+		return null
+	var h := world.humans[0]
+	var gap := sim.gap(h.position)
+	var off := flat(h.position - sim.middle)
+	var way := flat(h.facing)
+	if gap <= 0.0:
+		if sim.standing() or sim.phase() == PinyaSim.Phase.OPEN:
+			return null
+		var along := off.dot(way)  # m still to walk to the far edge
+		var side := off.length_squared() - along * along
+		var to_go := sqrt(maxf(PinyaSim.REACH * PinyaSim.REACH - side, 0.0)) - along
+		if sim.until_close() > to_go / HumanSim.WALK_SPEED + 0.8:
+			return null
+		return _hold(world, off.normalized(), OFF_AT)
+	if gap > 1.6 or off.dot(way) > 0.0:
+		return null
+	var across := 2.0 * PinyaSim.REACH / HumanSim.WALK_SPEED
+	if sim.until_close() > across + 0.8:
+		return null
+	return _hold(world, off.normalized(), OFF_AT)
+
+
+## Runs `away` from her human till she is `out` from them, and digs in.
+static func _hold(world: SimWorld, away: Vector2, out: float) -> InputFrame:
+	if flat(world.dogs[0].position - world.humans[0].position).dot(away) > out:
+		return InputFrame.make(Vector2.ZERO, InputFrame.Act.PLANT)
+	return InputFrame.make(away, InputFrame.Act.SPRINT)
 
 
 ## The waiting spot nearest the dog, beside a lane, open ground.
@@ -83,3 +201,8 @@ static func lane_clear(world: SimWorld, p: Vector3, clear: float) -> bool:
 
 static func flat(v: Vector3) -> Vector2:
 	return Vector2(v.x, v.z)
+
+
+## Whether a try at a goal of `kind`, `steps` of path away, lasts longer.
+static func takes_long(kind: MissionGoal.Kind, steps: int) -> bool:
+	return kind in LONG_TRIES or (kind == MissionGoal.Kind.SCATTER and steps > FAR_BIRDS)

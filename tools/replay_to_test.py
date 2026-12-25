@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PLAYTESTS = ROOT / "out" / "playtest"
 CASES = ROOT / "tests" / "replays"
 SCRATCH = ROOT / "out" / "replay_to_test"
-VERSION = 1  # sim/replay.gd, VERSION
+VERSION = 5  # sim/replay.gd, VERSION; every version shares the header read here
 MAX_BYTES = 1 << 20  # a replay over 1 MiB is too long to keep in git: trim the session
 PROMISES = "leash promises"  # tests/lib/replay_case.gd, PROMISES
 EXPECT = re.compile(r"^[a-z_]+(/\d+)? (?:<=|>=|==|<|>) -?\d+(?:\.\d+)?$")
@@ -62,7 +62,7 @@ def header(data: bytes) -> dict:
     if data[:4] != b"PLR2":
         raise ValueError("not a replay")
     (version,) = struct.unpack_from("<H", data, 4)
-    if version != VERSION:
+    if not 1 <= version <= VERSION:
         raise ValueError(f"a version {version} replay; this build reads version {VERSION}")
     at = 6
     seed, players = struct.unpack_from("<qB", data, at)

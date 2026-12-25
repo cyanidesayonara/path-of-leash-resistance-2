@@ -1,7 +1,7 @@
 {
   "version": 1,
   "id": "sagrada_familia",
-  "note": "Around the Sagrada Familia: Eixample blocks gone warmer and busier, souvenir shops with their shutters half up, AC units and balconies crowded, plain panot, plane trees, and building-site dust over everything.",
+  "note": "Around the Sagrada Família: Eixample blocks gone warmer and busier, souvenir shops with their shutters half up, AC units and balconies crowded, plain panot, plane trees, and building-site dust over everything.",
   "walls": [
     "#e0c3a3",
     "#d4ae8a",
@@ -16,13 +16,26 @@
   ],
   "plinth": "#9a8a76",
   "bay_width": 3.6,
+  "houses": {"landmarks": {"basilica_temple": "church", "basilica_apse": "church", "basilica_nave": "church"}, "narrowest": 10.8, "widest": 18.0, "under": 1, "over": 2, "storey": 3.2, "pattern": "flats", "balcony": "iron", "tiled": 0.0, "attic": 0.5, "awnings": 0.3, "awning_colors": ["#3f7a55", "#c9b58a", "#b5533c"], "clutter": 0.6, "cornice": true},
   "ground_floor": "shopfront",
   "roll_shutters": 0.55,
   "grime": 0.45,
   "flaking": 0.08,
-  "ground": "panot",
+  "ground": "panot_small_rings",
   "ground_color": "#c2b8a6",
   "sidewalk_color": "#bdb3a0",
+  "places": {
+    "sf_marina": {"ground": "granite", "color": "#85827a", "strips": [{"at": "sides", "width": 4, "ground": "panot_small_rings"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a39f96"}]},
+    "sf_sardenya": {"ground": "granite", "color": "#85827a", "strips": [{"at": "sides", "width": 4, "ground": "panot_small_rings"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a39f96"}]},
+    "sf_provenca": {"ground": "granite", "color": "#85827a", "strips": [{"at": "sides", "width": 4.5, "ground": "panot_small_rings"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a39f96"}]},
+    "sf_mallorca": {"ground": "granite", "color": "#85827a", "strips": [{"at": "sides", "width": 6, "ground": "panot_small_rings"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a39f96"}]},
+    "sf_lepant": {"ground": "granite", "color": "#85827a", "strips": [{"at": "sides", "width": 2.4, "ground": "panot_small_rings"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a39f96"}]},
+    "sf_sicilia": {"ground": "granite", "color": "#85827a", "strips": [{"at": "sides", "width": 2.4, "ground": "panot_small_rings"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a39f96"}]},
+    "sf_precinct": {"ground": "square", "color": "#cfc4ae"},
+    "sf_park_w": {"ground": "saulo", "color": "#cdb78c"},
+    "sf_park_e": {"ground": "saulo", "color": "#cdb78c"},
+    "sf_lawn": {"ground": "saulo", "color": "#7c8d55"}
+  },
   "balconies": 0.9,
   "balcony_depth": 0.55,
   "plants": 0.35,
@@ -33,6 +46,7 @@
   "tree_pit": "grate",
   "lamp": "column",
   "bench": "romantic",
+  "bikes": "city",
   "wall_lanterns": 0.0,
   "light": {
     "note": "Dusty light: the building site's dust hangs in a warm haze, colours a touch muted.",
@@ -42,7 +56,7 @@
     "ambient_share": 0.2,
     "ambient_energy": 1.0,
     "haze": "#e4d3b8",
-    "haze_density": 0.004,
+    "haze_density": 0.0026,
     "exposure": 1.0,
     "saturation": 0.95,
     "contrast": 1.0

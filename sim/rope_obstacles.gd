@@ -36,12 +36,16 @@ var reach := PackedFloat64Array()
 var extent := PackedVector2Array()
 var top := PackedFloat64Array()
 var bottom := PackedFloat64Array()
+## 1 where a leash whose dog ducks passes beneath (KindRecord.under).
+var under := PackedByteArray()
 ## Ground slabs: footprint centre, half size, yaw, and the top a rope rests on.
 var ground_center := PackedVector2Array()
 var ground_half := PackedVector2Array()
 var ground_cos := PackedFloat64Array()
 var ground_sin := PackedFloat64Array()
 var ground_top := PackedFloat64Array()
+## What a point must be above to rest on the slab: a deck has room under it.
+var ground_over := PackedFloat64Array()
 var ground_extent := PackedVector2Array()
 
 
@@ -81,6 +85,7 @@ static func from_solids(solids: Array[Solid]) -> RopeObstacles:
 		o.sin_yaw.append(s.sin_yaw)
 		o.top.append(s.top())
 		o.bottom.append(s.bottom())
+		o.under.append(1 if s.kind.under > 0.0 else 0)
 		if sh == Shape.POLE:
 			o.reach.append(s.radius())
 		elif sh == Shape.BAR:
@@ -96,12 +101,36 @@ static func from_solids(solids: Array[Solid]) -> RopeObstacles:
 	return o
 
 
+## A pole no layout knows of, a boss's leg (GullSim): returns its index.
+## Obstacles are never removed, or the ropes' touches would point at the
+## wrong one; clear_post takes it out of every rope's reach.
+func add_post(at: Vector3, r: float, height: float) -> int:
+	grip.append(Grip.POLE)
+	shape.append(Shape.POLE)
+	center.append(Vector2(at.x, at.z))
+	radius.append(r)
+	half.append(Vector2.ZERO)
+	cos_yaw.append(1.0)
+	sin_yaw.append(0.0)
+	reach.append(r)
+	extent.append(Vector2(r, r))
+	top.append(at.y + height)
+	bottom.append(at.y)
+	under.append(0)
+	return size() - 1
+
+
+func clear_post(i: int) -> void:
+	center[i] = Vector2(INF, INF)
+
+
 func _add_ground(s: Solid) -> void:
 	ground_center.append(Vector2(s.center.x, s.center.z))
 	ground_half.append(Vector2(s.half.x, s.half.z))
 	ground_cos.append(s.cos_yaw)
 	ground_sin.append(s.sin_yaw)
 	ground_top.append(s.top())
+	ground_over.append(s.bottom() if s.kind.id == "deck" else -INF)
 	ground_extent.append(_aabb(s, absf(s.cos_yaw), absf(s.sin_yaw)))
 
 
@@ -142,6 +171,13 @@ func near_into(lo: Vector2, hi: Vector2, pad: float, out: PackedInt32Array) -> v
 			out.append(i)
 
 
+## near_into without what a leash that ducks passes beneath.
+func drop_under(ids: PackedInt32Array) -> void:
+	for k in range(ids.size() - 1, -1, -1):
+		if under[ids[k]] == 1:
+			ids.remove_at(k)
+
+
 ## Indices of the ground slabs whose footprint comes within pad of lo-hi.
 func near_ground(lo: Vector2, hi: Vector2, pad: float) -> PackedInt32Array:
 	var out := PackedInt32Array()
@@ -163,12 +199,12 @@ func near_ground_into(lo: Vector2, hi: Vector2, pad: float, out: PackedInt32Arra
 			out.append(i)
 
 
-## The highest top of the given ground slabs under p, or FLOOR.
-func floor_at(slabs: PackedInt32Array, p: Vector2) -> float:
+## The highest top of the given ground slabs under p at height y, or FLOOR.
+func floor_at(slabs: PackedInt32Array, p: Vector2, y: float) -> float:
 	var best := -INF
 	for i in slabs:
 		var t := ground_top[i]
-		if t <= best:
+		if t <= best or y < ground_over[i]:
 			continue
 		var d := p - ground_center[i]
 		var c := ground_cos[i]
@@ -189,7 +225,7 @@ func floors_into(
 		return
 	for i in range(1, points.size() - 1):
 		var p := points[i]
-		out[i] = floor_at(slabs, Vector2(p.x, p.z)) + clear
+		out[i] = floor_at(slabs, Vector2(p.x, p.z), p.y) + clear
 
 
 ## Distance from p to the obstacle's surface on XZ; negative inside it.

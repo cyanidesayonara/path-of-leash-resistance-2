@@ -1,7 +1,7 @@
 {
   "id": "el_barri",
   "title": "El Barri",
-  "notes": "Backlog 33 (PoLR 1 walk 1): petanca in Placa de la Virreina, from Placa de la Revolucio to Placa del Diamant.",
+  "notes": "Backlog 33 (PoLR 1 walk 1): petanca in Plaça de la Virreina, from Plaça de la Revolució to Plaça del Diamant.",
   "layout": "res://data/layouts/gracia_loop.json",
   "start_dog": "el_barri_start_dog",
   "start_human": "el_barri_start_human",
@@ -9,7 +9,7 @@
   "cracks": 3,
   "goals": [
     {"id": "boop_boule", "kind": "boop", "label": "Boop the rolling petanca boule in Virreina", "count": 1},
-    {"id": "sniff_rev", "kind": "sniff", "label": "Sniff the Revolucio kiosk", "solid": "rev_kiosk"},
+    {"id": "sniff_rev", "kind": "sniff", "label": "Sniff the Revolució kiosk", "solid": "rev_kiosk"},
     {"id": "mark_virreina", "kind": "mark", "label": "Mark Virreina's big lamp", "solid": "virreina_lamp_c"},
     {"id": "dig_tree", "kind": "dig", "label": "Dig at a tree pit", "count": 1},
     {"id": "pigeons", "kind": "scatter", "label": "Scatter the pigeons", "count": 1},

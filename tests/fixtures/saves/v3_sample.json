@@ -1,0 +1,12 @@
+{
+	"version": 3,
+	"dog_breed": "mutt",
+	"muted": false,
+	"light": "",
+	"camera_mode": "",
+	"last_station": "gotic",
+	"intro_seen": true,
+	"walks": {
+		"res://data/missions/first_walk.json": {"stars": 3, "completed": true}
+	}
+}

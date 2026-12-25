@@ -1,0 +1,118 @@
+{
+  "id": "eixample",
+  "title": "La Llista de l'Eixample",
+  "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
+  "station": "eixample",
+  "layout": "res://data/layouts/eixample.json",
+  "route": "route",
+  "goals": [
+    {
+      "id": "superilla",
+      "kind": "visit",
+      "anchor": "place_superilla",
+      "radius": 15.0,
+      "label": "Claim the middle of the superilla",
+      "core": true
+    },
+    {
+      "id": "granados",
+      "kind": "visit",
+      "anchor": "place_granados",
+      "radius": 8.0,
+      "label": "Stroll up Enric Granados",
+      "core": true
+    },
+    {
+      "id": "arago",
+      "kind": "visit",
+      "anchor": "place_arago",
+      "radius": 19.0,
+      "label": "Make it to Carrer d'Aragó"
+    },
+    {
+      "id": "lamp_wrap",
+      "kind": "wrap",
+      "label": "Two turns round the superilla's lamp",
+      "solid": "superilla_lamp_c",
+      "turns": 2.0,
+      "core": true
+    },
+    {
+      "id": "two_flocks",
+      "kind": "scatter",
+      "label": "Scatter two flocks of pigeons",
+      "count": 2,
+      "core": true
+    },
+    {
+      "id": "kiosk",
+      "kind": "sniff",
+      "label": "Read the kiosk's headlines",
+      "solid": "superilla_kiosk"
+    },
+    {
+      "id": "tree_mark",
+      "kind": "mark",
+      "label": "Mark a plane tree on Granados",
+      "solid": "granados_tree_ne"
+    },
+    {
+      "id": "planter",
+      "kind": "dig",
+      "label": "Dig in a superilla planter",
+      "solid": "superilla_planter_sw"
+    },
+    {
+      "id": "bollard",
+      "kind": "mark",
+      "label": "Sign the bollards on Aragó",
+      "solid": "arago_bollard_2"
+    },
+    {
+      "id": "whirl",
+      "kind": "whirl",
+      "label": "Whirl your human at a chamfered corner",
+      "count": 1,
+      "core": true
+    },
+    {
+      "id": "xamfrà",
+      "kind": "sniff",
+      "label": "Inspect a xamfrà terrace",
+      "solid": "xamfra_t1"
+    },
+    {
+      "id": "combo",
+      "kind": "combo",
+      "label": "Bank a combo worth 800",
+      "points": 800
+    },
+    {
+      "id": "find_chess",
+      "kind": "visit",
+      "anchor": "find_chess",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Someone is thinking very hard in the superilla.",
+      "label": "The chess tables in the superilla"
+    },
+    {
+      "id": "find_xamfra",
+      "kind": "visit",
+      "anchor": "find_xamfra",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "The street keeps going west.",
+      "label": "The west end of Consell de Cent"
+    },
+    {
+      "id": "find_courtyard",
+      "kind": "visit",
+      "anchor": "find_courtyard",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "A garden hides inside a block, north-east.",
+      "label": "The gate into a block's garden"
+    }
+  ]
+}

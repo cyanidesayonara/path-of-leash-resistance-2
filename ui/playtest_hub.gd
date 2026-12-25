@@ -23,7 +23,11 @@ enum Mode { HUB, PLAYING, FREE, VERDICT, FLAG }
 
 const FONT_SIZE := 18
 const WIDTH := 640
+## The list is wider: a card of twelve items has to fit a browser window.
+const HUB_WIDTH := 1080
 const MARGIN := 16
+## The key legend along the bottom of the game stays clear of the verdict line.
+const LEGEND := 64
 const BACKGROUND := Color(0.08, 0.08, 0.1, 0.9)
 const SAFFRON := Color("#f4a259")
 const DIM := Color(0.75, 0.75, 0.78)
@@ -48,6 +52,10 @@ const PAD_RESULTS: Dictionary[JoyButton, String] = {
 }
 
 var mode := Mode.HUB
+## In a browser finishing downloads the results, and the help says so.
+var on_web := false
+## A line under the list until the next move: where the results went.
+var left_word := ""
 var line: LineEdit
 ## The mode the flag line returns to.
 var flag_from := Mode.PLAYING
@@ -79,7 +87,9 @@ func _init() -> void:
 	_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_backdrop)
 	_hub = _panel()
-	_hub.position = Vector2(MARGIN * 4, MARGIN * 4)
+	_hub.custom_minimum_size.x = HUB_WIDTH
+	_hub.position = Vector2(MARGIN, MARGIN)
+	_hub.resized.connect(_fit_hub)
 	_hub_text = VBoxContainer.new()
 	_hub.add_child(_hub_text)
 	_verdict = _panel()
@@ -100,7 +110,11 @@ func _init() -> void:
 	box.add_child(_verdict_help)
 	_verdict.add_child(box)
 	_verdict.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_verdict.position = Vector2(-WIDTH / 2.0, -MARGIN * 14)
+	_verdict.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_verdict.offset_left = -WIDTH / 2.0
+	_verdict.offset_right = WIDTH / 2.0
+	_verdict.offset_bottom = -LEGEND
+	_verdict.offset_top = -LEGEND
 	_flagged = _label("", SAFFRON)
 	_flagged.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_flagged.position = Vector2(-WIDTH / 2.0, MARGIN)
@@ -122,7 +136,27 @@ func show_hub(card: PlaytestCard) -> void:
 	_draw_hub()
 
 
+func _ready() -> void:
+	get_viewport().size_changed.connect(_fit_hub)
+	_fit_hub()
+
+
+## The list whole in the window, drawn smaller where it is too tall or wide.
+func _fit_hub() -> void:
+	if not is_inside_tree():
+		return
+	var room := get_viewport().get_visible_rect().size - Vector2.ONE * MARGIN * 2.0
+	_hub.scale = Vector2.ONE * hub_scale(_hub.size, room)
+
+
+static func hub_scale(panel: Vector2, room: Vector2) -> float:
+	if panel.x <= 0.0 or panel.y <= 0.0 or room.x <= 0.0 or room.y <= 0.0:
+		return 1.0
+	return minf(1.0, minf(room.x / panel.x, room.y / panel.y))
+
+
 func show_playing(free := false) -> void:
+	left_word = ""
 	mode = Mode.FREE if free else Mode.PLAYING
 	_backdrop.visible = false
 	_hub.visible = false
@@ -216,9 +250,9 @@ func _draw_hub() -> void:
 	for c in _hub_text.get_children():
 		_hub_text.remove_child(c)
 		c.queue_free()
-	_hub_text.add_child(_label(_card.title, Color.WHITE))
-	_hub_text.add_child(_label(_card.build, DIM))
-	_hub_text.add_child(_label("", DIM))
+	_hub_text.add_child(_label(_card.title, Color.WHITE, HUB_WIDTH))
+	_hub_text.add_child(_label(_card.build, DIM, HUB_WIDTH))
+	_hub_text.add_child(_label("", DIM, HUB_WIDTH))
 	for i in _card.items.size():
 		var it := _card.items[i]
 		var where := "  (no game)" if it.no_game else ""
@@ -227,9 +261,15 @@ func _draw_hub() -> void:
 			"%s [%s] %d. %s%s" % [pointer, MARKS.get(it.result, "    "), i + 1, it.do_text, where]
 		)
 		var colour := SAFFRON if i == _card.cursor else (DIM if it.result != "" else Color.WHITE)
-		_hub_text.add_child(_label(text, colour))
-	_hub_text.add_child(_label("", DIM))
-	_hub_text.add_child(_label(HUB_DONE if _card.all_played() else HUB_HELP, DIM))
+		_hub_text.add_child(_label(text, colour, HUB_WIDTH))
+	_hub_text.add_child(_label("", DIM, HUB_WIDTH))
+	var help := HUB_DONE if _card.all_played() else HUB_HELP
+	if on_web:
+		help = help.replace("finish", "download the results")
+	_hub_text.add_child(_label(help, DIM, HUB_WIDTH))
+	if left_word != "":
+		_hub_text.add_child(_label(left_word, SAFFRON, HUB_WIDTH))
+	_hub.reset_size.call_deferred()  # by itself it only grows
 
 
 func _line_open() -> bool:
@@ -272,6 +312,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _move(step: int) -> void:
+	left_word = ""
 	_card.move_cursor(step)
 	_replaying = _card.all_played()
 	_draw_hub()
@@ -335,11 +376,11 @@ func _panel() -> PanelContainer:
 	return panel
 
 
-func _label(text: String, colour: Color) -> Label:
+func _label(text: String, colour: Color, width := WIDTH) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size = Vector2(WIDTH - 28, 0)
+	label.custom_minimum_size = Vector2(width - 28, 0)
 	label.add_theme_font_size_override("font_size", FONT_SIZE)
 	label.add_theme_color_override("font_color", colour)
 	return label

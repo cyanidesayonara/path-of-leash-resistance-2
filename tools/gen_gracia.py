@@ -1,14 +1,15 @@
 """Generates data/layouts/gracia_loop.json (backlog 29, decision 9).
 
-Five-plaza loop of Vila de Gracia in TownMapV2 format:
-  Placa de la Vila, Placa del Sol, Placa del Diamant,
-  Placa de la Virreina, Placa de la Revolucio,
+Five-plaza loop of Vila de Gràcia in TownMapV2 format:
+  Plaça de la Vila, Plaça del Sol, Plaça del Diamant,
+  Plaça de la Virreina, Plaça de la Revolució,
 joined by narrow streets at real width (8-10 m), squeezed to 240 x 330 m,
 with an open south front for the diorama overview (docs/WORLD_MAP.md).
 """
 
-import json
 from pathlib import Path
+
+from layout_json import compact
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "layouts" / "gracia_loop.json"
@@ -37,16 +38,74 @@ def plaza_furniture(prefix: str, cx: float, cz: float, w: float, h: float) -> li
     return props
 
 
+def rug(sid: str, x: tuple[float, float], z: tuple[float, float]) -> dict:
+    """A piece of a square paved its own way (data/styles/gracia.json says how)."""
+    return {"id": sid, "kind": "paving", "x0": x[0], "x1": x[1], "z0": z[0], "z1": z[1], "elevation": Y}
+
+
+RUGS = [
+    rug("vila_catifa", (57, 73), (258, 274)),
+    rug("sol_catifa", (157, 173), (259, 275)),
+    rug("diamant_sorra", (188.5, 202), (143, 156)),
+    rug("diamant_jocs", (153, 165), (174, 190)),
+    rug("virreina_terra", (97, 113), (45.5, 58.5)),
+    rug("rev_jocs", (39, 55), (172, 188)),
+    rug("rev_sorra", (67, 83), (143.5, 156.5)),
+    # beside the Plaça del Sol, where the ground was missing
+    rug("sol_costat", (195, 205), (240, 295)),
+]
+
+# The bars' tables, under the houses and off everybody's way: x and z
+TERRACES = {
+    "vila": [(39, 262), (39, 266), (39, 270), (91, 250), (91, 254), (91, 258), (91, 281), (91, 285), (91, 289)],
+    "sol": [(139.4, 246), (139.4, 250), (139.4, 254), (200, 262), (200, 266), (200, 270), (200, 274)],
+    "diamant": [(201, 172), (201, 176), (201, 180), (201, 184)],
+    "virreina": [(93.6, 50), (93.6, 54), (93.6, 58), (146.4, 50), (146.4, 54), (146.4, 58), (146.4, 62)],
+    "rev": [(38.8, 144), (38.8, 148), (38.8, 152), (86, 176), (86, 180), (86, 184)],
+}
+
+# Flower beds and hedges: kind, from, to
+GREENS = [
+    ("border", (38.4, 276), (38.4, 288)), ("border", (76, 248.4), (86, 248.4)), ("hedge", (42, 248.4), (52, 248.4)),
+    ("border", (150, 243.4), (162, 243.4)), ("border", (177, 243.4), (189, 243.4)), ("hedge", (202, 246), (202, 256)),
+    ("border", (152.8, 145), (152.8, 158)), ("hedge", (188.5, 142), (202, 142)), ("border", (202.6, 158), (202.6, 167)),
+    ("border", (98, 43), (113, 43)), ("border", (127, 43), (142, 43)), ("hedge", (97, 60), (102, 60)),
+    ("border", (44, 143), (58, 143)), ("hedge", (67, 142.4), (83, 142.4)), ("border", (38.4, 160), (38.4, 169)),
+    ("border", (40, 301), (54, 301)), ("border", (72, 301), (86, 301)), ("border", (140, 301), (154, 301)),
+    ("border", (166, 301), (180, 301)),
+]
+TREES = [(103, 48.6), (100, 54.6), (200, 150), (43, 176), (52, 185), (74, 146.4), (162, 178), (200, 290), (200, 246)]
+
+
+def dressing() -> tuple[list[dict], list[dict]]:
+    """What makes the five squares five: their terraces, beds and trees."""
+    greens = [
+        {"id": f"gracia_green_{n}", "kind": kind, "points": [list(a), list(b)], "baseY": Y,
+         "height": 0.8 if kind == "hedge" else 0.45}
+        for n, (kind, a, b) in enumerate(GREENS, 1)
+    ]
+    props = []
+    for square, spots in TERRACES.items():
+        for n, (x, z) in enumerate(spots, 1):
+            props.append({"id": f"{square}_bar_table_{n}", "kind": "cafe_table", "x": x, "z": z, "y": Y})
+            props.append({"id": f"{square}_bar_chair_{n}", "kind": "cafe_chair", "x": x, "z": z + 0.7, "y": Y})
+            if n % 2:
+                props.append({"id": f"{square}_bar_parasol_{n}", "kind": "parasol", "x": x + 0.9, "z": z + 2.0, "y": Y})
+    props += [{"id": f"gracia_tree_{n}", "kind": "tree", "x": x, "z": z, "y": Y} for n, (x, z) in enumerate(TREES, 1)]
+    return greens, props
+
+
 def build() -> dict:
     # Five plazas + connecting street paving slabs (all at elevation Y = 0.15)
     surfaces = [
+        *RUGS,
         # Plazas
         {"id": "plaza_vila", "kind": "paving", "x0": 35, "x1": 95, "z0": 245, "z1": 300, "elevation": Y},
         {"id": "plaza_sol", "kind": "paving", "x0": 135, "x1": 195, "z0": 240, "z1": 295, "elevation": Y},
         {"id": "plaza_diamant", "kind": "paving", "x0": 150, "x1": 205, "z0": 140, "z1": 195, "elevation": Y},
         {"id": "plaza_virreina", "kind": "paving", "x0": 90, "x1": 150, "z0": 40, "z1": 95, "elevation": Y},
         {"id": "plaza_revolucio", "kind": "paving", "x0": 35, "x1": 90, "z0": 140, "z1": 195, "elevation": Y},
-        # Connecting streets (real Gracia width: 10 m)
+        # Connecting streets (real Gràcia width: 10 m)
         {"id": "carrer_virtut", "kind": "paving", "x0": 95, "x1": 135, "z0": 265, "z1": 275, "elevation": Y},
         {"id": "carrer_asturies", "kind": "paving", "x0": 165, "x1": 175, "z0": 195, "z1": 240, "elevation": Y},
         {"id": "carrer_torrijos_s", "kind": "paving", "x0": 140, "x1": 150, "z0": 95, "z1": 165, "elevation": Y},
@@ -58,14 +117,14 @@ def build() -> dict:
         {"id": "front_promenade", "kind": "paving", "x0": 15, "x1": 225, "z0": 295, "z1": 310, "elevation": Y},
     ]
 
-    # Travessera de Gracia along the open south front
+    # Travessera de Gràcia along the open south front
     roads = [
         {
             "id": "travessera_gracia",
-            "name": "Travessera de Gracia",
+            "name": "Travessera de Gràcia",
             "points": [[15, 315], [225, 315]],
             "carriagewayWidth": 7,
-            "sidewalkLeft": 0,
+            "sidewalkLeft": 1.5,
             "sidewalkRight": 3,
             "curbHeight": Y,
         }
@@ -73,15 +132,15 @@ def build() -> dict:
 
     # City blocks framing the five plazas and streets; NO buildings in the south front band (z > 295)
     parcels = [
-        # North crown behind Placa de la Virreina (church & facades)
+        # North crown behind Plaça de la Virreina (church & facades)
         {"id": "virreina_church", "x0": 95, "x1": 145, "z0": 15, "z1": 40, "floors": 5, "color": "#d8be98", "faces": ["+z"]},
         {"id": "north_w_block", "x0": 15, "x1": 90, "z0": 15, "z1": 95, "floors": 4, "color": "#cfa67e", "faces": ["+x", "+z"]},
         {"id": "north_e_block", "x0": 150, "x1": 225, "z0": 15, "z1": 95, "floors": 4, "color": "#dfc39c", "faces": ["-x", "+z"]},
-        # Upper-mid blocks between Virreina and Revolucio / Diamant
+        # Upper-mid blocks between Virreina and Revolució / Diamant
         {"id": "mid_nw_block", "x0": 15, "x1": 90, "z0": 95, "z1": 140, "floors": 4, "color": "#d9b48f", "faces": ["+z", "+x"]},
         {"id": "mid_center_n", "x0": 100, "x1": 140, "z0": 95, "z1": 162, "floors": 5, "color": "#e0c29b", "faces": ["+z", "-x", "+x"]},
         {"id": "mid_ne_block", "x0": 150, "x1": 225, "z0": 95, "z1": 140, "floors": 4, "color": "#cfa07a", "faces": ["+z", "-x"]},
-        # Side edges flanking Revolucio and Diamant
+        # Side edges flanking Revolució and Diamant
         {"id": "west_rev_block", "x0": 15, "x1": 35, "z0": 140, "z1": 295, "floors": 4, "color": "#d6ab83", "faces": ["+x"]},
         {"id": "east_dia_block", "x0": 205, "x1": 225, "z0": 140, "z1": 295, "floors": 4, "color": "#dfc097", "faces": ["-x"]},
         # Lower-mid blocks between Revolucio/Diamant and Vila/Sol
@@ -100,18 +159,22 @@ def build() -> dict:
         {"id": "edge_east", "kind": "perimeter", "points": [[225, 295], [225, 321.5]], "height": 1.0},
     ]
 
-    props = []
+    greens, dressed = dressing()
+    barriers += greens
+    props = dressed
     props.extend(plaza_furniture("vila", 65, 272, 48, 42))
     props.extend(plaza_furniture("sol", 165, 267, 48, 42))
     props.extend(plaza_furniture("diamant", 177, 167, 44, 42))
     props.extend(plaza_furniture("virreina", 120, 67, 48, 42))
     props.extend(plaza_furniture("rev", 62, 167, 44, 42))
-    # Signature landmarks (grey box): Vila clock tower kiosk, Revolucio kiosk, Sol terrace tables
+    # Signature landmarks (grey box): Vila clock tower kiosk, Revolució kiosk, Sol terrace tables
     props.append({"id": "vila_clock_kiosk", "kind": "kiosk", "x": 65, "z": 266, "y": Y})
     props.append({"id": "rev_kiosk", "kind": "kiosk", "x": 58, "z": 162, "y": Y})
     for idx, tx in enumerate([178, 182, 186], start=1):
         props.append({"id": f"sol_table_{idx}", "kind": "cafe_table", "x": tx, "z": 268, "y": Y})
-    # Bollards lining the south promenade kerb along Travessera de Gracia
+    # The dog groomer's van, where the first walk ends (docs/specs/furgoneta.md)
+    props.append({"id": "gracia_furgoneta", "kind": "fur-goneta", "x": 192, "z": 277.5, "y": Y})
+    # Bollards lining the south promenade kerb along Travessera de Gràcia
     for i, bx in enumerate(range(30, 215, 12), start=1):
         props.append({"id": f"front_bollard_{i}", "kind": "bollard", "x": bx, "z": 309.5, "y": Y})
     # Kerbside life on the promenade (backlog 46): a recycling row, one
@@ -122,28 +185,28 @@ def build() -> dict:
             {"id": f"front_recycling_{stream}", "kind": "container", "variant": stream, "x": 196.6 + i * 1.8, "z": 304.5, "y": Y}
         )
     props.append({"id": "front_bike_dock", "kind": "bike_dock", "x": 34, "z": 304.5, "y": Y})
-    # Overhead Festa de Gracia street garlands spanning Carrer de la Virtut (backlog 35)
+    # Overhead Festa de Gràcia street garlands spanning Carrer de la Virtut (backlog 35)
     for i, gx in enumerate([104, 115, 126], start=1):
         props.append(
             {"id": f"festa_garland_{i}", "kind": "garland", "x": gx, "z": 265.5, "y": Y, "to": [gx, 274.5]}
         )
 
     # Full five-plaza loop route (clear of every prop!)
-    # Vila -> Virtut -> Sol -> Asturies -> Diamant -> Terol/Torrijos -> Virreina -> L'Or -> Revolucio -> Verdi -> Vila
+    # Vila -> Virtut -> Sol -> Asturies -> Diamant -> Terol/Torrijos -> Virreina -> L'Or -> Revolució -> Verdi -> Vila
     loop_pts = [
-        (55, 282, "Placa de la Vila (Cafe del Rellotge)"),
-        (88, 270, "Placa de la Vila east"),
-        (142, 270, "Placa del Sol (Bar La Terrasseta)"),
-        (170, 255, "Placa del Sol north"),
-        (170, 167, "Placa del Diamant (Vermuteria El Diamantet)"),
+        (55, 282, "Plaça de la Vila (Cafè del Rellotge)"),
+        (88, 270, "Plaça de la Vila east"),
+        (142, 270, "Plaça del Sol (Bar La Terrasseta)"),
+        (170, 255, "Plaça del Sol north"),
+        (170, 167, "Plaça del Diamant (Vermuteria El Diamantet)"),
         (144, 167, "Carrer de Torrijos south"),
-        (144, 78, "Placa de la Virreina east"),
-        (120, 78, "Placa de la Virreina (Gelateria Virreina)"),
+        (144, 78, "Plaça de la Virreina east"),
+        (120, 78, "Plaça de la Virreina (Gelateria Virreina)"),
         (94, 78, "Carrer de l'Or north"),
-        (94, 167, "Placa de la Revolucio east"),
-        (65, 167, "Placa de la Revolucio (Llibreria Revolucio)"),
+        (94, 167, "Plaça de la Revolució east"),
+        (65, 167, "Plaça de la Revolució (Llibreria Revolució)"),
         (65, 252, "Carrer de Verdi south"),
-        (55, 282, "Back at Placa de la Vila"),
+        (55, 282, "Back at Plaça de la Vila"),
     ]
     anchors = [
         {"id": "spawn_dog", "kind": "spawn", "label": "Dog start (Vila)", "x": 52, "z": 284, "y": Y},
@@ -154,72 +217,84 @@ def build() -> dict:
 
     # Two-plaza tutorial route for "The first walk" (backlog 32): Vila -> Virtut -> Sol
     first_walk_pts = [
-        (55, 282, "Start in Placa de la Vila"),
+        (55, 282, "Start in Plaça de la Vila"),
         (88, 270, "Leave Vila by Carrer de la Virtut"),
-        (142, 270, "Enter Placa del Sol"),
-        (165, 276, "Cross Placa del Sol"),
+        (142, 270, "Enter Plaça del Sol"),
+        (165, 276, "Cross Plaça del Sol"),
         (184, 276, "Finish by Bar La Terrasseta"),
     ]
     for i, (rx, rz, label) in enumerate(first_walk_pts):
         anchors.append({"id": f"first_walk_{i}", "kind": "poi", "label": label, "x": rx, "z": rz, "y": Y})
     # Pigeon flock spots (clear of solids and off the human's route)
     flock_spots = [
-        ("flock_vila", "Pigeons in Placa de la Vila", 50, 260),
-        ("flock_sol", "Pigeons in Placa del Sol", 152, 255),
-        ("flock_diamant", "Pigeons in Placa del Diamant", 185, 155),
-        ("flock_virreina", "Pigeons in Placa de la Virreina", 108, 56),
-        ("flock_rev", "Pigeons in Placa de la Revolucio", 48, 178),
+        ("flock_vila", "Pigeons in Plaça de la Vila", 50, 260),
+        ("flock_sol", "Pigeons in Plaça del Sol", 152, 255),
+        ("flock_diamant", "Pigeons in Plaça del Diamant", 185, 155),
+        ("flock_virreina", "Pigeons in Plaça de la Virreina", 108, 56),
+        ("flock_rev", "Pigeons in Plaça de la Revolució", 48, 178),
     ]
     for fid, label, fx, fz in flock_spots:
         anchors.append({"id": fid, "kind": "flock", "label": label, "x": fx, "z": fz, "y": Y})
 
     # Named plaza and street POI anchors for missions, drives and in-world labels
     pois = [
-        ("plaza_vila", "Placa de la Vila de Gracia", 65, 278),
-        ("plaza_sol", "Placa del Sol", 165, 274),
-        ("plaza_diamant", "Placa del Diamant", 177, 174),
-        ("plaza_virreina", "Placa de la Virreina", 120, 74),
-        ("plaza_revolucio", "Placa de la Revolucio", 62, 174),
-        ("street_travessera", "Travessera de Gracia", 120, 306),
+        ("plaza_vila", "Plaça de la Vila de Gràcia", 65, 278),
+        ("plaza_sol", "Plaça del Sol", 165, 274),
+        ("plaza_diamant", "Plaça del Diamant", 177, 174),
+        ("plaza_virreina", "Plaça de la Virreina", 120, 74),
+        ("plaza_revolucio", "Plaça de la Revolució", 62, 174),
+        ("street_travessera", "Travessera de Gràcia", 120, 306),
         ("street_virtut", "Carrer de la Virtut", 115, 270),
         ("street_asturies", "Carrer d'Asturies", 170, 212),
         ("street_torrijos", "Carrer de Torrijos", 144, 122),
         ("street_lor", "Carrer de l'Or", 94, 122),
         ("street_verdi", "Carrer de Verdi", 65, 212),
+        # Llista hidden finds (docs/specs/llista.md): off the route, in reach of the leash.
+        ("find_shelter", "Air-raid shelter door", 174, 186),
+        ("find_cat", "Cat in a window on Carrer de l'Or", 97, 130),
+        ("find_cinema", "Cinema door on Carrer de Verdi", 68, 225),
     ]
     for pid, label, px, pz in pois:
         anchors.append({"id": pid, "kind": "poi", "label": label, "x": px, "z": pz, "y": Y})
 
-    # Petanca court in Placa de la Virreina (backlog 33: El Barri)
+    # Petanca court in Plaça de la Virreina (backlog 33: El Barri)
     anchors.append({"id": "petanca_0", "kind": "petanca", "label": "Petanca throw", "x": 106, "z": 72, "y": Y})
     anchors.append({"id": "petanca_1", "kind": "petanca", "label": "Petanca jack", "x": 116, "z": 72, "y": Y})
 
-    # El Barri mission route (Revolucio -> Carrer de l'Or -> Virreina -> Torrijos -> Diamant)
+    # El Barri mission route (Revolució -> Carrer de l'Or -> Virreina -> Torrijos -> Diamant)
     el_barri_pts = [
-        (65, 167, "Start in Placa de la Revolucio"),
+        (65, 167, "Start in Plaça de la Revolució"),
         (94, 167, "Turn north onto Carrer de l'Or"),
-        (94, 78, "Enter Placa de la Virreina"),
+        (94, 78, "Enter Plaça de la Virreina"),
         (120, 78, "Pass the petanca court"),
         (144, 78, "Leave by Carrer de Torrijos"),
-        (144, 167, "Arrive by Placa del Diamant"),
-        (170, 167, "Finish in Placa del Diamant"),
+        (144, 167, "Arrive by Plaça del Diamant"),
+        (170, 167, "Finish in Plaça del Diamant"),
     ]
     for i, (rx, rz, label) in enumerate(el_barri_pts):
         anchors.append({"id": f"el_barri_{i}", "kind": "poi", "label": label, "x": rx, "z": rz, "y": Y})
     anchors.append({"id": "el_barri_start_dog", "kind": "spawn", "label": "El Barri dog start", "x": 62, "z": 169, "y": Y})
     anchors.append({"id": "el_barri_start_human", "kind": "spawn", "label": "El Barri human start", "x": 65, "z": 167, "y": Y})
 
-    # El Gegant patrol anchors in Placa de la Vila (backlog 35: Festa de Gracia)
+    # El Gegant patrol anchors in Plaça de la Vila (backlog 35: Festa de Gràcia)
     anchors.append({"id": "gegant_0", "kind": "gegant", "label": "El Gegant west", "x": 52, "z": 274, "y": Y})
     anchors.append({"id": "gegant_1", "kind": "gegant", "label": "El Gegant east", "x": 78, "z": 274, "y": Y})
-    # Castellers human tower in Placa del Diamant (catalogue #3, backlog 35)
+    # El Gegant as a boss (docs/specs/bosses.md): where he breaks from the
+    # parade, and your human's round of the plaza's south half
+    anchors.append({"id": "gegant_home", "kind": "boss", "label": "El Gegant: where he breaks loose", "x": 66, "z": 279, "y": Y})
+    anchors.append({"id": "bout_dog", "kind": "spawn", "label": "El Gegant: dog start", "x": 57, "z": 279, "y": Y})
+    anchors.append({"id": "bout_human", "kind": "spawn", "label": "El Gegant: human start", "x": 56, "z": 277, "y": Y})
+    bout_pts = [(60, 276.5), (72, 276.5), (74, 282), (58, 282.5), (80, 276), (90, 270)]
+    for i, (rx, rz) in enumerate(bout_pts):
+        anchors.append({"id": f"bout_{i}", "kind": "poi", "label": f"El Gegant: round the plaza {i}", "x": rx, "z": rz, "y": Y})
+    # Castellers human tower in Plaça del Diamant (catalogue #3, backlog 35)
     anchors.append({"id": "castellers_0", "kind": "castellers", "label": "Castellers in Diamant", "x": 182, "z": 160, "y": Y})
-    # Festa de Gracia route: Vila -> under Virtut garlands -> Sol
+    # Festa de Gràcia route: Vila -> under Virtut garlands -> Sol
     festa_pts = [
-        (55, 282, "Start in Placa de la Vila"),
+        (55, 282, "Start in Plaça de la Vila"),
         (88, 270, "Enter decorated Carrer de la Virtut"),
-        (142, 270, "Arrive in Placa del Sol"),
-        (172, 274, "Finish in Placa del Sol"),
+        (142, 270, "Arrive in Plaça del Sol"),
+        (172, 274, "Finish in Plaça del Sol"),
     ]
     for i, (rx, rz, label) in enumerate(festa_pts):
         anchors.append({"id": f"festa_{i}", "kind": "poi", "label": label, "x": rx, "z": rz, "y": Y})
@@ -244,15 +319,15 @@ def build() -> dict:
         ("cam_lor_n", "Camera over Carrer de l'Or north", 94, 95, 9.0),
         ("cam_lor_mid", "Camera over Carrer de l'Or mid", 94, 122, 9.0),
         ("cam_lor_s", "Camera over Carrer de l'Or south", 94, 150, 9.0),
-        ("cam_rev_se", "Camera over Revolucio south-east", 82, 185, 9.0),
-        ("cam_rev_nw", "Camera over Revolucio north-west", 44, 150, 9.0),
+        ("cam_rev_se", "Camera over Revolució south-east", 82, 185, 9.0),
+        ("cam_rev_nw", "Camera over Revolució north-west", 44, 150, 9.0),
         ("cam_verdi_n", "Camera over Carrer de Verdi north", 65, 198, 9.0),
         ("cam_verdi_s", "Camera over Carrer de Verdi south", 65, 228, 9.0),
     ]
     for cid, label, cx, cz, cy in cam_mounts:
         anchors.append({"id": cid, "kind": "camera", "label": label, "x": cx, "z": cz, "y": cy})
 
-    # Live traffic hazards along Travessera de Gracia (backlog 34)
+    # Live traffic hazards along Travessera de Gràcia (backlog 34)
     hazards = [
         ("hazard_scooter_0", "Scooter west", 25, 313.5, 0.0),
         ("hazard_scooter_1", "Scooter east", 215, 313.5, 0.0),
@@ -274,8 +349,8 @@ def build() -> dict:
         ("crowd_ped_c_1", "Diamant walkers east", 192, 169),
         ("crowd_ped_d_0", "Virreina walkers west", 104, 82),
         ("crowd_ped_d_1", "Virreina walkers east", 138, 82),
-        ("crowd_ped_e_0", "Revolucio walkers west", 48, 169),
-        ("crowd_ped_e_1", "Revolucio walkers east", 78, 169),
+        ("crowd_ped_e_0", "Revolució walkers west", 48, 169),
+        ("crowd_ped_e_1", "Revolució walkers east", 78, 169),
         ("crowd_walker_a_0", "Dog walker Vila", 50, 279),
         ("crowd_walker_a_1", "Dog walker Sol", 80, 279),
         ("crowd_walker_b_0", "Dog walker Virreina west", 104, 62),
@@ -290,6 +365,7 @@ def build() -> dict:
             "worldBounds": {"x0": 0, "x1": 240, "z0": 0, "z1": 330},
             "seaLevel": -2,
             "style": "gracia",
+            "style": "gracia",
             "groundY": 0,
             "tracks": [],
             "districtRefs": [],
@@ -297,7 +373,7 @@ def build() -> dict:
         "districts": [
             {
                 "id": "gracia_loop",
-                "label": "Vila de Gracia (five-plaza loop)",
+                "label": "Vila de Gràcia (five-plaza loop)",
                 "bounds": {"x0": 0, "x1": 240, "z0": 0, "z1": 330},
                 "surfaces": surfaces,
                 "roads": roads,
@@ -312,7 +388,7 @@ def build() -> dict:
 
 
 def main() -> None:
-    OUT.write_text(json.dumps(build(), indent=2) + "\n", encoding="utf-8")
+    OUT.write_text(compact(build()) + "\n", encoding="utf-8")
     print(f"wrote {OUT}")
 
 

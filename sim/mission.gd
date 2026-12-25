@@ -15,6 +15,10 @@ var start_dog := Vector3.ZERO
 var route: Array[Vector3] = []
 var goals: Array[MissionGoal] = []
 var cracks := CRACKS
+## The boss to fight there (Bosses), "" without one.
+var boss := ""
+## The layout whose anchors place the boss; null without one.
+var boss_layout: Layout
 
 
 ## A mission from its record and its loaded layout. Check `r.errors`.
@@ -30,6 +34,12 @@ static func from_dict(doc: Dictionary, layout: Layout, ctx: String, r: DataReade
 	if m.route.is_empty():
 		r.fail(ctx, "no route %s_0 in the layout" % prefix)
 	m.cracks = maxi(1, roundi(r.num(doc, "cracks", ctx, CRACKS, false)))
+	m.boss = r.text(doc, "boss", ctx, "", false)
+	if m.boss != "":
+		m.boss_layout = layout
+		var wrong := Bosses.missing(m.boss, layout)
+		if wrong != "":
+			r.fail(ctx, wrong)
 	var records := r.dicts(doc, "goals", ctx, true)
 	if records.is_empty():
 		r.fail(ctx, "goals must list at least one goal")

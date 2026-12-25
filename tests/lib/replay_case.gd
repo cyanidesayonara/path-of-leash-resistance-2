@@ -139,12 +139,14 @@ func run() -> void:
 		return
 	players = replay.players
 	var world := SimWorld.new(replay.world_seed, replay.players, layout)
+	world.use_leash(replay.leash)
 	var soak := Soak.new(replay.world_seed, replay.players, 0.0)
 	var probes: Array[LeashProbe] = []
 	for i in replay.players:
 		probes.append(LeashProbe.new(i))
 		probes[i].start(world)
 	for t in replay.tick_count():
+		replay.change_dogs(world)
 		var inputs := replay.inputs_at(t)
 		world.step(inputs)
 		soak.ticks += 1

@@ -2,7 +2,8 @@
 
 A replay must play to the same state hash on every platform the game and
 its tests run on: Windows (where Santtu plays and every change is tested
-before its commit) and Linux (CI), both x86-64. ARM (macOS, Linux on ARM)
+before its commit) and Linux (CI), both x86-64, and the browser (WebAssembly,
+compared by hand: `docs/research/2026-12-21-web-build.md`). ARM (macOS, Linux on ARM)
 is not measured: its compilers may fuse a multiply and an add in the
 engine's single-precision vector maths, which IEEE's per-operation rounding
 does not cover, so measure a build there before claiming it. ARCHITECTURE.md rule 2 promised that;
@@ -36,6 +37,16 @@ Godot's `**` is the C library's `pow`. `wrapf`, `fposmod`,
 `snappedf`, `floor`, `sqrt`, `normalized` and `length` stay: they are exact.
 `tools/check.py determinism` fails a call to any of the others in `sim/`,
 outside `sim_math.gd`.
+
+### A bare call
+
+Inside `sim_math.gd` the class is named too: `SimMath.atan2(`, never
+`atan2(`. GDScript takes a bare name for its own built-in first, whatever
+function of that name stands beside it. `angle`, `turn` and `rotated` did
+that until 2026-12-23, so they were the C library's after all, one bit off
+`SimMath.atan2` on 17% of angles. Linux and the browser disagree on some of
+those, and La Gavina's circle drifted in the web build. The check reads
+`sim_math.gd` as well now, and two goldens were blessed again.
 
 ## The functions
 

@@ -16,15 +16,22 @@ const ANCHOR_KINDS: Array[String] = [
 	"castellers",
 	"crowd",
 	"flock",
+	"funicular",
 	"gegant",
+	"boss",
 	"hazard",
 	"petanca",
+	"pinya",
 	"place",
 	"poi",
 	"route",
 	"spawn",
 	"spot",
+	"spray",
 	"start",
+	"traca",
+	"train",
+	"wave",
 ]
 
 var world_bounds := Rect2()
@@ -132,9 +139,40 @@ func _surface(s: Dictionary, district: String, b: Rect2, reg: Registry, r: DataR
 		var g := r.obj(s, "grade", ctx)
 		top = (r.num(g, "at0", ctx) + r.num(g, "at1", ctx)) * 0.5
 		notes.append("%s: grade drawn flat at its mean height" % ctx)
+	if s.has("stairs"):
+		_stairs(r.obj(s, "stairs", ctx), id, rect, top, district, reg, r)
+		return
 	var c := Vector3(rect.get_center().x, top - SLAB * 0.5, rect.get_center().y)
 	var h := Vector3(rect.size.x * 0.5, SLAB * 0.5, rect.size.y * 0.5)
-	_add(Solid.make(id, reg.get_kind("ground"), district, c, h), r)
+	var deck := r.flag(s, "deck", ctx)  # a floor over another one
+	_add(Solid.make(id, reg.get_kind("deck" if deck else "ground"), district, c, h), r)
+
+
+## A flight up from `low` at the surface's z1 toward its z0, a slab a step
+## (docs/specs/layout.md): the last one is the landing.
+func _stairs(
+	d: Dictionary,
+	id: String,
+	rect: Rect2,
+	low: float,
+	district: String,
+	reg: Registry,
+	r: DataReader
+) -> void:
+	var ctx := "stairs %s" % id
+	var steps := int(r.num(d, "steps", ctx))
+	var rise := r.num(d, "rise", ctx)
+	var tread := r.num(d, "tread", ctx)
+	if steps < 1 or rise <= 0.0 or rise > Collide.STEP_UP or tread * steps > rect.size.y + tread:
+		r.fail(ctx, "needs steps a body can climb, that fit between z0 and z1")
+		return
+	var z := rect.end.y
+	for n in range(1, steps + 1):
+		var to := z - tread if n < steps else rect.position.y
+		var c := Vector3(rect.get_center().x, low + rise * n - SLAB * 0.5, (z + to) * 0.5)
+		var h := Vector3(rect.size.x * 0.5, SLAB * 0.5, (z - to) * 0.5)
+		_add(Solid.make("%s_%d" % [id, n], reg.get_kind("ground"), district, c, h), r)
+		z = to
 
 
 func _road(road: Dictionary, district: String, reg: Registry, r: DataReader) -> void:

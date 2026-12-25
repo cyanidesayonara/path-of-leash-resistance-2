@@ -1,0 +1,1 @@
+- First sights: the first ride into a barri goes on from the arrival to about seven seconds of what it is known by, from up where a dog never looks: the chimneys, the basilica's towers, the pier, the stairs of Santa Coloma. Any key skips.

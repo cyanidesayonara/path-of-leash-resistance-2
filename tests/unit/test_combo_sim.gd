@@ -103,18 +103,38 @@ func test_the_combo_is_in_the_state_hash() -> void:
 
 func test_the_hud_line_reads_the_chain() -> void:
 	var c := _world().combos[0]
-	check_eq(ComboHud.describe(c, "", false), "", "nothing before the first trick")
-	c.add(ComboSim.Trick.WRAP)
-	c.add(ComboSim.Trick.WHIRL)
-	check_eq(
-		ComboHud.describe(c, "", false),
-		"WRAP + WHIRL  350 x2  [##########]   Score 0",
-		"the open chain, its window full"
-	)
+	var line := ComboHud.Line.new(c, true)
+	line.read(c, 0.0)
+	check(not line.visible, "nothing before the first trick")
+	for k: ComboSim.Trick in [ComboSim.Trick.WRAP, ComboSim.Trick.WHIRL, ComboSim.Trick.WRAP]:
+		c.add(k)
+	line.read(c, 0.0)
+	check_eq(line.names.text, "WHIRL + WRAP x2", "the tricks, repeats together, the newest last")
+	c.add(ComboSim.Trick.FLING)
+	line.read(c, 0.0)
+	check_eq(line.names.text, "... + WRAP x2 + FLING", "a long chain names its newest")
+	check_eq([line.times.text, line.points.text], ["x4", str(c.points)], "times and points")
+	check_eq(line.meter.share, 1.0, "its window full")
 	c.lose()
-	check_eq(
-		ComboHud.describe(c, "PHONE! LOST 700", true), "P1   PHONE! LOST 700   Score 0", "the loss"
-	)
+	line.read(c, 0.0)
+	check(line.flash.visible and not line.chain.visible, "the loss is said")
+	check_eq(line.flash.theme_type_variation, &"Danger", "in the color of a loss")
+	line.read(c, ComboHud.FLASH)
+	check(not line.visible, "and then it goes, with nothing banked")
+	line.free()
+
+
+func test_a_banked_chain_looks_banked_in_every_language() -> void:
+	for lang: String in ["en", "ca", "es"]:
+		Words.use(lang)
+		var c := _world().combos[0]
+		var line := ComboHud.Line.new(c, false)
+		c.add(ComboSim.Trick.WRAP)
+		c.bank()
+		line.read(c, 0.0)
+		check_eq(line.flash.theme_type_variation, &"Accent", "banked, in %s" % lang)
+		line.free()
+	Words.use("en")
 
 
 func _a_pole(w: SimWorld) -> int:

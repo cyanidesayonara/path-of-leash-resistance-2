@@ -1,6 +1,6 @@
 class_name GegantSim
 extends RefCounted
-## El Gegant, the Festa de Gracia festival giant (backlog 35,
+## El Gegant, the Festa de Gràcia festival giant (backlog 35,
 ## docs/specs/festa-de-gracia.md): patrols the plaza, telegraphs 0.8 s before
 ## twirling, drops rosettes to snatch, and lets the player wrap its legs.
 

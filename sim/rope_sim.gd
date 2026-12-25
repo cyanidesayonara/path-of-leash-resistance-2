@@ -62,8 +62,15 @@ var touch := PackedInt32Array()
 ## 1 where a point rests on the floor this step (never an obstacle contact).
 var grounded := PackedByteArray()
 var rest := REST
+## This rope's kind's numbers (LeashKind.apply); the constants by default.
+var k_stretched := K_STRETCHED
+var k_compressed := K_COMPRESSED
+var stretch_cap := STRETCH_CAP
+var damping := DAMPING
 ## Seconds left in which nothing grips the rope (after a fling, backlog 17).
 var free_slip := 0.0
+## Set by SimWorld: this leash's dog ducks, and it goes under what she does.
+var ducks := false
 ## Set while the human whirls round a pole (backlog 17).
 var whirl := false
 ## Set by SimWorld for one step when the stretch cap could not bring both
@@ -154,6 +161,8 @@ func step(
 	var lo := Vector2(box.x, box.y)
 	var hi := Vector2(box.z, box.w)
 	obstacles.near_into(lo, hi, BROADPHASE_PAD, _near)
+	if ducks:
+		obstacles.drop_under(_near)
 	obstacles.near_ground_into(lo, hi, BROADPHASE_PAD, _ground)
 	_nb.split(_obs, _near)
 	_body_own = RopePoints.filter_bodies(
@@ -179,7 +188,7 @@ func step(
 	for i in range(1, N - 1):
 		var p := points[i]
 		var v := p - prev[i]
-		v = Vector3(v.x * DAMPING, v.y * DAMPING_Y - fall, v.z * DAMPING)
+		v = Vector3(v.x * damping, v.y * DAMPING_Y - fall, v.z * damping)
 		prev[i] = p
 		points[i] = p + v
 		touch[i] = -1
@@ -208,8 +217,8 @@ static func pole_slip(p_stretch: float) -> float:
 
 
 ## How much of a contact point's move along a snag box it keeps.
-static func snag_slip(p_stretch: float) -> float:
-	var t := clampf((p_stretch - 1.0) / (STRETCH_CAP - 1.0), 0.0, 1.0)
+static func snag_slip(p_stretch: float, p_cap := STRETCH_CAP) -> float:
+	var t := clampf((p_stretch - 1.0) / (p_cap - 1.0), 0.0, 1.0)
 	return SNAG_SLIP_MIN + (1.0 - SNAG_SLIP_MIN) * t
 
 
@@ -297,7 +306,7 @@ func _distance(seg: float) -> void:
 	var dv := b - a
 	var dist := maxf(dv.length(), 1e-5)
 	var diff := dist - seg
-	var corr := dv * (diff / dist * (K_STRETCHED if diff > 0.0 else K_COMPRESSED))
+	var corr := dv * (diff / dist * (k_stretched if diff > 0.0 else k_compressed))
 	if diff < 0.0:
 		corr.y = 0.0
 	points[0] = a + corr * 0.0
@@ -308,7 +317,7 @@ func _distance(seg: float) -> void:
 		dv = b - a
 		dist = maxf(dv.length(), 1e-5)
 		diff = dist - seg
-		corr = dv * (diff / dist * (K_STRETCHED if diff > 0.0 else K_COMPRESSED) * 0.5)
+		corr = dv * (diff / dist * (k_stretched if diff > 0.0 else k_compressed) * 0.5)
 		if diff < 0.0:
 			corr.y = 0.0
 		points[i] = a + corr
@@ -317,7 +326,7 @@ func _distance(seg: float) -> void:
 	dv = b - a
 	dist = maxf(dv.length(), 1e-5)
 	diff = dist - seg
-	corr = dv * (diff / dist * (K_STRETCHED if diff > 0.0 else K_COMPRESSED))
+	corr = dv * (diff / dist * (k_stretched if diff > 0.0 else k_compressed))
 	if diff < 0.0:
 		corr.y = 0.0
 	points[N - 2] = a + corr
@@ -459,7 +468,7 @@ func _stick_slip() -> void:
 	let_go = false
 	var p_slip := pole_slip(stretch)
 	# Riding over snag boxes (RopeLift) they stop gripping; a pole keeps its grip.
-	var s_slip := 1.0 if lift > 0.0 else snag_slip(stretch)
+	var s_slip := 1.0 if lift > 0.0 else snag_slip(stretch, stretch_cap)
 	for i in range(1, N - 1):
 		var p := points[i]
 		var o := touch[i]

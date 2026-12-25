@@ -1,17 +1,17 @@
 {
   "id": "volta_de_gracia",
-  "title": "La Volta de Gracia",
-  "notes": "Backlog 34: the grand five-plaza loop through Gracia with live traffic, pedestrians and dog walkers.",
+  "title": "La Volta de Gràcia",
+  "notes": "Backlog 34: the grand five-plaza loop through Gràcia with live traffic, pedestrians and dog walkers.",
   "layout": "res://data/layouts/gracia_loop.json",
   "route": "route",
   "cracks": 3,
   "goals": [
-    {"id": "sniff_vila", "kind": "sniff", "label": "Sniff Cafe del Rellotge in Vila (hold E)", "solid": "vila_clock_kiosk"},
+    {"id": "sniff_vila", "kind": "sniff", "label": "Sniff Cafè del Rellotge in Vila (hold E)", "solid": "vila_clock_kiosk"},
     {"id": "near_miss", "kind": "near_miss", "label": "Dodge traffic near Travessera or Virtut", "count": 1},
-    {"id": "pigeons", "kind": "scatter", "label": "Scatter two flocks of Gracia pigeons", "count": 2},
-    {"id": "visit_diamant", "kind": "visit", "label": "Reach Placa del Diamant", "anchor": "plaza_diamant", "radius": 10.0},
+    {"id": "pigeons", "kind": "scatter", "label": "Scatter two flocks of Gràcia pigeons", "count": 2},
+    {"id": "visit_diamant", "kind": "visit", "label": "Reach Plaça del Diamant", "anchor": "plaza_diamant", "area": "plaza_diamant"},
     {"id": "boop_virreina", "kind": "boop", "label": "Boop the rolling petanca boule in Virreina", "count": 1},
-    {"id": "sniff_rev", "kind": "sniff", "label": "Sniff Llibreria Revolucio (hold E)", "solid": "rev_kiosk"},
+    {"id": "sniff_rev", "kind": "sniff", "label": "Sniff Llibreria Revolució (hold E)", "solid": "rev_kiosk"},
     {"id": "whirl_loop", "kind": "whirl", "label": "Pull taut around a post to whirl your human", "count": 1}
   ]
 }

@@ -1,0 +1,15 @@
+{
+  "id": "el_gegant",
+  "title": "El Gegant",
+  "notes": "Backlog 66 (docs/specs/bosses.md): the giant of the Festa, loose in Plaça de la Vila. On the map once its barri is stamped (decision 42).",
+  "layout": "res://data/layouts/gracia_loop.json",
+  "start_human": "bout_human",
+  "start_dog": "bout_dog",
+  "route": "bout",
+  "boss": "gegant",
+  "goals": [
+    {"id": "fell", "kind": "boss", "label": "Trip him, or let him meet a lamppost", "count": 1},
+    {"id": "dance", "kind": "boss", "label": "Run rings round the dance", "count": 2},
+    {"id": "settle", "kind": "boss", "label": "Wind him up, and boop him when he bows", "count": 3}
+  ]
+}

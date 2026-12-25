@@ -1,0 +1,19 @@
+{
+  "id": "tarragona_back",
+  "title": "Toca Ferro",
+  "notes": "Tarragona's second walk (backlog 59): the first one backwards, out of the arena and home to the Rambla.",
+  "layout": "res://data/layouts/tarragona.json",
+  "start_human": "back_human",
+  "start_dog": "back_dog",
+  "route": "back",
+  "cracks": 2,
+  "goals": [
+    {"id": "mark_ruin", "kind": "mark", "label": "Mark the ruined church in the arena", "solid": "miracle_s1/0"},
+    {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap a lamp below the cathedral", "solid": "tar_dalt_lamp_4", "turns": 1},
+    {"id": "seu", "kind": "visit", "label": "Climb to the cathedral's great door", "anchor": "place_seu", "radius": 6.0},
+    {"id": "castell", "kind": "castell", "label": "Get your human past the castell before it closes"},
+    {"id": "sniff_stall", "kind": "sniff", "label": "Sniff the spice stall", "solid": "tar_stall_1"},
+    {"id": "iron", "kind": "mark", "label": "Leave your own luck on the Balcó's iron", "solid": "balco_rail/3"},
+    {"id": "scatter", "kind": "scatter", "label": "Scatter the pigeons on the Rambla", "count": 1}
+  ]
+}

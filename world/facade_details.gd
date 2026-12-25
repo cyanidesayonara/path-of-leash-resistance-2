@@ -33,6 +33,11 @@ const LAUNDRY_COLORS: Array[Color] = [
 	Color("#7d8f6a"),
 	Color("#c9c4ba"),
 ]
+## The cornice's courses, top down: [height, depth out from the wall], m.
+const CORNICE: Array[Vector2] = [Vector2(0.16, 0.42), Vector2(0.14, 0.3), Vector2(0.1, 0.18)]
+## The string course over the shops: height and depth, m.
+const COURSE := Vector2(0.16, 0.12)
+const OVERHEAD := 2.6  # m, nothing hangs lower than this over a hill's streets
 const DETAIL_RANGE := 160.0  # m; the overview sees the painted facade beyond it
 const LEAF_COLORS: Array[Color] = [
 	Color("#4d6b3a"), Color("#5e7d40"), Color("#3f5a36"), Color("#6b8a4a")
@@ -48,6 +53,24 @@ class Placed:
 	var cloths: Array[Transform3D] = []
 	var cloth_cols: Array[Color] = []
 	var lanterns: Array[Transform3D] = []
+	## Balconies with a wall for a railing, and awnings pulled out over one.
+	var solids: Array[Transform3D] = []
+	var solid_cols: Array[Color] = []
+	var awnings: Array[Transform3D] = []
+	var awning_cols: Array[Color] = []
+	## Unit boxes scaled into the cornice's courses and the string course.
+	var mouldings: Array[Transform3D] = []
+
+
+## A stretch of one face with one height: a house of a row, or the whole face.
+class Front:
+	var lo := 0.0
+	var hi := 0.0
+	var floors := 1
+	var foot := 0.0  # where its ground floor starts
+	var top := 0.0
+	var storey := Layout.FLOOR_HEIGHT
+	var house: Houses.House = null
 
 
 static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
@@ -59,7 +82,10 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 	for s in layout.solids:
 		if s.kind.id == "building" and is_zero_approx(fmod(s.yaw, PI * 0.5)):
 			buildings.append(s)
-	var balcony := _balcony_mesh(style.bay_width * 0.64, style.balcony_depth, style)
+	var balcony := _balcony_mesh(style.bay_width * 0.64, style.balcony_depth, style, false)
+	var spare := _balcony_mesh(style.bay_width * 0.64, style.balcony_depth, style, true)
+	var parapet := HouseFittings.parapet(style)
+	var awning := HouseFittings.awning(style)
 	var ac := _box_mesh(AC_SIZE, _mat(Color("#aaa69d"), 0.6))
 	var pot := _box_mesh(POT_SIZE, _mat(Color("#b5643c"), 0.85))
 	var bush := SphereMesh.new()
@@ -78,28 +104,45 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 	_box(glass, Vector3(0.0, 0.05 - LANTERN_GLASS.y * 0.5, LANTERN_ARM), LANTERN_GLASS)
 	var glass_mesh := glass.commit()
 	var glow := StreetFurniture.lamp_glass()
+	var stone := _box_mesh(Vector3.ONE, _mat(style.plinth.lightened(0.45), 0.8))
+	var hill := _raised(layout)
 	for bi in buildings.size():
 		var node: Node3D = nodes.get(buildings[bi].id, null)
 		if node == null:
 			continue
-		var at := _place(buildings, bi, style)
+		var at := _place(buildings, bi, style, hill)
 		var local := node.transform.affine_inverse()
-		_multi(node, "Balconies", balcony, at.balconies, [], local, true)
+		_multi(node, "Balconies", balcony, at.balconies, [], local, false)
+		_multi(node, "BalconyShades", spare, at.balconies, [], local, true)
+		var shades := node.get_node_or_null("BalconyShades") as GeometryInstance3D
+		if shades != null:
+			shades.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		_multi(node, "Parapets", parapet, at.solids, at.solid_cols, local, true)
+		_multi(node, "Awnings", awning, at.awnings, at.awning_cols, local, true)
 		_multi(node, "AcUnits", ac, at.acs, [], local, true)
 		_multi(node, "Pots", pot, at.pots, [], local, false)
 		_multi(node, "Plants", bush, at.bushes, at.bush_cols, local, false)
 		_multi(node, "Laundry", cloth, at.cloths, at.cloth_cols, local, false)
 		_multi(node, "Lanterns", bracket, at.lanterns, [], local, true)
+		_multi(node, "Mouldings", stone, at.mouldings, [], local, true)
 		_multi(node, "LanternGlass", glass_mesh, at.lanterns, [], local, false, glow)
 
 
+## The ground that stands over the streets' own level: a hill's.
+static func _raised(layout: Layout) -> Array[Solid]:
+	var out: Array[Solid] = []
+	for s in layout.solids:
+		if s.kind.shape == KindRecord.Shape.GROUND and s.top() > layout.ground_y + 1.0:
+			out.append(s)
+	return out
+
+
 ## Where every detail of one building goes, in world space.
-static func _place(buildings: Array[Solid], bi: int, style: BarriStyle) -> Placed:
+static func _place(
+	buildings: Array[Solid], bi: int, style: BarriStyle, hill: Array[Solid]
+) -> Placed:
 	var at := Placed.new()
 	var b := buildings[bi]
-	var bw := style.bay_width
-	var depth := style.balcony_depth
-	var floors := roundi(b.half.y * 2.0 / Layout.FLOOR_HEIGHT)
 	for face in 4:
 		var out := _normal(face)
 		var along_x := absf(out.z) > 0.5
@@ -108,51 +151,180 @@ static func _place(buildings: Array[Solid], bi: int, style: BarriStyle) -> Place
 		var hi := (c.x + b.half.x) if along_x else (c.z + b.half.z)
 		var wall := c + Vector3(out.x * b.half.x, 0.0, out.z * b.half.z)
 		var facing := Basis.looking_at(-out, Vector3.UP)
-		for k in range(ceili((lo + EDGE) / bw), floori((hi - EDGE) / bw)):
-			var a := (float(k) + 0.5) * bw
-			var foot := Vector3(a, 0.0, wall.z) if along_x else Vector3(wall.x, 0.0, a)
-			if _party_wall(buildings, bi, foot + out * NEIGHBOUR):
+		for f in _fronts(b, style, face, lo, hi):
+			var landmark := f.house != null and f.house.landmark
+			if style.houses == null or style.houses.cornice and not landmark:
+				_mouldings(at, buildings, bi, face, f)
+			if landmark:
 				continue
-			if _roll([b.id, face, k, 0], 6) < style.wall_lanterns:
-				var post := foot + facing.x * (bw * 0.5)
-				at.lanterns.append(
-					Transform3D(facing, post + Vector3(0.0, b.bottom() + LANTERN_Y, 0.0))
-				)
-			for flr in range(1, floors):
-				var y := b.bottom() + 0.15 + float(flr) * Layout.FLOOR_HEIGHT
-				var key := [b.id, face, k, flr]
-				var spot := Transform3D(
-					facing, foot + Vector3(0.0, y + SILL * Layout.FLOOR_HEIGHT, 0.0)
-				)
-				if _roll(key, 1) < style.ac_units:
-					var side := Vector3(foot.x, y + 1.25, foot.z)
-					side += facing.x * (bw * 0.5) + out * (AC_SIZE.z * 0.5)
-					at.acs.append(Transform3D(facing, side))
-				if _roll(key, 0) >= style.balconies:
-					continue
-				at.balconies.append(spot)
-				if _roll(key, 2) < style.plants:
-					for p in 1 + int(_roll(key, 3) * 3.0):
-						var px := (float(p) - 1.0) * 0.4 - 0.1
-						var pz := depth - 0.22
-						at.pots.append(
-							spot * Transform3D(Basis(), Vector3(px, SLAB_T + POT_SIZE.y * 0.5, pz))
-						)
-						var grow := 0.8 + 0.6 * _roll(key, 10 + p)
-						var leaf := Basis().scaled(Vector3(grow, grow * 1.2, grow))
-						at.bushes.append(
-							spot * Transform3D(leaf, Vector3(px, 0.52 * grow + 0.2, pz))
-						)
-						at.bush_cols.append(LEAF_COLORS[int(_roll(key, 20 + p) * 4.0) % 4])
-				if _roll(key, 4) < style.laundry:
-					for w in 2 + int(_roll(key, 5) * 3.0):
-						var wx := (float(w) - 1.5) * 0.42
-						var tilt := Basis(Vector3.FORWARD, (_roll(key, 30 + w) - 0.5) * 0.12)
-						var pos := Vector3(wx, RAIL_H + SLAB_T - CLOTH_SIZE.y * 0.5, depth + 0.06)
-						at.cloths.append(spot * Transform3D(tilt, pos))
-						var ci := int(_roll(key, 40 + w) * LAUNDRY_COLORS.size())
-						at.cloth_cols.append(LAUNDRY_COLORS[ci % LAUNDRY_COLORS.size()])
+			_bays(at, buildings, bi, style, hill, face, f, wall, facing, lo, hi)
 	return at
+
+
+## The stretches of one face: a house each where the barri builds in rows.
+static func _fronts(b: Solid, style: BarriStyle, face: int, lo: float, hi: float) -> Array[Front]:
+	var out: Array[Front] = []
+	if style.houses == null:
+		var f := Front.new()
+		f.lo = lo
+		f.hi = hi
+		f.floors = roundi(b.half.y * 2.0 / Layout.FLOOR_HEIGHT)
+		f.foot = b.bottom() + 0.15
+		f.top = b.top()
+		out.append(f)
+		return out
+	for one in style.houses.rows(b, style):
+		if one.along_x == (absf(_normal(face).z) > 0.5):
+			if not _on_face(b, one, face):
+				continue
+			for h in one.houses:
+				out.append(_front(b, style, h, h.lo, h.hi))
+		elif not one.inside:  # the end of a row is its last house's
+			var last := one.houses[-1] if _is_far(face) else one.houses[0]
+			out.append(_front(b, style, last, one.near, one.far))
+	return out
+
+
+static func _is_far(face: int) -> bool:
+	var out := _normal(face)
+	return out.x + out.z > 0.0
+
+
+## Whether a row stands along this face of its building, not the far one.
+static func _on_face(b: Solid, row: Houses.Row, face: int) -> bool:
+	var mid := b.center.z if row.along_x else b.center.x
+	var half := b.half.z if row.along_x else b.half.x
+	return row.far > mid + half - 0.01 if _is_far(face) else row.near < mid - half + 0.01
+
+
+static func _front(b: Solid, style: BarriStyle, h: Houses.House, lo: float, hi: float) -> Front:
+	var f := Front.new()
+	f.lo = lo
+	f.hi = hi
+	f.floors = h.storeys - (1 if h.roof == "attic" else 0)
+	f.foot = Houses.foot(b)
+	f.storey = style.houses.storey
+	f.top = f.foot + float(f.floors) * f.storey
+	f.house = h
+	return f
+
+
+## What hangs off one stretch, bay by bay.
+static func _bays(
+	at: Placed,
+	buildings: Array[Solid],
+	bi: int,
+	style: BarriStyle,
+	hill: Array[Solid],
+	face: int,
+	f: Front,
+	wall: Vector3,
+	facing: Basis,
+	lo: float,
+	hi: float
+) -> void:
+	var b := buildings[bi]
+	var bw := style.bay_width
+	var depth := style.balcony_depth
+	var out := _normal(face)
+	var along_x := absf(out.z) > 0.5
+	# only the ends of the whole face are kept clear: houses meet on a bay
+	var from := lo + EDGE if f.lo <= lo + 0.01 else f.lo - 0.01
+	var to := hi - EDGE if f.hi >= hi - 0.01 else f.hi + 0.01
+	for k in range(ceili(from / bw), floori(to / bw)):
+		var a := (float(k) + 0.5) * bw
+		var foot := Vector3(a, 0.0, wall.z) if along_x else Vector3(wall.x, 0.0, a)
+		if _party_wall(buildings, bi, foot + out * NEIGHBOUR):
+			continue
+		if _roll([b.id, face, k, 0], 6) < style.wall_lanterns:
+			var post := foot + facing.x * (bw * 0.5)
+			at.lanterns.append(
+				Transform3D(facing, post + Vector3(0.0, f.foot + LANTERN_Y - 0.15, 0.0))
+			)
+		var over := foot + out * depth * 0.5 + Vector3.UP * f.top
+		var ground := Collide.floor_y(hill, over, -INF)
+		for flr in range(1, f.floors):
+			var y := f.foot + float(flr) * f.storey
+			if y < ground + OVERHEAD:
+				continue
+			var key := [b.id, face, k, flr]
+			var spot := Transform3D(facing, foot + Vector3(0.0, y + SILL * f.storey, 0.0))
+			if _roll(key, 1) < style.ac_units:
+				var side := Vector3(foot.x, y + 1.25, foot.z)
+				side += facing.x * (bw * 0.5) + out * (AC_SIZE.z * 0.5)
+				at.acs.append(Transform3D(facing, side))
+			if _roll(key, 0) >= style.balconies:
+				continue
+			HouseFittings.place(at, style, f, spot, key)
+			if _roll(key, 2) < style.plants:
+				for p in 1 + int(_roll(key, 3) * 3.0):
+					var px := (float(p) - 1.0) * 0.4 - 0.1
+					var pz := depth - 0.22
+					at.pots.append(
+						spot * Transform3D(Basis(), Vector3(px, SLAB_T + POT_SIZE.y * 0.5, pz))
+					)
+					var grow := 0.8 + 0.6 * _roll(key, 10 + p)
+					var leaf := Basis().scaled(Vector3(grow, grow * 1.2, grow))
+					at.bushes.append(spot * Transform3D(leaf, Vector3(px, 0.52 * grow + 0.2, pz)))
+					at.bush_cols.append(LEAF_COLORS[int(_roll(key, 20 + p) * 4.0) % 4])
+			if _roll(key, 4) < style.laundry:
+				for w in 2 + int(_roll(key, 5) * 3.0):
+					var wx := (float(w) - 1.5) * 0.42
+					var tilt := Basis(Vector3.FORWARD, (_roll(key, 30 + w) - 0.5) * 0.12)
+					var pos := Vector3(wx, RAIL_H + SLAB_T - CLOTH_SIZE.y * 0.5, depth + 0.06)
+					at.cloths.append(spot * Transform3D(tilt, pos))
+					var ci := int(_roll(key, 40 + w) * LAUNDRY_COLORS.size())
+					at.cloth_cols.append(LAUNDRY_COLORS[ci % LAUNDRY_COLORS.size()])
+
+
+## The cornice and string course along one face's free runs: a run is the
+## bays with no party wall against them, carried round a free corner.
+static func _mouldings(at: Placed, buildings: Array[Solid], bi: int, face: int, f: Front) -> void:
+	var b := buildings[bi]
+	var out := _normal(face)
+	var along_x := absf(out.z) > 0.5
+	var c := b.center
+	var lo := f.lo
+	var hi := f.hi
+	var wall := c + Vector3(out.x * b.half.x, 0.0, out.z * b.half.z)
+	var step := Layout.FLOOR_HEIGHT * 0.5
+	var start := NAN
+	var a := lo
+	while true:
+		var mid := minf(a + step * 0.5, hi)
+		var foot := Vector3(mid, 0.0, wall.z) if along_x else Vector3(wall.x, 0.0, mid)
+		var free := a < hi - 0.01 and not _party_wall(buildings, bi, foot + out * NEIGHBOUR)
+		if free and is_nan(start):
+			start = a
+		elif not free and not is_nan(start):
+			_run(at, out, along_x, wall, start, minf(a, hi), f)
+			start = NAN
+		if a >= hi:
+			break
+		a = minf(a + step, hi)
+
+
+static func _run(
+	at: Placed, out: Vector3, along_x: bool, wall: Vector3, from: float, to: float, f: Front
+) -> void:
+	var reach := CORNICE[0].y
+	var a0 := from - (reach if from <= f.lo + 0.01 else 0.0)
+	var a1 := to + (reach if to >= f.hi - 0.01 else 0.0)
+	var mid := (a0 + a1) * 0.5
+	var length := a1 - a0
+	var courses: Array[Vector3] = []  # height, depth, centre y
+	var y := f.top
+	for k in CORNICE:
+		courses.append(Vector3(k.x, k.y, y - k.x * 0.5))
+		y -= k.x
+	if f.floors > 1:
+		var course_y := f.foot + f.storey - COURSE.x
+		courses.append(Vector3(COURSE.x, COURSE.y, course_y))
+	for k in courses:
+		var size := Vector3(length, k.x, k.y) if along_x else Vector3(k.y, k.x, length)
+		var pos := Vector3(mid, k.z, wall.z) if along_x else Vector3(wall.x, k.z, mid)
+		pos += out * (k.y * 0.5)
+		at.mouldings.append(Transform3D(Basis().scaled(size), pos))
 
 
 ## Instances under a building's node, so the camera fades them with it;
@@ -252,7 +424,9 @@ static func _bracket_mesh() -> ArrayMesh:
 
 ## A slab in stone and a railing in iron, the wall at local z 0, the street
 ## toward +z, the slab's underside at y 0.
-static func _balcony_mesh(width: float, depth: float, style: BarriStyle) -> ArrayMesh:
+## A balcony. The `spare` one casts the shadow, for every railing in the barri
+## is drawn again in each shadow cascade.
+static func _balcony_mesh(width: float, depth: float, style: BarriStyle, spare: bool) -> ArrayMesh:
 	var slab := SurfaceTool.new()
 	slab.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_box(slab, Vector3(0.0, SLAB_T * 0.5, depth * 0.5), Vector3(width, SLAB_T, depth))
@@ -263,16 +437,17 @@ static func _balcony_mesh(width: float, depth: float, style: BarriStyle) -> Arra
 	var top := SLAB_T + RAIL_H
 	var t := BAR * 2.0
 	_box(rail, Vector3(0.0, top, depth - BAR), Vector3(width, t * 1.4, t * 1.4))
-	_box(rail, Vector3(0.0, SLAB_T + 0.12, depth - BAR), Vector3(width, t, t))
+	if not spare:
+		_box(rail, Vector3(0.0, SLAB_T + 0.12, depth - BAR), Vector3(width, t, t))
 	for side: float in [-1.0, 1.0]:
 		var sx := side * (width * 0.5 - BAR)
 		_box(rail, Vector3(sx, top, depth * 0.5), Vector3(t * 1.4, t * 1.4, depth))
 	var bars := maxi(4, roundi(width / 0.18))
-	for i in bars + 1:
+	for i in range(0, bars + 1, 3 if spare else 1):
 		var x := -width * 0.5 + BAR + (width - t) * float(i) / float(bars)
 		var bar_at := Vector3(x, SLAB_T + RAIL_H * 0.5, depth - BAR)
 		_box(rail, bar_at, Vector3(t * 0.7, RAIL_H, t * 0.7), false)
-	for i in 2:
+	for i in 0 if spare else 2:
 		var x := (float(i) - 0.5) * width * 0.5
 		_box(
 			rail,

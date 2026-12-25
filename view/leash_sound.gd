@@ -22,6 +22,7 @@ func bind(world: SimWorld) -> void:
 		var p := AudioStreamPlayer3D.new()
 		p.stream = stream
 		p.volume_db = DB
+		p.bus = AudioBuses.EFFECTS
 		p.max_distance = SOUND_RANGE
 		add_child(p)
 		_players.append(p)

@@ -108,8 +108,7 @@ func step(
 	if state == Conv.YANK:
 		over = maxf(0.0, rope.length - rope.rest)
 		tension = minf(over * LEASH_K, TENSION_CAP)
-	var moving := intent.move.length_squared() > 0.01
-	dog_mass = DOG_MASS * (PLANT_GRIP if dog.planted else (DOG_PULL_MULT if moving else 1.0))
+	dog_mass = _mass_of(dog, intent)
 	var base_human := HUMAN_MASS * (HumanAutopilot.FALLEN_MASS_MULT if fallen else 1.0)
 	human_mass = YANK_HUMAN_MASS if state == Conv.YANK else base_human
 	if tension > 0.0:
@@ -150,6 +149,27 @@ func step(
 		human.collide(grid)
 	else:
 		human.velocity = Vector3.ZERO
+
+
+## Your human is off the ground in someone else's grip (GullSim): no
+## conversation, only how hard each end is to move.
+func hang(dog: DogSim, intent: InputFrame) -> void:
+	if state == Conv.YANK:
+		reset(base_rest)
+	state = Conv.CALM
+	dog_mass = _mass_of(dog, intent)
+	human_mass = HUMAN_MASS
+	dog_pull_vel = Vector3.ZERO
+
+
+## A light dog is light when she stands or plants. Running, she pulls as
+## hard as any: at 0.45 of Millie's pull Tito could not close a lap of a pole.
+static func _mass_of(dog: DogSim, intent: InputFrame) -> float:
+	if dog.planted:
+		return dog.heft * DOG_MASS * PLANT_GRIP
+	if intent.move.length_squared() > 0.01:
+		return DOG_MASS * DOG_PULL_MULT
+	return dog.heft * DOG_MASS
 
 
 func write_state(out: StreamPeerBuffer) -> void:

@@ -31,8 +31,12 @@ static func floor_y(solids: Array[Solid], p: Vector3, fallback: float) -> float:
 	return best if best > -INF else fallback
 
 
-## p pushed out of every blocking solid that its height overlaps.
-static func push_out(solids: Array[Solid], p: Vector3, radius: float, height: float) -> Vector3:
+## p pushed out of every blocking solid that its height overlaps. A body that
+## ducks goes under the kinds with room beneath them (KindRecord.under); one
+## in the air (DogLeap) is over whatever stands no higher than `over`.
+static func push_out(
+	solids: Array[Solid], p: Vector3, radius: float, height: float, ducks := false, over := -INF
+) -> Vector3:
 	var out := p
 	for _i in ITERATIONS:
 		var moved := false
@@ -40,6 +44,10 @@ static func push_out(solids: Array[Solid], p: Vector3, radius: float, height: fl
 			if s.kind.shape == KindRecord.Shape.GROUND or not s.kind.is_solid():
 				continue
 			if s.top() <= out.y + STEP_UP or s.bottom() >= out.y + height:
+				continue
+			if ducks and s.kind.under > 0.0:
+				continue
+			if over > -INF and s.top() <= over and s.kind.thickness <= 0.0:
 				continue
 			var fixed := _push_one(s, out, radius)
 			if fixed != out:
@@ -71,7 +79,9 @@ static func floor_near(grid: SolidGrid, p: Vector3, fallback: float) -> float:
 ## push_out over the grid's solids near p: the same answer, bit for bit, as
 ## the solids it leaves out could never move the body. A push that carries
 ## the body past NEAR_MARGIN starts again over every solid.
-static func push_out_near(grid: SolidGrid, p: Vector3, radius: float, height: float) -> Vector3:
+static func push_out_near(
+	grid: SolidGrid, p: Vector3, radius: float, height: float, ducks := false, over := -INF
+) -> Vector3:
 	grid.near(p.x, p.z, NEAR_MARGIN, radius, _near)
 	var out := p
 	for _i in ITERATIONS:
@@ -81,12 +91,16 @@ static func push_out_near(grid: SolidGrid, p: Vector3, radius: float, height: fl
 				continue
 			if grid.top[i] <= out.y + STEP_UP or grid.bottom[i] >= out.y + height:
 				continue
+			if ducks and grid.solids[i].kind.under > 0.0:
+				continue
+			if over > -INF and grid.top[i] <= over and grid.solids[i].kind.thickness <= 0.0:
+				continue
 			var fixed := _push_one(grid.solids[i], out, radius)
 			if fixed != out:
 				out = fixed
 				moved = true
 				if absf(out.x - p.x) > NEAR_MARGIN or absf(out.z - p.z) > NEAR_MARGIN:
-					return push_out(grid.solids, p, radius, height)
+					return push_out(grid.solids, p, radius, height, ducks, over)
 		if not moved:
 			break
 	return out

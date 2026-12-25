@@ -8,12 +8,18 @@ signal arrived(mission_path: String)
 const RIDE_SECONDS := 2.4
 const LINE_INFO: Dictionary[String, Dictionary] = {
 	"barceloneta": {"line": "L4", "color": Color("#f5c231"), "stop": "Barceloneta"},
-	"gotic": {"line": "L3", "color": Color("#2fa84f"), "stop": "Liceu -- Barri Gotic"},
-	"eixample": {"line": "L3", "color": Color("#2fa84f"), "stop": "Passeig de Gracia"},
-	"sagrada": {"line": "L5", "color": Color("#2a74c9"), "stop": "Sagrada Familia"},
-	"park_guell": {"line": "L3", "color": Color("#2fa84f"), "stop": "Vallcarca -- Park Guell"},
-	"montjuic": {"line": "L3", "color": Color("#2fa84f"), "stop": "Espanya -- Montjuic"},
-	"gracia": {"line": "L3", "color": Color("#2fa84f"), "stop": "Fontana -- Vila de Gracia"},
+	"gotic": {"line": "L3", "color": Color("#2fa84f"), "stop": "Liceu -- Barri Gòtic"},
+	"eixample": {"line": "L3", "color": Color("#2fa84f"), "stop": "Passeig de Gràcia"},
+	"sagrada": {"line": "L5", "color": Color("#2a74c9"), "stop": "Sagrada Família"},
+	"park_guell": {"line": "L3", "color": Color("#2fa84f"), "stop": "Vallcarca -- Park Güell"},
+	"montjuic": {"line": "L3", "color": Color("#2fa84f"), "stop": "Espanya -- Montjuïc"},
+	"tibidabo": {"line": "FGC", "color": Color("#e87a24"), "stop": "Tibidabo"},
+	"badalona": {"line": "L2", "color": Color("#8e3f97"), "stop": "Badalona"},
+	"santa_coloma": {"line": "L1", "color": Color("#df3638"), "stop": "Santa Coloma"},
+	"sant_adria": {"line": "R1", "color": Color("#6fb6dc"), "stop": "Sant Adrià de Besòs"},
+	"sitges": {"line": "R2", "color": Color("#4f9d5b"), "stop": "Sitges"},
+	"tarragona": {"line": "R16", "color": Color("#c2557a"), "stop": "Tarragona"},
+	"gracia": {"line": "L3", "color": Color("#2fa84f"), "stop": "Fontana -- Vila de Gràcia"},
 }
 
 var riding := false
@@ -21,7 +27,7 @@ var elapsed := 0.0
 var _target_path := ""
 var _line_code := "L3"
 var _line_color := Color("#2fa84f")
-var _stop_name := "Fontana -- Vila de Gracia"
+var _stop_name := "Fontana -- Vila de Gràcia"
 var _canvas: _CarView
 
 
@@ -74,7 +80,7 @@ class _CarView:
 		draw_string(
 			font,
 			Vector2(badge.position.x + 74.0, badge.position.y + 27.0),
-			"Propera estacio: %s" % ride._stop_name,
+			"Propera estació: %s" % ride._stop_name,
 			HORIZONTAL_ALIGNMENT_LEFT,
 			-1,
 			22,
@@ -87,7 +93,7 @@ class _CarView:
 		draw_string(
 			font,
 			Vector2(bar.position.x, bar.position.y + 28.0),
-			"T-Passeig stamped  --  Space or click to step off early",
+			"T-Passeig validated  --  Space or click to step off early",
 			HORIZONTAL_ALIGNMENT_LEFT,
 			-1,
 			14,
@@ -108,7 +114,7 @@ func _ready() -> void:
 
 
 static func destination_for(mission_path: String) -> Dictionary:
-	if mission_path.contains("barceloneta"):
+	if mission_path.contains("barceloneta") or mission_path.contains("la_gavina"):
 		return LINE_INFO["barceloneta"]
 	if mission_path.contains("gotic"):
 		return LINE_INFO["gotic"]
@@ -120,6 +126,18 @@ static func destination_for(mission_path: String) -> Dictionary:
 		return LINE_INFO["park_guell"]
 	if mission_path.contains("montjuic"):
 		return LINE_INFO["montjuic"]
+	if mission_path.contains("badalona"):
+		return LINE_INFO["badalona"]
+	if mission_path.contains("sant_adria"):
+		return LINE_INFO["sant_adria"]
+	if mission_path.contains("sitges"):
+		return LINE_INFO["sitges"]
+	if mission_path.contains("tarragona"):
+		return LINE_INFO["tarragona"]
+	if mission_path.contains("santa_coloma"):
+		return LINE_INFO["santa_coloma"]
+	if mission_path.contains("tibidabo"):
+		return LINE_INFO["tibidabo"]
 	return LINE_INFO["gracia"]
 
 

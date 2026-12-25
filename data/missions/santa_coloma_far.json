@@ -1,0 +1,16 @@
+{
+  "id": "santa_coloma_far",
+  "title": "Escales de Veïns",
+  "notes": "Santa Coloma's third walk (backlog 61): up the east stairs, across the square and down the west ones.",
+  "layout": "res://data/layouts/santa_coloma.json",
+  "route": "far",
+  "cracks": 2,
+  "goals": [
+    {"id": "sniff_kiosk", "kind": "sniff", "label": "Sniff the kiosk by the river", "solid": "sc_parc_kiosk"},
+    {"id": "mark_barber", "kind": "mark", "label": "Mark the barber's pole on the east stairs", "solid": "barber_3"},
+    {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap the lamp in the market's east end", "solid": "sc_lamp_fondo3", "turns": 1},
+    {"id": "domino", "kind": "domino", "label": "Keep your human's phone clear of two Capicua slams", "count": 2},
+    {"id": "mark_west", "kind": "mark", "label": "Mark the barber's pole on the west stairs", "solid": "barber_2"},
+    {"id": "dig", "kind": "dig", "label": "Dig in a flower bed by the river", "count": 1}
+  ]
+}

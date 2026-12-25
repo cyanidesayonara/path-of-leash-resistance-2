@@ -28,6 +28,8 @@ var dog_facing := PackedVector3Array()
 ## Real RopeSim leashes for NPC dog walkers only, and which walker owns each.
 var ropes: Array[RopeSim] = []
 var rope_owner := PackedInt32Array()
+## What takes them off their routes.
+var minds: CrowdMinds
 
 
 ## Finds every route in `layout` whose _0 anchor has kind "crowd".
@@ -73,6 +75,7 @@ func _init(defs: Array[Dictionary]) -> void:
 				rope.reset(_collar(dp), _hand(start_p, face * float(d_sign)))
 				ropes.append(rope)
 				rope_owner.append(idx)
+	minds = CrowdMinds.new(pos.size())
 
 
 func size() -> int:
@@ -81,6 +84,8 @@ func size() -> int:
 
 func step(dt: float) -> void:
 	for i in pos.size():
+		if not minds.own(i):
+			continue
 		var rt: Array[Vector3] = routes[i]
 		var spd := WALKER_SPEED if is_walker[i] == 1 else PED_SPEED
 		var target_idx := seg[i] + dir[i]
@@ -137,6 +142,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 			out.put_double(dog_pos[i].z)
 	for r in ropes:
 		r.write_state(out)
+	minds.write_state(out)
 
 
 static func _npc_dog_target(human_p: Vector3, face: Vector3) -> Vector3:

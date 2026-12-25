@@ -1,7 +1,9 @@
 extends TestCase
-## The Gracia five-plaza block-out (backlog 29, docs/specs/gracia.md):
+## The Gràcia five-plaza block-out (backlog 29, docs/specs/gracia.md):
 ## loads clean, passes LayoutAudit.audit and LayoutAudit.routes, keeps the
 ## open south diorama front, frames in Overview, and the human walks the loop.
+
+const TIER := "full"  # a few seconds: the fast tier stays under 30 s
 
 const GRACIA := "res://data/layouts/gracia_loop.json"
 const SOUTH_FRONT_Z := 295.0

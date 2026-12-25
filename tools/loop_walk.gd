@@ -1,10 +1,10 @@
 extends SceneTree
 ## Plays the whole loop through the real session and its overlays (backlog
-## 52, docs/specs/loop.md): a new save clicks Play on the title, Gracia and
+## 52, docs/specs/loop.md): a new save clicks Play on the title, Gràcia and
 ## the first walk on the metro map, and rides in; the mission bot (backlog
 ## T13) plays the walk through the session's step_sim; the results card must
 ## name the stamp, the map must open the stations the stamp opened, and a new
-## session over the same save must offer Continue and open the map on Gracia
+## session over the same save must offer Continue and open the map on Gràcia
 ## with the stamp. Run through tools/loop_walk.sh, which keeps user:// out
 ## of the real save. Prints one line per failed expectation and exits 1 when
 ## any failed.
@@ -20,7 +20,7 @@ const STAGE_FRAMES := 600
 const BOOT_FRAMES := 3
 ## Seconds of the intro watched before a key skips it.
 const INTRO_WATCH := 1.0
-const OPENED := ["park_guell", "eixample", "sagrada"]
+const OPENED := ["park_guell", "eixample", "sagrada", "tibidabo"]
 
 var session: Session
 var failures: Array[String] = []
@@ -178,8 +178,8 @@ func _on_map() -> void:
 	if tm == null or not tm.visible:
 		return
 	var only: Array[String] = ["gracia"]
-	_expect(tm.open_ids == only, "a new save opens Gracia only")
-	_expect(tm.selected == "gracia", "the map opens on Gracia")
+	_expect(tm.open_ids == only, "a new save opens Gràcia only")
+	_expect(tm.selected == "gracia", "the map opens on Gràcia")
 	if not _escaped:
 		# Esc on the map opened from the title goes back to the title
 		_escaped = true
@@ -189,7 +189,7 @@ func _on_map() -> void:
 		return
 	var walk := _button(tm, "The First Walk")
 	if walk == null:
-		_fail("the map lists no First Walk at Gracia")
+		_fail("the map lists no First Walk at Gràcia")
 		_go("done")
 		return
 	_press(walk, "map")
@@ -199,6 +199,7 @@ func _on_map() -> void:
 func _on_ride() -> void:
 	if not _live() or session.mission_path != FIRST_WALK:
 		return
+	_expect(session.film != null, "the first ride into Gràcia plays its arrival")
 	# the walk's own session: the bot plays it, the session's clock stands still
 	session.set_process(false)
 	bot = MissionBot.new(session.world, session.layout, 1)
@@ -231,10 +232,10 @@ func _on_results() -> void:
 	var tm := session.transit_map
 	for id: String in OPENED:
 		_expect(tm.open_ids.has(id), "the map opens %s" % id)
-	_expect(tm.stamped_ids.has("gracia"), "the map stamps Gracia")
+	_expect(tm.stamped_ids.has("gracia"), "the map stamps Gràcia")
 	var progress := SaveProgress.load_save(_save)
 	_expect(progress.stars_for(FIRST_WALK) > 0, "the save holds the first walk")
-	_expect(progress.last_station == "gracia", "the save remembers Gracia")
+	_expect(progress.last_station == "gracia", "the save remembers Gràcia")
 	# quit: the session goes, the save stays; launch again on the title
 	session.queue_free()
 	session = null
@@ -248,22 +249,22 @@ func _on_resumed() -> void:
 	var tm := session.transit_map
 	if tm == null or not tm.visible:
 		return
-	_expect(tm.selected == "gracia", "Continue opens the map on Gracia")
+	_expect(tm.selected == "gracia", "Continue opens the map on Gràcia")
 	_expect(tm.stamped_ids.has("gracia"), "the stamp is still there")
 	for id: String in OPENED:
 		_expect(tm.open_ids.has(id), "%s is still open" % id)
 	var locked := _button(tm, "Montju")
-	_expect(locked != null and locked.disabled, "Montjuic stays locked")
+	_expect(locked != null and locked.disabled, "Montjuïc stays locked")
 	# ride to a newly opened barri: the map must open there next launch
 	var park := _button(tm, "Park G")
 	if park == null:
-		_fail("the map has no Park Guell station")
+		_fail("the map has no Park Güell station")
 		_go("done")
 		return
 	_press(park, "map")
 	var walk := _button(tm, "Terrasses")
 	if walk == null:
-		_fail("Park Guell lists no walk")
+		_fail("Park Güell lists no walk")
 		_go("done")
 		return
 	_press(walk, "map")
@@ -285,7 +286,7 @@ func _on_far_check() -> void:
 	var tm := session.transit_map
 	if tm == null or not tm.visible:
 		return
-	_expect(tm.selected == "park_guell", "Continue opens the map on Park Guell, last played")
+	_expect(tm.selected == "park_guell", "Continue opens the map on Park Güell, last played")
 	_go("done")
 
 

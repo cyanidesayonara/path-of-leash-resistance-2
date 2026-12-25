@@ -1,14 +1,14 @@
 {
   "id": "montjuic_walk",
-  "title": "Jardins de Montjuic",
-  "notes": "M5 Season 1: seventh playable barri on Metro L3 (Castell de Montjuic bastions, Font Magica reflecting basin, botanical gardens & Mirador overlook).",
+  "title": "Jardins de Montjuïc",
+  "notes": "M5 Season 1: seventh playable barri on Metro L3 (Castell de Montjuïc bastions, Font Màgica reflecting basin, botanical gardens & Mirador overlook).",
   "layout": "res://data/layouts/montjuic.json",
   "cracks": 3,
   "goals": [
     {"id": "sniff_mirador", "kind": "sniff", "label": "Sniff the Mirador viewpoint kiosk", "solid": "mirador_kiosk"},
-    {"id": "dig_garden", "kind": "dig", "label": "Dig in a Montjuic botanical flower bed", "solid": "mont_bed_w"},
-    {"id": "mark_palm", "kind": "mark", "label": "Mark a Montjuic garden palm", "solid": "palm_mont_w1"},
-    {"id": "wrap_magica", "kind": "wrap", "label": "Wrap a Font Magica lamp", "solid": "magica_lamp_sw", "turns": 1},
+    {"id": "dig_garden", "kind": "dig", "label": "Dig in a Montjuïc botanical flower bed", "solid": "mont_bed_w"},
+    {"id": "mark_palm", "kind": "mark", "label": "Mark a Montjuïc garden palm", "solid": "palm_mont_w1"},
+    {"id": "wrap_magica", "kind": "wrap", "label": "Wrap a Font Màgica lamp", "solid": "magica_lamp_sw", "turns": 1},
     {"id": "scatter_mont", "kind": "scatter", "label": "Scatter the castle pigeons", "count": 1}
   ]
 }

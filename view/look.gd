@@ -20,6 +20,9 @@ const GI_NAMES: Array[String] = ["none", "ssao", "ssil", "sdfgi"]
 ## The leash outline grows its tube by this much (m; the tube is 0.018).
 const OUTLINE_GROW := 0.008  # m
 const OUTLINE_COLOR := Color("#2b2118")
+## How much of the haze is left zoomed all the way out: from up there the
+## whole barri lies as far off as a hill does in play.
+const OVERVIEW_HAZE := 0.25
 ## Seconds for the sun to swing between day and golden hour when K is pressed.
 const LIGHT_TRANSITION := 1.4  # s
 
@@ -39,6 +42,8 @@ var _sharp := PackedVector2Array()
 var _told_refused := false
 var _light_t := 0.0
 var _light_target := 0.0
+## The light's own haze, before the overview thins it.
+var _haze := 0.0
 
 
 static func parse_gi(text: String) -> Gi:
@@ -79,10 +84,38 @@ func set_light(s: LightPreset.Setting, animate := false) -> void:
 	light = s
 	_light_target = 1.0 if s == LightPreset.Setting.GOLDEN else 0.0
 	if not animate:
-		_light_t = _light_target
-		LightPreset.apply_blend(_light_t, _sun, _sky, env, style)
-		light_blended.emit(_light_t)
+		hold_light(_light_target)
 	_announce()
+
+
+## Holds the light at `t` between day (0) and golden hour (1).
+func hold_light(t: float) -> void:
+	_light_target = clampf(t, 0.0, 1.0)
+	_light_t = _light_target
+	LightPreset.apply_blend(_light_t, _sun, _sky, env, style)
+	_haze = env.fog_density
+	light_blended.emit(_light_t)
+
+
+## A film's room (one of FilmRoom.LIGHTS): the sun where its windows want it,
+## and one even fill in place of the sky's.
+func indoors(lit: Dictionary) -> void:
+	hold_light(0.0)
+	_sun.rotation_degrees = lit["sun"]
+	_sun.light_color = lit["sun_color"]
+	_sun.light_energy = lit["sun_energy"]
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = lit["behind"]
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = lit["fill"]
+	env.ambient_light_energy = lit["fill_energy"]
+	env.ambient_light_sky_contribution = 0.0
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = 1.25
+	env.glow_enabled = true
+	env.glow_intensity = 0.4
+	env.ssao_intensity = 1.4
 
 
 ## Towards the sun, world space (Look sits at the origin).
@@ -94,6 +127,11 @@ func _process(delta: float) -> void:
 	step_light(delta)
 
 
+## The haze with `share` of the way zoomed out.
+func haze_at(share: float) -> float:
+	return _haze * lerpf(1.0, OVERVIEW_HAZE, clampf(share, 0.0, 1.0))
+
+
 ## Advances the day/golden-hour sun swing by `delta` seconds.
 func step_light(delta: float) -> void:
 	if _sun == null or is_equal_approx(_light_t, _light_target):
@@ -101,6 +139,7 @@ func step_light(delta: float) -> void:
 	var step := delta / LIGHT_TRANSITION
 	_light_t = move_toward(_light_t, _light_target, step)
 	LightPreset.apply_blend(_light_t, _sun, _sky, env, style)
+	_haze = env.fog_density
 	light_blended.emit(_light_t)
 
 
@@ -127,8 +166,9 @@ func set_outline(on: bool) -> void:
 ## Frames the lens round `sharp` (world points that must stay in focus)
 ## as `camera` sees them, for a view that gets `share` of the lens (none in
 ## play, all of it zoomed out: DECISIONS.md 23), and grades the picture to
-## its strength.
-func update(camera: Camera3D, sharp: Array[Vector3], share: float) -> void:
+## its strength. The haze thins with it, but not in a film's close shot.
+func update(camera: Camera3D, sharp: Array[Vector3], share: float, film := false) -> void:
+	env.fog_density = haze_at(0.0 if film else share)
 	var to_view := camera.global_transform.affine_inverse()
 	var size := camera.get_viewport().get_visible_rect().size
 	_sharp.clear()

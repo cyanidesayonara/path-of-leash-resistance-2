@@ -1,0 +1,19 @@
+{
+  "id": "sagrada_back",
+  "title": "Matinada a la Sagrada Família",
+  "notes": "Backlog 59: the Sagrada Família's second walk, the first one backwards: round the basilica the other way before the tour groups.",
+  "layout": "res://data/layouts/sagrada_familia.json",
+  "start_human": "back_human",
+  "start_dog": "back_dog",
+  "route": "back",
+  "cracks": 2,
+  "goals": [
+    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff a park bench before the tour groups do", "solid": "sf_bench_2"},
+    {"id": "dig_bed", "kind": "dig", "label": "Dig in the east flower bed", "solid": "sf_bed_east"},
+    {"id": "mark_tree", "kind": "mark", "label": "Mark an east plane tree", "solid": "sf_tree_e3"},
+    {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap the south lamp", "solid": "sf_lamp_s", "turns": 1},
+    {"id": "visit_park", "kind": "visit", "label": "Reach the edge of the east park", "anchor": "place_sf_park", "radius": 18.0},
+    {"id": "scatter", "kind": "scatter", "label": "Scatter the basilica pigeons", "count": 1},
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a post", "count": 1}
+  ]
+}

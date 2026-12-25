@@ -101,7 +101,12 @@ of a pair 5 m apart. So:
    human's head and torso, and three points on the rope. Anything hit that
    is not the pair or the rope fades to 15% in 0.12 s and back in 0.4 s.
    Balconies, awnings and umbrellas sit on a fadeable layer and never push
-   the arm in. A facade within 1.5 m of the near plane is cut away fully.
+   the arm in. A solid's dressing (a tree's crown, a facade's balconies)
+   fades with it when either is in the way, each tested by its own box, so
+   a crown fades its tree but a balcony does not widen its facade down to
+   the pavement. A facade within 1.5 m of the near plane is cut away fully.
+   The web's renderer cannot draw a mesh half see-through, so there anything
+   past half faded is left out whole and keeps its shadow.
 4. Push in, only as a last resort.
 
 Fallback: the pair and the rope draw a depth-fail silhouette in the player's
@@ -123,7 +128,9 @@ V zooms out from play to the whole layout and back (`Overview`,
 look down at 52 degrees from the side play faced when it zoomed out, held
 there while play's camera turns underneath, close enough that the view's
 half-height spans 0.8 of the layout's half diagonal (its corners may leave
-the frame), and the tilt-shift lens eases in with it. Zooming in drops back
+the frame), and the tilt-shift lens eases in with it. The barri's haze thins
+to a quarter on the way up (`Look.OVERVIEW_HAZE`): from there the whole barri
+is as far off as a hill is in play. Zooming in drops back
 to the dog the same way. Play goes on underneath, steered from the side
 the overview looks from (Input, below); only the pair and the leash are kept sharp, so before anything
 else that moves matters (a threat, a telegraph), the overview either pauses
@@ -182,9 +189,26 @@ the default; backlog 18 builds them that way.
   a stick, hold it while the magnitude stays above 0.25. Re-lock when it
   returns to the dead zone, or when its direction turns more than 70 degrees
   in 0.2 s. Blend old to new over 0.25 s.
-- Mouse orbit 0.15 degrees per pixel. Stick: an S-curve (exponent 2), at most
-  150 degrees per second of yaw and 90 of pitch, easing to a stop over the
-  last 10 degrees before the pitch limits (20-70).
+- **The player's hand on the camera** (`CameraHand`, read by
+  `CameraInput` in live play; Santtu, 2026-12-16: to look round for the
+  pigeons). A right drag turns and tilts it, 0.15 degrees per pixel, the
+  cursor held while it lasts. The first pad's right stick, or Z and X,
+  turns it: an S-curve (exponent 2) past a 0.2 dead zone, at most 150
+  degrees per second of yaw and 90 of pitch, easing to a stop over the last
+  10 degrees before the pitch limits (20-70). Tilting stops at a limit; a
+  mode whose own pitch lies outside them (shoulder, 18) keeps it until the
+  player tilts. The mouse wheel, or - and = (keypad too, repeating while
+  held), zooms in steps of a tenth (1.1 times the arm a notch, a touchpad's
+  fraction of a notch for less), from 0.6 to 3 times what the mode would
+  choose; the arm eases there at the pivot's half-life, so a notch reads as
+  a glide, not a jump. Keys are read by position, as `InputSetup` binds
+  them. A touch holds off the recentre for 2.0 s (Yaw). The zoom and tilt
+  stay until the player changes them, or a new walk or a restart starts a
+  fresh camera; they are not saved. The side-on camera takes none of it,
+  the shared co-op camera still fits both dogs however far in it is zoomed,
+  and the split screen, menus, the map, photo mode, the title, a flythrough
+  and the overview take no camera input; drives use the `camera_hand` step.
+  `tests/unit/test_camera_hand.gd`, `tools/drives/camera_hand.json`.
 
 ## Co-op (two pairs)
 

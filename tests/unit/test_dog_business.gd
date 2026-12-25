@@ -158,17 +158,34 @@ func test_the_prompt_says_what_and_how_far() -> void:
 	var keys := {DogBusiness.Act.SNIFF: "E", DogBusiness.Act.MARK: "Q", DogBusiness.Act.DIG: "F"}
 	var lamp := b.spots[_spot(b, "lamp_centre")]
 	var p := lamp.center + BESIDE
-	check_eq(BusinessPrompt.describe(b, 0, p, keys), "The lamppost: E sniff, Q mark", "the offer")
-	check_eq(
-		BusinessPrompt.describe(b, 0, lamp.center + Vector3(3, 0, 0), keys), "", "nothing near"
-	)
+	var line := BusinessPrompt.Line.new(0, keys, false)
+	line.read(b, p)
+	check_eq(line.words.text, "The lamppost", "the offer")
+	check_eq(_offered(line), ["E sniff", "Q mark"] as Array[String], "its keys")
+	check(not line.meter.visible, "nothing filling")
+	line.read(b, lamp.center + Vector3(3, 0, 0))
+	check(not line.visible, "nothing near")
 	_hold(b, p, SNIFF, DogBusiness.SNIFF_TIME * 0.5)
-	check_eq(
-		BusinessPrompt.describe(b, 0, p, keys), "Sniffing the lamppost  [#####.....]", "half done"
-	)
+	line.read(b, p)
+	check_eq(line.words.text, "Sniffing the lamppost", "what she is doing")
+	check_eq(_offered(line), [] as Array[String], "no keys while she does")
+	check_near(line.meter.share, 0.5, 0.05, "half done")
 	_hold(b, p, SNIFF, DogBusiness.SNIFF_TIME)
 	_hold(b, p, 0, SimClock.DT)
-	var left := BusinessPrompt.describe(b, 0, p, keys)
-	check_eq(left, "The lamppost: Q mark", "sniffed: only the mark left")
+	line.read(b, p)
+	check_eq(_offered(line), ["Q mark"] as Array[String], "sniffed: only the mark left")
+	line.free()
 	var tree := b.spots[_spot(b, "tree_n1")]
 	check_eq(BusinessPrompt.spot_name(tree), "the tree", "a spot's name")
+
+
+## The keys and verbs a prompt's line shows.
+func _offered(line: BusinessPrompt.Line) -> Array[String]:
+	var out: Array[String] = []
+	for act in line.acts:
+		var pair := line.acts[act]
+		if pair.visible:
+			var cap: HudKit.KeyCap = pair.get_child(0)
+			var verb: Label = pair.get_child(1)
+			out.append("%s %s" % [cap.letter.text, verb.text])
+	return out

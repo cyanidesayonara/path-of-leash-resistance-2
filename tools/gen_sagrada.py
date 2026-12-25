@@ -1,140 +1,197 @@
-"""Generates data/layouts/sagrada_familia.json (M5 Season 1: fifth playable barri).
+"""Generates data/layouts/sagrada_familia.json, the fifth barri
+(docs/specs/sagrada-familia.md).
 
-Sagrada Familia & twin park ponds in TownMapV2 format (180 x 150 m, open south):
-  - Stylized central Modernista Basilica monument (basilica_temple)
-  - Twin reflecting ponds: Placa de Gaudi (west) & Placa de la Sagrada Familia (east)
-  - Shaded park paths, souvenir kiosks, tourist crowds & NPC dog walkers
-  - Open south Carrer de Mallorca promenade for the diorama overview
+The Sagrada Família and the blocks round it (220 x 178 m, open south):
+  - the basilica in three parts, its crossing, its apse and its nave
+  - a street on each of its four sides, with plane trees along them
+  - a park either side with its pond: Gaudí's under the Nativity to the west
+  - the Eixample's blocks to the north, the west and the east
 """
 
-import json
 from pathlib import Path
+
+from barri_routes import drawn_walk, reverse_walk
+from layout_json import compact
+from layout_parts import anchor, around, block, ground, layout, prop, row, wall
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "layouts" / "sagrada_familia.json"
 
-Y = 0.15  # plaza & park paving elevation (m)
-POND_Y = 0.19  # shimmering pond water slightly above paving rim
+Y = 0.15  # the ground, all of it
+WEST, EAST, NORTH, SOUTH = -20, 200, -28, 150
+MID = 90  # the church's axis: east of it mirrors west of it
+POND = ((26, 48), (66, 92))
+
+# The third walk's corners (backlog 61): streets the first walk never takes.
+FAR_WALK = [(100, 120), (150, 126), (30, 126), (57, 93), (64, 90), (95, 83), (100, 80)]
+
+
+def across(*spots: tuple) -> list[tuple]:
+    """Each spot, and the one facing it on the church's other side."""
+    return [*spots, *[(2 * MID - x, z) for x, z in spots]]
+
+
+def facing(x: tuple) -> tuple:
+    return (2 * MID - x[1], 2 * MID - x[0])
+
+
+def surfaces() -> list[dict]:
+    out = [
+        # lawns and the ponds' rims first: they are laid over the parks
+        ground("sea_water_gaudi", *POND, Y + 0.3),
+        ground("sea_water_sf", facing(POND[0]), POND[1], Y + 0.3),
+    ]
+    lawns = [((23, 49), (18, 45)), ((11, 15.5), (16, 108)), ((27, 41), (95, 99))]
+    for n, (x, z) in enumerate(lawns, 1):
+        out += [ground(f"sf_lawn_{n}", x, z, Y), ground(f"sf_lawn_{n + len(lawns)}", facing(x), z, Y)]
+    out += [
+        *around("sf_park_w", (10, 50), (12, 112), Y, POND),
+        *around("sf_park_e", (130, 170), (12, 112), Y, (facing(POND[0]), POND[1])),
+        ground("sf_precinct", (64, 116), (12, 112), Y),
+        ground("sf_provenca", (WEST, EAST), (-6, 12), Y),
+        ground("sf_mallorca", (WEST, EAST), (112, 134), Y),
+        ground("sf_marina", (50, 64), (12, 112), Y),
+        ground("sf_sardenya", (116, 130), (12, 112), Y),
+        ground("sf_lepant", (0, 10), (12, 112), Y),
+        ground("sf_sicilia", (170, 180), (12, 112), Y),
+        ground("sf_yard_w", (WEST, 0), (12, 112), Y),
+        ground("sf_yard_e", (180, EAST), (12, 112), Y),
+        ground("sf_yard_n", (WEST, EAST), (NORTH, -6), Y),
+        ground("sf_yard_s", (WEST, EAST), (134, SOUTH - 2), Y),
+    ]
+    return out
+
+
+def barriers() -> list[dict]:
+    out = []
+    z0, z1 = POND[1]
+    for side, (x0, x1) in (("w", POND[0]), ("e", facing(POND[0]))):
+        for edge, a, b in [("n", (x0, z0), (x1, z0)), ("s", (x0, z1), (x1, z1)), ("w", (x0, z0), (x0, z1)),
+                           ("e", (x1, z0), (x1, z1))]:
+            out.append(wall(f"pond_{side}_{edge}", "basin_rim", Y, Y + 0.55, a, b))
+    lines = {
+        "hedge": (1.0, [((24, 19), (34, 19)), ((38, 19), (48.5, 19)), ((48.5, 21), (48.5, 43)), ((12, 18), (12, 60)),
+                        ((12, 64), (12, 106)), ((24, 108.5), (36, 108.5))]),
+        "border": (0.45, [((26, 23), (34, 23)), ((38, 23), (46, 23)), ((25, 28), (25, 40)), ((23.4, 70), (23.4, 77)),
+                          ((23.4, 83.5), (23.4, 90)), ((29, 97), (39, 97)), ((14.4, 20), (14.4, 56)),
+                          ((30, 63.6), (44, 63.6))]),
+    }
+    for kind, (tall, walls) in lines.items():
+        for k, (a, b) in enumerate(walls, 1):
+            out.append(wall(f"sf_{kind}_w{k}", kind, Y, Y + tall, a, b))
+            out.append(wall(f"sf_{kind}_e{k}", kind, Y, Y + tall, *[(2 * MID - x, z) for x, z in (a, b)]))
+    return out
+
+
+def props() -> list[dict]:
+    out = [
+        # where the walks call
+        prop("sf_tree_w1", "tree", 36, 32, Y),
+        prop("sf_tree_w2", "tree", 62.6, 78, Y),
+        prop("sf_tree_w3", "tree", 40, 110.4, Y),
+        prop("sf_tree_e1", "tree", 144, 32, Y),
+        prop("sf_tree_e2", "tree", 117.4, 78, Y),
+        prop("sf_tree_e3", "tree", 140, 110.4, Y),
+        prop("sf_lamp_sw", "lamppost", 74, 84.5, Y, height=5.6),
+        prop("sf_lamp_se", "lamppost", 106, 84.5, Y, height=5.6),
+        prop("sf_lamp_s", "lamppost", 90, 113.6, Y, height=5.8),
+        prop("sf_souvenir_kiosk", "kiosk", 84, 95.4, Y),
+        prop("sf_bed_gaudi", "flower_bed", 47, 98, Y),
+        prop("sf_bed_east", "flower_bed", 133, 98, Y),
+        prop("sf_bench_1", "bench", 72, 104, Y),
+        prop("sf_bench_2", "bench", 108, 104, Y),
+        prop("sf_bench_last", "bench", 146, 107.4, Y),
+        prop("sf_bin_1", "bin", 64.6, 62, Y),
+        prop("sf_cafe_t1", "cafe_table", 76, 114, Y),
+        prop("sf_cafe_t2", "cafe_table", 82, 114, Y),
+        prop("sf_cafe_c1", "cafe_chair", 76, 115.3, Y),
+        prop("sf_cup_1", "cup", 76.1, 114, Y + 0.75),
+        prop("sf_sweets", "candy_cart", 104, 97, Y),
+        prop("sf_bikes", "bike_dock", 150, 130.8, Y),
+        prop("sf_news", "kiosk", 24, 130.6, Y, yaw=180),
+        prop("sf_bin_2", "bin", 116.6, 104, Y),
+    ]
+    out += row("sf_terrace", "cafe_table", Y, (70, 114), (98, 114), (104, 114))
+    # plane trees down every street
+    out += row("sf_plane_marina", "tree", Y, *across((52, 16), (52, 28), (52, 40), (63, 22), (63, 31), (52, 70), (52, 86)))
+    out += row("sf_plane_provenca", "tree", Y, *[(x, -3.4) for x in (-12, 4, 18, 32, 46, 70, 82, 98, 110, 134, 148, 162, 176, 192)])
+    out += row("sf_plane_mallorca", "tree", Y, *[(x, 132) for x in (-12, 4, 36, 50, 66, 80, 100, 114, 130, 164, 178, 192)])
+    out += row("sf_plane_lepant", "tree", Y, *across((8.6, 24), (8.6, 40), (8.6, 56), (8.6, 72), (8.6, 88), (8.6, 104)))
+    # the parks: tall planes on the lawns, somewhere to sit by the water
+    out += row("sf_plane_park", "tree", Y, *across((29, 34), (43, 28), (43, 39), (30, 25.5), (14, 30), (14, 48), (14, 72),
+                                                   (14, 94), (33, 97), (25, 110.2)))
+    out += row("sf_seat", "bench", Y, *across((31, 64.9), (43, 64.9), (32, 47), (42, 47), (33, 94)))
+    out += row("sf_lamp", "lamppost", Y, *across((22, 62.5), (49, 62), (22, 94.5), (49.3, 94), (52, 6), (64.4, 100),
+                                                 (30, 10.8), (30, 113.4), (56, 132)))
+    out += row("sf_bollard", "bollard", Y, *across((65, 14), (65, 18), (65, 26), (65, 66), (65, 70), (65, 74)))
+    out += row("sf_pot", "flower_pot", Y, *across((68.5, 111.4), (79, 111.4)))
+    out += row("sf_agave", "agave", Y, *across((40, 35), (27, 43), (14, 62)))
+    out += row("sf_view", "viewfinder", Y, *across((49.2, 80), (49.2, 72)))
+    return out
+
+
+def anchors() -> list[dict]:
+    out = [
+        anchor("spawn_dog", "start", "Start dog", 86, 100, Y),
+        anchor("spawn_human", "start", "Start human", 88, 100, Y),
+        # round Gaudí's park, the church and the other park
+        anchor("route_0", "route", "Gaudí south", 64, 106, Y),
+        anchor("route_1", "route", "Gaudí west", 18, 101, Y),
+        anchor("route_2", "route", "Gaudí north", 18, 60, Y),
+        anchor("route_3", "route", "Under the Nativity", 58, 49, Y),
+        anchor("route_4", "route", "Provença, west", 58, 5, Y),
+        anchor("route_5", "route", "Provença, east", 121, 5, Y),
+        anchor("route_6", "route", "Under the Passion", 121, 49, Y),
+        anchor("route_7", "route", "East park, north", 160.5, 60, Y),
+        anchor("route_8", "route", "East park, south", 160.5, 101, Y),
+        anchor("route_9", "route", "Return south", 113, 108, Y),
+        anchor("flock_glory", "flock", "Glory front pigeons", 96, 90, Y),
+        anchor("flock_mallorca", "flock", "Mallorca pigeons", 96, 118, Y),
+        anchor("flock_nativity", "flock", "Nativity pigeons", 58, 62, Y),
+        anchor("place_basilica", "place", "Sagrada Família", 90, 46, Y),
+        anchor("place_gaudi", "place", "Plaça de Gaudí", 37, 79, Y),
+        anchor("place_sf_park", "place", "Plaça de la Sagrada Família", 143, 79, Y),
+        anchor("place_mallorca", "place", "Carrer de Mallorca", 90, 124, Y),
+        anchor("place_provenca", "place", "Carrer de Provença", 90, 3, Y),
+        # Llista finds (docs/specs/llista.md): off the route, in reach of the leash
+        anchor("find_pond_bank", "poi", "West bank of the pond", 22.6, 80.2, Y),
+        anchor("find_nativity_steps", "poi", "Steps by the west facade", 63.8, 46, Y),
+        anchor("find_mallorca_bench", "poi", "Last bench on Mallorca", 146, 105.8, Y),
+        anchor("cam_sf_s", "camera", "Mallorca cam", 90, 128, 10),
+        anchor("cam_sf_w", "camera", "Gaudí pond cam", 20, 80, 9),
+        anchor("cam_sf_e", "camera", "East pond cam", 160, 80, 9),
+        anchor("cam_sf_n", "camera", "Provença cam", 90, -4, 9.5),
+        anchor("crowd_ped_a_0", "crowd", "Tourists west", 66, 80, Y),
+        anchor("crowd_ped_a_1", "crowd", "Tourists east", 114, 80, Y),
+        anchor("crowd_ped_b_0", "crowd", "Mallorca crowd W", 48, 118, Y),
+        anchor("crowd_ped_b_1", "crowd", "Mallorca crowd E", 132, 118, Y),
+        anchor("crowd_walker_a_0", "crowd", "Provença dog walker W", 40, 8, Y),
+        anchor("crowd_walker_a_1", "crowd", "Provença dog walker E", 140, 8, Y),
+    ]
+    out += drawn_walk(out, FAR_WALK)
+    return out + reverse_walk(out, home=False)
 
 
 def build() -> dict:
-    surfaces = [
-        {"id": "sf_plaza_main", "kind": "paving", "x0": 12, "x1": 168, "z0": 12, "z1": 134, "elevation": Y},
-        # Twin reflecting ponds (rendered with animated med_sea.gdshader)
-        {"id": "sea_water_gaudi", "kind": "paving", "x0": 26, "x1": 54, "z0": 68, "z1": 94, "elevation": POND_Y},
-        {"id": "sea_water_sf", "kind": "paving", "x0": 126, "x1": 154, "z0": 68, "z1": 94, "elevation": POND_Y},
-    ]
-
-    # Central basilica monument + framing Eixample north blocks; south front open
     parcels = [
-        {"id": "basilica_temple", "x0": 72, "x1": 108, "z0": 26, "z1": 62, "floors": 7, "color": "#d8be98", "faces": ["+z", "-z", "+x", "-x"]},
-        {"id": "sf_nw_block", "x0": 12, "x1": 52, "z0": 12, "z1": 32, "floors": 5, "color": "#dfc39c", "faces": ["+z", "+x"]},
-        {"id": "sf_ne_block", "x0": 128, "x1": 168, "z0": 12, "z1": 32, "floors": 5, "color": "#d4b496", "faces": ["+z", "-x"]},
+        block("basilica_temple", (66, 114), (34, 58), Y, 7, "#d8be98", "+z", "-z", "+x", "-x"),
+        block("basilica_apse", (78, 102), (14, 34), Y, 7, "#d8be98", "-z", "+x", "-x"),
+        block("basilica_nave", (78, 102), (58, 74), Y, 7, "#d8be98", "+z", "+x", "-x"),
+        block("sf_block_nw", (WEST, 48), (NORTH, -6), Y, 5, "#dfc39c", "+z"),
+        block("sf_block_n", (65, 115), (NORTH, -6), Y, 5, "#e6cdb6", "+z"),
+        block("sf_block_ne", (132, EAST), (NORTH, -6), Y, 5, "#d4b496", "+z"),
+        block("sf_block_w1", (WEST, 0), (14, 60), Y, 5, "#cfa88a", "+x"),
+        block("sf_block_w2", (WEST, 0), (64, 110), Y, 4, "#e0c3a3", "+x"),
+        block("sf_block_e1", (180, EAST), (14, 60), Y, 5, "#dcc0a0", "-x"),
+        block("sf_block_e2", (180, EAST), (64, 110), Y, 4, "#d4ae8a", "-x"),
     ]
-
-    # Low stone curbs framing both reflecting ponds
-    barriers = [
-        {"id": "pond_w_n", "kind": "guardrail", "points": [[26, 68], [54, 68]], "y": Y, "height": 0.45},
-        {"id": "pond_w_s", "kind": "guardrail", "points": [[26, 94], [54, 94]], "y": Y, "height": 0.45},
-        {"id": "pond_w_w", "kind": "guardrail", "points": [[26, 68], [26, 94]], "y": Y, "height": 0.45},
-        {"id": "pond_w_e", "kind": "guardrail", "points": [[54, 68], [54, 94]], "y": Y, "height": 0.45},
-        {"id": "pond_e_n", "kind": "guardrail", "points": [[126, 68], [154, 68]], "y": Y, "height": 0.45},
-        {"id": "pond_e_s", "kind": "guardrail", "points": [[126, 94], [154, 94]], "y": Y, "height": 0.45},
-        {"id": "pond_e_w", "kind": "guardrail", "points": [[126, 68], [126, 94]], "y": Y, "height": 0.45},
-        {"id": "pond_e_e", "kind": "guardrail", "points": [[154, 68], [154, 94]], "y": Y, "height": 0.45},
-    ]
-
-    props = [
-        # Park plane trees & lamps around the monument and ponds
-        {"id": "sf_tree_w1", "kind": "tree", "x": 22, "z": 52, "y": Y},
-        {"id": "sf_tree_w2", "kind": "tree", "x": 62, "z": 78, "y": Y},
-        {"id": "sf_tree_w3", "kind": "tree", "x": 40, "z": 108, "y": Y},
-        {"id": "sf_tree_e1", "kind": "tree", "x": 158, "z": 52, "y": Y},
-        {"id": "sf_tree_e2", "kind": "tree", "x": 118, "z": 78, "y": Y},
-        {"id": "sf_tree_e3", "kind": "tree", "x": 140, "z": 108, "y": Y},
-        {"id": "sf_lamp_sw", "kind": "lamppost", "x": 74, "z": 86, "y": Y, "height": 5.6},
-        {"id": "sf_lamp_se", "kind": "lamppost", "x": 106, "z": 86, "y": Y, "height": 5.6},
-        {"id": "sf_lamp_s", "kind": "lamppost", "x": 90, "z": 114, "y": Y, "height": 5.8},
-        # Souvenir kiosk & park flower beds / benches
-        {"id": "sf_souvenir_kiosk", "kind": "kiosk", "x": 90, "z": 76, "y": Y},
-        {"id": "sf_bed_gaudi", "kind": "flower_bed", "x": 58, "z": 98, "y": Y},
-        {"id": "sf_bed_east", "kind": "flower_bed", "x": 122, "z": 98, "y": Y},
-        {"id": "sf_bench_1", "kind": "bench", "x": 72, "z": 104, "y": Y},
-        {"id": "sf_bench_2", "kind": "bench", "x": 108, "z": 104, "y": Y},
-        {"id": "sf_bin_1", "kind": "bin", "x": 64, "z": 56, "y": Y},
-        # Souvenir terrace cafe on Mallorca promenade
-        {"id": "sf_cafe_t1", "kind": "cafe_table", "x": 76, "z": 122, "y": Y},
-        {"id": "sf_cafe_t2", "kind": "cafe_table", "x": 82, "z": 122, "y": Y},
-        {"id": "sf_cafe_c1", "kind": "cafe_chair", "x": 76, "z": 123.3, "y": Y},
-        {"id": "sf_cup_1", "kind": "cup", "x": 76.1, "z": 122.0, "y": Y + 0.75},
-    ]
-
-    anchors = [
-        {"id": "spawn_dog", "kind": "start", "label": "Start dog", "x": 86, "z": 96, "y": Y},
-        {"id": "spawn_human", "kind": "start", "label": "Start human", "x": 88, "z": 96, "y": Y},
-        # Clear circuit around both ponds and the basilica
-        {"id": "route_0", "kind": "route", "label": "Gaudi south", "x": 64, "z": 106, "y": Y},
-        {"id": "route_1", "kind": "route", "label": "Gaudi west", "x": 18, "z": 100, "y": Y},
-        {"id": "route_2", "kind": "route", "label": "Gaudi north", "x": 18, "z": 60, "y": Y},
-        {"id": "route_3", "kind": "route", "label": "Basilica west", "x": 62, "z": 48, "y": Y},
-        {"id": "route_4", "kind": "route", "label": "Basilica NW", "x": 62, "z": 18, "y": Y},
-        {"id": "route_5", "kind": "route", "label": "Basilica NE", "x": 118, "z": 18, "y": Y},
-        {"id": "route_6", "kind": "route", "label": "Basilica east", "x": 118, "z": 48, "y": Y},
-        {"id": "route_7", "kind": "route", "label": "SF pond east", "x": 162, "z": 60, "y": Y},
-        {"id": "route_8", "kind": "route", "label": "SF pond south", "x": 162, "z": 100, "y": Y},
-        {"id": "route_9", "kind": "route", "label": "Return south", "x": 114, "z": 108, "y": Y},
-        # Pigeon flocks
-        {"id": "pigeon_0", "kind": "flock", "label": "Mallorca pigeons", "x": 96, "z": 96, "y": Y},
-        {"id": "pigeon_1", "kind": "flock", "label": "South plaza pigeons", "x": 96, "z": 116, "y": Y},
-        {"id": "pigeon_2", "kind": "flock", "label": "West park pigeons", "x": 64, "z": 64, "y": Y},
-        # Place labels
-        {"id": "place_basilica", "kind": "place", "label": "Sagrada Familia", "x": 90, "z": 44, "y": Y},
-        {"id": "place_gaudi", "kind": "place", "label": "Placa de Gaudi", "x": 40, "z": 80, "y": Y},
-        {"id": "place_sf_park", "kind": "place", "label": "Placa de la Sagrada Familia", "x": 140, "z": 80, "y": Y},
-        {"id": "place_mallorca", "kind": "place", "label": "Carrer de Mallorca", "x": 90, "z": 124, "y": Y},
-        # Surveillance camera mounts
-        {"id": "cam_sf_s", "kind": "camera", "label": "Mallorca cam", "x": 90, "z": 128, "y": 10.0},
-        {"id": "cam_sf_w", "kind": "camera", "label": "Gaudi pond cam", "x": 20, "z": 80, "y": 9.0},
-        {"id": "cam_sf_e", "kind": "camera", "label": "SF pond cam", "x": 160, "z": 80, "y": 9.0},
-        {"id": "cam_sf_n", "kind": "camera", "label": "Basilica north cam", "x": 90, "z": 16, "y": 9.5},
-        # Bustling tourist crowds & NPC dog walkers
-        {"id": "crowd_ped_a_0", "kind": "crowd", "label": "Tourists west", "x": 64, "z": 92, "y": Y},
-        {"id": "crowd_ped_a_1", "kind": "crowd", "label": "Tourists east", "x": 116, "z": 92, "y": Y},
-        {"id": "crowd_ped_b_0", "kind": "crowd", "label": "Mallorca crowd W", "x": 48, "z": 118, "y": Y},
-        {"id": "crowd_ped_b_1", "kind": "crowd", "label": "Mallorca crowd E", "x": 132, "z": 118, "y": Y},
-        {"id": "crowd_walker_a_0", "kind": "crowd", "label": "Park dog walker W", "x": 62, "z": 66, "y": Y},
-        {"id": "crowd_walker_a_1", "kind": "crowd", "label": "Park dog walker E", "x": 118, "z": 66, "y": Y},
-    ]
-
-    return {
-        "manifest": {
-            "version": 2,
-            "units": "meters",
-            "worldBounds": {"x0": 0, "x1": 180, "z0": 0, "z1": 150},
-            "seaLevel": -2,
-            "groundY": 0,
-            "tracks": [],
-            "districtRefs": [],
-        },
-        "districts": [
-            {
-                "id": "sagrada_familia",
-                "label": "Sagrada Familia & Twin Ponds",
-                "bounds": {"x0": 0, "x1": 180, "z0": 0, "z1": 150},
-                "surfaces": surfaces,
-                "roads": [],
-                "parcels": parcels,
-                "barriers": barriers,
-                "crossings": [],
-                "props": props,
-                "anchors": anchors,
-            }
-        ],
-    }
+    return layout("sagrada_familia", "Sagrada Família", "sagrada_familia", (WEST, EAST), (NORTH, SOUTH), {
+        "surfaces": surfaces(), "parcels": parcels, "barriers": barriers(), "props": props(), "anchors": anchors(),
+    })
 
 
 def main() -> None:
-    OUT.write_text(json.dumps(build(), indent=2) + "\n", encoding="utf-8")
+    OUT.write_text(compact(build()) + "\n", encoding="utf-8")
     print(f"wrote {OUT}")
 
 

@@ -4,13 +4,12 @@ extends Node3D
 ## clock, draws it, and records every input. Command-line options, after
 ## `--` on the Godot command line:
 ##   --layout=res://data/layouts/test_street.json
-##   --players=2
-##   --seed=7
+##   --players=2 --seed=7 --lang=en|ca|es
+##   --leash=standard|chain|bungee      the leash kind (LeashKind, docs/specs/leash-types.md)
 ##   --replay=user://replays/last.plr2   play a recording instead of devices
 ##   --shot=user://shot.png              save one frame after SHOT_FRAMES, then quit
 ##   --drive=res://tools/drives/test_street.json --out=<dir>   the test API (Drive)
-##   --proof=1                           with --drive: fast shots for CI (Drive)
-##   --fps=60                            with --drive: Godot's --fixed-fps, to pace physics
+##   --proof=1 --fps=60                  with --drive: CI's fast shots; Godot's --fixed-fps (Drive)
 ##   --overlay=1                         debug overlay of solids, anchors and route
 ##   --camera=follow|street|shoulder|side  camera mode (C cycles in play)
 ##   --card=<file>                       show a feel card item (tools/play.py)
@@ -20,8 +19,8 @@ extends Node3D
 ##   --lens=off|subtle|full --gi=none|ssao|ssil|sdfgi --outline=1   the look (Look)
 ##   --light=day|golden                  the light (LightPreset; K cycles in play)
 ##   --view=overview                     start zoomed out (Overview; V zooms in and out)
-##   --mission=res://data/missions/plaza_lap.json  play a mission (its layout;
-##                                       R restarts it; docs/specs/missions.md)
+##   --part=2                            start a boss fight at a part, 1 to 3
+##   --mission=<path>                    a mission and its layout; R restarts (missions.md)
 ## A playtest (PlaytestRunner) sets `options` instead of the command line.
 
 ## A session that cannot start: a bad layout or replay. With `own_options`
@@ -79,6 +78,14 @@ var progress: SaveProgress
 ## Where live play reads and writes the save; --save points it elsewhere.
 var save_path := SaveProgress.DEFAULT_PATH
 var pause_menu: PauseMenu
+var settings_menu: SettingsMenu
+var dog_picker: DogPicker
+## The player's settings (GameSettings); live play reads them at start.
+var settings: GameSettings
+## The barri's Llista in live play, or null (docs/specs/llista.md).
+var llista_run: SessionLlista
+## A film playing over the walk, which holds it still.
+var film: CutscenePlayer
 var mission_path := ""
 var follow_camera := true
 var options: Dictionary[String, String] = {}
@@ -140,8 +147,10 @@ func _ready() -> void:
 	fader = OcclusionFader.new()
 	add_child(fader)
 	fader.bind(greybox, layout)
+	var leash_arg := Drive.leash_of(opts)
 	if playback != null:
 		world = SimWorld.new(playback.world_seed, playback.players, layout)
+		world.use_leash(playback.leash)
 		print("replay: %d ticks, %d players" % [playback.tick_count(), playback.players])
 	else:
 		var players_arg: String = opts.get("players", "1")
@@ -150,7 +159,9 @@ func _ready() -> void:
 		var seed_arg: String = opts.get("seed", "1")
 		var players := clampi(players_arg.to_int(), 1, InputSetup.PLAYERS)
 		world = SimWorld.new(seed_arg.to_int(), players, layout)
+		world.use_leash(leash_arg)
 		recording = Replay.new()
+		recording.leash = world.leash
 		recording.world_seed = world.world_seed
 		recording.players = players
 		recording.layout_id = layout_id
@@ -161,7 +172,7 @@ func _ready() -> void:
 		add_child(prompt)
 		prompt.bind(world, InputSetup.business_keys(world.dogs.size()))
 	if mission != null:
-		world.start_mission(mission)
+		SessionBoss.start(self, mission)
 		hud = MissionHud.of(world)
 		add_child(hud)
 	add_child(ComboHud.of(world))
@@ -190,21 +201,20 @@ func _ready() -> void:
 	if live_play:
 		save_path = opts.get("save", save_path)
 		progress = SaveProgress.load_save(save_path)
+		settings = GameSettings.load_from(str(opts.get("settings", GameSettings.PATH)))
+		settings.apply(get_viewport(), not own_options)
 		# Before any player starts: muted means silent from the first frame.
 		AudioMute.set_muted(progress.muted)
+	SessionUi.speak(self, opts)
 	view.bind(world)
-	if opts.has("dog"):
-		view.set_breed(opts["dog"])
-	elif progress != null:
-		view.set_breed(progress.dog_breed)
-	if world.dogs.size() > 1:
-		view.set_breed(opts["dog2"] if opts.has("dog2") else "bichon", 1)
-	rope_view.bind(world)
+	SessionDogs.dress(self, opts)
+	rope_view.bind(world, view)
 	pigeons.bind(world)
-	hazard_view.bind(world)
+	hazard_view.bind(world, fader)
 	crowd_view.bind(world)
 	petanca_view.bind(world)
 	gegant_view.bind(world)
+	SessionBoss.open(self)
 	castellers_view.bind(world)
 	ambient_life.bind(layout)
 	skyline.bind(layout)
@@ -244,7 +254,7 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	camera.frame_overview(layout.world_bounds, layout.ground_y)
-	flythrough.configure(layout.world_bounds, layout.ground_y)
+	flythrough.over(layout, world.dogs[0].position)
 	if want_fly or show_title:
 		flythrough.start()
 	camera.set_mounts(SurveillanceRig.spots_of(layout))
@@ -298,20 +308,22 @@ func _mission_path(opts: Dictionary[String, String]) -> String:
 ## Restarts the mission with a fresh session using the same options.
 func restart() -> void:
 	var fresh := Session.new()
-	fresh.options = options
-	fresh.own_options = own_options
+	SessionBoss.retry(self, fresh)
 	get_parent().add_child(fresh)
 	restarted.emit(fresh)
 	queue_free()
 
 
-## Switches live play to another mission (or "" for Free Walk on Gracia).
-func switch_walk(next_mission: String, players := 0) -> void:
+## Switches live play to another mission (or "" for Free Walk on Gràcia).
+func switch_walk(next_mission: String, players := 0, by_metro := false) -> void:
 	var base := options if own_options else command_line_options()
 	var next_opts: Dictionary[String, String] = base.duplicate()
 	next_opts.erase("title")
 	if players > 0:
 		next_opts["players"] = str(players)
+	next_opts.erase("by_metro")
+	if by_metro:
+		next_opts["by_metro"] = "1"
 	if next_mission == "":
 		next_opts.erase("mission")
 		next_opts["layout"] = "res://data/layouts/gracia_loop.json"
@@ -354,6 +366,8 @@ func step_sim(inputs: Array[InputFrame]) -> void:
 	petanca_view.before_step()
 	gegant_view.before_step()
 	world.step(inputs)
+	if llista_run != null:
+		llista_run.step(world, inputs)
 	if recording != null:
 		recording.record(inputs)
 		recording.maybe_checkpoint(world)
@@ -371,7 +385,7 @@ func _process(delta: float) -> void:
 		if not driver.done:
 			driver.frame(self)
 		_draw(1.0)
-	elif pause_menu != null and pause_menu.showing:
+	elif menus_freeze():
 		pass
 	elif photo_mode.active:
 		photo_mode.step_from_input(camera, delta)
@@ -383,11 +397,11 @@ func _process(delta: float) -> void:
 			step_sim(inputs)
 		_draw(clock.alpha())
 	var view_dt := _view_dt
-	var frozen := photo_mode.active or (pause_menu != null and pause_menu.showing)
-	if not frozen:
+	PortalSdk.update(self, delta)
+	if not (photo_mode.active or menus_freeze()):
 		leash_sound.update(view_dt)
 		barri_audio.update(view_dt)
-		ambient_life.update(view_dt)
+		ambient_life.update(view_dt, world)
 		dog_vfx.update(view_dt)
 		if weather != null and not world.dogs.is_empty():
 			weather.update(world.dogs[0].position, view_dt)
@@ -426,6 +440,7 @@ func _next_inputs() -> Array[InputFrame]:
 			_playback_done = true
 			print("replay finished at tick %d, hash %s" % [world.tick, world.state_hash()])
 		return []
+	SessionDogs.follow(self)
 	return playback.inputs_at(world.tick)
 
 
@@ -438,40 +453,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Returns true when an overlay consumed the key (stops PlaytestHub Esc).
 func handle_unhandled_key(k: InputEventKey) -> bool:
-	if not k.pressed or k.echo:
-		return false
-	if SessionUi.handle_overlay_key(self, k.keycode):
-		return true
-	if controls_legend != null and k.keycode == KEY_H:
-		controls_legend.toggle()
-	elif k.keycode == KEY_C and camera != null and not photo_mode.active:
-		var mode := camera.cycle_mode()
-		print("camera: %s" % mode)
-		if progress != null:
-			progress.save_camera(mode, save_path)
-	elif k.keycode == KEY_B and view != null:
-		var breed := view.cycle_breed()
-		print("dog: %s" % breed)
-		if progress != null:
-			progress.save_breed(breed, save_path)
-	elif k.keycode == KEY_BRACKETRIGHT and view != null and world.dogs.size() > 1:
-		print("dog 2: %s" % view.cycle_breed(1))
-	elif k.keycode == KEY_R and _can_restart():
-		restart()
-	elif k.keycode == KEY_N:
-		var is_muted := not AudioMute.is_muted()
-		AudioMute.set_muted(is_muted)
-		print("audio: %s" % ("muted" if is_muted else "on"))
-		if progress != null:
-			progress.save_muted(is_muted, save_path)
-	elif k.keycode == KEY_J and weather != null:
-		print("weather: %s" % ("rain" if weather.toggle() else "clear"))
-	elif k.keycode == KEY_V and camera != null and not photo_mode.active:
-		camera.toggle_overview()
-		print("view: %s" % ("overview" if camera.overview.on else "play"))
-	elif look != null:
-		look.handle_key(k.keycode)
-	return false
+	return SessionKeys.handle(self, k)
 
 
 func _on_pause_key(code: Key) -> void:
@@ -482,6 +464,24 @@ func _on_pause_key(code: Key) -> void:
 	ev.keycode = code
 	ev.pressed = true
 	handle_unhandled_key(ev)
+
+
+## The pause menu, the Llista, the dog picker, or the settings opened over a walk, holds
+## the walk still.
+func menus_freeze() -> bool:
+	if pause_menu != null and pause_menu.showing:
+		return true
+	if llista_run != null and llista_run.panel.showing:
+		return true
+	if dog_picker != null and dog_picker.showing:
+		return true
+	if film != null and is_instance_valid(film):
+		return true
+	return (
+		settings_menu != null
+		and settings_menu.showing
+		and settings_menu.get_meta("back", "") == "pause"
+	)
 
 
 ## R restarts a mission played live: never a drive or a replay.
@@ -518,13 +518,13 @@ func _check_playback() -> void:
 
 
 func _draw(alpha: float) -> void:
-	view.draw(alpha)
+	view.draw(alpha, _view_dt)
 	rope_view.draw(alpha)
 	pigeons.draw(alpha, _view_dt)
 	hazard_view.draw(alpha)
 	crowd_view.draw(alpha)
 	petanca_view.draw(alpha)
-	gegant_view.draw(alpha)
+	gegant_view.draw(alpha, _view_dt)
 	castellers_view.draw(_view_dt)
 	pushers.update()
 	if overlay != null and overlay.visible:
@@ -592,7 +592,7 @@ func _show_card(path: String) -> void:
 
 
 static func command_line_options() -> Dictionary[String, String]:
-	var out: Dictionary[String, String] = {}
+	var out := WebPage.options()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--") and arg.contains("="):
 			var kv := arg.trim_prefix("--").split("=", true, 1)

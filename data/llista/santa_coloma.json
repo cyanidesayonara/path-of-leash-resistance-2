@@ -1,0 +1,121 @@
+{
+  "id": "santa_coloma",
+  "title": "La Llista de Santa Coloma",
+  "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
+  "station": "santa_coloma",
+  "layout": "res://data/layouts/santa_coloma.json",
+  "route": "route",
+  "goals": [
+    {
+      "id": "mirador",
+      "kind": "visit",
+      "label": "Climb every stair to the lookout",
+      "anchor": "route_5",
+      "radius": 4.0,
+      "core": true
+    },
+    {
+      "id": "spices",
+      "kind": "sniff",
+      "label": "Sniff the spice stall in the Fondo market",
+      "solid": "stall_0",
+      "core": true
+    },
+    {
+      "id": "domino",
+      "kind": "domino",
+      "label": "Get your human past a Capicua with the phone in one piece",
+      "core": true
+    },
+    {
+      "id": "clock",
+      "kind": "mark",
+      "label": "Mark the clock tower, on the hour or not",
+      "solid": "clock_tower",
+      "core": true
+    },
+    {
+      "id": "barber",
+      "kind": "mark",
+      "label": "Mark the barber's pole at the top of the first stairs",
+      "solid": "barber_0",
+      "core": true
+    },
+    {
+      "id": "fruit",
+      "kind": "sniff",
+      "label": "Sniff the fruit stall in the Fondo market",
+      "solid": "stall_1"
+    },
+    {
+      "id": "cyclist",
+      "kind": "near_miss",
+      "label": "Let a cyclist by along the river, only just",
+      "count": 1
+    },
+    {
+      "id": "lamp_wrap",
+      "kind": "wrap",
+      "label": "Two turns round the lamp in the garden",
+      "solid": "sc_lamp_jardi1",
+      "turns": 2.0
+    },
+    {
+      "id": "two_flocks",
+      "kind": "scatter",
+      "label": "Scatter two flocks between the river and the square",
+      "count": 2
+    },
+    {
+      "id": "bed",
+      "kind": "dig",
+      "label": "Dig in a flower bed in the garden",
+      "solid": "sc_jardi_bed1"
+    },
+    {
+      "id": "fountain",
+      "kind": "sniff",
+      "label": "Sniff the fountain in the Plaça del Rellotge",
+      "solid": "sc_fountain"
+    },
+    {
+      "id": "whirl",
+      "kind": "whirl",
+      "label": "Whirl your human halfway up the hill",
+      "count": 1
+    },
+    {
+      "id": "combo",
+      "kind": "combo",
+      "label": "Bank a combo worth 800",
+      "points": 800
+    },
+    {
+      "id": "find_clock",
+      "kind": "visit",
+      "label": "Under the garden wall",
+      "anchor": "find_clock",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "The clock looks over the whole square. Get up against the stone."
+    },
+    {
+      "id": "find_river",
+      "kind": "visit",
+      "label": "With your back to the stairs",
+      "anchor": "find_river",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Do not go up yet."
+    },
+    {
+      "id": "find_top",
+      "kind": "visit",
+      "label": "Past the viewfinder",
+      "anchor": "find_top",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "There is nothing over it but the birds."
+    }
+  ]
+}

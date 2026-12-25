@@ -1,0 +1,2 @@
+- The Eixample has the Passeig de Gràcia: Casa Batlló, Casa Amatller and La Pedrera, sculpted from photos, on hexagon tiles with the benches of broken tiles that grow lampposts. The barri's third walk goes there.
+- The superilla is greener: sand gardens, flower beds, more trees, terraces and a chess table.

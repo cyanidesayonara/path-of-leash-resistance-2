@@ -1,0 +1,73 @@
+{
+ "version": 1,
+ "id": "santa_coloma",
+ "note": "Santa Coloma (docs/specs/santa-coloma.md): brick and render flats of the sixties up a hill, washing on every balcony, roll-down shops, plane trees in the square, terraces held by stone walls over the green of the river park.",
+ "walls": ["#c98f6b", "#ddc49c", "#b97a5e", "#d9b48c", "#e2cfae", "#a9705a"],
+ "shutters": ["#4d6a5a", "#6a4a38", "#8a8f8c", "#7f3f36"],
+ "plinth": "#9a8a78",
+ "bay_width": 2.8,
+ "houses": {"narrowest": 8.4, "widest": 14.0, "under": 2, "over": 2, "storey": 2.9, "pattern": "flats", "balcony": "solid", "tiled": 0.0, "attic": 0.3, "awnings": 0.45, "awning_colors": ["#3f7a55", "#3f7a55", "#c9743a", "#4a7fa5", "#c9b58a"], "clutter": 0.75, "cornice": false},
+ "ground_floor": "shopfront",
+ "roll_shutters": 0.55,
+ "grime": 0.35,
+ "flaking": 0.2,
+ "ground": "panot_squares",
+ "ground_color": "#b3a994",
+ "sidewalk_color": "#aca290",
+ "places": {
+  "sc_jocs_placa": {"ground": "games", "color": "#84786c"},
+  "sc_jocs_mirador": {"ground": "games", "color": "#84786c"},
+  "sc_mirador_terra": {"ground": "saulo", "color": "#b89368", "strips": [{"at": "round", "width": 0.35, "ground": "kerb", "color": "#c8beab"}]},
+  "sc_mirador_catifa": {"ground": "setts", "color": "#a8927a"},
+  "sc_parc_nord": {"ground": "saulo", "color": "#7f9455"},
+  "sc_parc_sud": {"ground": "saulo", "color": "#7f9455"},
+  "sc_parc_cami": {"ground": "saulo", "color": "#c0a679"},
+  "sc_carrer": {
+   "ground": "granite",
+   "color": "#8e8b84",
+   "strips": [
+    {"at": "sides", "width": 2.0, "ground": "panot_squares"},
+    {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a8a49a"}
+   ]
+  },
+  "sc_fondo": {"ground": "slabs", "color": "#a4957c"},
+  "sc_placa": {
+   "ground": "square",
+   "color": "#b7a081",
+   "strips": [
+    {"at": "round", "width": 1.4, "ground": "granite", "color": "#86796a"}
+   ]
+  },
+  "sc_wing_w": {"ground": "setts", "color": "#8a8073"},
+  "sc_wing_e": {"ground": "setts", "color": "#8a8073"},
+  "sc_jardi_w": {"ground": "saulo", "color": "#879a5c"},
+  "sc_jardi_e": {"ground": "saulo", "color": "#879a5c"},
+  "sc_mirador_w": {"ground": "saulo", "color": "#bda67c"},
+  "sc_mirador_e": {"ground": "saulo", "color": "#bda67c"},
+  "sc_mirador": {"ground": "slabs", "color": "#aa9c84"},
+  "sc_stair_wa": {"ground": "granite", "color": "#9c9484"},
+  "sc_stair_wb": {"ground": "granite", "color": "#9c9484"},
+  "sc_stair_wc": {"ground": "granite", "color": "#9c9484"},
+  "sc_stair_ma": {"ground": "granite", "color": "#9c9484"},
+  "sc_stair_mb": {"ground": "granite", "color": "#9c9484"},
+  "sc_stair_mc": {"ground": "granite", "color": "#9c9484"},
+  "sc_stair_ea": {"ground": "granite", "color": "#9c9484"},
+  "sc_stair_eb": {"ground": "granite", "color": "#9c9484"},
+  "sc_stair_ec": {"ground": "granite", "color": "#9c9484"},
+  "sc_stair_d": {"ground": "granite", "color": "#9c9484"},
+  "sc_stair_e": {"ground": "granite", "color": "#9c9484"}
+ },
+ "balconies": 0.9,
+ "balcony_depth": 0.8,
+ "plants": 0.4,
+ "laundry": 0.55,
+ "ac_units": 0.4,
+ "leaf_color": "#7d9447",
+ "tree": "plane",
+ "tree_pit": "curb",
+ "lamp": "column",
+ "bench": "romantic",
+ "bikes": "metro",
+ "wall_lanterns": 0.0,
+ "light": {"note": "A clear hillside afternoon: warm sun up the brick, a soft blue fill, a little haze over the river.", "sun_energy": 1.06, "sun_tint": "#fff4e2", "ambient": "#a9c0cc", "ambient_share": 0.3, "ambient_energy": 0.88, "haze": "#dfe2da", "haze_density": 0.0016, "exposure": 0.86, "golden_exposure": 1.14, "saturation": 1.08, "contrast": 1.05}
+}

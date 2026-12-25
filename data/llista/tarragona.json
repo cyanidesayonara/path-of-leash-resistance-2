@@ -1,0 +1,120 @@
+{
+  "id": "tarragona",
+  "title": "La Llista de Tarragona",
+  "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
+  "station": "tarragona",
+  "layout": "res://data/layouts/tarragona.json",
+  "route": "route",
+  "goals": [
+    {
+      "id": "balco",
+      "kind": "visit",
+      "label": "Lean out over the Balcó",
+      "anchor": "place_balco",
+      "radius": 8.0,
+      "core": true
+    },
+    {
+      "id": "placa",
+      "kind": "visit",
+      "label": "Find the square where the colla rehearses",
+      "anchor": "place_placa",
+      "radius": 7.0,
+      "core": true
+    },
+    {
+      "id": "seu",
+      "kind": "visit",
+      "label": "Climb to the cathedral's great door",
+      "anchor": "place_seu",
+      "radius": 6.0,
+      "core": true
+    },
+    {
+      "id": "arena",
+      "kind": "visit",
+      "label": "Stand in the middle of the amphitheatre",
+      "anchor": "place_arena",
+      "radius": 6.0,
+      "core": true
+    },
+    {
+      "id": "castell",
+      "kind": "castell",
+      "label": "Get your human past the castell before it closes",
+      "core": true
+    },
+    {
+      "id": "two_flocks",
+      "kind": "scatter",
+      "label": "Scatter two flocks of pigeons",
+      "count": 2,
+      "core": true
+    },
+    {
+      "id": "iron",
+      "kind": "mark",
+      "label": "Leave your own luck on the Balcó's iron",
+      "solid": "balco_rail/1"
+    },
+    {
+      "id": "monument",
+      "kind": "mark",
+      "label": "Mark the bronze castellers",
+      "solid": "tar_castellers"
+    },
+    {
+      "id": "pier_wrap",
+      "kind": "wrap",
+      "label": "Wrap a pier of the arcade",
+      "solid": "tar_pilar_5",
+      "turns": 1.0
+    },
+    {
+      "id": "jardins",
+      "kind": "visit",
+      "label": "Walk among the cypresses in the gardens",
+      "anchor": "place_jardins",
+      "radius": 7.0
+    },
+    {
+      "id": "whirl",
+      "kind": "whirl",
+      "label": "Whirl your human before the cathedral",
+      "count": 1
+    },
+    {
+      "id": "combo",
+      "kind": "combo",
+      "label": "Bank a combo worth 800",
+      "points": 800
+    },
+    {
+      "id": "find_arcade",
+      "kind": "visit",
+      "label": "Under the pointed arches",
+      "anchor": "find_arcade",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "On one side of the lane it never rains."
+    },
+    {
+      "id": "find_stones",
+      "kind": "visit",
+      "label": "The stones left over",
+      "anchor": "find_stones",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "Nobody finished the cathedral's front. The stones are still waiting."
+    },
+    {
+      "id": "find_apse",
+      "kind": "visit",
+      "label": "Where the altar was",
+      "anchor": "find_apse",
+      "radius": 1.6,
+      "hidden": true,
+      "hint": "There is a church inside the arena. Go to its far end."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+ "id": "sight_gracia",
+ "title": "Plaça de la Vila",
+ "notes": "First sight (docs/specs/cutscenes.md): up the clock tower, then the square under it. In the layout's own coordinates.",
+ "length": 6.6,
+ "stage": "world",
+ "actors": {},
+ "camera": [
+  [0, [74, 3, 290], [62, 9, 262], 50],
+  [3.19, [70, 8, 286], [62, 14, 262], 48, "io"],
+  [3.2, [92, 30, 300], [66, 3, 262], 46, "cut"],
+  [6.6, [82, 20, 296], [66, 3, 262], 44, "io"]
+ ],
+ "captions": [[0.9, 5.7, "Plaça de la Vila"]]
+}

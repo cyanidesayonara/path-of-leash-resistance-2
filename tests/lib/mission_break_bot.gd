@@ -13,13 +13,22 @@ const BONK_RUN := 2.0  # m
 const BONK_ROOM := 3.0  # m
 const BONK_LINE := 0.5  # m
 const BONK_BEHIND := 1.0  # m
+## A pole she could not lap in time: back to heel so long, then the next.
+const BACK_TIME := 6.0  # s
+## Poles may be a long way apart: then it is lampposts, whirls or no whirls.
+const WHIRLS_FOR := 120.0  # s
+const BONK_TIME := 20.0  # s, to get them there and into it
 
 ## BREAK mode found no pole left to try.
 var _no_pole := false
 ## BREAK mode's lamppost: where her human starts their walk into it.
 var _bonk_at := Vector3.INF
+## Spots she could not get them to: something low stands between.
+var _bonks_failed: Array[Vector3] = []
 var _bumps_was := 0
+var _back := 0.0  # s left at heel
 var _letting := false
+var _whirling := 0.0  # s spent on poles
 
 
 func _init(p_world: SimWorld, p_layout: Layout, seed_value: int) -> void:
@@ -34,6 +43,16 @@ func _break() -> InputFrame:
 	if w.state != WhirlSim.State.IDLE:
 		_lapping = false
 		return InputFrame.make(Vector2.ZERO)
+	if _unwind_at != Vector3.INF:
+		var back := _unwind()
+		if back != null:
+			return back
+	if _back > 0.0:
+		_back -= SimClock.DT
+		return _heel()
+	_whirling += SimClock.DT
+	if fling_pole < 0 and _whirling > WHIRLS_FOR:
+		_no_pole = true
 	if not _no_pole and break_tries < (1 if fling_pole >= 0 else BREAK_WHIRLS):
 		var f := _fling()
 		if f != null:
@@ -49,6 +68,8 @@ func _fling() -> InputFrame:
 	if _pole < 0 or _t > TRY_TIME or world.mission.whirls > break_tries:
 		if _pole >= 0:
 			_poles_tried.append(_pole)
+			if _t > TRY_TIME and world.mission.whirls == break_tries:
+				_back = BACK_TIME
 		break_tries = world.mission.whirls
 		_begin()
 		_pole = (
@@ -73,11 +94,14 @@ func _bonk() -> InputFrame:
 	var ap := world.autopilots[0]
 	var h := world.humans[0]
 	_t += SimClock.DT
-	if _bonk_at == Vector3.INF or ap.bumps > _bumps_was or _t > TRY_TIME:
+	if _bonk_at == Vector3.INF or ap.bumps > _bumps_was or _t > BONK_TIME:
+		if ap.bumps == _bumps_was and _bonk_at != Vector3.INF:
+			_bonks_failed.append(_bonk_at)
+			_set_unwind()  # the leash may be round a corner
 		_bumps_was = ap.bumps
 		_t = 0.0
 		_letting = false
-		_bonk_at = BotSpots.bonk_spot(world, nav)
+		_bonk_at = BotSpots.bonk_spot(world, nav, _bonks_failed)
 		if _bonk_at == Vector3.INF:
 			return _heel()
 	if h.arrived or h.next >= h.route.size():

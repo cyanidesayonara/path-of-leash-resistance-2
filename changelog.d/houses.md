@@ -1,0 +1,2 @@
+- Every barri builds in its own way: streets are rows of houses with their own widths, heights, colours and roofs, not one long box. Brick flats with green awnings climb Santa Coloma, narrow blue-shuttered houses fill Barceloneta, sgraffito covers the Eixample, and wide blocks have a courtyard inside.
+- Landmarks look like themselves: Montjuïc's castle has battlements and slits, the churches have lancets of coloured glass, the works and the market hall are brick with iron windows.

@@ -14,13 +14,25 @@ const COLORS: Array[Color] = [Color("#ffb020"), Color("#1fc9b7")]  # saffron, tu
 const TENSION_COLOR := Color("#ff4d2e")
 const YANK_COLOR := Color("#ff2a6d")
 const WHIRL_COLOR := Color("#00f5d4")
-## The collar sits this far ahead of the dog's centre along her facing; the
+## Leash kinds (LeashKind): a chain is steel tinted by its pair's color; a
+## bungee is a fat cord that thins as it stretches, so the stored pull shows.
+const STEEL := Color("#5f6b78")
+const CHAIN_TINT := 0.25
+const CHAIN_RADIUS := 0.028  # m
+const BUNGEE_RADIUS := 0.03  # m
+## With no bodies to ask, the collar sits this far ahead of the dog's centre; the
 ## sim clips the rope on above her centre (DogSim.collar()).
-const COLLAR_FORWARD := 0.3  # m
+const COLLAR_FORWARD := 0.29  # m
+const COLLAR_RISE := 0.13  # m above the sim's clip, up to the collar
 ## Points from the dog end that bend out from her centre to her collar.
 const COLLAR_BEND := 6
+## A leash that ducks (RopeSim.ducks) hangs this far below the seat, from
+## this far outside its edge.
+const UNDER_BY := 0.05  # m
+const LEASH_PAD := 0.3  # m
 
 var _world: SimWorld
+var _bodies: CapsuleView  # whose collars the ropes end at, drawn first
 var _meshes: Array[MeshInstance3D] = []
 var _prev: Array[PackedVector3Array] = []
 var _prev_dog: PackedVector3Array = []
@@ -34,10 +46,18 @@ var _center := PackedVector3Array()
 var _pos := PackedVector3Array()
 var _nor := PackedVector3Array()
 var _uv := PackedVector2Array()
+## Each pair's leash color, its tube radius, and whether it thins as it stretches.
+var _base: Array[Color] = []
+var _radius := RADIUS
+var _thins := false
 
 
-func bind(world: SimWorld) -> void:
+func bind(world: SimWorld, bodies: CapsuleView = null) -> void:
 	_world = world
+	_bodies = bodies
+	var chain := world.leash == "chain"
+	_thins = world.leash == "bungee"
+	_radius = CHAIN_RADIUS if chain else (BUNGEE_RADIUS if _thins else RADIUS)
 	var rings := ring_count(RopeSim.N)
 	_index = tube_index(rings, SIDES)
 	_ctl.resize(RopeSim.N)
@@ -53,12 +73,17 @@ func bind(world: SimWorld) -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = ArrayMesh.new()
 		var m := StandardMaterial3D.new()
-		m.albedo_color = COLORS[i % COLORS.size()]
-		m.albedo_texture = braid_tex
-		m.roughness = 0.55
+		var color := COLORS[i % COLORS.size()]
+		if chain:
+			color = STEEL.lerp(color, CHAIN_TINT)
+		_base.append(color)
+		m.albedo_color = color
+		m.albedo_texture = null if chain else braid_tex
+		m.roughness = 0.35 if chain else 0.55
+		m.metallic = 0.75 if chain else 0.0
 		m.emission_enabled = true
-		m.emission = COLORS[i % COLORS.size()]
-		m.emission_energy_multiplier = 0.22
+		m.emission = color
+		m.emission_energy_multiplier = 0.08 if chain else 0.22
 		mi.material_override = m
 		add_child(mi)
 		_meshes.append(mi)
@@ -101,7 +126,9 @@ func _draw_rope(i: int, alpha: float) -> void:
 	var clip := _prev_dog[i].lerp(_world.dogs[i].collar(), alpha)
 	var facing := _prev_facing[i].slerp(_world.dogs[i].facing, alpha)
 	var hand := _prev_hand[i].lerp(_world.humans[i].hand(), alpha)
-	var out := facing * COLLAR_FORWARD
+	var out := facing * COLLAR_FORWARD + Vector3.UP * COLLAR_RISE
+	if _bodies != null:
+		out = _bodies.collar_position(i) - clip
 	var last := RopeSim.N - 1
 	for k in RopeSim.N:
 		var p := _prev[i][k].lerp(rope.points[k], alpha)
@@ -110,10 +137,13 @@ func _draw_rope(i: int, alpha: float) -> void:
 		elif k == last:
 			p = hand
 		elif k < COLLAR_BEND:
-			p += Vector3(out.x, 0.0, out.z) * (1.0 - float(k) / COLLAR_BEND)
+			p += out * (1.0 - float(k) / COLLAR_BEND)
+		if rope.ducks and k > 0 and k < last:
+			p.y = minf(p.y, Headroom.over(_world.solid_grid, p, LEASH_PAD) - UNDER_BY)
 		_ctl[k] = p
 	sample_catmull_rom(_ctl, _center)
-	write_tube(_center, RADIUS, _pos, _nor)
+	var radius := _radius / sqrt(maxf(1.0, rope.stretch)) if _thins else _radius
+	write_tube(_center, radius, _pos, _nor)
 	_arrays[Mesh.ARRAY_VERTEX] = _pos
 	_arrays[Mesh.ARRAY_NORMAL] = _nor
 	# A rebuilt surface: about 280 vertices, well under 0.1 ms (the rope
@@ -124,7 +154,7 @@ func _draw_rope(i: int, alpha: float) -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arrays)
 	if i < _world.tugs.size():
 		var mat := _meshes[i].material_override as StandardMaterial3D
-		var base := COLORS[i % COLORS.size()]
+		var base := _base[i]
 		var tug := _world.tugs[i]
 		if rope.whirl:
 			mat.albedo_color = WHIRL_COLOR
@@ -133,6 +163,11 @@ func _draw_rope(i: int, alpha: float) -> void:
 		else:
 			var f := clampf(tug.tension / TugSim.TENSION_CAP, 0.0, 1.0)
 			mat.albedo_color = base.lerp(TENSION_COLOR, f)
+
+
+## The middle of the leash last drawn, collar to hand.
+func center_line() -> PackedVector3Array:
+	return _center
 
 
 ## Rings for n control points: two a segment, so the tube passes every point.

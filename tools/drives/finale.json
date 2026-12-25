@@ -1,0 +1,50 @@
+{
+  "notes": "The finale (docs/specs/cutscenes.md, Finale): every barri stamped, a hill over the city at sunset; played through, then skipped.",
+  "layout": "res://data/layouts/test_street.json",
+  "steps": [
+    {
+      "do": "cutscene",
+      "path": "res://data/cutscenes/finale.json",
+      "shots": [
+        0.6,
+        2.6,
+        4.0,
+        5.8,
+        8.0,
+        11.4
+      ],
+      "budget": "finale"
+    },
+    {
+      "do": "state",
+      "name": "played"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.done",
+      "is": true,
+      "note": "the film played to its end"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.t",
+      "min": 12.0,
+      "note": "all 12.0 s"
+    },
+    {
+      "do": "cutscene",
+      "path": "res://data/cutscenes/finale.json",
+      "skip_at": 1.5
+    },
+    {
+      "do": "state",
+      "name": "skipped"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.skipped",
+      "is": true,
+      "note": "a key skips it"
+    }
+  ]
+}

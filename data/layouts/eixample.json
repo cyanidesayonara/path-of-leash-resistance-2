@@ -1,610 +1,281 @@
 {
-  "manifest": {
-    "version": 2,
-    "units": "meters",
-    "worldBounds": {
-      "x0": 0,
-      "x1": 180,
-      "z0": 0,
-      "z1": 150
-    },
-    "seaLevel": -2,
-    "groundY": 0, "style": "eixample",
-    "tracks": [],
-    "districtRefs": []
-  },
-  "districts": [
-    {
-      "id": "eixample",
-      "label": "Dreta de l'Eixample (Superilla)",
-      "bounds": {
-        "x0": 0,
-        "x1": 180,
-        "z0": 0,
-        "z1": 150
-      },
-      "surfaces": [
-        {
-          "id": "superilla_core",
-          "kind": "paving",
-          "x0": 54,
-          "x1": 126,
-          "z0": 44,
-          "z1": 108,
-          "elevation": 0.15
-        },
-        {
-          "id": "consell_de_cent",
-          "kind": "paving",
-          "x0": 12,
-          "x1": 168,
-          "z0": 62,
-          "z1": 90,
-          "elevation": 0.15
-        },
-        {
-          "id": "enric_granados",
-          "kind": "paving",
-          "x0": 72,
-          "x1": 108,
-          "z0": 12,
-          "z1": 126,
-          "elevation": 0.15
-        },
-        {
-          "id": "arago_promenade",
-          "kind": "paving",
-          "x0": 12,
-          "x1": 168,
-          "z0": 108,
-          "z1": 126,
-          "elevation": 0.15
-        }
-      ],
-      "roads": [
-        {
-          "id": "carrer_arago",
-          "name": "Carrer d'Arago",
-          "points": [
-            [
-              12,
-              132
-            ],
-            [
-              168,
-              132
-            ]
-          ],
-          "carriagewayWidth": 8,
-          "sidewalkLeft": 0,
-          "sidewalkRight": 4,
-          "curbHeight": 0.15
-        }
-      ],
-      "parcels": [
-        {
-          "id": "eix_nw_main",
-          "x0": 12,
-          "x1": 54,
-          "z0": 12,
-          "z1": 62,
-          "floors": 5,
-          "color": "#e2c59f",
-          "faces": [
-            "+x",
-            "+z"
-          ]
-        },
-        {
-          "id": "eix_nw_wing",
-          "x0": 54,
-          "x1": 72,
-          "z0": 12,
-          "z1": 44,
-          "floors": 5,
-          "color": "#e7d3b3",
-          "faces": [
-            "+x",
-            "+z"
-          ]
-        },
-        {
-          "id": "eix_ne_main",
-          "x0": 126,
-          "x1": 168,
-          "z0": 12,
-          "z1": 62,
-          "floors": 5,
-          "color": "#d9b48f",
-          "faces": [
-            "-x",
-            "+z"
-          ]
-        },
-        {
-          "id": "eix_ne_wing",
-          "x0": 108,
-          "x1": 126,
-          "z0": 12,
-          "z1": 44,
-          "floors": 5,
-          "color": "#dfc39c",
-          "faces": [
-            "-x",
-            "+z"
-          ]
-        },
-        {
-          "id": "eix_sw_block",
-          "x0": 12,
-          "x1": 54,
-          "z0": 90,
-          "z1": 108,
-          "floors": 4,
-          "color": "#dcc29c",
-          "faces": [
-            "+x",
-            "-z",
-            "+z"
-          ]
-        },
-        {
-          "id": "eix_se_block",
-          "x0": 126,
-          "x1": 168,
-          "z0": 90,
-          "z1": 108,
-          "floors": 4,
-          "color": "#cfa67e",
-          "faces": [
-            "-x",
-            "-z",
-            "+z"
-          ]
-        }
-      ],
-      "barriers": [],
-      "crossings": [],
-      "props": [
-        {
-          "id": "superilla_lamp_c",
-          "kind": "lamppost",
-          "x": 90,
-          "z": 76,
-          "y": 0.15,
-          "height": 6.0
-        },
-        {
-          "id": "superilla_kiosk",
-          "kind": "kiosk",
-          "x": 68,
-          "z": 54,
-          "y": 0.15
-        },
-        {
-          "id": "superilla_planter_nw",
-          "kind": "flower_bed",
-          "x": 76,
-          "z": 66,
-          "y": 0.15
-        },
-        {
-          "id": "superilla_planter_ne",
-          "kind": "flower_bed",
-          "x": 104,
-          "z": 66,
-          "y": 0.15
-        },
-        {
-          "id": "superilla_planter_sw",
-          "kind": "flower_bed",
-          "x": 76,
-          "z": 86,
-          "y": 0.15
-        },
-        {
-          "id": "superilla_planter_se",
-          "kind": "flower_bed",
-          "x": 104,
-          "z": 86,
-          "y": 0.15
-        },
-        {
-          "id": "superilla_bench_n",
-          "kind": "bench",
-          "x": 90,
-          "z": 58,
-          "y": 0.15
-        },
-        {
-          "id": "superilla_bench_s",
-          "kind": "bench",
-          "x": 90,
-          "z": 94,
-          "y": 0.15
-        },
-        {
-          "id": "granados_tree_nw",
-          "kind": "tree",
-          "x": 76,
-          "z": 32,
-          "y": 0.15
-        },
-        {
-          "id": "granados_tree_ne",
-          "kind": "tree",
-          "x": 104,
-          "z": 32,
-          "y": 0.15
-        },
-        {
-          "id": "granados_tree_sw",
-          "kind": "tree",
-          "x": 76,
-          "z": 104,
-          "y": 0.15
-        },
-        {
-          "id": "granados_tree_se",
-          "kind": "tree",
-          "x": 104,
-          "z": 104,
-          "y": 0.15
-        },
-        {
-          "id": "consell_tree_w1",
-          "kind": "tree",
-          "x": 30,
-          "z": 68,
-          "y": 0.15
-        },
-        {
-          "id": "consell_tree_w2",
-          "kind": "tree",
-          "x": 30,
-          "z": 84,
-          "y": 0.15
-        },
-        {
-          "id": "consell_tree_e1",
-          "kind": "tree",
-          "x": 150,
-          "z": 68,
-          "y": 0.15
-        },
-        {
-          "id": "consell_tree_e2",
-          "kind": "tree",
-          "x": 150,
-          "z": 84,
-          "y": 0.15
-        },
-        {
-          "id": "consell_lamp_w",
-          "kind": "lamppost",
-          "x": 48,
-          "z": 76,
-          "y": 0.15
-        },
-        {
-          "id": "consell_lamp_e",
-          "kind": "lamppost",
-          "x": 132,
-          "z": 76,
-          "y": 0.15
-        },
-        {
-          "id": "xamfra_t1",
-          "kind": "cafe_table",
-          "x": 114,
-          "z": 52,
-          "y": 0.15
-        },
-        {
-          "id": "xamfra_t2",
-          "kind": "cafe_table",
-          "x": 120,
-          "z": 52,
-          "y": 0.15
-        },
-        {
-          "id": "xamfra_t3",
-          "kind": "cafe_table",
-          "x": 114,
-          "z": 58,
-          "y": 0.15
-        },
-        {
-          "id": "xamfra_c1",
-          "kind": "cafe_chair",
-          "x": 114,
-          "z": 53.3,
-          "y": 0.15
-        },
-        {
-          "id": "xamfra_c2",
-          "kind": "cafe_chair",
-          "x": 120,
-          "z": 53.3,
-          "y": 0.15
-        },
-        {
-          "id": "arago_bollard_1",
-          "kind": "bollard",
-          "x": 78,
-          "z": 125,
-          "y": 0.15
-        },
-        {
-          "id": "arago_bollard_2",
-          "kind": "bollard",
-          "x": 90,
-          "z": 125,
-          "y": 0.15
-        },
-        {
-          "id": "arago_bollard_3",
-          "kind": "bollard",
-          "x": 102,
-          "z": 125,
-          "y": 0.15
-        },
-        {
-          "id": "eix_bin_1",
-          "kind": "bin",
-          "x": 62,
-          "z": 96,
-          "y": 0.15
-        },
-        {
-          "id": "xamfra_cup_1",
-          "kind": "cup",
-          "x": 114.1,
-          "z": 52.0,
-          "y": 0.9
-        },
-        {
-          "id": "xamfra_bot_1",
-          "kind": "bottle",
-          "x": 120.1,
-          "z": 52.0,
-          "y": 0.9
-        }
-      ],
-      "anchors": [
-        {
-          "id": "spawn_dog",
-          "kind": "start",
-          "label": "Start dog",
-          "x": 82,
-          "z": 96,
-          "y": 0.15
-        },
-        {
-          "id": "spawn_human",
-          "kind": "start",
-          "label": "Start human",
-          "x": 84,
-          "z": 96,
-          "y": 0.15
-        },
-        {
-          "id": "route_0",
-          "kind": "route",
-          "label": "Superilla west",
-          "x": 64,
-          "z": 80,
-          "y": 0.15
-        },
-        {
-          "id": "route_1",
-          "kind": "route",
-          "label": "Consell west",
-          "x": 40,
-          "z": 76,
-          "y": 0.15
-        },
-        {
-          "id": "route_2",
-          "kind": "route",
-          "label": "Xamfra NW",
-          "x": 64,
-          "z": 62,
-          "y": 0.15
-        },
-        {
-          "id": "route_3",
-          "kind": "route",
-          "label": "Enric Granados north",
-          "x": 90,
-          "z": 36,
-          "y": 0.15
-        },
-        {
-          "id": "route_4",
-          "kind": "route",
-          "label": "Xamfra NE",
-          "x": 112,
-          "z": 62,
-          "y": 0.15
-        },
-        {
-          "id": "route_5",
-          "kind": "route",
-          "label": "Consell east",
-          "x": 140,
-          "z": 76,
-          "y": 0.15
-        },
-        {
-          "id": "route_6",
-          "kind": "route",
-          "label": "Superilla south",
-          "x": 112,
-          "z": 96,
-          "y": 0.15
-        },
-        {
-          "id": "route_7",
-          "kind": "route",
-          "label": "Return south",
-          "x": 84,
-          "z": 96,
-          "y": 0.15
-        },
-        {
-          "id": "pigeon_0",
-          "kind": "flock",
-          "label": "Superilla north pigeons",
-          "x": 84,
-          "z": 66,
-          "y": 0.15
-        },
-        {
-          "id": "pigeon_1",
-          "kind": "flock",
-          "label": "Superilla south pigeons",
-          "x": 84,
-          "z": 86,
-          "y": 0.15
-        },
-        {
-          "id": "pigeon_2",
-          "kind": "flock",
-          "label": "Granados pigeons",
-          "x": 86,
-          "z": 48,
-          "y": 0.15
-        },
-        {
-          "id": "place_superilla",
-          "kind": "place",
-          "label": "Superilla Consell de Cent",
-          "x": 90,
-          "z": 76,
-          "y": 0.15
-        },
-        {
-          "id": "place_granados",
-          "kind": "place",
-          "label": "Carrer d'Enric Granados",
-          "x": 90,
-          "z": 32,
-          "y": 0.15
-        },
-        {
-          "id": "place_consell",
-          "kind": "place",
-          "label": "Carrer del Consell de Cent",
-          "x": 40,
-          "z": 76,
-          "y": 0.15
-        },
-        {
-          "id": "place_arago",
-          "kind": "place",
-          "label": "Carrer d'Arago",
-          "x": 90,
-          "z": 120,
-          "y": 0.15
-        },
-        {
-          "id": "cam_sup_nw",
-          "kind": "camera",
-          "label": "Superilla NW cam",
-          "x": 58,
-          "z": 48,
-          "y": 9.5
-        },
-        {
-          "id": "cam_sup_se",
-          "kind": "camera",
-          "label": "Superilla SE cam",
-          "x": 122,
-          "z": 102,
-          "y": 9.5
-        },
-        {
-          "id": "cam_granados",
-          "kind": "camera",
-          "label": "Enric Granados cam",
-          "x": 90,
-          "z": 22,
-          "y": 9.0
-        },
-        {
-          "id": "cam_arago",
-          "kind": "camera",
-          "label": "Arago cam",
-          "x": 90,
-          "z": 122,
-          "y": 9.0
-        },
-        {
-          "id": "hazard_scooter_0",
-          "kind": "hazard",
-          "label": "Arago scooter W",
-          "x": 20,
-          "z": 130.5,
-          "y": 0.0
-        },
-        {
-          "id": "hazard_scooter_1",
-          "kind": "hazard",
-          "label": "Arago scooter E",
-          "x": 160,
-          "z": 130.5,
-          "y": 0.0
-        },
-        {
-          "id": "hazard_bike_0",
-          "kind": "hazard",
-          "label": "Arago bike W",
-          "x": 20,
-          "z": 128.8,
-          "y": 0.0
-        },
-        {
-          "id": "hazard_bike_1",
-          "kind": "hazard",
-          "label": "Arago bike E",
-          "x": 160,
-          "z": 128.8,
-          "y": 0.0
-        },
-        {
-          "id": "crowd_ped_a_0",
-          "kind": "crowd",
-          "label": "Superilla walkers W",
-          "x": 52,
-          "z": 80,
-          "y": 0.15
-        },
-        {
-          "id": "crowd_ped_a_1",
-          "kind": "crowd",
-          "label": "Superilla walkers E",
-          "x": 128,
-          "z": 80,
-          "y": 0.15
-        },
-        {
-          "id": "crowd_walker_a_0",
-          "kind": "crowd",
-          "label": "Granados dog walker N",
-          "x": 86,
-          "z": 28,
-          "y": 0.15
-        },
-        {
-          "id": "crowd_walker_a_1",
-          "kind": "crowd",
-          "label": "Granados dog walker S",
-          "x": 86,
-          "z": 52,
-          "y": 0.15
-        }
-      ]
-    }
-  ]
+ "manifest": {
+  "version": 2,
+  "units": "meters",
+  "worldBounds": {"x0": 0, "x1": 254, "z0": 0, "z1": 150},
+  "seaLevel": -2,
+  "style": "eixample",
+  "groundY": 0,
+  "tracks": [],
+  "districtRefs": []
+ },
+ "districts": [
+  {
+   "id": "eixample",
+   "label": "Dreta de l'Eixample (Superilla)",
+   "bounds": {"x0": 0, "x1": 254, "z0": 0, "z1": 150},
+   "surfaces": [
+    {"id": "superilla_sand_w", "kind": "paving", "x0": 71, "x1": 83, "z0": 63, "z1": 89, "elevation": 0.15},
+    {"id": "superilla_sand_e", "kind": "paving", "x0": 97, "x1": 109, "z0": 63, "z1": 89, "elevation": 0.15},
+    {"id": "superilla_games_w", "kind": "paving", "x0": 55, "x1": 67, "z0": 60, "z1": 92, "elevation": 0.15},
+    {"id": "superilla_games_e", "kind": "paving", "x0": 113, "x1": 125, "z0": 60, "z1": 92, "elevation": 0.15},
+    {"id": "superilla_games_n", "kind": "paving", "x0": 72, "x1": 108, "z0": 46, "z1": 58, "elevation": 0.15},
+    {"id": "superilla_games_s", "kind": "paving", "x0": 72, "x1": 108, "z0": 94, "z1": 106, "elevation": 0.15},
+    {"id": "superilla_core", "kind": "paving", "x0": 54, "x1": 126, "z0": 44, "z1": 108, "elevation": 0.15},
+    {"id": "consell_de_cent", "kind": "paving", "x0": 12, "x1": 168, "z0": 62, "z1": 90, "elevation": 0.15},
+    {"id": "enric_granados", "kind": "paving", "x0": 72, "x1": 108, "z0": 12, "z1": 126, "elevation": 0.15},
+    {"id": "arago_promenade", "kind": "paving", "x0": 12, "x1": 168, "z0": 108, "z1": 126, "elevation": 0.15},
+    {"id": "passeig_west", "kind": "paving", "x0": 168, "x1": 184, "z0": 12, "z1": 126, "elevation": 0.15},
+    {"id": "passeig_east", "kind": "paving", "x0": 200, "x1": 242, "z0": 12, "z1": 126, "elevation": 0.15}
+   ],
+   "roads": [
+    {"id": "carrer_arago", "name": "Carrer d'Aragó", "points": [[12, 132], [242, 132]], "carriagewayWidth": 8, "sidewalkLeft": 0, "sidewalkRight": 4, "curbHeight": 0.15},
+    {"id": "passeig_de_gracia", "name": "Passeig de Gràcia", "points": [[192, 12], [192, 127]], "carriagewayWidth": 16, "sidewalkLeft": 0, "sidewalkRight": 0, "curbHeight": 0.15}
+   ],
+   "parcels": [
+    {"id": "eix_nw_main", "x0": 12, "x1": 54, "z0": 12, "z1": 62, "floors": 5, "color": "#e2c59f", "faces": ["+x", "+z"]},
+    {"id": "eix_nw_wing", "x0": 54, "x1": 72, "z0": 12, "z1": 44, "floors": 5, "color": "#e7d3b3", "faces": ["+x", "+z"]},
+    {"id": "eix_ne_main", "x0": 126, "x1": 154, "z0": 12, "z1": 62, "floors": 5, "color": "#d9b48f", "faces": ["-x", "+z"]},
+    {"id": "eix_passeig_n", "x0": 154, "x1": 168, "z0": 12, "z1": 33, "floors": 5, "color": "#dcc7a4", "faces": ["+x"]},
+    {"id": "pg_batllo_e", "x0": 154, "x1": 168, "z0": 33, "z1": 47, "floors": 5.8, "color": "#c9b391", "faces": ["+x"]},
+    {"id": "pg_amatller_e", "x0": 154, "x1": 168, "z0": 47, "z1": 62, "floors": 4.6, "color": "#dcc3a0", "faces": ["+x"]},
+    {"id": "eix_east_n", "x0": 214, "x1": 242, "z0": 12, "z1": 50, "floors": 5, "color": "#d5bd97", "faces": ["-x", "+z"]},
+    {"id": "pg_pedrera_w", "x0": 214, "x1": 242, "z0": 56, "z1": 104, "floors": 6, "color": "#d5cab4", "faces": ["-x"]},
+    {"id": "eix_ne_wing", "x0": 108, "x1": 126, "z0": 12, "z1": 44, "floors": 5, "color": "#dfc39c", "faces": ["-x", "+z"]},
+    {"id": "eix_sw_block", "x0": 12, "x1": 54, "z0": 90, "z1": 108, "floors": 4, "color": "#dcc29c", "faces": ["+x", "-z", "+z"]},
+    {"id": "eix_se_block", "x0": 126, "x1": 168, "z0": 90, "z1": 108, "floors": 4, "color": "#cfa67e", "faces": ["-x", "-z", "+z"]}
+   ],
+   "barriers": [
+    {"id": "superilla_bed_0", "kind": "border", "points": [[14, 68.1], [27, 68.1]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_1", "kind": "border", "points": [[14, 69.9], [27, 69.9]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_2", "kind": "border", "points": [[31, 68.1], [38, 68.1]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_3", "kind": "border", "points": [[31, 69.9], [38, 69.9]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_4", "kind": "border", "points": [[133, 82.6], [145, 82.6]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_5", "kind": "border", "points": [[133, 84.4], [145, 84.4]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_6", "kind": "border", "points": [[149, 82.6], [164, 82.6]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_7", "kind": "border", "points": [[149, 84.4], [164, 84.4]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_8", "kind": "border", "points": [[14, 82.6], [27, 82.6]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_9", "kind": "border", "points": [[14, 84.4], [27, 84.4]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_10", "kind": "border", "points": [[31, 82.6], [45, 82.6]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_11", "kind": "border", "points": [[31, 84.4], [45, 84.4]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_12", "kind": "border", "points": [[149, 68.1], [164, 68.1]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_13", "kind": "border", "points": [[149, 69.9], [164, 69.9]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_14", "kind": "border", "points": [[133, 68.1], [138, 68.1]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_15", "kind": "border", "points": [[133, 69.9], [138, 69.9]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_16", "kind": "border", "points": [[56, 47.1], [62, 47.1]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_17", "kind": "border", "points": [[56, 48.9], [62, 48.9]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_18", "kind": "border", "points": [[57, 102.6], [65, 102.6]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_19", "kind": "border", "points": [[57, 104.4], [65, 104.4]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_20", "kind": "border", "points": [[116, 102.6], [124, 102.6]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_21", "kind": "border", "points": [[116, 104.4], [124, 104.4]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_22", "kind": "border", "points": [[74, 69.1], [80, 69.1]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_23", "kind": "border", "points": [[74, 70.9], [80, 70.9]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_24", "kind": "border", "points": [[100, 69.1], [106, 69.1]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_25", "kind": "border", "points": [[100, 70.9], [106, 70.9]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_26", "kind": "border", "points": [[74, 81.1], [80, 81.1]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_27", "kind": "border", "points": [[74, 82.9], [80, 82.9]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_28", "kind": "border", "points": [[100, 81.1], [106, 81.1]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_29", "kind": "border", "points": [[100, 82.9], [106, 82.9]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_30", "kind": "border", "points": [[79.0, 14], [79.0, 28]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_31", "kind": "border", "points": [[101.0, 14], [101.0, 28]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_32", "kind": "border", "points": [[79.0, 36], [79.0, 44]], "baseY": 0.15, "height": 0.45},
+    {"id": "superilla_bed_33", "kind": "border", "points": [[101.0, 36], [101.0, 43]], "baseY": 0.15, "height": 0.45}
+   ],
+   "crossings": [],
+   "props": [
+    {"id": "superilla_lamp_c", "kind": "lamppost", "x": 90, "z": 76, "y": 0.15, "height": 6.0},
+    {"id": "superilla_kiosk", "kind": "kiosk", "x": 68, "z": 54, "y": 0.15},
+    {"id": "superilla_planter_nw", "kind": "flower_bed", "x": 76, "z": 66, "y": 0.15},
+    {"id": "superilla_planter_ne", "kind": "flower_bed", "x": 104, "z": 66, "y": 0.15},
+    {"id": "superilla_planter_sw", "kind": "flower_bed", "x": 76, "z": 86, "y": 0.15},
+    {"id": "superilla_planter_se", "kind": "flower_bed", "x": 104, "z": 86, "y": 0.15},
+    {"id": "superilla_bench_n", "kind": "bench", "x": 90, "z": 58, "y": 0.15},
+    {"id": "superilla_bench_s", "kind": "bench", "x": 90, "z": 94, "y": 0.15},
+    {"id": "granados_tree_nw", "kind": "tree", "x": 76, "z": 32, "y": 0.15, "height": 7.0},
+    {"id": "granados_tree_ne", "kind": "tree", "x": 104, "z": 32, "y": 0.15, "height": 7.0},
+    {"id": "granados_tree_sw", "kind": "tree", "x": 76, "z": 104, "y": 0.15, "height": 7.0},
+    {"id": "granados_tree_se", "kind": "tree", "x": 104, "z": 104, "y": 0.15, "height": 7.0},
+    {"id": "consell_tree_w1", "kind": "tree", "x": 30, "z": 68, "y": 0.15, "height": 7.0},
+    {"id": "consell_tree_w2", "kind": "tree", "x": 30, "z": 84, "y": 0.15, "height": 7.0},
+    {"id": "consell_tree_e1", "kind": "tree", "x": 150, "z": 68, "y": 0.15, "height": 7.0},
+    {"id": "consell_tree_e2", "kind": "tree", "x": 150, "z": 84, "y": 0.15, "height": 7.0},
+    {"id": "consell_lamp_w", "kind": "lamppost", "x": 48, "z": 76, "y": 0.15},
+    {"id": "consell_lamp_e", "kind": "lamppost", "x": 132, "z": 76, "y": 0.15},
+    {"id": "bed_tree_0", "kind": "tree", "x": 20, "z": 69, "y": 0.15, "height": 5.6},
+    {"id": "bed_tree_1", "kind": "tree", "x": 35, "z": 69, "y": 0.15, "height": 5.6},
+    {"id": "bed_tree_2", "kind": "tree", "x": 20, "z": 83.5, "y": 0.15, "height": 5.6},
+    {"id": "bed_tree_3", "kind": "tree", "x": 40, "z": 83.5, "y": 0.15, "height": 5.6},
+    {"id": "bed_tree_4", "kind": "tree", "x": 139, "z": 83.5, "y": 0.15, "height": 5.6},
+    {"id": "bed_tree_5", "kind": "tree", "x": 156, "z": 83.5, "y": 0.15, "height": 5.6},
+    {"id": "bed_tree_6", "kind": "tree", "x": 156, "z": 69, "y": 0.15, "height": 5.6},
+    {"id": "bed_tree_7", "kind": "tree", "x": 61, "z": 103.5, "y": 0.15, "height": 5.6},
+    {"id": "bed_tree_8", "kind": "tree", "x": 120, "z": 103.5, "y": 0.15, "height": 5.6},
+    {"id": "bed_tree_9", "kind": "tree", "x": 59, "z": 48, "y": 0.15, "height": 5.6},
+    {"id": "bed_tree_10", "kind": "tree", "x": 75, "z": 70, "y": 0.15, "height": 5.6},
+    {"id": "bed_tree_11", "kind": "tree", "x": 105, "z": 70, "y": 0.15, "height": 5.6},
+    {"id": "bed_tree_12", "kind": "tree", "x": 75, "z": 82, "y": 0.15, "height": 5.6},
+    {"id": "bed_tree_13", "kind": "tree", "x": 105, "z": 82, "y": 0.15, "height": 5.6},
+    {"id": "granados_tree_0", "kind": "tree", "x": 75, "z": 18, "y": 0.15, "height": 7.0},
+    {"id": "granados_tree_1", "kind": "tree", "x": 105, "z": 18, "y": 0.15, "height": 7.0},
+    {"id": "granados_tree_2", "kind": "tree", "x": 75, "z": 45, "y": 0.15, "height": 7.0},
+    {"id": "granados_tree_3", "kind": "tree", "x": 105, "z": 45, "y": 0.15, "height": 7.0},
+    {"id": "granados_tree_4", "kind": "tree", "x": 75, "z": 120, "y": 0.15, "height": 7.0},
+    {"id": "granados_tree_5", "kind": "tree", "x": 105, "z": 120, "y": 0.15, "height": 7.0},
+    {"id": "granados_tree_6", "kind": "tree", "x": 30, "z": 120, "y": 0.15, "height": 7.0},
+    {"id": "granados_tree_7", "kind": "tree", "x": 52, "z": 120, "y": 0.15, "height": 7.0},
+    {"id": "granados_tree_8", "kind": "tree", "x": 126, "z": 121, "y": 0.15, "height": 7.0},
+    {"id": "granados_tree_9", "kind": "tree", "x": 148, "z": 121, "y": 0.15, "height": 7.0},
+    {"id": "terrace_t0", "kind": "cafe_table", "x": 82.5, "z": 18, "y": 0.15},
+    {"id": "terrace_c0a", "kind": "cafe_chair", "x": 82.5, "z": 19.2, "y": 0.15, "yaw": 180},
+    {"id": "terrace_c0b", "kind": "cafe_chair", "x": 82.5, "z": 16.8, "y": 0.15},
+    {"id": "terrace_t1", "kind": "cafe_table", "x": 82.5, "z": 23, "y": 0.15},
+    {"id": "terrace_c1a", "kind": "cafe_chair", "x": 82.5, "z": 24.2, "y": 0.15, "yaw": 180},
+    {"id": "terrace_c1b", "kind": "cafe_chair", "x": 82.5, "z": 21.8, "y": 0.15},
+    {"id": "terrace_t2", "kind": "cafe_table", "x": 97.5, "z": 18, "y": 0.15},
+    {"id": "terrace_c2a", "kind": "cafe_chair", "x": 97.5, "z": 19.2, "y": 0.15, "yaw": 180},
+    {"id": "terrace_c2b", "kind": "cafe_chair", "x": 97.5, "z": 16.8, "y": 0.15},
+    {"id": "terrace_t3", "kind": "cafe_table", "x": 97.5, "z": 23, "y": 0.15},
+    {"id": "terrace_c3a", "kind": "cafe_chair", "x": 97.5, "z": 24.2, "y": 0.15, "yaw": 180},
+    {"id": "terrace_c3b", "kind": "cafe_chair", "x": 97.5, "z": 21.8, "y": 0.15},
+    {"id": "terrace_t4", "kind": "cafe_table", "x": 82.5, "z": 40, "y": 0.15},
+    {"id": "terrace_c4a", "kind": "cafe_chair", "x": 82.5, "z": 41.2, "y": 0.15, "yaw": 180},
+    {"id": "terrace_c4b", "kind": "cafe_chair", "x": 82.5, "z": 38.8, "y": 0.15},
+    {"id": "terrace_t5", "kind": "cafe_table", "x": 97.5, "z": 40, "y": 0.15},
+    {"id": "terrace_c5a", "kind": "cafe_chair", "x": 97.5, "z": 41.2, "y": 0.15, "yaw": 180},
+    {"id": "terrace_c5b", "kind": "cafe_chair", "x": 97.5, "z": 38.8, "y": 0.15},
+    {"id": "terrace_t6", "kind": "cafe_table", "x": 58, "z": 98, "y": 0.15},
+    {"id": "terrace_c6a", "kind": "cafe_chair", "x": 58, "z": 99.2, "y": 0.15, "yaw": 180},
+    {"id": "terrace_c6b", "kind": "cafe_chair", "x": 58, "z": 96.8, "y": 0.15},
+    {"id": "terrace_t7", "kind": "cafe_table", "x": 63, "z": 98, "y": 0.15},
+    {"id": "terrace_c7a", "kind": "cafe_chair", "x": 63, "z": 99.2, "y": 0.15, "yaw": 180},
+    {"id": "terrace_c7b", "kind": "cafe_chair", "x": 63, "z": 96.8, "y": 0.15},
+    {"id": "terrace_t8", "kind": "cafe_table", "x": 117, "z": 99, "y": 0.15},
+    {"id": "terrace_c8a", "kind": "cafe_chair", "x": 117, "z": 100.2, "y": 0.15, "yaw": 180},
+    {"id": "terrace_c8b", "kind": "cafe_chair", "x": 117, "z": 97.8, "y": 0.15},
+    {"id": "terrace_t9", "kind": "cafe_table", "x": 122, "z": 99, "y": 0.15},
+    {"id": "terrace_c9a", "kind": "cafe_chair", "x": 122, "z": 100.2, "y": 0.15, "yaw": 180},
+    {"id": "terrace_c9b", "kind": "cafe_chair", "x": 122, "z": 97.8, "y": 0.15},
+    {"id": "bed_bench_0", "kind": "bench", "x": 20, "z": 71.6, "y": 0.15, "yaw": 0},
+    {"id": "bed_bench_1", "kind": "bench", "x": 41.5, "z": 81, "y": 0.15, "yaw": 180},
+    {"id": "bed_bench_2", "kind": "bench", "x": 139, "z": 81, "y": 0.15, "yaw": 180},
+    {"id": "bed_bench_3", "kind": "bench", "x": 156, "z": 71.6, "y": 0.15, "yaw": 0},
+    {"id": "bed_bench_4", "kind": "bench", "x": 81.2, "z": 32, "y": 0.15, "yaw": 90},
+    {"id": "bed_bench_5", "kind": "bench", "x": 98.8, "z": 32, "y": 0.15, "yaw": -90},
+    {"id": "chess_t1", "kind": "cafe_table", "x": 101.6, "z": 100.2, "y": 0.15},
+    {"id": "chess_c1", "kind": "cafe_chair", "x": 101.6, "z": 101.4, "y": 0.15, "yaw": 180},
+    {"id": "chess_c2", "kind": "cafe_chair", "x": 101.6, "z": 99.0, "y": 0.15},
+    {"id": "eix_bikes", "kind": "bike_dock", "x": 140, "z": 110.0, "y": 0.15},
+    {"id": "eix_glass", "kind": "container", "variant": "vidre", "x": 36, "z": 110.0, "y": 0.15},
+    {"id": "eix_paper", "kind": "container", "variant": "paper", "x": 37.9, "z": 110.0, "y": 0.15},
+    {"id": "xamfra_t1", "kind": "cafe_table", "x": 114, "z": 52, "y": 0.15},
+    {"id": "xamfra_t2", "kind": "cafe_table", "x": 120, "z": 52, "y": 0.15},
+    {"id": "xamfra_t3", "kind": "cafe_table", "x": 114, "z": 58, "y": 0.15},
+    {"id": "xamfra_c1", "kind": "cafe_chair", "x": 114, "z": 53.3, "y": 0.15},
+    {"id": "xamfra_c2", "kind": "cafe_chair", "x": 120, "z": 53.3, "y": 0.15},
+    {"id": "arago_bollard_1", "kind": "bollard", "x": 78, "z": 125, "y": 0.15},
+    {"id": "arago_bollard_2", "kind": "bollard", "x": 90, "z": 125, "y": 0.15},
+    {"id": "arago_bollard_3", "kind": "bollard", "x": 102, "z": 125, "y": 0.15},
+    {"id": "eix_bin_1", "kind": "bin", "x": 62, "z": 96, "y": 0.15},
+    {"id": "passeig_tree_w0", "kind": "tree", "x": 182.4, "z": 18, "y": 0.15, "height": 5.0},
+    {"id": "passeig_tree_w1", "kind": "tree", "x": 182.4, "z": 32, "y": 0.15, "height": 5.0},
+    {"id": "passeig_tree_w2", "kind": "tree", "x": 182.4, "z": 48.5, "y": 0.15, "height": 5.0},
+    {"id": "passeig_tree_w3", "kind": "tree", "x": 182.4, "z": 66, "y": 0.15, "height": 5.0},
+    {"id": "passeig_tree_w4", "kind": "tree", "x": 182.4, "z": 86, "y": 0.15, "height": 5.0},
+    {"id": "passeig_tree_w5", "kind": "tree", "x": 182.4, "z": 104, "y": 0.15, "height": 5.0},
+    {"id": "passeig_tree_w6", "kind": "tree", "x": 182.4, "z": 119, "y": 0.15, "height": 5.0},
+    {"id": "passeig_tree_e0", "kind": "tree", "x": 201.6, "z": 18, "y": 0.15, "height": 5.0},
+    {"id": "passeig_tree_e1", "kind": "tree", "x": 201.6, "z": 32, "y": 0.15, "height": 5.0},
+    {"id": "passeig_tree_e2", "kind": "tree", "x": 201.6, "z": 48.5, "y": 0.15, "height": 5.0},
+    {"id": "passeig_tree_e3", "kind": "tree", "x": 201.6, "z": 66, "y": 0.15, "height": 5.0},
+    {"id": "passeig_tree_e4", "kind": "tree", "x": 201.6, "z": 86, "y": 0.15, "height": 5.0},
+    {"id": "passeig_tree_e5", "kind": "tree", "x": 201.6, "z": 104, "y": 0.15, "height": 5.0},
+    {"id": "passeig_tree_e6", "kind": "tree", "x": 201.6, "z": 119, "y": 0.15, "height": 5.0},
+    {"id": "passeig_lamp_0_e", "kind": "lamppost", "variant": "passeig", "x": 182.0, "z": 25, "y": 0.15, "height": 5.5},
+    {"id": "passeig_bench_0n_e", "kind": "bench", "variant": "passeig", "x": 182.0, "z": 23.4, "y": 0.15, "yaw": 90},
+    {"id": "passeig_bench_0s_e", "kind": "bench", "variant": "passeig", "x": 182.0, "z": 26.6, "y": 0.15, "yaw": 90},
+    {"id": "passeig_lamp_1_e", "kind": "lamppost", "variant": "passeig", "x": 182.0, "z": 57, "y": 0.15, "height": 5.5},
+    {"id": "passeig_bench_1n_e", "kind": "bench", "variant": "passeig", "x": 182.0, "z": 55.4, "y": 0.15, "yaw": 90},
+    {"id": "passeig_bench_1s_e", "kind": "bench", "variant": "passeig", "x": 182.0, "z": 58.6, "y": 0.15, "yaw": 90},
+    {"id": "passeig_lamp_2_e", "kind": "lamppost", "variant": "passeig", "x": 182.0, "z": 95, "y": 0.15, "height": 5.5},
+    {"id": "passeig_bench_2n_e", "kind": "bench", "variant": "passeig", "x": 182.0, "z": 93.4, "y": 0.15, "yaw": 90},
+    {"id": "passeig_bench_2s_e", "kind": "bench", "variant": "passeig", "x": 182.0, "z": 96.6, "y": 0.15, "yaw": 90},
+    {"id": "passeig_lamp_0_w", "kind": "lamppost", "variant": "passeig", "x": 202.0, "z": 25, "y": 0.15, "height": 5.5},
+    {"id": "passeig_bench_0n_w", "kind": "bench", "variant": "passeig", "x": 202.0, "z": 23.4, "y": 0.15, "yaw": 90},
+    {"id": "passeig_bench_0s_w", "kind": "bench", "variant": "passeig", "x": 202.0, "z": 26.6, "y": 0.15, "yaw": 90},
+    {"id": "passeig_lamp_1_w", "kind": "lamppost", "variant": "passeig", "x": 202.0, "z": 57, "y": 0.15, "height": 5.5},
+    {"id": "passeig_bench_1n_w", "kind": "bench", "variant": "passeig", "x": 202.0, "z": 55.4, "y": 0.15, "yaw": 90},
+    {"id": "passeig_bench_1s_w", "kind": "bench", "variant": "passeig", "x": 202.0, "z": 58.6, "y": 0.15, "yaw": 90},
+    {"id": "passeig_lamp_2_w", "kind": "lamppost", "variant": "passeig", "x": 202.0, "z": 95, "y": 0.15, "height": 5.5},
+    {"id": "passeig_bench_2n_w", "kind": "bench", "variant": "passeig", "x": 202.0, "z": 93.4, "y": 0.15, "yaw": 90},
+    {"id": "passeig_bench_2s_w", "kind": "bench", "variant": "passeig", "x": 202.0, "z": 96.6, "y": 0.15, "yaw": 90},
+    {"id": "passeig_bin", "kind": "bin", "x": 181.8, "z": 78, "y": 0.15},
+    {"id": "passeig_bed", "kind": "flower_bed", "x": 172.5, "z": 96, "y": 0.15},
+    {"id": "discord_t1", "kind": "cafe_table", "x": 171.2, "z": 24, "y": 0.15},
+    {"id": "discord_t2", "kind": "cafe_table", "x": 171.2, "z": 28, "y": 0.15},
+    {"id": "discord_c1", "kind": "cafe_chair", "x": 171.2, "z": 25.3, "y": 0.15},
+    {"id": "discord_c2", "kind": "cafe_chair", "x": 171.2, "z": 29.3, "y": 0.15},
+    {"id": "xamfra_cup_1", "kind": "cup", "x": 114.1, "z": 52.0, "y": 0.9},
+    {"id": "xamfra_bot_1", "kind": "bottle", "x": 120.1, "z": 52.0, "y": 0.9}
+   ],
+   "anchors": [
+    {"id": "spawn_dog", "kind": "start", "label": "Start dog", "x": 82, "z": 96, "y": 0.15},
+    {"id": "spawn_human", "kind": "start", "label": "Start human", "x": 84, "z": 96, "y": 0.15},
+    {"id": "route_0", "kind": "route", "label": "Superilla west", "x": 64, "z": 80, "y": 0.15},
+    {"id": "route_1", "kind": "route", "label": "Consell west", "x": 40, "z": 76, "y": 0.15},
+    {"id": "route_2", "kind": "route", "label": "Xamfra NW", "x": 64, "z": 62, "y": 0.15},
+    {"id": "route_3", "kind": "route", "label": "Enric Granados north", "x": 90, "z": 36, "y": 0.15},
+    {"id": "route_4", "kind": "route", "label": "Xamfra NE", "x": 112, "z": 62, "y": 0.15},
+    {"id": "route_5", "kind": "route", "label": "Consell east", "x": 140, "z": 76, "y": 0.15},
+    {"id": "route_6", "kind": "route", "label": "Superilla south", "x": 112, "z": 96, "y": 0.15},
+    {"id": "route_7", "kind": "route", "label": "Return south", "x": 84, "z": 96, "y": 0.15},
+    {"id": "pigeon_0", "kind": "flock", "label": "Superilla north pigeons", "x": 84, "z": 66, "y": 0.15},
+    {"id": "pigeon_1", "kind": "flock", "label": "Superilla south pigeons", "x": 84, "z": 86, "y": 0.15},
+    {"id": "pigeon_2", "kind": "flock", "label": "Granados pigeons", "x": 86, "z": 48, "y": 0.15},
+    {"id": "place_superilla", "kind": "place", "label": "Superilla Consell de Cent", "x": 90, "z": 76, "y": 0.15},
+    {"id": "place_granados", "kind": "place", "label": "Carrer d'Enric Granados", "x": 90, "z": 32, "y": 0.15},
+    {"id": "place_consell", "kind": "place", "label": "Carrer del Consell de Cent", "x": 40, "z": 76, "y": 0.15},
+    {"id": "place_arago", "kind": "place", "label": "Carrer d'Aragó", "x": 90, "z": 120, "y": 0.15},
+    {"id": "place_passeig", "kind": "place", "label": "Passeig de Gràcia", "x": 175, "z": 76, "y": 0.15},
+    {"id": "place_discordia", "kind": "place", "label": "Illa de la Discòrdia", "x": 174, "z": 44, "y": 0.15},
+    {"id": "pigeon_3", "kind": "flock", "label": "Passeig pigeons", "x": 175, "z": 88, "y": 0.15},
+    {"id": "find_chess", "kind": "poi", "label": "Superilla chess tables", "x": 100, "z": 99, "y": 0.15},
+    {"id": "find_xamfra", "kind": "poi", "label": "West end of Consell de Cent", "x": 36, "z": 72, "y": 0.15},
+    {"id": "find_courtyard", "kind": "poi", "label": "Block garden gate", "x": 104, "z": 46, "y": 0.15},
+    {"id": "cam_sup_nw", "kind": "camera", "label": "Superilla NW cam", "x": 58, "z": 48, "y": 9.5},
+    {"id": "cam_sup_se", "kind": "camera", "label": "Superilla SE cam", "x": 122, "z": 102, "y": 9.5},
+    {"id": "cam_granados", "kind": "camera", "label": "Enric Granados cam", "x": 90, "z": 22, "y": 9.0},
+    {"id": "cam_arago", "kind": "camera", "label": "Aragó cam", "x": 90, "z": 122, "y": 9.0},
+    {"id": "hazard_scooter_0", "kind": "hazard", "label": "Aragó scooter W", "x": 20, "z": 130.5, "y": 0.0},
+    {"id": "hazard_scooter_1", "kind": "hazard", "label": "Aragó scooter E", "x": 160, "z": 130.5, "y": 0.0},
+    {"id": "hazard_bike_0", "kind": "hazard", "label": "Aragó bike W", "x": 20, "z": 128.8, "y": 0.0},
+    {"id": "hazard_bike_1", "kind": "hazard", "label": "Aragó bike E", "x": 160, "z": 128.8, "y": 0.0},
+    {"id": "crowd_ped_a_0", "kind": "crowd", "label": "Superilla walkers W", "x": 52, "z": 80, "y": 0.15},
+    {"id": "crowd_ped_a_1", "kind": "crowd", "label": "Superilla walkers E", "x": 128, "z": 80, "y": 0.15},
+    {"id": "crowd_walker_a_0", "kind": "crowd", "label": "Granados dog walker N", "x": 86, "z": 28, "y": 0.15},
+    {"id": "crowd_walker_a_1", "kind": "crowd", "label": "Granados dog walker S", "x": 86, "z": 52, "y": 0.15},
+    {"id": "far_0", "kind": "route", "label": "Far 0", "x": 90, "z": 118, "y": 0.15},
+    {"id": "far_1", "kind": "route", "label": "Far 1", "x": 150, "z": 116, "y": 0.15},
+    {"id": "far_2", "kind": "route", "label": "Far 2", "x": 174, "z": 114, "y": 0.15},
+    {"id": "far_3", "kind": "route", "label": "Far 3", "x": 174, "z": 20, "y": 0.15},
+    {"id": "far_4", "kind": "route", "label": "Far 4", "x": 175, "z": 76, "y": 0.15},
+    {"id": "far_5", "kind": "route", "label": "Far 5", "x": 112, "z": 79, "y": 0.15},
+    {"id": "far_6", "kind": "route", "label": "Far 6", "x": 96, "z": 73, "y": 0.15},
+    {"id": "far_7", "kind": "route", "label": "Far 7", "x": 92, "z": 64, "y": 0.15},
+    {"id": "far_8", "kind": "route", "label": "Far 8", "x": 90, "z": 20, "y": 0.15},
+    {"id": "far_9", "kind": "route", "label": "Far 9", "x": 86, "z": 59, "y": 0.15},
+    {"id": "far_10", "kind": "route", "label": "Far 10", "x": 86, "z": 96, "y": 0.15},
+    {"id": "far_11", "kind": "route", "label": "Far 11", "x": 88, "z": 100, "y": 0.15},
+    {"id": "back_dog", "kind": "start", "label": "Start dog, the way back", "x": 82, "z": 96, "y": 0.15},
+    {"id": "back_human", "kind": "start", "label": "Start human, the way back", "x": 84, "z": 96, "y": 0.15},
+    {"id": "back_0", "kind": "route", "label": "Back: Superilla south", "x": 112, "z": 96, "y": 0.15},
+    {"id": "back_1", "kind": "route", "label": "Back: Consell east", "x": 140, "z": 76, "y": 0.15},
+    {"id": "back_2", "kind": "route", "label": "Back: Xamfra NE", "x": 112, "z": 62, "y": 0.15},
+    {"id": "back_3", "kind": "route", "label": "Back: Enric Granados north", "x": 90, "z": 36, "y": 0.15},
+    {"id": "back_4", "kind": "route", "label": "Back: Xamfra NW", "x": 64, "z": 62, "y": 0.15},
+    {"id": "back_5", "kind": "route", "label": "Back: Consell west", "x": 40, "z": 76, "y": 0.15},
+    {"id": "back_6", "kind": "route", "label": "Back: Superilla west", "x": 64, "z": 80, "y": 0.15},
+    {"id": "back_7", "kind": "route", "label": "Back: Start human", "x": 84, "z": 96, "y": 0.15}
+   ]
+  }
+ ]
 }

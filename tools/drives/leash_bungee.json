@@ -1,0 +1,84 @@
+{
+  "notes": "Leash kinds (docs/specs/leash-types.md): the bungee, pulled taut across the test street.",
+  "leash": "bungee",
+  "steps": [
+    {
+      "do": "camera",
+      "at": [
+        6.5,
+        0.9,
+        2.5
+      ],
+      "offset": [
+        0,
+        3.2,
+        5.6
+      ]
+    },
+    {
+      "do": "wait",
+      "frames": 10
+    },
+    {
+      "do": "shot",
+      "name": "01_bungee_slack",
+      "note": "the bungee leash at rest between dog and human"
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        -1
+      ],
+      "ticks": 240
+    },
+    {
+      "do": "camera",
+      "at": [
+        6.0,
+        0.6,
+        0.5
+      ],
+      "offset": [
+        7.0,
+        3.0,
+        0.0
+      ]
+    },
+    {
+      "do": "shot",
+      "name": "02_bungee_pulled",
+      "note": "pulled south across the street: the bungee stretches long and thin under the pull"
+    },
+    {
+      "do": "state",
+      "name": "pulled"
+    },
+    {
+      "do": "expect",
+      "path": "leash",
+      "is": "bungee",
+      "note": "the walk is on the bungee"
+    },
+    {
+      "do": "expect",
+      "path": "ropes.0.rest",
+      "is": 4.5,
+      "note": "the bungee's 4.5 m reel"
+    },
+    {
+      "do": "expect",
+      "path": "ropes.0.stretch",
+      "min": 1.2,
+      "note": "the bungee stretches well past its reel"
+    },
+    {
+      "do": "budget",
+      "name": "leash_bungee",
+      "frames": 60
+    },
+    {
+      "do": "quit"
+    }
+  ]
+}

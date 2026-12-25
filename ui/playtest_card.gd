@@ -6,10 +6,26 @@ extends RefCounted
 
 ## Options a card may set; never an output path or a drive.
 const ALLOWED_OPTIONS: Array[String] = [
-	"layout", "players", "seed", "overlay", "camera", "replay", "lens", "gi", "outline", "view"
+	"title",
+	"layout",
+	"players",
+	"seed",
+	"overlay",
+	"camera",
+	"replay",
+	"lens",
+	"gi",
+	"outline",
+	"view",
+	"mission",
+	"unlock",
+	"light",
+	"lang",
+	"leash",
+	"save",
 ]
 ## Options naming a file: res:// or user:// only, never a disk or network path.
-const PATH_OPTIONS: Array[String] = ["layout", "replay"]
+const PATH_OPTIONS: Array[String] = ["layout", "replay", "mission", "save"]
 ## One letter alone, or before a note, after a try. Matches play.py's answer().
 const LETTERS: Dictionary[String, String] = {"p": "pass", "f": "fail", "s": "skip", "r": "retry"}
 const PLAYED: Array[String] = ["pass", "fail", "skip"]
@@ -24,6 +40,8 @@ class Item:
 	var result := ""  # pass, fail, skip; "" not played
 	var note := ""
 	var replay := ""  # file name in the results folder
+	## How smoothly it ran (FrameMeter.report); empty when not measured.
+	var frames := {}
 	## Moments flagged during its tries, kept across retries: replay (file
 	## name), tick, seconds, from (seconds, where the last 20 s start), note.
 	var flags: Array[Dictionary] = []
@@ -34,6 +52,8 @@ var build := ""
 var items: Array[Item] = []
 var errors: Array[String] = []
 var cursor := 0
+## What it was played on (WebPage.machine).
+var machine: Dictionary[String, String] = {}
 ## Moments flagged in free play, as Item.flags.
 var free_flags: Array[Dictionary] = []
 
@@ -184,8 +204,59 @@ func flag_count(index: int) -> int:
 func results_json() -> String:
 	var out: Array[Dictionary] = []
 	for it in items:
-		out.append({"result": it.result, "note": it.note, "replay": it.replay, "flags": it.flags})
-	return JSON.stringify({"items": out, "free_flags": free_flags}, "  ")
+		var row := {"result": it.result, "note": it.note, "replay": it.replay, "flags": it.flags}
+		if not it.frames.is_empty():
+			row["frames"] = it.frames
+		out.append(row)
+	var doc := {"title": title, "items": out, "free_flags": free_flags}
+	if not machine.is_empty():
+		doc["machine"] = machine
+	return JSON.stringify(doc, "  ")
+
+
+## Takes back what results_json wrote on an earlier visit, if it was this
+## card's; the cursor goes to the first item not played.
+func restore(text: String) -> void:
+	var json := JSON.new()
+	var doc: Variant = json.data if json.parse(text) == OK else null
+	if typeof(doc) != TYPE_DICTIONARY:
+		return
+	var d: Dictionary = doc
+	var list: Variant = d.get("items", [])
+	if d.get("title", "") != title or typeof(list) != TYPE_ARRAY:
+		return
+	var rows: Array = list
+	if rows.size() != items.size():
+		return
+	for i in rows.size():
+		if typeof(rows[i]) != TYPE_DICTIONARY:
+			continue
+		var r: Dictionary = rows[i]
+		var it := items[i]
+		it.result = _text(r, "result") if _text(r, "result") in PLAYED else ""
+		it.note = _text(r, "note")
+		it.replay = _text(r, "replay")
+		it.frames = _dictionary(r.get("frames"))
+		it.flags = _dictionaries(r.get("flags"))
+	free_flags = _dictionaries(d.get("free_flags"))
+	cursor = maxi(next_unplayed(), 0)
+
+
+static func _dictionary(v: Variant) -> Dictionary:
+	var out := {}
+	if typeof(v) == TYPE_DICTIONARY:
+		out = v
+	return out
+
+
+static func _dictionaries(v: Variant) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if typeof(v) == TYPE_ARRAY:
+		var list: Array = v
+		for one: Variant in list:
+			if typeof(one) == TYPE_DICTIONARY:
+				out.append(_dictionary(one))
+	return out
 
 
 func write_results(path: String) -> Error:

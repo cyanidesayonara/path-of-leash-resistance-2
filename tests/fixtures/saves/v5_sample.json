@@ -1,0 +1,18 @@
+{
+  "version": 5,
+  "dog_breed": "galgo",
+  "dog_breed_2": "bichon",
+  "walks": {
+    "res://data/missions/first_walk.json": {
+      "stars": 2,
+      "completed": true
+    }
+  },
+  "stamps": [
+    "gracia"
+  ],
+  "arrived": [
+    "gracia"
+  ],
+  "llista": {}
+}

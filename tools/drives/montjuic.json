@@ -1,14 +1,14 @@
 {
-  "notes": "Montjuic Castle & Gardens (M5 Season 1): overview diorama framing the castle ridge & Font Magica plus street-level garden views.",
+  "notes": "Montjuïc: from above, the fountain below its cascade, the gardens and the castle walk.",
   "layout": "res://data/layouts/montjuic.json",
   "steps": [
     {"do": "overview", "on": true},
     {"do": "hold", "move": [0, 0], "ticks": 12},
-    {"do": "shot", "name": "01_montjuic_overview", "note": "zoomed-out diorama overview of Castell de Montjuic & Font Magica"},
+    {"do": "shot", "name": "01_montjuic_overview", "note": "zoomed-out diorama overview of Castell de Montjuïc & Font Màgica"},
     {"do": "readable", "name": "overview_landmarks", "kinds": ["landmark"], "need": 2, "note": "two skyline landmarks or more read from the overview (T14)"},
     {"do": "overview", "on": false},
     {"do": "camera", "at": [85, 2.0, 70], "offset": [0, 14, 42]},
-    {"do": "shot", "name": "02_font_magica", "note": "Font Magica reflecting basin looking north toward Castell de Montjuic"},
+    {"do": "shot", "name": "02_font_magica", "note": "Font Màgica reflecting basin looking north toward Castell de Montjuïc"},
     {"do": "state", "name": "montjuic"},
     {"do": "budget", "name": "montjuic_gardens", "frames": 120},
     {"do": "camera", "at": [40, 4.0, 44], "offset": [6, 1.5, 11]},

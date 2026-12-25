@@ -23,9 +23,23 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # The game itself, at /play (docs/specs/web-release.md). A deploy
+      # replaces the whole site, so every one builds it, from main.
+      - uses: ./.github/actions/godot
+        with:
+          templates: "true"
+      - name: Export the game for the browser
+        run: |
+          echo "$(cat site/play.version), ${GITHUB_SHA::7}, $(date -u +%Y-%m-%d)" > build_label.txt
+          mkdir -p site/play
+          ./Godot_v4.7-stable_linux.x86_64 --headless --path . --export-release "Web" site/play/index.html
+          test -s site/play/index.wasm
+          test -s site/play/index.pck
+          ls -la site/play
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

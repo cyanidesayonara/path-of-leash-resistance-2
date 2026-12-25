@@ -27,7 +27,7 @@ real one would obviously go.
 - **The map is a transit map.** The world menu is our own transit diagram:
   the line colours and numbers people know, our own drawing and names.
 
-## Candidate barris (32)
+## Candidate barris (35)
 
 | # | Barri | Character for a dog walk | Terrain | Linked by |
 |---|---|---|---|---|
@@ -38,7 +38,7 @@ real one would obviously go.
 | 5 | Raval | gritty, lively, skaters at MACBA, the big cat | flat | L3, L2; walk to 4, 7 |
 | 6 | Port Vell | boats, Columbus column, Rambla de Mar | flat | L3 Drassanes, harbour boats; walk to 2, 4 |
 | 7 | Sant Antoni | the market, superilla streets, chamfered corners | flat | L2, L1; walk to 5, 11 |
-| 8 | Dreta de l'Eixample | modernista facades, boulevards | flat | L2/L3/L4 Pg. de Gràcia, FGC; walk to 1 |
+| 8 | Dreta de l'Eixample | modernista facades, the Passeig de Gràcia and its three famous houses | flat | L2/L3/L4 Pg. de Gràcia, FGC; walk to 1 |
 | 9 | Sagrada Família | crowds round a monument, two ponds | flat | L2/L5; walk to 1, 10, 25 |
 | 10 | Sant Pau | a pedestrian avenue to a modernista hospital | gentle slope | L5, L4; walk to 9 |
 | 11 | Poble-sec | Blai tapas street, stairs up the hill | flat to stairs | L3, L2/L3 plus funicular; walk to 7, 12 |
@@ -63,6 +63,9 @@ real one would obviously go.
 | 30 | Castelldefels | a long beach, a castle on a hill | beach | R2 Sud |
 | 31 | Sitges | whitewashed old town, the church on the rock | beach, small hill | R2 Sud (the excursion) |
 | 32 | Badalona | the pier, Pont del Petroli, seafront | beach | R1, L2, tram T5 (the portfolio walk's town) |
+| 33 | Santa Coloma de Gramenet | a riverside park, steep streets, a hill with an Iberian village | river flat to steep | L1, L9 Nord; walk along the river to 34 |
+| 34 | Sant Adrià: the Three Chimneys | a closed power station on the beach, the Besòs river mouth | flat, beach | R1, tram T4-T6; walk to 27, 32 |
+| 35 | Tarragona | a Roman amphitheatre by the sea, the Balcony | terraces over a beach | a long train (excursion) |
 
 ## Transit, as it stands in 2026
 
@@ -95,9 +98,27 @@ real one would obviously go.
 5. **Montjuïc:** the Port cable car from Barceloneta. Gardens, the castle.
 6. **Poblenou / Glòries:** L4 and the tram. Industrial contrast.
 
-Then outward: Sants and Les Corts on L3; Sarrià, Tibidabo and Sant Cugat on
-FGC; the R2 Sud excursion to Castelldefels and Sitges; R1 to Badalona; R2
-Nord to El Prat.
+7. **Tibidabo:** built (decision 43, `docs/specs/tibidabo.md`): the FGC from
+   Gràcia.
+
+By decision 43, each copying what PoLR 1 did there first. Paused after Santa
+Coloma by decision 46, until the ten there are have buildings of their own:
+
+8. **Badalona:** built (decision 44, `docs/specs/badalona.md`): from the town
+   square to the end of the pier, on L2 from the Sagrada Família.
+9. **Santa Coloma:** built (decision 45, `docs/specs/santa-coloma.md`): from
+   the river up its stairs to the lookout, on L1 from the Gòtic.
+   Then **Sant Adrià**: built (decision 48, `docs/specs/sant-adria.md`): the
+   Three Chimneys, down the river at the coast, on the R1 between Poblenou and
+   Badalona.
+10. **Sitges**: built (decision 48, `docs/specs/sitges.md`): the promenade, the
+   wave and the church on its rock, on the R2 from the Passeig de Gràcia.
+11. **Tarragona**: built (decision 48, `docs/specs/tarragona.md`): the Rambla,
+   the Balcó, the colla under the cathedral and the amphitheatre by the sea, on
+   the R16 from Sitges.
+
+Then outward: Sants and Les Corts on L3; Sarrià and Sant Cugat on
+FGC; Castelldefels on R2 Sud; R2 Nord to El Prat.
 
 ## Names and brands
 

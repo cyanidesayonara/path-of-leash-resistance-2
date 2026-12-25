@@ -1,0 +1,15 @@
+{
+ "id": "sight_barceloneta",
+ "title": "La Barceloneta",
+ "notes": "First sight (docs/specs/cutscenes.md): in from the sea to the narrow streets. In the layout's own coordinates.",
+ "length": 6.6,
+ "stage": "world",
+ "actors": {},
+ "camera": [
+  [0, [70, 9, 140], [78, 3, 96], 48],
+  [3.39, [74, 7, 128], [80, 4, 80], 46, "io"],
+  [3.4, [104, 12, 96], [84, 5, 58], 46, "cut"],
+  [6.6, [98, 16, 92], [84, 5, 56], 44, "io"]
+ ],
+ "captions": [[0.9, 5.7, "La Barceloneta"]]
+}

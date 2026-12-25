@@ -31,7 +31,7 @@ func test_barceloneta_uses_sea_shader_and_palm_fronds() -> void:
 	var lay := LayoutFiles.load_layout("res://data/layouts/barceloneta.json", DataReader.new())
 	var built := GreyboxBuilder.build(lay)
 	var sea_shader_ok := false
-	var palm_children := 0
+	var crown: MeshInstance3D = null
 	for c in built.get_children():
 		if not c.has_meta(GreyboxBuilder.META):
 			continue
@@ -44,7 +44,12 @@ func test_barceloneta_uses_sea_shader_and_palm_fronds() -> void:
 						var sm: ShaderMaterial = mi.material_override
 						sea_shader_ok = sm.shader == BarcelonaDressing.SEA_SHADER
 		elif sid == "palm_c1":
-			palm_children = c.get_child_count()
+			crown = c.get_node_or_null("Crown")
 	check(sea_shader_ok, "Barceloneta sea uses animated med_sea.gdshader")
-	check(palm_children >= 8, "Passeig palm has 7 fronds plus crown and trunk")
+	check(crown != null, "a Passeig palm has a crown")
+	var fronds := false
+	for i in crown.mesh.get_surface_count():
+		var leaf := crown.mesh.surface_get_material(i) as ShaderMaterial
+		fronds = fronds or (leaf != null and leaf.shader == BarriTrees.FROND_SHADER)
+	check(fronds, "of fronds that sway")
 	built.free()

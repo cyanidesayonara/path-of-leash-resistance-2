@@ -1,0 +1,48 @@
+{
+  "id": "arrival",
+  "title": "Arrival",
+  "notes": "A barri's first arrival (docs/specs/cutscenes.md, Arrival): up out of the metro, the dog first. The caption's {barri} is the barri's name, filled in by the caller. Meters; the stair mouth is at the origin and the stairs go down toward -z. Yaw in degrees, 0 faces -z, 180 faces +z.",
+  "length": 6.5,
+  "actors": {
+    "millie": {
+      "kind": "dog",
+      "color": "#2a2624",
+      "keys": [
+        [0.0, [0, -2.15, -4.1], 180, "pull"],
+        [0.35, [0, -1.95, -3.55], 180, "pull", "linear"],
+        [1.6, [0, 0, -0.05], 180, "pull", "linear"],
+        [2.6, [0.15, 0.0, 1.5], 180, "stand"],
+        [3.4, [0.15, 0.0, 1.5], 135, "stand"],
+        [4.3, [0.15, 0.0, 1.5], 225, "stand"],
+        [5.0, [0.15, 0.0, 1.5], 180, "stand"],
+        [6.5, [0.5, 0.0, 3.1], 195, "stand"]
+      ],
+      "faces": [[0, "joy"], [2.6, "hope"], [5.0, "joy"]],
+      "looks": [[0, null], [4.4, "human.head"], [5.2, null]],
+      "hops": [[1.55, 1.95, 0.18]]
+    },
+    "human": {
+      "kind": "human",
+      "keys": [
+        [0.0, [0, -2.2, -5.2], 180, "stand"],
+        [1.5, [0, -1.95, -3.55], 180, "stand", "linear"],
+        [3.1, [0, 0, -0.05], 180, "stand", "linear"],
+        [3.8, [0.0, 0.0, 0.7], 180, "look_up"],
+        [5.2, [0.0, 0.0, 0.7], 180, "look_up"],
+        [6.5, [0.3, 0.0, 2.0], 185, "stand"]
+      ],
+      "faces": [[0, "smirk"], [3.7, "hm"], [4.3, "awe"], [5.4, "smirk"]],
+      "looks": [[0, "human.phone"], [3.7, [1.6, 2.4, 3.6]], [5.3, "human.phone"]]
+    }
+  },
+  "leash": [[0.0, ["millie.collar", "human.hand"]]],
+  "camera": [
+    [0.0, [2.3, 0.85, 3.9], [-0.35, 1.1, -1.6], 50],
+    [1.9, [2.1, 0.95, 3.9], [-0.3, 1.0, -1.2], 49, "io"],
+    [3.4, [1.7, 1.15, 3.9], [0.0, 0.95, 0.2], 46, "io"],
+    [6.5, [1.3, 1.35, 5.0], [0.15, 1.0, 0.9], 45, "io"]
+  ],
+  "cues": [[0.4, "bark"], [3.6, "sniff"]],
+  "captions": [[1.0, 5.2, "{barri}"], [3.9, 5.0, "...", "human"]],
+  "room": "plaza"
+}

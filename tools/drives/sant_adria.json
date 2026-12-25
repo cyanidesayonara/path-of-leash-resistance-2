@@ -1,0 +1,30 @@
+{
+  "notes": "Sant Adrià (docs/specs/sant-adria.md): the power station from the air, the beach and its foot, the yard, the muralist.",
+  "layout": "res://data/layouts/sant_adria.json",
+  "steps": [
+    {"do": "overview", "on": true},
+    {"do": "hold", "move": [0, 0], "ticks": 12},
+    {"do": "shot", "name": "01_overview", "note": "the avenue, the works, the beach and the river mouth"},
+    {"do": "overview", "on": false},
+    {"do": "hold", "move": [0, 0], "ticks": 60},
+    {"do": "shot", "name": "02_start", "note": "the walk's first seconds, the game's own camera on the avenue"},
+    {"do": "camera", "at": [110, 40, 70], "offset": [-60, 45, 130]},
+    {"do": "hold", "move": [0, 0], "ticks": 6},
+    {"do": "shot", "name": "03_from_the_sea", "note": "three silos, three chimneys with checked tips, the hall in front"},
+    {"do": "camera", "at": [88, 10, 58], "offset": [-4, -8, -14]},
+    {"do": "hold", "move": [0, 0], "ticks": 6},
+    {"do": "shot", "name": "04_between_silos", "note": "the split and its rusted floors, the heads, the footbridge, graffiti at the foot"},
+    {"do": "camera", "at": [44, 3, 66], "offset": [-1, 2.5, -25]},
+    {"do": "hold", "move": [0, 0], "ticks": 6},
+    {"do": "shot", "name": "05_tanks", "note": "the tanks, the cracked yard, weeds, the sea behind"},
+    {"do": "camera", "at": [110, 2, 100], "offset": [9, 1.2, 11]},
+    {"do": "hold", "move": [0, 0], "ticks": 300},
+    {"do": "shot", "name": "06_muralist", "note": "the muralist at her wall, the hall and the silos over her"},
+    {"do": "camera", "at": [86, 30, 62], "offset": [20, -28, -36]},
+    {"do": "hold", "move": [0, 0], "ticks": 6},
+    {"do": "shot", "name": "07_looking_up", "note": "up a silo from its foot"},
+    {"do": "state", "name": "sant_adria"},
+    {"do": "budget", "name": "sant_adria", "frames": 60},
+    {"do": "quit"}
+  ]
+}

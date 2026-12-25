@@ -29,8 +29,8 @@ lines marked [inference] are our own design reasoning.
    cannot start. [inference: no refill until drinking comes.]
 5. **The prompt.** Near a spot with something left to do, the screen says
    which key does what there ("E sniff, Q mark: the lamppost"), and while
-   an act fills it shows how far along it is. Text only for now, like the
-   mission HUD (ART_DIRECTION.md's look comes later).
+   an act fills it shows how far along it is. The keys are drawn as key caps
+   and the filling as a bar (`ui/hud_kit.gd`).
 6. **The dog shows it.** While busy the dog's body dips its nose (sniff,
    dig) or tips to one side (mark) in the capsule view; poses proper come
    with the rigged dog (ART_DIRECTION.md, hero actions).
@@ -67,6 +67,12 @@ physical, so the layout does not matter.
   interrupts it.
 - Drive `tools/drives/business.json`: the prompt by a lamppost, a sniff
   filling, a mark, a dig at a tree.
+
+## In the open
+
+Away from any spot the buttons only stop the dog, but for three of them:
+Perla digs anywhere, Millie smells what is where, and Pep barks on Mark
+(`docs/specs/dog-traits.md`). None of it counts as business done.
 
 ## Out of scope here
 

@@ -1,0 +1,18 @@
+{
+  "id": "montjuic_back",
+  "title": "Baixada de Montjuïc",
+  "notes": "Backlog 59: Montjuïc's second walk, the first one backwards: down the gardens by the Font Màgica.",
+  "layout": "res://data/layouts/montjuic.json",
+  "start_human": "back_human",
+  "start_dog": "back_dog",
+  "route": "back",
+  "cracks": 2,
+  "goals": [
+    {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap a Font Màgica lamp, the north-east one", "solid": "magica_lamp_ne", "turns": 1},
+    {"id": "mark_lamp", "kind": "mark", "label": "Mark the north-west Font Màgica lamp", "solid": "magica_lamp_nw"},
+    {"id": "dig_bed", "kind": "dig", "label": "Dig in the east garden bed", "solid": "mont_bed_e"},
+    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff the east garden bench", "solid": "mont_bench_e"},
+    {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of hill pigeons", "count": 2},
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a post", "count": 1}
+  ]
+}

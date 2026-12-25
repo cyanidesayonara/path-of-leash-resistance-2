@@ -4,16 +4,15 @@ extends RefCounted
 ## its wall and shutter colours, the rhythm of its facades, what stands at
 ## street level, how worn it is, what lies underfoot, and how crowded its
 ## balconies are, and what stands in its streets. A layout names its style
-## in the manifest; one without a style is Gracia.
+## in the manifest; one without a style is Gràcia.
 
 const DIR := "res://data/styles/"
 const DEFAULT_ID := "gracia"
 const GROUND_FLOORS := ["shopfront", "arcade"]
-const GROUNDS := ["panot", "slabs", "hex", "saulo"]
-const TREES := ["plane", "palm", "pine"]
+const TREES := ["plane", "palm", "pine", "cypress"]
 const TREE_PITS := ["grate", "curb"]
-const LAMPS := ["column", "lantern"]
-const BENCHES := ["romantic", "stone"]
+const LAMPS := ["column", "lantern", "mast"]
+const BENCHES := ["romantic", "stone", "block"]
 ## Bounds on the light fields: a style bends the preset, never replaces it.
 const LIGHT_SCALE := Vector2(0.5, 1.5)
 const GRADE_SCALE := Vector2(0.7, 1.3)
@@ -22,10 +21,6 @@ const SUN_YAW := Vector2(-180.0, 180.0)
 ## Low enough to stay golden, high enough to reach a street floor.
 const SUN_PITCH := Vector2(-35.0, -6.0)
 const FACADE_SHADER := preload("res://world/shaders/catalan_facade.gdshader")
-const PANOT_SHADER := preload("res://world/shaders/panot_paving.gdshader")
-const SLABS_SHADER := preload("res://world/shaders/stone_slabs.gdshader")
-const HEX_SHADER := preload("res://world/shaders/hex_paving.gdshader")
-const SAULO_SHADER := preload("res://world/shaders/saulo_ground.gdshader")
 
 var id := DEFAULT_ID
 var walls: Array[Color] = [Color("#e2c59f")]
@@ -43,9 +38,14 @@ var ac_units := 0.1
 var grime := 0.4
 ## Render flaked off to the brick, 0..1.
 var flaking := 0.1
+## How this barri builds (docs/specs/barri-style.md, Houses); null draws each
+## building as its one box.
+var houses: Houses = null
 var ground := "panot"
 var ground_color := Color("#c9bfae")
 var sidewalk_color := Color("#c4b8a3")
+## Streets and squares paved otherwise, by their id in the layout.
+var places: Dictionary[String, Paving] = {}
 var balcony_depth := 0.5
 ## Street furniture (docs/specs/barri-style.md, Street furniture).
 var leaf_color := Color("#7a9a48")
@@ -55,8 +55,20 @@ var tree := "plane"
 var tree_pit := "grate"
 var lamp := "column"
 var bench := "romantic"
+## Whose bikes stand in the docks: the city's, the metropolitan ones or the
+## neighbors' own on a rack.
+var bikes := "city"
 ## Fraction of street-level bays with an iron lantern on a bracket.
 var wall_lanterns := 0.0
+## On a mountaintop: no tabletop under it, slopes and the city below
+## (docs/specs/tibidabo.md).
+var hilltop := false
+## On the open coast: the land ends at a sea lower than its streets
+## (docs/specs/badalona.md).
+var coast := false
+## A train ride out of town: hills behind it and no city on its horizon
+## (docs/specs/sitges.md).
+var excursion := false
 ## Light and haze (docs/specs/barri-style.md, Light): how this barri bends
 ## the light preset. Neutral values leave the preset as it is.
 var sun_energy := 1.0
@@ -75,6 +87,8 @@ var golden_sun_yaw := NAN
 var golden_sun_pitch := NAN
 ## Grade multipliers on the preset's exposure, saturation and contrast.
 var exposure := 1.0
+## The same at golden hour; `exposure` unless the style says otherwise.
+var golden_exposure := 1.0
 var saturation := 1.0
 var contrast := 1.0
 
@@ -82,8 +96,8 @@ var contrast := 1.0
 ## One facade material per wall colour; `h` (a solid id's hash) picks the
 ## colour and the shutters.
 func facade_material(cache: Dictionary[String, Material], h: int) -> Material:
-	var wi := h % walls.size()
-	var si := (h >> 4) % shutters.size()
+	var wi := 0 if houses != null else h % walls.size()
+	var si := 0 if houses != null else (h >> 4) % shutters.size()
 	var key := "facade_%s_%d_%d" % [id, wi, si]
 	if not cache.has(key):
 		var sm := ShaderMaterial.new()
@@ -97,31 +111,32 @@ func facade_material(cache: Dictionary[String, Material], h: int) -> Material:
 		sm.set_shader_parameter("grime", grime)
 		sm.set_shader_parameter("flaking", flaking)
 		sm.set_shader_parameter("painted_rails", balconies <= 0.0)
+		if houses != null:
+			sm.set_shader_parameter("row", true)
+			sm.set_shader_parameter("walls", PackedColorArray(walls))
+			sm.set_shader_parameter("shutters", PackedColorArray(shutters))
+			sm.set_shader_parameter("floor_height", houses.storey)
 		cache[key] = sm
 	return cache[key]
 
 
+## What a piece of ground is paved with: its own entry in `places`, or the
+## barri's ground.
+func paving_of(place: String) -> Paving:
+	if places.has(place):
+		return places[place]
+	# a step is paved as its flight is
+	var flight := place.rstrip("0123456789").trim_suffix("_")
+	if places.has(flight):
+		return places[flight]
+	return Paving.make(ground, ground_color, grime)
+
+
 func ground_material(sidewalk: bool) -> Material:
-	var sm := ShaderMaterial.new()
-	var col := sidewalk_color if sidewalk else ground_color
-	if ground == "hex":
-		sm.shader = HEX_SHADER
-		sm.set_shader_parameter("base_color", col)
-		sm.set_shader_parameter("joint_color", col.darkened(0.55))
-	elif ground == "saulo":
-		sm.shader = SAULO_SHADER
-		sm.set_shader_parameter("sand_color", col)
-	elif ground == "slabs":
-		sm.shader = SLABS_SHADER
-		sm.set_shader_parameter("stone_color", col)
-		sm.set_shader_parameter("course", 0.45 if sidewalk else 0.6)
-	else:
-		sm.shader = PANOT_SHADER
-		sm.set_shader_parameter("base_color", col)
-		sm.set_shader_parameter("ridge_color", col.lightened(0.12))
-		sm.set_shader_parameter("groove_color", col.darkened(0.38))
-		sm.set_shader_parameter("grout_color", col.darkened(0.5))
-	sm.set_shader_parameter("grime", grime)
+	var paving := Paving.make(ground, sidewalk_color if sidewalk else ground_color, grime)
+	var sm := paving.material(false)
+	if ground == "slabs" and sidewalk:
+		sm.set_shader_parameter("course", 0.45)
 	return sm
 
 
@@ -148,7 +163,7 @@ static func from_dict(d: Dictionary, r: DataReader) -> BarriStyle:
 	if st.bay_width < 1.6:
 		r.fail(ctx, "bay_width must be at least 1.6 m")
 	st.ground_floor = _one_of(d, "ground_floor", ctx, st.ground_floor, GROUND_FLOORS, r)
-	st.ground = _one_of(d, "ground", ctx, st.ground, GROUNDS, r)
+	st.ground = _one_of(d, "ground", ctx, st.ground, Paving.KINDS, r)
 	st.ground_color = _color(d, "ground_color", ctx, st.ground_color, r)
 	st.sidewalk_color = _color(d, "sidewalk_color", ctx, st.sidewalk_color, r)
 	st.balcony_depth = r.num(d, "balcony_depth", ctx, st.balcony_depth)
@@ -163,8 +178,20 @@ static func from_dict(d: Dictionary, r: DataReader) -> BarriStyle:
 	st.tree = _one_of(d, "tree", ctx, st.tree, TREES, r)
 	st.lamp = _one_of(d, "lamp", ctx, st.lamp, LAMPS, r)
 	st.bench = _one_of(d, "bench", ctx, st.bench, BENCHES, r)
+	st.bikes = _one_of(d, "bikes", ctx, st.bikes, BikeDocks.SHARES, r)
 	st.wall_lanterns = _unit(d, "wall_lanterns", ctx, st.wall_lanterns, r)
 	st.flaking = _unit(d, "flaking", ctx, st.flaking, r)
+	if d.has("houses"):
+		st.houses = Houses.from_dict(r.obj(d, "houses", ctx), ctx + " houses", r)
+	if d.has("places"):
+		var barri := Paving.make(st.ground, st.ground_color, st.grime)
+		var pd := r.obj(d, "places", ctx)
+		for place: String in pd:
+			var one := r.obj(pd, place, ctx + " places")
+			st.places[place] = Paving.from_dict(one, "%s place %s" % [ctx, place], barri, r)
+	st.hilltop = r.flag(d, "hilltop", ctx)
+	st.coast = r.flag(d, "coast", ctx)
+	st.excursion = r.flag(d, "excursion", ctx)
 	var lv: Variant = d.get("light", {})
 	if typeof(lv) != TYPE_DICTIONARY:
 		r.fail(ctx, "light must be an object")
@@ -178,6 +205,7 @@ static func _read_light(st: BarriStyle, d: Dictionary, ctx: String, r: DataReade
 	st.sun_energy = _within(d, "sun_energy", ctx, st.sun_energy, LIGHT_SCALE, r)
 	st.ambient_energy = _within(d, "ambient_energy", ctx, st.ambient_energy, LIGHT_SCALE, r)
 	st.exposure = _within(d, "exposure", ctx, st.exposure, GRADE_SCALE, r)
+	st.golden_exposure = _within(d, "golden_exposure", ctx, st.exposure, GRADE_SCALE, r)
 	st.saturation = _within(d, "saturation", ctx, st.saturation, GRADE_SCALE, r)
 	st.contrast = _within(d, "contrast", ctx, st.contrast, GRADE_SCALE, r)
 	st.ambient_share = _within(d, "ambient_share", ctx, st.ambient_share, Vector2(0.0, 1.0), r)

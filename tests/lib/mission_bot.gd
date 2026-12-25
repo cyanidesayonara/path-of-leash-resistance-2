@@ -31,6 +31,8 @@ const SPOT_GAP := 0.25  # m
 ## Circling: this far beyond the solid's radius, and laps past the goal.
 const LAP_OUT := 0.55  # m
 const LAP_EXTRA := 0.6
+## An unwinding lap that gains nothing for this long is jammed: turn round.
+const JAM_TIME := 4.0  # s
 ## Dragged this far off the circle, she starts the laps again.
 const LAP_LOST := 1.5  # m
 ## A whirl winds this many laps before the dog strains away.
@@ -86,6 +88,8 @@ var _unwind_r := 0.0
 var _unwind_laps := 0.0
 var _spin := 1.0
 var _unwind_from := 0.0
+var _unwind_far := 0.0
+var _unwind_still := 0.0
 var _snag_t := 0.0
 var _snag_at := Vector3.ZERO
 
@@ -131,6 +135,8 @@ func next() -> InputFrame:
 			met_at[g] = world.tick
 	var waiting := goal >= 0 and m.mission.goals[goal].kind == MissionGoal.Kind.NEAR_MISS
 	var dodge := BotTraffic.dodge(world, waiting)
+	if dodge == null:
+		dodge = BotTraffic.hold_back(world)
 	if dodge != null:
 		return dodge
 	if mode == Mode.BREAK:
@@ -157,13 +163,16 @@ func next() -> InputFrame:
 		tries[goal] += 1
 		_begin()
 	_t += SimClock.DT
-	if _t > TRY_TIME:
+	# the walk itself has to bring her to a table
+	var slow := BotTraffic.takes_long(world.mission.mission.goals[goal].kind, _path.size())
+	if _t > TRY_TIME * (2.0 if slow else 1.0):
 		if tries[goal] >= MAX_TRIES:
 			gave_up[goal] = 1
 			goal = -1
 			return _noise(_heel())
 		tries[goal] += 1
 		_begin()
+		_set_unwind()  # a try lost to a wound leash: unwind it first
 	return _noise(_work(m.mission.goals[goal]))
 
 
@@ -207,8 +216,10 @@ func status() -> String:
 	var id := world.mission.mission.goals[goal].id if goal >= 0 else "-"
 	var d := world.dogs[0].position
 	var h := world.humans[0].position
+	var line := "%6.1f s %s try %d %.0f dog (%.1f, %.2f, %.1f) human (%.1f, %.2f, %.1f) "
+	line += "rope %.1f/%d tug %d path %d/%d %s"
 	return (
-		"%6.1f s %s try %d t %.0f dog (%.1f, %.2f, %.1f) human (%.1f, %.1f) tug %d path %d/%d to %s"
+		line
 		% [
 			world.tick / float(SimClock.HZ),
 			id,
@@ -218,7 +229,10 @@ func status() -> String:
 			d.y,
 			d.z,
 			h.x,
+			h.y,
 			h.z,
+			world.ropes[0].static_winding,
+			world.ropes[0].contacts,
 			world.tugs[0].state,
 			_path_i,
 			_path.size(),
@@ -228,6 +242,8 @@ func status() -> String:
 
 
 func _begin() -> void:
+	_unwind_far = 0.0
+	_unwind_still = 0.0
 	_t = 0.0
 	_path = PackedVector3Array()
 	_path_to = Vector3.INF
@@ -255,19 +271,22 @@ func _pick() -> int:
 
 ## Where goal g's work is, for picking the next.
 func _where(g: MissionGoal) -> Vector3:
+	var at := g.at
 	match g.kind:
 		MissionGoal.Kind.SNIFF, MissionGoal.Kind.MARK, MissionGoal.Kind.DIG:
 			var s := _spot(g)
-			return s.center if s != null else world.dogs[0].position
+			at = s.center if s != null else world.dogs[0].position
 		MissionGoal.Kind.SCATTER:
-			return world.flock.spots[world.flock.spot] if world.flock != null else Vector3.INF
+			at = world.flock.spots[world.flock.spot] if world.flock != null else Vector3.INF
 		MissionGoal.Kind.BOOP:
-			return world.petanca.boule if world.petanca != null else Vector3.INF
+			at = world.petanca.boule if world.petanca != null else Vector3.INF
 		MissionGoal.Kind.ROSETTE, MissionGoal.Kind.WRAP_GEGANT:
-			return world.gegant.pos if world.gegant != null else Vector3.INF
+			at = world.gegant.pos if world.gegant != null else Vector3.INF
+		MissionGoal.Kind.DOMINO:
+			at = BotSpots.table_on_the_way(world)
 		MissionGoal.Kind.WHIRL, MissionGoal.Kind.NEAR_MISS:
-			return world.dogs[0].position
-	return g.at
+			at = world.dogs[0].position
+	return at
 
 
 func _work(g: MissionGoal) -> InputFrame:
@@ -291,6 +310,12 @@ func _work(g: MissionGoal) -> InputFrame:
 			f = _rosette()
 		MissionGoal.Kind.WRAP_GEGANT:
 			f = _wrap_gegant()
+		MissionGoal.Kind.FUNICULAR, MissionGoal.Kind.TRAIN:
+			f = _goto(g.at, 1.0)  # and waits there for it
+		MissionGoal.Kind.TRACA, MissionGoal.Kind.DOMINO, MissionGoal.Kind.SPRAY, MissionGoal.Kind.WAVE:
+			f = _heel()  # their human lights it, and she holds them back
+		MissionGoal.Kind.CASTELL:
+			f = _heel()
 		_:
 			f = _goto(g.at, g.radius * 0.5)
 	return f
@@ -360,7 +385,7 @@ func _business(g: MissionGoal) -> InputFrame:
 		}
 		var bits: int = button[act]
 		return InputFrame.make(Vector2.ZERO, bits | InputFrame.Act.PLANT)
-	return _goto(BotSpots.beside(s, dog), 0.05)
+	return _goto(BotSpots.beside(s, dog, nav), 0.05)
 
 
 ## The goal's spot: the one it names, else the nearest that offers its act
@@ -418,12 +443,17 @@ func _snagged() -> bool:
 	var moved := _flat(h - _snag_at).length()
 	_snag_t = 0.0
 	_snag_at = h
+	return moved < SNAG_MOVE and _set_unwind()
+
+
+## Sets the unwind off what the leash is caught on; false when nothing.
+func _set_unwind() -> bool:
 	var rope := world.ropes[0]
 	var o := rope.nearest_pole
 	for i in range(rope.touch.size() - 1, -1, -1):
 		if o < 0 and rope.touch[i] >= 0:
 			o = rope.touch[i]
-	if moved >= SNAG_MOVE or rope.contacts == 0 or o < 0:
+	if rope.contacts == 0 or o < 0:
 		return false
 	var obs := world.rope_obstacles
 	_unwind_at = Vector3(obs.center[o].x, world.dogs[0].position.y, obs.center[o].y)
@@ -439,10 +469,17 @@ func _snagged() -> bool:
 ## laps are done; null once it is.
 func _unwind() -> InputFrame:
 	var wound := absf(world.ropes[0].static_winding)
-	if _lapping and wound > absf(_unwind_from) + 0.3:
+	if absf(_swept) > _unwind_far + 0.2:
+		_unwind_far = absf(_swept)
+		_unwind_still = 0.0
+	_unwind_still += SimClock.DT
+	var jammed := _lapping and _unwind_still > JAM_TIME
+	var spent := _t
+	if jammed or (_lapping and wound > absf(_unwind_from) + 0.3):
 		_spin = -_spin  # winding it on: the other way round
 		_unwind_from = world.ropes[0].static_winding
 		_begin()
+		_t = spent if jammed else 0.0
 	var lap_done := _lapping and absf(_swept) >= _unwind_laps * TAU
 	# off the rope's contacts, or out of time to reach the lap, it is done
 	_t += SimClock.DT

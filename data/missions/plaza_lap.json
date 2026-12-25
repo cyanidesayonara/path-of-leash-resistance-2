@@ -1,7 +1,7 @@
 {
   "id": "plaza_lap",
   "title": "A lap of the plaza",
-  "notes": "The test mission (backlog 24, docs/specs/missions.md): your human's usual lap of Placa del Sol, and five things worth doing on the way.",
+  "notes": "The test mission (backlog 24, docs/specs/missions.md): your human's usual lap of Plaça del Sol, and five things worth doing on the way.",
   "layout": "res://data/layouts/placa_del_sol.json",
   "route": "route",
   "cracks": 3,

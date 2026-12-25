@@ -1,7 +1,7 @@
 {
   "id": "festa_de_gracia",
-  "title": "Festa Major de Gracia",
-  "notes": "Backlog 35: El Gegant twirling in Placa de la Vila and overhead garlands spanning Carrer de la Virtut.",
+  "title": "Festa Major de Gràcia",
+  "notes": "Backlog 35: El Gegant twirling in Plaça de la Vila and overhead garlands spanning Carrer de la Virtut.",
   "layout": "res://data/layouts/gracia_loop.json",
   "route": "festa",
   "cracks": 3,

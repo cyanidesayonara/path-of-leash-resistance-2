@@ -63,7 +63,7 @@ fling's landing cracks the phone.
   score too.
 - The HUD shows the open chain (its tricks, points and multiplier, the
   window running out) and the banked score; a banked chain and a lost one
-  each flash a line. Text until ART_DIRECTION.md's look for it.
+  each flash a line. A long chain names its two newest kinds of trick.
 - The results card shows the walk's combo score. Stars stay what the goals
   give (decision 19): the score is a score.
 

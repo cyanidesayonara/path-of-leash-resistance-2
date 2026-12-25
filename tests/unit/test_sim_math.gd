@@ -1,11 +1,11 @@
 extends TestCase
 ## SimMath (docs/specs/determinism.md): the C library's sin, cos, atan2 and
 ## exp to within a last bit, and the very same bits on every platform. CI's
-## Linux run and a Windows run both hold TABLE_SHA256, which was made on
-## Windows; a platform that differs fails here, not in a drifting replay.
+## Linux run and a Windows run both hold TABLE_SHA256, so
+## a platform that differs fails here, not in a drifting replay.
 
-## sha256 of the doubles _table() makes, as made on Windows.
-const TABLE_SHA256 := "8b3359f8d6dfdf72ef8ac7e9aba4f5fb77b304668d1b576f7c8306e4c7f5200e"
+## sha256 of the doubles _table() makes, the same on Linux and in a browser.
+const TABLE_SHA256 := "ea54c961ef039bcc6f924bb42ce614873620e2bd18e7a2b616febac288622817"
 ## fdlibm's constants as IEEE bits, most significant byte first, as fdlibm
 ## writes them. Godot reads a float literal only to within an ulp, and a
 ## last-bit slip in a polynomial coefficient almost never changes a rounded
@@ -146,6 +146,21 @@ func test_the_vector_helpers_match_the_engine() -> void:
 		1e-12,
 		"turn is the wrapped difference of the angles"
 	)
+
+
+## A bare `atan2(` in SimMath is the engine's, whatever stands beside it, and
+## the browser's last bit is not Linux's (La Gavina's circle, 2026-12-23).
+func test_the_vector_helpers_never_ask_the_c_library() -> void:
+	var other := 0
+	for i in 2000:
+		var v := Vector2(SimMath.sin(i * 0.37), SimMath.cos(i * 1.13))
+		var turned := SimMath.rotated(v, i * 0.01)
+		var c := SimMath.cos(i * 0.01)
+		var s := SimMath.sin(i * 0.01)
+		check_eq(SimMath.angle(v), SimMath.atan2(v.y, v.x), "angle %d" % i)
+		check_eq(turned, Vector2(v.x * c - v.y * s, v.x * s + v.y * c), "rotated %d" % i)
+		other += 1 if SimMath.angle(v) != atan2(v.y, v.x) else 0
+	check(other > 0, "the sweep meets angles the C library rounds the other way")
 
 
 func _near(got: float, want: float, what: String) -> void:

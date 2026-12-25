@@ -1,5 +1,5 @@
 extends TestCase
-## Festa de Gracia: El Gegant and overhead garlands (backlog 35,
+## Festa de Gràcia: El Gegant and overhead garlands (backlog 35,
 ## docs/specs/festa-de-gracia.md).
 
 const FESTA := "res://data/missions/festa_de_gracia.json"

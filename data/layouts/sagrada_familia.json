@@ -1,604 +1,308 @@
 {
-  "manifest": {
-    "version": 2,
-    "units": "meters",
-    "worldBounds": {
-      "x0": 0,
-      "x1": 180,
-      "z0": 0,
-      "z1": 150
-    },
-    "seaLevel": -2,
-    "groundY": 0, "style": "sagrada_familia",
-    "tracks": [],
-    "districtRefs": []
-  },
-  "districts": [
-    {
-      "id": "sagrada_familia",
-      "label": "Sagrada Familia & Twin Ponds",
-      "bounds": {
-        "x0": 0,
-        "x1": 180,
-        "z0": 0,
-        "z1": 150
-      },
-      "surfaces": [
-        {
-          "id": "sf_plaza_main",
-          "kind": "paving",
-          "x0": 12,
-          "x1": 168,
-          "z0": 12,
-          "z1": 134,
-          "elevation": 0.15
-        },
-        {
-          "id": "sea_water_gaudi",
-          "kind": "paving",
-          "x0": 26,
-          "x1": 54,
-          "z0": 68,
-          "z1": 94,
-          "elevation": 0.19
-        },
-        {
-          "id": "sea_water_sf",
-          "kind": "paving",
-          "x0": 126,
-          "x1": 154,
-          "z0": 68,
-          "z1": 94,
-          "elevation": 0.19
-        }
-      ],
-      "roads": [],
-      "parcels": [
-        {
-          "id": "basilica_temple",
-          "x0": 72,
-          "x1": 108,
-          "z0": 26,
-          "z1": 62,
-          "floors": 7,
-          "color": "#d8be98",
-          "faces": [
-            "+z",
-            "-z",
-            "+x",
-            "-x"
-          ]
-        },
-        {
-          "id": "sf_nw_block",
-          "x0": 12,
-          "x1": 52,
-          "z0": 12,
-          "z1": 32,
-          "floors": 5,
-          "color": "#dfc39c",
-          "faces": [
-            "+z",
-            "+x"
-          ]
-        },
-        {
-          "id": "sf_ne_block",
-          "x0": 128,
-          "x1": 168,
-          "z0": 12,
-          "z1": 32,
-          "floors": 5,
-          "color": "#d4b496",
-          "faces": [
-            "+z",
-            "-x"
-          ]
-        }
-      ],
-      "barriers": [
-        {
-          "id": "pond_w_n",
-          "kind": "guardrail",
-          "points": [
-            [
-              26,
-              68
-            ],
-            [
-              54,
-              68
-            ]
-          ],
-          "y": 0.15,
-          "height": 0.45
-        },
-        {
-          "id": "pond_w_s",
-          "kind": "guardrail",
-          "points": [
-            [
-              26,
-              94
-            ],
-            [
-              54,
-              94
-            ]
-          ],
-          "y": 0.15,
-          "height": 0.45
-        },
-        {
-          "id": "pond_w_w",
-          "kind": "guardrail",
-          "points": [
-            [
-              26,
-              68
-            ],
-            [
-              26,
-              94
-            ]
-          ],
-          "y": 0.15,
-          "height": 0.45
-        },
-        {
-          "id": "pond_w_e",
-          "kind": "guardrail",
-          "points": [
-            [
-              54,
-              68
-            ],
-            [
-              54,
-              94
-            ]
-          ],
-          "y": 0.15,
-          "height": 0.45
-        },
-        {
-          "id": "pond_e_n",
-          "kind": "guardrail",
-          "points": [
-            [
-              126,
-              68
-            ],
-            [
-              154,
-              68
-            ]
-          ],
-          "y": 0.15,
-          "height": 0.45
-        },
-        {
-          "id": "pond_e_s",
-          "kind": "guardrail",
-          "points": [
-            [
-              126,
-              94
-            ],
-            [
-              154,
-              94
-            ]
-          ],
-          "y": 0.15,
-          "height": 0.45
-        },
-        {
-          "id": "pond_e_w",
-          "kind": "guardrail",
-          "points": [
-            [
-              126,
-              68
-            ],
-            [
-              126,
-              94
-            ]
-          ],
-          "y": 0.15,
-          "height": 0.45
-        },
-        {
-          "id": "pond_e_e",
-          "kind": "guardrail",
-          "points": [
-            [
-              154,
-              68
-            ],
-            [
-              154,
-              94
-            ]
-          ],
-          "y": 0.15,
-          "height": 0.45
-        }
-      ],
-      "crossings": [],
-      "props": [
-        {
-          "id": "sf_tree_w1",
-          "kind": "tree",
-          "x": 22,
-          "z": 52,
-          "y": 0.15
-        },
-        {
-          "id": "sf_tree_w2",
-          "kind": "tree",
-          "x": 62,
-          "z": 78,
-          "y": 0.15
-        },
-        {
-          "id": "sf_tree_w3",
-          "kind": "tree",
-          "x": 40,
-          "z": 108,
-          "y": 0.15
-        },
-        {
-          "id": "sf_tree_e1",
-          "kind": "tree",
-          "x": 158,
-          "z": 52,
-          "y": 0.15
-        },
-        {
-          "id": "sf_tree_e2",
-          "kind": "tree",
-          "x": 118,
-          "z": 78,
-          "y": 0.15
-        },
-        {
-          "id": "sf_tree_e3",
-          "kind": "tree",
-          "x": 140,
-          "z": 108,
-          "y": 0.15
-        },
-        {
-          "id": "sf_lamp_sw",
-          "kind": "lamppost",
-          "x": 74,
-          "z": 86,
-          "y": 0.15,
-          "height": 5.6
-        },
-        {
-          "id": "sf_lamp_se",
-          "kind": "lamppost",
-          "x": 106,
-          "z": 86,
-          "y": 0.15,
-          "height": 5.6
-        },
-        {
-          "id": "sf_lamp_s",
-          "kind": "lamppost",
-          "x": 90,
-          "z": 114,
-          "y": 0.15,
-          "height": 5.8
-        },
-        {
-          "id": "sf_souvenir_kiosk",
-          "kind": "kiosk",
-          "x": 90,
-          "z": 76,
-          "y": 0.15
-        },
-        {
-          "id": "sf_bed_gaudi",
-          "kind": "flower_bed",
-          "x": 58,
-          "z": 98,
-          "y": 0.15
-        },
-        {
-          "id": "sf_bed_east",
-          "kind": "flower_bed",
-          "x": 122,
-          "z": 98,
-          "y": 0.15
-        },
-        {
-          "id": "sf_bench_1",
-          "kind": "bench",
-          "x": 72,
-          "z": 104,
-          "y": 0.15
-        },
-        {
-          "id": "sf_bench_2",
-          "kind": "bench",
-          "x": 108,
-          "z": 104,
-          "y": 0.15
-        },
-        {
-          "id": "sf_bin_1",
-          "kind": "bin",
-          "x": 64,
-          "z": 56,
-          "y": 0.15
-        },
-        {
-          "id": "sf_cafe_t1",
-          "kind": "cafe_table",
-          "x": 76,
-          "z": 122,
-          "y": 0.15
-        },
-        {
-          "id": "sf_cafe_t2",
-          "kind": "cafe_table",
-          "x": 82,
-          "z": 122,
-          "y": 0.15
-        },
-        {
-          "id": "sf_cafe_c1",
-          "kind": "cafe_chair",
-          "x": 76,
-          "z": 123.3,
-          "y": 0.15
-        },
-        {
-          "id": "sf_cup_1",
-          "kind": "cup",
-          "x": 76.1,
-          "z": 122.0,
-          "y": 0.9
-        }
-      ],
-      "anchors": [
-        {
-          "id": "spawn_dog",
-          "kind": "start",
-          "label": "Start dog",
-          "x": 86,
-          "z": 96,
-          "y": 0.15
-        },
-        {
-          "id": "spawn_human",
-          "kind": "start",
-          "label": "Start human",
-          "x": 88,
-          "z": 96,
-          "y": 0.15
-        },
-        {
-          "id": "route_0",
-          "kind": "route",
-          "label": "Gaudi south",
-          "x": 64,
-          "z": 106,
-          "y": 0.15
-        },
-        {
-          "id": "route_1",
-          "kind": "route",
-          "label": "Gaudi west",
-          "x": 18,
-          "z": 100,
-          "y": 0.15
-        },
-        {
-          "id": "route_2",
-          "kind": "route",
-          "label": "Gaudi north",
-          "x": 18,
-          "z": 60,
-          "y": 0.15
-        },
-        {
-          "id": "route_3",
-          "kind": "route",
-          "label": "Basilica west",
-          "x": 62,
-          "z": 48,
-          "y": 0.15
-        },
-        {
-          "id": "route_4",
-          "kind": "route",
-          "label": "Basilica NW",
-          "x": 62,
-          "z": 18,
-          "y": 0.15
-        },
-        {
-          "id": "route_5",
-          "kind": "route",
-          "label": "Basilica NE",
-          "x": 118,
-          "z": 18,
-          "y": 0.15
-        },
-        {
-          "id": "route_6",
-          "kind": "route",
-          "label": "Basilica east",
-          "x": 118,
-          "z": 48,
-          "y": 0.15
-        },
-        {
-          "id": "route_7",
-          "kind": "route",
-          "label": "SF pond east",
-          "x": 162,
-          "z": 60,
-          "y": 0.15
-        },
-        {
-          "id": "route_8",
-          "kind": "route",
-          "label": "SF pond south",
-          "x": 162,
-          "z": 100,
-          "y": 0.15
-        },
-        {
-          "id": "route_9",
-          "kind": "route",
-          "label": "Return south",
-          "x": 114,
-          "z": 108,
-          "y": 0.15
-        },
-        {
-          "id": "pigeon_0",
-          "kind": "flock",
-          "label": "Mallorca pigeons",
-          "x": 96,
-          "z": 96,
-          "y": 0.15
-        },
-        {
-          "id": "pigeon_1",
-          "kind": "flock",
-          "label": "South plaza pigeons",
-          "x": 96,
-          "z": 116,
-          "y": 0.15
-        },
-        {
-          "id": "pigeon_2",
-          "kind": "flock",
-          "label": "West park pigeons",
-          "x": 64,
-          "z": 64,
-          "y": 0.15
-        },
-        {
-          "id": "place_basilica",
-          "kind": "place",
-          "label": "Sagrada Familia",
-          "x": 90,
-          "z": 44,
-          "y": 0.15
-        },
-        {
-          "id": "place_gaudi",
-          "kind": "place",
-          "label": "Placa de Gaudi",
-          "x": 40,
-          "z": 80,
-          "y": 0.15
-        },
-        {
-          "id": "place_sf_park",
-          "kind": "place",
-          "label": "Placa de la Sagrada Familia",
-          "x": 140,
-          "z": 80,
-          "y": 0.15
-        },
-        {
-          "id": "place_mallorca",
-          "kind": "place",
-          "label": "Carrer de Mallorca",
-          "x": 90,
-          "z": 124,
-          "y": 0.15
-        },
-        {
-          "id": "cam_sf_s",
-          "kind": "camera",
-          "label": "Mallorca cam",
-          "x": 90,
-          "z": 128,
-          "y": 10.0
-        },
-        {
-          "id": "cam_sf_w",
-          "kind": "camera",
-          "label": "Gaudi pond cam",
-          "x": 20,
-          "z": 80,
-          "y": 9.0
-        },
-        {
-          "id": "cam_sf_e",
-          "kind": "camera",
-          "label": "SF pond cam",
-          "x": 160,
-          "z": 80,
-          "y": 9.0
-        },
-        {
-          "id": "cam_sf_n",
-          "kind": "camera",
-          "label": "Basilica north cam",
-          "x": 90,
-          "z": 16,
-          "y": 9.5
-        },
-        {
-          "id": "crowd_ped_a_0",
-          "kind": "crowd",
-          "label": "Tourists west",
-          "x": 64,
-          "z": 92,
-          "y": 0.15
-        },
-        {
-          "id": "crowd_ped_a_1",
-          "kind": "crowd",
-          "label": "Tourists east",
-          "x": 116,
-          "z": 92,
-          "y": 0.15
-        },
-        {
-          "id": "crowd_ped_b_0",
-          "kind": "crowd",
-          "label": "Mallorca crowd W",
-          "x": 48,
-          "z": 118,
-          "y": 0.15
-        },
-        {
-          "id": "crowd_ped_b_1",
-          "kind": "crowd",
-          "label": "Mallorca crowd E",
-          "x": 132,
-          "z": 118,
-          "y": 0.15
-        },
-        {
-          "id": "crowd_walker_a_0",
-          "kind": "crowd",
-          "label": "Park dog walker W",
-          "x": 62,
-          "z": 66,
-          "y": 0.15
-        },
-        {
-          "id": "crowd_walker_a_1",
-          "kind": "crowd",
-          "label": "Park dog walker E",
-          "x": 118,
-          "z": 66,
-          "y": 0.15
-        }
-      ]
-    }
-  ]
+ "manifest": {
+  "version": 2,
+  "units": "meters",
+  "worldBounds": {"x0": -20, "x1": 200, "z0": -28, "z1": 150},
+  "seaLevel": -2,
+  "style": "sagrada_familia",
+  "groundY": 0,
+  "tracks": [],
+  "districtRefs": []
+ },
+ "districts": [
+  {
+   "id": "sagrada_familia",
+   "label": "Sagrada Família",
+   "bounds": {"x0": -20, "x1": 200, "z0": -28, "z1": 150},
+   "surfaces": [
+    {"id": "sea_water_gaudi", "kind": "paving", "x0": 26, "x1": 48, "z0": 66, "z1": 92, "elevation": 0.44999999999999996},
+    {"id": "sea_water_sf", "kind": "paving", "x0": 132, "x1": 154, "z0": 66, "z1": 92, "elevation": 0.44999999999999996},
+    {"id": "sf_lawn_1", "kind": "paving", "x0": 23, "x1": 49, "z0": 18, "z1": 45, "elevation": 0.15},
+    {"id": "sf_lawn_4", "kind": "paving", "x0": 131, "x1": 157, "z0": 18, "z1": 45, "elevation": 0.15},
+    {"id": "sf_lawn_2", "kind": "paving", "x0": 11, "x1": 15.5, "z0": 16, "z1": 108, "elevation": 0.15},
+    {"id": "sf_lawn_5", "kind": "paving", "x0": 164.5, "x1": 169, "z0": 16, "z1": 108, "elevation": 0.15},
+    {"id": "sf_lawn_3", "kind": "paving", "x0": 27, "x1": 41, "z0": 95, "z1": 99, "elevation": 0.15},
+    {"id": "sf_lawn_6", "kind": "paving", "x0": 139, "x1": 153, "z0": 95, "z1": 99, "elevation": 0.15},
+    {"id": "sf_park_w_1", "kind": "paving", "x0": 10, "x1": 50, "z0": 12, "z1": 66, "elevation": 0.15},
+    {"id": "sf_park_w_2", "kind": "paving", "x0": 10, "x1": 50, "z0": 92, "z1": 112, "elevation": 0.15},
+    {"id": "sf_park_w_3", "kind": "paving", "x0": 10, "x1": 26, "z0": 66, "z1": 92, "elevation": 0.15},
+    {"id": "sf_park_w_4", "kind": "paving", "x0": 48, "x1": 50, "z0": 66, "z1": 92, "elevation": 0.15},
+    {"id": "sf_park_e_1", "kind": "paving", "x0": 130, "x1": 170, "z0": 12, "z1": 66, "elevation": 0.15},
+    {"id": "sf_park_e_2", "kind": "paving", "x0": 130, "x1": 170, "z0": 92, "z1": 112, "elevation": 0.15},
+    {"id": "sf_park_e_3", "kind": "paving", "x0": 130, "x1": 132, "z0": 66, "z1": 92, "elevation": 0.15},
+    {"id": "sf_park_e_4", "kind": "paving", "x0": 154, "x1": 170, "z0": 66, "z1": 92, "elevation": 0.15},
+    {"id": "sf_precinct", "kind": "paving", "x0": 64, "x1": 116, "z0": 12, "z1": 112, "elevation": 0.15},
+    {"id": "sf_provenca", "kind": "paving", "x0": -20, "x1": 200, "z0": -6, "z1": 12, "elevation": 0.15},
+    {"id": "sf_mallorca", "kind": "paving", "x0": -20, "x1": 200, "z0": 112, "z1": 134, "elevation": 0.15},
+    {"id": "sf_marina", "kind": "paving", "x0": 50, "x1": 64, "z0": 12, "z1": 112, "elevation": 0.15},
+    {"id": "sf_sardenya", "kind": "paving", "x0": 116, "x1": 130, "z0": 12, "z1": 112, "elevation": 0.15},
+    {"id": "sf_lepant", "kind": "paving", "x0": 0, "x1": 10, "z0": 12, "z1": 112, "elevation": 0.15},
+    {"id": "sf_sicilia", "kind": "paving", "x0": 170, "x1": 180, "z0": 12, "z1": 112, "elevation": 0.15},
+    {"id": "sf_yard_w", "kind": "paving", "x0": -20, "x1": 0, "z0": 12, "z1": 112, "elevation": 0.15},
+    {"id": "sf_yard_e", "kind": "paving", "x0": 180, "x1": 200, "z0": 12, "z1": 112, "elevation": 0.15},
+    {"id": "sf_yard_n", "kind": "paving", "x0": -20, "x1": 200, "z0": -28, "z1": -6, "elevation": 0.15},
+    {"id": "sf_yard_s", "kind": "paving", "x0": -20, "x1": 200, "z0": 134, "z1": 148, "elevation": 0.15}
+   ],
+   "roads": [],
+   "parcels": [
+    {"id": "basilica_temple", "x0": 66, "x1": 114, "z0": 34, "z1": 58, "floors": 7, "baseY": 0.15, "color": "#d8be98", "faces": ["+z", "-z", "+x", "-x"]},
+    {"id": "basilica_apse", "x0": 78, "x1": 102, "z0": 14, "z1": 34, "floors": 7, "baseY": 0.15, "color": "#d8be98", "faces": ["-z", "+x", "-x"]},
+    {"id": "basilica_nave", "x0": 78, "x1": 102, "z0": 58, "z1": 74, "floors": 7, "baseY": 0.15, "color": "#d8be98", "faces": ["+z", "+x", "-x"]},
+    {"id": "sf_block_nw", "x0": -20, "x1": 48, "z0": -28, "z1": -6, "floors": 5, "baseY": 0.15, "color": "#dfc39c", "faces": ["+z"]},
+    {"id": "sf_block_n", "x0": 65, "x1": 115, "z0": -28, "z1": -6, "floors": 5, "baseY": 0.15, "color": "#e6cdb6", "faces": ["+z"]},
+    {"id": "sf_block_ne", "x0": 132, "x1": 200, "z0": -28, "z1": -6, "floors": 5, "baseY": 0.15, "color": "#d4b496", "faces": ["+z"]},
+    {"id": "sf_block_w1", "x0": -20, "x1": 0, "z0": 14, "z1": 60, "floors": 5, "baseY": 0.15, "color": "#cfa88a", "faces": ["+x"]},
+    {"id": "sf_block_w2", "x0": -20, "x1": 0, "z0": 64, "z1": 110, "floors": 4, "baseY": 0.15, "color": "#e0c3a3", "faces": ["+x"]},
+    {"id": "sf_block_e1", "x0": 180, "x1": 200, "z0": 14, "z1": 60, "floors": 5, "baseY": 0.15, "color": "#dcc0a0", "faces": ["-x"]},
+    {"id": "sf_block_e2", "x0": 180, "x1": 200, "z0": 64, "z1": 110, "floors": 4, "baseY": 0.15, "color": "#d4ae8a", "faces": ["-x"]}
+   ],
+   "barriers": [
+    {"id": "pond_w_n", "kind": "basin_rim", "points": [[26, 66], [48, 66]], "baseY": 0.15, "height": 0.55},
+    {"id": "pond_w_s", "kind": "basin_rim", "points": [[26, 92], [48, 92]], "baseY": 0.15, "height": 0.55},
+    {"id": "pond_w_w", "kind": "basin_rim", "points": [[26, 66], [26, 92]], "baseY": 0.15, "height": 0.55},
+    {"id": "pond_w_e", "kind": "basin_rim", "points": [[48, 66], [48, 92]], "baseY": 0.15, "height": 0.55},
+    {"id": "pond_e_n", "kind": "basin_rim", "points": [[132, 66], [154, 66]], "baseY": 0.15, "height": 0.55},
+    {"id": "pond_e_s", "kind": "basin_rim", "points": [[132, 92], [154, 92]], "baseY": 0.15, "height": 0.55},
+    {"id": "pond_e_w", "kind": "basin_rim", "points": [[132, 66], [132, 92]], "baseY": 0.15, "height": 0.55},
+    {"id": "pond_e_e", "kind": "basin_rim", "points": [[154, 66], [154, 92]], "baseY": 0.15, "height": 0.55},
+    {"id": "sf_hedge_w1", "kind": "hedge", "points": [[24, 19], [34, 19]], "baseY": 0.15, "height": 1.0},
+    {"id": "sf_hedge_e1", "kind": "hedge", "points": [[156, 19], [146, 19]], "baseY": 0.15, "height": 1.0},
+    {"id": "sf_hedge_w2", "kind": "hedge", "points": [[38, 19], [48.5, 19]], "baseY": 0.15, "height": 1.0},
+    {"id": "sf_hedge_e2", "kind": "hedge", "points": [[142, 19], [131.5, 19]], "baseY": 0.15, "height": 1.0},
+    {"id": "sf_hedge_w3", "kind": "hedge", "points": [[48.5, 21], [48.5, 43]], "baseY": 0.15, "height": 1.0},
+    {"id": "sf_hedge_e3", "kind": "hedge", "points": [[131.5, 21], [131.5, 43]], "baseY": 0.15, "height": 1.0},
+    {"id": "sf_hedge_w4", "kind": "hedge", "points": [[12, 18], [12, 60]], "baseY": 0.15, "height": 1.0},
+    {"id": "sf_hedge_e4", "kind": "hedge", "points": [[168, 18], [168, 60]], "baseY": 0.15, "height": 1.0},
+    {"id": "sf_hedge_w5", "kind": "hedge", "points": [[12, 64], [12, 106]], "baseY": 0.15, "height": 1.0},
+    {"id": "sf_hedge_e5", "kind": "hedge", "points": [[168, 64], [168, 106]], "baseY": 0.15, "height": 1.0},
+    {"id": "sf_hedge_w6", "kind": "hedge", "points": [[24, 108.5], [36, 108.5]], "baseY": 0.15, "height": 1.0},
+    {"id": "sf_hedge_e6", "kind": "hedge", "points": [[156, 108.5], [144, 108.5]], "baseY": 0.15, "height": 1.0},
+    {"id": "sf_border_w1", "kind": "border", "points": [[26, 23], [34, 23]], "baseY": 0.15, "height": 0.45},
+    {"id": "sf_border_e1", "kind": "border", "points": [[154, 23], [146, 23]], "baseY": 0.15, "height": 0.45},
+    {"id": "sf_border_w2", "kind": "border", "points": [[38, 23], [46, 23]], "baseY": 0.15, "height": 0.45},
+    {"id": "sf_border_e2", "kind": "border", "points": [[142, 23], [134, 23]], "baseY": 0.15, "height": 0.45},
+    {"id": "sf_border_w3", "kind": "border", "points": [[25, 28], [25, 40]], "baseY": 0.15, "height": 0.45},
+    {"id": "sf_border_e3", "kind": "border", "points": [[155, 28], [155, 40]], "baseY": 0.15, "height": 0.45},
+    {"id": "sf_border_w4", "kind": "border", "points": [[23.4, 70], [23.4, 77]], "baseY": 0.15, "height": 0.45},
+    {"id": "sf_border_e4", "kind": "border", "points": [[156.6, 70], [156.6, 77]], "baseY": 0.15, "height": 0.45},
+    {"id": "sf_border_w5", "kind": "border", "points": [[23.4, 83.5], [23.4, 90]], "baseY": 0.15, "height": 0.45},
+    {"id": "sf_border_e5", "kind": "border", "points": [[156.6, 83.5], [156.6, 90]], "baseY": 0.15, "height": 0.45},
+    {"id": "sf_border_w6", "kind": "border", "points": [[29, 97], [39, 97]], "baseY": 0.15, "height": 0.45},
+    {"id": "sf_border_e6", "kind": "border", "points": [[151, 97], [141, 97]], "baseY": 0.15, "height": 0.45},
+    {"id": "sf_border_w7", "kind": "border", "points": [[14.4, 20], [14.4, 56]], "baseY": 0.15, "height": 0.45},
+    {"id": "sf_border_e7", "kind": "border", "points": [[165.6, 20], [165.6, 56]], "baseY": 0.15, "height": 0.45},
+    {"id": "sf_border_w8", "kind": "border", "points": [[30, 63.6], [44, 63.6]], "baseY": 0.15, "height": 0.45},
+    {"id": "sf_border_e8", "kind": "border", "points": [[150, 63.6], [136, 63.6]], "baseY": 0.15, "height": 0.45}
+   ],
+   "crossings": [],
+   "props": [
+    {"id": "sf_tree_w1", "kind": "tree", "x": 36, "z": 32, "y": 0.15},
+    {"id": "sf_tree_w2", "kind": "tree", "x": 62.6, "z": 78, "y": 0.15},
+    {"id": "sf_tree_w3", "kind": "tree", "x": 40, "z": 110.4, "y": 0.15},
+    {"id": "sf_tree_e1", "kind": "tree", "x": 144, "z": 32, "y": 0.15},
+    {"id": "sf_tree_e2", "kind": "tree", "x": 117.4, "z": 78, "y": 0.15},
+    {"id": "sf_tree_e3", "kind": "tree", "x": 140, "z": 110.4, "y": 0.15},
+    {"id": "sf_lamp_sw", "kind": "lamppost", "x": 74, "z": 84.5, "y": 0.15, "height": 5.6},
+    {"id": "sf_lamp_se", "kind": "lamppost", "x": 106, "z": 84.5, "y": 0.15, "height": 5.6},
+    {"id": "sf_lamp_s", "kind": "lamppost", "x": 90, "z": 113.6, "y": 0.15, "height": 5.8},
+    {"id": "sf_souvenir_kiosk", "kind": "kiosk", "x": 84, "z": 95.4, "y": 0.15},
+    {"id": "sf_bed_gaudi", "kind": "flower_bed", "x": 47, "z": 98, "y": 0.15},
+    {"id": "sf_bed_east", "kind": "flower_bed", "x": 133, "z": 98, "y": 0.15},
+    {"id": "sf_bench_1", "kind": "bench", "x": 72, "z": 104, "y": 0.15},
+    {"id": "sf_bench_2", "kind": "bench", "x": 108, "z": 104, "y": 0.15},
+    {"id": "sf_bench_last", "kind": "bench", "x": 146, "z": 107.4, "y": 0.15},
+    {"id": "sf_bin_1", "kind": "bin", "x": 64.6, "z": 62, "y": 0.15},
+    {"id": "sf_cafe_t1", "kind": "cafe_table", "x": 76, "z": 114, "y": 0.15},
+    {"id": "sf_cafe_t2", "kind": "cafe_table", "x": 82, "z": 114, "y": 0.15},
+    {"id": "sf_cafe_c1", "kind": "cafe_chair", "x": 76, "z": 115.3, "y": 0.15},
+    {"id": "sf_cup_1", "kind": "cup", "x": 76.1, "z": 114, "y": 0.9},
+    {"id": "sf_sweets", "kind": "candy_cart", "x": 104, "z": 97, "y": 0.15},
+    {"id": "sf_bikes", "kind": "bike_dock", "x": 150, "z": 130.8, "y": 0.15},
+    {"id": "sf_news", "kind": "kiosk", "x": 24, "z": 130.6, "y": 0.15, "yaw": 180},
+    {"id": "sf_bin_2", "kind": "bin", "x": 116.6, "z": 104, "y": 0.15},
+    {"id": "sf_terrace_1", "kind": "cafe_table", "x": 70, "z": 114, "y": 0.15},
+    {"id": "sf_terrace_2", "kind": "cafe_table", "x": 98, "z": 114, "y": 0.15},
+    {"id": "sf_terrace_3", "kind": "cafe_table", "x": 104, "z": 114, "y": 0.15},
+    {"id": "sf_plane_marina_1", "kind": "tree", "x": 52, "z": 16, "y": 0.15},
+    {"id": "sf_plane_marina_2", "kind": "tree", "x": 52, "z": 28, "y": 0.15},
+    {"id": "sf_plane_marina_3", "kind": "tree", "x": 52, "z": 40, "y": 0.15},
+    {"id": "sf_plane_marina_4", "kind": "tree", "x": 63, "z": 22, "y": 0.15},
+    {"id": "sf_plane_marina_5", "kind": "tree", "x": 63, "z": 31, "y": 0.15},
+    {"id": "sf_plane_marina_6", "kind": "tree", "x": 52, "z": 70, "y": 0.15},
+    {"id": "sf_plane_marina_7", "kind": "tree", "x": 52, "z": 86, "y": 0.15},
+    {"id": "sf_plane_marina_8", "kind": "tree", "x": 128, "z": 16, "y": 0.15},
+    {"id": "sf_plane_marina_9", "kind": "tree", "x": 128, "z": 28, "y": 0.15},
+    {"id": "sf_plane_marina_10", "kind": "tree", "x": 128, "z": 40, "y": 0.15},
+    {"id": "sf_plane_marina_11", "kind": "tree", "x": 117, "z": 22, "y": 0.15},
+    {"id": "sf_plane_marina_12", "kind": "tree", "x": 117, "z": 31, "y": 0.15},
+    {"id": "sf_plane_marina_13", "kind": "tree", "x": 128, "z": 70, "y": 0.15},
+    {"id": "sf_plane_marina_14", "kind": "tree", "x": 128, "z": 86, "y": 0.15},
+    {"id": "sf_plane_provenca_1", "kind": "tree", "x": -12, "z": -3.4, "y": 0.15},
+    {"id": "sf_plane_provenca_2", "kind": "tree", "x": 4, "z": -3.4, "y": 0.15},
+    {"id": "sf_plane_provenca_3", "kind": "tree", "x": 18, "z": -3.4, "y": 0.15},
+    {"id": "sf_plane_provenca_4", "kind": "tree", "x": 32, "z": -3.4, "y": 0.15},
+    {"id": "sf_plane_provenca_5", "kind": "tree", "x": 46, "z": -3.4, "y": 0.15},
+    {"id": "sf_plane_provenca_6", "kind": "tree", "x": 70, "z": -3.4, "y": 0.15},
+    {"id": "sf_plane_provenca_7", "kind": "tree", "x": 82, "z": -3.4, "y": 0.15},
+    {"id": "sf_plane_provenca_8", "kind": "tree", "x": 98, "z": -3.4, "y": 0.15},
+    {"id": "sf_plane_provenca_9", "kind": "tree", "x": 110, "z": -3.4, "y": 0.15},
+    {"id": "sf_plane_provenca_10", "kind": "tree", "x": 134, "z": -3.4, "y": 0.15},
+    {"id": "sf_plane_provenca_11", "kind": "tree", "x": 148, "z": -3.4, "y": 0.15},
+    {"id": "sf_plane_provenca_12", "kind": "tree", "x": 162, "z": -3.4, "y": 0.15},
+    {"id": "sf_plane_provenca_13", "kind": "tree", "x": 176, "z": -3.4, "y": 0.15},
+    {"id": "sf_plane_provenca_14", "kind": "tree", "x": 192, "z": -3.4, "y": 0.15},
+    {"id": "sf_plane_mallorca_1", "kind": "tree", "x": -12, "z": 132, "y": 0.15},
+    {"id": "sf_plane_mallorca_2", "kind": "tree", "x": 4, "z": 132, "y": 0.15},
+    {"id": "sf_plane_mallorca_3", "kind": "tree", "x": 36, "z": 132, "y": 0.15},
+    {"id": "sf_plane_mallorca_4", "kind": "tree", "x": 50, "z": 132, "y": 0.15},
+    {"id": "sf_plane_mallorca_5", "kind": "tree", "x": 66, "z": 132, "y": 0.15},
+    {"id": "sf_plane_mallorca_6", "kind": "tree", "x": 80, "z": 132, "y": 0.15},
+    {"id": "sf_plane_mallorca_7", "kind": "tree", "x": 100, "z": 132, "y": 0.15},
+    {"id": "sf_plane_mallorca_8", "kind": "tree", "x": 114, "z": 132, "y": 0.15},
+    {"id": "sf_plane_mallorca_9", "kind": "tree", "x": 130, "z": 132, "y": 0.15},
+    {"id": "sf_plane_mallorca_10", "kind": "tree", "x": 164, "z": 132, "y": 0.15},
+    {"id": "sf_plane_mallorca_11", "kind": "tree", "x": 178, "z": 132, "y": 0.15},
+    {"id": "sf_plane_mallorca_12", "kind": "tree", "x": 192, "z": 132, "y": 0.15},
+    {"id": "sf_plane_lepant_1", "kind": "tree", "x": 8.6, "z": 24, "y": 0.15},
+    {"id": "sf_plane_lepant_2", "kind": "tree", "x": 8.6, "z": 40, "y": 0.15},
+    {"id": "sf_plane_lepant_3", "kind": "tree", "x": 8.6, "z": 56, "y": 0.15},
+    {"id": "sf_plane_lepant_4", "kind": "tree", "x": 8.6, "z": 72, "y": 0.15},
+    {"id": "sf_plane_lepant_5", "kind": "tree", "x": 8.6, "z": 88, "y": 0.15},
+    {"id": "sf_plane_lepant_6", "kind": "tree", "x": 8.6, "z": 104, "y": 0.15},
+    {"id": "sf_plane_lepant_7", "kind": "tree", "x": 171.4, "z": 24, "y": 0.15},
+    {"id": "sf_plane_lepant_8", "kind": "tree", "x": 171.4, "z": 40, "y": 0.15},
+    {"id": "sf_plane_lepant_9", "kind": "tree", "x": 171.4, "z": 56, "y": 0.15},
+    {"id": "sf_plane_lepant_10", "kind": "tree", "x": 171.4, "z": 72, "y": 0.15},
+    {"id": "sf_plane_lepant_11", "kind": "tree", "x": 171.4, "z": 88, "y": 0.15},
+    {"id": "sf_plane_lepant_12", "kind": "tree", "x": 171.4, "z": 104, "y": 0.15},
+    {"id": "sf_plane_park_1", "kind": "tree", "x": 29, "z": 34, "y": 0.15},
+    {"id": "sf_plane_park_2", "kind": "tree", "x": 43, "z": 28, "y": 0.15},
+    {"id": "sf_plane_park_3", "kind": "tree", "x": 43, "z": 39, "y": 0.15},
+    {"id": "sf_plane_park_4", "kind": "tree", "x": 30, "z": 25.5, "y": 0.15},
+    {"id": "sf_plane_park_5", "kind": "tree", "x": 14, "z": 30, "y": 0.15},
+    {"id": "sf_plane_park_6", "kind": "tree", "x": 14, "z": 48, "y": 0.15},
+    {"id": "sf_plane_park_7", "kind": "tree", "x": 14, "z": 72, "y": 0.15},
+    {"id": "sf_plane_park_8", "kind": "tree", "x": 14, "z": 94, "y": 0.15},
+    {"id": "sf_plane_park_9", "kind": "tree", "x": 33, "z": 97, "y": 0.15},
+    {"id": "sf_plane_park_10", "kind": "tree", "x": 25, "z": 110.2, "y": 0.15},
+    {"id": "sf_plane_park_11", "kind": "tree", "x": 151, "z": 34, "y": 0.15},
+    {"id": "sf_plane_park_12", "kind": "tree", "x": 137, "z": 28, "y": 0.15},
+    {"id": "sf_plane_park_13", "kind": "tree", "x": 137, "z": 39, "y": 0.15},
+    {"id": "sf_plane_park_14", "kind": "tree", "x": 150, "z": 25.5, "y": 0.15},
+    {"id": "sf_plane_park_15", "kind": "tree", "x": 166, "z": 30, "y": 0.15},
+    {"id": "sf_plane_park_16", "kind": "tree", "x": 166, "z": 48, "y": 0.15},
+    {"id": "sf_plane_park_17", "kind": "tree", "x": 166, "z": 72, "y": 0.15},
+    {"id": "sf_plane_park_18", "kind": "tree", "x": 166, "z": 94, "y": 0.15},
+    {"id": "sf_plane_park_19", "kind": "tree", "x": 147, "z": 97, "y": 0.15},
+    {"id": "sf_plane_park_20", "kind": "tree", "x": 155, "z": 110.2, "y": 0.15},
+    {"id": "sf_seat_1", "kind": "bench", "x": 31, "z": 64.9, "y": 0.15},
+    {"id": "sf_seat_2", "kind": "bench", "x": 43, "z": 64.9, "y": 0.15},
+    {"id": "sf_seat_3", "kind": "bench", "x": 32, "z": 47, "y": 0.15},
+    {"id": "sf_seat_4", "kind": "bench", "x": 42, "z": 47, "y": 0.15},
+    {"id": "sf_seat_5", "kind": "bench", "x": 33, "z": 94, "y": 0.15},
+    {"id": "sf_seat_6", "kind": "bench", "x": 149, "z": 64.9, "y": 0.15},
+    {"id": "sf_seat_7", "kind": "bench", "x": 137, "z": 64.9, "y": 0.15},
+    {"id": "sf_seat_8", "kind": "bench", "x": 148, "z": 47, "y": 0.15},
+    {"id": "sf_seat_9", "kind": "bench", "x": 138, "z": 47, "y": 0.15},
+    {"id": "sf_seat_10", "kind": "bench", "x": 147, "z": 94, "y": 0.15},
+    {"id": "sf_lamp_1", "kind": "lamppost", "x": 22, "z": 62.5, "y": 0.15},
+    {"id": "sf_lamp_2", "kind": "lamppost", "x": 49, "z": 62, "y": 0.15},
+    {"id": "sf_lamp_3", "kind": "lamppost", "x": 22, "z": 94.5, "y": 0.15},
+    {"id": "sf_lamp_4", "kind": "lamppost", "x": 49.3, "z": 94, "y": 0.15},
+    {"id": "sf_lamp_5", "kind": "lamppost", "x": 52, "z": 6, "y": 0.15},
+    {"id": "sf_lamp_6", "kind": "lamppost", "x": 64.4, "z": 100, "y": 0.15},
+    {"id": "sf_lamp_7", "kind": "lamppost", "x": 30, "z": 10.8, "y": 0.15},
+    {"id": "sf_lamp_8", "kind": "lamppost", "x": 30, "z": 113.4, "y": 0.15},
+    {"id": "sf_lamp_9", "kind": "lamppost", "x": 56, "z": 132, "y": 0.15},
+    {"id": "sf_lamp_10", "kind": "lamppost", "x": 158, "z": 62.5, "y": 0.15},
+    {"id": "sf_lamp_11", "kind": "lamppost", "x": 131, "z": 62, "y": 0.15},
+    {"id": "sf_lamp_12", "kind": "lamppost", "x": 158, "z": 94.5, "y": 0.15},
+    {"id": "sf_lamp_13", "kind": "lamppost", "x": 130.7, "z": 94, "y": 0.15},
+    {"id": "sf_lamp_14", "kind": "lamppost", "x": 128, "z": 6, "y": 0.15},
+    {"id": "sf_lamp_15", "kind": "lamppost", "x": 115.6, "z": 100, "y": 0.15},
+    {"id": "sf_lamp_16", "kind": "lamppost", "x": 150, "z": 10.8, "y": 0.15},
+    {"id": "sf_lamp_17", "kind": "lamppost", "x": 150, "z": 113.4, "y": 0.15},
+    {"id": "sf_lamp_18", "kind": "lamppost", "x": 124, "z": 132, "y": 0.15},
+    {"id": "sf_bollard_1", "kind": "bollard", "x": 65, "z": 14, "y": 0.15},
+    {"id": "sf_bollard_2", "kind": "bollard", "x": 65, "z": 18, "y": 0.15},
+    {"id": "sf_bollard_3", "kind": "bollard", "x": 65, "z": 26, "y": 0.15},
+    {"id": "sf_bollard_4", "kind": "bollard", "x": 65, "z": 66, "y": 0.15},
+    {"id": "sf_bollard_5", "kind": "bollard", "x": 65, "z": 70, "y": 0.15},
+    {"id": "sf_bollard_6", "kind": "bollard", "x": 65, "z": 74, "y": 0.15},
+    {"id": "sf_bollard_7", "kind": "bollard", "x": 115, "z": 14, "y": 0.15},
+    {"id": "sf_bollard_8", "kind": "bollard", "x": 115, "z": 18, "y": 0.15},
+    {"id": "sf_bollard_9", "kind": "bollard", "x": 115, "z": 26, "y": 0.15},
+    {"id": "sf_bollard_10", "kind": "bollard", "x": 115, "z": 66, "y": 0.15},
+    {"id": "sf_bollard_11", "kind": "bollard", "x": 115, "z": 70, "y": 0.15},
+    {"id": "sf_bollard_12", "kind": "bollard", "x": 115, "z": 74, "y": 0.15},
+    {"id": "sf_pot_1", "kind": "flower_pot", "x": 68.5, "z": 111.4, "y": 0.15},
+    {"id": "sf_pot_2", "kind": "flower_pot", "x": 79, "z": 111.4, "y": 0.15},
+    {"id": "sf_pot_3", "kind": "flower_pot", "x": 111.5, "z": 111.4, "y": 0.15},
+    {"id": "sf_pot_4", "kind": "flower_pot", "x": 101, "z": 111.4, "y": 0.15},
+    {"id": "sf_agave_1", "kind": "agave", "x": 40, "z": 35, "y": 0.15},
+    {"id": "sf_agave_2", "kind": "agave", "x": 27, "z": 43, "y": 0.15},
+    {"id": "sf_agave_3", "kind": "agave", "x": 14, "z": 62, "y": 0.15},
+    {"id": "sf_agave_4", "kind": "agave", "x": 140, "z": 35, "y": 0.15},
+    {"id": "sf_agave_5", "kind": "agave", "x": 153, "z": 43, "y": 0.15},
+    {"id": "sf_agave_6", "kind": "agave", "x": 166, "z": 62, "y": 0.15},
+    {"id": "sf_view_1", "kind": "viewfinder", "x": 49.2, "z": 80, "y": 0.15},
+    {"id": "sf_view_2", "kind": "viewfinder", "x": 49.2, "z": 72, "y": 0.15},
+    {"id": "sf_view_3", "kind": "viewfinder", "x": 130.8, "z": 80, "y": 0.15},
+    {"id": "sf_view_4", "kind": "viewfinder", "x": 130.8, "z": 72, "y": 0.15}
+   ],
+   "anchors": [
+    {"id": "spawn_dog", "kind": "start", "label": "Start dog", "x": 86, "z": 100, "y": 0.15},
+    {"id": "spawn_human", "kind": "start", "label": "Start human", "x": 88, "z": 100, "y": 0.15},
+    {"id": "route_0", "kind": "route", "label": "Gaudí south", "x": 64, "z": 106, "y": 0.15},
+    {"id": "route_1", "kind": "route", "label": "Gaudí west", "x": 18, "z": 101, "y": 0.15},
+    {"id": "route_2", "kind": "route", "label": "Gaudí north", "x": 18, "z": 60, "y": 0.15},
+    {"id": "route_3", "kind": "route", "label": "Under the Nativity", "x": 58, "z": 49, "y": 0.15},
+    {"id": "route_4", "kind": "route", "label": "Provença, west", "x": 58, "z": 5, "y": 0.15},
+    {"id": "route_5", "kind": "route", "label": "Provença, east", "x": 121, "z": 5, "y": 0.15},
+    {"id": "route_6", "kind": "route", "label": "Under the Passion", "x": 121, "z": 49, "y": 0.15},
+    {"id": "route_7", "kind": "route", "label": "East park, north", "x": 160.5, "z": 60, "y": 0.15},
+    {"id": "route_8", "kind": "route", "label": "East park, south", "x": 160.5, "z": 101, "y": 0.15},
+    {"id": "route_9", "kind": "route", "label": "Return south", "x": 113, "z": 108, "y": 0.15},
+    {"id": "flock_glory", "kind": "flock", "label": "Glory front pigeons", "x": 96, "z": 90, "y": 0.15},
+    {"id": "flock_mallorca", "kind": "flock", "label": "Mallorca pigeons", "x": 96, "z": 118, "y": 0.15},
+    {"id": "flock_nativity", "kind": "flock", "label": "Nativity pigeons", "x": 58, "z": 62, "y": 0.15},
+    {"id": "place_basilica", "kind": "place", "label": "Sagrada Família", "x": 90, "z": 46, "y": 0.15},
+    {"id": "place_gaudi", "kind": "place", "label": "Plaça de Gaudí", "x": 37, "z": 79, "y": 0.15},
+    {"id": "place_sf_park", "kind": "place", "label": "Plaça de la Sagrada Família", "x": 143, "z": 79, "y": 0.15},
+    {"id": "place_mallorca", "kind": "place", "label": "Carrer de Mallorca", "x": 90, "z": 124, "y": 0.15},
+    {"id": "place_provenca", "kind": "place", "label": "Carrer de Provença", "x": 90, "z": 3, "y": 0.15},
+    {"id": "find_pond_bank", "kind": "poi", "label": "West bank of the pond", "x": 22.6, "z": 80.2, "y": 0.15},
+    {"id": "find_nativity_steps", "kind": "poi", "label": "Steps by the west facade", "x": 63.8, "z": 46, "y": 0.15},
+    {"id": "find_mallorca_bench", "kind": "poi", "label": "Last bench on Mallorca", "x": 146, "z": 105.8, "y": 0.15},
+    {"id": "cam_sf_s", "kind": "camera", "label": "Mallorca cam", "x": 90, "z": 128, "y": 10},
+    {"id": "cam_sf_w", "kind": "camera", "label": "Gaudí pond cam", "x": 20, "z": 80, "y": 9},
+    {"id": "cam_sf_e", "kind": "camera", "label": "East pond cam", "x": 160, "z": 80, "y": 9},
+    {"id": "cam_sf_n", "kind": "camera", "label": "Provença cam", "x": 90, "z": -4, "y": 9.5},
+    {"id": "crowd_ped_a_0", "kind": "crowd", "label": "Tourists west", "x": 66, "z": 80, "y": 0.15},
+    {"id": "crowd_ped_a_1", "kind": "crowd", "label": "Tourists east", "x": 114, "z": 80, "y": 0.15},
+    {"id": "crowd_ped_b_0", "kind": "crowd", "label": "Mallorca crowd W", "x": 48, "z": 118, "y": 0.15},
+    {"id": "crowd_ped_b_1", "kind": "crowd", "label": "Mallorca crowd E", "x": 132, "z": 118, "y": 0.15},
+    {"id": "crowd_walker_a_0", "kind": "crowd", "label": "Provença dog walker W", "x": 40, "z": 8, "y": 0.15},
+    {"id": "crowd_walker_a_1", "kind": "crowd", "label": "Provença dog walker E", "x": 140, "z": 8, "y": 0.15},
+    {"id": "far_0", "kind": "route", "label": "Far 0", "x": 100, "z": 120, "y": 0.15},
+    {"id": "far_1", "kind": "route", "label": "Far 1", "x": 150, "z": 126, "y": 0.15},
+    {"id": "far_2", "kind": "route", "label": "Far 2", "x": 30, "z": 126, "y": 0.15},
+    {"id": "far_3", "kind": "route", "label": "Far 3", "x": 57, "z": 93, "y": 0.15},
+    {"id": "far_4", "kind": "route", "label": "Far 4", "x": 64, "z": 90, "y": 0.15},
+    {"id": "far_5", "kind": "route", "label": "Far 5", "x": 95, "z": 83, "y": 0.15},
+    {"id": "far_6", "kind": "route", "label": "Far 6", "x": 100, "z": 80, "y": 0.15},
+    {"id": "back_dog", "kind": "start", "label": "Start dog, the way back", "x": 111, "z": 108, "y": 0.15},
+    {"id": "back_human", "kind": "start", "label": "Start human, the way back", "x": 113, "z": 108, "y": 0.15},
+    {"id": "back_0", "kind": "route", "label": "Back: East park, south", "x": 160.5, "z": 101, "y": 0.15},
+    {"id": "back_1", "kind": "route", "label": "Back: East park, north", "x": 160.5, "z": 60, "y": 0.15},
+    {"id": "back_2", "kind": "route", "label": "Back: Under the Passion", "x": 121, "z": 49, "y": 0.15},
+    {"id": "back_3", "kind": "route", "label": "Back: Provença, east", "x": 121, "z": 5, "y": 0.15},
+    {"id": "back_4", "kind": "route", "label": "Back: Provença, west", "x": 58, "z": 5, "y": 0.15},
+    {"id": "back_5", "kind": "route", "label": "Back: Under the Nativity", "x": 58, "z": 49, "y": 0.15},
+    {"id": "back_6", "kind": "route", "label": "Back: Gaudí north", "x": 18, "z": 60, "y": 0.15},
+    {"id": "back_7", "kind": "route", "label": "Back: Gaudí west", "x": 18, "z": 101, "y": 0.15},
+    {"id": "back_8", "kind": "route", "label": "Back: Gaudí south", "x": 64, "z": 106, "y": 0.15}
+   ]
+  }
+ ]
 }

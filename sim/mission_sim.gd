@@ -16,13 +16,27 @@ var cracks := PackedInt32Array()
 var ended := -1
 ## Whirls begun since the start, over every pair.
 var whirls := 0
+## Watching only (a Llista, docs/specs/llista.md): goals are met, but
+## cracks are not counted and the walk never ends.
+var watch_only := false
+## The part a boss is in, 0 without one: where a lost fight starts again.
+var boss_part := 0
 var _bursts_at_start := 0
 var _near_misses_at_start := 0
 var _hits_at_start := 0
 var _boops_at_start := 0
+var _saves_at_start := 0
+var _slams_at_start := 0
+var _clean_at_start := 0
+var _dry_at_start := 0
+var _castells_at_start := 0
 var _rosettes_at_start := 0
 var _gegant_wraps_at_start := 0
 var _gegant_bumps_was := 0
+## Per pair, the knocks already counted: the unicycle's, the firecrackers'.
+var _knocks_was := PackedInt32Array()
+## Per pair, the boss's hits already counted.
+var _boss_hits := PackedInt32Array()
 ## The sniffs, marks and digs at the start.
 var _acts_at_start := PackedInt32Array([0, 0, 0])
 ## Per pair, last step's tug and whirl states: a yank or a whirl counts
@@ -31,11 +45,15 @@ var _tug_was := PackedByteArray()
 var _whirl_was := PackedByteArray()
 var _bumps_was := PackedInt32Array()
 var _falls_was := PackedInt32Array()
+## Per goal, 1 once a dog has been off its area: a walk that starts on a
+## plaza has not arrived there (MissionGoal.area).
+var _off_area := PackedByteArray()
 
 
 func _init(m: Mission, world: SimWorld) -> void:
 	mission = m
 	done.resize(m.goals.size())
+	_off_area.resize(m.goals.size())
 	cracks.resize(world.humans.size())
 	_tug_was.resize(world.tugs.size())
 	_whirl_was.resize(world.whirls.size())
@@ -51,6 +69,13 @@ func _init(m: Mission, world: SimWorld) -> void:
 	if world.hazards != null:
 		_near_misses_at_start = world.hazards.near_misses
 		_hits_at_start = world.hazards.hits
+	for i in cracks.size():
+		_knocks_was.append(_knocks(world, i))
+	_saves_at_start = world.traca.saves if world.traca != null else 0
+	_clean_at_start = world.spray.clean if world.spray != null else 0
+	_dry_at_start = world.wave.clean if world.wave != null else 0
+	_castells_at_start = world.pinya.clean if world.pinya != null else 0
+	_slams_at_start = world.domino.saves if world.domino != null else 0
 	_boops_at_start = world.petanca.boops if world.petanca != null else 0
 	if world.gegant != null:
 		_rosettes_at_start = world.gegant.rosettes
@@ -64,6 +89,9 @@ func _init(m: Mission, world: SimWorld) -> void:
 
 func step(world: SimWorld) -> void:
 	if state != State.PLAYING:
+		return
+	if watch_only:
+		_step_watch(world)
 		return
 	for i in world.tugs.size():
 		# Normal leash yanks reel the dog back without cracking the human's
@@ -83,16 +111,26 @@ func step(world: SimWorld) -> void:
 			cracks[i] = maxi(cracks[i], mission.cracks)
 			_falls_was[i] = ap.falls
 	for g in mission.goals.size():
-		if done[g] == 0 and _met(mission.goals[g], world):
+		if done[g] == 0 and _met(g, world):
 			done[g] = 1
 	if world.hazards != null and world.hazards.hits > _hits_at_start:
 		var hit_p := clampi(world.hazards.last_hit_pair, 0, cracks.size() - 1)
 		cracks[hit_p] = maxi(cracks[hit_p], mission.cracks)
 		_hits_at_start = world.hazards.hits
+	for i in cracks.size():
+		var knocks := _knocks(world, i)
+		cracks[i] += knocks - _knocks_was[i]
+		_knocks_was[i] = knocks
 	if world.gegant != null and world.gegant.bumps > _gegant_bumps_was:
 		var bump_p := clampi(world.gegant.last_bump_pair, 0, cracks.size() - 1)
 		cracks[bump_p] += world.gegant.bumps - _gegant_bumps_was
 		_gegant_bumps_was = world.gegant.bumps
+	if world.boss != null:
+		boss_part = world.boss.part()
+		_boss_hits.resize(cracks.size())
+		for i in cracks.size():
+			cracks[i] += world.boss.hits[i] - _boss_hits[i]
+			_boss_hits[i] = world.boss.hits[i]
 	for c in cracks:
 		if c >= mission.cracks:
 			_end(State.FAILED, world.tick)
@@ -104,6 +142,21 @@ func step(world: SimWorld) -> void:
 		home = home and h.arrived and not h.route.is_empty()
 	if home:
 		_end(State.FINISHED, world.tick)
+
+
+func _step_watch(world: SimWorld) -> void:
+	for i in world.whirls.size():
+		var whirl := world.whirls[i].state
+		if whirl == WhirlSim.State.WHIRLING and _whirl_was[i] != WhirlSim.State.WHIRLING:
+			whirls += 1
+		_whirl_was[i] = whirl
+	for g in mission.goals.size():
+		if done[g] == 0 and _met(g, world):
+			done[g] = 1
+
+
+func all_done() -> bool:
+	return goals_done() == mission.goals.size()
 
 
 func goals_done() -> int:
@@ -139,12 +192,15 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(_gegant_bumps_was)
 	for n in _acts_at_start:
 		out.put_32(n)
+	for n in _boss_hits:
+		out.put_32(n)
 	out.put_data(_tug_was)
 	out.put_data(_whirl_was)
 	for n in _bumps_was:
 		out.put_32(n)
 	for n in _falls_was:
 		out.put_32(n)
+	out.put_data(_off_area)
 
 
 func _end(s: State, tick: int) -> void:
@@ -152,9 +208,12 @@ func _end(s: State, tick: int) -> void:
 	ended = tick
 
 
-func _met(g: MissionGoal, world: SimWorld) -> bool:
+func _met(index: int, world: SimWorld) -> bool:
+	var g := mission.goals[index]
 	var ok := false
 	match g.kind:
+		MissionGoal.Kind.VISIT when g.area != null:
+			ok = _arrived(index, world)
 		MissionGoal.Kind.VISIT:
 			for d in world.dogs:
 				var off := d.position - g.at
@@ -185,7 +244,49 @@ func _met(g: MissionGoal, world: SimWorld) -> bool:
 		MissionGoal.Kind.WRAP_GEGANT:
 			var w_cnt := world.gegant.wraps if world.gegant != null else 0
 			ok = w_cnt - _gegant_wraps_at_start >= g.amount
+		MissionGoal.Kind.BOSS:
+			ok = world.boss != null and world.boss.parts_done() >= g.amount
+		MissionGoal.Kind.FUNICULAR:
+			for d in world.dogs:
+				ok = ok or world.funicular.passes(d.position, g.radius, world.tick)
+		MissionGoal.Kind.TRACA:
+			ok = world.traca.saves - _saves_at_start >= g.amount
+		MissionGoal.Kind.DOMINO:
+			ok = world.domino.saves - _slams_at_start >= g.amount
+		MissionGoal.Kind.SPRAY:
+			ok = world.spray.clean - _clean_at_start >= g.amount
+		MissionGoal.Kind.WAVE:
+			ok = world.wave.clean - _dry_at_start >= g.amount
+		MissionGoal.Kind.CASTELL:
+			ok = world.pinya.clean - _castells_at_start >= g.amount
+		MissionGoal.Kind.TRAIN:
+			for d in world.dogs:
+				var off := d.position - g.at
+				var under := Vector2(off.x, off.z).length() <= g.radius
+				ok = ok or (under and world.train.over(d.position, world.tick))
+		MissionGoal.Kind.COMBO:
+			for c in world.combos:
+				ok = ok or c.last_banked >= g.amount
 	return ok
+
+
+static func _knocks(world: SimWorld, pair: int) -> int:
+	var n := world.hazards.knocks[pair] if world.hazards != null else 0
+	n += world.spray.hits[pair] if world.spray != null else 0
+	n += world.wave.hits[pair] if world.wave != null else 0
+	n += world.pinya.hits[pair] if world.pinya != null else 0
+	n += world.domino.knocks[pair] if world.domino != null else 0
+	return n + (world.traca.knocks[pair] if world.traca != null else 0)
+
+
+## A dog is on goal `index`'s area, having been off it this walk.
+func _arrived(index: int, world: SimWorld) -> bool:
+	var on := false
+	for d in world.dogs:
+		on = on or Collide.gap(mission.goals[index].area, d.position) <= 0.0
+	if not on:
+		_off_area[index] = 1
+	return on and _off_area[index] == 1
 
 
 func _business_met(g: MissionGoal, b: DogBusiness) -> bool:
