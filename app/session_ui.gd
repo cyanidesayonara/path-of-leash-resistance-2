@@ -92,8 +92,9 @@ static func esc_pauses(sess: Session) -> bool:
 	return not sess.options.has(PlaytestRunner.IN_PLAYTEST)
 
 
-## Play on a save with no progress plays the intro before the map, once
-## (docs/specs/cutscenes.md); Continue, or Play again, opens the map at once.
+## Play on a save with no progress plays the intro, once, and goes straight
+## from the door to the first walk: a map with one open station is no choice
+## (docs/specs/first-walk.md). Continue opens the map at once.
 static func open_map_from_title(sess: Session) -> void:
 	var p := sess.progress
 	if p != null and not p.has_progress() and not p.intro_seen:
@@ -104,9 +105,12 @@ static func open_map_from_title(sess: Session) -> void:
 			film.finished.connect(
 				func(_skipped: bool) -> void:
 					film.queue_free()
-					toggle_overlay(sess, "map")
+					sess.switch_walk(TitleScreen.FIRST_WALK)
 			)
 			return
+	if p != null and not p.has_progress():
+		sess.switch_walk(TitleScreen.FIRST_WALK)
+		return
 	toggle_overlay(sess, "map")
 
 

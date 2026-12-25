@@ -1,9 +1,9 @@
 {
-  "notes": "A yank never cracks the phone (PR 89's feel card, item 1, as checks; backlog T11): on The First Walk the dog pulls west until the human warns and yanks, and the phone stays whole. Only impacts crack it (drive human_autopilot). The 750 ticks of pulling are tied to TugSim's timings (patience, warn, yank): if those move, check the grace expect against a state step before calling the phone rule broken.",
+  "notes": "A yank never cracks the phone (PR 89's feel card, item 1, as checks; backlog T11): on The First Walk the dog pulls west until the human warns and yanks, and the phone stays whole. Only impacts crack it (drive human_autopilot). The 770 ticks of pulling are tied to TugSim's timings (patience, warn, yank): if those move, check the grace expect against a state step before calling the phone rule broken.",
   "mission": "res://data/missions/first_walk.json",
   "steps": [
     {"do": "hold", "move": [-1, 0], "ticks": 600},
-    {"do": "hold", "move": [-1, 0], "ticks": 150},
+    {"do": "hold", "move": [-1, 0], "ticks": 170},
     {"do": "expect", "path": "ropes.0.conv", "is": 4, "note": "the yank came and went: grace (TugSim GRACE)"},
     {"do": "expect", "path": "mission.cracks.0", "is": 0, "note": "the yank left the phone without a crack"},
     {"do": "expect", "path": "autopilots.0.phone_broken", "is": false, "note": "and whole"},

@@ -14,6 +14,7 @@ const LINE_INFO: Dictionary[String, Dictionary] = {
 	"park_guell": {"line": "L3", "color": Color("#2fa84f"), "stop": "Vallcarca -- Park Güell"},
 	"montjuic": {"line": "L3", "color": Color("#2fa84f"), "stop": "Espanya -- Montjuïc"},
 	"tibidabo": {"line": "FGC", "color": Color("#e87a24"), "stop": "Tibidabo"},
+	"raval": {"line": "L3", "color": Color("#2fa84f"), "stop": "Paral·lel"},
 	"collserola": {"line": "FGC", "color": Color("#e87a24"), "stop": "Baixador de Vallvidrera"},
 	"badalona": {"line": "L2", "color": Color("#8e3f97"), "stop": "Badalona"},
 	"santa_coloma": {"line": "L1", "color": Color("#df3638"), "stop": "Santa Coloma"},
@@ -137,6 +138,8 @@ static func destination_for(mission_path: String) -> Dictionary:
 		return LINE_INFO["tarragona"]
 	if mission_path.contains("santa_coloma"):
 		return LINE_INFO["santa_coloma"]
+	if mission_path.contains("raval"):
+		return LINE_INFO["raval"]
 	if mission_path.contains("collserola"):
 		return LINE_INFO["collserola"]
 	if mission_path.contains("tibidabo"):

@@ -9,7 +9,7 @@ const OFF_TRAFFIC := 2.5
 ## Barris with nobody to meet, and that is meant (decision 47): the eight are
 ## spread from the first barri to the last.
 const NOBODY: Array[String] = [
-	"park_guell", "sagrada", "montjuic", "badalona", "sant_adria", "collserola"
+	"park_guell", "sagrada", "montjuic", "badalona", "sant_adria", "collserola", "raval"
 ]
 
 

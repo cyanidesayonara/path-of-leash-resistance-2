@@ -53,6 +53,8 @@ var domino: DominoSim
 var train: CoastTrain
 ## The muralist (docs/specs/sant-adria.md); null where nobody paints.
 var spray: SpraySim
+var wind: WindSim  ## null on a still day
+var skater: SkaterSim
 ## The wave over the seawall; null where a layout has none.
 var wave: WaveSim
 ## The colla that rehearses (docs/specs/tarragona.md); null where none does.
@@ -123,6 +125,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var cloud := SpraySim.spots_of(layout)
 	if not cloud.is_empty():
 		spray = SpraySim.new(cloud, players)
+	var skated := SkaterSim.ends_of(layout)
+	if not skated.is_empty():
+		skater = SkaterSim.new(skated, players)
 	var washed := WaveSim.ground_of(layout)
 	if washed.has_area():
 		wave = WaveSim.new(washed, players)
@@ -230,6 +235,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		domino.step(self, SimClock.DT)
 	if spray != null:
 		spray.step(self)
+	if skater != null:
+		skater.step(self)
 	if wave != null:
 		wave.step(self)
 	if pinya != null:
@@ -251,6 +258,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		boss.step(self, SimClock.DT)
 	if castellers != null:
 		castellers.step(dogs, SimClock.DT)
+	if wind != null:
+		wind.step(self)
 	_fill_bodies()
 	for i in ropes.size():
 		_step_rope(i, inputs[i])
@@ -301,6 +310,9 @@ func start_mission(m: Mission, part := 1) -> void:
 		gegant = null  # he has left the parade
 	if m.quiet:
 		_empty_streets()
+	wind = null
+	if m.wind != Vector3.ZERO:
+		wind = WindSim.new(m.wind, SimRng.for_system(world_seed, "wind"))
 	mission = MissionSim.new(m, self)
 	_new_combos()
 
@@ -498,6 +510,8 @@ func state_hash() -> String:
 		domino.write_state(buf)
 	if spray != null:
 		spray.write_state(buf)
+	if skater != null:
+		skater.write_state(buf)
 	if wave != null:
 		wave.write_state(buf)
 	if pinya != null:
@@ -522,6 +536,8 @@ func state_hash() -> String:
 		cross.write_state(buf)
 	if business != null:
 		business.write_state(buf)
+	if wind != null:
+		wind.write_state(buf)
 	if mission != null:
 		mission.write_state(buf)
 	for c in combos:

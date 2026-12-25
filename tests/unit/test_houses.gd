@@ -17,6 +17,7 @@ const LAYOUTS := [
 	"tarragona",
 	"tibidabo",
 	"collserola",
+	"raval",
 ]
 ## m, what may stand out from a wall: eaves, a coping, an attic's lid.
 const OVERHANG := 0.4

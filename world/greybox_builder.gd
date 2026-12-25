@@ -57,7 +57,8 @@ const LARGE_KINDS: Array[String] = [
 	"arena_wall",
 	"gothic_pier",
 	"casteller_bronze",
-	"admiral"
+	"admiral",
+	"big_cat"
 ]
 const TOWERS_OVER := 15.0  # m, half its height: seen from anywhere
 const RANGE_SMALL := 75.0  # m (bench, bin, bollard, terrace, flower bed)
@@ -190,6 +191,9 @@ static func _sculpted(
 	var works := WorksFurniture.mesh_for(s, materials, meshes)
 	if works != null:
 		return works
+	var cat := BigCat.mesh_for(s, materials, meshes)
+	if cat != null:
+		return cat
 	var roman := TarracoFurniture.mesh_for(s, materials, meshes)
 	if roman != null:
 		return roman

@@ -111,6 +111,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "Dels Àngels a Sant Pau",
+		"sub": "Metro L3: skaters, orange trees, palms, a very big cat",
+		"path": "res://data/missions/raval_walk.json",
+	},
+	{
+		"key": "",
 		"title": "La Tornada pel Gòtic",
 		"sub": "The Gòtic backwards: Ferran, La Rambla, Plaça Reial",
 		"path": "res://data/missions/gotic_back.json",
@@ -189,6 +195,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "Amunt pel Raval",
+		"sub": "The Raval uphill: the old church, the palms, the skaters",
+		"path": "res://data/missions/raval_back.json",
+	},
+	{
+		"key": "",
 		"title": "Carrers Amagats del Gòtic",
 		"sub": "The east alley, Ferran's far end and Vidre",
 		"path": "res://data/missions/gotic_far.json",
@@ -264,6 +276,12 @@ const WALKS: Array[Dictionary] = [
 		"title": "La Volta Llarga",
 		"sub": "The clearing, the east steps, right round the water",
 		"path": "res://data/missions/collserola_far.json",
+	},
+	{
+		"key": "",
+		"title": "Pels Carrers Llargs",
+		"sub": "The long streets, the barber, the spice stall",
+		"path": "res://data/missions/raval_far.json",
 	},
 	{
 		"key": "",

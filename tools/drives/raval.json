@@ -1,0 +1,14 @@
+{
+  "notes": "The Raval (docs/specs/raval.md): the skater on their line under the white museum, the hospital's orange trees, the palms and the big cat.",
+  "layout": "res://data/layouts/raval.json",
+  "steps": [
+    {"do": "hold", "move": [0, 0], "ticks": 420},
+    {"do": "camera", "at": [74, 1, 44], "offset": [6, 5, 15]},
+    {"do": "shot", "name": "01_skater", "note": "a skater on the dashed line, the white museum and its glass behind"},
+    {"do": "camera", "at": [74, 1, 111], "offset": [-6, 8, 11]},
+    {"do": "shot", "name": "02_courtyard", "note": "orange trees round a fountain, stone arches"},
+    {"do": "camera", "at": [76, 2, 176], "offset": [-3, 7, 26]},
+    {"do": "shot", "name": "03_rambla", "note": "palms either side of a wide walk, the big bronze cat between them"},
+    {"do": "quit"}
+  ]
+}

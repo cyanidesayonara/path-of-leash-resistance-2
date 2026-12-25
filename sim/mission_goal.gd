@@ -26,6 +26,7 @@ enum Kind {
 	CASTELL,
 	KITE,
 	BOAR,
+	OLLIE,
 	CHASE
 }
 
@@ -52,6 +53,7 @@ const KINDS: Dictionary[String, Kind] = {
 	"castell": Kind.CASTELL,
 	"kite": Kind.KITE,
 	"boar": Kind.BOAR,
+	"ollie": Kind.OLLIE,
 	"chase": Kind.CHASE,
 }
 ## Each business kind's DogBusiness act.
@@ -64,6 +66,12 @@ const VISIT_RADIUS := 1.5  # m
 
 var id := ""
 var label := ""
+## How it is done, for a walk of lessons; "" without one.
+var hint := ""
+## The pole a lesson is shown at before it is asked for; null for none.
+var shown: Solid
+## The route point the humans wait at until this is met; -1 for none.
+var waits := -1
 var kind: Kind = Kind.VISIT
 ## The anchor to visit, or the centre of the solid to wrap.
 var at := Vector3.ZERO
@@ -86,6 +94,14 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 	g.id = r.text(d, "id", ctx)
 	var here := "%s goal %s" % [ctx, g.id]
 	g.label = r.text(d, "label", here)
+	g.hint = r.text(d, "hint", here, "", false)
+	g.waits = roundi(r.num(d, "waits", here, -1.0, false))
+	var show_at := r.text(d, "shown", here, "", false)
+	if show_at != "":
+		g.shown = layout.solid(show_at)
+		if g.shown == null:
+			r.fail(here, "no solid %s in the layout" % show_at)
+			return null
 	var kind_name := r.text(d, "kind", here)
 	if not KINDS.has(kind_name):
 		r.fail(here, "unknown kind %s" % kind_name)
@@ -169,6 +185,13 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				r.fail(here, "no boars live in the layout")
 				return null
 			g.at = herd[0]
+			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.OLLIE:
+			var ends := SkaterSim.ends_of(layout)
+			if ends.is_empty():
+				r.fail(here, "nobody skates in the layout")
+				return null
+			g.at = (ends[0] + ends[1]) * 0.5
 			g.amount = r.num(d, "count", here, 1.0, false)
 		Kind.CASTELL:
 			var towers := PinyaSim.spot_of(layout)

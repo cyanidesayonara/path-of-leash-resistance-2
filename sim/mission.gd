@@ -19,6 +19,10 @@ var cracks := CRACKS
 ## are empty, as they are at dawn (docs/specs/chases.md).
 var light := ""
 var quiet := false
+## Taught one goal at a time, in order (docs/specs/first-walk.md).
+var lessons := false
+## The way the wind blows to on it (WindSim), zero for a still day.
+var wind := Vector3.ZERO
 ## The boss to fight there (Bosses), "" without one.
 var boss := ""
 ## The layout whose anchors place the boss; null without one.
@@ -40,6 +44,9 @@ static func from_dict(doc: Dictionary, layout: Layout, ctx: String, r: DataReade
 	m.cracks = maxi(1, roundi(r.num(doc, "cracks", ctx, CRACKS, false)))
 	m.light = r.text(doc, "light", ctx, "", false)
 	m.quiet = r.flag(doc, "quiet", ctx, false)
+	m.lessons = r.flag(doc, "lessons", ctx, false)
+	if doc.has("wind"):
+		m.wind = WindSim.towards(r.num(doc, "wind", ctx))
 	m.boss = r.text(doc, "boss", ctx, "", false)
 	if m.boss != "":
 		m.boss_layout = layout

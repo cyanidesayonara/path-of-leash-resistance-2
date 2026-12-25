@@ -1,0 +1,26 @@
+{
+  "id": "raval",
+  "title": "La Llista del Raval",
+  "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
+  "station": "raval",
+  "layout": "res://data/layouts/raval.json",
+  "route": "route",
+  "goals": [
+    {"id": "angels", "kind": "visit", "label": "Stand in the skaters' square", "anchor": "place_angels", "radius": 9.0, "core": true},
+    {"id": "pati", "kind": "visit", "label": "Find the orange trees inside the old hospital", "anchor": "place_pati", "radius": 6.0, "core": true},
+    {"id": "rambla", "kind": "visit", "label": "Walk the Rambla del Raval", "anchor": "place_rambla", "radius": 9.0, "core": true},
+    {"id": "ollie", "kind": "ollie", "label": "Get a skater to ollie your leash", "count": 1, "core": true},
+    {"id": "three_ollies", "kind": "ollie", "label": "Three ollies in one walk", "count": 3},
+    {"id": "two_flocks", "kind": "scatter", "label": "Scatter two flocks of pigeons", "count": 2, "core": true},
+    {"id": "gat", "kind": "mark", "label": "Mark the big bronze cat", "solid": "rav_gat"},
+    {"id": "ledge", "kind": "sniff", "label": "Sniff the waxed ledge under the museum", "solid": "ledge_museu_1/0"},
+    {"id": "spices", "kind": "sniff", "label": "Sniff the spice stall", "solid": "rav_spices"},
+    {"id": "palm", "kind": "wrap", "label": "Two turns round a palm", "solid": "palm_rav_e_4", "turns": 2.0},
+    {"id": "bed", "kind": "dig", "label": "Dig in the Rambla's other flower bed", "solid": "rav_bed_s"},
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human under the palms", "count": 1},
+    {"id": "combo", "kind": "combo", "label": "Bank a combo worth 800", "points": 800},
+    {"id": "find_ledge", "kind": "visit", "label": "Behind the long ledge", "anchor": "find_ledge", "radius": 1.6, "hidden": true, "hint": "Where the skaters leave their bags."},
+    {"id": "find_orange", "kind": "visit", "label": "The far orange tree", "anchor": "find_orange", "radius": 1.6, "hidden": true, "hint": "In the courtyard, in the corner the sun gets to last."},
+    {"id": "find_porch", "kind": "visit", "label": "The old church's corner", "anchor": "find_porch", "radius": 1.6, "hidden": true, "hint": "Where the oldest wall in the Raval turns. Everybody has been here before you."}
+  ]
+}

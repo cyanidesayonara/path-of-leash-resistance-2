@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "id": "raval",
+  "note": "El Raval (docs/specs/raval.md): tall narrow plaster fronts in ochre, rose and washed-out green, washing on every other balcony, half the shutters down and all of them tagged; a white museum on dark granite, a stone courtyard, and palms down a wide Rambla.",
+  "walls": [
+    "#cf9f73",
+    "#b8866f",
+    "#d8bd93",
+    "#a9ad90",
+    "#c28b62",
+    "#cdb7a3"
+  ],
+  "shutters": [
+    "#3c5a4a",
+    "#6a4030",
+    "#44586a",
+    "#7a6a3c"
+  ],
+  "plinth": "#8d8272",
+  "bay_width": 2.3,
+  "houses": {
+    "landmarks": {
+      "rav_museu": "palace",
+      "rav_sant_pau_camp": "church",
+      "rav_hosp_w": "palace",
+      "rav_hosp_nw": "palace",
+      "rav_hosp_ne": "palace",
+      "rav_hosp_sw": "palace",
+      "rav_hosp_se": "palace",
+      "rav_hosp_e": "palace"
+    },
+    "narrowest": 4.6,
+    "widest": 9.2,
+    "under": 1,
+    "over": 1,
+    "storey": 3.05,
+    "pattern": "balconies",
+    "balcony": "iron",
+    "tiled": 0.1,
+    "attic": 0.2,
+    "awnings": 0.35,
+    "awning_colors": [
+      "#4f7a5a",
+      "#b86a3a",
+      "#c9b68a"
+    ],
+    "clutter": 0.95,
+    "cornice": false
+  },
+  "ground_floor": "shopfront",
+  "roll_shutters": 0.7,
+  "grime": 0.7,
+  "flaking": 0.42,
+  "ground": "setts",
+  "ground_color": "#8f887c",
+  "sidewalk_color": "#a39b8d",
+  "places": {
+    "placa_angels": {
+      "ground": "granite",
+      "color": "#6d6e70",
+      "strips": [
+        {
+          "at": "low",
+          "width": 4,
+          "ground": "square",
+          "color": "#b7b3aa"
+        }
+      ]
+    },
+    "rambla_raval": {
+      "ground": "square",
+      "color": "#b59f7f",
+      "strips": [
+        {
+          "at": "sides",
+          "width": 7,
+          "ground": "granite",
+          "color": "#7f7c77"
+        },
+        {
+          "at": "sides",
+          "width": 0.4,
+          "ground": "kerb",
+          "color": "#a8a297"
+        }
+      ]
+    },
+    "rav_pati": {
+      "ground": "saulo",
+      "color": "#b79a70",
+      "strips": [
+        {
+          "at": "round",
+          "width": 2.2,
+          "ground": "slabs"
+        }
+      ]
+    },
+    "rav_pas_n": {
+      "ground": "slabs"
+    },
+    "rav_pas_s": {
+      "ground": "slabs"
+    },
+    "rav_sant_pau": {
+      "ground": "granite",
+      "color": "#86827b",
+      "strips": [
+        {
+          "at": "sides",
+          "width": 3,
+          "ground": "panot_small_rings"
+        },
+        {
+          "at": "sides",
+          "width": 0.3,
+          "ground": "kerb",
+          "color": "#a39f96"
+        }
+      ]
+    }
+  },
+  "balconies": 0.8,
+  "balcony_depth": 0.42,
+  "plants": 0.3,
+  "laundry": 0.7,
+  "ac_units": 0.35,
+  "leaf_color": "#7f9a4c",
+  "tree": "plane",
+  "tree_pit": "grate",
+  "lamp": "column",
+  "bench": "romantic",
+  "bikes": "city",
+  "wall_lanterns": 0.05,
+  "light": {
+    "note": "A deep street's light: warm where the sun gets in, a soft gray-violet where it does not.",
+    "sun_energy": 1.02,
+    "sun_tint": "#fff2dd",
+    "ambient": "#8f93ac",
+    "ambient_share": 0.42,
+    "ambient_energy": 0.86,
+    "haze": "#c9bfae",
+    "haze_density": 0.0016,
+    "exposure": 0.92,
+    "golden_exposure": 1.08,
+    "saturation": 1.02,
+    "contrast": 1.09
+  }
+}

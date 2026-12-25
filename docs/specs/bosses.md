@@ -35,9 +35,9 @@ human has not noticed. The leash is the weapon.
 |---|---|---|---|
 | **La Gavina**, the gull (new) | Barceloneta | takes hold of your human and flies | nothing |
 | **El Gegant**, the festival giant (new) | Gràcia, at the Festa | asks your human to dance | nothing |
-| **El Drac** (PoLR 1) | Park Güell | the slither through the columns | the lawyer (decision 34) |
-| **El Gat** (PoLR 1) | the Raval | the pounce, onto a taut leash | the lawyer, and the barri |
-| **Els Lleons** (PoLR 1) | Port Vell | the double rush; one lion a player | the lawyer, and the barri |
+| **El Drac** (PoLR 1) | Park Güell | the slither through the columns | nothing (decision 53) |
+| **El Gat** (PoLR 1) | the Raval | the pounce, onto a taut leash | nothing: the cat stands in the Raval |
+| **Els Lleons** (PoLR 1) | Port Vell | the double rush; one lion a player | the barri |
 
 La Neteja, the street sweeper, sits where a boss would on the map but is a
 chase, not a fight (`docs/specs/chases.md`).
@@ -45,10 +45,8 @@ chase, not a fight (`docs/specs/chases.md`).
 El Mamut and La Lleona come after these, if they do: the Ciutadella and
 Girona are not on the map yet.
 
-The statues are Barcelona's, so they fall under decision 34 until the
-opinion says otherwise. El Gat is the hard one: the bronze cat's sculptor
-died in 2023 and the work is in copyright. The question for the lawyer is
-whether a fat cat of our own, under that name, in that street, is enough.
+The statues are Barcelona's. They waited for a lawyer under decision 34, who
+has cleared them (decision 53).
 
 ## La Gavina, first
 

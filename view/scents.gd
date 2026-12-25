@@ -104,6 +104,8 @@ static func whereabouts(g: MissionGoal, world: SimWorld) -> Vector3:
 			return g.at
 		MissionGoal.Kind.KITE:
 			return g.at
+		MissionGoal.Kind.OLLIE:
+			return world.skater.position() if world.skater != null else Vector3.INF
 		MissionGoal.Kind.BOAR:
 			return world.boars.pos if world.boars != null else Vector3.INF
 		MissionGoal.Kind.SNIFF, MissionGoal.Kind.MARK, MissionGoal.Kind.DIG:

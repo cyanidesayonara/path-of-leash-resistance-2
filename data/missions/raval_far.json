@@ -1,0 +1,16 @@
+{
+  "id": "raval_far",
+  "title": "Pels Carrers Llargs",
+  "notes": "The fifteenth barri's third walk: the long streets either side, and the courtyard between them.",
+  "layout": "res://data/layouts/raval.json",
+  "route": "far",
+  "cracks": 2,
+  "goals": [
+    {"id": "mark_barber", "kind": "mark", "label": "Mark the barber's pole", "solid": "rav_barber"},
+    {"id": "sniff_seat", "kind": "sniff", "label": "Sniff the bench in the hospital courtyard", "solid": "rav_pati_seat_2"},
+    {"id": "sniff_spices", "kind": "sniff", "label": "Sniff the spice stall on Carrer de l'Hospital", "solid": "rav_spices"},
+    {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap the lamp on Carrer d'en Robador", "solid": "rav_lamp_16", "turns": 1},
+    {"id": "scatter", "kind": "scatter", "label": "Scatter the pigeons by the old church", "count": 1},
+    {"id": "mark_orange", "kind": "mark", "label": "Mark an orange tree in the courtyard", "solid": "orange_pati_2"}
+  ]
+}

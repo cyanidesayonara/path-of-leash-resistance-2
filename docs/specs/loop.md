@@ -5,7 +5,9 @@ lines). One flow that saves and resumes:
 
 1. **Title.** Play (a new save) or Continue (a save with progress), Free
    Walk in Gràcia, couch co-op, Quit.
-2. **The metro map.** Play and Continue open it; Esc goes back to the
+   Play goes from the intro straight into the first walk
+   (`docs/specs/first-walk.md`); the map comes after its results.
+2. **The metro map.** Continue opens it; Esc goes back to the
    title. Stations with a barri are
    open, locked or stamped; picking an open one lists its walks, and a walk
    starts the metro ride into it. The map opens on the station last played
@@ -76,7 +78,7 @@ are a promise; fixtures in `tests/fixtures/saves/`). The session saves to
 - `tests/unit/test_save_progress.gd`: version 3 and the migrations.
 - `tools/loop_walk.gd` (`tests/tools/test_loop.py`, full tier): the whole
   loop through the real session and its overlays. A new save clicks Play
-  on the title, Gràcia and the first walk on the map, rides in, and the
+  on the title, sees the intro and is in the first walk, and the
   mission bot (backlog T13) plays the walk to its end through the
   session's input. The results card must name the stamp, the map must open
   Park Güell, Eixample and the Sagrada Família, and a new session over the

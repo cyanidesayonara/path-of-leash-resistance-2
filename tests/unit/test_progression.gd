@@ -40,8 +40,9 @@ func test_first_walk_stamps_gracia_and_opens_its_lines() -> void:
 func test_lines_pass_through_stations_without_a_barri() -> void:
 	var net := _net()
 	var n := net.neighbors("eixample")
-	check(n.has("montjuic"), "L3 passes Raval to reach Montjuïc")
-	check(not n.has("raval"), "Raval has no barri yet")
+	check(n.has("raval"), "L3 runs Eixample to the Raval")
+	check(not n.has("montjuic"), "and no further till that is stamped")
+	check(net.neighbors("raval").has("montjuic"), "then on to Montjuïc")
 	check(net.neighbors("gracia").has("tibidabo"), "the FGC passes Sarrià to reach Tibidabo")
 	check(not net.neighbors("sagrada").has("horta"), "Horta has no barri yet")
 	check(net.neighbors("gotic").has("barceloneta"), "L4 runs Gòtic to Barceloneta")

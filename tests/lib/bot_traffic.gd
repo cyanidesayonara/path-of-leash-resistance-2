@@ -11,12 +11,21 @@ const LOOK_AHEAD := 2.5  # s
 const NEAR_WAIT := 0.7  # m
 ## Goals her human has to walk into by themselves: a try lasts longer.
 const LONG_TRIES: Array[MissionGoal.Kind] = [
-	MissionGoal.Kind.DOMINO, MissionGoal.Kind.SPRAY, MissionGoal.Kind.WAVE, MissionGoal.Kind.CASTELL
+	MissionGoal.Kind.DOMINO,
+	MissionGoal.Kind.SPRAY,
+	MissionGoal.Kind.WAVE,
+	MissionGoal.Kind.CASTELL,
+	MissionGoal.Kind.OLLIE
 ]
 const FAR_BIRDS := 160  # steps of path, a flock right across the barri: the same
 const HELD_AT := 2.6  # m behind her human, where she digs in
 ## The muralist's cloud: the seconds a human needs to be past it.
 const CROSS_TIME := 3.9
+## The skater's line: this far from it her human waits, and she stands to have
+## the leash cross it low (docs/specs/raval.md).
+const LINE_CLEAR := 2.8  # m
+const LINE_ON := 1.2  # m
+const LINE_STAND := 0.75  # m
 const OFF_AT := 5.4  # m, from a table: its slam reaches further
 
 
@@ -57,6 +66,10 @@ static func hold_back(world: SimWorld) -> InputFrame:
 	if world.boars != null and world.boars.minds():
 		return _off_her_line(world)
 	var string := world.traca
+	if world.skater != null:
+		var off := _off_the_line(world)
+		if off != null:
+			return off
 	if string == null or not string.lit():
 		return _off_the_table(world)
 	var human := world.humans[0].position
@@ -199,11 +212,61 @@ static func _off_the_kite(world: SimWorld) -> InputFrame:
 	return _hold(world, off.normalized(), OFF_AT)
 
 
+## The skater would meet her human on the line: held off till they have gone
+## by, or towed over if they are on it already.
+static func _off_the_line(world: SimWorld) -> InputFrame:
+	var sim := world.skater
+	var h := world.humans[0]
+	var gap := sim.gap(h.position)
+	if gap > LINE_CLEAR or sim.phase == SkaterSim.Phase.DOWN:
+		return null
+	var off := _side_of(sim, h.position)
+	if flat(h.facing).dot(off) > 0.0 and gap > SkaterSim.BODY + 0.3:
+		return null  # across already
+	var ahead := (h.position - sim.position()).dot(sim.facing())
+	var until := maxf(ahead, 0.0) / SkaterSim.SPEED
+	if sim.phase == SkaterSim.Phase.WAIT:
+		until += SkaterSim.WAIT_TIME - sim.timer
+	var over := (gap + SkaterSim.BODY) / HumanSim.WALK_SPEED
+	if ahead < -SkaterSim.BODY or until > over + 0.8:
+		return null  # gone by, or time enough
+	if gap < LINE_ON:
+		var to := _side_of(sim, world.dogs[0].position)
+		return InputFrame.make(to, InputFrame.Act.SPRINT)
+	return _hold(world, off, OFF_AT)
+
+
+## From the skater's line to `p`, square to it, 1 m long.
+static func _side_of(sim: SkaterSim, p: Vector3) -> Vector2:
+	var across := flat(sim.to - sim.from).orthogonal().normalized()
+	return across if flat(p - sim.from).dot(across) >= 0.0 else -across
+
+
+## Over the line from her human, close to it: the leash crosses it by her
+## collar, where a skater can clear it.
+static func _bar(world: SimWorld) -> Vector3:
+	var sim := world.skater
+	var h := world.humans[0].position
+	var way := (sim.to - sim.from).normalized()
+	var along := clampf((h - sim.from).dot(way), 3.0, sim.from.distance_to(sim.to) - 3.0)
+	var off := _side_of(sim, h) * -LINE_STAND
+	return sim.from + way * along + Vector3(off.x, 0.0, off.y)
+
+
+## Standing still where a goal wants the leash held, she digs in.
+static func dig_in(g: MissionGoal, f: InputFrame) -> InputFrame:
+	if g.kind == MissionGoal.Kind.OLLIE and f.move == Vector2.ZERO:
+		return InputFrame.make(Vector2.ZERO, InputFrame.Act.PLANT)
+	return f
+
+
 ## Where a goal that moves about is: where to pounce on the kite or wait for
 ## it, near enough to the boars for them to mind, the table on the way.
 static func haunt(world: SimWorld, g: MissionGoal) -> Vector3:
 	if g.kind == MissionGoal.Kind.BOAR:
 		return world.boars.pos
+	if g.kind == MissionGoal.Kind.OLLIE:
+		return _bar(world)
 	if g.kind == MissionGoal.Kind.DOMINO:
 		return BotSpots.table_on_the_way(world)
 	var sim := world.kite

@@ -99,6 +99,15 @@
       "options": [
         "--mission=res://data/missions/collserola_walk.json"
       ]
+    },
+    {
+      "title": "The Raval: a skater, and how high you hold the leash",
+      "why": "The fifteenth barri and a new thing to do with the rope: the skater's line in front of the white museum.",
+      "do": "Stand just over the dashed line, so the leash hangs low across it, and wait. Then again with it high, by your human.",
+      "expect": "Low, they ollie it. High, they fall and so does your human. You see which it will be.",
+      "options": [
+        "--mission=res://data/missions/raval_walk.json"
+      ]
     }
   ]
 }

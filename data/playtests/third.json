@@ -1,0 +1,42 @@
+{
+  "title": "Third version: what is new",
+  "build": "The third version on the site",
+  "items": [
+    {
+      "do": "Press Play from the title, as somebody who has never played.",
+      "expect": "You know what to do next at every moment, and the ghost dog makes the trick clear before you try it.",
+      "options": [
+        "--title=1",
+        "--save=user://playtest_third.json"
+      ]
+    },
+    {
+      "do": "The Raval: hold the leash low across the skater's dashed line, and wait there.",
+      "expect": "The ollie looks right, and you can tell the jump from the fall before it comes.",
+      "options": [
+        "--mission=res://data/missions/raval_walk.json"
+      ]
+    },
+    {
+      "do": "Go on through the hospital's courtyard to the big cat on the Rambla.",
+      "expect": "It is the Raval, and the cat makes you smile.",
+      "options": [
+        "--mission=res://data/missions/raval_walk.json"
+      ]
+    },
+    {
+      "do": "Badalona in the wind: walk with the leash slack when a gust comes, then with it short.",
+      "expect": "You see the gust coming, and it makes you change what you do.",
+      "options": [
+        "--mission=res://data/missions/badalona_far.json"
+      ]
+    },
+    {
+      "do": "Get three ollies in one walk.",
+      "expect": "The kickflip is worth the trouble.",
+      "options": [
+        "--mission=res://data/missions/raval_back.json"
+      ]
+    }
+  ]
+}

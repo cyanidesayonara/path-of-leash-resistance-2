@@ -68,6 +68,8 @@ var _pilones := PilonaView.new()
 var _kite := KiteView.new()
 var _boars := BoarView.new()
 var _squirrels := SquirrelView.new()
+var _skater := SkaterView.new()
+var _wind := WindView.new()
 var _prev: PackedVector3Array = []
 var _prev_facing: PackedVector3Array = []
 
@@ -114,6 +116,14 @@ func bind(world: SimWorld, fader: OcclusionFader = null) -> void:
 			add_child(_squirrels)
 		_boars.bind(world)
 		_squirrels.bind(world)
+	if world.wind != null:
+		if _wind.get_parent() == null:
+			add_child(_wind)
+		_wind.bind(world)
+	if world.skater != null:
+		if _skater.get_parent() == null:
+			add_child(_skater)
+		_skater.bind(world)
 	if world.pilones != null:
 		if _pilones.get_parent() == null:
 			add_child(_pilones)
@@ -130,6 +140,7 @@ func bind(world: SimWorld, fader: OcclusionFader = null) -> void:
 func before_step() -> void:
 	_kite.before_step()
 	_boars.before_step()
+	_skater.before_step()
 	if _world == null or _world.hazards == null:
 		return
 	var hz := _world.hazards
@@ -151,6 +162,8 @@ func draw(alpha: float) -> void:
 	_kite.draw(alpha)
 	_boars.draw(alpha)
 	_squirrels.draw(alpha)
+	_skater.draw(alpha)
+	_wind.draw(alpha)
 	if _world.hazards == null:
 		return
 	var hz := _world.hazards

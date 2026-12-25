@@ -168,8 +168,8 @@ in, and they are gone. Tofu goes on washing.
 
 It plays when Play is chosen on the title with a save that has no
 progress (no finished walk, no station but the first) and has not seen it
-(`intro_seen`, set as it starts), before the metro map opens: once, so
-Play again, after Esc or a relaunch, opens the map at once. Continue never
+(`intro_seen`, set as it starts), before the first walk begins (`docs/specs/first-walk.md`): once, so
+Play again, after a relaunch, starts the walk at once. Continue never
 plays it. A save without `intro_seen` has not seen it, so no older save
 needs a migration.
 
@@ -241,7 +241,7 @@ Barcelona's among them (decision 34).
   fired, 16.5 s) as a budget sample, and again skipped by a real key press
   at 2 s (skipped, under 2.1 s), with shots for the capture sheet.
 - `tools/loop_walk.gd` (full tier): Play on a new save plays the intro, a
-  key skips it and the map opens; Play again opens the map with no film;
+  key skips it and the first walk begins, with no map or arrival film;
   Continue never shows one.
 - `tests/unit/test_cutscene.gd`: the arrival reads whole, Millie comes up
   before her human, and its caption names the barri once filled.
