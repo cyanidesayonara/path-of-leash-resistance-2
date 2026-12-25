@@ -117,13 +117,15 @@ static func build(layout: Layout) -> Node3D:
 	if style.coast:
 		BarcelonaDressing.add_diorama_plinth(root, layout, Coast.land(layout))
 		Coast.add(root, layout)
-	elif not style.hilltop:  # a mountain has slopes instead (view/hilltop.gd)
+	elif not (style.hilltop or style.woods):  # slopes instead (view/hilltop.gd, view/woods.gd)
 		BarcelonaDressing.add_diorama_plinth(root, layout, Rect2(), _river_depth(layout))
 	FairFurniture.add_marquee(root, layout)
 	FacadeDetails.add(root, layout, style)
 	BeachDressing.add(root, layout, style.coast)
 	WildWeeds.add(root, layout, style)
 	TarracoArena.add(root, layout)
+	if style.woods:
+		ForestTrails.add(root, layout)
 	var physics := PhysicsMaterial.new()
 	physics.friction = LOOSE_FRICTION
 	physics.bounce = LOOSE_BOUNCE
@@ -182,6 +184,9 @@ static func _sculpted(
 	var flyer := KiteFlyer.mesh_for(s, materials, meshes)
 	if flyer != null:
 		return flyer
+	var forest := ForestFurniture.mesh_for(s, materials, meshes)
+	if forest != null:
+		return forest
 	var works := WorksFurniture.mesh_for(s, materials, meshes)
 	if works != null:
 		return works

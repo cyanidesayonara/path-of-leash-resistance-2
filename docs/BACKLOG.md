@@ -695,7 +695,9 @@ sights. Each starts with its spec; feel and choice items carry a card.
     (`LightPreset.web_sun`), low suns cast whole buildings' shadows, and a
     building in the way is left out, since that renderer draws nothing half
     see-through. Left there: a dithered fade in place of the cut.
-    The pack is held to 10 MB by a test, 50 with the engine; 0.3 MB is left.
+    The pack is held to 10 MB by a test. For CrazyGames `tools/pack_web.py`
+    squeezes the whole build from 50.8 to 20.4 MB. When their QA Tool has
+    taken it, that limit can go up.
     Left: saves through the SDK's Data module (Full launch), a play in a real browser at the budget, covers and videos.
 
 61. **Third walks.** Each barri past Gràcia gains a walk through streets
@@ -837,9 +839,9 @@ sights. Each starts with its spec; feel and choice items carry a card.
     twist on the slide, not a copy. Done for each when any dog can win it, a
     bot that does nothing loses, and he wants another go.
 
-78. **Collserola, and the barris after it.** Decision 50. The forest beside
-    Tibidabo first: trails, the reservoir, wild boars, a mushroom forager who
-    has not noticed either. Then the Raval, Poblenou and the Encants, Horta,
+78. **Collserola, and the barris after it.** Decision 50. Collserola is built
+    (`docs/specs/collserola.md`), awaiting his look: trails, the reservoir,
+    wild boars, a mushroom forager who has not noticed either. Then the Raval, Poblenou and the Encants, Horta,
     a day trip; and the Fòrum. Done as item 72's are.
 
 79. **Night, wind and weather.** Decision 52. Dawn is built, for the chase.

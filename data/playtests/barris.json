@@ -92,6 +92,13 @@
       "options": [
         "--mission=res://data/missions/tarragona_walk.json"
       ]
+    },
+    {
+      "do": "Collserola: through the woods to the reservoir. Get too near the boars on purpose.",
+      "expect": "It feels like a forest, not a street. You see her line in time, and there is more than one way out of it.",
+      "options": [
+        "--mission=res://data/missions/collserola_walk.json"
+      ]
     }
   ]
 }

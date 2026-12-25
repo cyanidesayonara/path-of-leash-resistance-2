@@ -1,0 +1,11 @@
+{
+  "notes": "Collserola (docs/specs/collserola.md): the start among the trees, the boars, and the reservoir under the ridge.",
+  "layout": "res://data/layouts/collserola.json",
+  "steps": [
+    {"do": "hold", "move": [0, 0], "ticks": 60},
+    {"do": "shot", "name": "01_start", "note": "the halt behind them, sand paths going into the woods"},
+    {"do": "camera", "at": [88, 3, 40], "offset": [0, 9, 26]},
+    {"do": "shot", "name": "02_reservoir", "note": "the dam, still water, reeds, and the church on the ridge over the trees"},
+    {"do": "quit"}
+  ]
+}

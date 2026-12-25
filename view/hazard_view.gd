@@ -66,6 +66,8 @@ var _vans := FurgonetaView.new()
 var _colla := PinyaView.new()
 var _pilones := PilonaView.new()
 var _kite := KiteView.new()
+var _boars := BoarView.new()
+var _squirrels := SquirrelView.new()
 var _prev: PackedVector3Array = []
 var _prev_facing: PackedVector3Array = []
 
@@ -106,6 +108,12 @@ func bind(world: SimWorld, fader: OcclusionFader = null) -> void:
 		if _kite.get_parent() == null:
 			add_child(_kite)
 		_kite.bind(world)
+	if world.boars != null:
+		if _boars.get_parent() == null:
+			add_child(_boars)
+			add_child(_squirrels)
+		_boars.bind(world)
+		_squirrels.bind(world)
 	if world.pilones != null:
 		if _pilones.get_parent() == null:
 			add_child(_pilones)
@@ -121,6 +129,7 @@ func bind(world: SimWorld, fader: OcclusionFader = null) -> void:
 
 func before_step() -> void:
 	_kite.before_step()
+	_boars.before_step()
 	if _world == null or _world.hazards == null:
 		return
 	var hz := _world.hazards
@@ -140,6 +149,8 @@ func draw(alpha: float) -> void:
 	_colla.draw(alpha)
 	_pilones.draw(alpha)
 	_kite.draw(alpha)
+	_boars.draw(alpha)
+	_squirrels.draw(alpha)
 	if _world.hazards == null:
 		return
 	var hz := _world.hazards

@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "id": "collserola",
+  "note": "The forest behind Tibidabo (docs/specs/collserola.md): no street, no facade; sand paths through holm oaks and pines, ferns, still water, and green light with holes in it.",
+  "woods": true,
+  "walls": [
+    "#c9b48f",
+    "#b98a68",
+    "#d3c3a0"
+  ],
+  "shutters": [
+    "#5b3d2a",
+    "#3f5a40"
+  ],
+  "plinth": "#97886e",
+  "bay_width": 3.6,
+  "houses": {"narrowest": 9.0, "widest": 24.0, "under": 0, "over": 0, "storey": 3.4, "pattern": "stone", "balcony": "iron", "tiled": 1.0, "attic": 0.0, "awnings": 0.0, "clutter": 0.0, "cornice": false},
+  "ground_floor": "farm",
+  "roll_shutters": 0.0,
+  "grime": 0.3,
+  "flaking": 0.35,
+  "ground": "saulo",
+  "ground_color": "#7d7a4c",
+  "sidewalk_color": "#8f8060",
+  "places": {
+    "col_station": {"ground": "slabs", "color": "#a39a86", "strips": [{"at": "round", "width": 0.5, "ground": "kerb", "color": "#857d6d"}]},
+    "col_yard": {"ground": "setts", "color": "#a08d70"},
+    "col_clearing": {"ground": "litter", "color": "#8f8052", "other": "#8b9450"},
+    "col_track": {"ground": "saulo", "color": "#b8a07c"},
+    "col_dam": {"ground": "granite", "color": "#a39c8c", "strips": [{"at": "round", "width": 0.6, "ground": "kerb", "color": "#8a8475"}]},
+    "col_stair_w": {"ground": "timber", "color": "#8b6d4c"},
+    "col_stair_m": {"ground": "timber", "color": "#8b6d4c"},
+    "col_stair_e": {"ground": "timber", "color": "#8b6d4c"},
+    "woods_low": {"ground": "litter", "color": "#786349", "other": "#66733a"},
+    "woods_high": {"ground": "litter", "color": "#705d45", "other": "#5d6d38"}
+  },
+  "balconies": 0.0,
+  "balcony_depth": 0.4,
+  "plants": 0.3,
+  "laundry": 0.0,
+  "ac_units": 0.0,
+  "leaf_color": "#5f7d3a",
+  "tree": "oak",
+  "tree_pit": "none",
+  "lamp": "lantern",
+  "bench": "romantic",
+  "bikes": "city",
+  "wall_lanterns": 0.1,
+  "light": {
+    "note": "Morning under trees: a warm sun through holes in the leaves, a green fill, a little mist in the valley.",
+    "sun_energy": 1.12,
+    "sun_tint": "#fff0cf",
+    "ambient": "#a9c08a",
+    "ambient_share": 0.34,
+    "ambient_energy": 0.95,
+    "haze": "#d3dcc4",
+    "haze_density": 0.0022,
+    "exposure": 0.9,
+    "golden_exposure": 1.12,
+    "saturation": 1.1,
+    "contrast": 1.05
+  }
+}

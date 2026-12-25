@@ -13,6 +13,7 @@ const BARRIS: Array[String] = [
 	"park_guell",
 	"sagrada_familia",
 	"tibidabo",
+	"collserola",
 	"badalona",
 	"santa_coloma",
 	"sant_adria",

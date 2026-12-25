@@ -12,6 +12,15 @@
       "line": "FGC"
     },
     {
+      "id": "collserola",
+      "name": "Vallvidrera",
+      "pt": [
+        0.05,
+        0.27
+      ],
+      "line": "FGC"
+    },
+    {
       "id": "sarria",
       "name": "Sarrià",
       "pt": [
@@ -167,6 +176,13 @@
       ]
     },
     {
+      "line": "FGC",
+      "stops": [
+        "tibidabo",
+        "collserola"
+      ]
+    },
+    {
       "line": "L3",
       "stops": [
         "park_guell",
@@ -313,6 +329,17 @@
       ],
       "core": [
         "res://data/missions/tibidabo_walk.json"
+      ]
+    },
+    {
+      "station": "collserola",
+      "walks": [
+        "res://data/missions/collserola_walk.json",
+        "res://data/missions/collserola_back.json",
+        "res://data/missions/collserola_far.json"
+      ],
+      "core": [
+        "res://data/missions/collserola_walk.json"
       ]
     },
     {

@@ -35,6 +35,8 @@ static func material_for(
 			if bkey == "sea_water":
 				var sm := ShaderMaterial.new()
 				sm.shader = SEA_SHADER
+				if s.id.begins_with(ForestFurniture.POND):
+					sm.set_shader_parameter("pool_color", ForestFurniture.POND_GREEN)
 				cache[bkey] = sm
 			else:
 				var bm := ShaderMaterial.new()
@@ -86,7 +88,9 @@ static func dress_solid(
 			if style == null or style.houses == null:
 				_dress_building(node, s, cache)
 		"tree":
-			if StreetFurniture.is_sculpted_tree(s, style):
+			if BarriTrees.kind_of(s, style) == "oak":
+				BarriTrees.oak(node, s, cache, meshes)
+			elif StreetFurniture.is_sculpted_tree(s, style):
 				StreetFurniture.dress(node, s, style, cache)
 			else:
 				BarriTrees.palm(node, s, cache, meshes)
@@ -113,6 +117,8 @@ static func dress_solid(
 			Furgoneta.dress(node, s)
 		"bike_dock":
 			BikeDocks.dress(node, s, style)
+		"trail_post":
+			ForestFurniture.dress_post(node, s, cache)
 		"parasol", "beach_shower":
 			CoastFurniture.dress(node, s, cache)
 

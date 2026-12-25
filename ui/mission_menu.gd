@@ -105,6 +105,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "El Camí del Pantà",
+		"sub": "FGC: Collserola's woods, the boars, the reservoir",
+		"path": "res://data/missions/collserola_walk.json",
+	},
+	{
+		"key": "",
 		"title": "La Tornada pel Gòtic",
 		"sub": "The Gòtic backwards: Ferran, La Rambla, Plaça Reial",
 		"path": "res://data/missions/gotic_back.json",
@@ -177,6 +183,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "Baixada del Pantà",
+		"sub": "Collserola backwards: the farm, the dam, the woods",
+		"path": "res://data/missions/collserola_back.json",
+	},
+	{
+		"key": "",
 		"title": "Carrers Amagats del Gòtic",
 		"sub": "The east alley, Ferran's far end and Vidre",
 		"path": "res://data/missions/gotic_far.json",
@@ -246,6 +258,12 @@ const WALKS: Array[Dictionary] = [
 		"title": "La Porta dels Gladiadors",
 		"sub": "The beach under the cliff, the arena's west gate, the rim",
 		"path": "res://data/missions/tarragona_far.json",
+	},
+	{
+		"key": "",
+		"title": "La Volta Llarga",
+		"sub": "The clearing, the east steps, right round the water",
+		"path": "res://data/missions/collserola_far.json",
 	},
 	{
 		"key": "",

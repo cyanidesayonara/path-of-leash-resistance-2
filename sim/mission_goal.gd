@@ -25,6 +25,7 @@ enum Kind {
 	WAVE,
 	CASTELL,
 	KITE,
+	BOAR,
 	CHASE
 }
 
@@ -50,6 +51,7 @@ const KINDS: Dictionary[String, Kind] = {
 	"wave": Kind.WAVE,
 	"castell": Kind.CASTELL,
 	"kite": Kind.KITE,
+	"boar": Kind.BOAR,
 	"chase": Kind.CHASE,
 }
 ## Each business kind's DogBusiness act.
@@ -160,6 +162,13 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				r.fail(here, "nobody flies a kite in the layout")
 				return null
 			g.at = sky[2]
+			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.BOAR:
+			var herd := BoarSim.round_of(layout)
+			if herd.is_empty():
+				r.fail(here, "no boars live in the layout")
+				return null
+			g.at = herd[0]
 			g.amount = r.num(d, "count", here, 1.0, false)
 		Kind.CASTELL:
 			var towers := PinyaSim.spot_of(layout)

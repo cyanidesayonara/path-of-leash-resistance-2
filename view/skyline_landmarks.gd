@@ -33,6 +33,9 @@ const CHURCH_SCALE := 0.8
 const CHURCH_X := 20.0  # m east of the middle, over the gap in the halls
 const CHURCH_BEYOND := 26.0  # m north of the bounds
 const FAR_SCALE := 0.6
+## From Collserola: the church, east of the middle and north of the bounds (m).
+const RIDGE := Vector2(26.0, 104.0)
+const RIDGE_SCALE := 0.62
 
 var landmark_count := 0
 ## Parts that would not triangulate and were left out (a test keeps it 0).
@@ -43,6 +46,10 @@ var _materials: Array[ShaderMaterial] = []
 func bind(layout: Layout) -> void:
 	if GreyboxBuilder.load_style(layout).hilltop:
 		_from_the_hill(layout)
+		set_light(0.0, Vector3(-0.5, 0.7, 0.3))
+		return
+	if GreyboxBuilder.load_style(layout).woods:
+		_from_the_valley(layout)
 		set_light(0.0, Vector3(-0.5, 0.7, 0.3))
 		return
 	if GreyboxBuilder.load_style(layout).excursion:
@@ -104,6 +111,20 @@ func _from_the_hill(layout: Layout) -> void:
 	_place("TorreGlories", _torre_glories(), tower, FAR_SCALE, center)
 	var castle := Vector3(cx - 620.0, low, south + 1080.0)
 	_place("MontjuicAndSea", _montjuic(), castle, 1.0, center)
+
+
+## From the valley behind it (docs/specs/collserola.md) the church stands on
+## the ridge, over the trees.
+func _from_the_valley(layout: Layout) -> void:
+	var hills := Woods.new()
+	hills.name = "Woods"
+	add_child(hills)
+	hills.bind(layout)
+	var b := layout.world_bounds
+	var center := Vector3(b.get_center().x, 0.0, b.get_center().y)
+	var ridge := Vector3(center.x + RIDGE.x, 0.0, b.position.y - RIDGE.y)
+	ridge.y = hills.height(Vector2(ridge.x, ridge.z)) - _tibidabo_crest(0.0) * RIDGE_SCALE
+	_place("Tibidabo", _tibidabo(false), ridge, RIDGE_SCALE, Vector3(ridge.x, ridge.y, center.z))
 
 
 ## From Badalona's beach (docs/specs/badalona.md) the city is down the coast to

@@ -1,0 +1,18 @@
+{
+  "id": "collserola_back",
+  "title": "Baixada del Pantà",
+  "notes": "The fourteenth barri's second walk: the first one backwards, the farm first.",
+  "layout": "res://data/layouts/collserola.json",
+  "start_human": "back_human",
+  "start_dog": "back_dog",
+  "route": "back",
+  "cracks": 2,
+  "goals": [
+    {"id": "dig_high", "kind": "dig", "label": "Dig up the rovellons above the west steps", "solid": "rovellons_high_1"},
+    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff the bench on the dam", "solid": "panta_bench_1"},
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human in the woods", "count": 1},
+    {"id": "sniff_forager", "kind": "sniff", "label": "Sniff the mushroom man, who has not noticed", "solid": "boletaire"},
+    {"id": "mark_log", "kind": "mark", "label": "Mark the big log", "solid": "log_1"},
+    {"id": "boars", "kind": "boar", "label": "Get past the boars: step aside, or trip them", "count": 1}
+  ]
+}

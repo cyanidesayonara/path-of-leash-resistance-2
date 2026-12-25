@@ -54,6 +54,8 @@ static func dodge(world: SimWorld, waiting: bool) -> InputFrame:
 ## back the way they came and digs in until the smoke clears
 ## (docs/specs/badalona.md). Null when there is nothing to hold back from.
 static func hold_back(world: SimWorld) -> InputFrame:
+	if world.boars != null and world.boars.minds():
+		return _off_her_line(world)
 	var string := world.traca
 	if string == null or not string.lit():
 		return _off_the_table(world)
@@ -65,6 +67,16 @@ static func hold_back(world: SimWorld) -> InputFrame:
 	var across := flat(string.to - string.from).orthogonal().normalized()
 	var away := across * signf(flat(human - mid).dot(across))
 	return _hold(world, away, HELD_AT)
+
+
+## The sow has seen them (docs/specs/collserola.md): her human is towed out
+## of her line, to the side they are nearest.
+static func _off_her_line(world: SimWorld) -> InputFrame:
+	var line := flat(world.boars.facing).orthogonal()
+	var off := flat(world.humans[0].position - world.boars.pos).dot(line)
+	if absf(off) < 0.1:
+		off = flat(world.dogs[0].position - world.boars.pos).dot(line)
+	return InputFrame.make(line * (1.0 if off >= 0.0 else -1.0), InputFrame.Act.SPRINT)
 
 
 ## The same at a domino table with the winning tile up
@@ -187,8 +199,14 @@ static func _off_the_kite(world: SimWorld) -> InputFrame:
 	return _hold(world, off.normalized(), OFF_AT)
 
 
-## Where to pounce on it, or to wait for it.
-static func kite_spot(sim: KiteSim) -> Vector3:
+## Where a goal that moves about is: where to pounce on the kite or wait for
+## it, near enough to the boars for them to mind, the table on the way.
+static func haunt(world: SimWorld, g: MissionGoal) -> Vector3:
+	if g.kind == MissionGoal.Kind.BOAR:
+		return world.boars.pos
+	if g.kind == MissionGoal.Kind.DOMINO:
+		return BotSpots.table_on_the_way(world)
+	var sim := world.kite
 	return sim.pos if sim.low() else (sim.land + sim.haul) * 0.5
 
 

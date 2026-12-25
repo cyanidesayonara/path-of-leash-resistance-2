@@ -117,6 +117,10 @@ Coloma by decision 46, until the ten there are have buildings of their own:
    the Balcó, the colla under the cathedral and the amphitheatre by the sea, on
    the R16 from Sitges.
 
+12. **Collserola**: built (decision 50, `docs/specs/collserola.md`): the woods
+   round the Pantà de Vallvidrera and the boars, one stop past Tibidabo on the
+   FGC.
+
 Then outward: Sants and Les Corts on L3; Sarrià and Sant Cugat on
 FGC; Castelldefels on R2 Sud; R2 Nord to El Prat.
 

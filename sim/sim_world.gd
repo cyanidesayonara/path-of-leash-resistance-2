@@ -61,6 +61,8 @@ var pinya: PinyaSim
 var way_round: WayRound
 ## The kite over the beach; null where a layout has none.
 var kite: KiteSim
+## The boars of the forest; null where a layout has none.
+var boars: BoarSim
 ## The bollards that rise; null where a layout has none.
 var pilones: PilonaSim
 ## Pedestrians and other dog walkers (docs/specs/people.md); null when none.
@@ -130,6 +132,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var sky := KiteSim.spots_of(layout)
 	if not sky.is_empty():
 		kite = KiteSim.new(sky, players)
+	var herd := BoarSim.round_of(layout)
+	if not herd.is_empty():
+		boars = BoarSim.new(herd, players)
 	var line := CoastTrain.ends_of(layout)
 	if not line.is_empty():
 		train = CoastTrain.new(line)
@@ -233,6 +238,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		pilones.step(self)
 	if kite != null:
 		kite.step(self)
+	if boars != null:
+		boars.step(self)
 	if crowd != null:
 		crowd.step(SimClock.DT)
 		crowd.minds.step(self, SimClock.DT)
@@ -499,6 +506,8 @@ func state_hash() -> String:
 		pilones.write_state(buf)
 	if kite != null:
 		kite.write_state(buf)
+	if boars != null:
+		boars.write_state(buf)
 	if crowd != null:
 		crowd.write_state(buf)
 	if petanca != null:

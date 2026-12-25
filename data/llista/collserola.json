@@ -1,0 +1,26 @@
+{
+  "id": "collserola",
+  "title": "La Llista de Collserola",
+  "notes": "Backlog 78 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
+  "station": "collserola",
+  "layout": "res://data/layouts/collserola.json",
+  "route": "route",
+  "goals": [
+    {"id": "panta", "kind": "visit", "label": "Look out over the reservoir from the dam", "anchor": "place_panta", "radius": 5.0, "core": true},
+    {"id": "boars", "kind": "boar", "label": "See the boars off twice", "count": 2, "core": true},
+    {"id": "spring", "kind": "sniff", "label": "Sniff the Font de la Budellera", "solid": "budellera", "core": true},
+    {"id": "forager", "kind": "sniff", "label": "Sniff the mushroom man, who has not noticed", "solid": "boletaire", "core": true},
+    {"id": "rovellons", "kind": "dig", "label": "Dig up the rovellons by the clearing", "solid": "rovellons_3", "core": true},
+    {"id": "farm", "kind": "sniff", "label": "Sniff the table in the farm's yard", "solid": "yard_table"},
+    {"id": "bike", "kind": "near_miss", "label": "Let a cyclist by on the track, only just", "count": 1},
+    {"id": "post_wrap", "kind": "wrap", "label": "Two turns round the clearing's signpost", "solid": "clearing_post", "turns": 2.0},
+    {"id": "two_flocks", "kind": "scatter", "label": "Scatter two flocks of wood pigeons", "count": 2},
+    {"id": "picnic", "kind": "sniff", "label": "Check the picnic tables for crumbs", "solid": "picnic_1"},
+    {"id": "cypress", "kind": "mark", "label": "Mark the farm's cypress", "solid": "yard_cypress_1"},
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human in the woods", "count": 1},
+    {"id": "combo", "kind": "combo", "label": "Bank a combo worth 800", "points": 800},
+    {"id": "find_heron", "kind": "visit", "label": "Where the heron stands", "anchor": "find_heron", "radius": 1.6, "hidden": true, "hint": "In the reeds on the west shore. It was there a moment ago."},
+    {"id": "find_cellar", "kind": "visit", "label": "Behind the farmhouse", "anchor": "find_cellar", "radius": 1.6, "hidden": true, "hint": "Round the back, against the bank, where the wine keeps cool."},
+    {"id": "find_ridge", "kind": "visit", "label": "The last oak", "anchor": "find_ridge", "radius": 1.6, "hidden": true, "hint": "By the top of the west steps, where nobody bothers to go."}
+  ]
+}

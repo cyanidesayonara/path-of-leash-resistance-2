@@ -22,7 +22,13 @@ static func step(world: SimWorld, i: int, intent: InputFrame, dt: float) -> void
 	if not pressed or dog.breath > 0.0:
 		return
 	var b := world.business
-	if b != null and b.bladder[i] > 0.0 and b.nearest(i, dog.position, DogBusiness.Act.MARK) >= 0:
+	var boar := world.boars != null and world.boars.minds()  # no time for a tree
+	if (
+		not boar
+		and b != null
+		and b.bladder[i] > 0.0
+		and b.nearest(i, dog.position, DogBusiness.Act.MARK) >= 0
+	):
 		return
 	dog.breath = AGAIN
 	dog.woofs += 1

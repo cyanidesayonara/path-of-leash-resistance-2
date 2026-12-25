@@ -550,6 +550,29 @@ void fragment() {
 			if (opening && rough < 0.35) {
 				emit = vec3(1.15, 0.76, 0.40) * lit;
 			}
+		} else if (flr_i < 1.0 && ground_floor == 2) {
+			// A farmhouse: rough wall to the ground, a round-arched door, small barred windows
+			col = wall * (0.94 + plaster + (mottle - 0.5) * 0.2);
+			bool door = mod(bay_i, 3.0) == 1.0;
+			float arch = length(vec2((bx - 0.5) * 1.5, max(fy - 0.46, 0.0)) * vec2(1.0, 1.35));
+			float leaf = max(abs(bx - 0.5) * 1.5, 0.0);
+			float edge = fy < 0.46 ? leaf : arch;
+			if (door && edge < 0.5) {
+				opening = edge < 0.4;
+				col = plinth_color * (0.9 + 0.25 * hash21(floor(vec2(atan(fy - 0.46, bx - 0.5) * 4.0, 3.0))));
+				if (opening) {
+					float plank = abs(fract(bx * 9.0) - 0.5);
+					col = shut * (0.8 + 0.25 * step(0.08, plank)) * (0.9 + 0.2 * value_noise(vec2(bx * 60.0, fy * 4.0)));
+				}
+			} else if (!door && abs(bx - 0.5) < 0.17 && abs(fy - 0.56) < 0.19) {
+				opening = abs(bx - 0.5) < 0.13 && abs(fy - 0.56) < 0.15;
+				col = plinth_color * 1.05;
+				if (opening) {
+					float bar = step(abs(fract((bx - 0.37) / 0.26 * 4.0) - 0.5), 0.1);
+					col = mix(vec3(0.09, 0.1, 0.11), vec3(0.2, 0.17, 0.15), bar);
+					rough = 0.5;
+				}
+			}
 		} else if (flr_i < 1.0) {
 			// Ground floor: stone plinth course, then an opening per bay
 			col = plinth_color * (0.95 + plaster + (mottle - 0.5) * 0.15);
