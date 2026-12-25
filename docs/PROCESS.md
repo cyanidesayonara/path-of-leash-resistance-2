@@ -298,6 +298,11 @@ and pictures in branches). So PoLR 2 stays lean:
   open on the playtest machine; captures stay in `out/`. The only exception is
   a small set of curated, compressed JPEGs in `site/img/` for the public README
   and project website.
+- **The website is the game's, not a template's:** big pictures from the game
+  itself, its own typeface and colors, plain sentences. No numbered cards
+  (01, 02), badges, rows of figures or a small line over every heading
+  (Santtu, 2026-12-25; `tests/tools/test_site_page.py`). Its pictures come
+  from the live version or go up with the one they show.
 - **Artifacts are small and short-lived:** kept the number of days in the
   table above, and a pull request keeps only its latest push's (the build
   job drops the branch's older ones). A build is about 37 MB; sheets are

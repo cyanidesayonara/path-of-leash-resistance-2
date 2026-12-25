@@ -4,21 +4,21 @@
 
 *Path of Leash Resistance 2* is a 3D physics-driven neighborhood toybox and
 mission game built in Godot 4.7 (strictly typed GDScript), set in a living
-miniature Barcelona -- starting in Vila de Gràcia.
+miniature Barcelona, starting in Vila de Gràcia.
 
 - **Website:** https://cyanidesayonara.github.io/path-of-leash-resistance-2/
 - **Engine:** Godot 4.7 (Forward+, typed GDScript with warnings as errors)
-- **Status:** M3 vertical slice (Vila de Gràcia) in active playtesting
+- **Status:** fifteen barris to walk, playable in the browser, in playtesting
 
-![Golden hour in Plaça del Sol](site/img/golden-terrace.jpg)
+![A small dog and its human under the big bronze cat of the Rambla del Raval](site/img/raval-cat.jpg)
 
-| Plaça de la Vila de Gràcia | Festa de Gràcia on Carrer de la Virtut |
+| A leash wound round a lamppost | A skater clears a leash held low |
 |---|---|
-| ![Plaça de la Vila de Gràcia](site/img/placa-vila.jpg) | ![Festa de Gràcia garlands](site/img/festa-garlands.jpg) |
+| ![A human swung round a lamppost by the leash](site/img/whirl.jpg) | ![A skater jumps the leash in front of the white museum](site/img/skater.jpg) |
 
-| Gràcia rooftops and the Sagrada Família at golden hour | Plaça Reial in El Gòtic |
+| The Sagrada Família | The Three Chimneys, Sant Adrià |
 |---|---|
-| ![Sagrada Família over the Gràcia rooftops at golden hour](site/img/gracia-skyline-golden.jpg) | ![Plaça Reial in El Gòtic](site/img/gotic-placa-reial.jpg) |
+| ![The Sagrada Família](site/img/sagrada.jpg) | ![The old power station by the beach](site/img/sant-adria.jpg) |
 
 ---
 
