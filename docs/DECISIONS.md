@@ -328,3 +328,10 @@ change one, add a new entry that supersedes it; never edit an old one.
    and cranking out more levels and realistic buildings". This ends the pause of
    decision 46; its rule stays: a barri is recognizable without its name.
    Decision 43's list goes on, the Three Chimneys first.
+49. **The campaign merges before it is played, and is played on the live
+   site.** Santtu, 2026-12-25: "feel free to merge PR132. We can test the
+   game when we have something actually finished. I'd rather test it on the
+   live site." So its feel card waits for a build he can open in a browser.
+   The same day, on that build: "let's try to put out the first version on
+   the site and test it extensively. I can do the user testing." Later
+   versions go up when he says (`docs/specs/web-release.md`).

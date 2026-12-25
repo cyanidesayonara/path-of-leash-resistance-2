@@ -62,11 +62,12 @@ var _coast := CoastLife.new()
 var _dominoes := DominoView.new()
 var _spray := SprayView.new()
 var _wave := WaveView.new()
+var _vans := FurgonetaView.new()
 var _prev: PackedVector3Array = []
 var _prev_facing: PackedVector3Array = []
 
 
-func bind(world: SimWorld) -> void:
+func bind(world: SimWorld, fader: OcclusionFader = null) -> void:
 	_world = world
 	if world.funicular != null:
 		if _rails.get_parent() == null:
@@ -88,6 +89,11 @@ func bind(world: SimWorld) -> void:
 		if _wave.get_parent() == null:
 			add_child(_wave)
 		_wave.bind(world)
+	if _vans.get_parent() == null:
+		add_child(_vans)
+	_vans.bind(world)
+	if fader != null:
+		_vans.fade_with(fader)
 	if world.hazards == null:
 		return
 	for i in world.hazards.kinds.size():
@@ -113,6 +119,7 @@ func draw(alpha: float) -> void:
 	_dominoes.draw(alpha)
 	_spray.draw(alpha)
 	_wave.draw(alpha)
+	_vans.draw(alpha)
 	if _world.hazards == null:
 		return
 	var hz := _world.hazards

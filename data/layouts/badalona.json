@@ -119,6 +119,7 @@
     {"id": "bad_rambla_lamp3", "kind": "lamppost", "x": 136, "z": 87, "y": 0.15},
     {"id": "bad_rambla_lamp4", "kind": "lamppost", "x": 160, "z": 91, "y": 0.15},
     {"id": "churro_cart", "kind": "kiosk", "x": 88.2, "z": 89, "y": 0.15},
+    {"id": "bad_furgoneta", "kind": "fur-goneta", "x": 110, "z": 84.5, "y": 0.15},
     {"id": "bad_rambla_kiosk", "kind": "kiosk", "x": 118, "z": 87, "y": 0.15},
     {"id": "bad_rambla_bench1", "kind": "bench", "x": 60, "z": 87, "y": 0.15},
     {"id": "bad_rambla_bench2", "kind": "bench", "x": 60, "z": 95, "y": 0.15},

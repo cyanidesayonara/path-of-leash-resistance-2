@@ -1,0 +1,1 @@
+- CI runs the full test tier over all its cores, so new barris no longer push it past its time.

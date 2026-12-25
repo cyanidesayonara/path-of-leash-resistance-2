@@ -18,6 +18,7 @@ uniform float joint = 0.006; // m, half a joint
 uniform float uneven : hint_range(0.0, 1.0) = 0.12; // shade, piece to piece
 uniform float speckle : hint_range(0.0, 1.0) = 0.0; // granite's grains
 uniform float grain : hint_range(0.0, 1.0) = 0.0; // timber's lines
+uniform float polish : hint_range(0.0, 1.0) = 0.0; // floated concrete's sheen
 uniform float grime : hint_range(0.0, 1.0) = 0.4;
 
 varying vec3 v_world_pos;
@@ -105,7 +106,7 @@ void fragment() {
 	vec3 n = normalize(vec3(at.x, 1.0, at.y));
 
 	ALBEDO = col;
-	ROUGHNESS = mix(mix(0.74, 0.86, hash21(id + 1.9)), 0.95, gap);
+	ROUGHNESS = mix(mix(0.74, 0.86, hash21(id + 1.9)) - 0.28 * polish, 0.95, gap);
 	SPECULAR = 0.2;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 }

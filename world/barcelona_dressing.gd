@@ -109,6 +109,10 @@ static func dress_solid(
 			_dress_garland(node, s, cache)
 		"carousel", "candy_cart":
 			FairFurniture.dress(node, s, cache)
+		"fur-goneta":
+			Furgoneta.dress(node, s)
+		"bike_dock":
+			BikeDocks.dress(node, s, style)
 		"parasol", "beach_shower":
 			CoastFurniture.dress(node, s, cache)
 

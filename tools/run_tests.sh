@@ -8,13 +8,13 @@
 # merely calls is only logged (PoLR 1 lesson, #32).
 # The fast tier runs 1-3 side by side without the tests marked full
 # (`const TIER := "full"` in a GDScript file, @full_tier in Python) and
-# without the smoke runs, in under FAST_BUDGET seconds. The full tier runs
-# everything one after another, so the rope budget test has the machine to
-# itself, with the full-tier GDScript files in a second Godot process of
-# their own timeout. Only the boss fights play side by side, before it.
+# without the smoke runs, in under FAST_BUDGET seconds. The full tier runs the
+# tool tests beside the boss fights, then the other GDScript files in several
+# Godot processes, then what is timed (the rope budget) alone.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 FAST_BUDGET=30
+SLOW_PARTS=3
 FAST=0
 FILTER=""
 for arg in "$@"; do
@@ -80,16 +80,12 @@ if [ "${FAST}" -eq 1 ]; then
 fi
 
 python tools/check.py || status=1
-# the last lines when green; every line when not, so CI's log names the test
+# the tool tests, beside the boss fights below. Their last lines when green;
+# every line when not, so CI's log names the test
 py_log="$(mktemp)"
 # POLR2_TIER=full: an exported fast would skip the @full_tier tests here
-if POLR2_TIER=full python -m unittest discover -s tests/tools -q > "${py_log}" 2>&1; then
-  tail -3 "${py_log}"
-else
-  cat "${py_log}"
-  status=1
-fi
-rm -f "${py_log}"
+POLR2_TIER=full python -m unittest discover -s tests/tools -q > "${py_log}" 2>&1 &
+p_py=$!
 
 log="$(mktemp)"
 rc=0
@@ -111,15 +107,32 @@ for b in ${bouts[@]+"${bouts[@]}"}; do
   script_errors "${bouts_dir}/${b%%:*}" || rc=1
 done
 rm -rf "${bouts_dir}"
-# the fast-tier files, then the full-tier ones (goldens, replays, soak,
-# budgets), each process with its own timeout: together the old 600 s, inside
-# CI's 15-minute job
-for tier in fast:300 slow:300; do
-  timeout "${tier#*:}" "${GODOT}" --headless --path . -s tools/run_tests.gd -- --tier="${tier%%:*}" ${FILTER:+--filter=$FILTER} 2>&1 | tee "${log}" | grep -vE '^Godot Engine|^$|^slow  '
-  rc_t=${PIPESTATUS[0]}
-  [ "${rc_t}" -eq 0 ] || { godot_failed "${tier%%:*}" "${rc_t}" "${tier#*:}"; rc=1; }
-  script_errors "${log}" || rc=1
+if wait "${p_py}"; then tail -3 "${py_log}"; else cat "${py_log}"; status=1; fi
+rm -f "${py_log}"
+# the fast-tier files beside the full-tier ones (goldens, replays, soak),
+# which are dealt over SLOW_PARTS processes; every one has its own timeout
+parts_dir="$(mktemp -d)"
+runs=("fast:1/1")
+for k in $(seq "${SLOW_PARTS}"); do runs+=("slow:${k}/${SLOW_PARTS}"); done
+pids=()
+for r in "${runs[@]}"; do
+  timeout 300 "${GODOT}" --headless --path . -s tools/run_tests.gd -- --tier="${r%%:*}" --part="${r#*:}" ${FILTER:+--filter=$FILTER} > "${parts_dir}/${r//[:\/]/_}" 2>&1 &
+  pids+=("$!")
 done
+for i in "${!runs[@]}"; do
+  wait "${pids[${i}]}"
+  rc_t=$?
+  out="${parts_dir}/${runs[${i}]//[:\/]/_}"
+  echo "${runs[${i}]}: $(grep -vE '^Godot Engine|^$|^slow  ' "${out}")"
+  [ "${rc_t}" -eq 0 ] || { godot_failed "${runs[${i}]}" "${rc_t}" 300; rc=1; }
+  script_errors "${out}" || rc=1
+done
+rm -rf "${parts_dir}"
+# what is measured (`const TIER := "timed"`) has the machine to itself
+timeout 120 "${GODOT}" --headless --path . -s tools/run_tests.gd -- --tier=timed ${FILTER:+--filter=$FILTER} 2>&1 | tee "${log}" | grep -vE '^Godot Engine|^$'
+rc_t=${PIPESTATUS[0]}
+[ "${rc_t}" -eq 0 ] || { godot_failed timed "${rc_t}" 120; rc=1; }
+script_errors "${log}" || rc=1
 # 4. smoke: the game boots headless, plays, saves its replay, and that
 # replay loads and plays back.
 if [ -z "${FILTER}" ]; then

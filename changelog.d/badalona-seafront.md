@@ -1,3 +1,3 @@
-- Badalona's promenade and Rambla are now big slabs of poured concrete with no red cycle lane, with concrete and timber benches, floodlight masts, palms along the railway wall and ping-pong tables.
-- The shared bikes are no longer the same everywhere: Badalona, Sant Adrià and Santa Coloma have the metropolitan ones, red with a blue basket and wheel cover, and Sitges has a rack of the neighbors' own.
+- Badalona's promenade and Rambla are now big slabs of poured concrete with no red cycle lane, with concrete and timber benches, floodlight masts, palms along the railway wall and ping-pong tables. Its side streets have the gray four-pad tile.
+- The shared bikes are no longer the same everywhere: Badalona, Sant Adrià and Santa Coloma have the metropolitan AmbiGos, red with a blue basket and wheel cover, and Sitges has a rack of the neighbors' own.
 - Barceloneta's front got its wave paving, terraces and beds, and Gràcia's five squares each got their own ground, terraces, flower beds and trees.

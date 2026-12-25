@@ -72,3 +72,25 @@ static func train_loop() -> AudioStreamWAV:
 	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	w.loop_end = n
 	return w
+
+
+## The Fur-goneta's horn: a klaxon that winds up, "a", and falls off, "wooga".
+static func awooga() -> AudioStreamWAV:
+	var out := PackedFloat32Array()
+	out.resize(int(0.95 * SoundSynth.RATE))
+	var phase := 0.0
+	var low := 0.0
+	for i in out.size():
+		var t := float(i) / SoundSynth.RATE
+		var rise := smoothstep(0.0, 0.16, t) * (1.0 - smoothstep(0.3, 0.85, t))
+		phase += lerpf(150.0, 420.0, rise) / SoundSynth.RATE
+		# a diaphragm slapped by teeth: a buzzy pulse, not a tone
+		var buzz := (1.0 if fmod(phase, 1.0) < 0.32 else -0.5) + 0.4 * sin(TAU * phase * 2.0)
+		low = lerpf(low, buzz, 0.3)
+		var loud := smoothstep(0.0, 0.02, t) * (1.0 - smoothstep(0.7, 0.95, t))
+		out[i] = (
+			low
+			* loud
+			* (1.0 - 0.45 * smoothstep(0.17, 0.24, t) * (1.0 - smoothstep(0.24, 0.33, t)))
+		)
+	return SoundSynth._wav(out)

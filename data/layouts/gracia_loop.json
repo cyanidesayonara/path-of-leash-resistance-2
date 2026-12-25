@@ -244,6 +244,7 @@
     {"id": "sol_table_1", "kind": "cafe_table", "x": 178, "z": 268, "y": 0.15},
     {"id": "sol_table_2", "kind": "cafe_table", "x": 182, "z": 268, "y": 0.15},
     {"id": "sol_table_3", "kind": "cafe_table", "x": 186, "z": 268, "y": 0.15},
+    {"id": "gracia_furgoneta", "kind": "fur-goneta", "x": 192, "z": 277.5, "y": 0.15},
     {"id": "front_bollard_1", "kind": "bollard", "x": 30, "z": 309.5, "y": 0.15},
     {"id": "front_bollard_2", "kind": "bollard", "x": 42, "z": 309.5, "y": 0.15},
     {"id": "front_bollard_3", "kind": "bollard", "x": 54, "z": 309.5, "y": 0.15},

@@ -34,6 +34,7 @@
     {"id": "rail_bank", "shape": "box", "rope": "slip", "body": "solid", "threat": "stops", "camera_fade": true, "color": "#a58f74", "thickness": 8.0},
     {"id": "rail_deck", "shape": "box", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": true, "color": "#8c8578", "thickness": 8.0},
     {"id": "easel", "shape": "box", "rope": "snag", "body": "solid", "threat": "stops", "camera_fade": false, "color": "#a9784a", "size": [0.9, 1.7, 0.8], "business": ["sniff", "mark"]},
+    {"id": "fur-goneta", "shape": "box", "rope": "snag", "body": "solid", "threat": "stops", "camera_fade": true, "color": "#996639", "size": [2.2, 2.4, 4.4], "business": ["sniff", "mark"]},
     {"id": "ping_pong", "shape": "box", "rope": "snag", "under": 0.7, "body": "low", "threat": "stops", "camera_fade": false, "color": "#2f6f5a", "size": [2.74, 0.92, 1.53], "business": ["sniff"]},
     {"id": "old_column", "shape": "pole", "rope": "wrap", "body": "solid", "threat": "stops", "camera_fade": true, "color": "#d9bd84", "radius": 0.34, "height": 3.24, "business": ["sniff", "mark"]},
     {"id": "breakwater", "shape": "box", "rope": "slip", "body": "solid", "threat": "stops", "camera_fade": false, "color": "#a39a8b", "thickness": 3.6},

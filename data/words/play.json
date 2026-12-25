@@ -38,6 +38,7 @@
   "the rail fence": ["la tanca", "la valla"],
   "the retaining wall": ["el mur", "el muro"],
   "the traffic cone": ["el con", "el cono"],
+  "the fur-goneta": ["la Fur-goneta", "la Fur-goneta"],
   "the tree": ["l'arbre", "el árbol"],
   "WRAP": ["VOLTA", "VUELTA"],
   "WHIRL": ["GIR", "GIRO"],
@@ -111,5 +112,7 @@
   "Les Tres Xemeneies": ["=", "="],
   "Santa Coloma": ["=", "="],
   "El Tibidabo": ["=", "="],
+  "FUR-GONETA": ["=", "="],
+  "AmbiGos": ["=", "="],
   "Sitges": ["=", "="]
 }

@@ -24,8 +24,8 @@
   "grime": 0.25,
   "flaking": 0.18,
   "ground": "panot_squares",
-  "ground_color": "#b9b0a0",
-  "sidewalk_color": "#b2a998",
+  "ground_color": "#98968f",
+  "sidewalk_color": "#94928b",
   "places": {
     "bad_placa": {
       "ground": "slabs",
@@ -67,14 +67,8 @@
         }
       ]
     },
-    "bad_lane_w": {
-      "ground": "setts",
-      "color": "#857d71"
-    },
-    "bad_lane_e": {
-      "ground": "setts",
-      "color": "#857d71"
-    },
+    "bad_lane_w": {"ground": "panot_squares", "color": "#98968f", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6d6b67"}]},
+    "bad_lane_e": {"ground": "panot_squares", "color": "#98968f", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6d6b67"}]},
     "bad_rambla": {"ground": "concrete", "color": "#aca594", "piece": 3.0, "piece_deep": 2.5, "strips": [{"at": "sides", "width": 3.0, "ground": "panot_squares"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a8a49a"}]},
     "bad_under": {
       "ground": "granite",

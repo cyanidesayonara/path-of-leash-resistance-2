@@ -143,6 +143,11 @@ func test_the_seafront_is_concrete_and_the_bikes_are_not_the_citys() -> void:
 	var lay := LayoutFiles.load_layout("res://data/layouts/badalona.json", DataReader.new())
 	var style := GreyboxBuilder.load_style(lay)
 	check_eq(style.bikes, "metro", "whose bikes")
+	check_eq(style.ground, "panot_squares", "no flower tile")
+	var root := GreyboxBuilder.build(lay)
+	var sign_text: Label3D = root.get_node_or_null("bad_dock/Sign")
+	check(sign_text != null and sign_text.text == "AmbiGos", "the terminal is lettered")
+	root.free()
 	for place: String in ["bad_passeig", "bad_rambla"]:
 		check_eq(style.paving_of(place).kind, "concrete", place)
 	for place: String in style.places:

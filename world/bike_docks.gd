@@ -21,7 +21,10 @@ const FRONT := -0.5  # m, the wheels' places along the bike
 const REAR := 0.52
 ## Part sizes in meters.
 const LEG := Vector3(0.1, 0.72, 0.1)
-const SKIRT := Vector3(0.29, 0.4, 0.25)
+## The metropolitan terminal: a blue slab as wide as its name, banded in red.
+const TERMINAL := Vector3(0.56, 1.0, 0.18)
+const BAND := Vector3(0.58, 0.12, 0.2)
+const BAND_UP := 0.2  # m over its middle
 const SADDLE := Vector3(0.15, 0.06, 0.25)
 const PLATE := Vector3(0.34, 0.38, 0.03)
 const SIGN := Color("#2f5fa8")
@@ -59,15 +62,47 @@ static func mesh(half: Vector3, share: String, cache: Dictionary[String, Materia
 		var blue := ToyMesh.paint(cache, "bike_sign", SIGN, 0.5)
 		t.tube(steel, PackedVector3Array([Vector3(sign_at.x, 0.0, FRONT), sign_at]), 0.03, 7)
 		t.box(blue, PLATE, sign_at + Vector3.BACK * 0.04)
-	else:
-		# the post with the map and the card reader
-		var look := RED if share == "city" else METRO_RED
-		var post := ToyMesh.paint(cache, "bike_post_" + share, look, 0.5)
+	elif share == "city":
+		var red := ToyMesh.paint(cache, "bike_city", RED, 0.45)
 		var at := Vector3(-half.x + 0.16, half.y, -half.z + 0.14)
-		t.box(post, Vector3(0.28, half.y * 2.0, 0.24), at)
-		if share == "metro":
-			t.box(dark, SKIRT, Vector3(at.x, 0.2, at.z))
+		t.box(red, Vector3(0.28, half.y * 2.0, 0.24), at)
+	else:
+		var at := _terminal(half) + Vector3.UP * half.y
+		var tall := half.y * 2.0
+		t.box(
+			ToyMesh.paint(cache, "bike_blue", METRO_BLUE, 0.45), TERMINAL * Vector3(1, tall, 1), at
+		)
+		t.box(ToyMesh.paint(cache, "bike_metro", METRO_RED, 0.45), BAND, at + Vector3.UP * BAND_UP)
+		t.box(dark, BAND, Vector3(at.x, 0.06, at.z))
 	return t.mesh()
+
+
+## The name on the terminal: "amb gos" is "with a dog".
+static func dress(node: Node3D, s: Solid, style: BarriStyle) -> void:
+	if style.bikes != "metro":
+		return
+	var text := Label3D.new()
+	text.name = "Sign"
+	text.text = "AmbiGos"
+	var face := FontVariation.new()
+	face.base_font = ThemeDB.fallback_font
+	face.variation_embolden = 0.9
+	text.font = face
+	text.font_size = 96
+	text.outline_size = 0
+	text.pixel_size = 0.00125
+	text.modulate = PlazaFurniture.CREAM
+	text.shaded = true
+	text.double_sided = false
+	text.position = _terminal(s.half) + Vector3(0.0, 0.4, TERMINAL.z * 0.5 + 0.006)
+	text.visibility_range_end = GreyboxBuilder.RANGE_LOOSE
+	text.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.add_child(text)
+
+
+## Its middle, from the middle of the solid.
+static func _terminal(half: Vector3) -> Vector3:
+	return Vector3(TERMINAL.x * 0.5 + 0.01 - half.x, 0.0, BAND.z * 0.5 + 0.01 - half.z)
 
 
 ## A round dock, leaning toward the wheel it holds, with a blue cap.

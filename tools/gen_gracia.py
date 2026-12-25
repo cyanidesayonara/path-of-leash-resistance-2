@@ -172,6 +172,8 @@ def build() -> dict:
     props.append({"id": "rev_kiosk", "kind": "kiosk", "x": 58, "z": 162, "y": Y})
     for idx, tx in enumerate([178, 182, 186], start=1):
         props.append({"id": f"sol_table_{idx}", "kind": "cafe_table", "x": tx, "z": 268, "y": Y})
+    # The dog groomer's van, where the first walk ends (docs/specs/furgoneta.md)
+    props.append({"id": "gracia_furgoneta", "kind": "fur-goneta", "x": 192, "z": 277.5, "y": Y})
     # Bollards lining the south promenade kerb along Travessera de Gràcia
     for i, bx in enumerate(range(30, 215, 12), start=1):
         props.append({"id": f"front_bollard_{i}", "kind": "bollard", "x": bx, "z": 309.5, "y": Y})

@@ -22,7 +22,14 @@ const CUT: Dictionary[String, Dictionary] = {
 	"square": {"piece": Vector2(0.6, 0.6), "broken": 0.0, "uneven": 0.06, "speckle": 0.3},
 	"setts": {"piece": Vector2(0.24, 0.14), "uneven": 0.16, "speckle": 0.5, "joint": 0.008},
 	"concrete":
-	{"piece": Vector2(3.0, 2.5), "broken": 0.0, "uneven": 0.075, "speckle": 0.3, "joint": 0.011},
+	{
+		"piece": Vector2(3.0, 2.5),
+		"broken": 0.0,
+		"uneven": 0.075,
+		"speckle": 0.3,
+		"joint": 0.011,
+		"polish": 1.0
+	},
 	"kerb": {"piece": Vector2(1.1, 1000.0), "uneven": 0.05, "speckle": 0.8, "joint": 0.004},
 	"timber": {"piece": Vector2(2.6, 0.14), "uneven": 0.13, "grain": 1.0, "joint": 0.005},
 }

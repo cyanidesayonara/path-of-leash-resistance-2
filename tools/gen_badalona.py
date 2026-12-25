@@ -170,6 +170,7 @@ def build() -> dict:
         *[prop(f"bad_palm_s{n}", "tree", x, 98) for n, x in enumerate([32, 54, 66, 78, 110, 122, 134, 154, 168])],
         *[prop(f"bad_rambla_lamp{n}", "lamppost", x, z) for n, (x, z) in enumerate([(60, 84), (72, 98), (116, 98), (136, 87), (160, 91)])],
         prop("churro_cart", "kiosk", 88.2, 89),
+        prop("bad_furgoneta", "fur-goneta", 110, 84.5),
         prop("bad_rambla_kiosk", "kiosk", 118, 87),
         prop("bad_rambla_bench1", "bench", 60, 87),
         prop("bad_rambla_bench2", "bench", 60, 95),

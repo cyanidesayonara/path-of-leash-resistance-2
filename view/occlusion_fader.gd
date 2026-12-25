@@ -47,6 +47,15 @@ func bind(greybox: Node, layout: Layout) -> void:
 			_followers.append(follow)
 
 
+## `parts`, drawn by a view on the solid `id`, fade with it from now on. Once
+## a session, before the first update.
+func fade_with(id: String, parts: Array[GeometryInstance3D]) -> void:
+	for i in _meshes.size():
+		if str(_meshes[i].get_meta(GreyboxBuilder.META, "")) == id:
+			_followers[i].append_array(parts)
+			return
+
+
 ## The dressing that fades with `m`; empty for a mesh that never fades.
 func dressing_of(m: MeshInstance3D) -> Array[GeometryInstance3D]:
 	var i := _meshes.find(m)

@@ -36,6 +36,7 @@ const KINDS: Array[String] = [
 	"old_column",
 	"easel",
 	"ping_pong",
+	"fur-goneta",
 ]
 const RED := Color("#a8281f")
 const DARK := Color("#1f1a1b")
@@ -83,6 +84,9 @@ static func mesh_for(
 				_bank(t, s.half, cache)
 			"rail_deck":
 				_deck(t, s.half, cache)
+			"fur-goneta":
+				meshes[key] = Furgoneta.mesh(s.half, cache)
+				return meshes[key]
 			"ping_pong":
 				_ping_pong(t, s.half, cache)
 			"easel":

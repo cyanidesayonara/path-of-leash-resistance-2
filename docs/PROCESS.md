@@ -340,6 +340,13 @@ recurring jobs; no handover files.
 
 ## Retro log
 
+- **2026-12-25, draft 13.** Each new barri brings tests, and Sitges took the
+  full tier past its 300 s and CI's test job past its 15 minutes. The job
+  has four cores and used one. The tool tests now run beside the boss
+  fights, and the full-tier files are dealt over three processes. A file
+  that measures time says `const TIER := "timed"` and runs last, alone. New
+  number: none.
+
 - **2026-12-22, draft 12.** Santtu would rather play a package of features
   later than each one now (decision 41). The WIP limit on feel and choice
   changes is lifted until he asks for the package; cards, checks and bots

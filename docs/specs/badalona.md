@@ -74,7 +74,12 @@ and the 3D walk (`portfolio-site`) as the art direction:
 - The promenade is big poured concrete slabs, 6 x 2.8 m, light and nearly
   neutral; the Rambla the same in 3 x 2.5 m, a little warmer. No red cycle lane:
   cyclists share the promenade.
-- The shared bikes are the metropolitan ones, never the city's.
+- The slabs are floated smooth, with a slight sheen.
+- The side streets and sidewalks are the gray tile of four pads, not a flower,
+  with a gutter down a lane's middle. Carrer del Mar and the square are a guess
+  until there are photos.
+- The shared bikes are the metropolitan ones, never the city's. Here they are
+  AmbiGos (Santtu, 2026-12-25), and the terminal says so.
 - By the sea: concrete benches with a timber seat, floodlight masts, date palms
   along the railway wall and concrete ping-pong tables (`ping_pong`).
 

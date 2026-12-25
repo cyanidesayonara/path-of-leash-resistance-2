@@ -1,0 +1,1 @@
+- The Fur-goneta is back from the first game: a groomer's van that is a half-washed sheepdog. It sleeps in Gràcia and Badalona until a dog comes near, then watches, wags and pants, and honks if you sniff it, mark it or bark at it.

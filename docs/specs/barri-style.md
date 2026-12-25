@@ -32,7 +32,7 @@ every style file and reports every mistake in one.
 | `tree_pit` | `grate` (a square iron grate) or `curb` (a stone curb round bare soil) |
 | `lamp` | `column` (a slim steel column with an arm and a flat head) `lantern` (a black cast-iron post with a glass lantern) or `mast` (a seafront's bare pole with four floodlights). A lamppost whose variant names one keeps its own |
 | `bench` | `romantic` (wooden slats on cast-iron sides) `stone` (a worn sandstone slab on two blocks) or `block` (a concrete block with a timber seat let into it) |
-| `bikes` | whose stand in the docks (`world/bike_docks.gd`): `city` (Barcelona's shared red ones on a rail), `metro` (the towns round it: red with a blue basket and a blue shell over the back wheel, on round posts with blue caps) or `rack` (the neighbors' own on hoops, where nobody runs a share) |
+| `bikes` | whose stand in the docks (`world/bike_docks.gd`): `city` (Barcelona's shared red ones on a rail), `metro` (the towns round it: red with a blue basket and a blue shell over the back wheel, on round posts with blue caps, the terminal lettered AmbiGos) or `rack` (the neighbors' own on hoops, where nobody runs a share) |
 | `wall_lanterns` | the share of street-level bays with an iron lantern on a bracket over the arcade |
 
 ### Shop windows
