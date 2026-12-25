@@ -17,11 +17,11 @@ the story and the barris, not bought with stars). Code: `data/cast.json`
    | Lola | Gràcia | on the first walk, between the two plazas |
    | Mochi | Tibidabo | on the summit, under the church, facing away from the view |
    | Pep | Eixample | the terrace on the cut corner |
-   | Bruna | Sagrada Família | in front of the basilica |
+   | Bruna | Santa Coloma | the lookout at the top of the hill |
    | Tito | Gòtic | the west street |
    | Perla | Barceloneta | by the palms |
-   | Duna | Park Güell | the terrace |
-   | Pipa | Montjuïc | by the flower bed |
+   | Duna | Tarragona | up by the cathedral |
+   | Pipa | Sitges | the sea side of the promenade |
 
 2. **Meeting is standing nose to nose.** Within 1.8 m, nearly still
    (1.2 m/s), for 0.7 s. No button. Trotting past is not a meeting. Within
@@ -52,8 +52,10 @@ the story and the barris, not bought with stars). Code: `data/cast.json`
 - `--dog=` walks anybody, and `--unlock=1` opens the picker as it does the
   map.
 
-Next (decision 47, backlog 75): nine dogs stay nine, met about every third
-level rather than one a barri. A barri with nobody to meet is meant.
+Nine dogs stay nine, spread from the first barri to the last (decision 47):
+two of the four that open after Gràcia have one, then the Gòtic and Sitges,
+then Barceloneta, Santa Coloma and Tarragona. A barri with nobody to meet is
+meant. A save that had met one keeps her.
 
 Left for the feel play: is 0.7 s of standing noticed, or does it happen
 before you meant it; and does a walk with a phone to save leave time to stop?

@@ -57,6 +57,12 @@
       "solid": "volley_pole_w"
     },
     {
+      "id": "kite",
+      "kind": "kite",
+      "label": "Pin the kite when it comes down on the beach",
+      "count": 1
+    },
+    {
       "id": "beach_dig",
       "kind": "dig",
       "label": "Dig a proper hole in the sand",

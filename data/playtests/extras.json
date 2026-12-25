@@ -25,6 +25,13 @@
       ]
     },
     {
+      "do": "On the title, Choose your human: make yourself, then somebody nobody would trust with a dog.",
+      "expect": "You find a look you want to keep, and it is them in the walk and in the films.",
+      "options": [
+        "--title=1"
+      ]
+    },
+    {
       "do": "Play on a chain.",
       "expect": "Heavy, and different enough to choose. Or say that it is not.",
       "options": [

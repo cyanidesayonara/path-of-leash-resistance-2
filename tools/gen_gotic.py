@@ -88,6 +88,9 @@ def build() -> dict:
         {"id": "rambla_tree_3", "kind": "tree", "x": 122, "z": 116, "y": Y},
         {"id": "rambla_lamp_1", "kind": "lamppost", "x": 58, "z": 116, "y": Y},
         {"id": "rambla_lamp_2", "kind": "lamppost", "x": 102, "z": 116, "y": Y},
+        # The bollards that rise out of Carrer de Ferran, across the walk's line
+        # (docs/specs/pilones.md)
+        *[{"id": f"ferran_pilona_{n}", "kind": "pilona", "x": 48, "z": z, "y": Y} for n, z in enumerate((26.6, 29, 31.4), 1)],
         {"id": "rambla_bollard_1", "kind": "bollard", "x": 76, "z": 100, "y": Y},
         {"id": "rambla_bollard_2", "kind": "bollard", "x": 84, "z": 100, "y": Y},
         # Loose cafe props

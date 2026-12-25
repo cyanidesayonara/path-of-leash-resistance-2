@@ -36,14 +36,14 @@
     },
     {
       "id": "gos",
-      "station": "sagrada",
-      "layout": "res://data/layouts/sagrada_familia.json",
+      "station": "santa_coloma",
+      "layout": "res://data/layouts/santa_coloma.json",
       "at": [
-        60.5,
-        47
+        84,
+        21
       ],
-      "hint": "In front of the basilica, counting tourists. They keep moving.",
-      "hello": "She had forty in a group. You made her lose count."
+      "hint": "At the lookout over Santa Coloma, counting rooftops. They keep still.",
+      "hello": "Four thousand and six. She was glad of the company."
     },
     {
       "id": "chihuahua",
@@ -69,24 +69,24 @@
     },
     {
       "id": "podenco",
-      "station": "park_guell",
-      "layout": "res://data/layouts/park_guell.json",
+      "station": "tarragona",
+      "layout": "res://data/layouts/tarragona.json",
       "at": [
-        115.5,
-        62
+        174,
+        27
       ],
-      "hint": "On a terrace in Park Güell, listening to the whole city.",
-      "hello": "Heard you coming from the metro."
+      "hint": "Up by the cathedral in Tarragona, listening to the whole city.",
+      "hello": "Heard you coming from the train."
     },
     {
       "id": "galgo",
-      "station": "montjuic",
-      "layout": "res://data/layouts/montjuic.json",
+      "station": "sitges",
+      "layout": "res://data/layouts/sitges.json",
       "at": [
-        129,
-        70
+        45,
+        93
       ],
-      "hint": "Up on Montjuïc, resting between two naps.",
+      "hint": "On the front at Sitges, resting between two naps.",
       "hello": "Ran here. Cannot remember why."
     }
   ]

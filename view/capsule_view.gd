@@ -6,7 +6,6 @@ extends Node3D
 ## smooth at any frame rate (SimClock.alpha()).
 
 const DUCK_FROM := 0.35  # m from a bench, a dog that ducks starts to
-const HUMAN_COLORS: Array[Color] = [Color("#3d73c7"), Color("#8a3f5c")]
 const WARN_COLOR := Color("#f5a524")
 const YANK_COLOR := Color("#e5484d")
 const WHIRL_COLOR := Color("#9b5de5")
@@ -75,7 +74,7 @@ func bind(world: SimWorld) -> void:
 	for i in world.dogs.size():
 		_add_dog(BREED_ORDER[0], COLLARS[i % COLLARS.size()])
 	for i in world.humans.size():
-		_add_human(HUMAN_COLORS[i % HUMAN_COLORS.size()])
+		_add_human()
 	for _k in world.dogs.size() + world.humans.size():
 		_stairs.append(StairEase.new())
 	for d in world.dogs:
@@ -318,14 +317,16 @@ static func _place(n: Node3D, at: Vector3, facing: Vector3) -> void:
 		n.basis = Basis.looking_at(flat.normalized(), Vector3.UP)
 
 
-func _add_human(color: Color) -> HumanBody:
+## The next player's human, in what they wear (HumanLook.worn).
+func _add_human() -> HumanBody:
 	var body := HumanBody.new()
-	body.build(color, _humans.size())
+	var who := _humans.size()
+	body.build(HumanLook.worn[who % HumanLook.worn.size()], who)
 	add_child(body)
 	_humans.append(body)
 	_humans_at.append(Vector3.ZERO)
 	_seats.append(FallenSeat.new())
-	_human_colors.append(color)
+	_human_colors.append(body.jacket.albedo_color)
 	var bubble := Label3D.new()
 	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	bubble.no_depth_test = true
@@ -354,12 +355,23 @@ func set_breed(bname: String, pair_idx := 0) -> String:
 	return key
 
 
+## Dresses player `who`'s human again, in what HumanLook.worn now says.
+func dress_human(who: int) -> void:
+	if who < _humans.size():
+		_humans[who].build(HumanLook.worn[who % HumanLook.worn.size()], who)
+		_human_colors[who] = _humans[who].jacket.albedo_color
+
+
 ## A body for a scene with no sim (a cutscene, docs/specs/cutscenes.md);
 ## the caller places it and calls `stride` each frame.
-func add_body(dog: bool, color: Color) -> Node3D:
+func add_body(dog: bool, tint := "") -> Node3D:
 	if dog:
 		return _add_dog(BREED_ORDER[0], Color.TRANSPARENT)
-	return _add_human(color)
+	var body := _add_human()
+	if tint != "":
+		_human_colors[-1] = Color(tint)
+		body.jacket.albedo_color = Color(tint)
+	return body
 
 
 ## Body k in a film's pose (Cutscene.POSES), moving at `speed` m/s.

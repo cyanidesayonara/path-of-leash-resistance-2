@@ -23,7 +23,8 @@ enum Kind {
 	DOMINO,
 	SPRAY,
 	WAVE,
-	CASTELL
+	CASTELL,
+	KITE
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -47,6 +48,7 @@ const KINDS: Dictionary[String, Kind] = {
 	"spray": Kind.SPRAY,
 	"wave": Kind.WAVE,
 	"castell": Kind.CASTELL,
+	"kite": Kind.KITE,
 }
 ## Each business kind's DogBusiness act.
 const ACTS: Dictionary[Kind, DogBusiness.Act] = {
@@ -141,6 +143,13 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				return null
 			var mid := washed.get_center()
 			g.at = Vector3(mid.x, layout.ground_y, mid.y)
+			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.KITE:
+			var sky := KiteSim.spots_of(layout)
+			if sky.is_empty():
+				r.fail(here, "nobody flies a kite in the layout")
+				return null
+			g.at = sky[2]
 			g.amount = r.num(d, "count", here, 1.0, false)
 		Kind.CASTELL:
 			var towers := PinyaSim.spot_of(layout)

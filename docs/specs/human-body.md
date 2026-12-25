@@ -14,8 +14,8 @@ phone in one hand and the leash reel in the other. Drawing only.
   `open`...) that every mood sets and a film may set by name
   (`HumanBody.EXPRESSIONS`). They blink.
 
-- **Two looks** (`LOOKS`), one per player, so couch co-op tells them apart
-  by hair, skin, trousers and shoes as well as by hoodie.
+- **A look chosen by the player** (`docs/specs/your-human.md`), one for each,
+  so couch co-op tells them apart by it as well as by the reel.
 - **The leash hand is where the rope ends**, every frame, whatever the body
   is doing (a test). The arm may stretch a little to get there. The other
   hand goes where the mood puts the phone.

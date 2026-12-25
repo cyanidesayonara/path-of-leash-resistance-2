@@ -27,8 +27,7 @@ static func start(sess: Session, layout_path: String) -> SessionCast:
 	out._tick = sess.world.tick
 	for d in CastFiles.on_layout(layout_path, r):
 		var at: Vector2 = d["at"]
-		var foot := Vector3(at.x, 0.0, at.y)
-		foot.y = Collide.floor_y(sess.layout.solids, foot + Vector3.UP, sess.layout.ground_y)
+		var foot := CastFiles.foot(at, sess.layout)
 		var dog := WaitingDog.new()
 		out.add_child(dog)
 		dog.seat(str(d["id"]), foot, out._street(foot), sess.layout.solids)

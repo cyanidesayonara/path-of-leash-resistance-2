@@ -312,10 +312,10 @@ func _work(g: MissionGoal) -> InputFrame:
 			f = _wrap_gegant()
 		MissionGoal.Kind.FUNICULAR, MissionGoal.Kind.TRAIN:
 			f = _goto(g.at, 1.0)  # and waits there for it
-		MissionGoal.Kind.TRACA, MissionGoal.Kind.DOMINO, MissionGoal.Kind.SPRAY, MissionGoal.Kind.WAVE:
+		MissionGoal.Kind.KITE:
+			f = _goto(BotTraffic.kite_spot(world.kite), 0.4)
+		_ when g.kind == MissionGoal.Kind.TRACA or g.kind in BotTraffic.LONG_TRIES:
 			f = _heel()  # their human lights it, and she holds them back
-		MissionGoal.Kind.CASTELL:
-			f = _heel()
 		_:
 			f = _goto(g.at, g.radius * 0.5)
 	return f

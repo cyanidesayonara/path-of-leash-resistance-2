@@ -6,8 +6,9 @@ const REACHABLE := 4.2  # m from a walk's line: the reel's length less a body
 const CLEAR := 0.6  # m of floor round her
 const OFF_LINE := 1.4  # m off anybody's line, so nobody walks through her
 const OFF_TRAFFIC := 2.5
-## Barris still waiting for a dog of their own: all nine have a place already.
-const WAITING: Array[String] = ["badalona", "santa_coloma", "sant_adria", "sitges", "tarragona"]
+## Barris with nobody to meet, and that is meant (decision 47): the eight are
+## spread from the first barri to the last.
+const NOBODY: Array[String] = ["park_guell", "sagrada", "montjuic", "badalona", "sant_adria"]
 
 
 func _cast() -> Array[Dictionary]:
@@ -26,7 +27,7 @@ static func _off(route: Array[Vector3], p: Vector3) -> float:
 	return best
 
 
-func test_everyone_but_millie_is_met_once_and_every_barri_has_somebody() -> void:
+func test_everyone_but_millie_is_met_once_and_they_are_spread_over_the_barris() -> void:
 	var ids: Array[String] = ["mutt"]
 	var stations: Dictionary[String, bool] = {}
 	for d in _cast():
@@ -39,15 +40,14 @@ func test_everyone_but_millie_is_met_once_and_every_barri_has_somebody() -> void
 	nine.sort()
 	check_eq(ids, nine, "each of the nine, once")
 	for at: String in Progression.load_network().barris:
-		check(stations.has(at) != WAITING.has(at), "%s has somebody to meet" % at)
+		check(stations.has(at) != NOBODY.has(at), "%s has somebody to meet" % at)
 
 
 func test_each_waits_in_reach_and_in_nobodys_way() -> void:
 	for d in _cast():
 		var lay := LayoutFiles.load_layout(str(d["layout"]), DataReader.new())
 		var at: Vector2 = d["at"]
-		var p := Vector3(at.x, 1.0, at.y)
-		p.y = Collide.floor_y(lay.solids, p, lay.ground_y)
+		var p := CastFiles.foot(at, lay)
 		var walk := INF
 		for prefix in lay.route_names():
 			if prefix in ["bout", "pigeon", "castellers"]:

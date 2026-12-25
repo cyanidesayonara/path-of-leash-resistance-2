@@ -1,0 +1,1 @@
+- The dogs are spread over the whole game: Bruna now waits at Santa Coloma's lookout, Pipa on the front at Sitges and Duna by Tarragona's cathedral. A dog you have met stays met.

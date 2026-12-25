@@ -94,3 +94,35 @@ static func awooga() -> AudioStreamWAV:
 			* (1.0 - 0.45 * smoothstep(0.17, 0.24, t) * (1.0 - smoothstep(0.24, 0.33, t)))
 		)
 	return SoundSynth._wav(out)
+
+
+## The rising bollards' warning: `count` short beeps over `time` seconds.
+static func beeps(time: float, count: int) -> AudioStreamWAV:
+	var out := PackedFloat32Array()
+	out.resize(int(time * RATE))
+	for i in out.size():
+		var t := float(i) / RATE
+		var in_beep := fposmod(t * count / time, 1.0) * time / count
+		var gate := smoothstep(0.0, 0.006, in_beep) * (1.0 - smoothstep(0.1, 0.13, in_beep))
+		out[i] = (sin(TAU * 1180.0 * t) + 0.3 * sin(TAU * 2360.0 * t)) * 0.4 * gate
+	return SoundSynth._wav(out)
+
+
+## Their motor, and the clunk they end on.
+static func motor(time: float) -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SoundSynth.SEED + 91
+	var out := PackedFloat32Array()
+	out.resize(int((time + 0.25) * RATE))
+	var low := 0.0
+	for i in out.size():
+		var t := float(i) / RATE
+		low = lerpf(low, rng.randf_range(-1.0, 1.0), 0.08)
+		var hum := sin(TAU * 92.0 * t) * 0.35 + signf(sin(TAU * 46.0 * t)) * 0.12 + low * 0.5
+		var on := smoothstep(0.0, 0.03, t) * (1.0 - smoothstep(time - 0.05, time, t))
+		var after := t - time
+		var clunk := 0.0
+		if after > 0.0:
+			clunk = (low * 2.4 + sin(TAU * 130.0 * after) * 0.7) * exp(-after * 26.0)
+		out[i] = hum * 0.5 * on + clunk
+	return SoundSynth._wav(out)

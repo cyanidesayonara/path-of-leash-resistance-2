@@ -44,7 +44,7 @@ func test_the_leash_hand_is_where_the_rope_ends() -> void:
 func test_every_mood_keeps_the_human_whole() -> void:
 	for mood: HumanBody.Mood in HumanBody.Mood.values():
 		var body := HumanBody.new()
-		body.build(Color.RED, mood % 2)
+		body.build(HumanLook.usual(mood % 2), mood % 2)
 		body.mood = mood
 		body.speed = 1.2
 		for _t in 90:
@@ -134,7 +134,7 @@ func test_a_dog_stops_and_looks_round_without_a_jump() -> void:
 
 func test_a_human_stops_and_sits_without_a_jump() -> void:
 	var body := HumanBody.new()
-	body.build(Color.RED)
+	body.build(HumanLook.usual(0))
 	var last: Array[Vector3] = []
 	for t in 240:
 		body.speed = 1.3 if t % 80 < 40 else 0.0

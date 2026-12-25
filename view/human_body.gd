@@ -39,32 +39,6 @@ const STRETCH := 1.35  # how far past its length an arm may reach (a toy's)
 const BODY := preload("res://view/models/human_body.glb")
 const BITS := preload("res://view/models/human_bits.glb")
 
-## The two players' humans: neither has looked up in years.
-const LOOKS: Array[Dictionary] = [
-	{
-		"skin": Color("#eab08c"),
-		"hair": Color("#7a4526"),
-		"iris": Color("#4f7f8c"),
-		"pants": Color("#454b66"),
-		"shoes": Color("#f4efe3"),
-		"sole": Color("#d9583f"),
-		"sock": Color("#f0b429"),
-		"cans": Color("#2c2f38"),
-		"reel": Color("#ffb020"),
-	},
-	{
-		"skin": Color("#a5694a"),
-		"hair": Color("#2a1d20"),
-		"iris": Color("#6b3f1d"),
-		"pants": Color("#6a5d50"),
-		"shoes": Color("#e8c15a"),
-		"sole": Color("#f1ece2"),
-		"sock": Color("#1fc9b7"),
-		"cans": Color("#ece6da"),
-		"reel": Color("#1fc9b7"),
-	},
-]
-
 const CHANNELS: Array[String] = [
 	"lean", "curl", "drop", "nod", "phone_x", "phone_y", "phone_z", "tip", "sit", "wild"
 ]
@@ -148,9 +122,17 @@ var _ear := 0.0  # 0-1, how far the phone is up at an ear
 var _time := 0.0
 
 
-func build(color: Color, who := 0) -> void:
-	var k := LOOKS[who % LOOKS.size()]
-	jacket = paint(color, 0.85, 0.12)
+## Makes them player `who`'s human, wearing `outfit` (HumanLook). Again for a
+## new look: the pose and the place stay.
+func build(outfit: Dictionary, who := 0) -> void:
+	for old in get_children():
+		remove_child(old)
+		old.free()
+	legs.clear()
+	arms.clear()
+	_on_bones.clear()
+	var k := HumanLook.paints(outfit, who)
+	jacket = paint(color_of(k, "jacket"), 0.85, 0.12)
 	var paints: Dictionary[String, Material] = {
 		"jacket": jacket,
 		"knit": jacket,
@@ -176,7 +158,7 @@ func build(color: Color, who := 0) -> void:
 	face = HumanFace.new()
 	face.position = NECK
 	chest.add_child(face)
-	face.build(who, k)
+	face.build(k)
 	var bits := parts_of(BITS, paints)
 	_things(bits)
 	_on_bones[_bones.find_bone("hips")] = torso
@@ -195,9 +177,10 @@ func build(color: Color, who := 0) -> void:
 	for spare: String in bits:
 		if bits[spare].get_parent() == null:
 			bits[spare].free()
-	var start := _want()
-	for c in CHANNELS:
-		_pose[c] = start.get(c, 0.0)
+	if _pose.is_empty():
+		var start := _want()
+		for c in CHANNELS:
+			_pose[c] = start.get(c, 0.0)
 	tick(0.0)
 
 

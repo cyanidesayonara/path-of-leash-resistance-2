@@ -1,6 +1,6 @@
 """Sculpts the player's human (docs/specs/human-body.md) into view/models/.
 
-    python tools/sculpt/human.py [body|head0|head1|bits ...]
+    python tools/sculpt/human.py [body|head0|head1|hair|bits ...]
 
 The body is one skin on ten bones, resting with the arms held a little out;
 the head, hair, hands, shoes, phone and reel are rigid and hang on the game's
@@ -314,6 +314,117 @@ def updo(p):
     return carve(d, arc(p, 0.022), 0.012)
 
 
+def under(p, chin=0.13, wide=0.182):
+    """Hair close to the skull, off the face and the ears: what every style
+    below grows from."""
+    d = egg(p, (0, 0.255, 0.029), (0.181, 0.167, 0.176))
+    d = melt(d, egg(p, (0, 0.155, 0.083), (0.142, 0.113, 0.108)), 0.05)
+    d = carve(d, egg(p, (0, chin, -0.17), (wide, 0.18, 0.15)), 0.018)
+    q = np.abs(p * v(1, 0, 0)) + p * v(0, 1, 1)
+    return carve(d, egg(q, (0.2, 0.16, 0.0), (0.06, 0.09, 0.075)), 0.02)
+
+
+def grown(p, d, locks, soft=0.012):
+    for a, b, c, fat in locks:
+        d = melt(d, lock(p, a, b, c, fat), soft)
+    return carve(d, arc(p, 0.022), 0.012)
+
+
+def both(*locks):
+    """The same locks on either side."""
+    flip = v(-1, 1, 1)
+    return [k for a, b, c, f in locks for k in ((a, b, c, f), (v(*a) * flip, v(*b) * flip, v(*c) * flip, f))]
+
+
+def crop(p):
+    """Clippers, and a quiff somebody still has faith in."""
+    return grown(p, under(p, 0.15, 0.17), [
+        ((-0.05, 0.4, 0.0), (-0.055, 0.455, -0.09), (-0.06, 0.45, -0.165), 0.044),
+        ((0.0, 0.405, 0.0), (0.0, 0.475, -0.09), (0.005, 0.475, -0.18), 0.048),
+        ((0.05, 0.4, 0.0), (0.06, 0.46, -0.09), (0.075, 0.45, -0.165), 0.044),
+        ((0.0, 0.41, 0.06), (0.0, 0.455, 0.02), (0.0, 0.45, -0.08), 0.05),
+    ], 0.02)
+
+
+def curls(p):
+    """A cloud of them: balls on the skull, by the golden angle."""
+    d = under(p)
+    for i in range(74):
+        y = 1.0 - 1.5 * (i + 0.5) / 74
+        a = i * 2.39996
+        r = np.sqrt(max(0.0, 1.0 - y * y))
+        n = v(np.cos(a) * r, y, np.sin(a) * r)
+        at_ = v(0, 0.262, 0.035) + n * v(0.197, 0.188, 0.196)
+        # none over the eyes, the ears or the cheeks
+        if at_[2] < -0.05 and at_[1] < 0.345 or abs(at_[0]) > 0.14 and at_[1] < 0.27 and at_[2] < 0.07:
+            continue
+        fat = 0.041 + 0.009 * np.sin(i * 1.7)
+        d = melt(d, egg(p, at_, (fat, fat, fat)), 0.008)
+    return carve(d, arc(p, 0.024), 0.012)
+
+
+def ponytail(p):
+    """Pulled back in a hurry, and it swings."""
+    d = under(p, 0.13, 0.165)
+    d = melt(d, egg(p, (0, 0.35, 0.2), (0.036, 0.036, 0.036)), 0.02)
+    return grown(p, d, [
+        ((0.0, 0.35, 0.2), (0.0, 0.36, 0.34), (0.0, 0.06, 0.27), 0.06),
+        ((0.02, 0.35, 0.2), (0.055, 0.3, 0.34), (0.04, -0.01, 0.235), 0.046),
+        ((-0.02, 0.35, 0.2), (-0.055, 0.3, 0.34), (-0.035, -0.04, 0.23), 0.046),
+        ((0.05, 0.405, -0.03), (0.02, 0.445, -0.15), (-0.09, 0.345, -0.175), 0.036),
+        ((0.07, 0.4, -0.03), (0.09, 0.43, -0.14), (0.12, 0.33, -0.155), 0.034),
+        ((0.13, 0.32, -0.09), (0.185, 0.26, -0.125), (0.155, 0.15, -0.11), 0.016),
+    ])
+
+
+def bob(p):
+    """Cut straight at the jaw, with a fringe."""
+    d = under(p, 0.115, 0.17)
+    d = melt(d, egg(p, (0, 0.2, 0.09), (0.19, 0.17, 0.135)), 0.03)
+    d = grown(p, d, both(
+        ((0.13, 0.33, -0.03), (0.215, 0.25, -0.075), (0.175, 0.075, -0.085), 0.034),
+        ((0.13, 0.34, 0.08), (0.235, 0.24, 0.1), (0.19, 0.06, 0.09), 0.05),
+        ((0.03, 0.41, -0.03), (0.04, 0.45, -0.16), (0.035, 0.325, -0.195), 0.044),
+        ((0.07, 0.4, -0.03), (0.105, 0.43, -0.13), (0.105, 0.325, -0.165), 0.042),
+    ))
+    q = np.abs(p * v(1, 0, 0)) + p * v(0, 1, 1)
+    d = carve(d, egg(q, (0.215, 0.178, 0.016), (0.045, 0.072, 0.066)), 0.01)
+    return np.maximum(d, 0.062 - p[:, 1])
+
+
+def long(p):
+    """Down the back, and in the way."""
+    d = under(p, 0.12, 0.166)
+    d = melt(d, egg(p, (0, 0.13, 0.125), (0.165, 0.24, 0.085)), 0.04)
+    d = grown(p, d, both(
+        ((0.015, 0.42, -0.04), (0.09, 0.44, -0.15), (0.165, 0.27, -0.125), 0.04),
+        ((0.13, 0.33, -0.05), (0.21, 0.23, -0.1), (0.165, 0.0, -0.075), 0.032),
+        ((0.13, 0.33, 0.1), (0.21, 0.2, 0.13), (0.15, -0.07, 0.105), 0.052),
+        ((0.05, 0.34, 0.17), (0.08, 0.2, 0.25), (0.065, -0.1, 0.165), 0.055),
+    ))
+    q = np.abs(p * v(1, 0, 0)) + p * v(0, 1, 1)
+    return carve(d, egg(q, (0.215, 0.178, 0.016), (0.045, 0.072, 0.066)), 0.01)
+
+
+STYLES = {"Crop": crop, "Curls": curls, "Ponytail": ponytail, "Bob": bob, "Long": long}
+
+
+def hair():
+    """The styles a player may choose besides the two heads' own
+    (docs/specs/your-human.md)."""
+    k = HEADS[0]
+    parts = {}
+    for name, f in STYLES.items():
+        whole = lambda p, f=f: np.minimum(np.minimum(face(p, k), f(p)), cups(p))  # noqa: E731
+        parts[name] = {"hair": sculpt(f, (-0.29, -0.17, -0.27), (0.29, 0.62, 0.38), 0.005, 3600, whole, tips)}
+    write_glb(OUT / "human_hair.glb", parts)
+
+
+def tips(p, _n):
+    low = 0.8 + 0.2 * smooth(0.1, 0.42, p[:, 1])
+    return np.stack([low] * 3, axis=1)
+
+
 HEADS = [
     {"jaw": 0.132, "nose": 0.033, "hair": mop},
     {"jaw": 0.126, "nose": 0.028, "hair": updo},
@@ -332,10 +443,6 @@ def head(i):
         warm = np.maximum(warm, 0.9 * np.exp(-(np.linalg.norm((p - v(0, 0.15, -0.215)) / 0.033, axis=1) ** 2)))
         warm = np.maximum(warm, 0.6 * smooth(0.165, 0.185, q[:, 0]))
         return np.stack([np.ones(len(p)), 1 - 0.27 * warm, 1 - 0.25 * warm], axis=1)
-
-    def tips(p, _n):
-        low = 0.8 + 0.2 * smooth(0.1, 0.42, p[:, 1])
-        return np.stack([low] * 3, axis=1)
 
     lo, hi = (-0.25, -0.13, -0.27), (0.25, 0.62, 0.3)
     f = lambda p: face(p, k)  # noqa: E731
@@ -463,7 +570,7 @@ def bits():
     )
 
 
-JOBS = {"body": body, "head0": lambda: head(0), "head1": lambda: head(1), "bits": bits}
+JOBS = {"body": body, "head0": lambda: head(0), "head1": lambda: head(1), "hair": hair, "bits": bits}
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)

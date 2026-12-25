@@ -37,6 +37,9 @@ var films := PackedStringArray()
 ## showed (`stamps_known` false): the session takes them as shown.
 var stamps := PackedStringArray()
 var stamps_known := true
+## What each player's human looks like (HumanLook), or nothing for as usual.
+## A save without them needs no migration.
+var human_looks: Array[Dictionary] = [{}, {}]
 ## The dogs met (docs/specs/meeting-dogs.md), by breed id, in that order.
 var dogs_met := PackedStringArray()
 
@@ -100,6 +103,12 @@ static func from_dict(raw: Dictionary) -> SaveProgress:
 	out.stamps_known = typeof(stamps_v) == TYPE_ARRAY
 	out.stamps = _texts(stamps_v)
 	out.dogs_met = _texts(migrated.get("dogs_met", []))
+	var looks_v: Variant = migrated.get("human_looks", [])
+	if typeof(looks_v) == TYPE_ARRAY:
+		var looks: Array = looks_v
+		for i in mini(looks.size(), out.human_looks.size()):
+			if typeof(looks[i]) == TYPE_DICTIONARY:
+				out.human_looks[i] = looks[i]
 	var llista_v: Variant = migrated.get("llista", {})
 	if typeof(llista_v) == TYPE_DICTIONARY:
 		var ldict: Dictionary = llista_v
@@ -193,6 +202,7 @@ func to_dict() -> Dictionary:
 		"films": Array(films),
 		"stamps": Array(stamps),
 		"dogs_met": Array(dogs_met),
+		"human_looks": human_looks.duplicate(true),
 	}
 
 

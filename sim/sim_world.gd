@@ -59,6 +59,10 @@ var wave: WaveSim
 var pinya: PinyaSim
 ## Sees humans past corners they were pulled round.
 var way_round: WayRound
+## The kite over the beach; null where a layout has none.
+var kite: KiteSim
+## The bollards that rise; null where a layout has none.
+var pilones: PilonaSim
 ## Pedestrians and other dog walkers (docs/specs/people.md); null when none.
 var crowd: CrowdSim
 ## Petanca court (docs/specs/el-barri.md); null when the layout has none.
@@ -92,9 +96,11 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 		dogs.append(DogSim.new())
 	if layout == null:
 		return
-	solids = layout.solids
+	solids = PilonaSim.own(layout.solids)
 	rope_obstacles = RopeObstacles.from_solids(solids)
 	solid_grid = SolidGrid.new(solids)
+	if not PilonaSim.none_in(solids):
+		pilones = PilonaSim.new(solids, solid_grid, rope_obstacles, players)
 	way_round = WayRound.new(solid_grid)
 	business = DogBusiness.new(solids, players)
 	var spots := PigeonSim.spots_of(layout)
@@ -121,6 +127,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var tower := PinyaSim.spot_of(layout)
 	if not tower.is_empty():
 		pinya = PinyaSim.new(tower[0], players)
+	var sky := KiteSim.spots_of(layout)
+	if not sky.is_empty():
+		kite = KiteSim.new(sky, players)
 	var line := CoastTrain.ends_of(layout)
 	if not line.is_empty():
 		train = CoastTrain.new(line)
@@ -220,6 +229,10 @@ func step(inputs: Array[InputFrame]) -> void:
 		wave.step(self)
 	if pinya != null:
 		pinya.step(self)
+	if pilones != null:
+		pilones.step(self)
+	if kite != null:
+		kite.step(self)
 	if crowd != null:
 		crowd.step(SimClock.DT)
 		crowd.minds.step(self, SimClock.DT)
@@ -466,6 +479,10 @@ func state_hash() -> String:
 		wave.write_state(buf)
 	if pinya != null:
 		pinya.write_state(buf)
+	if pilones != null:
+		pilones.write_state(buf)
+	if kite != null:
+		kite.write_state(buf)
 	if crowd != null:
 		crowd.write_state(buf)
 	if petanca != null:

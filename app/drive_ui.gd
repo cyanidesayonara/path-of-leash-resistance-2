@@ -13,7 +13,7 @@ extends RefCounted
 ## is an empty one in memory and is never written.
 
 const SCREENS: Array[String] = [
-	"title", "map", "walks", "pause", "results", "settings", "llista", "dogs", "off"
+	"title", "map", "walks", "pause", "results", "settings", "llista", "dogs", "human", "off"
 ]
 ## The smallest window the menus must fit (UiFit).
 const SMALLEST := Vector2i(1280, 720)
@@ -63,6 +63,13 @@ static func show(s: Session, st: Dictionary) -> String:
 				s.dog_picker.set_dogs(SessionDogs.cast(staged))
 				s.dog_picker.open(s.view.breed_names)
 			s.dog_picker.look_at_dog(str(st.get("dog", s.view.breed_name)))
+		"human":
+			SessionHumans.open(s, "")
+			var look := HumanLook.usual(0)
+			var wears: Dictionary = st.get("look", {})
+			look.merge(wears, true)
+			s.human_picker.show_look(HumanLook.valid(look, 0))
+			s.human_picker.row(str(st.get("row", "hair"))).grab_focus()
 		"results":
 			if s.world.mission != null and st.has("stars"):
 				# a staged card: the walk's own title and goals, the step's result
@@ -121,6 +128,8 @@ static func _close_all(s: Session) -> void:
 		s.settings_menu.close()
 	if s.dog_picker != null:
 		s.dog_picker.close()
+	if s.human_picker != null:
+		s.human_picker.close()
 	if s.results_card.shown:
 		s.results_card.hide_card()
 	if s.llista_run != null and s.llista_run.panel.showing:

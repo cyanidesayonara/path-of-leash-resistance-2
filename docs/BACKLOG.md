@@ -784,7 +784,8 @@ sights. Each starts with its spec; feel and choice items carry a card.
     the same. Next: the rest of the catalogue. Each done when its three walks and Llista are
     played to the end by the bots and its feel card is written.
 
-73. **Who holds the leash: a character editor.** Santtu, 2026-12-24: "We
+73. **Who holds the leash: a character editor.** Built
+    (`docs/specs/your-human.md`), awaiting his look. Santtu, 2026-12-24: "We
     should probably have some kind of proper character editor/selector, not
     just a boy/girl switch like we've had so far in these PoLR games." Here
     there is not even the switch: `HumanBody.LOOKS` is one fixed look for
@@ -818,11 +819,10 @@ sights. Each starts with its spec; feel and choice items carry a card.
     nine storeys, stepping up it. Then the others, side by side on one sheet.
     Done when he can name each barri from a grey picture without signs.
 
-75. **A new dog about every third level.** Decision 47. Now eight of the ten
-    barris have a dog each, so they are met too fast and the later barris
-    will have none. Decide which stay and which move as barris are added,
-    and what a save that has already met one keeps (`docs/specs/meeting-dogs.md`).
-    Done when the order is in `data/cast.json` and the meeting test holds it.
+75. **A new dog about every third level.** Built (decision 47,
+    `docs/specs/meeting-dogs.md`): Bruna, Pipa and Duna wait in Santa Coloma,
+    Sitges and Tarragona, so that the far barris have somebody too. Mochi
+    stays on Tibidabo.
 
 76. **Fill the empty barris.** Built (`docs/specs/park-guell.md`,
     `docs/specs/montjuic.md`, `docs/specs/sagrada-familia.md`), awaiting his
