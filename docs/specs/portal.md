@@ -29,7 +29,19 @@ itch.io; the hosts' limits are in `docs/research/2026-12-21-web-build.md`.
 6. **Fits the embed.** At 1280x720 every menu fits (`UiFit` scales a menu
    down to the window, never up), and the web builds have no Quit.
 
+7. **Small whichever way they count.** CrazyGames takes 50 MB before play
+   starts and does not say whether that is before or after compression. Plain,
+   the build is 50.8 MB. `tools/pack_web.py` stores the engine and the pack
+   gzipped and has the page unpack them as they arrive: 20.4 MB in all
+   (2026-12-25). Their mobile homepage takes 20.
+
 ## Not yet
+
+- **More room, when it is needed.** The loading picture ships twice, 1.1 MB
+  each: on the page and in the pack. Then barris that load once play has
+  started: 250 MB in all is allowed.
+- A run on a real laptop and phone: frame rate and memory. No size rule says
+  anything about those, and nobody has measured them.
 
 - Saves through the SDK's Data module (CrazyGames' Full launch asks for
   it; Basic launch does not). The save is `user://save.json`, which the
@@ -50,10 +62,15 @@ itch.io; the hosts' limits are in `docs/research/2026-12-21-web-build.md`.
   `gameplayStart` once the walk began, `gameplayStop` on Esc and
   `gameplayStart` on Esc again, and the helper took the portal's mute.
 
+- `tests/tools/test_pack_web.py`: the same bytes come back out.
+- By hand, 2026-12-25: the squeezed export in headless Chromium, from the
+  title into the opening film, with `init` and `gameplayStart` logged.
+
 ## Exporting
 
     mkdir -p build/crazygames
     godot --headless --path . --export-release "Web (CrazyGames)" build/crazygames/index.html
+    python tools/pack_web.py build/crazygames
 
 Zip the folder's contents with `index.html` at the root and test it in
 CrazyGames' QA Tool before submitting in the Developer Portal.
