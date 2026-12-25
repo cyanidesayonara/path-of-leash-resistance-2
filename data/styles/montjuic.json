@@ -45,6 +45,7 @@
   "tree_pit": "curb",
   "lamp": "lantern",
   "bench": "stone",
+  "bikes": "city",
   "wall_lanterns": 0.1,
   "light": {
     "note": "Hill air: a full sun, a fill tinted green by the pines, a pale haze over the slopes.",

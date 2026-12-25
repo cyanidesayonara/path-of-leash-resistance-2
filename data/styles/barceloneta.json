@@ -27,6 +27,9 @@
   "ground_color": "#bcb4a6",
   "sidewalk_color": "#b6ae9f",
   "places": {
+    "barc_jocs": {"ground": "games", "color": "#75797b"},
+    "barc_petanca": {"ground": "saulo", "color": "#b99a6c", "strips": [{"at": "round", "width": 0.3, "ground": "kerb", "color": "#c2bcae"}]},
+    "barc_onades": {"ground": "waves", "color": "#b3ae9f", "other": "#5e8391"},
     "placa_barceloneta": {"ground": "square", "color": "#9d978a", "strips": [{"at": "round", "width": 2.5, "ground": "panot_squares"}, {"at": "round", "width": 0.3, "ground": "kerb", "color": "#a8a49a"}]},
     "carrer_sant_carles": {"ground": "granite", "color": "#918e87", "strips": [{"at": "sides", "width": 2.2, "ground": "panot_squares"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a8a49a"}]},
     "carrer_cervera": {"ground": "granite", "color": "#918e87", "strips": [{"at": "sides", "width": 2.2, "ground": "panot_squares"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a8a49a"}]},
@@ -42,6 +45,7 @@
   "tree_pit": "curb",
   "lamp": "column",
   "bench": "romantic",
+  "bikes": "city",
   "wall_lanterns": 0.0,
   "light": {
     "note": "Sea light: a bright sun off the water, a sky-blue fill, a thin blue-white sea haze, colours up.",

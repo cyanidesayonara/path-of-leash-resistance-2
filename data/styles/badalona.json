@@ -75,39 +75,12 @@
       "ground": "setts",
       "color": "#857d71"
     },
-    "bad_rambla": {
-      "ground": "saulo",
-      "color": "#b0986f",
-      "strips": [
-        {
-          "at": "sides",
-          "width": 3.0,
-          "ground": "panot_squares"
-        },
-        {
-          "at": "sides",
-          "width": 0.3,
-          "ground": "kerb",
-          "color": "#a8a49a"
-        }
-      ]
-    },
+    "bad_rambla": {"ground": "concrete", "color": "#aca594", "piece": 3.0, "piece_deep": 2.5, "strips": [{"at": "sides", "width": 3.0, "ground": "panot_squares"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a8a49a"}]},
     "bad_under": {
       "ground": "granite",
       "color": "#87837b"
     },
-    "bad_passeig": {
-      "ground": "slabs",
-      "color": "#a79c88",
-      "strips": [
-        {
-          "at": "low",
-          "width": 4.6,
-          "ground": "granite",
-          "color": "#8a5f50"
-        }
-      ]
-    },
+    "bad_passeig": {"ground": "concrete", "color": "#a5a39b", "piece": 6.0, "piece_deep": 2.8, "strips": [{"at": "high", "width": 0.4, "ground": "kerb", "color": "#b3a48e"}]},
     "bad_pont": {
       "ground": "timber",
       "color": "#8f7a62"
@@ -126,7 +99,8 @@
   "tree": "palm",
   "tree_pit": "curb",
   "lamp": "column",
-  "bench": "romantic",
+  "bench": "block",
+  "bikes": "metro",
   "wall_lanterns": 0.0,
   "light": {
     "note": "Open coast: a bright sun off a wide sea, a blue fill, thin haze over the water.",

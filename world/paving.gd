@@ -21,6 +21,8 @@ const CUT: Dictionary[String, Dictionary] = {
 	"granite": {"piece": Vector2(0.9, 0.45), "uneven": 0.05, "speckle": 0.8, "joint": 0.004},
 	"square": {"piece": Vector2(0.6, 0.6), "broken": 0.0, "uneven": 0.06, "speckle": 0.3},
 	"setts": {"piece": Vector2(0.24, 0.14), "uneven": 0.16, "speckle": 0.5, "joint": 0.008},
+	"concrete":
+	{"piece": Vector2(3.0, 2.5), "broken": 0.0, "uneven": 0.075, "speckle": 0.3, "joint": 0.011},
 	"kerb": {"piece": Vector2(1.1, 1000.0), "uneven": 0.05, "speckle": 0.8, "joint": 0.004},
 	"timber": {"piece": Vector2(2.6, 0.14), "uneven": 0.13, "grain": 1.0, "joint": 0.005},
 }
@@ -36,6 +38,7 @@ const KINDS := [
 	"granite",
 	"square",
 	"setts",
+	"concrete",
 	"kerb",
 	"timber",
 	"waves",
@@ -51,6 +54,8 @@ var color := Color("#c9bfae")
 ## The other stone in the mix, or the waves' dark one.
 var other := Color("#8f8778")
 var grime := 0.4
+## A piece's length and depth (m) where the kind's own will not do.
+var piece := Vector2.ZERO
 ## From the outside in; empty on a strip.
 var strips: Array[Strip] = []
 
@@ -78,6 +83,10 @@ static func from_dict(d: Dictionary, ctx: String, barri: Paving, r: DataReader) 
 		return barri
 	var p := make(kind_text, _color(d, "color", ctx, barri.color, r), barri.grime)
 	p.other = _color(d, "other", ctx, p.other, r)
+	if d.has("piece"):
+		p.piece = Vector2(r.num(d, "piece", ctx), r.num(d, "piece_deep", ctx))
+		if not kind_text in CUT or minf(p.piece.x, p.piece.y) <= 0.0:
+			r.fail(ctx, "piece and piece_deep are a cut stone's size in meters")
 	if not d.has("strips"):
 		return p
 	for sd in r.dicts(d, "strips", ctx):
@@ -147,6 +156,8 @@ func material(along_z: bool) -> ShaderMaterial:
 		sm.set_shader_parameter("turned", along_z)
 		for key: String in CUT[kind]:
 			sm.set_shader_parameter(key, CUT[kind][key])
+		if piece != Vector2.ZERO:
+			sm.set_shader_parameter("piece", piece)
 	sm.set_shader_parameter("grime", grime)
 	return sm
 

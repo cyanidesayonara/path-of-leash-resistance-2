@@ -14,11 +14,11 @@ const GLOW := Color("#ffe6a3")
 const WOOD := Color("#9c6b3f")
 const STONE := Color("#9d8d72")
 const BARK := Color("#9a927a")  # plane-tree bark, grey-olive and peeling
+const CONCRETE := Color("#bcb8ae")
+const SEAT := Color("#8c7056")
 const SOIL := Color("#4a3a2c")
 const BIN_STEEL := Color("#7d8386")
 const CONTAINER_BODY := Color("#55595a")
-const BIKE_RED := Color("#c23a32")
-const TYRE := Color("#1d1f21")
 const GAUDI_RED := Color("#7a2a22")
 const BRONZE := Color("#a8843a")
 ## Container lid colour by stream, as the city paints them.
@@ -30,8 +30,6 @@ const STREAMS: Dictionary[String, Color] = {
 	"organica": Color("#7a5534"),
 }
 const PIT := 1.2  # m, side of a tree pit
-const DOCK_SLOTS := 5
-const DOCK_EMPTY := 3  # the slot left without a bike
 const CROWN_RING := 6  # blobs round a plane tree's crown
 const CROWN_SQUASH := Vector3(1.0, 0.75, 1.0)  # crown blobs flattened
 const DETAIL_RANGE := 90.0  # m
@@ -48,13 +46,6 @@ const BENCH_ARMREST := Vector3(0.05, 0.04, 0.42)
 const BENCH_ARM_POST := Vector3(0.04, 0.22, 0.04)
 const CONTAINER_FOOT := Vector3(0.1, 0.12, 0.1)
 const CONTAINER_PEDAL := Vector3(0.5, 0.04, 0.12)
-const DOCK_POST := Vector3(0.1, 0.72, 0.1)
-const BIKE_TOP_TUBE := Vector3(0.05, 0.05, 0.72)
-const BIKE_DOWN_TUBE := Vector3(0.05, 0.05, 0.62)
-const BIKE_STEM := Vector3(0.04, 0.34, 0.04)
-const BIKE_SADDLE := Vector3(0.12, 0.05, 0.22)
-const BIKE_BARS := Vector3(0.48, 0.035, 0.035)
-const BIKE_BASKET := Vector3(0.3, 0.18, 0.22)
 
 
 ## The pole's own material for a tree or lamppost in this style; null for
@@ -75,7 +66,7 @@ static func pole_material(
 				return _mat(cache, "_gaudi_post", GAUDI_RED, 0.5, Color.BLACK, 0.3)
 			if s.variant == PasseigFurniture.WAY:
 				return PasseigFurniture.iron(cache)
-			if style.lamp == "column":
+			if lamp_of(s, style) != "lantern":
 				return _mat(cache, "_steel", STEEL, 0.45, Color.BLACK, 0.5)
 			return _mat(cache, "_sf_iron", IRON, 0.45, Color.BLACK, 0.35)
 	return null
@@ -100,7 +91,7 @@ static func mesh_for(
 		"container":
 			key = "container_" + s.variant
 		"bike_dock":
-			key = "bike_dock"
+			key = "bike_dock_" + style.bikes
 		_:
 			return null
 	key += "_%.2f_%.2f_%.2f" % [s.half.x, s.half.y, s.half.z]
@@ -110,7 +101,9 @@ static func mesh_for(
 		var parts: Array[Array] = []
 		match s.kind.id:
 			"bench":
-				if style.bench == "stone":
+				if style.bench == "block":
+					parts = _block_bench(s.half, cache)
+				elif style.bench == "stone":
 					parts = _stone_bench(s.half, cache)
 				else:
 					parts = _romantic_bench(s.half, cache)
@@ -119,7 +112,8 @@ static func mesh_for(
 			"container":
 				parts = _container(s.half, s.variant, cache)
 			"bike_dock":
-				parts = _bike_dock(s.half, cache)
+				meshes[key] = BikeDocks.mesh(s.half, style.bikes, cache)
+				return meshes[key]
 		meshes[key] = _compose(parts)
 	return meshes[key]
 
@@ -140,10 +134,17 @@ static func dress(
 				_gaudi_lamp(node, s, cache)
 			elif s.variant == PasseigFurniture.WAY:
 				node.add_child(PasseigFurniture.lamp(s, cache, _glow(cache)))
-			elif style.lamp == "column":
+			elif lamp_of(s, style) == "mast":
+				_mast_lamp(node, s, cache)
+			elif lamp_of(s, style) == "column":
 				_column_lamp(node, s, cache)
 			else:
 				_lantern_lamp(node, s, cache)
+
+
+## Its own by its variant, otherwise its barri's.
+static func lamp_of(s: Solid, style: BarriStyle) -> String:
+	return s.variant if s.variant in BarriStyle.LAMPS else style.lamp
 
 
 static func is_sculpted_tree(s: Solid, style: BarriStyle) -> bool:
@@ -266,6 +267,23 @@ static func _column_lamp(node: Node3D, s: Solid, cache: Dictionary[String, Mater
 	node.add_child(glow)
 
 
+## The seafront's mast: four floodlights looking out and down from its top.
+static func _mast_lamp(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
+	var steel := _mat(cache, "_steel", STEEL, 0.45, Color.BLACK, 0.5)
+	var foot := _instance(_cylinder(0.09, 0.17, 0.7, 10), steel)
+	foot.position = Vector3(0.0, -s.half.y + 0.35, 0.0)
+	node.add_child(foot)
+	for k in 4:
+		var turn := Basis(Vector3.UP, TAU * (k + 0.5) / 4.0) * Basis(Vector3.RIGHT, 0.9)
+		var at := Vector3(0.0, s.half.y - 0.12 - 0.34 * (k % 2), 0.0) + turn.y * 0.24
+		var can := _instance(_cylinder(0.17, 0.11, 0.34, 10), steel)
+		can.transform = Transform3D(turn, at)
+		node.add_child(can)
+		var glass := _instance(_cylinder(0.145, 0.145, 0.02, 10), _glow(cache))
+		glass.transform = Transform3D(turn, at + turn.y * 0.17)
+		node.add_child(glass)
+
+
 ## Gòtic: a black cast-iron post on a fluted foot, crowned by a four-sided
 ## glass lantern under a pyramid cap.
 static func _lantern_lamp(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
@@ -384,6 +402,25 @@ static func _stone_bench(half: Vector3, cache: Dictionary[String, Material]) -> 
 	return parts
 
 
+## The seafront's: a block of concrete with a timber seat let into it.
+static func _block_bench(half: Vector3, cache: Dictionary[String, Material]) -> Array[Array]:
+	var concrete := _mat(cache, "_bench_block", CONCRETE, 0.95)
+	var wood := _mat(cache, "_bench_seat", SEAT, 0.8)
+	var foot := -half.y
+	var parts: Array[Array] = []
+	parts.append(
+		_part(
+			_boxm(Vector3(half.x * 2.0, 0.4, half.z * 2.0 - 0.04)),
+			Vector3(0, foot + 0.2, 0),
+			concrete
+		)
+	)
+	for k in 4:
+		var plank := Vector3(half.x * 2.0 - 0.1, 0.045, 0.115)
+		parts.append(_part(_boxm(plank), Vector3(0, foot + 0.42, (k - 1.5) * 0.13), wood))
+	return parts
+
+
 ## The city's litter bin: a steel drum on a post.
 static func _bin(half: Vector3, cache: Dictionary[String, Material]) -> Array[Array]:
 	var steel := _mat(cache, "_bin_steel", BIN_STEEL, 0.4, Color.BLACK, 0.6)
@@ -443,56 +480,6 @@ static func _container(
 				)
 			)
 	parts.append(_part(_boxm(CONTAINER_PEDAL), Vector3(0, y0 + 0.2, half.z - 0.06), iron))
-	return parts
-
-
-## A shared-bike dock: a rail on posts, a pay totem and a row of red bikes
-## with one slot empty.
-static func _bike_dock(half: Vector3, cache: Dictionary[String, Material]) -> Array[Array]:
-	var steel := _mat(cache, "_steel", STEEL, 0.45, Color.BLACK, 0.5)
-	var red := _mat(cache, "_bike_red", BIKE_RED, 0.55)
-	var tyre := _mat(cache, "_tyre", TYRE, 0.9)
-	var y0 := -half.y
-	var back := -half.z + 0.1
-	var parts: Array[Array] = []
-	parts.append(
-		_part(_boxm(Vector3(half.x * 2.0 - 0.5, 0.08, 0.1)), Vector3(0.15, y0 + 0.72, back), steel)
-	)
-	for x: float in [-half.x + 0.55, half.x - 0.2]:
-		parts.append(_part(_boxm(DOCK_POST), Vector3(x, y0 + 0.36, back), steel))
-	parts.append(
-		_part(
-			_boxm(Vector3(0.28, half.y * 2.0, 0.24)), Vector3(-half.x + 0.16, 0, back + 0.02), red
-		)
-	)
-	var wheel := TorusMesh.new()
-	wheel.inner_radius = 0.27
-	wheel.outer_radius = 0.32
-	wheel.rings = 14
-	wheel.ring_segments = 5
-	var upright := Basis(Vector3.BACK, PI * 0.5)
-	var span := (half.x * 2.0 - 1.2) / float(DOCK_SLOTS - 1)
-	for i in DOCK_SLOTS:
-		if i == DOCK_EMPTY:
-			continue
-		var x := -half.x + 0.9 + float(i) * span
-		for wz: float in [-0.5, 0.5]:
-			parts.append(_part(wheel, Vector3(x, y0 + 0.33, back + 0.85 + wz), tyre, upright))
-		var mid := back + 0.85
-		parts.append(_part(_boxm(BIKE_TOP_TUBE), Vector3(x, y0 + 0.66, mid), red))
-		parts.append(
-			_part(
-				_boxm(BIKE_DOWN_TUBE),
-				Vector3(x, y0 + 0.5, mid + 0.08),
-				red,
-				Basis(Vector3.RIGHT, 0.55)
-			)
-		)
-		parts.append(_part(_boxm(BIKE_STEM), Vector3(x, y0 + 0.72, mid - 0.24), steel))
-		parts.append(_part(_boxm(BIKE_SADDLE), Vector3(x, y0 + 0.9, mid - 0.26), tyre))
-		parts.append(_part(_boxm(BIKE_STEM), Vector3(x, y0 + 0.8, mid + 0.4), steel))
-		parts.append(_part(_boxm(BIKE_BARS), Vector3(x, y0 + 0.97, mid + 0.4), steel))
-		parts.append(_part(_boxm(BIKE_BASKET), Vector3(x, y0 + 0.78, mid + 0.6), red))
 	return parts
 
 

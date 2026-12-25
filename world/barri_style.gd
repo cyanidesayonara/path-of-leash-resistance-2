@@ -11,8 +11,8 @@ const DEFAULT_ID := "gracia"
 const GROUND_FLOORS := ["shopfront", "arcade"]
 const TREES := ["plane", "palm", "pine"]
 const TREE_PITS := ["grate", "curb"]
-const LAMPS := ["column", "lantern"]
-const BENCHES := ["romantic", "stone"]
+const LAMPS := ["column", "lantern", "mast"]
+const BENCHES := ["romantic", "stone", "block"]
 ## Bounds on the light fields: a style bends the preset, never replaces it.
 const LIGHT_SCALE := Vector2(0.5, 1.5)
 const GRADE_SCALE := Vector2(0.7, 1.3)
@@ -55,6 +55,9 @@ var tree := "plane"
 var tree_pit := "grate"
 var lamp := "column"
 var bench := "romantic"
+## Whose bikes stand in the docks: the city's, the metropolitan ones or the
+## neighbors' own on a rack.
+var bikes := "city"
 ## Fraction of street-level bays with an iron lantern on a bracket.
 var wall_lanterns := 0.0
 ## On a mountaintop: no tabletop under it, slopes and the city below
@@ -175,6 +178,7 @@ static func from_dict(d: Dictionary, r: DataReader) -> BarriStyle:
 	st.tree = _one_of(d, "tree", ctx, st.tree, TREES, r)
 	st.lamp = _one_of(d, "lamp", ctx, st.lamp, LAMPS, r)
 	st.bench = _one_of(d, "bench", ctx, st.bench, BENCHES, r)
+	st.bikes = _one_of(d, "bikes", ctx, st.bikes, BikeDocks.SHARES, r)
 	st.wall_lanterns = _unit(d, "wall_lanterns", ctx, st.wall_lanterns, r)
 	st.flaking = _unit(d, "flaking", ctx, st.flaking, r)
 	if d.has("houses"):

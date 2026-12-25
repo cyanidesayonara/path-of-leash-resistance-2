@@ -30,6 +30,14 @@
   "ground_color": "#bdb3a1",
   "sidewalk_color": "#b8ad99",
   "places": {
+    "vila_catifa": {"ground": "setts", "color": "#94836f", "strips": [{"at": "round", "width": 0.8, "ground": "kerb", "color": "#b3aea2"}]},
+    "sol_catifa": {"ground": "hex", "color": "#a08a6e", "strips": [{"at": "round", "width": 0.35, "ground": "kerb", "color": "#a8a49a"}]},
+    "diamant_sorra": {"ground": "saulo", "color": "#bb9a6c", "strips": [{"at": "round", "width": 0.35, "ground": "kerb", "color": "#a8a49a"}]},
+    "diamant_jocs": {"ground": "games", "color": "#7b7a78"},
+    "virreina_terra": {"ground": "saulo", "color": "#bb9a6c", "strips": [{"at": "round", "width": 0.35, "ground": "kerb", "color": "#a8a49a"}]},
+    "rev_jocs": {"ground": "games", "color": "#7b7a78"},
+    "rev_sorra": {"ground": "saulo", "color": "#bb9a6c", "strips": [{"at": "round", "width": 0.35, "ground": "kerb", "color": "#a8a49a"}]},
+    "sol_costat": {"ground": "granite", "color": "#918d85"},
     "plaza": {"ground": "stone", "color": "#a89c86", "other": "#929391", "strips": [{"at": "round", "width": 3.5, "ground": "granite", "color": "#918d85"}]},
     "plaza_sol": {"ground": "stone", "color": "#a89c86", "other": "#929391", "strips": [{"at": "round", "width": 3.5, "ground": "granite", "color": "#918d85"}]},
     "street_sol": {"ground": "granite", "color": "#918d85", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#5f5d5a"}]},
@@ -57,6 +65,7 @@
   "tree_pit": "grate",
   "lamp": "column",
   "bench": "romantic",
+  "bikes": "city",
   "wall_lanterns": 0.0,
   "light": {
     "note": "Open sky over low houses: a full warm sun, a sky-blue fill, a faint warm haze, colours a touch lifted.",

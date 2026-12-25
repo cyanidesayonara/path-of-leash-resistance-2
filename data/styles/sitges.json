@@ -130,6 +130,7 @@
   "tree_pit": "curb",
   "lamp": "column",
   "bench": "romantic",
+  "bikes": "rack",
   "wall_lanterns": 0.5,
   "light": {
     "note": "The brightest barri: white walls, a hard sun off the water, a blue fill, hardly any haze.",

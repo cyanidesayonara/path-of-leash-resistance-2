@@ -34,7 +34,8 @@ const KINDS: Array[String] = [
 	"beach_shower",
 	"breakwater",
 	"old_column",
-	"easel"
+	"easel",
+	"ping_pong",
 ]
 const RED := Color("#a8281f")
 const DARK := Color("#1f1a1b")
@@ -52,6 +53,7 @@ const TUBE := Color("#a7b3b7")
 const BRONZE := Color("#6f5b39")
 const BOTTLE := Color("#5f8f6a")
 const WHITE := Color("#e9e4d8")
+const TABLE := Color("#2f6f5a")
 const SHADES: Array[Color] = [
 	Color("#c9553f"), Color("#3f7f94"), Color("#d9a93f"), Color("#5f8a5b"), Color("#b0607c")
 ]
@@ -81,6 +83,8 @@ static func mesh_for(
 				_bank(t, s.half, cache)
 			"rail_deck":
 				_deck(t, s.half, cache)
+			"ping_pong":
+				_ping_pong(t, s.half, cache)
 			"easel":
 				_easel(t, s, cache)
 			"old_column":
@@ -476,6 +480,25 @@ static func _column(t: ToyMesh, half: Vector3, cache: Dictionary[String, Materia
 	t.cylinder(stone, r * 0.72, r * 0.6, tall - 0.98, Vector3.UP * (-0.11), 12)
 	t.cylinder(stone, r * 0.62, r * 0.98, 0.42, Vector3.UP * (half.y - 0.39), 10)
 	t.box(stone, Vector3(r * 1.4, 0.18, r * 1.4), Vector3.UP * (half.y - 0.09))
+
+
+## The seafront's ping-pong table: green, white-lined, poured in concrete with
+## a steel net, so the sea can have none of it.
+static func _ping_pong(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void:
+	var stone := ToyMesh.paint(cache, "_coast_stone", STONE, 0.95)
+	var green := ToyMesh.paint(cache, "_coast_table", TABLE, 0.6)
+	var white := ToyMesh.paint(cache, "_coast_white", WHITE, 0.6)
+	var steel := ToyMesh.paint(cache, "_coast_tube", TUBE, 0.4, 0.5)
+	var top := half.y - 0.15
+	t.box(green, Vector3(half.x * 2.0, 0.07, half.z * 2.0), Vector3.UP * (top - 0.035))
+	for side: float in [-1.0, 1.0]:
+		var tall := top + half.y - 0.07
+		var leg := Vector3(side * half.x * 0.55, tall * 0.5 - half.y, 0.0)
+		t.box(stone, Vector3(0.3, tall, half.z * 1.5), leg)
+		t.box(white, Vector3(half.x * 2.0, 0.004, 0.03), Vector3(0.0, top, side * (half.z - 0.03)))
+		t.box(white, Vector3(0.03, 0.004, half.z * 2.0), Vector3(side * (half.x - 0.03), top, 0.0))
+	t.box(white, Vector3(half.x * 2.0, 0.004, 0.012), Vector3(0.0, top, 0.0))
+	t.box(steel, Vector3(0.018, 0.15, half.z * 2.0), Vector3(0.0, top + 0.075, 0.0))
 
 
 ## A painter's easel, and on it the view: sky, sea, the church on its rock or

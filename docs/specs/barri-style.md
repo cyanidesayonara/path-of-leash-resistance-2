@@ -30,8 +30,9 @@ every style file and reports every mistake in one.
 | `leaf_color` | the plane trees' leaves (Gracia a fresh green, the Gotic dustier) |
 | `tree` | the street tree: `plane`, `palm` or `pine` (an umbrella pine: bare trunk, two limbs, a flat dark crown; `world/barri_trees.gd`). A tree whose id starts with `palm_`, or whose variant names a tree, keeps its own |
 | `tree_pit` | `grate` (a square iron grate) or `curb` (a stone curb round bare soil) |
-| `lamp` | `column` (a slim steel column with an arm and a flat head) or `lantern` (a black cast-iron post with a glass lantern) |
-| `bench` | `romantic` (wooden slats on cast-iron sides) or `stone` (a worn sandstone slab on two blocks) |
+| `lamp` | `column` (a slim steel column with an arm and a flat head) `lantern` (a black cast-iron post with a glass lantern) or `mast` (a seafront's bare pole with four floodlights). A lamppost whose variant names one keeps its own |
+| `bench` | `romantic` (wooden slats on cast-iron sides) `stone` (a worn sandstone slab on two blocks) or `block` (a concrete block with a timber seat let into it) |
+| `bikes` | whose stand in the docks (`world/bike_docks.gd`): `city` (Barcelona's shared red ones on a rail), `metro` (the towns round it: red with a blue basket and a blue shell over the back wheel, on round posts with blue caps) or `rack` (the neighbors' own on hoops, where nobody runs a share) |
 | `wall_lanterns` | the share of street-level bays with an iron lantern on a bracket over the arcade |
 
 ### Shop windows
@@ -54,7 +55,7 @@ in metres, a ground of its own and an `at`: `sides` (both long sides),
 | Ground | What it is |
 |---|---|
 | `panot`, `panot_rings`, `panot_small_rings`, `panot_squares` | the sidewalk tiles, `panot_paving.gdshader` |
-| `stone`, `granite`, `square`, `setts`, `kerb`, `timber` | pieces in courses, `cut_stone.gdshader`: long mixed slabs, a shared street's granite, a grid, small blocks, an edge or gutter, boards |
+| `stone`, `granite`, `square`, `setts`, `concrete`, `kerb`, `timber` | pieces in courses, `cut_stone.gdshader`: long mixed slabs, a shared street's granite, a grid, small blocks, big poured slabs, an edge or gutter, boards. `piece` and `piece_deep` (m) give a place its own size of slab |
 | `slabs` | the Gotic's worn sandstone, `stone_slabs.gdshader` |
 | `waves` | the Rambla's, `wave_paving.gdshader` |
 | `games` | a superilla: rings, bows, stripes, dots and hopscotch in road paint, `painted_games.gdshader` |

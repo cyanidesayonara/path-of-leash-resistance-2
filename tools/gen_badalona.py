@@ -185,12 +185,16 @@ def build() -> dict:
         prop("bad_rc2", "cafe_chair", 130.4, 88.6),
         prop("bad_hydrant", "hydrant", 104, 82),
         # the promenade
-        *[prop(f"bad_prom_lamp{n}", "lamppost", x, 121.6) for n, x in enumerate([24, 60, 104, 138, 172])],
+        *[prop(f"bad_prom_lamp{n}", "lamppost", x, 121.6, variant="mast", height=8.0) for n, x in enumerate([24, 60, 104, 138, 172])],
         prop("bad_prom_bench1", "bench", 58, 122),
         prop("bad_prom_bench2", "bench", 74, 122),
         prop("bad_prom_bench3", "bench", 128, 122.2),
         prop("bad_prom_bin", "bin", 80, 121.4),
         prop("bad_dock", "bike_dock", 114, 112),
+        *[prop(f"bad_prom_palm{n}", "tree", x, 111.6) for n, x in enumerate([13, 21, 29, 107, 122, 134, 146])],
+        *[prop(f"bad_ping{n}", "ping_pong", x, 113.4) for n, x in enumerate([17, 25, 128, 140])],
+        prop("bad_prom_bench4", "bench", 34, 122),
+        prop("bad_prom_bench5", "bench", 116, 122.2),
         # the beach
         prop("dimoni", "dimoni", 118, 126.2, SAND_Y),
         prop("lifeguard", "lifeguard_tower", 86, 134.4, SAND_Y),

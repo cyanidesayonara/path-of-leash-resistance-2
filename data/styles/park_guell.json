@@ -55,6 +55,7 @@
   "tree_pit": "curb",
   "lamp": "lantern",
   "bench": "stone",
+  "bikes": "city",
   "wall_lanterns": 0.05,
   "light": {
     "note": "Warm hillside light: a golden-white sun, a soft fill, warm dusty haze, colours rich for the mosaics.",

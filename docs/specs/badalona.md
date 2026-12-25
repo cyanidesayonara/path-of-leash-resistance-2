@@ -66,6 +66,20 @@ The human walks to exact points, so every goal is within a leash of the walk
 that asks for it. Cyclists keep to the promenade west of the first underpass,
 which no walk goes along.
 
+## How it looks
+
+Badalona is not Barcelona, and the ground says so first. Santtu's own words,
+and the 3D walk (`portfolio-site`) as the art direction:
+
+- The promenade is big poured concrete slabs, 6 x 2.8 m, light and nearly
+  neutral; the Rambla the same in 3 x 2.5 m, a little warmer. No red cycle lane:
+  cyclists share the promenade.
+- The shared bikes are the metropolitan ones, never the city's.
+- By the sea: concrete benches with a timber seat, floodlight masts, date palms
+  along the railway wall and concrete ping-pong tables (`ping_pong`).
+
+`test_badalona.gd` holds the ground and the bikes to it.
+
 ## Nobody to meet yet
 
 All nine dogs have a barri. Badalona has none until there is a tenth or one

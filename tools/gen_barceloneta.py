@@ -39,8 +39,43 @@ SAND_Y = 0.08  # beach sand slightly below promenade kerb
 SEA_Y = 0.03  # Mediterranean sea above tabletop plinth (y=0)
 
 
+def beds() -> list[dict]:
+    """Flowers and hedges, clear of every walk's line."""
+    rows = [
+        ("border", 68, 31, 80, 31), ("border", 97, 31, 111.6, 31), ("border", 111.6, 33, 111.6, 42), ("hedge", 68.4, 34, 68.4, 42),
+        ("border", 32, 74.4, 48, 74.4), ("border", 58, 74.4, 70, 74.4), ("border", 134, 74.4, 150, 74.4),
+        ("border", 14, 74.4, 24, 74.4), ("border", 158, 74.4, 167, 74.4),
+    ]
+    return [
+        {"id": f"barc_green_{n}", "kind": kind, "points": [[x0, z0], [x1, z1]], "baseY": Y,
+         "height": 0.8 if kind == "hedge" else 0.45}
+        for n, (kind, x0, z0, x1, z1) in enumerate(rows, 1)
+    ]
+
+
+def terraces() -> list[dict]:
+    """The bars' tables under the houses on the seafront, and palms and parasols."""
+    out = []
+    for n, x in enumerate((20, 24, 34, 38, 46, 58, 122, 126, 144, 148, 160)):
+        out.append({"id": f"barc_table_{n}", "kind": "cafe_table", "x": x, "z": 69, "y": Y})
+        out.append({"id": f"barc_chair_{n}", "kind": "cafe_chair", "x": x + 1.1, "z": 69.1, "y": Y})
+        if n % 2 == 0:
+            out.append({"id": f"barc_parasol_{n}", "kind": "parasol", "x": x + 2, "z": 70, "y": Y})
+    for n, (x, z) in enumerate([(100, 36), (74, 41.4), (109, 41), (70, 62), (16, 87), (160, 87), (118, 87.6), (52, 87.6)]):
+        out.append({"id": f"barc_palm_{n}", "kind": "tree", "x": x, "z": z, "y": Y})
+    for n, (x, z) in enumerate([(26, 106), (34, 99.6), (76, 100.6), (84, 113), (104, 117), (146, 102), (156, 108), (150, 116)]):
+        out.append({"id": f"barc_shade_{n}", "kind": "parasol", "x": x, "z": z, "y": SAND_Y})
+    out += [{"id": f"barc_shower_{n}", "kind": "beach_shower", "x": x, "z": 93.6, "y": SAND_Y} for n, x in enumerate((72, 110))]
+    return out
+
+
 def build() -> dict:
     surfaces = [
+        # Laid into the square and the promenade: a painted playground, a
+        # petanca pitch, and the waves the promenade is known by
+        {"id": "barc_jocs", "kind": "paving", "x0": 96, "x1": 112, "z0": 55, "z1": 63.4, "elevation": Y},
+        {"id": "barc_petanca", "kind": "paving", "x0": 68, "x1": 81, "z0": 44, "z1": 54, "elevation": Y},
+        {"id": "barc_onades", "kind": "paving", "x0": 10, "x1": 170, "z0": 77.5, "z1": 82.5, "elevation": Y},
         # Fisherfolk plaza & alleys
         {"id": "placa_barceloneta", "kind": "paving", "x0": 65, "x1": 115, "z0": 28, "z1": 66, "elevation": Y},
         {"id": "carrer_sant_carles", "kind": "paving", "x0": 85, "x1": 95, "z0": 10, "z1": 74, "elevation": Y},
@@ -181,9 +216,9 @@ def build() -> dict:
                 "surfaces": surfaces,
                 "roads": [],
                 "parcels": parcels,
-                "barriers": barriers,
+                "barriers": barriers + beds(),
                 "crossings": [],
-                "props": props,
+                "props": props + terraces(),
                 "anchors": anchors,
             }
         ],

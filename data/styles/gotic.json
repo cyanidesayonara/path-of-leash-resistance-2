@@ -44,6 +44,7 @@
   "tree_pit": "curb",
   "lamp": "lantern",
   "bench": "stone",
+  "bikes": "city",
   "wall_lanterns": 0.14,
   "light": {
     "note": "Tall walls over narrow alleys: at golden hour the low sun runs straight down Carrer de Ferran in a warm sliver while the cross streets stay in shade; everything else sits in a cool, dim fill under grey haze, colours drained, contrast up.",

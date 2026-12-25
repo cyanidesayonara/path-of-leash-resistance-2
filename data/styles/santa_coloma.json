@@ -67,6 +67,7 @@
  "tree_pit": "curb",
  "lamp": "column",
  "bench": "romantic",
+ "bikes": "metro",
  "wall_lanterns": 0.0,
  "light": {"note": "A clear hillside afternoon: warm sun up the brick, a soft blue fill, a little haze over the river.", "sun_energy": 1.06, "sun_tint": "#fff4e2", "ambient": "#a9c0cc", "ambient_share": 0.3, "ambient_energy": 0.88, "haze": "#dfe2da", "haze_density": 0.0016, "exposure": 0.86, "golden_exposure": 1.14, "saturation": 1.08, "contrast": 1.05}
 }

@@ -135,3 +135,20 @@ func test_the_view_follows_the_sim() -> void:
 	life.draw(0.0)
 	check(life.cars[1].visible, "the train is over the bank")
 	life.free()
+
+
+## Badalona is not Barcelona: big concrete slabs by the sea, no red cycle lane,
+## and the metropolitan bikes, not the city's.
+func test_the_seafront_is_concrete_and_the_bikes_are_not_the_citys() -> void:
+	var lay := LayoutFiles.load_layout("res://data/layouts/badalona.json", DataReader.new())
+	var style := GreyboxBuilder.load_style(lay)
+	check_eq(style.bikes, "metro", "whose bikes")
+	for place: String in ["bad_passeig", "bad_rambla"]:
+		check_eq(style.paving_of(place).kind, "concrete", place)
+	for place: String in style.places:
+		var paving := style.places[place]
+		var all: Array[Paving] = [paving]
+		for strip in paving.strips:
+			all.append(strip.paving)
+		for p in all:
+			check(p.color.r < p.color.b * 1.7, "%s is not painted red" % place)

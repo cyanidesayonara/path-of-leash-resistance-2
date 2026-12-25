@@ -38,9 +38,67 @@ def plaza_furniture(prefix: str, cx: float, cz: float, w: float, h: float) -> li
     return props
 
 
+def rug(sid: str, x: tuple[float, float], z: tuple[float, float]) -> dict:
+    """A piece of a square paved its own way (data/styles/gracia.json says how)."""
+    return {"id": sid, "kind": "paving", "x0": x[0], "x1": x[1], "z0": z[0], "z1": z[1], "elevation": Y}
+
+
+RUGS = [
+    rug("vila_catifa", (57, 73), (258, 274)),
+    rug("sol_catifa", (157, 173), (259, 275)),
+    rug("diamant_sorra", (188.5, 202), (143, 156)),
+    rug("diamant_jocs", (153, 165), (174, 190)),
+    rug("virreina_terra", (97, 113), (45.5, 58.5)),
+    rug("rev_jocs", (39, 55), (172, 188)),
+    rug("rev_sorra", (67, 83), (143.5, 156.5)),
+    # beside the Plaça del Sol, where the ground was missing
+    rug("sol_costat", (195, 205), (240, 295)),
+]
+
+# The bars' tables, under the houses and off everybody's way: x and z
+TERRACES = {
+    "vila": [(39, 262), (39, 266), (39, 270), (91, 250), (91, 254), (91, 258), (91, 281), (91, 285), (91, 289)],
+    "sol": [(139.4, 246), (139.4, 250), (139.4, 254), (200, 262), (200, 266), (200, 270), (200, 274)],
+    "diamant": [(201, 172), (201, 176), (201, 180), (201, 184)],
+    "virreina": [(93.6, 50), (93.6, 54), (93.6, 58), (146.4, 50), (146.4, 54), (146.4, 58), (146.4, 62)],
+    "rev": [(38.8, 144), (38.8, 148), (38.8, 152), (86, 176), (86, 180), (86, 184)],
+}
+
+# Flower beds and hedges: kind, from, to
+GREENS = [
+    ("border", (38.4, 276), (38.4, 288)), ("border", (76, 248.4), (86, 248.4)), ("hedge", (42, 248.4), (52, 248.4)),
+    ("border", (150, 243.4), (162, 243.4)), ("border", (177, 243.4), (189, 243.4)), ("hedge", (202, 246), (202, 256)),
+    ("border", (152.8, 145), (152.8, 158)), ("hedge", (188.5, 142), (202, 142)), ("border", (202.6, 158), (202.6, 167)),
+    ("border", (98, 43), (113, 43)), ("border", (127, 43), (142, 43)), ("hedge", (97, 60), (102, 60)),
+    ("border", (44, 143), (58, 143)), ("hedge", (67, 142.4), (83, 142.4)), ("border", (38.4, 160), (38.4, 169)),
+    ("border", (40, 301), (54, 301)), ("border", (72, 301), (86, 301)), ("border", (140, 301), (154, 301)),
+    ("border", (166, 301), (180, 301)),
+]
+TREES = [(103, 48.6), (100, 54.6), (200, 150), (43, 176), (52, 185), (74, 146.4), (162, 178), (200, 290), (200, 246)]
+
+
+def dressing() -> tuple[list[dict], list[dict]]:
+    """What makes the five squares five: their terraces, beds and trees."""
+    greens = [
+        {"id": f"gracia_green_{n}", "kind": kind, "points": [list(a), list(b)], "baseY": Y,
+         "height": 0.8 if kind == "hedge" else 0.45}
+        for n, (kind, a, b) in enumerate(GREENS, 1)
+    ]
+    props = []
+    for square, spots in TERRACES.items():
+        for n, (x, z) in enumerate(spots, 1):
+            props.append({"id": f"{square}_bar_table_{n}", "kind": "cafe_table", "x": x, "z": z, "y": Y})
+            props.append({"id": f"{square}_bar_chair_{n}", "kind": "cafe_chair", "x": x, "z": z + 1.0, "y": Y})
+            if n % 2:
+                props.append({"id": f"{square}_bar_parasol_{n}", "kind": "parasol", "x": x + 0.9, "z": z + 2.0, "y": Y})
+    props += [{"id": f"gracia_tree_{n}", "kind": "tree", "x": x, "z": z, "y": Y} for n, (x, z) in enumerate(TREES, 1)]
+    return greens, props
+
+
 def build() -> dict:
     # Five plazas + connecting street paving slabs (all at elevation Y = 0.15)
     surfaces = [
+        *RUGS,
         # Plazas
         {"id": "plaza_vila", "kind": "paving", "x0": 35, "x1": 95, "z0": 245, "z1": 300, "elevation": Y},
         {"id": "plaza_sol", "kind": "paving", "x0": 135, "x1": 195, "z0": 240, "z1": 295, "elevation": Y},
@@ -101,7 +159,9 @@ def build() -> dict:
         {"id": "edge_east", "kind": "perimeter", "points": [[225, 295], [225, 321.5]], "height": 1.0},
     ]
 
-    props = []
+    greens, dressed = dressing()
+    barriers += greens
+    props = dressed
     props.extend(plaza_furniture("vila", 65, 272, 48, 42))
     props.extend(plaza_furniture("sol", 165, 267, 48, 42))
     props.extend(plaza_furniture("diamant", 177, 167, 44, 42))
