@@ -36,6 +36,7 @@ BOARS = [(103, 113), (118, 118), (138, 113), (147, 100), (144, 86), (128, 83), (
 BIKES = [(56, 133.4), (156, 133.4), (158.5, 135), (156, 136.6), (56, 136.6), (53.5, 135)]
 TREES, APART = 150, 6.0
 # Where a pair turns round something: no trunk this near it.
+SHOULDER = 2.5  # m of low wall on either side of the steps
 ROOM = {"trail_post": 4.6, "forager": 4.6, "forest_spring": 4.0, "picnic_table": 3.4}
 SEED = 1864  # the year of the dam
 
@@ -60,8 +61,15 @@ def barriers() -> list[dict]:
     fronts = list(zip([WEST, *[x1 for _, x1 in gaps]], [*[x0 for x0, _ in gaps], EAST]))
     z = BANK + 0.25
     out = [wall(f"bank_{n}", "retaining_wall", LOW, HIGH - 0.05, (a, z), (b, z)) for n, (a, b) in enumerate(fronts, 1)]
-    out += [wall(f"bank_rail_{n}", "rope_rail", HIGH - 0.05, HIGH + 0.9, (a, z), (b, z))
-            for n, (a, b) in enumerate(fronts, 1)]
+    # The rail stops short of the steps and a low shoulder goes on: a leash bent
+    # round a rail's end there held a human at the top of the steps for good.
+    for n, (a, b) in enumerate(fronts, 1):
+        ra, rb = a + (SHOULDER if a > WEST else 0), b - (SHOULDER if b < EAST else 0)
+        out.append(wall(f"bank_rail_{n}", "rope_rail", HIGH - 0.05, HIGH + 0.9, (ra, z), (rb, z)))
+        if a > WEST:
+            out.append(wall(f"bank_shoulder_{n}a", "retaining_wall", HIGH - 0.05, HIGH + 0.4, (a, z), (ra, z)))
+        if b < EAST:
+            out.append(wall(f"bank_shoulder_{n}b", "retaining_wall", HIGH - 0.05, HIGH + 0.4, (rb, z), (b, z)))
     for n, (x0, x1) in STAIRS.items():
         for side, x in [("a", x0 - 0.25), ("b", x1 + 0.25)]:
             out += [wall(f"steps_{n}{side}", "retaining_wall", LOW, HIGH + 0.4, (x, BANK), (x, 65)),
