@@ -40,6 +40,8 @@ starting points; lines marked [inference] are our own design reasoning.
      catching nobody (`docs/specs/santa-coloma.md`).
    - `spray`: `count` of the muralist's bursts (default 1) gone off with a
      human near and none in the cloud (`docs/specs/sant-adria.md`).
+   - `wave`: `count` big waves (default 1) broken with a human near and none in
+     the wash (`docs/specs/sitges.md`).
    - `train`: a dog within `radius` (default 3.5 m) of `anchor` while the
      train is over her.
    Dog business (sniff, mark, dig) joins as kinds in backlog 25.

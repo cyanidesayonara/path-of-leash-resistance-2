@@ -11,6 +11,7 @@ const SHELF_END := 16.0  # m, and on under the water
 const SHELF_ROWS := 9
 const SHELF_STEP := 4.0  # m
 const RIVER := "sea_water_besos"  # runs down the west side into the sea
+const COVE := "sea_water_cove"  # the sea behind a seawall, further up than the sand
 const PIER := "bad_pont"
 const PILE_STEP := 9.0  # m
 const PILE := 0.34  # m
@@ -62,6 +63,9 @@ static func land(layout: Layout) -> Rect2:
 			var bank := s.center.x + s.half.x
 			if s.id == RIVER and bank < b.end.x:
 				b = Rect2(bank, b.position.y, b.end.x - bank, b.size.y)
+	var cove := layout.solid(COVE)
+	if cove != null:
+		near = cove.center.z - cove.half.z
 	if near > -INF:
 		b.size.y = near - b.position.y
 	return b

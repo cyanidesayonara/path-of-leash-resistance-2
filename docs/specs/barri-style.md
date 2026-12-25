@@ -34,6 +34,13 @@ every style file and reports every mistake in one.
 | `bench` | `romantic` (wooden slats on cast-iron sides) or `stone` (a worn sandstone slab on two blocks) |
 | `wall_lanterns` | the share of street-level bays with an iron lantern on a bracket over the arcade |
 
+### Shop windows
+
+A bay whose roll shutter is up has a shop behind it (`shop_window` in
+`catalan_facade.gdshader`): one of six, by the bay's number, with a glass door
+on the right. All of it is painted by the shader, so it costs no geometry and
+no download; past about 25 m the goods fade to their mean color.
+
 ## Ground
 
 `Paving` (`world/paving.gd`) is what a piece of ground is paved with, and
@@ -50,6 +57,7 @@ in metres, a ground of its own and an `at`: `sides` (both long sides),
 | `stone`, `granite`, `square`, `setts`, `kerb`, `timber` | pieces in courses, `cut_stone.gdshader`: long mixed slabs, a shared street's granite, a grid, small blocks, an edge or gutter, boards |
 | `slabs` | the Gotic's worn sandstone, `stone_slabs.gdshader` |
 | `waves` | the Rambla's, `wave_paving.gdshader` |
+| `games` | a superilla: rings, bows, stripes, dots and hopscotch in road paint, `painted_games.gdshader` |
 | `saulo` | packed granite sand, `saulo_ground.gdshader` |
 | `yard` | cracked concrete with moss in it, `cracked_yard.gdshader`; `WildWeeds` grows grass and rubble on it |
 | `hex` | Gaudi's hexagon, `hex_paving.gdshader`; for the Passeig de Gracia only, which no layout has yet |

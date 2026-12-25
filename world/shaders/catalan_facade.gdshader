@@ -97,6 +97,123 @@ vec3 roll_shutter(vec2 uv, float seed, float y, inout float rough) {
 	return col;
 }
 
+// Muted bright paints for goods, books and clothes.
+vec3 goods_color(float r) {
+	vec3 c = 0.5 + 0.5 * cos(6.28318 * (r + vec3(0.0, 0.36, 0.62)));
+	return mix(vec3(dot(c, vec3(0.33))), c, 0.7) * 0.82;
+}
+
+// A shop's window and its glass door, by the shop's number: a greengrocer's
+// crates, books, a baker's shelves, clothes on stands, a bar, or plants.
+// `u` is 0-1 over the opening, `size` its metres, `px` the metres of a pixel.
+vec3 shop_window(vec2 u, vec2 size, float px, float seed, vec3 paint, inout float rough) {
+	vec2 m = u * size;
+	float near = clamp(1.3 - px / 0.1, 0.0, 1.0);
+	float left = size.x * 0.62;
+	int kind = int(hash21(vec2(seed, 1.9)) * 5.99);
+	vec3 col = mix(vec3(0.20, 0.17, 0.15), vec3(0.46, 0.36, 0.24), smoothstep(0.1, 0.95, u.y));
+	rough = 0.25;
+	vec3 frame_col = mix(paint, iron_color, 0.25);
+	if (m.x > left) {
+		// The door: a painted panel, glass over it, a handle and a card
+		vec2 d = vec2(m.x - left, m.y);
+		float wide = size.x - left;
+		if (d.x < 0.09 || d.x > wide - 0.08 || d.y < 0.55 || u.y > 0.9) {
+			rough = 0.6;
+			float panel = step(0.18, d.x) * step(d.x, wide - 0.17) * step(0.1, d.y) * step(d.y, 0.44);
+			return frame_col * (d.y < 0.55 ? 1.0 - 0.18 * panel : 1.0);
+		}
+		if (abs(d.x - 0.15) < 0.018 && abs(d.y - 1.05) < 0.16) {
+			return vec3(0.80, 0.68, 0.40);
+		}
+		if (abs(d.x - wide * 0.5) < 0.13 && abs(d.y - 1.5) < 0.08) {
+			return vec3(0.93, 0.90, 0.82);
+		}
+		return col * 0.75;
+	}
+	if (m.y < 0.42) {
+		rough = 0.7;
+		return frame_col * (m.y < 0.06 ? 0.7 : 1.0); // under the window
+	}
+	if (m.x < 0.07 || m.x > left - 0.07 || u.y > 0.92 || m.y < 0.48) {
+		rough = 0.6;
+		return frame_col * 1.12;
+	}
+	vec2 w = vec2(m.x - 0.07, m.y - 0.48);
+	float tall = size.y * 0.92 - 0.48;
+	vec3 mean = col;
+	if (kind == 0) {
+		// Three tiers of crates
+		float tier = floor(w.y / 0.36);
+		if (tier < 3.0) {
+			vec2 c = vec2(w.x / 0.42, tier);
+			vec3 fruit = goods_color(hash21(floor(c) + seed));
+			vec2 f = fract(w / 0.105 + vec2(0.5 * mod(floor(w.y / 0.105), 2.0), 0.0)) - 0.5;
+			float round_one = 1.0 - smoothstep(0.40, 0.48, length(f));
+			vec3 wood = vec3(0.62, 0.45, 0.28);
+			float crate = max(step(fract(w.y / 0.36), 0.24), step(fract(c.x), 0.06));
+			mean = mix(fruit, wood, 0.3) * 0.9;
+			vec3 lit = fruit * (0.85 + 0.35 * (0.5 - f.x + f.y));
+			col = mix(mix(fruit * 0.45, lit, round_one), wood, crate);
+		}
+	} else if (kind == 1) {
+		// Books, spine by spine
+		float shelf = fract(w.y / 0.40);
+		float at = w.x / 0.05;
+		float r = hash21(vec2(floor(at), floor(w.y / 0.40) + seed));
+		vec3 book = goods_color(r * 1.7) * (0.8 + 0.3 * step(0.12, fract(at)));
+		mean = vec3(0.45, 0.38, 0.32);
+		col = shelf < 0.09 ? vec3(0.42, 0.29, 0.18) : (shelf < 0.62 + 0.28 * r ? book : col * 0.7);
+	} else if (kind == 2) {
+		// Loaves and rounds
+		float shelf = fract(w.y / 0.46);
+		vec2 f = vec2(fract(w.x / 0.27 + 0.4 * floor(w.y / 0.46)) - 0.5, (shelf - 0.30) / 0.62);
+		float loaf = 1.0 - smoothstep(0.40, 0.46, length(f * vec2(1.0, 1.1)));
+		vec3 crust = mix(vec3(0.80, 0.54, 0.26), vec3(0.62, 0.36, 0.16), hash21(floor(w / vec2(0.27, 0.46)) + seed));
+		col = mix(vec3(0.66, 0.52, 0.36), crust * (1.0 + 0.4 * f.y), loaf);
+		col = shelf < 0.08 ? vec3(0.90, 0.86, 0.76) : col;
+		mean = vec3(0.72, 0.54, 0.32);
+	} else if (kind == 3) {
+		// Clothes on stands
+		col = mix(vec3(0.82, 0.77, 0.69), vec3(0.70, 0.64, 0.56), u.y);
+		vec2 f = vec2((fract(w.x / 0.62) - 0.5) * 0.62, w.y);
+		float who = floor(w.x / 0.62);
+		vec3 cloth = goods_color(hash21(vec2(who, seed + 4.0)));
+		float flare = 0.13 + 0.10 * smoothstep(0.95, 0.35, f.y);
+		if (f.y > 0.35 && f.y < 1.30 && abs(f.x) < flare) {
+			col = cloth * (1.0 - 0.9 * abs(f.x));
+		} else if (abs(f.x) < 0.015 && f.y < 0.4) {
+			col = vec3(0.25);
+		} else if (length(f - vec2(0.0, 1.43)) < 0.09) {
+			col = vec3(0.90, 0.86, 0.80);
+		}
+		mean = mix(vec3(0.76, 0.70, 0.62), cloth, 0.35);
+	} else if (kind == 4) {
+		// A bar: bottles on two shelves, lamps over the counter
+		float shelf = fract((w.y - 0.55) / 0.42);
+		vec2 b = vec2(fract(w.x / 0.11) - 0.5, shelf);
+		vec3 bottle = mix(vec3(0.20, 0.38, 0.22), goods_color(hash21(vec2(floor(w.x / 0.11), seed))), 0.4);
+		if (w.y < 0.55) {
+			col = vec3(0.36, 0.22, 0.14) * (0.9 + 0.2 * step(0.5, fract(w.x / 0.3)));
+		} else if (w.y < 1.39) {
+			float neck = b.y < 0.55 ? 0.30 : 0.11;
+			col = b.y < 0.07 ? vec3(0.55, 0.38, 0.22) : (abs(b.x) < neck && b.y < 0.82 ? bottle : col);
+		}
+		float bulb = length(vec2((fract(w.x / 0.7) - 0.5) * 0.7, w.y - tall + 0.22));
+		col = mix(col, vec3(1.0, 0.86, 0.55), 1.0 - smoothstep(0.06, 0.12, bulb));
+		mean = vec3(0.40, 0.31, 0.21);
+	} else {
+		// Plants
+		float hedge = 0.55 + 0.55 * value_noise(vec2(w.x * 3.5 + seed, seed));
+		vec3 leaf = mix(vec3(0.20, 0.36, 0.18), vec3(0.45, 0.60, 0.28), value_noise(w * 14.0 + seed));
+		float bloom = step(0.80, value_noise(w * 11.0 + seed * 2.0));
+		col = w.y < hedge ? mix(leaf, goods_color(hash21(floor(w * 5.0))), bloom) : vec3(0.70, 0.70, 0.62);
+		col = w.y < 0.2 ? vec3(0.71, 0.39, 0.24) * (0.85 + 0.2 * step(0.12, fract(w.x / 0.3))) : col;
+		mean = vec3(0.42, 0.47, 0.32);
+	}
+	return mix(mean, col, near);
+}
+
 // Laid brick: x is the brick's own shade, y the joint. Fades to its mean as
 // the courses get smaller than a pixel.
 vec2 laid(vec2 uv, vec2 size, float px) {
@@ -450,18 +567,15 @@ void fragment() {
 				if (r0 < roll_shutters) {
 					col = roll_shutter(ouv, seed, y, rough);
 				} else {
-					float lit = 0.22 + 0.55 * evening;
-					col = mix(glass_color, vec3(0.98, 0.80, 0.46), lit);
-					emit = vec3(1.15, 0.76, 0.30) * evening * step(0.3, r0);
-					rough = 0.22;
-					// Shopfront frame and door mullion
-					float frame = step(ouv.x, 0.04) + step(0.96, ouv.x) + step(0.92, ouv.y);
-					float mull = step(abs(ouv.x - 0.62), 0.015);
-					if (frame + mull > 0.5) {
-						col = mix(shut, iron_color, 0.4);
-						rough = 0.6;
-						emit = vec3(0.0);
-					}
+					vec2 size = vec2(bay_width * 0.8, tall * 0.78);
+					float px = fwidth(along) + fwidth(y);
+					col = shop_window(ouv, size, px, seed, shut, rough);
+					// The street and the sky in the glass
+					float glass = step(rough, 0.3);
+					float sheen = smoothstep(0.25, 0.75, sin((along + y * 0.7) * 1.9 + seed) * 0.5 + 0.5);
+					col *= 1.0 - glass * 0.48 * (1.0 - evening); // darker inside than the street
+					col = mix(col, vec3(0.45, 0.55, 0.63), glass * 0.15 * sheen * (1.0 - evening));
+					emit = col * vec3(1.15, 0.92, 0.62) * glass * 0.9 * evening * step(0.3, r0);
 				}
 			} else if (ground_floor == 0 && bx > 0.08 && bx < 0.92 && fy > 0.80 && fy < 0.92) {
 				// Painted sign band over the shopfront

@@ -108,3 +108,50 @@ func test_nobody_is_sent_at_a_tree() -> void:
 	var to := from + Vector3.BACK * 10.0
 	check(eyes.clear(from, to), "no wall in the way")
 	check(not eyes.clear(from, to, true), "but a tree they would brush")
+
+
+func _sitges(walk: String) -> Array:
+	var lay := LayoutFiles.load_layout("res://data/layouts/sitges.json", DataReader.new())
+	var human := HumanSim.new()
+	human.start(lay.anchors["spawn_human"], lay.route(walk))
+	return [WayRound.new(SolidGrid.new(lay.solids)), human]
+
+
+func test_led_off_early_and_far_they_look_down_the_whole_route() -> void:
+	var got := _sitges("far")
+	var eyes: WayRound = got[0]
+	var human: HumanSim = got[1]
+	human.next = 0  # the sand, and the dog has them up on the rock
+	human.position = human.route[-2]
+	for k in WayRound.LOST - 1:
+		eyes.step(human, WayRound.EVERY * k)
+	check_eq(human.next, 0, "what they see is further on than they look at first")
+	for k in 3:
+		eyes.step(human, WayRound.EVERY * k)
+	check(human.next > WayRound.AHEAD, "then they go on from where they are")
+
+
+func test_a_rock_in_pieces_hides_what_is_on_it_and_a_stair_does_not() -> void:
+	var got := _sitges("back")
+	var eyes: WayRound = got[0]
+	var human: HumanSim = got[1]
+	var top := human.route.size() - 6  # over the stair, its foot is next
+	var foot := human.route[top + 1]
+	check(human.route[top].y - foot.y > 4.0, "a flight of stairs between the two")
+	check(eyes.clear(human.route[top], foot), "down the stair")
+	check(eyes.clear(foot, human.route[top]), "and up")
+	var under := foot + Vector3.LEFT * 6.8 + Vector3.FORWARD * 15.5
+	check(not eyes.clear(under, human.route[top]), "from beside it the rock is in the way")
+
+
+func test_with_nothing_further_on_in_sight_they_turn_back() -> void:
+	var got := _sitges("back")
+	var eyes: WayRound = got[0]
+	var human: HumanSim = got[1]
+	var below := human.route.size() - 4  # the promenade, and they are up on the rock
+	human.next = below
+	human.position = human.route[below - 2] + Vector3.LEFT * 9.0 + Vector3.BACK * 5.0
+	for k in WayRound.LOST + 2:
+		eyes.step(human, WayRound.EVERY * k)
+	check(human.next < below, "they go back to the top of the stair")
+	check(eyes.clear(human.position, human.route[human.next]), "which they can see")

@@ -6,6 +6,22 @@ extends RefCounted
 ## Like FairFurniture: a solid's one mesh stays inside its collider, and what
 ## overhangs is above a standing human.
 
+const EASEL_TRAY := Vector3(0.0, -0.12, 0.2)
+const EASEL_CANVAS := Vector3(0.0, 0.24, 0.14)
+## A picture's parts: color, size and place on the canvas, m.
+const CANVAS := [
+	[Color("#efe9da"), Vector3(0.72, 0.62, 0.03), Vector3.ZERO],  # coord-ok: a size
+	[Color("#9cc4dc"), Vector3(0.64, 0.3, 0.034), Vector3(0.0, 0.12, 0.0)],  # coord-ok: a size
+	[Color("#2f7f9c"), Vector3(0.64, 0.2, 0.034), Vector3(0.0, -0.14, 0.0)],  # coord-ok: a size
+]
+const BOAT := [
+	[Color("#c8553f"), Vector3(0.24, 0.05, 0.04), Vector3(0.08, -0.1, 0.0)],  # coord-ok: a size
+	[Color("#efe9da"), Vector3(0.1, 0.2, 0.04), Vector3(0.1, 0.03, 0.0)],  # coord-ok: a size
+]
+const CHURCH := [
+	[Color("#d9a27a"), Vector3(0.24, 0.12, 0.04), Vector3(-0.06, 0.0, 0.0)],  # coord-ok: a size
+	[Color("#d9a27a"), Vector3(0.07, 0.24, 0.042), Vector3(0.04, 0.06, 0.0)],  # coord-ok: a size
+]
 const KINDS: Array[String] = [
 	"rail_bank",
 	"rail_deck",
@@ -15,7 +31,10 @@ const KINDS: Array[String] = [
 	"bronze_dog",
 	"lifeguard_tower",
 	"parasol",
-	"beach_shower"
+	"beach_shower",
+	"breakwater",
+	"old_column",
+	"easel"
 ]
 const RED := Color("#a8281f")
 const DARK := Color("#1f1a1b")
@@ -54,7 +73,7 @@ static func mesh_for(
 ) -> Mesh:
 	if not s.kind.id in KINDS:
 		return null
-	var key := "coast %s %.2f %.2f" % [s.kind.id, s.half.x, s.half.y]
+	var key := "coast %s %s %.2f %.2f" % [s.kind.id, s.variant, s.half.x, s.half.y]
 	if not meshes.has(key):
 		var t := ToyMesh.new()
 		match s.kind.id:
@@ -62,6 +81,12 @@ static func mesh_for(
 				_bank(t, s.half, cache)
 			"rail_deck":
 				_deck(t, s.half, cache)
+			"easel":
+				_easel(t, s, cache)
+			"old_column":
+				_column(t, s.half, cache)
+			"breakwater":
+				_breakwater(t, s.half, cache)
 			"rope_rail":
 				_rope(t, s.half, cache)
 			"pier_rail":
@@ -408,3 +433,74 @@ static func _shower(t: ToyMesh, half: Vector3, cache: Dictionary[String, Materia
 	var r := half.x
 	t.cylinder(steel, r, r, half.y * 2.0, Vector3.ZERO, 12)
 	t.cylinder(blue, r * 1.12, r * 1.12, 0.3, Vector3.UP * half.y * 0.1, 12)
+
+
+## Blocks of pale rock as tall as a person, tipped off a lorry and left as
+## they fell.
+static func _breakwater(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = roundi(half.x * 100.0)
+	var tones: Array[Material] = []
+	for k in 3:
+		tones.append(
+			ToyMesh.paint(cache, "_coast_rock_%d" % k, STONE.lightened(0.1 * k - 0.04), 0.96)
+		)
+	var core := Vector3(half.x * 2.0 - 0.4, half.y * 2.0 - 0.6, half.z * 2.0 - 0.9)
+	t.box(tones[0], core, Vector3.DOWN * 0.3)
+	var rows := 3
+	var n := maxi(2, roundi(half.x * 2.0 / 1.35))
+	for i in n:
+		for j in rows:
+			var side := (j - 1.0) * (half.z - 1.0)
+			var size := Vector3(
+				rng.randf_range(1.2, 1.7), rng.randf_range(0.9, 1.3), rng.randf_range(0.9, 1.3)
+			)
+			var turn := Basis.from_euler(
+				Vector3(
+					rng.randf_range(-0.4, 0.4), rng.randf_range(0.0, PI), rng.randf_range(-0.4, 0.4)
+				)
+			)
+			var x := clampf((i + 0.5) * half.x * 2.0 / n - half.x, 1.0 - half.x, half.x - 1.0)
+			var low := 0.55 if j == 1 else 0.95
+			t.box(tones[rng.randi() % 3], size, Vector3(x, half.y - low, side), turn)
+
+
+## A stone column out of an older building: a square foot, a shaft that
+## tapers and a carved head.
+static func _column(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void:
+	var stone := ToyMesh.paint(cache, "_coast_old_stone", Color("#d9bd84"), 0.9)
+	var r := half.x
+	var tall := half.y * 2.0
+	t.box(stone, Vector3(r * 1.4, 0.22, r * 1.4), Vector3.UP * (0.11 - half.y))
+	t.cylinder(stone, r * 0.9, r * 0.72, 0.16, Vector3.UP * (0.3 - half.y), 12)
+	t.cylinder(stone, r * 0.72, r * 0.6, tall - 0.98, Vector3.UP * (-0.11), 12)
+	t.cylinder(stone, r * 0.62, r * 0.98, 0.42, Vector3.UP * (half.y - 0.39), 10)
+	t.box(stone, Vector3(r * 1.4, 0.18, r * 1.4), Vector3.UP * (half.y - 0.09))
+
+
+## A painter's easel, and on it the view: sky, sea, the church on its rock or
+## a boat. The canvas looks south.
+static func _easel(t: ToyMesh, s: Solid, cache: Dictionary[String, Material]) -> void:
+	var half := s.half
+	var wood := ToyMesh.paint(cache, "_coast_easel", TIMBER, 0.85)
+	var foot := -half.y
+	for side: float in [-1.0, 1.0]:
+		var leg := PackedVector3Array(
+			[
+				Vector3(side * (half.x - 0.06), foot, half.z - 0.08),
+				Vector3(side * 0.06, half.y, 0.02)
+			]
+		)
+		t.tube(wood, leg, 0.026, 6)
+	var prop := PackedVector3Array(
+		[Vector3(0.0, foot, 0.06 - half.z), Vector3(0.0, half.y * 0.8, 0.0)]
+	)
+	t.tube(wood, prop, 0.026, 6)
+	t.box(wood, Vector3(half.x * 1.7, 0.05, 0.12), EASEL_TRAY)
+	var lean := Basis(Vector3.RIGHT, -0.2)
+	for part: Array in CANVAS + (BOAT if s.variant == "boat" else CHURCH):
+		var color: Color = part[0]
+		var size: Vector3 = part[1]
+		var at: Vector3 = part[2]
+		var paint := ToyMesh.paint(cache, "_coast_paint_%s" % color.to_html(), color, 0.8)
+		t.box(paint, size, EASEL_CANVAS + lean * at, lean)

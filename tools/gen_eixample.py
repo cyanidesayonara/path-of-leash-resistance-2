@@ -65,6 +65,11 @@ def build() -> dict:
         {"id": "superilla_sand_w", "kind": "paving", "x0": 71, "x1": 83, "z0": 63, "z1": 89, "elevation": Y},
         {"id": "superilla_sand_e", "kind": "paving", "x0": 97, "x1": 109, "z0": 63, "z1": 89, "elevation": Y},
         # Pedestrianized Superilla intersection + wide Eixample boulevards
+        # the four sides of the crossing, painted with games
+        {"id": "superilla_games_w", "kind": "paving", "x0": 55, "x1": 67, "z0": 60, "z1": 92, "elevation": Y},
+        {"id": "superilla_games_e", "kind": "paving", "x0": 113, "x1": 125, "z0": 60, "z1": 92, "elevation": Y},
+        {"id": "superilla_games_n", "kind": "paving", "x0": 72, "x1": 108, "z0": 46, "z1": 58, "elevation": Y},
+        {"id": "superilla_games_s", "kind": "paving", "x0": 72, "x1": 108, "z0": 94, "z1": 106, "elevation": Y},
         {"id": "superilla_core", "kind": "paving", "x0": 54, "x1": 126, "z0": 44, "z1": 108, "elevation": Y},
         {"id": "consell_de_cent", "kind": "paving", "x0": 12, "x1": 168, "z0": 62, "z1": 90, "elevation": Y},
         {"id": "enric_granados", "kind": "paving", "x0": 72, "x1": 108, "z0": 12, "z1": 126, "elevation": Y},

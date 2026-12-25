@@ -30,6 +30,7 @@ const ANCHOR_KINDS: Array[String] = [
 	"start",
 	"traca",
 	"train",
+	"wave",
 ]
 
 var world_bounds := Rect2()

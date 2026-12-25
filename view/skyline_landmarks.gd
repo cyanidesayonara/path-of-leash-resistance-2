@@ -45,6 +45,14 @@ func bind(layout: Layout) -> void:
 		_from_the_hill(layout)
 		set_light(0.0, Vector3(-0.5, 0.7, 0.3))
 		return
+	if GreyboxBuilder.load_style(layout).excursion:
+		var box := layout.world_bounds
+		var foot := layout.ground_y - SINK
+		var middle := Vector3(box.get_center().x, foot, box.get_center().y)
+		var back := Vector3(middle.x - 60.0, foot, box.position.y - 150.0)
+		_place("Hills", _hills(), back, 1.0, middle)
+		set_light(0.0, Vector3(-0.5, 0.7, 0.3))
+		return
 	if GreyboxBuilder.load_style(layout).coast:
 		_down_the_coast(layout)
 		set_light(0.0, Vector3(-0.5, 0.7, 0.3))
@@ -332,6 +340,22 @@ func _statue(s: SkylineShapes, at: Vector3) -> void:
 ## A ridge sinks into the haze at its ends instead of stopping in a cliff.
 static func _ends(x: float, half: float) -> float:
 	return smoothstep(half, half - 70.0, absf(x))
+
+
+## The Garraf behind Sitges: three low ridges of scrub and pale rock.
+func _hills() -> MeshInstance3D:
+	var s := SkylineShapes.new(90.0)
+	for k in 3:
+		var line := PackedVector2Array()
+		for i in 53:
+			var x := -416.0 + 16.0 * i
+			var crest := 58.0 - 14.0 * k + 13.0 * sin(x / 88.0 + k * 1.9) + 5.0 * sin(x / 27.0 + k)
+			line.append(Vector2(x, maxf(0.5, crest * _ends(x, 416.0))))
+		var tone := _tag(
+			0.6 - 0.08 * k, SkylineShapes.Pattern.WOODS, SkylineShapes.Paint.ACCENT, 0.2 - 0.08 * k
+		)
+		s.ridge(line, 20.0, -60.0 + 34.0 * k, tone)
+	return _instance(s, [TEMPLE_STONE, WOODS.lerp(CASTLE_STONE, 0.3), SANDSTONE], 0.35)
 
 
 func _tibidabo_crest(x: float) -> float:

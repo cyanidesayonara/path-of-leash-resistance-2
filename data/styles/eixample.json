@@ -27,6 +27,10 @@
   "ground_color": "#aaa394",
   "sidewalk_color": "#a69f90",
   "places": {
+    "superilla_games_w": {"ground": "games", "color": "#77797b"},
+    "superilla_games_e": {"ground": "games", "color": "#77797b"},
+    "superilla_games_n": {"ground": "games", "color": "#77797b"},
+    "superilla_games_s": {"ground": "games", "color": "#77797b"},
     "superilla_core": {"ground": "granite", "color": "#8b8881"},
     "consell_de_cent": {"ground": "granite", "color": "#8b8881", "strips": [{"at": "sides", "width": 6, "ground": "panot"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a19d94"}]},
     "enric_granados": {"ground": "granite", "color": "#8b8881", "strips": [{"at": "sides", "width": 6, "ground": "panot"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a19d94"}]},

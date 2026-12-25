@@ -111,7 +111,9 @@ Coloma by decision 46, until the ten there are have buildings of their own:
    Then **Sant Adrià**: built (decision 48, `docs/specs/sant-adria.md`): the
    Three Chimneys, down the river at the coast, on the R1 between Poblenou and
    Badalona.
-10. **Sitges**, then **Tarragona**: the excursions by train.
+10. **Sitges**: built (decision 48, `docs/specs/sitges.md`): the promenade, the
+   wave and the church on its rock, on the R2 from the Passeig de Gràcia. Then
+   **Tarragona**.
 
 Then outward: Sants and Les Corts on L3; Sarrià and Sant Cugat on
 FGC; Castelldefels on R2 Sud; R2 Nord to El Prat.

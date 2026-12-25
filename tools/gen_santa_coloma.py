@@ -119,6 +119,12 @@ def surfaces() -> list[dict]:
     foot = GARDEN_Z[1] - TREAD * (STEPS[3] - 1)  # where the garden's landing begins
     top = GARDEN_Z[0] - TREAD * (STEPS[4] - 1)
     out = [
+        # laid into the big ones: a playground painted by the fountain and on the
+        # lookout, the lookout's planted corner, a rug of tiles where it opens
+        ground("sc_jocs_placa", (84, 100), (50, 58), SQUARE),
+        ground("sc_jocs_mirador", (92, 107), (11.6, 22), LOOKOUT),
+        ground("sc_mirador_terra", (41, 66), (13, 23), LOOKOUT),
+        ground("sc_mirador_catifa", (70, 90), (21, top), LOOKOUT),
         ground("sc_parc_nord", full, (168, 176), PARK),
         ground("sc_parc_cami", full, (176, 185), PARK),
         ground("sc_parc_sud", full, (185, 196), PARK),
@@ -159,6 +165,18 @@ def walls() -> list[dict]:
             wall(f"lookout_wall_{side}", GARDEN, LOOKOUT + PARAPET, (far, 35.75), (near, 35.75)),
             wall(f"lookout_side_{side}", GARDEN, LOOKOUT + PARAPET, (near + off, 35.5), (near + off, top + 0.2)),
         ]
+    # beds and hedges, clear of every walk's line
+    p, q, k = PARK, SQUARE, LOOKOUT
+    for n, (kind, y, x0, z0, x1, z1) in enumerate([
+        ("hedge", p, 36, 169.2, 46, 169.2), ("border", p, 50, 169.2, 62, 169.2), ("border", p, 84, 169.2, 98, 169.2),
+        ("hedge", p, 102, 169.2, 114, 169.2), ("border", p, 20, 193.6, 36, 193.6), ("hedge", p, 46, 193.6, 60, 193.6),
+        ("border", p, 70, 193.6, 80, 193.6), ("hedge", p, 90, 193.6, 106, 193.6), ("border", p, 116, 193.6, 130, 193.6),
+        ("border", q, 44, 60, 44, 66), ("border", q, 104.6, 60, 104.6, 68),
+        ("hedge", k, 42, 22.2, 56, 22.2), ("border", k, 42, 20.6, 56, 20.6), ("border", k, 60, 14.6, 60, 20),
+        ("border", k, 74, 14.4, 86, 14.4),
+    ], 1):
+        high = 0.8 if kind == "hedge" else 0.45
+        out.append(wall(f"sc_green_{n}", y, y + high, (x0, z0), (x1, z1), kind=kind))
     # the town's own edges: a wall down to the river's level under each
     for side, x in [("w", WEST - 0.25), ("e", EAST + 0.25)]:
         out += [
@@ -256,6 +274,10 @@ def props() -> list[dict]:
         prop("sc_mirador_bench1", "bench", 64, 33.4, k),
         prop("sc_mirador_bench2", "bench", 82.6, 33.4, k),
         prop("sc_mirador_bin", "bin", 66, 12, k),
+        *[prop(f"sc_mt{n}", "cafe_table", x, 17.4, k) for n, x in enumerate((76, 80, 84))],
+        *[prop(f"sc_mc{n}", "cafe_chair", x, 17.4, k) for n, x in enumerate((77.2, 81.2, 85.2))],
+        *[prop(f"sc_mp{n}", "parasol", x, 16.2, k) for n, x in enumerate((78, 82))],
+        *[prop(f"sc_pine_{n}", "tree", x, z, k, variant="pine") for n, (x, z) in enumerate([(46, 18), (56, 17.6)])],
         # what people have left about
         prop("sc_cup1", "cup", 58.1, 114.6, f + 0.75),
         prop("sc_bottle1", "bottle", 52.1, 74, q + 0.75),

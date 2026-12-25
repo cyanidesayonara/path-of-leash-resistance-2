@@ -63,6 +63,9 @@ var hilltop := false
 ## On the open coast: the land ends at a sea lower than its streets
 ## (docs/specs/badalona.md).
 var coast := false
+## A train ride out of town: hills behind it and no city on its horizon
+## (docs/specs/sitges.md).
+var excursion := false
 ## Light and haze (docs/specs/barri-style.md, Light): how this barri bends
 ## the light preset. Neutral values leave the preset as it is.
 var sun_energy := 1.0
@@ -184,6 +187,7 @@ static func from_dict(d: Dictionary, r: DataReader) -> BarriStyle:
 			st.places[place] = Paving.from_dict(one, "%s place %s" % [ctx, place], barri, r)
 	st.hilltop = r.flag(d, "hilltop", ctx)
 	st.coast = r.flag(d, "coast", ctx)
+	st.excursion = r.flag(d, "excursion", ctx)
 	var lv: Variant = d.get("light", {})
 	if typeof(lv) != TYPE_DICTIONARY:
 		r.fail(ctx, "light must be an object")

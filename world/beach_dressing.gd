@@ -35,11 +35,15 @@ const OPEN_SEA_DROP := 0.4  # m under the tabletop
 
 ## Meets every beach's sand to its sea and dresses it.
 static func add(root: Node3D, layout: Layout, coast := false) -> void:
+	var cove := layout.solid(Coast.COVE)
+	if cove != null:  # it breaks on the wall
+		var foot := Vector4(0.0, 1.0, cove.center.z - cove.half.z, 1.0)
+		_mesh_of(root, cove).set_instance_shader_parameter("shore", foot)
 	for sand in layout.solids:
 		if not sand.id.begins_with(SAND):
 			continue
 		for sea in layout.solids:
-			if not sea.id.begins_with(SEA):
+			if not sea.id.begins_with(SEA) or sea.id == Coast.COVE:
 				continue
 			var line := shoreline(sand, sea)
 			if line.w < 0.5:

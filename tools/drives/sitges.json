@@ -1,0 +1,33 @@
+{
+  "notes": "Sitges (docs/specs/sitges.md): the rock from the beach, the wave, the stairs, the church, the quiet corner, the lane.",
+  "layout": "res://data/layouts/sitges.json",
+  "steps": [
+    {"do": "overview", "on": true},
+    {"do": "hold", "move": [0, 0], "ticks": 12},
+    {"do": "shot", "name": "01_overview", "note": "the town, the promenade, the rock, two beaches"},
+    {"do": "overview", "on": false},
+    {"do": "hold", "move": [0, 0], "ticks": 60},
+    {"do": "shot", "name": "02_start", "note": "the walk's first seconds, the game's own camera under the palms"},
+    {"do": "camera", "at": [150, 10, 50], "offset": [-84, 1, 48]},
+    {"do": "hold", "move": [0, 0], "ticks": 6},
+    {"do": "shot", "name": "03_from_the_beach", "note": "the church on its rock over the breakwater and the sand"},
+    {"do": "camera", "at": [113, 1.5, 72], "offset": [16, 6, -6]},
+    {"do": "hold", "move": [0, 0], "ticks": 906},
+    {"do": "shot", "name": "04_the_wave", "note": "the wave over the seawall, its spray and its sheet"},
+    {"do": "camera", "at": [142, 8, 46], "offset": [-10, -4, 24]},
+    {"do": "hold", "move": [0, 0], "ticks": 6},
+    {"do": "shot", "name": "05_the_stairs", "note": "the stairs up from the promenade to the church's front"},
+    {"do": "camera", "at": [158, 14, 34], "offset": [-24, -1, 8]},
+    {"do": "hold", "move": [0, 0], "ticks": 6},
+    {"do": "shot", "name": "06_church_front", "note": "the wavy front, the round window, both towers"},
+    {"do": "camera", "at": [172, 8, 12], "offset": [8, 0.5, 14]},
+    {"do": "hold", "move": [0, 0], "ticks": 6},
+    {"do": "shot", "name": "07_quiet_corner", "note": "the white palace, its columns and painted beam"},
+    {"do": "camera", "at": [40, 2.5, 36.5], "offset": [-26, 2, 0.5]},
+    {"do": "hold", "move": [0, 0], "ticks": 6},
+    {"do": "shot", "name": "08_the_lane", "note": "the white lane, blue shutters, pots"},
+    {"do": "state", "name": "sitges"},
+    {"do": "budget", "name": "sitges", "frames": 60},
+    {"do": "quit"}
+  ]
+}

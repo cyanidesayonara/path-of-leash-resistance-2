@@ -15,6 +15,10 @@
  "ground_color": "#b3a994",
  "sidewalk_color": "#aca290",
  "places": {
+  "sc_jocs_placa": {"ground": "games", "color": "#84786c"},
+  "sc_jocs_mirador": {"ground": "games", "color": "#84786c"},
+  "sc_mirador_terra": {"ground": "saulo", "color": "#b89368", "strips": [{"at": "round", "width": 0.35, "ground": "kerb", "color": "#c8beab"}]},
+  "sc_mirador_catifa": {"ground": "setts", "color": "#a8927a"},
   "sc_parc_nord": {"ground": "saulo", "color": "#7f9455"},
   "sc_parc_sud": {"ground": "saulo", "color": "#7f9455"},
   "sc_parc_cami": {"ground": "saulo", "color": "#c0a679"},

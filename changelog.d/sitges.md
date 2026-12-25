@@ -1,0 +1,4 @@
+- Sitges, the twelfth barri and the first train ride out of town: a white town with blue shutters, a palm promenade, and the church on its rock with its bell tower, clock tower and wavy front, built from photos. Behind it the quiet corner and its white palace, a bulwark with cannons, and stairs down to a second beach. Three walks and a Llista, on the R2.
+- The big wave: it roars, heaps up behind the seawall and washes over the promenade. Hold your human back, hurry them through, or pull them to the dry side. A dog who walks into it comes out dripping.
+- Steps have pale worn edges and darker risers, so a stair reads as a stair from above, in every hilly barri.
+- A human led off their route no longer stands at a wall for good: they look further down the route, or turn back to the last corner they can see.

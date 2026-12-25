@@ -1,0 +1,2 @@
+- Shop windows: every barri's ground floors now have real ones, with a greengrocer's crates, books, loaves, clothes, a bar's bottles or plants behind the glass, and a door beside them.
+- The Eixample's superilla and Santa Coloma's squares are painted with playground games, and Santa Coloma's park, square and lookout got beds, hedges, pines and a terrace.

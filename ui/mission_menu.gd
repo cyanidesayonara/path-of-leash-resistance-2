@@ -93,6 +93,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "Fins a l'Església",
+		"sub": "Rodagossos R2: palms, the big wave, the church on its rock",
+		"path": "res://data/missions/sitges_walk.json",
+	},
+	{
+		"key": "",
 		"title": "La Tornada pel Gòtic",
 		"sub": "The Gòtic backwards: Ferran, La Rambla, Plaça Reial",
 		"path": "res://data/missions/gotic_back.json",
@@ -153,6 +159,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "De Baixada al Mar",
+		"sub": "Sitges from the little beach: over the rock and down to the sea",
+		"path": "res://data/missions/sitges_back.json",
+	},
+	{
+		"key": "",
 		"title": "Carrers Amagats del Gòtic",
 		"sub": "The east alley, Ferran's far end and Vidre",
 		"path": "res://data/missions/gotic_far.json",
@@ -210,6 +222,12 @@ const WALKS: Array[Dictionary] = [
 		"title": "On Acaba el Besòs",
 		"sub": "The avenue, the sand and back up the river",
 		"path": "res://data/missions/sant_adria_far.json",
+	},
+	{
+		"key": "",
+		"title": "El Carrer Blanc",
+		"sub": "The white lane, the sand and up to the cannons",
+		"path": "res://data/missions/sitges_far.json",
 	},
 	{
 		"key": "",

@@ -580,6 +580,24 @@ Then `sant_adria_back.json` and `sant_adria_far.json` the same way.
 
 Expect: to feel small, and to know at once which building this is. Result:
 
+## 2ah. Sitges (feel)
+
+    --save=user://test.json --mission=res://data/missions/sitges_walk.json
+
+The twelfth barri, a train ride away: on the map it is on the R2 from the
+Passeig de Gràcia; `--unlock` opens it at once.
+
+- Walk along the palms to the bend. Listen: the sea roars before it comes over
+  the wall. Hold your human back, or hurry them through once it has drained.
+  Did you see it in time?
+- Walk into the wave yourself.
+- Climb the stairs to the church, then look for the quiet corner behind it.
+- Look out from the cannons, then take the other stairs to the little beach.
+
+Then `sitges_back.json` and `sitges_far.json` the same way.
+
+Expect: a day at the sea, and a church you would know from a postcard. Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

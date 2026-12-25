@@ -21,7 +21,8 @@ enum Kind {
 	TRACA,
 	TRAIN,
 	DOMINO,
-	SPRAY
+	SPRAY,
+	WAVE
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -43,6 +44,7 @@ const KINDS: Dictionary[String, Kind] = {
 	"train": Kind.TRAIN,
 	"domino": Kind.DOMINO,
 	"spray": Kind.SPRAY,
+	"wave": Kind.WAVE,
 }
 ## Each business kind's DogBusiness act.
 const ACTS: Dictionary[Kind, DogBusiness.Act] = {
@@ -129,6 +131,14 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				r.fail(here, "nobody paints a wall in the layout")
 				return null
 			g.at = layout.anchors[SpraySim.ZONE]
+			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.WAVE:
+			var washed := WaveSim.ground_of(layout)
+			if not washed.has_area():
+				r.fail(here, "no wave breaks in the layout")
+				return null
+			var mid := washed.get_center()
+			g.at = Vector3(mid.x, layout.ground_y, mid.y)
 			g.amount = r.num(d, "count", here, 1.0, false)
 		Kind.TRAIN:
 			var under := r.text(d, "anchor", here)

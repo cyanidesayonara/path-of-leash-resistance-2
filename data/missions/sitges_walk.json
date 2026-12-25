@@ -1,0 +1,14 @@
+{
+  "id": "sitges_walk",
+  "title": "Fins a l'Església",
+  "notes": "Decision 48: Sitges' first walk, after PoLR 1's walk 39: the palms, the wave, the stairs, the church and the little beach.",
+  "layout": "res://data/layouts/sitges.json",
+  "cracks": 3,
+  "goals": [
+    {"id": "wave", "kind": "wave", "label": "Get your human past the big wave dry"},
+    {"id": "sniff_shower", "kind": "sniff", "label": "Sniff the beach shower", "solid": "sit_shower"},
+    {"id": "mark_palm", "kind": "mark", "label": "Mark a palm on the promenade", "solid": "palm_sit_5"},
+    {"id": "scatter", "kind": "scatter", "label": "Scatter the church's pigeons", "count": 1},
+    {"id": "sniff_cannon", "kind": "sniff", "label": "Sniff a cannon on the bulwark", "solid": "cannon_2"}
+  ]
+}

@@ -53,6 +53,8 @@ var domino: DominoSim
 var train: CoastTrain
 ## The muralist (docs/specs/sant-adria.md); null where nobody paints.
 var spray: SpraySim
+## The wave over the seawall; null where a layout has none.
+var wave: WaveSim
 ## Sees humans past corners they were pulled round.
 var way_round: WayRound
 ## Pedestrians and other dog walkers (docs/specs/people.md); null when none.
@@ -111,6 +113,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var cloud := SpraySim.spots_of(layout)
 	if not cloud.is_empty():
 		spray = SpraySim.new(cloud, players)
+	var washed := WaveSim.ground_of(layout)
+	if washed.has_area():
+		wave = WaveSim.new(washed, players)
 	var line := CoastTrain.ends_of(layout)
 	if not line.is_empty():
 		train = CoastTrain.new(line)
@@ -206,6 +211,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		domino.step(self, SimClock.DT)
 	if spray != null:
 		spray.step(self)
+	if wave != null:
+		wave.step(self)
 	if crowd != null:
 		crowd.step(SimClock.DT)
 		crowd.minds.step(self, SimClock.DT)
@@ -448,6 +455,8 @@ func state_hash() -> String:
 		domino.write_state(buf)
 	if spray != null:
 		spray.write_state(buf)
+	if wave != null:
+		wave.write_state(buf)
 	if crowd != null:
 		crowd.write_state(buf)
 	if petanca != null:

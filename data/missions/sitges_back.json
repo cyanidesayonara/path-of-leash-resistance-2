@@ -1,0 +1,18 @@
+{
+  "id": "sitges_back",
+  "title": "De Baixada al Mar",
+  "notes": "Sitges' second walk (backlog 59): the first one backwards, over the rock and down to the promenade.",
+  "layout": "res://data/layouts/sitges.json",
+  "start_human": "back_human",
+  "start_dog": "back_dog",
+  "route": "back",
+  "cracks": 2,
+  "goals": [
+    {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap an old column in the quiet corner", "solid": "sitges_column_4", "turns": 1},
+    {"id": "mark_cannon", "kind": "mark", "label": "Mark a cannon", "solid": "cannon_1"},
+    {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of pigeons", "count": 2},
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a post", "count": 1},
+    {"id": "wave", "kind": "wave", "label": "Get your human past the big wave dry"},
+    {"id": "sniff_seat", "kind": "sniff", "label": "Sniff a bench under the palms", "solid": "sit_seat_2"}
+  ]
+}

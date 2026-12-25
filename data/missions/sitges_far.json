@@ -1,0 +1,16 @@
+{
+  "id": "sitges_far",
+  "title": "El Carrer Blanc",
+  "notes": "Sitges' third walk (backlog 61): the sand, the white lane and the bulwark.",
+  "layout": "res://data/layouts/sitges.json",
+  "route": "far",
+  "cracks": 2,
+  "goals": [
+    {"id": "wrap_lane", "kind": "wrap", "label": "Wrap a lamp in the white lane", "solid": "sit_lamp_7", "turns": 1},
+    {"id": "sniff_bar", "kind": "sniff", "label": "Sniff the xiringuito", "solid": "sit_bar"},
+    {"id": "dig", "kind": "dig", "label": "Dig on the beach", "solid": "sit_dig"},
+    {"id": "scatter", "kind": "scatter", "label": "Scatter some pigeons", "count": 1},
+    {"id": "mark_finder", "kind": "mark", "label": "Mark the viewfinder over the sea", "solid": "sit_finder"},
+    {"id": "visit_church", "kind": "visit", "label": "Climb to the church door", "anchor": "place_church", "radius": 6.0}
+  ]
+}

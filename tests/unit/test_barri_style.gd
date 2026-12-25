@@ -16,6 +16,7 @@ const BARRIS: Array[String] = [
 	"badalona",
 	"santa_coloma",
 	"sant_adria",
+	"sitges",
 ]
 
 

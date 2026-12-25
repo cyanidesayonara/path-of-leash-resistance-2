@@ -8,6 +8,9 @@ extends RefCounted
 
 ## Tops this close are the same height, m.
 const LEVEL := 0.005
+const NOSING := 0.05  # m, the worn pale edge along a step
+const NOSE_COLOR := 0.3  # how much paler
+const RISER_COLOR := 0.24  # how much darker its upright is
 
 
 ## The mesh of ground `s`: its box, with a top laid in zones, one material
@@ -27,6 +30,9 @@ static func mesh_for(
 		if is_paved(other) and absf(_top(other) - _top(s)) < LEVEL:
 			over.append(rect_of(other))
 	var tools: Dictionary[String, SurfaceTool] = {}
+	var nose := Rect2(here.position.x, here.end.y - NOSING, here.size.x, NOSING)
+	if is_step(s.id):
+		over.append(nose)
 	for zone in paving.zones(here):
 		var parts: Array[Rect2] = [zone.rect]
 		for o in over:
@@ -37,11 +43,22 @@ static func mesh_for(
 		for part in parts:
 			var local := Rect2(part.position - here.get_center(), part.size)
 			_top_face(st, local, s.half.y)
-	_sides(_tool(tools, paving, here.size.y > here.size.x, materials), s.half)
+	var turned := here.size.y > here.size.x
+	if is_step(s.id):
+		var worn := Paving.make("kerb", paving.color.lightened(NOSE_COLOR), 0.0)
+		nose.position -= here.get_center()
+		_top_face(_tool(tools, worn, false, materials), nose, s.half.y)
+		paving = Paving.make(paving.kind, paving.color.darkened(RISER_COLOR), paving.grime)
+	_sides(_tool(tools, paving, turned, materials), s.half)
 	var mesh := ArrayMesh.new()
 	for key: String in tools:
 		tools[key].commit(mesh)
 	return mesh
+
+
+## One of a flight's slabs (Layout: `<id>_<n>`), which all climb to the north.
+static func is_step(id: String) -> bool:
+	return id.contains("_stair") or id.contains("_escales")
 
 
 static func is_paved(s: Solid) -> bool:

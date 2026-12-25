@@ -16,6 +16,8 @@ const LOST := 40  # looks in a row without a sight of it, then done means homewa
 const AHEAD := 6  # points on, at most: from the top of a hill it is a long way back
 const LONG := 3.0  # m, half a wall's length at least: a bench hides nothing
 const TALL := 0.6  # m over their feet: a parapet is 0.9
+const SHORT := 1.2  # m, the same for a piece of one over their head, HIGH
+const HIGH := 2.0  # m
 const WIDE := HumanSim.RADIUS * 0.9  # m either side of the line they would walk
 const ROOMY := 1.0  # m, the same past a post: they weave, and look at a phone
 
@@ -38,7 +40,8 @@ func _init(grid: SolidGrid) -> void:
 			decks.append(s)
 		if grid.blocker[i] == 1:
 			posts.append(s)
-		if grid.blocker[i] == 1 and maxf(s.half.x, s.half.z) >= LONG:
+		var span := maxf(s.half.x, s.half.z)
+		if grid.blocker[i] == 1 and span >= (SHORT if s.half.y * 2.0 >= HIGH else LONG):
 			walls.append(s)
 
 
@@ -57,8 +60,21 @@ func step(human: HumanSim, tick: int, done := false) -> void:
 	var homeward := done and _unseen[human] >= LOST
 	if seen or (_looks[human] < STUCK and not homeward):
 		return
-	for k in range(human.next + 1, mini(human.next + AHEAD + 1, human.route.size())):
+	# led off early and far, the nearest corner in sight can be many further on
+	var to := human.route.size()
+	if _looks[human] < LOST:
+		to = mini(human.next + AHEAD + 1, to)
+	for k in range(human.next + 1, to):
 		if clear(human.position, human.route[k], _looks[human] < DESPERATE):
+			human.next = k
+			_unseen[human] = 0
+			return
+	if _looks[human] < LOST:
+		return
+	# nothing further on, so back to the last corner in sight: up on a rock
+	# they were led to, with the rest of the way below it
+	for k in range(human.next - 1, -1, -1):
+		if clear(human.position, human.route[k]):
 			human.next = k
 			_unseen[human] = 0
 			return

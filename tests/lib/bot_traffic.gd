@@ -10,7 +10,9 @@ const LOOK_AHEAD := 2.5  # s
 ## Near misses: wait this far beyond a vehicle's hit radius (margin 1.2).
 const NEAR_WAIT := 0.7  # m
 ## Goals her human has to walk into by themselves: a try lasts longer.
-const LONG_TRIES: Array[MissionGoal.Kind] = [MissionGoal.Kind.DOMINO, MissionGoal.Kind.SPRAY]
+const LONG_TRIES: Array[MissionGoal.Kind] = [
+	MissionGoal.Kind.DOMINO, MissionGoal.Kind.SPRAY, MissionGoal.Kind.WAVE
+]
 const FAR_BIRDS := 160  # steps of path, a flock right across the barri: the same
 const HELD_AT := 2.6  # m behind her human, where she digs in
 ## The muralist's cloud: the seconds a human needs to be past it.
@@ -83,7 +85,7 @@ static func _off_the_table(world: SimWorld) -> InputFrame:
 static func _out_of_the_cloud(world: SimWorld) -> InputFrame:
 	var sim := world.spray
 	if sim == null:
-		return null
+		return _off_the_wave(world)
 	var human := world.humans[0].position
 	var gap := sim.gap(human)
 	if gap > SpraySim.RADIUS + 1.8 or sim.until_spray() > CROSS_TIME:
@@ -92,6 +94,34 @@ static func _out_of_the_cloud(world: SimWorld) -> InputFrame:
 	if off.dot(flat(world.humans[0].facing)) > 0.0 and gap > SpraySim.RADIUS + 0.4:
 		return null  # already through
 	return _hold(world, off.normalized(), OFF_AT)
+
+
+## Her human is about to walk under the wave (docs/specs/sitges.md) with too
+## little of the calm left to get across: held off until it has run back. One
+## who dawdles under it is pulled out, on or to the dry side.
+static func _off_the_wave(world: SimWorld) -> InputFrame:
+	var sim := world.wave
+	if sim == null:
+		return null
+	var h := world.humans[0]
+	var gap := sim.gap(h.position)
+	var ahead := signf(h.facing.x) if absf(h.facing.x) > 0.3 else 0.0
+	if gap < 0.2:
+		var past := sim.ground.end.x if ahead > 0.0 else sim.ground.position.x
+		var to_go := absf(past - h.position.x)
+		var needs := to_go / HumanSim.WALK_SPEED + 0.8
+		if sim.phase() == WaveSim.Phase.DRAIN or sim.until_wash() > needs:
+			return null
+		var up := h.position.z - sim.ground.position.y
+		var out := Vector2(0.0, -1.0) if up < to_go else Vector2(ahead, 0.0)
+		return _hold(world, out, OFF_AT)
+	var across := sim.ground.size.x / HumanSim.WALK_SPEED
+	if gap > 1.6 or sim.until_wash() > across + 0.8:
+		return null
+	var off := flat(h.position) - sim.ground.get_center()
+	if off.x * ahead > 0.0:
+		return null  # already through
+	return _hold(world, Vector2(signf(off.x), 0.0), OFF_AT)
 
 
 ## Runs `away` from her human till she is `out` from them, and digs in.
