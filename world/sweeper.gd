@@ -1,10 +1,13 @@
 class_name Sweeper
 extends RefCounted
 ## La Neteja's machine (docs/specs/chases.md) and what it runs over: a stout
-## little street sweeper with headlamps for eyes and a bristle moustache, the
+## street sweeper with headlamps for eyes and a bristle moustache, the
 ## bins and bags put out for it and a hired scooter somebody dropped. Modelled
 ## facing +z, feet at 0. SweeperView has what moves.
 
+## Santtu, 2026-12-25: "a little bit bigger, more imposing": everything below
+## times this. Its roof is twice a human's height off the ground.
+const BIG := 1.55
 const NAME := "NET I POLIT"  # "neat and tidy"
 const CREAM := Color("#f3ead8")
 const TEAL := Color("#1f9e99")

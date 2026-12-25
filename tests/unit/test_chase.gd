@@ -125,6 +125,47 @@ func test_it_is_drawn_and_heard() -> void:
 	v.free()
 
 
+## Santtu, 2026-12-25: "the Human should probably have some kind of slipping
+## animation. Slipping and sliding. And not just standing still."
+func test_a_human_who_slides_never_holds_still() -> void:
+	var body := HumanBody.new()
+	body.build(HumanLook.usual(0))
+	body.mood = HumanBody.Mood.SLIDE
+	var least := INF
+	var apart := 0.0
+	var kick := 0.0
+	var moved := 0.0
+	var last := body.slide.feet[0]
+	for t in 8 * 60:
+		body.slide.step(1.0 / 60.0, 5.0, 0.0)
+		body.tick(1.0 / 60.0, 0.0)
+		var feet := body.slide.feet
+		least = minf(least, minf(feet[0].y, feet[1].y))
+		apart = maxf(apart, feet[0].distance_to(feet[1]))
+		kick = maxf(kick, maxf(feet[0].y, feet[1].y))
+		moved += feet[0].distance_to(last)
+		last = feet[0]
+		if t % 60 == 59:
+			check(moved > 0.25, "a shoe went %.2f m in second %d" % [moved, t / 60.0])
+			moved = 0.0
+	check(least > 0.05, "never through the street: %.2f m" % least)
+	check(apart > 0.75, "a split: %.2f m" % apart)
+	check(kick > 0.35, "a leg goes up: %.2f m" % kick)
+	body.free()
+
+
+## Santtu, 2026-12-25: "the sweeper could probably be a little bit bigger, more
+## imposing looking". Near twice their height, and drawn where it sweeps.
+func test_the_machine_towers_over_them() -> void:
+	var box := Sweeper.body({}).get_aabb()
+	var tall := box.end.y * Sweeper.BIG
+	check(tall > HumanSim.HEIGHT * 1.8, "%.1f m tall" % tall)
+	var brushes := (Sweeper.DISC.x + Sweeper.DISC_R) * Sweeper.BIG
+	check(absf(brushes - SweeperSim.HALF) < 0.35, "as wide as it reaches: %.1f m" % brushes)
+	var front := (Sweeper.DISC.z + Sweeper.DISC_R) * Sweeper.BIG
+	check(absf(front - SweeperSim.NOSE) < 0.35, "and as long: %.1f m" % front)
+
+
 ## The camera stands in the street, in front of them, and sees them both.
 func test_the_camera_backs_away_down_the_street() -> void:
 	var w := _chase()

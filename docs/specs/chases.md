@@ -37,7 +37,7 @@ for the Dimoni's float.
    morning": a record in `data/chases/` and those anchors.
 2. **Dawn, and nobody up.** `"light": "dawn"` and `"quiet": true` in the
    record: no walkers and no traffic, but the bins are out.
-3. **It starts 13 m behind** and revs for 2.2 s. It runs at 4.0, 4.6 and
+3. **It starts 14 m behind** and revs for 2.2 s. It runs at 4.0, 4.6 and
    5.1 m/s, by part, half as fast again when it is left behind.
 4. **Two hired scooters lie in the street,** 36 % and 64 % of the way along.
    Each jams it for 5 s: a rest, and the place a lost chase goes on from (R).
@@ -55,14 +55,14 @@ for the Dimoni's float.
 
 ## The camera
 
-`view/camera/chase_rig.gd` backs away up the street 13.5 m in front of the
+`view/camera/chase_rig.gd` backs away up the street 11 m in front of the
 pair and looks back past them at the machine. It keeps to the middle of the
 way, so no house comes between. Toward the camera is always onward, round
 corners too: the held control frame (`camera.md`) is let go here.
 
 ## How it looks and sounds
 
-`world/sweeper.gd` and `view/sweeper_view.gd`: a stout little machine in cream
+`world/sweeper.gd` and `view/sweeper_view.gd`: a machine twice a human's height, in cream
 and teal, "NET I POLIT" (neat and tidy) on its sides and no city's badge. Its
 headlamps are eyes that follow whoever is last, under a scowl; the brush below
 them is a moustache. The street shines where it is wet, with suds near the

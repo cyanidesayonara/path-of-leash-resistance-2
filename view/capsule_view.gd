@@ -155,7 +155,10 @@ func _draw_human(k: int, alpha: float, dt: float) -> void:
 	elif _world.boss != null and _world.boss.filmed():
 		body.mood = HumanBody.Mood.SELFIE
 	elif _world.boss != null and _world.boss.slides(k):
+		var turn := _prev_facing[i].signed_angle_to(h.facing, Vector3.UP) / SimClock.DT
 		body.mood = HumanBody.Mood.SLIDE
+		body.slide.step(dt, body.speed, turn)
+		body.basis = body.basis * Basis(Vector3.UP, body.slide.yaw)
 		body.speed = 0.0
 	body.jacket.albedo_color = _human_colors[k].lerp(col, TINT)
 	# the rope ends at this hand, whatever the body is doing

@@ -29,7 +29,7 @@ const LITTER: Array[Color] = [
 const CALLS: Dictionary[int, String] = {
 	SweeperSim.State.JAM: "GRRRNK!",
 }
-const CALL_UP := Vector3(0.0, 3.1, 0.0)
+const CALL_UP := Vector3(0.0, 3.1, 0.0)  # of the machine, as SPARK_AT is
 const PUPIL := 0.11
 const SPARK_AT := Vector3(0.0, 0.25, 2.0)
 
@@ -109,7 +109,7 @@ func _draw_machine(dt: float) -> void:
 	var on := _pos
 	on.y = Collide.floor_near(_world.solid_grid, on + Vector3.UP * 0.15, _floor)
 	_machine.position = on
-	_machine.basis = Basis.looking_at(-_turn, Vector3.UP)
+	_machine.basis = Basis.looking_at(-_turn, Vector3.UP).scaled(Vector3.ONE * Sweeper.BIG)
 	var shake := 0.012 + 0.05 * float(jam) + 0.035 * float(choke)
 	shake += 0.03 * _sim.warning()
 	_shell.position = Vector3(
@@ -121,7 +121,7 @@ func _draw_machine(dt: float) -> void:
 	_shell.rotation.z = sin(_time * 5.3) * 0.02 * _sim.speed / 5.0
 	_rolled += _sim.speed * dt
 	for w in _wheels:
-		w.rotation.x = _rolled / Sweeper.WHEEL
+		w.rotation.x = _rolled / (Sweeper.WHEEL * Sweeper.BIG)
 	var spin := 0.0 if jam else (3.0 if choke else 11.0)
 	_discs[0].rotation.y += spin * dt
 	_discs[1].rotation.y -= spin * dt
@@ -217,14 +217,18 @@ func _spray(dt: float) -> void:
 		while _owed >= 1.0:
 			_owed -= 1.0
 			var s := -1.0 if _rng.randf() < 0.5 else 1.0
-			var from := _machine.position + _turn * Sweeper.JET.z + side * s * Sweeper.JET.x
+			var from := (
+				_machine.position + (_turn * Sweeper.JET.z + side * s * Sweeper.JET.x) * Sweeper.BIG
+			)
 			var out := _turn * _rng.randf_range(4.0, 9.5) + side * s * _rng.randf_range(-0.6, 3.2)
-			_throw(from + Vector3.UP * 0.4, out + Vector3.UP * _rng.randf_range(1.0, 3.4), WATER)
+			_throw(from + Vector3.UP * 0.6, out + Vector3.UP * _rng.randf_range(1.0, 3.4), WATER)
 	elif _sim.state == SweeperSim.State.JAM:
 		_owed += 26.0 * dt
 		while _owed >= 1.0:
 			_owed -= 1.0
-			var from := _machine.position + _turn * SPARK_AT.z + Vector3.UP * SPARK_AT.y
+			var from := (
+				_machine.position + (_turn * SPARK_AT.z + Vector3.UP * SPARK_AT.y) * Sweeper.BIG
+			)
 			var out := side * _rng.randf_range(-4.0, 4.0) + _turn * _rng.randf_range(-1.0, 2.0)
 			_throw(from, out + Vector3.UP * _rng.randf_range(2.0, 5.0), BEACON)
 			if _rng.randf() < 0.4:

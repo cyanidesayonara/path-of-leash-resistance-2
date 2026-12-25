@@ -108,6 +108,7 @@ var phone: Node3D
 var legs: Array[Array] = []  # left, right: thigh, shank, shoe
 var arms: Array[Array] = []  # phone arm, leash arm: upper, fore, hand
 var phase := 0.0
+var slide := SlidePose.new()  # what Mood.SLIDE does
 
 var _bones: Skeleton3D
 var _on_bones: Dictionary[int, Node3D] = {}
@@ -338,9 +339,11 @@ func _want() -> Dictionary[String, float]:
 		Mood.WHIRL, Mood.FLUNG:
 			w.merge({"wild": 1.0, "nod": 0.25, "lean": 0.08, "curl": 0.14}, true)
 			at = Vector3(-0.46, 1.32, -0.05)
-		Mood.SLIDE:  # a water-skier who has not noticed
-			w.merge({"lean": 0.3, "curl": -0.24, "nod": -0.34, "drop": 0.13, "ski": 1.0}, true)
-			at = Vector3(-0.06, 1.0, -0.36)
+		Mood.SLIDE:  # all of it in SlidePose
+			w.merge({"lean": slide.lean, "drop": slide.drop, "ski": 1.0}, true)
+			w["curl"] = -0.22 + 0.1 * slide.fright
+			w["nod"] = lerpf(-0.34, 0.1, slide.fright)
+			at = slide.phone
 		Mood.WARN:
 			w.merge({"nod": -0.02, "lean": 0.03, "curl": 0.0}, true)
 		Mood.YANK:
@@ -380,6 +383,9 @@ func _set_torso() -> void:
 	chest.rotation = Vector3(
 		_pose["curl"] - bob * 1.6, twist * 0.5 + sway * 1.5, tilt * 0.6 - step * 0.085 * go
 	)
+	if _pose["ski"] > 0.01:  # hips one way, shoulders the other
+		torso.rotation.z += slide.roll * _pose["ski"]
+		chest.rotation.z -= slide.roll * 1.5 * _pose["ski"]
 	var puff := 1.0 + bob * 1.1 + breath * 1.5
 	chest.scale = Vector3(1.0 / sqrt(puff), puff, 1.0 / sqrt(puff))
 	var calm := 1.0 - _pose["wild"]
@@ -416,11 +422,9 @@ func _set_legs() -> void:
 		ankle = ankle.lerp(Vector3(side * 0.11, ANKLE_Y + SIT_DROP, -0.34), sat)
 		ankle = ankle.lerp(Vector3(side * 0.17, ANKLE_Y + 0.01, -0.52), sit)
 		pitch = lerpf(pitch, 0.7, sit)
-		if ski > 0.01:  # knees bent, one foot leading
-			var glide := Vector3(side * 0.16, ANKLE_Y, -0.3 - side * 0.13)
-			glide.x += sin(_time * 7.0) * 0.012
-			ankle = ankle.lerp(glide, ski)
-			pitch = lerpf(pitch, 0.16, ski)
+		if ski > 0.01:
+			ankle = ankle.lerp(slide.feet[i], ski)
+			pitch = lerpf(pitch, slide.toes[i], ski)
 		if wild > 0.05:  # legs all over the place
 			var kick := sin(_time * 13.0 + i * PI)
 			var fly := Vector3(side * 0.2, 0.2 + 0.1 * kick, 0.3 * kick)
@@ -500,6 +504,8 @@ func _set_face(dt: float) -> void:
 			face.want.assign({"lid": 0.15, "brow": 1.0, "smile": 0.5})
 		elif sin(_time * 0.37) > 0.55:  # something funny
 			face.want.assign({"smile": 0.75, "cheek": 0.45, "brow": 0.3, "skew": 0.5})
+	elif mood == Mood.SLIDE and slide.fright > 0.45:
+		face.want.assign(EXPRESSIONS["panic"])
 	if EXPRESSIONS.has(expression):
 		face.want.assign(EXPRESSIONS[expression])
 	face.talking = mood == Mood.CALL
@@ -507,6 +513,7 @@ func _set_face(dt: float) -> void:
 		(chest.transform * face.transform).affine_inverse() * torso.transform.affine_inverse()
 	)
 	var off_phone := eyes_up or mood in [Mood.CALL, Mood.STUMBLE, Mood.WHIRL, Mood.FLUNG]
+	off_phone = off_phone or (mood == Mood.SLIDE and slide.fright > 0.45)
 	if look_at_point.is_finite():
 		face.gaze_at = seen * look_at_point
 	elif mood == Mood.WARN or mood == Mood.YANK:

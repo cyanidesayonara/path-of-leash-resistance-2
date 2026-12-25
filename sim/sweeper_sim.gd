@@ -12,7 +12,7 @@ enum State { START, SWEEP, JAM, DONE }
 enum Junk { BIN, BAG }
 enum Fate { UP, DOWN, GONE }
 
-const START_GAP := 13.0  # m behind the humans
+const START_GAP := 14.0  # m behind the humans
 const START_TIME := 2.2  # s of revving
 const JAM_TIME := 5.0  # s
 const JAMS: Array[float] = [0.36, 0.64]  # shares of the way
@@ -25,9 +25,9 @@ const DRY := 1.1  # 1/s, and dry
 const LAT_SPEED := 0.9  # m/s it can swerve after you
 const LAT_MOST := 2.6  # m
 const CORNER := 2.0  # m it cuts a corner by
-const NOSE := 2.0  # m from its middle to the front of the brushes
-const TAIL := 1.7  # m
-const HALF := 1.25  # m, brushes and all
+const NOSE := 3.1  # m from its middle to the front of the brushes
+const TAIL := 2.6  # m
+const HALF := 1.8  # m, brushes and all
 const SHOVE := 7.0  # m/s, out of the brushes
 const GRACE := 1.8  # s
 const HOSE := 1.2  # s level with someone out of its reach before it hoses them

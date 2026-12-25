@@ -5,12 +5,12 @@ extends RefCounted
 ## middle of the way, so no house ever comes between. Toward it is always
 ## onward, round every corner.
 
-const AHEAD := 13.5  # m along, in front of the middle of the pair
-const HIGH := 9.3  # m
+const AHEAD := 11.0  # m along, in front of the middle of the pair
+const HIGH := 6.6  # m
 const LOOK_ON := 1.6  # m onward of the pair's middle it looks
 const LOOK_HIGH := 0.6  # m
 const HUMAN_SHARE := 0.62  # of the aim; the rest is the dog's
-const PAST := 1.9  # m to the left of them it aims, clear of the panel up there
+const PAST := 1.7  # m to the left of them it aims, clear of the panel up there
 const ROUND := 5.0  # m either side it takes a corner by
 const FOV := 58.0
 const HALF_LIFE := 0.16  # s
