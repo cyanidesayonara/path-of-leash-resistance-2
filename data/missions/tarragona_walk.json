@@ -1,0 +1,15 @@
+{
+  "id": "tarragona_walk",
+  "title": "De la Rambla a l'Arena",
+  "notes": "Tarragona's first walk (docs/specs/tarragona.md), after PoLR 1's walk 47: the Rambla, the Balcó, the colla, the cathedral, the gardens and down into the amphitheatre.",
+  "layout": "res://data/layouts/tarragona.json",
+  "cracks": 3,
+  "goals": [
+    {"id": "scatter", "kind": "scatter", "label": "Scatter the pigeons on the Rambla", "count": 1},
+    {"id": "sniff_flowers", "kind": "sniff", "label": "Sniff the fruit stall on the Rambla", "solid": "tar_flowers"},
+    {"id": "iron", "kind": "sniff", "label": "Touch iron at the Balcó, for luck", "solid": "balco_rail/1"},
+    {"id": "castell", "kind": "castell", "label": "Get your human past the castell before it closes"},
+    {"id": "mark_lamp", "kind": "mark", "label": "Mark a lamp before the cathedral", "solid": "tar_seu_lamp_2"},
+    {"id": "arena", "kind": "visit", "label": "Walk into the amphitheatre", "anchor": "place_arena", "radius": 7.0}
+  ]
+}

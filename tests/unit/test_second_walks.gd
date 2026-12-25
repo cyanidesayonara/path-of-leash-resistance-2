@@ -16,6 +16,7 @@ const BACKS: Array[String] = [
 	"santa_coloma_back",
 	"sant_adria_back",
 	"sitges_back",
+	"tarragona_back",
 	"barceloneta_back",
 ]
 
@@ -30,6 +31,7 @@ const FARS: Array[String] = [
 	"santa_coloma_far",
 	"sant_adria_far",
 	"sitges_far",
+	"tarragona_far",
 	"barceloneta_far",
 ]
 ## A metre of the third walk is new ground when it is this far from every

@@ -55,6 +55,8 @@ var train: CoastTrain
 var spray: SpraySim
 ## The wave over the seawall; null where a layout has none.
 var wave: WaveSim
+## The colla that rehearses (docs/specs/tarragona.md); null where none does.
+var pinya: PinyaSim
 ## Sees humans past corners they were pulled round.
 var way_round: WayRound
 ## Pedestrians and other dog walkers (docs/specs/people.md); null when none.
@@ -116,6 +118,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var washed := WaveSim.ground_of(layout)
 	if washed.has_area():
 		wave = WaveSim.new(washed, players)
+	var tower := PinyaSim.spot_of(layout)
+	if not tower.is_empty():
+		pinya = PinyaSim.new(tower[0], players)
 	var line := CoastTrain.ends_of(layout)
 	if not line.is_empty():
 		train = CoastTrain.new(line)
@@ -213,6 +218,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		spray.step(self)
 	if wave != null:
 		wave.step(self)
+	if pinya != null:
+		pinya.step(self)
 	if crowd != null:
 		crowd.step(SimClock.DT)
 		crowd.minds.step(self, SimClock.DT)
@@ -457,6 +464,8 @@ func state_hash() -> String:
 		spray.write_state(buf)
 	if wave != null:
 		wave.write_state(buf)
+	if pinya != null:
+		pinya.write_state(buf)
 	if crowd != null:
 		crowd.write_state(buf)
 	if petanca != null:

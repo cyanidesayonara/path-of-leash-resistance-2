@@ -12,6 +12,10 @@ const PINE_NEEDLES := Color("#3f5a2e")
 ## An umbrella crown: wide, flat, dark; its blobs squashed to a lid.
 const PINE_SQUASH := Vector3(1.0, 0.38, 1.0)
 const PINE_RING := 7
+const CYPRESS := Color("#38542f")
+const CYPRESS_FROM := 1.95  # m over the ground
+const CYPRESS_STRETCH := Vector3(1.0, 1.5, 1.0)
+const CYPRESS_PARTS := 14
 const PALM_BARK := Color("#8b6f52")
 const PALM_BOOTS := Color("#a5845a")  # the cut stubs under the crown
 const DATES := Color("#c98a3a")
@@ -81,6 +85,41 @@ static func pine(node: Node3D, s: Solid, cache: Dictionary[String, Material]) ->
 	crown.material_override = needles
 	crown.name = "Crown"
 	crown.position = Vector3(0.0, top + 1.0 * grow, 0.0) + lean
+	node.add_child(crown)
+
+
+## A cypress: a dark flame of a crown from over anybody's head to the tip,
+## uneven round its sides.
+static func cypress(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
+	var key := "_cypress_leaves"
+	if not cache.has(key):
+		var sm := ShaderMaterial.new()
+		sm.shader = StreetFurniture.FOLIAGE_SHADER
+		sm.set_shader_parameter("leaf_dark", CYPRESS.darkened(0.4))
+		sm.set_shader_parameter("leaf_light", CYPRESS.lightened(0.06))
+		sm.set_shader_parameter("sway_amp", 0.02)
+		cache[key] = sm
+	var h := absi(s.id.hash())
+	var foot := CYPRESS_FROM - s.half.y
+	var tall := s.half.y * 2.0 - CYPRESS_FROM + 1.0 + float(h % 5) * 0.35
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in CYPRESS_PARTS:
+		var f := k / (CYPRESS_PARTS - 1.0)
+		var r := 0.74 * pow(sin(PI * (0.2 + 0.78 * f)), 0.75)
+		var ball := SphereMesh.new()
+		ball.radius = maxf(r, 0.14)
+		ball.height = ball.radius * 2.0
+		ball.radial_segments = 10
+		ball.rings = 5
+		var a := GOLDEN_ANGLE * k + float(h % 9)
+		var at := Vector3(sin(a) * 0.07, foot + 0.6 + (tall - 0.8) * f, cos(a) * 0.07)
+		var turned := Basis(Vector3.UP, a).scaled_local(CYPRESS_STRETCH)
+		st.append_from(ball, 0, Transform3D(turned, at))
+	var crown := MeshInstance3D.new()
+	crown.mesh = st.commit()
+	crown.material_override = cache[key]
+	crown.name = "Crown"
 	node.add_child(crown)
 
 

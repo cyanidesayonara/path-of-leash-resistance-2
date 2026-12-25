@@ -1,0 +1,17 @@
+{
+  "id": "tarragona_far",
+  "title": "La Porta dels Gladiadors",
+  "notes": "Tarragona's third walk (backlog 61): the Rambla's far side, the beach under the cliff, the gladiators' gate and the rim.",
+  "layout": "res://data/layouts/tarragona.json",
+  "route": "far",
+  "cracks": 2,
+  "goals": [
+    {"id": "scatter", "kind": "scatter", "label": "Scatter some pigeons", "count": 1},
+    {"id": "mark_plane", "kind": "mark", "label": "Mark a plane tree on the Rambla", "solid": "tar_tree_e_4"},
+    {"id": "dig", "kind": "dig", "label": "Dig on the beach", "solid": "tar_dig"},
+    {"id": "wrap_column", "kind": "wrap", "label": "Wrap a Roman column by the sea", "solid": "tar_ruin_y_1", "turns": 1},
+    {"id": "gate", "kind": "visit", "label": "Come in by the gladiators' gate", "anchor": "place_arena", "radius": 8.0},
+    {"id": "mark_column", "kind": "mark", "label": "Mark a Roman column outside the arena", "solid": "tar_ruin_y_3"},
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a post", "count": 1}
+  ]
+}

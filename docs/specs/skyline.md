@@ -18,7 +18,7 @@ and Montjuic past the water to the south-west, Collserola inland. Sant Adrià
 has the same view without the chimneys, which stand there.
 
 On a train ride out of town (`excursion`) there are only low hills inland
-(`docs/specs/sitges.md`).
+(`docs/specs/sitges.md`, `docs/specs/tarragona.md`).
 
 On a mountaintop (`hilltop` in the barri's style) `Hilltop` lays wooded slopes
 and a city far below instead. The church, the needle and the wheel then stand

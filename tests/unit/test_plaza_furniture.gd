@@ -17,6 +17,7 @@ const BARRIS: Array[String] = [
 	"santa_coloma",
 	"sant_adria",
 	"sitges",
+	"tarragona",
 ]
 const SCULPTED: Array[String] = [
 	"kiosk", "cafe_table", "cafe_chair", "bollard", "hydrant", "guardrail", "fountain"

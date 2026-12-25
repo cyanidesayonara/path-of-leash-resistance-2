@@ -25,16 +25,16 @@ func bind(world: SimWorld) -> void:
 	var c := world.castellers
 	position = c.origin
 	# Circular pinya base (8 castellers ringed together)
-	add_child(_ring(8, 1.15, 0.0, 0))
+	add_child(ring(8, 1.15, 0.0, 0))
 	# Swaying upper tower container
 	_tower = Node3D.new()
 	add_child(_tower)
 	# Three rising tiers (3, 2, 1 castellers), each over the gaps of the last
-	_tiers = [_ring(3, 0.55, 0.0, 8), _ring(2, 0.34, PI * 0.5, 11), _ring(1, 0.0, 0.0, 13)]
+	_tiers = [ring(3, 0.55, 0.0, 8), ring(2, 0.34, PI * 0.5, 11), ring(1, 0.0, 0.0, 13)]
 	for tier in _tiers:
 		_tower.add_child(tier)
 	# Little enxaneta at the summit with red helmet
-	_enxaneta = _ring(1, 0.0, 0.0, 14, true)
+	_enxaneta = ring(1, 0.0, 0.0, 14, true)
 	_enxaneta.scale = Vector3.ONE * CHILD
 	_tower.add_child(_enxaneta)
 	# Callout label above the summit
@@ -79,7 +79,7 @@ func draw(dt: float) -> void:
 ## `count` castellers in a ring facing its middle, arms up to hold whoever
 ## stands on their shoulders: the crowd's bodies in the colla's clothes. The
 ## enxaneta has a helmet on and one hand raised, the aleta.
-static func _ring(count: int, radius: float, turned: float, first: int, child := false) -> Node3D:
+static func ring(count: int, radius: float, turned: float, first: int, child := false) -> Node3D:
 	var out := Node3D.new()
 	var mat := CrowdBodies.material(false)
 	mat.set_shader_parameter("colla", true)

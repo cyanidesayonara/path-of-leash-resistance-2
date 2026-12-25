@@ -5,6 +5,7 @@ extends RefCounted
 ## stand within a fling of a pole.
 
 const LONG := 2.5  # m, half of it: a wall, not a prop
+const LEVEL := 1.5  # m, a foot further off than this is on another floor
 
 
 ## A point MissionBot.SPOT_GAP off s's footprint, on the side facing `from`
@@ -88,6 +89,8 @@ static func bonk_spot(world: SimWorld, nav: BotNav, failed: Array[Vector3]) -> V
 	var best_d := INF
 	for o in obs.size():
 		if not obs.is_pole(o) or obs.top[o] < h.position.y + HumanAutopilot.BUMP_MIN_TOP:
+			continue
+		if absf(obs.bottom[o] - h.position.y) > LEVEL:  # a palm down on the beach, seen from the cliff
 			continue
 		var c := Vector3(obs.center[o].x, h.position.y, obs.center[o].y)
 		var along := flat(want - c)

@@ -100,7 +100,7 @@ static func whereabouts(g: MissionGoal, world: SimWorld) -> Vector3:
 			return g.at
 		MissionGoal.Kind.TRACA, MissionGoal.Kind.TRAIN, MissionGoal.Kind.DOMINO:
 			return g.at
-		MissionGoal.Kind.SPRAY, MissionGoal.Kind.WAVE:
+		MissionGoal.Kind.SPRAY, MissionGoal.Kind.WAVE, MissionGoal.Kind.CASTELL:
 			return g.at
 		MissionGoal.Kind.SNIFF, MissionGoal.Kind.MARK, MissionGoal.Kind.DIG:
 			return g.solid.center if g.solid != null else _spot(g, world)

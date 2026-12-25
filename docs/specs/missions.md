@@ -42,6 +42,8 @@ starting points; lines marked [inference] are our own design reasoning.
      human near and none in the cloud (`docs/specs/sant-adria.md`).
    - `wave`: `count` big waves (default 1) broken with a human near and none in
      the wash (`docs/specs/sitges.md`).
+   - `castell`: `count` times (default 1) a human got past the colla without
+     being swept up in its pinya (`docs/specs/tarragona.md`).
    - `train`: a dog within `radius` (default 3.5 m) of `anchor` while the
      train is over her.
    Dog business (sniff, mark, dig) joins as kinds in backlog 25.

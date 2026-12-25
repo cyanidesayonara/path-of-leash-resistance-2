@@ -112,8 +112,10 @@ Coloma by decision 46, until the ten there are have buildings of their own:
    Three Chimneys, down the river at the coast, on the R1 between Poblenou and
    Badalona.
 10. **Sitges**: built (decision 48, `docs/specs/sitges.md`): the promenade, the
-   wave and the church on its rock, on the R2 from the Passeig de Gràcia. Then
-   **Tarragona**.
+   wave and the church on its rock, on the R2 from the Passeig de Gràcia.
+11. **Tarragona**: built (decision 48, `docs/specs/tarragona.md`): the Rambla,
+   the Balcó, the colla under the cathedral and the amphitheatre by the sea, on
+   the R16 from Sitges.
 
 Then outward: Sants and Les Corts on L3; Sarrià and Sant Cugat on
 FGC; Castelldefels on R2 Sud; R2 Nord to El Prat.

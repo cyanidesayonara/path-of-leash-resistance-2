@@ -598,6 +598,25 @@ Then `sitges_back.json` and `sitges_far.json` the same way.
 
 Expect: a day at the sea, and a church you would know from a postcard. Result:
 
+## 2ai. Tarragona (feel)
+
+    --save=user://test.json --mission=res://data/missions/tarragona_walk.json
+
+The thirteenth barri, down the coast from Sitges on the R16; `--unlock` opens it
+at once.
+
+- Down the Rambla to the Balcó and along the railing. Look over it.
+- Up through the wall to the square. When the gralla plays, everybody on the
+  square runs to its middle: hold your human back, or hurry them past before.
+  Did you know it was coming?
+- Run in among the legs yourself.
+- Climb to the cathedral, then find your way down to the sand of the arena.
+
+Then `tarragona_back.json` and `tarragona_far.json` the same way.
+
+Expect: old gold stone everywhere, three heights and the sea from two of them.
+Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

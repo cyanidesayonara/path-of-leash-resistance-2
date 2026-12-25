@@ -29,6 +29,7 @@ var _saves_at_start := 0
 var _slams_at_start := 0
 var _clean_at_start := 0
 var _dry_at_start := 0
+var _castells_at_start := 0
 var _rosettes_at_start := 0
 var _gegant_wraps_at_start := 0
 var _gegant_bumps_was := 0
@@ -73,6 +74,7 @@ func _init(m: Mission, world: SimWorld) -> void:
 	_saves_at_start = world.traca.saves if world.traca != null else 0
 	_clean_at_start = world.spray.clean if world.spray != null else 0
 	_dry_at_start = world.wave.clean if world.wave != null else 0
+	_castells_at_start = world.pinya.clean if world.pinya != null else 0
 	_slams_at_start = world.domino.saves if world.domino != null else 0
 	_boops_at_start = world.petanca.boops if world.petanca != null else 0
 	if world.gegant != null:
@@ -255,6 +257,8 @@ func _met(index: int, world: SimWorld) -> bool:
 			ok = world.spray.clean - _clean_at_start >= g.amount
 		MissionGoal.Kind.WAVE:
 			ok = world.wave.clean - _dry_at_start >= g.amount
+		MissionGoal.Kind.CASTELL:
+			ok = world.pinya.clean - _castells_at_start >= g.amount
 		MissionGoal.Kind.TRAIN:
 			for d in world.dogs:
 				var off := d.position - g.at
@@ -270,6 +274,7 @@ static func _knocks(world: SimWorld, pair: int) -> int:
 	var n := world.hazards.knocks[pair] if world.hazards != null else 0
 	n += world.spray.hits[pair] if world.spray != null else 0
 	n += world.wave.hits[pair] if world.wave != null else 0
+	n += world.pinya.hits[pair] if world.pinya != null else 0
 	n += world.domino.knocks[pair] if world.domino != null else 0
 	return n + (world.traca.knocks[pair] if world.traca != null else 0)
 

@@ -1,0 +1,111 @@
+{
+  "bikes": "rack",
+  "version": 1,
+  "id": "tarragona",
+  "note": "Tarragona (docs/specs/tarragona.md): golden stone and sea light. Tall plain houses in sand and ochre with green and brown shutters and long iron balconies, Roman blocks at the foot of everything, cypresses, sett lanes, a low warm sun off the water.",
+  "walls": ["#e2cda2", "#d8b47c", "#ead9b8", "#cf9f6a", "#e6c890", "#dcc4a0", "#c98f62"],
+  "shutters": ["#4f6b4a", "#6b4a34", "#5b7a66", "#7a5a3c"],
+  "plinth": "#a98a5e",
+  "bay_width": 2.8,
+  "houses": {
+    "landmarks": {"tarraco_cathedral": "church", "tarraco_merceria": "palace", "tarraco_tower": "fort"},
+    "narrowest": 8.0,
+    "widest": 14.0,
+    "under": 1,
+    "over": 0,
+    "storey": 3.3,
+    "pattern": "balconies",
+    "balcony": "iron",
+    "tiled": 0.45,
+    "attic": 0.1,
+    "awnings": 0.25,
+    "awning_colors": ["#c9a24a", "#e6d6b0", "#5f7f73"],
+    "clutter": 0.35,
+    "cornice": true
+  },
+  "ground_floor": "shopfront",
+  "roll_shutters": 0.12,
+  "grime": 0.16,
+  "flaking": 0.1,
+  "ground": "stone",
+  "ground_color": "#c9b48c",
+  "sidewalk_color": "#cdbb98",
+  "places": {
+    "tar_rambla": {
+      "ground": "square", "color": "#cfc0a2",
+      "strips": [
+        {"at": "sides", "width": 0.4, "ground": "kerb", "color": "#b8ad98"},
+        {"at": "sides", "width": 2.4, "ground": "saulo", "color": "#c89f68"},
+        {"at": "sides", "width": 0.5, "ground": "stone", "color": "#a98e68", "other": "#9c825e"},
+        {"at": "middle", "width": 2.2, "ground": "stone", "color": "#b99a6e", "other": "#ad8f64"}
+      ]
+    },
+    "tar_calcada_w": {"ground": "granite", "color": "#97908a"},
+    "tar_calcada_e": {"ground": "granite", "color": "#97908a"},
+    "tar_vorera_w": {"ground": "panot_squares", "color": "#c9b99c"},
+    "tar_vorera_e": {"ground": "panot_squares", "color": "#c9b99c"},
+    "tar_balco": {"ground": "slabs", "color": "#c9b594"},
+    "tar_cami": {"ground": "saulo", "color": "#c4ab84"},
+    "tar_cami_s": {"ground": "saulo", "color": "#c4ab84"},
+    "tar_cami_r": {"ground": "saulo", "color": "#c4ab84"},
+    "tar_cami_e": {"ground": "saulo", "color": "#c4ab84"},
+    "tar_gespa": {"ground": "saulo", "color": "#8a9a58"},
+    "tar_prat": {"ground": "saulo", "color": "#82944f"},
+    "tar_verd": {"ground": "saulo", "color": "#98a060"},
+    "tar_placa": {
+      "ground": "square", "color": "#cdbb98",
+      "strips": [
+        {"at": "round", "width": 0.6, "ground": "stone", "color": "#a78a60", "other": "#9b7f57"}
+      ]
+    },
+    "tar_alta": {"ground": "setts", "color": "#a8987f"},
+    "tar_seu": {
+      "ground": "slabs", "color": "#d9c49c",
+      "strips": [{"at": "high", "width": 0.5, "ground": "kerb", "color": "#c4b18c"}]
+    },
+    "tar_escales_seu": {"ground": "stone", "color": "#dcc8a2", "other": "#cdb78e"},
+    "tar_escales_mur": {"ground": "stone", "color": "#cdb68c", "other": "#bda578"},
+    "tar_escales_jardi": {"ground": "stone", "color": "#cdb68c", "other": "#bda578"},
+    "tar_escales_platja": {"ground": "stone", "color": "#cdb68c", "other": "#bda578"},
+    "tar_escales_arena": {"ground": "stone", "color": "#cdb68c", "other": "#bda578"},
+    "tar_porta_w": {"ground": "slabs", "color": "#bfa478"},
+    "tar_porta_e": {"ground": "slabs", "color": "#bfa478"},
+    "tar_nau": {"ground": "stone", "color": "#c9b48e", "other": "#b9a27a"},
+    "tar_fossa": {"ground": "stone", "color": "#8f7752", "other": "#7f6947"},
+    "tar_arena": {"ground": "saulo", "color": "#dcbf8a"},
+    "tar_baixa": {
+      "ground": "square", "color": "#cdb890",
+      "strips": [{"at": "high", "width": 0.5, "ground": "kerb", "color": "#b9ac94"}]
+    },
+    "tar_baixa_n": {"ground": "saulo", "color": "#bfa67f"},
+    "tar_baixa_s": {"ground": "saulo", "color": "#bfa67f"},
+    "tar_baixa_e": {"ground": "saulo", "color": "#bfa67f"}
+  },
+  "balconies": 0.7,
+  "balcony_depth": 0.5,
+  "plants": 0.45,
+  "laundry": 0.15,
+  "ac_units": 0.08,
+  "leaf_color": "#7f9a45",
+  "tree": "plane",
+  "tree_pit": "curb",
+  "lamp": "lantern",
+  "bench": "stone",
+  "wall_lanterns": 0.5,
+  "light": {
+    "note": "Late sun on old stone: warm and low, long blue shade, the sea bright behind it.",
+    "sun_energy": 1.08,
+    "sun_tint": "#fff0d6",
+    "ambient": "#93b2cf",
+    "ambient_share": 0.32,
+    "ambient_energy": 0.84,
+    "haze": "#eadfc8",
+    "haze_density": 0.0012,
+    "exposure": 0.8,
+    "golden_exposure": 1.12,
+    "saturation": 1.04,
+    "contrast": 1.07
+  },
+  "coast": true,
+  "excursion": true
+}

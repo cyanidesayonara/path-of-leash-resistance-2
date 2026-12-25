@@ -11,7 +11,7 @@ const LOOK_AHEAD := 2.5  # s
 const NEAR_WAIT := 0.7  # m
 ## Goals her human has to walk into by themselves: a try lasts longer.
 const LONG_TRIES: Array[MissionGoal.Kind] = [
-	MissionGoal.Kind.DOMINO, MissionGoal.Kind.SPRAY, MissionGoal.Kind.WAVE
+	MissionGoal.Kind.DOMINO, MissionGoal.Kind.SPRAY, MissionGoal.Kind.WAVE, MissionGoal.Kind.CASTELL
 ]
 const FAR_BIRDS := 160  # steps of path, a flock right across the barri: the same
 const HELD_AT := 2.6  # m behind her human, where she digs in
@@ -102,7 +102,7 @@ static func _out_of_the_cloud(world: SimWorld) -> InputFrame:
 static func _off_the_wave(world: SimWorld) -> InputFrame:
 	var sim := world.wave
 	if sim == null:
-		return null
+		return _off_the_pinya(world)
 	var h := world.humans[0]
 	var gap := sim.gap(h.position)
 	var ahead := signf(h.facing.x) if absf(h.facing.x) > 0.3 else 0.0
@@ -122,6 +122,34 @@ static func _off_the_wave(world: SimWorld) -> InputFrame:
 	if off.x * ahead > 0.0:
 		return null  # already through
 	return _hold(world, Vector2(signf(off.x), 0.0), OFF_AT)
+
+
+## Her human is about to walk over the colla's ground (docs/specs/tarragona.md)
+## and would still be on it when they run in: held off till the tower is down.
+## One who dawdles there is pulled out the nearest way.
+static func _off_the_pinya(world: SimWorld) -> InputFrame:
+	var sim := world.pinya
+	if sim == null:
+		return null
+	var h := world.humans[0]
+	var gap := sim.gap(h.position)
+	var off := flat(h.position - sim.middle)
+	var way := flat(h.facing)
+	if gap <= 0.0:
+		if sim.standing() or sim.phase() == PinyaSim.Phase.OPEN:
+			return null
+		var along := off.dot(way)  # m still to walk to the far edge
+		var side := off.length_squared() - along * along
+		var to_go := sqrt(maxf(PinyaSim.REACH * PinyaSim.REACH - side, 0.0)) - along
+		if sim.until_close() > to_go / HumanSim.WALK_SPEED + 0.8:
+			return null
+		return _hold(world, off.normalized(), OFF_AT)
+	if gap > 1.6 or off.dot(way) > 0.0:
+		return null
+	var across := 2.0 * PinyaSim.REACH / HumanSim.WALK_SPEED
+	if sim.until_close() > across + 0.8:
+		return null
+	return _hold(world, off.normalized(), OFF_AT)
 
 
 ## Runs `away` from her human till she is `out` from them, and digs in.

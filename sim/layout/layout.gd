@@ -21,6 +21,7 @@ const ANCHOR_KINDS: Array[String] = [
 	"boss",
 	"hazard",
 	"petanca",
+	"pinya",
 	"place",
 	"poi",
 	"route",

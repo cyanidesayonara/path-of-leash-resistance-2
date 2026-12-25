@@ -145,6 +145,15 @@
         0.66
       ],
       "line": "R2"
+    },
+    {
+      "id": "tarragona",
+      "name": "Tarragona",
+      "pt": [
+        0.06,
+        0.9
+      ],
+      "line": "R16"
     }
   ],
   "routes": [
@@ -214,6 +223,13 @@
       "stops": [
         "eixample",
         "sitges"
+      ]
+    },
+    {
+      "line": "R16",
+      "stops": [
+        "sitges",
+        "tarragona"
       ]
     }
   ],
@@ -340,6 +356,17 @@
       ],
       "core": [
         "res://data/missions/sitges_walk.json"
+      ]
+    },
+    {
+      "station": "tarragona",
+      "walks": [
+        "res://data/missions/tarragona_walk.json",
+        "res://data/missions/tarragona_back.json",
+        "res://data/missions/tarragona_far.json"
+      ],
+      "core": [
+        "res://data/missions/tarragona_walk.json"
       ]
     },
     {

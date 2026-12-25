@@ -63,6 +63,7 @@ var _dominoes := DominoView.new()
 var _spray := SprayView.new()
 var _wave := WaveView.new()
 var _vans := FurgonetaView.new()
+var _colla := PinyaView.new()
 var _prev: PackedVector3Array = []
 var _prev_facing: PackedVector3Array = []
 
@@ -94,6 +95,10 @@ func bind(world: SimWorld, fader: OcclusionFader = null) -> void:
 	_vans.bind(world)
 	if fader != null:
 		_vans.fade_with(fader)
+	if world.pinya != null:
+		if _colla.get_parent() == null:
+			add_child(_colla)
+		_colla.bind(world)
 	if world.hazards == null:
 		return
 	for i in world.hazards.kinds.size():
@@ -120,6 +125,7 @@ func draw(alpha: float) -> void:
 	_spray.draw(alpha)
 	_wave.draw(alpha)
 	_vans.draw(alpha)
+	_colla.draw(alpha)
 	if _world.hazards == null:
 		return
 	var hz := _world.hazards

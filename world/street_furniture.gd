@@ -126,6 +126,8 @@ static func dress(
 		"tree":
 			if BarriTrees.kind_of(s, style) == "pine":
 				BarriTrees.pine(node, s, cache)
+			elif BarriTrees.kind_of(s, style) == "cypress":
+				BarriTrees.cypress(node, s, cache)
 			else:
 				_plane_tree(node, s, style, cache)
 			_tree_pit(node, s, style, cache)

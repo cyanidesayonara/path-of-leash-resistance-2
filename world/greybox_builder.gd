@@ -50,7 +50,14 @@ const LARGE_KINDS: Array[String] = [
 	"cable_stop",
 	"mural_wall",
 	"oil_tank",
-	"lattice_mast"
+	"lattice_mast",
+	"iron_rail",
+	"roman_wall",
+	"sea_cliff",
+	"arena_wall",
+	"gothic_pier",
+	"casteller_bronze",
+	"admiral"
 ]
 const TOWERS_OVER := 15.0  # m, half its height: seen from anywhere
 const RANGE_SMALL := 75.0  # m (bench, bin, bollard, terrace, flower bed)
@@ -114,6 +121,7 @@ static func build(layout: Layout) -> Node3D:
 	FacadeDetails.add(root, layout, style)
 	BeachDressing.add(root, layout, style.coast)
 	WildWeeds.add(root, layout, style)
+	TarracoArena.add(root, layout)
 	var physics := PhysicsMaterial.new()
 	physics.friction = LOOSE_FRICTION
 	physics.bounce = LOOSE_BOUNCE
@@ -172,6 +180,9 @@ static func _sculpted(
 	var works := WorksFurniture.mesh_for(s, materials, meshes)
 	if works != null:
 		return works
+	var roman := TarracoFurniture.mesh_for(s, materials, meshes)
+	if roman != null:
+		return roman
 	var street := StreetFurniture.mesh_for(s, style, materials, meshes)
 	if street != null:
 		return street

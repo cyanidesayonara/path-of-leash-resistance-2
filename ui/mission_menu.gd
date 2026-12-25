@@ -99,6 +99,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "De la Rambla a l'Arena",
+		"sub": "Rodagossos R16: the Balcó, the castell, the cathedral, the arena",
+		"path": "res://data/missions/tarragona_walk.json",
+	},
+	{
+		"key": "",
 		"title": "La Tornada pel Gòtic",
 		"sub": "The Gòtic backwards: Ferran, La Rambla, Plaça Reial",
 		"path": "res://data/missions/gotic_back.json",
@@ -165,6 +171,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "Toca Ferro",
+		"sub": "Tarragona from the arena: up to the cathedral and home for luck",
+		"path": "res://data/missions/tarragona_back.json",
+	},
+	{
+		"key": "",
 		"title": "Carrers Amagats del Gòtic",
 		"sub": "The east alley, Ferran's far end and Vidre",
 		"path": "res://data/missions/gotic_far.json",
@@ -228,6 +240,12 @@ const WALKS: Array[Dictionary] = [
 		"title": "El Carrer Blanc",
 		"sub": "The white lane, the sand and up to the cannons",
 		"path": "res://data/missions/sitges_far.json",
+	},
+	{
+		"key": "",
+		"title": "La Porta dels Gladiadors",
+		"sub": "The beach under the cliff, the arena's west gate, the rim",
+		"path": "res://data/missions/tarragona_far.json",
 	},
 	{
 		"key": "",

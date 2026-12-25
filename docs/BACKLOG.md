@@ -780,8 +780,8 @@ sights. Each starts with its spec; feel and choice items carry a card.
     built (`docs/specs/santa-coloma.md`), awaiting the same. Sant Adrià's
     Three Chimneys are built (`docs/specs/sant-adria.md`), awaiting the same.
     Sitges and its wave are built (`docs/specs/sitges.md`), awaiting the same.
-    Next: Tarragona (the castell crowd), then the
-    rest of the catalogue. Each done when its three walks and Llista are
+    Tarragona and its castell are built (`docs/specs/tarragona.md`), awaiting
+    the same. Next: the rest of the catalogue. Each done when its three walks and Llista are
     played to the end by the bots and its feel card is written.
 
 73. **Who holds the leash: a character editor.** Santtu, 2026-12-24: "We
