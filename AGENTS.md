@@ -106,7 +106,8 @@ The shared ones are in `polr-series`' `RULES.md`. On top of those, here:
   Expect line a number can say is a check. A WIP limit applies to feel and
   choice changes awaiting his acceptance.
 - Commits carry no `Co-authored-by` trailer and no tool's name, whatever a
-  tool adds by itself: this repo is public.
+  tool adds by itself: this repo is public. The one GitHub writes into a
+  squash merge names Santtu and passes (`tools/attribution.py`, in CI).
 - A line a player reads is written in English and has its Catalan and Spanish
   in `data/words/` (`docs/specs/languages.md`); a check finds the missing ones.
 - CI is small: run picks on a PR and everything on a tag. No pictures in
