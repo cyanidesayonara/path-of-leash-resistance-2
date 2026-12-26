@@ -126,7 +126,7 @@ def build() -> dict:
              (HEAD[0], HEAD[2]), (HEAD[0], HEAD[3]), (HEAD[1], HEAD[3])),
         rail("pont_rail_e", "pier_rail", 1.05, (164, 123.1), (PIER[1], 123.1), (PIER[1], 150), (PIER[1], 168), (PIER[1], HEAD[2]),
              (HEAD[1], HEAD[2]), (HEAD[1], HEAD[3])),
-        rail("volley_net", "garland", 2.3, (66, 133), (78, 133), y=SAND_Y),
+        rail("volley_net", "garland", 0.1, (66, 133), (78, 133), y=round(SAND_Y + 2.2, 2)),
         # the town's own edges
         rail("edge_w", "guardrail", 0.9, (WEST, 44), (WEST, 100.5)),
         rail("edge_w2", "guardrail", 0.9, (WEST, 111.5), (WEST, SHORE)),

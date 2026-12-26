@@ -48,12 +48,14 @@ go round solids while they are off it. In the hash only for those touched.
 ## Standing about
 
 An anchor of kind `stand` or `sit` has one person at it, looking along its
-`yaw` (degrees, 0 is south). They are bodies the leash catches, as walkers
-are, and in the hash. Whoever stands talks with their hands and shifts their
-weight; Lola and a bark move them as they do a walker, and they come back.
-Whoever sits on a bench or a chair stays there. `tools/street_life.py` places
-them (`street-life.md`): on seats that exist, and in twos and threes where
-there is room beside a walk.
+`yaw` (degrees, 0 is south). Whoever stands is a body the leash catches, as
+walkers are, and in the hash; they talk with their hands and shift their
+weight, and Lola and a bark move them as they do a walker, and they come back.
+Whoever sits on a bench or a chair stays there; the bench or chair itself
+already holds the leash, so sitters do not add a taller cylinder over a low
+seat that would block `RopeLift` and trap the leash. `tools/street_life.py`
+places them (`street-life.md`): on seats that exist, and in twos and threes
+where there is room beside a walk.
 
 Beyond 15 m of the camera and of every dog a person is drawn as the coarse
 twin that also casts their shadow, in the same clothes: a sixth of the

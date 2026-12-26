@@ -42,6 +42,9 @@ func test_who_stays_comes_back() -> void:
 	check_eq(c.pos[0], spot[0], "back where they stood")
 	check_eq(c.facing[0], Vector3.RIGHT, "looking where they looked")
 	check_eq(c.pos[1], spot[0], "and who sits never left")
+	var bodies: Array[Vector4] = []
+	c.append_bodies(bodies)
+	check_eq(bodies.size(), 1, "only the standing person adds a rope body, not the sitter")
 
 
 func test_the_nearest_lamps_are_lit_for_real() -> void:

@@ -101,7 +101,7 @@ def build() -> dict:
 
     # Beach volleyball net (overhead bar snag) + seafront guardrail along sea edge
     barriers = [
-        {"id": "volley_net_1", "kind": "garland", "points": [[122, 106], [136, 106]], "y": SAND_Y, "height": 2.3},
+        {"id": "volley_net_1", "kind": "garland", "points": [[122, 106], [136, 106]], "baseY": round(SAND_Y + 2.2, 2), "height": 0.1},
         {"id": "sea_edge_rail", "kind": "guardrail", "points": [[10, 123.6], [170, 123.6]], "y": SAND_Y, "height": 0.45},
     ]
 

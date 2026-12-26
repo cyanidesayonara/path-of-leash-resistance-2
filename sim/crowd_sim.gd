@@ -20,7 +20,6 @@ const COLLAR_HEIGHT := 0.35  # m
 ## What an anchor of this kind has: somebody standing about, or sitting on
 ## what is there (docs/specs/people.md, Standing about).
 const STILL := {"stand": Still.STANDS, "sit": Still.SITS}
-const SEATED_HEIGHT := 1.3  # m
 const PED_PER_ROUTE := 6  # 3 ped routes * 6 + 2 walkers = 20 on the plaza
 
 var routes: Array = []  # Array[Array[Vector3]] per walker
@@ -172,13 +171,16 @@ func step_ropes(obs: RopeObstacles, bodies: Array[Vector4]) -> void:
 		ropes[k].step(_collar(dog_pos[wi]), _hand(pos[wi], facing[wi]), obs, bodies, -1, -1)
 
 
-## Appends every pedestrian and NPC dog as Vector4(x, top_y, z, radius) for
-## RopeSim body clearance.
+## Appends every walking or standing passerby and NPC dog as
+## Vector4(x, top_y, z, radius) for RopeSim body clearance. Sitters rest on a
+## bench or chair solid that already holds the leash; adding a taller cylinder
+## over a low seat blocks RopeLift and traps the leash against the seat.
 func append_bodies(out: Array[Vector4]) -> void:
 	for i in pos.size():
+		if still[i] == Still.SITS:
+			continue
 		var p := pos[i]
-		var tall := SEATED_HEIGHT if still[i] == Still.SITS else HUMAN_HEIGHT
-		out.append(Vector4(p.x, p.y + tall, p.z, HUMAN_RADIUS))
+		out.append(Vector4(p.x, p.y + HUMAN_HEIGHT, p.z, HUMAN_RADIUS))
 		if is_walker[i] == 1:
 			var dp := dog_pos[i]
 			out.append(Vector4(dp.x, dp.y + DOG_HEIGHT, dp.z, DOG_RADIUS))
