@@ -952,3 +952,10 @@ T16. **The laptop runs the suite.** Built. `python tools/laptop_run.py`
 T17. **Play stats.** `python tools/play_stats.py` counts what each play
      level found, from `out/playtest/` and the look rounds, for the
      milestone check and the retro log (`docs/PROCESS.md`, Measuring it).
+T18. **Two walks the bot loses.** `mission_bots.gd --mission=barceloneta_far
+     --seeds=1` and `--mission=tarragona_back --seeds=1` break the phone: the
+     bot tows its human straight into lampposts and a beach shower.
+     Barceloneta's since the nets moved up (PR 136), which used to hold it
+     off them; Tarragona's from before. Steering wide of every post in the
+     way was tried: it mended Tarragona and lost four other walks. A pull
+     request does not play the bots (`ci.yml`), so main went red unnoticed.

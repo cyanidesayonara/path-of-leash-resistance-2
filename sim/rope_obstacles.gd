@@ -17,6 +17,12 @@ const FEET_GAP := 0.25  # m above a point's floor a person's body leaves free
 ## Segment push caps, owned by RopeSim (its tuning).
 const _CAP_K := RopeSim.PUSH_CAP_K
 const _CAP_ADD := RopeSim.PUSH_CAP_ADD
+## Cell edge of the grid the layout's obstacles are filed in: a leash's box
+## touches four to nine.
+const CELL := 4.0  # m
+## Footprints are filed this much bigger, so rounding never leaves one out.
+const FILED_PAD := 0.01  # m
+const QUERY_WRAP := 1 << 30
 ## Meters of slack on push_pole_segments' quick reject, far beyond rounding.
 const NEAR_SLACK := 0.001
 
@@ -47,6 +53,14 @@ var ground_top := PackedFloat64Array()
 ## What a point must be above to rest on the slab: a deck has room under it.
 var ground_over := PackedFloat64Array()
 var ground_extent := PackedVector2Array()
+
+## The layout's obstacles by where they stand; a post added later is past
+## `_filed` and is always looked at.
+var _cells: Dictionary[Vector2i, PackedInt32Array] = {}
+var _filed := 0
+## The query that last marked each, so one in two cells is listed once.
+var _mark := PackedInt32Array()
+var _query := 0
 
 
 static func from_solids(solids: Array[Solid]) -> RopeObstacles:
@@ -98,7 +112,24 @@ static func from_solids(solids: Array[Solid]) -> RopeObstacles:
 			o.extent.append(Vector2(s.radius(), s.radius()))
 		else:
 			o.extent.append(_aabb(s, c, n))
+	o._file()
 	return o
+
+
+func _file() -> void:
+	_filed = grip.size()
+	_mark.resize(_filed)
+	_mark.fill(0)
+	for i in _filed:
+		var e := extent[i] + Vector2(FILED_PAD, FILED_PAD)
+		var from := center[i] - e
+		var to := center[i] + e
+		for cx in range(floori(from.x / CELL), floori(to.x / CELL) + 1):
+			for cz in range(floori(from.y / CELL), floori(to.y / CELL) + 1):
+				var key := Vector2i(cx, cz)
+				if not _cells.has(key):
+					_cells[key] = PackedInt32Array()
+				_cells[key].append(i)
 
 
 ## A pole no layout knows of, a boss's leg (GullSim): returns its index.
@@ -157,18 +188,49 @@ func near(lo: Vector2, hi: Vector2, pad: float) -> PackedInt32Array:
 	return out
 
 
+## In ascending order, and exactly what looking at every obstacle would give:
+## the grid only leaves out what the test itself would.
 func near_into(lo: Vector2, hi: Vector2, pad: float, out: PackedInt32Array) -> void:
 	out.clear()
-	for i in grip.size():
-		var c := center[i]
-		var e := extent[i]
-		if (
-			c.x + e.x + pad >= lo.x
-			and c.x - e.x - pad <= hi.x
-			and c.y + e.y + pad >= lo.y
-			and c.y - e.y - pad <= hi.y
-		):
+	var x0 := floori((lo.x - pad) / CELL)
+	var x1 := floori((hi.x + pad) / CELL)
+	var z0 := floori((lo.y - pad) / CELL)
+	var z1 := floori((hi.y + pad) / CELL)
+	if (x1 - x0 + 1) * (z1 - z0 + 1) > _filed:
+		for i in _filed:
+			if _within(i, lo, hi, pad):
+				out.append(i)
+	else:
+		_query += 1
+		if _query >= QUERY_WRAP:
+			_mark.fill(0)  # it holds 32 bits
+			_query = 1
+		for cx in range(x0, x1 + 1):
+			for cz in range(z0, z1 + 1):
+				var key := Vector2i(cx, cz)
+				if not _cells.has(key):
+					continue
+				for i in _cells[key]:
+					if _mark[i] == _query:
+						continue
+					_mark[i] = _query
+					if _within(i, lo, hi, pad):
+						out.append(i)
+		out.sort()
+	for i in range(_filed, grip.size()):
+		if _within(i, lo, hi, pad):
 			out.append(i)
+
+
+func _within(i: int, lo: Vector2, hi: Vector2, pad: float) -> bool:
+	var c := center[i]
+	var e := extent[i]
+	return (
+		c.x + e.x + pad >= lo.x
+		and c.x - e.x - pad <= hi.x
+		and c.y + e.y + pad >= lo.y
+		and c.y - e.y - pad <= hi.y
+	)
 
 
 ## near_into without what a leash that ducks passes beneath.
