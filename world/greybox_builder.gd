@@ -17,6 +17,9 @@ const LAYER_STATIC := 1
 const LAYER_LOOSE := 2
 const LAYER_PUSHER := 4
 const LOOSE_FRICTION := 0.8
+## How far inside its walls a building hides what is behind it: as large as
+## the walls, it could hide them and leave their balconies hanging in the air.
+const OCCLUDER_INSET := Vector3(1.2, 0.0, 1.2)  # coord-ok: a size
 const RIVER_LOW := 0.5  # m under the streets, water is a river between banks
 const LOOSE_BOUNCE := 0.15
 ## Visibility ranges (backlog 30, docs/specs/gracia.md): buildings and ground
@@ -99,7 +102,7 @@ static func build(layout: Layout) -> Node3D:
 		if s.kind.id == "building":
 			var occ := OccluderInstance3D.new()
 			var box_occ := BoxOccluder3D.new()
-			box_occ.size = s.half * 2.0
+			box_occ.size = s.half * 2.0 - OCCLUDER_INSET
 			if style.houses != null:  # no higher than its lowest house
 				var top := minf(LandmarkBuildings.hides_to(s), style.houses.lowest(s, style))
 				box_occ.size.y = top - s.bottom()
@@ -124,6 +127,7 @@ static func build(layout: Layout) -> Node3D:
 	FacadeDetails.add(root, layout, style)
 	BeachDressing.add(root, layout, style.coast)
 	WildWeeds.add(root, layout, style)
+	GroundBits.add(root, layout, style)
 	TarracoArena.add(root, layout)
 	if style.woods:
 		ForestTrails.add(root, layout)
@@ -194,6 +198,12 @@ static func _sculpted(
 	var cat := BigCat.mesh_for(s, materials, meshes)
 	if cat != null:
 		return cat
+	var hotel := RoundHotel.mesh_for(s, materials, meshes)
+	if hotel != null:
+		return hotel
+	var life := StreetLife.mesh_for(s, materials, meshes)
+	if life != null:
+		return life
 	var roman := TarracoFurniture.mesh_for(s, materials, meshes)
 	if roman != null:
 		return roman

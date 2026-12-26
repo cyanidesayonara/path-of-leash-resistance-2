@@ -16,6 +16,7 @@ from pathlib import Path
 from barri_routes import drawn_walk, reverse_walk
 from layout_json import compact
 from layout_parts import PARAPET, anchor, around, block, ground, layout, level, prop, row, stairs, wall
+from street_life import dress
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "layouts" / "tarragona.json"
@@ -390,7 +391,7 @@ def build() -> dict:
 
 
 def main() -> None:
-    OUT.write_text(compact(build()) + "\n", encoding="utf-8")
+    OUT.write_text(compact(dress(build())) + "\n", encoding="utf-8")
     print(f"wrote {OUT}")
 
 

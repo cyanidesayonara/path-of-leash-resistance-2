@@ -5,7 +5,9 @@ The Raval from north to south (160 x 232 m, open south):
   - Carrer dels Àngels, down to the Carrer del Carme
   - the old Hospital de la Santa Creu: a stone passage, a courtyard of orange
     trees, a second passage out to the Carrer de l'Hospital
-  - the Rambla del Raval, palms down both sides, and the big bronze cat
+  - the Rambla del Raval: plane trees over a lane on either side, palms
+    along the walk in the middle, a palm grove at each end, the big bronze
+    cat, and east of it the round hotel on its square of terraces
   - the Carrer de Sant Pau, with the small old church of Sant Pau del Camp
 and a long narrow street down either side of it all.
 """
@@ -15,6 +17,7 @@ from pathlib import Path
 from barri_routes import drawn_walk, reverse_walk
 from layout_json import compact
 from layout_parts import anchor, block, ground, layout, prop, row, wall
+from street_life import dress
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "layouts" / "raval.json"
@@ -28,6 +31,7 @@ PATI = ((54, 90), (102, 122))
 PASS = (68, 76)  # the way through the old hospital
 HOSPITAL = (132, 140)
 RAMBLA = ((50, 102), (140, 205))
+SQUARE = ((102, 124), (140, 172))  # round the hotel
 SANT_PAU = (205, 226)
 SKATE_Z = 45.5
 
@@ -46,6 +50,7 @@ def surfaces() -> list[dict]:
         ground("rav_pas_s", PASS, (PATI[1][1], HOSPITAL[0]), Y),
         ground("rav_hospital", (W[0], E[1]), HOSPITAL, Y),
         ground("rambla_raval", *RAMBLA, Y),
+        ground("placa_montalban", *SQUARE, Y),
         ground("rav_sant_pau", (8, 152), SANT_PAU, Y),
     ]
     for n, x in (("costa", W), ("robador", E)):
@@ -82,8 +87,8 @@ def parcels() -> list[dict]:
         # either side of the Rambla
         block("rav_r_w1", (30, 50), (140, 172), Y, 5, "#cfa27a", "-z", "+x", "-x"),
         block("rav_r_w2", (30, 50), (172, 205), Y, 6, "#b98d79", "+z", "+x", "-x"),
-        block("rav_r_e1", (102, 130), (140, 172), Y, 6, "#c4a084", "-z", "+x", "-x"),
-        block("rav_r_e2", (102, 130), (172, 205), Y, 5, "#d6b48e", "+z", "+x", "-x"),
+        block("rav_r_e1", (SQUARE[0][1], 130), SQUARE[1], Y, 6, "#c4a084", "-z", "+x", "-x"),
+        block("rav_r_e2", (102, 130), (172, 205), Y, 5, "#d6b48e", "+z", "-z", "+x", "-x"),
     ]
 
 
@@ -105,15 +110,16 @@ def props() -> list[dict]:
     out = [
         prop("pati_font", "fountain", 77, 112, Y),
         prop("rav_gat", "big_cat", 78, 186, Y),
+        prop("rav_hotel", "round_hotel", 113, 152.6, Y),
         prop("rav_kiosk", "kiosk", 118, 38, Y),
         prop("rav_dock", "bike_dock", 40, 86.2, Y),
         prop("rav_barber", "barber_pole", 121, 138.8, Y),
         prop("rav_spices", "spice_stall", 110, 133.6, Y),
         prop("rav_hydrant", "hydrant", 104, 86, Y),
-        prop("rav_bed_n", "flower_bed", 60, 158, Y),
-        prop("rav_bed_s", "flower_bed", 92, 176, Y),
-        prop("rav_cup", "cup", 88.1, 152, Y + 0.75),
-        prop("rav_bottle", "bottle", 62.1, 170, Y + 0.75),
+        prop("rav_bed_n", "flower_bed", 64, 163.4, Y),
+        prop("rav_bed_s", "flower_bed", 88, 176, Y),
+        prop("rav_cup", "cup", 107.1, 166, Y + 0.75),
+        prop("rav_bottle", "bottle", 112.1, 168.6, Y + 0.75),
         prop("rav_box_1", "cardboard_box", 127.4, 58.0 - 3.6, Y),
         prop("rav_box_2", "cardboard_box", 33.2, 90.6, Y),
         prop("rav_cone", "traffic_cone", 137.6, 120, Y),
@@ -121,16 +127,26 @@ def props() -> list[dict]:
     ]
     out += row("orange_pati", "tree", Y, (60, 109.5), (63, 108.2), (82, 107.6), (86.4, 111), (58.6, 113.6), (63.6, 117.2), (79, 116), (85, 117.5))
     palms = [z for z in range(147, 200, 9)]
-    out += row("palm_rav_w", "tree", Y, *[(63.5, z) for z in palms])
-    out += row("palm_rav_e", "tree", Y, *[(88.5, z) for z in palms])
+    out += row("palm_rav_w", "tree", Y, *[(66.4, z) for z in palms])
+    out += row("palm_rav_e", "tree", Y, *[(85.6, z + 4) for z in palms])
+    # the groves at its ends, and the planes that arch over the lanes
+    out += row("palm_grove", "tree", Y, (78.4, 142.6), (81.6, 145), (76.2, 147.4), (80, 149.6), (77.4, 199), (80.6, 201.6), (82, 197.4))
+    out += row("rav_arch", "tree", Y, *[(x, z + shift) for x, shift in ((54.6, 0), (61.4, 4), (97.4, 0), (90.6, 4))
+                                       for z in range(145, 200, 9)], height=9.5)
     out += row("rav_lamp", "lamppost", Y, (58, 40), (92, 36), (116, 48), (21, 60), (139, 60), (21, 112), (139, 112), (46, 85.4),
                (100, 85.4), (46, 132.8), (92, 133.4), (76, 151), (76, 169), (76, 197), (21, 170), (139, 170), (44, 218), (76, 220),
                (112, 219))
-    out += row("rav_seat", "bench", Y, (61.4, 151.5), (61.4, 178.5), (90.6, 160.5), (90.6, 196.5), yaw=90)
+    out += row("rav_walk_lamp", "lamppost", Y, *[(67.2, z) for z in (160.5, 178.5, 196.5)], *[(85.6, z) for z in (155.5, 173.5, 191.5)])
+    out += row("rav_seat", "bench", Y, (65.6, 151.5), (65.6, 169.5), (86.4, 160.5), (86.4, 196.5), yaw=90)
+    # bulbs strung over the terraces
+    for n, (x, z, x1, z1) in enumerate(((103.6, 163, 123.6, 160.6), (103.6, 171.4, 123.6, 163.6), (107, 171.6, 118, 160.4)), 1):
+        out.append(prop(f"rav_bulbs_{n}", "garland", x, z, Y, to=[x1, z1], height=4.3, variant="bulbs"))
     out += row("rav_pati_seat", "bench", Y, (63, 104), (82, 120.4))
-    out += row("rav_table", "cafe_table", Y, (88, 152), (91.4, 154), (62, 170), (59, 172.4), (56, 36))
-    out += row("rav_chair", "cafe_chair", Y, (89.4, 151.6), (60.6, 170.4), (92.8, 154.6))
-    out += row("rav_bin", "bin", Y, (68, 42.4), (57.4, 86), (69, 160), (85.6, 182), (32, 207))
+    out += row("rav_table", "cafe_table", Y, (107, 166), (109.6, 168.4), (112, 168.6), (115, 166.4), (56, 36))
+    out += row("rav_chair", "cafe_chair", Y, (106.15, 166.1), (107.85, 165.9), (111.15, 168.7), (112.85, 168.4), (115.85, 166.6), (114.15, 166.2))
+    out += row("rav_shade", "parasol", Y, (108.2, 167.6), (113.6, 167.4))
+    out += row("rav_square_bed", "flower_bed", Y, (105, 162.4), (119, 163), (117.6, 169.4))
+    out += row("rav_bin", "bin", Y, (68, 42.4), (57.4, 86), (67.2, 158), (85.6, 184.6), (32, 207))
     out += row("rav_skip", "container", Y, (28.4, 72), (28.4, 74.6), (131.6, 150), (131.6, 152.6))
     out += row("rav_bollard", "bollard", Y, (62.7, 82.8), (71.3, 82.8), (67.6, 130.8), (76.4, 130.8))
     out += row("rav_plane", "tree", Y, (28, 216), (60, 218), (94, 218), (130, 218))
@@ -185,7 +201,7 @@ def build() -> dict:
 
 
 def main() -> None:
-    OUT.write_text(compact(build()) + "\n", encoding="utf-8")
+    OUT.write_text(compact(dress(build())) + "\n", encoding="utf-8")
     print(f"wrote {OUT}")
 
 

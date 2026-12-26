@@ -30,8 +30,8 @@ const STREAMS: Dictionary[String, Color] = {
 	"organica": Color("#7a5534"),
 }
 const PIT := 1.2  # m, side of a tree pit
-const CROWN_RING := 6  # blobs round a plane tree's crown
-const CROWN_SQUASH := Vector3(1.0, 0.75, 1.0)  # crown blobs flattened
+const TREES := preload("res://world/models/trees.glb")  # tools/sculpt/trees.py
+const CROWNS := 3  # plane trees' crowns, turned and stretched
 const DETAIL_RANGE := 90.0  # m
 ## Part sizes in meters (the parts are placed relative to the solid's box).
 const COLUMN_ARM := Vector3(0.06, 0.06, 1.2)
@@ -47,9 +47,11 @@ const BENCH_ARM_POST := Vector3(0.04, 0.22, 0.04)
 const CONTAINER_FOOT := Vector3(0.1, 0.12, 0.1)
 const CONTAINER_PEDAL := Vector3(0.5, 0.04, 0.12)
 
-
 ## The pole's own material for a tree or lamppost in this style; null for
 ## anything else, and for palms, which keep their kind colour.
+static var _crowns: Dictionary[String, Mesh] = {}
+
+
 static func pole_material(
 	cache: Dictionary[String, Material], s: Solid, style: BarriStyle
 ) -> Material:
@@ -157,6 +159,15 @@ static func is_sculpted_tree(s: Solid, style: BarriStyle) -> bool:
 
 ## A London plane: forked limbs from about half height into a broad, uneven
 ## crown, two-toned in the barri's leaf colour.
+static func _crown(n: int) -> Mesh:
+	if _crowns.is_empty():
+		var whole := TREES.instantiate()
+		for mi: MeshInstance3D in whole.find_children("*", "MeshInstance3D", true, false):
+			_crowns[str(mi.name)] = mi.mesh
+		whole.free()
+	return _crowns["crown_%d" % n]
+
+
 static func _plane_tree(
 	node: Node3D, s: Solid, style: BarriStyle, cache: Dictionary[String, Material]
 ) -> void:
@@ -176,28 +187,10 @@ static func _plane_tree(
 	var wood := _instance(_compose(limbs), null)
 	wood.name = "Limbs"
 	node.add_child(wood)
-	var leaves := foliage(cache, style.leaf_color)
-	var blobs: Array[Array] = [[Vector3.ZERO, 1.5]]
-	for i in CROWN_RING:
-		var yaw := turn + float(i) * TAU / float(CROWN_RING) + float((h >> i) % 7) * 0.07
-		var reach := 1.9 + float((h >> (i + 3)) % 5) * 0.12
-		var lift := -0.45 + float((h >> (i + 6)) % 4) * 0.2
-		blobs.append([Vector3(sin(yaw) * reach, lift, cos(yaw) * reach), 1.0 + float(i % 3) * 0.15])
-	for i in 3:
-		var yaw := turn + 0.5 + float(i) * TAU / 3.0
-		blobs.append([Vector3(sin(yaw) * 0.9, 0.95, cos(yaw) * 0.9), 1.0])
-	var crown: Array[Array] = []
-	var flat := Basis().scaled(CROWN_SQUASH)
-	for b in blobs:
-		var at: Vector3 = b[0]
-		var r: float = b[1]
-		var sp := SphereMesh.new()
-		sp.radius = r * grow
-		sp.height = r * grow * 2.0
-		sp.radial_segments = 8
-		sp.rings = 5
-		crown.append(_part(sp, at * grow, leaves, flat))
-	var canopy := _instance(_compose(crown), null)
+	var leaves := foliage(cache, style.leaf_color, true)
+	var canopy := _instance(_crown(h % CROWNS), leaves)
+	canopy.scale = Vector3.ONE * grow * (0.94 + 0.03 * float((h >> 4) % 5))
+	canopy.rotation.y = turn
 	canopy.name = "Crown"
 	canopy.position = Vector3(0.0, top + 0.4 * grow, 0.0)
 	node.add_child(canopy)
@@ -539,14 +532,15 @@ static func _instance(m: Mesh, mat: Material) -> MeshInstance3D:
 	return mi
 
 
-static func foliage(cache: Dictionary[String, Material], leaf: Color) -> Material:
-	var key := "_foliage_" + leaf.to_html(false)
+static func foliage(cache: Dictionary[String, Material], leaf: Color, shaded := false) -> Material:
+	var key := "_foliage_%s_%s" % [leaf.to_html(false), shaded]
 	if not cache.has(key):
 		var sm := ShaderMaterial.new()
 		sm.shader = FOLIAGE_SHADER
 		sm.set_shader_parameter("leaf_dark", leaf.darkened(0.42))
 		sm.set_shader_parameter("leaf_light", leaf.lightened(0.12))
 		sm.set_shader_parameter("sway_amp", 0.045)
+		sm.set_shader_parameter("shaded", shaded)
 		cache[key] = sm
 	return cache[key]
 

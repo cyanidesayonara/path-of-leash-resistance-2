@@ -32,6 +32,8 @@ beside each file and the credits name both faces.
 | `view/models/crowd.glb` | passersby and their dogs | ours: written by a script | `tools/sculpt/crowd.py` (the same) |
 | `view/models/traffic.glb` | scooter, bicycle and van | ours: written by a script, no maker's model | `tools/sculpt/traffic.py` (the same) |
 | `view/models/tofu.glb` | Tofu, sitting and asleep, and her harness | ours: shapes and coat written by a script, from Santtu's own photos of her (not in the repo) | `tools/sculpt/cat.py` (the same) |
+| `world/models/trees.glb` | the crowns of the plane trees | ours: shapes written by a script | `tools/sculpt/trees.py` (the same) |
+| `world/models/statues.glb` | the big bronze cat of the Raval; more statues to come | ours: shapes written by a script, after the statues in the street, no scan or photo in it | `tools/sculpt/statues.py` (the same) |
 | `view/models/plaza.glb`, `station.glb`, `lookout.glb` | the other films' sets | ours, the same way; no real place | `tools/sculpt/sets.py` (the same) |
 
 Nothing in them is anybody else's: no downloaded model, texture or scan.

@@ -133,7 +133,7 @@ static func play(path: String, seed_value: int, breaking: bool, trace := false) 
 		)
 		if not fling.is_empty():
 			broken = broken and fling_falls > 0
-		ok = broken
+		ok = broken != m.lessons  # a walk of lessons never breaks one
 	else:
 		ok = (
 			w.mission.state == MissionSim.State.FINISHED

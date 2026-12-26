@@ -247,6 +247,7 @@ static func _joint(parent: Node3D, at := Vector3.ZERO) -> Node3D:
 ## The phone, its hand and the thumb that never stops.
 func _things(bits: Dictionary[String, MeshInstance3D]) -> void:
 	phone = _joint(self)
+	phone.add_to_group("phones")  # NightGlow lights the face over it
 	phone.add_child(bits["Phone"])
 	phone.add_child(bits["PhoneHand"])
 	_thumb = _joint(phone, THUMB)

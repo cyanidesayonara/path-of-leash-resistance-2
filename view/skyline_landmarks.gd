@@ -21,6 +21,8 @@ const GLORIES := Color("#7182a6")
 const CHIMNEYS := Color("#b9b2a4")
 const CHIMNEY_TIPS := Color("#b3463c")
 const GLORIES_RED := Color("#a65446")
+const NIGHT_SUN := Color("#4a568c")
+const NIGHT_SHADE := Color("#20264a")
 ## The light they are painted in, by day and at golden hour (LightPreset).
 const DAY_SHADE := Color("#9aa6bd")
 const GOLDEN_SHADE := Color("#6c78a6")
@@ -189,7 +191,7 @@ func _three_chimneys() -> MeshInstance3D:
 
 ## Paints every landmark for a day (0) to golden-hour (1) blend, with the
 ## sun standing towards `to_sun`.
-func set_light(t: float, to_sun: Vector3) -> void:
+func set_light(t: float, to_sun: Vector3, night := false) -> void:
 	var u := clampf(t, 0.0, 1.0)
 	var e := u * u * (3.0 - 2.0 * u)
 	for m in _materials:
@@ -199,6 +201,11 @@ func set_light(t: float, to_sun: Vector3) -> void:
 		)
 		m.set_shader_parameter("sun_color", Color.WHITE.lerp(LightPreset.GOLDEN_SUN_COLOR, e))
 		m.set_shader_parameter("shade_color", DAY_SHADE.lerp(GOLDEN_SHADE, e))
+		m.set_shader_parameter("night", 1.0 if night else 0.0)
+		if night:
+			m.set_shader_parameter("haze_color", NightLight.SKY_HORIZON)
+			m.set_shader_parameter("sun_color", NIGHT_SUN)
+			m.set_shader_parameter("shade_color", NIGHT_SHADE)
 
 
 func _place(

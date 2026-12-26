@@ -35,6 +35,8 @@ const int BLANK = 1;
 const int TERRACE = 2;
 const int TILES = 3;
 const int DARK = 4;
+const int CLOTH = 6;
+const int SIGN = 7;
 
 varying vec3 v_world_pos;
 varying vec3 v_world_nor;
@@ -473,6 +475,164 @@ bool eixample(vec2 q, vec2 uv, float house, vec2 id, float lit, vec3 wall, vec3 
 	return pane(q, vec4(0.29, 0.07, 0.71, 0.82), cut, shut, lit, col, rough);
 }
 
+const float REVEAL = 0.2;  // m, how deep a window is set
+const float SHOP_DEEP = 0.38;
+
+// What is painted at `along`, `y` of a front: true in an opening.
+bool front(
+	float along, float y, float px, vec3 nor, int pattern, float house, vec3 wall_c, vec3 shut,
+	out vec3 wall, out vec3 col, out float rough, out vec3 emit
+) {
+	float tall = floor_height;
+	vec2 wall_uv = vec2(along, y);
+	float bay_i = floor(along / bay_width);
+	float flr_i = floor(y / tall);
+	float bx = fract(along / bay_width);
+	float fy = fract(y / tall);
+	float plaster = (hash21(floor(wall_uv * 6.0)) - 0.5) * 0.04;
+	float mottle = fbm(wall_uv * 0.35);
+	wall = wall_c * (0.97 + plaster + (mottle - 0.5) * 0.18 * (0.4 + grime));
+	col = wall;
+	rough = 0.9;
+	emit = vec3(0.0);
+	bool opening = false;
+
+	if (pattern >= 6) {
+		float lit = evening * 0.5;
+		if (pattern == 6) {
+			opening = church(vec2(bx, y), wall_uv, px, bay_i, lit, wall, col, rough);
+		} else if (pattern == 7) {
+			opening = fort(vec2(bx, y), wall_uv, px, bay_i, lit, wall, col, rough);
+		} else {
+			opening = works(vec2(bx, y), wall_uv, px, bay_i, lit, wall, col, rough);
+		}
+		if (opening && rough < 0.35) {
+			emit = vec3(1.15, 0.76, 0.40) * lit;
+		}
+	} else if (flr_i < 1.0 && ground_floor == 2) {
+		// A farmhouse: rough wall to the ground, a round-arched door, small barred windows
+		col = wall * (0.94 + plaster + (mottle - 0.5) * 0.2);
+		bool door = mod(bay_i, 3.0) == 1.0;
+		float arch = length(vec2((bx - 0.5) * 1.5, max(fy - 0.46, 0.0)) * vec2(1.0, 1.35));
+		float leaf = max(abs(bx - 0.5) * 1.5, 0.0);
+		float edge = fy < 0.46 ? leaf : arch;
+		if (door && edge < 0.5) {
+			opening = edge < 0.4;
+			col = plinth_color * (0.9 + 0.25 * hash21(floor(vec2(atan(fy - 0.46, bx - 0.5) * 4.0, 3.0))));
+			if (opening) {
+				float plank = abs(fract(bx * 9.0) - 0.5);
+				col = shut * (0.8 + 0.25 * step(0.08, plank)) * (0.9 + 0.2 * value_noise(vec2(bx * 60.0, fy * 4.0)));
+			}
+		} else if (!door && abs(bx - 0.5) < 0.17 && abs(fy - 0.56) < 0.19) {
+			opening = abs(bx - 0.5) < 0.13 && abs(fy - 0.56) < 0.15;
+			col = plinth_color * 1.05;
+			if (opening) {
+				float bar = step(abs(fract((bx - 0.37) / 0.26 * 4.0) - 0.5), 0.1);
+				col = mix(vec3(0.09, 0.1, 0.11), vec3(0.2, 0.17, 0.15), bar);
+				rough = 0.5;
+			}
+		}
+	} else if (flr_i < 1.0) {
+		// Ground floor: stone plinth course, then an opening per bay
+		col = plinth_color * (0.95 + plaster + (mottle - 0.5) * 0.15);
+		float seed = bay_i + house * 17.0 + floor(nor.x * 3.0 + nor.z * 7.0) * 101.0;
+		float r0 = hash21(vec2(seed, 7.0));
+		vec2 ouv = vec2((bx - 0.1) / 0.8, fy / 0.78);
+		bool in_open = bx > 0.1 && bx < 0.9 && fy > 0.0 && fy < 0.78;
+		if (ground_floor == 1) {
+			float arch = length(vec2((bx - 0.5) * 2.6, max(fy - 0.52, 0.0) * 3.6));
+			in_open = bx > 0.12 && bx < 0.88 && fy < 0.80 && arch < 1.0;
+			ouv = vec2((bx - 0.12) / 0.76, fy / 0.8);
+		}
+		if (in_open) {
+			opening = true;
+			if (r0 < roll_shutters) {
+				col = roll_shutter(ouv, seed, y, rough);
+			} else {
+				vec2 size = vec2(bay_width * 0.8, tall * 0.78);
+					col = shop_window(ouv, size, px, seed, shut, rough);
+				// The street and the sky in the glass
+				float glass = step(rough, 0.3);
+				float sheen = smoothstep(0.25, 0.75, sin((along + y * 0.7) * 1.9 + seed) * 0.5 + 0.5);
+				col *= 1.0 - glass * 0.48 * (1.0 - evening); // darker inside than the street
+				col = mix(col, vec3(0.45, 0.55, 0.63), glass * 0.15 * sheen * (1.0 - evening));
+				emit = col * vec3(1.15, 0.92, 0.62) * glass * 0.9 * evening * step(0.3, r0);
+			}
+		} else if (ground_floor == 0 && bx > 0.08 && bx < 0.92 && fy > 0.80 && fy < 0.92) {
+			// Painted sign band over the shopfront
+			float rs = hash21(vec2(seed, 2.2));
+			vec3 sign_col = mix(shut, vec3(0.72, 0.30, 0.18), step(0.55, rs));
+			sign_col = mix(sign_col, vec3(0.90, 0.86, 0.76), step(0.82, rs));
+			col = sign_col * (0.9 + 0.1 * value_noise(wall_uv * 3.0));
+			float letters = step(0.5, value_noise(vec2(bx * 30.0, fy * 40.0 + seed)));
+			float in_text = step(0.25, bx) * step(bx, 0.75) * step(0.83, fy) * step(fy, 0.89);
+			col = mix(col, vec3(0.95, 0.92, 0.84), letters * in_text * 0.7);
+			rough = 0.7;
+		}
+		if (fy > 0.94) {
+			col = plinth_color * 1.1;
+		}
+	} else if (row && pattern > 0) {
+		vec2 q = vec2(bx, fy);
+		vec2 id = vec2(bay_i, flr_i);
+		float home = step(0.45, hash21(id + 3.3));
+		float lit = evening * home * 0.65;
+		if (pattern == 1) {
+			opening = flats(q, wall_uv, px, house, id, lit, wall, shut, col, rough);
+		} else if (pattern == 2) {
+			opening = quarts(q, house, id, lit, wall, shut, col, rough);
+		} else if (pattern == 3) {
+			opening = stone(q, wall_uv, px, house, id, lit, wall, shut, col, rough);
+		} else if (pattern == 5) {
+			opening = palace(q, lit, wall, col, rough);
+		} else {
+			opening = eixample(q, wall_uv, house, id, lit, wall, shut, col, rough);
+		}
+		if (opening && rough < 0.35) {
+			emit = vec3(1.25, 0.80, 0.32) * lit;
+		}
+	} else {
+		// Upper floors: balcony doors with persianes
+		float in_win = step(0.26, bx) * step(bx, 0.74) * step(0.14, fy) * step(fy, 0.84);
+		if (in_win > 0.5) {
+			opening = true;
+			float rnd = hash21(vec2(bay_i, flr_i));
+			float blind_cut = mix(0.35, 0.82, rnd);
+			if (fy > blind_cut || abs(bx - 0.5) > 0.16) {
+				float slat = 0.85 + 0.15 * sin(fy * 110.0);
+				float faded = 0.85 + 0.3 * hash21(vec2(bay_i, flr_i + 0.5));
+				col = shut * slat * faded;
+				rough = 0.72;
+			} else {
+				col = mix(glass_color, vec3(0.98, 0.82, 0.48), evening * step(0.45, rnd) * 0.65);
+				rough = 0.2;
+				if (rnd > 0.45) {
+					float warmth = 0.75 + 0.45 * fract(rnd * 13.7);
+					emit = vec3(1.25, 0.80, 0.32) * evening * warmth;
+				}
+			}
+		} else {
+			// Stone sill and lintel round each opening
+			float frame = step(0.22, bx) * step(bx, 0.78) * step(0.10, fy) * step(fy, 0.88);
+			if (frame > 0.5) {
+				col = mix(wall, plinth_color * 1.15, 0.55);
+			}
+		}
+		if (painted_rails && bx > 0.16 && bx < 0.84 && fy > 0.08 && fy < 0.36) {
+			float bars = step(0.75, fract(bx * 18.0));
+			float rail = step(0.32, fy) + step(fy, 0.11);
+			if (bars > 0.5 || rail > 0.5) {
+				col = iron_color;
+				rough = 0.45;
+			}
+		}
+		if (fy < 0.05) {
+			col = mix(wall, plinth_color, 0.35) * 1.04;
+		}
+	}
+	return opening;
+}
+
 void vertex() {
 	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_world_nor = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -500,6 +660,23 @@ void fragment() {
 		vec3 tile = mix(roof_color * (0.86 + 0.25 * b.x), vec3(0.62, 0.50, 0.42), b.y * 0.6);
 		ALBEDO = mix(tile, vec3(0.70, 0.69, 0.66), worn * 0.22);
 		ROUGHNESS = 0.9;
+	} else if (part == CLOTH) {
+		// A shop's awning, striped on every other house
+		float along = abs(v_world_nor.x) > abs(v_world_nor.z) ? v_world_pos.z : v_world_pos.x;
+		float wide = 0.17;
+		float band = smoothstep(-0.1, 0.1, sin(along / wide * 3.14159));
+		vec3 tint = mix(shut, walls[int(mod(house, 3.0))], 0.25) * 1.25;
+		tint = mix(tint, vec3(0.62, 0.20, 0.13), step(0.7, hash21(vec2(house, 4.1))));
+		ALBEDO = mix(tint, vec3(0.90, 0.86, 0.76), band * step(0.45, hash21(vec2(house, 9.7))));
+		ROUGHNESS = 0.92;
+		EMISSION = ALBEDO * vec3(1.0, 0.75, 0.45) * 0.35 * evening;
+	} else if (part == SIGN) {
+		// A sign hung out over the street, lit from inside at night
+		float pick = hash21(vec2(house, 1.7));
+		vec3 tint = pick < 0.3 ? vec3(0.10, 0.52, 0.30) : (pick < 0.55 ? vec3(0.72, 0.16, 0.14) : (pick < 0.8 ? vec3(0.90, 0.66, 0.18) : vec3(0.16, 0.34, 0.62)));
+		ALBEDO = tint;
+		ROUGHNESS = 0.5;
+		EMISSION = tint * 2.4 * evening;
 	} else if (part >= DARK) {
 		ALBEDO = part == DARK ? vec3(0.23, 0.24, 0.25) : vec3(0.80, 0.77, 0.71);
 		ROUGHNESS = 0.7;
@@ -524,153 +701,43 @@ void fragment() {
 	} else {
 		float along = abs(v_world_nor.x) > 0.5 ? v_world_pos.z : v_world_pos.x;
 		float y = max(row ? UV.y : v_world_pos.y - base_y, 0.0);
+		float px = fwidth(along) + fwidth(y);
+		vec3 wall;
+		vec3 col;
+		float rough;
+		vec3 emit;
+		bool opening = front(along, y, px, v_world_nor, pattern, house, wall_c, shut, wall, col, rough, emit);
 		vec2 wall_uv = vec2(along, y);
-		float bay_i = floor(along / bay_width);
 		float flr_i = floor(y / tall);
-		float bx = fract(along / bay_width);
 		float fy = fract(y / tall);
-		float plaster = (hash21(floor(wall_uv * 6.0)) - 0.5) * 0.04;
 		float mottle = fbm(wall_uv * 0.35);
-		vec3 wall = wall_c * (0.97 + plaster + (mottle - 0.5) * 0.18 * (0.4 + grime));
-		vec3 col = wall;
-		float rough = 0.9;
-		vec3 emit = vec3(0.0);
-		bool opening = false;
-
-		if (pattern >= 6) {
-			float px = fwidth(along) + fwidth(y);
-			float lit = evening * 0.5;
-			if (pattern == 6) {
-				opening = church(vec2(bx, y), wall_uv, px, bay_i, lit, wall, col, rough);
-			} else if (pattern == 7) {
-				opening = fort(vec2(bx, y), wall_uv, px, bay_i, lit, wall, col, rough);
-			} else {
-				opening = works(vec2(bx, y), wall_uv, px, bay_i, lit, wall, col, rough);
-			}
-			if (opening && rough < 0.35) {
-				emit = vec3(1.15, 0.76, 0.40) * lit;
-			}
-		} else if (flr_i < 1.0 && ground_floor == 2) {
-			// A farmhouse: rough wall to the ground, a round-arched door, small barred windows
-			col = wall * (0.94 + plaster + (mottle - 0.5) * 0.2);
-			bool door = mod(bay_i, 3.0) == 1.0;
-			float arch = length(vec2((bx - 0.5) * 1.5, max(fy - 0.46, 0.0)) * vec2(1.0, 1.35));
-			float leaf = max(abs(bx - 0.5) * 1.5, 0.0);
-			float edge = fy < 0.46 ? leaf : arch;
-			if (door && edge < 0.5) {
-				opening = edge < 0.4;
-				col = plinth_color * (0.9 + 0.25 * hash21(floor(vec2(atan(fy - 0.46, bx - 0.5) * 4.0, 3.0))));
-				if (opening) {
-					float plank = abs(fract(bx * 9.0) - 0.5);
-					col = shut * (0.8 + 0.25 * step(0.08, plank)) * (0.9 + 0.2 * value_noise(vec2(bx * 60.0, fy * 4.0)));
-				}
-			} else if (!door && abs(bx - 0.5) < 0.17 && abs(fy - 0.56) < 0.19) {
-				opening = abs(bx - 0.5) < 0.13 && abs(fy - 0.56) < 0.15;
-				col = plinth_color * 1.05;
-				if (opening) {
-					float bar = step(abs(fract((bx - 0.37) / 0.26 * 4.0) - 0.5), 0.1);
-					col = mix(vec3(0.09, 0.1, 0.11), vec3(0.2, 0.17, 0.15), bar);
-					rough = 0.5;
-				}
-			}
-		} else if (flr_i < 1.0) {
-			// Ground floor: stone plinth course, then an opening per bay
-			col = plinth_color * (0.95 + plaster + (mottle - 0.5) * 0.15);
-			float seed = bay_i + house * 17.0 + floor(v_world_nor.x * 3.0 + v_world_nor.z * 7.0) * 101.0;
-			float r0 = hash21(vec2(seed, 7.0));
-			vec2 ouv = vec2((bx - 0.1) / 0.8, fy / 0.78);
-			bool in_open = bx > 0.1 && bx < 0.9 && fy > 0.0 && fy < 0.78;
-			if (ground_floor == 1) {
-				float arch = length(vec2((bx - 0.5) * 2.6, max(fy - 0.52, 0.0) * 3.6));
-				in_open = bx > 0.12 && bx < 0.88 && fy < 0.80 && arch < 1.0;
-				ouv = vec2((bx - 0.12) / 0.76, fy / 0.8);
-			}
-			if (in_open) {
-				opening = true;
-				if (r0 < roll_shutters) {
-					col = roll_shutter(ouv, seed, y, rough);
-				} else {
-					vec2 size = vec2(bay_width * 0.8, tall * 0.78);
-					float px = fwidth(along) + fwidth(y);
-					col = shop_window(ouv, size, px, seed, shut, rough);
-					// The street and the sky in the glass
-					float glass = step(rough, 0.3);
-					float sheen = smoothstep(0.25, 0.75, sin((along + y * 0.7) * 1.9 + seed) * 0.5 + 0.5);
-					col *= 1.0 - glass * 0.48 * (1.0 - evening); // darker inside than the street
-					col = mix(col, vec3(0.45, 0.55, 0.63), glass * 0.15 * sheen * (1.0 - evening));
-					emit = col * vec3(1.15, 0.92, 0.62) * glass * 0.9 * evening * step(0.3, r0);
-				}
-			} else if (ground_floor == 0 && bx > 0.08 && bx < 0.92 && fy > 0.80 && fy < 0.92) {
-				// Painted sign band over the shopfront
-				float rs = hash21(vec2(seed, 2.2));
-				vec3 sign_col = mix(shut, vec3(0.72, 0.30, 0.18), step(0.55, rs));
-				sign_col = mix(sign_col, vec3(0.90, 0.86, 0.76), step(0.82, rs));
-				col = sign_col * (0.9 + 0.1 * value_noise(wall_uv * 3.0));
-				float letters = step(0.5, value_noise(vec2(bx * 30.0, fy * 40.0 + seed)));
-				float in_text = step(0.25, bx) * step(bx, 0.75) * step(0.83, fy) * step(fy, 0.89);
-				col = mix(col, vec3(0.95, 0.92, 0.84), letters * in_text * 0.7);
-				rough = 0.7;
-			}
-			if (fy > 0.94) {
-				col = plinth_color * 1.1;
-			}
-		} else if (row && pattern > 0) {
-			vec2 q = vec2(bx, fy);
-			vec2 id = vec2(bay_i, flr_i);
-			float px = fwidth(along) + fwidth(y);
-			float home = step(0.45, hash21(id + 3.3));
-			float lit = evening * home * 0.65;
-			if (pattern == 1) {
-				opening = flats(q, wall_uv, px, house, id, lit, wall, shut, col, rough);
-			} else if (pattern == 2) {
-				opening = quarts(q, house, id, lit, wall, shut, col, rough);
-			} else if (pattern == 3) {
-				opening = stone(q, wall_uv, px, house, id, lit, wall, shut, col, rough);
-			} else if (pattern == 5) {
-				opening = palace(q, lit, wall, col, rough);
-			} else {
-				opening = eixample(q, wall_uv, house, id, lit, wall, shut, col, rough);
-			}
-			if (opening && rough < 0.35) {
-				emit = vec3(1.25, 0.80, 0.32) * lit;
-			}
-		} else {
-			// Upper floors: balcony doors with persianes
-			float in_win = step(0.26, bx) * step(bx, 0.74) * step(0.14, fy) * step(fy, 0.84);
-			if (in_win > 0.5) {
-				opening = true;
-				float rnd = hash21(vec2(bay_i, flr_i));
-				float blind_cut = mix(0.35, 0.82, rnd);
-				if (fy > blind_cut || abs(bx - 0.5) > 0.16) {
-					float slat = 0.85 + 0.15 * sin(fy * 110.0);
-					float faded = 0.85 + 0.3 * hash21(vec2(bay_i, flr_i + 0.5));
-					col = shut * slat * faded;
-					rough = 0.72;
-				} else {
-					col = mix(glass_color, vec3(0.98, 0.82, 0.48), evening * step(0.45, rnd) * 0.65);
-					rough = 0.2;
-					if (rnd > 0.45) {
-						float warmth = 0.75 + 0.45 * fract(rnd * 13.7);
-						emit = vec3(1.25, 0.80, 0.32) * evening * warmth;
-					}
+		if (opening && px < 0.06) {
+			// Every opening is sunk in the wall: look where the eye's ray meets
+			// the back of it, or the side it meets first.
+			vec3 eye = normalize(v_world_pos - CAMERA_POSITION_WORLD);
+			float into = max(-dot(eye, v_world_nor), 0.12);
+			float deep = flr_i < 1.0 ? SHOP_DEEP : REVEAL;
+			vec2 slide = vec2(abs(v_world_nor.x) > 0.5 ? eye.z : eye.x, eye.y) / into * deep;
+			vec3 back_col;
+			float back_rough;
+			vec3 back_emit;
+			if (front(along + slide.x, max(y + slide.y, 0.0), px, v_world_nor, pattern, house, wall_c, shut, wall, back_col, back_rough, back_emit)
+					&& floor(y / tall) == floor(max(y + slide.y, 0.0) / tall)) {
+				col = back_col;
+				rough = back_rough;
+				emit = back_emit;
+				// the head of the opening keeps the light off its top
+				vec3 c0;
+				float r0;
+				vec3 e0;
+				if (!front(along + slide.x, y + slide.y + deep * 1.3, px, v_world_nor, pattern, house, wall_c, shut, wall, c0, r0, e0)) {
+					col *= 0.55;
 				}
 			} else {
-				// Stone sill and lintel round each opening
-				float frame = step(0.22, bx) * step(bx, 0.78) * step(0.10, fy) * step(fy, 0.88);
-				if (frame > 0.5) {
-					col = mix(wall, plinth_color * 1.15, 0.55);
-				}
-			}
-			if (painted_rails && bx > 0.16 && bx < 0.84 && fy > 0.08 && fy < 0.36) {
-				float bars = step(0.75, fract(bx * 18.0));
-				float rail = step(0.32, fy) + step(fy, 0.11);
-				if (bars > 0.5 || rail > 0.5) {
-					col = iron_color;
-					rough = 0.45;
-				}
-			}
-			if (fy < 0.05) {
-				col = mix(wall, plinth_color, 0.35) * 1.04;
+				// its cheek, and the sill or the head
+				col = wall * (abs(slide.y) > abs(slide.x) && slide.y > 0.0 ? 0.5 : 0.72);
+				rough = 0.9;
+				emit = vec3(0.0);
 			}
 		}
 

@@ -207,7 +207,7 @@ static func _below(mesh: ArrayMesh, box: AABB, reach: float) -> AABB:
 	var none := true
 	for surface in mesh.get_surface_count():
 		var arrays := mesh.surface_get_arrays(surface)
-		var at := _corners(arrays)
+		var at := corners(arrays)
 		for i in range(0, at.size() - 2, 3):
 			if minf(at[i].y, minf(at[i + 1].y, at[i + 2].y)) >= reach:
 				continue
@@ -218,7 +218,7 @@ static func _below(mesh: ArrayMesh, box: AABB, reach: float) -> AABB:
 
 
 ## A surface's triangles, three points each, whether it is indexed or not.
-static func _corners(arrays: Array) -> PackedVector3Array:
+static func corners(arrays: Array) -> PackedVector3Array:
 	var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	if typeof(arrays[Mesh.ARRAY_INDEX]) != TYPE_PACKED_INT32_ARRAY:
 		return at

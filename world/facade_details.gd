@@ -71,6 +71,7 @@ class Front:
 	var top := 0.0
 	var storey := Layout.FLOOR_HEIGHT
 	var house: Houses.House = null
+	var back := 0.0  # m behind the building's own face
 
 
 static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
@@ -157,7 +158,7 @@ static func _place(
 				_mouldings(at, buildings, bi, face, f)
 			if landmark:
 				continue
-			_bays(at, buildings, bi, style, hill, face, f, wall, facing, lo, hi)
+			_bays(at, buildings, bi, style, hill, face, f, wall - out * f.back, facing, lo, hi)
 	return at
 
 
@@ -178,7 +179,9 @@ static func _fronts(b: Solid, style: BarriStyle, face: int, lo: float, hi: float
 			if not _on_face(b, one, face):
 				continue
 			for h in one.houses:
-				out.append(_front(b, style, h, h.lo, h.hi))
+				var f := _front(b, style, h, h.lo, h.hi)
+				f.back = h.back
+				out.append(f)
 		elif not one.inside:  # the end of a row is its last house's
 			var last := one.houses[-1] if _is_far(face) else one.houses[0]
 			out.append(_front(b, style, last, one.near, one.far))
@@ -286,7 +289,7 @@ static func _mouldings(at: Placed, buildings: Array[Solid], bi: int, face: int, 
 	var c := b.center
 	var lo := f.lo
 	var hi := f.hi
-	var wall := c + Vector3(out.x * b.half.x, 0.0, out.z * b.half.z)
+	var wall := c + Vector3(out.x * b.half.x, 0.0, out.z * b.half.z) - out * f.back
 	var step := Layout.FLOOR_HEIGHT * 0.5
 	var start := NAN
 	var a := lo

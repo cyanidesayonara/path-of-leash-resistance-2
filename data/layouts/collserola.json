@@ -411,7 +411,18 @@
     {"id": "back_8", "kind": "route", "label": "Back: By the clearing", "x": 96, "z": 96, "y": 0.15},
     {"id": "back_9", "kind": "route", "label": "Back: The big log", "x": 82, "z": 107, "y": 0.15},
     {"id": "back_10", "kind": "route", "label": "Back: Into the trees", "x": 68, "z": 115, "y": 0.15},
-    {"id": "back_11", "kind": "route", "label": "Back: Start human", "x": 44, "z": 118, "y": 0.15}
+    {"id": "back_11", "kind": "route", "label": "Back: Start human", "x": 44, "z": 118, "y": 0.15},
+    {"id": "sit_1", "kind": "sit", "label": "Sitting there", "x": 33.58, "z": 109.64, "y": 0.15, "yaw": 0},
+    {"id": "sit_2", "kind": "sit", "label": "Sitting there", "x": 26.42, "z": 109.64, "y": 0.15, "yaw": 0},
+    {"id": "sit_3", "kind": "sit", "label": "Sitting there", "x": 69.58, "z": 47.94, "y": 2.39, "yaw": 0},
+    {"id": "sit_4", "kind": "sit", "label": "Sitting there", "x": 28.02, "z": 96.24, "y": 0.15, "yaw": 0},
+    {"id": "stand_1", "kind": "stand", "label": "Chatting", "x": 137.62, "z": 42.7, "y": 2.39, "yaw": -126},
+    {"id": "stand_2", "kind": "stand", "label": "Chatting", "x": 136.88, "z": 42.15, "y": 2.39, "yaw": 54},
+    {"id": "stand_3", "kind": "stand", "label": "Chatting", "x": 84.87, "z": 98.06, "y": 0.15, "yaw": -102},
+    {"id": "stand_4", "kind": "stand", "label": "Chatting", "x": 84.16, "z": 97.43, "y": 0.15, "yaw": 18},
+    {"id": "stand_5", "kind": "stand", "label": "Chatting", "x": 83.97, "z": 98.36, "y": 0.15, "yaw": 138},
+    {"id": "stand_6", "kind": "stand", "label": "Chatting", "x": 40.25, "z": 112.19, "y": 0.15, "yaw": 147},
+    {"id": "stand_7", "kind": "stand", "label": "Chatting", "x": 40.75, "z": 111.42, "y": 0.15, "yaw": -33}
    ]
   }
  ]

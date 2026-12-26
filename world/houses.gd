@@ -14,6 +14,8 @@ const LANDMARK_ROOFS: Dictionary[String, String] = {
 }
 const BALCONIES := ["iron", "solid"]
 const ROOFS := ["terrace", "tiled", "attic"]
+## m, how far back from its parcel's edge a house in a row may stand.
+const BACKS: Array[float] = [0.0, 0.12, 0.22, 0.3]
 ## m, how deep a house of a ring is, and the least a block is across to be one.
 const DEEP := 10.0
 const RING := 26.0
@@ -26,6 +28,7 @@ var plot := Vector2(6.0, 12.0)
 var under := 1
 var over := 1
 var storey := 3.2  # m
+var rhythm := 3.2  # m, the style's bay_width
 var pattern := "balconies"
 var balcony := "iron"
 ## Buildings that are one thing, a church or a fort, and never a row: by id,
@@ -66,6 +69,7 @@ class House:
 	var number := 0
 	var pattern := 0  # index into PATTERNS
 	var landmark := false
+	var back := 0.0  # m its fronts stand back from the row's
 
 
 static func from_dict(d: Dictionary, ctx: String, r: DataReader) -> Houses:
@@ -176,6 +180,9 @@ func _fill(b: Solid, of: Row, first: int, style: BarriStyle) -> Array[House]:
 			h.storeys += 1 if h.storeys < tall + over else -1
 		var top := roll([b.id, n], 5)
 		h.roof = "tiled" if top < tiled else ("attic" if top < tiled + attic else "terrace")
+		h.back = BACKS[int(roll([b.id, n], 6) * BACKS.size()) % BACKS.size()]
+		if at <= lo + 0.01 or h.hi >= hi - 0.01:
+			h.back = 0.0  # a corner stands on the corner
 		last = h.wall
 		before = h.storeys
 		at = h.hi

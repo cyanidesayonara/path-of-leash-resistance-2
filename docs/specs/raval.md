@@ -1,6 +1,7 @@
 # Spec: El Raval
 
-Status: built, 2026-12-25 (decision 50, backlog 78), awaiting his look. The
+Status: built, 2026-12-25 (decision 50, backlog 78); the Rambla redrawn the
+same day from the city's aerial photograph, awaiting his look. The
 fifteenth barri. Santtu: "you can simultaneously start working on the next
 level, Raval, I guess."
 
@@ -26,7 +27,14 @@ is a brand. Shops, stalls and whoever runs them are made up.
 - **The old hospital**: in by its north passage, the fountain and eight orange
   trees, out by the south.
 - **Carrer de l'Hospital**, with the barber and the spice stall.
-- **The Rambla del Raval**: two rows of palms and the big bronze cat.
+- **The Rambla del Raval**, as it is: a lane down either side under plane
+  trees, a kerb and a strip of sand, and between them a walk of narrow
+  pinkish stone with palms along both its edges, a grove of them at each end
+  and the big bronze cat toward the south.
+- **The round hotel** east of it: an oval tower in a skin of metal mesh, on
+  its own square of concrete slabs with terraces under strings of bulbs. A
+  business, so it has no name here. After dark its rooms light the mesh from
+  behind and the colors drift (`world/round_hotel.gd`).
 - **Carrer de Sant Pau** and the little church, south-west.
 - **The long streets**, one down either side, for the third walk.
 
@@ -34,10 +42,16 @@ is a brand. Shops, stalls and whoever runs them are made up.
 
 Fernando Botero's bronze stands at the bottom of the Rambla: as long as a van,
 as round as a barrel, with a very small face that has seen everything. Ours is
-modeled in code (`world/big_cat.gd`), cartoon like the rest of the city, on
+sculpted by a script (`tools/sculpt/statues.py`), cartoon like the rest of the city, on
 Santtu's word that his lawyer clears the statues (decision 53). A dog may
 sniff it and mark it. It is also where **El Gat**, the boss, will come from
 (`bosses.md`): it is not built.
+
+## After dark
+
+The second walk, *Amunt pel Raval*, is a night walk (`"light": "night"`,
+`look.md`): the cat lit from the ground, the hotel glowing, shops half shut
+and the terraces full.
 
 ## The skater
 

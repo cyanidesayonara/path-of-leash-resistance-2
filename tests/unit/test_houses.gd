@@ -21,6 +21,8 @@ const LAYOUTS := [
 ]
 ## m, what may stand out from a wall: eaves, a coping, an attic's lid.
 const OVERHANG := 0.4
+const HEAD := 2.0  # m, over which an awning or a sign may reach out
+const SHADE := 1.15  # m, how far
 
 
 func test_every_barri_builds_in_its_own_way() -> void:
@@ -88,12 +90,16 @@ func test_houses_stand_on_their_buildings_ground_plan() -> void:
 		var layout := _layout(id)
 		var style := _style(layout)
 		for b in _buildings(layout):
-			var box := HouseMesh.build(b, style).get_aabb()
+			var mesh: ArrayMesh = HouseMesh.build(b, style)
+			var box := _lowest_of(mesh, -b.half.y + HEAD)
 			check(box.position.x > -b.half.x - OVERHANG, "%s keeps off the street west" % b.id)
 			check(box.position.z > -b.half.z - OVERHANG, "%s keeps off the street north" % b.id)
 			check(box.end.x < b.half.x + OVERHANG, "%s keeps off the street east" % b.id)
 			check(box.end.z < b.half.z + OVERHANG, "%s keeps off the street south" % b.id)
 			check_near(box.position.y, -b.half.y, 1e-3, "%s stands on the ground" % b.id)
+			var all := mesh.get_aabb()
+			var out := maxf(all.size.x * 0.5 - b.half.x, all.size.z * 0.5 - b.half.z)
+			check(out < SHADE, "%s shades %.2f m of the street" % [b.id, out])
 
 
 func test_nothing_is_hidden_behind_a_house_that_is_not_there() -> void:
@@ -111,6 +117,22 @@ func test_nothing_is_hidden_behind_a_house_that_is_not_there() -> void:
 			var low := style.houses.lowest(b, style)
 			check(top <= low + 1e-3, "%s hides only what its roofs do" % b.id)
 	root.free()
+
+
+## What of a mesh somebody could walk into: its triangles that start under
+## `reach`.
+func _lowest_of(mesh: ArrayMesh, reach: float) -> AABB:
+	var out := AABB()
+	var none := true
+	for k in mesh.get_surface_count():
+		var at := LayoutAudit.corners(mesh.surface_get_arrays(k))
+		for i in range(0, at.size() - 2, 3):
+			if minf(at[i].y, minf(at[i + 1].y, at[i + 2].y)) >= reach:
+				continue
+			for j in 3:
+				out = AABB(at[i + j], Vector3.ZERO) if none else out.expand(at[i + j])
+				none = false
+	return out
 
 
 func _layout(id: String) -> Layout:

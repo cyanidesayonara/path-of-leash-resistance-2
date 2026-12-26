@@ -1,6 +1,6 @@
 """Takes out of a baked model what nobody can see is missing.
 
-    python tools/sculpt/slim.py [--set] [--limit 0.002] [--soft 1] view/models/plaza.glb ...
+    python tools/sculpt/slim.py [--set] [--limit 0.0032] [--soft 1] view/models/plaza.glb ...
 
 Every edge that can go without moving the surface, its paint, its light or
 its shading further than LIMIT goes, and what is left is put in an order that
@@ -25,7 +25,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kit import write_glb  # noqa: E402
 
-LIMIT = 0.002  # m, as far as a surface may move: a pixel at 1080p, 3 m from the camera
+LIMIT = 0.0032  # m, as far as a surface may move: a pixel and a half at 1080p, 3 m from the camera
 FAR = 3.0  # m from the stage: past it a pixel is wider, and so is the limit
 STAGE = np.array([[-3.6, 0.0, -4.5], [3.6, 3.0, 5.5]])  # where a film's cameras go
 # How far (m) a whole step of each counts as: a normal's component, the paint,

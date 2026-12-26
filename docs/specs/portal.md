@@ -74,3 +74,20 @@ itch.io; the hosts' limits are in `docs/research/2026-12-21-web-build.md`.
 
 Zip the folder's contents with `index.html` at the root and test it in
 CrazyGames' QA Tool before submitting in the Developer Portal.
+
+## Where it goes, and when
+
+Santtu, 2026-12-25: polish first. The order is our own site (up), itch.io,
+CrazyGames, then the Microsoft Store or Steam. He says when for each one.
+
+- **CrazyGames** takes no new games until some time in January 2027. The
+  export and its check are ready.
+- **itch.io**, once he has played a version he would show a stranger:
+  1. The `Web` export, zipped with `index.html` at the root, set to play in
+     the browser at 1280 x 720 with the full-screen button.
+  2. A page: the title, one line, five pictures and the whirl as a GIF, the
+     controls, "in development", free, no donations asked at first.
+  3. Tags: dog, cozy, physics, funny, 3D, local multiplayer. The `Windows
+     Desktop` export as a download beside it.
+  4. A draft that only he can see first, played once from a phone and once
+     from a laptop, then public.

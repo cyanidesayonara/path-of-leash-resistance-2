@@ -17,6 +17,7 @@ uniform vec3 sun_color : source_color = vec3(1.0);
 uniform vec3 haze_color : source_color = vec3(0.91, 0.85, 0.75);
 // How far off it stands: the share of haze over the whole landmark.
 uniform float aerial = 0.35;
+uniform float night = 0.0;  // 1 after dark, with somebody home here and there
 // Towards the sun, world space.
 uniform vec3 to_sun = vec3(-0.5, 0.7, 0.3);
 
@@ -69,4 +70,12 @@ void fragment() {
 	// Haze settles low: the foot of a landmark fades into the city's air.
 	float haze = clamp(aerial * (0.6 + 0.55 * (1.0 - UV.y)) + COLOR.b, 0.0, 0.92);
 	ALBEDO = mix(col, haze_color, haze);
+	if (night > 0.0) {
+		vec2 room = UV2 / vec2(3.0, 3.6);
+		vec2 in_room = fract(room);
+		float home = step(0.72, hash(floor(room) + 3.0));
+		float pane = step(0.3, in_room.x) * step(in_room.x, 0.7) * step(0.3, in_room.y) * step(in_room.y, 0.8);
+		float built = int(round(COLOR.g * 8.0)) == 4 ? 0.0 : 1.0;
+		ALBEDO += vec3(0.95, 0.62, 0.30) * home * pane * built * night * 0.55;
+	}
 }

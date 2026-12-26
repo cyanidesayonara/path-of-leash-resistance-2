@@ -181,6 +181,9 @@ static func _dress_bench(node: Node3D, s: Solid, cache: Dictionary[String, Mater
 
 
 static func _dress_garland(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
+	if s.variant == StringLights.VARIANT:
+		StringLights.dress(node, s, cache)
+		return
 	var colors: Array[Color] = [
 		Color("#ffb020"),
 		Color("#e5484d"),
@@ -215,6 +218,11 @@ static func set_evening(root: Node3D, t: float) -> void:
 	for n in root.find_children("*", "GeometryInstance3D", true, false):
 		var mi: GeometryInstance3D = n
 		var mat := mi.material_override
+		if (
+			mat == null
+			and str(mi.get_parent().get_meta(GreyboxBuilder.META, "")).ends_with("_hotel")
+		):
+			mat = RoundHotel.skin_of(mi as MeshInstance3D)
 		if mat == null:
 			continue
 		var iid := mat.get_instance_id()
@@ -223,7 +231,7 @@ static func set_evening(root: Node3D, t: float) -> void:
 		seen[iid] = true
 		if mat is ShaderMaterial:
 			var sm: ShaderMaterial = mat
-			if sm.shader == FACADE_SHADER:
+			if sm.shader == FACADE_SHADER or sm.shader == RoundHotel.SHADER:
 				sm.set_shader_parameter("evening", ev)
 		elif mat is StandardMaterial3D:
 			var std: StandardMaterial3D = mat

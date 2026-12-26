@@ -68,20 +68,47 @@
       ]
     },
     "rambla_raval": {
-      "ground": "square",
-      "color": "#b59f7f",
+      "ground": "granite",
+      "color": "#a8958a",
+      "piece": 0.62,
+      "piece_deep": 0.31,
       "strips": [
         {
           "at": "sides",
-          "width": 7,
-          "ground": "granite",
-          "color": "#7f7c77"
+          "width": 4.0,
+          "ground": "panot"
         },
         {
           "at": "sides",
-          "width": 0.4,
+          "width": 0.3,
           "ground": "kerb",
           "color": "#a8a297"
+        },
+        {
+          "at": "sides",
+          "width": 5.9,
+          "ground": "setts",
+          "color": "#6f6d6b"
+        },
+        {
+          "at": "sides",
+          "width": 0.3,
+          "ground": "kerb",
+          "color": "#a8a297"
+        },
+        {
+          "at": "sides",
+          "width": 4.6,
+          "ground": "saulo",
+          "color": "#b99d78"
+        },
+        {
+          "at": "sides",
+          "width": 1.1,
+          "ground": "square",
+          "color": "#c9c3b6",
+          "piece": 1.1,
+          "piece_deep": 1.1
         }
       ]
     },
@@ -109,13 +136,25 @@
         {
           "at": "sides",
           "width": 3,
-          "ground": "panot_small_rings"
+          "ground": "panot"
         },
         {
           "at": "sides",
           "width": 0.3,
           "ground": "kerb",
           "color": "#a39f96"
+        }
+      ]
+    },
+    "placa_montalban": {
+      "ground": "concrete",
+      "color": "#a49c92",
+      "strips": [
+        {
+          "at": "low",
+          "width": 1.2,
+          "ground": "granite",
+          "color": "#6d6e70"
         }
       ]
     }

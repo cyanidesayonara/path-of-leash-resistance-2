@@ -60,12 +60,16 @@ func test_everybody_climbs_the_hill_leash_and_all() -> void:
 	var w := _world()
 	var bottom := w.humans[0].position.y
 	var most := 0.0
-	for _t in SimClock.HZ * 220:
+	var deep := 0.0
+	for t in SimClock.HZ * 220:
 		var was := w.humans[0].position.y
 		var held := BotTraffic.hold_back(w)
 		var frames: Array[InputFrame] = [_heel(w) if held == null else held]
 		w.step(frames)
 		most = maxf(most, absf(w.humans[0].position.y - was))
+		if t % 6 == 0:
+			for at: Vector3 in [w.humans[0].position, w.dogs[0].position]:
+				deep = maxf(deep, Collide.buried(w.solids, at))
 		for p in w.ropes[0].points:
 			check(is_finite(p.y), "the leash holds together")
 		if w.humans[0].position.y - bottom > 9.5:
@@ -73,6 +77,19 @@ func test_everybody_climbs_the_hill_leash_and_all() -> void:
 	check(w.humans[0].position.y - bottom > 9.5, "they are at the lookout")
 	check(w.dogs[0].position.y - bottom > 7.0, "and she is with them")
 	check(most <= Collide.STEP_UP, "one step at a time, not %.2f m" % most)
+	check(deep <= 0.001, "nobody's feet go into a step, not %.2f m" % deep)
+
+
+## Santtu, 2026-12-25, of a picture of the stair up to the lookout: "They're
+## swallowed by the stairs." The picture's script had put them in it.
+func test_a_spot_inside_a_stair_is_known_for_one() -> void:
+	var lay := _layout()
+	var spot := Vector3(74.0, 17.11, 33.24)  # coord-ok
+	var deep := Collide.buried(lay.solids, spot)
+	check(deep > Collide.STEP_UP, "too deep to step out of: %.2f m" % deep)
+	var up := spot + Vector3.UP * deep
+	check_near(Collide.buried(lay.solids, up), 0.0, 1e-4, "on top of it, it stands")
+	check_near(Collide.floor_y(lay.solids, up, -9.0), up.y, 1e-4, "on the step itself")
 
 
 func test_nobody_falls_off_a_terrace() -> void:

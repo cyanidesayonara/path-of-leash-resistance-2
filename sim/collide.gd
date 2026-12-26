@@ -8,6 +8,7 @@ extends RefCounted
 ## Anything whose top is at most this far above the feet is stepped onto.
 const STEP_UP := 0.2  # m
 const ITERATIONS := 3
+const BODY := 1.5  # m, the height that ground may not cut through (buried)
 ## How far push_out_near's pushes may carry a body before it falls back to
 ## every solid: its query covers this much round the body's start.
 const NEAR_MARGIN := 1.0  # m
@@ -29,6 +30,24 @@ static func floor_y(solids: Array[Solid], p: Vector3, fallback: float) -> float:
 		if absf(l.x) <= s.half.x and absf(l.y) <= s.half.z:
 			best = top
 	return best if best > -INF else fallback
+
+
+## How far under the top of the ground p is: 0 for anybody who stands on
+## something. A step is a thin slab, so ground no higher than a body over the
+## feet counts, unless it is a deck, made to be walked under. Feet put deeper
+## than STEP_UP never come up by themselves (floor_y), so whoever places a body
+## asks first.
+static func buried(solids: Array[Solid], p: Vector3) -> float:
+	var deep := 0.0
+	for s in solids:
+		if s.kind.shape != KindRecord.Shape.GROUND or s.kind.id == "deck":
+			continue
+		if s.top() <= p.y or s.bottom() >= p.y + BODY:
+			continue
+		var l := _local(s, p)
+		if absf(l.x) <= s.half.x and absf(l.y) <= s.half.z:
+			deep = maxf(deep, s.top() - p.y)
+	return deep
 
 
 ## p pushed out of every blocking solid that its height overlaps. A body that

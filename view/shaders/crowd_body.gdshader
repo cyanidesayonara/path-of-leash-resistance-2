@@ -5,7 +5,7 @@ render_mode diffuse_lambert_wrap;
 // each part: r = region (what color it wears), g = limb (what swings),
 // b = feature (shown only when the instance's mask has that bit), a = how
 // dark the hollow it lies in is. INSTANCE_CUSTOM: x = gait phase (rad),
-// y = swing (rad), z = outfit seed (0-127) + 128 * bow (0-15), w = feature
+// y = swing (rad; below 0 somebody chatting, below -0.5 sitting), z = outfit seed (0-127) + 128 * bow (0-15), w = feature
 // mask. The web renderer keeps these as half floats: whole up to 2048.
 
 uniform bool quadruped = false;
@@ -220,10 +220,42 @@ void pose_rider(inout vec3 p, inout vec3 n, vec3 rest, int region, int limb, flo
 	swing_x(p, n, vec3(0.0, hip_y, 0.0), -lean * up);
 }
 
-void pose_person(inout vec3 p, inout vec3 n, vec3 rest, int limb, int feature, vec4 gait, int mask) {
+// On a bench or a chair: knees at its edge, feet flat, hands in the lap, or
+// one round a phone or going along with what they say.
+void pose_seated(inout vec3 p, inout vec3 n, vec3 rest, int region, int limb, vec4 gait, int mask, float t) {
+	bool phone = ((mask >> PHONE) & 1) == 1;
+	if (limb == 1 || limb == 2) {
+		float side = limb == 1 ? -1.0 : 1.0;
+		vec2 at = vec2(0.24, -0.34 - 0.05 * side * sin(t * 0.13));
+		vec2 bent = reach(at - vec2(hip_y, 0.0), hip_y - knee_y, knee_y - 0.07);
+		float thigh = atan(-at.y, hip_y - at.x) + bent.x;
+		if (region == SHOES) {
+			swing_x(p, n, vec3(0.0, 0.07, 0.0), bent.y - thigh);
+		}
+		swing_x(p, n, vec3(0.0, knee_y, 0.0), -bent.y * smoothstep(knee_y + 0.05, knee_y - 0.05, rest.y));
+		swing_x(p, n, vec3(0.0, hip_y, 0.0), thigh * smoothstep(hip_y + 0.05, hip_y - 0.05, rest.y));
+		return;
+	}
+	if (limb >= 3) {
+		float talk = smoothstep(0.2, 0.9, sin(t * 0.7)) * (0.5 + 0.5 * sin(t * 3.1)) * (limb == 3 ? 1.0 : 0.4);
+		bool reads = limb == 4 && phone;
+		float bend = reads ? 1.6 : 0.95 + talk * 0.7;
+		swing_x(p, n, vec3(0.0, elbow_y, 0.005), bend * smoothstep(elbow_y + 0.045, elbow_y - 0.045, rest.y));
+		swing_x(p, n, vec3(0.0, shoulder_y, 0.005), reads ? 0.4 : 0.32 + talk * 0.2);
+	} else {
+		float on = smoothstep(neck_y - 0.035, neck_y + 0.025, rest.y);
+		swing_y(p, n, vec3(0.0, neck_y, 0.0), gait.w * on);
+		swing_x(p, n, vec3(0.0, neck_y, 0.0), -(phone ? 0.3 : 0.0) * on);
+		float lap = rest.y < hip_y + 0.12 ? smoothstep(0.84, 0.42, rest.y) : 0.0;
+		p = mix(p, vec3(p.x * 1.05, hip_y + 0.02 - 0.05 * lap, -0.32 * lap + rest.z * 0.4), lap);  // a skirt over the knees
+	}
+}
+
+void pose_person(inout vec3 p, inout vec3 n, vec3 rest, int limb, int feature, vec4 gait, int mask, float t) {
 	float phase = gait.x;
-	float swing = gait.y;
+	float swing = max(gait.y, 0.0);
 	float bow = gait.z;
+	float idle = max(-gait.y, 0.0) / 0.3 * (1.0 - min(bow * 4.0, 1.0));
 	bool phone = ((mask >> PHONE) & 1) == 1;
 	if (limb == 1 || limb == 2) {
 		// The leg swinging forward lifts its foot: the knee folds as it
@@ -244,6 +276,12 @@ void pose_person(inout vec3 p, inout vec3 n, vec3 rest, int limb, int feature, v
 		} else if (right && (mask & 1) == 1) {
 			a = a * 0.2 + 0.05;
 			bend = 1.35;
+		}
+		if (idle > 0.0 && !(right && (phone || (mask & 1) == 1))) {
+			// hands that go along with what is being said, or rest
+			float talk = smoothstep(0.1, 0.8, sin(t * 0.61 + (right ? 1.0 : 0.0)));
+			a += idle * talk * (0.45 + 0.16 * sin(t * 4.3));
+			bend += idle * talk * (1.05 + 0.3 * sin(t * 3.7 + 1.0));
 		}
 		if (colla) {
 			a = right ? lift.y : lift.x;
@@ -277,6 +315,8 @@ void pose_person(inout vec3 p, inout vec3 n, vec3 rest, int limb, int feature, v
 			swing_x(p, n, vec3(0.0, hip_y, 0.0), -bow * 0.7 * with);
 		}
 	}
+	// weight on one leg, then the other
+	p.x += idle * 0.035 * sin(t * 0.37) * smoothstep(0.1, hip_y, rest.y) * (1.0 - 0.6 * smoothstep(hip_y, neck_y, rest.y));
 	p.y += (abs(cos(phase)) - 0.5) * swing * 0.05;
 }
 
@@ -364,8 +404,10 @@ void vertex() {
 			shape_person(p, tag.r, tag.g, tag.b, seed, mask);
 			if (riding) {
 				pose_rider(p, n, v_rest, tag.r, tag.g, gait.x, gait.w * 0.5);
+			} else if (gait.y < -0.5) {
+				pose_seated(p, n, v_rest, tag.r, tag.g, gait, mask, t);
 			} else {
-				pose_person(p, n, v_rest, tag.g, tag.b, gait, mask);
+				pose_person(p, n, v_rest, tag.g, tag.b, gait, mask, t);
 			}
 		}
 		VERTEX = p;

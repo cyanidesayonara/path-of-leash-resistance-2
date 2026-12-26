@@ -233,8 +233,7 @@ func _ready() -> void:
 		opts["light"] = progress.light
 	look = Look.new()
 	add_child(look)
-	look.light_blended.connect(func(t: float) -> void: BarcelonaDressing.set_evening(greybox, t))
-	look.light_blended.connect(func(t: float) -> void: skyline.set_light(t, look.to_sun()))
+	look.city(greybox, layout, skyline)
 	look.setup(opts, rope_view, BarriStyle.load_id(layout.style, DataReader.new()))
 	look.changed.connect(func(text: String) -> void: print("look: ", text))
 	SessionBoss.light(self, opts)

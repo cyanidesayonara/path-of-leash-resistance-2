@@ -292,3 +292,15 @@ draw calls than the old three loose spheres.
   building with cones (decision 27); it is told apart by its warmer, dusty
   blocks and sandy parks, not yet by the temple itself.
 - Park Guell has no trencadis beyond its benches; the mosaics would sell it.
+
+## House relief
+
+A front is not a flat picture. `catalan_facade.gdshader` sinks each window,
+door and shop into the wall by parallax, with shaded cheeks and heads
+(0.2 m, shops 0.38 m). `world/house_relief.gd` adds what sticks out: hoods over
+windows, a course over the shops, drainpipes, shop awnings, hanging signs,
+and a crown: plain, eaves, a gable or posts. Neighbors stand a hand's breadth
+behind or before each other (`Houses.BACKS`). Nothing reaches over the
+pavement under 2 m, and above it nothing past 1.15 m (`test_houses.gd`).
+A building hides what is behind it by a box 0.6 m inside its walls, so its
+own balconies are never drawn without it.
