@@ -35,7 +35,7 @@
     {"id": "barc_market_n", "x0": 95, "x1": 115, "z0": 10, "z1": 28, "floors": 4, "color": "#d9b48f", "faces": ["+z", "-x"]}
    ],
    "barriers": [
-    {"id": "volley_net_1", "kind": "garland", "points": [[122, 106], [136, 106]], "y": 0.08, "height": 2.3},
+    {"id": "volley_net_1", "kind": "garland", "points": [[122, 106], [136, 106]], "baseY": 2.28, "height": 0.1},
     {"id": "sea_edge_rail", "kind": "guardrail", "points": [[10, 123.6], [170, 123.6]], "y": 0.08, "height": 0.45},
     {"id": "barc_green_1", "kind": "border", "points": [[68, 31], [80, 31]], "baseY": 0.15, "height": 0.45},
     {"id": "barc_green_2", "kind": "border", "points": [[97, 31], [111.6, 31]], "baseY": 0.15, "height": 0.45},

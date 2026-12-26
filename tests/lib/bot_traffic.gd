@@ -139,7 +139,7 @@ static func _off_the_wave(world: SimWorld) -> InputFrame:
 			return null
 		var up := h.position.z - sim.ground.position.y
 		var out := Vector2(0.0, -1.0) if up < to_go else Vector2(ahead, 0.0)
-		return _hold(world, out, OFF_AT)
+		return InputFrame.make(out, InputFrame.Act.SPRINT)
 	var across := sim.ground.size.x / HumanSim.WALK_SPEED
 	if gap > 1.6 or sim.until_wash() > across + 0.8:
 		return null

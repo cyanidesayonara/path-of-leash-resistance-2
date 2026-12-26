@@ -51,8 +51,10 @@ func _break() -> InputFrame:
 		_back -= SimClock.DT
 		return _heel()
 	_whirling += SimClock.DT
-	if fling_pole < 0 and _whirling > WHIRLS_FOR:
+	if fling_pole < 0 and not _no_pole and _whirling > WHIRLS_FOR:
 		_no_pole = true
+		if world.ropes[0].contacts > 0 and _set_unwind():
+			return _unwind()
 	if not _no_pole and break_tries < (1 if fling_pole >= 0 else BREAK_WHIRLS):
 		var f := _fling()
 		if f != null:
@@ -94,7 +96,8 @@ func _bonk() -> InputFrame:
 	var ap := world.autopilots[0]
 	var h := world.humans[0]
 	_t += SimClock.DT
-	if _bonk_at == Vector3.INF or ap.bumps > _bumps_was or _t > BONK_TIME:
+	var missed := _letting and _flat(h.position - _bonk_at).length() > BONK_RUN + 1.5
+	if _bonk_at == Vector3.INF or ap.bumps > _bumps_was or _t > BONK_TIME or missed:
 		if ap.bumps == _bumps_was and _bonk_at != Vector3.INF:
 			_bonks_failed.append(_bonk_at)
 			_set_unwind()  # the leash may be round a corner
@@ -107,7 +110,7 @@ func _bonk() -> InputFrame:
 	if h.arrived or h.next >= h.route.size():
 		return _heel()
 	var to_spot := _flat(_bonk_at - h.position)
-	if not _letting and to_spot.length() > BONK_LINE:
+	if not _letting and to_spot.length() > BONK_LINE and not _lined_up(h):
 		var past := _bonk_at + Vector3(to_spot.x, 0.0, to_spot.y).normalized() * RopeSim.REST
 		return _goto(past, 0.3, InputFrame.Act.SPRINT)
 	_letting = true
@@ -117,3 +120,26 @@ func _bonk() -> InputFrame:
 	if way.length() < 0.3:
 		return InputFrame.make(Vector2.ZERO)
 	return InputFrame.make(way.normalized() * 0.6)
+
+
+## Whether the human's direct line to their next waypoint already runs
+## head-on into a tall pole within BONK_RUN + 0.5 m.
+func _lined_up(h: HumanSim) -> bool:
+	var fwd := _flat(h.route[h.next] - h.position)
+	if fwd.length_squared() < 1e-6:
+		return false
+	fwd = fwd.normalized()
+	var p := _flat(h.position)
+	var far := BONK_RUN + 0.5
+	var obs := world.rope_obstacles
+	var tip := p + fwd * far
+	for o in obs.near(p.min(tip), p.max(tip), HumanSim.RADIUS):
+		if not obs.is_pole(o) or obs.top[o] < h.position.y + HumanAutopilot.BUMP_MIN_TOP:
+			continue
+		var rel := obs.center[o] - p
+		var along := rel.dot(fwd)
+		if along <= 0.4 or along > far:
+			continue
+		if (rel - fwd * along).length() <= obs.radius[o] + HumanSim.RADIUS * 0.6:
+			return true
+	return false
