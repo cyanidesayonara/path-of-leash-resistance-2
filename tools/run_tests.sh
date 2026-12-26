@@ -91,13 +91,16 @@ p_py=$!
 log="$(mktemp)"
 rc=0
 # boss fights played whole (`const TIER := "bouts"`): long but not timed, so
-# each file has a process of its own, side by side, before anything timed
+# each file has a process of its own, side by side, before anything timed; as
+# many at once as there are cores, or each is slowed past its limit
 bouts_dir="$(mktemp -d)"
+cores="$(nproc 2>/dev/null || echo 4)"
 bouts=()
 for f in $(grep -l '^const TIER := "bouts"' tests/*/test_*.gd); do
   name="$(basename "${f}" .gd)"
   [ -z "${FILTER}" ] || [[ "res://${f}" == *"${FILTER}"* ]] || continue
-  timeout 300 "${GODOT}" --headless --path . -s tools/run_tests.gd -- --tier=bouts --filter="${name}" > "${bouts_dir}/${name}" 2>&1 &
+  while [ "$(jobs -rp | wc -l)" -ge "${cores}" ]; do sleep 0.5; done
+  timeout 300 "${GODOT}" --headless --path . -s tools/run_tests.gd -- --tier=bouts --filter="${name}.gd" > "${bouts_dir}/${name}" 2>&1 &
   bouts+=("${name}:$!")
 done
 for b in ${bouts[@]+"${bouts[@]}"}; do

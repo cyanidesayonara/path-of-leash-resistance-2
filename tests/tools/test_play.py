@@ -60,6 +60,10 @@ class FeelCardTest(unittest.TestCase):
         text = "`--lens=full --gi=sdfgi --outline=1 --view=overview --rendering-method=mobile`"
         self.assertEqual(play.options(text), ["--lens=full", "--gi=sdfgi", "--outline=1", "--view=overview"])
 
+    def test_a_boss_fight_can_start_at_a_part(self):
+        text = "`--mission=res://data/bosses/el_drac.json --part=2`"
+        self.assertEqual(play.options(text), ["--mission=res://data/bosses/el_drac.json", "--part=2"])
+
     def test_no_card_and_empty_body(self):
         self.assertEqual(play.feel_card("## What\n\n1. not a card item\n"), [])
         self.assertEqual(play.feel_card(None), [])

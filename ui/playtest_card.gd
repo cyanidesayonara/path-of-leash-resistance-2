@@ -18,6 +18,7 @@ const ALLOWED_OPTIONS: Array[String] = [
 	"outline",
 	"view",
 	"mission",
+	"part",
 	"unlock",
 	"light",
 	"lang",
