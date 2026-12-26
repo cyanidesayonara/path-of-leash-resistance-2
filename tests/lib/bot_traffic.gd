@@ -15,7 +15,8 @@ const LONG_TRIES: Array[MissionGoal.Kind] = [
 	MissionGoal.Kind.SPRAY,
 	MissionGoal.Kind.WAVE,
 	MissionGoal.Kind.CASTELL,
-	MissionGoal.Kind.OLLIE
+	MissionGoal.Kind.OLLIE,
+	MissionGoal.Kind.CHAIRS
 ]
 const FAR_BIRDS := 160  # steps of path, a flock right across the barri: the same
 const HELD_AT := 2.6  # m behind her human, where she digs in
@@ -30,6 +31,7 @@ const CROSS_TIME := 3.9
 const LINE_CLEAR := 2.8  # m
 const LINE_ON := 1.2  # m
 const LINE_STAND := 0.75  # m
+const CHAIRS_BACK := 1.6  # m past the tower, where she leans back
 const OFF_AT := 5.4  # m, from a table: its slam reaches further
 
 
@@ -308,9 +310,18 @@ static func _bar(world: SimWorld) -> Vector3:
 	return sim.from + way * along + Vector3(off.x, 0.0, off.y)
 
 
+## Across the tower from the way it leans, or from her human while it stands.
+static func _behind_the_chairs(world: SimWorld) -> Vector3:
+	var sim := world.chairs
+	var way := (world.humans[0].position - sim.at) * Vector3(1.0, 0.0, 1.0)
+	if sim.warns():
+		way = sim.way
+	return sim.at - way.normalized() * CHAIRS_BACK
+
+
 ## Standing still where a goal wants the leash held, she digs in.
 static func dig_in(g: MissionGoal, f: InputFrame) -> InputFrame:
-	if g.kind == MissionGoal.Kind.OLLIE and f.move == Vector2.ZERO:
+	if g.kind in [MissionGoal.Kind.OLLIE, MissionGoal.Kind.CHAIRS] and f.move == Vector2.ZERO:
 		return InputFrame.make(Vector2.ZERO, InputFrame.Act.PLANT)
 	return f
 
@@ -322,6 +333,8 @@ static func haunt(world: SimWorld, g: MissionGoal) -> Vector3:
 		return world.boars.pos
 	if g.kind == MissionGoal.Kind.OLLIE:
 		return _bar(world)
+	if g.kind == MissionGoal.Kind.CHAIRS:
+		return _behind_the_chairs(world)
 	if g.kind == MissionGoal.Kind.DOMINO:
 		return BotSpots.table_on_the_way(world)
 	var sim := world.kite

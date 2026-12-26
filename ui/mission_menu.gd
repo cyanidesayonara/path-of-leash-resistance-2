@@ -117,6 +117,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "Dels Encants a la Platja",
+		"sub": "Metro L4: the flea market, the Rambla, the sea",
+		"path": "res://data/missions/poblenou_walk.json",
+	},
+	{
+		"key": "",
 		"title": "La Tornada pel Gòtic",
 		"sub": "The Gòtic backwards: Ferran, La Rambla, Plaça Reial",
 		"path": "res://data/missions/gotic_back.json",
@@ -201,6 +207,12 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "Rambla Amunt",
+		"sub": "Poblenou uphill: the sand, the planes, the market",
+		"path": "res://data/missions/poblenou_back.json",
+	},
+	{
+		"key": "",
 		"title": "Carrers Amagats del Gòtic",
 		"sub": "The east alley, Ferran's far end and Vidre",
 		"path": "res://data/missions/gotic_far.json",
@@ -282,6 +294,12 @@ const WALKS: Array[Dictionary] = [
 		"title": "Pels Carrers Llargs",
 		"sub": "The long streets, the barber, the spice stall",
 		"path": "res://data/missions/raval_far.json",
+	},
+	{
+		"key": "",
+		"title": "Les Xemeneies",
+		"sub": "The long streets, the mill, the chimney",
+		"path": "res://data/missions/poblenou_far.json",
 	},
 	{
 		"key": "",

@@ -160,5 +160,14 @@
   "El Raval": ["=", "="],
   "OLLIE!": ["=", "="],
   "KICKFLIP!": ["=", "="],
-  "Hey! The leash!": ["Ei! La corretja!", "¡Eh! ¡La correa!"]
+  "Hey! The leash!": ["Ei! La corretja!", "¡Eh! ¡La correa!"],
+  "One more.": ["Una més.", "Una más."],
+  "It takes one more.": ["Encara n'hi cap una.", "Aún cabe una."],
+  "And one for luck.": ["I una per la sort.", "Y una para la suerte."],
+  "Good dog. Ten percent off.": ["Bona gossa. Un deu per cent menys.", "Buena perra. Un diez por ciento menos."],
+  "See? Solid.": ["Ho veus? Sòlid.", "¿Lo ves? Sólido."],
+  "That is how they sell.": ["Així es venen.", "Así se venden."],
+  "They were for sale.": ["Estaven en venda.", "Estaban en venta."],
+  "Sold as seen.": ["Es ven tal com està.", "Se vende tal cual."],
+  "Every one a bargain.": ["Totes una ganga.", "Todas una ganga."]
 }

@@ -17,6 +17,7 @@ view/      reads sim state and draws it: characters, rope tube, effects,
 ui/        menus, HUD, text (i18n from day one)
 app/       boot, the frame loop, input mapping to named actions, saves
 tools/     audits, bots, capture, perf, lint, map generation
+addons/    editor plugins: one, which packs the exported data tight
 tests/     unit, scenario, replay, budget
 ```
 

@@ -46,7 +46,7 @@ class ExpectingDrivesTest(unittest.TestCase):
         self.assertIn("yank_keeps_phone", names)
         self.assertIn("human_autopilot", names)
         self.assertIn("gracia_loop", names)
-        self.assertIn("skyline", names)
+        self.assertIn("tibidabo", names)
 
 
 @full_tier

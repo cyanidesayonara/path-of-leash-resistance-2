@@ -1,0 +1,19 @@
+{
+  "id": "poblenou_back",
+  "title": "Rambla Amunt",
+  "notes": "The sixteenth barri's second walk: the first one backwards, up from the beach at the light of the evening.",
+  "layout": "res://data/layouts/poblenou.json",
+  "start_human": "back_human",
+  "start_dog": "back_dog",
+  "route": "back",
+  "cracks": 2,
+  "light": "golden",
+  "goals": [
+    {"id": "sniff_shower", "kind": "sniff", "label": "Sniff the shower on the sand", "solid": "pob_shower_2"},
+    {"id": "sniff_orxata", "kind": "sniff", "label": "Sniff the horchata cart", "solid": "pob_orxata"},
+    {"id": "mark_plane", "kind": "mark", "label": "Mark a plane tree on the Rambla", "solid": "pob_plane_8"},
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a plane tree", "count": 1},
+    {"id": "sniff_picnic", "kind": "sniff", "label": "Sniff what is left on a picnic table", "solid": "pob_picnic_3"},
+    {"id": "chairs", "kind": "chairs", "label": "Hold up the chair tower: round it, then lean back", "count": 1}
+  ]
+}

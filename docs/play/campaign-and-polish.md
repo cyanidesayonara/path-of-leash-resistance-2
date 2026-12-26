@@ -668,6 +668,45 @@ crawl or tear. Result:
 3. Do: click another window in the middle of a walk. Expect: it waits for you,
    and that is welcome, not in the way.
 
+## 2am. Poblenou, and a tower of chairs (feel, look)
+
+`--mission=res://data/missions/poblenou_walk.json`
+
+1. Do: stop near the tower of chairs. When it leans, run round the far side
+   and dig in. Expect: you work out what to do before it falls the second time,
+   and holding it up feels like holding something up.
+2. Do: let it come down on purpose. Expect: you knew where it would land. If it
+   ever hits your human and that is not your fault, say so.
+3. Do: walk on through the mill to the sea. Expect: four different places, and
+   you would know Els Encants from a picture.
+
+## 2an. A city round the barri, and its name (look)
+
+`--layout=res://data/layouts/santa_coloma.json`, then the Gòtic, Park Güell and
+Tibidabo at night (`--light=night`). Press `V`.
+
+1. Do: zoom out and in a few times. Expect: the letters come up as you rise, you
+   read the name at once, and the swing of the camera does not turn your stomach.
+2. Do: look past the barri's edge. Expect: a city that belongs to that
+   neighborhood and never takes your eye off the barri.
+3. Do: look for the river, the sea and La Rambla. Expect: all where they are on
+   the map in your head.
+4. Do: look at the blur. Expect: the barri is sharp to its corners. `L` switches
+   it off to compare.
+
+## 2ao. The bigger Gòtic (feel)
+
+`--mission=res://data/missions/gotic_far.json`
+
+1. Do: walk it to the end. Expect: you never wonder whether you have been in
+   this street before, and it does not feel long.
+2. Do: go under the bridge on Carrer del Bisbe, the camera as you like it.
+   Expect: the bridge never hides the dog.
+3. Do: leave the route and find your own way from the cathedral to La Rambla.
+   Expect: you get a little lost, and like it.
+4. Do: stand in Plaça Sant Jaume. Expect: a big empty square, as it is. Say if
+   it is too empty.
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

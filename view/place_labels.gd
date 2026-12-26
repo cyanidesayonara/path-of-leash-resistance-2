@@ -7,10 +7,11 @@ extends Node3D
 const PLAZA_Y := 7.0  # m above ground in play view
 const STREET_Y := 5.5  # m above ground in play view
 const OVERVIEW_Y := 18.0  # m above ground in zoomed-out overview (above roofs)
+const STREETS_OVER := 11.0  # m, a street's name over the plazas', clear of theirs
 const PLAZA_FONT := 38
 const STREET_FONT := 28
 const PLAY_PIXEL_SIZE := 0.018
-const OVERVIEW_PIXEL_SIZE := 0.38  # ~14 m tall for plazas, bold and readable from 280 m up
+const OVERVIEW_PIXEL_SIZE := 0.23  # ~9 m tall for plazas, read from above and clear of each other
 const TEXT_COLOR := Color("#fff8eb")
 const OUTLINE_COLOR := Color("#14203d")
 const RAISED := 1.0  # m over the lowest ground, a place is up the hill
@@ -59,7 +60,8 @@ func update(overview_share: float) -> void:
 		var lbl := _labels[i]
 		lbl.pixel_size = px
 		lbl.no_depth_test = on_top
-		lbl.position.y = lerpf(_base_y[i], top_y, s)
+		var over := STREETS_OVER if lbl.font_size == STREET_FONT else 0.0
+		lbl.position.y = lerpf(_base_y[i], top_y + over, s)
 
 
 ## Extracts every named plaza_* and street_* POI anchor from `layout`.

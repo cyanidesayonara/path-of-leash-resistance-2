@@ -1,29 +1,76 @@
-# Spec: the skyline
+# Spec: round a barri, and its name
 
-Status: built (backlog 49, decision 27: landmarks are never stacked
-primitives again). The art direction is `docs/ART_DIRECTION.md`.
+Status: built. The far sights were backlog 49; Santtu had them taken out of the
+city on 2026-12-26, floating and out of place as they were, and the plaster
+city and the names put in instead (DECISIONS.md 54).
 
-## What it is
+## The plaster city
 
-Four landmarks stand outside every layout's `world_bounds`, so a player
-always knows which way they face: Tibidabo and the Collserola ridge to the
-north-west, the Sagrada Familia and Torre Glories to the east, Montjuic
-and the sea to the south. `SkylineLandmarks` (`view/skyline_landmarks.gd`)
-places them from the layout's bounds and turns each to face the barri's
-centre; small plazas pull them closer and scale them down.
+A barri is the one painted piece of a plaster model. Past its last street the
+city goes on in one pale tone (`view/pale_city.gd`), with a breath of color in
+the roofs and trees, and is gone in the haze 230 m out, so a barri never stands
+on nothing. After dark a window in four is lit.
 
-On the coast at Badalona (`coast` in the style) the city is down the shore:
-the Three Chimneys nearest, Torre Glories and the Sagrada Familia behind them
-and Montjuic past the water to the south-west, Collserola inland. Sant Adrià
-has the same view without the chimneys, which stand there.
+- It is the neighborhood, not any block of one: `data/around.json` gives each
+  barri its blocks, streets, heights, parks and hill. The Eixample's corners are
+  cut, the old town's streets are alleys, Santa Coloma climbs.
+- It lies high or low as the place does (`relief` in `data/around.json`).
+  Montjuïc drops from the mirador to the harbor in a cliff, its cemetery in white
+  rows up the west half and its name down by the water. Tarragona stands on its
+  rock, higher beside the barri than in it, where stairs set the height.
+- What runs through a barri runs on: the Besòs, La Rambla, Passeig de Gràcia
+  (`PaleCity.RUNS_ON`).
+- Toward the sea there is only sea.
+- Only the traffic moves: pale cars and a yellow taxi in five.
+- It is drawn in a handful of draw calls, has no collision and casts no shadow.
+  Nothing in it asks to be looked at.
 
-On a train ride out of town (`excursion`) there are only low hills inland
+## The name
+
+Zoomed out (V), the barri's name stands in front of it in raised capitals, as a
+city's name stands on a square (`view/barri_sign.gd`). Each is made of what the
+barri is: broken tile, brick, fairground bulbs, a clipped hedge
+(`view/shaders/barri_sign.gdshader`, the patterns in `BarriAround.PATTERNS`).
+PoLR 1 laid its walks' names out of loose things in the same spirit.
+
+- It must read first and be pretty second: a calm bright face, dark sides, and
+  a fatter twin in ink right behind it.
+- The letters rise one after another as the camera pulls back, and houses that
+  would stand in front of them sink.
+- The font is cut by `tools/cut_letters.py`: the engine cannot fill an outline
+  that crosses itself.
+
+## Which way up
+
+As Barcelona draws its maps: the sea at the bottom, Collserola at the top, the
+Llobregat to the left and the Besòs to the right. The zoomed-out view always
+looks that way, whichever way play was looking; where a level's own z does not
+run so, `from` in `data/around.json` turns the view.
+
+## Far sights
+
+**In the city there are none.** They come back as the hero models of backlog 57
+seen from afar, and only so:
+
+1. at the sight's real bearing from that barri, and its real size for how far
+   off it is;
+2. only where one would really see it over the roofs from the street;
+3. its foot behind the houses or in the haze from every camera the game has,
+   the overview and the films included, never in the air;
+4. never in a barri where it stands itself.
+
+Beyond the city, what is next door and stands on ground of its own:
+
+On a train ride out of town (`excursion`) there are 60 m of houses and low hills inland
 (`docs/specs/sitges.md`, `docs/specs/tarragona.md`).
 
 On a mountaintop (`hilltop` in the barri's style) `Hilltop` lays wooded slopes
 and a city far below instead. The church, the needle and the wheel then stand
 next door, without their ridges, and the other three are small in the city
 (`docs/specs/tibidabo.md`).
+
+From Collserola's valley the church stands on the ridge over the trees
+(`docs/specs/collserola.md`).
 
 ## How they are drawn
 
@@ -48,7 +95,7 @@ What each shows:
 - Sagrada Familia: the Nativity spires in darker old stone, the Passion
   spires paler, two Evangelists and the Tower of Jesus with its cross
   above them all, and a tower crane reaching over the towers.
-- Tibidabo: two ridges, the far one hazier; the Sagrat Cor on the summit
+- Tibidabo: the Sagrat Cor on the summit
   with Christ on its tower; the Torre de Collserola's needle; the
   amusement park's wheel.
 - Montjuic: a long slope from the west, the castle's walls and keep on the
@@ -58,21 +105,9 @@ What each shows:
 
 ## Tests and proof
 
-- `tests/unit/test_skyline_landmarks.gd`: four groups outside the bounds,
-  close enough to see on a small plaza, and every silhouette triangulates
-  (a part that does not is dropped, so it would otherwise vanish quietly).
-- Drive `tools/drives/skyline.json`: each landmark over Gracia's roofs by
-  day and at golden hour, and the overview.
-
-## Budget
-
-Measured 2026-12-14, the Sagrada view over Gracia, GPU mean / p95, against
-main on the same machine: RTX 3500 at 1600x900 2.65 / 4.95 ms (main
-3.34 / 4.54 ms); integrated GPU at 1280x800 18.06 / 19.28 ms (main 18.01 /
-19.01 ms). Eleven draw calls fewer than the primitives.
-
-## Not done yet
-
-- Palau Nacional and the castle are small at Gracia's distance; they read
-  as a dome and walls, not as buildings.
-- Torre Glories' skin is two bands, not its gradient of coloured louvres.
+- `tests/unit/test_skyline_landmarks.gd`: no layout has a sight beyond it but
+  the four that should, each outside the bounds and every silhouette whole (a
+  part that does not triangulate is dropped, so it would otherwise vanish
+  quietly). Every barri has its name, on the camera's side; no house of the
+  plaster city stands in a barri, the river or the sea.
+- Drive `tools/drives/tibidabo.json`: the church reads from the overview.

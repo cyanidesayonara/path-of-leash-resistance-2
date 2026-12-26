@@ -30,7 +30,7 @@ const NET := Color("#3a3a38")
 const NET_DROP := 1.25  # m of net under its tape
 const NET_MESH := 0.16  # m
 const OPEN_SEA := Vector2(2400.0, 900.0)  # m, along the shore and out
-const OPEN_SEA_DROP := 0.4  # m under the tabletop
+const OPEN_SEA_DROP := -0.02  # m under the tabletop: just over the slab's foot
 
 
 ## Meets every beach's sand to its sea and dresses it.
@@ -238,7 +238,7 @@ static func net(s: Solid, cache: Dictionary[String, Material]) -> Mesh:
 ## out on water. A backdrop: it lies under the plinth's rim and nothing
 ## reaches it.
 static func _open_sea(root: Node3D, layout: Layout, line: Vector4, level := NAN) -> void:
-	var b := layout.world_bounds
+	var b := GreyboxBuilder.built_over(layout)
 	var out := Vector3(line.x, 0.0, line.y)
 	var edge := out * Vector3(b.size.x * 0.5, 0.0, b.size.y * 0.5)
 	var mid := b.get_center()
@@ -254,6 +254,8 @@ static func _open_sea(root: Node3D, layout: Layout, line: Vector4, level := NAN)
 	mi.position = (
 		Vector3(mid.x, layout.ground_y - OPEN_SEA_DROP, mid.y) + edge + out * OPEN_SEA.y * 0.5
 	)
+	if is_nan(level) and absf(line.y) > 0.5:  # from the waterline, past the slab's ends
+		mi.position.z = line.y * line.z + line.y * OPEN_SEA.y * 0.5
 	if not is_nan(level):  # the coast's own sea, from the land's edge out
 		var start := line.z - Coast.SHELF
 		mi.position = Vector3(mid.x, level - 0.03, start + OPEN_SEA.y * 0.5)

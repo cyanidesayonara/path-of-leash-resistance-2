@@ -652,7 +652,9 @@ sights. Each starts with its spec; feel and choice items carry a card.
     barri. The research note is done
     (`docs/research/2026-12-16-hero-models.md`): procedural meshes in code,
     grown from `SkylineShapes` into a hero mesh kit of ruled surfaces, the
-    backdrops as the same mesh's far LOD at each sight's real bearing,
+    backdrops as the same mesh's far LOD at each sight's real bearing (the old
+    cut-outs are out of the city since 2026-12-26; `docs/specs/skyline.md` has
+    the four rules for coming back),
     Torre Glòries first in a test layout until its barri can start
     (decision 27), Blender only as an escape hatch for sculpture.
     No longer blocked: the lawyer has cleared them (decision 53). Two questions for Santtu remain: his own reference photos,
@@ -852,8 +854,10 @@ sights. Each starts with its spec; feel and choice items carry a card.
     (`docs/specs/collserola.md`), awaiting his look: trails, the reservoir,
     wild boars, a mushroom forager who has not noticed either. The Raval is
     built too (`docs/specs/raval.md`), awaiting his look: a skater who ollies a
-    low leash, the white museum, palms. Then Poblenou and the Encants, Horta,
-    a day trip; and the Fòrum. Done as item 72's are.
+    low leash, the white museum, palms. Poblenou and the Encants are built
+    (`docs/specs/poblenou.md`), awaiting his look: a tower of chairs a leash
+    holds up, a market under a mirror, a mill, a beach. Then Horta, a day
+    trip; and the Fòrum. Done as item 72's are.
 
 79. **Night, wind and weather.** Decision 52. Dawn is built, for the chase.
     The wind is built on one walk, Badalona's third (`docs/specs/weather.md`,
@@ -870,6 +874,12 @@ sights. Each starts with its spec; feel and choice items carry a card.
     look very barren." Built in every barri (`docs/specs/street-life.md`),
     awaiting his look, with less boxy houses (`barri-style.md`, House
     relief). Left: a market day, people in doorways, more of it moving.
+
+81. **Barris about one size.** Decision 55: about 240 x 240 m each, one at a
+    time. The Gòtic is grown (`docs/specs/gotic.md`), awaiting his play. Next,
+    if it feels right, the smallest first; Tarragona with a cliff about twice
+    as high inside the level. Each done when its old walks still pass, a walk
+    goes through what is new, and the frame budget holds.
 
 ## Testing by machine (decision 28)
 
@@ -962,3 +972,8 @@ T18. **Two walks the bot loses.** Done: with the phone cracked once, the bot
      clear of a post they were towed at lost three other walks; at a walk it
      loses none. A pull request does not play the bots (`ci.yml`), so main went
      red unnoticed.
+T19. **The proof runs out of time.** 64 drives do not fit in the job's 28
+   minutes on CI (PR 138), so the last of the alphabet get no pictures and
+   their `expect` steps do not run there, while the job says success. Play only
+   the drives a change can touch, or deal them over two jobs; and name in the
+   comment the drives that did not run.

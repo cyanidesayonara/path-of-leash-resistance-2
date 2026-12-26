@@ -16,25 +16,31 @@ var surveillance := SurveillanceRig.new()
 var chase: ChaseRig
 var _target := Vector3.ZERO
 var _bounds := Rect2()
+var _front := 0.0
+var _from_yaw := 0.0
 var _ground_y := 0.0
 
 
-## What the overview frames: the layout's bounds (x and z) at its ground.
-func frame_overview(bounds: Rect2, ground_y: float) -> void:
+## What the overview frames: the barri's ground (x and z) and `front` m before
+## it for its name, from the side `from_yaw` faces: mountain up and sea down,
+## as Barcelona draws its maps, whichever way play was looking.
+func frame_overview(bounds: Rect2, ground_y: float, front := 0.0, from_yaw := 0.0) -> void:
+	_from_yaw = from_yaw
 	_bounds = bounds
+	_front = front
 	_ground_y = ground_y
 
 
 ## Zooms out to the overview, or back in to play; `snap` arrives at once.
 func set_overview(on: bool, snap := false) -> void:
-	overview.set_on(on, rig.yaw)
+	overview.set_on(on, _from_yaw)
 	if snap:
 		overview.snap()
 
 
 ## V: zooms out, or back in.
 func toggle_overview() -> void:
-	overview.toggle(rig.yaw)
+	overview.toggle(_from_yaw)
 
 
 func set_mode(m: CameraRig.Mode) -> void:
@@ -111,9 +117,12 @@ func _apply_rig() -> void:
 		look = chase.look
 	var e := overview.eased()
 	if e > 0.0 and _bounds.has_area():
-		var zoomed := Overview.pose(_bounds, _ground_y, overview.yaw, rig.fov_deg)
-		at = at.lerp(zoomed[0], e)
+		var picture := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2.ZERO
+		var aspect := picture.x / picture.y if picture.y > 0.0 else Overview.ASPECT
+		var zoomed := Overview.pose(_bounds, _ground_y, overview.yaw, rig.fov_deg, _front, aspect)
+		var arm := Overview.swing(at - look, zoomed[0] - zoomed[1], e)
 		look = look.lerp(zoomed[1], e)
+		at = look + arm
 	position = at
 	if at.distance_squared_to(look) > 1e-4:
 		basis = Basis.looking_at(look - at, Vector3.UP)

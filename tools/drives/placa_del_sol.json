@@ -20,7 +20,6 @@
     {"do": "budget", "name": "plaza", "frames": 120},
     {"do": "overview", "on": true},
     {"do": "hold", "move": [0, 0], "ticks": 6},
-    {"do": "readable", "name": "overview_landmarks", "kinds": ["landmark"], "need": 2, "note": "two skyline landmarks or more read from the overview (T14)"},
     {"do": "overview", "on": false},
     {"do": "quit"}
   ]

@@ -215,6 +215,7 @@ Backlog 50 gave every barri its own style; no two are drawn alike
 | Park Guell | rubble stone, white and broken-tile roofs | sauló, pale slabs in the hall, lawns | umbrella pine | warm, rich colour |
 | Tibidabo | painted funfair halls, arcades, iron window rails | stone, setts, granite, sauló under the pines | umbrella pine | thin and clear, blue fill |
 | El Raval | tall narrow plaster, ochre, rose and washed-out green, washing out, shutters down and tagged; a white museum, a stone hospital | dark granite, setts, sand in the courtyard, square slabs under the palms | orange trees, plane, palm | a deep street's warm light, violet in the shade |
+| Poblenou | flats in ochre, brick and gray-green, mills in red brick with arched windows and saw-toothed roofs; a gold and mirror roof on poles, a round tower in red and blue | concrete under the market, setts in the yard, granite down the Rambla, yellow paint on a street with no cars, sand | plane, palm | clear sea light, blue in the shade |
 | Collserola | none: a stone farmhouse and a halt | fallen leaves, moss, sand paths, log steps | holm oak, umbrella pine | warm sun, green fill, a little mist |
 | Santa Coloma | brick and render flats up a hill, washing on every balcony, roll-down shops | granite stairs, slabs, sauló and grass by the river | plane | clear hillside sun |
 | Badalona | low cream, ochre and pink houses, shopfronts, a brick chimney | slabs, granite, sauló, timber on the pier | palm | bright sea sun, thin haze |

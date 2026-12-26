@@ -156,10 +156,9 @@ holds and a test keeps equal to this table:
 | place_label | a plaza or street name's line of text | 18 |
 | landmark | a skyline landmark, ground to top | 40 |
 
-Where they are held (each drive names its spots): in every barri's
-overview at least two landmarks; in Gracia's overview every place label;
-the Gracia plazas' labels from `gracia_loop`'s plaza cameras; each
-landmark from `skyline`'s spots.
+Where they are held (each drive names its spots): in Tibidabo's overview the
+church next door; in Gracia's overview every place label; the Gracia plazas'
+labels from `gracia_loop`'s plaza cameras.
 
 ## AI-generated art: judged by the result (DECISIONS.md 13)
 

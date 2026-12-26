@@ -27,7 +27,8 @@ enum Kind {
 	KITE,
 	BOAR,
 	OLLIE,
-	CHASE
+	CHASE,
+	CHAIRS
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -55,6 +56,7 @@ const KINDS: Dictionary[String, Kind] = {
 	"boar": Kind.BOAR,
 	"ollie": Kind.OLLIE,
 	"chase": Kind.CHASE,
+	"chairs": Kind.CHAIRS,
 }
 ## Each business kind's DogBusiness act.
 const ACTS: Dictionary[Kind, DogBusiness.Act] = {
@@ -192,6 +194,13 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				r.fail(here, "nobody skates in the layout")
 				return null
 			g.at = (ends[0] + ends[1]) * 0.5
+			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.CHAIRS:
+			var stacked := ChairTower.spot_of(layout)
+			if stacked.is_empty():
+				r.fail(here, "nobody sells chairs in the layout")
+				return null
+			g.at = stacked[0]
 			g.amount = r.num(d, "count", here, 1.0, false)
 		Kind.CASTELL:
 			var towers := PinyaSim.spot_of(layout)

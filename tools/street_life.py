@@ -33,6 +33,7 @@ WORKS = {"old_sofa": 4, "bin_bags": 4, "crates": 3, "street_bike": 3, "moped": 3
 TREES_ONLY: dict[str, int] = {}
 # For each layout: what is about, things and people for each 100 m of walks.
 BARRIS = {
+    "poblenou": (SEASIDE, 11, 10),
     "raval": (OLD_TOWN, 16, 10),
     "gotic": (OLD_TOWN, 18, 12),
     "gracia_loop": (OLD_TOWN, 9, 7),
@@ -57,7 +58,7 @@ class Town:
     def __init__(self, doc: dict) -> None:
         self.districts = doc["districts"]
         parts = [d for d in self.districts]
-        self.ground = [s for d in parts for s in d["surfaces"] if "x0" in s and "stairs" not in s]
+        self.ground = [s for d in parts for s in d["surfaces"] if "x0" in s and "stairs" not in s and not s["id"].endswith("_roof")]
         self.stairs = [_rect(s) for d in parts for s in d["surfaces"] if "stairs" in s]
         self.blocks = [p for d in parts for p in d["parcels"]]
         self.walls = [seg for d in parts for b in d["barriers"] for seg in _segments(b["points"])]
@@ -77,6 +78,10 @@ class Town:
         """The floor there, if it is one floor as far as `r` around."""
         found = {self.floor(x + dx * r, z + dz * r) for dx, dz in ((0, 0), (1, 1), (1, -1), (-1, 1), (-1, -1))}
         return found.pop() if len(found) == 1 else None
+
+    def taken(self, seat: dict) -> bool:
+        """Whether a generator put somebody on it already."""
+        return any(a["kind"] == SIT and math.dist((a["x"], a["z"]), (seat["x"], seat["z"])) < 0.6 for a in self.anchors)
 
     def free(self, x: float, z: float, r: float, *, by_wall: bool = False, gap: float = GAP) -> bool:
         at = (x, z)
@@ -214,7 +219,7 @@ def _yaw(dx: float, dz: float) -> int:
 
 def _sitting(town: Town, rng: random.Random, most: int) -> list[dict]:
     out: list[dict] = []
-    seats = [p for d in town.districts for p in d["props"] if p["kind"] in SEATS and "variant" not in p]
+    seats = [p for d in town.districts for p in d["props"] if p["kind"] in SEATS and "variant" not in p and not town.taken(p)]
     rng.shuffle(seats)
     for p in seats:
         if len(out) >= most:

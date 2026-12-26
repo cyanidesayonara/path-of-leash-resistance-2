@@ -1,0 +1,14 @@
+{
+  "id": "poblenou_walk",
+  "title": "Dels Encants a la Platja",
+  "notes": "Decision 50: the sixteenth barri's first walk: the flea market under its mirror, the Superilla, down the Rambla and out onto the sand.",
+  "layout": "res://data/layouts/poblenou.json",
+  "cracks": 3,
+  "goals": [
+    {"id": "chairs", "kind": "chairs", "label": "Hold up the chair tower: round it, then lean back", "count": 1},
+    {"id": "sniff_sofa", "kind": "sniff", "label": "Sniff a sofa with a past", "solid": "pob_sofa_1"},
+    {"id": "scatter", "kind": "scatter", "label": "Scatter Poblenou's pigeons", "count": 1},
+    {"id": "wrap_plane", "kind": "wrap", "label": "Wrap a plane tree on the Rambla", "solid": "pob_plane_8", "turns": 1},
+    {"id": "sniff_orxata", "kind": "sniff", "label": "Sniff the horchata cart", "solid": "pob_orxata"}
+  ]
+}

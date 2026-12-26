@@ -1,0 +1,26 @@
+{
+  "id": "poblenou",
+  "title": "La Llista del Poblenou",
+  "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
+  "station": "poblenou",
+  "layout": "res://data/layouts/poblenou.json",
+  "route": "route",
+  "goals": [
+    {"id": "encants", "kind": "visit", "label": "Stand under the market's mirror", "anchor": "place_encants", "radius": 9.0, "core": true},
+    {"id": "super", "kind": "visit", "label": "Find the street with no cars", "anchor": "place_super", "radius": 9.0, "core": true},
+    {"id": "mill", "kind": "visit", "label": "Walk into the old mill's yard", "anchor": "place_mill", "radius": 6.0, "core": true},
+    {"id": "bogatell", "kind": "visit", "label": "Get sand between your toes", "anchor": "place_bogatell", "radius": 9.0, "core": true},
+    {"id": "chairs", "kind": "chairs", "label": "Hold up the chair tower", "count": 1, "core": true},
+    {"id": "two_chairs", "kind": "chairs", "label": "Hold up the chair tower twice in one walk", "count": 2},
+    {"id": "two_flocks", "kind": "scatter", "label": "Scatter two flocks of pigeons", "count": 2},
+    {"id": "chimney", "kind": "mark", "label": "Mark the mill's chimney", "solid": "pob_xemeneia"},
+    {"id": "easel", "kind": "sniff", "label": "Sniff a painting nobody will own up to", "solid": "pob_easel"},
+    {"id": "ping", "kind": "sniff", "label": "Sniff the table tennis", "solid": "pob_ping_2"},
+    {"id": "plane", "kind": "wrap", "label": "Two turns round a plane tree", "solid": "pob_plane_12", "turns": 2.0},
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human on the Rambla", "count": 1},
+    {"id": "combo", "kind": "combo", "label": "Bank a combo worth 800", "points": 800},
+    {"id": "find_sofa", "kind": "visit", "label": "Behind the sofa", "anchor": "find_sofa", "radius": 1.6, "hidden": true, "hint": "Where the last sofa turns its back on the market."},
+    {"id": "find_yard", "kind": "visit", "label": "The yard's far corner", "anchor": "find_yard", "radius": 1.6, "hidden": true, "hint": "In the old mill, as far from the chimney as the yard goes."},
+    {"id": "find_rocks", "kind": "visit", "label": "Where the rocks stop", "anchor": "find_rocks", "radius": 1.6, "hidden": true, "hint": "On the sand, where the breakwater gives up and the rope takes over."}
+  ]
+}

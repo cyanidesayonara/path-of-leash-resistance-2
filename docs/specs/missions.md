@@ -44,6 +44,8 @@ starting points; lines marked [inference] are our own design reasoning.
      the wash (`docs/specs/sitges.md`).
    - `castell`: `count` times (default 1) a human got past the colla without
      being swept up in its pinya (`docs/specs/tarragona.md`).
+   - `chairs`: the chair tower held up `count` times (default 1) by a leash
+     round it (`docs/specs/poblenou.md`).
    - `train`: a dog within `radius` (default 3.5 m) of `anchor` while the
      train is over her.
    Dog business (sniff, mark, dig) joins as kinds in backlog 25.

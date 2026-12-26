@@ -1,0 +1,15 @@
+{
+ "id": "sight_poblenou",
+ "title": "Poblenou",
+ "notes": "First sight (docs/specs/cutscenes.md): in under the market's mirror toward the glass tower, then down the Rambla to the sea. In the layout's own coordinates.",
+ "length": 6.8,
+ "stage": "world",
+ "actors": {},
+ "camera": [
+  [0, [45.6, 2.6, 61], [66, 7, 34], 58],
+  [3.39, [45.6, 2.2, 49.5], [92, 11, 32], 60, "io"],
+  [3.4, [82, 9, 150], [82, 3, 190], 50, "cut"],
+  [6.8, [82, 6, 176], [82, 1, 232], 48, "io"]
+ ],
+ "captions": [[0.9, 5.9, "Poblenou"]]
+}

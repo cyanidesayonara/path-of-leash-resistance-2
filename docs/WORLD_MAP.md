@@ -122,6 +122,9 @@ Coloma by decision 46, until the ten there are have buildings of their own:
    FGC.
 13. **El Raval**: built (decision 50, `docs/specs/raval.md`): the skaters'
    square, the old hospital and the palms, one stop on from the Gòtic on L3.
+14. **Poblenou**: built (decision 50, `docs/specs/poblenou.md`): Els Encants
+   under its mirror, the Superilla, an old mill, the Rambla and the Bogatell
+   beach, on L4 and L1.
 
 Then outward: Sants and Les Corts on L3; Sarrià and Sant Cugat on
 FGC; Castelldefels on R2 Sud; R2 Nord to El Prat.

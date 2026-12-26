@@ -44,6 +44,8 @@ const LARGE_KINDS: Array[String] = [
 	"arcade_wall",
 	"hall_column",
 	"hall_front",
+	"stone_bridge",
+	"temple_column",
 	"mosaic_bench",
 	"hedge",
 	"border",
@@ -61,7 +63,10 @@ const LARGE_KINDS: Array[String] = [
 	"gothic_pier",
 	"casteller_bronze",
 	"admiral",
-	"big_cat"
+	"big_cat",
+	"market_pole",
+	"chair_tower",
+	"mill_chimney"
 ]
 const TOWERS_OVER := 15.0  # m, half its height: seen from anywhere
 const RANGE_SMALL := 75.0  # m (bench, bin, bollard, terrace, flower bed)
@@ -119,10 +124,11 @@ static func build(layout: Layout) -> Node3D:
 			node.add_child(body)
 		root.add_child(node)
 	if style.coast:
-		BarcelonaDressing.add_diorama_plinth(root, layout, Coast.land(layout))
+		var over := Coast.land(layout).intersection(built_over(layout))
+		BarcelonaDressing.add_diorama_plinth(root, layout, over)
 		Coast.add(root, layout)
 	elif not (style.hilltop or style.woods):  # slopes instead (view/hilltop.gd, view/woods.gd)
-		BarcelonaDressing.add_diorama_plinth(root, layout, Rect2(), _river_depth(layout))
+		BarcelonaDressing.add_diorama_plinth(root, layout, built_over(layout), _river_depth(layout))
 	FairFurniture.add_marquee(root, layout)
 	FacadeDetails.add(root, layout, style)
 	BeachDressing.add(root, layout, style.coast)
@@ -142,6 +148,23 @@ static func build(layout: Layout) -> Node3D:
 
 ## How far under the streets a river's surface lies, with its bed's worth more
 ## (docs/specs/santa-coloma.md); 0 where all the water is level with the land.
+## The ground under a solid (x and z), turned as it stands.
+static func footprint(s: Solid) -> Rect2:
+	var c := absf(s.cos_yaw)
+	var t := absf(s.sin_yaw)
+	var half := Vector2(s.half.x * c + s.half.z * t, s.half.x * t + s.half.z * c)
+	return Rect2(Vector2(s.center.x, s.center.z) - half, half * 2.0)
+
+
+## The ground a barri really takes up: its bounds leave a margin round it.
+static func built_over(layout: Layout) -> Rect2:
+	var out := Rect2()
+	for s in layout.solids:
+		var one := footprint(s)
+		out = one if not out.has_area() else out.merge(one)
+	return out.intersection(layout.world_bounds)
+
+
 static func _river_depth(layout: Layout) -> float:
 	var low := layout.ground_y - RIVER_LOW
 	for s in layout.solids:
@@ -180,6 +203,12 @@ static func _sculpted(
 	var hill := HillFurniture.mesh_for(s, materials, meshes)
 	if hill != null:
 		return hill
+	var rambla := RamblaTown.mesh_for(s, materials, meshes)
+	if rambla != null:
+		return rambla
+	var span := GoticTown.mesh_for(s, materials, meshes)
+	if span != null:
+		return span
 	var guell := GuellFurniture.mesh_for(s, materials, meshes)
 	if guell != null:
 		return guell
@@ -201,6 +230,9 @@ static func _sculpted(
 	var hotel := RoundHotel.mesh_for(s, materials, meshes)
 	if hotel != null:
 		return hotel
+	var market := MarketFurniture.mesh_for(s, materials, meshes)
+	if market != null:
+		return market
 	var life := StreetLife.mesh_for(s, materials, meshes)
 	if life != null:
 		return life

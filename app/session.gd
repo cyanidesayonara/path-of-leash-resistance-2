@@ -259,7 +259,7 @@ func _ready() -> void:
 	camera = FollowCamera.new()
 	add_child(camera)
 	camera.make_current()
-	camera.frame_overview(layout.world_bounds, layout.ground_y)
+	skyline.frame(camera, layout.ground_y)
 	flythrough.over(layout, world.dogs[0].position)
 	if want_fly or show_title:
 		flythrough.start()
@@ -548,6 +548,7 @@ func _draw(alpha: float) -> void:
 		place_banner.set_place(place_labels.nearest_label(world.dogs[0].position))
 	if place_labels != null and camera != null:
 		place_labels.update(camera.overview.share())
+		skyline.update(camera.overview)
 	SessionUi.check_mission_done(self)
 
 

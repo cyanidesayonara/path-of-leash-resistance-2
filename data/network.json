@@ -345,6 +345,17 @@
       "boss": "res://data/bosses/el_gat.json"
     },
     {
+      "station": "poblenou",
+      "walks": [
+        "res://data/missions/poblenou_walk.json",
+        "res://data/missions/poblenou_back.json",
+        "res://data/missions/poblenou_far.json"
+      ],
+      "core": [
+        "res://data/missions/poblenou_walk.json"
+      ]
+    },
+    {
       "station": "collserola",
       "walks": [
         "res://data/missions/collserola_walk.json",

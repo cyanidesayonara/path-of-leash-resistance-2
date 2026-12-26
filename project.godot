@@ -64,6 +64,10 @@ gdscript/warnings/unsafe_call_argument=2
 window/size/viewport_width=1600
 window/size/viewport_height=900
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/tight_data/plugin.cfg")
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

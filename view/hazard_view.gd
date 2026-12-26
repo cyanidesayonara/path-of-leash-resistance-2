@@ -70,6 +70,7 @@ var _boars := BoarView.new()
 var _squirrels := SquirrelView.new()
 var _skater := SkaterView.new()
 var _wind := WindView.new()
+var _chairs := ChairTowerView.new()
 var _prev: PackedVector3Array = []
 var _prev_facing: PackedVector3Array = []
 
@@ -124,6 +125,10 @@ func bind(world: SimWorld, fader: OcclusionFader = null) -> void:
 		if _skater.get_parent() == null:
 			add_child(_skater)
 		_skater.bind(world)
+	if world.chairs != null:
+		if _chairs.get_parent() == null:
+			add_child(_chairs)
+		_chairs.bind(world)
 	if world.pilones != null:
 		if _pilones.get_parent() == null:
 			add_child(_pilones)
@@ -164,6 +169,7 @@ func draw(alpha: float) -> void:
 	_squirrels.draw(alpha)
 	_skater.draw(alpha)
 	_wind.draw(alpha)
+	_chairs.draw(alpha)
 	if _world.hazards == null:
 		return
 	var hz := _world.hazards

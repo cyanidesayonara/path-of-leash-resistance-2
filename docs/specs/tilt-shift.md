@@ -62,6 +62,9 @@ The grade is the environment's adjustment, saturation +20% and contrast +8%
 at full strength. The lens draws on Forward+ only (`look.md`, The lens on
 Mobile).
 
+Zoomed out, the barri's four corners and its name are sharp points too
+(`SkylineLandmarks.in_focus`), so only what lies round it goes soft.
+
 ## Rules
 
 - Never blur gameplay. Anything the player must react to (a telegraph, a
@@ -80,8 +83,8 @@ Mobile).
 
 ## Numbers to tune in play
 
-Band height (start at 30% of the screen), maximum blur radius (start at 8 px
-at 1080p), falloff curve, saturation boost, where the band sits in the
+Band height (start at 30% of the screen), maximum blur radius (5 px at 1080p;
+8 was "a little bit too blurry", Santtu, 2026-12-26), falloff curve, saturation boost, where the band sits in the
 overview (round the pair, or the plaza's middle).
 
 ## How it can fail

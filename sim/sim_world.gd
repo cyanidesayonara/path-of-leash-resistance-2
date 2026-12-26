@@ -55,6 +55,7 @@ var train: CoastTrain
 var spray: SpraySim
 var wind: WindSim  ## null on a still day
 var skater: SkaterSim
+var chairs: ChairTower
 ## The wave over the seawall; null where a layout has none.
 var wave: WaveSim
 ## The colla that rehearses (docs/specs/tarragona.md); null where none does.
@@ -128,6 +129,10 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var skated := SkaterSim.ends_of(layout)
 	if not skated.is_empty():
 		skater = SkaterSim.new(skated, players)
+	var stacked := ChairTower.spot_of(layout)
+	if not stacked.is_empty():
+		chairs = ChairTower.new(stacked[0], players)
+		chairs.find_post(rope_obstacles)
 	var washed := WaveSim.ground_of(layout)
 	if washed.has_area():
 		wave = WaveSim.new(washed, players)
@@ -237,6 +242,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		spray.step(self)
 	if skater != null:
 		skater.step(self)
+	if chairs != null:
+		chairs.step(self)
 	if wave != null:
 		wave.step(self)
 	if pinya != null:
@@ -514,6 +521,8 @@ func state_hash() -> String:
 		spray.write_state(buf)
 	if skater != null:
 		skater.write_state(buf)
+	if chairs != null:
+		chairs.write_state(buf)
 	if wave != null:
 		wave.write_state(buf)
 	if pinya != null:

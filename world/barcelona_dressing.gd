@@ -11,7 +11,7 @@ const SAND_SHADER := preload("res://world/shaders/beach_sand.gdshader")
 const SEA_SHADER := preload("res://world/shaders/med_sea.gdshader")
 
 const WOOD_COLOR := Color("#9c6b3f")
-const PLINTH_WOOD := Color("#6e4f35")
+const PLASTER := Color("#dccfb8")  # under a barri, as the city round it (view/pale_city.gd)
 const PENNANT_SIZE := Vector3(0.42, 0.48, 0.04)
 const CHIMNEY_SIZE := Vector3(0.95, 1.1, 0.75)
 const CLOCK_HAND_H := Vector3(0.06, 0.34, 0.04)
@@ -87,6 +87,9 @@ static func dress_solid(
 		"building":
 			if style == null or style.houses == null:
 				_dress_building(node, s, cache)
+		"ground":
+			if s.id == MarketFurniture.FLOOR:
+				MarketFurniture.dress_floor(node, s, cache)
 		"tree":
 			if BarriTrees.kind_of(s, style) == "oak":
 				BarriTrees.oak(node, s, cache, meshes)
@@ -108,7 +111,10 @@ static func dress_solid(
 		"fountain":
 			BarcelonaLandmarks.dress_fountain(node, s, cache, SEA_SHADER)
 		"deck":
-			GuellFurniture.dress_deck(node, s, cache)
+			if s.id == MarketFurniture.ROOF:
+				MarketFurniture.dress_roof(node, s, cache)
+			else:
+				GuellFurniture.dress_deck(node, s, cache)
 		"garland":
 			_dress_garland(node, s, cache)
 		"carousel", "candy_cart":
@@ -125,16 +131,14 @@ static func dress_solid(
 
 ## Adds a warm wooden diorama tabletop plinth underneath the layout's bounds,
 ## `drop` lower where a river runs under the streets.
-static func add_diorama_plinth(root: Node3D, layout: Layout, over := Rect2(), drop := 0.0) -> void:
-	var b := over if over.has_area() else layout.world_bounds
-	var pad := 1.6
+static func add_diorama_plinth(root: Node3D, layout: Layout, b: Rect2, drop := 0.0) -> void:
 	var thick := 1.4
 	var plinth := MeshInstance3D.new()
 	var box := BoxMesh.new()
-	box.size = Vector3(b.size.x + pad * 2.0, thick, b.size.y + pad * 2.0)
+	box.size = Vector3(b.size.x, thick, b.size.y)
 	plinth.mesh = box
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = PLINTH_WOOD
+	mat.albedo_color = PLASTER
 	mat.roughness = 0.85
 	plinth.material_override = mat
 	plinth.position = Vector3(
@@ -220,7 +224,7 @@ static func set_evening(root: Node3D, t: float) -> void:
 		var mat := mi.material_override
 		if (
 			mat == null
-			and str(mi.get_parent().get_meta(GreyboxBuilder.META, "")).ends_with("_hotel")
+			and str(mi.get_parent().get_meta(GreyboxBuilder.META, "")) in ["rav_hotel", "pob_torre"]
 		):
 			mat = RoundHotel.skin_of(mi as MeshInstance3D)
 		if mat == null:
@@ -231,7 +235,7 @@ static func set_evening(root: Node3D, t: float) -> void:
 		seen[iid] = true
 		if mat is ShaderMaterial:
 			var sm: ShaderMaterial = mat
-			if sm.shader == FACADE_SHADER or sm.shader == RoundHotel.SHADER:
+			if sm.shader in [FACADE_SHADER, RoundHotel.SHADER, MarketFurniture.SHADER]:
 				sm.set_shader_parameter("evening", ev)
 		elif mat is StandardMaterial3D:
 			var std: StandardMaterial3D = mat

@@ -254,7 +254,7 @@ func _ready() -> void:
 	root_box.add_child(sheet)
 	_diagram = _Diagram.new()
 	_diagram.map = self
-	_diagram.custom_minimum_size = Vector2(940, 380)
+	_diagram.custom_minimum_size = Vector2(940, 366)
 	sheet.add_child(_diagram)
 	var lbl := Label.new()
 	lbl.text = "STATIONS"
@@ -287,7 +287,7 @@ static func _row() -> HFlowContainer:
 	var row := HFlowContainer.new()
 	row.alignment = FlowContainer.ALIGNMENT_BEGIN
 	row.add_theme_constant_override("h_separation", 8)
-	row.add_theme_constant_override("v_separation", 8)
+	row.add_theme_constant_override("v_separation", 6)
 	return row
 
 
@@ -457,10 +457,12 @@ func _rebuild() -> void:
 		if not walks_at.has(id):
 			continue
 		var btn := Button.new()
-		btn.add_theme_font_size_override("font_size", 16)
+		btn.add_theme_font_size_override("font_size", 15)
 		var is_open := open_ids.has(id)
-		var mark := "stamped" if stamped_ids.has(id) else ("" if is_open else "locked")
-		btn.text = str(st["name"]) + ("" if mark == "" else "  ·  " + Words.t(mark))
+		# a locked one is dimmed, and says no more: sixteen barris share this row
+		btn.text = str(st["name"])
+		if stamped_ids.has(id):
+			btn.text += " · " + Words.t("stamped")
 		btn.disabled = not is_open
 		btn.toggle_mode = true
 		btn.button_pressed = id == selected

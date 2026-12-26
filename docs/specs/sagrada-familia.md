@@ -19,8 +19,8 @@ square; now it is a building, with the city round it.
 4. **A street on each of its four sides**, paved with kerbs and lined with
    plane trees, and Eixample blocks beyond them.
 5. **A park either side** with a pond in a low rim, lawns, hedges and seats.
-6. **It is not twice in the picture**: the skyline leaves its own Sagrada
-   Família out here.
+6. **It is not twice in the picture**: no sight stands beyond a barri in
+   the city (`docs/specs/skyline.md`).
 7. **Lighter dust than before** (`haze_density`), so the towers read from
    the street.
 

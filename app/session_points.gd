@@ -31,4 +31,6 @@ static func sharp(sess: Session) -> Array[Vector3]:
 		out.append_array([h.position, h.position + Vector3(0.0, HumanSim.HEIGHT, 0.0)])
 	for r in sess.world.ropes:
 		out.append_array(Array(r.points))
+	if sess.camera != null and sess.camera.overview.share() > 0.0:
+		out.append_array(sess.skyline.in_focus())
 	return out

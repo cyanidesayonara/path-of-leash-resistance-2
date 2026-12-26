@@ -6,7 +6,6 @@
     {"do": "hold", "move": [0, 0], "ticks": 12},
     {"do": "shot", "name": "01_overview_diorama", "note": "zoomed-out diorama overview of the five-plaza Gràcia loop"},
     {"do": "readable", "name": "overview_labels", "kinds": ["place_label"], "note": "every plaza and street name reads from the overview (T14, PR 59)"},
-    {"do": "readable", "name": "overview_landmarks", "kinds": ["landmark"], "need": 2, "note": "two skyline landmarks or more read from the overview (T14)"},
     {"do": "overview", "on": false},
     {"do": "camera", "at": [65, 1.5, 272], "offset": [0, 8, 18]},
     {"do": "shot", "name": "02_placa_vila", "note": "Plaça de la Vila on the open south front"},

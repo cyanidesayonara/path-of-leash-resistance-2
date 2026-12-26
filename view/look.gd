@@ -52,6 +52,7 @@ var _lamps: NightGlow
 func city(greybox: Node3D, layout: Layout, skyline: SkylineLandmarks) -> void:
 	_lamps = NightGlow.new()
 	add_child(_lamps)
+	skyline.lay_under(greybox)
 	_lamps.bind(greybox, layout, BarriStyle.load_id(layout.style, DataReader.new()))
 	light_blended.connect(
 		func(t: float) -> void:

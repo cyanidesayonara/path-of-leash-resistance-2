@@ -45,9 +45,8 @@ court (`docs/IDEAS.md`).
 6. **The open coast.** A style with `"coast": true` ends its tabletop at the
    beach: the sand shelves down to a sea 1.4 m lower than the streets, which
    runs to the horizon, and the pier stands in it on piles. A rope along the
-   sand and the pier's rails keep everybody dry. The skyline is what is seen
-   from there: the Three Chimneys and the city down the coast to the
-   south-west, Collserola inland (`docs/specs/skyline.md`).
+   sand and the pier's rails keep everybody dry. Nothing of the
+   city stands on the horizon (`docs/specs/skyline.md`).
 7. **Public places only.** The square, Carrer del Mar, the Rambla, the
    promenade, the beach and the pier keep their names; every other street has
    none. The works is ANÍS DEL GOS, nobody's brand.

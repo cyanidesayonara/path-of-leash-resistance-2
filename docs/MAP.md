@@ -18,6 +18,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `static missing(kind: String, layout: Layout) -> String`; `static of(m: Mission, pairs: int) -> BossSim`
 - **CastellersSim** `sim/castellers_sim.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35): cycles through PINYA -> CLIMB -> CROWN (enxaneta raises hand) -> DESCENT.
   `static spot_of(layout: Layout) -> Array[Vector3]`; `step(dogs: Array[DogSim], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+- **ChairTower** `sim/chair_tower.gd`: The chair seller's tower at Els Encants (docs/specs/poblenou.md), after PoLR 1's walk 50: every chair they own, one on another.
+  `static spot_of(layout: Layout) -> Array[Vector3]`; `find_post(obs: RopeObstacles) -> void`; `warns() -> bool`; `under(p: Vector3, spare := 0.0) -> bool`; `step(world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **ChaseTrack** `sim/chase_track.gd`: The way a chase goes (docs/specs/chases.md): a walk's own route as a line with a length, so a place on it is meters along and meters aside.
   `leg(s: float) -> int`; `at(s: float) -> Vector3`; `dir(s: float) -> Vector3`; `rounded(s: float, r: float) -> Vector3`; `heading(s: float, r: float) -> Vector3`; `static aside(d: Vector3) -> Vector3`; `from_corner(s: float) -> float`; `along(p: Vector3, was: float, reach := 12.0) -> float`
 - **CoastTrain** `sim/coast_train.gd`: The coast line's train (docs/specs/badalona.md): it crosses the map on its bank, over the underpasses, by the tick alone, one way and then the other.
@@ -157,9 +159,11 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 Builds the 3D scene from data and the registry.
 
 - **BarcelonaDressing** `world/barcelona_dressing.gd`: Stylized toy-town Barcelona materials, sculpted street furniture details and diorama tabletop plinth (docs/ART_DIRECTION.md).
-  `static material_for(cache: Dictionary[String, Material], s: Solid, style: BarriStyle = null) -> Material`; `static dress_solid(node: Node3D, s: Solid, cache: Dictionary[String, Material], style: BarriStyle = null, meshes: Dictionary[String, Mesh] = {}) -> void`; `static set_evening(root: Node3D, t: float) -> void`
+  `static material_for(cache: Dictionary[String, Material], s: Solid, style: BarriStyle = null) -> Material`; `static dress_solid(node: Node3D, s: Solid, cache: Dictionary[String, Material], style: BarriStyle = null, meshes: Dictionary[String, Mesh] = {}) -> void`; `static add_diorama_plinth(root: Node3D, layout: Layout, b: Rect2, drop := 0.0) -> void`; `static set_evening(root: Node3D, t: float) -> void`
 - **BarcelonaLandmarks** `world/barcelona_landmarks.gd`: Bespoke sculpted silhouettes for signature Barcelona landmarks (Plaça Reial fountain, Park Güell Trencadis benches).
   `static fountain_basin(s: Solid, cache: Dictionary[String, Material]) -> Mesh`; `static dress_fountain(node: Node3D, s: Solid, cache: Dictionary[String, Material], sea_shader: Shader) -> void`; `static dress_trencadis_bench(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`
+- **BarriAround** `world/barri_around.gd`: What lies round a barri and how its name stands in front of it (data/around.json, docs/specs/skyline.md): how big its blocks are, how wide its streets, how high it is built, how green and how steep, and the letters' pattern and colors.
+  `static of(style_id: String, r: DataReader) -> BarriAround`; `height(at: Vector2, barri: Rect2, reach: float) -> float`
 - **BarriStyle** `world/barri_style.gd`: How one barri looks, read from data/styles/<id>.json (docs/specs/barri-style.md): its wall and shutter colours, the rhythm of its facades, what stands at street level, how worn it is, what lies underfoot, and how crowded its balconies are, and what stands in its streets.
   `facade_material(cache: Dictionary[String, Material], h: int) -> Material`; `paving_of(place: String) -> Paving`; `ground_material(sidewalk: bool) -> Material`; `static load_id(style_id: String, r: DataReader) -> BarriStyle`; `static from_dict(d: Dictionary, r: DataReader) -> BarriStyle`
 - **BarriTrees** `world/barri_trees.gd`: Trees other than the plane (docs/specs/barri-style.md, Street furniture): which tree a solid is, and the umbrella pine of Montjuïc's and Park Güell's slopes and the date palm of the seafront.
@@ -192,8 +196,10 @@ Builds the 3D scene from data and the registry.
   `static mesh(half: Vector3, cache: Dictionary[String, Material]) -> ArrayMesh`; `static dress(node: Node3D, s: Solid) -> void`; `static outline(f: float) -> Vector2`
 - **GardenFurniture** `world/garden_furniture.gd`: What the parks are planted and laid out with (docs/specs/park-guell.md and docs/specs/montjuic.md): clipped hedges, flower borders, agaves, and round Montjuïc's fountain the basin's rim, the jets, the cascade and the four great columns; the castle's cannons and the cable car's stop.
   `static mesh_for(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`
+- **GoticTown** `world/gotic_town.gd`: The old town's own buildings (docs/specs/gotic.md), sculpted: the cathedral with its front of needles and the great spire over it, the cloister and its garden, a tower of the Roman gate and the bridge over Carrer del Bisbe.
+  `static is_part(id: String) -> bool`; `static mesh(s: Solid, cache: Dictionary[String, Material]) -> ArrayMesh`; `static mesh_for(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`
 - **GreyboxBuilder** `world/greybox_builder.gd`: Builds untextured geometry and colliders for a Layout: one mesh per solid, and a static collider for every solid whose record blocks bodies.
-  `static build(layout: Layout) -> Node3D`; `static load_style(layout: Layout) -> BarriStyle`; `static visibility_range_of(s: Solid) -> float`
+  `static build(layout: Layout) -> Node3D`; `static footprint(s: Solid) -> Rect2`; `static built_over(layout: Layout) -> Rect2`; `static load_style(layout: Layout) -> BarriStyle`; `static visibility_range_of(s: Solid) -> float`
 - **GroundBits** `world/ground_bits.gd`: What lies flat on a street in use (docs/specs/street-life.md, Underfoot): manhole covers, drains, stains, gum, a flyer, and leaves under the trees.
   `static add(root: Node3D, layout: Layout, style: BarriStyle) -> void`; `static is_lawn(c: Color) -> bool`; `static size_of(bit: Bit, rng: RandomNumberGenerator) -> Vector2`
 - **GroundMesh** `world/ground_mesh.gd`: Draws a layout's streets and squares as what they are paved with (docs/specs/barri-style.md, Ground).
@@ -226,6 +232,8 @@ Builds the 3D scene from data and the registry.
   `static problems(layout: Layout) -> Array[String]`
 - **LlistaFiles** `world/llista_files.gd`: Reads the barris' Llistes (docs/specs/llista.md) from data/llista/.
   `static paths() -> Array[String]`; `static load_llista(path: String, r: DataReader) -> Array`; `static for_layout(layout_path: String, layout: Layout, r: DataReader) -> Llista`; `static path_at(station: String) -> String`; `static by_station() -> Dictionary[String, Dictionary]`
+- **MarketFurniture** `world/market_furniture.gd`: Els Encants and what stands round it (docs/specs/poblenou.md): the thin poles and the folded mirror they hold up, the feet of the chair seller's tower, the round glass tower across the way and the mill's chimney.
+  `static mesh_for(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`; `static chair(t: ToyMesh, cache: Dictionary[String, Material], k: int, at: Transform3D) -> void`; `static dress_roof(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static dress_floor(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`
 - **MissionFiles** `world/mission_files.gd`: Reads a mission (docs/specs/missions.md) and the layout it names from data/missions/.
   `static load_mission(path: String, r: DataReader) -> Array`; `static layout_of(path: String, fallback: String) -> String`
 - **PasseigFurniture** `world/passeig_furniture.gd`: The Passeig de Gràcia's own street furniture (docs/specs/eixample.md): the benches of broken white tiles, and out of them the iron lampposts that curl up and over the street.
@@ -238,8 +246,12 @@ Builds the 3D scene from data and the registry.
   `static add(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void`
 - **PlazaFurniture** `world/plaza_furniture.gd`: Kiosks, terraces, bollards, hydrants, flower beds, railings and small litter in the barri's style (docs/specs/barri-style.md, Street furniture).
   `static mesh_for(s: Solid, style: BarriStyle, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh], face := 0) -> Mesh`; `static loose_mesh(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`; `static facing(layout: Layout, s: Solid) -> int`; `static dress(node: Node3D, s: Solid, style: BarriStyle, cache: Dictionary[String, Material]) -> void`
+- **PoblenouTown** `world/poblenou_town.gd`: Poblenou's mills (docs/specs/poblenou.md): brick with a row of tall arched windows, brick piers between them, a stepped cornice, and a saw-toothed roof with its glass to the north.
+  `static is_part(id: String) -> bool`; `static mesh(s: Solid, cache: Dictionary[String, Material]) -> ArrayMesh`
 - **PowerStation** `world/power_station.gd`: The closed power station by the beach (docs/specs/sant-adria.md), after the real one: three round concrete silos, each split down both sides so the rusting floors of its boiler show, a square head jutting out over each split, a chimney flaring out of the roof with a thin steel tube on top, and one long turbine hall between them and the sea.
   `static is_part(id: String) -> bool`; `static mesh(s: Solid, cache: Dictionary[String, Material]) -> ArrayMesh`; `static silo(t: ToyMesh, s: Solid, cache: Dictionary[String, Material]) -> void`; `static concrete(cache: Dictionary[String, Material], key: String, col: Color, tagged := 0.0, about := Vector3.ZERO, strips := 0.0) -> Material`; `static mural(cache: Dictionary[String, Material], pick: int) -> ShaderMaterial`
+- **RamblaTown** `world/rambla_town.gd`: What stands along La Rambla (docs/specs/gotic.md): the market's iron gate with its fan of colored glass, the opera house, the round mosaic in the pavement and the old fountain at the top.
+  `static is_part(id: String) -> bool`; `static mesh(s: Solid, cache: Dictionary[String, Material]) -> ArrayMesh`; `static mesh_for(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`
 - **RavalTown** `world/raval_town.gd`: The Raval's three buildings that are nothing but themselves (docs/specs/raval.md): the white museum over the skaters' square, the old hospital round its courtyard, and the little church in the fields that a city grew round.
   `static is_part(id: String) -> bool`; `static mesh(s: Solid, cache: Dictionary[String, Material]) -> ArrayMesh`
 - **RoundHotel** `world/round_hotel.gd`: The round hotel on the square beside the Rambla del Raval (docs/specs/raval.md): ten floors behind one skin of metal mesh, glass at the foot, a deck of parasols on the roof.
@@ -275,6 +287,8 @@ Reads the sim and draws it. Never writes to it.
 
 - **AmbientLife** `view/ambient_life.gd`: Golden-scene ambient life (backlog 38, docs/ART_DIRECTION.md): circling Mediterranean swifts high over the plazas and sunlit plane-tree pollen motes drifting through the air (a MultiMesh each), Tofu on her bench and the carousel's dogs going round.
   `bind(layout: Layout) -> void`; `update(dt: float, world: SimWorld = null) -> void`; `swift_position(i: int) -> Vector3`
+- **BarriSign** `view/barri_sign.gd`: The barri's name in raised letters, standing in front of it in the zoomed-out view as a city's name stands on a square (docs/specs/skyline.md, The name).
+  `bind(over: Rect2, ground_y: float, around: BarriAround) -> void`; `depth() -> float`; `update(yaw: float, share: float, city: PaleCity) -> void`; `static rise(share: float, i: int, n: int) -> float`; `corners() -> Array[Vector3]`
 - **BoarBody** `view/boar_body.gd`: A wild boar of Collserola (docs/specs/collserola.md): all shoulders, a ridge of bristles along the back, a wedge of a head with a wet disc at the end of it, and legs much too small for the rest.
   `build(young: bool) -> void`; `pose(t: float, pace: float, down: float, cross: float) -> void`
 - **BoarView** `view/boar_view.gd`: The boars drawn from BoarSim (docs/specs/collserola.md): the sow and her file of young, noses down where they root, her line on the ground as she makes up her mind, dust as she comes, stars when she has met a tree.
@@ -290,7 +304,7 @@ Reads the sim and draws it. Never writes to it.
 - **ControlFrame** `view/camera/control_frame.gd`: Held control frame (docs/specs/camera.md, Input): holds the control yaw while a direction is held so camera motion never yanks player steering.
   `reset(yaw := 0.0) -> void`; `current_yaw() -> float`; `to_world(screen_move: Vector2, camera_yaw: float, dt: float) -> Vector2`
 - **Overview** `view/camera/overview.gd`: The zoomed-out view (DECISIONS.md 23, docs/specs/camera.md, Overview): the camera pulls up and back from play until the whole layout sits in frame like a model on a table, the tilt-shift lens easing in as it goes, and drops back down to the dog the same way.
-  `toggle(from_yaw: float) -> void`; `set_on(p_on: bool, from_yaw: float) -> void`; `step(dt: float) -> void`; `snap() -> void`; `eased() -> float`; `share() -> float`; `static pose(bounds: Rect2, ground_y: float, from_yaw: float, fov_deg: float) -> Array[Vector3]`
+  `toggle(from_yaw: float) -> void`; `set_on(p_on: bool, from_yaw: float) -> void`; `step(dt: float) -> void`; `snap() -> void`; `eased() -> float`; `share() -> float`; `static pose(bounds: Rect2, ground_y: float, from_yaw: float, fov_deg: float, front := 0.0, aspect := ASPECT) -> Array[Vector3]`; `static swing(near: Vector3, far: Vector3, e: float) -> Vector3`; `static half_along(bounds: Rect2, way: Vector2) -> float`
 - **PairSlice** `view/camera/pair_slice.gd`: One pair of a SimWorld seen as a world of its own, for a split-screen half's camera rig (docs/specs/camera.md, Co-op): the same dog, human, rope, tug and whirl objects and the same solids, nothing copied.
   `fill(source: SimWorld, i: int) -> SimWorld`
 - **SurveillanceRig** `view/camera/surveillance_rig.gd`: The surveillance camera mode (docs/specs/camera.md, Surveillance; VISION.md question 8, option A, built to compare with the follow camera by playing): cameras mounted round the level at the layout's anchors of kind "camera" (their y is the mount height).
@@ -305,6 +319,8 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `draw(dt: float) -> void`; `static ring(count: int, radius: float, turned: float, first: int, child := false) -> Node3D`
 - **CatBody** `view/cat_body.gd`: Tofu, from Santtu's photos: white below, ginger and charcoal above, a ringed tail, a pink harness.
   `static piece(what: String) -> Mesh`; `tick(dt: float) -> void`
+- **ChairTowerView** `view/chair_tower_view.gd`: The chair seller's tower (docs/specs/poblenou.md), drawn from ChairTower: chairs that sway and bend the way it leans, one more tossed up to the top, the strip it will fall on, the heap and the chairs going back up, what the seller says.
+  `bind(world: SimWorld) -> void`; `draw(alpha: float) -> void`
 - **CoastLife** `view/coast_life.gd`: What moves in Badalona, and its bronze dog (docs/specs/badalona.md): the firecrackers, the train over its bridges where CoastTrain says it is, and Millie in bronze at the end of the pier with a bottle.
   `bind(world: SimWorld) -> void`; `draw(alpha: float) -> void`
 - **CrowdBodies** `view/crowd_bodies.gd`: The crowd's meshes and outfits (docs/specs/people.md, How they look): one person mesh and one dog mesh, sculpted by `tools/sculpt/crowd.py` with every part tagged in its vertex colour for `crowd_body.gdshader`, which swings the limbs, dresses each instance and draws the faces.
@@ -366,7 +382,7 @@ Reads the sim and draws it. Never writes to it.
 - **FilmStage** `view/film_stage.gd`: A place in the walk's own world for a film to play (docs/specs/cutscenes.md, On location): the barri as it stands, in its own light, with the walk's cast out of the picture until the film is over.
   `static of(where: Vector3, dog: String, off: Array[Node3D]) -> FilmStage`; `clear() -> void`; `give_back() -> void`; `lens_for_film() -> Compositor`; `focus(camera: Camera3D, sharp: Array[Vector3], share: float) -> void`
 - **FollowCamera** `view/follow_camera.gd`: Node wrapper over CameraRig (docs/specs/camera.md): applies the pure rig's transform to this Camera3D, plus fixed placement for Drive shots, and the zoomed-out Overview blended over it (V).
-  `frame_overview(bounds: Rect2, ground_y: float) -> void`; `set_overview(on: bool, snap := false) -> void`; `toggle_overview() -> void`; `set_mode(m: CameraRig.Mode) -> void`; `cycle_mode() -> String`; `set_mounts(spots: Array[Vector3]) -> void`; `snap_world(world: SimWorld) -> void`; `follow_world(world: SimWorld, dt: float) -> void`; `place(target: Vector3, offset: Vector3) -> void`; `follow(target: Vector3, dt: float) -> void`; `zoom_by(notches: float) -> void`; `drag(px: Vector2) -> void`; `hold(rate: Vector2, dt: float) -> void`; `control_yaw() -> float`; `steer(frame: ControlFrame, raw: Vector2, dt: float) -> Vector2`
+  `frame_overview(bounds: Rect2, ground_y: float, front := 0.0, from_yaw := 0.0) -> void`; `set_overview(on: bool, snap := false) -> void`; `toggle_overview() -> void`; `set_mode(m: CameraRig.Mode) -> void`; `cycle_mode() -> String`; `set_mounts(spots: Array[Vector3]) -> void`; `snap_world(world: SimWorld) -> void`; `follow_world(world: SimWorld, dt: float) -> void`; `place(target: Vector3, offset: Vector3) -> void`; `follow(target: Vector3, dt: float) -> void`; `zoom_by(notches: float) -> void`; `drag(px: Vector2) -> void`; `hold(rate: Vector2, dt: float) -> void`; `control_yaw() -> float`; `steer(frame: ControlFrame, raw: Vector2, dt: float) -> Vector2`
 - **FunicularView** `view/funicular_view.gd`: The funicular (docs/specs/tibidabo.md): its track up out of the woods and the old red and cream carriage on it, where Funicular says it is.
   `bind(world: SimWorld) -> void`; `draw(alpha: float) -> void`
 - **FurgonetaView** `view/furgoneta_view.gd`: What moves on the Fur-goneta (docs/specs/furgoneta.md).
@@ -419,6 +435,8 @@ Reads the sim and draws it. Never writes to it.
   `static apply(sun: DirectionalLight3D, sky: ProceduralSkyMaterial, env: Environment, style: BarriStyle = null) -> void`; `static stars() -> ImageTexture`
 - **OcclusionFader** `view/occlusion_fader.gd`: Fades out anything the registry marks camera_fade while it stands between the camera and what it looks at.
   `bind(greybox: Node, layout: Layout) -> void`; `fade_with(id: String, parts: Array[GeometryInstance3D]) -> void`; `dressing_of(m: MeshInstance3D) -> Array[GeometryInstance3D]`; `boxes_of(i: int) -> Array[AABB]`; `static placed(n: Node3D) -> Transform3D`; `update(camera: Camera3D, targets: Array[Vector3], dt: float, second: Camera3D = null) -> void`; `update_from(eyes: Array[Vector3], targets: Array[Vector3], dt: float) -> void`
+- **PaleCity** `view/pale_city.gd`: The rest of the city, round a barri (docs/specs/skyline.md): the blocks go on past the last street in one pale tone, like the plaster round a model's one painted piece, and are gone in the haze before they end.
+  `bind(layout: Layout, p_around: BarriAround, spread := REACH) -> void`; `static shore_of(layout: Layout) -> float`; `feet() -> PackedVector2Array`; `clear_for(at: Vector2, half: Vector2, faces: Vector2, share: float) -> void`
 - **PetancaView** `view/petanca_view.gd`: The petanca court (docs/specs/el-barri.md): sand between boards, the ring they throw from, the jack (bolig), the steel boule in play and three more waiting for their owners.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **PhotoMode** `view/photo_mode.gd`: Diorama photo mode (P key): freezes the walk while letting you orbit and zoom freely around your dog and human, swing the sun live with K, and snap a PNG to out/photos/ with Space.
@@ -445,8 +463,8 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `static showy(leap: int) -> bool`
 - **SkinMesh** `view/skin_mesh.gd`: Smooth skins for living things: lofted through oval rings, colored per vertex, with fur where asked (docs/specs/dog-body.md).
   `static part(parent: Node3D, mesh: Mesh, mat: Material) -> MeshInstance3D`; `static shell(rings: Array[Vector4], sides: int, smooth: int) -> Array`; `static fleece(sculpt: Mesh) -> ArrayMesh`; `static fur_material(rim: bool, pepper := 0.12) -> ShaderMaterial`; `static material(rim: bool) -> StandardMaterial3D`; `static flat(col: Color, rough := 0.7) -> StandardMaterial3D`
-- **SkylineLandmarks** `view/skyline_landmarks.gd`: Distant Barcelona skyline landmarks (docs/WORLD_MAP.md Principle 5; backlog 49, decision 27): Tibidabo and Collserola to the north-west, the Sagrada Família and Torre Glories to the east, Montjuïc and the sea to the south.
-  `bind(layout: Layout) -> void`; `set_light(t: float, to_sun: Vector3, night := false) -> void`
+- **SkylineLandmarks** `view/skyline_landmarks.gd`: What stands beyond a barri's own ground, where something really does (docs/specs/skyline.md): the church by Tibidabo's top with the city far below, the ridge over Collserola, low hills behind the towns down the coast.
+  `bind(layout: Layout) -> void`; `update(overview: Overview) -> void`; `frame(camera: FollowCamera, ground_y: float) -> void`; `lay_under(barri: Node3D) -> void`; `in_focus() -> Array[Vector3]`; `set_light(t: float, to_sun: Vector3, night := false) -> void`
 - **SkylineShapes** `view/skyline_shapes.gd`: One skyline landmark's mesh, built from parts (backlog 49, SkylineLandmarks): flat silhouettes extruded to a depth for hills, walls and cranes, lathes for round towers, bars and rings for frames.
   `static tag(tone: float, pattern: Pattern, paint := Paint.BASE, haze := 0.0) -> Color`; `extrude(poly: PackedVector2Array, depth: float, z: float, t: Color) -> void`; `lathe(profile: PackedVector2Array, at: Vector3, t: Color) -> void`; `bar(a: Vector2, b: Vector2, width: float, depth: float, z: float, t: Color) -> void`; `ring(center: Vector2, radius: float, width: float, segments: int, depth: float, z: float, t: Color) -> void`; `ridge(crest: PackedVector2Array, depth: float, z: float, t: Color) -> void`; `static spire(base: float, height: float) -> PackedVector2Array`; `mesh() -> ArrayMesh`
 - **SlidePose** `view/slide_pose.gd`: A human on a wet street in smooth soles (docs/specs/chases.md): nothing holds still.
@@ -463,6 +481,8 @@ Reads the sim and draws it. Never writes to it.
   `static makers() -> Dictionary[String, Callable]`; `bind(world: SimWorld) -> void`; `update(dt: float) -> void`
 - **BossSynth** `view/sound/boss_synth.gd`: The bosses' voices (docs/specs/bosses.md, What it sounds like), made from a fixed seed as SoundSynth's are.
   `static cry() -> AudioStreamWAV`; `static mark() -> AudioStreamWAV`; `static thump() -> AudioStreamWAV`; `static squawk() -> AudioStreamWAV`; `static inhale() -> AudioStreamWAV`; `static gust() -> AudioStreamWAV`; `static flap() -> AudioStreamWAV`; `static pant() -> AudioStreamWAV`; `static splash() -> AudioStreamWAV`; `static content() -> AudioStreamWAV`; `static step() -> AudioStreamWAV`; `static crash() -> AudioStreamWAV`; `static gralla() -> AudioStreamWAV`; `static wind_up() -> AudioStreamWAV`; `static creak() -> AudioStreamWAV`; `static twirl() -> AudioStreamWAV`; `static dizzy() -> AudioStreamWAV`; `static ask() -> AudioStreamWAV`; `static tune() -> AudioStreamWAV`
+- **ChairSynth** `view/sound/chair_synth.gd`: The chair tower's sounds (docs/specs/poblenou.md), made as SoundSynth makes its own: old wood taking the strain, and eight chairs landing.
+  `static creak() -> AudioStreamWAV`; `static crash() -> AudioStreamWAV`
 - **CoastSynth** `view/sound/coast_synth.gd`: Badalona's sounds (docs/specs/badalona.md), made as SoundSynth makes its own: the firecrackers' fuse and bangs, and the train on its bridge.
   `static fuse(time: float) -> AudioStreamWAV`; `static bangs(time: float) -> AudioStreamWAV`; `static train_loop() -> AudioStreamWAV`; `static awooga() -> AudioStreamWAV`; `static beeps(time: float, count: int) -> AudioStreamWAV`; `static motor(time: float) -> AudioStreamWAV`
 - **DracSynth** `view/sound/drac_synth.gd`: El Drac heard (docs/specs/bosses.md, What it sounds like): he is a fountain made of broken crockery, so he gurgles, and he clinks.
@@ -718,6 +738,7 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_el_gat.gd`: El Gat, the bronze cat of the Raval (docs/specs/bosses.md).
 - `tests/scenario/test_el_gat_dogs.gd`: El Gat against every dog in the cast (docs/specs/bosses.md, rule 7); apart from test_el_gat.gd so the two play side by side.
 - `tests/scenario/test_el_gegant.gd`: El Gegant, the second boss, in grey box (docs/specs/bosses.md).
+- `tests/scenario/test_el_gegant_dogs.gd`: El Gegant against every dog with a body of its own, a file of its own so it runs beside the rest of him (docs/specs/bosses.md).
 - `tests/scenario/test_everyones_darling.gd`: Lola's admirers (docs/specs/dog-traits.md): she stands still, people come over, and while they coo nobody gets past them.
 - `tests/scenario/test_goldens.gd`: Every golden replay in tests/goldens/ (README.md there) still plays out the way it was last blessed: the same hashes and leash numbers on every platform, its expectations met and the soak's invariants held.
 - `tests/scenario/test_gracia_soak.gd`: Short soak on the Gràcia five-plaza loop (backlog 29, docs/specs/gracia.md): seeded random play with all soak invariants held every tick.
@@ -751,6 +772,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_camera_hand.gd`: The player's hand on the camera (CameraHand, docs/specs/camera.md, Input): the wheel zooms in gentle steps, a drag or stick turns and tilts within the pitch limits, a touch holds off the recentre for a while, and an untouched hand changes nothing.
 - `tests/unit/test_castellers.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35).
+- `tests/unit/test_chair_tower.gd`: The chair seller's tower at Els Encants (docs/specs/poblenou.md): what each way of holding a leash round it does, and that a fall is fair.
 - `tests/unit/test_character_animation.gd`: Bodies posed by code (docs/specs/dog-body.md, docs/specs/human-body.md): feet on the ground, hands where the leash is, whatever they are up to.
 - `tests/unit/test_chase.gd`: What a chase is made of (docs/specs/chases.md): the way as a line, wet soles, bins, the empty dawn streets, and what is drawn and heard of them.
 - `tests/unit/test_clock_tower.gd`: Vila de Gràcia's Torre del Rellotge clock tower and rooftop architectural dressing (cornices + chimneys), passing LayoutAudit cleanly.
@@ -776,7 +798,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_first_walk.gd`: The first walk (backlog 32, decision 19): seven lessons taught by doing across Plaça de la Vila and Plaça del Sol on gracia_loop.json.
 - `tests/unit/test_furgoneta.gd`: The Fur-goneta (docs/specs/furgoneta.md): where it stands, its body inside its collider, and what sets it off.
 - `tests/unit/test_gegant.gd`: Festa de Gràcia: El Gegant and overhead garlands (backlog 35, docs/specs/festa-de-gracia.md).
-- `tests/unit/test_gotic.gd`: Barri Gòtic & Plaça Reial (M5 Season 1): layout audit, route audit, 5 mission goals, 120-tick sim step, and dynamic possible_stars count.
+- `tests/unit/test_gotic.gd`: Barri Gòtic & Plaça Reial (M5 Season 1): layout audit, route audit, 5 mission goals, 120-tick sim step, and dynamic possible_stars count; and its size, and where the third walk goes (docs/specs/gotic.md).
 - `tests/unit/test_gracia.gd`: The Gràcia five-plaza block-out (backlog 29, docs/specs/gracia.md): loads clean, passes LayoutAudit.audit and LayoutAudit.routes, keeps the open south diorama front, frames in Overview, and the human walks the loop.
 - `tests/unit/test_gracia_budgets.gd`: Gràcia barri budgets (backlog 30): visibility ranges by prop size and BoxOccluder3D on buildings, while LayoutAudit still passes.
 - `tests/unit/test_gracia_surveillance.gd`: Surveillance mounts for the Gràcia barri (backlog 31): mounts in every plaza and street, and a coverage check that some mount within SurveillanceRig.RANGE sees every sampled walkable point along the loop and mission routes.
@@ -837,7 +859,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_sim_core.gd`: The sim's clock, RNG streams, input quantization and determinism.
 - `tests/unit/test_sim_math.gd`: SimMath (docs/specs/determinism.md): the C library's sin, cos, atan2 and exp to within a last bit, and the very same bits on every platform.
 - `tests/unit/test_sitges.gd`: Sitges (docs/specs/sitges.md): the map round the church's rock, and the wave that comes over the seawall by the clock, whoever is there.
-- `tests/unit/test_skyline_landmarks.gd`: Distant Barcelona skyline landmarks (docs/WORLD_MAP.md Principle 5): Tibidabo/Collserola, Sagrada Família, Torre Glories, Montjuïc & the sea.
+- `tests/unit/test_skyline_landmarks.gd`: What stands beyond a barri (docs/specs/skyline.md): in the city nothing, so no sight hangs in the sky at the wrong bearing; past it, only what really is next door, outside the bounds and whole.
 - `tests/unit/test_slice_ui.gd`: End-of-walk ResultsCard and toggleable ControlsLegend (backlog 40).
 - `tests/unit/test_soak.gd`: The soak's checks (docs/specs/soak.md): each invariant catches a planted fault, a clean world passes, the tolerances let through what the spec says they let through, and the monkey is deterministic.
 - `tests/unit/test_solid_grid.gd`: SolidGrid gives Collide the same answers as every solid, bit for bit: bodies collide through it, so a solid it left out would move a replay.
