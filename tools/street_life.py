@@ -20,6 +20,7 @@ WALK = 2.0  # m clear on either side of a walk's own line
 OTHERS = 1.0  # m, and of where passersby and traffic go
 GAP = 0.75  # m between two things: nobody is wedged there (LayoutAudit.slots)
 WALL_GAP = 0.08  # m off the wall
+PAST = 2.0  # m left in front of a thing by a wall, to walk past it: no passage is blocked
 SEEN = 15.0  # m from a walk that is worth filling
 TERRACE = 32.0  # m from which somebody at a table still shows
 SIT, STAND = "sit", "stand"
@@ -94,6 +95,17 @@ class Town:
         if any(_seg_gap(at, s) < r + OTHERS for s in self.others):
             return False
         return all(math.dist(at, (a["x"], a["z"])) > r + 1.4 for a in self.anchors if a["kind"] not in ("place", "camera", SIT))
+
+    def passable(self, x: float, z: float, nx: float, nz: float, deep: float) -> bool:
+        """Whether a thing `deep` off its wall, which faces (nx, nz), can be walked past."""
+        for k in range(1, 9):
+            out = deep / 2 + PAST * k / 8
+            at = (x + nx * out, z + nz * out)
+            if any(_rect_gap(at, _rect(b)) == 0.0 for b in self.blocks):
+                return False
+            if any(_seg_gap(at, s) < PAST / 8 for s in self.walls):
+                return False
+        return True
 
     def seen(self, x: float, z: float, far: float = SEEN) -> bool:
         return any(_seg_gap((x, z), s) < far for s in self.walks)
@@ -188,6 +200,8 @@ def _against_walls(town: Town, rng: random.Random, bag: dict[str, int], most: in
             continue
         if any(_rect_gap((x, z), _rect(b)) < deep / 2 for b in town.blocks):
             continue  # into the wall round the corner
+        if not town.passable(x, z, nx, nz, deep):
+            continue
         n = sum(1 for p in out if p["kind"] == kind) + 1
         out.append({"id": f"life_{kind}_{n}", "kind": kind, "x": round(x, 2), "z": round(z, 2), "y": y, "yaw": yaw})
         town.props.append((x, z, r))

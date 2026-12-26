@@ -15,7 +15,7 @@ extends RefCounted
 ##   camera    anchor or at [x, y, z] to look at, offset [x, y, z]; or follow: true
 ##   camera_mode  mode: follow | shoulder | street | side (switches CameraRig mode)
 ##   overlay   on: true / false (debug overlay of solids, anchors, route)
-##   look      light: day | golden, lens: off | subtle | full,
+##   look      light: day | golden | dawn | night, lens: off | subtle | full,
 ##             gi: none | ssao | ssil | sdfgi, outline: true / false; each
 ##             optional (Look, backlog 20 and 22)
 ##   camera_hand  zoom (wheel notches, + out), turn (deg, + right), tilt
@@ -292,17 +292,18 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 	match kind:
 		"teleport":
 			var p := _int(st, "player", 0)
-			s.world.dogs[p].position = _point(s, st)
+			s.world.dogs[p].position = _stood(s, _point(s, st))
 			s.world.dogs[p].velocity = Vector3.ZERO
 			if p < s.world.humans.size():
 				var h := s.world.humans[p]
 				var dog := s.world.dogs[p].position
 				if st.has("human"):
-					h.position = _vec(st.get("human"), h.position)
+					h.position = _stood(s, _vec(st.get("human"), h.position))
 				elif Vector2(h.position.x - dog.x, h.position.z - dog.z).length() > RopeSim.REST:
 					var away := Vector3(h.position.x - dog.x, 0.0, h.position.z - dog.z)
 					h.position = dog + away.normalized() * RopeSim.REST * FOLLOW_REACH
 					h.collide(s.world.solid_grid)
+					h.position = _stood(s, h.position)
 				h.velocity = Vector3.ZERO
 				h.paused = false
 				if st.get("human_stop", false):
@@ -477,6 +478,12 @@ static func _point(s: Session, st: Dictionary) -> Vector3:
 	if st.has("anchor"):
 		return s.layout.anchor(str(st["anchor"]))
 	return _vec(st.get("at"), Vector3.ZERO)
+
+
+## On the ground at `p`, never in it: a spot halfway up a stair is easily
+## given the wrong height.
+static func _stood(s: Session, p: Vector3) -> Vector3:
+	return p + Vector3.UP * Collide.buried(s.layout.solids, p)
 
 
 static func _vec(v: Variant, fallback: Vector3) -> Vector3:

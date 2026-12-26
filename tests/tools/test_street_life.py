@@ -36,6 +36,21 @@ class StreetLifeTest(unittest.TestCase):
                         gap = min(street_life._seg_gap((p["x"], p["z"]), s) for s in town.walks)
                         self.assertGreaterEqual(gap, street_life.WALK, f"{name}: {p['id']}")
 
+    def test_everything_by_a_wall_can_be_walked_past(self):
+        faces = {yaw: (nx, nz) for nx, nz, yaw in street_life.FACES.values()}
+        for name, doc in self.layouts():
+            town = street_life.Town(doc)
+            for d in doc["districts"]:
+                for p in d["props"]:
+                    if p["id"].startswith("life_"):
+                        size = street_life.KINDS[p["kind"]].get("size", [0.6, 0, 0.6])
+                        self.assertTrue(town.passable(p["x"], p["z"], *faces[p["yaw"]], size[2]), f"{name}: {p['id']}")
+
+    def test_the_passage_behind_the_painted_wall_stays_open(self):
+        # bin bags stood here and nobody got to the hidden spot (the mission bots, 2026-12-26)
+        doc = dict(self.layouts())["sant_adria"]
+        self.assertFalse(street_life.Town(doc).passable(145.5, 97.43, 0, 1, 0.7))
+
     def test_every_layout_has_a_place_in_the_table(self):
         named = set(street_life.BARRIS) | {"placa_del_sol", "test_street"}  # where the tests live
         self.assertEqual({p.stem for p in (ROOT / "data" / "layouts").glob("*.json")}, named)

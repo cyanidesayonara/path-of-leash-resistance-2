@@ -42,7 +42,7 @@ const BUTANE := Color("#ee7a1f")
 const SLATE := Color("#2b302f")
 const CHALK := Color("#efece2")
 const LAMP := Color("#f7efcf")
-const CROWN := Vector3(0, 0.95, 0)  # a clipped bush's top
+const CROWN := Vector3(0, 0.74, 0)  # a clipped bush's top
 const SEAT := Color("#2a2523")
 
 
@@ -428,21 +428,21 @@ static func _planter(t: ToyMesh, n: int, cache: Dictionary[String, Material]) ->
 			t
 			. tube(
 				_paint(cache, WOOD.darkened(0.3), 0.9),
-				[Vector3(0, 0.4, 0), Vector3(0, 0.75, 0)],  # coord-ok
+				[Vector3(0, 0.4, 0), Vector3(0, 0.6, 0)],  # coord-ok
 				0.025,
 			)
 		)
 		for k in 7:
 			var a := TAU * k / 6.0
 			var at := (
-				Vector3(cos(a) * 0.12, 0.87 + 0.05 * (k % 3), sin(a) * 0.12) if k < 6 else CROWN
+				Vector3(cos(a) * 0.12, 0.65 + 0.03 * (k % 3), sin(a) * 0.12) if k < 6 else CROWN
 			)  # coord-ok
 			t.ball(leaf if k % 2 else other, 0.17, at, Vector3.ONE, 7)
 		return
 	var blades := 16
 	for k in blades:  # or left to it
 		var a := TAU * k / blades * 2.4
-		var tall := 0.42 + 0.24 * float((k * 7 + n) % 5) / 4.0
+		var tall := 0.32 + 0.16 * float((k * 7 + n) % 5) / 4.0
 		var out := Vector3(cos(a), 0.0, sin(a))
 		var root := Vector3.UP * 0.4 + out * 0.07
 		var mid := root + out * 0.08 + Vector3.UP * tall * 0.65

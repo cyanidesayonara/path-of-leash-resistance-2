@@ -1,0 +1,17 @@
+{
+  "notes": "Night (docs/specs/look.md) on the Rambla del Raval: pools of light under the lamps, lit windows, the round hotel and its bulbs, a face lit by a phone.",
+  "layout": "res://data/layouts/raval.json",
+  "steps": [
+    {"do": "look", "light": "night"},
+    {"do": "teleport", "player": 0, "at": [73, 0.15, 176], "human": [72, 0.15, 173], "route_next": 11},
+    {"do": "hold", "move": [0.3, 0.3], "ticks": 60},
+    {"do": "shot", "name": "01_walk", "note": "the dog, the leash and the way ahead are plain to see in the dark"},
+    {"do": "camera", "at": [78, 1.5, 183], "offset": [-6, 0.6, 6.5]},
+    {"do": "wait", "frames": 4},
+    {"do": "shot", "name": "02_cat", "note": "the big cat, lit from the ground, under the palms"},
+    {"do": "camera", "at": [112, 2.0, 166], "offset": [-10, 1.2, 5.5]},
+    {"do": "wait", "frames": 4},
+    {"do": "shot", "name": "03_hotel", "note": "bulbs over the tables, the round hotel in colored light, windows lit behind"},
+    {"do": "quit"}
+  ]
+}

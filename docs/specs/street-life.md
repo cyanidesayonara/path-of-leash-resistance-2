@@ -23,6 +23,9 @@ in `BARRIS`: the old town, the seaside, the sights, the works. Models are in
 Where nothing goes: within 2 m of any walk's line, 1 m of where passersby and
 traffic go, 1.4 m of anything a mission names, 0.75 m of another thing (a
 narrower gap wedges a human), on or beside a stair, on a carriageway.
+Nor in a passage: 2 m stay free in front of everything, after bin bags and
+crates closed both ends of the one behind Sant Adrià's painted wall. A pot is
+too low to be a post: one a human was pinned beside broke a phone in 5 s.
 
 They are ordinary solids: the leash slides on a crate and snags on a moped,
 the sweeper throws what is `plowable`, a dog can sniff most of it.
