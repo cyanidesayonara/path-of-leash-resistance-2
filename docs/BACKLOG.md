@@ -766,10 +766,12 @@ sights. Each starts with its spec; feel and choice items carry a card.
     (`ui/hud_kit.gd`); the place name is a street plaque. Each has a spot of
     its own (`ui/hud_spots.gd`) and fits it in every language
     (`tools/hud_fit.gd`).
-70. **The chassis, what is left.** Credits; a pause when the window loses focus;
-    keys and pad buttons of the player's own choosing; a check that walks every
-    screen by pad alone. Settings, saves, the title and the way back from each
-    screen are done.
+70. **The chassis, what is left.** Built, awaiting play: credits with every
+    license; a pause when the window goes behind another or a pad comes loose;
+    keys and pad buttons of the player's own choosing (`docs/specs/controls.md`);
+    `tools/pad_walk.gd`, which walks every screen by pad alone. It found that a
+    pad could press nothing on any screen, title included. Settings, saves, the
+    title and the way back from each screen were done.
 71. **The ground, true to the street.** Built, awaiting the look round.
     Santtu, 2026-12-16: the panot de flor is iconic and must look right, and
     ours was too thick and raised; 2026-12-23: panots do not mix and do not
@@ -954,10 +956,9 @@ T16. **The laptop runs the suite.** Built. `python tools/laptop_run.py`
 T17. **Play stats.** `python tools/play_stats.py` counts what each play
      level found, from `out/playtest/` and the look rounds, for the
      milestone check and the retro log (`docs/PROCESS.md`, Measuring it).
-T18. **Two walks the bot loses.** `mission_bots.gd --mission=barceloneta_far
-     --seeds=1` and `--mission=tarragona_back --seeds=1` break the phone: the
-     bot tows its human straight into lampposts and a beach shower.
-     Barceloneta's since the nets moved up (PR 136), which used to hold it
-     off them; Tarragona's from before. Steering wide of every post in the
-     way was tried: it mended Tarragona and lost four other walks. A pull
-     request does not play the bots (`ci.yml`), so main went red unnoticed.
+T18. **Two walks the bot loses.** Done: with the phone cracked once, the bot
+     looks for a post in its human's way, or right beside them when it tows
+     them, and steers them past it (`tests/lib/bot_traffic.gd`). Sprinting
+     clear of a post they were towed at lost three other walks; at a walk it
+     loses none. A pull request does not play the bots (`ci.yml`), so main went
+     red unnoticed.

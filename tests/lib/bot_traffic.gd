@@ -19,6 +19,10 @@ const LONG_TRIES: Array[MissionGoal.Kind] = [
 ]
 const FAR_BIRDS := 160  # steps of path, a flock right across the barri: the same
 const HELD_AT := 2.6  # m behind her human, where she digs in
+const POST_SEEN := 4.0  # m ahead of her human
+const POST_CLEAR := HumanSim.RADIUS + 0.15  # m from its side
+const TOW_SEEN := 1.2
+const TOW_CLEAR := HumanSim.RADIUS + 0.35  # the same, towed
 ## The muralist's cloud: the seconds a human needs to be past it.
 const CROSS_TIME := 3.9
 ## The skater's line: this far from it her human waits, and she stands to have
@@ -62,7 +66,14 @@ static func dodge(world: SimWorld, waiting: bool) -> InputFrame:
 ## The firecrackers are lit and her human would walk under them: she runs
 ## back the way they came and digs in until the smoke clears
 ## (docs/specs/badalona.md). Null when there is nothing to hold back from.
-static func hold_back(world: SimWorld) -> InputFrame:
+static func hold_back(world: SimWorld, careful := true) -> InputFrame:
+	var first := _hold_from_the_rest(world)
+	if first != null or not careful:
+		return first
+	return _off_the_post(world)
+
+
+static func _hold_from_the_rest(world: SimWorld) -> InputFrame:
 	if world.boars != null and world.boars.minds():
 		return _off_her_line(world)
 	var string := world.traca
@@ -80,6 +91,50 @@ static func hold_back(world: SimWorld) -> InputFrame:
 	var across := flat(string.to - string.from).orthogonal().normalized()
 	var away := across * signf(flat(human - mid).dot(across))
 	return _hold(world, away, HELD_AT)
+
+
+## The phone is cracked and a post stands in her human's way: she pulls them
+## past it, to the side she is on. The warning over their head comes too late
+## for a slack leash, so she looks further. A first crack she risks, as
+## players do.
+static func _off_the_post(world: SimWorld) -> InputFrame:
+	var h := world.humans[0]
+	if world.mission.cracks[0] < 1 or h.arrived or h.paused or h.next >= h.route.size():
+		return null
+	var way := flat(h.route[h.next] - h.position).normalized()
+	if world.autopilots[0].state in [HumanAutopilot.State.TURN, HumanAutopilot.State.DASH]:
+		way = flat(h.facing).normalized()  # off their route, eyes on the phone
+	var off := _past_a_post(world, way, POST_CLEAR, POST_SEEN)
+	if off == null and world.ropes[0].stretch > 1.0:
+		var pull := flat(world.dogs[0].position - h.position).normalized()
+		off = _past_a_post(world, pull, TOW_CLEAR, TOW_SEEN)
+		if off != null:
+			off = InputFrame.make(off.move, 0)
+	return off
+
+
+## Pulls to one side of the first post her human meets going `way`, or null.
+static func _past_a_post(world: SimWorld, way: Vector2, clear: float, seen: float) -> InputFrame:
+	var h := world.humans[0]
+	var across := way.orthogonal()
+	var at := flat(h.position)
+	var obs := world.rope_obstacles
+	var lat := INF
+	var near := seen
+	for o in obs.near(at.min(at + way * near), at.max(at + way * near), clear + 0.3):
+		var rel := obs.center[o] - at
+		var along := rel.dot(way)
+		if not obs.is_pole(o) or obs.top[o] < h.position.y + HumanAutopilot.BUMP_MIN_TOP:
+			continue
+		if along <= 0.0 or along > near or absf(rel.dot(across)) > obs.radius[o] + clear:
+			continue
+		near = along
+		lat = rel.dot(across)
+	if lat == INF:
+		return null
+	var hers := flat(world.dogs[0].position - h.position).dot(across)
+	var side := signf(hers) if absf(hers) > 0.8 or absf(lat) < 0.05 else -signf(lat)
+	return InputFrame.make(across * (side if side != 0.0 else 1.0), InputFrame.Act.SPRINT)
 
 
 ## The sow has seen them (docs/specs/collserola.md): her human is towed out

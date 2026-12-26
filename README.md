@@ -91,14 +91,17 @@ godot/Godot_v4.7-stable_win64_console.exe --path . -- --mission=free
 | Action | Player 1 (Keyboard) | Player 2 (Shared Keyboard) | Gamepad |
 |---|---|---|---|
 | Move | `W A S D` | Arrow keys | Left stick |
-| Sprint | `Shift` | Right `Shift` | `RT` / `A` |
-| Bark / Tug | `Space` | `Enter` | `LB` / `LT` |
+| Sprint | `Shift` | Right `Shift` | `RB` |
+| Plant your paws | `Space` | Right `Ctrl` | `A` |
 | Sniff / Mark / Dig | `E` / `Q` / `F` | `.` / `,` / `/` | `X` / `Y` / `B` |
-| Camera mode / Overview | `C` / `V` | -- | `RB` / `Select` |
+| Camera mode / Overview | `C` / `V` | -- | D-pad right / up |
+| Pause / Go back | `Tab` / `Esc` | -- | `Start` / `B` |
 | Sun (Day / Golden Hour) | `K` | -- | -- |
 | Rain shower / Dog breed | `J` / `B` | -- | -- |
-| Metro map / Controls | `T` / `H` | -- | -- |
+| Metro map / Controls | `T` / `H` | -- | `Back` / D-pad left |
 | Restart / Mute audio | `R` / `N` | -- | -- |
+
+What the dog does is yours to change, under Settings, Keys and buttons.
 
 ## Architecture and Engineering
 

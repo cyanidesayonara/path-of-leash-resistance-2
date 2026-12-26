@@ -130,11 +130,16 @@ func _ready() -> void:
 		_buttons[0].grab_focus()
 
 
+## A pad has a button to start from.
+func focus() -> void:
+	if not _buttons.is_empty() and is_inside_tree():
+		_buttons[0].grab_focus()
+
+
 func open() -> void:
 	showing = true
 	visible = true
-	if not _buttons.is_empty():
-		_buttons[0].grab_focus()
+	focus()
 	if _menu != null:
 		UiMotion.enter(_root)
 		UiMotion.cascade(_menu)

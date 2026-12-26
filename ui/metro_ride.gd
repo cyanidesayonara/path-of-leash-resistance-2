@@ -191,6 +191,9 @@ func _input(event: InputEvent) -> void:
 		if k.pressed and not k.echo and k.keycode in [KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
 			get_viewport().set_input_as_handled()
 			finish_now()
+	elif event is InputEventJoypadButton and event.is_pressed():
+		get_viewport().set_input_as_handled()
+		finish_now()
 	elif event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event
 		if mb.pressed:

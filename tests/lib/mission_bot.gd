@@ -136,7 +136,7 @@ func next() -> InputFrame:
 	var waiting := goal >= 0 and m.mission.goals[goal].kind == MissionGoal.Kind.NEAR_MISS
 	var dodge := BotTraffic.dodge(world, waiting)
 	if dodge == null:
-		dodge = BotTraffic.hold_back(world)
+		dodge = BotTraffic.hold_back(world, mode != Mode.BREAK)
 	if dodge != null:
 		return dodge
 	if mode == Mode.BREAK:

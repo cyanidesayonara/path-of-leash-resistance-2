@@ -5,6 +5,9 @@ extends CanvasLayer
 ## each change; the app keeps and applies them. Pure ui/.
 
 signal changed(key: String, value: Variant)
+## The keys and buttons, and the credits, open over this.
+signal controls_picked
+signal credits_picked
 signal closed
 
 const SCALE_NAMES: Dictionary[float, String] = {
@@ -23,6 +26,7 @@ var _scale: OptionButton
 var _scales: Array[float] = []
 var _language: OptionButton
 var _langs: Array[String] = [""]
+var _more: Button
 var _back: Button
 var _quiet := false
 
@@ -80,6 +84,7 @@ func build() -> void:
 	box.add_child(HSeparator.new())
 	box.add_child(_label("Game", "Subhead"))
 	_switch(box, "show_hints", "Controls legend in play")
+	_switch(box, "pause_unfocused", "Pause when the window is behind another")
 	row = _row(box, "Language")
 	_language = OptionButton.new()
 	_language.custom_minimum_size = Vector2(220, 0)
@@ -95,9 +100,12 @@ func build() -> void:
 	var foot := HBoxContainer.new()
 	foot.alignment = BoxContainer.ALIGNMENT_END
 	box.add_child(foot)
-	var hint := _label("Esc to go back", "Small")
-	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	foot.add_child(hint)
+	foot.add_theme_constant_override("separation", 10)
+	_more = _button(foot, "Keys and buttons", controls_picked)
+	_button(foot, "Credits", credits_picked)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(gap)
 	_back = Button.new()
 	_back.text = "Done"
 	_back.custom_minimum_size = Vector2(140, 0)
@@ -144,6 +152,13 @@ func close() -> void:
 	showing = false
 	visible = false
 	closed.emit()
+
+
+## Out of sight while a screen it opened is up, and back.
+func stand_aside(aside: bool) -> void:
+	visible = showing and not aside
+	if visible and is_inside_tree():
+		_more.grab_focus()
 
 
 ## Esc closes it; while it shows it takes every key.
@@ -201,6 +216,14 @@ func _switch(box: VBoxContainer, key: String, text: String) -> void:
 	c.toggled.connect(func(on: bool) -> void: _emit(key, on))
 	row.add_child(c)
 	_switches[key] = c
+
+
+static func _button(foot: HBoxContainer, text: String, to: Signal) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.pressed.connect(func() -> void: to.emit())
+	foot.add_child(b)
+	return b
 
 
 static func _row(box: VBoxContainer, text: String) -> HBoxContainer:

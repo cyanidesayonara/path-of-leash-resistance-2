@@ -70,7 +70,7 @@ func draw(dt: float) -> void:
 		_callout.text = "Whoa! Hold steady!"
 		_callout.visible = true
 	elif c.phase == CastellersSim.Phase.CROWN:
-		_callout.text = "Aleta! (Hold Shift for Equilibri!)"
+		_callout.text = "Aleta! (Run for Equilibri!)"
 		_callout.visible = true
 	else:
 		_callout.visible = false

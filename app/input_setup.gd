@@ -74,6 +74,10 @@ const STICK_DEADZONE := 0.2
 const ALL_PADS := -1
 const NO_PAD := -2
 
+## The player's own choice of keys and buttons; the defaults until the app
+## reads theirs.
+static var binds := KeyBinds.new()
+
 
 static func action_name(player: int, action: String) -> String:
 	return "p%d_%s" % [player + 1, action]
@@ -116,8 +120,19 @@ static func install(players := 1, pads: Array[int] = []) -> void:
 			if PAD_BUTTONS.has(action):
 				var button := InputEventJoypadButton.new()
 				button.device = device
-				button.button_index = PAD_BUTTONS[action]
+				button.button_index = binds.pad(action)
 				InputMap.action_add_event(name, button)
+	_let_a_pad_accept()
+
+
+## The engine's own "accept" has keys and no pad button, so A pressed nothing
+## on any screen. Which button it is never changes with the player's choice.
+static func _let_a_pad_accept() -> void:
+	var a := InputEventJoypadButton.new()
+	a.button_index = JOY_BUTTON_A
+	a.device = ALL_PADS
+	if not InputMap.action_has_event("ui_accept", a):
+		InputMap.action_add_event("ui_accept", a)
 
 
 static func _keys(player: int, players: int, action: String) -> Array[InputEventKey]:
@@ -126,10 +141,9 @@ static func _keys(player: int, players: int, action: String) -> Array[InputEvent
 	if player == 0:
 		if KEYS_P1.has(action):
 			# Two at one keyboard: the right-hand modifiers are player 2's.
-			var left := shared and (action == "sprint")
-			out.append(
-				_key(KEYS_P1[action], KEY_LOCATION_LEFT if left else KEY_LOCATION_UNSPECIFIED)
-			)
+			var mine := binds.key(action)
+			var left := shared and mine == KEY_SHIFT
+			out.append(_key(mine, KEY_LOCATION_LEFT if left else KEY_LOCATION_UNSPECIFIED))
 		if not shared and KEYS_ARROWS.has(action):
 			out.append(_key(KEYS_ARROWS[action], KEY_LOCATION_UNSPECIFIED))
 	elif shared:
@@ -170,6 +184,21 @@ static func business_keys(players: int) -> Array[Dictionary]:
 		for act: String in BUSINESS:
 			keys[DogBusiness.ACTS[act]] = key_label(p, players, act)
 		out.append(keys)
+	return out
+
+
+## The same, with a pad's buttons for whoever holds one: alone, when a pad is
+## what was last touched; two, the pads given out by `pads_for`.
+static func business_labels(players: int, pads: Array[int], on_pad: bool) -> Array[Dictionary]:
+	var out := business_keys(players)
+	var held := pads_for(players, pads)
+	for p in players:
+		var with_pad := on_pad and not pads.is_empty() if players == 1 else held[p] != NO_PAD
+		if not with_pad:
+			continue
+		var maker := Input.get_joy_name(pads[0] if held[p] == ALL_PADS else held[p])
+		for act: String in BUSINESS:
+			out[p][DogBusiness.ACTS[act]] = KeyBinds.pad_label(binds.pad(act), maker)
 	return out
 
 

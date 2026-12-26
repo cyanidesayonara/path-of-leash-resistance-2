@@ -3,7 +3,7 @@ extends RefCounted
 ## A drive's `ui` step: shows one screen of the menus over the world, so a
 ## capture sheet and CI's proof show the UI (drives otherwise mount none).
 ## `{"do": "ui", "screen": "title"}`; screens: title, map, walks, pause,
-## results, settings, llista, dogs (with `dog`, the one looked at, and `met`,
+## results, settings, controls, credits, llista, dogs (with `dog`, the one looked at, and `met`,
 ## the ids known besides the first), off.
 ## `results` shows the walk's own card, or with
 ## `stars` (and `finished`, `done`, `cracks`, `stamp`, the station stamped, and
@@ -13,7 +13,18 @@ extends RefCounted
 ## is an empty one in memory and is never written.
 
 const SCREENS: Array[String] = [
-	"title", "map", "walks", "pause", "results", "settings", "llista", "dogs", "human", "off"
+	"title",
+	"map",
+	"walks",
+	"pause",
+	"results",
+	"settings",
+	"controls",
+	"credits",
+	"llista",
+	"dogs",
+	"human",
+	"off"
 ]
 ## The smallest window the menus must fit (UiFit).
 const SMALLEST := Vector2i(1280, 720)
@@ -54,6 +65,12 @@ static func show(s: Session, st: Dictionary) -> String:
 			s.pause_menu.open(true)
 		"settings":
 			s.settings_menu.open()
+		"controls":
+			s.settings_menu.open()
+			s.settings_menu.controls_picked.emit()
+		"credits":
+			s.settings_menu.open()
+			s.settings_menu.credits_picked.emit()
 		"llista":
 			return _llista(s, st)
 		"dogs":
@@ -124,6 +141,9 @@ static func _close_all(s: Session) -> void:
 		SessionUi.toggle_overlay(s, which)
 	if s.pause_menu.showing:
 		s.pause_menu.close()
+	if s.controls_menu != null:
+		s.controls_menu.close()
+		s.credits_screen.close()
 	if s.settings_menu != null and s.settings_menu.showing:
 		s.settings_menu.close()
 	if s.dog_picker != null:

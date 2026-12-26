@@ -657,6 +657,17 @@ you lost; `--part=2` or `--part=3` skips ahead. Sound on.
 He is the longest thing in the game and one skin of tiles: say if they ever
 crawl or tear. Result:
 
+## 2al. A pad, and your own keys (feel)
+
+`--mission=res://data/missions/first_walk.json`, and once with no options.
+
+1. Do: put the keyboard away and play from the title with a gamepad. Expect:
+   you never miss it. Say on which screen you looked for a button.
+2. Do: in Settings, Keys and buttons, put running on another key. Expect: it
+   is obvious how, and the lessons say the new key.
+3. Do: click another window in the middle of a walk. Expect: it waits for you,
+   and that is welcome, not in the way.
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

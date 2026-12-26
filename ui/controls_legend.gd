@@ -5,12 +5,19 @@ extends CanvasLayer
 ## Pure ui/ layer: never imports app/.
 
 const TEXT := (
-	"WASD move   ·   Shift run   Space plant   ·   E sniff   Q mark   F dig   ·   "
+	"{move} move   ·   {sprint} run   {plant} plant   ·   "
+	+ "{sniff} sniff   {mark} mark   {dig} dig   ·   "
 	+ "Wheel zoom   Right-drag turn   V overview   C camera   "
 	+ "L list   Tab pause   H hide"
 )
+const PAD_TEXT := (
+	"{move} move   ·   {sprint} run   {plant} plant   ·   "
+	+ "{sniff} sniff   {mark} mark   {dig} dig   ·   "
+	+ "Right stick turn   ·   D-pad: up overview, right camera, down list   ·   Start pause"
+)
 
 var _panel: PanelContainer
+var _line: Label
 
 
 func _ready() -> void:
@@ -33,10 +40,23 @@ func _ready() -> void:
 	_panel.add_theme_stylebox_override("panel", sb)
 	margin.add_child(_panel)
 	var lbl := Label.new()
-	lbl.text = TEXT
+	_line = lbl
+	lbl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	refresh()
 	lbl.theme_type_variation = "Small"
 	lbl.add_theme_color_override("font_color", Color(UiTheme.CREAM, 0.85))
 	_panel.add_child(lbl)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		refresh()
+
+
+## Names the keys, or the pad's buttons, as they are now.
+func refresh() -> void:
+	if _line != null:
+		_line.text = KeyNames.fill(PAD_TEXT if KeyNames.on_pad else TEXT)
 
 
 func toggle() -> bool:
