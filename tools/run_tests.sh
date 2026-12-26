@@ -2,6 +2,8 @@
 # Runs everything a change must pass, the way CI runs it:
 #   bash tools/run_tests.sh [FILTER]          the full tier, before a commit
 #   bash tools/run_tests.sh --fast [FILTER]   the fast tier, after every edit
+#   bash tools/run_tests.sh --half=bouts      the full tier's boss fights only,
+#   bash tools/run_tests.sh --half=rest       and all the rest: CI's two jobs
 # 1. static checks (tools/check.py), 2. Python tool tests, 3. the GDScript
 # tests, 4. smoke runs. Any SCRIPT ERROR or Parse Error in Godot's output
 # fails the run even if every check passed: a runtime error in code a test
@@ -17,12 +19,14 @@ FAST_BUDGET=30
 SLOW_PARTS=3
 FAST_PARTS=2  # building every barri takes one process over its limit on CI
 FAST=0
+HALF=""
 FILTER=""
 for arg in "$@"; do
   case "${arg}" in
     --fast) FAST=1 ;;
-    -*) echo "unknown option ${arg} (run_tests.sh [--fast] [FILTER])"; exit 2 ;;
-    *) [ -z "${FILTER}" ] || { echo "one FILTER only (run_tests.sh [--fast] [FILTER])"; exit 2; }; FILTER="${arg}" ;;
+    --half=bouts|--half=rest) HALF="${arg#--half=}" ;;
+    -*) echo "unknown option ${arg} (run_tests.sh [--fast | --half=bouts|rest] [FILTER])"; exit 2 ;;
+    *) [ -z "${FILTER}" ] || { echo "one FILTER only (run_tests.sh [--fast | --half=bouts|rest] [FILTER])"; exit 2; }; FILTER="${arg}" ;;
   esac
 done
 GODOT="$(bash tools/godot.sh)" || exit 1
@@ -80,13 +84,21 @@ if [ "${FAST}" -eq 1 ]; then
   exit "${status}"
 fi
 
-python tools/check.py || status=1
+[ "${HALF}" = bouts ] || python tools/check.py || status=1
 # the tool tests, beside the boss fights below. Their last lines when green;
 # every line when not, so CI's log names the test
 py_log="$(mktemp)"
+p_py=""
+tool_tests_done() {
+  [ -n "${p_py}" ] || return 0
+  if wait "${p_py}"; then tail -3 "${py_log}"; else cat "${py_log}"; status=1; fi
+  p_py=""
+}
 # POLR2_TIER=full: an exported fast would skip the @full_tier tests here
-POLR2_TIER=full python -m unittest discover -s tests/tools -q > "${py_log}" 2>&1 &
-p_py=$!
+if [ "${HALF}" != bouts ]; then
+  POLR2_TIER=full python -m unittest discover -s tests/tools -q > "${py_log}" 2>&1 &
+  p_py=$!
+fi
 
 log="$(mktemp)"
 rc=0
@@ -97,6 +109,7 @@ bouts_dir="$(mktemp -d)"
 cores="$(nproc 2>/dev/null || echo 4)"
 bouts=()
 for f in $(grep -l '^const TIER := "bouts"' tests/*/test_*.gd); do
+  [ "${HALF}" != rest ] || break
   name="$(basename "${f}" .gd)"
   [ -z "${FILTER}" ] || [[ "res://${f}" == *"${FILTER}"* ]] || continue
   while [ "$(jobs -rp | wc -l)" -ge "${cores}" ]; do sleep 0.5; done
@@ -111,8 +124,13 @@ for b in ${bouts[@]+"${bouts[@]}"}; do
   script_errors "${bouts_dir}/${b%%:*}" || rc=1
 done
 rm -rf "${bouts_dir}"
-if wait "${p_py}"; then tail -3 "${py_log}"; else cat "${py_log}"; status=1; fi
-rm -f "${py_log}"
+if [ "${HALF}" = bouts ]; then
+  rm -f "${py_log}" "${log}"
+  [ "${rc}" -eq 0 ] && echo "BOUTS OK (--half=rest runs the others)" || echo "FAILED"
+  exit "${rc}"
+fi
+# with no fights to run beside, the tool tests run beside the files below
+[ "${HALF}" = rest ] || tool_tests_done
 # the fast-tier files beside the full-tier ones (goldens, replays, soak),
 # dealt over FAST_PARTS and SLOW_PARTS processes; each has its own timeout
 parts_dir="$(mktemp -d)"
@@ -133,6 +151,8 @@ for i in "${!runs[@]}"; do
   script_errors "${out}" || rc=1
 done
 rm -rf "${parts_dir}"
+tool_tests_done
+rm -f "${py_log}"
 # what is measured (`const TIER := "timed"`) has the machine to itself
 timeout 120 "${GODOT}" --headless --path . -s tools/run_tests.gd -- --tier=timed ${FILTER:+--filter=$FILTER} 2>&1 | tee "${log}" | grep -vE '^Godot Engine|^$'
 rc_t=${PIPESTATUS[0]}

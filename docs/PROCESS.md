@@ -345,6 +345,13 @@ recurring jobs; no handover files.
 
 ## Retro log
 
+- **2026-12-26, draft 14.** On a slow runner every test took 1.4 times as long
+  and the pull request job was cut off at its 15 minutes, with 10 to 12 the
+  usual by then. CI now runs the full tier as two jobs side by side, the boss
+  fights and the rest (`run_tests.sh --half=`), and `tests` is green only when
+  both are. El Gegant's bout with every dog, near its own 300 s, is a file of its
+  own. Nothing is left out. New number: none.
+
 - **2026-12-25, draft 13.** Each new barri brings tests, and Sitges took the
   full tier past its 300 s and CI's test job past its 15 minutes. The job
   has four cores and used one. The tool tests now run beside the boss

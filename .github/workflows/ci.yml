@@ -1,7 +1,8 @@
 name: CI
 
 # Small on purpose (docs/PROCESS.md; PoLR 1 docs/ci-budget.md):
-# - a ready pull request runs `attribution`, `tests` (the whole suite), and,
+# - a ready pull request runs `attribution`, `tests` (the whole suite, in two
+#   halves side by side), and,
 #   when the game changed, `build` (a Windows build Santtu plays with
 #   `python tools/play.py <pr>`) and `proof` (before and after shots of every
 #   drive: a text comment on the pull request, the sheets as an artifact). A docs-only change runs the quick
@@ -74,10 +75,16 @@ jobs:
             echo "game=yes" >> "$GITHUB_OUTPUT"
           fi
 
-  tests:
+  # The full tier in two halves side by side (docs/PROCESS.md, draft 14).
+  tests-half:
     needs: scope
+    if: ${{ needs.scope.outputs.game == 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        half: [bouts, rest]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
@@ -85,16 +92,33 @@ jobs:
           python-version: "3.12"
       - name: Python tools
         run: pip install -r tools/requirements.txt
-      - name: Static checks (docs-only changes stop here)
-        if: ${{ needs.scope.outputs.game == 'no' }}
-        run: python tools/check.py emoji process map
       - uses: ./.github/actions/godot
-        if: ${{ needs.scope.outputs.game == 'yes' }}
-      - name: Everything (checks, tool tests, GDScript tests, smoke runs)
-        if: ${{ needs.scope.outputs.game == 'yes' }}
-        run: bash tools/run_tests.sh
+      - name: Tests (bouts, the boss fights; rest, checks, tool tests, the other GDScript tests and smoke runs)
+        run: bash tools/run_tests.sh --half=${{ matrix.half }}
         env:
           POLR2_SKIP_BOTS: "1"
+
+  # Green only when both halves are, or a docs-only change passes its checks.
+  tests:
+    needs: [scope, tests-half]
+    if: ${{ !cancelled() && needs.scope.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Both halves passed
+        if: ${{ needs.scope.outputs.game == 'yes' }}
+        run: test "${{ needs.tests-half.result }}" = success
+      - uses: actions/checkout@v5
+        if: ${{ needs.scope.outputs.game == 'no' }}
+      - uses: actions/setup-python@v5
+        if: ${{ needs.scope.outputs.game == 'no' }}
+        with:
+          python-version: "3.12"
+      - name: Static checks (docs-only changes)
+        if: ${{ needs.scope.outputs.game == 'no' }}
+        run: |
+          pip install -r tools/requirements.txt
+          python tools/check.py emoji process map
 
   # The mission bots (backlog T13, docs/specs/missions.md, Bots): every
   # mission to three stars and every phone broken, one Godot process a core.
