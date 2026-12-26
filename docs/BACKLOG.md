@@ -570,8 +570,10 @@ capture sheet read side by side with the other barri and a feel card.
     railings and Placa Reial's fountain are modelled in every barri, and
     the Barceloneta has a beach with surf, towels and boats. Awaiting a
     look round. Found on the way: a garland placed as a barrier line (the
-    volleyball net) is a bar as thick as it is tall to the sim, catching
-    the leash from the sand up to 2.3 m; a prop with `to` is not.
+    volleyball net) was a bar as thick as it was tall to the sim, catching
+    the leash from the sand up to 2.3 m; fixed in Barceloneta and Badalona by
+    placing the bar at the net's top (`baseY = SAND_Y + 2.2, height = 0.1`),
+    as Sant Adrià already did.
 
 ## The game (decisions 29-32)
 

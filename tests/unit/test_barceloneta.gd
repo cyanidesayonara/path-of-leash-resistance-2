@@ -53,3 +53,17 @@ func test_barceloneta_uses_sea_shader_and_palm_fronds() -> void:
 		fronds = fronds or (leaf != null and leaf.shader == BarriTrees.FROND_SHADER)
 	check(fronds, "of fronds that sway")
 	built.free()
+
+
+func test_volleyball_nets_sit_overhead() -> void:
+	for path: String in ["res://data/layouts/barceloneta.json", "res://data/layouts/badalona.json"]:
+		var lay := LayoutFiles.load_layout(path, DataReader.new())
+		var found := false
+		for s in lay.solids:
+			if s.kind.id == "garland" and s.id.begins_with(BeachDressing.VOLLEY):
+				found = true
+				check(
+					s.bottom() >= 2.0,
+					"%s %s sits overhead (bottom %.2f)" % [path, s.id, s.bottom()]
+				)
+		check(found, "%s has a volleyball net" % path)
