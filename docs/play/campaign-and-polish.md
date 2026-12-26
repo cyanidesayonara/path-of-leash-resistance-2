@@ -617,6 +617,26 @@ Then `tarragona_back.json` and `tarragona_far.json` the same way.
 Expect: old gold stone everywhere, three heights and the sea from two of them.
 Result:
 
+## 2aj. El Gat, the third boss (feel)
+
+`--mission=res://data/bosses/el_gat.json`. Any dog. R starts again at the part
+you lost; `--part=2` or `--part=3` skips ahead. Sound on.
+
+1. Do: watch him wake, then stand still. Expect: you know which ring is the
+   paw's and get out of it on your second try without being told.
+2. Do: boop him while he looks at his paw. Expect: it is funny that he is
+   sulking about it, and there is time to get there.
+3. Do: when he turns his back, hold the leash tight behind him. Expect: the
+   tail catches on it. Say if you only ever run away from it instead.
+4. Do: `--part=2`, and have him land on a palm once and on the leash once.
+   Expect: you choose which. Say if the ring follows you too long to set
+   anything up.
+5. Do: `--part=3`, wind the leash round his tail and meet him nose to nose.
+   Expect: a statue again, mostly.
+
+Say if he ever stands between you and the dog: he is long, and the camera
+does not go round him. Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

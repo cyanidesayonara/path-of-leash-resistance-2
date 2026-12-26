@@ -44,8 +44,8 @@ Fernando Botero's bronze stands at the bottom of the Rambla: as long as a van,
 as round as a barrel, with a very small face that has seen everything. Ours is
 sculpted by a script (`tools/sculpt/statues.py`), cartoon like the rest of the city, on
 Santtu's word that his lawyer clears the statues (decision 53). A dog may
-sniff it and mark it. It is also where **El Gat**, the boss, will come from
-(`bosses.md`): it is not built.
+sniff it and mark it. It is also **El Gat**, the barri's boss (`bosses.md`):
+once the Raval is stamped, one sniff too many and he gets up.
 
 ## After dark
 

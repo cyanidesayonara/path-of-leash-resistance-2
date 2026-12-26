@@ -22,7 +22,6 @@ const HINT_TEXT := "any key skips"
 const FADE := 0.5  # s, to black at the end
 ## A drive steps the film one frame at a time at this.
 const STEP := 1.0 / 60.0
-const SETTLE := 5.0  # s, longer than any pose takes
 const OPENING := 1.0  # s of settling into the pose a film finds its cast in
 const DOOR_SWING := 0.35  # s
 const DOOR_ANGLE := 100.0  # degrees, outward (-z), clear of whoever leaves
@@ -44,9 +43,9 @@ const TILTS: Dictionary[String, float] = {
 }
 ## Above the head, clear of the face, sitting or standing.
 const CAPTION_HEIGHT: Dictionary[String, float] = {
-	"dog": 1.0, "human": 1.72, "cat": 0.62, "gull": 2.7, "gegant": 4.4
+	"dog": 1.0, "human": 1.72, "cat": 0.62, "gull": 2.7, "gegant": 4.4, "gat": 3.0
 }
-const BOSS_FACE: Dictionary[String, float] = {"cat": 0.4, "gull": 2.0, "gegant": 3.6}
+const BOSS_FACE: Dictionary[String, float] = {"cat": 0.4, "gull": 2.0, "gegant": 3.6, "gat": 2.0}
 ## The diorama lens all the way: a staged shot (decision 23).
 const LENS_SHARE := 1.0
 
@@ -167,7 +166,9 @@ func build() -> void:
 			_root.add_child(_bodies[actor_name])
 			continue
 		if not count.has(kind):
-			_bodies[actor_name] = _boss(kind, str(cutscene.actor_at(actor_name, 0.0)["pose"]))
+			_bodies[actor_name] = FilmActing.boss(
+				kind, str(cutscene.actor_at(actor_name, 0.0)["pose"])
+			)
 			_root.add_child(_bodies[actor_name])
 			continue
 		_index[actor_name] = count[kind]
@@ -180,17 +181,6 @@ func build() -> void:
 	_root.add_child(_leash)
 	_build_screen()
 	_apply(OPENING)
-
-
-## A boss, already in the pose the film finds it in.
-static func _boss(kind: String, pose: String) -> Node3D:
-	if kind == "gull":
-		var gull := GullBody.new()
-		gull.act(pose, SETTLE)
-		return gull
-	var giant := GegantBody.new()
-	giant.act(pose, SETTLE)
-	return giant
 
 
 func _process(delta: float) -> void:
@@ -375,16 +365,7 @@ func _place(actor_name: String, dt: float) -> void:
 	var speed: float = s["speed"]
 	var turned := Basis(Vector3.UP, deg_to_rad(yaw)) * Basis(Vector3.RIGHT, lean.x)
 	n.basis = turned.scaled_local(FilmActing.stretch(hops, t))
-	if n is GullBody:
-		var gull: GullBody = n
-		gull.act(pose, dt)
-	elif n is GegantBody:
-		var giant: GegantBody = n
-		giant.act(pose, dt)
-	elif n is CatBody:
-		var cat: CatBody = n
-		FilmActing.cat(cat, pose, _seen(actor_name), dt)
-	else:
+	if not FilmActing.played(n, pose, _seen(actor_name), dt):
 		FilmActing.brief(n, cutscene.face_at(actor_name, t), _seen(actor_name))
 		if n is HumanBody:
 			_reach_for_leash(actor_name, pose, dt)
@@ -433,10 +414,7 @@ func anchor_point(a: Variant) -> Vector3:
 	if kind == "human":
 		var person: HumanBody = _bodies[actor_name]
 		return person.transform * person.point(parts[1])
-	if kind == "gull":
-		var gull: GullBody = _bodies[actor_name]
-		return gull.where(Cutscene.ANCHORS["gull.%s" % parts[1]])
-	return _bodies[actor_name].transform * Cutscene.ANCHORS["%s.%s" % [kind, parts[1]]]
+	return FilmActing.point(_bodies[actor_name], "%s.%s" % [kind, parts[1]])
 
 
 func _draw_leash() -> void:

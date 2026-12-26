@@ -26,6 +26,7 @@ const GRID := Color(0.08, 0.13, 0.24, 0.05)
 const STAMP_RED := Color("#c8372d")
 const NAVY := Color("#14203d")
 const BRISTLE := Color("#7a4a2c")
+const BRONZE := Color("#8a6a45")
 const CREAM := Color("#fff8eb")
 const LOCKED_FILL := Color("#d8d2c5")
 const LOCKED_TEXT := Color("#4a5568")
@@ -156,6 +157,8 @@ class _Diagram:
 			_gull(c)
 		elif str(boss["path"]).contains("neteja"):
 			_sweeper(c)
+		elif str(boss["path"]).contains("el_gat"):
+			_cat(c)
 		else:
 			_king(c)
 		if not up:
@@ -192,6 +195,24 @@ class _Diagram:
 		draw_polyline(bill, NAVY, 1.2, true)
 		draw_circle(c + Vector2(0.0, -1.0), 1.8, NAVY)
 		draw_line(c + Vector2(-3.5, -3.0), c + Vector2(3.5, -5.5), NAVY, 2.0, true)
+
+	## A round bronze face with its lids half down.
+	func _cat(c: Vector2) -> void:
+		for side: float in [-1.0, 1.0]:
+			var ear := PackedVector2Array(
+				[c + Vector2(side * 9.5, 0), c + Vector2(side * 9, -11), c + Vector2(side * 2, -6)]
+			)
+			draw_colored_polygon(ear, BRONZE)
+		draw_circle(c + Vector2(0.0, 1.5), 9.8, BRONZE)
+		for side: float in [-1.0, 1.0]:
+			var eye := c + Vector2(side * 4.2, 0.0)
+			draw_circle(eye, 3.1, OPEN_RING)
+			draw_rect(Rect2(eye - Vector2(0.7, 2.6), Vector2(1.4, 5.2)), NAVY)
+			draw_rect(Rect2(eye - Vector2(3.4, 3.4), Vector2(6.8, 3.0)), BRONZE)
+			draw_line(eye + Vector2(-3.4, -0.4), eye + Vector2(3.4, -0.4), NAVY, 1.3, true)
+			var lip := c + Vector2(side * 2.2, 5.6)
+			draw_arc(lip, 2.2, 0.0, PI, 10, NAVY, 1.2, true)
+		draw_circle(c + Vector2(0.0, 4.4), 1.5, NAVY)
 
 	func _king(c: Vector2) -> void:
 		draw_circle(c + Vector2(0.0, 3.5), 7.0, Color("#ecc4a0"))

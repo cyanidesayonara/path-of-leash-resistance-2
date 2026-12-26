@@ -743,11 +743,11 @@ sights. Each starts with its spec; feel and choice items carry a card.
     parts are 380, each drawn again per shadow cascade), and the frame time
     on both GPUs, which no machine here can measure.
 66. **The bosses.** Decision 40, spec `docs/specs/bosses.md`: La
-    Gavina, the gull of Barceloneta, and El Gegant, the Festa's giant, are
-    built on one grammar, with their final bodies, two films each, sounds
+    Gavina, the gull of Barceloneta, El Gegant, the Festa's giant, and El
+    Gat, the bronze cat of the Raval, are built on one grammar, with their final bodies, two films each, sounds
     of their own and a place on the map (decision 42), and await a feel play (`docs/play/campaign-and-polish.md`,
-    2e, 2g, 2q and 2r). A lost fight restarts at its part. PoLR 1's statues
-    are cleared (decision 53): El Gat next, his cat stands in the Raval.
+    2e, 2g, 2q, 2r and 2aj). A lost fight restarts at its part. PoLR 1's
+    statues are cleared (decision 53): El Drac next, in the Park Güell.
 67. **What the other games asked for.** In `polr-series`. Done: `AGENTS.md`
     points to the shared `RULES.md` (its #7) and `docs/SERIES.md` to the only
     copy (its #3). Left: load the Badalona draft and say what the format is

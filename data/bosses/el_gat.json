@@ -1,0 +1,15 @@
+{
+  "id": "el_gat",
+  "title": "El Gat",
+  "notes": "Backlog 66 (docs/specs/bosses.md): the bronze cat of the Rambla del Raval, off his plinth. On the map once its barri is stamped (decision 42).",
+  "layout": "res://data/layouts/raval.json",
+  "start_human": "bout_human",
+  "start_dog": "bout_dog",
+  "route": "bout",
+  "boss": "gat",
+  "goals": [
+    {"id": "paw", "kind": "boss", "label": "Boop him when his paw is sore, or catch his tail", "count": 1},
+    {"id": "pounce", "kind": "boss", "label": "Have him land on a tight leash, or a palm", "count": 2},
+    {"id": "settle", "kind": "boss", "label": "Wind the leash round his tail, then a boop", "count": 3}
+  ]
+}

@@ -376,6 +376,8 @@ func _fill_bodies() -> void:
 		crowd.append_bodies(_bodies)
 	if gegant != null:
 		gegant.append_bodies(_bodies)
+	if boss != null:
+		boss.append_bodies(_bodies)
 
 
 ## The rope follows both ends, whirl or tug runs, then the stretch cap holds

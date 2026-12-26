@@ -1,0 +1,97 @@
+{
+  "notes": "El Gat's two films (docs/specs/bosses.md), on location in the walk they belong to; played through, then skipped.",
+  "mission": "res://data/bosses/el_gat.json",
+  "steps": [
+    {
+      "do": "cutscene",
+      "path": "res://data/cutscenes/el_gat_wakes.json",
+      "shots": [
+        0.8,
+        2.2,
+        3.3,
+        4.2,
+        5.2,
+        6.4,
+        7.4,
+        8.6,
+        9.6
+      ],
+      "budget": "el_gat_wakes"
+    },
+    {
+      "do": "state",
+      "name": "el_gat_wakes"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.done",
+      "is": true,
+      "note": "the film played to its end"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.t",
+      "min": 10.4,
+      "note": "all of it"
+    },
+    {
+      "do": "cutscene",
+      "path": "res://data/cutscenes/el_gat_settled.json",
+      "shots": [
+        0.4,
+        2.0,
+        3.2,
+        4.0,
+        5.6,
+        7.2,
+        8.8,
+        9.5
+      ],
+      "budget": "el_gat_settled"
+    },
+    {
+      "do": "state",
+      "name": "el_gat_settled"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.done",
+      "is": true,
+      "note": "the film played to its end"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.t",
+      "min": 10.2,
+      "note": "all of it"
+    },
+    {
+      "do": "cutscene",
+      "path": "res://data/cutscenes/el_gat_wakes.json",
+      "skip_at": 1.0
+    },
+    {
+      "do": "state",
+      "name": "skipped"
+    },
+    {
+      "do": "expect",
+      "path": "cutscene.skipped",
+      "is": true,
+      "note": "a key skips it"
+    },
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 30
+    },
+    {
+      "do": "shot",
+      "name": "after",
+      "note": "the walk's own cast is back where it was"
+    }
+  ]
+}

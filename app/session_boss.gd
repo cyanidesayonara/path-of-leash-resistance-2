@@ -17,6 +17,11 @@ static func open(sess: Session) -> void:
 		sess.add_child(giant)
 		giant.bind(sess.world)
 		body = giant
+	elif boss is GatSim:
+		var cat := GatView.new()
+		sess.add_child(cat)
+		cat.bind(sess.world, sess.greybox, sess.dog_vfx)
+		body = cat
 	elif boss is SweeperSim:
 		var sweeper := SweeperView.new()
 		sess.add_child(sweeper)

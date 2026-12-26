@@ -24,6 +24,13 @@
       ]
     },
     {
+      "do": "Beat El Gat, the bronze cat of the Raval.",
+      "expect": "You make him land on the leash or a palm on purpose, and he makes you laugh. Say if he blocks your view of the dog.",
+      "options": [
+        "--mission=res://data/bosses/el_gat.json"
+      ]
+    },
+    {
       "do": "With a second person or both halves of the keyboard: cross your leashes on purpose.",
       "expect": "The tangle is the joke, and you can both get out of it.",
       "options": [

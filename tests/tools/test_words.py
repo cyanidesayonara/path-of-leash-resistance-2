@@ -32,7 +32,7 @@ SAYS = [
 ]
 # whole functions whose every returned line is shown
 RETURNS = {
-    "ui/boss_banner.gd": ["gull_hint", "gegant_hint", "sweeper_hint"],
+    "ui/boss_banner.gd": ["gull_hint", "gegant_hint", "gat_hint", "sweeper_hint"],
     "ui/results_card.gd": ["quip_for"],
     "ui/title_screen.gd": ["play_label"],
     "view/capsule_view.gd": ["callout_of"],

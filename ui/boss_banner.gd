@@ -72,6 +72,34 @@ static func gegant_hint(g: GegantBossSim) -> String:
 	return ""
 
 
+## The same, for El Gat.
+static func gat_hint(g: GatSim) -> String:
+	match g.state:
+		GatSim.State.WAKE:
+			return "He was a statue. He has got up."
+		GatSim.State.SWAT:
+			return "That paw is for you. Out from under it."
+		GatSim.State.SORE:
+			return "Bronze on stone. While he looks at his paw, boop him."
+		GatSim.State.BACK, GatSim.State.WARN, GatSim.State.SWEEP:
+			return "His back is turned. Mind the tail, or catch it with a tight leash."
+		GatSim.State.CROUCH, GatSim.State.LEAP:
+			return "He is going to pounce. Leave him a tight leash, or a palm."
+		GatSim.State.DOWN:
+			return "He meant to do that."
+		GatSim.State.HOME:
+			return "He has had enough. After him."
+		GatSim.State.SULK:
+			return "He is sulking. Wind the leash round his tail."
+		GatSim.State.ROUND:
+			return "Now he wants to know who that was."
+		GatSim.State.NOSE:
+			return "You. The nose."
+		GatSim.State.SETTLED:
+			return "Settled. He is a statue again."
+	return ""
+
+
 ## The same, for La Neteja, and how fast your human is going.
 static func sweeper_hint(g: SweeperSim) -> String:
 	match g.state:
@@ -111,6 +139,8 @@ func _ready() -> void:
 static func _title(b: BossSim) -> String:
 	if b is SweeperSim:
 		return "LA NETEJA"
+	if b is GatSim:
+		return "EL GAT"
 	return "LA GAVINA" if b is GullSim else "EL GEGANT"
 
 
@@ -126,6 +156,9 @@ func _process(delta: float) -> void:
 	elif b is GegantBossSim:
 		var giant: GegantBossSim = b
 		text = gegant_hint(giant)
+	elif b is GatSim:
+		var cat: GatSim = b
+		text = gat_hint(cat)
 	elif b is SweeperSim:
 		var sweeper: SweeperSim = b
 		text = sweeper_hint(sweeper)

@@ -7,6 +7,7 @@ const DIR := "res://data/cutscenes/"
 const BOSSES: Dictionary[String, String] = {
 	"la_gavina": "res://data/layouts/barceloneta.json",
 	"el_gegant": "res://data/layouts/gracia_loop.json",
+	"el_gat": "res://data/layouts/raval.json",
 }
 
 
@@ -93,6 +94,22 @@ func test_a_bow_puts_his_nose_where_the_fight_has_it() -> void:
 	check_near(-nose.z, GegantBossSim.NOSE, 0.45, "as far ahead (%.2f m)" % -nose.z)
 	check(nose.y > 0.3 and nose.y < 0.9, "as low as a dog (%.2f m)" % nose.y)
 	figure.free()
+
+
+## So does his, and the end of his tail is where the leash goes round it.
+func test_a_sulk_and_a_nose_are_where_the_fight_has_them() -> void:
+	var cat := GatBody.new()
+	for _i in 200:
+		cat.act("nose", 0.05, 0.0, Vector3(0.0, 0.4, -4.0))
+	var nose := cat.where(GatBody.NOSE)
+	check_near(-nose.z, GatSim.NOSE, 0.45, "as far ahead (%.2f m)" % -nose.z)
+	check(nose.y > 0.3 and nose.y < 1.0, "as low as a dog (%.2f m)" % nose.y)
+	for _i in 200:
+		cat.act("sulk", 0.05)
+	var end := cat.tail_end()
+	check_near(end.z, GatSim.POST, 0.15, "his tail as far behind (%s)" % end)
+	check(end.y < 0.3, "and down on the ground (%.2f m)" % end.y)
+	cat.free()
 
 
 func test_bad_stagings_say_why() -> void:

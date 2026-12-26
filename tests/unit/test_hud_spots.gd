@@ -40,3 +40,22 @@ func test_a_panel_already_on_screen_is_pinned_too() -> void:
 	check_eq([p.offset_left, p.offset_right], [0.0, 0.0], "in the middle")
 	check_eq(p.offset_bottom, -66.0, "over the controls legend")
 	p.free()
+
+
+## The boss comes with the mission, after the HUD is up.
+func test_the_prompt_makes_room_for_a_boss() -> void:
+	var got := MissionFiles.load_mission("res://data/bosses/la_gavina.json", DataReader.new())
+	var m: Mission = got[0]
+	var lay: Layout = got[1]
+	var w := SimWorld.new(1, 1, lay)
+	var prompt := BusinessPrompt.new()
+	prompt._ready()
+	var keys: Array[Dictionary] = [{}]
+	for act: int in BusinessPrompt.VERBS:
+		keys[0][act] = "E"
+	prompt.bind(w, keys)
+	check_eq(prompt._panel.offset_bottom, -66.0, "low with nobody about")
+	w.start_mission(m)
+	prompt._process(0.0)
+	check_eq(prompt._panel.offset_bottom, -160.0, "over the banner once she is")
+	prompt.free()

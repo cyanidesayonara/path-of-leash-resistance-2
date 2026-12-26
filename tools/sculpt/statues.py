@@ -1,6 +1,7 @@
-"""Sculpts the city's statues into world/models/statues.glb.
+"""Sculpts the city's statues into world/models/statues.glb, and El Gat, who
+is one of them got up, into view/models/gat.glb.
 
-    python tools/sculpt/statues.py
+    python tools/sculpt/statues.py [--gat]
 
 One material each, its color in the vertices: bronze that hands and children
 have rubbed bright goes over into bronze they cannot reach. Each stands on the
@@ -165,11 +166,91 @@ def big_cat():
     return {"bronze": join(body, pupils, whiskers)}
 
 
+# --- El Gat: the same cat in pieces, so that he can get up ------------------
+# Each piece is baked where the statue has it, his feet on the ground, and then
+# moved so that its joint is the origin (view/gat_body.gd puts it back).
+
+HIP = v(1.06, 1.12, 0.53)  # the right foreleg's; the others are its copies
+DOWN = v(0, BASE, 0)
+
+
+def gat_trunk(p):
+    q = mirrored(p)
+    d = bone(p * v(1, 1, 0.94), (-1.42, 1.5, 0), (0.86, 1.5, 0), 0.87, 0.83)
+    d = melt(d, egg(p, (-0.3, 1.27, 0), (1.5, 0.74, 0.92)), 0.3)
+    d = melt(d, egg(q, (-1.42, 1.22, 0.42), (0.74, 0.78, 0.54)), 0.3)
+    d = melt(d, egg(q, (0.98, 1.3, 0.4), (0.62, 0.74, 0.52)), 0.3)
+    d = melt(d, bone(p, (-1.9, 1.5, 0), (-2.2, 1.6, 0), 0.4, 0.25), 0.25)  # where the tail begins
+    return melt(d, bone(p, (1.1, 1.66, 0), (1.62, 1.85, 0), 0.74, 0.54), 0.3)
+
+
+def gat_head(p):
+    d = melt(cat_face(p), bone(p, (1.72, 1.88, 0), (2.0, 1.99, 0), 0.5, 0.46), 0.16)
+    # no eyes of bronze: his own go in
+    q = mirrored(p) - HEAD
+    return carve(d, egg(q, EYE - v(0.02, 0, 0), (0.1, 0.112, 0.112), turn(ry=-0.32)), 0.01)
+
+
+def gat_leg(p):
+    """The right foreleg, down to its toes."""
+    x, z = HIP[0], HIP[2]
+    d = bone(p, (x, 1.12, z), (x + 0.03, 0.5, z + 0.02), 0.45, 0.33)
+    d = melt(d, egg(p, (x + 0.24, BASE + 0.14, z + 0.02), (0.52, 0.25, 0.37)), 0.2)
+    for k in (-0.11, 0.0, 0.11):
+        cut = bone(p, (x + 0.65, BASE + 0.32, z + k + 0.02), (x + 0.83, BASE, z + k + 0.02), 0.022, 0.026)
+        d = carve(d, cut, 0.03)
+    return np.maximum(d, BASE - p[:, 1])
+
+
+def gat_lid(p):
+    """A lid over an eye, shut: half a shell, its hinge through the eye."""
+    q = p - HEAD - EYE
+    shell = carve(egg(q, (-0.03, 0, 0), (0.145, 0.146, 0.146)), egg(q, (-0.03, 0, 0), (0.122, 0.123, 0.123)), 0.004)
+    return np.maximum(shell, -0.012 - q[:, 0])
+
+
+def gat_pupil(p):
+    """Laid on the ball, so it stays on it narrow and wide."""
+    q = p - HEAD - EYE
+    skin = np.abs(egg(q, (-0.045, 0, 0), (0.12, 0.12, 0.12))) - 0.007
+    return np.maximum(np.maximum(skin, egg(q, (0, 0, 0), (0.4, 0.094, 0.05))), -q[:, 0])
+
+
+def moved(m, by):
+    return m | {"pos": m["pos"] - by}
+
+
+def el_gat():
+    pale = lambda p, n: np.tile(rgb("#e8b23a"), (len(p), 1))  # noqa: E731
+    dark = lambda p, n: np.tile(DEEP * 0.35, (len(p), 1))  # noqa: E731
+    plain = bronze(lambda p, n: np.full(len(p), 0.25))
+    metal = bronze(cat_rubbed)
+    face = HEAD + v(-0.75, -0.75, -0.8), HEAD + v(0.8, 0.8, 0.8)
+    near = HEAD + v(0.2, -0.3, -0.75), HEAD + v(0.75, 0.35, 0.75)
+    eye = HEAD + EYE - v(0.25, 0.25, 0.25), HEAD + EYE + v(0.25, 0.25, 0.25)
+    head = join(sculpt(gat_head, *face, 0.022, 3600, paint=metal), sculpt(cat_whiskers, *near, 0.0125, 420, paint=plain))
+    ball = sculpt(lambda p: egg(p - HEAD - EYE, (-0.045, 0, 0), (0.12, 0.12, 0.12)), *eye, 0.014, 260, paint=pale)
+    slit = sculpt(gat_pupil, *eye, 0.007, 160, paint=dark)
+    return {
+        "gat_trunk": {"bronze": moved(sculpt(gat_trunk, v(-2.7, 0.3, -1.15), v(2.4, 2.8, 1.15), 0.035, 3600, paint=metal), DOWN)},
+        "gat_head": {"bronze": moved(head, HEAD)},
+        "gat_eye": {"bronze": moved(ball, HEAD + EYE)},
+        "gat_slit": {"bronze": moved(slit, HEAD + EYE)},
+        "gat_lid": {"bronze": moved(sculpt(gat_lid, *eye, 0.01, 200, paint=plain), HEAD + EYE)},
+        "gat_leg": {"bronze": moved(sculpt(gat_leg, v(0.4, BASE - 0.06, -0.1), v(2.1, 1.7, 1.15), 0.025, 1100, paint=metal), HIP)},
+    }
+
+
 def bake():
     OUT.mkdir(exist_ok=True)
     write_glb(OUT / "statues.glb", slimmed({"big_cat": big_cat()}, CLOSE))
+    bake_gat()
+
+
+def bake_gat():
+    write_glb(OUT.parent.parent / "view" / "models" / "gat.glb", slimmed(el_gat(), CLOSE))
 
 
 if __name__ == "__main__":
-    bake()
+    bake_gat() if "--gat" in sys.argv else bake()
     print("baked the statues")

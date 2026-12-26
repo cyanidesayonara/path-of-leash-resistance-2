@@ -8,6 +8,8 @@ extends RefCounted
 enum Phase { DOWN, STROBE, RISE, UP, SINK }
 
 const KIND := "pilona"
+## What a sim may move: these posts, and the statue El Gat gets up from.
+const MOVED: Array[String] = [KIND, GatSim.STATUE]
 const DOWN_TIME := 7.5  # s, nothing in the way
 const STROBE_TIME := 1.6  # s: the warning
 const RISE_TIME := 0.35  # s
@@ -31,14 +33,14 @@ var _in_grid := PackedInt32Array()
 var _in_rope := PackedInt32Array()
 
 
-## The layout's solids, the posts among them as copies the sim may move: the
+## The layout's solids, those of MOVED among them as copies: the
 ## layout is shared with the view and the next session.
 static func own(solids: Array[Solid]) -> Array[Solid]:
-	if not solids.any(func(s: Solid) -> bool: return s.kind.id == KIND):
+	if not solids.any(func(s: Solid) -> bool: return s.kind.id in MOVED):
 		return solids
 	var out: Array[Solid] = []
 	for s in solids:
-		if s.kind.id == KIND:
+		if s.kind.id in MOVED:
 			out.append(Solid.make(s.id, s.kind, s.district, s.center, s.half, s.yaw))
 		else:
 			out.append(s)

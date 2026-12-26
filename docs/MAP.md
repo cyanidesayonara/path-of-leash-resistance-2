@@ -13,7 +13,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **BoarSim** `sim/boar_sim.gd`: The boars of Collserola (docs/specs/collserola.md): a sow and her four young nose to tail on a round between the bins and the oaks.
   `static round_of(layout: Layout) -> Array[Vector3]`; `at(s: float) -> Vector3`; `young(k: int) -> Vector3`; `young_facing(k: int) -> Vector3`; `rooting() -> bool`; `minds() -> bool`; `static length_of(p: Phase) -> float`; `share() -> float`; `line() -> Vector3`; `step(world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **BossSim** `sim/boss_sim.gd`: What every boss shares (docs/specs/bosses.md): where it is, how worn it is, what it has cost each phone, and what the world asks of it each step.
-  `parts() -> Array[int]`; `start_at(p: int) -> void`; `part() -> int`; `parts_done() -> int`; `settled() -> bool`; `holds(_i: int) -> bool`; `filmed() -> bool`; `slides(_i: int) -> bool`; `slip(_i: int) -> float`; `place(_world: SimWorld) -> void`; `warning() -> float`; `step(_world: SimWorld, _dt: float) -> void`; `carry(_human: HumanSim) -> void`; `for_camera() -> Array[Vector4]`; `leave(world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+  `parts() -> Array[int]`; `start_at(p: int) -> void`; `part() -> int`; `parts_done() -> int`; `settled() -> bool`; `holds(_i: int) -> bool`; `filmed() -> bool`; `slides(_i: int) -> bool`; `slip(_i: int) -> float`; `place(_world: SimWorld) -> void`; `warning() -> float`; `step(_world: SimWorld, _dt: float) -> void`; `carry(_human: HumanSim) -> void`; `append_bodies(_out: Array[Vector4]) -> void`; `for_camera() -> Array[Vector4]`; `leave(world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **Bosses** `sim/bosses.gd`: The bosses a mission record can name (docs/specs/bosses.md), and the anchors each needs in its layout.
   `static missing(kind: String, layout: Layout) -> String`; `static of(m: Mission, pairs: int) -> BossSim`
 - **CastellersSim** `sim/castellers_sim.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35): cycles through PINYA -> CLIMB -> CROWN (enxaneta raises hand) -> DESCENT.
@@ -35,7 +35,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **Digging** `sim/digging.gd`: A dog who digs anywhere (docs/specs/dog-traits.md, Perla): Dig held in the open fills as it does at a flower bed, and each time it is full the dirt goes out behind her.
   `static step(world: SimWorld, i: int, intent: InputFrame, speed: float, dt: float) -> void`; `static hits(dog: DogSim, p: Vector3) -> bool`
 - **DogBusiness** `sim/dog_business.gd`: Sniff, mark and dig (docs/specs/dog-business.md): held on their own buttons near a spot that offers them, each fills while the dog is nearly still and is done once per dog per spot.
-  `step(i: int, p: Vector3, speed: float, intent: InputFrame, dt: float) -> void`; `count(a: Act) -> int`; `done_at(s: Solid, a: Act) -> bool`; `nearest(i: int, p: Vector3, a: int) -> int`; `offer(i: int, p: Vector3) -> Array[int]`; `share(i: int) -> float`; `write_state(out: StreamPeerBuffer) -> void`; `static wanted(intent: InputFrame) -> Act`; `static time_of(a: int) -> float`
+  `step(i: int, p: Vector3, speed: float, intent: InputFrame, dt: float) -> void`; `count(a: Act) -> int`; `spot_of(s: Solid) -> int`; `done_at(s: Solid, a: Act) -> bool`; `nearest(i: int, p: Vector3, a: int) -> int`; `offer(i: int, p: Vector3) -> Array[int]`; `share(i: int) -> float`; `write_state(out: StreamPeerBuffer) -> void`; `static wanted(intent: InputFrame) -> Act`; `static time_of(a: int) -> float`
 - **DogKind** `sim/dog_kind.gd`: What a dog does differently in her body, by breed (docs/specs/dog-traits.md, decision 39).
   `static differs(kind: String) -> bool`; `static apply(dog: DogSim, kind: String) -> void`
 - **DogLeap** `sim/dog_leap.gd`: Duna's leap (docs/specs/dog-traits.md): sprinting at a low thing she goes over it instead of stopping.
@@ -46,6 +46,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `static tables_of(layout: Layout) -> Array[Vector3]`; `raised(i: int) -> float`; `gap(i: int, p: Vector3) -> float`; `step(world: SimWorld, dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **Funicular** `sim/funicular.gd`: The funicular beside a walk (docs/specs/tibidabo.md): up out of the woods, over the edge, along its anchors to the top station, a stop, and back down.
   `static stops_of(layout: Layout) -> Array[Vector3]`; `static drop(past: float) -> float`; `point(at: float) -> Vector3`; `along(ticks: float) -> float`; `moving(ticks: float) -> bool`; `passes(p: Vector3, radius: float, tick: int) -> bool`
+- **GatSim** `sim/gat_sim.gd`: El Gat, the bronze cat of the Rambla del Raval, off his plinth (docs/specs/bosses.md): a paw in front of him, a tail behind, and the pounce.
+  `place(world: SimWorld) -> void`; `leave(world: SimWorld) -> void`; `settled() -> bool`; `filmed() -> bool`; `warning() -> float`; `locked() -> bool`; `step(world: SimWorld, dt: float) -> void`; `append_bodies(out: Array[Vector4]) -> void`; `in_air() -> bool`; `nose() -> Vector3`; `tail() -> Vector3`; `for_camera() -> Array[Vector4]`; `write_state(out: StreamPeerBuffer) -> void`
 - **GegantBossSim** `sim/gegant_boss_sim.gd`: El Gegant, loose from the parade (docs/specs/bosses.md), in grey box: he charges, he twirls, and he asks your human to dance.
   `settled() -> bool`; `holds(i: int) -> bool`; `filmed() -> bool`; `warning() -> float`; `step(world: SimWorld, dt: float) -> void`; `carry(human: HumanSim) -> void`; `nose() -> Vector3`; `for_camera() -> Array[Vector4]`; `write_state(out: StreamPeerBuffer) -> void`
 - **GegantSim** `sim/gegant_sim.gd`: El Gegant, the Festa de Gràcia festival giant (backlog 35, docs/specs/festa-de-gracia.md): patrols the plaza, telegraphs 0.8 s before twirling, drops rosettes to snatch, and lets the player wrap its legs.
@@ -271,7 +273,7 @@ Reads the sim and draws it. Never writes to it.
 - **BoarView** `view/boar_view.gd`: The boars drawn from BoarSim (docs/specs/collserola.md): the sow and her file of young, noses down where they root, her line on the ground as she makes up her mind, dust as she comes, stars when she has met a tree.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **BossMarks** `view/boss_marks.gd`: What a boss is about to do, drawn flat on the ground (docs/specs/bosses.md): the shape, and its fill as the warning runs.
-  `static disc(on: Node3D, r: float, col: Color) -> MeshInstance3D`; `static lane(on: Node3D, half: float, col: Color) -> MeshInstance3D`; `static arrows(on: Node3D, r: float, col: Color) -> MeshInstance3D`; `static mark(on: Node3D, m: Mesh, col: Color) -> MeshInstance3D`
+  `static disc(on: Node3D, r: float, col: Color) -> MeshInstance3D`; `static half_disc(on: Node3D, r: float, col: Color) -> MeshInstance3D`; `static lane(on: Node3D, half: float, col: Color) -> MeshInstance3D`; `static arrows(on: Node3D, r: float, col: Color) -> MeshInstance3D`; `static mark(on: Node3D, m: Mesh, col: Color) -> MeshInstance3D`
 - **CameraHand** `view/camera/camera_hand.gd`: The player's own hand on the camera (docs/specs/camera.md, Input): the mouse wheel zooms in gentle steps, a right drag, the right stick or Z and X turn it round the pair and tilt it.
   `wheel(notches: float) -> void`; `drag(px: Vector2, pitch_now: float) -> void`; `hold(rate: Vector2, pitch_now: float, dt: float) -> void`; `take_yaw() -> float`; `take_touched() -> bool`; `pitch(base: float) -> float`; `static shaped(v: float) -> float`
 - **CameraRig** `view/camera/camera_rig.gd`: Pure camera logic (docs/specs/camera.md): modes by situation (follow, street, over the shoulder, side-on; surveillance is SurveillanceRig's), weighted framing with look-ahead and hazard pull, pole/whirl/fling modes, occlusion order, and co-op split state.
@@ -333,7 +335,7 @@ Reads the sim and draws it. Never writes to it.
 - **FallenSeat** `view/fallen_seat.gd`: Where a fallen human is drawn sitting (docs/specs/human-autopilot.md, rule 3): the seat clear of walls and poles, the legs stretched the way they face if there is room, else the nearest way that has it.
   `step(grid: SolidGrid, at: Vector3, facing: Vector3, down: bool, dt: float) -> void`
 - **FilmActing** `view/film_acting.gd`: How a film's actors are played (docs/specs/cutscenes.md, Acting): the squash before a hop and after it, a knock the camera feels, a door flung open, and who gets told to feel what.
-  `static height(hops: Array[Dictionary], t: float) -> float`; `static stretch(hops: Array[Dictionary], t: float) -> Vector3`; `static shake(rows: Array[Dictionary], t: float) -> Vector3`; `static flung(since: float) -> float`; `static brief(n: Node3D, face: String, seen: Vector3) -> void`; `static cat(body: CatBody, pose: String, seen: Vector3, dt: float) -> void`
+  `static height(hops: Array[Dictionary], t: float) -> float`; `static stretch(hops: Array[Dictionary], t: float) -> Vector3`; `static shake(rows: Array[Dictionary], t: float) -> Vector3`; `static flung(since: float) -> float`; `static boss(kind: String, pose: String) -> Node3D`; `static played(n: Node3D, pose: String, seen: Vector3, dt: float) -> bool`; `static point(n: Node3D, anchor: String) -> Vector3`; `static brief(n: Node3D, face: String, seen: Vector3) -> void`; `static cat(body: CatBody, pose: String, seen: Vector3, dt: float) -> void`
 - **FilmBubble** `view/film_bubble.gd`: What somebody in a film says (docs/specs/cutscenes.md, captions): a paper bubble that pops up over their head and points at them.
   `say(line: String, since: float, left: float) -> void`; `point_at(tip: Vector2) -> void`
 - **FilmLeash** `view/film_leash.gd`: The leash in a film (docs/specs/cutscenes.md): hung between the points it is given, sagging by the slack it has left.
@@ -348,6 +350,12 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `draw(alpha: float) -> void`
 - **FurgonetaView** `view/furgoneta_view.gd`: What moves on the Fur-goneta (docs/specs/furgoneta.md).
   `static has_one(world: SimWorld) -> bool`; `bind(world: SimWorld) -> void`; `fade_with(fader: OcclusionFader) -> void`; `draw(alpha: float) -> void`
+- **GatBody** `view/gat_body.gd`: El Gat's body: the bronze cat of the Raval in pieces that move (tools/sculpt/statues.py), his feet at the origin and his front at -z.
+  `act(what: String, delta: float, much := 0.0, at := Vector3.INF) -> void`; `where(point: Vector3) -> Vector3`; `tail_end() -> Vector3`
+- **GatTail** `view/gat_tail.gd`: El Gat's tail, a rolled rug with a mind of its own: a tube through six points that go from one shape to another, in his sculpture's frame (+x is his front).
+  `act(what: String, delta: float, much: float, body: Node3D) -> void`; `end() -> Vector3`
+- **GatView** `view/gat_view.gd`: El Gat as a boss (docs/specs/bosses.md): the bronze cat of the Raval, off his plinth, and what he is about to do drawn on the ground.
+  `bind(world: SimWorld, greybox: Node3D = null, vfx: DogVfx = null) -> void`
 - **GegantBody** `view/gegant_body.gd`: El Gegant for a film: the Festa's giant (GegantFigure), feet at the origin, front at -z, tipped and swayed by hand as he has no joints.
   `act(what: String, delta: float) -> void`
 - **GegantBossView** `view/gegant_boss_view.gd`: El Gegant as a boss (docs/specs/bosses.md): the Festa's giant, off his carrier's shoulders, and what he is about to do drawn on the ground.
@@ -438,6 +446,8 @@ Reads the sim and draws it. Never writes to it.
   `static fuse(time: float) -> AudioStreamWAV`; `static bangs(time: float) -> AudioStreamWAV`; `static train_loop() -> AudioStreamWAV`; `static awooga() -> AudioStreamWAV`; `static beeps(time: float, count: int) -> AudioStreamWAV`; `static motor(time: float) -> AudioStreamWAV`
 - **FilmSounds** `view/sound/film_sounds.gd`: A film's cues, heard (docs/specs/cutscenes.md): each is made the first time it is wanted and plays on the film's own bus.
   `static makers() -> Dictionary[String, Callable]`; `play(cue: String) -> void`; `static beep() -> AudioStreamWAV`; `static surf() -> AudioStreamWAV`; `static drums() -> AudioStreamWAV`; `static door() -> AudioStreamWAV`; `static mug() -> AudioStreamWAV`
+- **GatSynth** `view/sound/gat_synth.gd`: El Gat's voice (docs/specs/bosses.md, What it sounds like): a cat's, out of a ton of bronze, so everything he says rings a little.
+  `static yowl() -> AudioStreamWAV`; `static growl() -> AudioStreamWAV`; `static clang() -> AudioStreamWAV`; `static bong() -> AudioStreamWAV`; `static land() -> AudioStreamWAV`; `static pad() -> AudioStreamWAV`; `static lash() -> AudioStreamWAV`; `static sweep() -> AudioStreamWAV`; `static chatter() -> AudioStreamWAV`; `static grumble() -> AudioStreamWAV`; `static mrrp() -> AudioStreamWAV`; `static purr() -> AudioStreamWAV`
 - **HillSynth** `view/sound/hill_synth.gd`: Santa Coloma's sounds (docs/specs/santa-coloma.md), made as SoundSynth makes its own: a tile tapped on the table, faster and faster, and the slam.
   `static taps(time: float) -> AudioStreamWAV`; `static slam() -> AudioStreamWAV`
 - **KiteSynth** `view/sound/kite_synth.gd`: The kite's sounds (docs/specs/kite.md), made as SoundSynth makes its own: nylon flapping as the breeze drops, and the rush of its dive.
@@ -494,7 +504,7 @@ Reads the sim and draws it. Never writes to it.
 Menus, HUD, text.
 
 - **BossBanner** `ui/boss_banner.gd`: A boss's name, how worn out she is and what to do now, bottom center (docs/specs/bosses.md).
-  `static of(world: SimWorld) -> BossBanner`; `static gull_hint(g: GullSim) -> String`; `static gegant_hint(g: GegantBossSim) -> String`; `static sweeper_hint(g: SweeperSim) -> String`
+  `static of(world: SimWorld) -> BossBanner`; `static gull_hint(g: GullSim) -> String`; `static gegant_hint(g: GegantBossSim) -> String`; `static gat_hint(g: GatSim) -> String`; `static sweeper_hint(g: SweeperSim) -> String`
 - **BusinessPrompt** `ui/business_prompt.gd`: The dog business prompt (docs/specs/dog-business.md, item 5): near a spot with something left to do, which key does what there; while an act fills, how far along it is.
   `bind(world: SimWorld, keys: Array[Dictionary]) -> void`; `static offer(b: DogBusiness, i: int, p: Vector3) -> Dictionary`; `static spot_name(s: Solid) -> String`
 - **ComboHud** `ui/combo_hud.gd`: Each pair's combo on screen (docs/specs/combos.md): the open chain's multiplier, tricks and points over its window running out, the banked score, and a line when a chain banks or is lost.
@@ -641,6 +651,7 @@ Unit, scenario and tool tests.
 - **BotNav** `tests/lib/bot_nav.gd`: Paths for a mission bot's dog (backlog T13): A* over a grid of cells a body can stand in, on the layout's solids.
 - **BotSpots** `tests/lib/bot_spots.gd`: Where a mission bot stands (backlog T13): beside a spot for its business, short of a lamppost to walk her human into, and which solids stand within a fling of a pole.
 - **BotTraffic** `tests/lib/bot_traffic.gd`: A mission bot's road sense (backlog T13): out of a vehicle's way, and where to wait beside a lane for a near miss (docs/specs/hazards.md).
+- **GatBot** `tests/lib/gat_bot.gd`: Plays El Gat (docs/specs/bosses.md) by reading what he shows: out from under the paw and back for the boop, the leash tight behind him and under the pounce, round his tail and up to his nose.
 - **GegantBossBot** `tests/lib/gegant_boss_bot.gd`: Plays El Gegant (docs/specs/bosses.md) by reading what he shows: steps out of the lane with the leash taut across it, keeps clear of the robe, runs ahead of the dance, winds him up and boops him when he bows.
 - **Golden** `tests/lib/golden.gd`: A golden replay (backlog T7, tests/goldens/README.md): a great moment kept so that tuning and refactors cannot quietly kill it.
 - **GullBot** `tests/lib/gull_bot.gd`: Plays La Gavina (docs/specs/bosses.md) by reading what she shows: runs the leash taut across her ring, plants in the wind and under the lift, boops her when she is out of breath and winds her leg up at the end.
@@ -663,6 +674,8 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_dog_kinds.gd`: Dogs that are not Millie in body (docs/specs/dog-traits.md): Mochi, whom nothing on a leash moves while he is planted, and the replay of a walk whose dog changed.
 - `tests/scenario/test_dog_kinds_soak.gd`: Dogs that are not Millie in body (docs/specs/dog-traits.md), played wild.
 - `tests/scenario/test_dog_leap.gd`: Duna's leap (docs/specs/dog-traits.md): over a bench at a sprint, the leash after her, and never over what she could not clear or land beyond.
+- `tests/scenario/test_el_gat.gd`: El Gat, the bronze cat of the Raval (docs/specs/bosses.md).
+- `tests/scenario/test_el_gat_dogs.gd`: El Gat against every dog in the cast (docs/specs/bosses.md, rule 7); apart from test_el_gat.gd so the two play side by side.
 - `tests/scenario/test_el_gegant.gd`: El Gegant, the second boss, in grey box (docs/specs/bosses.md).
 - `tests/scenario/test_everyones_darling.gd`: Lola's admirers (docs/specs/dog-traits.md): she stands still, people come over, and while they coo nobody gets past them.
 - `tests/scenario/test_goldens.gd`: Every golden replay in tests/goldens/ (README.md there) still plays out the way it was last blessed: the same hashes and leash numbers on every platform, its expectations met and the soak's invariants held.

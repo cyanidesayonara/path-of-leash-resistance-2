@@ -39,6 +39,8 @@ SKATE_Z = 45.5
 FAR_WALK = [(46, 32), (25, 34), (25, 88), (70, 88), (70, 94), (70, 106), (70, 121), (72, 136),
             (135, 136), (135, 180), (135, 212), (112, 214)]
 
+GAT_ROUND = [(71.6, 196.5), (80.5, 194.6), (80.5, 190), (71.6, 189.6), (71.6, 182), (71.6, 176), (71.6, 166)]
+
 
 def surfaces() -> list[dict]:
     out = [
@@ -191,7 +193,18 @@ def anchors() -> list[dict]:
         anchor("crowd_walker_a_1", "crowd", "Dog walker, Sant Pau E", 122, 214.4, Y),
     ]
     out += drawn_walk(out, FAR_WALK)
-    return out + reverse_walk(out)
+    return out + reverse_walk(out) + bout()
+
+
+def bout() -> list[dict]:
+    """El Gat (docs/specs/bosses.md): his plinth, and your human's round of the
+    Rambla south of it, so that he is up the picture; the last two points lead home."""
+    return [
+        anchor("gat_home", "boss", "El Gat: his plinth", 78, 186, Y),
+        anchor("bout_dog", "spawn", "El Gat: dog start", 73.4, 200.4, Y),
+        anchor("bout_human", "spawn", "El Gat: human start", 71.6, 202, Y),
+        *[anchor(f"bout_{n}", "poi", f"El Gat: round the Rambla {n}", x, z, Y) for n, (x, z) in enumerate(GAT_ROUND)],
+    ]
 
 
 def build() -> dict:

@@ -340,7 +340,8 @@
       ],
       "core": [
         "res://data/missions/raval_walk.json"
-      ]
+      ],
+      "boss": "res://data/bosses/el_gat.json"
     },
     {
       "station": "collserola",

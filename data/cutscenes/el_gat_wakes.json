@@ -1,0 +1,67 @@
+{
+ "id": "el_gat_wakes",
+ "title": "El Gat",
+ "notes": "He wakes (docs/specs/bosses.md): the dog sniffs a bronze paw, as every dog in the barri has, and this time the cat looks down, takes his paw back and gets up. Plays on the Rambla itself, from his plinth (gat_home). Yaw 0 faces -z.",
+ "length": 10.4,
+ "stage": "gat_home",
+ "set": [
+  {"box": [0, 0.11, 0], "size": [6.4, 0.22, 2.1], "color": "#8d8a86"}
+ ],
+ "actors": {
+  "millie": {"kind": "dog", "keys": [
+   [0, [5.3, 0, 3.0], 72, "stand"],
+   [2.1, [1.95, 0, 1.75], 72, "stand", "linear"],
+   [2.5, [1.75, 0, 1.6], 20, "sniff"],
+   [4.6, [1.75, 0, 1.6], 20, "stand"],
+   [5.6, [1.75, 0, 1.6], 20, "look_up"],
+   [6.7, [2.3, 0, 2.1], 20, "crouch"],
+   [6.71, [4.7, 0, 1.5], 72, "stand", "cut"],
+   [8.4, [5.0, 0, 1.6], 72, "plant"]
+  ], "looks": [[4.6, "gat.nose"]]},
+  "human": {"kind": "human", "keys": [
+   [0, [7.2, 0, 1.6], 90, "stand"],
+   [2.4, [4.6, 0, 1.6], 90, "stand", "linear"],
+   [6.7, [4.6, 0, 1.6], 90, "stand"],
+   [6.71, [5.6, 0, 3.0], 80, "stand", "cut"]
+  ]},
+  "gat": {"kind": "gat", "keys": [
+   [0, [0, 0.22, 0], -90, "statue"],
+   [4.3, [0, 0.22, 0], -90, "stand"],
+   [5.7, [0, 0.22, 0], -90, "aim"],
+   [6.71, [0, 0.22, 0], -90, "walk", "cut"],
+   [7.6, [1.0, 0, 0], -90, "walk", "linear"],
+   [8.8, [1.9, 0, 0.1], -98, "stand", "linear"]
+  ], "looks": [[4.7, "millie.head"]]}
+ },
+ "leash": [
+  [0, ["millie.collar", "human.hand"]]
+ ],
+ "camera": [
+  [0, [2.6, 1.5, 8.4], [1.4, 1.2, 0], 44],
+  [2.4, [2.8, 1.4, 7.9], [1.5, 1.15, 0], 44],
+  [2.41, [3.7, 0.6, 3.0], [1.55, 0.5, 0.9], 38, "cut"],
+  [4.0, [3.6, 0.6, 2.9], [1.55, 0.5, 0.9], 36],
+  [4.01, [5.2, 1.75, 1.5], [2.3, 2.1, 0], 28, "cut"],
+  [5.5, [5.1, 1.75, 1.45], [2.3, 2.1, 0], 27],
+  [5.51, [3.9, 0.8, 5.2], [1.9, 1.2, 0.7], 42, "cut"],
+  [6.7, [3.8, 0.8, 5.1], [1.9, 1.25, 0.7], 41],
+  [6.71, [6.6, 0.45, -2.6], [2.2, 1.35, 0.5], 50, "cut"],
+  [10.4, [6.4, 0.4, -2.5], [2.3, 1.4, 0.5], 48]
+ ],
+ "cues": [
+  [0, "drums"],
+  [2.6, "sniff"],
+  [3.2, "sniff"],
+  [4.4, "creak"],
+  [5.7, "clang"],
+  [6.8, "pad"],
+  [7.3, "pad"],
+  [7.8, "pad"],
+  [8.3, "yowl"],
+  [9.6, "bark"]
+ ],
+ "captions": [
+  [2.7, 4.0, "Smells of every dog in the Raval."],
+  [8.0, 10.0, "El Gat"]
+ ]
+}

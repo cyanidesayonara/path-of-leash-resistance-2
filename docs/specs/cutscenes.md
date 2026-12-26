@@ -72,8 +72,9 @@ own sound. Each plays once a save, also for those who arrived before there were
 any; skipping the arrival skips both. `test_first_sights.gd` holds that every
 barri has one and that no camera goes through a wall or a roof.
 
-Such a film may also have a `gull` or a `gegant` among its actors, with poses
-of their own (`GullBody.ACTS`, `GegantBody.ACTS`); a dog may `sniff` or
+Such a film may also have a `gull`, a `gegant` or a `gat` among its actors, with poses
+of their own (`GullBody.ACTS`, `GegantBody.ACTS`,
+`GatBody.ACTS`); a dog may `sniff` or
 `plant`, and a human `film`.
 
 A set box can be `round`, and can be `carried`: `[t, where]`, a point on an

@@ -1,8 +1,8 @@
 # Spec: the bosses
 
-Status: draft 4, 2026-12-22 (decision 40, backlog 66). La Gavina and El
-Gegant are built, all three parts, with their bodies, films and sounds, and
-await a feel play (decision 41: together, later). What they share is
+Status: draft 5, 2026-12-26 (decision 40, backlog 66). La Gavina, El Gegant
+and El Gat are built, all three parts, with their bodies, films and sounds,
+and await a feel play (decision 41: together, later). What they share is
 `sim/boss_sim.gd`; each is a sim, a view and a mission in `data/bosses/`.
 PoLR 1's fights are the base (its `docs/BOSSES.md`; ours in
 `docs/research/2026-12-06-polr1-content-catalogue.md`, section 1).
@@ -36,7 +36,7 @@ human has not noticed. The leash is the weapon.
 | **La Gavina**, the gull (new) | Barceloneta | takes hold of your human and flies | nothing |
 | **El Gegant**, the festival giant (new) | Gràcia, at the Festa | asks your human to dance | nothing |
 | **El Drac** (PoLR 1) | Park Güell | the slither through the columns | nothing (decision 53) |
-| **El Gat** (PoLR 1) | the Raval | the pounce, onto a taut leash | nothing: the cat stands in the Raval |
+| **El Gat** (PoLR 1) | the Raval | the pounce, onto a taut leash or a palm | nothing |
 | **Els Lleons** (PoLR 1) | Port Vell | the double rush; one lion a player | the barri |
 
 La Neteja, the street sweeper, sits where a boss would on the map but is a
@@ -112,6 +112,40 @@ three stars as Millie, Mochi, Tito and Pipa, in about 45 s and the walk home; a 
 who does nothing loses in about 30 s; a bout replays to the same hash. His
 bow is where the sim has his nose.
 
+## El Gat, third
+
+The bronze cat of the Rambla del Raval has been sniffed by every dog in the
+barri. This time he gets up. He is a ton of cat and does it all with his
+weight; what he is after is the dog, never the human, so your human pays only
+for standing where you brought the ring, or for a tight leash that yanks them.
+
+- **The paw** (part one). A ring fills on the dog and he gets within reach of
+  it. Be out of it and he hits the stone: he sits looking at his paw, his
+  head down, and a boop counts.
+- **The tail** (part one). Every third turn he turns his back, and half a
+  disc fills behind him. A leash held tight across it catches the tail as it
+  comes round, and that counts too.
+- **The pounce** (part two). Down on his elbows, the back end going. The ring
+  runs after the dog until 0.8 s before he leaps, and then stays. He has to
+  come down on something: a tight leash, or a palm, a lamppost or a bench. He
+  meant to do that. Two end the part. On bare ground he lands like a cat.
+- **The end** (part three). He goes home to his plinth, over whatever
+  stands in his way, and sulks with his back to everybody, his tail over the edge in a hoop. Wind the leash round
+  the end of it, he comes round to see who that was, and there is his nose.
+  He turns back, curls his tail and is a statue again.
+- **The arena:** the south end of the Rambla, its grove of palms and its
+  lampposts, and the people on it. The fight starts south of his plinth so
+  that he comes down the picture and not from behind the camera.
+- **While he is about, the statue is not:** its solid goes below ground for
+  bodies and for the leash (`GatSim.place`), its node is hidden, and his
+  plinth sinks to a slab nobody trips on until he wants it back.
+
+Checks: `tests/scenario/test_el_gat.gd` and `test_el_gat_dogs.gd`. A bot that
+reads him wins with three stars as each of the nine dogs, in about 70 s and
+the walk home; a dog who does nothing loses in under 30 s; a bout replays to
+the same hash. His nose and the end of his tail are where the sim has them
+(`tests/unit/test_boss_films.gd`).
+
 ## Films
 
 Two a boss, about ten seconds each, on the ground the fight is fought on and
@@ -127,6 +161,11 @@ with the dog who is on the leash (`docs/specs/cutscenes.md`, On location):
   in there." He leans down to see whose nose it is.
 - **El Gegant, settled.** Nose to nose; then he straightens up, has a turn by
   himself, since nobody else will, and is papier-mache again.
+- **El Gat wakes.** The dog sniffs a bronze paw: "Smells of every dog in the
+  Raval." The lids come down half way, he looks to see who it is, and takes
+  the paw back.
+- **El Gat, settled.** Nose to nose; then he goes round on his plinth and is a
+  statue again. "Mostly."
 
 The first plays before a fight from the beginning, once: not at R, not at
 `--part=2`. The second plays 0.9 s after the last boop, and then you walk home.
@@ -139,7 +178,8 @@ at the belt, with his head up, so his nose is where the sim has it (it was
 ## What it sounds like
 
 `view/sound/boss_synth.gd` makes the sounds, `view/sound/boss_audio.gd` plays
-one as each state of the sim begins. **Every attack has a warning of its own,
+one as each state of the sim begins (El Gat's are in `gat_synth.gd`: a cat's voice
+out of a bell). **Every attack has a warning of its own,
 as long as the warning is,** so the fight can be read by ear:
 
 | Attack | Heard first |
@@ -150,14 +190,17 @@ as long as the warning is,** so the fight can be read by ear:
 | the charge | a blast on the gralla |
 | the twirl | a ratchet, winding up |
 | the dance | three polite notes |
+| the paw | a growl, rising with it |
+| the tail | it lashes, faster |
+| the pounce | what a cat says to a pigeon through a window, faster, then a yowl |
 
 The dance is a waltz of two turns of his, and goes up to a third faster as the
 dog gets ahead. The music is at two thirds in a fight and full in a warning.
 
-Checks: `tests/scenario/test_boss_sounds.gd` (both fights won by the bots,
+Checks: `tests/scenario/test_boss_sounds.gd` (the fights won by the bots,
 every sound heard, none alike), `tests/unit/test_boss_films.gd` (the films
-read, nobody and no camera inside anything), and the `la_gavina` and
-`el_gegant` drives.
+read, nobody and no camera inside anything), and the `la_gavina`,
+`el_gegant` and `el_gat` drives.
 
 ## How they look
 
@@ -172,8 +215,14 @@ read, nobody and no camera inside anything), and the `la_gavina` and
   the mesh window a carrier looks out of, ermine, a sceptre, and a paw print
   on his chain. The Festa's giant is the same figure, with a pair of
   espadrilles under the hem. The boss has none: nobody is in there.
-- One figure each, in the fight, the films and the Festa. Neither is a
-  portrait of a real giant or anybody's statue (decision 34).
+- **El Gat** (`view/gat_body.gd`, `view/gat_tail.gd`): the Raval's statue,
+  sculpted again in pieces that move by the same script
+  (`tools/sculpt/statues.py --gat`), so that nobody can tell them apart until
+  he blinks. His feet stay where they are and his body sinks over them. His
+  eyes are the one thing about him that is not bronze: slit pupils, all pupil
+  before a pounce, and lids that have an opinion.
+- One figure each, in the fight, the films and the Festa. The gull and the
+  giant are portraits of nobody; the cat is the Raval's own (decision 53).
 - Their small parts are welded by finish (`Carved.weld`): about 40 draws for
   the giant, shadows included, where there were 380.
 
@@ -184,7 +233,7 @@ stamped: the results card says something is awake there, its badge appears by
 the station (a red ring that will not keep still), and it is the last of the
 barri's walks, on the map and in the walks menu. Settled, the badge has a
 star. Its stars count toward the total; it stamps and opens nothing, and is
-not one of the barri's walks in "2 of 4 walks". `--unlock=1` wakes both. The
+not one of the barri's walks in "2 of 4 walks". `--unlock=1` wakes them all. The
 metro brings the dog to it without the barri's arrival film: it has its own.
 
 Checks: `test_progression.gd` (every boss has a barri and holds up no stamp),

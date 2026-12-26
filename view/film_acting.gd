@@ -22,6 +22,7 @@ const SQUASH := 0.16
 const STRETCH := 0.13
 const SHAKE_TIME := 0.38  # s
 const FLUNG_TIME := 0.16  # s, the door
+const SETTLE := 5.0  # s, longer than any pose takes
 
 
 ## How high a hopper is at `t`.
@@ -80,6 +81,50 @@ static func flung(since: float) -> float:
 		return since / FLUNG_TIME * 1.08
 	var w := since - FLUNG_TIME
 	return 1.0 + 0.08 * exp(-w * 5.0) * cos(w * 14.0)
+
+
+## A boss, already in the pose the film finds it in.
+static func boss(kind: String, pose: String) -> Node3D:
+	var n: Node3D
+	match kind:
+		"gull":
+			n = GullBody.new()
+		"gat":
+			n = GatBody.new()
+		_:
+			n = GegantBody.new()
+	played(n, pose, Vector3.INF, SETTLE)
+	return n
+
+
+## Has a cat or a boss act; false for the walk's own dogs and humans.
+static func played(n: Node3D, pose: String, seen: Vector3, dt: float) -> bool:
+	if n is GullBody:
+		var gull: GullBody = n
+		gull.act(pose, dt)
+	elif n is GegantBody:
+		var giant: GegantBody = n
+		giant.act(pose, dt)
+	elif n is GatBody:
+		var bronze: GatBody = n
+		bronze.act(pose, dt, 1.0, seen)
+	elif n is CatBody:
+		var paws: CatBody = n
+		cat(paws, pose, seen, dt)
+	else:
+		return false
+	return true
+
+
+## Where `anchor` (Cutscene.ANCHORS) of a cat or a boss is now.
+static func point(n: Node3D, anchor: String) -> Vector3:
+	if n is GullBody:
+		var gull: GullBody = n
+		return gull.where(Cutscene.ANCHORS[anchor])
+	if n is GatBody:
+		var bronze: GatBody = n
+		return bronze.where(GatBody.NOSE)
+	return n.transform * Cutscene.ANCHORS[anchor]
 
 
 ## Tells a dog or a human what to feel and what to look at.

@@ -299,6 +299,13 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "El Gat",
+		"sub": "The bronze cat of the Raval, off his plinth",
+		"path": "res://data/bosses/el_gat.json",
+		"boss": true,
+	},
+	{
+		"key": "",
 		"title": "La Neteja",
 		"sub": "Six in the morning. The street sweeper is not stopping",
 		"path": "res://data/chases/la_neteja.json",

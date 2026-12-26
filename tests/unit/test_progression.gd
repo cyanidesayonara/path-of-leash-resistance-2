@@ -139,7 +139,7 @@ func test_a_barri_past_gracia_needs_its_llista_core() -> void:
 
 func test_every_boss_belongs_to_a_barri_and_stands_in_nobodys_way() -> void:
 	var net := _net()
-	check_eq(net.bosses.size(), 3, "La Gavina, El Gegant and La Neteja")
+	check_eq(net.bosses.size(), 4, "La Gavina, El Gegant, La Neteja and El Gat")
 	var files: Array[String] = []
 	for dir: String in ["res://data/bosses/", "res://data/chases/"]:
 		for file in DirAccess.get_files_at(dir):
@@ -152,4 +152,4 @@ func test_every_boss_belongs_to_a_barri_and_stands_in_nobodys_way() -> void:
 		check(not core.has(path), "%s does not hold up its stamp" % path)
 	var none: Array[String] = []
 	check(net.awake(none).is_empty(), "they sleep until a stamp")
-	check_eq(net.awake(none, true).size(), 3, "--unlock wakes them")
+	check_eq(net.awake(none, true).size(), 4, "--unlock wakes them")

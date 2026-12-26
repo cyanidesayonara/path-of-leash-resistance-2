@@ -18,6 +18,20 @@ static func disc(on: Node3D, r: float, col: Color) -> MeshInstance3D:
 	return mark(on, m, col)
 
 
+## Half a disc on the origin, on its -x side.
+static func half_disc(on: Node3D, r: float, col: Color) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var count := 20
+	for i in count:
+		var a := PI * (0.5 + float(i) / count)
+		var b := PI * (0.5 + float(i + 1) / count)
+		for p: Vector2 in [Vector2.ZERO, Vector2(cos(a), sin(a)) * r, Vector2(cos(b), sin(b)) * r]:
+			st.set_normal(Vector3.UP)
+			st.add_vertex(Vector3(p.x, 0.0, p.y))
+	return mark(on, st.commit(), col)
+
+
 ## A lane from the origin along +x, 1 m long: scale x to its length.
 static func lane(on: Node3D, half: float, col: Color) -> MeshInstance3D:
 	var st := SurfaceTool.new()

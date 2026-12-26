@@ -22,6 +22,7 @@ var _keys: Array[Dictionary] = []
 var _panel: PanelContainer
 var _box: VBoxContainer
 var _lines: Array[Line] = []
+var _over_boss := false
 
 
 ## `keys[i]` is dog i's key label by DogBusiness.Act (the app reads them
@@ -36,7 +37,14 @@ func bind(world: SimWorld, keys: Array[Dictionary]) -> void:
 		var line := Line.new(i, keys[i], world.dogs.size() > 1)
 		_box.add_child(line)
 		_lines.append(line)
-	HudSpots.pin(_panel, HudSpots.PROMPT if world.boss == null else HudSpots.PROMPT_OVER_BOSS)
+	_pin()
+
+
+## Over the banner if there is a boss: she comes with the mission, after this
+## is bound.
+func _pin() -> void:
+	_over_boss = _world.boss != null
+	HudSpots.pin(_panel, HudSpots.PROMPT_OVER_BOSS if _over_boss else HudSpots.PROMPT)
 
 
 func _ready() -> void:
@@ -51,6 +59,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _world == null or _world.business == null:
 		return
+	if _over_boss != (_world.boss != null):
+		_pin()
 	var any := false
 	for i in _lines.size():
 		_lines[i].read(_world.business, _world.dogs[i].position)

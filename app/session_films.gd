@@ -62,5 +62,8 @@ static func stage_of(sess: Session, film: Cutscene) -> FilmStage:
 	var mine := sess.get_node_or_null("Films") as SessionFilms
 	if mine != null:
 		off.append(mine._boss_view)
+		if mine._boss_view is GatView:
+			var cat: GatView = mine._boss_view
+			off.append(cat.statue)
 	var at := Vector3.ZERO if film.stage == WORLD else sess.layout.anchor(film.stage)
 	return FilmStage.of(at, sess.view.breed_name, off)

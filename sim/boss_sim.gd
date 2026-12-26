@@ -78,6 +78,11 @@ func carry(_human: HumanSim) -> void:
 	pass
 
 
+## Appends what of it the leash lies against, as CrowdSim.append_bodies.
+func append_bodies(_out: Array[Vector4]) -> void:
+	pass
+
+
 ## Where to look, as HazardSim.for_camera: Vector4(x, y, z, seconds).
 func for_camera() -> Array[Vector4]:
 	return []
