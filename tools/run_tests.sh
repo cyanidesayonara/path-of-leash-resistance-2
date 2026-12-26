@@ -15,6 +15,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 FAST_BUDGET=30
 SLOW_PARTS=3
+FAST_PARTS=2  # building every barri takes one process over its limit on CI
 FAST=0
 FILTER=""
 for arg in "$@"; do
@@ -110,9 +111,10 @@ rm -rf "${bouts_dir}"
 if wait "${p_py}"; then tail -3 "${py_log}"; else cat "${py_log}"; status=1; fi
 rm -f "${py_log}"
 # the fast-tier files beside the full-tier ones (goldens, replays, soak),
-# which are dealt over SLOW_PARTS processes; every one has its own timeout
+# dealt over FAST_PARTS and SLOW_PARTS processes; each has its own timeout
 parts_dir="$(mktemp -d)"
-runs=("fast:1/1")
+runs=()
+for k in $(seq "${FAST_PARTS}"); do runs+=("fast:${k}/${FAST_PARTS}"); done
 for k in $(seq "${SLOW_PARTS}"); do runs+=("slow:${k}/${SLOW_PARTS}"); done
 pids=()
 for r in "${runs[@]}"; do
