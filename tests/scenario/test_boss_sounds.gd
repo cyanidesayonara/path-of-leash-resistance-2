@@ -33,6 +33,8 @@ func test_a_warning_lasts_as_long_as_what_it_warns_of() -> void:
 	check_near(GatSynth.lash().get_length(), GatSim.WARN_TIME, 0.02, "then the tail")
 	var chatter := GatSynth.chatter().get_length()
 	check_near(chatter, GatSim.CROUCH_TIME + GatSim.LEAP_TIME, 0.02, "down with the cat")
+	check_near(DracSynth.gurgle().get_length(), DracSim.AIM_TIME, 0.02, "then he spits")
+	check_near(DracSynth.snuffle().get_length(), DracSim.SCENT_TIME, 0.02, "then he runs")
 	var turn := TAU / GegantBossSim.DANCE_OMEGA
 	check_near(BossSynth.tune().get_length(), turn * 2.0, 0.02, "two turns of the dance a tune")
 
@@ -65,6 +67,15 @@ func test_the_cat_is_heard_too() -> void:
 	for key: String in BossAudio.GAT.values():
 		check(said.has(key), "%s was heard" % key)
 	check(said.has("pad"), "his feet")
+
+
+func test_the_salamander_is_heard_too() -> void:
+	var w := _bout("el_drac")
+	var bot := DracBot.new(w)
+	var said := _listen(w, bot.next)
+	for key: String in BossAudio.DRAC.values():
+		check(said.has(key), "%s was heard" % key)
+	check(said.has("tap"), "his feet")
 
 
 func test_a_dog_who_does_nothing_hears_what_it_costs() -> void:

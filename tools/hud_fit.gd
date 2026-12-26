@@ -7,7 +7,7 @@ extends SceneTree
 
 const PLAZA := "res://data/layouts/placa_del_sol.json"
 const BOSSES: Array[String] = [
-	"bosses/la_gavina", "bosses/el_gegant", "bosses/el_gat", "chases/la_neteja"
+	"bosses/la_gavina", "bosses/el_gegant", "bosses/el_gat", "bosses/el_drac", "chases/la_neteja"
 ]
 ## No walk scores this much, nor has a longer key.
 const MOST := 88888
@@ -83,6 +83,8 @@ func _boss(id: String, lang: String) -> void:
 	var states := GullSim.State.size() if w.boss is GullSim else GegantBossSim.State.size()
 	if w.boss is GatSim:
 		states = GatSim.State.size()
+	if w.boss is DracSim:
+		states = DracSim.State.size()
 	if w.boss is SweeperSim:
 		states = SweeperSim.State.size()
 	for state in states:

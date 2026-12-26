@@ -8,6 +8,7 @@ const BOSSES: Dictionary[String, String] = {
 	"la_gavina": "res://data/layouts/barceloneta.json",
 	"el_gegant": "res://data/layouts/gracia_loop.json",
 	"el_gat": "res://data/layouts/raval.json",
+	"el_drac": "res://data/layouts/park_guell.json",
 }
 
 
@@ -43,6 +44,28 @@ func test_nobody_stands_in_anything() -> void:
 				var eye: Vector3 = c.camera_at(t)["eye"]
 				_clear(lay, at + eye, 0.05, "%s: the camera at %.1f s" % [c.id, t])
 				t += 0.25
+
+
+## He is six meters long, and once down all of him is on open ground: the film
+## had him stand clear with his back half in the plinth (Santtu, 2026-12-26).
+func test_all_of_the_salamander_is_out_of_the_masonry() -> void:
+	var lay := LayoutFiles.load_layout(BOSSES["el_drac"], DataReader.new())
+	for id: String in ["el_drac_wakes", "el_drac_settled"]:
+		var p := _player(id)
+		var at := lay.anchor(p.cutscene.stage)
+		var drac: DracBody = p._bodies["drac"]
+		var looked := 0
+		while p.t < p.cutscene.length - 0.1:
+			p.advance(CutscenePlayer.STEP)
+			if str(p.cutscene.actor_at("drac", p.t)["pose"]) in DracBody.ON_PLINTH:
+				continue
+			looked += 1
+			for k in drac._frames.size():
+				var joint := at + drac.transform * drac._frames[k].origin
+				joint.y = at.y + drac.position.y
+				_clear(lay, joint, 0.3 * drac.size, "%s: joint %d at %.1f s" % [id, k, p.t])
+		check(looked > 10, "%s has him down for a while" % id)
+		p.free()
 
 
 func _clear(lay: Layout, p: Vector3, r: float, who: String) -> void:
@@ -110,6 +133,30 @@ func test_a_sulk_and_a_nose_are_where_the_fight_has_them() -> void:
 	check_near(end.z, GatSim.POST, 0.15, "his tail as far behind (%s)" % end)
 	check(end.y < 0.3, "and down on the ground (%.2f m)" % end.y)
 	cat.free()
+
+
+func test_the_salamanders_nose_is_where_the_fight_has_it() -> void:
+	var drac := DracBody.new()
+	for _i in 200:
+		drac.act("nose", 0.05, Vector3(0.0, 0.4, -4.0))
+	var nose := drac.nose()
+	check_near(-nose.z, DracSim.NOSE, 0.3, "as far ahead (%.2f m)" % -nose.z)
+	check(nose.y > 0.1 and nose.y < 0.8, "as low as a dog (%.2f m)" % nose.y)
+	drac.free()
+
+
+## On his plinth he is the size of the one on the stairs.
+func test_he_only_grows_once_he_gets_down() -> void:
+	var drac: DracBody = FilmActing.boss("drac", "statue")
+	check_near(drac.size, DracBody.STATUE, 0.001, "small")
+	for what: String in ["peek", "gulp", "spit"]:
+		for _i in 40:
+			drac.act(what, 0.05)
+		check_near(drac.size, DracBody.STATUE, 0.001, "still small: %s" % what)
+	for _i in 40:
+		drac.act("walk", 0.05)
+	check_near(drac.size, 1.0, 0.001, "and then he is not")
+	drac.free()
 
 
 func test_bad_stagings_say_why() -> void:

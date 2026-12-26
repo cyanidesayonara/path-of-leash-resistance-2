@@ -1,5 +1,5 @@
 class_name GatSim
-extends BossSim
+extends WalkingBossSim
 ## El Gat, the bronze cat of the Rambla del Raval, off his plinth
 ## (docs/specs/bosses.md): a paw in front of him, a tail behind, and the
 ## pounce. `pos` is his middle; he is long, so he meets the world as three
@@ -58,7 +58,6 @@ const LEAP_UP := 1.7  # m
 const LEAP_NEAR := 2.6  # m he leaps at least, and at most
 const LEAP_FAR := 9.0
 const POUNCE_R := 1.2  # m
-const TAUT := 0.97  # of the reel
 const TANGLE := 0.8  # m from the ring's middle
 const CRASH := 0.75  # m from the ring's middle to what he comes down on
 const CRASH_TALL := 0.4  # m, lower than this he lands on it like a cat
@@ -80,7 +79,6 @@ const NOSE_BOOP := 1.0  # m
 const YARD := Rect2(-12.5, -10.0, 21.0, 30.0)
 
 var state: State = State.WAKE
-var yaw := 0.0
 ## The ring of a swat or a pounce, and the tail's root for a sweep.
 var mark := Vector3.ZERO
 ## How far off the ground he is.
@@ -318,7 +316,7 @@ func _step_back(world: SimWorld, dt: float) -> void:
 
 
 func _step_sweep(world: SimWorld) -> void:
-	if _leash_in(world, _in_fan):
+	if _leash_in(world, CATCH_R, _in_fan):
 		tugs += 1
 		_worn(1)
 		return
@@ -366,7 +364,7 @@ func _step_leap(world: SimWorld) -> void:
 		_worn(2)
 	elif _strike(world, POUNCE_R):
 		_go(State.REST, REST_TIME)
-	elif _leash_in(world, _in_ring):
+	elif _leash_in(world, CATCH_R, _in_ring):
 		tangles += 1
 		_worn(2)
 	else:
@@ -416,17 +414,6 @@ func _strike(world: SimWorld, r: float) -> bool:
 			_knock(d, mark, KNOCK, world.solid_grid)
 			hit = true
 	return hit
-
-
-## A tight leash with some of it where `inside` says.
-static func _leash_in(world: SimWorld, inside: Callable) -> bool:
-	for rope in world.ropes:
-		if rope.stretch < TAUT:
-			continue
-		for p in rope.points:
-			if inside.call(p, CATCH_R):
-				return true
-	return false
 
 
 ## He is down, and worn by it where `in_part` is what this part asks.
@@ -507,14 +494,6 @@ func _keep_off(world: SimWorld) -> void:
 				h.collide(world.solid_grid)
 
 
-static func _beside(p: Vector3, c: Vector3, r: float) -> Vector3:
-	var gap := _flat(p, c)
-	if gap >= r:
-		return p
-	var out := Vector3(p.x - c.x, 0.0, p.z - c.z) / gap if gap > 0.01 else Vector3.BACK
-	return Vector3(c.x + out.x * r, p.y, c.z + out.z * r)
-
-
 func _on_a_leash(world: SimWorld) -> bool:
 	var ends: Array[Vector3] = [pos + facing * ALONG[0], pos + facing * ALONG[-1]]
 	var a := Vector2(ends[0].x, ends[0].z)
@@ -539,28 +518,6 @@ func _walk(world: SimWorld, by: Vector3) -> void:
 		var to := Collide.push_out_near(world.solid_grid, c, BODY, HEIGHT)
 		pos.x += to.x - c.x
 		pos.z += to.z - c.z
-
-
-func _look(angle: float) -> void:
-	facing = Vector3(SimMath.cos(angle), 0.0, SimMath.sin(angle))
-	yaw = SimMath.atan2(facing.z, facing.x)
-
-
-## Comes round towards `angle`; how far there still is to go.
-func _turn(angle: float, rate: float, dt: float) -> float:
-	var off := SimMath.angle(Vector2(SimMath.cos(angle - yaw), SimMath.sin(angle - yaw)))
-	var most := rate * dt
-	_look(yaw + clampf(off, -most, most))
-	return maxf(0.0, absf(off) - most)
-
-
-func _bearing(at: Vector3) -> float:
-	return SimMath.atan2(at.z - pos.z, at.x - pos.x)
-
-
-func _way(at: Vector3) -> Vector3:
-	var to := Vector3(at.x - pos.x, 0.0, at.z - pos.z)
-	return to.normalized() if to.length() > 0.01 else facing
 
 
 func _yard(p: Vector3) -> Vector3:

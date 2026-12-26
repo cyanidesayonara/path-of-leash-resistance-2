@@ -1,0 +1,69 @@
+{
+ "id": "el_drac_wakes",
+ "title": "El Drac",
+ "notes": "He wakes (docs/specs/bosses.md): your human has their picture taken with him, as everybody does, and he gives them what he has in his mouth. Then he gets down, and there is a lot more of him than there was. Plays at the foot of the stairs, from his plinth (drac_home). Yaw 0 faces -z.",
+ "length": 10.4,
+ "stage": "drac_home",
+ "set": [
+  {"box": [0, 0.31, 0], "size": [1.5, 0.62, 3.6], "color": "#b9945f"},
+  {"box": [0, 0.67, 0], "size": [1.5, 0.1, 3.6], "color": "#f1ecdf"}
+ ],
+ "actors": {
+  "millie": {"kind": "dog", "keys": [
+   [0, [2.2, 0, 4.6], 40, "stand"],
+   [1.6, [0.4, 0, 2.6], 20, "stand", "linear"],
+   [2.0, [0.4, 0, 2.5], 10, "look_up"],
+   [6.6, [0.4, 0, 2.5], 10, "crouch"],
+   [6.61, [3.9, 0, 5.0], 90, "stand", "cut"],
+   [8.6, [4.2, 0, 5.0], 90, "plant"]
+  ], "looks": [[1.6, "drac.nose"]]},
+  "human": {"kind": "human", "keys": [
+   [0, [-0.55, 0, 3.7], 180, "film"],
+   [5.45, [-0.55, 0, 3.7], 180, "film"],
+   [5.6, [-0.5, 0, 3.9], 180, "stumble"],
+   [6.6, [-0.4, 0, 4.7], 160, "stand"],
+   [6.61, [5.9, 0, 5.4], 90, "stand", "cut"],
+   [7.4, [5.9, 0, 5.4], 90, "film"]
+  ]},
+  "drac": {"kind": "drac", "keys": [
+   [0, [0, 0.72, 0.85], 180, "statue"],
+   [2.7, [0, 0.72, 0.85], 180, "peek"],
+   [4.2, [0, 0.72, 0.85], 180, "gulp"],
+   [5.3, [0, 0.72, 0.85], 180, "spit"],
+   [6.1, [0, 0.72, 0.85], 180, "peek"],
+   [6.61, [-2.6, 0, 4.6], -90, "walk", "cut"],
+   [8.5, [1.5, 0, 4.6], -90, "walk", "linear"],
+   [8.6, [1.6, 0, 4.6], -90, "stand"]
+  ], "looks": [[2.7, "millie.head"], [4.2, "human.head"], [6.61, "millie.head"]]}
+ },
+ "leash": [
+  [0, ["millie.collar", "human.hand"]]
+ ],
+ "camera": [
+  [0, [3.6, 1.7, 7.6], [-0.1, 0.85, 2.2], 38],
+  [2.4, [3.3, 1.6, 7.2], [-0.1, 0.9, 2.2], 37],
+  [2.41, [0.95, 1.3, 3.6], [0.0, 1.0, 1.3], 34, "cut"],
+  [4.1, [0.9, 1.28, 3.5], [0.0, 1.0, 1.3], 32],
+  [4.11, [3.9, 1.35, 5.2], [-0.2, 1.05, 2.6], 34, "cut"],
+  [6.6, [3.8, 1.35, 5.1], [-0.2, 1.05, 2.7], 33],
+  [6.61, [1.0, 1.25, 11.2], [0.9, 0.75, 4.6], 46, "cut"],
+  [10.4, [1.2, 1.1, 10.6], [1.0, 0.75, 4.6], 45]
+ ],
+ "cues": [
+  [0, "trickle"],
+  [2.1, "sniff"],
+  [2.8, "tap"],
+  [4.2, "gurgle"],
+  [5.3, "spout"],
+  [5.6, "bloop"],
+  [6.7, "clatter"],
+  [7.9, "tap"],
+  [8.2, "tap"],
+  [8.6, "rasp"],
+  [9.6, "bark"]
+ ],
+ "captions": [
+  [0.5, 2.4, "Everybody takes his picture."],
+  [8.0, 10.0, "El Drac"]
+ ]
+}

@@ -30,6 +30,7 @@ const POSES: Dictionary[String, Array] = {
 	"gull": GullBody.ACTS,
 	"gegant": GegantBody.ACTS,
 	"gat": GatBody.ACTS,
+	"drac": DracBody.ACTS,
 }
 ## Points on a body a leash may hang from or an eye rest on, in the body's
 ## own frame (-z is forward). A dog's and a human's are asked of the body
@@ -44,6 +45,7 @@ const ANCHORS: Dictionary[String, Vector3] = {
 	"cat.head": Vector3(0.0, 0.36, -0.1),
 	"gull.beak": Vector3(0.0, 1.88, -1.27),
 	"gat.nose": Vector3(0.0, 1.82, -2.74),
+	"drac.nose": Vector3(0.0, 0.5, -1.05),
 }
 
 var id := ""

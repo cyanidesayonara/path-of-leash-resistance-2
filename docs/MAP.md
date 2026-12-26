@@ -44,6 +44,10 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `step(intent: InputFrame, dt: float) -> void`; `immovable() -> bool`; `collar() -> Vector3`; `footing() -> Vector3`; `collide(grid: SolidGrid) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **DominoSim** `sim/domino_sim.gd`: The domino tables of Santa Coloma (docs/specs/santa-coloma.md), after PoLR 1's: somebody comes near, an elder holds up the winning tile ("Capicua!") and slams it down.
   `static tables_of(layout: Layout) -> Array[Vector3]`; `raised(i: int) -> float`; `gap(i: int, p: Vector3) -> float`; `step(world: SimWorld, dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+- **DracSim** `sim/drac_sim.gd`: El Drac, the mosaic salamander of Park Güell's stairs, up in the hall of columns (docs/specs/bosses.md): he spits, he lies across your human's way and says he is a statue, and he runs after a dog nose down.
+  `settled() -> bool`; `filmed() -> bool`; `warning() -> float`; `mouth() -> Vector3`; `nose() -> Vector3`; `column() -> Vector3`; `on_ground() -> bool`; `step(world: SimWorld, dt: float) -> void`; `for_camera() -> Array[Vector4]`; `write_state(out: StreamPeerBuffer) -> void`; `lies_by(p: Vector3) -> float`
+- **DracWays** `sim/drac_ways.gd`: The two ways El Drac knows by heart (DracSim): up his column, and home.
+  `static up(column: Vector3) -> PackedVector3Array`; `static home(column: Vector3, plinth: Vector3) -> PackedVector3Array`
 - **Funicular** `sim/funicular.gd`: The funicular beside a walk (docs/specs/tibidabo.md): up out of the woods, over the edge, along its anchors to the top station, a stop, and back down.
   `static stops_of(layout: Layout) -> Array[Vector3]`; `static drop(past: float) -> float`; `point(at: float) -> Vector3`; `along(ticks: float) -> float`; `moving(ticks: float) -> bool`; `passes(p: Vector3, radius: float, tick: int) -> bool`
 - **GatSim** `sim/gat_sim.gd`: El Gat, the bronze cat of the Rambla del Raval, off his plinth (docs/specs/bosses.md): a paw in front of him, a tail behind, and the pounce.
@@ -82,6 +86,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `static from_dict(doc: Dictionary, layout: Layout, ctx: String, r: DataReader) -> Llista`; `size() -> int`; `item_id(i: int) -> String`; `label(i: int) -> String`; `is_core(i: int) -> bool`; `is_hidden(i: int) -> bool`; `ids() -> Array[String]`; `core_ids() -> Array[String]`
 - **LlistaWatch** `sim/llista_watch.gd`: Watches a walk for a barri's Llista items (docs/specs/llista.md).
   `step(world: SimWorld) -> Array[String]`; `is_met(i: int) -> bool`; `met_count() -> int`; `met_ids() -> Array[String]`
+- **LongBody** `sim/long_body.gd`: A body too long to turn at once: whatever its front has been through, the rest of it goes through as well, step for step (DracSim).
+  `trace(at: Vector3) -> void`; `follow(at: Vector3) -> void`; `settle(to: Callable) -> void`; `wound(p: Vector3) -> float`; `write_state(out: StreamPeerBuffer) -> void`
 - **Meeting** `sim/meeting.gd`: Two dogs meet nose to nose (docs/specs/meeting-dogs.md): a dog who comes within REACH of the one waiting at `at` and stays there, nearly still, has met them.
   `step(world: SimWorld, dt: float) -> bool`
 - **Mission** `sim/mission.gd`: A mission record (docs/specs/missions.md): its layout, start, route, goals and how many cracks a phone takes, resolved against the layout.
@@ -136,6 +142,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `static ends_of(layout: Layout) -> Array[Vector3]`; `lit() -> bool`; `share() -> float`; `gap(p: Vector3) -> float`; `step(world: SimWorld, dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **TugSim** `sim/tug_sim.gd`: Tug of war, plant grip, pole shield/pulley, magnetic-owner guard, and the leash conversation with eased yank (docs/specs/tug.md).
   `reset(rest := RopeSim.REST) -> void`; `static pole_shield(contacts: int) -> float`; `static pulley_mult(static_winding: float) -> float`; `static round_pole_dir(dir: Vector3, human_pos: Vector3, obs: RopeObstacles, pole_id: int, coil: float) -> Vector3`; `step(dog: DogSim, human: HumanSim, rope: RopeSim, intent: InputFrame, obs: RopeObstacles, grid: SolidGrid, dt: float, fallen := false) -> void`; `hang(dog: DogSim, intent: InputFrame) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+- **WalkingBossSim** `sim/walking_boss_sim.gd`: A boss on its own feet (docs/specs/bosses.md): it turns as it goes, and nobody stands inside it.
 - **WaveSim** `sim/wave_sim.gd`: The big wave at Sitges (docs/specs/sitges.md), after PoLR 1's walk 39: the sea draws itself up behind the seawall, clears it and washes over the promenade, by the clock, whoever comes.
   `static ground_of(layout: Layout) -> Rect2`; `time() -> float`; `phase() -> Phase`; `share() -> float`; `reach() -> float`; `until_wash() -> float`; `in_water(p: Vector3) -> bool`; `gap(p: Vector3) -> float`; `step(world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **WayRound** `sim/way_round.gd`: A human pulled round a building forgets the corner they were pulled past (docs/specs/human-autopilot.md): when a wall hides the point they are walking to, they have stood stuck at it for a while and they can see one a little further on, they go there.
@@ -192,7 +199,7 @@ Builds the 3D scene from data and the registry.
 - **GroundMesh** `world/ground_mesh.gd`: Draws a layout's streets and squares as what they are paved with (docs/specs/barri-style.md, Ground).
   `static mesh_for(s: Solid, layout: Layout, style: BarriStyle, materials: Dictionary[String, Material]) -> ArrayMesh`; `static is_step(id: String) -> bool`; `static is_paved(s: Solid) -> bool`; `static rect_of(s: Solid) -> Rect2`
 - **GuellFurniture** `world/guell_furniture.gd`: Park Güell's own things (docs/specs/park-guell.md): the long mosaic bench, the dragon on the stairs, the hall's columns, what they carry, and the rubble arcades that hold the terraces.
-  `static mesh_for(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`; `static dress_deck(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`
+  `static mesh_for(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`; `static dragon_block(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void`; `static dress_deck(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`
 - **GuellLodges** `world/guell_lodges.gd`: Park Güell's houses (docs/specs/park-guell.md): the two gingerbread lodges either side of the gate, one under a mushroom and one under a tall checked tower with a cross, and Gaudí's pink house on the terrace.
   `static is_lodge(id: String) -> bool`; `static mesh(s: Solid, cache: Dictionary[String, Material]) -> ArrayMesh`
 - **HillFurniture** `world/hill_furniture.gd`: Santa Coloma's own things (docs/specs/santa-coloma.md): the walls that hold its terraces, the Fondo market's stalls, barber poles, the glazed clock tower and the domino tables with four at each.
@@ -328,6 +335,20 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `update(dt: float) -> void`; `burst(origin: Vector3, count: int, col: Color, speed: float, lift: float, rad: float, ttl: float, grav := GRAVITY) -> void`; `spray(from: Vector3, back: Vector3) -> void`; `ring(from: Vector3, col: Color) -> void`
 - **DominoView** `view/domino_view.gd`: What moves at Santa Coloma's domino tables (docs/specs/santa-coloma.md), drawn from DominoSim: the elder's arm going up with the winning tile, a chalk ring on the ground closing in while he holds it there, "Capicua!", and the slam that makes every tile jump.
   `bind(world: SimWorld) -> void`; `draw(alpha: float) -> void`
+- **DracBody** `view/drac_body.gd`: El Drac's body: the mosaic salamander of Park Güell, his front at -z and his belly at 0.
+  `act(what: String, delta: float, seen := Vector3.INF) -> void`; `lay(line: PackedVector3Array, column: Vector3) -> void`; `pose(what: String, delta: float, seen := Vector3.INF) -> void`; `mouth() -> Vector3`; `nose() -> Vector3`
+- **DracHead** `view/drac_head.gd`: El Drac's head: flat, wide and pleased with itself, a jaw that opens, and two eyes on top like a frog's.
+  `pose(delta: float) -> void`
+- **DracJet** `view/drac_jet.gd`: The water El Drac spits: one rope of it from his mouth to where it lands, which gets there quickly and wobbles.
+  `play(on: bool, from: Vector3, to: Vector3, delta: float) -> void`
+- **DracLegs** `view/drac_legs.gd`: El Drac's four feet.
+  `step(frames: Array[Transform3D], on: Transform3D, size: float, delta: float) -> void`
+- **DracSkin** `view/drac_skin.gd`: Skins laid in broken tiles that go wherever the body goes (world/shaders/broken_tiles.gdshader, `carried`): rings along z like SkinMesh's, with UV in meters and the seam under the belly.
+  `static paint() -> Material`; `static arrays(rings: Array[Vector4], sides: int, shape: Callable, marks: Callable) -> Array`; `static mesh(rings: Array[Vector4], sides: int, shape: Callable, marks: Callable) -> ArrayMesh`; `static marks_of(p: Vector3, n: Vector3) -> Color`; `static plain(p: Vector3, n: Vector3) -> Color`
+- **DracTrunk** `view/drac_trunk.gd`: El Drac from his neck to the end of his tail: one skin on a bone for every joint the sim has of him (DracSim.spine), so he bends exactly where he is.
+  `lay(frames: Array[Transform3D], size: float, delta: float) -> void`; `neck(shoulders: Transform3D, size: float) -> Transform3D`
+- **DracView** `view/drac_view.gd`: El Drac as a boss (docs/specs/bosses.md): the mosaic salamander of Park Güell, off his plinth and as long as he likes, and what he is about to do drawn on the ground.
+  `bind(world: SimWorld, greybox: Node3D = null, vfx: DogVfx = null) -> void`
 - **DugHoles** `view/dug_holes.gd`: The holes a dog who digs anywhere leaves (Digging): a pit, a rim and the heap behind it, one MultiMesh.
   `dig(p: Vector3, facing: Vector3) -> void`; `static hole_mesh() -> ArrayMesh`
 - **EaseSpring** `view/ease_spring.gd`: Something that goes where it is sent without a jolt: it gathers speed and slows down, however far it goes and however long a frame takes (a critically damped spring, solved exactly).
@@ -444,6 +465,8 @@ Reads the sim and draws it. Never writes to it.
   `static cry() -> AudioStreamWAV`; `static mark() -> AudioStreamWAV`; `static thump() -> AudioStreamWAV`; `static squawk() -> AudioStreamWAV`; `static inhale() -> AudioStreamWAV`; `static gust() -> AudioStreamWAV`; `static flap() -> AudioStreamWAV`; `static pant() -> AudioStreamWAV`; `static splash() -> AudioStreamWAV`; `static content() -> AudioStreamWAV`; `static step() -> AudioStreamWAV`; `static crash() -> AudioStreamWAV`; `static gralla() -> AudioStreamWAV`; `static wind_up() -> AudioStreamWAV`; `static creak() -> AudioStreamWAV`; `static twirl() -> AudioStreamWAV`; `static dizzy() -> AudioStreamWAV`; `static ask() -> AudioStreamWAV`; `static tune() -> AudioStreamWAV`
 - **CoastSynth** `view/sound/coast_synth.gd`: Badalona's sounds (docs/specs/badalona.md), made as SoundSynth makes its own: the firecrackers' fuse and bangs, and the train on its bridge.
   `static fuse(time: float) -> AudioStreamWAV`; `static bangs(time: float) -> AudioStreamWAV`; `static train_loop() -> AudioStreamWAV`; `static awooga() -> AudioStreamWAV`; `static beeps(time: float, count: int) -> AudioStreamWAV`; `static motor(time: float) -> AudioStreamWAV`
+- **DracSynth** `view/sound/drac_synth.gd`: El Drac heard (docs/specs/bosses.md, What it sounds like): he is a fountain made of broken crockery, so he gurgles, and he clinks.
+  `static clatter() -> AudioStreamWAV`; `static gurgle() -> AudioStreamWAV`; `static spout() -> AudioStreamWAV`; `static splutter() -> AudioStreamWAV`; `static whistle() -> AudioStreamWAV`; `static snuffle() -> AudioStreamWAV`; `static rasp() -> AudioStreamWAV`; `static twang() -> AudioStreamWAV`; `static plates() -> AudioStreamWAV`; `static tap() -> AudioStreamWAV`; `static hum() -> AudioStreamWAV`; `static slide() -> AudioStreamWAV`; `static bloop() -> AudioStreamWAV`; `static trickle() -> AudioStreamWAV`
 - **FilmSounds** `view/sound/film_sounds.gd`: A film's cues, heard (docs/specs/cutscenes.md): each is made the first time it is wanted and plays on the film's own bus.
   `static makers() -> Dictionary[String, Callable]`; `play(cue: String) -> void`; `static beep() -> AudioStreamWAV`; `static surf() -> AudioStreamWAV`; `static drums() -> AudioStreamWAV`; `static door() -> AudioStreamWAV`; `static mug() -> AudioStreamWAV`
 - **GatSynth** `view/sound/gat_synth.gd`: El Gat's voice (docs/specs/bosses.md, What it sounds like): a cat's, out of a ton of bronze, so everything he says rings a little.
@@ -504,7 +527,9 @@ Reads the sim and draws it. Never writes to it.
 Menus, HUD, text.
 
 - **BossBanner** `ui/boss_banner.gd`: A boss's name, how worn out she is and what to do now, bottom center (docs/specs/bosses.md).
-  `static of(world: SimWorld) -> BossBanner`; `static gull_hint(g: GullSim) -> String`; `static gegant_hint(g: GegantBossSim) -> String`; `static gat_hint(g: GatSim) -> String`; `static sweeper_hint(g: SweeperSim) -> String`
+  `static of(world: SimWorld) -> BossBanner`; `static gull_hint(g: GullSim) -> String`; `static gegant_hint(g: GegantBossSim) -> String`; `static gat_hint(g: GatSim) -> String`; `static drac_hint(g: DracSim) -> String`; `static sweeper_hint(g: SweeperSim) -> String`
+- **BossFaces** `ui/boss_faces.gd`: The bosses' faces on the transit map (TransitMap), each on a badge about 30 px across.
+  `static draw(on: CanvasItem, c: Vector2, path: String) -> void`
 - **BusinessPrompt** `ui/business_prompt.gd`: The dog business prompt (docs/specs/dog-business.md, item 5): near a spot with something left to do, which key does what there; while an act fills, how far along it is.
   `bind(world: SimWorld, keys: Array[Dictionary]) -> void`; `static offer(b: DogBusiness, i: int, p: Vector3) -> Dictionary`; `static spot_name(s: Solid) -> String`
 - **ComboHud** `ui/combo_hud.gd`: Each pair's combo on screen (docs/specs/combos.md): the open chain's multiplier, tricks and points over its window running out, the banked score, and a line when a chain banks or is lost.
@@ -651,6 +676,7 @@ Unit, scenario and tool tests.
 - **BotNav** `tests/lib/bot_nav.gd`: Paths for a mission bot's dog (backlog T13): A* over a grid of cells a body can stand in, on the layout's solids.
 - **BotSpots** `tests/lib/bot_spots.gd`: Where a mission bot stands (backlog T13): beside a spot for its business, short of a lamppost to walk her human into, and which solids stand within a fling of a pole.
 - **BotTraffic** `tests/lib/bot_traffic.gd`: A mission bot's road sense (backlog T13): out of a vehicle's way, and where to wait beside a lane for a near miss (docs/specs/hazards.md).
+- **DracBot** `tests/lib/drac_bot.gd`: Plays El Drac (docs/specs/bosses.md) by reading what he shows: a column between her and the water, a nose for a statue that is not one, and once round a column with him after her.
 - **GatBot** `tests/lib/gat_bot.gd`: Plays El Gat (docs/specs/bosses.md) by reading what he shows: out from under the paw and back for the boop, the leash tight behind him and under the pounce, round his tail and up to his nose.
 - **GegantBossBot** `tests/lib/gegant_boss_bot.gd`: Plays El Gegant (docs/specs/bosses.md) by reading what he shows: steps out of the lane with the leash taut across it, keeps clear of the robe, runs ahead of the dance, winds him up and boops him when he bows.
 - **Golden** `tests/lib/golden.gd`: A golden replay (backlog T7, tests/goldens/README.md): a great moment kept so that tuning and refactors cannot quietly kill it.
@@ -674,6 +700,8 @@ Unit, scenario and tool tests.
 - `tests/scenario/test_dog_kinds.gd`: Dogs that are not Millie in body (docs/specs/dog-traits.md): Mochi, whom nothing on a leash moves while he is planted, and the replay of a walk whose dog changed.
 - `tests/scenario/test_dog_kinds_soak.gd`: Dogs that are not Millie in body (docs/specs/dog-traits.md), played wild.
 - `tests/scenario/test_dog_leap.gd`: Duna's leap (docs/specs/dog-traits.md): over a bench at a sprint, the leash after her, and never over what she could not clear or land beyond.
+- `tests/scenario/test_el_drac.gd`: El Drac, the mosaic salamander of Park Güell (docs/specs/bosses.md).
+- `tests/scenario/test_el_drac_dogs.gd`: El Drac against every dog in the cast (docs/specs/bosses.md, rule 7); apart from test_el_drac.gd so the two play side by side.
 - `tests/scenario/test_el_gat.gd`: El Gat, the bronze cat of the Raval (docs/specs/bosses.md).
 - `tests/scenario/test_el_gat_dogs.gd`: El Gat against every dog in the cast (docs/specs/bosses.md, rule 7); apart from test_el_gat.gd so the two play side by side.
 - `tests/scenario/test_el_gegant.gd`: El Gegant, the second boss, in grey box (docs/specs/bosses.md).

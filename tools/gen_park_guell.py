@@ -44,6 +44,10 @@ FAR_WALK = [
 ]
 
 
+# round the first two rows of the hall's columns, and then out by the east stairs
+DRAC_ROUND = [(87.8, 104.3), (87.8, 98.5), (72.2, 98.5), (72.2, 104.3), (90, 104.3), (98, 104.3)]
+
+
 def surfaces() -> list[dict]:
     return [
         # the paths first: they are laid over the grass
@@ -292,7 +296,20 @@ def anchors() -> list[dict]:
     far = drawn_walk(out, FAR_WALK)
     for a in far:
         a["y"] = height_at(a["x"], a["z"])
-    return out + far + reverse_walk(out)
+    return out + far + reverse_walk(out) + bout()
+
+
+def bout() -> list[dict]:
+    """El Drac (docs/specs/bosses.md): the plinth he left, the column he ends up
+    on, and your human's round of the hall; the last two points lead home."""
+    return [
+        anchor("drac_home", "boss", "El Drac: his plinth", 80, 116.2, GATE),
+        anchor("drac_column", "boss", "El Drac: his column", 80, 100.5, HALL),
+        anchor("bout_dog", "spawn", "El Drac: dog start", 74.2, 105.4, HALL),
+        anchor("bout_human", "spawn", "El Drac: human start", 72.2, 104.3, HALL),
+        *[anchor(f"bout_{n}", "poi", f"El Drac: round the columns {n}", x, z, HALL)
+          for n, (x, z) in enumerate(DRAC_ROUND)],
+    ]
 
 
 def height_at(x: float, z: float) -> float:

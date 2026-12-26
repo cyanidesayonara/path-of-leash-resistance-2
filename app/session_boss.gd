@@ -22,6 +22,11 @@ static func open(sess: Session) -> void:
 		sess.add_child(cat)
 		cat.bind(sess.world, sess.greybox, sess.dog_vfx)
 		body = cat
+	elif boss is DracSim:
+		var drac := DracView.new()
+		sess.add_child(drac)
+		drac.bind(sess.world, sess.greybox, sess.dog_vfx)
+		body = drac
 	elif boss is SweeperSim:
 		var sweeper := SweeperView.new()
 		sess.add_child(sweeper)

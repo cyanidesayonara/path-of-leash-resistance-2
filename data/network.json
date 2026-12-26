@@ -273,7 +273,8 @@
       ],
       "core": [
         "res://data/missions/park_guell_walk.json"
-      ]
+      ],
+      "boss": "res://data/bosses/el_drac.json"
     },
     {
       "station": "sagrada",

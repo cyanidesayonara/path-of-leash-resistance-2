@@ -1,7 +1,7 @@
 # Spec: the bosses
 
-Status: draft 5, 2026-12-26 (decision 40, backlog 66). La Gavina, El Gegant
-and El Gat are built, all three parts, with their bodies, films and sounds,
+Status: draft 6, 2026-12-26 (decision 40, backlog 66). La Gavina, El Gegant,
+El Gat and El Drac are built, all three parts, with their bodies, films and sounds,
 and await a feel play (decision 41: together, later). What they share is
 `sim/boss_sim.gd`; each is a sim, a view and a mission in `data/bosses/`.
 PoLR 1's fights are the base (its `docs/BOSSES.md`; ours in
@@ -35,7 +35,7 @@ human has not noticed. The leash is the weapon.
 |---|---|---|---|
 | **La Gavina**, the gull (new) | Barceloneta | takes hold of your human and flies | nothing |
 | **El Gegant**, the festival giant (new) | Gràcia, at the Festa | asks your human to dance | nothing |
-| **El Drac** (PoLR 1) | Park Güell | the slither through the columns | nothing (decision 53) |
+| **El Drac** (PoLR 1) | Park Güell | follows your prints into a knot | nothing |
 | **El Gat** (PoLR 1) | the Raval | the pounce, onto a taut leash or a palm | nothing |
 | **Els Lleons** (PoLR 1) | Port Vell | the double rush; one lion a player | the barri |
 
@@ -146,6 +146,42 @@ the walk home; a dog who does nothing loses in under 30 s; a bout replays to
 the same hash. His nose and the end of his tail are where the sim has them
 (`tests/unit/test_boss_films.gd`).
 
+## El Drac, fourth
+
+The mosaic salamander on the stairs of Park Güell is 2.4 m long in every
+photograph. Up in the hall of columns he is six, and that is what beats him:
+where his nose has been, all the rest of him has to go (`sim/long_body.gd`).
+
+- **The water** (part one). His cheeks fill, a lane runs from his mouth to the
+  dog, and it stops at the first column in its way. Have one there, near
+  enough, and he gets it all back in his face: he sits coughing, and a boop
+  counts. In the open it washes the dog along, and a tight leash takes your
+  human with her.
+- **The statue** (part one). Every third turn he goes round to the front of
+  your human, lies down across their way and shuts his eyes. He is a statue,
+  he says; one eye keeps looking. Boop him before they get there, or they
+  trip.
+- **The chase** (part two). Nose down, he finds the dog's prints, which are on
+  the ground for you to see, and runs along them, faster than she sprints for
+  long. Round a column with her, then, until he meets his own tail: a knot.
+  Two end the part. Your human stands still and films all of it.
+- **The end** (part three). He goes up his column and round it, out of reach.
+  Wind the leash round the column under him, he slides down in a heap, and
+  there is his nose. He goes home over the railing, smaller all the way, and is
+  a fountain again.
+- **The arena:** the hall's front row of columns and the court before it. The
+  route goes back and forth there and never up the stairs.
+- **While he is about, the statue is not:** its node is hidden and its plinth
+  stands empty. Its solid stays where it is, down on the stairs, where the
+  fight never goes.
+- He and El Gat only ever go the way they face; that is
+  `sim/walking_boss_sim.gd`.
+
+Checks: `tests/scenario/test_el_drac.gd` and `test_el_drac_dogs.gd`. A bot that
+reads him wins with three stars as each of the nine dogs, in about 105 s and
+most of the walk home; a dog who does nothing loses in 19 s; a bout replays to
+the same hash; he gets up his column from anywhere in the court.
+
 ## Films
 
 Two a boss, about ten seconds each, on the ground the fight is fought on and
@@ -167,6 +203,13 @@ with the dog who is on the leash (`docs/specs/cutscenes.md`, On location):
 - **El Gat, settled.** Nose to nose; then he goes round on his plinth and is a
   statue again. "Mostly."
 
+- **El Drac wakes.** Your human takes their picture with him on the stairs, as
+  everybody does. He looks at the dog, fills his cheeks, and it goes down the
+  back of their neck. Then he gets down, and there is a lot of him.
+- **El Drac, settled.** Nose to nose under the hall; then he is on his plinth
+  again, the size he always was. "A fountain again." The dog has a look at the
+  water. "Do not drink it."
+
 The first plays before a fight from the beginning, once: not at R, not at
 `--part=2`. The second plays 0.9 s after the last boop, and then you walk home.
 A drive, a replay and a shot have neither. In co-op they show one pair.
@@ -179,7 +222,8 @@ at the belt, with his head up, so his nose is where the sim has it (it was
 
 `view/sound/boss_synth.gd` makes the sounds, `view/sound/boss_audio.gd` plays
 one as each state of the sim begins (El Gat's are in `gat_synth.gd`: a cat's voice
-out of a bell). **Every attack has a warning of its own,
+out of a bell; El Drac's in `drac_synth.gd`: a fountain made of broken
+crockery). **Every attack has a warning of its own,
 as long as the warning is,** so the fight can be read by ear:
 
 | Attack | Heard first |
@@ -193,6 +237,9 @@ as long as the warning is,** so the fight can be read by ear:
 | the paw | a growl, rising with it |
 | the tail | it lashes, faster |
 | the pounce | what a cat says to a pigeon through a window, faster, then a yowl |
+| the water | his cheeks filling, higher and quicker |
+| the statue | somebody whistling who is not up to anything |
+| the chase | a nose at work, closer and closer together |
 
 The dance is a waltz of two turns of his, and goes up to a third faster as the
 dog gets ahead. The music is at two thirds in a fight and full in a warning.
@@ -200,7 +247,7 @@ dog gets ahead. The music is at two thirds in a fight and full in a warning.
 Checks: `tests/scenario/test_boss_sounds.gd` (the fights won by the bots,
 every sound heard, none alike), `tests/unit/test_boss_films.gd` (the films
 read, nobody and no camera inside anything), and the `la_gavina`,
-`el_gegant` and `el_gat` drives.
+`el_gegant`, `el_gat` and `el_drac` drives.
 
 ## How they look
 
@@ -221,8 +268,13 @@ read, nobody and no camera inside anything), and the `la_gavina`,
   he blinks. His feet stay where they are and his body sinks over them. His
   eyes are the one thing about him that is not bronze: slit pupils, all pupil
   before a pounce, and lids that have an opinion.
+- **El Drac** (`view/drac_body.gd` and its trunk, head and legs): one skin of
+  broken tiles on a bone for every joint the sim has of him, laid on the skin
+  itself (`broken_tiles.gdshader`, `carried`) so that they bend with him and
+  do not swim. Pale underneath, orange ovals down his back, a frog's eyes. His
+  feet stay where he puts them until he has gone on without them.
 - One figure each, in the fight, the films and the Festa. The gull and the
-  giant are portraits of nobody; the cat is the Raval's own (decision 53).
+  giant are portraits of nobody; the cat is the Raval's own and the salamander the park's (decision 53).
 - Their small parts are welded by finish (`Carved.weld`): about 40 draws for
   the giant, shadows included, where there were 380.
 

@@ -17,7 +17,8 @@ own climb, laid out by `tools/gen_park_guell.py`.
    line. It is a barrier, so nobody falls off behind it, and it is drawn by
    `world/guell_furniture.gd` with the broken tile shader.
 4. **The dragon** sits between the two flights of the stairs, in reach of a
-   nose from the foot of them.
+   nose from the foot of them. Once the barri is stamped he is a boss up in
+   the hall, and his plinth is empty meanwhile (`docs/specs/bosses.md`).
 5. **Broken tile is a shader** (`world/shaders/broken_tiles.gdshader`), no
    picture, so it adds next to nothing to the download.
 6. **Nothing here is a copy of a real drawing or photo.** The place is named,

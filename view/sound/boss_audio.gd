@@ -12,6 +12,8 @@ const VOICES := 5
 const STEP_EVERY := 0.55  # s, El Gegant walking
 const RUN_EVERY := 0.17  # s, and charging
 const PAD_EVERY := 0.5  # s, El Gat, as his feet go in GatBody
+const TAP_EVERY := 0.17  # s, El Drac's feet
+const TAP_FAST := 0.085  # s, and after a dog
 const FLAP_EVERY := 0.37  # s, La Gavina holding a human up
 const CRY_CHANCES := 3  # a cry on every third turn round the sky
 const HURRY := 0.35  # how much faster the tune goes at the dance's end
@@ -50,6 +52,21 @@ const GAT: Dictionary[GatSim.State, String] = {
 	GatSim.State.SULK: "grumble",
 	GatSim.State.NOSE: "mrrp",
 	GatSim.State.SETTLED: "purr",
+}
+const DRAC: Dictionary[DracSim.State, String] = {
+	DracSim.State.WAKE: "clatter",
+	DracSim.State.AIM: "gurgle",
+	DracSim.State.SPRAY: "spout",
+	DracSim.State.WET: "splutter",
+	DracSim.State.LIE: "whistle",
+	DracSim.State.SCENT: "snuffle",
+	DracSim.State.CHASE: "rasp",
+	DracSim.State.KNOT: "twang",
+	DracSim.State.DOWN: "plates",
+	DracSim.State.HUG: "hum",
+	DracSim.State.SLIP: "slide",
+	DracSim.State.NOSE: "bloop",
+	DracSim.State.SETTLED: "trickle",
 }
 
 ## Every sound begun, in order, for the checks.
@@ -100,6 +117,20 @@ static func makers() -> Dictionary[String, Callable]:
 		"grumble": GatSynth.grumble,
 		"mrrp": GatSynth.mrrp,
 		"purr": GatSynth.purr,
+		"clatter": DracSynth.clatter,
+		"gurgle": DracSynth.gurgle,
+		"spout": DracSynth.spout,
+		"splutter": DracSynth.splutter,
+		"whistle": DracSynth.whistle,
+		"snuffle": DracSynth.snuffle,
+		"rasp": DracSynth.rasp,
+		"twang": DracSynth.twang,
+		"plates": DracSynth.plates,
+		"tap": DracSynth.tap,
+		"hum": DracSynth.hum,
+		"slide": DracSynth.slide,
+		"bloop": DracSynth.bloop,
+		"trickle": DracSynth.trickle,
 		"crack": SoundSynth.phone_crack,
 	}
 
@@ -116,6 +147,9 @@ func bind(world: SimWorld) -> void:
 	elif world.boss is GatSim:
 		wanted.append_array(["land", "pad"])
 		wanted.append_array(GAT.values())
+	elif world.boss is DracSim:
+		wanted.append("tap")
+		wanted.append_array(DRAC.values())
 	var make := makers()
 	for key in wanted:
 		if not _streams.has(key):
@@ -139,6 +173,9 @@ func update(dt: float) -> void:
 	elif b is GatSim:
 		var cat: GatSim = b
 		_gat(cat, dt)
+	elif b is DracSim:
+		var drac: DracSim = b
+		_drac(drac, dt)
 	var hits := _all_hits()
 	if hits > _hits:
 		_say("crack", _world.humans[b.prey].position)
@@ -195,6 +232,18 @@ func _gat(g: GatSim, dt: float) -> void:
 	if g.state in [GatSim.State.PROWL, GatSim.State.BACK, GatSim.State.HOME]:
 		if _due(dt, PAD_EVERY):
 			_say("pad", g.pos)
+
+
+func _drac(g: DracSim, dt: float) -> void:
+	if g.state != _was:
+		if DRAC.has(g.state):
+			_say(DRAC[g.state], g.pos)
+		_beat = 0.0
+		_was = g.state
+	var fast := g.state in [DracSim.State.CHASE, DracSim.State.CROSS, DracSim.State.HOME]
+	if fast or g.state in [DracSim.State.PROWL, DracSim.State.CLIMB]:
+		if _due(dt, TAP_FAST if fast else TAP_EVERY):
+			_say("tap", g.pos)
 
 
 ## Whether something that happens every `every` seconds happens now.

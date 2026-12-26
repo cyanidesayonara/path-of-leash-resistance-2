@@ -43,9 +43,11 @@ const TILTS: Dictionary[String, float] = {
 }
 ## Above the head, clear of the face, sitting or standing.
 const CAPTION_HEIGHT: Dictionary[String, float] = {
-	"dog": 1.0, "human": 1.72, "cat": 0.62, "gull": 2.7, "gegant": 4.4, "gat": 3.0
+	"dog": 1.0, "human": 1.72, "cat": 0.62, "gull": 2.7, "gegant": 4.4, "gat": 3.0, "drac": 1.5
 }
-const BOSS_FACE: Dictionary[String, float] = {"cat": 0.4, "gull": 2.0, "gegant": 3.6, "gat": 2.0}
+const BOSS_FACE: Dictionary[String, float] = {
+	"cat": 0.4, "gull": 2.0, "gegant": 3.6, "gat": 2.0, "drac": 0.5
+}
 ## The diorama lens all the way: a staged shot (decision 23).
 const LENS_SHARE := 1.0
 

@@ -1,0 +1,15 @@
+{
+  "id": "el_drac",
+  "title": "El Drac",
+  "notes": "Backlog 66 (docs/specs/bosses.md): the mosaic salamander of Park Güell, up in the hall of columns. On the map once its barri is stamped (decision 42).",
+  "layout": "res://data/layouts/park_guell.json",
+  "start_human": "bout_human",
+  "start_dog": "bout_dog",
+  "route": "bout",
+  "boss": "drac",
+  "goals": [
+    {"id": "spit", "kind": "boss", "label": "Boop him when he has spat at a column, or is playing statue", "count": 1},
+    {"id": "knot", "kind": "boss", "label": "Lead him round a column until he is in a knot", "count": 2},
+    {"id": "settle", "kind": "boss", "label": "Wind the leash round his column, then a boop", "count": 3}
+  ]
+}

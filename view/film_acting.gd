@@ -91,6 +91,8 @@ static func boss(kind: String, pose: String) -> Node3D:
 			n = GullBody.new()
 		"gat":
 			n = GatBody.new()
+		"drac":
+			n = DracBody.new()
 		_:
 			n = GegantBody.new()
 	played(n, pose, Vector3.INF, SETTLE)
@@ -108,6 +110,9 @@ static func played(n: Node3D, pose: String, seen: Vector3, dt: float) -> bool:
 	elif n is GatBody:
 		var bronze: GatBody = n
 		bronze.act(pose, dt, 1.0, seen)
+	elif n is DracBody:
+		var drac: DracBody = n
+		drac.act(pose, dt, seen)
 	elif n is CatBody:
 		var paws: CatBody = n
 		cat(paws, pose, seen, dt)
@@ -124,6 +129,9 @@ static func point(n: Node3D, anchor: String) -> Vector3:
 	if n is GatBody:
 		var bronze: GatBody = n
 		return bronze.where(GatBody.NOSE)
+	if n is DracBody:
+		var drac: DracBody = n
+		return drac.nose()
 	return n.transform * Cutscene.ANCHORS[anchor]
 
 

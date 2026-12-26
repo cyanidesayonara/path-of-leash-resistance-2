@@ -637,6 +637,26 @@ you lost; `--part=2` or `--part=3` skips ahead. Sound on.
 Say if he ever stands between you and the dog: he is long, and the camera
 does not go round him. Result:
 
+## 2ak. El Drac, the fourth boss (feel)
+
+`--mission=res://data/bosses/el_drac.json`. Any dog. R starts again at the part
+you lost; `--part=2` or `--part=3` skips ahead. Sound on.
+
+1. Do: watch him wake, then have him spit at you with a column in between.
+   Expect: you work out by yourself that the column is what does it.
+2. Do: let him lie down in your human's way, then boop him. Expect: it is
+   funny that he thinks he is a statue, and there is time to get to his nose.
+3. Do: `--part=2`, and run round a column with him after you. Expect: tight,
+   and yours when he ties himself up. Say if he catches you when you did
+   nothing wrong.
+4. Do: look for him while he chases you. Expect: you always know where his
+   nose is. Say if the roof or the columns hide it.
+5. Do: `--part=3`, wind the leash round his column and boop him. Expect: you
+   knew which column was his without being told.
+
+He is the longest thing in the game and one skin of tiles: say if they ever
+crawl or tear. Result:
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.

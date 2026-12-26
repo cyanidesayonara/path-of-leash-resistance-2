@@ -100,6 +100,38 @@ static func gat_hint(g: GatSim) -> String:
 	return ""
 
 
+## The same, for El Drac.
+static func drac_hint(g: DracSim) -> String:
+	match g.state:
+		DracSim.State.WAKE:
+			return "He was a fountain. He still is."
+		DracSim.State.AIM, DracSim.State.SPRAY:
+			return "A mouthful of water, for you. Have a column in the way."
+		DracSim.State.WET:
+			return "All of it, back in his face. Boop him."
+		DracSim.State.CROSS:
+			return "He is going to lie down in your human's way."
+		DracSim.State.LIE:
+			return "He is a statue, he says. Boop him, before your human trips."
+		DracSim.State.SCENT:
+			return "He has your scent. He goes where you have been."
+		DracSim.State.CHASE:
+			return "Run round a column. He is longer than he thinks."
+		DracSim.State.KNOT:
+			return "That is a knot."
+		DracSim.State.HOME, DracSim.State.CLIMB:
+			return "He has had enough. After him."
+		DracSim.State.HUG:
+			return "Up his column. Wind the leash round it."
+		DracSim.State.SLIP:
+			return "Down he comes."
+		DracSim.State.NOSE:
+			return "There is his nose. Yours."
+		DracSim.State.SETTLED:
+			return "Settled. He is a fountain again."
+	return ""
+
+
 ## The same, for La Neteja, and how fast your human is going.
 static func sweeper_hint(g: SweeperSim) -> String:
 	match g.state:
@@ -141,6 +173,8 @@ static func _title(b: BossSim) -> String:
 		return "LA NETEJA"
 	if b is GatSim:
 		return "EL GAT"
+	if b is DracSim:
+		return "EL DRAC"
 	return "LA GAVINA" if b is GullSim else "EL GEGANT"
 
 
@@ -159,6 +193,9 @@ func _process(delta: float) -> void:
 	elif b is GatSim:
 		var cat: GatSim = b
 		text = gat_hint(cat)
+	elif b is DracSim:
+		var drac: DracSim = b
+		text = drac_hint(drac)
 	elif b is SweeperSim:
 		var sweeper: SweeperSim = b
 		text = sweeper_hint(sweeper)

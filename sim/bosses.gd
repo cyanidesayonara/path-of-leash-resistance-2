@@ -7,6 +7,7 @@ const ANCHORS: Dictionary[String, Array] = {
 	"gull": [GullSim.ANCHOR, GullSim.SEA_ANCHOR],
 	"gegant": [GegantBossSim.ANCHOR],
 	"gat": [GatSim.ANCHOR],
+	"drac": [DracSim.ANCHOR, DracSim.COLUMN],
 	"sweeper": [],
 }
 
@@ -30,6 +31,8 @@ static func of(m: Mission, pairs: int) -> BossSim:
 			return GegantBossSim.new(m.boss_layout, pairs)
 		"gat":
 			return GatSim.new(m.boss_layout, pairs)
+		"drac":
+			return DracSim.new(m.boss_layout, pairs)
 		"sweeper":
 			return SweeperSim.new(m, pairs)
 	return null

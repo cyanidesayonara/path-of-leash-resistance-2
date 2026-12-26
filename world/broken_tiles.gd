@@ -35,6 +35,18 @@ const KINDS: Dictionary[String, Dictionary] = {
 		"mortar": "#cbbf9f",
 		"colors": ["#2f7fb8", "#e0a32e", "#4d9a5e", "#2a5f9a", "#d9782f", "#77b6a6"]
 	},
+	"drac":
+	{
+		"cell": 0.085,
+		"patch_size": 0.34,
+		"mixed": 0.3,
+		"gloss": 0.85,
+		"carried": true,
+		"mortar": "#cbbf9f",
+		"belly": "#f3ead2",
+		"spot": "#e08a2c",
+		"colors": ["#2f7fb8", "#3f9c8c", "#4d9a5e", "#2a5f9a", "#8fc0a4", "#77b6a6"]
+	},
 	"tower":
 	{
 		"cell": 0.42,
@@ -164,8 +176,13 @@ static func paint(cache: Dictionary[String, Material], kind: String) -> Material
 			colors.append(Color(text))
 		m.set_shader_parameter("colors", colors)
 		m.set_shader_parameter("mortar", Color(str(of["mortar"])))
-		for key_of: String in ["cell", "patch_size", "mixed", "gloss", "uneven", "joint"]:
+		for key_of: String in [
+			"cell", "patch_size", "mixed", "gloss", "uneven", "joint", "carried"
+		]:
 			if of.has(key_of):
 				m.set_shader_parameter(key_of, of[key_of])
+		for key_of: String in ["belly", "spot"]:
+			if of.has(key_of):
+				m.set_shader_parameter(key_of, Color(str(of[key_of])))
 		cache[key] = m
 	return cache[key]

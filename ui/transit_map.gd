@@ -25,8 +25,6 @@ const PAPER := Color("#f6f0e2")
 const GRID := Color(0.08, 0.13, 0.24, 0.05)
 const STAMP_RED := Color("#c8372d")
 const NAVY := Color("#14203d")
-const BRISTLE := Color("#7a4a2c")
-const BRONZE := Color("#8a6a45")
 const CREAM := Color("#fff8eb")
 const LOCKED_FILL := Color("#d8d2c5")
 const LOCKED_TEXT := Color("#4a5568")
@@ -38,7 +36,10 @@ const BOSS_AT := Vector2(-34, -20)
 class _Diagram:
 	extends Control
 
+	const LEGEND := 34.0  # px kept for it at the foot
+
 	var map: TransitMap
+	var named: Array[Rect2] = []  # where the names went, this frame
 	var pulse := 0.0
 
 	func _process(delta: float) -> void:
@@ -48,6 +49,7 @@ class _Diagram:
 
 	func _draw() -> void:
 		var s := size
+		named.clear()
 		draw_rect(Rect2(Vector2.ZERO, s), PAPER)
 		# a faint grid, as on a printed diagram
 		for gx in range(0, int(s.x), 40):
@@ -102,7 +104,8 @@ class _Diagram:
 		_legend(small)
 
 	## Where a station's name goes: of eight places round it, the one whose
-	## box the fewest lines cross, then the one nearest the right.
+	## box the fewest lines, badges and names cross, then the one nearest the
+	## right.
 	func _label_offset(
 		pos: Vector2, rad: float, w: float, fsize: int, segs: Array[PackedVector2Array]
 	) -> Vector2:
@@ -126,6 +129,10 @@ class _Diagram:
 			for id: String in map.bosses:
 				var badge := Rect2(map.badge_at(id, size) - Vector2.ONE * 20.0, Vector2.ONE * 40.0)
 				hits += 6 if badge.intersects(box) else 0
+			for other in named:
+				hits += 6 if other.grow(-3.0).intersects(box) else 0
+			if box.end.y > size.y - LEGEND:
+				hits += 6
 			for sg in segs:
 				for k in 13:
 					if box.has_point(sg[0].lerp(sg[1], k / 12.0)):
@@ -135,6 +142,7 @@ class _Diagram:
 			if hits < best_hits:
 				best_hits = hits
 				best = c
+		named.append(Rect2(pos + best - Vector2(2, h), Vector2(w + 4, h + 5)))
 		return best
 
 	## A rubber stamp: a red ring, slightly turned, round a star.
@@ -153,86 +161,10 @@ class _Diagram:
 			draw_arc(c, 17.0 + k * 9.0, 0.0, TAU, 32, Color(STAMP_RED, 1.0 - k), 2.5, true)
 		draw_circle(c, 18.0, STAMP_RED if up else NAVY)
 		draw_circle(c, 15.5, CREAM)
-		if str(boss["path"]).contains("gavina"):
-			_gull(c)
-		elif str(boss["path"]).contains("neteja"):
-			_sweeper(c)
-		elif str(boss["path"]).contains("el_gat"):
-			_cat(c)
-		else:
-			_king(c)
+		BossFaces.draw(self, c, str(boss["path"]))
 		if not up:
 			draw_circle(c + Vector2(13.0, 13.0), 8.0, NAVY)
 			UiShapes.draw_star(self, c + Vector2(13.0, 13.0), 5.5, true, OPEN_RING)
-
-	## Two lamps in a scowl over a bristle moustache.
-	func _sweeper(c: Vector2) -> void:
-		for side: float in [-1.0, 1.0]:
-			var eye := c + Vector2(side * 5.5, -2.5)
-			draw_circle(eye, 4.2, Color.WHITE)
-			draw_arc(eye, 4.2, 0.0, TAU, 20, NAVY, 1.3, true)
-			draw_circle(eye + Vector2(-side * 0.8, 0.8), 1.7, NAVY)
-			var inner := eye + Vector2(-side * 4.5, -2.6)
-			draw_line(inner, eye + Vector2(side * 4.0, -6.0), NAVY, 2.4, true)
-			for k in 4:
-				var root := c + Vector2(side * (1.0 + k * 2.6), 4.0 + k * 0.4)
-				var tip := root + Vector2(side * (0.6 + k * 0.7), 5.0 - k * 0.6)
-				draw_line(root, tip, BRISTLE, 2.3, true)
-
-	func _gull(c: Vector2) -> void:
-		draw_circle(c + Vector2(3.0, 0.0), 8.5, Color.WHITE)
-		draw_arc(c + Vector2(3.0, 0.0), 8.5, 0.0, TAU, 28, NAVY, 1.5, true)
-		var bill := PackedVector2Array(
-			[
-				c + Vector2(-4.0, -2.0),
-				c + Vector2(-13.0, 1.0),
-				c + Vector2(-12.5, 5.0),
-				c + Vector2(-3.5, 4.0)
-			]
-		)
-		draw_colored_polygon(bill, LINE_COLORS["L4"])
-		bill.append(bill[0])
-		draw_polyline(bill, NAVY, 1.2, true)
-		draw_circle(c + Vector2(0.0, -1.0), 1.8, NAVY)
-		draw_line(c + Vector2(-3.5, -3.0), c + Vector2(3.5, -5.5), NAVY, 2.0, true)
-
-	## A round bronze face with its lids half down.
-	func _cat(c: Vector2) -> void:
-		for side: float in [-1.0, 1.0]:
-			var ear := PackedVector2Array(
-				[c + Vector2(side * 9.5, 0), c + Vector2(side * 9, -11), c + Vector2(side * 2, -6)]
-			)
-			draw_colored_polygon(ear, BRONZE)
-		draw_circle(c + Vector2(0.0, 1.5), 9.8, BRONZE)
-		for side: float in [-1.0, 1.0]:
-			var eye := c + Vector2(side * 4.2, 0.0)
-			draw_circle(eye, 3.1, OPEN_RING)
-			draw_rect(Rect2(eye - Vector2(0.7, 2.6), Vector2(1.4, 5.2)), NAVY)
-			draw_rect(Rect2(eye - Vector2(3.4, 3.4), Vector2(6.8, 3.0)), BRONZE)
-			draw_line(eye + Vector2(-3.4, -0.4), eye + Vector2(3.4, -0.4), NAVY, 1.3, true)
-			var lip := c + Vector2(side * 2.2, 5.6)
-			draw_arc(lip, 2.2, 0.0, PI, 10, NAVY, 1.2, true)
-		draw_circle(c + Vector2(0.0, 4.4), 1.5, NAVY)
-
-	func _king(c: Vector2) -> void:
-		draw_circle(c + Vector2(0.0, 3.5), 7.0, Color("#ecc4a0"))
-		draw_arc(c + Vector2(0.0, 3.5), 7.0, 0.1, PI - 0.1, 20, Color("#4b2a1a"), 4.0, true)
-		var crown := PackedVector2Array()
-		for p: Vector2 in [
-			Vector2(-8, -1),
-			Vector2(-9, -10),
-			Vector2(-4, -5.5),
-			Vector2(0, -12),
-			Vector2(4, -5.5),
-			Vector2(9, -10),
-			Vector2(8, -1)
-		]:
-			crown.append(c + p)
-		draw_colored_polygon(crown, OPEN_RING)
-		crown.append(crown[0])
-		draw_polyline(crown, NAVY, 1.2, true)
-		draw_circle(c + Vector2(-2.7, 2.5), 1.3, NAVY)
-		draw_circle(c + Vector2(2.7, 2.5), 1.3, NAVY)
 
 	func _legend(f: Font) -> void:
 		var x := 18.0

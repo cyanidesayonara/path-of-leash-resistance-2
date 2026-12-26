@@ -306,6 +306,13 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
+		"title": "El Drac",
+		"sub": "The mosaic salamander of Park Güell, off its stairs",
+		"path": "res://data/bosses/el_drac.json",
+		"boss": true,
+	},
+	{
+		"key": "",
 		"title": "La Neteja",
 		"sub": "Six in the morning. The street sweeper is not stopping",
 		"path": "res://data/chases/la_neteja.json",
