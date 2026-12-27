@@ -16,7 +16,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 FAST_BUDGET=30
-SLOW_PARTS=7
+SLOW_PARTS=12  # the heaviest takes 120 s on a good machine, and CI has some at half speed
 FAST_PARTS=4  # small enough that a slow machine of CI's is inside the limit too
 FAST=0
 HALF=""
