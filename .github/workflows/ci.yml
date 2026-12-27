@@ -75,8 +75,8 @@ jobs:
             echo "game=yes" >> "$GITHUB_OUTPUT"
           fi
 
-  # The full tier in two halves side by side (docs/PROCESS.md, draft 14).
-  tests-half:
+  # The full tier in three shares side by side (docs/PROCESS.md, draft 14).
+  tests-share:
     needs: scope
     if: ${{ needs.scope.outputs.game == 'yes' }}
     runs-on: ubuntu-latest
@@ -84,7 +84,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        half: [bouts, rest]
+        share: [bouts, tools, game]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
@@ -93,21 +93,21 @@ jobs:
       - name: Python tools
         run: pip install -r tools/requirements.txt
       - uses: ./.github/actions/godot
-      - name: Tests (bouts, the boss fights; rest, checks, tool tests, the other GDScript tests and smoke runs)
-        run: bash tools/run_tests.sh --half=${{ matrix.half }}
+      - name: Tests (bouts, the boss fights; tools, checks and tool tests; game, the other GDScript tests and smoke runs)
+        run: bash tools/run_tests.sh --share=${{ matrix.share }}
         env:
           POLR2_SKIP_BOTS: "1"
 
-  # Green only when both halves are, or a docs-only change passes its checks.
+  # Green only when all three are, or a docs-only change passes its checks.
   tests:
-    needs: [scope, tests-half]
+    needs: [scope, tests-share]
     if: ${{ !cancelled() && needs.scope.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Both halves passed
+      - name: All shares passed
         if: ${{ needs.scope.outputs.game == 'yes' }}
-        run: test "${{ needs.tests-half.result }}" = success
+        run: test "${{ needs.tests-share.result }}" = success
       - uses: actions/checkout@v5
         if: ${{ needs.scope.outputs.game == 'no' }}
       - uses: actions/setup-python@v5

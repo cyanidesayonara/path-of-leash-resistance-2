@@ -345,6 +345,13 @@ recurring jobs; no handover files.
 
 ## Retro log
 
+- **2026-12-27, draft 15.** CI's "rest" job reached 13 to 14 minutes of its 15 and then
+  ran out, and one test process in it ran past its 300 s, with no test failing. The tool
+  tests start Godot too, beside four test processes on four cores. They are a job
+  of their own now: CI runs the full tier as three shares, `run_tests.sh
+  --share=bouts`, `tools` and `game`, and a test checks that CI has all of them.
+  Nothing is left out. New number: none.
+
 - **2026-12-26, draft 14.** On a slow runner every test took 1.4 times as long
   and the pull request job was cut off at its 15 minutes, with 10 to 12 the
   usual by then. CI now runs the full tier as two jobs side by side, the boss
