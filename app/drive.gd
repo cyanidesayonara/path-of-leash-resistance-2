@@ -24,6 +24,7 @@ extends RefCounted
 ##             once, the zoom and tilt ease in
 ##   overview  on: true / false: zooms out to the whole layout, or back to
 ##             play, at once; the camera follows again (Overview)
+##             bare: true leaves out the street names (tools/postcards.py)
 ##   wait      frames to render without stepping the sim
 ##   shot      name, note: saves <out>/<name>.png; its report entry has the
 ##             camera pose the image was drawn from
@@ -336,6 +337,8 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 			s.follow_camera = true
 			s.camera.set_overview(_flag(st, "on", true), true)
 			s.camera.snap_world(s.world)
+			if s.place_labels != null and _flag(st, "bare", false):  # a postcard
+				s.place_labels.visible = false
 		"look":
 			if st.has("light"):
 				s.look.set_light(LightPreset.parse(str(st.get("light"))))

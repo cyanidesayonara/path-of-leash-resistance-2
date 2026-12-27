@@ -45,6 +45,10 @@ const LARGE_KINDS: Array[String] = [
 	"hall_column",
 	"hall_front",
 	"stone_bridge",
+	"leaning_column",
+	"viaduct_beam",
+	"stone_cross",
+	"beached_boat",
 	"temple_column",
 	"mosaic_bench",
 	"hedge",
@@ -69,6 +73,15 @@ const LARGE_KINDS: Array[String] = [
 	"mill_chimney"
 ]
 const TOWERS_OVER := 15.0  # m, half its height: seen from anywhere
+const SIGHTS: Array[String] = [
+	"star_cubes",
+	"golden_fish",
+	"sail_boat",
+	"wave_vault",
+	"arcade_wall",
+	"stone_cross",
+	"mosaic_bench"
+]  # these too
 const RANGE_SMALL := 75.0  # m (bench, bin, bollard, terrace, flower bed)
 const RANGE_LOOSE := 45.0  # m (cups, bottles, boxes, cones)
 const RANGE_MARGIN := 10.0  # m fade/hysteresis band
@@ -94,7 +107,7 @@ static func build(layout: Layout) -> Node3D:
 			mesh.mesh = shaped
 		else:
 			var houses := s.kind.id == "building" and style.houses != null
-			mesh.mesh = HouseMesh.build(s, style) if houses else _mesh(s)
+			mesh.mesh = HouseMesh.build(s, style) if houses else _shared(s, sculpted)
 			mesh.material_override = mat
 			mesh.transform = _shape_offset(s)
 			if mat is ShaderMaterial and s.kind.id == "road":
@@ -102,6 +115,8 @@ static func build(layout: Layout) -> Node3D:
 				mesh.set_instance_shader_parameter("half_size", s.half)
 		mesh.set_meta(META, s.id)
 		_apply_visibility(mesh, visibility_range_of(s))
+		if s.kind.id == "ground" and GroundMesh.is_step(s.id):  # its walls cast enough
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(mesh)
 		BarcelonaDressing.dress_solid(node, s, materials, style, sculpted)
 		if s.kind.id == "building":
@@ -183,7 +198,7 @@ static func _sculpted(
 	meshes: Dictionary[String, Mesh]
 ) -> Mesh:
 	if s.kind.id in ["ground", "deck"]:
-		return GroundMesh.mesh_for(s, layout, style, materials)
+		return GroundMesh.mesh_for(s, layout, style, materials, meshes)
 	if s.kind.id == "building":
 		return LandmarkBuildings.mesh_for(s, materials)
 	if s.kind.id == "fountain":
@@ -203,6 +218,12 @@ static func _sculpted(
 	var hill := HillFurniture.mesh_for(s, materials, meshes)
 	if hill != null:
 		return hill
+	var upper := GuellUpper.mesh_for(s, materials, meshes)
+	if upper != null:
+		return upper
+	var port := PortTown.mesh_for(s, materials, meshes)
+	if port != null:
+		return port
 	var rambla := RamblaTown.mesh_for(s, materials, meshes)
 	if rambla != null:
 		return rambla
@@ -284,7 +305,7 @@ static func load_style(layout: Layout) -> BarriStyle:
 static func visibility_range_of(s: Solid) -> float:
 	if s.kind.shape == KindRecord.Shape.GROUND or s.kind.id == "building":
 		return 0.0
-	if s.half.y > TOWERS_OVER:
+	if s.half.y > TOWERS_OVER or s.kind.id in SIGHTS:
 		return 0.0
 	if s.kind.id in LARGE_KINDS:
 		return RANGE_LARGE
@@ -315,6 +336,17 @@ static func _shape_offset(s: Solid) -> Transform3D:
 	if s.kind.shape == KindRecord.Shape.BAR:
 		return Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3.ZERO)
 	return Transform3D.IDENTITY
+
+
+## Plain shapes of one size share a mesh, so a wood's trunks draw together.
+static func _shared(s: Solid, meshes: Dictionary[String, Mesh]) -> Mesh:
+	var size := Vector3(s.kind.draw_radius, s.radius(), _length(s))
+	if not s.kind.shape in [KindRecord.Shape.POLE, KindRecord.Shape.BAR]:
+		size = s.half
+	var key := "plain %d %s" % [s.kind.shape, size.snappedf(0.001)]
+	if not meshes.has(key):
+		meshes[key] = _mesh(s)
+	return meshes[key]
 
 
 static func _mesh(s: Solid) -> Mesh:

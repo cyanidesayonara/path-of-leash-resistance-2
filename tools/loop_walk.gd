@@ -259,7 +259,8 @@ func _on_far_check() -> void:
 
 func _button(tm: TransitMap, text: String) -> Button:
 	for b in tm.buttons():
-		if b.text.contains(text):
+		var said := (b as Postcard).called if b is Postcard else b.text
+		if said.contains(text):
 			return b
 	return null
 

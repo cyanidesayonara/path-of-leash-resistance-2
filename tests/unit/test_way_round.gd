@@ -155,3 +155,64 @@ func test_with_nothing_further_on_in_sight_they_turn_back() -> void:
 		eyes.step(human, WayRound.EVERY * k)
 	check(human.next < below, "they go back to the top of the stair")
 	check(eyes.clear(human.position, human.route[human.next]), "which they can see")
+
+
+## Barceloneta's third walk, bound for the market's corner.
+func _quay() -> Array:
+	var lay := LayoutFiles.load_layout("res://data/layouts/barceloneta.json", DataReader.new())
+	var human := HumanSim.new()
+	human.start(lay.anchors["spawn_human"], lay.route("far"))
+	human.next = 6
+	var grid := SolidGrid.new(lay.solids)
+	return [WayRound.new(grid), human, grid]
+
+
+func test_hauled_off_and_done_they_look_back_along_the_route() -> void:
+	var got := _quay()
+	var eyes: WayRound = got[0]
+	var human: HumanSim = got[1]
+	human.position = Vector3(-28.0, human.position.y, 25.0)  # the quay, houses between
+	for k in WayRound.LOST - 1:
+		eyes.step(human, WayRound.EVERY * k)
+	check_eq(human.next, 6, "for a while they keep to where they were going")
+	eyes.step(human, 0, true)
+	check(human.next < 6, "with all done they take a corner behind them")
+	check(eyes.clear(human.position, human.route[human.next]), "which they can see")
+
+
+func test_with_nothing_at_all_in_sight_they_go_back_the_way_they_came() -> void:
+	var got := _quay()
+	var eyes: WayRound = got[0]
+	var human: HumanSim = got[1]
+	var grid: SolidGrid = got[2]
+	var y := human.position.y
+	var led: Array[Vector3] = [
+		Vector3(11.0, y, -32.0),
+		Vector3(11.0, y, 6.0),
+		Vector3(30.8, y, 6.0),
+		Vector3(30.8, y, -12.0)
+	]
+	var tick := 0
+	human.position = led[0]
+	for to in led:  # hauled round two corners, into a thin street
+		while human.position.distance_to(to) > 0.5:
+			human.position = human.position.move_toward(to, 1.0)
+			eyes.step(human, tick)
+			tick += WayRound.EVERY
+	for p in human.route:
+		check(not eyes.clear(human.position, p), "no corner of the walk in sight")
+	var was := human.next
+	var stood := human.position
+	for k in WayRound.LOST * 2:
+		eyes.step(human, WayRound.EVERY * k)
+	check(not human.detour.is_finite(), "with things to do they are held, not lost")
+	human.position = stood
+	for k in 180 * WayRound.EVERY:
+		eyes.step(human, k, true)
+		human.step(SimClock.DT, grid)
+		if eyes.clear(human.position, human.route[human.next]):
+			break
+	check(eyes.clear(human.position, human.route[human.next]), "they find it again")
+	check(human.next >= was - 1, "at the corner they were bound for, or the one before")
+	eyes.step(human, 0)
+	check(not human.detour.is_finite(), "with the way back forgotten")

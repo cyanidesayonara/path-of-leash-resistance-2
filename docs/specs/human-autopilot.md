@@ -120,6 +120,13 @@ lands so the dog can brace, steer around it, or exploit it.
 **Two floors.** A deck between the human and where they are going hides it
 (`WayRound.decks`): they go round by the stairs, not at the wall under it.
 
+**Nothing in sight.** In a barri with side streets a human can be hauled to
+where no corner of their walk can be seen. Once every goal is done they also
+look back along the route for one (`WayRound`), and with none in sight at all,
+after `LOST` looks stuck, they go back the way they came until they see one
+(`HumanSim.detour`). Without it they stood at a house wall for good, and the
+walk could not be finished.
+
 ## Constants
 
 | Constant | Value | Origin |

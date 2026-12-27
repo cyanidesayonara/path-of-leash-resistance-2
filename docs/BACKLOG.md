@@ -702,9 +702,9 @@ sights. Each starts with its spec; feel and choice items carry a card.
     (`LightPreset.web_sun`), low suns cast whole buildings' shadows, and a
     building in the way is left out, since that renderer draws nothing half
     see-through. Left there: a dithered fade in place of the cut.
-    The pack is held to 10 MB by a test. For CrazyGames `tools/pack_web.py`
-    squeezes the whole build from 50.8 to 20.4 MB. When their QA Tool has
-    taken it, that limit can go up.
+    The pack is held to 20 MB by a test (decision 56). For CrazyGames
+    `tools/pack_web.py` squeezes the whole build from 50.8 to 20.4 MB. Left:
+    their QA Tool has yet to take a squeezed build.
     Left: saves through the SDK's Data module (Full launch), a play in a real browser at the budget, covers and videos.
 
 61. **Third walks.** Each barri past Gràcia gains a walk through streets
@@ -876,10 +876,16 @@ sights. Each starts with its spec; feel and choice items carry a card.
     relief). Left: a market day, people in doorways, more of it moving.
 
 81. **Barris about one size.** Decision 55: about 240 x 240 m each, one at a
-    time. The Gòtic is grown (`docs/specs/gotic.md`), awaiting his play. Next,
-    if it feels right, the smallest first; Tarragona with a cliff about twice
+    time. The Gòtic, the Barceloneta and Park Güell (their
+    specs say how) are grown, awaiting his play. Next the
+    smallest first; Tarragona with a cliff about twice
     as high inside the level. Each done when its old walks still pass, a walk
     goes through what is new, and the frame budget holds.
+
+82. **Postcards on the metro map.** Built, in playtest (feel card 2ar): every
+    barri from above with its name, photographed in the game
+    (`tools/postcards.py`, `docs/specs/loop.md`). A barri that grows needs a
+    new one, and a test says so.
 
 ## Testing by machine (decision 28)
 

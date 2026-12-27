@@ -36,6 +36,9 @@ var route: Array[Vector3] = []
 var next := 0
 var arrived := false
 var paused := false
+## A place to go to before `route[next]`, for one who lost sight of it
+## (WayRound); INF when there is none.
+var detour := Vector3.INF
 ## A velocity they give way with to a dog who herds (Herding).
 var nudge := Vector3.ZERO
 
@@ -47,6 +50,7 @@ func start(at: Vector3, wanted: Array[Vector3]) -> void:
 	next = 0
 	arrived = route.is_empty()
 	paused = false
+	detour = Vector3.INF
 	nudge = Vector3.ZERO
 	reset_hand()
 
@@ -58,18 +62,25 @@ func reset_hand() -> void:
 	hand_off = hand_dir * HAND_OUT
 
 
+func heading_for() -> Vector3:
+	return detour if detour.is_finite() else route[next]
+
+
 func step(dt: float, grid: SolidGrid) -> void:
 	if arrived or paused:
 		return
 	var budget := WALK_SPEED * dt
 	while budget > 0.0 and not arrived:
-		var target := route[next]
+		var target := heading_for()
 		var to := Vector3(target.x - position.x, 0.0, target.z - position.z)
 		var dist := to.length()
 		if dist <= budget:
 			position.x = target.x
 			position.z = target.z
 			budget -= dist
+			if detour.is_finite():
+				detour = Vector3.INF
+				continue
 			next += 1
 			arrived = next >= route.size()
 		else:
@@ -192,6 +203,9 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(next)
 	out.put_u8(1 if arrived else 0)
 	out.put_u8(1 if paused else 0)
+	if detour.is_finite():
+		out.put_double(detour.x)
+		out.put_double(detour.z)
 	if nudge != Vector3.ZERO:
 		out.put_double(nudge.x)
 		out.put_double(nudge.z)

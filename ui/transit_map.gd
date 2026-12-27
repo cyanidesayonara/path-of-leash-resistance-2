@@ -2,8 +2,9 @@ class_name TransitMap
 extends CanvasLayer
 ## The metro map (docs/WORLD_MAP.md Principle 6, docs/specs/loop.md): our own
 ## Barcelona transit diagram with the real line colors. Stations with a
-## barri are open, locked or stamped; picking an open one lists its walks,
-## and a walk emits walk_selected. Fed plain data by the app (set_network,
+## barri are open, locked or stamped, each with a postcard under the lines
+## (Postcard); picking an open one shows its own large, with its walks, and
+## a walk emits walk_selected. Fed plain data by the app (set_network,
 ## set_state); pure ui/, never imports app/.
 
 signal walk_selected(mission_path: String)
@@ -31,6 +32,9 @@ const LOCKED_TEXT := Color("#4a5568")
 const PAD := Vector2(40, 30)
 ## Where a boss sits, from its station: the stamp has the other side.
 const BOSS_AT := Vector2(-34, -20)
+const LINES := Vector2(850, 380)  # px, the diagram
+const CARD_WIDE := 590.0  # px, the picked barri's postcard
+const SMALL_WIDE := 133.0  # px, six to a row under the diagram
 
 
 class _Diagram:
@@ -197,7 +201,8 @@ var _walk_label: Label
 var _walk_counts: Label
 var _diagram: _Diagram
 var _station_row: HFlowContainer
-var _walk_row: HFlowContainer
+var _walk_row: VBoxContainer
+var _card_at: CenterContainer
 var _earned := 0
 var _possible := 12
 
@@ -224,7 +229,7 @@ func _ready() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(center)
 	_panel = PanelContainer.new()
-	_panel.custom_minimum_size = Vector2(1000, 0)
+	_panel.custom_minimum_size = Vector2(1500, 0)
 	center.add_child(_panel)
 	var root_box := VBoxContainer.new()
 	root_box.add_theme_constant_override("separation", 12)
@@ -248,33 +253,11 @@ func _ready() -> void:
 	_head.size_flags_vertical = Control.SIZE_SHRINK_END
 	_head.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	top.add_child(_head)
-	var sheet := PanelContainer.new()
-	sheet.theme_type_variation = "Sheet"
-	sheet.clip_contents = true
-	root_box.add_child(sheet)
-	_diagram = _Diagram.new()
-	_diagram.map = self
-	_diagram.custom_minimum_size = Vector2(940, 366)
-	sheet.add_child(_diagram)
-	var lbl := Label.new()
-	lbl.text = "STATIONS"
-	lbl.theme_type_variation = "Kicker"
-	root_box.add_child(lbl)
-	# rows that wrap: seven barris do not fit one line of the panel
-	_station_row = _row()
-	root_box.add_child(_station_row)
-	_walk_label = Label.new()
-	_walk_label.theme_type_variation = "Kicker"
-	# every barri open and stamped has to fit: the counts are the picked one's
-	var walk_head := HBoxContainer.new()
-	walk_head.add_theme_constant_override("separation", 18)
-	root_box.add_child(walk_head)
-	walk_head.add_child(_walk_label)
-	_walk_counts = Label.new()
-	_walk_counts.theme_type_variation = "Muted"
-	walk_head.add_child(_walk_counts)
-	_walk_row = _row()
-	root_box.add_child(_walk_row)
+	var halves := HBoxContainer.new()
+	halves.add_theme_constant_override("separation", 26)
+	root_box.add_child(halves)
+	halves.add_child(_lines_side())
+	halves.add_child(_card_side())
 	visibility_changed.connect(
 		func() -> void:
 			if visible:
@@ -283,11 +266,48 @@ func _ready() -> void:
 	_rebuild()
 
 
+## The lines, and every barri's postcard under them.
+func _lines_side() -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	var sheet := PanelContainer.new()
+	sheet.theme_type_variation = "Sheet"
+	sheet.clip_contents = true
+	box.add_child(sheet)
+	_diagram = _Diagram.new()
+	_diagram.map = self
+	_diagram.custom_minimum_size = LINES
+	sheet.add_child(_diagram)
+	_station_row = _row()
+	box.add_child(_station_row)
+	return box
+
+
+## The picked barri: its postcard, how far its walks are, and the walks.
+func _card_side() -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_card_at = CenterContainer.new()
+	_card_at.custom_minimum_size = Postcard.size_for(CARD_WIDE, true) + Vector2(10, 14)
+	box.add_child(_card_at)
+	_walk_label = Label.new()
+	_walk_label.theme_type_variation = "Kicker"
+	box.add_child(_walk_label)
+	_walk_counts = Label.new()
+	_walk_counts.theme_type_variation = "Muted"
+	_walk_counts.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_walk_counts)
+	_walk_row = VBoxContainer.new()
+	_walk_row.add_theme_constant_override("separation", 2)
+	box.add_child(_walk_row)
+	return box
+
+
 static func _row() -> HFlowContainer:
 	var row := HFlowContainer.new()
 	row.alignment = FlowContainer.ALIGNMENT_BEGIN
-	row.add_theme_constant_override("h_separation", 8)
-	row.add_theme_constant_override("v_separation", 6)
+	row.add_theme_constant_override("h_separation", 10)
+	row.add_theme_constant_override("v_separation", 10)
 	return row
 
 
@@ -406,7 +426,7 @@ func select_station(id: String) -> void:
 ## The buttons on the map, for tools that play it: stations, then walks.
 func buttons() -> Array[Button]:
 	var out: Array[Button] = []
-	for row: HFlowContainer in [_station_row, _walk_row]:
+	for row: Container in [_station_row, _walk_row]:
 		if row == null:
 			continue
 		for c in row.get_children():
@@ -448,7 +468,7 @@ func _rebuild() -> void:
 	_refresh_head()
 	if _station_row == null:
 		return
-	for row: HFlowContainer in [_station_row, _walk_row]:
+	for row: Container in [_station_row, _walk_row, _card_at]:
 		for c in row.get_children():
 			row.remove_child(c)
 			c.queue_free()
@@ -456,18 +476,17 @@ func _rebuild() -> void:
 		var id: String = st["id"]
 		if not walks_at.has(id):
 			continue
-		var btn := Button.new()
-		btn.add_theme_font_size_override("font_size", 15)
-		var is_open := open_ids.has(id)
-		# a locked one is dimmed, and says no more: sixteen barris share this row
-		btn.text = str(st["name"])
-		if stamped_ids.has(id):
-			btn.text += " · " + Words.t("stamped")
-		btn.disabled = not is_open
+		var btn := Postcard.make(id, str(st["name"]), SMALL_WIDE)
+		btn.stamped = stamped_ids.has(id)
+		btn.disabled = not open_ids.has(id)
 		btn.toggle_mode = true
 		btn.button_pressed = id == selected
 		btn.pressed.connect(func() -> void: select_station(id))
 		_station_row.add_child(btn)
+	if selected != "":
+		var card := Postcard.make(selected, station_label(selected), CARD_WIDE, true)
+		card.stamped = stamped_ids.has(selected)
+		_card_at.add_child(card)
 	if _walk_label != null:
 		_walk_label.text = Words.t("WALKS FROM %s") % station_label(selected).to_upper()
 		_walk_label.visible = selected != ""
@@ -479,7 +498,8 @@ func _rebuild() -> void:
 			var walk: Dictionary = w
 			var btn := Button.new()
 			btn.theme_type_variation = "MenuRow"
-			btn.custom_minimum_size = Vector2(0, 46)
+			btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			btn.custom_minimum_size = Vector2(0, 44)
 			btn.text = Words.t(str(walk.get("title", walk.get("path", ""))))
 			if walk.has("stars"):
 				var got: int = walk["stars"]
@@ -500,7 +520,8 @@ func _rebuild() -> void:
 func _boss_button(boss: Dictionary) -> Button:
 	var btn := Button.new()
 	btn.theme_type_variation = "MenuRow"
-	btn.custom_minimum_size = Vector2(0, 46)
+	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn.custom_minimum_size = Vector2(0, 44)
 	var stars: int = boss["stars"]
 	btn.text = Words.t("%s  ·  %s" % [boss["title"], boss_text(stars)])
 	if stars > 0:
@@ -515,7 +536,7 @@ func _boss_button(boss: Dictionary) -> Button:
 func _focus() -> void:
 	if _walk_row == null or not is_inside_tree():
 		return
-	for row: HFlowContainer in [_walk_row, _station_row]:
+	for row: Container in [_walk_row, _station_row]:
 		for c in row.get_children():
 			var b: Button = c
 			if not b.disabled and (row == _walk_row or b.button_pressed):

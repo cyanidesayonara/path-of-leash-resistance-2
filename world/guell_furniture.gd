@@ -207,6 +207,9 @@ static func _pier(
 ## The hall's ceiling, under the terrace: white mosaic, a shallow dome over
 ## every four columns and a colored rose in some of them.
 static func dress_deck(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
+	if s.id == GuellUpper.VIADUCT:
+		GuellUpper.dress_viaduct(node, s, cache)
+		return
 	var t := ToyMesh.new()
 	var white := BrokenTiles.paint(cache, "white")
 	var tiles := BrokenTiles.paint(cache, "bench")

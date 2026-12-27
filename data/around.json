@@ -7,7 +7,7 @@
    "sign": {"text": "GRÀCIA", "pattern": "stripes", "colors": ["#e2452f", "#f6c93f", "#fff3dc"]}
   },
   "park_guell": {
-   "around": {"block": [28, 26], "street": 6, "low": 5, "more": 5, "roofs": 0.33, "green": 0.45, "trees": false, "chamfer": false, "hill": 34, "cars": 20},
+   "around": {"block": [28, 26], "street": 6, "low": 5, "more": 5, "roofs": 0.33, "green": 0.45, "trees": false, "chamfer": false, "hill": 30, "cars": 20, "relief": [[-80, 12.5], [-20, 12], [10, 8.5], [60, 6.5], [110, 1.5], [142, 0]]},
    "sign": {"text": "PARK GÜELL", "pattern": "trencadis", "colors": ["#f2b71f", "#ee8a2b", "#2f8fc0"]}
   },
   "tibidabo": {
@@ -62,7 +62,7 @@
    "sign": {"text": "MONTJUÏC", "pattern": "hedge", "colors": ["#4f8f3f", "#6fae4c", "#f2efe2"]}
   },
   "barceloneta": {
-   "around": {"block": [12, 44], "street": 5, "low": 11, "more": 5, "roofs": 0.33, "green": 0.0, "trees": false, "chamfer": false, "hill": 0, "cars": 22},
+   "around": {"block": [12, 44], "street": 5, "low": 11, "more": 5, "roofs": 0.33, "green": 0.0, "trees": false, "chamfer": false, "hill": 0, "cars": 22, "basin": 130},
    "sign": {"text": "BARCELONETA", "pattern": "awning", "colors": ["#2f7fc0", "#fbf6ea", "#f1c13a"]}
   },
   "badalona": {

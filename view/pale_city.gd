@@ -79,6 +79,8 @@ func bind(layout: Layout, p_around: BarriAround, spread := REACH) -> void:
 		var bed := layout.solid(id)
 		if bed != null:
 			_run_on(bed, land, RUNS_ON[id])
+	if around.basin > 0.0:
+		_basin(land)
 	_blocks(south, spread)
 	_traffic(south, spread)
 
@@ -226,6 +228,24 @@ func _cemetery() -> void:
 			_rng.randf_range(east + 4.0, _b.end.x + 60.0), _rng.randf_range(top, foot)
 		)
 		_add(at, Vector3.ONE * _rng.randf_range(2.6, 5.0), _rng.randf_range(0.85, 1.0), TREE)
+
+
+## A harbor along the barri's whole west side, down to the sea.
+func _basin(land: Rect2) -> void:
+	var from := Vector2(_b.position.x - around.basin, _b.position.y)
+	var water := Rect2(from, Vector2(around.basin, land.end.y - from.y))
+	_bands.append(water)
+	var mat := _material()
+	mat.set_shader_parameter("land", true)
+	mat.set_shader_parameter("paper", WATER)
+	var plane := PlaneMesh.new()
+	plane.size = water.size
+	var mi := MeshInstance3D.new()
+	mi.name = "Basin"
+	mi.mesh = plane
+	mi.material_override = mat
+	mi.position = Vector3(water.get_center().x, _foot + OVER, water.get_center().y)
+	_show(mi)
 
 
 ## A river or a boulevard does not end with the barri: on it goes, the way it

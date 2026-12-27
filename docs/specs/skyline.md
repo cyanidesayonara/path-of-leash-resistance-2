@@ -20,7 +20,8 @@ on nothing. After dark a window in four is lit.
   rock, higher beside the barri than in it, where stairs set the height.
 - What runs through a barri runs on: the Besòs, La Rambla, Passeig de Gràcia
   (`PaleCity.RUNS_ON`).
-- Toward the sea there is only sea.
+- Toward the sea there is only sea. West of the Barceloneta lies the harbor
+  (`basin`, m), and the city goes on across it.
 - Only the traffic moves: pale cars and a yellow taxi in five.
 - It is drawn in a handful of draw calls, has no collision and casts no shadow.
   Nothing in it asks to be looked at.

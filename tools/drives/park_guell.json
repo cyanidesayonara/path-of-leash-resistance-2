@@ -10,6 +10,15 @@
     {"do": "shot", "name": "02_natura_terrace", "note": "the square on the hall's roof: the mosaic bench winds along its edge"},
     {"do": "state", "name": "park_guell"},
     {"do": "budget", "name": "park_guell_terrace", "frames": 120},
+    {"do": "camera", "at": [92, 11, -8], "offset": [-22, 2, 30]},
+    {"do": "shot", "name": "20_viaduct", "note": "the viaduct on its leaning columns, the wood above it"},
+    {"do": "camera", "at": [156, 2.2, 92], "offset": [-8, 1, 30]},
+    {"do": "shot", "name": "21_porch", "note": "the washerwoman's porch, a wave of stone"},
+    {"do": "camera", "at": [-20, 12, 24], "offset": [0, 7, 36]},
+    {"do": "shot", "name": "22_crosses", "note": "the hill of the three crosses, Casa Trias behind"},
+    {"do": "camera", "at": [-13, 2, 84], "offset": [0, 2, 38]},
+    {"do": "shot", "name": "23_cherries", "note": "the Austria gardens in bloom"},
+    {"do": "budget", "name": "park_guell_porch", "frames": 120},
     {"do": "quit"}
   ]
 }

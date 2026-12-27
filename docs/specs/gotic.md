@@ -53,6 +53,7 @@ home by Sant Felip Neri: 387 m, nearly all of it ground the others never see.
 
 ## Checks
 
-`tests/unit/test_gotic.gd`: the layout and route audits, the size, and that
-the third walk passes the bridge, the temple and the cathedral.
+`tests/unit/test_gotic.gd`: the layout and route audits.
+`tests/unit/test_barri_size.gd`: the size, and that the third walk passes the
+bridge, the temple and the cathedral.
 `tools/mission_bots.sh` plays all three walks.

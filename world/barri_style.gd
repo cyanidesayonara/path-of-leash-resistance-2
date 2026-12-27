@@ -9,7 +9,7 @@ extends RefCounted
 const DIR := "res://data/styles/"
 const DEFAULT_ID := "gracia"
 const GROUND_FLOORS := ["shopfront", "arcade", "farm"]
-const TREES := ["plane", "palm", "pine", "cypress", "oak"]
+const TREES := ["plane", "palm", "pine", "cypress", "oak", "cherry"]
 const TREE_PITS := ["grate", "curb", "none"]
 const LAMPS := ["column", "lantern", "mast"]
 const BENCHES := ["romantic", "stone", "block"]

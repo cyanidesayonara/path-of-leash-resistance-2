@@ -231,7 +231,7 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "",
-		"title": "Volta pels Pavellons",
+		"title": "Volta pels Viaductes",
 		"sub": "Dragon stairs, the garden's edge, the gate pavilions",
 		"path": "res://data/missions/park_guell_far.json",
 	},

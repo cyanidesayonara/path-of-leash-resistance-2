@@ -9,8 +9,10 @@ lines). One flow that saves and resumes:
    (`docs/specs/first-walk.md`); the map comes after its results.
 2. **The metro map.** Continue opens it; Esc goes back to the
    title. Stations with a barri are
-   open, locked or stamped; picking an open one lists its walks, and a walk
-   starts the metro ride into it. The map opens on the station last played
+   open, locked or stamped, and each has a postcard under the lines
+   (`ui/postcard.gd`): the barri from above with its name in front of it, a
+   locked one faded. Picking an open one shows its card large, with its walks
+   under it, and a walk starts the metro ride into it. The map opens on the station last played
    from. The barri picked says how far along it is ("1 of 2 walks  ·  La
    Llista 6 of 15"), each walk its stars or "not walked yet", and the
    heading the whole campaign's stars and Llista items.
@@ -59,6 +61,13 @@ station a barri sits at, its walks, its core walks). `Progression`
 on; versions 1 and 2 migrate to it with Gràcia (`docs/PROCESS.md`, Saves
 are a promise; fixtures in `tests/fixtures/saves/`). The session saves to
 `--save=<path>` when given, everywhere it saves.
+
+## The postcards
+
+`python tools/postcards.py [station ...]` takes them in the game itself, the
+overview's own view (`docs/specs/skyline.md`), into `ui/postcards/`. Take a
+barri's again when it looks different. When it has grown,
+`tests/unit/test_postcards.gd` asks for it.
 
 ## Tests
 

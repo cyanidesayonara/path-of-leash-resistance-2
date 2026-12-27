@@ -801,6 +801,43 @@ its mute switch should silence the game.
 
 Expect: playable at the low-end budget on your laptop. Result:
 
+## 2ap. The bigger Barceloneta (feel)
+
+`--mission=res://data/missions/barceloneta_far.json`
+
+1. Do: walk it to the end. Expect: harbor, thin streets, market and square feel
+   like four places, and it does not feel long.
+2. Do: wrap a palm on the harbor side. Expect: the human comes along without
+   walking into it.
+3. Do: pull your human out on the fishermen's dock. Expect: you want to sniff
+   everything, and they find their way back.
+4. Do: after the walk, go down to the beach and find the golden fish. Expect:
+   you know it at once.
+
+## 2ar. The metro map's postcards (choice)
+
+`--unlock=1`, then T
+
+1. Do: open the map and look at the small cards. Expect: you know your way
+   round without reading a name.
+2. Do: pick a few barris. Expect: the large card makes you want to go there.
+3. Do: pick one with the arrow keys or a pad. Expect: you always see which one
+   you are on.
+4. Do: open the map on a new save, without `--unlock=1`. Expect: the faded cards
+   make you curious, and it is clear that they are locked.
+
+## 2aq. The bigger Park Güell (feel)
+
+`--mission=res://data/missions/park_guell_far.json`
+
+1. Do: walk it to the end. Expect: you feel the climb, and the way down through
+   the square feels like coming home.
+2. Do: walk under the porch, the camera as you like it. Expect: the roof never
+   hides the dog.
+3. Do: cross the viaduct, then go down and walk under it. Expect: the leash and
+   the camera behave in both places.
+4. Do: find the three crosses on your own. Expect: worth the climb.
+
 ## 8. Co-op (feel)
 
 `--players=2 --mission=res://data/missions/gotic_far.json`: the new walks

@@ -92,13 +92,16 @@ func test_the_ground_is_drawn_once_everywhere() -> void:
 		var style := GreyboxBuilder.load_style(lay)
 		var cache: Dictionary[String, Material] = {}
 		var tops: Array[Rect2] = []
+		var meshes: Dictionary[String, Mesh] = {}
 		var paved: Array[Rect2] = []
 		for s in lay.solids:
 			if not GroundMesh.is_paved(s) or s.kind.id == "deck":
 				continue  # a deck is a floor over another, seen from below too
 			var rect := GroundMesh.rect_of(s)
 			paved.append(rect)
-			tops.append_array(_tops(GroundMesh.mesh_for(s, lay, style, cache), rect.get_center()))
+			tops.append_array(
+				_tops(GroundMesh.mesh_for(s, lay, style, cache, meshes), rect.get_center())
+			)
 		check(tops.size() >= paved.size(), "%s has ground" % barri)
 		var wrong := 0
 		for rect in paved:
@@ -114,7 +117,7 @@ func test_the_ground_is_drawn_once_everywhere() -> void:
 
 ## The faces the shaders draw, from the mesh: each is six corners of one
 ## rectangle, wound to be seen from above.
-func _tops(mesh: ArrayMesh, center: Vector2) -> Array[Rect2]:
+func _tops(mesh: Mesh, center: Vector2) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for i in mesh.get_surface_count():
 		var arrays := mesh.surface_get_arrays(i)

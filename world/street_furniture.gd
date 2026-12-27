@@ -50,6 +50,7 @@ const CONTAINER_PEDAL := Vector3(0.5, 0.04, 0.12)
 ## The pole's own material for a tree or lamppost in this style; null for
 ## anything else, and for palms, which keep their kind colour.
 static var _crowns: Dictionary[String, Mesh] = {}
+static var _pits: Dictionary[String, Mesh] = {}
 
 
 static func pole_material(
@@ -203,7 +204,18 @@ static func _tree_pit(
 ) -> void:
 	if style.tree_pit == "none":
 		return
-	var foot := -s.half.y
+	var key := "%s %.2f" % [style.tree_pit, s.half.y]
+	if not _pits.has(key):
+		_pits[key] = _pit(style, -s.half.y, cache)
+	var mi := MeshInstance3D.new()
+	mi.name = "Pit"
+	mi.mesh = _pits[key]
+	mi.visibility_range_end = DETAIL_RANGE
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.add_child(mi)
+
+
+static func _pit(style: BarriStyle, foot: float, cache: Dictionary[String, Material]) -> Mesh:
 	var parts: Array[Array] = []
 	if style.tree_pit == "grate":
 		var iron := _mat(cache, "_grate", IRON.lightened(0.08), 0.6, Color.BLACK, 0.4)
@@ -238,12 +250,7 @@ static func _tree_pit(
 			parts.append(
 				_part(_boxm(Vector3(0.12, 0.1, PIT)), Vector3(edge, foot + 0.05, 0), stone)
 			)
-	var mi := MeshInstance3D.new()
-	mi.name = "Pit"
-	mi.mesh = _compose(parts)
-	mi.visibility_range_end = DETAIL_RANGE
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.add_child(mi)
+	return _compose(parts)
 
 
 ## Gràcia: a slim steel column with a flared foot and an arm holding a flat

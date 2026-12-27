@@ -93,6 +93,8 @@ static func dress_solid(
 		"tree":
 			if BarriTrees.kind_of(s, style) == "oak":
 				BarriTrees.oak(node, s, cache, meshes)
+			elif BarriTrees.kind_of(s, style) == "cherry":
+				BarriTrees.oak(node, s, cache, meshes, BarriTrees.BLOSSOM)
 			elif StreetFurniture.is_sculpted_tree(s, style):
 				StreetFurniture.dress(node, s, style, cache)
 			else:

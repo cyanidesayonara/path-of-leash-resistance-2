@@ -15,10 +15,14 @@ const RISER_COLOR := 0.24  # how much darker its upright is
 
 ## The mesh of ground `s`: its box, with a top laid in zones, one material
 ## to a paving. Null for what is not paved: the beach, the sea, a road's own
-## sidewalks.
+## sidewalks. The steps of a flight are alike and share one of `meshes`.
 static func mesh_for(
-	s: Solid, layout: Layout, style: BarriStyle, materials: Dictionary[String, Material]
-) -> ArrayMesh:
+	s: Solid,
+	layout: Layout,
+	style: BarriStyle,
+	materials: Dictionary[String, Material],
+	meshes: Dictionary[String, Mesh]
+) -> Mesh:
 	if not is_paved(s):
 		return null
 	var here := rect_of(s)
@@ -31,7 +35,12 @@ static func mesh_for(
 			over.append(rect_of(other))
 	var tools: Dictionary[String, SurfaceTool] = {}
 	var nose := Rect2(here.position.x, here.end.y - NOSING, here.size.x, NOSING)
+	var alike := ""
 	if is_step(s.id):
+		if over.is_empty():
+			alike = "step %s %s" % [s.id.rstrip("0123456789"), s.half.snappedf(0.001)]
+			if meshes.has(alike):
+				return meshes[alike]
 		over.append(nose)
 	for zone in paving.zones(here):
 		var parts: Array[Rect2] = [zone.rect]
@@ -53,6 +62,8 @@ static func mesh_for(
 	var mesh := ArrayMesh.new()
 	for key: String in tools:
 		tools[key].commit(mesh)
+	if alike != "":
+		meshes[alike] = mesh
 	return mesh
 
 

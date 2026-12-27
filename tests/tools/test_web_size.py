@@ -1,6 +1,6 @@
 """The web build's own data fits the portal (docs/research/2026-12-21-web-build.md,
-Size): CrazyGames takes at most 50 MB before play starts, uncompressed, and
-the engine is 39.5 MB of that. Packs the game as the Web preset does, which
+Size): 20 MB for all that is ours (decision 56). CrazyGames takes at most 50 MB
+before play starts, and gets a build tools/pack_web.py has squeezed. Packs the game as the Web preset does, which
 needs no export templates. Needs Godot, as run_tests.sh does.
 Run: python -m unittest discover -s tests/tools"""
 
@@ -17,7 +17,7 @@ from test_drive_repeat import godot  # noqa: E402
 from tiers import full_tier  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-MOST = 10_000_000  # bytes: 50 MB less the engine, its script and its page
+MOST = 20_000_000  # bytes, before anything squeezes it
 
 
 def packed(to: Path) -> Path:

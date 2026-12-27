@@ -406,7 +406,7 @@ static func _pole_lure_side(pos: Vector3, fwd: Vector2, obs: RopeObstacles) -> f
 
 static func _walk_dir(human: HumanSim) -> Vector3:
 	if not human.arrived and human.next < human.route.size():
-		var target := human.route[human.next]
+		var target := human.heading_for()
 		var to := Vector3(target.x - human.position.x, 0.0, target.z - human.position.z)
 		if to.length_squared() > 1e-6:
 			return to.normalized()

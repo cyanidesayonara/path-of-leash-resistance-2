@@ -377,3 +377,8 @@ change one, add a new entry that supersedes it; never edit an old one.
    first because it was the smallest. A barri grows round what it has: its
    walks stay where they are. It grows as far as its own sights go and no
    farther; what is past them is the next barri's.
+56. **Our part of the web download may be 20 MB.** It was 10, our own number,
+   picked so that the build fit CrazyGames' 50 MB before anything squeezed it.
+   Santtu, 2026-12-26: "10 way too limiting". The build they get is squeezed
+   (`tools/pack_web.py`), so a full 20 MB still comes to about 30 in all. What
+   it costs is the first load on a phone; 20 is a ceiling, not a target.

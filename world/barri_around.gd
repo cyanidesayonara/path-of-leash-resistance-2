@@ -50,6 +50,8 @@ var harbor := false
 ## m of its own sea a barri keeps before its name; 0 keeps it all.
 var sea := 0.0
 var graves := false
+## m of harbor beside the barri, on its west: the city goes on across it.
+var basin := 0.0
 ## The side the zoomed-out view looks from (rad, as CameraRig.yaw): the side
 ## toward the sea, so the map lies as Barcelona draws it.
 var from_yaw := 0.0
@@ -92,6 +94,7 @@ func _read_around(d: Dictionary, ctx: String, r: DataReader) -> void:
 	harbor = d.get("harbor") == true
 	sea = r.num(d, "sea", ctx, 0.0, false)
 	graves = d.get("graves") == true
+	basin = r.num(d, "basin", ctx, 0.0, false)
 	_read_relief(d.get("relief", []), ctx, r)
 	trees = r.flag(d, "trees", ctx)
 	chamfer = r.flag(d, "chamfer", ctx)

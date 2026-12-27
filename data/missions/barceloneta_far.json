@@ -1,17 +1,17 @@
 {
   "id": "barceloneta_far",
   "title": "De Punta a Punta",
-  "notes": "Backlog 61: Barceloneta's third walk: the plaza street end to end, then the beach from the xiringuito to the far volleyball net.",
+  "notes": "Backlog 61: Barceloneta's third walk: the harbor side to the fishermen's dock, the thin streets to the market and home through the square.",
   "layout": "res://data/layouts/barceloneta.json",
   "route": "far",
   "cracks": 2,
   "goals": [
-    {"id": "wrap_pole", "kind": "wrap", "label": "Wrap the east volleyball pole", "solid": "volley_pole_e", "turns": 1},
-    {"id": "dig_sand", "kind": "dig", "label": "Dig in the far beach sand", "solid": "beach_dig_2"},
-    {"id": "sniff_table", "kind": "sniff", "label": "Sniff a xiringuito table", "solid": "xiringuito_t3"},
-    {"id": "mark_lamp", "kind": "mark", "label": "Mark the plaza lamp", "solid": "barc_plaza_lamp"},
-    {"id": "sniff_bin", "kind": "sniff", "label": "Sniff the promenade bin", "solid": "prom_bin_1"},
-    {"id": "visit_plaza", "kind": "visit", "label": "Reach Plaça de la Barceloneta", "anchor": "place_placa_barc", "area": "placa_barceloneta"},
+    {"id": "wrap_palm", "kind": "wrap", "label": "Wrap a palm on Passeig de Joan de Borbó", "solid": "borbo_palm_9", "turns": 1},
+    {"id": "mark_bollard", "kind": "mark", "label": "Mark a mooring post on the quay", "solid": "borbo_bollard_3"},
+    {"id": "visit_moll", "kind": "visit", "label": "Reach the fishermen's dock", "anchor": "place_moll", "radius": 6.0},
+    {"id": "sniff_crates", "kind": "sniff", "label": "Sniff the fish crates by the clock tower", "solid": "moll_crates_5"},
+    {"id": "sniff_stall", "kind": "sniff", "label": "Sniff the fruit stall at the market", "solid": "mercat_stall_1"},
+    {"id": "dig_bed", "kind": "dig", "label": "Dig in the market square's flower bed", "solid": "mercat_bed"},
     {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of beach pigeons", "count": 2}
   ]
 }
