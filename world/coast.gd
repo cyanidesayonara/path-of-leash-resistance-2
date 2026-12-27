@@ -10,6 +10,8 @@ const SHELF := 9.0  # m, from the last flat sand to the waterline
 const SHELF_END := 16.0  # m, and on under the water
 const SHELF_ROWS := 9
 const SHELF_STEP := 4.0  # m
+const LEVEL_SHELF := 5.0  # m, where the sea lies level with the streets
+const LEVEL := 0.5  # m, the most it lies under them there
 const RIVER := "sea_water_besos"  # runs down the west side into the sea
 const COVE := "sea_water_cove"  # the sea behind a seawall, further up than the sand
 const PIER := "bad_pont"
@@ -30,9 +32,13 @@ const MOUTH := Vector2(7.2, 5.0)  # m, the arch a train goes in by
 const SIGN_ABOVE := 0.9  # m under the eaves
 
 
-## The waterline: SHELF past where the flat sand ends.
-static func waterline(line: Vector4) -> Vector4:
-	return Vector4(line.x, line.y, line.z + SHELF, line.w)
+## The waterline: past where the flat sand ends, and bending.
+static func waterline(line: Vector4, drop: float) -> Vector4:
+	return Vector4(line.x, line.y, line.z + shelf_width(drop), 2.0)
+
+
+static func shelf_width(drop: float) -> float:
+	return LEVEL_SHELF if level_sea(drop) else SHELF
 
 
 static func add(root: Node3D, layout: Layout) -> void:
@@ -71,41 +77,54 @@ static func land(layout: Layout) -> Rect2:
 	return b
 
 
+## How far the waterline bends out to sea at `x` (m): no beach ends in a
+## ruled line. The shaders bend it alike (shaders/shoreline.gdshaderinc).
+static func bay(x: float) -> float:
+	return 2.3 * sin(x * 0.041 + 0.9) + 1.3 * sin(x * 0.097 + 4.1) + 0.5 * sin(x * 0.23 + 2.0)
+
+
 ## The sand from `sand`'s edge down under the water, in the beach's own
-## material; `line` is the flat sand's edge, facing south.
+## material; where the sea lies level with the streets, out to the waterline.
 static func shelf(sand: Solid, sea: Solid, mat: Material) -> MeshInstance3D:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var x0 := sand.center.x - sand.half.x
-	var cols := maxi(1, roundi(sand.half.x * 2.0 / SHELF_STEP))
+	var x := Vector2(sand.center.x - sand.half.x, sand.center.x + sand.half.x)
 	var edge := sand.center.z + sand.half.z
-	var drop := sand.top() - sea.top()
-	var row := func(j: int) -> Vector2:
-		var out := SHELF_END * j / SHELF_ROWS
-		var f := out / SHELF
-		return Vector2(out, sand.top() - drop * (f * f * (1.6 - 0.6 * f) if f < 1.0 else f))
-	for j in SHELF_ROWS:
-		var a: Vector2 = row.call(j)
-		var b: Vector2 = row.call(j + 1)
-		var n := Vector3(0.0, b.x - a.x, a.y - b.y).normalized()
-		for i in cols:
-			var xa := x0 + sand.half.x * 2.0 * i / cols
-			var xb := x0 + sand.half.x * 2.0 * (i + 1) / cols
-			var p := [
-				Vector3(xa, a.y, edge + a.x),
-				Vector3(xb, a.y, edge + a.x),
-				Vector3(xb, b.y, edge + b.x),
-				Vector3(xa, b.y, edge + b.x)
-			]
-			for k: int in [0, 1, 2, 0, 2, 3]:
-				var v: Vector3 = p[k]
-				st.set_normal(n)
-				st.add_vertex(v)
 	var mi := MeshInstance3D.new()
 	mi.name = "Shelf_%s" % sand.id
-	mi.mesh = st.commit()
+	mi.mesh = slope(x, edge, sand.top(), sand.top() - sea.top())
 	mi.material_override = mat
 	return mi
+
+
+static func level_sea(drop: float) -> bool:
+	return drop < LEVEL
+
+
+## Sand between two x's from `edge` (z) out to the bending waterline, `drop`
+## under it, and on beneath the water; or flat to the waterline itself.
+static func slope(x: Vector2, edge: float, top: float, drop: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cols := maxi(1, roundi((x.y - x.x) / SHELF_STEP))
+	var flat := level_sea(drop)
+	var rows := 1 if flat else SHELF_ROWS
+	var at := func(i: int, j: int) -> Vector3:
+		var px := lerpf(x.x, x.y, float(i) / cols)
+		if flat:
+			return Vector3(px, top, edge + (LEVEL_SHELF + bay(px)) * j)
+		var f := SHELF_END * j / SHELF_ROWS / SHELF
+		var down := drop * (f * f * (1.6 - 0.6 * f) if f < 1.0 else f)
+		return Vector3(px, top - down, edge + f * (SHELF + bay(px)))
+	for j in rows:
+		for i in cols:
+			var a: Vector3 = at.call(i, j)
+			var b: Vector3 = at.call(i + 1, j)
+			var c: Vector3 = at.call(i + 1, j + 1)
+			var d: Vector3 = at.call(i, j + 1)
+			var n := (d - a).cross(b - a).normalized()
+			for v: Vector3 in [a, b, c, a, c, d]:
+				st.set_normal(n)
+				st.add_vertex(v)
+	return st.commit()
 
 
 ## The pier's concrete piles in pairs, a beam across each pair.

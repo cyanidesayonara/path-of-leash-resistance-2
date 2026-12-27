@@ -28,16 +28,18 @@ on nothing. After dark a window in four is lit.
 
 ## The name
 
-Zoomed out (V), the barri's name stands in front of it in raised capitals, as a
-city's name stands on a square (`view/barri_sign.gd`). Each is made of what the
-barri is: broken tile, brick, fairground bulbs, a clipped hedge
-(`view/shaders/barri_sign.gdshader`, the patterns in `BarriAround.PATTERNS`).
-PoLR 1 laid its walks' names out of loose things in the same spirit.
+Zoomed out (V), the barri's name stands in front of it on a plate, as a model
+town has one on its base (`view/barri_sign.gd`). One plain color for each barri
+(`data/around.json`, `sign`), cream letters raised off it and a thin line round
+the edge, like an enamel street sign. The letters used to be fat, striped and
+patterned with a dark block behind, and looked like "Microsoft Word art from the
+turn of the millennium" (Santtu, 2026-12-27): no patterns, gradients or outlines
+on a name.
 
-- It must read first and be pretty second: a calm bright face, dark sides, and
-  a fatter twin in ink right behind it.
-- The letters rise one after another as the camera pulls back, and houses that
-  would stand in front of them sink.
+- It must read first and be pretty second: cream on the plate keeps a contrast
+  of 4.5 to 1 (a test).
+- The plate comes up as the camera pulls back, then the letters out of it one
+  after another, and houses that would stand in front of it sink.
 - The font is cut by `tools/cut_letters.py`: the engine cannot fill an outline
   that crosses itself.
 

@@ -67,7 +67,7 @@
     },
     {
       "id": "eixample",
-      "name": "Eixample",
+      "name": "L'Eixample",
       "pt": [
         0.46,
         0.58
@@ -76,7 +76,7 @@
     },
     {
       "id": "gotic",
-      "name": "Gòtic / Born",
+      "name": "El Gòtic / El Born",
       "pt": [
         0.54,
         0.72
@@ -85,7 +85,7 @@
     },
     {
       "id": "raval",
-      "name": "Raval",
+      "name": "El Raval",
       "pt": [
         0.38,
         0.72

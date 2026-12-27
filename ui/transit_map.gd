@@ -32,9 +32,9 @@ const LOCKED_TEXT := Color("#4a5568")
 const PAD := Vector2(40, 30)
 ## Where a boss sits, from its station: the stamp has the other side.
 const BOSS_AT := Vector2(-34, -20)
-const LINES := Vector2(850, 380)  # px, the diagram
-const CARD_WIDE := 590.0  # px, the picked barri's postcard
-const SMALL_WIDE := 133.0  # px, six to a row under the diagram
+const LINES := Vector2(902, 412)  # px, the diagram
+const CARD_WIDE := 540.0  # px, the picked barri's postcard
+const SMALL_WIDE := 142.0  # px, six to a row under the diagram
 
 
 class _Diagram:
@@ -288,7 +288,7 @@ func _card_side() -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_card_at = CenterContainer.new()
-	_card_at.custom_minimum_size = Postcard.size_for(CARD_WIDE, true) + Vector2(10, 14)
+	_card_at.custom_minimum_size = Postcard.size_for(CARD_WIDE) + Vector2(10, 14)
 	box.add_child(_card_at)
 	_walk_label = Label.new()
 	_walk_label.theme_type_variation = "Kicker"

@@ -64,6 +64,9 @@ def monkey(project: Path, *args: str) -> tuple[int, str]:
     return run.returncode, f"{run.stdout}\n{run.stderr}"
 
 
+PRELOADED = ("view/models", "world")
+
+
 def scratch_copy(dest: Path) -> None:
     for name in COPIED:
         src = ROOT / name
@@ -74,9 +77,10 @@ def scratch_copy(dest: Path) -> None:
     (dest / ".godot" / "imported").mkdir(parents=True)
     for name in CACHE:
         shutil.copy2(ROOT / ".godot" / name, dest / ".godot" / name)
-    # the tilt-shift shader, and the models the scripts preload
-    models = [p.name.removesuffix(".import") for p in (ROOT / "view" / "models").glob("*.import")]
-    for name in [IMPORTED, *models]:
+    # the tilt-shift shader, and what the scripts preload: without one of them
+    # a script does not load, and a drive never gets to its quit
+    loaded = [p.name.removesuffix(".import") for d in PRELOADED for p in (ROOT / d).rglob("*.import")]
+    for name in [IMPORTED, *loaded]:
         for f in (ROOT / ".godot" / "imported").glob(name + "*"):
             shutil.copy2(f, dest / ".godot" / "imported" / f.name)
 

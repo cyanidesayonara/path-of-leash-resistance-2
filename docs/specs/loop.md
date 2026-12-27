@@ -65,8 +65,9 @@ are a promise; fixtures in `tests/fixtures/saves/`). The session saves to
 ## The postcards
 
 `python tools/postcards.py [station ...]` takes them in the game itself, the
-overview's own view (`docs/specs/skyline.md`), into `ui/postcards/`. Take a
-barri's again when it looks different. When it has grown,
+overview's own view (`docs/specs/skyline.md`), into `ui/postcards/`. A small card shows
+the part round the name (`taken.json`), so it can be read and needs no caption.
+Take a barri's again when it looks different. When it has grown,
 `tests/unit/test_postcards.gd` asks for it.
 
 ## Tests

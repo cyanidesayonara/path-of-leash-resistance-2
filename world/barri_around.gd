@@ -3,27 +3,9 @@ extends RefCounted
 ## What lies round a barri and how its name stands in front of it
 ## (data/around.json, docs/specs/skyline.md): how big its blocks are, how wide
 ## its streets, how high it is built, how green and how steep, and the
-## letters' pattern and colors.
+## nameplate and its color.
 
 const PATH := "res://data/around.json"
-const PATTERNS: Array[String] = [
-	"stripes",
-	"trencadis",
-	"bulbs",
-	"planks",
-	"glass",
-	"tiles",
-	"blocks",
-	"mural",
-	"hedge",
-	"awning",
-	"diamonds",
-	"dominoes",
-	"concrete",
-	"brick",
-	"limewash",
-	"tesserae",
-]
 const COLORS := 3
 const MOST_RELIEF := 12
 const SWELLS_BY := 25.0  # m to the side
@@ -57,8 +39,7 @@ var basin := 0.0
 var from_yaw := 0.0
 ## The name's letters; "" where a layout has no sign.
 var text := ""
-var pattern := 0
-var colors := PackedColorArray([Color.WHITE, Color.GRAY, Color.DIM_GRAY])
+var plate := Color.DIM_GRAY  # what they stand on
 
 
 ## What is round the barri of `style_id`, or plain blocks and no name.
@@ -135,13 +116,8 @@ func height(at: Vector2, barri: Rect2, reach: float) -> float:
 
 func _read_sign(d: Dictionary, ctx: String, r: DataReader) -> void:
 	text = r.text(d, "text", ctx)
-	pattern = PATTERNS.find(r.text(d, "pattern", ctx))
-	if pattern < 0:
-		r.fail(ctx, "pattern must be one of %s" % [PATTERNS])
-	var list: Variant = d.get("colors")
-	var given: Array = list if typeof(list) == TYPE_ARRAY else []
-	if given.size() != COLORS:
-		r.fail(ctx, "colors must be three")
+	var given := r.text(d, "color", ctx)
+	if not Color.html_is_valid(given):
+		r.fail(ctx, "color must be one, not %s" % given)
 		return
-	for i in COLORS:
-		colors[i] = Color.html(str(given[i]))
+	plate = Color.html(given)

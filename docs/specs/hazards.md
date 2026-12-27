@@ -5,7 +5,7 @@ on Carrer de Maspons and the street mouths, as deterministic sim bodies on
 routes, fed to the camera's hazard pull (`docs/specs/camera.md`), with
 near-miss goals and hit soft failure. Sources: `docs/specs/camera.md`
 (rule 3: a scooter from behind on screen 1.5 s before contact; hazard pull
-within 15 m and TTC under 2.5 s), `docs/specs/missions.md` (soft failure),
+within 18 m and TTC under 2.5 s), `docs/specs/missions.md` (soft failure),
 and PoLR 1's near-miss saves.
 
 ## What it must do

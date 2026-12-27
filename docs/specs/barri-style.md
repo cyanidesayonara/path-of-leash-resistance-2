@@ -74,6 +74,24 @@ Rules, each checked by `test_paving.gd`:
 
 ## Houses
 
+**Corners.** No street corner is a knife edge (Santtu, 2026-12-27: "drawn with
+a razor"): it is rounded by 0.6 m, wall, stone courses and parapet with it
+(`HouseCorner`). The collider keeps its square corner, so a leash round it is
+drawn 0.25 m off the wall. `towers` is the chance that a corner carries a round
+tower under a glazed dome, over everybody's head.
+
+**Street art.** `street_art`, 0 to 1, is how much of a barri somebody has
+painted: roll shutters, small tags and stickers on the stone between shops
+(both in the facade shader), and end walls with a mural and a piece at its foot
+(`world/wall_art.gd`), which have no windows then. Ten murals and 36 small
+pictures, all Santtu's own from his portfolio walk (`docs/ASSETS.md`), about
+this game's own world: no real artist, crew or brand. The two that say BDN
+stayed behind.
+
+**Shop names.** The sign over a shop names what is in its window. The names are
+ours, all made up (`data/shop_names.json`); `python tools/shop_signs.py` letters
+them into one sheet the facade shader reads, so they cost no draw call.
+
 A building in a layout is one box, 30 to 80 m long. `Houses`
 (`world/houses.gd`) says which houses stand there and `HouseMesh`
 (`world/house_mesh.gd`) draws them as one mesh in one material, so it costs no

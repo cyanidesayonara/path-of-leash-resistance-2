@@ -3,15 +3,18 @@ extends Button
 ## A barri's postcard on the metro map (docs/specs/loop.md): the barri from
 ## above with its name in front of it, photographed in the game itself
 ## (tools/postcards.py). Small, it picks its station; large, it is the one
-## picked. A locked one is faded.
+## picked. A small one shows the part round the name, so it can be read; a
+## locked one is faded.
 
 const PICTURES := "res://ui/postcards/"
 const PAPER := Color("#fffaf0")
 const EDGE := 0.026  # of its width, the white round the picture
 const SHAPE := 9.0 / 16.0
-const CAPTION := 22.0  # px under a small one's picture, for its name
-const FADED := Color(1.0, 1.0, 1.0, 0.28)
+const TAKEN := PICTURES + "taken.json"
+const FADED := Color(1.0, 1.0, 1.0, 0.42)
 const LEANS := 0.022  # rad, laid on the table by hand
+
+static var _near: Dictionary = {}
 
 var station := ""
 var called := ""
@@ -26,18 +29,33 @@ static func make(p_station: String, p_called: String, wide: float, p_large := fa
 	card.station = p_station
 	card.called = p_called
 	card.large = p_large
-	card.custom_minimum_size = size_for(wide, p_large)
+	card.custom_minimum_size = size_for(wide)
 	return card
 
 
-static func size_for(wide: float, p_large: bool) -> Vector2:
+static func size_for(wide: float) -> Vector2:
 	var edge := wide * EDGE
-	return Vector2(wide, (wide - edge * 2.0) * SHAPE + edge + (edge if p_large else CAPTION))
+	return Vector2(wide, (wide - edge * 2.0) * SHAPE + edge * 2.0)
 
 
 static func picture_of(p_station: String) -> Texture2D:
 	var path := PICTURES + p_station + ".webp"
 	return load(path) if ResourceLoader.exists(path) else null
+
+
+## The part of its picture a small card shows, as shares of it.
+static func near_of(p_station: String) -> Rect2:
+	if _near.is_empty() and FileAccess.file_exists(TAKEN):
+		_near = JSON.parse_string(FileAccess.get_file_as_string(TAKEN))
+	var one: Dictionary = _near.get(p_station, {})
+	var at: Array = one.get("near", [])
+	if at.size() != 4:
+		return Rect2(0.0, 0.0, 1.0, 1.0)
+	var x: float = at[0]
+	var y: float = at[1]
+	var w: float = at[2]
+	var h: float = at[3]
+	return Rect2(x, y, w, h)
 
 
 func _ready() -> void:
@@ -68,8 +86,11 @@ func _draw() -> void:
 	var edge := size.x * EDGE
 	var at := Rect2(edge, edge, size.x - edge * 2.0, (size.x - edge * 2.0) * SHAPE)
 	if _picture != null:
-		draw_texture_rect(_picture, at, false, FADED if disabled else Color.WHITE)
-	if not large:
+		var part := Rect2(0.0, 0.0, 1.0, 1.0) if large else near_of(station)
+		var px := _picture.get_size()
+		var from := Rect2(part.position * px, part.size * px)
+		draw_texture_rect_region(_picture, at, from, FADED if disabled else Color.WHITE)
+	else:
 		_name_it(at)
 	if disabled:
 		_padlock(at.get_center())
@@ -78,14 +99,11 @@ func _draw() -> void:
 		_postmark(Vector2(at.end.x - r * 1.4, at.position.y + r * 1.4), r)
 
 
+## Its name, where no picture was taken yet.
 func _name_it(at: Rect2) -> void:
-	var font := UiTheme.display(700)
-	var px := 14
-	while px > 9 and font.get_string_size(called, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > at.size.x:
-		px -= 1
-	var ink := Color(UiTheme.NAVY, 0.5) if disabled else UiTheme.NAVY
-	var base := Vector2(at.position.x, at.end.y + 16.0)
-	draw_string(font, base, called, HORIZONTAL_ALIGNMENT_CENTER, at.size.x, px, ink)
+	var base := Vector2(at.position.x, at.get_center().y + 5.0)
+	var middle := HORIZONTAL_ALIGNMENT_CENTER
+	draw_string(UiTheme.display(700), base, called, middle, at.size.x, 14, UiTheme.NAVY)
 
 
 ## The transport company's stamp: red, a star in two rings.

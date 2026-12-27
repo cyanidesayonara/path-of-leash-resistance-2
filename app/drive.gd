@@ -391,6 +391,9 @@ func _shot(s: Session, st: Dictionary) -> void:
 		"file": "",
 		"camera": _pose(s.camera),
 	}
+	var name_at := _name_at(s)
+	if not name_at.is_empty():
+		entry["name_at"] = name_at
 	if not report["headless"]:
 		var img := s.get_viewport().get_texture().get_image()
 		if img != null:
@@ -401,6 +404,27 @@ func _shot(s: Session, st: Dictionary) -> void:
 				printerr("drive: cannot save %s (%s)" % [file, error_string(saved)])
 				_unsaved += 1
 	_shots.append(entry)
+
+
+## The barri's raised name on the picture, as shares of it: left, top, right,
+## bottom. Empty where it does not show.
+static func _name_at(s: Session) -> Array[float]:
+	var out: Array[float] = []
+	if s.skyline == null:
+		return out
+	var size := s.camera.get_viewport().get_visible_rect().size
+	var box := Rect2()
+	for corner in s.skyline.sign_view.corners():
+		var at := s.camera.unproject_position(corner) / size
+		box = (
+			Rect2(at, Vector2.ZERO)
+			if not box.has_area() and box.position == Vector2.ZERO
+			else box.expand(at)
+		)
+	if box.has_area():
+		for f: float in [box.position.x, box.position.y, box.end.x, box.end.y]:
+			out.append(snappedf(f, 0.001))
+	return out
 
 
 ## Where the camera is drawn from and what it faces, rounded for the report:

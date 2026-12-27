@@ -182,8 +182,11 @@ static func _fronts(b: Solid, style: BarriStyle, face: int, lo: float, hi: float
 				var f := _front(b, style, h, h.lo, h.hi)
 				f.back = h.back
 				out.append(f)
-		elif not one.inside:  # the end of a row is its last house's
-			var last := one.houses[-1] if _is_far(face) else one.houses[0]
+			continue
+		var end := 1 if _is_far(face) else -1
+		# the end of a row is its last house's, and nothing hangs on a mural
+		if not one.inside and not WallArt.painted(b, style, one, end):
+			var last := one.houses[-1] if end > 0 else one.houses[0]
 			out.append(_front(b, style, last, one.near, one.far))
 	return out
 

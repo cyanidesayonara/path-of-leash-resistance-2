@@ -95,7 +95,7 @@ func test_sand_and_sea_share_a_waterline() -> void:
 	check_eq(BeachDressing.shoreline(sea, sand), Vector4(0.0, -1.0, -124.0, 1.0), "and back again")
 	for s: Solid in [sand, sea]:
 		var got: Vector4 = _solid_mesh(root, s).get_instance_shader_parameter("shore")
-		check_eq(got, line, "%s is told where it is" % s.id)
+		check_eq(got, Coast.waterline(line, 0.05), "%s is told where it is" % s.id)
 	var towels := 0
 	for n in root.find_children("Towels*", "MultiMeshInstance3D", true, false):
 		var mm := (n as MultiMeshInstance3D).multimesh
@@ -130,3 +130,20 @@ func _by_id(lay: Layout, id: String) -> Solid:
 		if s.id == id:
 			return s
 	return null
+
+
+## The mesh and both shaders bend the beach with their own copy of one curve.
+func test_the_shore_bends_the_same_in_the_mesh_and_the_shaders() -> void:
+	var inc := FileAccess.get_file_as_string("res://world/shaders/shoreline.gdshaderinc")
+	var told := inc.get_slice("return ", 1).get_slice(";", 0)
+	var says := Expression.new()
+	check_eq(says.parse(told, ["along"]), OK, "the shaders' curve can be read")
+	var least := INF
+	var most := -INF
+	for x in range(-300, 400, 7):
+		var here: float = says.execute([float(x)])
+		check(absf(here - Coast.bay(x)) < 0.001, "one curve at x %d" % x)
+		least = minf(least, here)
+		most = maxf(most, here)
+	check(most - least > 4.0, "and nobody drew it with a ruler (%.1f m)" % (most - least))
+	check(least > -Coast.LEVEL_SHELF, "it never cuts into the sand people walk on")

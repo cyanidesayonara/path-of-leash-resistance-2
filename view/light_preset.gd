@@ -13,14 +13,19 @@ enum Setting { DAY, GOLDEN, DAWN, NIGHT }
 const NAMES: Array[String] = ["day", "golden", "dawn", "night"]
 
 ## The sun: rotation (deg), color, energy.
-const DAY_SUN := Vector3(-55.0, -35.0, 0.0)
-const DAY_SUN_ENERGY := 1.1
+const DAY_SUN := Vector3(-46.0, -35.0, 0.0)
+const DAY_SUN_ENERGY := 2.0
+const DAY_SUN_COLOR := Color("#ffecd2")
+## A small blue fill, so the shade is cool against warm stone and not gray.
+const DAY_AMBIENT := Color("#8fb0ea")
+const DAY_AMBIENT_ENERGY := 0.85
+const DAY_AMBIENT_SKY_SHARE := 0.3
 const GOLDEN_SUN := Vector3(-16.0, -100.0, 0.0)  # low, from the west-northwest
 const GOLDEN_SUN_COLOR := Color("#ffc27e")
 const GOLDEN_SUN_ENERGY := 2.3
 
-const DAY_SKY_TOP := Color("#7fa6c9")
-const DAY_SKY_HORIZON := Color("#e8d9c0")
+const DAY_SKY_TOP := Color("#4b8fd2")
+const DAY_SKY_HORIZON := Color("#dcebf3")
 const DAY_GROUND := Color("#c9b99a")
 const GOLDEN_SKY_TOP := Color("#5f7fae")
 const GOLDEN_SKY_HORIZON := Color("#f2c08c")
@@ -112,7 +117,7 @@ static func apply_blend(
 	var pitch := lerpf(DAY_SUN.x, golden.x, e) - sin(u * PI) * 6.0
 	var yaw := lerpf(DAY_SUN.y, golden.y, e)
 	sun.rotation_degrees = Vector3(pitch, yaw, 0.0)
-	sun.light_color = Color.WHITE.lerp(GOLDEN_SUN_COLOR, e)
+	sun.light_color = DAY_SUN_COLOR.lerp(GOLDEN_SUN_COLOR, e)
 	sun.light_energy = lerpf(DAY_SUN_ENERGY, GOLDEN_SUN_ENERGY, e)
 	sky.sky_cover_modulate = Color.BLACK
 	sky.sky_top_color = DAY_SKY_TOP.lerp(GOLDEN_SKY_TOP, e)
@@ -120,9 +125,9 @@ static func apply_blend(
 	sky.ground_horizon_color = DAY_SKY_HORIZON.lerp(GOLDEN_SKY_HORIZON, e)
 	sky.ground_bottom_color = DAY_GROUND.lerp(GOLDEN_GROUND, e)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_color = Color.WHITE.lerp(GOLDEN_AMBIENT, e)
-	env.ambient_light_energy = lerpf(1.0, GOLDEN_AMBIENT_ENERGY, e)
-	env.ambient_light_sky_contribution = lerpf(1.0, GOLDEN_AMBIENT_SKY_SHARE, e)
+	env.ambient_light_color = DAY_AMBIENT.lerp(GOLDEN_AMBIENT, e)
+	env.ambient_light_energy = lerpf(DAY_AMBIENT_ENERGY, GOLDEN_AMBIENT_ENERGY, e)
+	env.ambient_light_sky_contribution = lerpf(DAY_AMBIENT_SKY_SHARE, GOLDEN_AMBIENT_SKY_SHARE, e)
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX if e >= 0.5 else Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = e > 0.001
 	env.fog_light_color = GOLDEN_HAZE

@@ -33,6 +33,20 @@ func test_the_haze_thins_seen_from_above() -> void:
 	look.free()
 
 
+## From above, noon burned out a fifth of the picture (2026-12-27).
+func test_noon_is_exposed_for_the_roofs_seen_from_above() -> void:
+	var look := _look({})
+	look.style = BarriStyle.load_id("gracia", DataReader.new())
+	look.hold_light(0.0)
+	var street := look.env.tonemap_exposure
+	check_near(look.exposure_at(0.0), street, 1e-6, "as the light says, in play")
+	check_near(look.exposure_at(1.0), street * Look.OVERVIEW_EXPOSURE, 1e-6, "less from above")
+	look.hold_light(1.0)
+	var low := look.env.tonemap_exposure
+	check_near(look.exposure_at(1.0), low, 1e-6, "a low sun burns nothing out")
+	look.free()
+
+
 func test_keys_cycle_each_switch() -> void:
 	var look := _look({})
 	var said: Array[String] = []

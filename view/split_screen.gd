@@ -184,7 +184,7 @@ func _ease() -> float:
 func _pose(cam: Camera3D, rig: CameraRig, px: float, height: float) -> void:
 	cam.fov = rig.fov_deg
 	var at := rig.position
-	var look := rig.pivot
+	var look := rig.look_point()
 	if at.distance_squared_to(look) < 1e-4:
 		return
 	var basis_now := Basis.looking_at(look - at, Vector3.UP)

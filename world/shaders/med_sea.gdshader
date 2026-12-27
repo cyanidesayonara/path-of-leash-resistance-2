@@ -2,7 +2,8 @@ shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
 // The Mediterranean, and any still water in the city. With a `shore` (world
-// xz: a unit normal out to sea, the waterline's distance, 1) it is pale and
+// xz: a unit normal out to sea, the waterline's distance, 1 where it is
+// straight as a wall and 2 where it bends as a beach does) it is pale and
 // clear over sand, deepens outward, and rolls in with foam that breaks on
 // the beach. Without one it is a pond or a basin: one depth, small ripples
 // and a net of light on the bottom.
@@ -12,6 +13,8 @@ uniform vec3 mid_color : source_color = vec3(0.08, 0.34, 0.4);
 uniform vec3 deep_color : source_color = vec3(0.03, 0.18, 0.3);
 uniform vec3 foam_color : source_color = vec3(0.93, 0.94, 0.9);
 uniform vec3 pool_color : source_color = vec3(0.16, 0.43, 0.46);
+
+#include "res://world/shaders/shoreline.gdshaderinc"
 
 instance uniform vec4 shore = vec4(0.0, 1.0, 0.0, 0.0);
 
@@ -53,9 +56,9 @@ void vertex() {
 
 void fragment() {
 	vec2 w = v_world.xz;
-	float sea = shore.w;
-	float out_m = dot(w, shore.xy) - shore.z;
+	float sea = min(shore.w, 1.0);
 	float along = dot(w, vec2(shore.y, -shore.x));
+	float out_m = dot(w, shore.xy) - shore.z - step(1.5, shore.w) * shore_bay(along);
 	vec2 p = mix(w, vec2(along, out_m), sea);
 	float t = TIME;
 	float px = length(fwidth(w));

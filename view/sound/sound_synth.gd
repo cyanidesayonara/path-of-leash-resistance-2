@@ -24,6 +24,7 @@ const BONK_TIME := 0.28  # s
 const CRACK_TIME := 0.42  # s
 const TELEGRAPH_TIME := 0.22  # s
 const BUSINESS_TIME := 0.24  # s
+const MUNCH_TIME := 0.42  # s
 const BARK_TIME := 0.17  # s
 const BOULE_TIME := 0.34  # s
 const WHOOSH_TIME := 0.32  # s
@@ -139,6 +140,25 @@ static func business_done() -> AudioStreamWAV:
 		var tone := sin(TAU * f * t) + 0.35 * sin(TAU * f * 2.0 * t)
 		out[i] = tone * exp(-lt * 18.0) * minf(1.0, lt * 160.0)
 	return _wav(out)
+
+
+## Two bites and a gulp.
+static func munch() -> AudioStreamWAV:
+	var n := int(MUNCH_TIME * RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED + 41
+	for i in n:
+		var t := float(i) / RATE
+		var bite := fmod(t, 0.13)
+		if t < 0.26:
+			out[i] = rng.randf_range(-1.0, 1.0) * exp(-bite * 42.0) * minf(1.0, bite * 300.0)
+		else:
+			var g := t - 0.28
+			var falling := 210.0 - 380.0 * g
+			out[i] = 0.7 * sin(TAU * falling * g) * exp(-g * 26.0) if g > 0.0 else 0.0
+	return _wav(_lowpass(out, 0.45))
 
 
 ## Pep's woof, after PoLR 1's: chest, throat and breath, falling.

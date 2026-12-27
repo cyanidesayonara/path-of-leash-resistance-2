@@ -49,7 +49,7 @@ touches a node.
   and the rope's midpoint (0.5), plus look-ahead.
 - **Look-ahead:** the dog's velocity times 0.35 s, capped at 2.0 m, Y ignored,
   smoothed with a 0.2 s half-life.
-- **Hazard pull:** hazards within 15 m with a predicted time to contact under
+- **Hazard pull:** hazards within 18 m with a predicted time to contact under
   2.5 s join the group at weight 0.3. They pull the frame without
   centring it.
 - **Dead zone:** 0.6 m round the framing point.
@@ -59,8 +59,10 @@ touches a node.
 ## Zoom: pitch, distance, FOV
 
 - FOV is fixed at a 58-degree vertical default (user range 50-75).
-- One zoom parameter t from 0 to 1 drives pitch from 38 to 58 degrees and
-  distance from 8 to 13 m.
+- One zoom parameter t from 0 to 1 drives pitch from 24 to 46 degrees and
+  distance from 7.2 to 13 m (DECISIONS.md 57; it was 38 to 58 and 8).
+- It looks 7 degrees over the pair (`CameraLook`), so they stand low in the
+  picture and the street fills the rest; from 50 degrees up it looks at them.
 - t comes from the group's bounding radius r: distance needed =
   (r + 1.5 m) / tan(fov / 2). A 5 m leash (r about 3 m) gives about 8.1 m.
 - Narrow-street zones add 0.3 to t: higher and further, not pushed in.

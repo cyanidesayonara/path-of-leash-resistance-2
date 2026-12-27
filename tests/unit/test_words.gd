@@ -43,7 +43,7 @@ func test_lines_put_together_are_all_in_one_language() -> void:
 	map.free()
 	check_eq(
 		SessionUi.stamp_line("eixample", ["gotic"] as Array[String]),
-		"Segellat: Eixample. Ja hi pots anar: Gòtic / Born.",
+		"Segellat: L'Eixample. Ja hi pots anar: El Gòtic / El Born.",
 		"the stamp's line"
 	)
 	_back()

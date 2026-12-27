@@ -26,14 +26,16 @@ func test_only_what_is_next_door_stands_beyond_a_barri() -> void:
 		sky.free()
 
 
-## Every barri has its name in letters, of a pattern it knows, that stand in
-## front of it on whichever side the camera is, with nothing on top of them.
+## Every barri has its name on a plate in front of it, on whichever side the
+## camera is, in letters that stand out from it in relief and in brightness.
 func test_every_barri_has_its_name_in_front_of_it() -> void:
 	for file in DirAccess.get_files_at("res://data/styles"):
 		var r := DataReader.new()
 		var around := BarriAround.of(file.trim_suffix(".json"), r)
 		check_eq(r.errors.size(), 0, "%s: %s" % [file, r.errors])
 		check(around.text != "", "%s has a name" % file)
+		var dark := around.plate.srgb_to_linear().get_luminance()
+		check(0.95 / (dark + 0.05) > 4.5, "%s: its letters are easy to read" % file)
 		var over := Rect2(-10.0, 5.0, 160.0, 240.0)
 		var name_of := BarriSign.new()
 		name_of.bind(over, 0.0, around)
@@ -46,9 +48,10 @@ func test_every_barri_has_its_name_in_front_of_it() -> void:
 			var out := Vector2(sin(yaw), cos(yaw))
 			check((at - over.get_center()).dot(out) > 0.0, "%s: on the camera's side" % file)
 			for letter in name_of.letters:
-				check_near(
-					letter.position.y, name_of.cap * BarriSign.FATTER, 0.01, "%s: standing" % file
-				)
+				check_near(letter.position.z, 0.0, 0.01, "%s: out of the plate" % file)
+				var half := name_of.wide * 0.5
+				var far := letter.position.x + letter.mesh.get_aabb().end.x
+				check(letter.position.x > -half and far < half, "%s: all of it on it" % file)
 		name_of.update(0.0, 0.0, null)
 		check(not name_of.visible, "%s: none in play" % file)
 		name_of.free()

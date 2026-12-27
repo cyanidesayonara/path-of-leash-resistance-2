@@ -87,6 +87,8 @@ static func dress_solid(
 		"building":
 			if style == null or style.houses == null:
 				_dress_building(node, s, cache)
+			elif style.street_art > 0.0:
+				WallArt.add(node, s, style, cache)
 		"ground":
 			if s.id == MarketFurniture.FLOOR:
 				MarketFurniture.dress_floor(node, s, cache)

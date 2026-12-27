@@ -23,6 +23,9 @@ const OUTLINE_COLOR := Color("#2b2118")
 ## How much of the haze is left zoomed all the way out: from up there the
 ## whole barri lies as far off as a hill does in play.
 const OVERVIEW_HAZE := 0.25
+## Seen from above, noon is all sunlit roofs and paving, which burn out at the
+## street's exposure; the low sun and the night do not.
+const OVERVIEW_EXPOSURE := 0.6
 ## Seconds for the sun to swing between day and golden hour when K is pressed.
 const LIGHT_TRANSITION := 1.4  # s
 const DUSK_LAMPS := 0.6  # how much the lamps show while there is a sun
@@ -45,6 +48,7 @@ var _light_t := 0.0
 var _light_target := 0.0
 ## The light's own haze, before the overview thins it.
 var _haze := 0.0
+var _exposure := 1.0
 var _lamps: NightGlow
 
 
@@ -106,7 +110,7 @@ func set_light(s: LightPreset.Setting, animate := false) -> void:
 		_light_t = 1.0
 		_light_target = 1.0
 		LightPreset.apply_dawn(_sun, _sky, env, style)
-		_haze = env.fog_density
+		_keep_air()
 		light_blended.emit(LightPreset.DAWN_EVENING)
 		_announce()
 		return
@@ -114,7 +118,7 @@ func set_light(s: LightPreset.Setting, animate := false) -> void:
 		_light_t = 1.0
 		_light_target = 1.0
 		NightLight.apply(_sun, _sky, env, style)
-		_haze = env.fog_density
+		_keep_air()
 		light_blended.emit(1.0)
 		_announce()
 		return
@@ -129,7 +133,7 @@ func hold_light(t: float) -> void:
 	_light_target = clampf(t, 0.0, 1.0)
 	_light_t = _light_target
 	LightPreset.apply_blend(_light_t, _sun, _sky, env, style)
-	_haze = env.fog_density
+	_keep_air()
 	light_blended.emit(_light_t)
 
 
@@ -149,6 +153,7 @@ func indoors(lit: Dictionary) -> void:
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = 1.25
+	_exposure = env.tonemap_exposure
 	env.glow_enabled = true
 	env.glow_intensity = 0.4
 	env.ssao_intensity = 1.4
@@ -168,6 +173,18 @@ func haze_at(share: float) -> float:
 	return _haze * lerpf(1.0, OVERVIEW_HAZE, clampf(share, 0.0, 1.0))
 
 
+## The exposure with `share` of the way zoomed out.
+func exposure_at(share: float) -> float:
+	var noon := clampf(share, 0.0, 1.0) * (1.0 - _light_t)
+	return _exposure * lerpf(1.0, OVERVIEW_EXPOSURE, noon)
+
+
+## What the light itself asks of the haze and the exposure, before the zoom.
+func _keep_air() -> void:
+	_haze = env.fog_density
+	_exposure = env.tonemap_exposure
+
+
 ## Advances the day/golden-hour sun swing by `delta` seconds.
 func step_light(delta: float) -> void:
 	if _sun == null or is_equal_approx(_light_t, _light_target):
@@ -175,7 +192,7 @@ func step_light(delta: float) -> void:
 	var step := delta / LIGHT_TRANSITION
 	_light_t = move_toward(_light_t, _light_target, step)
 	LightPreset.apply_blend(_light_t, _sun, _sky, env, style)
-	_haze = env.fog_density
+	_keep_air()
 	light_blended.emit(_light_t)
 
 
@@ -204,7 +221,9 @@ func set_outline(on: bool) -> void:
 ## play, all of it zoomed out: DECISIONS.md 23), and grades the picture to
 ## its strength. The haze thins with it, but not in a film's close shot.
 func update(camera: Camera3D, sharp: Array[Vector3], share: float, film := false) -> void:
-	env.fog_density = haze_at(0.0 if film else share)
+	var zoomed := 0.0 if film else share
+	env.fog_density = haze_at(zoomed)
+	env.tonemap_exposure = exposure_at(zoomed)
 	if _lamps != null and not sharp.is_empty():
 		_lamps.update(sharp[0])
 	var to_view := camera.global_transform.affine_inverse()

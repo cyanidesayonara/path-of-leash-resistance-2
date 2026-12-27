@@ -44,6 +44,8 @@ var awning_colors: Array[Color] = [Color("#3f7a55")]
 var clutter := 0.5
 ## A stone cornice along the top, and a string course over the shops.
 var cornice := true
+## Chance that a street corner carries a round tower under a dome.
+var towers := 0.0
 
 
 ## Houses side by side. A slim building is one row; a wide block is a ring of
@@ -91,6 +93,7 @@ static func from_dict(d: Dictionary, ctx: String, r: DataReader) -> Houses:
 		for id: String in named:
 			h.landmarks[id] = BarriStyle._one_of(named, id, ctx, "church", PATTERNS, r)
 	h.cornice = r.flag(d, "cornice", ctx, h.cornice)
+	h.towers = r.num(d, "towers", ctx, h.towers, false)
 	if d.has("awning_colors"):
 		h.awning_colors = BarriStyle._colors(d, "awning_colors", ctx, h.awning_colors, r)
 	return h

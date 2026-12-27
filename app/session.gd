@@ -225,6 +225,7 @@ func _ready() -> void:
 	ambient_life.bind(layout)
 	skyline.bind(layout)
 	dog_vfx.bind(world)
+	SnackView.open(self, world)
 	var rain_arg: String = opts.get("weather", "")
 	weather.bind(layout.ground_y, rain_arg == "rain", not shooting)
 	leash_sound.bind(world)

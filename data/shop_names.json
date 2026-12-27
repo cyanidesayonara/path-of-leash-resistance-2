@@ -1,0 +1,9 @@
+{
+  "notes": "What the shops are called (world/shaders/catalan_facade.gdshader), eight to a trade, in the order the shader draws their windows. All made up, many from the portfolio walk: no real shop's name. After a change: python tools/shop_signs.py",
+  "greengrocer": ["La Pera Llimonera", "Tomàquets i Cia", "Cal Pebrot Content", "El Rebost Ple", "Queviures Cal Pot", "El Nap i la Col", "Cogombre Fresc", "La Carbassa Mandrosa"],
+  "books": ["Llibres i Lladrucs", "Paper Mullat", "El Lloro Lector", "Punt i Coma", "Lletra Petita", "El Full Doblegat", "Pàgina en Blanc", "Final Obert"],
+  "bakery": ["Forn Mitja Molla", "La Crosta Tova", "Pa amb Potes", "Forn Sense Pressa", "L'Ensaïmada Torta", "El Crostó Dur", "Farina i Son", "Engruna a Engruna"],
+  "clothes": ["Roba Mal Plegada", "Mitjons Solitaris", "Fil per Randa", "El Botó Perdut", "Màniga Ampla", "La Butxaca Foradada", "Corretges Curtes", "Serrells Torts"],
+  "bar": ["Bar Cadira Coixa", "Bar Got Mig Ple", "Bar L'Última i Marxem", "Bar Oliva Sola", "Bar Gos Assegut", "Bar Tres Quarts", "Bar Taula que Balla", "Bar La Tapa Buida"],
+  "plants": ["La Flor Despentinada", "Cactus Amables", "Tests i Pètals", "Fulla Caduca", "Arrel i Cua", "Gerani Valent", "La Regadora Trista", "Regat Ahir"]
+}

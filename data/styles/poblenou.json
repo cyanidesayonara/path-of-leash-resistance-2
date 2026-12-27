@@ -46,11 +46,12 @@
       "#d8b45a"
     ],
     "clutter": 0.7,
-    "cornice": false
+    "cornice": false, "towers": 0.2
   },
   "ground_floor": "shopfront",
   "roll_shutters": 0.35,
   "grime": 0.4,
+  "street_art": 0.8,
   "flaking": 0.2,
   "ground": "panot",
   "ground_color": "#b3a896",

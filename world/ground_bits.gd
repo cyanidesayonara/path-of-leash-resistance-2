@@ -26,6 +26,8 @@ const STREET: Dictionary[Bit, float] = {
 	Bit.GUM: 0.17,
 	Bit.PAPER: 0.035
 }
+## A street takes this much of it where nothing is grimy, and where all is.
+const DIRT := Vector2(0.6, 1.9)
 const SAND: Dictionary[Bit, float] = {
 	Bit.PEBBLES: 0.42, Bit.TRACKS: 0.16, Bit.LEAVES: 0.12, Bit.PAPER: 0.012
 }
@@ -43,6 +45,7 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 	var laid: Array[Array] = []  # transform, custom data
 	var trees: Array[Vector3] = []
 	var cache: Dictionary[String, Material] = {}
+	var street := on_street(style.grime)
 	for s in layout.solids:
 		if s.kind.id == "tree" and BarriTrees.kind_of(s, style) != "palm":
 			trees.append(Vector3(s.center.x, s.bottom(), s.center.z))
@@ -59,7 +62,7 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 			elif zone.paving.kind == "saulo":
 				_fill(laid, grid, zone.rect, s.top(), SAND)
 			elif zone.paving.kind not in SPARED:
-				_fill(laid, grid, zone.rect, s.top(), STREET)
+				_fill(laid, grid, zone.rect, s.top(), street)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = absi(style.id.hash())
 	for foot in trees:
@@ -70,6 +73,15 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 			if is_equal_approx(y, foot.y):
 				_lay(laid, grid, rng, Bit.LEAVES, foot + out)
 	_draw(root, laid, style)
+
+
+## How much of what lies on a street in a barri as grimy as this. The covers
+## and drains are the city's own: as many everywhere.
+static func on_street(grime: float) -> Dictionary[Bit, float]:
+	var out := STREET.duplicate()
+	for bit: Bit in [Bit.STAIN, Bit.GUM, Bit.PAPER]:
+		out[bit] = STREET[bit] * lerpf(DIRT.x, DIRT.y, grime)
+	return out
 
 
 ## Sand and grass are one kind of ground in two colors.

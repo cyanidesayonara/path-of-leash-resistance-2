@@ -382,3 +382,10 @@ change one, add a new entry that supersedes it; never edit an old one.
    Santtu, 2026-12-26: "10 way too limiting". The build they get is squeezed
    (`tools/pack_web.py`), so a full 20 MB still comes to about 30 in all. What
    it costs is the first load on a phone; 20 is a ceiling, not a target.
+57. **One barri made excellent before any other grows, and it is Gràcia.**
+   Santtu, 2026-12-27, on a review that said so: "I agree with it. You can
+   definitely start from Gracia. All your points are valid. Including the
+   camera angle." The bar is his: better than PoLR 1 "in terms of how it
+   looks, how it plays, how buggy it is". The follow camera comes down so the
+   street is in the picture, and noon is a warm sun over a small blue fill,
+   as in the portfolio walk. Numbers stay tuning.

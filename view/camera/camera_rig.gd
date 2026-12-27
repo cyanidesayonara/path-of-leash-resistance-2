@@ -14,7 +14,7 @@ const HUMAN_WEIGHT := 0.7
 const ROPE_MID_WEIGHT := 0.5
 const POLE_WEIGHT := 1.5
 const HAZARD_WEIGHT := 0.3
-const HAZARD_RANGE := 15.0  # m
+const HAZARD_RANGE := 18.0  # m
 const HAZARD_TTC := 2.5  # s
 const LOOKAHEAD_TIME := 0.35  # s
 const LOOKAHEAD_CAP := 2.0  # m
@@ -22,9 +22,9 @@ const LOOKAHEAD_HALF_LIFE := 0.2  # s
 const DEAD_ZONE := 0.6  # m
 const PIVOT_HALF_LIFE := 0.18  # s
 const SPRINT_HALF_LIFE := 0.12  # s
-const FOLLOW_PITCH_MIN := 38.0  # deg
-const FOLLOW_PITCH_MAX := 58.0  # deg
-const FOLLOW_DIST_MIN := 8.0  # m
+const FOLLOW_PITCH_MIN := 24.0  # deg
+const FOLLOW_PITCH_MAX := 46.0  # deg
+const FOLLOW_DIST_MIN := 7.2  # m
 const FOLLOW_DIST_MAX := 13.0  # m
 const STREET_PITCH_MIN := 55.0  # deg
 const STREET_PITCH_MAX := 65.0  # deg
@@ -273,23 +273,24 @@ static func occluded_by_solid(from: Vector3, to: Vector3, solids: Array[Solid]) 
 	return false
 
 
+## What the camera points at: the pivot, or over it (CameraLook).
+func look_point() -> Vector3:
+	return CameraLook.over(pivot, position) if mode == Mode.FOLLOW else pivot
+
+
 ## Projects a world point into NDC (x, y in [-1, 1] when on screen; z = depth).
 func project_ndc(world_pos: Vector3, aspect: float) -> Vector3:
-	var fwd := (pivot - position).normalized()
-	var right := fwd.cross(Vector3.UP)
-	if right.length_squared() < 1e-6:
+	var fwd := (look_point() - position).normalized()
+	var right := fwd.cross(Vector3.UP).normalized()
+	if right == Vector3.ZERO:
 		right = Vector3.RIGHT
-	else:
-		right = right.normalized()
 	var up := right.cross(fwd).normalized()
 	var rel := world_pos - position
 	var depth := rel.dot(fwd)
 	if depth <= 0.05:
 		return Vector3(0.0, 0.0, depth)
-	var tan_half := tan(deg_to_rad(fov_deg * 0.5))
-	var ndc_y := rel.dot(up) / (depth * tan_half)
-	var ndc_x := rel.dot(right) / (depth * tan_half * aspect)
-	return Vector3(ndc_x, ndc_y, depth)
+	var half := depth * tan(deg_to_rad(fov_deg * 0.5))
+	return Vector3(rel.dot(right) / (half * aspect), rel.dot(up) / half, depth)
 
 
 func on_screen(world_pos: Vector3, aspect: float, margin := 1.0) -> bool:

@@ -10,6 +10,7 @@
  "ground_floor": "shopfront",
  "roll_shutters": 0.55,
  "grime": 0.35,
+ "street_art": 0.65,
  "flaking": 0.2,
  "ground": "panot_squares",
  "ground_color": "#b3a994",

@@ -106,7 +106,7 @@ func _surveilling() -> bool:
 func _apply_rig() -> void:
 	fov = rig.fov_deg
 	var at := rig.position
-	var look := rig.pivot
+	var look := rig.look_point()
 	if _surveilling() and surveillance.current >= 0:
 		fov = surveillance.fov_deg
 		at = surveillance.position

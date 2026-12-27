@@ -15,7 +15,8 @@ func test_every_barri_has_a_postcard_of_what_it_is_now() -> void:
 		var lay: String = _read(first)["layout"]
 		var manifest: Dictionary = _read(lay)["manifest"]
 		var now: Dictionary = manifest["worldBounds"]
-		var then: Array = taken.get(id, [])
+		var card: Dictionary = taken.get(id, {})
+		var then: Array = card.get("bounds", [])
 		check_eq(
 			then,
 			[now["x0"], now["x1"], now["z0"], now["z1"]],
@@ -29,8 +30,8 @@ func _read(path: String) -> Dictionary:
 
 
 func test_a_card_keeps_its_picture_whole() -> void:
-	for large: bool in [false, true]:
-		var size := Postcard.size_for(400.0, large)
-		var edge := 400.0 * Postcard.EDGE
-		var tall := (400.0 - edge * 2.0) * Postcard.SHAPE
-		check(size.y >= tall + edge * 2.0 - 0.01, "an edge over the picture and one under it")
+	var whole := Rect2(0.0, 0.0, 1.0, 1.0).grow(0.002)
+	for id: String in Progression.load_network().barris:
+		var near := Postcard.near_of(id)
+		check(whole.encloses(near), "%s: a small card shows a part of the large one" % id)
+		check(near.size.x < 1.0 or near.size.y == 1.0, "%s: in its shape" % id)

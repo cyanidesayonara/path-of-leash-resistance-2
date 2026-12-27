@@ -29,6 +29,7 @@ const ANCHOR_KINDS: Array[String] = [
 	"route",
 	"sit",
 	"skate",
+	"snack",
 	"chairs",
 	"spawn",
 	"spot",

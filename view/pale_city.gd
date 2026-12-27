@@ -17,6 +17,8 @@ const BEACH := 34.0  # m from its last houses to the sea
 const UNDER := 0.1  # m its ground lies under the barri's own
 const PAPER := Color("#cfc3ae")
 const SAND := "beach_sand"
+const STRAND := Color("#dcc491")  # its sand, running on past the barri's own
+const AT_THE_EDGE := 12.0  # m from it, still the barri's last sand
 const WATER := Color("#9fc6cb")
 const OVER := 0.06  # m what runs on lies over that ground
 const PAVED := Color("#dcd6c8")
@@ -73,6 +75,8 @@ func bind(layout: Layout, p_around: BarriAround, spread := REACH) -> void:
 		south = _b.end.y + 1.0
 		_harbor(edge)
 	_ground(land)
+	if shore < INF:
+		_strand(layout, shore)
 	if around.graves:
 		_cemetery()
 	for id: String in RUNS_ON:
@@ -185,6 +189,47 @@ func _sheet(piece: Rect2) -> Mesh:
 			for v: int in [a, a + 1, b, a + 1, b + 1, b]:
 				st.add_index(v)
 	return st.commit()
+
+
+## The beach does not end with the barri: its first and last sand run on along
+## the bending waterline until the haze has them.
+func _strand(layout: Layout, shore: float) -> void:
+	var sea := layout.sea_level
+	for s in layout.solids:
+		if s.id.begins_with(BeachDressing.SEA) and absf(s.center.z - s.half.z - shore) < 0.1:
+			sea = s.top()
+	var mat := _material()
+	mat.set_shader_parameter("land", true)
+	mat.set_shader_parameter("reliefs", 0)
+	mat.set_shader_parameter("paper", STRAND)
+	for s in layout.solids:
+		var at := GreyboxBuilder.footprint(s)
+		if not s.id.begins_with(SAND) or at.end.y < shore - 0.1:
+			continue
+		var runs: Array[Vector2] = []
+		if at.position.x < _b.position.x + AT_THE_EDGE:
+			runs.append(Vector2(_b.position.x - REACH * 1.1, at.position.x))
+		if at.end.x > _b.end.x - AT_THE_EDGE:
+			runs.append(Vector2(at.end.x, _b.end.x + REACH * 1.1))
+		for x in runs:
+			if _bands.any(func(w: Rect2) -> bool: return w.position.x < x.y and w.end.x > x.x):
+				continue
+			var top := s.top() - 0.01
+			_stretch("Strand", Coast.slope(x, shore, top, top - sea), mat)
+			var dry := PlaneMesh.new()
+			dry.size = Vector2(x.y - x.x, at.size.y)
+			_stretch("DrySand", dry, mat).position = Vector3(
+				(x.x + x.y) * 0.5, top, at.get_center().y
+			)
+
+
+func _stretch(label: String, mesh: Mesh, mat: ShaderMaterial) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = "%s%d" % [label, get_child_count()]
+	mi.mesh = mesh
+	mi.material_override = mat
+	_show(mi)
+	return mi
 
 
 ## The water below a cliff.

@@ -34,6 +34,7 @@ func test_the_pose_frames_the_layout_from_plays_side() -> void:
 		check_near(pitch, Overview.PITCH, 1e-3, "looks down at the pitch")
 		check_near(atan2(arm.x, arm.z), yaw, 1e-4, "from the side play faces")
 		var rig := CameraRig.new()
+		rig.mode = CameraRig.Mode.STREET  # it looks right at its pivot
 		rig.position = at
 		rig.pivot = pivot
 		for corner: Vector2 in [

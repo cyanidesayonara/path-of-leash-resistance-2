@@ -321,7 +321,24 @@
     {"id": "life_moped_7", "kind": "moped", "x": 182.6, "z": 43.38, "y": 5.59, "yaw": 0},
     {"id": "life_planter_11", "kind": "planter", "x": 76.3, "z": 33.38, "y": 0.15, "yaw": 0},
     {"id": "life_fruit_stand_3", "kind": "fruit_stand", "x": 52.5, "z": 39.47, "y": 0.15, "yaw": 180},
-    {"id": "life_street_bike_14", "kind": "street_bike", "x": 54.3, "z": 33.29, "y": 0.15, "yaw": 0}
+    {"id": "life_street_bike_14", "kind": "street_bike", "x": 54.3, "z": 33.29, "y": 0.15, "yaw": 0},
+    {"id": "litter_paper_cup_1", "kind": "paper_cup", "x": 170.69, "z": 16.19, "y": 5.59, "yaw": 284},
+    {"id": "litter_paper_cup_2", "kind": "paper_cup", "x": 142.86, "z": 39.25, "y": 5.59, "yaw": 184},
+    {"id": "litter_paper_cup_3", "kind": "paper_cup", "x": 188.11, "z": 63.23, "y": 5.59, "yaw": 137},
+    {"id": "litter_paper_cup_4", "kind": "paper_cup", "x": 185.61, "z": 75.88, "y": 5.59, "yaw": 349},
+    {"id": "litter_wrapper_1", "kind": "wrapper", "x": 188.06, "z": 64.59, "y": 5.59, "yaw": 70},
+    {"id": "litter_drink_can_1", "kind": "drink_can", "x": 137.8, "z": 39.25, "y": 5.59, "yaw": 244},
+    {"id": "litter_paper_bag_1", "kind": "paper_bag", "x": 70.41, "z": 60.97, "y": 0.15, "yaw": 110},
+    {"id": "litter_paper_cup_5", "kind": "paper_cup", "x": 158.18, "z": 91.58, "y": 5.59, "yaw": 184},
+    {"id": "litter_paper_bag_2", "kind": "paper_bag", "x": 68.23, "z": 76.4, "y": 0.15, "yaw": 46},
+    {"id": "litter_food_box_1", "kind": "food_box", "x": 163.93, "z": 86.79, "y": 5.59, "yaw": 168},
+    {"id": "litter_paper_bag_3", "kind": "paper_bag", "x": 113.62, "z": 65.79, "y": 0.15, "yaw": 83},
+    {"id": "litter_wrapper_2", "kind": "wrapper", "x": 149.14, "z": 40.46, "y": 5.59, "yaw": 7},
+    {"id": "litter_paper_cup_6", "kind": "paper_cup", "x": 141.21, "z": 62.56, "y": 0.15, "yaw": 357},
+    {"id": "litter_paper_bag_4", "kind": "paper_bag", "x": 125.68, "z": 38.6, "y": 0.15, "yaw": 118},
+    {"id": "litter_paper_cup_7", "kind": "paper_cup", "x": 157.26, "z": 45.98, "y": 5.59, "yaw": 272},
+    {"id": "litter_drink_can_2", "kind": "drink_can", "x": 187.98, "z": 75.02, "y": 5.59, "yaw": 226},
+    {"id": "litter_paper_cup_8", "kind": "paper_cup", "x": 194.11, "z": 68.25, "y": 5.59, "yaw": 222}
    ],
    "anchors": [
     {"id": "spawn_dog", "kind": "start", "label": "Start dog", "x": 10, "z": 70.6, "y": 0.15},
@@ -429,7 +446,13 @@
     {"id": "stand_16", "kind": "stand", "label": "Chatting", "x": 183.16, "z": 77.14, "y": 5.59, "yaw": 18},
     {"id": "stand_17", "kind": "stand", "label": "Chatting", "x": 183.45, "z": 78.01, "y": 5.59, "yaw": -162},
     {"id": "stand_18", "kind": "stand", "label": "Chatting", "x": 198.13, "z": 18.39, "y": 5.59, "yaw": -112},
-    {"id": "stand_19", "kind": "stand", "label": "Chatting", "x": 197.28, "z": 18.04, "y": 5.59, "yaw": 68}
+    {"id": "stand_19", "kind": "stand", "label": "Chatting", "x": 197.28, "z": 18.04, "y": 5.59, "yaw": 68},
+    {"id": "snack_01", "kind": "snack", "label": "kebab", "x": 185.65, "z": 77.32, "y": 5.59},
+    {"id": "snack_02", "kind": "snack", "label": "croissant", "x": 65.84, "z": 76.19, "y": 0.15},
+    {"id": "snack_03", "kind": "snack", "label": "pizza", "x": 27.84, "z": 68.66, "y": 0.15},
+    {"id": "snack_04", "kind": "snack", "label": "churros", "x": 41.48, "z": 67.61, "y": 0.15},
+    {"id": "snack_05", "kind": "snack", "label": "sandwich", "x": 150.65, "z": 83.56, "y": 5.59},
+    {"id": "snack_06", "kind": "snack", "label": "croquettes", "x": 155.82, "z": 45.79, "y": 5.59}
    ]
   }
  ]

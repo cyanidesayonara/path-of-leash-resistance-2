@@ -4,35 +4,35 @@
  "barris": {
   "gracia": {
    "around": {"block": [24, 30], "street": 5, "low": 9, "more": 7, "roofs": 0.3, "green": 0.0, "trees": false, "chamfer": false, "hill": 6, "cars": 24},
-   "sign": {"text": "GRÀCIA", "pattern": "stripes", "colors": ["#e2452f", "#f6c93f", "#fff3dc"]}
+   "sign": {"text": "GRÀCIA", "color": "#b8402c"}
   },
   "park_guell": {
    "around": {"block": [28, 26], "street": 6, "low": 5, "more": 5, "roofs": 0.33, "green": 0.45, "trees": false, "chamfer": false, "hill": 30, "cars": 20, "relief": [[-80, 12.5], [-20, 12], [10, 8.5], [60, 6.5], [110, 1.5], [142, 0]]},
-   "sign": {"text": "PARK GÜELL", "pattern": "trencadis", "colors": ["#f2b71f", "#ee8a2b", "#2f8fc0"]}
+   "sign": {"text": "PARK GÜELL", "color": "#1f6d94"}
   },
   "tibidabo": {
    "around": {"block": [30, 30], "street": 8, "low": 6, "more": 6, "roofs": 0.18, "green": 0.0, "trees": false, "chamfer": false, "hill": 0, "cars": 40},
-   "sign": {"text": "TIBIDABO", "pattern": "bulbs", "colors": ["#c43a35", "#fff0c4", "#8d2a2c"]}
+   "sign": {"text": "TIBIDABO", "color": "#34407f"}
   },
   "collserola": {
    "around": {"block": [30, 30], "street": 8, "low": 6, "more": 6, "roofs": 0.18, "green": 0.0, "trees": false, "chamfer": false, "hill": 0, "cars": 40},
-   "sign": {"text": "COLLSEROLA", "pattern": "planks", "colors": ["#a8703f", "#8a5a33", "#c98f58"]}
+   "sign": {"text": "COLLSEROLA", "color": "#466b34"}
   },
   "sagrada_familia": {
    "around": {"block": [46, 46], "street": 13, "low": 16, "more": 5, "roofs": 0.21, "green": 0.0, "trees": true, "chamfer": true, "hill": 0, "cars": 60},
-   "sign": {"text": "SAGRADA FAMÍLIA", "pattern": "glass", "colors": ["#e0662f", "#f0b52e", "#3f8f7c"]}
+   "sign": {"text": "SAGRADA FAMÍLIA", "color": "#94551f"}
   },
   "eixample": {
    "around": {"block": [46, 46], "street": 13, "low": 16, "more": 5, "roofs": 0.21, "green": 0.0, "trees": true, "chamfer": true, "hill": 0, "cars": 70},
-   "sign": {"text": "EIXAMPLE", "pattern": "tiles", "colors": ["#cfc8ba", "#b7afa0", "#8f8879"]}
+   "sign": {"text": "L'EIXAMPLE", "color": "#4b5563"}
   },
   "gotic": {
    "around": {"from": 90, "block": [19, 23], "street": 3.4, "low": 11, "more": 7, "roofs": 0.36, "green": 0.0, "trees": false, "chamfer": false, "hill": 0, "cars": 8},
-   "sign": {"text": "GÒTIC", "pattern": "blocks", "colors": ["#c9b48e", "#b39c76", "#ddcba6"]}
+   "sign": {"text": "EL GÒTIC", "color": "#6c5539"}
   },
   "raval": {
    "around": {"block": [22, 34], "street": 4.2, "low": 13, "more": 7, "roofs": 0.3, "green": 0.0, "trees": false, "chamfer": false, "hill": 0, "cars": 14},
-   "sign": {"text": "RAVAL", "pattern": "mural", "colors": ["#e8467c", "#2fa6a0", "#f5c33b"]}
+   "sign": {"text": "EL RAVAL", "color": "#a62d62"}
   },
   "montjuic": {
    "around": {
@@ -59,31 +59,31 @@
     "hill": 0,
     "cars": 6
    },
-   "sign": {"text": "MONTJUÏC", "pattern": "hedge", "colors": ["#4f8f3f", "#6fae4c", "#f2efe2"]}
+   "sign": {"text": "MONTJUÏC", "color": "#2a7052"}
   },
   "barceloneta": {
    "around": {"block": [12, 44], "street": 5, "low": 11, "more": 5, "roofs": 0.33, "green": 0.0, "trees": false, "chamfer": false, "hill": 0, "cars": 22, "basin": 130},
-   "sign": {"text": "BARCELONETA", "pattern": "awning", "colors": ["#2f7fc0", "#fbf6ea", "#f1c13a"]}
+   "sign": {"text": "BARCELONETA", "color": "#1f62a3"}
   },
   "badalona": {
    "around": {"block": [26, 34], "street": 7, "low": 7, "more": 8, "roofs": 0.27, "green": 0.0, "trees": false, "chamfer": false, "hill": 8, "cars": 34},
-   "sign": {"text": "BADALONA", "pattern": "diamonds", "colors": ["#8fc7c2", "#d9efe9", "#c9a13d"]}
+   "sign": {"text": "BADALONA", "color": "#14706f"}
   },
   "santa_coloma": {
    "around": {"from": 90, "block": [34, 22], "street": 7, "low": 16, "more": 14, "roofs": 0.18, "green": 0.0, "trees": false, "chamfer": false, "hill": 30, "cars": 30},
-   "sign": {"text": "SANTA COLOMA", "pattern": "dominoes", "colors": ["#e0503a", "#fff3dc", "#26262b"]}
+   "sign": {"text": "SANTA COLOMA", "color": "#8c3b1f"}
   },
   "sant_adria": {
    "around": {"block": [40, 30], "street": 10, "low": 10, "more": 16, "roofs": 0.09, "green": 0.0, "trees": true, "chamfer": false, "hill": 0, "cars": 34},
-   "sign": {"text": "SANT ADRIÀ", "pattern": "concrete", "colors": ["#b9b3a7", "#a19b90", "#d06a3c"]}
+   "sign": {"text": "SANT ADRIÀ", "color": "#665a52"}
   },
   "poblenou": {
    "around": {"block": [46, 46], "street": 12, "low": 8, "more": 11, "roofs": 0.21, "green": 0.0, "trees": true, "chamfer": true, "hill": 0, "cars": 44},
-   "sign": {"text": "POBLENOU", "pattern": "brick", "colors": ["#b8553a", "#a24630", "#e3d3ba"]}
+   "sign": {"text": "POBLENOU", "color": "#8a4032"}
   },
   "sitges": {
    "around": {"block": [26, 26], "street": 6, "low": 6, "more": 5, "roofs": 0.21, "green": 0.15, "trees": false, "chamfer": false, "hill": 6, "cars": 14},
-   "sign": {"text": "SITGES", "pattern": "limewash", "colors": ["#fbf8f0", "#2d6fb7", "#e9e2d2"]}
+   "sign": {"text": "SITGES", "color": "#2a66ad"}
   },
   "tarragona": {
    "around": {
@@ -110,7 +110,7 @@
     "hill": 0,
     "cars": 20
    },
-   "sign": {"text": "TARRAGONA", "pattern": "tesserae", "colors": ["#e08a4e", "#efc07a", "#c9603c"]}
+   "sign": {"text": "TARRAGONA", "color": "#a05628"}
   }
  }
 }

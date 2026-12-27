@@ -18,6 +18,7 @@ watches. Per pair: a trick is the pair's own.
 | WHIRL   | the human starts whirling round a pole                            | 250    |
 | FLING   | a flung human comes to a stop without a hard fall                 | 400    |
 | SCATTER | the pair's dog bursts a pigeon flock (a human bursting it scores nothing) | 150 |
+| SNACK   | the pair's dog eats something off the street (`street-life.md`)   | 50     |
 
 A wrap is the coil the dog winds: while the human whirls, flies or
 settles after a fling, the coil the whirl unwinds is the whirl's own and

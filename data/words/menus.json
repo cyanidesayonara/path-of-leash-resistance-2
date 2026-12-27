@@ -115,7 +115,7 @@
   "Go and say hello.": ["Ves a saludar.", "Ve a saludar."],
   "Enter to pick  ·  Esc to go back": ["Retorn per triar  ·  Esc per tornar", "Intro para elegir  ·  Esc para volver"],
   "T-PASSEIG  ·  BARCELONA": ["=", "="],
-  "WALKS FROM %s": ["PASSEJOS DES DE %s", "PASEOS DESDE %s"],
+  "WALKS FROM %s": ["PASSEJOS: %s", "PASEOS: %s"],
   "%d of %d walks": ["%d de %d passejos", "%d de %d paseos"],
   "%d of %d stars": ["%d de %d estrelles", "%d de %d estrellas"],
   "La Llista %d of %d": ["La Llista %d de %d", "La Llista %d de %d"],

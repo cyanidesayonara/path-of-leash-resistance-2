@@ -7,7 +7,7 @@ extends RefCounted
 ## Every vertex says what it is part of: UV is (the house's own number, m over
 ## the foot), UV2 is (wall colour + 16 x shutter colour, Part + 16 x pattern).
 
-enum Part { FRONT, BLANK, TERRACE, TILES, DARK, PALE, CLOTH, SIGN }
+enum Part { FRONT, BLANK, TERRACE, TILES, DARK, PALE, CLOTH, SIGN, TOWER, DOME }
 
 const PARAPET := 0.95  # m
 const THICK := 0.22  # m, a parapet
@@ -23,6 +23,8 @@ const MAST := 2.6  # m, an aerial
 const MERLON := Vector3(1.1, 0.8, 0.5)  # along the wall, up, across it
 const MERLON_EVERY := 2.2  # m
 const ROD := 0.05
+const ROUND := 0.6  # m, a corner: a leash laid round the box is 0.25 m off it
+const COPING := Vector2(0.12, 0.16)  # m up, and out past the parapet in all
 
 var _st := SurfaceTool.new()
 var _foot := 0.0
@@ -31,6 +33,7 @@ var _code := 0.0
 var _pattern := 0
 var _seed := 0.0
 var _long := true
+var _cut: Array[float] = [0.0, 0.0, 0.0, 0.0]  # m off each corner
 
 
 static func build(b: Solid, style: BarriStyle) -> ArrayMesh:
@@ -56,7 +59,7 @@ func _build(b: Solid, style: BarriStyle) -> void:
 	h.rhythm = style.bay_width
 	var rows := h.rows(b, style)
 	for of in rows:
-		_row(b, style, of)
+		_row(b, style, of, rows)
 	if rows.size() > 1:  # the courtyard, a storey up: the shops run in under it
 		_long = true
 		var y := _foot + h.storey
@@ -69,7 +72,7 @@ func _build(b: Solid, style: BarriStyle) -> void:
 		quad(yard, Vector3.UP, Part.TERRACE)
 
 
-func _row(b: Solid, style: BarriStyle, of: Houses.Row) -> void:
+func _row(b: Solid, style: BarriStyle, of: Houses.Row, rows: Array[Houses.Row]) -> void:
 	var h := style.houses
 	_long = of.along_x
 	var shops := style.ground_floor != "farm"
@@ -84,16 +87,24 @@ func _row(b: Solid, style: BarriStyle, of: Houses.Row) -> void:
 		var body := top - (h.storey if one.roof == "attic" else 0.0)
 		var near := of.near + one.back
 		var far := of.far - one.back
-		_wall(one.lo, one.hi, near, low, body, false)
-		_wall(one.lo, one.hi, far, low, body, true)
+		_cut_corners(rows, of, i)
+		_wall(one.lo + _cut[0], one.hi - _cut[1], near, low, body, false)
+		_wall(one.lo + _cut[2], one.hi - _cut[3], far, low, body, true)
+		for k in 4:
+			if _cut[k] > 0.0:
+				HouseCorner.wall(self, corner(one, near, far, k), low, body)
+				if Houses.roll([_seed, k], 51) < h.towers:
+					HouseCorner.tower(self, corner(one, near, far, k), _foot + h.storey, top)
 		HouseRelief.front(self, h, one, near, false, body, shops)
 		HouseRelief.front(self, h, one, far, true, body, shops)
 		for end: int in [-1, 1]:
 			var beside := i + end
 			var at := one.lo if end < 0 else one.hi
 			if beside < 0 or beside >= row.size():
-				var part := Part.BLANK if of.inside else Part.FRONT
-				_side(near, far, at, low, body, end > 0, part)
+				var bare := of.inside or WallArt.painted(b, style, of, end)
+				var part := Part.BLANK if bare else Part.FRONT
+				var k := 0 if end < 0 else 1
+				_side(near + _cut[k], far - _cut[k + 2], at, low, body, end > 0, part)
 				continue
 			var next := h.top_of(b, row[beside])
 			if row[beside].roof == "attic":
@@ -119,6 +130,32 @@ func _row(b: Solid, style: BarriStyle, of: Houses.Row) -> void:
 				_clutter(one, near, far, body, h.clutter)
 
 
+## Which corners of house `i` are the building's own, and so rounded.
+func _cut_corners(rows: Array[Houses.Row], of: Houses.Row, i: int) -> void:
+	_cut = [0.0, 0.0, 0.0, 0.0]
+	var one := of.houses[i]
+	if of.inside or one.landmark:
+		return
+	for k in 4:
+		var ends := i == 0 if k % 2 == 0 else i == of.houses.size() - 1
+		var out := rows.size() == 1 or (k < 2) == (of == rows[0])  # of a ring's
+		_cut[k] = ROUND if ends and out else 0.0
+
+
+## m cut off the front at `far` or near, at its low and its high end.
+func cut(far: bool) -> Vector2:
+	return Vector2(_cut[2], _cut[3]) if far else Vector2(_cut[0], _cut[1])
+
+
+## The corner `k` of a house: low and high along the near side, then the far.
+static func corner(one: Houses.House, near: float, far: float, k: int) -> HouseCorner:
+	var low := k % 2 == 0
+	return HouseCorner.new(
+		Vector2(one.lo if low else one.hi, near if k < 2 else far),
+		Vector2(1.0 if low else -1.0, 1.0 if k < 2 else -1.0)
+	)
+
+
 ## A point: `a` along the row, `d` across it.
 func p(a: float, y: float, d: float) -> Vector3:
 	return (Vector3(a, y, d) if _long else Vector3(d, y, a)) - _origin
@@ -135,21 +172,59 @@ func _side(d0: float, d1: float, a: float, y0: float, y1: float, end: bool, part
 
 
 func _terrace(one: Houses.House, near: float, far: float, y: float) -> void:
-	quad(
-		[p(one.lo, y, near), p(one.hi, y, near), p(one.hi, y, far), p(one.lo, y, far)],
-		Vector3.UP,
-		Part.TERRACE
-	)
-	var a := (one.lo + one.hi) * 0.5
-	var d := (near + far) * 0.5
-	var wide := one.hi - one.lo
+	var c := _cut
+	# a strip along each front as short as its corners leave it, and the rest
+	var n := near + maxf(c[0], c[1])
+	var f := far - maxf(c[2], c[3])
+	_floor(one.lo + c[0], one.hi - c[1], near, n, y)
+	_floor(one.lo, one.hi, n, f, y)
+	_floor(one.lo + c[2], one.hi - c[3], f, far, y)
 	var tall := y + PARAPET * 0.5
 	for s: float in [-1.0, 1.0]:
+		var off := cut(s > 0.0)
 		var edge := near + THICK * 0.5 if s < 0.0 else far - THICK * 0.5
+		var a := (one.lo + off.x + one.hi - off.y) * 0.5
+		var wide := one.hi - one.lo - off.x - off.y
 		box(a, tall, edge, Vector3(wide, PARAPET, THICK), Part.BLANK)
-		box(a, y + PARAPET, edge, Vector3(wide, 0.09, THICK + 0.12), Part.PALE)
+		_coping(a, y + PARAPET, edge, wide)
+		var at := 0 if s < 0.0 else 1
 		var gable := one.lo + THICK * 0.5 if s < 0.0 else one.hi - THICK * 0.5
-		box(gable, tall, d, Vector3(THICK, PARAPET, far - near), Part.BLANK)
+		var deep := Vector3(THICK, PARAPET, far - near - c[at] - c[at + 2])
+		box(gable, tall, (near + c[at] + far - c[at + 2]) * 0.5, deep, Part.BLANK)
+	for k in 4:
+		if c[k] > 0.0:
+			HouseCorner.parapet(self, corner(one, near, far, k), y, y + PARAPET)
+
+
+func _floor(a0: float, a1: float, d0: float, d1: float, y: float) -> void:
+	if d1 - d0 > 0.01:
+		quad([p(a0, y, d0), p(a1, y, d0), p(a1, y, d1), p(a0, y, d1)], Vector3.UP, Part.TERRACE)
+
+
+## The stone along a parapet, round at its top rather than a slab.
+func _coping(a: float, y: float, d: float, wide: float) -> void:
+	var h := (THICK + COPING.y) * 0.5
+	var side := PackedVector2Array(
+		[
+			Vector2(-h, 0.0),
+			Vector2(-h, COPING.x * 0.45),
+			Vector2(-h * 0.45, COPING.x),
+			Vector2(h * 0.45, COPING.x),
+			Vector2(h, COPING.x * 0.45),
+			Vector2(h, 0.0),
+		]
+	)
+	for k in side.size() - 1:
+		var u := side[k]
+		var v := side[k + 1]
+		var n := p(0.0, v.x - u.x, u.y - v.y) - p(0.0, 0.0, 0.0)
+		var face: Array[Vector3] = [
+			p(a - wide * 0.5, y + u.y, d + u.x),
+			p(a + wide * 0.5, y + u.y, d + u.x),
+			p(a + wide * 0.5, y + v.y, d + v.x),
+			p(a - wide * 0.5, y + v.y, d + v.x),
+		]
+		quad(face, n.normalized(), Part.PALE)
 
 
 func _battlements(one: Houses.House, near: float, far: float, y: float) -> void:
@@ -265,6 +340,19 @@ func box(a: float, y: float, d: float, size: Vector3, part: Part) -> void:
 		p(a - h.x, y + h.y, d + h.z),
 	]
 	quad(lid, Vector3.UP, part)
+
+
+## A bent face, each corner with its own normal; `u` is where it lies round a
+## tower, 0 to 1, which its windows are painted by.
+func bent(q: Array[Vector3], n: Array[Vector3], part: Part, u := Vector2.ZERO) -> void:
+	var at := [u.x, u.y, u.y, u.x]
+	var flip := (q[1] - q[0]).cross(q[2] - q[0]).dot(n[0] + n[2]) > 0.0
+	for k: int in [0, 2, 1, 0, 3, 2] if flip else [0, 1, 2, 0, 2, 3]:
+		var round_it: float = at[k]
+		_st.set_normal(n[k])
+		_st.set_uv(Vector2(_seed + 0.8 * (round_it - 0.5), q[k].y + _origin.y - _foot))
+		_st.set_uv2(Vector2(_code, float(part + 16 * _pattern)))
+		_st.add_vertex(q[k])
 
 
 func quad(q: Array[Vector3], n: Vector3, part: Part) -> void:

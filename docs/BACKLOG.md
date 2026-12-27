@@ -887,6 +887,70 @@ sights. Each starts with its spec; feel and choice items carry a card.
     (`tools/postcards.py`, `docs/specs/loop.md`). A barri that grows needs a
     new one, and a test says so.
 
+83. **One barri made excellent: Gràcia.** Santtu, 2026-12-27, on "stop growing
+    barris and make one of them better than PoLR 1 first": "go ahead", the
+    camera angle included. No barri grows until he says Gràcia beats PoLR 1.
+    His words on the look: "very square, very angular", the buildings and the
+    shorelines "like drawn with a razor".
+    - Done, awaiting his play: waterlines that bend and beaches that run on
+      past the level (every beach barri), houses with round corners, round
+      parapets and corner towers under glazed domes; a lower follow camera and
+      a warm sun over blue shade; noon exposed for the roofs when zoomed out;
+      shop names people can read.
+    - Next: bunting over the streets; livelier ground; streets that bend; a
+      surprise every few seconds; pitched roofs on the pale city's blocks. Sitges'
+      and Tarragona's harbor edges are still cut straight into the sea.
+    - The camera's cost, same two spots in Gràcia, old against new (software
+      rendering, so only the comparison counts): draw calls 973 and 1011 to 960
+      and 942, triangles 1.70M and 1.83M to 1.96M and 1.95M (the round corners
+      are in that), frame time up 19% at one spot and level at the other. To be
+      measured on a graphics card.
+    - Asked for on 2026-12-27: "more graffiti, more street art, more just
+      overall grime and dirt on the streets to make it look more lived in", as
+      the portfolio walk has. The street art and more stains are in, a dose for
+      each barri. The lettering and the murals are ours: no real artist's work,
+      tag or crew. So is litter as in PoLR 1, paper cups, food boxes and wrappers,
+      with things for the dog to eat (a SNACK in the combo).
+84. **Every walk its own day.** Santtu, 2026-12-27: the walks of one barri
+    should feel different by time of day, weather, season and festival. Of 50
+    walks two set a light and one a wind; a mission can already name both.
+    1. Give every walk its hour and weather: `light` is there, `weather`
+       (rain exists as an option) and `season` (leaves, coats, lights, what
+       the stalls sell) are to be added to the mission format.
+    2. One festival walk per barri, never its first. Gràcia's first, as part
+       of 83: whole streets decorated, each on its own theme, over the Festa
+       that is built; more gegants, dancing in pairs.
+
+    | Barri | Its festival walk |
+    |---|---|
+    | Gràcia | Festa Major: decorated streets, gegants (August) |
+    | El Gòtic | La Mercè: gegants' parade, castells, correfoc (September) |
+    | L'Eixample | Sant Jordi: roses and book stalls everywhere (April) |
+    | Barceloneta | Sant Joan: bonfires and firecrackers on the beach (June) |
+    | Badalona | La Cremada del Dimoni: the demon burns on the beach (May) |
+    | Sitges | Carnival, or Corpus with its carpets of flowers |
+    | Tarragona | Santa Tecla and its castells (September) |
+    | Sagrada Família | the Christmas fair, with a caganer |
+    | Montjuïc | the magic fountain with fireworks |
+    | Poblenou | a night of light art |
+    | Collserola | Sant Medir: riders throw sweets (March) |
+    | Tibidabo | the fair at Halloween, or its first snow |
+    | El Raval | its Festa Major, with a street concert (July) |
+    | Sant Adrià | a music festival under the three chimneys |
+    | Santa Coloma | Lunar New Year with a dragon |
+    | Park Güell | none known: fog at dawn and nobody else there |
+
+    Check each against sources before it is built (dates, and that it is this
+    barri's). No real event's logo or sponsor.
+85. **Borrow from the portfolio walk** (`portfolio-site`, `/walk`), compared
+    side by side on 2026-12-27. It looks better at street level: the camera is
+    low, so the street fills the picture; a warm sun (3.7) over a small blue
+    fill (0.66) where ours was white on white; strong wall colors; shop names
+    with jokes in them; flags overhead; weather that eases in, wets the ground
+    and leaves a rainbow. Ours has the better people, leash comedy, breadth and
+    speed. Take its light, camera height, signs and weather changes; leave its
+    realism, as ours is a toy town.
+
 ## Testing by machine (decision 28)
 
 Santtu's play time goes to feel, fun and choices; the machine plays the

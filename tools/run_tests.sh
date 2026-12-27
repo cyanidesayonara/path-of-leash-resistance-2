@@ -16,8 +16,8 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 FAST_BUDGET=30
-SLOW_PARTS=3
-FAST_PARTS=2  # building every barri takes one process over its limit on CI
+SLOW_PARTS=7
+FAST_PARTS=4  # small enough that a slow machine of CI's is inside the limit too
 FAST=0
 HALF=""
 FILTER=""
@@ -132,13 +132,15 @@ fi
 # with no fights to run beside, the tool tests run beside the files below
 [ "${HALF}" = rest ] || tool_tests_done
 # the fast-tier files beside the full-tier ones (goldens, replays, soak),
-# dealt over FAST_PARTS and SLOW_PARTS processes; each has its own timeout
+# dealt over FAST_PARTS and SLOW_PARTS processes, no more at once than there
+# are cores; each has its own timeout
 parts_dir="$(mktemp -d)"
 runs=()
 for k in $(seq "${FAST_PARTS}"); do runs+=("fast:${k}/${FAST_PARTS}"); done
 for k in $(seq "${SLOW_PARTS}"); do runs+=("slow:${k}/${SLOW_PARTS}"); done
 pids=()
 for r in "${runs[@]}"; do
+  while [ "$(jobs -rp | grep -cvx "${p_py:-none}")" -ge "${cores}" ]; do sleep 0.5; done
   timeout 300 "${GODOT}" --headless --path . -s tools/run_tests.gd -- --tier="${r%%:*}" --part="${r#*:}" ${FILTER:+--filter=$FILTER} > "${parts_dir}/${r//[:\/]/_}" 2>&1 &
   pids+=("$!")
 done

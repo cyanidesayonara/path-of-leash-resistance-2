@@ -48,9 +48,10 @@ static func add(root: Node3D, layout: Layout, coast := false) -> void:
 			var line := shoreline(sand, sea)
 			if line.w < 0.5:
 				continue
-			if coast:
-				line = Coast.waterline(line)
-				var dry := _mesh_of(root, sand)
+			var drop := sand.top() - sea.top()
+			var dry := _mesh_of(root, sand)
+			if line.y > 0.5 and dry != null:  # out to the south, as here it always is
+				line = Coast.waterline(line, drop)
 				var shelf := Coast.shelf(sand, sea, dry.material_override)
 				root.add_child(shelf)
 				shelf.set_instance_shader_parameter("shore", line)
@@ -62,7 +63,8 @@ static func add(root: Node3D, layout: Layout, coast := false) -> void:
 			if coast and root.has_node("OpenSea"):
 				continue
 			_afloat(root, sea, line)
-			_open_sea(root, layout, line, sea.top() if coast else NAN)
+			var level := NAN if Coast.level_sea(drop) else sea.top()
+			_open_sea(root, layout, line, level)
 
 
 ## The waterline between two slabs lying square to the world: a unit normal
@@ -255,7 +257,8 @@ static func _open_sea(root: Node3D, layout: Layout, line: Vector4, level := NAN)
 		Vector3(mid.x, layout.ground_y - OPEN_SEA_DROP, mid.y) + edge + out * OPEN_SEA.y * 0.5
 	)
 	if is_nan(level) and absf(line.y) > 0.5:  # from the waterline, past the slab's ends
-		mi.position.z = line.y * line.z + line.y * OPEN_SEA.y * 0.5
+		var from := line.z - (Coast.LEVEL_SHELF if line.w > 1.5 else 0.0)
+		mi.position.z = line.y * from + line.y * OPEN_SEA.y * 0.5
 	if not is_nan(level):  # the coast's own sea, from the land's edge out
 		var start := line.z - Coast.SHELF
 		mi.position = Vector3(mid.x, level - 0.03, start + OPEN_SEA.y * 0.5)

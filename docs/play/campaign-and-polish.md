@@ -838,6 +838,26 @@ Expect: playable at the low-end budget on your laptop. Result:
    the camera behave in both places.
 4. Do: find the three crosses on your own. Expect: worth the climb.
 
+## 2as. The lower camera, the light and the shapes (feel)
+
+`--mission=res://data/missions/el_barri.json`
+
+1. Do: walk round Gràcia for five minutes without touching the camera. Expect:
+   you always see where you are going, and the dog never gets lost behind you.
+2. Do: wind the leash round a lamp, then whirl your human off it. Expect: the
+   camera rises by itself and you can count the coils.
+3. Do: go down the narrowest street you find, both ways. Expect: no wall jumps
+   in between, and the camera never makes you wait.
+4. Do: read the shop signs. Expect: at least one makes you smile.
+5. Do: walk round Gràcia and the Raval and look at the walls. Expect: the paint
+   makes the place feel lived in, not vandalized, and you find Millie.
+6. Do: pull him off his line for the food you see, once in the middle of a
+   chain of tricks. Expect: you want to go for it, and it keeps the chain open.
+7. Do: zoom out (`V`) at the beach in Barceloneta. Expect: nothing looks drawn
+   with a ruler. `--mission=res://data/missions/barceloneta_walk.json`
+
+Fun 1-5, and why:
+
 ## 8. Co-op (feel)
 
 `--players=2 --mission=res://data/missions/gotic_far.json`: the new walks

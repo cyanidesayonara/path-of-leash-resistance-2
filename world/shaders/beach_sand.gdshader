@@ -3,13 +3,15 @@ shader_type spatial;
 // in bands by the morning's rake, trodden into dimples, damp and dark
 // towards the water, where a thin sheet of surf runs up and slides back
 // with a lace edge. `shore` is the waterline in world xz: a unit normal
-// out to sea and its distance; the last value switches it on. A square
-// with sand and no sea is left off.
+// out to sea and its distance; the last value switches it on, and 2 bends
+// it. A square with sand and no sea is left off.
 
 uniform vec3 dry_color : source_color = vec3(0.76, 0.66, 0.49);
 uniform vec3 wet_color : source_color = vec3(0.47, 0.37, 0.25);
 uniform vec3 water_color : source_color = vec3(0.3, 0.6, 0.6);
 uniform vec3 foam_color : source_color = vec3(0.93, 0.94, 0.9);
+
+#include "res://world/shaders/shoreline.gdshaderinc"
 
 instance uniform vec4 shore = vec4(0.0, 1.0, 0.0, 0.0);
 
@@ -54,8 +56,10 @@ void vertex() {
 void fragment() {
 	vec2 w = v_world.xz;
 	// Metres of sand left before the water.
-	float room = shore.w > 0.5 ? shore.z - dot(w, shore.xy) : 1000.0;
+	float on = min(shore.w, 1.0);
 	float along = dot(w, vec2(shore.y, -shore.x));
+	float bend = step(1.5, shore.w) * shore_bay(along);
+	float room = on > 0.5 ? shore.z + bend - dot(w, shore.xy) : 1000.0;
 	float ragged = noise(vec2(along * 0.22, 3.0)) * 1.6 + noise(vec2(along * 0.9, 8.0)) * 0.5;
 	// Two sets of waves run up out of step; each leaves the sand wet.
 	float run_a = 0.5 + 0.5 * sin(TIME * 0.55 + noise(vec2(along * 0.07, 1.0)) * 5.0);
@@ -87,11 +91,11 @@ void fragment() {
 	// A tide line of weed and shell where the dry sand starts.
 	float tide = abs(room - (5.4 + ragged));
 	float weed = smoothstep(0.55, 0.8, noise(w * 6.0) * 0.6 + noise(w * 19.0) * 0.5);
-	float wrack = (1.0 - smoothstep(0.0, 0.45, tide)) * weed * shore.w;
+	float wrack = (1.0 - smoothstep(0.0, 0.45, tide)) * weed * on;
 	col = mix(col, wet_color * 0.7, wrack * 0.55);
 	// The surf's sheet over the sand, and its foam.
 	col = mix(col, mix(col, water_color, 0.5), sheet);
-	float lip = (1.0 - smoothstep(0.02, 0.2, abs(room - reach))) * shore.w;
+	float lip = (1.0 - smoothstep(0.02, 0.2, abs(room - reach))) * on;
 	float lace = smoothstep(0.5, 0.75, noise(w * 5.0 + TIME * 0.15)) * sheet
 		* smoothstep(reach - 1.5, reach, room);
 	float foam = clamp(lip * (0.6 + 0.4 * noise(w * 9.0)) + lace * 0.6, 0.0, 1.0);

@@ -122,6 +122,12 @@
     {"id": "bottle", "shape": "pole", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": false, "color": "#3f6b4a", "radius": 0.035, "height": 0.28, "loose": true, "mass": 0.4},
     {"id": "flower_pot", "shape": "pole", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": false, "color": "#b5643c", "radius": 0.18, "height": 0.4, "loose": true, "mass": 4.0},
     {"id": "traffic_cone", "shape": "pole", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": false, "color": "#e0662a", "radius": 0.13, "height": 0.5, "loose": true, "mass": 1.0},
-    {"id": "cardboard_box", "shape": "box", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": false, "color": "#b08a5a", "size": [0.5, 0.4, 0.4], "loose": true, "mass": 1.5}
+    {"id": "cardboard_box", "shape": "box", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": false, "color": "#b08a5a", "size": [0.5, 0.4, 0.4], "loose": true, "mass": 1.5},
+    {"id": "paper_cup", "shape": "box", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": false, "color": "#f2ede1", "size": [0.12, 0.12, 0.17], "loose": true, "mass": 0.1},
+    {"id": "food_box", "shape": "box", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": false, "color": "#e6ddc6", "size": [0.22, 0.14, 0.24], "loose": true, "mass": 0.15},
+    {"id": "wrapper", "shape": "box", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": false, "color": "#c9ccd0", "size": [0.14, 0.1, 0.12], "loose": true, "mass": 0.08},
+    {"id": "drink_can", "shape": "box", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": false, "color": "#3d7d9c", "size": [0.09, 0.09, 0.15], "loose": true, "mass": 0.12},
+    {"id": "paper_bag", "shape": "box", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": false, "color": "#b98f5d", "size": [0.18, 0.12, 0.28], "loose": true, "mass": 0.12},
+    {"id": "pizza_box", "shape": "box", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": false, "color": "#d8c3a0", "size": [0.38, 0.06, 0.38], "loose": true, "mass": 0.3}
   ]
 }
