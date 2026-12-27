@@ -25,6 +25,8 @@ extends RefCounted
 ##   overview  on: true / false: zooms out to the whole layout, or back to
 ##             play, at once; the camera follows again (Overview)
 ##             bare: true leaves out the street names (tools/postcards.py)
+##   surprise  kind: ball | bubbles | plane | sheet | swifts, now, or as it is
+##             `after` so many ticks (Surprises)
 ##   wait      frames to render without stepping the sim
 ##   shot      name, note: saves <out>/<name>.png; its report entry has the
 ##             camera pose the image was drawn from
@@ -360,6 +362,15 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 						s.world.autopilots[p].trigger_event(
 							ev, s.world.humans[p], s.world.rope_obstacles
 						)
+		"surprise":
+			var life := s.ambient_life
+			var act := life.surprises.named(str(st.get("kind", "")))
+			if act == null:
+				push_error("drive: no surprise %s" % str(st.get("kind", "")))
+			elif not life.surprises.begin(act, s.world.dogs[0].position, life.neighbors.balconies):
+				push_error("drive: no room for %s here" % act.name)
+			else:
+				life.surprises.skip(_int(st, "after", 0) * SimClock.DT, s.world.dogs)
 		"state":
 			_states.append(DriveState.of(s, str(st.get("name", "state")), _cutscene.last))
 		"expect":

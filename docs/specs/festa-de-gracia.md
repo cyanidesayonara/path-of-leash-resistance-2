@@ -60,6 +60,15 @@ leash can snag.
     plum sashes and red kerchiefs, walk on El Gegant's free side and turn to watch
     when the giants spin. `GegantSim.band` places them, so a leash catches on them
     as on the giants.
+12. **The capgrossos (`sim/capgros_sim.gd`, `view/capgros_view.gd`).** The
+    big-heads who go with giants everywhere in Catalonia, and chase children with
+    brooms. Three skip round the giants and the band on a ring of `RING` (4.7 m):
+    an old man in a barretina, a lady with a bun and glasses, and a jester. A dog
+    within `SEES` (4 m) has one after her for `CHASE_TIME` (4 s) at `CHASE_SPEED`
+    (3.7 m/s), and she runs faster. Caught, she gets the broom, which costs
+    nothing, and that one leaves everybody alone for `REST` (6 s). A taut leash
+    across the shins sits one down for `SIT_TIME` (3 s) with the head back to
+    front, which is a TUMBLE in the combo (`combos.md`). Only on the festival's walk.
 
 ## Tests
 
@@ -67,6 +76,9 @@ leash can snag.
   twirling, drops a rosette on twirl, dog snatches rosette, twirl bump
   counts with cooldown, leg wrap counts, `festa_de_gracia.json` loads and
   passes `LayoutAudit.routes`, and `state_hash` includes `GegantSim`.
+- `tests/unit/test_capgrossos.gd`: a minute of skipping through nobody and no wall,
+  one broom to a dog, a taut leash and only a taut one trips, once, and the head
+  goes round and comes back.
 - `tests/unit/test_festa_streets.gd`: a theme to a street, everything between the
   walls and over the heads, and only on the festival's walk.
 - Drive `tools/drives/festa_de_gracia.json`: El Gegant twirling in Vila,

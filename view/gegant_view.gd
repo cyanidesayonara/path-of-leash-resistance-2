@@ -20,6 +20,7 @@ var _partner: GegantFigure
 var _prev_partner := Vector3.ZERO
 var _prev_partner_yaw := 0.0
 var _band: FestaBand
+var _capgrossos: CapgrosView
 
 
 func bind(world: SimWorld) -> void:
@@ -32,6 +33,10 @@ func bind(world: SimWorld) -> void:
 		_band = FestaBand.new()
 		add_child(_band)
 		_band.bind(world.gegant)
+	if world.capgrossos != null:
+		_capgrossos = CapgrosView.new()
+		add_child(_capgrossos)
+		_capgrossos.bind(world.capgrossos)
 	_rosette = _build_rosette()
 	_rosette.visible = false
 	add_child(_rosette)
@@ -58,6 +63,8 @@ func before_step() -> void:
 	_prev_partner_yaw = _world.gegant.partner_yaw
 	if _band != null:
 		_band.before_step(_world.gegant)
+	if _capgrossos != null:
+		_capgrossos.before_step(_world.capgrossos)
 
 
 func draw(alpha: float, dt := SimClock.DT) -> void:
@@ -78,6 +85,8 @@ func draw(alpha: float, dt := SimClock.DT) -> void:
 		_shoes[i].position.z = -0.82 + STEP * sin(_time * PACE + PI * i)
 	if _band != null:
 		_band.draw(g, alpha, dt)
+	if _capgrossos != null:
+		_capgrossos.draw(_world.capgrossos, alpha, dt)
 	_rosette.visible = g.rosette_active
 	if g.rosette_active:
 		_rosette.position = g.rosette_pos + Vector3(0.0, 0.14, 0.0)

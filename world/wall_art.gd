@@ -17,9 +17,10 @@ const MURAL := Vector2(4.0, 3.0)  # its shape
 const PIECE := Vector2(3.0, 1.5)  # m
 const LARGEST := 9.6  # m, a mural
 const SMALLEST := 4.0
-const FOOT := 2.7  # m of wall under it
+const FOOT := 3.6  # m of wall under it, where the street's plaque is
 const MARGIN := 0.7  # m of wall round it
 const OFF := 0.03  # m off the wall
+const NEXT := &"next_mural"  # on the material, for the whole barri
 const REACH := 1.25  # m up, the middle of a piece
 
 
@@ -45,15 +46,23 @@ static func add(
 	mm.use_custom_data = true
 	mm.mesh = quad
 	mm.instance_count = at.size()
+	if not cache.has("wall_art"):
+		var sheet := ShaderMaterial.new()
+		sheet.shader = SHADER
+		sheet.set_shader_parameter("pieces", PIECES)
+		sheet.set_shader_parameter("murals", MURALS)
+		cache["wall_art"] = sheet
+	# one after another, so that no two walls near each other have the same cat
+	var paint: Material = cache["wall_art"]
+	var next: int = paint.get_meta(NEXT, 0)
+	for i in at.size():
+		if what[i].g > 0.5:
+			what[i].r = next % MURAL_COUNT
+			next += 1
+	paint.set_meta(NEXT, next)
 	for i in at.size():
 		mm.set_instance_transform(i, at[i])
 		mm.set_instance_custom_data(i, what[i])
-	if not cache.has("wall_art"):
-		var paint := ShaderMaterial.new()
-		paint.shader = SHADER
-		paint.set_shader_parameter("pieces", PIECES)
-		paint.set_shader_parameter("murals", MURALS)
-		cache["wall_art"] = paint
 	var mi := MultiMeshInstance3D.new()
 	mi.name = "WallArt"
 	mi.multimesh = mm

@@ -3,7 +3,8 @@ extends Node3D
 ## Golden-scene ambient life (backlog 38, docs/ART_DIRECTION.md): circling
 ## Mediterranean swifts high over the plazas and sunlit plane-tree pollen motes
 ## drifting through the air (a MultiMesh each), Tofu on her
-## bench, the carousel's dogs going round and neighbors on their balconies.
+## bench, the carousel's dogs going round, neighbors on their balconies and a
+## surprise now and then.
 
 const SWIFT_COUNT := 12
 const MOTE_COUNT := 48
@@ -15,6 +16,7 @@ const MOTE_MAX_Y := 4.5  # m
 var tofu := Tofu.new()
 var ride := CarouselRide.new()
 var neighbors := Neighbors.new()
+var surprises := Surprises.new()
 var _leaves: FallingLeaves
 var _t := 0.0
 var _bounds := Rect2(0.0, 0.0, 60.0, 50.0)
@@ -46,6 +48,7 @@ func bind(layout: Layout, city: Node3D = null) -> void:
 		add_child(tofu)
 		add_child(ride)
 		add_child(neighbors)
+		add_child(surprises)
 	tofu.bind(layout)
 	ride.bind(layout)
 	if _leaves != null:
@@ -55,6 +58,7 @@ func bind(layout: Layout, city: Node3D = null) -> void:
 		add_child(_leaves)
 	if city != null:
 		neighbors.bind(layout, city)
+		surprises.bind(layout)
 	update(0.0)
 
 
@@ -67,6 +71,8 @@ func update(dt: float, world: SimWorld = null, raining := false) -> void:
 	tofu.update(dt, dogs)
 	ride.update(dt)
 	neighbors.update(dt, dogs, raining)
+	if world != null:
+		surprises.update(dt, world.dogs, neighbors.balconies, raining)
 	if _leaves != null and not dogs.is_empty():
 		_leaves.update(dt, dogs[0])
 	if _swifts != null:

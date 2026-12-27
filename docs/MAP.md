@@ -16,6 +16,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `parts() -> Array[int]`; `start_at(p: int) -> void`; `part() -> int`; `parts_done() -> int`; `settled() -> bool`; `holds(_i: int) -> bool`; `filmed() -> bool`; `slides(_i: int) -> bool`; `slip(_i: int) -> float`; `place(_world: SimWorld) -> void`; `warning() -> float`; `step(_world: SimWorld, _dt: float) -> void`; `carry(_human: HumanSim) -> void`; `append_bodies(_out: Array[Vector4]) -> void`; `for_camera() -> Array[Vector4]`; `leave(world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **Bosses** `sim/bosses.gd`: The bosses a mission record can name (docs/specs/bosses.md), and the anchors each needs in its layout.
   `static missing(kind: String, layout: Layout) -> String`; `static of(m: Mission, pairs: int) -> BossSim`
+- **CapgrosSim** `sim/capgros_sim.gd`: The capgrossos, the big-heads who go with the giants of the Festa Major (docs/specs/festa-de-gracia.md): three of them skip round the giants with straw brooms.
+  `step(world: SimWorld, dt: float) -> void`; `append_bodies(out: Array[Vector4]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **CastellersSim** `sim/castellers_sim.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35): cycles through PINYA -> CLIMB -> CROWN (enxaneta raises hand) -> DESCENT.
   `static spot_of(layout: Layout) -> Array[Vector3]`; `step(dogs: Array[DogSim], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **ChairTower** `sim/chair_tower.gd`: The chair seller's tower at Els Encants (docs/specs/poblenou.md), after PoLR 1's walk 50: every chair they own, one on another.
@@ -225,7 +227,7 @@ Builds the 3D scene from data and the registry.
 - **HouseFittings** `world/house_fittings.gd`: What the houses of a row hang out that whole boxes do not (docs/specs/barri-style.md, Houses): balconies walled in below the rail, as the blocks of the sixties have them, and awnings pulled out over them.
   `static width(style: BarriStyle) -> float`; `static place(at: FacadeDetails.Placed, style: BarriStyle, f: FacadeDetails.Front, spot: Transform3D, key: Array) -> void`; `static parapet(style: BarriStyle) -> ArrayMesh`; `static awning(style: BarriStyle) -> ArrayMesh`
 - **HouseMesh** `world/house_mesh.gd`: A building's row of houses (world/houses.gd) as one mesh in one material: walls the facade shader paints, blank party walls where one house stands over the next, roofs, and what people keep on them.
-  `static build(b: Solid, style: BarriStyle) -> ArrayMesh`; `foot() -> float`; `own() -> float`; `cut(far: bool) -> Vector2`; `static corner(one: Houses.House, near: float, far: float, k: int) -> HouseCorner`; `p(a: float, y: float, d: float) -> Vector3`; `box(a: float, y: float, d: float, size: Vector3, part: Part) -> void`; `bent(q: Array[Vector3], n: Array[Vector3], part: Part, u := Vector2.ZERO) -> void`; `quad(q: Array[Vector3], n: Vector3, part: Part) -> void`
+  `static build(b: Solid, style: BarriStyle) -> ArrayMesh`; `foot() -> float`; `own() -> float`; `cut(far: bool) -> Vector2`; `static corner(one: Houses.House, near: float, far: float, k: int) -> HouseCorner`; `p(a: float, y: float, d: float) -> Vector3`; `number(n: int) -> void`; `lay(r: Rect2, y: float, part: Part) -> void`; `hung(at: Vector3, size: Vector2, part: Part) -> void`; `pitched(r: Rect2, y: float, rise: float) -> void`; `ball(at: Vector3, size: Vector3, part: Part) -> void`; `box(a: float, y: float, d: float, size: Vector3, part: Part) -> void`; `bent(q: Array[Vector3], n: Array[Vector3], part: Part, u := Vector2.ZERO) -> void`; `quad(q: Array[Vector3], n: Vector3, part: Part) -> void`
 - **HouseRelief** `world/house_relief.gd`: What stands proud of a house's front (docs/specs/barri-style.md, Houses): hoods over its windows, a course over the shops, a drainpipe, awnings and signs, and what crowns it.
   `static crown_of(one: Houses.House, own: float) -> Crown`; `static front(m: HouseMesh, h: Houses, one: Houses.House, d: float, far: bool, top: float, shops: bool) -> void`
 - **Houses** `world/houses.gd`: How a barri builds (docs/specs/barri-style.md, Houses): a building of the layout is one long box, and is drawn as the row of houses that would stand there, each with its own width, height, colours and roof.
@@ -302,12 +304,14 @@ Builds the 3D scene from data and the registry.
   `static add(root: Node3D, layout: Layout, style: BarriStyle) -> void`; `static spots(grid: SolidGrid, box: Rect2, y: float, every: Vector2, share: float, salt: int) -> Array[Transform3D]`; `static lay(root: Node3D, mesh: Mesh, stands: Array[Transform3D], y: float, salt: int) -> void`; `static tuft(cache: Dictionary[String, Material], col: Color, tall: float) -> Mesh`
 - **WorksFurniture** `world/works_furniture.gd`: What stands about the Three Chimneys (docs/specs/sant-adria.md): the painted walls, the waxed ledges, the fence round the yard, and the muralist with her crates of cans.
   `static mesh_for(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`
+- **Yards** `world/yards.gd`: What is inside a block, a storey up behind its houses: a garden, a workshop under a tiled roof, a terrace with skylights or one with the washing out, each behind its own wall.
+  `static fill(m: HouseMesh, b: Solid, lo: Vector2, hi: Vector2, y: float) -> void`
 
 ## view/
 
 Reads the sim and draws it. Never writes to it.
 
-- **AmbientLife** `view/ambient_life.gd`: Golden-scene ambient life (backlog 38, docs/ART_DIRECTION.md): circling Mediterranean swifts high over the plazas and sunlit plane-tree pollen motes drifting through the air (a MultiMesh each), Tofu on her bench, the carousel's dogs going round and neighbors on their balconies.
+- **AmbientLife** `view/ambient_life.gd`: Golden-scene ambient life (backlog 38, docs/ART_DIRECTION.md): circling Mediterranean swifts high over the plazas and sunlit plane-tree pollen motes drifting through the air (a MultiMesh each), Tofu on her bench, the carousel's dogs going round, neighbors on their balconies and a surprise now and then.
   `bind(layout: Layout, city: Node3D = null) -> void`; `update(dt: float, world: SimWorld = null, raining := false) -> void`; `swift_position(i: int) -> Vector3`
 - **BarriSign** `view/barri_sign.gd`: The barri's name on a plate in front of it in the zoomed-out view, as a model town has on its base (docs/specs/skyline.md, The name): one color, cream letters raised off it, a thin line round the edge.
   `bind(over: Rect2, ground_y: float, around: BarriAround) -> void`; `depth() -> float`; `update(yaw: float, share: float, city: PaleCity) -> void`; `static rise(share: float, i: int, n: int) -> float`; `corners() -> Array[Vector3]`
@@ -333,6 +337,10 @@ Reads the sim and draws it. Never writes to it.
   `fill(source: SimWorld, i: int) -> SimWorld`
 - **SurveillanceRig** `view/camera/surveillance_rig.gd`: The surveillance camera mode (docs/specs/camera.md, Surveillance; VISION.md question 8, option A, built to compare with the follow camera by playing): cameras mounted round the level at the layout's anchors of kind "camera" (their y is the mount height).
   `static spots_of(layout: Layout) -> Array[Vector3]`; `has_spots() -> bool`; `snap(world: SimWorld) -> void`; `step(world: SimWorld, dt: float) -> void`; `static busy(world: SimWorld) -> bool`
+- **CapgrosHead** `view/capgros_head.gd`: A big-head's head (docs/specs/festa-de-gracia.md): varnished papier-mache, as wide as the shoulders under it.
+  `static on(x: float, y: float, out := 0.0) -> Vector3`
+- **CapgrosView** `view/capgros_view.gd`: The big-heads of the Festa Major, as CapgrosSim has them (docs/specs/ festa-de-gracia.md): they hop as they go, raise the broom at a dog, and when a leash sits one down the head goes on round.
+  `bind(c: CapgrosSim) -> void`; `before_step(c: CapgrosSim) -> void`; `draw(c: CapgrosSim, alpha: float, dt: float) -> void`
 - **CapsuleView** `view/capsule_view.gd`: The dogs (DogBody) and their humans (HumanBody).
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float, dt := SimClock.DT) -> void`; `static callout_of(ap: HumanAutopilot) -> String`; `collar_position(index: int) -> Vector3`; `dog_position(index: int) -> Vector3`; `set_breed(bname: String, pair_idx := 0) -> String`; `dress_human(who: int) -> void`; `add_body(dog: bool, tint := "") -> Node3D`; `play_part(dog: bool, k: int, speed: float, pose: String, dt := SimClock.DT) -> void`; `bark() -> void`
 - **CarouselRide** `view/carousel_ride.gd`: What goes round on Tibidabo's carousel (docs/specs/tibidabo.md): the game's own nine dogs as painted wooden animals on brass poles, rising and falling as they pass, to a band organ.
@@ -551,6 +559,8 @@ Reads the sim and draws it. Never writes to it.
   `static flutter() -> AudioStreamWAV`; `static coo() -> AudioStreamWAV`; `static taut() -> AudioStreamWAV`; `static bonk() -> AudioStreamWAV`; `static phone_crack() -> AudioStreamWAV`; `static telegraph() -> AudioStreamWAV`; `static business_done() -> AudioStreamWAV`; `static munch() -> AudioStreamWAV`; `static bark() -> AudioStreamWAV`; `static boule_clink() -> AudioStreamWAV`; `static near_miss() -> AudioStreamWAV`; `static goal_chime() -> AudioStreamWAV`; `static music_calm() -> AudioStreamWAV`; `static music_tension() -> AudioStreamWAV`; `static rain_loop() -> AudioStreamWAV`; `static organ_loop() -> AudioStreamWAV`
 - **SpraySynth** `view/sound/spray_synth.gd`: The muralist's sounds (docs/specs/sant-adria.md), made as SoundSynth makes its own: the ball rattling in the can, and the hiss of a burst.
   `static rattle(time: float) -> AudioStreamWAV`; `static hiss(time: float) -> AudioStreamWAV`
+- **StreetSynth** `view/sound/street_synth.gd`: What the street's surprises (Surprises) and the big-heads (CapgrosView) sound like: swifts, a football, a soap bubble, a sheet landing, a cardboard head.
+  `static of(sound: String) -> AudioStreamWAV`
 - **SweeperAudio** `view/sound/sweeper_audio.gd`: La Neteja heard (docs/specs/chases.md): the engine and the brushes from wherever it is, faster as it goes faster; a grind when it sticks, and what becomes of the bins, the sacks and whoever it catches.
   `bind(world: SimWorld) -> void`; `update(_dt: float) -> void`
 - **SweeperSynth** `view/sound/sweeper_synth.gd`: La Neteja's sounds (docs/specs/chases.md), made as SoundSynth makes its own: a small diesel with brushes on stone, the same engine stalling on something hard, bins going over and a sack going off.
@@ -567,6 +577,20 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `draw(alpha: float) -> void`
 - **StairEase** `view/stair_ease.gd`: A body going up or down a stair, drawn climbing it: the sim puts its feet on the next tread in one tick, and the view takes a moment over it (docs/specs/santa-coloma.md).
   `ease_in(at: Vector3, dt: float, flying := false) -> Vector3`
+- **Surprise** `view/surprise.gd`: Something small that happens in the street once in a while (Surprises).
+  `from_balcony() -> bool`; `start(_dog: Vector3, _way: Vector3, _balcony: Transform3D) -> bool`; `step(_dt: float, _dogs: Array[DogSim]) -> bool`; `tell(sound: String, at: Vector3) -> void`; `clear(p: Vector3, radius: float) -> Vector3`; `ground(p: Vector3, fallback: float) -> float`
+- **SurpriseBall** `view/surprise_ball.gd`: A football somebody lost.
+  `start(dog: Vector3, heading: Vector3, _balcony: Transform3D) -> bool`; `step(dt: float, dogs: Array[DogSim]) -> bool`
+- **SurpriseBubbles** `view/surprise_bubbles.gd`: Somebody on a balcony blows soap bubbles.
+  `from_balcony() -> bool`; `start(_dog: Vector3, _heading: Vector3, balcony: Transform3D) -> bool`; `step(dt: float, dogs: Array[DogSim]) -> bool`
+- **SurprisePlane** `view/surprise_plane.gd`: A paper plane off a balcony.
+  `from_balcony() -> bool`; `start(_dog: Vector3, _heading: Vector3, balcony: Transform3D) -> bool`; `step(dt: float, _dogs: Array[DogSim]) -> bool`
+- **SurpriseSheet** `view/surprise_sheet.gd`: A sheet comes off its line and sails down.
+  `from_balcony() -> bool`; `start(_dog: Vector3, _heading: Vector3, balcony: Transform3D) -> bool`; `step(dt: float, dogs: Array[DogSim]) -> bool`
+- **SurpriseSwifts** `view/surprise_swifts.gd`: Swifts low down the street, screaming, as they do on a summer evening: from behind the dog, over her and away round the next corner.
+  `start(dog: Vector3, heading: Vector3, _balcony: Transform3D) -> bool`; `step(dt: float, _dogs: Array[DogSim]) -> bool`; `spot(s: float, aside: Vector3, i: int) -> Transform3D`; `along(s: float) -> Vector3`
+- **Surprises** `view/surprises.gd`: A surprise every quarter of a minute or so (docs/specs/street-life.md, Surprises): swifts come screaming down the street, a football rolls out of nowhere, somebody blows soap bubbles or throws a paper plane off a balcony, a sheet comes off its line.
+  `bind(layout: Layout) -> void`; `update(dt: float, dogs: Array[DogSim], balconies: Array[Transform3D], raining := false) -> void`; `begin(a: Surprise, dog: Vector3, balconies: Array[Transform3D]) -> bool`; `skip(time: float, dogs: Array[DogSim]) -> void`; `named(kind: String) -> Surprise`
 - **SweeperView** `view/sweeper_view.gd`: La Neteja drawn from SweeperSim (docs/specs/chases.md): the machine, its brushes going round and its eyes on whoever is last; the street it has wetted; the spray it throws, and the wake off a human who slides; the bins and bags it scatters and the scooters that stop it.
   `bind(world: SimWorld) -> void`
 - **TiltShiftEffect** `view/tilt_shift_effect.gd`: The tilt-shift lens drawn (docs/specs/tilt-shift.md): after transparent geometry the picture is halved, blurred across then down by each pixel's TiltShiftLens.weight, and laid back over the picture where that weight is above 0, through view/shaders/tilt_shift.glsl.
@@ -827,6 +851,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_boss_films.gd`: The bosses' films (docs/specs/bosses.md, Films) and what they needed of cutscenes: a stage in the walk's own world, bosses who act, things that are carried, and cues that are heard.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_camera_hand.gd`: The player's hand on the camera (CameraHand, docs/specs/camera.md, Input): the wheel zooms in gentle steps, a drag or stick turns and tilts within the pitch limits, a touch holds off the recentre for a while, and an untouched hand changes nothing.
+- `tests/unit/test_capgrossos.gd`: The big-heads of the Festa Major (docs/specs/festa-de-gracia.md).
 - `tests/unit/test_castellers.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35).
 - `tests/unit/test_chair_tower.gd`: The chair seller's tower at Els Encants (docs/specs/poblenou.md): what each way of holding a leash round it does, and that a fall is fair.
 - `tests/unit/test_character_animation.gd`: Bodies posed by code (docs/specs/dog-body.md, docs/specs/human-body.md): feet on the ground, hands where the leash is, whatever they are up to.
@@ -930,6 +955,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_split_screen.gd`: The co-op split screen (SplitScreen, PairSlice; docs/specs/camera.md, Co-op): it cuts when the pairs are far apart, the cut faces from one pair to the other, neither player's controls turn, and it joins again.
 - `tests/unit/test_street_furniture.gd`: Street furniture comes from the barri's style (backlog 46): Gràcia and the Gòtic share no bench, lamp or tree pit; a sculpted piece is drawn inside its collider; the Gràcia promenade has its recycling row and bike dock; Plaça Reial's lamps are Gaudí's; the Gòtic's wall lanterns light at dusk.
 - `tests/unit/test_street_life.gd`: What fills the streets (docs/specs/street-life.md): each thing fills its collider and no more, people who stay come back to where they were, and the night's lamps are the ones there are.
+- `tests/unit/test_surprises.gd`: The street's surprises (view/surprises.gd, docs/specs/street-life.md): one at a time, every quarter of a minute or so, and each of them does its trick.
 - `tests/unit/test_surveillance_rig.gd`: The surveillance camera mode (SurveillanceRig, docs/specs/camera.md, Surveillance): it reads the plaza's mounts, picks one that sees the pair, holds a pick for MIN_HOLD, never cuts while a leash is wound, and cuts when another mount is clearly better.
 - `tests/unit/test_tarragona.gd`: Tarragona (docs/specs/tarragona.md): the map on its three levels, and the colla that closes its pinya by the clock, whoever is there.
 - `tests/unit/test_tibidabo.gd`: Tibidabo (docs/specs/tibidabo.md): its walks load and its map audits clean, the funicular runs by the clock alone, and the juggler knocks a phone where traffic breaks it.
@@ -948,3 +974,4 @@ Unit, scenario and tool tests.
 - `tests/unit/test_whirl.gd`: WhirlSim alone (docs/specs/whirl.md): arming, orbiting, fling speed and free_slip, timeout safety, cooldown, and write_state coverage.
 - `tests/unit/test_wind.gd`: The wind (docs/specs/weather.md): the same gusts for the same seed, always with a warning, a slack leash carried downwind and into what stands there, a taut one left alone, and a still day no different from before.
 - `tests/unit/test_words.gd`: The game's languages (docs/specs/languages.md): a line in each, English where the table has none, the setting kept, the menu's picker, and every letter the two translations need in both faces.
+- `tests/unit/test_yards.gd`: What is inside the blocks (world/yards.gd), and the murals on their ends (world/wall_art.gd).

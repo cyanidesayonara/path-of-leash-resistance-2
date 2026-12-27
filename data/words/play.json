@@ -47,6 +47,7 @@
   "FLING": ["LLANÇADA", "LANZAMIENTO"],
   "SCATTER": ["ESBARRIADA", "DESBANDADA"],
   "SNACK": ["MOS", "BOCADO"],
+  "TUMBLE": ["PATACADA", "BATACAZO"],
   "BANKED +%d": ["GUARDATS +%d", "GUARDADOS +%d"],
   "PHONE! LOST %d": ["EL MÒBIL! PERDUTS %d", "¡EL MÓVIL! PERDIDOS %d"],
   "Score %d": ["Punts %d", "Puntos %d"],

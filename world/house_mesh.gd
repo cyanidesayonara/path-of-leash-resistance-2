@@ -7,7 +7,7 @@ extends RefCounted
 ## Every vertex says what it is part of: UV is (the house's own number, m over
 ## the foot), UV2 is (wall colour + 16 x shutter colour, Part + 16 x pattern).
 
-enum Part { FRONT, BLANK, TERRACE, TILES, DARK, PALE, CLOTH, SIGN, TOWER, DOME }
+enum Part { FRONT, BLANK, TERRACE, TILES, DARK, PALE, CLOTH, SIGN, TOWER, DOME, GREEN }
 
 const PARAPET := 0.95  # m
 const THICK := 0.22  # m, a parapet
@@ -24,6 +24,7 @@ const MERLON := Vector3(1.1, 0.8, 0.5)  # along the wall, up, across it
 const MERLON_EVERY := 2.2  # m
 const ROD := 0.05
 const ROUND := 0.6  # m, a corner: a leash laid round the box is 0.25 m off it
+const BALL := Vector2i(8, 4)  # faces round, and up
 const COPING := Vector2(0.12, 0.16)  # m up, and out past the parapet in all
 
 var _st := SurfaceTool.new()
@@ -70,6 +71,8 @@ func _build(b: Solid, style: BarriStyle) -> void:
 			cuts = _bend.breaks(cuts[0], cuts[1])
 		for i in range(1, cuts.size()):
 			_floor(rows[2].far, rows[3].near, cuts[i - 1], cuts[i], y)
+		var lo := Vector2(rows[2].far, rows[0].far)
+		Yards.fill(self, b, lo, Vector2(rows[3].near, rows[1].near), y)
 
 
 func _row(b: Solid, style: BarriStyle, of: Houses.Row, rows: Array[Houses.Row]) -> void:
@@ -311,6 +314,65 @@ func _clutter(one: Houses.House, near: float, far: float, y: float, much: float)
 		for bar in 3:
 			var up := y + MAST - 0.12 - 0.22 * bar
 			box(a, up, at, Vector3(1.1 - 0.25 * bar, ROD, ROD), Part.DARK)
+
+
+## Whose it is from here on, for what is no house of a row.
+func number(n: int) -> void:
+	_seed = float(n)
+
+
+## The ground `r` (world x and z), at `y`.
+func lay(r: Rect2, y: float, part: Part) -> void:
+	var at: Array[Vector3] = [
+		p(r.position.x, y, r.position.y),
+		p(r.end.x, y, r.position.y),
+		p(r.end.x, y, r.end.y),
+		p(r.position.x, y, r.end.y),
+	]
+	quad(at, Vector3.UP, part)
+
+
+## Something that hangs from a line at `at`, `size` wide and long, from both sides.
+func hung(at: Vector3, size: Vector2, part: Part) -> void:
+	var sheet: Array[Vector3] = [
+		p(at.x, at.y, at.z),
+		p(at.x + size.x, at.y, at.z),
+		p(at.x + size.x, at.y - size.y, at.z),
+		p(at.x, at.y - size.y, at.z),
+	]
+	quad(sheet, Vector3.BACK, part)
+	quad(sheet, Vector3.FORWARD, part)
+
+
+## A tiled roof over `r`, its ridge the long way, `rise` over `y`.
+func pitched(r: Rect2, y: float, rise: float) -> void:
+	var c := r.get_center()
+	var ends: Array[Vector3] = [p(c.x, y + rise, r.position.y), p(c.x, y + rise, r.end.y)]
+	for s: float in [-1.0, 1.0]:
+		var x := c.x + s * (r.size.x * 0.5 + 0.2)
+		var slope: Array[Vector3] = [
+			ends[0], ends[1], p(x, y - 0.1, r.end.y), p(x, y - 0.1, r.position.y)
+		]
+		quad(slope, Vector3(s * rise, r.size.x * 0.5, 0.0).normalized(), Part.TILES)
+		var z := r.position.y if s < 0.0 else r.end.y
+		var west := p(r.position.x, y, z)
+		_tri(west, p(r.end.x, y, z), ends[0 if s < 0.0 else 1], Vector3(0.0, 0.0, s), Part.BLANK)
+
+
+## A round thing of `size` round `at` (world), low in faces: a tree's crown.
+func ball(at: Vector3, size: Vector3, part: Part) -> void:
+	var mid := p(at.x, at.y, at.z)
+	for j in BALL.y:
+		for i in BALL.x:
+			var q: Array[Vector3] = []
+			var n: Array[Vector3] = []
+			for k: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+				var a := TAU * (i + k.x) / BALL.x
+				var up := PI * ((j + k.y) / float(BALL.y) - 0.5)
+				var out := Vector3(cos(a) * cos(up), sin(up), sin(a) * cos(up))
+				n.append(out)
+				q.append(mid + out * size)
+			bent(q, n, part)
 
 
 ## A box round (a, y, d), `size` along the row, up and across it.

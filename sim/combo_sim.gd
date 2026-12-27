@@ -5,10 +5,10 @@ extends RefCounted
 ## runs out and lost when the pair's phone takes a knock. Reads what the sim
 ## already does and changes none of it.
 
-enum Trick { WRAP, WHIRL, FLING, SCATTER, SNACK }
+enum Trick { WRAP, WHIRL, FLING, SCATTER, SNACK, TUMBLE }
 
-const NAMES: Array[String] = ["WRAP", "WHIRL", "FLING", "SCATTER", "SNACK"]
-const POINTS: Array[int] = [100, 250, 400, 150, 50]
+const NAMES: Array[String] = ["WRAP", "WHIRL", "FLING", "SCATTER", "SNACK", "TUMBLE"]
+const POINTS: Array[int] = [100, 250, 400, 150, 50, 200]
 ## A repeat in the same chain is worth half the last of its kind, never less.
 const REPEAT_MIN := 10
 ## Seconds a chain stays open after its last trick (PoLR 1's combo window).
@@ -41,6 +41,7 @@ var _falls_was := 0
 var _bursts_was := 0
 var _hits_was := 0
 var _snacks_was := 0
+var _tumbles_was := 0
 var _gegant_was := 0
 var _mission_was := 0
 
@@ -53,6 +54,7 @@ func _init(p_pair: int, world: SimWorld) -> void:
 	_bursts_was = world.flock.bursts if world.flock != null else 0
 	_hits_was = world.hazards.hits if world.hazards != null else 0
 	_snacks_was = _snacks(world)
+	_tumbles_was = _tumbles(world)
 	_gegant_was = world.gegant.bumps if world.gegant != null else 0
 	_mission_was = world.mission.state if world.mission != null else 0
 
@@ -80,6 +82,10 @@ func step(world: SimWorld, dt: float) -> void:
 	if _snacks(world) > _snacks_was:
 		_snacks_was = _snacks(world)
 		add(Trick.SNACK)
+	if _tumbles(world) != _tumbles_was:
+		if _tumbles(world) > _tumbles_was:
+			add(Trick.TUMBLE)
+		_tumbles_was = _tumbles(world)
 	if multiplier > 0 and not whirl.is_active():
 		window -= dt
 		if window <= 0.0:
@@ -161,6 +167,11 @@ func _clear() -> void:
 ## What this pair's dog has eaten off the street.
 func _snacks(world: SimWorld) -> int:
 	return world.snacks.had[pair] if world.snacks != null and pair < world.snacks.had.size() else 0
+
+
+## The big-heads this pair's leash has sat down.
+func _tumbles(world: SimWorld) -> int:
+	return world.capgrossos.tumbles[pair] if world.capgrossos != null else 0
 
 
 ## Any knock to this pair's phone since the last step.

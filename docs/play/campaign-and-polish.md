@@ -897,6 +897,33 @@ Fun 1-5, and why:
 
 Fun 1-5, and why:
 
+## 2av. Surprises in the street (feel)
+
+`--mission=res://data/missions/el_barri.json`, and one kind after another with
+`--surprise=ball`, `bubbles`, `plane`, `sheet` or `swifts`
+
+1. Do: walk El Barri for five minutes without knowing what comes. Expect: you smile at
+   least twice, and nothing gets on your nerves.
+2. Do: play with the football (`--surprise=ball`). Expect: you run after it by yourself,
+   and forget the walk for a moment.
+3. Do: get under a falling sheet (`--surprise=sheet`). Expect: you laugh, and want to do it
+   again. Then say whether the human should react to the cape.
+4. Do: listen to the swifts (`--surprise=swifts`). Expect: a summer evening in Barcelona,
+   not a noise.
+
+Fun 1-5, and why:
+
+## 2aw. The big-heads at the Festa (feel)
+
+`--mission=res://data/missions/festa_de_gracia.json`
+
+1. Do: go near the giants in Plaça de la Vila. Expect: a big-head comes after you with a
+   broom, and you want to run.
+2. Do: pull the leash tight across one's shins. Expect: they sit down with the head on
+   backwards, and you want to do it to the other two.
+3. Do: walk the rest of the Festa. Expect: they add to the square without getting in the
+   way of the rosette and the giants' legs.
+
 ## 8. Co-op (feel)
 
 `--players=2 --mission=res://data/missions/gotic_far.json`: the new walks

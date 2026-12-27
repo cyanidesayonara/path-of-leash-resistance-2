@@ -141,6 +141,14 @@ building with whole bays and no two neighbours in one colour; houses keep to
 their ground plan; and what a building hides (its occluder) is no higher than
 its lowest roof. Nothing hangs lower than 2.6 m over a hill's streets.
 
+### Inside the blocks
+
+A block wide enough to be a ring of houses has a yard inside, a storey up over the
+shops (`world/yards.gd`): plots of about 6.4 by 9 m behind low walls, half of them
+gardens with trees, the rest workshops under tiled roofs, terraces with skylights
+and washing lines. It is for the picture from above (V, the films, the
+postcards). `test_yards.gd` keeps it inside its houses and under their roofs.
+
 ## Facade details
 
 `FacadeDetails` (`world/facade_details.gd`) lays the balconies, plants,

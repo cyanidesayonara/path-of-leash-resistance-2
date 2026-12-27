@@ -78,6 +78,26 @@ to say hello to the dog. Then they go in again. One at a time, never above the
 second floor, where nobody looks, and nobody in the rain. They are drawn only:
 the sim does not know them. `tests/unit/test_neighbors.gd`.
 
+## Surprises
+
+Every quarter of a minute or so something small happens near the dog
+(`view/surprises.gd`), one at a time and never the same twice running:
+
+- **A football** rolls out ahead of her and off the walls. She sends it on by
+  running into it, as often as she likes; left alone it is gone after a while.
+- **Soap bubbles** come down from a balcony, drift her way and burst on her nose.
+- **A paper plane** goes round over the street and lands.
+- **A sheet** comes off its line. If she is under it, it lands on her, and for a
+  few steps she wears it like a cape.
+- **Swifts** come screaming down the street from behind her, round its bends.
+  Summer only: in autumn they have left for Africa.
+
+What needs a balcony starts on one the camera sees, ahead of her if there is one;
+where a barri has none it is footballs and swifts. Nothing in the rain. Drawn only,
+like the neighbors: a ball a sim knew would have to be in every replay, and nobody
+scores with it. To see one: `--surprise=ball` (or `bubbles`, `plane`, `sheet`,
+`swifts`), or a drive's `surprise` step. `tests/unit/test_surprises.gd`.
+
 ## Checks
 
 `python tools/street_life.py` prints how full each barri is.

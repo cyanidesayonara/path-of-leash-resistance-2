@@ -19,6 +19,7 @@ extends Node3D
 ##   --lens=off|subtle|full --gi=none|ssao|ssil|sdfgi --outline=1   the look (Look)
 ##   --light=day|golden                  the light (LightPreset; K cycles in play)
 ##   --view=overview                     start zoomed out (Overview; V zooms in and out)
+##   --surprise=ball|bubbles|plane|sheet|swifts   only that one, one after another (Surprises)
 ##   --part=2                            start a boss fight at a part, 1 to 3
 ##   --mission=<path>                    a mission and its layout; R restarts (missions.md)
 ## A playtest (PlaytestRunner) sets `options` instead of the command line.
@@ -223,6 +224,7 @@ func _ready() -> void:
 	SessionBoss.open(self)
 	castellers_view.bind(world)
 	ambient_life.bind(layout, greybox)
+	ambient_life.surprises.only = opts.get("surprise", "")
 	skyline.bind(layout)
 	dog_vfx.bind(world)
 	SnackView.open(self, world)

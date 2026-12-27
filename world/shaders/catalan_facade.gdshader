@@ -50,6 +50,7 @@ const int CLOTH = 6;
 const int SIGN = 7;
 const int TOWER = 8;
 const int DOME = 9;
+const int GREEN = 10;
 
 varying vec3 v_world_pos;
 varying vec3 v_world_nor;
@@ -758,6 +759,12 @@ void fragment() {
 		float shade = 0.82 + 0.4 * hash21(floor(s) + house);
 		ALBEDO = glaze * mix(1.0, shade * (1.0 - 0.45 * edge), near);
 		ROUGHNESS = 0.35;
+	} else if (part == GREEN) {
+		// A garden behind the houses, and its trees
+		float leaf = value_noise(v_world_pos.xz * 1.7 + v_world_pos.y);
+		vec3 green = mix(vec3(0.36, 0.49, 0.20), vec3(0.52, 0.60, 0.26), hash21(vec2(house, 3.3)));
+		ALBEDO = green * (0.72 + 0.5 * leaf);
+		ROUGHNESS = 0.95;
 	} else if (part >= DARK) {
 		ALBEDO = part == DARK ? vec3(0.23, 0.24, 0.25) : vec3(0.80, 0.77, 0.71);
 		ROUGHNESS = 0.7;

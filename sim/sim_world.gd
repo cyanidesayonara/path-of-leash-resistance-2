@@ -76,6 +76,8 @@ var crowd: CrowdSim
 var petanca: PetancaSim
 ## El Gegant set piece (docs/specs/festa-de-gracia.md); null when absent.
 var gegant: GegantSim
+## The big-heads who go with the giants at the Festa Major; null otherwise.
+var capgrossos: CapgrosSim
 ## The boss of the mission being played, if it has one (docs/specs/bosses.md).
 var boss: BossSim
 ## Castellers human tower (PoLR 1 catalogue #3); null when absent.
@@ -265,6 +267,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		petanca.step(dogs, SimClock.DT)
 	if gegant != null:
 		gegant.step(dogs, humans, ropes, SimClock.DT)
+	if capgrossos != null:
+		capgrossos.step(self, SimClock.DT)
 	if boss != null:
 		boss.step(self, SimClock.DT)
 	if castellers != null:
@@ -313,8 +317,10 @@ func start_mission(m: Mission, part := 1) -> void:
 		dogs[i].velocity = Vector3.ZERO
 		autopilots[i].reset_all()
 		reset_leash(i)
+	capgrossos = null
 	if gegant != null and m.festival != "":
 		gegant.court()
+		capgrossos = CapgrosSim.new(gegant, dogs.size())
 	if boss != null:
 		boss.leave(self)
 	boss = Bosses.of(m, dogs.size())
@@ -323,6 +329,7 @@ func start_mission(m: Mission, part := 1) -> void:
 		boss.place(self)
 	if boss is GegantBossSim:
 		gegant = null  # he has left the parade
+		capgrossos = null
 	if m.quiet:
 		_empty_streets()
 	wind = null
@@ -391,6 +398,8 @@ func _fill_bodies() -> void:
 		crowd.append_bodies(_bodies)
 	if gegant != null:
 		gegant.append_bodies(_bodies)
+	if capgrossos != null:
+		capgrossos.append_bodies(_bodies)
 	if boss != null:
 		boss.append_bodies(_bodies)
 
@@ -547,6 +556,8 @@ func state_hash() -> String:
 		petanca.write_state(buf)
 	if gegant != null:
 		gegant.write_state(buf)
+	if capgrossos != null:
+		capgrossos.write_state(buf)
 	if boss != null:
 		boss.write_state(buf)
 	if castellers != null:

@@ -901,10 +901,10 @@ sights. Each starts with its spec; feel and choice items carry a card.
       chalk drawings, the shadows of clouds (`docs/specs/barri-style.md`,
       `weather.md`), the names of squares in their paving and of streets on
       plaques (`skyline.md`), and four streets that bend (`gracia.md`, Bends).
-    - Next: a surprise every few seconds; bends in the other old barris once he
-      likes these. (Bunting, pitched roofs on the pale city and rounded harbor
-      corners in Sitges and Tarragona are in, and neighbors on their balconies,
-      the first of the surprises.)
+    - And: yards behind the houses, and a surprise every quarter of a minute
+      (`docs/specs/street-life.md`, Surprises). With the neighbors, the food and
+      the litter something happens every few seconds.
+    - Next: bends in the other old barris once he likes these.
     - The camera's cost, same two spots in Gràcia, old against new (software
       rendering, so only the comparison counts): draw calls 973 and 1011 to 960
       and 942, triangles 1.70M and 1.83M to 1.96M and 1.95M (the round corners
@@ -926,8 +926,8 @@ sights. Each starts with its spec; feel and choice items carry a card.
     2. One festival walk per barri, never its first (`"festival"` in the
        mission). Gràcia's has its streets: six, each hung on its own theme, and
        a longer walk under four of them (`docs/specs/festa-de-gracia.md`), and
-       La Geganta to dance with and a band to dance to. Next there:
-       capgrossos.
+       La Geganta to dance with, a band to dance to and three capgrossos to
+       tease. Next: the other barris' festivals.
 
     | Barri | Its festival walk |
     |---|---|
