@@ -93,13 +93,22 @@ func test_houses_stand_on_their_buildings_ground_plan() -> void:
 		for b in _buildings(layout):
 			var mesh: ArrayMesh = HouseMesh.build(b, style)
 			var box := _lowest_of(mesh, -b.half.y + HEAD)
-			check(box.position.x > -b.half.x - OVERHANG, "%s keeps off the street west" % b.id)
-			check(box.position.z > -b.half.z - OVERHANG, "%s keeps off the street north" % b.id)
-			check(box.end.x < b.half.x + OVERHANG, "%s keeps off the street east" % b.id)
-			check(box.end.z < b.half.z + OVERHANG, "%s keeps off the street south" % b.id)
+			var bent := Vector2.ZERO if b.bend == null else b.bend.most()
+			check(
+				box.position.x > -b.half.x - bent.x - OVERHANG,
+				"%s keeps off the street west" % b.id
+			)
+			check(
+				box.position.z > -b.half.z - bent.y - OVERHANG,
+				"%s keeps off the street north" % b.id
+			)
+			check(box.end.x < b.half.x + bent.x + OVERHANG, "%s keeps off the street east" % b.id)
+			check(box.end.z < b.half.z + bent.y + OVERHANG, "%s keeps off the street south" % b.id)
 			check_near(box.position.y, -b.half.y, 1e-3, "%s stands on the ground" % b.id)
 			var all := mesh.get_aabb()
-			var out := maxf(all.size.x * 0.5 - b.half.x, all.size.z * 0.5 - b.half.z)
+			var out := maxf(
+				all.size.x * 0.5 - b.half.x - bent.x, all.size.z * 0.5 - b.half.z - bent.y
+			)
 			check(out < SHADE, "%s shades %.2f m of the street" % [b.id, out])
 
 
@@ -147,7 +156,7 @@ func _style(layout: Layout) -> BarriStyle:
 
 func _buildings(layout: Layout) -> Array[Solid]:
 	var out: Array[Solid] = []
-	for s in layout.solids:
+	for s in layout.drawn():
 		if s.kind.id == "building":
 			out.append(s)
 	return out

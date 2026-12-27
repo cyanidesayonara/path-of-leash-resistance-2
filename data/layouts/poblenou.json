@@ -340,7 +340,7 @@
     {"id": "place_encants", "kind": "place", "label": "Els Encants", "x": 64, "z": 34, "y": 0.15},
     {"id": "place_super", "kind": "place", "label": "La Superilla", "x": 95, "z": 109, "y": 0.15},
     {"id": "place_rambla", "kind": "place", "label": "Rambla del Poblenou", "x": 82, "z": 142, "y": 0.15},
-    {"id": "place_mill", "kind": "place", "label": "The old mill", "x": 48, "z": 138, "y": 0.15},
+    {"id": "place_mill", "kind": "place", "label": "El Molí Vell", "x": 48, "z": 138, "y": 0.15},
     {"id": "place_taulat", "kind": "place", "label": "Carrer del Taulat", "x": 116, "z": 169, "y": 0.15},
     {"id": "place_bogatell", "kind": "place", "label": "Platja del Bogatell", "x": 72, "z": 226, "y": 0.08},
     {"id": "find_sofa", "kind": "poi", "label": "Behind the sofa", "x": 56.4, "z": 41, "y": 0.15},

@@ -36,7 +36,9 @@ is a brand. Shops, stalls and whoever runs them are made up.
   business, so it has no name here. After dark its rooms light the mesh from
   behind and the colors drift (`world/round_hotel.gd`).
 - **Carrer de Sant Pau** and the little church, south-west.
-- **The long streets**, one down either side, for the third walk.
+- **The long streets**, one down either side, for the third walk: Riereta and
+  Robador. Each stretch of them bends its own way (`gotic.md`, Its lanes), and
+  so do Carme and Hospital; the old hospital's walls bend with them.
 
 ## The cat
 

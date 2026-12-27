@@ -103,6 +103,13 @@ func _surveilling() -> bool:
 	return rig.mode == CameraRig.Mode.SURVEILLANCE and surveillance.has_spots()
 
 
+## Where it is and looks, zoomed all the way out.
+func zoomed_out() -> Array[Vector3]:
+	var picture := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2.ZERO
+	var aspect := picture.x / picture.y if picture.y > 0.0 else Overview.ASPECT
+	return Overview.pose(_bounds, _ground_y, overview.yaw, rig.fov_deg, _front, aspect)
+
+
 func _apply_rig() -> void:
 	fov = rig.fov_deg
 	var at := rig.position
@@ -117,9 +124,7 @@ func _apply_rig() -> void:
 		look = chase.look
 	var e := overview.eased()
 	if e > 0.0 and _bounds.has_area():
-		var picture := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2.ZERO
-		var aspect := picture.x / picture.y if picture.y > 0.0 else Overview.ASPECT
-		var zoomed := Overview.pose(_bounds, _ground_y, overview.yaw, rig.fov_deg, _front, aspect)
+		var zoomed := zoomed_out()
 		var arm := Overview.swing(at - look, zoomed[0] - zoomed[1], e)
 		look = look.lerp(zoomed[1], e)
 		at = look + arm

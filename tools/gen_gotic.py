@@ -12,6 +12,7 @@ toward La Rambla, so north is up and to the left:
 from pathlib import Path
 
 from barri_routes import drawn_walk, reverse_walk
+from bends import carry, shape
 from layout_json import compact
 from layout_parts import anchor, block, ground, layout, prop, row, wall
 from street_life import dress
@@ -46,16 +47,16 @@ def new_surfaces() -> list[dict]:
         ground("carrer_ferran_e", (146, 160), (24, 34), Y),
         ground("carrer_ferran_n", (75, 85), (10, 24), Y),
         ground("placa_jaume", (62, 116), (-38, 2), Y),
-        ground("carrer_call", (-32, 150), (2, 10), Y),
-        ground("carrer_bisbe", (-12, 150), (-47, -38), Y),
-        ground("carrer_pietat", (20, 150), (-66, -58), Y),
+        ground("carrer_call", (-32, 150), (2, 10), Y, bend=("lane", 1.7)),
+        ground("carrer_bisbe", (-12, 150), (-47, -38), Y, bend=("s", 1.8)),
+        ground("carrer_pietat", (20, 150), (-66, -58), Y, bend=("arc", 1.8)),
         ground("carrer_pietat_w", (20, 28), (-58, -47), Y),
         ground("pati_temple", (50, 62), (-58, -47), Y),
         ground("carrer_veguer", (74, 84), (-58, -47), Y),
-        ground("carrer_ciutat", (150, 160), (-66, 24), Y),
+        ground("carrer_ciutat", (150, 160), (-66, 24), Y, bend=("s", 2.2)),
         ground("carrer_ciutat_s", (146, 150), (10, 24), Y),
-        ground("carrer_palla", (-40, -32), (-30, 24), Y),
-        ground("carrer_palla_s", (-40, -32), (34, 98), Y),
+        ground("carrer_palla", (-40, -32), (-30, 24), Y, bend=("arc", -1.9)),
+        ground("carrer_palla_s", (-40, -32), (34, 98), Y, bend=("drift", -1.6)),
         # the cathedral's square, and round behind it
         ground("pla_seu", (-40, -12), (-108, -30), Y),
         ground("carrer_comtes", (-12, 40), (-108, -100), Y),
@@ -71,9 +72,9 @@ def new_surfaces() -> list[dict]:
         # Plaça del Pi
         ground("placa_pi", (-32, 6), (60, 86), Y),
         ground("placa_pi_n", (-6, 6), (34, 60), Y),
-        ground("carrer_pi", (6, 14), (34, 98), Y),
+        ground("carrer_pi", (6, 14), (34, 98), Y, bend=("arc", -1.6)),
         # toward the sea
-        ground("carrer_avinyo", (146, 154), (34, 98), Y),
+        ground("carrer_avinyo", (146, 154), (34, 98), Y, bend=("drift", 1.8)),
         ground("placa_tripi", (154, 176), (56, 78), Y),
         ground("placa_just", (160, 176), (-44, -14), Y),
     ]
@@ -197,6 +198,14 @@ def new_anchors() -> list[dict]:
         anchor("place_boqueria", "place", "La Boqueria", 17, 122, Y),
         anchor("place_liceu", "place", "El Liceu", 97, 122, Y),
         anchor("place_pi", "place", "Plaça del Pi", -13, 73, Y),
+        anchor("place_colom", "place", "Carrer de Colom", 29, 66, Y),
+        anchor("place_escudellers", "place", "Carrer dels Escudellers", 131, 66, Y),
+        anchor("place_avinyo", "place", "Carrer d'Avinyó", 150, 45, Y),
+        anchor("place_palla", "place", "Carrer de la Palla", -36, -3, Y),
+        anchor("place_carrer_pi", "place", "Carrer del Pi", 10, 66, Y),
+        anchor("place_ciutat", "place", "Carrer de la Ciutat", 155, -5, Y),
+        anchor("place_pietat", "place", "Carrer de la Pietat", 110, -62, Y),
+        anchor("place_comtes", "place", "Carrer dels Comtes", 46, -90, Y),
         anchor("cam_jaume", "camera", "Plaça Sant Jaume cam", 113, 0, 9.0),
         anchor("cam_seu", "camera", "Pla de la Seu cam", -15, -104, 9.0),
         anchor("crowd_ped_b_0", "crowd", "Sant Jaume walkers north", 100, -34, Y),
@@ -211,10 +220,10 @@ def build() -> dict:
         # Plaça Reial courtyard
         {"id": "placa_reial", "kind": "paving", "x0": 46, "x1": 114, "z0": 44, "z1": 98, "elevation": Y},
         # Medieval alleys
-        {"id": "carrer_ferran", "kind": "paving", "x0": 14, "x1": 146, "z0": 24, "z1": 34, "elevation": Y},
+        {"id": "carrer_ferran", "kind": "paving", "x0": 14, "x1": 146, "z0": 24, "z1": 34, "elevation": Y, "bend": ["nearly", 0.6]},
         {"id": "carrer_vidre", "kind": "paving", "x0": 75, "x1": 85, "z0": 34, "z1": 44, "elevation": Y},
-        {"id": "carrer_colom", "kind": "paving", "x0": 24, "x1": 34, "z0": 34, "z1": 100, "elevation": Y},
-        {"id": "carrer_escudellers", "kind": "paving", "x0": 126, "x1": 136, "z0": 34, "z1": 100, "elevation": Y},
+        {"id": "carrer_colom", "kind": "paving", "x0": 24, "x1": 34, "z0": 34, "z1": 100, "elevation": Y, "bend": ["s", 1.9]},
+        {"id": "carrer_escudellers", "kind": "paving", "x0": 126, "x1": 136, "z0": 34, "z1": 100, "elevation": Y, "bend": ["kink", -1.6]},
         # Open south La Rambla promenade edge
         {"id": "rambla_promenade", "kind": "paving", "x0": -50, "x1": 184, "z0": 98, "z1": 126, "elevation": Y},
         *new_surfaces(),
@@ -325,7 +334,7 @@ def build() -> dict:
 
 
 def main() -> None:
-    OUT.write_text(compact(dress(build())) + "\n", encoding="utf-8")
+    OUT.write_text(compact(carry(dress(shape(build())))) + "\n", encoding="utf-8")
     print(f"wrote {OUT}")
 
 

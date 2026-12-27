@@ -100,7 +100,7 @@ func test_the_ground_is_drawn_once_everywhere() -> void:
 			var rect := GroundMesh.rect_of(s)
 			paved.append(rect)
 			tops.append_array(
-				_tops(GroundMesh.mesh_for(s, lay, style, cache, meshes), rect.get_center(), s.bend)
+				_tops(GroundMesh.mesh_for(s, lay, style, cache, meshes), rect.get_center(), s)
 			)
 		check(tops.size() >= paved.size(), "%s has ground" % barri)
 		var wrong := 0
@@ -117,7 +117,7 @@ func test_the_ground_is_drawn_once_everywhere() -> void:
 
 ## The faces the shaders draw, from the mesh: each is six corners of one
 ## rectangle, wound to be seen from above; on a bend, as if it were straight.
-func _tops(mesh: Mesh, center: Vector2, bend: Bend) -> Array[Rect2]:
+func _tops(mesh: Mesh, center: Vector2, s: Solid) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for i in mesh.get_surface_count():
 		var arrays := mesh.surface_get_arrays(i)
@@ -130,11 +130,20 @@ func _tops(mesh: Mesh, center: Vector2, bend: Bend) -> Array[Rect2]:
 			check(wound.y > 0.0, "a top is seen from above")
 			var a := Vector2(at[q].x, at[q].z)
 			var c := Vector2(at[q + 2].x, at[q + 2].z)
-			if bend != null:
-				a.x -= bend.eased(center.y + a.y)
-				c.x -= bend.eased(center.y + c.y)
+			if s.bend != null:
+				var mid := (a + c) * 0.5
+				a = _straight(s, a, mid)
+				c = _straight(s, c, mid)
 			out.append(Rect2(center + a, c - a))
 	return out
+
+
+## Where a spot of `s` would lie if its street were straight.
+func _straight(s: Solid, at: Vector2, mid: Vector2) -> Vector2:
+	var was := at
+	for _k in 12:
+		was = at - GroundMesh.off(s, was.lerp(mid, GroundMesh.INSIDE))
+	return was
 
 
 func _times(tops: Array[Rect2], at: Vector2) -> int:

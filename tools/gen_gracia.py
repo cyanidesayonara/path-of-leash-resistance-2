@@ -9,7 +9,7 @@ with an open south front for the diorama overview (docs/WORLD_MAP.md).
 
 from pathlib import Path
 
-from bends import bend
+from bends import carry, shape
 from layout_json import compact
 from street_life import dress
 
@@ -55,14 +55,6 @@ RUGS = [
     rug("rev_sorra", (67, 83), (143.5, 156.5)),
     # beside the Plaça del Sol, where the ground was missing
     rug("sol_costat", (195, 205), (240, 295)),
-]
-
-# Where the streets bend: z, and how far to the side (m). Verdi and Asturies one way,
-# Or and Torrijos the other. The turns are where houses can meet (a bay is 3.2 m),
-# and clear of the blocks' ends, which stay in line with the squares.
-BENDS = [
-    {"z": 105.6, "by": 0}, {"z": 112, "by": -1.5}, {"z": 118.4, "by": -3}, {"z": 124.8, "by": -1.4}, {"z": 129.6, "by": 0},
-    {"z": 204.8, "by": 0}, {"z": 211.2, "by": 1.6}, {"z": 217.6, "by": 3}, {"z": 224, "by": 1.6}, {"z": 230.4, "by": 0},
 ]
 
 # The bars' tables, under the houses and off everybody's way: x and z
@@ -116,13 +108,13 @@ def build() -> dict:
         {"id": "plaza_virreina", "kind": "paving", "x0": 90, "x1": 150, "z0": 40, "z1": 95, "elevation": Y},
         {"id": "plaza_revolucio", "kind": "paving", "x0": 35, "x1": 90, "z0": 140, "z1": 195, "elevation": Y},
         # Connecting streets (real Gràcia width: 10 m)
-        {"id": "carrer_virtut", "kind": "paving", "x0": 95, "x1": 135, "z0": 265, "z1": 275, "elevation": Y},
-        {"id": "carrer_asturies", "kind": "paving", "x0": 165, "x1": 175, "z0": 195, "z1": 240, "elevation": Y, "bends": True},
-        {"id": "carrer_torrijos_s", "kind": "paving", "x0": 140, "x1": 150, "z0": 95, "z1": 165, "elevation": Y, "bends": True},
+        {"id": "carrer_virtut", "kind": "paving", "x0": 95, "x1": 135, "z0": 265, "z1": 275, "elevation": Y, "bend": ["nearly", 0.8]},
+        {"id": "carrer_asturies", "kind": "paving", "x0": 165, "x1": 175, "z0": 195, "z1": 240, "elevation": Y, "bend": ["arc", 3]},
+        {"id": "carrer_torrijos_s", "kind": "paving", "x0": 140, "x1": 150, "z0": 95, "z1": 165, "elevation": Y, "bend": ["s", -2.4]},
         {"id": "carrer_torrijos_e", "kind": "paving", "x0": 140, "x1": 150, "z0": 155, "z1": 165, "elevation": Y},
-        {"id": "carrer_lor", "kind": "paving", "x0": 90, "x1": 100, "z0": 95, "z1": 165, "elevation": Y, "bends": True},
-        {"id": "carrer_verdi", "kind": "paving", "x0": 60, "x1": 70, "z0": 195, "z1": 245, "elevation": Y, "bends": True},
-        {"id": "carrer_terol", "kind": "paving", "x0": 90, "x1": 150, "z0": 162, "z1": 172, "elevation": Y},
+        {"id": "carrer_lor", "kind": "paving", "x0": 90, "x1": 100, "z0": 95, "z1": 165, "elevation": Y, "bend": ["kink", -3]},
+        {"id": "carrer_verdi", "kind": "paving", "x0": 60, "x1": 70, "z0": 195, "z1": 245, "elevation": Y, "bend": ["drift", 2.6]},
+        {"id": "carrer_terol", "kind": "paving", "x0": 90, "x1": 150, "z0": 162, "z1": 172, "elevation": Y, "bend": ["nearly", -0.7]},
         # Open south promenade strip (diorama front)
         {"id": "front_promenade", "kind": "paving", "x0": 15, "x1": 225, "z0": 295, "z1": 310, "elevation": Y},
     ]
@@ -339,6 +331,7 @@ def build() -> dict:
         ("cam_lor_n", "Camera over Carrer de l'Or north", 94, 95, 9.0),
         ("cam_lor_mid", "Camera over Carrer de l'Or mid", 94, 122, 9.0),
         ("cam_lor_s", "Camera over Carrer de l'Or south", 94, 150, 9.0),
+        ("cam_terol_mid", "Camera over Carrer de Terol", 118, 167, 9.0),
         ("cam_rev_se", "Camera over Revolució south-east", 82, 185, 9.0),
         ("cam_rev_nw", "Camera over Revolució north-west", 44, 150, 9.0),
         ("cam_verdi_n", "Camera over Carrer de Verdi north", 65, 198, 9.0),
@@ -395,7 +388,6 @@ def build() -> dict:
                 "id": "gracia_loop",
                 "label": "Vila de Gràcia (five-plaza loop)",
                 "bounds": {"x0": 0, "x1": 240, "z0": 0, "z1": 330},
-                "bends": BENDS,
                 "surfaces": surfaces,
                 "roads": roads,
                 "parcels": parcels,
@@ -409,7 +401,7 @@ def build() -> dict:
 
 
 def main() -> None:
-    OUT.write_text(compact(bend(dress(build()))) + "\n", encoding="utf-8")
+    OUT.write_text(compact(carry(dress(shape(build())))) + "\n", encoding="utf-8")
     print(f"wrote {OUT}")
 
 

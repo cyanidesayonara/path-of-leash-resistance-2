@@ -205,7 +205,7 @@ def anchors() -> list[dict]:
         anchor("place_encants", "place", "Els Encants", 64, 34, Y),
         anchor("place_super", "place", "La Superilla", 95, 109, Y),
         anchor("place_rambla", "place", "Rambla del Poblenou", 82, 142, Y),
-        anchor("place_mill", "place", "The old mill", 48, 138, Y),
+        anchor("place_mill", "place", "El Molí Vell", 48, 138, Y),
         anchor("place_taulat", "place", "Carrer del Taulat", 116, 169, Y),
         anchor("place_bogatell", "place", "Platja del Bogatell", 72, 226, SAND_Y),
         # Llista finds (docs/specs/llista.md)

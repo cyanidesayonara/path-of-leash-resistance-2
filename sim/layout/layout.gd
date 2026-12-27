@@ -7,6 +7,7 @@ extends RefCounted
 
 const FLOOR_HEIGHT := 3.2  # m per storey
 const SLAB := 0.2  # m, thickness of ground, road and sidewalk slabs
+const TOUCH := 0.05  # m from a street that a wall still stands on
 const WALK_AROUND_CLEARANCE := 1.5  # m, as in schema.ts
 ## The anchor kinds in use; any other is a typo. Six barris once named
 ## their pigeons "pigeon", which nothing read, so no flock landed there
@@ -62,8 +63,8 @@ var anchor_yaws: Dictionary[String, float] = {}
 ## Parts of the document read but not built yet (crossings, grades).
 var notes: Array[String] = []
 
-## Where its streets bend, null where all are straight.
-var bend: Bend = null
+## Its streets that bend, the paving of each (Solid.bend says how).
+var bent: Array[Solid] = []
 
 var _ids: Dictionary[String, bool] = {}
 var _drawn: Array[Solid] = []
@@ -79,7 +80,7 @@ func solid(id: String) -> Solid:
 ## What there is to draw: every solid, but where a street bends its houses and its
 ## paving whole, not the pieces a body meets.
 func drawn() -> Array[Solid]:
-	return solids if bend == null else _drawn
+	return solids if bent.is_empty() else _drawn
 
 
 func anchor(id: String) -> Vector3:
@@ -133,11 +134,6 @@ func _district(d: Dictionary, reg: Registry, r: DataReader) -> void:
 		if _overlaps(b, district_bounds[other]):
 			r.fail(ctx, "overlaps district %s" % other)
 	district_bounds[id] = b
-	if d.has("bends"):
-		if bend != null:
-			r.fail(ctx, "only one district has bends")
-		bend = Bend.from_list(r.dicts(d, "bends", ctx), ctx + " bends", r)
-		_drawn = solids.duplicate()
 	for s in r.dicts(d, "surfaces", ctx):
 		_surface(s, id, b, reg, r)
 	for road in r.dicts(d, "roads", ctx):
@@ -172,11 +168,20 @@ func _surface(s: Dictionary, district: String, b: Rect2, reg: Registry, r: DataR
 	var h := Vector3(rect.size.x * 0.5, SLAB * 0.5, rect.size.y * 0.5)
 	var deck := r.flag(s, "deck", ctx)  # a floor over another one
 	var laid := Solid.make(id, reg.get_kind("deck" if deck else "ground"), district, c, h)
-	if r.flag(s, "bends", ctx):
-		if bend == null:
-			r.fail(ctx, "bends, in a district without bends")
-			return
-		_add_bent(laid, BentBlock.floor_of(laid, bend), r)
+	if s.has("bend"):
+		var bend := Bend.new()
+		bend.rect = rect
+		var line := Bend.checked(r.points(s, "bend", ctx), ctx, r)
+		if rect.size.y >= rect.size.x:
+			bend.west = line
+			bend.east = line
+		else:
+			bend.north = line
+			bend.south = line
+		if bent.is_empty():
+			_drawn = solids.duplicate()
+		bent.append(laid)
+		_add_bent(laid, bend, BentBlock.floor_of(laid, bend), r)
 		return
 	_add(laid, r)
 
@@ -262,10 +267,13 @@ func _parcels(
 		var c := Vector3(rect.get_center().x, base + h * 0.5, rect.get_center().y)
 		var half := Vector3(rect.size.x * 0.5, h * 0.5, rect.size.y * 0.5)
 		var house := Solid.make(id, reg.get_kind("building"), district, c, half)
-		if bend != null and bend.touches(rect.position.y, rect.end.y):
-			_add_bent(house, BentBlock.pieces(house, bend), r)
+		var bend := null if r.flag(p, "straight", ctx) else _bend_of(rect)
+		if bend != null:
+			_add_bent(house, bend, BentBlock.pieces(house, bend), r)
 		else:
 			_add(house, r)
+	for street in bent:
+		_edges(street)
 	for i in parcels.size():
 		for j in range(i + 1, parcels.size()):
 			var pair := "parcels %s and %s" % [parcels[i].get("id"), parcels[j].get("id")]
@@ -367,12 +375,64 @@ func _add(s: Solid, r: DataReader) -> void:
 		loose.append(s)
 	else:
 		solids.append(s)
-		if bend != null and s.piece_of == "":
+		if not bent.is_empty() and s.piece_of == "":
 			_drawn.append(s)
 
 
+## How the walls of a block stand, each along its own street; null where none of
+## them bends.
+func _bend_of(block: Rect2) -> Bend:
+	var out := Bend.new()
+	out.rect = block
+	for street in bent:
+		var s := street.bend.rect
+		if not s.grow(TOUCH).intersects(block):
+			continue
+		if not street.bend.west.is_empty():
+			if not Bend.touches(street.bend.west, block.position.y, block.end.y):
+				continue
+			if absf(s.end.x - block.position.x) < TOUCH:
+				out.west = Bend.joined(out.west, street.bend.west)
+			elif absf(s.position.x - block.end.x) < TOUCH:
+				out.east = Bend.joined(out.east, street.bend.west)
+		elif Bend.touches(street.bend.north, block.position.x, block.end.x):
+			if absf(s.end.y - block.position.y) < TOUCH:
+				out.north = Bend.joined(out.north, street.bend.north)
+			elif absf(s.position.y - block.end.y) < TOUCH:
+				out.south = Bend.joined(out.south, street.bend.north)
+	return out if out.most() != Vector2.ZERO else null
+
+
+## The paving of a street goes off with the blocks beside it, and nowhere else: on
+## a square, or by a block that stands straight, its edge is where it was.
+func _edges(street: Solid) -> void:
+	var on := street.bend.rect
+	var along_z := not street.bend.west.is_empty()
+	var line := street.bend.west if along_z else street.bend.north
+	var low: Array[Vector2] = []
+	var high: Array[Vector2] = []
+	for s in _drawn:
+		if s.kind.id != "building" or s.bend == null:
+			continue
+		var b := s.bend.rect
+		var span := Vector2(b.position.y, b.end.y) if along_z else Vector2(b.position.x, b.end.x)
+		var near := on.position.x - b.end.x if along_z else on.position.y - b.end.y
+		var far := b.position.x - on.end.x if along_z else b.position.y - on.end.y
+		if absf(near) < TOUCH:
+			low.append(span)
+		elif absf(far) < TOUCH:
+			high.append(span)
+	street.bend.middle = line
+	if along_z:
+		street.bend.west = Bend.only(line, low)
+		street.bend.east = Bend.only(line, high)
+	else:
+		street.bend.north = Bend.only(line, low)
+		street.bend.south = Bend.only(line, high)
+
+
 ## `whole`, to be drawn along the bend, and the `pieces` of it that are there.
-func _add_bent(whole: Solid, pieces: Array[Solid], r: DataReader) -> void:
+func _add_bent(whole: Solid, bend: Bend, pieces: Array[Solid], r: DataReader) -> void:
 	whole.bend = bend
 	_drawn.append(whole)
 	for p in pieces:

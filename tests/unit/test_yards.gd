@@ -24,8 +24,8 @@ func test_a_yard_stays_inside_its_block_and_under_its_roofs() -> void:
 			if int(of[i].y + 0.5) % PART != HouseMesh.Part.GREEN:
 				continue
 			green += 1
-			var aside := 0.0 if b.bend == null else b.bend.at(at[i].z + b.center.z)
-			var over := maxf(absf(at[i].x - aside) - room.x, absf(at[i].z) - room.y)
+			var aside := Vector2.ZERO if b.bend == null else _aside(b, at[i])
+			var over := maxf(absf(at[i].x - aside.x) - room.x, absf(at[i].z - aside.y) - room.y)
 			if over > style.bay_width * 0.5 + 0.6 or at[i].y > low:
 				check(false, "%s: a tree at %s, past the houses" % [b.id, at[i]])
 				break
@@ -53,3 +53,11 @@ func test_no_mural_comes_twice_before_all_have_been() -> void:
 	check(murals > 3, "%d murals" % murals)
 	var next: int = cache["wall_art"].get_meta(WallArt.NEXT)
 	check_eq(next, murals, "each takes the next one")
+
+
+## m off that a point from the middle of `b` was carried.
+func _aside(b: Solid, at: Vector3) -> Vector2:
+	var was := Vector2(at.x, at.z)
+	for _k in 12:
+		was = Vector2(at.x, at.z) - b.bend.off(was.x + b.center.x, was.y + b.center.z)
+	return Vector2(at.x, at.z) - was

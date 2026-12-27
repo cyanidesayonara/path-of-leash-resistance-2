@@ -8,6 +8,7 @@ extends RefCounted
 
 ## Tops this close are the same height, m.
 const PIECE := 0.8  # m of a bending street that is laid straight
+const INSIDE := 0.002  # of a piece, in from its ends: past them another bend may begin
 const UNDER := 0.5  # m that its paving goes in under the houses
 const LEVEL := 0.005
 const NOSING := 0.05  # m, the worn pale edge along a step
@@ -115,29 +116,66 @@ static func _cuts(r: Rect2, s: Solid) -> Array[Rect2]:
 	if s.bend == null:
 		return [r]
 	var out: Array[Rect2] = []
-	var n := ceili(r.size.y / PIECE)
-	var long := r.size.y / n
-	for i in n:
-		var piece := Rect2(r.position.x, r.position.y + i * long, r.size.x, long)
-		var z := s.center.z + piece.get_center().y
-		if not is_zero_approx(s.bend.eased(z)):
-			# its edges go in under the houses, whose fronts have corners
-			if is_equal_approx(r.position.x, -s.half.x):
-				piece = piece.grow_side(SIDE_LEFT, UNDER)
-			if is_equal_approx(r.end.x, s.half.x):
-				piece = piece.grow_side(SIDE_RIGHT, UNDER)
+	var along_x := s.bend.along_x()
+	var mid_at := s.center.x if along_x else s.center.z
+	var from := (r.position.x if along_x else r.position.y) + mid_at
+	var to := (r.end.x if along_x else r.end.y) + mid_at
+	var at := PackedFloat64Array([from])
+	for turn in s.bend.turns(along_x, from, to).slice(1):  # also where a block ends
+		var last := at[-1]
+		var n := ceili((turn - last) / PIECE)
+		for k in range(1, n + 1):
+			at.append(lerpf(last, turn, k / float(n)))
+	for i in range(1, at.size()):
+		var lo := at[i - 1] - mid_at
+		var long := at[i] - at[i - 1]
+		var piece := Rect2(r.position.x, lo, r.size.x, long)
+		if along_x:
+			piece = Rect2(lo, r.position.y, long, r.size.y)
+		# an edge that is off goes in under the houses, whose fronts have corners
+		var mid := piece.get_center()
+		var half := s.half.z if along_x else s.half.x
+		for side: float in [-1.0, 1.0]:
+			var edge := Vector2(mid.x, side * half) if along_x else Vector2(side * half, mid.y)
+			var on := piece.position if side < 0.0 else piece.end
+			if not is_equal_approx(on.y if along_x else on.x, side * half):
+				continue
+			if not off(s, edge).is_zero_approx():
+				var way := SIDE_TOP if along_x else SIDE_LEFT
+				if side > 0.0:
+					way = SIDE_BOTTOM if along_x else SIDE_RIGHT
+				piece = piece.grow_side(way, UNDER)
 		out.append(piece)
 	return out
 
 
+## m off at `p` (from the middle of `s`), its turns rounded.
+static func off(s: Solid, p: Vector2) -> Vector2:
+	if s.bend == null:
+		return Vector2.ZERO
+	var b := s.bend
+	if b.along_x():
+		var x := p.x + s.center.x
+		var v := clampf(0.5 + 0.5 * p.y / s.half.z, 0.0, 1.0)
+		return Vector2(
+			0.0,
+			b.across(Bend.eased(b.north, x), Bend.eased(b.middle, x), Bend.eased(b.south, x), v)
+		)
+	var z := p.y + s.center.z
+	var u := clampf(0.5 + 0.5 * p.x / s.half.x, 0.0, 1.0)
+	return Vector2(
+		b.across(Bend.eased(b.west, z), Bend.eased(b.middle, z), Bend.eased(b.east, z), u), 0.0
+	)
+
+
 static func _top_face(st: SurfaceTool, r: Rect2, y: float, s: Solid) -> void:
-	var north := 0.0 if s.bend == null else s.bend.eased(r.position.y + s.center.z)
-	var south := 0.0 if s.bend == null else s.bend.eased(r.end.y + s.center.z)
-	var a := Vector3(r.position.x + north, y, r.position.y)
-	var b := Vector3(r.end.x + north, y, r.position.y)
-	var c := Vector3(r.end.x + south, y, r.end.y)
-	var d := Vector3(r.position.x + south, y, r.end.y)
-	_quad(st, Vector3.UP, [a, b, c, d])
+	var corners: Array[Vector3] = []
+	for p: Vector2 in [
+		r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)
+	]:
+		var to := p + off(s, p.lerp(r.get_center(), INSIDE))
+		corners.append(Vector3(to.x, y, to.y))
+	_quad(st, Vector3.UP, corners)
 
 
 static func _sides(st: SurfaceTool, half: Vector3) -> void:

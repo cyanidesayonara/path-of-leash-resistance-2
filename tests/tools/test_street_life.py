@@ -9,17 +9,30 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import street_life  # noqa: E402
-from bends import bend  # noqa: E402
+import gen_badalona  # noqa: E402
+import gen_gotic  # noqa: E402
+import gen_gracia  # noqa: E402
+import gen_raval  # noqa: E402
+from bends import shape  # noqa: E402
 
 THINGS = 10.0  # within 10 m of the longest walk, for each 100 m of it
 PEOPLE = 3.0
+BENT = {
+    "gracia_loop": gen_gracia,
+    "gotic": gen_gotic,
+    "raval": gen_raval,
+    "badalona": gen_badalona,
+}
 
 
 class StreetLifeTest(unittest.TestCase):
     def layouts(self):
         for name in street_life.BARRIS:
             path = ROOT / "data" / "layouts" / f"{name}.json"
-            yield name, bend(json.loads(path.read_text(encoding="utf-8")), -1)  # its streets straight
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            if any("bend" in s for d in doc["districts"] for s in d["surfaces"]):
+                doc = street_life.dress(shape(BENT[name].build()))  # its streets straight
+            yield name, doc
 
     def test_no_barri_is_barren(self):
         for name, doc in self.layouts():

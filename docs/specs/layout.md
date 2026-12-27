@@ -56,12 +56,35 @@ How each part is built:
 - **parcels**: a `building` box, `floors` x 3.2 m tall.
 - **barriers**: one box per segment, of the kind named by `kind`, which
   must be in the registry.
-- **bends** (of a district, ours): `{"z", "by"}` from north to south, first and
-  last by 0: how far the parcels there, and the surfaces that say `"bends"`,
-  stand off to the side, in a straight line from point to point. One district a
-  layout. `docs/specs/gracia.md`, Bends.
+- **bend** (of a surface, ours): `[[along, off], ...]`, below.
 - **anchors**: named points gameplay binds to (spawns, routes, quests).
 - **crossings**: read, reported in `Layout.notes`, not built yet.
+
+## Bends
+
+A street's surface may have a `bend`: how far off it is at a few points along it (z,
+or x for a street that runs that way), in a straight line from one to the next, first
+and last 0. The blocks beside it bend with it, each on the side that faces it, so a
+block may bend with the lane behind it and stand straight on its square. One marked
+`"straight"` does not: a landmark is one house. Its street is wider or narrower there,
+as old streets are.
+
+- **Written** by a generator as if every street were straight, with the way each one
+  bends: `"bend": ["arc", 3]` is one of the `WAYS` of `tools/bends.py` and how many
+  meters off at the most. `shape` picks where the street can turn: on the bays of its
+  houses, or at the corner of a block. `carry` moves the props and the anchors along.
+  The points of the walks stay where they are.
+- **In the sim** (`sim/layout/bent_block.gd`): such a block is boxes, a turned slab for
+  each piece of wall and a fill behind them. Nothing else in the sim knows of bends; it
+  always met turned boxes.
+- **In the picture**: the block is drawn whole, along the same lines
+  (`Layout.drawn()`, `Solid.bend`). A house is straight and turns where it meets the
+  next one. The paving goes round in a curve (`Bend.eased`), its edges in under the
+  houses. Balconies, plaques and the Festa's cords go along.
+- **Checked** by `tests/unit/test_bends.gd`: a body is stopped where the house is
+  drawn, along every wall of every block that bends; no street is pinched, and all are
+  paved to the wall; no house is bent and none is a sliver; and none vanishes when
+  nothing is behind it.
 
 ## The `props` extension
 

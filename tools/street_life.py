@@ -13,7 +13,7 @@ import math
 import random
 from pathlib import Path
 
-from bends import line
+from bends import line, streets
 
 ROOT = Path(__file__).resolve().parent.parent
 KINDS = {k["id"]: k for k in json.loads((ROOT / "data" / "registry.json").read_text(encoding="utf-8"))["kinds"]}
@@ -75,9 +75,9 @@ class Town:
         self.props = [_circle(p) for d in parts for p in d["props"] if "to" not in p and p["kind"] not in LITTER]
         self.wires = [((p["x"], p["z"]), tuple(p["to"])) for d in parts for p in d["props"] if "to" in p]
         self.anchors = [a for d in parts for a in d["anchors"]]
-        bends = [p for d in parts for p in d.get("bends", [])]
+        bent = streets(doc)
         self.paths = [
-            (kind, [part for a, b in segs for part in _segments(line(bends, a, b))]) for kind, segs in _paths(self.anchors)
+            (kind, [part for a, b in segs for part in _segments(line(bent, a, b))]) for kind, segs in _paths(self.anchors)
         ]
         self.walks = [seg for kind, segs in self.paths for seg in segs if kind in WALKED]
         self.others = [seg for kind, segs in self.paths for seg in segs if kind not in WALKED]

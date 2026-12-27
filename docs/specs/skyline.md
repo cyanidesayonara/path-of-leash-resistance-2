@@ -61,6 +61,12 @@ has it, in the barri sign's own letters (`view/plaque.gd`).
 - Zoomed out (V), plates like the barri's come up on poles over the roofs, one
   after another: red for squares, white for streets. The far ones are larger, so
   that all read the same from up there (floors in `docs/ART_DIRECTION.md`).
+- Every barri has its names (anchors `plaza_*`, `street_*` and `place_*`). A sight
+  ("La Boqueria") is named like a square, but only if there is room right by it, and
+  nothing is laid in sand, leaves or a pattern.
+- No plate covers another (`view/pin_spots.gd`, a test): it goes up or down on its pole.
+  The squares choose first, then the sights, then the streets, and one that finds no
+  room stays down. A square's always comes up.
 - What sort of place it is ("Carrer de") is half the size of what it is called.
   "L'" and "d'" stay with the name.
 

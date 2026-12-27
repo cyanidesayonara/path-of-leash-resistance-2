@@ -14,6 +14,7 @@ south:
 from pathlib import Path
 
 from barri_routes import drawn_walk, reverse_walk
+from bends import carry, shape
 from layout_json import compact
 from street_life import dress
 
@@ -55,8 +56,8 @@ FAR_WALK = [
 ]
 
 
-def ground(gid: str, x0: float, x1: float, z0: float, z1: float, y: float = Y) -> dict:
-    return {"id": gid, "kind": "paving", "x0": x0, "x1": x1, "z0": z0, "z1": z1, "elevation": y}
+def ground(gid: str, x0: float, x1: float, z0: float, z1: float, y: float = Y, **more: object) -> dict:
+    return {"id": gid, "kind": "paving", "x0": x0, "x1": x1, "z0": z0, "z1": z1, "elevation": y, **more}
 
 
 def prop(pid: str, kind: str, x: float, z: float, y: float = Y, **more: object) -> dict:
@@ -85,7 +86,7 @@ def build() -> dict:
     surfaces = [
         ground("bad_placa", *SQUARE),
         ground("bad_mar", *MAR, CROSS[1], RAMBLA[0]),
-        ground("bad_cross", WEST, EAST, *CROSS),
+        ground("bad_cross", WEST, EAST, *CROSS, bend=("s", 1.4)),
         ground("bad_lane_w", *LANE_W, CROSS[1], RAMBLA[0]),
         ground("bad_lane_e", *LANE_E, CROSS[1], RAMBLA[0]),
         ground("bad_rambla", WEST, EAST, *RAMBLA),
@@ -292,7 +293,7 @@ def build() -> dict:
 
 
 def main() -> None:
-    OUT.write_text(compact(dress(build())) + "\n", encoding="utf-8")
+    OUT.write_text(compact(carry(dress(shape(build())))) + "\n", encoding="utf-8")
     print(f"wrote {OUT}")
 
 

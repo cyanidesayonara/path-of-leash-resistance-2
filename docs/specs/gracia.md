@@ -28,23 +28,11 @@ squeezed to 240 x 330 m with the open south diorama front (`docs/WORLD_MAP.md`).
 
 ## Bends
 
-The streets of the old town are not straight. Verdi and Astúries swing 3 m to the
-east on their way and back, Or and Torrijos 3 m to the west, so you do not see the
-next square until you are nearly there.
-
-- **In the data** (`"bends"` of a district, `docs/specs/layout.md`): how far to the
-  side, at a few z's. The generator writes the barri as if its streets were
-  straight, and `tools/bends.py` carries the props and the anchors along. The
-  points of the walks stay where they are.
-- **In the sim** (`sim/layout/bent_block.gd`): a block along a bend is boxes, a
-  turned slab for each piece of wall and a fill behind them. Nothing in the sim
-  knows of bends; it always met turned boxes.
-- **In the picture**: the block is drawn whole, along the same line
-  (`Layout.drawn()`, `Solid.bend`). A house is straight and turns where it meets
-  the next one. The paving goes round in a curve (`Bend.eased`), its edges in
-  under the houses. Balconies, plaques and the Festa's cords go along.
-- Only streets that run north and south bend, and all at one z go the same way.
-  Nothing bends where a block ends, so the squares keep their corners.
+The streets of the old town are not straight, and no two bend alike. Astúries is one
+long arc, Or goes straight and then kinks, Torrijos wanders one way and back, and Verdi
+drifts off. Virtut and Terol are as straight as a street that was paced out by hand.
+You do not see the next square until you are nearly there. How it is made:
+`docs/specs/layout.md`, Bends.
 
 ## Tests
 
@@ -54,8 +42,6 @@ next square until you are nearly there.
   full loop to arrival.
 - `tests/scenario/test_gracia_soak.gd`: short soak on `gracia_loop.json`
   with all invariants held.
-- `tests/unit/test_bends.gd`: a dog is stopped where the house is drawn, all along
-  both walls of all four streets; the street is as wide as it was and paved to the
-  wall; no house is bent.
+- `tests/unit/test_bends.gd`: `docs/specs/layout.md`, Bends.
 - Drive `tools/drives/gracia_loop.json`: zoomed-out diorama overview +
   street-level shots across the five plazas + budget sample.

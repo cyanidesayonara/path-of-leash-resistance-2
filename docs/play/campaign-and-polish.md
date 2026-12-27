@@ -924,6 +924,28 @@ Fun 1-5, and why:
 3. Do: walk the rest of the Festa. Expect: they add to the square without getting in the
    way of the rosette and the giants' legs.
 
+## 2ax. The lanes of El Gòtic (feel)
+
+`--mission=res://data/missions/gotic_far.json`
+
+1. Do: walk it all and look down each lane as you turn into it. Expect: they bend like
+   an old town's, no two the same, and you want to see what is round the next one.
+2. Do: pull hard where a lane swings. Expect: the leash slides along the walls as it
+   does in a straight street, and your human does not get stuck.
+3. Do: zoom out (`V`) and find the lane you are in by its name, then zoom back in and
+   find that name on a corner. Expect: both are quick.
+4. Do: walk close by a wall with the camera behind a house. Expect: you still see
+   yourself, and the floor inside the house does not catch your eye.
+
+## 2ay. The streets of El Raval (feel)
+
+`--mission=res://data/missions/raval_far.json`
+
+1. Do: walk it all. Expect: every stretch turns its own way, and it feels like El Raval,
+   not like El Gòtic with other colors.
+2. Do: run down Carrer d'en Robador with the leash tight. Expect: no wall stops you where
+   you see none, and none lets you in.
+
 ## 8. Co-op (feel)
 
 `--players=2 --mission=res://data/missions/gotic_far.json`: the new walks

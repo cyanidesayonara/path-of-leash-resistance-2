@@ -62,7 +62,7 @@ class Row:
 
 	## The end of the straight piece of it that starts at `from`, or `to`.
 	func stop(from: float, to: float) -> float:
-		return to if bend == null else bend.breaks(from, to)[1]
+		return to if bend == null else bend.turns(along_x, from, to)[1]
 
 
 ## One house of a row.
@@ -137,7 +137,7 @@ func rows(b: Solid, style: BarriStyle) -> Array[Row]:
 		out.append(_strip(false, z0, z1, hi.x - DEEP, hi.x, true))
 	var first := 0
 	for one in out:
-		one.bend = null if one.along_x else b.bend
+		one.bend = b.bend
 		if landmarks.has(b.id):
 			one.houses = [_landmark(b, one.lo, one.hi, style.walls.size())]
 		else:

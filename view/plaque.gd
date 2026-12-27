@@ -35,7 +35,11 @@ class Named:
 ## "Plaça de la Vila de Gràcia" as what it is and what it is called, in capitals.
 static func split(label: String) -> PackedStringArray:
 	var words := label.split(" ", false)
-	if words.size() < 2 or words[0].to_lower() not in WHAT:
+	if words.size() < 2:
+		return ["", label.to_upper()]
+	var next := words[1].to_lower()
+	var of := next in LINKS or next.begins_with("d'")  # "Font de la", "Temple d'"
+	if not of and words[0].to_lower() not in WHAT:
 		return ["", label.to_upper()]
 	var n := 1
 	while n < words.size() - 1 and words[n].to_lower() in LINKS:

@@ -8,6 +8,7 @@ const FADED := 0.85  # 15% visible when in the way (docs/specs/camera.md)
 const FADE_IN_TIME := 0.12  # s
 const FADE_OUT_TIME := 0.4  # s
 const NEAR_CUT := 1.5  # m, facade within this of near plane cuts away fully
+const STEP := 0.4  # m, along a look past a block that bends
 ## The web's renderer cannot draw a mesh half see-through (`transparency` does
 ## nothing there), so past this much fade it leaves the mesh out, shadow kept.
 const GONE := 0.5
@@ -85,32 +86,47 @@ func boxes_of(i: int) -> Array[AABB]:
 
 ## The box of what has the box `b` where the street bends, if it did not.
 static func _straightened(b: AABB, bend: Bend) -> AABB:
-	var low := INF
-	var high := -INF
-	for z in bend.breaks(b.position.z, b.end.z):
-		low = minf(low, bend.at(z))
-		high = maxf(high, bend.at(z))
-	var from := b.position.x - low
-	var to := maxf(b.end.x - high, from)
-	var out := AABB(Vector3(from, b.position.y, b.position.z), b.size)
-	out.size.x = to - from
+	var low := Vector2(
+		_ends(bend.west, b.position.z, b.end.z).x, _ends(bend.north, b.position.x, b.end.x).x
+	)
+	var high := Vector2(
+		_ends(bend.east, b.position.z, b.end.z).y, _ends(bend.south, b.position.x, b.end.x).y
+	)
+	var from := b.position - Vector3(low.x, 0.0, low.y)
+	var to := b.end - Vector3(high.x, 0.0, high.y)
+	return AABB(from, (to - from).max(Vector3.ZERO))
+
+
+## The least and the most a side goes off between `from` and `to`.
+static func _ends(line: PackedVector2Array, from: float, to: float) -> Vector2:
+	var out := Vector2(INF, -INF)
+	for t in Bend.breaks(line, PackedVector2Array(), from, to):
+		out = Vector2(minf(out.x, Bend.at(line, t)), maxf(out.y, Bend.at(line, t)))
 	return out
 
 
-## Whether `box` stands between `from` and `to`, piece by straight piece.
+## Whether `box` stands between `from` and `to`; looked for step by step where
+## it stands along a bend, once a box round all of it says it may.
 static func _between(box: AABB, from: Vector3, to: Vector3, bend: Bend) -> bool:
 	if bend == null:
 		return box.intersects_segment(from, to) != null
-	var cuts := bend.breaks(minf(from.z, to.z), maxf(from.z, to.z))
-	var span := to.z - from.z
-	for k in range(1, cuts.size()):
-		var a := from if absf(span) < 0.001 else from.lerp(to, (cuts[k - 1] - from.z) / span)
-		var b := to if absf(span) < 0.001 else from.lerp(to, (cuts[k] - from.z) / span)
-		a.x -= bend.at(a.z)
-		b.x -= bend.at(b.z)
-		if box.intersects_segment(a, b):
+	var most := bend.most()
+	var wide := AABB(box.position, box.size)
+	wide.position -= Vector3(most.x, 0.0, most.y)
+	wide.size += Vector3(most.x, 0.0, most.y) * 2.0
+	if not wide.intersects_segment(from, to):
+		return false
+	var steps := ceili(from.distance_to(to) / STEP)
+	for k in steps + 1:
+		if box.has_point(_unbent(from.lerp(to, k / float(maxi(steps, 1))), bend)):
 			return true
 	return false
+
+
+## Where `p` would be if the street were straight.
+static func _unbent(p: Vector3, bend: Bend) -> Vector3:
+	var by := bend.off(p.x, p.z)
+	return Vector3(p.x - by.x, p.y, p.z - by.y)
 
 
 ## `n`'s transform through its chain of 3D parents: its global transform in
@@ -149,9 +165,7 @@ func update_from(eyes: Array[Vector3], targets: Array[Vector3], dt: float) -> vo
 		var blocking := false
 		var near := false
 		for from in eyes:
-			var eye := from
-			if bend != null:
-				eye.x -= bend.at(eye.z)
+			var eye := from if bend == null else _unbent(from, bend)
 			near = near or own.grow(NEAR_CUT).has_point(eye)
 			for t in targets:
 				for box: AABB in boxes:

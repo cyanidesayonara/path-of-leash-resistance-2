@@ -61,6 +61,12 @@ class Placed:
 	## Unit boxes scaled into the cornice's courses and the string course.
 	var mouldings: Array[Transform3D] = []
 
+	## Whether what is at `p` hangs on a wall of `block` that runs along x.
+	static func on_x(block: Rect2, p: Vector3) -> bool:
+		var to_x := minf(absf(p.x - block.position.x), absf(p.x - block.end.x))
+		var to_z := minf(absf(p.z - block.position.y), absf(p.z - block.end.y))
+		return to_z < to_x
+
 	## Everything to where it is on a street that bends.
 	func carry(bend: Bend) -> void:
 		if bend == null:
@@ -69,11 +75,16 @@ class Placed:
 			balconies, acs, pots, bushes, cloths, lanterns, solids, awnings, mouldings
 		]:
 			for i in list.size():
-				var aslant := bend.slope(list[i].origin.z)
-				var turned := Basis(Vector3.UP, atan2(aslant, 1.0))
-				list[i] = Transform3D(turned * list[i].basis, bend.carry(list[i].origin))
-				if list == mouldings:  # as long as its wall is, which is on a slant
-					list[i].basis.z *= sqrt(1.0 + aslant * aslant)
+				var from := list[i].origin
+				var slant := bend.slant(from.x, from.z)
+				var along_x := on_x(bend.rect, from)
+				var aslant := slant.y if along_x else slant.x
+				var turned := Basis(Vector3.UP, atan(-aslant if along_x else aslant))
+				var stretch := Vector3.ONE  # as long as its wall is, which is on a slant
+				if list == mouldings:
+					stretch[0 if along_x else 2] = sqrt(1.0 + aslant * aslant)
+				var made := turned * Basis.from_scale(stretch) * list[i].basis
+				list[i] = Transform3D(made, bend.carry(from))
 
 
 ## A stretch of one face with one height: a house of a row, or the whole face.

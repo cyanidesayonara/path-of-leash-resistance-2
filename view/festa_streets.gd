@@ -34,7 +34,12 @@ class Street:
 
 	## How far its middle is off to the side, `z` m along it from its own middle.
 	func aside(z: float) -> float:
-		return bend.at(rect.get_center().y + z) if bend != null and along_z() else 0.0
+		if bend == null:
+			return 0.0
+		var mid := rect.get_center()
+		if along_z():
+			return bend.off(mid.x, mid.y + z).x
+		return -bend.off(mid.x + z, mid.y).y  # its own x runs north
 
 
 ## The streets of a layout, in reading order, each with a theme of its own
@@ -58,7 +63,9 @@ static func streets(layout: Layout) -> Array[Street]:
 				var one := Street.new()
 				one.rect = gap
 				one.ground = _ground(layout, gap)
-				one.bend = layout.bend
+				for street in layout.bent:
+					if street.bend.rect.has_point(gap.get_center()):
+						one.bend = street.bend
 				out.append(one)
 	out.sort_custom(
 		func(p: Street, q: Street) -> bool:

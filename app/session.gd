@@ -554,7 +554,7 @@ func _draw(alpha: float) -> void:
 	if place_labels != null and place_banner != null and not world.dogs.is_empty():
 		place_banner.set_place(place_labels.nearest_label(world.dogs[0].position))
 	if place_labels != null and camera != null:
-		place_labels.follow(camera.overview, camera.position)
+		place_labels.follow(camera)
 		skyline.update(camera.overview)
 	SessionUi.check_mission_done(self)
 

@@ -1,6 +1,7 @@
 # Spec: the Barri Gòtic
 
-Status: grown, 2026-12-26 (decision 55), awaiting his look and a feel play.
+Status: grown, 2026-12-26 (decision 55), its lanes bent the day after; awaiting his
+look and a feel play.
 The first barri to be made the size of the others.
 
 ## What it is
@@ -40,6 +41,18 @@ own (`docs/WORLD_MAP.md`).
 *Carrers Amagats del Gòtic* used to go round Plaça Reial again. It now goes up
 to Plaça Sant Jaume, under the bridge, past the temple and the cathedral, and
 home by Sant Felip Neri: 387 m, nearly all of it ground the others never see.
+
+## Its lanes
+
+Laid by the Romans, then by nobody. Each lane has a line of its own, so you turn a
+corner and cannot see where it goes: Colom swings out and back, the Bisbe curves away
+under its bridge, El Call twists all the way along, and Palla and Pietat are one slow
+bow each. Carrer de Ferran was cut straight in the 1820s and is nearly that. The
+landmarks and Plaça Reial stand square, so a lane widens past a church and closes in
+again after it. How: `docs/specs/layout.md`, Bends.
+
+A house in the camera's way turns see-through, which in lanes like these is often. It
+has a floor of red tiles then (`world/house_floors.gd`), in every barri.
 
 ## How it is made
 

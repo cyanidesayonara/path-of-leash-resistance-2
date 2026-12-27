@@ -345,8 +345,8 @@ func _goto(to: Vector3, arrive: float, bits := 0) -> InputFrame:
 		return InputFrame.make(Vector2.ZERO, bits)
 	_stuck_t += SimClock.DT
 	if _stuck_t >= STUCK_TIME:
-		if _flat(dog - _stuck_at).length() < STUCK_MOVE:
-			_path_to = Vector3.INF  # replan from here
+		if _path.is_empty() or _flat(dog - _stuck_at).length() < STUCK_MOVE:
+			_path_to = Vector3.INF  # replan from here, or find a way at last
 		_stuck_t = 0.0
 		_stuck_at = dog
 	if _path_to.distance_to(to) > 1.0:

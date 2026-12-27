@@ -68,7 +68,7 @@ func _build(b: Solid, style: BarriStyle) -> void:
 		var y := _foot + h.storey
 		var cuts := PackedFloat64Array([rows[0].far, rows[1].near])
 		if _bend != null:
-			cuts = _bend.breaks(cuts[0], cuts[1])
+			cuts = _bend.turns(false, cuts[0], cuts[1])
 		for i in range(1, cuts.size()):
 			_floor(rows[2].far, rows[3].near, cuts[i - 1], cuts[i], y)
 		var lo := Vector2(rows[2].far, rows[0].far)

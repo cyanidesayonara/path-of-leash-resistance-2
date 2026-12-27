@@ -900,11 +900,17 @@ sights. Each starts with its spec; feel and choice items carry a card.
     - Done after that, awaiting his look: each square has a floor of its own design,
       chalk drawings, the shadows of clouds (`docs/specs/barri-style.md`,
       `weather.md`), the names of squares in their paving and of streets on
-      plaques (`skyline.md`), and four streets that bend (`gracia.md`, Bends).
+      plaques (`skyline.md`), and streets that bend (`gracia.md`, Bends).
     - And: yards behind the houses, and a surprise every quarter of a minute
       (`docs/specs/street-life.md`, Surprises). With the neighbors, the food and
       the litter something happens every few seconds.
-    - Next: bends in the other old barris once he likes these.
+    - His word, the same day: "Looks pretty awesome now, much better than before",
+      "it is fun to play". On to El Gòtic, whose lanes now bend, "not the same every
+      time" (`docs/specs/gotic.md`, Its lanes), and Gràcia's with them.
+    - El Raval's streets bend too (`docs/specs/raval.md`), and Badalona's street under
+      the square. The Barceloneta and Poblenou are straight in life and stay so.
+    - Poblenou's way back is hard on the phone: a bot cracks it twice, on the poles
+      of the Rambla, on two seeds of five. Look at where those stand.
     - The camera's cost, same two spots in Gràcia, old against new (software
       rendering, so only the comparison counts): draw calls 973 and 1011 to 960
       and 942, triangles 1.70M and 1.83M to 1.96M and 1.95M (the round corners

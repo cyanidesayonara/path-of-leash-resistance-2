@@ -127,7 +127,8 @@ static func build(layout: Layout) -> Node3D:
 			var box_occ := BoxOccluder3D.new()
 			box_occ.size = s.half * 2.0 - OCCLUDER_INSET
 			if s.bend != null:
-				box_occ.size.x -= s.bend.most() * 2.0
+				var most := s.bend.most()
+				box_occ.size -= Vector3(most.x, 0.0, most.y) * 2.0
 			if style.houses != null:  # no higher than its lowest house
 				var top := minf(LandmarkBuildings.hides_to(s), style.houses.lowest(s, style))
 				box_occ.size.y = top - s.bottom()
@@ -148,6 +149,7 @@ static func build(layout: Layout) -> Node3D:
 	BeachDressing.add(root, layout, style.coast)
 	WildWeeds.add(root, layout, style)
 	GroundBits.add(root, layout, style)
+	HouseFloors.add(root, layout)
 	TarracoArena.add(root, layout)
 	if style.woods:
 		ForestTrails.add(root, layout)
