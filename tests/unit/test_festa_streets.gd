@@ -69,7 +69,7 @@ func _hung(path: String) -> bool:
 	var w := SimWorld.new(1, 1, lay)
 	w.start_mission(m)
 	var root := Node3D.new()
-	var v := FestaView.open(root, w, lay)
+	var v := FestaView.open(root, w, lay, null) as FestaView
 	var there := v != null and v.get_child_count() == 1
 	root.free()
 	return there

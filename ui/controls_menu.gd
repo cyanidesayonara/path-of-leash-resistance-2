@@ -19,6 +19,7 @@ const LABELS: Dictionary[String, String] = {
 	"sniff": "Sniff",
 	"mark": "Mark",
 	"dig": "Dig",
+	"look": "Look at something",
 }
 const ASK := "Press one"
 const HOW := "Pick one, then press what you want there."

@@ -13,6 +13,7 @@ screens), `ui/controls_menu.gd`, `ui/key_names.gd`.
 | run | Shift | RB |
 | plant | Space | A |
 | sniff, mark, dig | E, Q, F | X, Y, B |
+| look at something (`look-at.md`) | Y | LB |
 
 The second player at a shared keyboard has the arrows and the keys by them.
 

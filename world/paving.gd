@@ -56,7 +56,7 @@ const KINDS := [
 ]
 ## What a square may have laid in it in another stone, as cut_stone.gdshader
 ## numbers them from 1.
-const DESIGNS := ["rays", "rings", "diamonds", "stripes"]
+const DESIGNS := ["rays", "rings", "diamonds", "stripes", "checks"]
 ## Where a strip lies: along both long sides, across both ends, all round, along the
 ## side with the lower or the higher coordinate, or down the middle.
 const AT := ["sides", "ends", "round", "low", "high", "middle"]

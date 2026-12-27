@@ -10,8 +10,20 @@ extends RefCounted
 ## to players in order of connection, and with one pad it is player 2's, so
 ## the one on the keyboard keeps the keys (`pads_for`).
 
+## Turns the camera to what is worth a look (docs/specs/look-at.md): no act of
+## the dog's, so the sim never hears of it.
+const LOOK := "look"
 const ACTIONS: Array[String] = [
-	"move_left", "move_right", "move_up", "move_down", "sprint", "plant", "sniff", "mark", "dig"
+	"move_left",
+	"move_right",
+	"move_up",
+	"move_down",
+	"sprint",
+	"plant",
+	"sniff",
+	"mark",
+	"dig",
+	LOOK
 ]
 ## Dog business actions and their InputFrame bits.
 const BUSINESS: Dictionary[String, InputFrame.Act] = {
@@ -30,6 +42,7 @@ const KEYS_P1: Dictionary[String, Key] = {
 	"sniff": KEY_E,
 	"mark": KEY_Q,
 	"dig": KEY_F,
+	"look": KEY_Y,
 }
 
 ## Player 1's arrows when alone; player 2's keys when two share the keyboard.
@@ -66,6 +79,7 @@ const PAD_BUTTONS: Dictionary[String, JoyButton] = {
 	"sniff": JOY_BUTTON_X,
 	"mark": JOY_BUTTON_Y,
 	"dig": JOY_BUTTON_B,
+	"look": JOY_BUTTON_LEFT_SHOULDER,
 }
 
 const PLAYERS := SimWorld.MAX_PAIRS

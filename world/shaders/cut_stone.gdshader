@@ -24,9 +24,9 @@ uniform float polish : hint_range(0.0, 1.0) = 0.0; // floated concrete's sheen
 uniform float grime : hint_range(0.0, 1.0) = 0.4;
 
 // What a square has laid in it in another stone (Paving.DESIGNS): 0 nothing,
-// 1 a sun's rays, 2 rings, 3 diamonds, 4 stripes. From `design_at` (world x and
+// 1 a sun's rays, 2 rings, 3 diamonds, 4 stripes, 5 checks. From `design_at` (world x and
 // z), every so many meters, or so many rays.
-uniform int design : hint_range(0, 4) = 0;
+uniform int design : hint_range(0, 5) = 0;
 uniform vec2 design_at = vec2(0.0);
 uniform float design_every = 5.0;
 uniform vec3 design_color : source_color = vec3(0.5, 0.48, 0.45);
@@ -66,6 +66,12 @@ float designed(vec2 p, float fw) {
 		float arc = 6.2831853 * r / design_every; // m from one ray to the next
 		float ray = covered(abs(fract(turn) - 0.5) * arc, arc * 0.13, fw);
 		return ray * smoothstep(-fw, fw, r - RAY_FROM);
+	}
+	if (design == 5) {
+		// m to the nearest edge each way, below 0 in every other square
+		vec2 side = (0.5 - abs(fract(p / design_every * 0.5) * 2.0 - 1.0)) * design_every;
+		float in_it = min(abs(side.x), abs(side.y)) * sign(side.x * side.y);
+		return clamp(0.5 + in_it / max(fw, 0.02), 0.0, 1.0);
 	}
 	float d;
 	if (design == 2) {

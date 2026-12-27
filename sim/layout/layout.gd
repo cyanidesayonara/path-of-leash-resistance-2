@@ -36,8 +36,10 @@ const ANCHOR_KINDS: Array[String] = [
 	"spot",
 	"spray",
 	"stand",
+	"watch",
 	"start",
 	"traca",
+	"diable",
 	"train",
 	"wave",
 ]
@@ -186,8 +188,8 @@ func _surface(s: Dictionary, district: String, b: Rect2, reg: Registry, r: DataR
 	_add(laid, r)
 
 
-## A flight up from `low` at the surface's z1 toward its z0, a slab a step
-## (docs/specs/layout.md): the last one is the landing.
+## A flight up from `low` at the surface's z1 toward its z0, or the way `up`
+## says, a slab a step (docs/specs/layout.md): the last one is the landing.
 func _stairs(
 	d: Dictionary,
 	id: String,
@@ -201,16 +203,33 @@ func _stairs(
 	var steps := int(r.num(d, "steps", ctx))
 	var rise := r.num(d, "rise", ctx)
 	var tread := r.num(d, "tread", ctx)
-	if steps < 1 or rise <= 0.0 or rise > Collide.STEP_UP or tread * steps > rect.size.y + tread:
-		r.fail(ctx, "needs steps a body can climb, that fit between z0 and z1")
+	var up := r.text(d, "up", ctx) if d.has("up") else "n"
+	var room := rect.size.x if up in ["e", "w"] else rect.size.y
+	if not up in ["n", "s", "e", "w"]:
+		r.fail(ctx, "goes up n, s, e or w")
 		return
-	var z := rect.end.y
+	if steps < 1 or rise <= 0.0 or rise > Collide.STEP_UP or tread * steps > room + tread:
+		r.fail(ctx, "needs steps a body can climb, that fit between its ends")
+		return
+	var across := up in ["e", "w"]
+	var ends := (
+		Vector2(rect.position.x, rect.end.x) if across else Vector2(rect.position.y, rect.end.y)
+	)
+	var back := up in ["n", "w"]  # toward the lower number
+	var at := ends.y if back else ends.x
 	for n in range(1, steps + 1):
-		var to := z - tread if n < steps else rect.position.y
-		var c := Vector3(rect.get_center().x, low + rise * n - SLAB * 0.5, (z + to) * 0.5)
-		var h := Vector3(rect.size.x * 0.5, SLAB * 0.5, (z - to) * 0.5)
+		var to := at - tread if back else at + tread
+		if n == steps:
+			to = ends.x if back else ends.y
+		var mid := (at + to) * 0.5
+		var deep := absf(at - to) * 0.5
+		var c := Vector3(rect.get_center().x, low + rise * n - SLAB * 0.5, mid)
+		var h := Vector3(rect.size.x * 0.5, SLAB * 0.5, deep)
+		if across:
+			c = Vector3(mid, c.y, rect.get_center().y)
+			h = Vector3(deep, h.y, rect.size.y * 0.5)
 		_add(Solid.make("%s_%d" % [id, n], reg.get_kind("ground"), district, c, h), r)
-		z = to
+		at = to
 
 
 func _road(road: Dictionary, district: String, reg: Registry, r: DataReader) -> void:

@@ -12,6 +12,7 @@ const SEA_SHADER := preload("res://world/shaders/med_sea.gdshader")
 
 const WOOD_COLOR := Color("#9c6b3f")
 const PLASTER := Color("#dccfb8")  # under a barri, as the city round it (view/pale_city.gd)
+const DIPS: Array[String] = ["bad_sota_", "bad_escales_"]  # ground under the streets
 const PENNANT_SIZE := Vector3(0.42, 0.48, 0.04)
 const CHIMNEY_SIZE := Vector3(0.95, 1.1, 0.75)
 const CLOCK_HAND_H := Vector3(0.06, 0.34, 0.04)
@@ -118,6 +119,8 @@ static func dress_solid(
 		"deck":
 			if s.id == MarketFurniture.ROOF:
 				MarketFurniture.dress_roof(node, s, cache)
+			elif s.id == SeafrontTown.BRIDGE:
+				SeafrontTown.dress_bridge(node, s, cache)
 			else:
 				GuellFurniture.dress_deck(node, s, cache)
 		"garland":
@@ -138,21 +141,31 @@ static func dress_solid(
 ## `drop` lower where a river runs under the streets.
 static func add_diorama_plinth(root: Node3D, layout: Layout, b: Rect2, drop := 0.0) -> void:
 	var thick := 1.4
-	var plinth := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(b.size.x, thick, b.size.y)
-	plinth.mesh = box
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = PLASTER
 	mat.roughness = 0.85
-	plinth.material_override = mat
-	plinth.position = Vector3(
-		b.position.x + b.size.x * 0.5,
-		layout.ground_y - thick * 0.5 - 0.12 - drop,
-		b.position.y + b.size.y * 0.5
-	)
-	plinth.name = "Plinth"
-	root.add_child(plinth)
+	var y := layout.ground_y - thick * 0.5 - 0.12 - drop
+	var whole: Array[Rect2] = [b]
+	for dip in dips(layout):
+		whole = Paving.without(whole, dip)
+	for piece in whole:
+		var plinth := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(piece.size.x, thick, piece.size.y)
+		plinth.mesh = box
+		plinth.material_override = mat
+		plinth.position = Vector3(piece.get_center().x, y, piece.get_center().y)
+		plinth.name = "Plinth"
+		root.add_child(plinth)
+
+
+## Where the ground goes down under the streets: the underpasses.
+static func dips(layout: Layout) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for s in layout.solids:
+		if DIPS.any(s.id.begins_with):
+			out.append(GroundMesh.rect_of(s))
+	return out
 
 
 static func _foliage_mat(cache: Dictionary[String, Material]) -> Material:

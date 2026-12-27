@@ -36,6 +36,8 @@ var route: Array[Vector3] = []
 var next := 0
 var arrived := false
 var paused := false
+## Standing for a goal (MissionSim): the leash neither starts nor ends it.
+var waiting := false
 ## A place to go to before `route[next]`, for one who lost sight of it
 ## (WayRound); INF when there is none.
 var detour := Vector3.INF
@@ -50,6 +52,7 @@ func start(at: Vector3, wanted: Array[Vector3]) -> void:
 	next = 0
 	arrived = route.is_empty()
 	paused = false
+	waiting = false
 	detour = Vector3.INF
 	nudge = Vector3.ZERO
 	reset_hand()
@@ -66,8 +69,12 @@ func heading_for() -> Vector3:
 	return detour if detour.is_finite() else route[next]
 
 
+func stands() -> bool:
+	return arrived or paused or waiting
+
+
 func step(dt: float, grid: SolidGrid) -> void:
-	if arrived or paused:
+	if stands():
 		return
 	var budget := WALK_SPEED * dt
 	while budget > 0.0 and not arrived:
@@ -202,7 +209,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_double(v.z)
 	out.put_32(next)
 	out.put_u8(1 if arrived else 0)
-	out.put_u8(1 if paused else 0)
+	out.put_u8((1 if paused else 0) + (2 if waiting else 0))
 	if detour.is_finite():
 		out.put_double(detour.x)
 		out.put_double(detour.z)

@@ -38,6 +38,9 @@ const LARGE_KINDS: Array[String] = [
 	"dimoni",
 	"lifeguard_tower",
 	"pier_rail",
+	"bridge_rail",
+	"xiringuito",
+	"lighthouse",
 	"spice_stall",
 	"clock_tower",
 	"retaining_wall",
@@ -75,6 +78,7 @@ const LARGE_KINDS: Array[String] = [
 const TOWERS_OVER := 15.0  # m, half its height: seen from anywhere
 const SIGHTS: Array[String] = [
 	"star_cubes",
+	"lighthouse",
 	"golden_fish",
 	"sail_boat",
 	"wave_vault",
@@ -272,6 +276,9 @@ static func _sculpted(
 	var hotel := RoundHotel.mesh_for(s, materials, meshes)
 	if hotel != null:
 		return hotel
+	var shore := SeafrontTown.mesh_for(s, materials, meshes)
+	if shore != null:
+		return shore
 	var market := MarketFurniture.mesh_for(s, materials, meshes)
 	if market != null:
 		return market

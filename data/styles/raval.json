@@ -60,6 +60,7 @@
     "placa_angels": {
       "ground": "granite",
       "color": "#6d6e70",
+      "design": {"kind": "stripes", "x": 80, "z": 43, "every": 7.5, "color": "#8e8f92"},
       "strips": [
         {
           "at": "low",
@@ -151,6 +152,7 @@
     "placa_montalban": {
       "ground": "concrete",
       "color": "#a49c92",
+      "design": {"kind": "diamonds", "x": 113, "z": 156, "every": 8, "color": "#868078"},
       "strips": [
         {
           "at": "low",

@@ -78,6 +78,8 @@ var petanca: PetancaSim
 var gegant: GegantSim
 ## The big-heads who go with the giants at the Festa Major; null otherwise.
 var capgrossos: CapgrosSim
+## The devils and the Dimoni on the night he burns (docs/specs/cremada.md); null else.
+var cremada: CremadaSim
 ## The boss of the mission being played, if it has one (docs/specs/bosses.md).
 var boss: BossSim
 ## Castellers human tower (PoLR 1 catalogue #3); null when absent.
@@ -269,6 +271,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		gegant.step(dogs, humans, ropes, SimClock.DT)
 	if capgrossos != null:
 		capgrossos.step(self, SimClock.DT)
+	if cremada != null:
+		cremada.step(self, SimClock.DT)
 	if boss != null:
 		boss.step(self, SimClock.DT)
 	if castellers != null:
@@ -321,6 +325,10 @@ func start_mission(m: Mission, part := 1) -> void:
 	if gegant != null and m.festival != "":
 		gegant.court()
 		capgrossos = CapgrosSim.new(gegant, dogs.size())
+	cremada = null
+	if m.festival == CremadaSim.KIND:
+		cremada = CremadaSim.new(m.layout, dogs.size())
+		crowd = CrowdSim.new(CrowdSim.routes_of(m.layout, true))
 	if boss != null:
 		boss.leave(self)
 	boss = Bosses.of(m, dogs.size())
@@ -400,6 +408,8 @@ func _fill_bodies() -> void:
 		gegant.append_bodies(_bodies)
 	if capgrossos != null:
 		capgrossos.append_bodies(_bodies)
+	if cremada != null:
+		cremada.append_bodies(_bodies)
 	if boss != null:
 		boss.append_bodies(_bodies)
 
@@ -558,6 +568,8 @@ func state_hash() -> String:
 		gegant.write_state(buf)
 	if capgrossos != null:
 		capgrossos.write_state(buf)
+	if cremada != null:
+		cremada.write_state(buf)
 	if boss != null:
 		boss.write_state(buf)
 	if castellers != null:

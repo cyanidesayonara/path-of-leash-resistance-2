@@ -171,7 +171,8 @@ func _snacks(world: SimWorld) -> int:
 
 ## The big-heads this pair's leash has sat down.
 func _tumbles(world: SimWorld) -> int:
-	return world.capgrossos.tumbles[pair] if world.capgrossos != null else 0
+	var n := world.capgrossos.tumbles[pair] if world.capgrossos != null else 0
+	return n + (world.cremada.tumbles[pair] if world.cremada != null else 0)
 
 
 ## Any knock to this pair's phone since the last step.

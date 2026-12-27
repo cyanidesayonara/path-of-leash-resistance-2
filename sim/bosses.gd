@@ -26,13 +26,13 @@ static func missing(kind: String, layout: Layout) -> String:
 static func of(m: Mission, pairs: int) -> BossSim:
 	match m.boss:
 		"gull":
-			return GullSim.new(m.boss_layout, pairs)
+			return GullSim.new(m.layout, pairs)
 		"gegant":
-			return GegantBossSim.new(m.boss_layout, pairs)
+			return GegantBossSim.new(m.layout, pairs)
 		"gat":
-			return GatSim.new(m.boss_layout, pairs)
+			return GatSim.new(m.layout, pairs)
 		"drac":
-			return DracSim.new(m.boss_layout, pairs)
+			return DracSim.new(m.layout, pairs)
 		"sweeper":
 			return SweeperSim.new(m, pairs)
 	return null

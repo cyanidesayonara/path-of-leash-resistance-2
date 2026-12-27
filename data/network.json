@@ -371,7 +371,9 @@
       "walks": [
         "res://data/missions/badalona_walk.json",
         "res://data/missions/badalona_back.json",
-        "res://data/missions/badalona_far.json"
+        "res://data/missions/badalona_far.json",
+        "res://data/missions/badalona_port.json",
+        "res://data/missions/badalona_cremada.json"
       ],
       "core": [
         "res://data/missions/badalona_walk.json"

@@ -946,6 +946,34 @@ Fun 1-5, and why:
 2. Do: run down Carrer d'en Robador with the leash tight. Expect: no wall stops you where
    you see none, and none lets you in.
 
+## 2az. La Nit de la Cremada (feel)
+
+`--mission=res://data/missions/badalona_cremada.json`
+
+1. Do: walk down Carrer del Mar toward the first devil. Expect: the fork going up and the
+   glowing disc give you time to hold your human back.
+2. Do: leave your human outside and dance under the sparks. Expect: it is worth it, and
+   nobody is hurt.
+3. Do: pull the leash tight across a devil's shins. Expect: they sit down and the sparks stop.
+4. Do: walk down to the sand, press Y (LB) when it says so, and stay till he falls in. Expect:
+   the drones, the fire and the crowd make it the high point of Badalona.
+
+## 2ba. The look button (feel)
+
+`--mission=res://data/missions/gotic_far.json`
+
+1. Do: press Y (LB) at the cathedral, once with a tap and once held. Expect: the camera is there
+   before you wonder where it went, and back as soon.
+2. Do: keep walking while you look. Expect: the dog goes where you were steering, with no jerk.
+3. Do: walk on past a few more sights. Expect: the prompt is a tip and not a nag.
+
+## 2bb. Floors for the squares (look)
+
+`--mission=res://data/missions/gotic_far.json`, then the same in Barceloneta and El Raval.
+
+1. Do: zoom out over a few squares. Expect: each has its own floor, and none looks like a
+   carpet laid on top.
+
 ## 8. Co-op (feel)
 
 `--players=2 --mission=res://data/missions/gotic_far.json`: the new walks
@@ -955,3 +983,14 @@ with two pairs. Expect: both pairs fit through every street. Result:
 
 A bug you find is a missing check (`AGENTS.md`). Note the walk, the flags
 and what you did; the replay is in `user://replays/`.
+
+## 2bc. Badalona's seafront (feel)
+
+`--mission=res://data/missions/badalona_port.json`
+
+1. Do: walk to the port over the red bridge. Expect: the shore is in the order you know, and you
+   could say where you are at any point of it.
+2. Do: stop on the bridge till a train comes. Expect: it goes under your feet and is worth waiting
+   for.
+3. Do: take the steps with the leash taut. Expect: neither of you catches on a wall or a rail.
+4. Do: walk out to the lighthouse. Expect: a good end to a walk, with the whole shore behind you.

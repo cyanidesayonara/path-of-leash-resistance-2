@@ -38,8 +38,8 @@ court (`docs/IDEAS.md`).
 4. **The train runs by the clock.** Anchors `train_west` and `train_east` are
    the ends of the line. Every 34 s a train of four cars crosses, one way and
    then the other. It depends on the tick alone and adds nothing to the state
-   hash. It comes out of the station and goes into the works, on a bank nobody
-   can climb.
+   hash. It comes out of the station and goes into the sheds, behind walls
+   nobody can climb.
 5. **The goal `train`**: a dog within `radius` (default 3.5 m) of `anchor`
    while any of the train is over her.
 6. **The open coast.** A style with `"coast": true` ends its tabletop at the
@@ -50,19 +50,46 @@ court (`docs/IDEAS.md`).
 7. **Public places only.** The square, Carrer del Mar, the Rambla, the
    promenade, the beach and the pier keep their names; every other street has
    none. The works is ANÍS DEL GOS, nobody's brand.
-8. **Three walks and a Llista**: De la Vila al Pont, the same backwards, and
-   Per Sota la Via through the lanes and over the sand. L2 opens it with the
-   Sagrada Familia's stamp.
+8. **Four walks, a festival and a Llista**: De la Vila al Pont, the same backwards,
+   Per Sota la Via through the lanes and over the sand, and Fins al Port: along the
+   Rambla, over the red bridge and out on the breakwater. The night is
+   `cremada.md`. L2 opens it with the Sagrada Familia's stamp.
 
 ## The map
 
-190 x 206 m, open to the south. From north to south: the square under the town
-hall, the street across, Carrer del Mar between two lanes, the Rambla under its
-palms, the railway on its bank with two underpasses, the promenade, the beach,
-the sea with the pier out into it.
+280 x 206 m, open to the south, the sea at the bottom of the map as Barcelona
+draws itself: west is down the coast towards the city. From north to south: the
+square under the town hall, the street across, Carrer del Mar between two lanes,
+the Rambla under its palms, the railway between its walls, the promenade, the beach, the
+sea.
+
+Along the shore, after the portfolio walk's seafront, which was laid out from
+photos (Santtu, 2026-12-27: "look like it does in real life, more or less"). It is
+shorter than the real one and in the real order. Going west from Carrer del Mar:
+
+| What | How |
+|---|---|
+| The underpass from Carrer del Mar | bridge `deck_1` |
+| Four bars between the line and the promenade | `bad_bar_*`, `world/seafront_town.gd` |
+| The fàbrica and its chimney | `bad_works`: an anise distillery, nobody's brand. One long blank wall to the sea with the name painted on it; its windows look on the line |
+| The Pont del Petroli, and an underpass to it | `bad_pont`, `deck_0` |
+| A house of restaurants | `bad_menjar` |
+| The red footbridge over the line, a flight at each end | `footbridge()` in the generator |
+| The port: the hotel, the quay, a pontoon of boats, the breakwater and its light | `bad_hotel`, `bad_moll`, `bad_mole`, `far_port` |
+
+Two beach bars stand on the sand. The trains come out of the station in the east and
+the sheds in the west. The names on the signs are made up.
+
+The line runs at street level, as it does in the town, and the three underpasses go
+down under it: 14 steps, a floor 2.66 m under the street, and 14 steps up
+(`underpasses()`; `BarcelonaDressing.dips` leaves the hole in the ground's slab).
+Until 2026-12-27 it ran on a bank 4 m high, which hid the sea from the Rambla.
+
+The pier stood east of the street until 2026-12-27. Santtu saw that it was the wrong
+side: facing the sea it is on the right.
 
 The human walks to exact points, so every goal is within a leash of the walk
-that asks for it. Cyclists keep to the promenade west of the first underpass,
+that asks for it. Cyclists keep to the promenade east of the first underpass,
 which no walk goes along.
 
 ## How it looks

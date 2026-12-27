@@ -66,10 +66,11 @@ in metres, a ground of its own and an `at`: `sides` (both long sides),
 | `hex` | Gaudi's hexagon, `hex_paving.gdshader`; for the Passeig de Gracia only, which no layout has yet |
 
 `design` lays a pattern of a darker `color` in a place's cut stone: `rays`,
-`rings`, `diamonds` or `stripes` (`kind`), round the point `x`, `z`, repeated
+`rings`, `diamonds`, `stripes` or `checks` (`kind`), round the point `x`, `z`, repeated
 `every` so many metres (rays: so many round). Gràcia's five squares have one each: rings round the clock tower
 in Vila, a sun's rays in Sol, diamonds in Diamant, rings from the church door in
-Virreina and stripes in Revolució. The colors are close: a floor, not a carpet.
+Virreina and stripes in Revolució. The squares of El Gòtic, El Raval, the
+Barceloneta, Santa Coloma, Sitges, the Sagrada Família and Tibidabo have theirs too. The colors are close: a floor, not a carpet.
 
 Rules, each checked by `test_paving.gd`:
 

@@ -16,7 +16,17 @@ const LONG_TRIES: Array[MissionGoal.Kind] = [
 	MissionGoal.Kind.WAVE,
 	MissionGoal.Kind.CASTELL,
 	MissionGoal.Kind.OLLIE,
-	MissionGoal.Kind.CHAIRS
+	MissionGoal.Kind.CHAIRS,
+	MissionGoal.Kind.SPARKS,
+	MissionGoal.Kind.CREMADA
+]
+## Goals she goes to where they are just now (haunt).
+const HAUNTS: Array[MissionGoal.Kind] = [
+	MissionGoal.Kind.KITE,
+	MissionGoal.Kind.BOAR,
+	MissionGoal.Kind.OLLIE,
+	MissionGoal.Kind.CHAIRS,
+	MissionGoal.Kind.SPARKS
 ]
 const FAR_BIRDS := 160  # steps of path, a flock right across the barri: the same
 const HELD_AT := 2.6  # m behind her human, where she digs in
@@ -78,6 +88,9 @@ static func hold_back(world: SimWorld, careful := true) -> InputFrame:
 static func _hold_from_the_rest(world: SimWorld) -> InputFrame:
 	if world.boars != null and world.boars.minds():
 		return _off_her_line(world)
+	var sparks := _off_the_sparks(world)
+	if sparks != null:
+		return sparks
 	var string := world.traca
 	if world.skater != null:
 		var off := _off_the_line(world)
@@ -293,6 +306,21 @@ static func _off_the_line(world: SimWorld) -> InputFrame:
 	return _hold(world, off, OFF_AT)
 
 
+## A devil's sparks fall, or are about to, where her human walks next.
+static func _off_the_sparks(world: SimWorld) -> InputFrame:
+	var sim := world.cremada
+	if sim == null:
+		return null
+	var h := world.humans[0]
+	for i in sim.at.size():
+		var off := flat(h.position - sim.at[i])
+		if sim.state[i] != CremadaSim.Devil.SHOWER and sim.state[i] != CremadaSim.Devil.RAISE:
+			continue
+		if off.length() < CremadaSim.REACH + 1.2 and sim.state[i] != CremadaSim.Devil.SIT:
+			return _hold(world, off.normalized(), HELD_AT)
+	return null
+
+
 ## From the skater's line to `p`, square to it, 1 m long.
 static func _side_of(sim: SkaterSim, p: Vector3) -> Vector2:
 	var across := flat(sim.to - sim.from).orthogonal().normalized()
@@ -333,12 +361,27 @@ static func haunt(world: SimWorld, g: MissionGoal) -> Vector3:
 		return world.boars.pos
 	if g.kind == MissionGoal.Kind.OLLIE:
 		return _bar(world)
+	if g.kind == MissionGoal.Kind.SPARKS:
+		return _by_a_devil(world)
 	if g.kind == MissionGoal.Kind.CHAIRS:
 		return _behind_the_chairs(world)
 	if g.kind == MissionGoal.Kind.DOMINO:
 		return BotSpots.table_on_the_way(world)
 	var sim := world.kite
 	return sim.pos if sim.low() else (sim.land + sim.haul) * 0.5
+
+
+## Beside the devil her human comes to next.
+static func _by_a_devil(world: SimWorld) -> Vector3:
+	var sim := world.cremada
+	var best := INF
+	var out := sim.at[0]
+	for i in sim.at.size():
+		var gap := flat(world.humans[0].position - sim.at[i]).length()
+		if gap < best and sim.rest[i] <= 0.0 and sim.state[i] != CremadaSim.Devil.SIT:
+			best = gap
+			out = sim.at[i] + (world.dogs[0].position - sim.at[i]).normalized() * 1.1
+	return out
 
 
 ## Runs `away` from her human till she is `out` from them, and digs in.

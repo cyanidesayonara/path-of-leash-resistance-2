@@ -58,7 +58,7 @@ func test_the_human_waits_by_the_lamp_until_the_lessons_are_met() -> void:
 	w.ropes.clear()
 	_stand(w, 12.0)
 	var h := w.humans[0]
-	check(h.paused, "standing")
+	check(h.waiting, "standing")
 	check(not w.autopilots[0].enabled, "with nothing on their mind")
 	var at := h.position
 	_stand(w, 5.0)
@@ -67,18 +67,29 @@ func test_the_human_waits_by_the_lamp_until_the_lessons_are_met() -> void:
 		if w.mission.mission.goals[g].waits >= 0:
 			w.mission.done[g] = 1
 	_stand(w, 5.0)
-	check(not h.paused, "off again")
+	check(not h.waiting, "off again")
 	check(h.position.distance_to(at) > 2.0, "and walking")
+
+
+## The leash's own talk ends a pause every calm tick: with her on it they used
+## to walk on (found by the bot on the night of the Dimoni, 2026-12-27).
+func test_the_human_waits_with_the_leash_on_too() -> void:
+	var w := _world()
+	_stand(w, 12.0)
+	check(w.humans[0].waiting, "standing")
+	var at := w.humans[0].position
+	_stand(w, 5.0)
+	check(w.humans[0].position.distance_to(at) < 0.4, "still there")
 
 
 func test_nobody_waits_for_ever() -> void:
 	var w := _world()
 	w.ropes.clear()
 	_stand(w, 12.0)
-	check(w.humans[0].paused, "waiting")
+	check(w.humans[0].waiting, "waiting")
 	w.mission._waited[0] = roundi((MissionSim.WAIT_MOST - 1.0) * SimClock.HZ)
 	_stand(w, 3.0)
-	check(not w.humans[0].paused, "they walk on without it")
+	check(not w.humans[0].waiting, "they walk on without it")
 
 
 func test_a_phone_cracks_and_does_not_break() -> void:

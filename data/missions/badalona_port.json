@@ -1,0 +1,15 @@
+{
+  "id": "badalona_port",
+  "title": "Fins al Port",
+  "notes": "Badalona's seafront (docs/specs/badalona.md): the Rambla going west, over the line by the red bridge, the port and out on the breakwater.",
+  "layout": "res://data/layouts/badalona.json",
+  "route": "port",
+  "cracks": 3,
+  "goals": [
+    {"id": "over", "kind": "train", "label": "Stand on the red bridge as a train goes under", "anchor": "over_train"},
+    {"id": "sniff_bar", "kind": "sniff", "label": "Sniff the beach bar by the port", "solid": "xiringuito_w"},
+    {"id": "scatter", "kind": "scatter", "label": "Scatter the seaside pigeons", "count": 1},
+    {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap the lamp on the quay", "solid": "port_lamp_1", "turns": 1},
+    {"id": "mark_light", "kind": "mark", "label": "Mark the lighthouse", "solid": "far_port"}
+  ]
+}

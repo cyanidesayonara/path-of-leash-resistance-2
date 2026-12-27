@@ -37,7 +37,8 @@ static func mesh_for(
 		if is_paved(other) and absf(_top(other) - _top(s)) < LEVEL:
 			over.append(rect_of(other))
 	var tools: Dictionary[String, SurfaceTool] = {}
-	var nose := Rect2(here.position.x, here.end.y - NOSING, here.size.x, NOSING)
+	var edge := here.position.y if climbs_south(s.id) else here.end.y - NOSING
+	var nose := Rect2(here.position.x, edge, here.size.x, NOSING)
 	var alike := ""
 	if is_step(s.id):
 		if over.is_empty():
@@ -72,9 +73,14 @@ static func mesh_for(
 	return mesh
 
 
-## One of a flight's slabs (Layout: `<id>_<n>`), which all climb to the north.
+## One of a flight's slabs (Layout: `<id>_<n>`), which climb to the north, or to
+## the south where the flight's id ends in `_s`.
 static func is_step(id: String) -> bool:
 	return id.contains("_stair") or id.contains("_escales")
+
+
+static func climbs_south(id: String) -> bool:
+	return id.rstrip("0123456789").ends_with("_s_")
 
 
 static func is_paved(s: Solid) -> bool:

@@ -18,6 +18,7 @@ const DRUM_SIZE := Vector2(0.17, 0.24)  # m, round and deep
 const BEAT := FestaSynth.EIGHTH * 3.0  # s
 const TURN := 6.0  # 1/s
 const BOB := 0.03  # m
+const WHITE := Color("#e6e0d6")  # as the shirt
 const PLUM := Color("#8d2f63")
 const REED := Color("#5a2f1a")
 const BRASS := Color("#d8a93a")
@@ -35,7 +36,7 @@ func bind(g: GegantSim) -> void:
 		var look := LOOKS[i % LOOKS.size()].duplicate()
 		look.merge(WHITES)
 		one.build(look)
-		_whites(one)
+		trousers(one, WHITE)
 		one.empty_hands()
 		_kerchief(one)
 		if i == DRUM:
@@ -94,16 +95,16 @@ func _play(one: HumanBody, i: int, beat: float) -> void:
 	one.leash_hand = head * MOUTH.lerp(BELL, 0.68) + Vector3(0.03, -lift, 0.02)
 
 
-## Trousers as white as the shirt; nobody else has those (HumanLook).
-static func _whites(one: HumanBody) -> void:
-	var white := HumanBody.paint(HumanLook.HOODIES[WHITES["hoodie"]], 0.85, 0.12)
+## Trousers of `col`, for whom HumanLook has none.
+static func trousers(one: HumanBody, col: Color) -> void:
+	var cloth := HumanBody.paint(col, 0.85, 0.12)
 	for mi: MeshInstance3D in one.find_children("*", "MeshInstance3D", true, false):
 		if mi.mesh == null:
 			continue
 		for i in mi.mesh.get_surface_count():
 			var was := mi.mesh.surface_get_material(i)
 			if was != null and was.resource_name == "pants":
-				mi.set_surface_override_material(i, white)
+				mi.set_surface_override_material(i, cloth)
 
 
 ## A red kerchief round the neck and a sash at the waist.

@@ -53,7 +53,7 @@ func _init(grid: SolidGrid) -> void:
 
 
 func step(human: HumanSim, tick: int, done := false) -> void:
-	if tick % EVERY != 0 or human.arrived or human.paused:
+	if tick % EVERY != 0 or human.stands():
 		return
 	var was: Vector3 = _at.get(human, Vector3.INF)
 	var moved := was.distance_to(human.position) > GOT if was < Vector3.INF else true

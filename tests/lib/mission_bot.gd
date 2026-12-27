@@ -282,7 +282,7 @@ func _where(g: MissionGoal) -> Vector3:
 			at = world.petanca.boule if world.petanca != null else Vector3.INF
 		MissionGoal.Kind.ROSETTE, MissionGoal.Kind.WRAP_GEGANT:
 			at = world.gegant.pos if world.gegant != null else Vector3.INF
-		MissionGoal.Kind.DOMINO, MissionGoal.Kind.BOAR, MissionGoal.Kind.OLLIE, MissionGoal.Kind.CHAIRS:
+		_ when g.kind == MissionGoal.Kind.DOMINO or g.kind in BotTraffic.HAUNTS:
 			at = BotTraffic.haunt(world, g)
 		MissionGoal.Kind.WHIRL, MissionGoal.Kind.NEAR_MISS:
 			at = world.dogs[0].position
@@ -312,7 +312,7 @@ func _work(g: MissionGoal) -> InputFrame:
 			f = _wrap_gegant()
 		MissionGoal.Kind.FUNICULAR, MissionGoal.Kind.TRAIN:
 			f = _goto(g.at, 1.0)  # and waits there for it
-		MissionGoal.Kind.KITE, MissionGoal.Kind.BOAR, MissionGoal.Kind.OLLIE, MissionGoal.Kind.CHAIRS:
+		_ when g.kind in BotTraffic.HAUNTS:
 			f = BotTraffic.dig_in(g, _goto(BotTraffic.haunt(world, g), 0.4))
 		_ when g.kind == MissionGoal.Kind.TRACA or g.kind in BotTraffic.LONG_TRIES:
 			f = _heel()  # their human lights it, and she holds them back

@@ -933,7 +933,9 @@ sights. Each starts with its spec; feel and choice items carry a card.
        mission). Gràcia's has its streets: six, each hung on its own theme, and
        a longer walk under four of them (`docs/specs/festa-de-gracia.md`), and
        La Geganta to dance with, a band to dance to and three capgrossos to
-       tease. Next: the other barris' festivals.
+       tease. Badalona's is La Nit de la Cremada (`docs/specs/cremada.md`):
+       devils with sparks, then the Dimoni burns on the beach under fireworks.
+       Next: the other barris' festivals.
 
     | Barri | Its festival walk |
     |---|---|

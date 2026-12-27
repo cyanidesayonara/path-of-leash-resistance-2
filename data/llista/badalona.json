@@ -10,7 +10,7 @@
       "id": "pont",
       "kind": "visit",
       "label": "Walk out to the end of the pier",
-      "anchor": "route_7",
+      "anchor": "route_8",
       "radius": 4.0,
       "core": true
     },
@@ -76,7 +76,7 @@
       "id": "shower",
       "kind": "mark",
       "label": "Mark the shower by the Dimoni",
-      "solid": "shower_e"
+      "solid": "shower_w"
     },
     {
       "id": "whirl",

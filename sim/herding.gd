@@ -23,7 +23,7 @@ static func step(
 	if not dog.herds and human.nudge == Vector3.ZERO:
 		return
 	var off_feet := ap.state in [HumanAutopilot.State.STUMBLE, HumanAutopilot.State.FALLEN]
-	if off_feet or human.arrived or human.paused:
+	if off_feet or human.stands():
 		human.nudge = Vector3.ZERO
 		return
 	var want := Vector3.ZERO if leads(dog, human, was) else press(dog, human)

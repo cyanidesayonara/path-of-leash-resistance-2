@@ -4,7 +4,7 @@ extends TestCase
 ## them, and the train runs by the clock alone.
 
 const TIER := "full"  # plays the street and builds the town
-const WALKS: Array[String] = ["walk", "back", "far"]
+const WALKS: Array[String] = ["walk", "back", "far", "port", "cremada"]
 const FIRST := "res://data/missions/badalona_walk.json"
 const PLAIN := "res://data/layouts/montjuic.json"
 
@@ -38,7 +38,45 @@ func test_the_walks_load_and_the_map_audits_clean() -> void:
 	check_eq(LayoutAudit.routes(lay), [] as Array[String], "route audit")
 	for part: String in ["WorksChimney", "Mouth_bad_station", "Piles_bad_pont", "OpenSea"]:
 		check(built.find_child(part, true, false) != null, "%s is there" % part)
+	var works := built.get_node("bad_works")
+	for part: String in ["WorksChimney", "Name_bad_works_1"]:
+		check(works.find_child(part, true, false) != null, "%s fades with the works" % part)
 	built.free()
+
+
+## Santtu, 2026-12-27: the pier belongs on the other side of town. Facing the
+## sea, west is on the right.
+func test_the_shore_is_in_its_real_order() -> void:
+	var lay := _layout()
+	var west := lay.anchor("place_mar").x
+	for id: String in [
+		"bad_bar_4", "bad_bar_1", "bad_works", "bad_pont", "bad_menjar", "bad_vermell", "bad_hotel"
+	]:
+		var x := lay.solid(id).center.x
+		check(x < west, "%s is further west than what comes before it" % id)
+		west = x
+	var bridge := lay.solid("bad_vermell")
+	var train := CoastTrain.new(CoastTrain.ends_of(lay))
+	var roof := train.from.y + CoastLife.FOOT + CoastLife.CAR.y + 0.36
+	check(bridge.bottom() - 0.38 > roof, "the train goes under the red bridge")
+
+
+## Santtu, 2026-12-27: the line at street level, and the ways under it dug down.
+func test_the_underpasses_go_down_under_the_line() -> void:
+	var lay := _layout()
+	var grid := SolidGrid.new(lay.solids)
+	for k in 3:
+		var deck := lay.solid("deck_%d/0" % k)
+		check_near(deck.top(), lay.solid("bank_%d/0" % k).top(), 1e-6, "the line runs on over it")
+		var which: String = ["p", "w", "e"][k]
+		var under := lay.solid("bad_sota_%s" % which)
+		check(deck.bottom() - under.top() > 2.4, "room for a tall human under it")
+		for way: float in [-1.0, 1.0]:
+			var at := Vector3(under.center.x, under.top(), under.center.z)
+			for _step in 48:  # out by the steps, a quarter of a meter at a time
+				at.z += way * 0.25
+				at.y = Collide.floor_near(grid, at, -INF)
+			check_near(at.y, 0.15, 1e-6, "and up to the street again")
 
 
 func test_the_string_waits_for_somebody() -> void:

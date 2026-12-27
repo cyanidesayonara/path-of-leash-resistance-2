@@ -228,7 +228,7 @@ func _ready() -> void:
 	skyline.bind(layout)
 	dog_vfx.bind(world)
 	SnackView.open(self, world)
-	FestaView.open(self, world, layout)
+	FestaView.open(self, world, layout, greybox)
 	var fair := world.mission.mission.weather if world.mission != null else "clear"
 	var sky_arg: String = opts.get("weather", fair)
 	weather.bind(layout.ground_y, sky_arg == "rain", not shooting)
@@ -270,7 +270,7 @@ func _ready() -> void:
 	flythrough.over(layout, world.dogs[0].position)
 	if want_fly or show_title:
 		flythrough.start()
-	camera.set_mounts(SurveillanceRig.spots_of(layout))
+	camera.bind_layout(layout)
 	if opts.get("view", "") == "overview":
 		camera.set_overview(true, true)
 	if opts.has("camera"):

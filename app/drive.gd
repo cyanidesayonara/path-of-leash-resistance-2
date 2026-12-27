@@ -22,6 +22,8 @@ extends RefCounted
 ##             (deg, + higher): the player's hand on the follow camera
 ##             (CameraHand), as a wheel and a drag: the turn lands at
 ##             once, the zoom and tilt ease in
+##   sight     on: true / false: turns to what is worth a look, or back, at once
+##             (SightLook, docs/specs/look-at.md); the camera follows again
 ##   overview  on: true / false: zooms out to the whole layout, or back to
 ##             play, at once; the camera follows again (Overview)
 ##             bare: true leaves out the street names (tools/postcards.py)
@@ -335,6 +337,12 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 			s.follow_camera = true
 			s.camera.zoom_by(_int(st, "zoom", 0))
 			s.camera.drag(Vector2(_int(st, "turn", 0), _int(st, "tilt", 0)) / CameraHand.MOUSE_DEG)
+		"sight":
+			s.follow_camera = true
+			s.camera.follow_world(s.world, 1.0)
+			s.camera.sight.snap(_flag(st, "on", true))
+			SessionLook.clear_view(s, s.camera.sight.on)
+			s.camera.snap_world(s.world)
 		"overview":
 			s.follow_camera = true
 			s.camera.set_overview(_flag(st, "on", true), true)

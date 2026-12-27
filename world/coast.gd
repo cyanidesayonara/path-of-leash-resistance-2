@@ -20,16 +20,13 @@ const PILE := 0.34  # m
 const PILE_DEEP := 5.0  # m under the deck
 const CONCRETE := Color("#a6a49c")
 const BEAM := Color("#8a8780")
-const WORKS := "bad_works"
-const WORKS_NAME := "ANÍS DEL GOS"  # nobody's brand: gos is dog
 const STATION := "bad_station"
-const STATION_NAME := "BADALONA"
+const SHEDS := "bad_cotxeres"
 const BRICK := Color("#a8593f")
 const BRICK_BAND := Color("#d9b48a")
 const CHIMNEY_FOOT := Vector3(3.0, 2.2, 3.0)
 const CHIMNEY := 19.0  # m over the roof
 const MOUTH := Vector2(7.2, 5.0)  # m, the arch a train goes in by
-const SIGN_ABOVE := 0.9  # m under the eaves
 
 
 ## The waterline: past where the flat sand ends, and bending.
@@ -46,17 +43,40 @@ static func add(root: Node3D, layout: Layout) -> void:
 	for s in layout.solids:
 		if s.id.begins_with(PIER) and s.kind.id == "ground":
 			root.add_child(_piles(s, cache))
-	var works := layout.solid(WORKS)
+	var works := layout.solid(SeafrontTown.WORKS)
 	if works != null:
-		root.add_child(_chimney(works, cache))
-		_name(root, works, WORKS_NAME, -1.0, 190)
-		_name(root, works, WORKS_NAME, 1.0, 190)
-		root.add_child(_mouth(works, -1.0, layout, cache))
+		_onto(root, works, _chimney(works, cache))
 	var station := layout.solid(STATION)
 	if station != null:
-		_name(root, station, STATION_NAME, -1.0, 130)
-		_name(root, station, STATION_NAME, 1.0, 130)
-		root.add_child(_mouth(station, 1.0, layout, cache))
+		root.add_child(_mouth(station, -1.0, layout, cache))
+	var sheds := layout.solid(SHEDS)
+	if sheds != null:
+		root.add_child(_mouth(sheds, 1.0, layout, cache))
+	for side: String in ["n", "s"]:
+		var wall := layout.solid("vermell_top_%s/0" % side)
+		var foot := layout.solid("bad_vermell_%s_1" % side)
+		if wall != null and foot != null:
+			var out := -1.0 if side == "n" else 1.0
+			root.add_child(SeafrontTown.arches(wall, foot.center.x, out, cache))
+	for id in SeafrontTown.NAMES:
+		var b := layout.solid(id)
+		if b != null:
+			var text: String = SeafrontTown.NAMES[id][0]
+			var size: int = SeafrontTown.NAMES[id][1]
+			var y: float = SeafrontTown.NAMES[id][2]
+			var written := _name(root, b, text, 1.0, size, y)
+			if SeafrontTown.NAMES[id].size() > 3:
+				written.modulate = SeafrontTown.NAMES[id][3]
+			if not SeafrontTown.is_part(id):
+				_name(root, b, text, -1.0, size, y)
+
+
+## A part of building `b`, made in world space: on its node it fades with it
+## (OcclusionFader), and no name is left standing in the air.
+static func _onto(root: Node3D, b: Solid, part: Node3D) -> void:
+	var node := root.get_node(NodePath(b.id.validate_node_name()))
+	part.position -= b.center
+	node.add_child(part)
 
 
 ## How far the tabletop reaches: to the sea's near edge.
@@ -160,7 +180,8 @@ static func _chimney(works: Solid, cache: Dictionary[String, Material]) -> MeshI
 	var t := ToyMesh.new()
 	var brick := ToyMesh.paint(cache, "brick", BRICK, 0.9)
 	var band := ToyMesh.paint(cache, "band", BRICK_BAND, 0.85)
-	var foot := Vector3(works.center.x + works.half.x * 0.45, works.top(), works.center.z)
+	var eaves := works.bottom() + SeafrontTown.WORKS_WALL
+	var foot := Vector3(works.center.x + works.half.x * 0.45, eaves, works.center.z)
 	t.box(brick, CHIMNEY_FOOT, foot + Vector3.UP * 1.1)
 	t.cylinder(brick, 1.15, 0.72, CHIMNEY, foot + Vector3.UP * (2.2 + CHIMNEY * 0.5), 16)
 	for f: float in [0.3, 0.86, 0.93, 1.0]:
@@ -207,7 +228,9 @@ static func _mouth(
 	return mi
 
 
-static func _name(root: Node3D, b: Solid, text: String, side: float, size: int) -> void:
+static func _name(
+	root: Node3D, b: Solid, text: String, side: float, size: int, y: float
+) -> Label3D:
 	var face := FontVariation.new()
 	face.base_font = ThemeDB.fallback_font
 	face.variation_embolden = 1.0
@@ -221,6 +244,7 @@ static func _name(root: Node3D, b: Solid, text: String, side: float, size: int) 
 	l.modulate = Color("#f3e8d0")
 	l.shaded = true
 	l.double_sided = false
-	l.position = Vector3(b.center.x, b.top() - SIGN_ABOVE, b.center.z + side * (b.half.z + 0.24))
+	l.position = Vector3(b.center.x, b.bottom() + y, b.center.z + side * (b.half.z + 0.24))
 	l.rotation.y = 0.0 if side > 0.0 else PI
-	root.add_child(l)
+	_onto(root, b, l)
+	return l

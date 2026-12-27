@@ -109,7 +109,7 @@ func step(world: SimWorld) -> void:
 	if watch_only:
 		_step_watch(world)
 		return
-	if mission.lessons:
+	if mission.waits():
 		_step_waits(world)
 	for i in world.tugs.size():
 		# Normal leash yanks reel the dog back without cracking the human's
@@ -181,7 +181,7 @@ func lesson() -> int:
 	return done.find(0)
 
 
-## A human stands at a lesson's route point until it is met, quietly: an
+## A human stands at a goal's route point (`waits`) until it is met, quietly: an
 ## event of the autopilot's would walk them into the lamp they wait by.
 func _step_waits(world: SimWorld) -> void:
 	for i in world.humans.size():
@@ -196,7 +196,7 @@ func _step_waits(world: SimWorld) -> void:
 		if wait == (_waiting[i] == 1):
 			continue
 		_waiting[i] = 1 if wait else 0
-		h.paused = wait
+		h.waiting = wait
 		world.autopilots[i].enabled = not wait
 
 
@@ -246,7 +246,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	for n in _falls_was:
 		out.put_32(n)
 	out.put_data(_off_area)
-	if mission.lessons:
+	if mission.waits():
 		for n in _waited:
 			out.put_32(n)
 		out.put_data(_waiting)
@@ -303,6 +303,11 @@ func _met(index: int, world: SimWorld) -> bool:
 				ok = ok or world.funicular.passes(d.position, g.radius, world.tick)
 		MissionGoal.Kind.TRACA:
 			ok = world.traca.saves - _saves_at_start >= g.amount
+		MissionGoal.Kind.SPARKS when world.cremada != null:
+			for n in world.cremada.dances:
+				ok = ok or n >= g.amount
+		MissionGoal.Kind.CREMADA when world.cremada != null:
+			ok = world.cremada.watched
 		MissionGoal.Kind.DOMINO:
 			ok = world.domino.saves - _slams_at_start >= g.amount
 		MissionGoal.Kind.SPRAY:
@@ -337,6 +342,7 @@ static func _knocks(world: SimWorld, pair: int) -> int:
 	n += world.chairs.hits[pair] if world.chairs != null else 0
 	n += world.wave.hits[pair] if world.wave != null else 0
 	n += world.kite.hits[pair] if world.kite != null else 0
+	n += world.cremada.knocks[pair] if world.cremada != null else 0
 	n += world.boars.hits[pair] if world.boars != null else 0
 	n += world.pilones.hits[pair] if world.pilones != null else 0
 	n += world.pinya.hits[pair] if world.pinya != null else 0

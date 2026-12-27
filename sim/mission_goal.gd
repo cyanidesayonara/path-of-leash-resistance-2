@@ -28,7 +28,9 @@ enum Kind {
 	BOAR,
 	OLLIE,
 	CHASE,
-	CHAIRS
+	CHAIRS,
+	SPARKS,
+	CREMADA
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -57,6 +59,8 @@ const KINDS: Dictionary[String, Kind] = {
 	"ollie": Kind.OLLIE,
 	"chase": Kind.CHASE,
 	"chairs": Kind.CHAIRS,
+	"sparks": Kind.SPARKS,
+	"cremada": Kind.CREMADA,
 }
 ## Each business kind's DogBusiness act.
 const ACTS: Dictionary[Kind, DogBusiness.Act] = {
@@ -152,6 +156,14 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				return null
 			g.at = (layout.anchors[TracaSim.WEST] + layout.anchors[TracaSim.EAST]) * 0.5
 			g.at.y = layout.ground_y
+			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.SPARKS, Kind.CREMADA:
+			var devils := CremadaSim.spots_of(layout)
+			var him := layout.solid(CremadaSim.DIMONI)
+			if devils.is_empty() or him == null:
+				r.fail(here, "no devils dance in the layout")
+				return null
+			g.at = devils[0] if g.kind == Kind.SPARKS else him.center
 			g.amount = r.num(d, "count", here, 1.0, false)
 		Kind.DOMINO:
 			var tables := DominoSim.tables_of(layout)

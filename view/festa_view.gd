@@ -12,11 +12,16 @@ var _world: SimWorld
 var _paper: ShaderMaterial
 
 
-## The festival of the mission in `world`, under `parent`; null for a walk
-## on an ordinary day.
-static func open(parent: Node, world: SimWorld, layout: Layout) -> FestaView:
+## The festival of the mission in `world`, under `parent`, in the drawn `city`;
+## null for a walk on an ordinary day.
+static func open(parent: Node, world: SimWorld, layout: Layout, city: Node3D) -> Node3D:
 	if world.mission == null or world.mission.mission.festival == "":
 		return null
+	if world.cremada != null:
+		var night := CremadaView.new()
+		parent.add_child(night)
+		night.bind(world, layout, city)
+		return night
 	var v := FestaView.new()
 	v._world = world
 	v._paper = FestaStreets.material()

@@ -146,7 +146,7 @@ func stumble_to(human: HumanSim, at: Vector3, lurch := HELD_LURCH) -> void:
 func dust(human: HumanSim) -> void:
 	if state in [State.FALLEN, State.STUMBLE] or is_dusted():
 		return
-	if human.arrived or human.paused or human.route.is_empty():
+	if human.stands() or human.route.is_empty():
 		return
 	cancel_telegraph()
 	bump_warn = false
@@ -177,7 +177,7 @@ func is_looking() -> bool:
 
 ## Eyes up, round a pole in their way instead of into it.
 func sidestep(human: HumanSim, obs: RopeObstacles, grid: SolidGrid, dt: float) -> void:
-	if not is_looking() or human.arrived or human.paused:
+	if not is_looking() or human.stands():
 		return
 	var dir := _walk_dir(human)
 	if not pole_ahead(human.position, dir, obs, SEES):
@@ -211,7 +211,7 @@ func step(human: HumanSim, obs: RopeObstacles, grid: SolidGrid, busy: bool, dt: 
 	if state == State.FALLEN or state == State.STUMBLE:
 		_step_recover(human, grid, dt)
 		return true
-	if human.arrived or human.paused or human.route.is_empty():
+	if human.stands() or human.route.is_empty():
 		cancel_telegraph()
 		bump_warn = false
 		if state != State.WALK:
@@ -257,7 +257,7 @@ func _step_timers(human: HumanSim, obs: RopeObstacles, dt: float) -> void:
 ## Called right after HumanSim.step (while in WALK) to detect walking head-on
 ## into a lamppost or pole.
 func check_bump(human: HumanSim, before: Vector3, obs: RopeObstacles, dt: float) -> void:
-	if state != State.WALK or bump_cooldown > 0.0 or human.arrived or human.paused:
+	if state != State.WALK or bump_cooldown > 0.0 or human.stands():
 		return
 	var dir := _walk_dir(human)
 	_check_pole_bonk(human, before, dir, HumanSim.WALK_SPEED, obs, dt)
