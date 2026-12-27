@@ -2,7 +2,7 @@ class_name CoastLife
 extends Node3D
 ## What moves in Badalona, and its bronze dog (docs/specs/badalona.md): the
 ## firecrackers, the train over its bridges where CoastTrain says it is, and
-## Millie in bronze at the end of the pier with a bottle. Reads the sim, never
+## Millie in bronze at the end of the pier. Reads the sim, never
 ## writes anything.
 
 const HIDE := 3.6  # m from the line's end, a car is inside the building there
@@ -19,7 +19,6 @@ const LAMP := Color("#fff0c4")
 const RUMBLE_DB := 2.0
 const HEARD := 95.0  # m
 const BRONZE := Color("#8a6a3a")
-const BOTTLE := Color("#6f9f7c")
 const DOG_BIG := 1.6
 
 var cars: Array[Node3D] = []
@@ -142,7 +141,7 @@ static func _car(cache: Dictionary[String, Material], cab: bool) -> ArrayMesh:
 	return t.mesh()
 
 
-## Millie in bronze, in mid-trot on her plinth, and the bottle she came for.
+## Millie in bronze, in mid-trot on her plinth.
 static func _statue(s: Solid) -> Node3D:
 	var root := Node3D.new()
 	root.name = "BronzeDog"
@@ -157,22 +156,4 @@ static func _statue(s: Solid) -> Node3D:
 	dog.scale = Vector3.ONE * DOG_BIG
 	dog.visibility_range_end = GreyboxBuilder.RANGE_LARGE
 	root.add_child(dog)
-	var t := ToyMesh.new()
-	var cache: Dictionary[String, Material] = {}
-	var glass := ToyMesh.paint(cache, "bottle", BOTTLE, 0.15, 0.1)
-	var shape := PackedVector2Array(
-		[
-			Vector2(0.0, 0.0),
-			Vector2(0.11, 0.0),
-			Vector2(0.11, 0.34),
-			Vector2(0.04, 0.46),
-			Vector2(0.04, 0.6),
-			Vector2(0.0, 0.6)
-		]
-	)
-	t.lathe(glass, shape, Vector3(0.3, 0.0, -0.25), 12)
-	var bottle := MeshInstance3D.new()
-	bottle.name = "Bottle"
-	bottle.mesh = t.mesh()
-	root.add_child(bottle)
 	return root

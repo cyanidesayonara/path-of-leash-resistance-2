@@ -40,6 +40,11 @@ static func mesh_for(
 	var edge := here.position.y if climbs_south(s.id) else here.end.y - NOSING
 	var nose := Rect2(here.position.x, edge, here.size.x, NOSING)
 	var alike := ""
+	var ramp := PontPetroli.is_ramp(s.id)
+	if ramp:
+		alike = "ramp %s" % s.half.snappedf(0.001)
+		if meshes.has(alike):
+			return meshes[alike]
 	if is_step(s.id):
 		if over.is_empty():
 			alike = "step %s %s" % [s.id.rstrip("0123456789"), s.half.snappedf(0.001)]
@@ -68,6 +73,8 @@ static func mesh_for(
 	var mesh := ArrayMesh.new()
 	for key: String in tools:
 		tools[key].commit(mesh)
+	if ramp:
+		mesh = PontPetroli.sloped(mesh, s.half)
 	if alike != "":
 		meshes[alike] = mesh
 	return mesh

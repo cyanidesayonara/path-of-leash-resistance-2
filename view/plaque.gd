@@ -5,7 +5,7 @@ extends RefCounted
 ## one, and so are its streets' and squares' (PlaceLabels). Everything is
 ## measured in capitals of the name.
 
-const FACE := "res://view/fonts/BarriLetters.ttf"  # its bold, each outline in one piece
+const FACE := "res://world/fonts/BarriLetters.ttf"  # its bold, each outline in one piece
 const PX := 96  # the size the letters are cut at
 const CAP := 0.7  # a capital's height, of the face's size
 const TRACK := 0.13  # of a capital, between letters

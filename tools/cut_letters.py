@@ -1,4 +1,4 @@
-"""Cuts view/fonts/BarriLetters.ttf, the barris' names in raised letters
+"""Cuts world/fonts/BarriLetters.ttf, the barris' names in raised letters
 (view/barri_sign.gd), out of Bricolage Grotesque's bold: capitals only, each
 outline in one piece, as Godot's TextMesh cannot triangulate strokes that cross.
 
@@ -13,7 +13,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
 SOURCE = "ui/fonts/BricolageGrotesque.ttf"
-OUT = "view/fonts/BarriLetters.ttf"
+OUT = "world/fonts/BarriLetters.ttf"
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZÀÈÉÍÏÒÓÚÜÇ·-' "
 
 

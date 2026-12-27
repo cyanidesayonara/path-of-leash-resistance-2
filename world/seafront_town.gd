@@ -22,10 +22,10 @@ const NAMES: Dictionary[String, Array] = {
 	"bad_station": ["BADALONA", 130, 8.7],
 	"bad_cotxeres": ["COTXERES", 130, 8.7],
 	"bad_hotel": ["HOTEL MARINADA", 112, 9.14, DARK],
-	"bad_bar_1": ["CLUB DE REM", 92, 3.62],
-	"bad_bar_2": ["L'ESPLÈNDID", 78, 3.62],
-	"bad_bar_3": ["EL PESCAIRE", 72, 3.62],
-	"bad_bar_4": ["LA TERRASSETA", 62, 3.62],
+	"bad_bar_1": ["CLUB DE REM", 104, 3.62],
+	"bad_bar_2": ["L'ESPLÈNDID", 100, 3.62],
+	"bad_bar_3": ["EL PESCAIRE", 100, 3.62],
+	"bad_bar_4": ["LA TERRASSETA", 92, 3.62],
 }
 const WHITE := Color("#f0efe9")
 const CREAM := Color("#e4dccb")
@@ -45,6 +45,7 @@ const STOREY := 3.2  # m
 const PODIUM := 3  # floors
 const ARCH := 2.1  # m wide, in the walls of the bridge's steps
 const AWNING := 1.1  # m out over the tables
+const BOARD := 6.4  # m, a bar's name
 const PANEL := 1.1  # m, one cross of the bridge's lattice
 
 
@@ -246,10 +247,57 @@ static func _bar(t: ToyMesh, s: Solid, cache: Dictionary[String, Material]) -> v
 	t.sheet(cloth, [b * flip, b, b + hem, b * flip + hem], Vector3.BACK)
 	# its name on a board along the roof's edge
 	var board := ToyMesh.paint(cache, "_sea_board%d" % pick, AWNINGS[pick].darkened(0.25), 0.7)
-	t.box(board, Vector3(half.x * 1.9, 0.8, 0.1), Vector3(0.0, tall + 0.42, half.z + 0.12))
-	# the machines on the roof
-	var unit := Vector3(0.9, 0.5, 0.7)  # coord-ok: a size
-	t.box(white, unit, Vector3(half.x * 0.4, tall - 0.3, back))
+	t.box(board, Vector3(BOARD, 0.8, 0.1), Vector3(0.0, tall + 0.42, half.z + 0.12))
+	if pick % 2 == 0:
+		_roof_terrace(t, Vector3(half.x, tall, half.z), pick, cache)
+		return
+	# the machines on the roof, and a skylight
+	for k in 3:
+		var unit := Vector3(1.0, 0.6, 0.8)  # coord-ok: a size
+		t.box(white, unit, Vector3(half.x * (0.3 + 0.2 * k), tall + 0.3, back - half.z * 0.5))
+	t.box(dark, Vector3(half.x * 0.7, 0.35, 1.4), Vector3(-half.x * 0.4, tall + 0.17, back))
+
+
+## A bar with tables on its roof: a rail round it, a timber shade on posts over
+## one half and parasols over the other. `half.y` is how high the roof is.
+static func _roof_terrace(
+	t: ToyMesh, half: Vector3, pick: int, cache: Dictionary[String, Material]
+) -> void:
+	var white := ToyMesh.paint(cache, "_sea_white", WHITE, 0.7)
+	var wood := ToyMesh.paint(cache, "_sea_timber", TIMBER, 0.9)
+	var cloth := ToyMesh.cloth(cache, "_sea_awning%d" % pick, AWNINGS[pick])
+	var y := half.y
+	var x := half.x - 0.12
+	var z := half.z - 0.12
+	for up: float in [0.5, 0.98]:
+		for side: float in [-1.0, 1.0]:
+			t.box(white, Vector3(0.05, 0.05, z * 2.0), Vector3(side * x, y + up, 0.0))
+			t.box(white, Vector3(x * 2.0, 0.05, 0.05), Vector3(0.0, y + up, side * z))
+	var posts := roundi(half.x)
+	for k in posts + 1:
+		for side: float in [-1.0, 1.0]:
+			var at := Vector3(lerpf(-x, x, k / float(posts)), y + 0.5, side * z)
+			t.box(white, Vector3(0.05, 1.0, 0.05), at)  # coord-ok: a size
+	var from := -half.x + 0.4
+	var to := -0.3
+	for cx: float in [from, to]:
+		for side: float in [-1.0, 1.0]:
+			t.box(wood, Vector3(0.14, 2.4, 0.14), Vector3(cx, y + 1.2, side * (z - 0.4)))  # coord-ok: a size
+		t.box(wood, Vector3(0.14, 0.18, z * 2.0 - 0.4), Vector3(cx, y + 2.45, 0.0))
+	var slats := roundi((z * 2.0 - 0.6) / 0.42)
+	for k in slats + 1:
+		var at := Vector3((from + to) * 0.5, y + 2.6, lerpf(-z + 0.3, z - 0.3, k / float(slats)))
+		t.box(wood, Vector3(to - from + 0.6, 0.12, 0.09), at)
+	for k in 2:
+		var foot := Vector3(half.x * (0.3 + 0.4 * k), y, 0.7 if k == 0 else -0.7)
+		t.cylinder(white, 0.03, 0.03, 2.3, foot + Vector3.UP * 1.15, 6)
+		var shade := PackedVector2Array([Vector2(1.25, 0.0), Vector2(0.0, 0.5)])
+		t.lathe(cloth, shade, foot + Vector3.UP * 1.95, 8)
+		t.cylinder(white, 0.42, 0.42, 0.05, foot + Vector3.UP * 0.74, 12)
+	for k in 3:
+		var at := Vector3(lerpf(from + 0.7, to - 0.7, k * 0.5), y, 0.9 if k % 2 else -0.7)
+		t.cylinder(white, 0.4, 0.4, 0.05, at + Vector3.UP * 0.74, 12)
+		t.cylinder(white, 0.04, 0.04, 0.72, at + Vector3.UP * 0.36, 6)
 
 
 ## A bar on the sand: a deck, a counter all round, posts and a reed roof.

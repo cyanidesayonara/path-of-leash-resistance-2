@@ -217,17 +217,24 @@ static func palm_trunk(
 static func palm(
 	node: Node3D, s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]
 ) -> void:
-	var grow := s.half.y / 3.0
+	var mi := palm_top(s.half.y / 3.0, s.radius(), cache, meshes)
+	mi.position = Vector3(0.0, s.half.y, 0.0)
+	mi.rotation.y = float(absi(s.id.hash()) % 360) * PI / 180.0
+	node.add_child(mi)
+
+
+## A palm's crown, `grow` times a 6 m one's, for a trunk `trunk` m thick.
+static func palm_top(
+	grow: float, trunk: float, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]
+) -> MeshInstance3D:
 	var key := "palm_crown_%.2f" % grow
 	if not meshes.has(key):
-		meshes[key] = _palm_crown(grow, s.radius(), cache)
+		meshes[key] = _palm_crown(grow, trunk, cache)
 	var mi := MeshInstance3D.new()
 	mi.name = "Crown"
 	mi.mesh = meshes[key]
-	mi.position = Vector3(0.0, s.half.y, 0.0)
-	mi.rotation.y = float(absi(s.id.hash()) % 360) * PI / 180.0
 	mi.visibility_range_end = GreyboxBuilder.RANGE_LARGE
-	node.add_child(mi)
+	return mi
 
 
 static func _palm_crown(grow: float, trunk: float, cache: Dictionary[String, Material]) -> Mesh:

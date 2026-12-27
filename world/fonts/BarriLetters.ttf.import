@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://chaldwbrdrh5m"
-path="res://.godot/imported/BarriLetters.ttf-f5acac691fe2edec27b0574fb13c0972.fontdata"
+path="res://.godot/imported/BarriLetters.ttf-dd38929022df050e795dfd03518d6258.fontdata"
 
 [deps]
 
-source_file="res://view/fonts/BarriLetters.ttf"
-dest_files=["res://.godot/imported/BarriLetters.ttf-f5acac691fe2edec27b0574fb13c0972.fontdata"]
+source_file="res://world/fonts/BarriLetters.ttf"
+dest_files=["res://.godot/imported/BarriLetters.ttf-dd38929022df050e795dfd03518d6258.fontdata"]
 
 [params]
 

@@ -15,8 +15,8 @@ square to the end of the pier, in the week of the Cremada.
 | The Dimoni parked on his float before he burns | the kind `dimoni`, on the beach |
 | The volleyball court, the churro cart, the showers | the net, a kiosk, the kind `beach_shower` |
 
-New here: the Pont del Petroli to walk out on, over real water, and a bronze
-dog with a bottle at its end.
+New here: the Pont del Petroli to walk out on, over real water, the bronze monkey
+with his bottle at the top of its ramp, and a bronze dog at its end.
 
 Left out for now: the Dimoni at large at night, the kite flyer, players on the
 court (`docs/IDEAS.md`).
@@ -70,12 +70,18 @@ shorter than the real one and in the real order. Going west from Carrer del Mar:
 | What | How |
 |---|---|
 | The underpass from Carrer del Mar | bridge `deck_1` |
-| Four bars between the line and the promenade | `bad_bar_*`, `world/seafront_town.gd` |
+| Four bars between the line and the promenade, a palm between each two; two have a terrace on the roof | `bad_bar_*`, `world/seafront_town.gd` |
 | The fàbrica and its chimney | `bad_works`: an anise distillery, nobody's brand. One long blank wall to the sea with the name painted on it; its windows look on the line |
-| The Pont del Petroli, and an underpass to it | `bad_pont`, `deck_0` |
+| The Pont del Petroli in front of the fàbrica, high over the water, a ramp up to it, and an underpass on the way | `bad_pont`, `bad_pont_rampa`, `world/pont_petroli.gd`, `deck_0` |
+| The monkey on his bench, up on the pier where the ramp ends, his back to the rail | `mono`, `tools/sculpt/statues.py`; ours, after the portfolio walk's |
 | A house of restaurants | `bad_menjar` |
 | The red footbridge over the line, a flight at each end | `footbridge()` in the generator |
 | The port: the hotel, the quay, a pontoon of boats, the breakwater and its light | `bad_hotel`, `bad_moll`, `bad_mole`, `far_port` |
+| The port's square: its name in blue letters on the west side, facing east, and palms in pots and in pits, a hedge and a row of palms behind its fence | `world/port_badalona.gd` |
+
+On the Plaça de la Vila stand the town hall, on Carrer del Mar's axis, and the brick
+market hall on its east side with stalls outside (`world/badalona_town.gd`), both after the
+portfolio walk's, which were drawn from photos.
 
 Two beach bars stand on the sand. The trains come out of the station in the east and
 the sheds in the west. The names on the signs are made up.
@@ -83,10 +89,17 @@ the sheds in the west. The names on the signs are made up.
 The line runs at street level, as it does in the town, and the three underpasses go
 down under it: 14 steps, a floor 2.66 m under the street, and 14 steps up
 (`underpasses()`; `BarcelonaDressing.dips` leaves the hole in the ground's slab).
-Until 2026-12-27 it ran on a bank 4 m high, which hid the sea from the Rambla.
+Under the line their walls end below the rails. All three are painted from the top step
+to the top step (`world/underpass_art.gd`): sea life in two, and in Carrer del Mar's the
+beach from above, the sand at both ends and deep water under the line. The murals are
+Santtu's own, drawn in code for the portfolio walk. Until 2026-12-27 the line ran on a
+bank 4 m high, which hid the sea from the Rambla.
 
 The pier stood east of the street until 2026-12-27. Santtu saw that it was the wrong
-side: facing the sea it is on the right.
+side: facing the sea it is on the right. Then it was too near the hotel and lay flat on
+the water. It carried oil once, so its deck is 2 m over the promenade, on pairs of
+concrete piles with the pipes still under it. The ramp is 40 slabs that each rise 5 cm:
+bodies climb them as steps, and `PontPetroli.sloped` draws them as one slope.
 
 The human walks to exact points, so every goal is within a leash of the walk
 that asks for it. Cyclists keep to the promenade east of the first underpass,

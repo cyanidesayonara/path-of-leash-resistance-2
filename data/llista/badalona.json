@@ -48,6 +48,18 @@
       "solid": "bronze_dog"
     },
     {
+      "id": "mono",
+      "kind": "sniff",
+      "label": "Sniff the bronze monkey's bottle",
+      "solid": "mono"
+    },
+    {
+      "id": "letters",
+      "kind": "mark",
+      "label": "Mark the port's big letters",
+      "solid": "port_name"
+    },
+    {
       "id": "cyclist",
       "kind": "near_miss",
       "label": "Let a cyclist by on the promenade, only just",

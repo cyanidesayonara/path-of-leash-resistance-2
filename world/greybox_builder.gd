@@ -279,6 +279,12 @@ static func _sculpted(
 	var shore := SeafrontTown.mesh_for(s, materials, meshes)
 	if shore != null:
 		return shore
+	var side := PontPetroli.mesh_for(s, materials, meshes)
+	if side != null:
+		return side
+	var quay := PortBadalona.mesh_for(s, materials, meshes)
+	if quay != null:
+		return quay
 	var market := MarketFurniture.mesh_for(s, materials, meshes)
 	if market != null:
 		return market

@@ -1063,3 +1063,9 @@ T19. **The proof runs out of time.** 65 drives do not fit in the job's 28 minute
    a different one on every push (`tools/proof_order.py`), and its comment names
    the ones with no pictures. Dealing them over two jobs would show them all, for
    twice the CI time: only if the missing ones are missed.
+T20. **The joint between two steps.** `Collide.floor_y` finds no floor exactly on a
+   joint where two slabs miss each other by a 32-bit rounding (found 2026-12-27 on the
+   Pont del Petroli's ramp, whose slabs are half a meter now and add up exactly).
+   Nobody has been seen to stand there, and a tolerance of 0.05 mm changes runs in
+   other barris: `tarragona_back` with seed 1 lost the phone. Do it with a change
+   that moves the sim anyway, and play every walk after.

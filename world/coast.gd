@@ -15,11 +15,6 @@ const LEVEL := 0.5  # m, the most it lies under them there
 const RIVER := "sea_water_besos"  # runs down the west side into the sea
 const COVE := "sea_water_cove"  # the sea behind a seawall, further up than the sand
 const PIER := "bad_pont"
-const PILE_STEP := 9.0  # m
-const PILE := 0.34  # m
-const PILE_DEEP := 5.0  # m under the deck
-const CONCRETE := Color("#a6a49c")
-const BEAM := Color("#8a8780")
 const STATION := "bad_station"
 const SHEDS := "bad_cotxeres"
 const BRICK := Color("#a8593f")
@@ -41,11 +36,12 @@ static func shelf_width(drop: float) -> float:
 static func add(root: Node3D, layout: Layout) -> void:
 	var cache: Dictionary[String, Material] = {}
 	for s in layout.solids:
-		if s.id.begins_with(PIER) and s.kind.id == "ground":
-			root.add_child(_piles(s, cache))
+		if s.id.begins_with(PIER) and s.kind.id == "ground" and not PontPetroli.is_ramp(s.id):
+			root.add_child(PontPetroli.piles(s, cache))
 	var works := layout.solid(SeafrontTown.WORKS)
 	if works != null:
 		_onto(root, works, _chimney(works, cache))
+	UnderpassArt.add(root, layout, cache)
 	var station := layout.solid(STATION)
 	if station != null:
 		root.add_child(_mouth(station, -1.0, layout, cache))
@@ -150,29 +146,6 @@ static func slope(x: Vector2, edge: float, top: float, drop: float) -> ArrayMesh
 ## the drop to the water: slowly at first.
 static func sunk(f: float) -> float:
 	return f * f * (1.6 - 0.6 * f) if f < 1.0 else f
-
-
-## The pier's concrete piles in pairs, a beam across each pair.
-static func _piles(deck: Solid, cache: Dictionary[String, Material]) -> MeshInstance3D:
-	var t := ToyMesh.new()
-	var pile := ToyMesh.paint(cache, "pile", CONCRETE, 0.9)
-	var beam := ToyMesh.paint(cache, "beam", BEAM, 0.9)
-	var under := deck.center.y - deck.half.y
-	var n := maxi(2, roundi(deck.half.z * 2.0 / PILE_STEP) + 1)
-	for k in n:
-		var z := deck.center.z + (float(k) / (n - 1) * 2.0 - 1.0) * (deck.half.z - 1.0)
-		var across := Vector3(deck.half.x * 2.0, 0.5, 0.6)
-		t.box(beam, across, Vector3(deck.center.x, under - 0.25, z))
-		for side: float in [-0.75, 0.75]:
-			var at := Vector3(deck.center.x + side * deck.half.x, under - PILE_DEEP * 0.5, z)
-			t.cylinder(pile, PILE, PILE, PILE_DEEP, at, 10)
-	for side: float in [-1.0, 1.0]:
-		var x := deck.center.x + side * (deck.half.x - 0.12)
-		t.box(beam, Vector3(0.24, 0.42, deck.half.z * 2.0), Vector3(x, under - 0.12, deck.center.z))
-	var mi := MeshInstance3D.new()
-	mi.name = "Piles_%s" % deck.id
-	mi.mesh = t.mesh()
-	return mi
 
 
 ## The works' round brick chimney, banded, on the roof's seaward end.

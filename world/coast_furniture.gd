@@ -392,7 +392,7 @@ static func _face(t: ToyMesh, half: Vector3, mats: Array[Material]) -> void:
 		t.lathe(mats[4 if k % 2 == 0 else 2], tuft, root, 7, Basis(Vector3.BACK, -a * 0.7))
 
 
-## The bronze dog's plinth, and the bottle at its foot.
+## The bronze dog's plinth.
 static func _plinth(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void:
 	var stone := ToyMesh.paint(cache, "_coast_coping", COPING, 0.85)
 	var r := half.x

@@ -18,7 +18,7 @@
   ],
   "plinth": "#a39a8c",
   "bay_width": 3.0,
-  "houses": {"landmarks": {"bad_town_hall": "palace", "bad_station": "works", "bad_works": "works", "bad_cotxeres": "works", "bad_hotel": "works", "bad_bar_1": "works", "bad_bar_2": "works", "bad_bar_3": "works", "bad_bar_4": "works"}, "narrowest": 6.0, "widest": 9.0, "under": 1, "over": 1, "storey": 3.3, "pattern": "quarts", "balcony": "iron", "tiled": 0.35, "attic": 0.0, "awnings": 0.15, "awning_colors": ["#e8e0cc", "#4a7fa5"], "clutter": 0.35, "cornice": true, "towers": 0.15},
+  "houses": {"landmarks": {"bad_town_hall": "works", "bad_mercat": "works", "bad_station": "works", "bad_works": "works", "bad_cotxeres": "works", "bad_hotel": "works", "bad_bar_1": "works", "bad_bar_2": "works", "bad_bar_3": "works", "bad_bar_4": "works"}, "narrowest": 6.0, "widest": 9.0, "under": 1, "over": 1, "storey": 3.3, "pattern": "quarts", "balcony": "iron", "tiled": 0.35, "attic": 0.0, "awnings": 0.15, "awning_colors": ["#e8e0cc", "#4a7fa5"], "clutter": 0.35, "cornice": true, "towers": 0.15},
   "ground_floor": "shopfront",
   "roll_shutters": 0.3,
   "grime": 0.25,
@@ -85,11 +85,13 @@
       "ground": "timber",
       "color": "#8f7a62"
     },
+    "bad_jardi": {"ground": "saulo", "color": "#c9ab7c"},
+    "bad_pont_rampa": {"ground": "timber", "color": "#8f7a62"},
     "bad_pont_port": {"ground": "timber", "color": "#8f7a62"},
     "bad_vermell": {"ground": "timber", "color": "#8a7258"},
     "bad_vermell_n": {"ground": "granite", "color": "#a39a8b"},
     "bad_vermell_s": {"ground": "granite", "color": "#a39a8b"},
-    "bad_moll": {"ground": "concrete", "color": "#a9a59a", "piece": 4.0, "piece_deep": 4.0},
+    "bad_moll": {"ground": "slabs", "color": "#c4b189", "strips": [{"at": "round", "width": 1.0, "ground": "kerb", "color": "#a8a49a"}]},
     "bad_mole": {"ground": "concrete", "color": "#9f9b91", "piece": 3.0, "piece_deep": 3.0},
     "bad_fabrica_st": {"ground": "granite", "color": "#8e8b84", "strips": [{"at": "sides", "width": 2.0, "ground": "panot_squares"}]}
   },

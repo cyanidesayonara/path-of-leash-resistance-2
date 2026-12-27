@@ -79,6 +79,68 @@ func test_the_underpasses_go_down_under_the_line() -> void:
 			check_near(at.y, 0.15, 1e-6, "and up to the street again")
 
 
+## Santtu, 2026-12-27: "the train tracks are blocked". The underpasses' walls
+## ran on across the line, higher than the rails.
+func test_nothing_stands_on_the_tracks() -> void:
+	var lay := _layout()
+	var train := CoastTrain.new(CoastTrain.ends_of(lay))
+	var over := {}
+	for s in lay.solids:
+		var across := absf(s.center.z - train.from.z) < s.half.z + CoastFurniture.TRACKS[1]
+		var along := s.center.x + s.half.x > train.from.x and s.center.x - s.half.x < train.to.x
+		var high := s.top() > train.from.y and s.bottom() < train.from.y + CoastLife.CAR.y
+		if across and along and high and not s.kind.id in ["rail_bank", "rail_deck", "building"]:
+			over[s.id] = true
+	check_eq(over, {}, "the line is clear from end to end")
+
+
+## Bars drawn as one long wall were the first thing he saw there.
+func test_the_bars_stand_apart() -> void:
+	var lay := _layout()
+	for k in 3:
+		var a := lay.solid("bad_bar_%d" % (k + 1))
+		var b := lay.solid("bad_bar_%d" % (k + 2))
+		check(b.center.x - b.half.x - a.center.x - a.half.x > 3.0, "room after bar %d" % (k + 1))
+
+
+## Santtu, 2026-12-27: "it's raised, there's an incline".
+func test_the_pier_is_up_a_ramp() -> void:
+	var lay := _layout()
+	var deck := lay.solid("bad_pont")
+	check(deck.top() > lay.ground_y + 1.5, "high over the promenade")
+	var step := PontPetroli.GRADE * 0.5
+	var last := lay.solid(PontPetroli.RAMP + "_1").top() - step
+	var n := 0
+	for s in lay.solids:
+		if PontPetroli.is_ramp(s.id):
+			n += 1
+			check_near(s.top() - last, step, 0.001, "slab %d" % n)
+			last = s.top()
+	check(n > 20, "the ramp is there")
+	check_near(last, deck.top(), 0.001, "it meets the deck")
+	var grid := SolidGrid.new(lay.solids)
+	for k in 400:  # its joints too, where two slabs miss each other by a rounding
+		var at := Vector3(deck.center.x, 3.0, 123.0 + k * 0.05)
+		check(Collide.floor_near(grid, at, 0.0) > 0.0, "a floor at %.2f" % at.z)
+	var nav := BotNav.new(lay, grid)
+	var foot := lay.route("route")[6]
+	check(not nav.path(foot, lay.route("route")[-1]).is_empty(), "and a dog finds the way up")
+	var mono := lay.solid("mono")
+	check_near(mono.bottom(), deck.top(), 0.001, "the monkey sits up on it")
+
+
+func test_the_underpasses_are_painted_down_to_the_steps() -> void:
+	var lay := _layout()
+	var built := GreyboxBuilder.build(lay)
+	var art := built.find_children("Mural_*", "MeshInstance3D", true, false)
+	check_eq(art.size(), 6, "both walls of all three")
+	for one: MeshInstance3D in art:
+		check(one.get_aabb().size.z > 17.0, "%s runs the flights' length too" % one.name)
+	var lamps := built.find_child("Lamps_bad_sota_w", true, false)
+	check_eq(str(lamps.get_parent().name), "deck_1/0".validate_node_name(), "they fade with it")
+	built.free()
+
+
 func test_the_string_waits_for_somebody() -> void:
 	var w := _world()
 	var string := w.traca

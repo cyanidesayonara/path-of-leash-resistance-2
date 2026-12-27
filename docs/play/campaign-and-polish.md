@@ -994,3 +994,5 @@ and what you did; the replay is in `user://replays/`.
    for.
 3. Do: take the steps with the leash taut. Expect: neither of you catches on a wall or a rail.
 4. Do: walk out to the lighthouse. Expect: a good end to a walk, with the whole shore behind you.
+5. Do: look round the port's square, the monkey by the pier and the painted underpasses. Expect: it
+   is Badalona to somebody who knows it, and nothing there is in the way.

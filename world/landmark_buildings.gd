@@ -31,6 +31,8 @@ static func mesh_for(s: Solid, cache: Dictionary[String, Material]) -> Mesh:
 		return PoblenouTown.mesh(s, cache)
 	if SeafrontTown.is_part(s.id):
 		return SeafrontTown.mesh(s, cache)
+	if BadalonaTown.is_part(s.id):
+		return BadalonaTown.mesh(s, cache)
 	return null
 
 
@@ -60,4 +62,6 @@ static func hides_to(s: Solid) -> float:
 		share = PoblenouTown.WALLS
 	elif SeafrontTown.is_part(s.id):
 		share = SeafrontTown.WALLS
+	elif BadalonaTown.is_part(s.id):
+		share = BadalonaTown.WALLS
 	return s.bottom() + s.half.y * 2.0 * share
