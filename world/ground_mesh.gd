@@ -42,7 +42,7 @@ static func mesh_for(
 	var alike := ""
 	var ramp := PontPetroli.is_ramp(s.id)
 	if ramp:
-		alike = "ramp %s" % s.half.snappedf(0.001)
+		alike = "ramp %s %.4f" % [s.half.snappedf(0.001), PontPetroli.narrows(s)]
 		if meshes.has(alike):
 			return meshes[alike]
 	if is_step(s.id):
@@ -74,7 +74,7 @@ static func mesh_for(
 	for key: String in tools:
 		tools[key].commit(mesh)
 	if ramp:
-		mesh = PontPetroli.sloped(mesh, s.half)
+		mesh = PontPetroli.sloped(mesh, s.half, PontPetroli.narrows(s))
 	if alike != "":
 		meshes[alike] = mesh
 	return mesh

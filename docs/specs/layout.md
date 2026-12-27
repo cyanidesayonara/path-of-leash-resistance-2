@@ -59,6 +59,7 @@ How each part is built:
 - **bend** (of a surface, ours): `[[along, off], ...]`, below.
 - **anchors**: named points gameplay binds to (spawns, routes, quests).
 - **crossings**: read, reported in `Layout.notes`, not built yet.
+- **swim** (ours): the sea one may swim in (`docs/specs/swimming.md`).
 
 ## Bends
 
@@ -102,6 +103,10 @@ how this one is drawn within its kind (`"gaudi"` for a Placa Reial
 lamppost, a stream such as `"vidre"` for a recycling container); the sim
 never reads it (`docs/specs/barri-style.md`, Street furniture). Other
 TownMapV2 readers ignore `props`.
+
+`festival` puts a prop out only on the walk that keeps it: a mission's `festival` of the same
+name (`Layout.keep`). On every other walk it is not there, for the sim or the view. Badalona's
+Dimoni has one.
 
 ## Loose props
 

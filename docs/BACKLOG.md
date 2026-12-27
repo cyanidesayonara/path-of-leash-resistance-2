@@ -967,6 +967,16 @@ sights. Each starts with its spec; feel and choice items carry a card.
     speed. Take its light, camera height, signs and weather changes; leave its
     realism, as ours is a toy town.
 
+86. **Swimming.** Built at Badalona (`docs/specs/swimming.md`), awaiting his play. Next:
+    Barceloneta, Sitges, Tarragona and Sant Adrià each get a `swim` block, a line of floats and
+    a reason to go in; their beach walks' bots too.
+
+87. **Off the leash.** Santtu, 2026-12-27, offered Badalona's dogs' beach for "another
+    off-leash area". There is none yet: PoLR 1's off-leash games (decision 19, kept: tug-of-war,
+    fetch, the wave game on a dogs' beach) need a leash that comes off the hand, which no sim
+    has. The place is built (`docs/specs/badalona.md`), with two dogs loose on it. Next: a gate
+    where the human unclips her, the pair apart but both in the sim, and the wave game first.
+
 ## Testing by machine (decision 28)
 
 Santtu's play time goes to feel, fun and choices; the machine plays the

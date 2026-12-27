@@ -91,6 +91,12 @@ func bind(layout: Layout, p_around: BarriAround, spread := REACH) -> void:
 			_run_on(bed, land, RUNS_ON[id])
 	if around.basin > 0.0:
 		_basin(land)
+	var line := PaleRails.bed(layout)
+	if line.has_area():
+		_bands.append(Rect2(land.position.x, line.position.y, land.size.x, line.size.y))
+		materials.append(PaleRails.haze())
+		PaleRails.lay(self, layout, land, _material())
+		south = minf(south, line.position.y - PaleRails.CLEAR)
 	_blocks(south, spread)
 	_traffic(south, spread)
 

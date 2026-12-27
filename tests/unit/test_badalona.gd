@@ -4,7 +4,7 @@ extends TestCase
 ## them, and the train runs by the clock alone.
 
 const TIER := "full"  # plays the street and builds the town
-const WALKS: Array[String] = ["walk", "back", "far", "port", "cremada"]
+const WALKS: Array[String] = ["walk", "back", "far", "port", "bany", "cremada"]
 const FIRST := "res://data/missions/badalona_walk.json"
 const PLAIN := "res://data/layouts/montjuic.json"
 
@@ -36,12 +36,87 @@ func test_the_walks_load_and_the_map_audits_clean() -> void:
 	var built := GreyboxBuilder.build(lay)
 	check_eq(LayoutAudit.audit(lay, built), [] as Array[String], "layout audit")
 	check_eq(LayoutAudit.routes(lay), [] as Array[String], "route audit")
-	for part: String in ["WorksChimney", "Mouth_bad_station", "Piles_bad_pont", "OpenSea"]:
+	for part: String in ["WorksChimney", "Piles_bad_pont", "OpenSea"]:
 		check(built.find_child(part, true, false) != null, "%s is there" % part)
 	var works := built.get_node("bad_works")
 	for part: String in ["WorksChimney", "Name_bad_works_1"]:
 		check(works.find_child(part, true, false) != null, "%s fades with the works" % part)
 	built.free()
+
+
+## Santtu, 2026-12-27: the Dimoni is not there but on the night he burns.
+func test_the_dimoni_is_only_there_on_his_night() -> void:
+	for walk in WALKS:
+		var got := MissionFiles.load_mission(
+			"res://data/missions/badalona_%s.json" % walk, DataReader.new()
+		)
+		var lay: Layout = got[1]
+		var night := walk == "cremada"
+		for id: String in ["dimoni", "dimoni_flags_0"]:
+			check_eq(lay.solid(id) != null, night, "%s on badalona_%s" % [id, walk])
+		if night:
+			var built := GreyboxBuilder.build(lay)
+			check_eq(LayoutAudit.audit(lay, built), [] as Array[String], "the night's audit")
+			built.free()
+
+
+## Santtu, 2026-12-27: the station and the flats on the town's side of the tracks, the
+## pools on the sea's, and the dogs' beach past them, its gate on the west.
+func test_the_dogs_beach_is_past_the_pools() -> void:
+	var lay := _layout()
+	var track := lay.anchor("train_east").z
+	for id: String in ["bad_station", "bad_e3"]:
+		check(lay.solid(id).center.z + lay.solid(id).half.z < track, "%s is on the town's" % id)
+	var pools := lay.solid("bad_piscina")
+	check(pools.center.z - pools.half.z > track, "the pools are on the sea's")
+	var gate := lay.anchor("dog_beach")
+	check(gate.x > pools.center.x + pools.half.x, "the dogs' beach is past them")
+	var grid := SolidGrid.new(lay.solids)
+	var fence := lay.solid("dogs_fence_w/0").center.x
+	for x: float in [fence - 1.0, fence, fence + 1.0]:
+		var at := Vector3(x, gate.y, gate.z)
+		check_eq(Collide.push_out_near(grid, at, 0.5, 1.7), at, "the gate is open at %.1f" % x)
+
+
+func test_loose_dogs_keep_to_their_beach_and_off_everybody() -> void:
+	var lay := _layout()
+	var w := SimWorld.new(3, 1, lay)
+	var dogs := LooseDogs.new()
+	dogs.bind(w, lay, ["corgi"] as Array[String])
+	var here := (lay.anchor("dogs_play_a") + lay.anchor("dogs_play_b")) * 0.5
+	var least := INF
+	var wet := 0.0
+	var most := 0.0
+	for k in 60 * 60:
+		dogs.draw(1.0 / 60.0, PackedVector3Array([here]))
+		for i in 2:
+			var p := dogs._at[i]
+			most = maxf(most, dogs._speed[i].length())
+			wet = maxf(wet, dogs._bodies[i].water)
+			if k > 60:
+				least = minf(least, Vector2(p.x - here.x, p.z - here.z).length())
+			if not dogs._area.grow(0.01).has_point(Vector2(p.x, p.z)):
+				check(false, "off the beach at %s" % p)
+	check(least > 0.6, "never through whoever stands there (%.2f m)" % least)
+	check(most > 3.0, "they run (%.1f m/s)" % most)
+	check(wet > 0.9, "and swim")
+	check(dogs._bodies[0].breed != "corgi", "neither is a dog somebody is playing")
+	dogs.free()
+
+
+## Santtu, 2026-12-27: wider at the bottom, so it is a funnel.
+func test_the_ramp_is_a_funnel_at_its_foot() -> void:
+	var lay := _layout()
+	var was := INF
+	for k in range(1, 41):
+		var slab := lay.solid("%s_%d" % [PontPetroli.RAMP, k])
+		var up := (k - 1) * slab.half.z * 2.0
+		check_near(slab.half.x, PontPetroli.half_at(up), 0.001, "slab %d is drawn as it is" % k)
+		check(slab.half.x <= was, "slab %d is no wider than the one below" % k)
+		was = slab.half.x
+	var deck := lay.solid("bad_pont")
+	check(lay.solid(PontPetroli.RAMP + "_1").half.x > deck.half.x * 1.6, "wide at the foot")
+	check_near(was, deck.half.x, 0.001, "and the pier's own width at the top")
 
 
 ## Santtu, 2026-12-27: the pier belongs on the other side of town. Facing the
@@ -226,9 +301,9 @@ func test_the_view_follows_the_sim() -> void:
 	var w := _world()
 	var life := CoastLife.new()
 	life.bind(w)
-	check_eq(life.cars.size(), CoastTrain.CARS, "its cars")
+	check_eq(life.cars.size(), CoastTrain.CARS * CoastLife.TRAINS, "its cars")
 	check(life.bronze != null, "the bronze dog is on its plinth")
-	check(not life.cars[0].visible, "no train yet")
+	check(life.cars[0].position.x < w.train.from.x - 40.0, "it is still far out")
 	var idle: Array[InputFrame] = [InputFrame.make(Vector2.ZERO, 0)]
 	while w.train.car(1, w.tick) < w.train.span * 0.5:
 		w.step(idle)
@@ -257,3 +332,61 @@ func test_the_seafront_is_concrete_and_the_bikes_are_not_the_citys() -> void:
 			all.append(strip.paving)
 		for p in all:
 			check(p.color.r < p.color.b * 1.7, "%s is not painted red" % place)
+
+
+## Santtu, 2026-12-27: "Should we just have the train come from the grey area?"
+## Tunnel fronts stood across the line, painted on like a coyote's.
+func test_the_train_comes_out_of_the_haze() -> void:
+	var lay := _layout()
+	var bed := PaleRails.bed(lay)
+	for s in lay.solids:
+		if s.kind.id == "building":
+			check(not GreyboxBuilder.footprint(s).intersects(bed), "%s is off the line" % s.id)
+	var city := PaleCity.new()
+	city.bind(lay, BarriAround.of(lay.style, DataReader.new()))
+	for side: String in ["West", "East"]:
+		check(city.has_node("Rails" + side), "the line runs on to the %s" % side)
+	var on := Rect2(bed.position.x - 200.0, bed.position.y, bed.size.x + 400.0, bed.size.y)
+	for foot in city.feet():
+		check(not on.has_point(foot), "no house on it at %s" % foot)
+	city.free()
+	var w := _world()
+	var life := CoastLife.new()
+	life.bind(w)
+	var was: Array[Vector3] = []
+	var seen: Array[bool] = []
+	for t in int(CoastTrain.PERIOD * SimClock.HZ * 2.0):
+		w.tick = t
+		life.draw(0.0)
+		for k in life.cars.size():
+			var car := life.cars[k]
+			if t > 0 and (car.visible or seen[k]):
+				# the two change places halfway: then it is the other's car
+				var twin := (k + CoastTrain.CARS) % life.cars.size()
+				var by := minf(
+					car.position.distance_to(was[k]), car.position.distance_to(was[twin])
+				)
+				check(by < 0.5 or absf(car.position.x) > 250.0, "car %d jumps at %d" % [k, t])
+		was.assign(life.cars.map(func(c: Node3D) -> Vector3: return c.position))
+		seen.assign(life.cars.map(func(c: Node3D) -> bool: return c.visible))
+	life.free()
+
+
+## Santtu, 2026-12-27: "people now just standing on top of the sea, Can we make
+## them into swimmers?"
+func test_people_swim_in_the_sea() -> void:
+	var w := _world()
+	var sea := w.solid_grid.sea
+	var bathers := SeaSwimmers.new()
+	bathers.bind(w)
+	check(bathers.at.size() >= 12, "some are in: %d" % bathers.at.size())
+	var me := PackedVector3Array([bathers.at[0]])
+	for t in 900:
+		bathers.draw(1.0 / 60.0, me)
+		if t % 60 != 59:
+			continue
+		for p in bathers.at:
+			var over := sea.zones.any(func(z: Vector2) -> bool: return p.x > z.x and p.x < z.y)
+			check(over and p.z > sea.shore + 6.0 and p.z < sea.far, "in deep water at %s" % p)
+	check(bathers.at[0].distance_to(me[0]) > 1.5, "they leave me room")
+	bathers.free()

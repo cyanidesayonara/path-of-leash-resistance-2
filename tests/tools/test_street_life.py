@@ -80,6 +80,14 @@ class StreetLifeTest(unittest.TestCase):
                 self.assertGreaterEqual(gap, street_life.FOOD_OFF[0], f"{name}: {a['id']} is worth a detour")
         self.assertGreater(litter["gotic"], 2 * litter["sitges"], "a grimy barri is littered, a spotless one is not")
 
+    def test_nobody_stands_on_the_sea(self):
+        for name, doc in self.layouts():
+            swim = doc.get("swim")
+            for d in doc["districts"] if swim else []:
+                for a in d["anchors"]:
+                    if a["kind"] in ("stand", "sit", "snack", "litter"):
+                        self.assertGreater(a.get("y", 0), swim["level"], f"{name}: {a['id']}")
+
     def test_every_layout_has_a_place_in_the_table(self):
         named = set(street_life.BARRIS) | {"placa_del_sol", "test_street"}  # where the tests live
         self.assertEqual({p.stem for p in (ROOT / "data" / "layouts").glob("*.json")}, named)

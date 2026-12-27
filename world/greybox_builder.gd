@@ -38,6 +38,9 @@ const LARGE_KINDS: Array[String] = [
 	"dimoni",
 	"lifeguard_tower",
 	"pier_rail",
+	"paling",
+	"pool_deck",
+	"dog_sign",
 	"bridge_rail",
 	"xiringuito",
 	"lighthouse",
@@ -285,6 +288,12 @@ static func _sculpted(
 	var quay := PortBadalona.mesh_for(s, materials, meshes)
 	if quay != null:
 		return quay
+	var dogs := DogBeach.mesh_for(s, materials, meshes)
+	if dogs != null:
+		return dogs
+	var pools := PoolClub.mesh_for(s, materials, meshes)
+	if pools != null:
+		return pools
 	var market := MarketFurniture.mesh_for(s, materials, meshes)
 	if market != null:
 		return market

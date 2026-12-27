@@ -68,6 +68,7 @@ class Town:
         self.districts = doc["districts"]
         parts = [d for d in self.districts]
         self.ground = [s for d in parts for s in d["surfaces"] if "x0" in s and "stairs" not in s and not s["id"].endswith("_roof")]
+        self.ground = [s for s in self.ground if not s["id"].startswith("sea_water")]  # nobody stands on the sea
         self.stairs = [_rect(s) for d in parts for s in d["surfaces"] if "stairs" in s]
         self.blocks = [p for d in parts for p in d["parcels"]]
         self.walls = [seg for d in parts for b in d["barriers"] for seg in _segments(b["points"])]

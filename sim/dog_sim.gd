@@ -55,6 +55,8 @@ var woofs := 0
 var air_left := 0.0
 var air_time := 0.0
 var air_floor := 0.0
+## How deep in the sea she is (SwimSea): 0 dry, 1 afloat.
+var water := 0.0
 
 
 func step(intent: InputFrame, dt: float) -> void:
@@ -65,7 +67,7 @@ func step(intent: InputFrame, dt: float) -> void:
 		busy = false
 		position += velocity * dt
 		return
-	planted = intent.held(InputFrame.Act.PLANT)
+	planted = intent.held(InputFrame.Act.PLANT) and water < SwimSea.DEEP
 	if planted:
 		gallop = 0.0
 		velocity = velocity.move_toward(Vector3.ZERO, SKID * dt) if runs else Vector3.ZERO
@@ -75,6 +77,8 @@ func step(intent: InputFrame, dt: float) -> void:
 	sniffing = intent.held(InputFrame.Act.SNIFF)
 	var sprint := intent.held(InputFrame.Act.SPRINT)
 	var top := SPEED * pace * (TURBO_MULT if sprint else 1.0)
+	if water > 0.0:
+		top *= lerpf(1.0, SwimSea.DOG_PACE, water)
 	if runs:
 		top *= _gather(sprint and not busy, intent.move, dt)
 	var accel := pace * (TURBO_ACCEL if sprint else ACCEL)
@@ -125,6 +129,10 @@ func collide(grid: SolidGrid) -> void:
 			velocity -= n * into
 	position = fixed
 	position.y = Collide.floor_near(grid, position, position.y)
+	if grid.sea != null:
+		position = grid.sea.hold(position, radius)
+		position.y = grid.sea.stand(position, SwimSea.DOG_DRAUGHT)
+		water = grid.sea.depth(position, SwimSea.DOG_DRAUGHT)
 
 
 ## In the air only what she could not have cleared stops her.
@@ -134,6 +142,9 @@ func _fly(grid: SolidGrid) -> void:
 		grid, position, radius, HEIGHT, false, air_floor + DogLeap.CLEARS
 	)
 	air_floor = Collide.floor_near(grid, position, air_floor)
+	if grid.sea != null:
+		var low := Vector3(position.x, air_floor, position.z)
+		air_floor = grid.sea.stand(low, SwimSea.DOG_DRAUGHT)
 	position.y = air_floor + DogLeap.height(air_left, air_time)
 
 
@@ -155,6 +166,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_u8(1 if mouthing else 0)
 		out.put_double(breath)
 		out.put_32(woofs)
+	if water > 0.0:
+		out.put_double(water)
 	if air_left > 0.0:
 		out.put_double(air_left)
 		out.put_double(air_time)

@@ -58,6 +58,8 @@ var _off_area := PackedByteArray()
 ## Per human, the ticks they have waited for lessons, and 1 while they do.
 var _waited := PackedInt32Array()
 var _waiting := PackedByteArray()
+## The ticks a dog and her human have both been afloat.
+var _swum := 0
 
 
 func _init(m: Mission, world: SimWorld) -> void:
@@ -106,6 +108,8 @@ func _init(m: Mission, world: SimWorld) -> void:
 func step(world: SimWorld) -> void:
 	if state != State.PLAYING:
 		return
+	if world.solid_grid.sea != null:
+		_swum += _swimming(world)
 	if watch_only:
 		_step_watch(world)
 		return
@@ -250,6 +254,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 		for n in _waited:
 			out.put_32(n)
 		out.put_data(_waiting)
+	if _swum > 0:
+		out.put_32(_swum)
 
 
 func _end(s: State, tick: int) -> void:
@@ -329,10 +335,20 @@ func _met(index: int, world: SimWorld) -> bool:
 				var off := d.position - g.at
 				var under := Vector2(off.x, off.z).length() <= g.radius
 				ok = ok or (under and world.train.over(d.position, world.tick))
+		MissionGoal.Kind.SWIM:
+			ok = _swum >= g.amount * SimClock.HZ
 		MissionGoal.Kind.COMBO:
 			for c in world.combos:
 				ok = ok or c.last_banked >= g.amount
 	return ok
+
+
+## 1 when a dog and her own human are both off their feet.
+static func _swimming(world: SimWorld) -> int:
+	for i in mini(world.dogs.size(), world.humans.size()):
+		if minf(world.dogs[i].water, world.humans[i].water) >= SwimSea.DEEP:
+			return 1
+	return 0
 
 
 static func _knocks(world: SimWorld, pair: int) -> int:

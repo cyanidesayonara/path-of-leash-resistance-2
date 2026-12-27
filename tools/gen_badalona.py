@@ -8,7 +8,8 @@ and 27 and the portfolio walk's seafront. North to south:
   - the Rambla under its palms
   - the coast line at street level between its walls, with three underpasses down
     under it and a footbridge over it
-  - the promenade, the beach with the Dimoni on it, and the sea
+  - the promenade, the beach with the Dimoni on it on his night, and the sea,
+    open to swimmers as far as a line of floats
 and along the promenade, going west as the coast does towards Barcelona: the
 underpass from Carrer del Mar, the beach bars, the fabrica with the Pont
 del Petroli in front of it, out over the sea, a block of restaurants, the red footbridge, the port.
@@ -30,6 +31,12 @@ SAND_Y = 0.08
 DIMONI = (70, 126.2)
 SEA_Y = -1.3
 WEST, EAST = -84, 180
+SHORE_E = 214  # the promenade and the sand go on past the station
+FENCE_Z = 124.2
+DOGS = (186, 212)  # x, the dogs' beach, fenced
+GATE = 130.4  # z, the middle of the way in to it, on its west side
+POOLS = (158, 181)  # x, the swimming complex, between the promenade and the sea
+LANE = 183.5  # x, down between the two
 TOWN = 6  # the west end of the streets behind the Rambla
 MAR = (88, 100)  # Carrer del Mar, west and east walls
 LANE_W, LANE_E = (40, 48), (142, 150)
@@ -38,11 +45,14 @@ CROSS = (44, 53)  # the street across, under the square
 RAMBLA = (80, 102)
 BANK = (102, 110)
 PROM = (110, 123)
-SHORE = 143  # the rope at the end of the dry sand
+SHORE = 143  # the end of the flat sand
+SWIM_FAR = 166  # the swim line, a dozen strokes past the waterline
 PIER = (11.5, 18.5)  # in front of the fabrica, as it is
 OUT_X = 15  # its middle
 HEAD = (9, 21, 186, 198)  # the pier's end
-RAMP = {"steps": 40, "rise": 0.05, "tread": 0.5, "up": "s"}  # up onto it, PontPetroli.GRADE; halves add up exactly, so no joint has a gap
+SWIM = ((-48, HEAD[0]), (HEAD[1], 212.5))  # the sea open to swimmers, either side of the pier
+RAMP = {"steps": 40, "rise": 0.05, "tread": 0.5}  # up onto it, PontPetroli.GRADE; halves add up exactly, so no joint has a gap
+FUNNEL = (6.5, 5.0, 4.0, 3.5)  # half its width every 4 m from the foot (PontPetroli.FUNNEL)
 DECK_Y = round(Y + 40 * 0.05, 3)  # the pier, high over the water
 RAIL_Y = 0.55
 LINE_TOP = 1.4  # the walls along the line
@@ -51,7 +61,7 @@ DIPS = {"p": UNDER_P, "w": UNDER_W, "e": UNDER_E}
 DOWN = {"steps": 14, "rise": 0.19, "tread": 0.36}
 PIT_Y = round(Y - 14 * 0.19, 3)  # the floor under the line
 FLIGHT = 14 * 0.36  # how far each underpass's steps reach out into the street
-SHED = -66  # where the trains come out
+LINE_W = WEST - 6  # as far west as the port's garden; from there the pale city has it (PaleRails)
 PORT = (-84, -50)  # the quay, where the sand ends
 MOLE = (-84, -78, 184)  # the breakwater to walk out on, and how far
 BRIDGE = (-54.6, -50.4)  # the red footbridge over the line
@@ -128,7 +138,7 @@ def round_flight(gid: str, z0: float, z1: float, flight: tuple[float, float]) ->
     for x0, x1, z in sorted(holes):
         out += [ground(gid, x, x0, z0, z1), ground(gid, x0, x1, *((z0, z) if north else (z, z1)))]
         x = x1
-    out.append(ground(gid, x, EAST, z0, z1))
+    out.append(ground(gid, x, EAST if north else SHORE_E, z0, z1))
     for n, piece in enumerate(reversed(out)):  # the east end keeps the name
         piece["id"] = f"{gid}_{n}" if n else gid
     return out[::-1]
@@ -173,17 +183,32 @@ def footbridge() -> list[dict]:
     return out
 
 
+def ramp_half(z: float) -> float:
+    """Half the width of the pier's ramp at z: a funnel at its foot (PontPetroli.half_at)."""
+    n = min((z - PROM[1]) / 4, len(FUNNEL) - 1.0)
+    k = min(int(n), len(FUNNEL) - 2)
+    return FUNNEL[k] + (FUNNEL[k + 1] - FUNNEL[k]) * (n - k)
+
+
+def ramp() -> list[dict]:
+    """The planks up to the pier, a slab at a time, each as wide as its wider end."""
+    return [ground(f"bad_pont_rampa_{n + 1}", *(OUT_X + side * round(ramp_half(PROM[1] + n * RAMP["tread"]), 4) for side in (-1, 1)),
+                   PROM[1] + n * RAMP["tread"], PROM[1] + (n + 1) * RAMP["tread"], round(Y + (n + 1) * RAMP["rise"], 3))
+            for n in range(RAMP["steps"])]
+
+
 def ramp_sides() -> list[dict]:
     """The walls up both sides of the pier's ramp with its rail on them, a length at
     a time as it climbs, and the one that closes it off by the water. No rail
     beside its foot: one there held a human on the sand, the dog on its other side."""
     out = []
     lengths, grade = 5, RAMP["rise"] / RAMP["tread"]
-    for side, x in (("w", PIER[0]), ("e", PIER[1])):
+    for name, side in (("w", -1), ("e", 1)):
         for n in range(lengths):
             a, b = (PROM[1] + (SHORE - PROM[1]) * k / lengths for k in (n, n + 1))
             top = Y + (b - PROM[1]) * grade + 1.05
-            out.append(rail(f"pont_rampa_{side}{n}", "ramp_wall", round(top - SAND_Y, 3), (x, a), (x, b), y=SAND_Y))
+            ends = [(OUT_X + side * ramp_half(z), z) for z in (a, b)]
+            out.append(rail(f"pont_rampa_{name}{n}", "ramp_wall", round(top - SAND_Y, 3), *ends, y=SAND_Y))
     out.append(rail("pont_front", "retaining_wall", 1.2, (PIER[0], SHORE - 0.25), (PIER[1], SHORE - 0.25), y=SAND_Y))
     return out
 
@@ -196,7 +221,7 @@ def build() -> dict:
     mid = sum(MAR) / 2
     bank_z = sum(BANK) / 2
     dips, dip_walls = underpasses()
-    line = [SHED, *UNDER_P, *UNDER_W, *UNDER_E, 162]
+    line = [LINE_W, *UNDER_P, *UNDER_W, *UNDER_E, SHORE_E]
     surfaces = [
         ground("bad_placa", *SQUARE),
         ground("bad_mar", *MAR, CROSS[1], RAMBLA[0]),
@@ -204,14 +229,14 @@ def build() -> dict:
         ground("bad_lane_w", *LANE_W, CROSS[1], RAMBLA[0]),
         ground("bad_lane_e", *LANE_E, CROSS[1], RAMBLA[0]),
         *round_flight("bad_rambla", *RAMBLA, FLIGHTS[0]),
-        *[ground(f"bad_under_{n}", a, b, *BANK) for n, (a, b) in enumerate(zip([WEST, *line[2:7:2]], [*line[1:7:2], EAST]))],
+        *[ground(f"bad_under_{n}", a, b, *BANK) for n, (a, b) in enumerate(zip([LINE_W, *line[2:7:2]], [*line[1:7:2], SHORE_E]))],
         *dips,
         *round_flight("bad_passeig", *PROM, FLIGHTS[1]),
         ground("beach_sand_w", PORT[1], PIER[0], PROM[1], SHORE, SAND_Y),
-        ground("beach_sand_e", PIER[1], EAST, PROM[1], SHORE, SAND_Y),
+        ground("beach_sand_e", PIER[1], SHORE_E, PROM[1], SHORE, SAND_Y),
         ground("bad_pont", *PIER, SHORE, HEAD[2], DECK_Y),
         ground("bad_pont_head", *HEAD, DECK_Y),
-        ground("bad_pont_rampa", *PIER, PROM[1], SHORE, stairs=RAMP),
+        *ramp(),
         ground("bad_moll", *PORT, PROM[1], SHORE),
         ground("bad_jardi", WEST - 6, WEST, PROM[0], SHORE),  # past the port's fence
         ground("bad_mole", MOLE[0], MOLE[1], SHORE, MOLE[2]),
@@ -235,7 +260,6 @@ def build() -> dict:
         block("bad_w2", LANE_W[1], MAR[0], CROSS[1], RAMBLA[0], 3, "#d9b18c", "+z", "-z", "+x", "-x"),
         block("bad_e1", MAR[1], LANE_E[0], CROSS[1], RAMBLA[0], 3, "#e3cba6", "+z", "-z", "+x", "-x"),
         block("bad_e2", LANE_E[1], 178, CROSS[1], RAMBLA[0], 2, "#dcc3a0", "+z", "-z", "-x"),
-        # the train comes out of one and goes into the other
         # along the Rambla to the west
         block("bad_f1", -26, TOWN, 44, RAMBLA[0], 4, "#e3cba6", "+z", "+x", "-x"),
         block("bad_f2", -58, -34, 44, RAMBLA[0], 3, "#dcb892", "+z", "+x"),
@@ -246,17 +270,18 @@ def build() -> dict:
         *[block(f"bad_bar_{n}", *x, STRIP[0], 115.4, 1, "#e9e4d8", "+z") for n, x in enumerate(BARS, 1)],
         block("bad_menjar", -30, -19, *STRIP, 4, "#e0c29c", "+z", "+x", "-x"),
         block("bad_hotel", -83, -62, 113, 123, 9, "#eef0ee", "+z", "+x"),
-        block("bad_station", 162, EAST, 100.5, 111.5, 3, "#d6c4a6", "+z", "-z", "-x"),
-        block("bad_cotxeres", WEST, SHED, 99.5, 112.5, 3, "#cdb99a", "-z", "+x"),
+        block("bad_station", 156, EAST, 91, BANK[0] - 0.1, 3, "#d6c4a6", "+z", "-z", "-x"),  # on the town's side of the line
+        block("bad_piscina", *POOLS, 124.4, 130.4, 2, "#f2f1ea", "+z", "-z", "+x", "-x"),
+        block("bad_e3", EAST, SHORE_E, 90, BANK[0] - 0.1, 4, "#dcb892", "+z", "-z", "+x"),
     ]
     barriers = [
         *[rail(f"bank_{n}", "rail_bank", LINE_TOP - Y, (a, bank_z), (b, bank_z)) for n, (a, b) in enumerate(zip(line[::2], line[1::2]))],
         *[rail(f"deck_{n}", "rail_deck", LINE_TOP, (a, bank_z), (b, bank_z), y=0) for n, (a, b) in enumerate(DIPS.values())],
         *dip_walls,
         *footbridge(),
-        rail("shore_rope_w", "rope_rail", 0.6, (PORT[1], SHORE - 0.4), (PIER[0], SHORE - 0.4), y=SAND_Y),
-        rail("shore_rope_e", "rope_rail", 0.6, (PIER[1], SHORE - 0.4), (36, SHORE - 0.4), (84, SHORE - 0.4),
-             (132, SHORE - 0.4), (EAST, SHORE - 0.4), y=SAND_Y),
+        # only where nobody may swim: by the port, under the pier and at the east end
+        *[rail(f"shore_rope_{n}", "rope_rail", 0.6, (a, SHORE - 0.4), (b, SHORE - 0.4), y=SAND_Y)
+          for n, (a, b) in enumerate([(PORT[1], SWIM[0][0]), (SWIM[0][1], PIER[0]), (PIER[1], SWIM[1][0]), (SWIM[1][1], SHORE_E)])],
         *ramp_sides(),
         rail("pont_rail_w", "pier_rail", 1.05, (PIER[0], SHORE), (PIER[0], 156), (PIER[0], 171), (PIER[0], HEAD[2]),
              (HEAD[0], HEAD[2]), (HEAD[0], HEAD[3]), (HEAD[1], HEAD[3]), y=DECK_Y),
@@ -264,7 +289,7 @@ def build() -> dict:
              (HEAD[1], HEAD[2]), (HEAD[1], HEAD[3]), y=DECK_Y),
         rail("volley_net", "garland", 0.1, (110, 133), (122, 133), y=round(SAND_Y + 2.2, 2)),
         # the town's own edges
-        rail("edge_w", "guardrail", 0.9, (WEST, RAMBLA[0]), (WEST, 99.5)),
+        rail("edge_w", "guardrail", 0.9, (WEST, RAMBLA[0]), (WEST, BANK[0])),
         rail("edge_w2", "guardrail", 0.9, (WEST, PROM[1]), (WEST, SHORE)),
         rail("port_hedge", "hedge", 1.5, (WEST - 1, PROM[0] + 1.5), (WEST - 1, 126), (WEST - 1, 134), (WEST - 1, SHORE - 2)),
         # the port: rocks under the quay and down both sides of the breakwater
@@ -274,8 +299,16 @@ def build() -> dict:
             (2.6, [(MOLE[0], MOLE[2] + 1.8), (MOLE[1], MOLE[2] + 1.8)])])],
         rail("quay_rail_w", "pier_rail", 1.05, (MOLE[1], SHORE), (-63, SHORE), (-63, 168), (-60, 168), (-60, SHORE), (PORT[1], SHORE)),
         rail("mole_rail", "pier_rail", 1.05, (MOLE[0], SHORE), (MOLE[0], MOLE[2]), (MOLE[1], MOLE[2]), (MOLE[1], SHORE)),
-        rail("edge_e", "guardrail", 0.9, (EAST, 44), (EAST, 100.5)),
-        rail("edge_e2", "guardrail", 0.9, (EAST, 111.5), (EAST, SHORE)),
+        rail("edge_e", "guardrail", 0.9, (EAST, 44), (EAST, 91)),
+        rail("edge_e2", "guardrail", 0.9, (SHORE_E, BANK[1]), (SHORE_E, PROM[1])),
+        # a groyne closes the beach, down over the sand and out into the sea
+        rail("east_rocks_0", "breakwater", 1.9, (SHORE_E + 0.8, PROM[1]), (SHORE_E + 0.8, 133), y=-0.4),
+        rail("east_rocks_1", "breakwater", 1.6, (SHORE_E + 0.8, 133), (SHORE_E + 0.8, SHORE), y=-0.4),
+        rail("east_rocks_2", "breakwater", 2.6, (SHORE_E + 0.8, SHORE), (SHORE_E + 0.8, 172), y=-1.7),
+        # the dogs' beach, past the pools: they run loose in there, and one goes in from the
+        # west (Santtu, 2026-12-27)
+        rail("dogs_fence_n", "paling", 1.15, (DOGS[0], GATE - 3), (DOGS[0], FENCE_Z), (DOGS[1], FENCE_Z), (DOGS[1], SHORE - 0.6), y=SAND_Y),
+        rail("dogs_fence_w", "paling", 1.15, (DOGS[0], GATE + 3), (DOGS[0], SHORE - 0.6), y=SAND_Y),
     ]
     pennants = [57, 61, 69, 73, 77]
     props = [
@@ -302,7 +335,7 @@ def build() -> dict:
         prop("bad_c3", "cafe_chair", 72.6, 35),
         prop("bad_bin_plaza", "bin", 100, 41.8),
         # Carrer del Mar: pennants for the fiesta, wall to wall
-        *[prop(f"dimoni_flags_{n}", "garland", MAR[0], z, to=[MAR[1], z], height=6.6) for n, z in enumerate(pennants)],
+        *[prop(f"dimoni_flags_{n}", "garland", MAR[0], z, to=[MAR[1], z], height=6.6, festival="cremada") for n, z in enumerate(pennants)],
         prop("bad_mar_lamp1", "lamppost", 98.8, 57.5),
         prop("bad_mar_lamp2", "lamppost", 89.2, 74),
         prop("bad_mar_bin", "bin", 89.1, 60),
@@ -315,7 +348,7 @@ def build() -> dict:
         prop("bad_cross_box", "container", 164, 51.6),
         # the Rambla
         *[prop(f"bad_palm_n{n}", "tree", x, 84) for n, x in enumerate([170, 158, 134, 122, 102, 87, 66, 54, 34, 20])],
-        *[prop(f"bad_palm_s{n}", "tree", x, 98) for n, x in enumerate([156, 134, 122, 110, 78, 66, 54, 34, 20])],
+        *[prop(f"bad_palm_s{n}", "tree", x, 98) for n, x in enumerate([152, 134, 122, 110, 78, 66, 54, 34, 20])],
         *[prop(f"bad_rambla_lamp{n}", "lamppost", x, z) for n, (x, z) in enumerate([(128, 84), (116, 98), (72, 98), (52, 87), (28, 91)])],
         prop("churro_cart", "kiosk", 99.8, 89),
         prop("bad_furgoneta", "fur-goneta", 78, 84.5),
@@ -323,7 +356,7 @@ def build() -> dict:
         prop("bad_rambla_bench1", "bench", 128, 87),
         prop("bad_rambla_bench2", "bench", 128, 95),
         prop("bad_rambla_bench3", "bench", 62, 95),
-        prop("bad_rambla_bench4", "bench", 162, 95),
+        prop("bad_rambla_bench4", "bench", 150, 95),
         prop("bad_rambla_bed1", "flower_bed", 140, 86),
         prop("bad_rambla_bed2", "flower_bed", 122, 95),
         prop("bad_rambla_bed3", "flower_bed", 86.6, 95.6),
@@ -345,22 +378,33 @@ def build() -> dict:
         prop("bad_prom_bench4", "bench", 154, 122),
         prop("bad_prom_bench5", "bench", 72, 122.2),
         # the beach
-        prop("dimoni", "dimoni", *DIMONI, SAND_Y),
+        prop("dimoni", "dimoni", *DIMONI, SAND_Y, festival="cremada"),  # only on his night
         prop("lifeguard", "lifeguard_tower", 102, 134.4, SAND_Y),
         prop("volley_pole_e", "lamppost", 122, 133, SAND_Y, height=2.5),
         prop("volley_pole_w", "lamppost", 110, 133, SAND_Y, height=2.5),
-        prop("bad_xiringuito", "kiosk", 164, 130, SAND_Y),
-        prop("bad_xt1", "cafe_table", 158, 128, SAND_Y),
-        prop("bad_xt2", "cafe_table", 157, 133, SAND_Y),
-        prop("bad_xc1", "cafe_chair", 158, 129.4, SAND_Y),
-        prop("bad_xc2", "cafe_chair", 155.6, 133, SAND_Y),
+        prop("bad_xiringuito", "kiosk", 152, 135.4, SAND_Y),
+        prop("bad_xt1", "cafe_table", 152, 128, SAND_Y),
+        prop("bad_xt2", "cafe_table", 155.4, 131, SAND_Y),
+        prop("bad_xc1", "cafe_chair", 152, 129.4, SAND_Y),
+        prop("bad_xc2", "cafe_chair", 154, 131, SAND_Y),
         prop("shower_e", "beach_shower", 138, 125, SAND_Y),
         prop("shower_w", "beach_shower", 54, 123.8, SAND_Y),
         *[prop(f"parasol_{n}", "parasol", x, z, SAND_Y) for n, (x, z) in enumerate([
-            (138, 136), (131, 139), (90, 138), (83, 134), (55, 137), (48, 133), (-7, 130), (-12, 137), (2, 136), (173, 137),
+            (138, 136), (131, 139), (90, 138), (83, 134), (55, 137), (48, 133), (-7, 130), (-12, 137), (2, 136), (154.6, 139.6),
         ])],
         prop("dig_e", "flower_bed", 109, 126.4, SAND_Y),
         prop("dig_w", "flower_bed", 57, 130, SAND_Y),
+        prop("pool_deck", "pool_deck", sum(POOLS) / 2, 135.8, SAND_Y),
+        # the dogs' beach
+        prop("dogs_sign", "dog_sign", DOGS[0] + 0.8, FENCE_Z + 0.7, SAND_Y),
+        prop("dogs_hydrant", "hydrant", 206, 129, SAND_Y),
+        prop("dogs_shower", "beach_shower", 198.6, 135.2, SAND_Y),
+        prop("dogs_log", "forest_log", 189.4, 138, SAND_Y, yaw=70),
+        prop("dogs_dig", "flower_bed", 205, 137, SAND_Y),
+        prop("dogs_bench", "bench", 209.6, 125.8, SAND_Y),
+        prop("dogs_bin", "bin", 188.8, 121.6),
+        prop("dogs_lamp", "lamppost", 197, 121.6, variant="mast", height=8.0),
+        *[prop(f"dogs_palm{n}", "tree", x, 113) for n, x in enumerate([186, 196, 206])],
         # the pier
         *[prop(f"pont_lamp{n}", "lamppost", x, z, DECK_Y) for n, (x, z) in enumerate([(PIER[1] - 0.5, 150), (PIER[0] + 0.5, 163), (PIER[1] - 0.5, 176)])],
         prop("mono", "monkey", PIER[1] - 1.1, 145.4, DECK_Y, yaw=180),
@@ -452,8 +496,8 @@ def build() -> dict:
         # the night of the Cremada (docs/specs/cremada.md)
         *[anchor(f"diable_{n}", "diable", f"A devil, {where}", x, z)
           for n, (where, x, z) in enumerate([("Carrer del Mar", 92.6, 76), ("the Rambla", 95.4, 90.5), ("the promenade", 91.2, 117.6)])],
-        anchor("train_west", "train", "The sheds", -75, bank_z, RAIL_Y),
-        anchor("train_east", "train", "The station", 171, bank_z, RAIL_Y),
+        anchor("train_west", "train", "Toward Barcelona", LINE_W, bank_z, RAIL_Y),
+        anchor("train_east", "train", "Toward Montgat", SHORE_E, bank_z, RAIL_Y),
         anchor("under_train", "poi", "Under the train", mid, bank_z, PIT_Y),
         anchor("over_train", "poi", "On the red bridge", sum(BRIDGE) / 2, bank_z, BRIDGE_Y),
         *onlookers(),
@@ -470,6 +514,19 @@ def build() -> dict:
             ("The underpass", mid, 106, PIT_Y), ("The promenade", mid, 118.6, Y), ("Down to the sand", 83.6, 118.6, Y),
             ("Across the sand", 81, 130, SAND_Y),
             ("In front of the Dimoni", 74.6, 134.6, SAND_Y)])],
+        # the first swim of the year, off the dogs' beach (docs/specs/swimming.md)
+        anchor("bany_dog", "start", "Start dog, for a swim", 164, 119.4),
+        anchor("bany_human", "start", "Start human, for a swim", 166, 119.4),
+        *[anchor(f"bany_{n}", "route", label, x, z, y) for n, (label, x, z, y) in enumerate([
+            ("Past the pools", LANE, 119.4, Y), ("Down beside them", LANE, GATE, SAND_Y), ("The dogs' beach", 190, GATE, SAND_Y),
+            ("The end of the sand", 199, 141.6, SAND_Y), ("In up to here", 200, 153, SEA_Y), ("Out by the floats", 202, 161.6, SEA_Y),
+            ("Along the floats", 178, 161.6, SEA_Y), ("Back in", 194, 152, SEA_Y), ("Out of the water", 193, 141, SAND_Y),
+            ("Up the sand", 190, GATE, SAND_Y), ("The gate", LANE, GATE, SAND_Y), ("Back past the pools", LANE, 119.4, Y),
+            ("By the pools", 168, 119.4, Y)])],
+        anchor("swim_line", "poi", "The line of floats", 190, SWIM_FAR - 1, SEA_Y),
+        anchor("dog_beach", "poi", "The dogs' beach", 189, GATE, SAND_Y),
+        anchor("dogs_play_a", "poi", "Where dogs run loose, one corner", DOGS[0] + 2, 126.6, SAND_Y),
+        anchor("dogs_play_b", "poi", "Where dogs run loose, the other", DOGS[1] - 2, 157, SAND_Y),
         # pigeons
         anchor("flock_placa", "flock", "Square pigeons", 82, 33),
         anchor("flock_rambla", "flock", "Rambla pigeons", 87.4, 90),
@@ -482,6 +539,7 @@ def build() -> dict:
         anchor("place_pont", "place", "Pont del Petroli", OUT_X, 170, DECK_Y),
         anchor("place_fabrica", "place", "La Fàbrica", 15.5, 119.4),
         anchor("place_port", "place", "El Port", -65, 138.6),
+        anchor("place_gossos", "place", "Platja de Gossos", 199, 131, SAND_Y),
         # hidden finds (docs/specs/llista.md)
         anchor("find_bank", "poi", "Up against the railway", 86.6, 100.6),
         anchor("find_pier", "poi", "Where the rail begins", 27.9, 125, SAND_Y),
@@ -498,9 +556,9 @@ def build() -> dict:
         anchor("crowd_ped_c_1", "crowd", "Rambla, by the fàbrica", 12, 93.4),
         anchor("crowd_ped_d_0", "crowd", "Promenade, by the port", -48, 119.2),
         anchor("crowd_ped_d_1", "crowd", "Promenade, by the bars", 54, 119.2),
-        anchor("crowd_ped_a_0", "crowd", "Rambla E", 172, 93),
+        anchor("crowd_ped_a_0", "crowd", "Rambla E", 152, 93),
         anchor("crowd_ped_a_1", "crowd", "Rambla W", 16, 93),
-        anchor("crowd_ped_b_0", "crowd", "Promenade E", 174, 117.5),
+        anchor("crowd_ped_b_0", "crowd", "Promenade E", 208, 117.5),
         anchor("crowd_ped_b_1", "crowd", "Promenade W", 98, 117.5),
         anchor("crowd_walker_a_0", "crowd", "Dog walker, beach E", 136, 124.6, SAND_Y),
         anchor("crowd_walker_a_1", "crowd", "Dog walker, beach W", 90, 124.6, SAND_Y),
@@ -508,12 +566,14 @@ def build() -> dict:
     anchors += drawn_walk(anchors, FAR_WALK)
     anchors += reverse_walk(anchors)
 
-    bounds = {"x0": -90, "x1": 190, "z0": 0, "z1": 206}
+    bounds = {"x0": -90, "x1": 220, "z0": 0, "z1": 206}
     return {
         "manifest": {
             "version": 2, "units": "meters", "worldBounds": bounds, "seaLevel": SEA_Y, "style": "badalona",
             "groundY": 0, "tracks": [], "districtRefs": [],
         },
+        "swim": {"span": [PORT[1], SHORE_E], "zones": [list(z) for z in SWIM], "shore": SHORE, "far": SWIM_FAR,
+                 "sand": SAND_Y, "level": SEA_Y},
         "districts": [
             {
                 "id": "badalona", "label": "Badalona", "bounds": bounds, "surfaces": surfaces, "roads": [],

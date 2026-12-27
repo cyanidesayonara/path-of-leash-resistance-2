@@ -996,3 +996,17 @@ and what you did; the replay is in `user://replays/`.
 4. Do: walk out to the lighthouse. Expect: a good end to a walk, with the whole shore behind you.
 5. Do: look round the port's square, the monkey by the pier and the painted underpasses. Expect: it
    is Badalona to somebody who knows it, and nothing there is in the way.
+
+## 2bd. A swim at Badalona (feel)
+
+`--mission=res://data/missions/badalona_bany.json`
+
+1. Do: go past the pools to the dogs' beach, through its gate on the left, and straight in.
+   Expect: it goes from walking to wading to swimming with no jolt, and you want to see their face.
+2. Do: swim out to the floats and along them. Expect: slower than land but not dull, and it is
+   clear how far you may go.
+3. Do: get out and wait a second. Expect: she shakes herself, and you see the drops.
+4. Do: wait for a train at either end of the promenade. Expect: it comes out of the haze and is
+   lost in it again, with nothing across the tracks that looks painted on.
+5. Do: play `badalona_far`, which has wind, and look up at the town hall. Expect: four real flags
+   that stir in the breeze and stand out in a gust; no Dimoni on the beach.

@@ -48,6 +48,8 @@ starting points; lines marked [inference] are our own design reasoning.
      round it (`docs/specs/poblenou.md`).
    - `train`: a dog within `radius` (default 3.5 m) of `anchor` while the
      train is over her.
+   - `swim`: a dog and her human both afloat for `seconds` (default 10) in all;
+     `anchor` is where the markers point (`docs/specs/swimming.md`).
    Dog business (sniff, mark, dig) joins as kinds in backlog 25.
    A mission with `"lessons": true` is taught a goal at a time: a goal's
    `hint`, `shown` and `waits` are `docs/specs/first-walk.md`'s.

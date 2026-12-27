@@ -17,7 +17,6 @@ const IRON := Color("#2f3438")
 const LEAF := Color("#5b7a52")
 const RED := Color("#b23a34")
 const GOLD := Color("#d9b24a")
-const BLUE := Color("#2f5f9a")
 const WHITE := Color("#f4f1ea")
 const BRICK := Color("#b5714b")
 const BRICK_LOW := Color("#8c4d3a")
@@ -35,7 +34,8 @@ const SILL := 5.3
 const HEAD := 7.7
 const CROWN := 10.8  # m, the middle of the market's curve
 const SHOULDER := 8.5  # and its ends
-const STAFFS: Array[float] = [-2.7, -1.3, 1.3, 2.7]  # m, the flags' poles
+const STAFFS: Array[float] = [-3.52, -1.74, 0.04, 1.82]  # m, the flags' poles
+const STAFF := 3.3  # m
 const GOODS: Array[Color] = [
 	Color("#d9382c"), Color("#f0a321"), Color("#7aa23c"), Color("#e9d24e"), Color("#6b2f5c")
 ]
@@ -242,25 +242,16 @@ static func _arms(t: ToyMesh, z: float, cache: Dictionary[String, Material]) -> 
 		t.tube(iron, PackedVector3Array([face + Vector3.BACK * 0.1, tip]), 0.022, 4)
 
 
-## Four flags on the parapet; the bands are the town's, the country's and so on.
+## The flags that fly there, each on its staff: the town's, Catalonia's, Spain's and
+## Europe's.
 static func _flags(t: ToyMesh, z: float, cache: Dictionary[String, Material]) -> void:
-	var hues: Dictionary[String, Color] = {"r": RED, "g": GOLD, "b": BLUE, "w": WHITE}
-	var all: Array[String] = ["bwbw", "rgr", "grgrgrgrg", "b"]
-	for i in all.size():
+	var pole := _mat(cache, "white", WHITE)
+	var knob := _mat(cache, "gold", GOLD)
+	for i in STAFFS.size():
 		var foot := Vector3(STAFFS[i], PEAK + 0.7, z - 0.22)
-		var pole := _mat(cache, "white", WHITE)
-		t.cylinder(pole, 0.045, 0.035, 3.1, foot + Vector3.UP * 1.55, 6)
-		var bands := all[i]
-		var high := 1.0 / bands.length()
-		for j in bands.length():
-			var hue := bands[j]
-			var cloth := ToyMesh.cloth(cache, "_vila_flag_" + hue, hues[hue])
-			for k in 4:
-				var y := foot.y + 3.0 - high * j - 0.035 * k * k
-				var a := Vector3(foot.x + 0.04 + 0.34 * k, y, foot.z + 0.05 * sin(k * 1.6 + i))
-				var b := a + Vector3(0.34, -0.035 * (2 * k + 1), 0.05 * cos(k * 1.6 + i))
-				var down := Vector3.DOWN * high
-				t.sheet(cloth, [a, b, b + down, a + down], Vector3.BACK)
+		t.cylinder(pole, 0.045, 0.035, STAFF, foot + Vector3.UP * STAFF * 0.5, 6)
+		t.ball(knob, 0.075, foot + Vector3.UP * (STAFF + 0.04), Vector3.ONE, 8)
+		FlagCloth.hang(t, i, foot + Vector3(0.04, STAFF - 0.12, 0.0), cache)
 
 
 # --- the market hall --------------------------------------------------------

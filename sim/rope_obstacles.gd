@@ -52,6 +52,7 @@ var ground_sin := PackedFloat64Array()
 var ground_top := PackedFloat64Array()
 ## What a point must be above to rest on the slab: a deck has room under it.
 var ground_over := PackedFloat64Array()
+var sea: SwimSea  # a leash floats on it, where there is one
 var ground_extent := PackedVector2Array()
 
 ## The layout's obstacles by where they stand; a post added later is past
@@ -281,13 +282,11 @@ func floor_at(slabs: PackedInt32Array, p: Vector2, y: float) -> float:
 func floors_into(
 	slabs: PackedInt32Array, points: PackedVector3Array, clear: float, out: PackedFloat64Array
 ) -> void:
-	if slabs.is_empty():
-		for i in range(1, points.size() - 1):
-			out[i] = FLOOR + clear
-		return
 	for i in range(1, points.size() - 1):
 		var p := points[i]
 		out[i] = floor_at(slabs, Vector2(p.x, p.z), p.y) + clear
+	if sea != null:
+		sea.lift_floors(points, clear, out)
 
 
 ## Distance from p to the obstacle's surface on XZ; negative inside it.

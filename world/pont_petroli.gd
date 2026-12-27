@@ -8,6 +8,8 @@ extends RefCounted
 const KIND := "ramp_wall"
 const RAMP := "bad_pont_rampa"
 const GRADE := 0.1  # what the ramp climbs, m a meter (tools/gen_badalona.py)
+const FUNNEL: Array[float] = [6.5, 5.0, 4.0, 3.5]  # half its width, every FLARE m up from its foot
+const FLARE := 4.0  # m
 const RAIL := 1.05  # m over the planks
 const CURB := 0.16  # m of wall over them
 const POST_STEP := 1.6  # m
@@ -25,14 +27,29 @@ static func is_ramp(id: String) -> bool:
 	return id.begins_with(RAMP)
 
 
-## A slab of the ramp, `mesh`, sloped to meet the one before it.
-static func sloped(mesh: ArrayMesh, half: Vector3) -> ArrayMesh:
+## Half the ramp's width `up` m from its foot: a funnel at first.
+static func half_at(up: float) -> float:
+	var n := clampf(up / FLARE, 0.0, FUNNEL.size() - 1.0)
+	var k := mini(int(n), FUNNEL.size() - 2)
+	return lerpf(FUNNEL[k], FUNNEL[k + 1], n - k)
+
+
+## How much narrower slab `s` is at its upper end.
+static func narrows(s: Solid) -> float:
+	var foot := s.id.trim_prefix(RAMP + "_").to_int() - 1
+	return half_at((foot + 1) * s.half.z * 2.0) / half_at(foot * s.half.z * 2.0)
+
+
+## A slab of the ramp, `mesh`, sloped to meet the one before it, and narrowing
+## to `narrow` of its width.
+static func sloped(mesh: ArrayMesh, half: Vector3, narrow: float) -> ArrayMesh:
 	var out := ArrayMesh.new()
 	for k in mesh.get_surface_count():
 		var arrays := mesh.surface_get_arrays(k)
 		var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		for i in at.size():
 			at[i].y += (at[i].z - half.z) * GRADE
+			at[i].x *= lerpf(1.0, narrow, clampf(at[i].z / half.z * 0.5 + 0.5, 0.0, 1.0))
 		arrays[Mesh.ARRAY_VERTEX] = at
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		out.surface_set_material(k, mesh.surface_get_material(k))

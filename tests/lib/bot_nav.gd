@@ -177,6 +177,8 @@ func _center(node: int) -> Vector3:
 	var over := _deck_over(p) if node >= _size else null
 	p.y = ground_y + 50.0 if over == null else over.bottom() - 1.0
 	p.y = Collide.floor_near(grid, p, ground_y)
+	if grid.sea != null:
+		p.y = grid.sea.stand(p, SwimSea.DOG_DRAUGHT)
 	return p
 
 
@@ -193,6 +195,7 @@ func _is_open(node: int) -> bool:
 	if _open[node] == 0:
 		var p := _center(node)
 		var pushed := Collide.push_out_near(grid, p, CLEAR, BODY_HEIGHT)
+		pushed = pushed if grid.sea == null else grid.sea.hold(pushed, CLEAR)
 		_open[node] = 1 if pushed.is_equal_approx(p) else 2
 		_floor[node] = p.y
 	return _open[node] == 1

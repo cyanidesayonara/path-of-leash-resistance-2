@@ -98,10 +98,13 @@ func test_the_ground_is_drawn_once_everywhere() -> void:
 			if not GroundMesh.is_paved(s) or s.kind.id == "deck":
 				continue  # a deck is a floor over another, seen from below too
 			var rect := GroundMesh.rect_of(s)
-			paved.append(rect)
 			tops.append_array(
 				_tops(GroundMesh.mesh_for(s, lay, style, cache, meshes), rect.get_center(), s)
 			)
+			if PontPetroli.is_ramp(s.id):  # a slab of the funnel: as wide as its upper end is
+				var less := rect.size.x * (PontPetroli.narrows(s) - 1.0) * 0.5
+				rect = rect.grow_individual(less, 0.0, less, 0.0)
+			paved.append(rect)
 		check(tops.size() >= paved.size(), "%s has ground" % barri)
 		var wrong := 0
 		for rect in paved:

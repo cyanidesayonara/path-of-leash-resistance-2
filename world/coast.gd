@@ -3,10 +3,10 @@ extends RefCounted
 ## A barri on the open coast (docs/specs/badalona.md; "coast" in its style):
 ## the tabletop ends where the beach does, the sand shelves down into a sea
 ## that lies lower than the streets and runs to the horizon, and the pier
-## stands in it on its piles. Drawing only: a rope and the pier's rails keep
-## everybody off what is drawn here.
+## stands in it on its piles. Drawing only: where the sea is one to swim in, the
+## sim walks on the same sand (SwimSea).
 
-const SHELF := 9.0  # m, from the last flat sand to the waterline
+const SHELF := SwimSea.SHELF
 const SHELF_END := 16.0  # m, and on under the water
 const SHELF_ROWS := 9
 const SHELF_STEP := 4.0  # m
@@ -15,13 +15,10 @@ const LEVEL := 0.5  # m, the most it lies under them there
 const RIVER := "sea_water_besos"  # runs down the west side into the sea
 const COVE := "sea_water_cove"  # the sea behind a seawall, further up than the sand
 const PIER := "bad_pont"
-const STATION := "bad_station"
-const SHEDS := "bad_cotxeres"
 const BRICK := Color("#a8593f")
 const BRICK_BAND := Color("#d9b48a")
 const CHIMNEY_FOOT := Vector3(3.0, 2.2, 3.0)
 const CHIMNEY := 19.0  # m over the roof
-const MOUTH := Vector2(7.2, 5.0)  # m, the arch a train goes in by
 
 
 ## The waterline: past where the flat sand ends, and bending.
@@ -42,12 +39,6 @@ static func add(root: Node3D, layout: Layout) -> void:
 	if works != null:
 		_onto(root, works, _chimney(works, cache))
 	UnderpassArt.add(root, layout, cache)
-	var station := layout.solid(STATION)
-	if station != null:
-		root.add_child(_mouth(station, -1.0, layout, cache))
-	var sheds := layout.solid(SHEDS)
-	if sheds != null:
-		root.add_child(_mouth(sheds, 1.0, layout, cache))
 	for side: String in ["n", "s"]:
 		var wall := layout.solid("vermell_top_%s/0" % side)
 		var foot := layout.solid("bad_vermell_%s_1" % side)
@@ -96,7 +87,7 @@ static func land(layout: Layout) -> Rect2:
 ## How far the waterline bends out to sea at `x` (m): no beach ends in a
 ## ruled line. The shaders bend it alike (shaders/shoreline.gdshaderinc).
 static func bay(x: float) -> float:
-	return 2.3 * sin(x * 0.041 + 0.9) + 1.3 * sin(x * 0.097 + 4.1) + 0.5 * sin(x * 0.23 + 2.0)
+	return SwimSea.bay(x)
 
 
 ## The sand from `sand`'s edge down under the water, in the beach's own
@@ -128,7 +119,7 @@ static func slope(x: Vector2, edge: float, top: float, drop: float) -> ArrayMesh
 		if flat:
 			return Vector3(px, top, edge + (LEVEL_SHELF + bay(px)) * j)
 		var f := SHELF_END * j / SHELF_ROWS / SHELF
-		return Vector3(px, top - drop * sunk(f), edge + f * (SHELF + bay(px)))
+		return Vector3(px, top - drop * SwimSea.sunk(f), edge + f * (SHELF + bay(px)))
 	for j in rows:
 		for i in cols:
 			var a: Vector3 = at.call(i, j)
@@ -140,12 +131,6 @@ static func slope(x: Vector2, edge: float, top: float, drop: float) -> ArrayMesh
 				st.set_normal(n)
 				st.add_vertex(v)
 	return st.commit()
-
-
-## How far down the sand is `f` of the way out to the waterline, as a share of
-## the drop to the water: slowly at first.
-static func sunk(f: float) -> float:
-	return f * f * (1.6 - 0.6 * f) if f < 1.0 else f
 
 
 ## The works' round brick chimney, banded, on the roof's seaward end.
@@ -162,41 +147,6 @@ static func _chimney(works: Solid, cache: Dictionary[String, Material]) -> MeshI
 		t.cylinder(band, r, r, 0.35, foot + Vector3.UP * (2.2 + CHIMNEY * f), 16)
 	var mi := MeshInstance3D.new()
 	mi.name = "WorksChimney"
-	mi.mesh = t.mesh()
-	return mi
-
-
-## A dark arch in a building's side, over the bank: where the line runs in.
-static func _mouth(
-	b: Solid, side: float, layout: Layout, cache: Dictionary[String, Material]
-) -> MeshInstance3D:
-	var t := ToyMesh.new()
-	var dark := ToyMesh.paint(cache, "mouth", Color("#15161a"), 1.0)
-	var stone := ToyMesh.paint(cache, "band", BRICK_BAND, 0.85)
-	var rail := layout.anchor(CoastTrain.WEST)
-	var x := b.center.x + side * (b.half.x + 0.04)
-	var arch := func(grow: float) -> PackedVector3Array:
-		var out := PackedVector3Array()
-		var half := MOUTH.x * 0.5 + grow
-		for k in 13:
-			var a := PI * k / 12.0
-			var y := MOUTH.y - half * 0.45 + sin(a) * (half * 0.45 + grow)
-			out.append(Vector3(x, rail.y + y, rail.z - cos(a) * half))
-		return out
-	var inner: PackedVector3Array = arch.call(0.0)
-	for k in inner.size() - 1:
-		var a := inner[k]
-		var c := inner[k + 1]
-		var low_a := Vector3(a.x, rail.y, a.z)
-		var low_c := Vector3(c.x, rail.y, c.z)
-		t.sheet(dark, [low_a, a, c, low_c], Vector3.RIGHT * side)
-	var rim: PackedVector3Array = arch.call(0.22)
-	var foot := Vector3(x, rail.y, 0.0)
-	rim.insert(0, Vector3(foot.x, foot.y, rim[0].z))
-	rim.append(Vector3(foot.x, foot.y, rim[-1].z))
-	t.tube(stone, rim, 0.2, 6)
-	var mi := MeshInstance3D.new()
-	mi.name = "Mouth_%s" % b.id
 	mi.mesh = t.mesh()
 	return mi
 

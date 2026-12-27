@@ -110,6 +110,8 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	solids = PilonaSim.own(layout.solids)
 	rope_obstacles = RopeObstacles.from_solids(solids)
 	solid_grid = SolidGrid.new(solids)
+	solid_grid.sea = layout.sea
+	rope_obstacles.sea = layout.sea
 	if not PilonaSim.none_in(solids):
 		pilones = PilonaSim.new(solids, solid_grid, rope_obstacles, players)
 	way_round = WayRound.new(solid_grid)
@@ -229,6 +231,7 @@ func step(inputs: Array[InputFrame]) -> void:
 			and tugs[i].state != TugSim.Conv.GRACE
 		)
 		var busy := (i < whirls.size() and whirls[i].is_active()) or tug_busy
+		busy = busy or humans[i].water >= SwimSea.DEEP  # no time for a phone
 		way_round.step(humans[i], tick, mission != null and mission.all_done())
 		var ap := autopilots[i]
 		var before := humans[i].position
@@ -295,8 +298,9 @@ func step(inputs: Array[InputFrame]) -> void:
 			var moved := dogs[i].position - _was[i]
 			var speed := Vector2(moved.x, moved.z).length() / SimClock.DT
 			Barking.step(self, i, inputs[i], SimClock.DT)
-			business.step(i, dogs[i].position, speed, inputs[i], SimClock.DT)
-			Digging.step(self, i, inputs[i], speed, SimClock.DT)
+			var wants := inputs[i] if dogs[i].water < SwimSea.DEEP else InputFrame.new()
+			business.step(i, dogs[i].position, speed, wants, SimClock.DT)
+			Digging.step(self, i, wants, speed, SimClock.DT)
 	if snacks != null:
 		snacks.step(dogs)
 	tick += 1

@@ -18,7 +18,8 @@ const LONG_TRIES: Array[MissionGoal.Kind] = [
 	MissionGoal.Kind.OLLIE,
 	MissionGoal.Kind.CHAIRS,
 	MissionGoal.Kind.SPARKS,
-	MissionGoal.Kind.CREMADA
+	MissionGoal.Kind.CREMADA,
+	MissionGoal.Kind.SWIM
 ]
 ## Goals she goes to where they are just now (haunt).
 const HAUNTS: Array[MissionGoal.Kind] = [

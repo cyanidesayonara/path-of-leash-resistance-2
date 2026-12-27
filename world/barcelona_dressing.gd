@@ -133,6 +133,10 @@ static func dress_solid(
 			BikeDocks.dress(node, s, style)
 		"trail_post":
 			ForestFurniture.dress_post(node, s, cache)
+		"pool_deck":
+			PoolClub.dress(node, s, cache)
+		"dog_sign":
+			DogBeach.dress(node, s, cache)
 		"potted_palm":
 			PortBadalona.dress(node, s, cache, meshes)
 		"parasol", "beach_shower":

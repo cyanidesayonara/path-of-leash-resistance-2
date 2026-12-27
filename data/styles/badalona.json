@@ -18,7 +18,7 @@
   ],
   "plinth": "#a39a8c",
   "bay_width": 3.0,
-  "houses": {"landmarks": {"bad_town_hall": "works", "bad_mercat": "works", "bad_station": "works", "bad_works": "works", "bad_cotxeres": "works", "bad_hotel": "works", "bad_bar_1": "works", "bad_bar_2": "works", "bad_bar_3": "works", "bad_bar_4": "works"}, "narrowest": 6.0, "widest": 9.0, "under": 1, "over": 1, "storey": 3.3, "pattern": "quarts", "balcony": "iron", "tiled": 0.35, "attic": 0.0, "awnings": 0.15, "awning_colors": ["#e8e0cc", "#4a7fa5"], "clutter": 0.35, "cornice": true, "towers": 0.15},
+  "houses": {"landmarks": {"bad_town_hall": "works", "bad_mercat": "works", "bad_station": "works", "bad_works": "works", "bad_piscina": "works", "bad_hotel": "works", "bad_bar_1": "works", "bad_bar_2": "works", "bad_bar_3": "works", "bad_bar_4": "works"}, "narrowest": 6.0, "widest": 9.0, "under": 1, "over": 1, "storey": 3.3, "pattern": "quarts", "balcony": "iron", "tiled": 0.35, "attic": 0.0, "awnings": 0.15, "awning_colors": ["#e8e0cc", "#4a7fa5"], "clutter": 0.35, "cornice": true, "towers": 0.15},
   "ground_floor": "shopfront",
   "roll_shutters": 0.3,
   "grime": 0.25,

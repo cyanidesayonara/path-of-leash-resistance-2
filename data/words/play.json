@@ -44,6 +44,7 @@
   "the tree": ["l'arbre", "el árbol"],
   "WRAP": ["VOLTA", "VUELTA"],
   "WHIRL": ["GIR", "GIRO"],
+  "DUNK": ["CAPBUSSADA", "CHAPUZÓN"],
   "FLING": ["LLANÇADA", "LANZAMIENTO"],
   "SCATTER": ["ESBARRIADA", "DESBANDADA"],
   "SNACK": ["MOS", "BOCADO"],
@@ -99,6 +100,7 @@
   "There is his nose. Yours.": ["Aquí hi ha el seu nas. Ara el teu.", "Ahí está su nariz. Ahora la tuya."],
   "Settled. He is a fountain again.": ["Tot en calma. Torna a ser una font.", "Todo en calma. Vuelve a ser una fuente."],
   "Oh, come on.": ["Va, home, va.", "Venga ya."],
+  "Not the phone.": ["El mòbil no.", "El móvil no."],
   "Pff! Pfff.": ["=", "="],
   "What? What is it?": ["Què? Què passa?", "¿Qué? ¿Qué pasa?"],
   "Sorry. Can I just...": ["Perdó. Puc passar...", "Perdón. ¿Puedo pasar...?"],
@@ -200,5 +202,6 @@
   "Look at the town hall": ["Mira la Casa de la Vila", "Mira el ayuntamiento"],
   "Look at the market": ["Mira el mercat", "Mira el mercado"],
   "Look at the fàbrica": ["Mira la fàbrica", "Mira la fábrica"],
+  "Look at the pools": ["Mira les piscines", "Mira las piscinas"],
   "Look at the hotel": ["Mira l'hotel", "Mira el hotel"]
 }

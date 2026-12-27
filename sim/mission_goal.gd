@@ -30,7 +30,8 @@ enum Kind {
 	CHASE,
 	CHAIRS,
 	SPARKS,
-	CREMADA
+	CREMADA,
+	SWIM
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -61,6 +62,7 @@ const KINDS: Dictionary[String, Kind] = {
 	"chairs": Kind.CHAIRS,
 	"sparks": Kind.SPARKS,
 	"cremada": Kind.CREMADA,
+	"swim": Kind.SWIM,
 }
 ## Each business kind's DogBusiness act.
 const ACTS: Dictionary[Kind, DogBusiness.Act] = {
@@ -228,6 +230,13 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				return null
 			g.at = layout.anchors[under]
 			g.radius = r.num(d, "radius", here, CoastTrain.OVER_RADIUS, false)
+		Kind.SWIM:
+			var by := r.text(d, "anchor", here)
+			if layout.sea == null or not layout.anchors.has(by):
+				r.fail(here, "nobody swims at anchor %s in the layout" % by)
+				return null
+			g.at = layout.anchors[by]
+			g.amount = r.num(d, "seconds", here, 10.0, false)
 		Kind.COMBO:
 			g.amount = r.num(d, "points", here, 500.0, false)
 		Kind.SNIFF, Kind.MARK, Kind.DIG:

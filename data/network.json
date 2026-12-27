@@ -373,6 +373,7 @@
         "res://data/missions/badalona_back.json",
         "res://data/missions/badalona_far.json",
         "res://data/missions/badalona_port.json",
+        "res://data/missions/badalona_bany.json",
         "res://data/missions/badalona_cremada.json"
       ],
       "core": [

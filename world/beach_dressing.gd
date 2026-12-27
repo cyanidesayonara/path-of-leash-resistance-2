@@ -63,7 +63,7 @@ static func add(root: Node3D, layout: Layout, coast := false) -> void:
 			_towels(root, layout, sand, line)
 			if coast and root.has_node("OpenSea"):
 				continue
-			_afloat(root, sea, line)
+			_afloat(root, sea, line, layout.sea)
 			var level := NAN if Coast.level_sea(drop) else sea.top()
 			_open_sea(root, layout, line, level)
 
@@ -188,7 +188,7 @@ static func _clear(layout: Layout, at: Vector3) -> bool:
 
 ## Rowing boats and a line of buoys, moored along the shore past the swim
 ## line.
-static func _afloat(root: Node3D, sea: Solid, line: Vector4) -> void:
+static func _afloat(root: Node3D, sea: Solid, line: Vector4, swim: SwimSea) -> void:
 	var out := Vector3(line.x, 0.0, line.y)
 	var along := Vector3(line.y, 0.0, -line.x)
 	var wide := absf(along.dot(sea.half))
@@ -200,6 +200,9 @@ static func _afloat(root: Node3D, sea: Solid, line: Vector4) -> void:
 		var at := mid + along * f * (wide - 8.0) + out * deep * (0.15 + 0.3 * float(k % 3))
 		var turn := Basis(Vector3.UP, 0.5 * sin(float(k) * 2.1) + PI * float(k % 2))
 		root.add_child(_moored("Boat%d" % k, _boat(HULLS[k % HULLS.size()]), at, turn))
+	if swim != null:
+		SwimLine.add(root, swim)
+		return
 	var buoys := floori(wide * 2.0 / 12.0)
 	var buoy := _buoy()
 	for k in buoys:

@@ -12,7 +12,7 @@ square to the end of the pier, in the week of the Cremada.
 | The traca across the street, lit by whoever comes near | `sim/traca_sim.gd`, the goal kind `traca` |
 | Red, black and gold pennants from wall to wall | garlands whose ids begin `dimoni_flags` |
 | The underpass, the train rumbling over it | `sim/coast_train.gd`, the goal kind `train` |
-| The Dimoni parked on his float before he burns | the kind `dimoni`, on the beach |
+| The Dimoni parked on his float before he burns | the kind `dimoni`, on the beach the night he burns and on no other walk (Santtu, 2026-12-27) |
 | The volleyball court, the churro cart, the showers | the net, a kiosk, the kind `beach_shower` |
 
 New here: the Pont del Petroli to walk out on, over real water, the bronze monkey
@@ -38,26 +38,29 @@ court (`docs/IDEAS.md`).
 4. **The train runs by the clock.** Anchors `train_west` and `train_east` are
    the ends of the line. Every 34 s a train of four cars crosses, one way and
    then the other. It depends on the tick alone and adds nothing to the state
-   hash. It comes out of the station and goes into the sheds, behind walls
-   nobody can climb.
+   hash. At both ends the line runs on through the pale city (`PaleRails`), and the
+   train comes out of the haze there and goes back into it: no tunnel, no building
+   across the tracks (Santtu, 2026-12-27).
 5. **The goal `train`**: a dog within `radius` (default 3.5 m) of `anchor`
    while any of the train is over her.
 6. **The open coast.** A style with `"coast": true` ends its tabletop at the
    beach: the sand shelves down to a sea 1.4 m lower than the streets, which
-   runs to the horizon, and the pier stands in it on piles. A rope along the
-   sand and the pier's rails keep everybody dry. Nothing of the
-   city stands on the horizon (`docs/specs/skyline.md`).
+   runs to the horizon, and the pier stands in it on piles. One can swim in it as
+   far as a line of floats (`swimming.md`); a rope along the sand closes it only
+   beside the pier and the port. Nothing of the city stands on the horizon
+   (`docs/specs/skyline.md`).
 7. **Public places only.** The square, Carrer del Mar, the Rambla, the
    promenade, the beach and the pier keep their names; every other street has
    none. The works is ANÍS DEL GOS, nobody's brand.
-8. **Four walks, a festival and a Llista**: De la Vila al Pont, the same backwards,
+8. **Five walks, a festival and a Llista**: De la Vila al Pont, the same backwards,
    Per Sota la Via through the lanes and over the sand, and Fins al Port: along the
-   Rambla, over the red bridge and out on the breakwater. The night is
+   Rambla, over the red bridge and out on the breakwater. El Primer Bany goes past the
+   pools to the dogs' beach and into the sea. The night is
    `cremada.md`. L2 opens it with the Sagrada Familia's stamp.
 
 ## The map
 
-280 x 206 m, open to the south, the sea at the bottom of the map as Barcelona
+322 x 206 m, open to the south, the sea at the bottom of the map as Barcelona
 draws itself: west is down the coast towards the city. From north to south: the
 square under the town hall, the street across, Carrer del Mar between two lanes,
 the Rambla under its palms, the railway between its walls, the promenade, the beach, the
@@ -81,10 +84,20 @@ shorter than the real one and in the real order. Going west from Carrer del Mar:
 
 On the Plaça de la Vila stand the town hall, on Carrer del Mar's axis, and the brick
 market hall on its east side with stalls outside (`world/badalona_town.gd`), both after the
-portfolio walk's, which were drawn from photos.
+portfolio walk's, which were drawn from photos. Four real flags fly on the town hall:
+Badalona's, drawn from its picture on Wikimedia Commons (its red bands lie across, though they stand
+upright on the coat of arms; Santtu, 2026-12-27), Catalonia's, Spain's and Europe's
+(`tools/make_flags.py`, `world/flag_cloth.gd`). They follow the weather: they lift and sink in a light breeze off the sea, a gust (`weather.md`) swings them
+round and snaps them out straight, and rain weighs them down.
 
-Two beach bars stand on the sand. The trains come out of the station in the east and
-the sheds in the west. The names on the signs are made up.
+East of Carrer del Mar (Santtu, 2026-12-27): the station and a row of flats on the town's side
+of the tracks, and on the sea's side a swimming complex between the promenade and the sea,
+`bad_piscina` and `pool_deck` (`world/pool_club.gd`). Past it is the dogs' beach
+(`world/dog_beach.gd`), fenced, its gate on the west down the lane beside the pools. Two dogs
+run loose on it and in the sea off it (`view/loose_dogs.gd`; drawing only, they keep off
+everybody). A groyne closes the shore.
+
+Two beach bars stand on the sand. The names on the signs are made up.
 
 The line runs at street level, as it does in the town, and the three underpasses go
 down under it: 14 steps, a floor 2.66 m under the street, and 14 steps up
@@ -99,7 +112,9 @@ The pier stood east of the street until 2026-12-27. Santtu saw that it was the w
 side: facing the sea it is on the right. Then it was too near the hotel and lay flat on
 the water. It carried oil once, so its deck is 2 m over the promenade, on pairs of
 concrete piles with the pipes still under it. The ramp is 40 slabs that each rise 5 cm:
-bodies climb them as steps, and `PontPetroli.sloped` draws them as one slope.
+bodies climb them as steps, and `PontPetroli.sloped` draws them as one slope. Its foot is a
+funnel, 13 m wide where it leaves the promenade and the pier's own 7 m from 12 m up
+(`PontPetroli.half_at`, `ramp_half` in the generator).
 
 The human walks to exact points, so every goal is within a leash of the walk
 that asks for it. Cyclists keep to the promenade east of the first underpass,
@@ -138,7 +153,7 @@ moves; `tests/scenario/test_meeting_dogs.gd` names it as waiting.
 - `tests/unit/test_way_round.gd`: a human pulled round a wall
   (`docs/specs/human-autopilot.md`).
 - `tests/unit/test_collider_audit.gd` builds every new kind in every style.
-- The mission bots play the three walks and the Llista.
+- The mission bots play the walks and the Llista.
 - Drive `tools/drives/badalona.json`.
 
 ## For the feel play

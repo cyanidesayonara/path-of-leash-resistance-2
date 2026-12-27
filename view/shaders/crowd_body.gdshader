@@ -33,6 +33,9 @@ uniform vec2 foot = vec2(0.2, -0.3);
 uniform vec2 grip = vec2(0.8, -0.45);
 uniform float pedal = 0.0;  // m, the crank
 uniform float lean = 0.0;  // rad, over the bars
+// Somebody in the sea (SeaSwimmers): in a swimsuit, barefoot, and with a swing they
+// do the crawl, lying the way the instance lies.
+uniform bool bathing = false;
 
 const int TOP = 0, BOTTOM = 1, SKIN = 2, HAIR = 3, SHOES = 4, ACCENT = 5, SCREEN = 6, EYES = 7, DARK = 8;
 const int LEASH = 0, SKIRT = 1, LONG = 2, CAP = 4, PHONE = 5, SHORT = 6, BEARD = 9;
@@ -320,6 +323,24 @@ void pose_person(inout vec3 p, inout vec3 n, vec3 rest, int limb, int feature, v
 	p.y += (abs(cos(phase)) - 0.5) * swing * 0.05;
 }
 
+// The crawl: an arm goes round over the water as the other pulls under it.
+void pose_crawl(inout vec3 p, inout vec3 n, vec3 rest, int limb, float phase) {
+	if (limb == 1 || limb == 2) {
+		float beat = sin(phase * 3.0 + (limb == 2 ? PI : 0.0));
+		swing_x(p, n, vec3(0.0, knee_y, 0.0), -(0.18 + 0.14 * beat) * smoothstep(knee_y + 0.05, knee_y - 0.05, rest.y));
+		swing_x(p, n, vec3(0.0, hip_y, 0.0), 0.2 * beat);
+	} else if (limb >= 3) {
+		float a = -phase - (limb == 4 ? PI : 0.0);
+		float over = max(-sin(a), 0.0);  // the elbow folds as it comes over
+		swing_x(p, n, vec3(0.0, elbow_y, 0.005), (0.15 + 0.7 * over) * smoothstep(elbow_y + 0.045, elbow_y - 0.045, rest.y));
+		swing_x(p, n, vec3(0.0, shoulder_y, 0.005), a);
+	} else {
+		float on = smoothstep(neck_y - 0.035, neck_y + 0.025, rest.y);
+		swing_x(p, n, vec3(0.0, neck_y, 0.0), 0.95 * on);  // eyes ahead
+		swing_y(p, n, vec3(0.0), sin(phase) * 0.3 * smoothstep(hip_y, shoulder_y, rest.y) * (1.0 - on));
+	}
+}
+
 void pose_dog(inout vec3 p, inout vec3 n, vec3 rest, int limb, vec4 gait, uint seed) {
 	float phase = gait.x;
 	float swing = gait.y;
@@ -373,6 +394,15 @@ void vertex() {
 			v_color = linear(vec3(0.95, 0.93, 0.88), OUTPUT_IS_SRGB);
 		}
 	}
+	bool bare_chest = bathing && roll(seed, 21u) < 0.55;
+	if (bathing) {
+		pattern = bare_chest ? 0 : pattern;
+		if (tag.r == SHOES || (tag.r == TOP && bare_chest)) {
+			v_color = linear(pick(SKIN, seed), OUTPUT_IS_SRGB);
+		} else if (tag.r == BOTTOM) {
+			v_color = linear(pick(TOP, seed), OUTPUT_IS_SRGB);
+		}
+	}
 	v_what = ivec4(tag.r, pattern, tag.g, mask);
 	// a glance about, a blink now and then, eyes on the phone or the dog
 	float wander = sin(t * 0.43) * sin(t * 0.29 + 2.0);
@@ -385,6 +415,7 @@ void vertex() {
 	bool sleeveless = pattern != 2 && roll(seed, 18u) < 0.6;
 	bool skirt = !quadruped && ((mask >> SKIRT) & 1) == 1;
 	v_cut = colla ? vec2(0.24, -9.0) : vec2(sleeveless ? 0.15 : 9.0, skirt ? 9.0 : (roll(seed, 19u) < 0.3 ? 0.39 : -9.0));
+	v_cut = bathing ? vec2(-9.0, 0.52) : v_cut;
 	if (tag.b != 0 && ((mask >> tag.b) & 1) == 0) {
 		VERTEX = vec3(0.0);
 	} else {
@@ -404,6 +435,8 @@ void vertex() {
 			shape_person(p, tag.r, tag.g, tag.b, seed, mask);
 			if (riding) {
 				pose_rider(p, n, v_rest, tag.r, tag.g, gait.x, gait.w * 0.5);
+			} else if (bathing && gait.y > 0.0) {
+				pose_crawl(p, n, v_rest, tag.g, gait.x);
 			} else if (gait.y < -0.5) {
 				pose_seated(p, n, v_rest, tag.r, tag.g, gait, mask, t);
 			} else {

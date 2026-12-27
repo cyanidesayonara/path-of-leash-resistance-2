@@ -15,11 +15,20 @@
       "core": true
     },
     {
-      "id": "dimoni",
-      "kind": "sniff",
-      "label": "Sniff the Dimoni before they burn him",
-      "solid": "dimoni",
+      "id": "swim",
+      "kind": "visit",
+      "label": "Swim out to the line of floats",
+      "anchor": "swim_line",
+      "radius": 3.0,
       "core": true
+    },
+    {
+      "id": "dogs_beach",
+      "kind": "visit",
+      "label": "Find the dogs' beach",
+      "anchor": "dog_beach",
+      "radius": 3.0,
+      "core": false
     },
     {
       "id": "traca",
@@ -87,7 +96,7 @@
     {
       "id": "shower",
       "kind": "mark",
-      "label": "Mark the shower by the Dimoni",
+      "label": "Mark the shower on the beach",
       "solid": "shower_w"
     },
     {

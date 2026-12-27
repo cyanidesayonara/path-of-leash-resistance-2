@@ -68,6 +68,13 @@ var notes: Array[String] = []
 ## Its streets that bend, the paving of each (Solid.bend says how).
 var bent: Array[Solid] = []
 
+## The sea to swim in, where there is one.
+var sea: SwimSea
+## What is only there on a festival (a prop's `festival`), by festival, until
+## `keep` puts it out.
+var festive: Dictionary[String, Array] = {}
+
+var _for_festival := ""
 var _ids: Dictionary[String, bool] = {}
 var _drawn: Array[Solid] = []
 
@@ -121,7 +128,19 @@ static func from_dict(doc: Dictionary, reg: Registry, r: DataReader) -> Layout:
 	lay.style = r.text(m, "style", "manifest", lay.style, false)
 	for d in r.dicts(doc, "districts", "layout", true):
 		lay._district(d, reg, r)
+	if doc.has("swim"):
+		lay.sea = SwimSea.from_dict(r.obj(doc, "swim", "layout"), r)
 	return lay
+
+
+## Puts out what is only there on `festival`; the walk that keeps it says so
+## (Mission.festival) before anything is built.
+func keep(festival: String) -> void:
+	for s: Solid in festive.get(festival, []):
+		solids.append(s)
+		if not bent.is_empty():
+			_drawn.append(s)
+	festive.erase(festival)
 
 
 func _district(d: Dictionary, reg: Registry, r: DataReader) -> void:
@@ -144,7 +163,9 @@ func _district(d: Dictionary, reg: Registry, r: DataReader) -> void:
 	for bar in r.dicts(d, "barriers", ctx):
 		_barrier(bar, id, reg, r)
 	for p in r.dicts(d, "props", ctx):
+		_for_festival = r.text(p, "festival", ctx, "", false)
 		_prop(p, id, b, reg, r)
+	_for_festival = ""
 	for a in r.dicts(d, "anchors", ctx):
 		_anchor(a, id, b, r)
 	var crossings := r.dicts(d, "crossings", ctx)
@@ -390,7 +411,10 @@ func _add(s: Solid, r: DataReader) -> void:
 	if _ids.has(s.id):
 		r.fail("solid %s" % s.id, "duplicate id")
 	_ids[s.id] = true
-	if s.kind.loose:
+	if _for_festival != "":
+		var kept: Array = festive.get_or_add(_for_festival, [])
+		kept.append(s)
+	elif s.kind.loose:
 		loose.append(s)
 	else:
 		solids.append(s)

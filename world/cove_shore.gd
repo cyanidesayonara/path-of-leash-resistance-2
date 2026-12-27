@@ -107,7 +107,7 @@ static func rounded(at: Vector4, head: float, top: float, drop: float) -> ArrayM
 	var spot := func(i: int, j: int) -> Vector3:
 		var f := 1.0 * j if flat else Coast.SHELF_END * j / Coast.SHELF_ROWS / Coast.SHELF
 		var p := feet[i] + ways[i] * f * wide
-		return Vector3(p.x, top - (0.0 if flat else drop * Coast.sunk(f)), p.y)
+		return Vector3(p.x, top - (0.0 if flat else drop * SwimSea.sunk(f)), p.y)
 	for j in rows:
 		for i in feet.size() - 1:
 			var a: Vector3 = spot.call(i, j)

@@ -63,6 +63,7 @@ static func from_dict(doc: Dictionary, p_layout: Layout, ctx: String, r: DataRea
 	m.festival = r.text(doc, "festival", ctx, "", false)
 	if m.festival != "" and m.festival not in FESTIVALS:
 		r.fail(ctx, "unknown festival %s" % m.festival)
+	p_layout.keep(m.festival)
 	if m.festival == CremadaSim.KIND and CremadaSim.spots_of(p_layout).is_empty():
 		r.fail(ctx, "no devils dance in the layout")
 	m.quiet = r.flag(doc, "quiet", ctx, false)

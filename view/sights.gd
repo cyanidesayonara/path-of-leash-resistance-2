@@ -30,6 +30,7 @@ const LANDMARKS: Dictionary[String, String] = {
 	"clock_tower": "Look at the clock tower",
 	"bad_works": "Look at the fàbrica",
 	"bad_hotel": "Look at the hotel",
+	"bad_piscina": "Look at the pools",
 	"far_port": "Look at the lighthouse",
 	"mono": "Look at the monkey",
 	"bad_town_hall": "Look at the town hall",

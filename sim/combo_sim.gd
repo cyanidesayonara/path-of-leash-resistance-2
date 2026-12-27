@@ -5,10 +5,10 @@ extends RefCounted
 ## runs out and lost when the pair's phone takes a knock. Reads what the sim
 ## already does and changes none of it.
 
-enum Trick { WRAP, WHIRL, FLING, SCATTER, SNACK, TUMBLE }
+enum Trick { WRAP, WHIRL, FLING, SCATTER, SNACK, TUMBLE, DUNK }
 
-const NAMES: Array[String] = ["WRAP", "WHIRL", "FLING", "SCATTER", "SNACK", "TUMBLE"]
-const POINTS: Array[int] = [100, 250, 400, 150, 50, 200]
+const NAMES: Array[String] = ["WRAP", "WHIRL", "FLING", "SCATTER", "SNACK", "TUMBLE", "DUNK"]
+const POINTS: Array[int] = [100, 250, 400, 150, 50, 200, 300]
 ## A repeat in the same chain is worth half the last of its kind, never less.
 const REPEAT_MIN := 10
 ## Seconds a chain stays open after its last trick (PoLR 1's combo window).
@@ -44,6 +44,8 @@ var _snacks_was := 0
 var _tumbles_was := 0
 var _gegant_was := 0
 var _mission_was := 0
+## Their human has been afloat since they were last dry (SwimSea).
+var _dunked := false
 
 
 func _init(p_pair: int, world: SimWorld) -> void:
@@ -86,6 +88,11 @@ func step(world: SimWorld, dt: float) -> void:
 		if _tumbles(world) > _tumbles_was:
 			add(Trick.TUMBLE)
 		_tumbles_was = _tumbles(world)
+	var wet := world.humans[pair].water
+	if wet >= SwimSea.DEEP and not _dunked:
+		_dunked = true
+		add(Trick.DUNK)
+	_dunked = _dunked and wet > 0.0
 	if multiplier > 0 and not whirl.is_active():
 		window -= dt
 		if window <= 0.0:
@@ -155,6 +162,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_u8(_whirl_was)
 	for n: int in [_bumps_was, _falls_was, _bursts_was, _hits_was, _gegant_was, _mission_was]:
 		out.put_32(n)
+	if _dunked:
+		out.put_u8(1)
 
 
 func _clear() -> void:

@@ -279,6 +279,11 @@ func _tri(
 		st.add_vertex(xf * verts[pick[i]])
 
 
+## Where `mat`'s triangles go, for what brings its own UVs; put `frame` on them.
+func raw(mat: Material) -> SurfaceTool:
+	return _surface(mat)
+
+
 func _surface(mat: Material) -> SurfaceTool:
 	if not _tools.has(mat):
 		var st := SurfaceTool.new()

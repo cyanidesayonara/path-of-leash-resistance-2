@@ -11,6 +11,7 @@ const HEIGHT := 1.75  # m
 const HAND_FORWARD := 0.25  # m
 const HAND_SIDE := 0.2  # m
 const HAND_HEIGHT := 0.9  # m
+const HAND_OVER := 0.12  # m over the sea, swimming
 ## The hand is held out this far from the body's axis, clear of the body
 ## (RopeSim.HUMAN_BODY_RADIUS 0.28 and the rope's clearance): a leash from it
 ## runs straight out, never round the waist (PR 15 playtest: tangles).
@@ -43,6 +44,10 @@ var waiting := false
 var detour := Vector3.INF
 ## A velocity they give way with to a dog who herds (Herding).
 var nudge := Vector3.ZERO
+## How deep in the sea they are (SwimSea), 0 dry and 1 afloat, and how far over
+## its usual height that has them hold the leash, out of the water.
+var water := 0.0
+var hand_up := 0.0
 
 
 func start(at: Vector3, wanted: Array[Vector3]) -> void:
@@ -55,6 +60,8 @@ func start(at: Vector3, wanted: Array[Vector3]) -> void:
 	waiting = false
 	detour = Vector3.INF
 	nudge = Vector3.ZERO
+	water = 0.0
+	hand_up = 0.0
 	reset_hand()
 
 
@@ -77,6 +84,8 @@ func step(dt: float, grid: SolidGrid) -> void:
 	if stands():
 		return
 	var budget := WALK_SPEED * dt
+	if water > 0.0:
+		budget *= lerpf(1.0, SwimSea.HUMAN_PACE, water)
 	while budget > 0.0 and not arrived:
 		var target := heading_for()
 		var to := Vector3(target.x - position.x, 0.0, target.z - position.z)
@@ -101,7 +110,7 @@ func step(dt: float, grid: SolidGrid) -> void:
 
 ## The leash hand, held out on the side the leash goes.
 func hand() -> Vector3:
-	return position + hand_off + Vector3(0.0, HAND_HEIGHT, 0.0)
+	return position + hand_off + Vector3(0.0, HAND_HEIGHT + hand_up, 0.0)
 
 
 ## The hand goes round the body after the leash, as a person turns or passes
@@ -137,7 +146,7 @@ func follow_leash(points: PackedVector3Array, dt: float) -> void:
 ## of PR 15: a radial push out of a post put the hand on its far side, and
 ## a fence thinner than the reach let it straight through).
 func fit_hand(obs: RopeObstacles) -> void:
-	var y := position.y + HAND_HEIGHT
+	var y := position.y + HAND_HEIGHT + hand_up
 	var from := Vector2(position.x, position.z)
 	var dir := Vector2(hand_dir.x, hand_dir.z)
 	var reach := HAND_OUT
@@ -200,6 +209,11 @@ static func _entry(obs: RopeObstacles, o: int, from: Vector2, dir: Vector2, most
 func collide(grid: SolidGrid) -> void:
 	position = Collide.push_out_near(grid, position, RADIUS, HEIGHT)
 	position.y = Collide.floor_near(grid, position, position.y)
+	if grid.sea != null:
+		position = grid.sea.hold(position, RADIUS)
+		position.y = grid.sea.stand(position, SwimSea.HUMAN_DRAUGHT)
+		water = grid.sea.depth(position, SwimSea.HUMAN_DRAUGHT)
+		hand_up = maxf(0.0, grid.sea.level + HAND_OVER - position.y - HAND_HEIGHT) * ceilf(water)
 
 
 func write_state(out: StreamPeerBuffer) -> void:
@@ -216,3 +230,5 @@ func write_state(out: StreamPeerBuffer) -> void:
 	if nudge != Vector3.ZERO:
 		out.put_double(nudge.x)
 		out.put_double(nudge.z)
+	if water > 0.0:
+		out.put_double(water)

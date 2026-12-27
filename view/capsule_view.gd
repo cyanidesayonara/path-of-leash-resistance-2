@@ -32,6 +32,12 @@ const AP_MOODS: Dictionary[HumanAutopilot.State, HumanBody.Mood] = {
 	HumanAutopilot.State.SELFIE: HumanBody.Mood.SELFIE,
 	HumanAutopilot.State.SIGNAL: HumanBody.Mood.SIGNAL,
 }
+## What they were doing on land that a swimmer does not.
+const DRY_MOODS: Array[HumanBody.Mood] = [
+	HumanBody.Mood.WALK, HumanBody.Mood.STOP, HumanBody.Mood.WARN, HumanBody.Mood.YANK
+]
+## Every so often a swimmer says so: s between, and s it stays up.
+const SAYS := Vector2(9.0, 3.0)
 ## A film's poses that are moods of the walk's (Cutscene.POSES).
 const FILM_MOODS: Dictionary[String, HumanBody.Mood] = {
 	"film": HumanBody.Mood.SELFIE,
@@ -51,7 +57,13 @@ var breed_names: Array[String] = []
 ## What a dog with a nose smells, and what one who digs leaves.
 var scents: Scents
 var holes: DugHoles
-var vfx: DogVfx
+var vfx: DogVfx:
+	set(p_vfx):
+		vfx = p_vfx
+		sea.vfx = p_vfx
+var sea := SwimView.new()
+var loose := LooseDogs.new()
+var swimmers := SeaSwimmers.new()
 var _world: SimWorld
 var _dogs: Array[DogBody] = []
 var _dogs_at: PackedVector3Array = []  # where each was last drawn
@@ -85,6 +97,13 @@ func bind(world: SimWorld) -> void:
 	add_child(scents)
 	holes = DugHoles.new()
 	add_child(holes)
+	if sea.get_parent() == null:
+		add_child(sea)
+		add_child(loose)
+		add_child(swimmers)
+	sea.bind(world)
+	swimmers.sea_view = sea
+	swimmers.bind(world)
 	before_step()
 
 
@@ -107,6 +126,9 @@ func draw(alpha: float, dt := SimClock.DT) -> void:
 	scents.draw(_noses, dt)
 	for k in _world.humans.size():
 		_draw_human(k, alpha, dt)
+	sea.draw(_dogs_at + _humans_at, dt)
+	loose.draw(dt, _dogs_at + _humans_at)
+	swimmers.draw(dt, _dogs_at + _humans_at)
 
 
 func _draw_human(k: int, alpha: float, dt: float) -> void:
@@ -160,9 +182,12 @@ func _draw_human(k: int, alpha: float, dt: float) -> void:
 		body.slide.step(dt, body.speed, turn)
 		body.basis = body.basis * Basis(Vector3.UP, body.slide.yaw)
 		body.speed = 0.0
+	body.water = h.water
+	if h.water >= SwimSea.DEEP and body.mood in DRY_MOODS:
+		body.mood = HumanBody.Mood.SWIM
 	body.jacket.albedo_color = _human_colors[k].lerp(col, TINT)
 	# the rope ends at this hand, whatever the body is doing
-	var held := at + h.hand_off + Vector3.UP * HumanSim.HAND_HEIGHT
+	var held := at + h.hand_off + Vector3.UP * (HumanSim.HAND_HEIGHT + h.hand_up)
 	body.leash_hand = body.transform.affine_inverse() * held
 	var went := at.distance_to(_humans_at[k])
 	_humans_at[k] = at
@@ -177,6 +202,8 @@ func _draw_dog(k: int, alpha: float, dt: float) -> void:
 	_place(body, at, _prev_facing[k].slerp(d.facing, alpha))
 	body.speed = Vector2(d.velocity.x, d.velocity.z).length()
 	body.planted = d.planted
+	body.water = d.water
+	body.basis *= Basis(Vector3.BACK, sea.roll(k))
 	body.low = d.ducks and Headroom.over(_world.solid_grid, body.position, DUCK_FROM) < INF
 	body.low = body.low or _is_herding(k)
 	body.air = 1.0 - d.air_left / d.air_time if d.air_left > 0.0 else -1.0
@@ -242,6 +269,8 @@ func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
 		text = "What? What is it?"
 	elif text == "" and _is_boxed_in(k):
 		text = "Sorry. Can I just..."
+	elif text == "" and _world.humans[k].water >= SwimSea.DEEP:
+		text = "Not the phone." if fmod(SimClock.DT * _world.tick, SAYS.x) < SAYS.y else ""
 	elif text == "" and _is_herding(k):
 		text = "This way, then."
 	bubble.visible = text != ""

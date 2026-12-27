@@ -1,0 +1,17 @@
+{
+  "id": "badalona_bany",
+  "title": "El Primer Bany",
+  "notes": "The first swim of the year (docs/specs/swimming.md): past the pools to the dogs' beach, in, along the line of floats and out again.",
+  "layout": "res://data/layouts/badalona.json",
+  "start_human": "bany_human",
+  "start_dog": "bany_dog",
+  "route": "bany",
+  "cracks": 3,
+  "goals": [
+    {"id": "floats", "kind": "visit", "label": "Swim out to the line of floats", "anchor": "swim_line", "radius": 3.0},
+    {"id": "swim", "kind": "swim", "label": "Swim with your human for ten seconds", "anchor": "bany_5", "seconds": 10},
+    {"id": "sniff_hydrant", "kind": "sniff", "label": "Sniff the hydrant on the dogs' beach", "solid": "dogs_hydrant"},
+    {"id": "dig_sand", "kind": "dig", "label": "Dig in the dogs' sand", "solid": "dogs_dig"},
+    {"id": "mark_shower", "kind": "mark", "label": "Mark the dogs' shower", "solid": "dogs_shower"}
+  ]
+}

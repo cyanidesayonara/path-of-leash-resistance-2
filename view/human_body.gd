@@ -7,7 +7,7 @@ extends Node3D
 ## for the phone and the leash, and the clothes bend on ten bones after them.
 ## Drawing only. Feet at y 0, facing -z.
 
-enum Mood { WALK, STOP, CALL, SELFIE, SIGNAL, STUMBLE, FALLEN, WHIRL, FLUNG, WARN, YANK, SLIDE }
+enum Mood {WALK, STOP, CALL, SELFIE, SIGNAL, STUMBLE, FALLEN, WHIRL, FLUNG, WARN, YANK, SLIDE, SWIM}
 
 # The sculpt's own measures (tools/sculpt/human.py).
 const HIP_Y := 0.68
@@ -40,7 +40,18 @@ const BODY := preload("res://view/models/human_body.glb")
 const BITS := preload("res://view/models/human_bits.glb")
 
 const CHANNELS: Array[String] = [
-	"lean", "curl", "drop", "nod", "phone_x", "phone_y", "phone_z", "tip", "sit", "wild", "ski"
+	"lean",
+	"curl",
+	"drop",
+	"nod",
+	"phone_x",
+	"phone_y",
+	"phone_z",
+	"tip",
+	"sit",
+	"wild",
+	"ski",
+	"swim"
 ]
 
 ## What each mood does to the face (HumanFace.REST for the rest).
@@ -57,6 +68,7 @@ const FACES: Dictionary[Mood, Dictionary] = {
 	{"lid": 0.0, "brow": 1.0, "worry": 0.8, "open": 1.0, "wide": 0.95, "smile": 0.2, "pupil": 0.14},
 	Mood.FLUNG:
 	{"lid": 0.0, "brow": 1.0, "worry": 1.0, "open": 1.0, "wide": 0.8, "smile": -0.5, "pupil": 0.14},
+	Mood.SWIM: {"lid": 0.12, "brow": 0.7, "worry": 0.7, "smile": -0.15, "open": 0.1, "wide": 0.8},
 	Mood.WARN: {"lid": 0.35, "brow": -0.6, "worry": -0.7, "smile": -0.45, "skew": 0.8},
 	Mood.YANK:
 	{
@@ -90,6 +102,7 @@ var speed := 0.0
 var leash_hand := REST_HAND  # where the rope ends, in the body's own frame
 var look := 0.0  # rad to whatever tugged at them, left positive
 var strain := 0.0  # 0-1, how hard the leash pulls
+var water := 0.0  # how deep in the sea they are (SwimSea), 1 afloat
 var alert := false  # about to do something: the phone comes up
 var eyes_up := false  # off the phone, for once
 var seated := false  # on a sofa, in a film
@@ -361,6 +374,10 @@ func _want() -> Dictionary[String, float]:
 			w["curl"] = -0.22 + 0.1 * slide.fright
 			w["nod"] = lerpf(-0.34, 0.1, slide.fright)
 			at = slide.phone
+		Mood.SWIM:  # on their front, the phone held up out of it
+			w.merge({"lean": -0.8, "curl": 0.12, "nod": 0.3, "tip": -0.35, "drop": -0.2}, true)
+			w["swim"] = 1.0
+			at = Vector3(-0.17, 1.6 + 0.03 * sin(_time * 2.3), -0.5)
 		Mood.WARN:
 			w.merge({"nod": -0.02, "lean": 0.03, "curl": 0.0}, true)
 		Mood.YANK:
@@ -372,6 +389,8 @@ func _want() -> Dictionary[String, float]:
 	if eyes_up and mood == Mood.WALK:
 		w.merge({"nod": 0.06, "lean": 0.02, "curl": 0.0, "tip": -1.0}, true)
 		at.y -= 0.14
+	if mood == Mood.WALK:
+		at.y += 0.36 * smoothstep(0.3, 0.9, water)
 	if seated:
 		w["lean"] = 0.12
 		at.y -= 0.02
@@ -442,6 +461,11 @@ func _set_legs() -> void:
 		if ski > 0.01:
 			ankle = ankle.lerp(slide.feet[i], ski)
 			pitch = lerpf(pitch, slide.toes[i], ski)
+		if _pose["swim"] > 0.01:  # out behind, kicking
+			var beat := sin(_time * 7.0 + i * PI)
+			var back := Vector3(side * 0.1, 0.5 + 0.09 * beat, 0.44)
+			ankle = ankle.lerp(back, _pose["swim"])
+			pitch = lerpf(pitch, -1.2, _pose["swim"])
 		if wild > 0.05:  # legs all over the place
 			var kick := sin(_time * 13.0 + i * PI)
 			var fly := Vector3(side * 0.2, 0.2 + 0.1 * kick, 0.3 * kick)

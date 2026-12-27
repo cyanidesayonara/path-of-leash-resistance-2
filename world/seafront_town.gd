@@ -19,8 +19,7 @@ const WALLS := 0.3  # share of the parcel's height its walls surely fill
 ## What is written over a front, how big, and how high (m over its foot).
 const NAMES: Dictionary[String, Array] = {
 	"bad_works": ["ANÍS DEL GOS", 300, 4.1, RED],
-	"bad_station": ["BADALONA", 130, 8.7],
-	"bad_cotxeres": ["COTXERES", 130, 8.7],
+	"bad_station": ["BADALONA", 200, 8.55],
 	"bad_hotel": ["HOTEL MARINADA", 112, 9.14, DARK],
 	"bad_bar_1": ["CLUB DE REM", 104, 3.62],
 	"bad_bar_2": ["L'ESPLÈNDID", 100, 3.62],

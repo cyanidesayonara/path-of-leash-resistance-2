@@ -1,11 +1,12 @@
 class_name CoastLife
 extends Node3D
 ## What moves in Badalona, and its bronze dog (docs/specs/badalona.md): the
-## firecrackers, the train over its bridges where CoastTrain says it is, and
+## firecrackers, the train where CoastTrain says it is and on into the haze, and
 ## Millie in bronze at the end of the pier. Reads the sim, never
 ## writes anything.
 
-const HIDE := 3.6  # m from the line's end, a car is inside the building there
+const OUT := PaleCity.REACH * PaleRails.GONE  # m past the line's ends, a car is lost in the haze
+const TRAINS := 2  # to draw: this one, and the last or the next one far out
 const SIDE := 1.9  # m off the middle, the way it is going: two tracks
 const CAR := Vector3(2.7, 2.75, 10.3)  # m
 const FOOT := 0.62  # m, the floor over the rails
@@ -48,10 +49,11 @@ func bind(world: SimWorld) -> void:
 	var cache: Dictionary[String, Material] = {}
 	var middle := _car(cache, false)
 	var end := _car(cache, true)
-	for k in CoastTrain.CARS:
+	for k in CoastTrain.CARS * TRAINS:
 		var mi := MeshInstance3D.new()
 		mi.name = "Car%d" % k
-		mi.mesh = end if k == 0 or k == CoastTrain.CARS - 1 else middle
+		mi.mesh = end if k % CoastTrain.CARS in [0, CoastTrain.CARS - 1] else middle
+		mi.material_overlay = PaleRails.haze()
 		add_child(mi)
 		cars.append(mi)
 	_rumble = AudioStreamPlayer3D.new()
@@ -72,23 +74,42 @@ func draw(alpha: float) -> void:
 	if line == null:
 		return
 	var tick := _world.tick + alpha
-	var way := (line.to - line.from).normalized() * (-1.0 if line.back(tick) else 1.0)
-	var right := way.cross(Vector3.UP)
-	var seen := false
-	for k in cars.size():
-		var s := line.car(k, tick)
-		cars[k].visible = line.here(tick) and s > HIDE and s < line.span - HIDE
-		seen = seen or cars[k].visible
-		cars[k].position = line.point(s) + right * SIDE
-		# the last car's cab faces the other way
-		var face := -way if k == cars.size() - 1 else way
-		cars[k].basis = Basis.looking_at(face, Vector3.UP)
-	_rumble.position = line.point(clampf(line.car(1, tick), 0.0, line.span))
-	if seen != _rumble.playing and is_inside_tree():
-		if seen:
+	# half a lap in, the train before is as far gone as the next one is to come
+	var lap := CoastTrain.PERIOD * SimClock.HZ
+	var other := -lap if fposmod(tick, lap) < lap * 0.5 else lap
+	var near := INF
+	for run in TRAINS:
+		var middle := _draw_train(run * CoastTrain.CARS, tick, other * run)
+		if middle < near:
+			near = middle
+			_rumble.position = cars[run * CoastTrain.CARS + 1].position
+	var heard := near < line.span * 0.5 + HEARD
+	if heard != _rumble.playing and is_inside_tree():
+		if heard:
 			_rumble.play()
 		else:
 			_rumble.stop()
+
+
+## Puts the cars from `first` on where the train of `off` ticks from now's is:
+## CoastTrain's own reckoning, without its ends. How far it is from the middle
+## of the line (m).
+func _draw_train(first: int, tick: float, off: float) -> float:
+	var line := _world.train
+	var back := line.back(tick + off)
+	var way := (line.to - line.from).normalized() * (-1.0 if back else 1.0)
+	var right := way.cross(Vector3.UP)
+	var nose := line.nose(tick) - off * SimClock.DT * CoastTrain.SPEED
+	for k in CoastTrain.CARS:
+		var s := nose - (k + 0.5) * CoastTrain.CAR
+		s = line.span - s if back else s
+		var car := cars[first + k]
+		car.visible = s > -OUT and s < line.span + OUT
+		car.position = line.point(s) + right * SIDE
+		# the last car's cab faces the other way
+		var face := -way if k == CoastTrain.CARS - 1 else way
+		car.basis = Basis.looking_at(face, Vector3.UP)
+	return absf(nose - CoastTrain.LENGTH * 0.5 - line.span * 0.5)
 
 
 ## A car, its wheels on the rails at y 0, facing -z: cream over a blue band,
