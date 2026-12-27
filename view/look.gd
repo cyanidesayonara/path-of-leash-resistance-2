@@ -8,7 +8,7 @@ extends Node3D
 ## DECISIONS.md 23); play stays sharp. Options,
 ## after `--`:
 ##   --lens=off|subtle|full (full)   --gi=none|ssao|ssil|sdfgi   --outline=1
-##   --light=day|golden|dawn (day)
+##   --light=day|golden|dawn|night|cloudy (day)
 ## The renderer is Godot's own option, before `--`: --rendering-method mobile.
 
 signal changed(text: String)
@@ -46,6 +46,7 @@ var _sharp := PackedVector2Array()
 var _told_refused := false
 var _light_t := 0.0
 var _light_target := 0.0
+var _clouds := 0.0
 ## The light's own haze, before the overview thins it.
 var _haze := 0.0
 var _exposure := 1.0
@@ -122,10 +123,27 @@ func set_light(s: LightPreset.Setting, animate := false) -> void:
 		light_blended.emit(1.0)
 		_announce()
 		return
+	if s == LightPreset.Setting.CLOUDY:
+		_light_t = 0.0
+		_light_target = 0.0
+		_clouds = -1.0
+		part_clouds(1.0)
+		_announce()
+		return
 	_light_target = 1.0 if s == LightPreset.Setting.GOLDEN else 0.0
 	if not animate:
 		hold_light(_light_target)
 	_announce()
+
+
+## On a gray day only: how much of the clouds is left, from 1 to 0.
+func part_clouds(share: float) -> void:
+	if light != LightPreset.Setting.CLOUDY or absf(share - _clouds) < 0.004:
+		return
+	_clouds = share
+	CloudLight.apply(_sun, _sky, env, style, share)
+	_keep_air()
+	light_blended.emit(CloudLight.EVENING * share)
 
 
 ## Holds the light at `t` between day (0) and golden hour (1).

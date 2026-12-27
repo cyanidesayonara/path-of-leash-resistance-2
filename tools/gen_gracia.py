@@ -294,12 +294,18 @@ def build() -> dict:
         anchors.append({"id": f"bout_{i}", "kind": "poi", "label": f"El Gegant: round the plaza {i}", "x": rx, "z": rz, "y": Y})
     # Castellers human tower in Plaça del Diamant (catalogue #3, backlog 35)
     anchors.append({"id": "castellers_0", "kind": "castellers", "label": "Castellers in Diamant", "x": 182, "z": 160, "y": Y})
-    # Festa de Gràcia route: Vila -> under Virtut garlands -> Sol
+    # Festa de Gràcia route: a loop under four decorated streets, back to the giant
     festa_pts = [
         (55, 282, "Start in Plaça de la Vila"),
         (88, 270, "Enter decorated Carrer de la Virtut"),
         (142, 270, "Arrive in Plaça del Sol"),
-        (172, 274, "Finish in Plaça del Sol"),
+        (170, 255, "Up the second decorated street"),
+        (170, 167, "Arrive in Plaça del Diamant"),
+        (144, 167, "Into the third decorated street"),
+        (94, 167, "Out of it again"),
+        (65, 167, "Turn for home"),
+        (65, 252, "Down the fourth decorated street"),
+        (58, 268, "Back to El Gegant in Plaça de la Vila"),
     ]
     for i, (rx, rz, label) in enumerate(festa_pts):
         anchors.append({"id": f"festa_{i}", "kind": "poi", "label": label, "x": rx, "z": rz, "y": Y})

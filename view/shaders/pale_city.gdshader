@@ -4,12 +4,14 @@ render_mode unshaded, depth_prepass_alpha;
 // blocks in one pale tone with a breath of color in the roofs and the trees,
 // shaded by the scene's sun, sinking into the haze with distance. Nothing in
 // it asks to be looked at. The barri has the color.
-// Instance COLOR: r = tone, g = what it is (KIND_*). Where `moving`,
+// Instance COLOR: r = tone, g = what it is (KIND_*), b = a house's roof: 0 a
+// terrace, 0.5 pitched with its ridge along x, 1 along z. Where `moving`,
 // INSTANCE_CUSTOM: how far along its street it sets off (0 to 1), its speed
 // (m/s) and the street's length (m).
 
 const float KIND_TREE = 0.33;
 const float KIND_CAR = 0.66;
+const float PITCH = 0.45;  // m a roof rises per m across
 
 uniform vec3 paper : source_color = vec3(0.93, 0.88, 0.79);
 uniform vec3 roof_color : source_color = vec3(0.86, 0.62, 0.48);
@@ -68,6 +70,21 @@ void vertex() {
 		float along = mod(custom.x * custom.z + TIME * custom.y, max(custom.z, 1.0));
 		VERTEX.x += along / length(MODEL_MATRIX[0].xyz);
 	}
+	vec3 facing = NORMAL;
+	if (!land && !moving && COLOR.b > 0.25) {
+		bool along_x = COLOR.b < 0.75;
+		float across = along_x ? VERTEX.z : VERTEX.x;
+		float wide = length(MODEL_MATRIX[along_x ? 2 : 0].xyz);
+		float high = length(MODEL_MATRIX[1].xyz);
+		if (VERTEX.y > 0.49) {
+			VERTEX.y += PITCH * wide * (0.5 - abs(across)) / high;
+		}
+		if (facing.y > 0.5) {
+			// in the unit box's own space, as every other normal here
+			float lean = 2.0 * PITCH * 0.5 * wide / high;
+			facing = normalize(along_x ? vec3(0.0, 1.0, UV.y * lean) : vec3(UV.x * lean, 1.0, 0.0));
+		}
+	}
 	vec2 at = moving ? (MODEL_MATRIX * vec4(VERTEX.x, 0.0, 0.0, 1.0)).xz : MODEL_MATRIX[3].xz;
 	vec2 off = at - clearing.xy;
 	vec2 side = vec2(clearing_faces.y, -clearing_faces.x);
@@ -79,7 +96,7 @@ void vertex() {
 	v_climb = climb(land ? v_world.xz : at);
 	v_world.y += v_climb;
 	VERTEX.y += v_climb / length(MODEL_MATRIX[1].xyz);
-	v_normal = normalize(mat3(MODEL_MATRIX) * (NORMAL / vec3(dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz), dot(MODEL_MATRIX[1].xyz, MODEL_MATRIX[1].xyz), dot(MODEL_MATRIX[2].xyz, MODEL_MATRIX[2].xyz))));
+	v_normal = normalize(mat3(MODEL_MATRIX) * (facing / vec3(dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz), dot(MODEL_MATRIX[1].xyz, MODEL_MATRIX[1].xyz), dot(MODEL_MATRIX[2].xyz, MODEL_MATRIX[2].xyz))));
 	v_steep = 0.0;
 	if (land) {
 		vec2 slope = vec2(climb(v_world.xz + vec2(1.5, 0.0)) - climb(v_world.xz - vec2(1.5, 0.0)), climb(v_world.xz + vec2(0.0, 0.8)) - climb(v_world.xz - vec2(0.0, 0.8))) / vec2(3.0, 1.6);

@@ -1,4 +1,6 @@
 shader_type spatial;
+
+#include "res://world/shaders/wet.gdshaderinc"
 // The floor of a wood (docs/specs/collserola.md): oak leaves lying every way
 // over dark earth, needles between them, moss where it is damp and thin
 // grass where the sun gets in.
@@ -61,7 +63,10 @@ void fragment() {
 	float tufts = value_noise(w * 6.0) * 0.6 + value_noise(w * 17.0) * 0.4;
 	col = mix(col, moss_color * mix(0.72, 1.25, tufts), moss * smoothstep(0.2, 0.6, tufts + 0.2) * 0.85);
 	col *= mix(1.0, 0.8, smoothstep(0.55, 0.85, value_noise(w * 0.33 + 5.0)) * grime);
+	float matte = 0.96;
+	float shine = 0.08;
+	rain_on(v_world_pos.xz, dot(NORMAL, VIEW), col, matte, shine);
 	ALBEDO = col;
-	ROUGHNESS = 0.96;
-	SPECULAR = 0.08;
+	ROUGHNESS = matte;
+	SPECULAR = shine;
 }

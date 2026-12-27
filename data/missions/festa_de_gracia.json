@@ -4,6 +4,8 @@
   "notes": "Backlog 35: El Gegant twirling in Plaça de la Vila and overhead garlands spanning Carrer de la Virtut.",
   "layout": "res://data/layouts/gracia_loop.json",
   "route": "festa",
+  "festival": "festa_major",
+  "light": "golden",
   "cracks": 3,
   "goals": [
     {"id": "rosette", "kind": "rosette", "label": "Snatch a rosette dropped by El Gegant", "count": 1},

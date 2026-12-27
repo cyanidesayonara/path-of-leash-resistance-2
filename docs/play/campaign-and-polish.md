@@ -858,6 +858,22 @@ Expect: playable at the low-end budget on your laptop. Result:
 
 Fun 1-5, and why:
 
+## 2at. Gràcia on two different days (feel)
+
+`--mission=res://data/missions/festa_de_gracia.json`, then
+`--mission=res://data/missions/volta_de_gracia.json`
+
+1. Do: walk the Festa with sound, under all four decorated streets. Expect: you hear
+   the giants before you see them, and their band does not get on your nerves. You look up,
+   and you can say what each street is about. The dog is never lost under it.
+2. Do: snatch a rosette while both giants spin. Expect: you can time it, and
+   having two of them makes it better, not only harder.
+3. Do: walk the Volta in the rain straight after. Expect: it feels like another
+   day in the same place, and you can still see everything you need to.
+4. Do: say which hour, weather or festival you would like next, and where.
+
+Fun 1-5, and why:
+
 ## 8. Co-op (feel)
 
 `--players=2 --mission=res://data/missions/gotic_far.json`: the new walks

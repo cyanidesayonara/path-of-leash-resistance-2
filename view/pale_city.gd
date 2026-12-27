@@ -36,11 +36,17 @@ const STEEP := 3.5  # m from a block's one side to the other: nobody builds ther
 const TREE := 0.33
 const CAR := 0.66
 const TAXI := 1.0
+## Which way a pitched roof's ridge runs, always along its street.
+const RIDGE_X := 0.5
+const RIDGE_Z := 1.0
 const TAXIS := 0.2  # of the traffic
 const LANE := 1.7  # m right of a street's middle
 const ROW := 11.0  # m between street trees
 const SPEED := Vector2(5.0, 10.0)  # m/s
 const CAR_SIZE := Vector3(4.2, 1.6, 1.9)
+## The share of houses under a pitched tile roof; the Eixample's are terraces.
+const PITCHED := 0.6
+const PITCHED_GRID := 0.12
 const HILL_STEP := 14.0  # m
 
 var materials: Array[ShaderMaterial] = []
@@ -373,8 +379,7 @@ func _blocks(south: float, spread: float) -> void:
 	houses = 0
 	for c in _what:
 		houses += int(c.g < NICHE * 0.5)
-	var box := BoxMesh.new()
-	var mesh: Array[Mesh] = [box]
+	var mesh: Array[Mesh] = [roofed_box()]
 	var ball := SphereMesh.new()
 	ball.radius = 0.5
 	ball.height = 1.0
@@ -394,6 +399,39 @@ func _blocks(south: float, spread: float) -> void:
 			mm.set_instance_transform(i, _at[some[i]])
 			mm.set_instance_color(i, _what[some[i]])
 		_stand(mm, "Trees" if kind == 1 else "Houses", mat)
+
+
+## A house, 1 m each way: no floor, and a top the shader can raise into a roof
+## along either axis. A top's UV says which quarter of it a point is in.
+static func roofed_box() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for turn in 4:
+		var way := Basis(Vector3.UP, turn * PI * 0.5)
+		var wall: Array[Vector3] = [
+			Vector3(-0.5, -0.5, 0.5),
+			Vector3(-0.5, 0.5, 0.5),
+			Vector3(0.0, 0.5, 0.5),
+			Vector3(0.5, 0.5, 0.5),
+			Vector3(0.5, -0.5, 0.5),
+		]
+		st.set_normal((way * Vector3.BACK).round())
+		st.set_uv(Vector2.ZERO)
+		for k: int in [0, 1, 2, 0, 2, 4, 2, 3, 4]:
+			st.add_vertex(way * wall[k])
+		var middle := way * Vector3(0.25, 0.5, 0.25)
+		st.set_normal(Vector3.UP)
+		st.set_uv(Vector2(signf(middle.x), signf(middle.z)))
+		var top: Array[Vector3] = [
+			Vector3(0.0, 0.5, 0.0),
+			Vector3(0.5, 0.5, 0.0),
+			Vector3(0.5, 0.5, 0.5),
+			Vector3(0.0, 0.5, 0.5)
+		]
+		for k: int in [0, 1, 2, 0, 2, 3]:
+			st.add_vertex(way * top[k])
+	st.index()
+	return st.commit()
 
 
 static func _many(mesh: Mesh, count: int, custom := false) -> MultiMesh:
@@ -444,9 +482,13 @@ func _add(c: Vector2, size: Vector3, tone: float, kind := 0.0, turn := 0.0, up :
 	_what.append(Color(tone, kind, 0.0))
 
 
-func _house(r: Rect2) -> void:
+func _house(r: Rect2, along_x: bool) -> void:
 	var high := around.low + around.more * _rng.randf()
 	_add(r.get_center(), Vector3(r.size.x, high, r.size.y), _rng.randf_range(0.93, 1.03))
+	# by where it stands, not by the dice: the rest of the city stays as it was
+	var pick := fposmod(sin(r.position.x * 12.99 + r.position.y * 78.23) * 43758.5, 1.0)
+	if pick < (PITCHED_GRID if around.chamfer else PITCHED):
+		_what[-1].b = RIDGE_X if along_x else RIDGE_Z
 
 
 ## A ring of houses round a courtyard; its corners cut where the Eixample is.
@@ -462,7 +504,7 @@ func _ring(block: Rect2) -> void:
 			var wide := minf(_rng.randf_range(8.0, 13.0), end - x)
 			if end - x - wide < 5.0:
 				wide = end - x
-			_house(Rect2(x, z, wide, deep))
+			_house(Rect2(x, z, wide, deep), true)
 			x += wide
 	var side := minf(DEEP, s.x * 0.5)
 	var from := p.y + maxf(deep, cut)
@@ -470,7 +512,7 @@ func _ring(block: Rect2) -> void:
 	if inner > 2.0:
 		for x: float in [p.x, block.end.x - side]:
 			for half: float in [0.0, 0.5]:
-				_house(Rect2(x, from + inner * half, side, inner * 0.5))
+				_house(Rect2(x, from + inner * half, side, inner * 0.5), false)
 	if around.chamfer:
 		for corner: Vector2 in [p, Vector2(block.end.x, p.y), block.end, Vector2(p.x, block.end.y)]:
 			var toward := (block.get_center() - corner).sign()

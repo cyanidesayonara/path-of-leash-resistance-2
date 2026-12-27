@@ -137,6 +137,9 @@ which draws colored specks: clamp it first.
 A fragment shader's `ALPHA` starts as the instance's `transparency`: a shader
 that sets it, and does not multiply it, never fades (`OcclusionFader`); cut
 holes with `discard`.
+Without a renderer (`--headless`, so in every test) `MultiMesh.get_instance_transform` returns
+the identity whatever was set: place with `MeshSpots.put` and read with `MeshSpots.at`
+(`check.py`, headless-mesh).
 Add a trap to this list whenever you find one.
 
 ## Strict-typing traps (warnings are errors here)

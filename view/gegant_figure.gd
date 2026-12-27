@@ -13,6 +13,9 @@ const SKIN := Color("#ecc4a0")
 const BLUSH := Color("#dd8468")
 const LIPS := Color("#b9483f")
 const HAIR := Color("#4b2a1a")
+const WINE := Color("#8d2f63")
+const LEAF := Color("#2f7a56")
+const CHESTNUT := Color("#7a3a1c")
 const GOLD := Color("#e5b13c")
 const ERMINE := Color("#f6f1e6")
 const DARK := Color("#1b1614")
@@ -112,6 +115,9 @@ const BROW: Array[Vector4] = [
 	Vector4(0.115, -0.014, 0.002, 0.002),
 ]
 
+## Hers, La Geganta's: long hair, no beard, and flowers for a sceptre.
+var queen := false
+var _hair_color := HAIR
 var _skirt: MeshInstance3D
 var _waist := Node3D.new()
 var _head := Node3D.new()
@@ -121,14 +127,16 @@ var _gold: StandardMaterial3D
 var _velvet: ShaderMaterial
 
 
-func _init() -> void:
+func _init(p_queen := false) -> void:
+	queen = p_queen
+	_hair_color = CHESTNUT if queen else HAIR
 	_papier.shader = PAPIER
 	_gold = SkinMesh.flat(GOLD, 0.3)
 	_gold.metallic = 0.55
-	_robe_mat = _cloth(BLUE)
+	_robe_mat = _cloth(LEAF if queen else BLUE)
 	_robe_mat.set_shader_parameter("hem", 0.3)
 	_robe_mat.set_shader_parameter("window", true)
-	_velvet = _cloth(RED)
+	_velvet = _cloth(WINE if queen else RED)
 	_velvet.set_shader_parameter("across", 10.0)
 	_velvet.set_shader_parameter("rows", 5.0)
 	_velvet.set_shader_parameter("trim", 0.05)
@@ -139,7 +147,10 @@ func _init() -> void:
 	_trunk()
 	for side: float in [-1.0, 1.0]:
 		_arm(side)
-	_sceptre()
+	if queen:
+		_bouquet()
+	else:
+		_sceptre()
 	_face()
 	_crown()
 	for part in _waist.get_children():
@@ -333,6 +344,48 @@ func _sceptre() -> void:
 	Carved.ball(_waist, Vector3.ONE * 0.03, Vector3(x, 3.33, z), _gold)
 
 
+## Festival flowers, held where he holds his sceptre.
+func _bouquet() -> void:
+	var at := Vector3(0.6, 2.42, -0.64)
+	var stem := SkinMesh.flat(LEAF.darkened(0.2), 0.9)
+	Carved.limb(_waist, at + Vector3.DOWN * 0.4, at + Vector3.UP * 0.05, 0.022, 0.04, stem)
+	var petals: Array[Color] = [Color("#f26a8d"), Color("#f7c948"), Color("#f4efe6"), RED]
+	for i in 13:
+		# a sunflower's turn, so that no two sit in a row
+		var a := i * 2.4
+		var out := 0.052 * sqrt(float(i))
+		var spot := at + Vector3(cos(a) * out, 0.17 - out * 0.45, sin(a) * out)
+		var paint := SkinMesh.flat(petals[i % petals.size()], 0.8)
+		Carved.ball(_waist, Vector3(0.056, 0.045, 0.056), spot, paint)
+		Carved.ball(_waist, Vector3.ONE * 0.02, spot + Vector3.UP * 0.036, _gold)
+	for i in 6:
+		var a := TAU * i / 6.0
+		var leaf := at + Vector3(cos(a) * 0.17, 0.03, sin(a) * 0.17)
+		Carved.ball(_waist, Vector3(0.06, 0.02, 0.06), leaf, stem)
+
+
+func _earring(side: float) -> void:
+	var at := Vector3(side * 0.335, 3.36, -0.1)
+	Carved.ball(_head, Vector3.ONE * 0.026, at, _gold)
+	Carved.ball(_head, Vector3(0.022, 0.05, 0.022), at + Vector3.DOWN * 0.07, _gold)
+
+
+## Two plaits over her shoulders, a ribbon at the end of each.
+func _plaits() -> void:
+	var hair := SkinMesh.flat(CHESTNUT, 0.5)
+	var ribbon := SkinMesh.flat(Color("#f2c14e"), 0.7)
+	for side: float in [-1.0, 1.0]:
+		for i in 9:
+			var k := i / 8.0
+			var spot := Vector3(
+				side * (0.34 + 0.1 * sin(k * PI) + 0.02 * (1.0 if i % 2 == 0 else -1.0)),
+				3.3 - 0.86 * k,
+				0.02 - 0.44 * smoothstep(0.0, 0.7, k)
+			)
+			Carved.ball(_head, Vector3(0.085, 0.075, 0.075) * (1.0 - 0.3 * k), spot, hair)
+		Carved.ball(_head, Vector3(0.075, 0.03, 0.06), Vector3(side * 0.33, 2.4, -0.43), ribbon)
+
+
 func _face() -> void:
 	var carve := func(p: Vector3, _n: Vector3) -> Vector3:
 		var s := Vector3(absf(p.x), p.y, p.z)
@@ -402,13 +455,17 @@ func _brow_and_whisker(side: float) -> void:
 		return p + n * 0.0025 * sin(p.z * 190.0 + p.y * 120.0)
 	var hair := _papier
 	var brow := MeshInstance3D.new()
-	brow.mesh = Carved.skin(BROW, 18, 7, tuft, Carved.one(HAIR))
+	brow.mesh = Carved.skin(BROW, 18, 7, tuft, Carved.one(_hair_color))
 	brow.material_override = hair
 	# their rings run along z: turned to run out to the side
 	brow.transform = Transform3D(
 		Basis(Vector3.UP, side * PI * 0.5 + side * 0.32), Vector3(side * 0.118, 3.632, -0.318)
 	)
 	_head.add_child(brow)
+	if queen:
+		brow.scale = Vector3(0.6, 0.6, 1.0)
+		_earring(side)
+		return
 	var whisker := MeshInstance3D.new()
 	whisker.mesh = Carved.skin(WHISKER, 20, 9, tuft, Carved.one(HAIR.lightened(0.04)))
 	whisker.material_override = hair
@@ -422,7 +479,7 @@ func _brow_and_whisker(side: float) -> void:
 func _hair() -> void:
 	var paint := func(p: Vector3, _n: Vector3) -> Color:
 		var lock := sin(atan2(p.x, p.z - 0.05) * 22.0 + 2.2 * sin(p.y * 11.0))
-		return HAIR.lerp(HAIR.lightened(0.16), smoothstep(0.1, 0.9, lock)).lerp(
+		return _hair_color.lerp(_hair_color.lightened(0.16), smoothstep(0.1, 0.9, lock)).lerp(
 			DARK, smoothstep(-0.5, -1.0, lock) * 0.35
 		)
 	var locks := func(p: Vector3, n: Vector3) -> Vector3:
@@ -432,6 +489,9 @@ func _hair() -> void:
 	hair.mesh = Carved.skin(LOCKS, 132, 6, locks, paint)
 	hair.material_override = _papier
 	_head.add_child(hair)
+	if queen:
+		_plaits()
+		return
 	var beard_lock := func(p: Vector3) -> float:
 		return sin(atan2(p.x, -p.z - 0.05) * 15.0 + 2.6 * sin(p.y * 24.0))
 	var curls := func(p: Vector3, n: Vector3) -> Vector3:

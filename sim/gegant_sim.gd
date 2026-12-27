@@ -19,6 +19,8 @@ const SNATCH_RADIUS := 1.1  # m
 const WRAP_TURNS := 0.75
 const WRAP_CD := 3.0  # s
 const BUMP_CD := 2.0  # s
+const COURT := 2.9  # m between him and La Geganta
+const COURT_SPEED := 2.2  # m/s, how fast she steps back to his side
 
 var route: Array[Vector3] = []
 var pos := Vector3.ZERO
@@ -34,6 +36,10 @@ var wraps := 0
 var bumps := 0
 ## The pair whose dog or human bumped the skirt last (ComboSim, MissionSim).
 var last_bump_pair := 0
+## La Geganta, who courts him through the Festa Major: at his side, spinning the
+## other way. NAN on any other day.
+var partner := Vector3(NAN, NAN, NAN)
+var partner_yaw := 0.0
 var _wrap_cd := 0.0
 var _bump_cd := 0.0
 
@@ -48,6 +54,16 @@ static func route_of(layout: Layout) -> Array[Vector3]:
 func _init(pts: Array[Vector3]) -> void:
 	route = pts
 	pos = pts[0] if not pts.is_empty() else Vector3.ZERO
+
+
+## Gives him his partner, for the festival.
+func court() -> void:
+	partner = _her_place()
+	partner_yaw = yaw
+
+
+func paired() -> bool:
+	return not is_nan(partner.x)
 
 
 func step(dogs: Array[DogSim], humans: Array[HumanSim], ropes: Array[RopeSim], dt: float) -> void:
@@ -68,6 +84,7 @@ func step(dogs: Array[DogSim], humans: Array[HumanSim], ropes: Array[RopeSim], d
 				_drop_rosette()
 		State.TWIRL:
 			yaw += TWIRL_OMEGA * dt
+			partner_yaw -= TWIRL_OMEGA * dt
 			timer -= dt
 			_check_twirl_bump(dogs, humans)
 			if timer <= 0.0:
@@ -79,6 +96,8 @@ func step(dogs: Array[DogSim], humans: Array[HumanSim], ropes: Array[RopeSim], d
 
 func append_bodies(out: Array[Vector4]) -> void:
 	out.append(Vector4(pos.x, pos.y + HEIGHT, pos.z, RADIUS))
+	if paired():
+		out.append(Vector4(partner.x, partner.y + HEIGHT, partner.z, RADIUS))
 
 
 func write_state(out: StreamPeerBuffer) -> void:
@@ -96,6 +115,10 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(wraps)
 	out.put_32(bumps)
 	out.put_32(last_bump_pair)
+	if paired():
+		out.put_double(partner.x)
+		out.put_double(partner.z)
+		out.put_double(partner_yaw)
 
 
 func _walk(dt: float) -> void:
@@ -120,6 +143,9 @@ func _walk(dt: float) -> void:
 		var f := to / dist
 		pos += f * step_d
 		yaw = SimMath.atan2(f.x, f.z)
+	if paired():
+		partner = partner.move_toward(_her_place(), COURT_SPEED * dt)
+		partner_yaw = yaw
 
 
 func _drop_rosette() -> void:
@@ -144,15 +170,13 @@ func _check_twirl_bump(dogs: Array[DogSim], humans: Array[HumanSim]) -> void:
 	if _bump_cd > 0.0:
 		return
 	for i in dogs.size():
-		var flat := Vector2(dogs[i].position.x - pos.x, dogs[i].position.z - pos.z)
-		if flat.length() <= SKIRT_RADIUS + DogSim.RADIUS:
+		if _skirt_gap(dogs[i].position) <= SKIRT_RADIUS + DogSim.RADIUS:
 			bumps += 1
 			last_bump_pair = i
 			_bump_cd = BUMP_CD
 			return
 	for i in humans.size():
-		var flat := Vector2(humans[i].position.x - pos.x, humans[i].position.z - pos.z)
-		if flat.length() <= SKIRT_RADIUS + HumanSim.RADIUS:
+		if _skirt_gap(humans[i].position) <= SKIRT_RADIUS + HumanSim.RADIUS:
 			bumps += 1
 			last_bump_pair = i
 			_bump_cd = BUMP_CD
@@ -163,9 +187,32 @@ func _check_wrap(ropes: Array[RopeSim]) -> void:
 	if _wrap_cd > 0.0:
 		return
 	for rope in ropes:
-		if absf(MissionSim.turns_round(rope, pos)) >= WRAP_TURNS:
+		var turns := absf(MissionSim.turns_round(rope, pos))
+		if paired():
+			turns = maxf(turns, absf(MissionSim.turns_round(rope, partner)))
+		if turns >= WRAP_TURNS:
 			wraps += 1
 			_wrap_cd = WRAP_CD
 			if not rosette_active:
 				_drop_rosette()
 			return
+
+
+## Her place beside him: always the same side of the street, so that they turn
+## round without walking through one another.
+func _her_place() -> Vector3:
+	if route.size() < 2:
+		return pos + Vector3(COURT, 0.0, 0.0)
+	var from := clampi(mini(seg, seg + dir), 0, route.size() - 2)
+	var a := route[from]
+	var b := route[from + 1]
+	var way := Vector3(b.x - a.x, 0.0, b.z - a.z).normalized()
+	return pos + Vector3(-way.z, 0.0, way.x) * COURT
+
+
+## From `at` to the nearer of the two, m along the ground.
+func _skirt_gap(at: Vector3) -> float:
+	var gap := Vector2(at.x - pos.x, at.z - pos.z).length()
+	if paired():
+		gap = minf(gap, Vector2(at.x - partner.x, at.z - partner.z).length())
+	return gap

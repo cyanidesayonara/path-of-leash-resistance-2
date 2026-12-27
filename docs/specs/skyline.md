@@ -11,6 +11,9 @@ city goes on in one pale tone (`view/pale_city.gd`), with a breath of color in
 the roofs and trees, and is gone in the haze 230 m out, so a barri never stands
 on nothing. After dark a window in four is lit.
 
+- Its houses are not all boxes: six in ten have a pitched roof with its ridge
+  along the street, one in eight in the Eixample, which is a district of
+  terraces.
 - It is the neighborhood, not any block of one: `data/around.json` gives each
   barri its blocks, streets, heights, parks and hill. The Eixample's corners are
   cut, the old town's streets are alleys, Santa Coloma climbs.

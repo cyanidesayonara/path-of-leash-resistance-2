@@ -1,4 +1,6 @@
 shader_type spatial;
+
+#include "res://world/shaders/wet.gdshaderinc"
 // The Rambla's waves (docs/specs/barri-style.md, Ground): square slabs in two
 // tones, laid so that long waves roll across the walk toward the sea.
 
@@ -61,8 +63,11 @@ void fragment() {
 	col = mix(col, col * vec3(0.7, 0.68, 0.66), stain * 0.55 * grime);
 	col = mix(col, joint_color, max(line.x, line.y) * 0.7);
 
+	float matte = 0.82;
+	float shine = 0.2;
+	rain_on(v_world_pos.xz, dot(NORMAL, VIEW), col, matte, shine);
 	ALBEDO = col;
-	ROUGHNESS = 0.82;
-	SPECULAR = 0.2;
+	ROUGHNESS = matte;
+	SPECULAR = shine;
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 }

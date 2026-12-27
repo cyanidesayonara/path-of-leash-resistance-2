@@ -5,6 +5,8 @@ extends RefCounted
 ## MissionFiles (world/) reads the file; MissionSim plays it.
 
 const CRACKS := 3
+const WEATHERS: Array[String] = ["clear", "rain"]
+const FESTIVALS: Array[String] = ["festa_major"]
 
 var id := ""
 var title := ""
@@ -19,6 +21,10 @@ var cracks := CRACKS
 ## are empty, as they are at dawn (docs/specs/chases.md).
 var light := ""
 var quiet := false
+## "clear" or "rain" (WEATHERS); the view's, as the light is.
+var weather := "clear"
+## The festival the barri keeps that day (FESTIVALS), "" on any other. The view's.
+var festival := ""
 ## Taught one goal at a time, in order (docs/specs/first-walk.md).
 var lessons := false
 ## The way the wind blows to on it (WindSim), zero for a still day.
@@ -43,6 +49,12 @@ static func from_dict(doc: Dictionary, layout: Layout, ctx: String, r: DataReade
 		r.fail(ctx, "no route %s_0 in the layout" % prefix)
 	m.cracks = maxi(1, roundi(r.num(doc, "cracks", ctx, CRACKS, false)))
 	m.light = r.text(doc, "light", ctx, "", false)
+	m.weather = r.text(doc, "weather", ctx, "clear", false)
+	if m.weather not in WEATHERS:
+		r.fail(ctx, "unknown weather %s" % m.weather)
+	m.festival = r.text(doc, "festival", ctx, "", false)
+	if m.festival != "" and m.festival not in FESTIVALS:
+		r.fail(ctx, "unknown festival %s" % m.festival)
 	m.quiet = r.flag(doc, "quiet", ctx, false)
 	m.lessons = r.flag(doc, "lessons", ctx, false)
 	if doc.has("wind"):

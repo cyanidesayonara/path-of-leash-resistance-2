@@ -5,18 +5,31 @@ extends Node3D
 ## puddle splash rings on the Panot paving, and soft rain patter audio.
 ## Pure view-layer MultiMesh (2 draw calls total, zero shadow cost).
 
-const DROP_COUNT := 220
+const DROP_COUNT := 480
 const RIPPLE_COUNT := 36
 const FIELD_RADIUS := 18.0  # m around the player
 const DROP_HEIGHT := 14.0  # m
 const DROP_SPEED := 19.0  # m/s
 const BLEND_TIME := 1.0  # s fade in/out
+const SOAK_TIME := 9.0  # s for a street to get wet through
+const DRY_TIME := 75.0  # s
+const CLEAR_TIME := 14.0  # s for the clouds to part
+## A walk that starts in the rain has it until half its goals are done, or so long.
+const SHOWER := 240.0  # s
 const RAIN_DB := -16.0
 const MUTE_DB := -80.0
 const DROP_SIZE := Vector3(0.022, 0.72, 0.022)
 
 var raining := false
 var share := 0.0
+## How wet the street is, 0 to 1 (wet.gdshaderinc).
+var wet := 0.0
+## How much of the clouds is there, 0 to 1 (Look.part_clouds).
+var clouds := 0.0
+var _look: Look
+var _world: SimWorld
+var _bow: Rainbow
+var _left := 0.0
 var _ground_y := 0.0
 var _drops: MultiMesh
 var _ripples: MultiMesh
@@ -32,6 +45,8 @@ func bind(ground_y: float, start_rain := false, play_audio := true) -> void:
 	_ground_y = ground_y
 	raining = start_rain
 	share = 1.0 if start_rain else 0.0
+	wet = share
+	clouds = share
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261215
 	_setup_drops(rng)
@@ -44,16 +59,48 @@ func bind(ground_y: float, start_rain := false, play_audio := true) -> void:
 		add_child(_audio)
 		_audio.play()
 	_sync_visibility()
+	_soak()
+
+
+## The sky it rains from: the clouds part when it stops, and there is a rainbow.
+func under(look: Look, world: SimWorld) -> void:
+	_look = look
+	_world = world
+	_left = SHOWER
+	_bow = Rainbow.new()
+	add_child(_bow)
+
+
+## True while a walk's own shower lasts.
+func _still_raining(dt: float) -> bool:
+	if _world == null or _world.mission == null or not raining or _left <= 0.0:
+		return raining
+	if _world.mission.mission.weather != "rain":
+		return raining
+	_left -= dt
+	var m := _world.mission
+	return _left > 0.0 and m.goals_done() * 2 < m.mission.goals.size()
 
 
 func toggle() -> bool:
+	_left = 0.0  # from here on it rains when it is told to
 	raining = not raining
 	return raining
 
 
 func update(focus: Vector3, dt: float) -> void:
+	raining = _still_raining(dt)
 	var target := 1.0 if raining else 0.0
 	share = move_toward(share, target, dt / BLEND_TIME)
+	wet = move_toward(wet, target, dt / (SOAK_TIME if raining else DRY_TIME))
+	clouds = move_toward(clouds, target, dt / CLEAR_TIME)
+	if _look != null:
+		_look.part_clouds(clouds)
+		var sunny := 1.0 - maxf(clouds, share)
+		var night := _look.is_night()
+		var strength := 0.0 if night else sunny * smoothstep(0.0, 0.35, wet)
+		_bow.show_from(focus, _look.to_sun(), strength)
+	_soak()  # every frame: what is set before the first one is drawn is lost
 	_sync_visibility()
 	if _audio != null:
 		_audio.volume_db = MUTE_DB if share < 0.01 else lerpf(-40.0, RAIN_DB, share)
@@ -139,3 +186,7 @@ func _setup_ripples(rng: RandomNumberGenerator) -> void:
 			)
 		)
 		_ripple_phase.append(rng.randf_range(0.0, 1.0))
+
+
+func _soak() -> void:
+	RenderingServer.global_shader_parameter_set("wet", wet)

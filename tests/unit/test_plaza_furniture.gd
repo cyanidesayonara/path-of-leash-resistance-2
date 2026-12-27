@@ -101,8 +101,9 @@ func test_sand_and_sea_share_a_waterline() -> void:
 		var mm := (n as MultiMeshInstance3D).multimesh
 		for i in mm.instance_count:
 			towels += 1
-			var at := mm.get_instance_transform(i).origin
-			check(at.z < line.z - 4.0, "a towel at z %.1f is out of the surf" % at.z)
+			var at := MeshSpots.at(mm, i).origin
+			var wet := Coast.waterline(line, 0.05).z + Coast.bay(at.x)
+			check(at.z < wet - 4.0, "a towel at z %.1f is out of the surf at %.1f" % [at.z, wet])
 			check(at.y < sand.top() + LayoutAudit.DRESSING_STEP, "and flat on the sand")
 	check(towels >= 15, "a beach with people's towels on it (%d)" % towels)
 	check(root.has_node("OpenSea"), "water out to the haze")

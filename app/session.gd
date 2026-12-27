@@ -226,8 +226,11 @@ func _ready() -> void:
 	skyline.bind(layout)
 	dog_vfx.bind(world)
 	SnackView.open(self, world)
-	var rain_arg: String = opts.get("weather", "")
-	weather.bind(layout.ground_y, rain_arg == "rain", not shooting)
+	FestaView.open(self, world, layout)
+	var fair := world.mission.mission.weather if world.mission != null else "clear"
+	var sky_arg: String = opts.get("weather", fair)
+	weather.bind(layout.ground_y, sky_arg == "rain", not shooting)
+	Umbrellas.open(crowd_view, weather)
 	leash_sound.bind(world)
 	barri_audio.bind(world, not shooting)
 	if progress != null and progress.muted:
@@ -240,6 +243,7 @@ func _ready() -> void:
 	add_child(look)
 	look.city(greybox, layout, skyline)
 	look.setup(opts, rope_view, BarriStyle.load_id(layout.style, DataReader.new()))
+	weather.under(look, world)
 	look.changed.connect(func(text: String) -> void: print("look: ", text))
 	SessionBoss.light(self, opts)
 	# drawn under drives too, so a drive sees and measures them (Readable)

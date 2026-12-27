@@ -56,7 +56,7 @@ func test_the_view_south_is_clear() -> void:
 	var mm := pines.multimesh
 	check(mm.visible_instance_count > Hilltop.PINES * 0.8, "a wood of them")
 	for i in mm.visible_instance_count:
-		var at := mm.get_instance_transform(i)
+		var at := MeshSpots.at(mm, i)
 		if at.origin.z > edge.end.y:
 			var top := at.origin.y + at.basis.get_scale().y
 			check(top < lay.ground_y, "pine %d stays under the balustrade (%.1f)" % [i, top])

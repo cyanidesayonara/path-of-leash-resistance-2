@@ -914,12 +914,14 @@ sights. Each starts with its spec; feel and choice items carry a card.
 84. **Every walk its own day.** Santtu, 2026-12-27: the walks of one barri
     should feel different by time of day, weather, season and festival. Of 50
     walks two set a light and one a wind; a mission can already name both.
-    1. Give every walk its hour and weather: `light` is there, `weather`
-       (rain exists as an option) and `season` (leaves, coats, lights, what
-       the stalls sell) are to be added to the mission format.
-    2. One festival walk per barri, never its first. Gràcia's first, as part
-       of 83: whole streets decorated, each on its own theme, over the Festa
-       that is built; more gegants, dancing in pairs.
+    1. Give every walk its hour and weather: `light` and `weather` are there,
+       `season` (leaves, coats, lights, what the stalls sell) is to be added to
+       the mission format. La Volta de Gràcia is the first rainy walk
+       (`docs/specs/weather.md`, Rain).
+    2. One festival walk per barri, never its first (`"festival"` in the
+       mission). Gràcia's has its streets: six, each hung on its own theme, and
+       a longer walk under four of them (`docs/specs/festa-de-gracia.md`), and
+       La Geganta to dance with. Next there: a band, capgrossos.
 
     | Barri | Its festival walk |
     |---|---|

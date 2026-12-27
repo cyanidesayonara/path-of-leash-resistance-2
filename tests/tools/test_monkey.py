@@ -5,6 +5,7 @@ of the project, make it fail and say why. Needs Godot, as run_tests.sh
 does. Run: python -m unittest discover -s tests/tools"""
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -53,6 +54,10 @@ SAYS = {
 }
 
 
+# where the imported files are that a script cannot load without
+PRELOADED = ("view/models", "world")
+
+
 def monkey(project: Path, *args: str) -> tuple[int, str]:
     """Plays tools/monkey.gd in `project` with user:// in a throwaway folder."""
     with tempfile.TemporaryDirectory() as home:
@@ -62,9 +67,6 @@ def monkey(project: Path, *args: str) -> tuple[int, str]:
         run = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
                              timeout=400, env=env)
     return run.returncode, f"{run.stdout}\n{run.stderr}"
-
-
-PRELOADED = ("view/models", "world")
 
 
 def scratch_copy(dest: Path) -> None:
@@ -95,6 +97,15 @@ def plant(project: Path, name: str) -> None:
 
 
 class PlantsTest(unittest.TestCase):
+    def test_a_scratch_copy_has_what_the_scripts_preload(self):
+        """Without it a script does not load, and a drive runs into its time limit."""
+        named = re.compile(r'preload\("res://([^"]+)"\)')
+        for d in ("app", "ui", "view", "world", "sim"):
+            for script in (ROOT / d).rglob("*.gd"):
+                for rel in named.findall(script.read_text(encoding="utf-8")):
+                    if (ROOT / f"{rel}.import").is_file():
+                        self.assertTrue(rel.startswith(PRELOADED), f"{script.name} preloads {rel}")
+
     def test_each_fix_is_in_the_code_once(self):
         for name, (rel, fixed, _bug) in PLANTS.items():
             with self.subTest(plant=name):

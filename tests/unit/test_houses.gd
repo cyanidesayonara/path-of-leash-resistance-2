@@ -200,16 +200,17 @@ func test_murals_hang_on_bare_walls() -> void:
 		for row in style.houses.rows(b, style):
 			for end: int in [-1, 1]:
 				walls += 1 if WallArt.painted(b, style, row, end) else 0
-		if node.get_child_count() > 0:
-			var mm := (node.get_child(0) as MultiMeshInstance3D).multimesh
-			var room := AABB(-b.half, b.half * 2.0).grow(WallArt.OFF + 0.01)
-			for i in mm.instance_count:
-				var spot := (
-					mm.get_instance_transform(i) * AABB(Vector3(-0.5, -0.5, 0), Vector3(1, 1, 0))
-				)
-				room.end.y = 99.0  # a house may stand over its solid
-				check(room.encloses(spot), "%s: picture %d is on the wall" % [b.id, i])
-				check(spot.position.y + b.center.y > Houses.foot(b), "%s: over the ground" % b.id)
+		# headless, a MultiMesh gives no transform back: ask where they go
+		var at: Array[Transform3D] = []
+		var what: Array[Color] = []
+		WallArt.pictures(b, style, at, what)
+		check_eq(node.get_child_count(), 0 if at.is_empty() else 1, "%s: drawn if painted" % b.id)
+		var room := AABB(-b.half, b.half * 2.0).grow(WallArt.OFF + 0.01)
+		room.end.y = 99.0  # a house may stand over its solid
+		for i in at.size():
+			var spot := at[i] * AABB(Vector3(-0.5, -0.5, 0), Vector3(1, 1, 0))
+			check(room.encloses(spot), "%s: picture %d at %s is on the wall" % [b.id, i, spot])
+			check(spot.position.y + b.center.y > Houses.foot(b), "%s: over the ground" % b.id)
 		node.free()
 	check(walls > 5, "Gràcia has %d painted walls" % walls)
 

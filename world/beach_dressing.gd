@@ -114,6 +114,7 @@ static func _towels(root: Node3D, layout: Layout, sand: Solid, line: Vector4) ->
 			var pair := rng.randf() < 0.55
 			var pick := rng.randi() % TOWELS.size()
 			var room := line.z - (at.x * line.x + at.z * line.y)
+			room += Coast.bay(at.x) * line.y  # the water's edge bends
 			if skip or room < TOWEL_KEEP or not _clear(layout, at):
 				continue
 			var rot := Basis(Vector3.UP, turn)
@@ -131,7 +132,7 @@ static func _towels(root: Node3D, layout: Layout, sand: Solid, line: Vector4) ->
 		mm.instance_count = laid[c].size()
 		for k in laid[c].size():
 			var xf: Transform3D = laid[c][k]
-			mm.set_instance_transform(k, xf)
+			MeshSpots.put(mm, k, xf)
 		var mi := MultiMeshInstance3D.new()
 		mi.name = "Towels%d" % c
 		mi.multimesh = mm

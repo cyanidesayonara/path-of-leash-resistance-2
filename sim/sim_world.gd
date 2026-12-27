@@ -313,6 +313,8 @@ func start_mission(m: Mission, part := 1) -> void:
 		dogs[i].velocity = Vector3.ZERO
 		autopilots[i].reset_all()
 		reset_leash(i)
+	if gegant != null and m.festival != "":
+		gegant.court()
 	if boss != null:
 		boss.leave(self)
 	boss = Bosses.of(m, dogs.size())

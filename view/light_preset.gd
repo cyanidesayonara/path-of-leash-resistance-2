@@ -8,9 +8,9 @@ extends RefCounted
 ## saturation. Santtu picks by playing (K cycles them); nothing here is the
 ## final light.
 
-enum Setting { DAY, GOLDEN, DAWN, NIGHT }
+enum Setting { DAY, GOLDEN, DAWN, NIGHT, CLOUDY }
 
-const NAMES: Array[String] = ["day", "golden", "dawn", "night"]
+const NAMES: Array[String] = ["day", "golden", "dawn", "night", "cloudy"]
 
 ## The sun: rotation (deg), color, energy.
 const DAY_SUN := Vector3(-46.0, -35.0, 0.0)
@@ -104,7 +104,8 @@ static func apply_blend(
 	sun: DirectionalLight3D,
 	sky: ProceduralSkyMaterial,
 	env: Environment,
-	style: BarriStyle = null
+	style: BarriStyle = null,
+	web := true
 ) -> void:
 	var u := clampf(t, 0.0, 1.0)
 	var e := u * u * (3.0 - 2.0 * u)
@@ -119,6 +120,7 @@ static func apply_blend(
 	sun.rotation_degrees = Vector3(pitch, yaw, 0.0)
 	sun.light_color = DAY_SUN_COLOR.lerp(GOLDEN_SUN_COLOR, e)
 	sun.light_energy = lerpf(DAY_SUN_ENERGY, GOLDEN_SUN_ENERGY, e)
+	sun.shadow_opacity = 1.0
 	sky.sky_cover_modulate = Color.BLACK
 	sky.sky_top_color = DAY_SKY_TOP.lerp(GOLDEN_SKY_TOP, e)
 	sky.sky_horizon_color = DAY_SKY_HORIZON.lerp(GOLDEN_SKY_HORIZON, e)
@@ -138,7 +140,8 @@ static func apply_blend(
 	env.tonemap_exposure = 1.0
 	if style != null:
 		_bend(style, sun, env, e)
-	for_web(sun, sky, env)
+	if web:
+		for_web(sun, sky, env)
 
 
 static func apply_dawn(

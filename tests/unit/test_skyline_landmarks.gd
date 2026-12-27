@@ -112,3 +112,28 @@ func test_the_camera_swings_out_without_turning_over() -> void:
 			check(Vector2(arm.x, arm.z).length() > 1.0, "never straight above")
 			last = arm
 		check(last.is_equal_approx(far), "and arrives")
+
+
+## Houses of the pale city are closed at the top and face outward, or a pitched
+## roof shows the sky through it.
+func test_a_pale_house_is_closed_and_faces_out() -> void:
+	var a := PaleCity.roofed_box().surface_get_arrays(0)
+	var at: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var index: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var top := 0.0
+	var walls := 0.0
+	for t in range(0, index.size(), 3):
+		var p := at[index[t]]
+		var area := (at[index[t + 2]] - p).cross(at[index[t + 1]] - p) * 0.5
+		check(area.dot(n[index[t]]) > 0.0, "triangle %d faces the way it is lit" % t)
+		if n[index[t]].y > 0.5:
+			top += area.length()
+			var middle := (p + at[index[t + 1]] + at[index[t + 2]]) / 3.0
+			var says := uv[index[t]]
+			check(says.x * middle.x > 0.0 and says.y * middle.z > 0.0, "and knows its quarter")
+		else:
+			walls += area.length()
+	check_near(top, 1.0, 1e-4, "a whole roof")
+	check_near(walls, 4.0, 1e-4, "and four whole walls")

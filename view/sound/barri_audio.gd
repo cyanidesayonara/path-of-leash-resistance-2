@@ -32,6 +32,8 @@ var _goals_was := 0
 var _rosettes_was := 0
 var _gegant_warn_was := false
 var _boss: BossAudio
+var _band: FestaAudio
+var _hush := 0.0
 
 
 func bind(world: SimWorld, play_music := true) -> void:
@@ -72,6 +74,9 @@ func bind(world: SimWorld, play_music := true) -> void:
 		add_child(_boss)
 		_boss.bind(world)
 	if play_music:
+		_band = FestaAudio.open(world)
+		if _band != null:
+			add_child(_band)
 		music_started_muted = AudioMute.is_muted()
 		_calm_player = AudioStreamPlayer.new()
 		_calm_player.stream = SoundSynth.music_calm()
@@ -90,6 +95,8 @@ func bind(world: SimWorld, play_music := true) -> void:
 func update(dt: float) -> void:
 	if _world == null:
 		return
+	if _band != null and _world.gegant != null and not _world.dogs.is_empty():
+		_hush = _band.follow(_world.gegant, _world.dogs[0].position, dt)
 	for i in _world.autopilots.size():
 		var ap := _world.autopilots[i]
 		var pos := _world.humans[i].position + Vector3.UP * 1.4
@@ -195,7 +202,7 @@ func _play(key: String, at: Vector3) -> void:
 func _apply_music_volumes() -> void:
 	if _calm_player == null or _tension_player == null:
 		return
-	_calm_player.volume_db = MUSIC_CALM_DB
-	_tension_player.volume_db = (
-		MUTE_DB if _excitement < 0.02 else lerpf(-34.0, MUSIC_TENSION_DB, _excitement)
-	)
+	var loud := maxf(1.0 - _hush, 0.0001)
+	_calm_player.volume_db = MUSIC_CALM_DB + linear_to_db(loud)
+	var up := _excitement * loud
+	_tension_player.volume_db = MUTE_DB if up < 0.02 else lerpf(-34.0, MUSIC_TENSION_DB, up)

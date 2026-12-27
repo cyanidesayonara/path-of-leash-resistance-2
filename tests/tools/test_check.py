@@ -55,6 +55,16 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("tests/unit/test_b.gd: no test_b.gd.uid", problems[0])
 
+    def test_headless_mesh_catches_a_test_that_reads_nothing(self):
+        root = self.tree({
+            "tests/unit/test_a.gd": "var a := mm.get_instance_transform(0)\n# get_instance_transform(0)\n",
+            "tests/unit/test_b.gd": "var a := MeshSpots.at(mm, 0)\n",
+            "view/c.gd": "var a := mm.get_instance_transform(0)\n",
+        })
+        problems = check.check_headless_mesh(root)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("tests/unit/test_a.gd:1:", problems[0])
+
     def test_a_crashing_check_fails_as_itself_and_the_others_still_report(self):
         def boom(_root: Path) -> list[str]:
             raise RuntimeError("no origin/main")

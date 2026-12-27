@@ -3,6 +3,8 @@
   "title": "La Volta de Gràcia",
   "notes": "Backlog 34: the grand five-plaza loop through Gràcia with live traffic, pedestrians and dog walkers.",
   "layout": "res://data/layouts/gracia_loop.json",
+  "light": "cloudy",
+  "weather": "rain",
   "route": "route",
   "cracks": 3,
   "goals": [

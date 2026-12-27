@@ -1,7 +1,7 @@
 # Spec: Weather, and the wind first
 
-Status: the wind is being built, 2026-12-25 (decision 52, backlog 79). Rain has its look
-(`view/weather_view.gd`) and no rules; night is not started. Santtu: "various
+Status: the wind is being built, 2026-12-25 (decision 52, backlog 79). Rain is a look with
+no rules (below); night is built (`night.md`). Santtu: "various
 kinds of weather, like strong wind that blows the leash around, and as well as
 people's clothing and umbrellas and whatnot."
 
@@ -42,6 +42,30 @@ so a replay blows the same. A walk without `"wind"` makes no `WindSim`: its
 replays and goldens do not change by a bit. Leaves, laundry, palms and trees
 read the sim's strength (`view/wind_view.gd`, the `gust` shader global) and write
 nothing. Coats, awnings and umbrellas are still to come.
+
+## Rain
+
+A mission's `"weather": "rain"`, with `"light": "cloudy"` for its sky. Santtu,
+2026-12-27: "each individual walk could have different weather, different time
+of day". It is a look and nothing else for now: no rule reads it.
+
+- **The sky** (`view/cloud_light.gd`): the sun behind clouds, shadows a third
+  as deep and some lights on indoors.
+- **The street** (`world/shaders/wet.gdshaderinc`, the `wet` shader global):
+  stone darkens and shines, and puddles stand in the same dips every time.
+  Every floor shader calls `rain_on`, and a test finds one that does not. A
+  street takes 9 s to soak and 75 s to dry.
+- **The rain** (`view/weather_view.gd`): streaks, rings and a patter. J
+  toggles it anywhere.
+
+- **It clears up.** A walk's shower lasts until half its goals are done, or 4
+  minutes: the clouds part over 14 s into the barri's own noon, and a rainbow
+  (`view/rainbow.gd`) stands opposite the sun until the street has dried.
+- **The people** (`view/umbrellas.gd`): most of those on their feet put an
+  umbrella up. Whoever sits has the terrace's parasol.
+
+First on La Volta de Gràcia. Still to come: people who hurry, and a wind that
+takes an umbrella.
 
 ## Where
 

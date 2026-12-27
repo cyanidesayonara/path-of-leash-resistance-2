@@ -35,10 +35,7 @@ static func add(
 ) -> void:
 	var at: Array[Transform3D] = []
 	var what: Array[Color] = []
-	for of in style.houses.rows(b, style):
-		for end: int in [-1, 1]:
-			if painted(b, style, of, end):
-				_wall(b, style, of, end, at, what)
+	pictures(b, style, at, what)
 	if at.is_empty():
 		return
 	var quad := QuadMesh.new()
@@ -63,6 +60,16 @@ static func add(
 	mi.material_override = cache["wall_art"]
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(mi)
+
+
+## Where `b`'s pictures hang, in its frame, and which each is.
+static func pictures(
+	b: Solid, style: BarriStyle, at: Array[Transform3D], what: Array[Color]
+) -> void:
+	for of in style.houses.rows(b, style):
+		for end: int in [-1, 1]:
+			if painted(b, style, of, end):
+				_wall(b, style, of, end, at, what)
 
 
 static func _wall(

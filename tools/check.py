@@ -436,6 +436,18 @@ def check_uids(root: Path) -> list[str]:
     ]
 
 
+def check_headless_mesh(root: Path) -> list[str]:
+    """Tests run without a renderer, where a MultiMesh gives back the identity
+    for every instance: a test that reads one passes whatever was placed."""
+    return [
+        f"{rel(root, p)}:{n}: get_instance_transform reads nothing without a renderer: MeshSpots.put and MeshSpots.at"
+        for p in files(root, {".gd"})
+        if rel(root, p).startswith("tests/")
+        for n, line in code_lines(p)
+        if "get_instance_transform(" in line
+    ]
+
+
 CHECKS = {
     "format": check_format,
     "lint": check_lint,
@@ -445,6 +457,7 @@ CHECKS = {
     "coords": check_coords,
     "control-yaw": check_control_yaw,
     "shader-colors": check_shader_colors,
+    "headless-mesh": check_headless_mesh,
     "emoji": check_emoji,
     "scenes": check_scenes,
     "map": check_map,

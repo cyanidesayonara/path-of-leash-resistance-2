@@ -1,4 +1,6 @@
 shader_type spatial;
+
+#include "res://world/shaders/wet.gdshaderinc"
 // The Eixample's hexagonal panot (docs/specs/barri-style.md, Ground): the
 // grey-green hexagonal tile of the Passeig de Gracia, each with a three-fold
 // relief of sea shapes round its centre, laid in a honeycomb with tight dark
@@ -73,9 +75,12 @@ void fragment() {
 	col = mix(col, col * vec3(0.66, 0.65, 0.62), stain * 0.55 * grime);
 	col = mix(col, vec3(0.3, 0.3, 0.3), gum * 0.8 * grime);
 	col = mix(col, joint_color, joint);
+	float matte = mix(0.88, 0.6, lane) + joint * 0.08;
+	float shine = 0.25;
+	rain_on(v_world_pos.xz, dot(NORMAL, VIEW), col, matte, shine);
 	ALBEDO = col;
-	ROUGHNESS = mix(0.88, 0.6, lane) + joint * 0.08;
-	SPECULAR = 0.25;
+	ROUGHNESS = matte;
+	SPECULAR = shine;
 	vec2 g = vec2(cos(ang * 3.0 + r * 14.0), 0.0) * 0.25 * smoothstep(0.42, 0.1, r) * detail;
 	vec3 n = normalize(vec3(g.x * q.x, 1.0, g.x * q.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);

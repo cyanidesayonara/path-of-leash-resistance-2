@@ -140,7 +140,7 @@ func test_balconies_hang_on_free_walls_a_storey_up() -> void:
 		if mmi == null:
 			continue
 		for i in mmi.multimesh.instance_count:
-			var at := node.transform * mmi.multimesh.get_instance_transform(i)
+			var at := node.transform * MeshSpots.at(mmi.multimesh, i)
 			var p := at.origin
 			placed += 1
 			if p.y < b.bottom() + Layout.FLOOR_HEIGHT:

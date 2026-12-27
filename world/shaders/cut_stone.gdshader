@@ -1,4 +1,6 @@
 shader_type spatial;
+
+#include "res://world/shaders/wet.gdshaderinc"
 // Cut stone laid in courses (docs/specs/barri-style.md, Ground): the squares'
 // long slabs, a shared street's granite, setts, kerbs and the seafront's
 // boards. One drawing, told apart by the size of a piece, how the courses
@@ -105,8 +107,11 @@ void fragment() {
 	vec2 at = turned ? lean.yx : lean;
 	vec3 n = normalize(vec3(at.x, 1.0, at.y));
 
+	float matte = mix(mix(0.74, 0.86, hash21(id + 1.9)) - 0.28 * polish, 0.95, gap);
+	float shine = 0.2;
+	rain_on(v_world_pos.xz, dot(NORMAL, VIEW), col, matte, shine);
 	ALBEDO = col;
-	ROUGHNESS = mix(mix(0.74, 0.86, hash21(id + 1.9)) - 0.28 * polish, 0.95, gap);
-	SPECULAR = 0.2;
+	ROUGHNESS = matte;
+	SPECULAR = shine;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 }

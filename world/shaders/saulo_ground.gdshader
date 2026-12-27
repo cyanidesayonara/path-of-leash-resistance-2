@@ -1,4 +1,6 @@
 shader_type spatial;
+
+#include "res://world/shaders/wet.gdshaderinc"
 // Sauló (docs/specs/barri-style.md, Ground): the packed granite sand of
 // Barcelona's parks and hill paths: pale and warm, gritty, scattered with
 // small stones, scuffed paler where feet go, darker and damp in hollows,
@@ -51,7 +53,10 @@ void fragment() {
 	col = mix(col, col * stone_tone, stone * detail * 0.8);
 	col = mix(col, col * vec3(0.78, 0.74, 0.7), damp * 0.6 * grime);
 	col = mix(col, col * 0.86, rut * 0.5 * grime);
+	float matte = 0.95 - lane * 0.08;
+	float shine = 0.12;
+	rain_on(v_world_pos.xz, dot(NORMAL, VIEW), col, matte, shine);
 	ALBEDO = col;
-	ROUGHNESS = 0.95 - lane * 0.08;
-	SPECULAR = 0.12;
+	ROUGHNESS = matte;
+	SPECULAR = shine;
 }

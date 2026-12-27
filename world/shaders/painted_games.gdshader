@@ -1,4 +1,6 @@
 shader_type spatial;
+
+#include "res://world/shaders/wet.gdshaderinc"
 // The painted ground of a superilla (docs/specs/barri-style.md, Ground):
 // asphalt the cars gave back, with rings, bows, stripes, dots, a hopscotch
 // and a hoop's half court in road paint, one to a square, worn where feet go.
@@ -109,7 +111,10 @@ void fragment() {
 	vec3 col = asphalt * (0.94 + 0.12 * patch + 0.10 * grain);
 	float worn = smoothstep(0.62, 0.86, value_noise(w * 1.1) * 0.7 + value_noise(w * 7.0) * 0.3);
 	col = mix(col, paint * (0.95 + 0.06 * grain), cover * (1.0 - worn * grime));
+	float matte = 0.92;
+	float shine = 0.15;
+	rain_on(v_world_pos.xz, dot(NORMAL, VIEW), col, matte, shine);
 	ALBEDO = col;
-	ROUGHNESS = 0.92;
-	SPECULAR = 0.15;
+	ROUGHNESS = matte;
+	SPECULAR = shine;
 }
