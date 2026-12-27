@@ -56,11 +56,15 @@ static func audit(layout: Layout, root: Node) -> Array[String]:
 		elif n is StaticBody3D:
 			bodies[id] = bodies.get(id, 0) + 1
 	var known: Dictionary[String, bool] = {}
+	var pieces: Dictionary[String, int] = {}
 	for s in layout.solids:
+		if s.piece_of != "" and s.kind.is_solid():
+			pieces[s.piece_of] = pieces.get(s.piece_of, 0) + 1
+	for s in layout.drawn():
 		known[s.id] = true
 		if meshes.get(s.id, 0) != 1:
 			problems.append("%s: %d meshes, expected 1" % [s.id, meshes.get(s.id, 0)])
-		var want := 1 if s.kind.is_solid() else 0
+		var want: int = pieces.get(s.id, 1 if s.kind.is_solid() else 0)
 		if bodies.get(s.id, 0) != want:
 			problems.append(
 				"%s (%s): %d colliders, expected %d" % [s.id, s.kind.id, bodies.get(s.id, 0), want]

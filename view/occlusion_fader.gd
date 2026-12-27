@@ -26,20 +26,25 @@ var _followers: Array[Array] = []
 ## crown, a balcony), kept apart so a balcony does not widen the facade's
 ## box down to the pavement.
 var _boxes: Array[Array] = []
+## Per mesh: the bend its street makes, or null. The boxes of a bent block are
+## where it would stand if the street were straight, and what is looked along is
+## carried there: a box round it as it is would lie over half the street.
+var _bends: Array[Bend] = []
 ## What the web has left out, and the shadow setting each goes back to.
 var _gone: Dictionary[GeometryInstance3D, GeometryInstance3D.ShadowCastingSetting] = {}
 
 
 ## Collects every camera_fade mesh under a GreyboxBuilder root.
 func bind(greybox: Node, layout: Layout) -> void:
-	var fades: Dictionary[String, bool] = {}
-	for s in layout.solids:
+	var fades: Dictionary[String, Bend] = {}
+	for s in layout.drawn():
 		if s.kind.camera_fade:
-			fades[s.id] = true
+			fades[s.id] = s.bend
 	for n in greybox.find_children("*", "MeshInstance3D", true, false):
 		var id := str(n.get_meta(GreyboxBuilder.META, ""))
 		if fades.has(id):
 			_meshes.append(n as MeshInstance3D)
+			_bends.append(fades[id])
 			var follow: Array[GeometryInstance3D] = []
 			for g in n.get_parent().find_children("*", "GeometryInstance3D", true, false):
 				if g != n:
@@ -72,7 +77,40 @@ func boxes_of(i: int) -> Array[AABB]:
 	var out: Array[AABB] = [placed(m) * m.get_aabb()]
 	for g: GeometryInstance3D in _followers[i]:
 		out.append(placed(g) * g.get_aabb())
+	if _bends[i] != null:
+		for k in out.size():
+			out[k] = _straightened(out[k], _bends[i])
 	return out
+
+
+## The box of what has the box `b` where the street bends, if it did not.
+static func _straightened(b: AABB, bend: Bend) -> AABB:
+	var low := INF
+	var high := -INF
+	for z in bend.breaks(b.position.z, b.end.z):
+		low = minf(low, bend.at(z))
+		high = maxf(high, bend.at(z))
+	var from := b.position.x - low
+	var to := maxf(b.end.x - high, from)
+	var out := AABB(Vector3(from, b.position.y, b.position.z), b.size)
+	out.size.x = to - from
+	return out
+
+
+## Whether `box` stands between `from` and `to`, piece by straight piece.
+static func _between(box: AABB, from: Vector3, to: Vector3, bend: Bend) -> bool:
+	if bend == null:
+		return box.intersects_segment(from, to) != null
+	var cuts := bend.breaks(minf(from.z, to.z), maxf(from.z, to.z))
+	var span := to.z - from.z
+	for k in range(1, cuts.size()):
+		var a := from if absf(span) < 0.001 else from.lerp(to, (cuts[k - 1] - from.z) / span)
+		var b := to if absf(span) < 0.001 else from.lerp(to, (cuts[k] - from.z) / span)
+		a.x -= bend.at(a.z)
+		b.x -= bend.at(b.z)
+		if box.intersects_segment(a, b):
+			return true
+	return false
 
 
 ## `n`'s transform through its chain of 3D parents: its global transform in
@@ -105,15 +143,19 @@ func update_from(eyes: Array[Vector3], targets: Array[Vector3], dt: float) -> vo
 			_boxes.append(boxes_of(i))
 	for i in _meshes.size():
 		var m := _meshes[i]
+		var bend := _bends[i]
 		var boxes: Array = _boxes[i]
 		var own: AABB = boxes[0]
 		var blocking := false
 		var near := false
 		for from in eyes:
-			near = near or own.grow(NEAR_CUT).has_point(from)
+			var eye := from
+			if bend != null:
+				eye.x -= bend.at(eye.z)
+			near = near or own.grow(NEAR_CUT).has_point(eye)
 			for t in targets:
 				for box: AABB in boxes:
-					if not blocking and box.intersects_segment(from, t):
+					if not blocking and _between(box, from, t, bend):
 						blocking = true
 		var want := 1.0 if near else (FADED if blocking else 0.0)
 		m.transparency = lerpf(m.transparency, want, k_in if want > m.transparency else k_out)

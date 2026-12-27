@@ -65,6 +65,12 @@ in metres, a ground of its own and an `at`: `sides` (both long sides),
 | `yard` | cracked concrete with moss in it, `cracked_yard.gdshader`; `WildWeeds` grows grass and rubble on it |
 | `hex` | Gaudi's hexagon, `hex_paving.gdshader`; for the Passeig de Gracia only, which no layout has yet |
 
+`design` lays a pattern of a darker `color` in a place's cut stone: `rays`,
+`rings`, `diamonds` or `stripes` (`kind`), round the point `x`, `z`, repeated
+`every` so many metres (rays: so many round). Gràcia's five squares have one each: rings round the clock tower
+in Vila, a sun's rays in Sol, diamonds in Diamant, rings from the church door in
+Virreina and stripes in Revolució. The colors are close: a floor, not a carpet.
+
 Rules, each checked by `test_paving.gd`:
 
 - A square is not paved in panot; a sidewalk round it may be.

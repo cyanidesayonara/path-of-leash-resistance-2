@@ -23,6 +23,16 @@ uniform float grain : hint_range(0.0, 1.0) = 0.0; // timber's lines
 uniform float polish : hint_range(0.0, 1.0) = 0.0; // floated concrete's sheen
 uniform float grime : hint_range(0.0, 1.0) = 0.4;
 
+// What a square has laid in it in another stone (Paving.DESIGNS): 0 nothing,
+// 1 a sun's rays, 2 rings, 3 diamonds, 4 stripes. From `design_at` (world x and
+// z), every so many meters, or so many rays.
+uniform int design : hint_range(0, 4) = 0;
+uniform vec2 design_at = vec2(0.0);
+uniform float design_every = 5.0;
+uniform vec3 design_color : source_color = vec3(0.5, 0.48, 0.45);
+const float DESIGN_HALF = 0.3; // m, half a line of it
+const float RAY_FROM = 3.0; // m from the middle
+
 varying vec3 v_world_pos;
 
 float hash21(vec2 p) {
@@ -46,6 +56,28 @@ float value_noise(vec2 p) {
 float covered(float d, float half_wide, float fw) {
 	float soft = max(fw, half_wide * 0.5) * 0.5;
 	return clamp((half_wide + soft - d) / (2.0 * soft), 0.0, 1.0) * min(1.0, half_wide * 2.0 / fw);
+}
+
+// How much of a pixel `fw` m wide is the design's stone, at `p` m from its middle.
+float designed(vec2 p, float fw) {
+	float r = length(p);
+	if (design == 1) {
+		float turn = atan(p.y, p.x) / 6.2831853 * design_every;
+		float arc = 6.2831853 * r / design_every; // m from one ray to the next
+		float ray = covered(abs(fract(turn) - 0.5) * arc, arc * 0.13, fw);
+		return ray * smoothstep(-fw, fw, r - RAY_FROM);
+	}
+	float d;
+	if (design == 2) {
+		d = abs(fract(r / design_every) - 0.5) * design_every;
+	} else if (design == 3) {
+		vec2 q = vec2(p.x + p.y * 0.62, p.x - p.y * 0.62);
+		vec2 to = abs(fract(q / design_every) - 0.5) * design_every * 0.85;
+		d = min(to.x, to.y);
+	} else {
+		d = abs(fract(p.y / design_every) - 0.5) * design_every;
+	}
+	return covered(d, DESIGN_HALF, fw);
 }
 
 void vertex() {
@@ -77,8 +109,11 @@ void fragment() {
 	float is_other = smoothstep(-0.22, 0.22, other_share - one);
 	is_other = other_share > 0.0 ? mix(other_share, is_other, near) : 0.0;
 	vec3 stone = mix(stone_color, other_color, is_other);
-	stone *= 1.0 + (hash21(id + 9.1) - 0.5) * 2.0 * uneven * near;
 	float px = max(fw.x, fw.y);
+	if (design > 0) {
+		stone = mix(stone, design_color, designed(w - design_at, px));
+	}
+	stone *= 1.0 + (hash21(id + 9.1) - 0.5) * 2.0 * uneven * near;
 	float fine = 1.0 - smoothstep(0.004, 0.016, px);
 	// Two sizes of grain, each gone before a pixel is as wide as its cell, and
 	// wrapped: the hash turns to stripes past a few thousand cells.

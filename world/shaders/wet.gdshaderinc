@@ -2,6 +2,12 @@
 // shines, and water stands where the ground dips. `wet` is 0 on a dry day.
 
 global uniform float wet;
+// How dark the shadow of a cloud is, 0 to 1: on a fine day they drift over the
+// streets (docs/specs/weather.md, Clouds).
+global uniform float cloud_shade;
+
+const vec2 CLOUD_WIND = vec2(2.3, 0.9); // m/s
+const vec3 CLOUD_BLUE = vec3(0.36, 0.44, 0.62); // linear: what the sky still lights
 
 const vec3 PUDDLE_SKY = vec3(0.4, 0.45, 0.51);  // linear, CloudLight's
 
@@ -18,6 +24,16 @@ float wet_noise(vec2 p) {
 	return mix(a, b, f.y);
 }
 
+// The light left at `at` (world x and z) with the clouds as they are.
+vec3 cloud_light(vec2 at) {
+	if (cloud_shade <= 0.001) {
+		return vec3(1.0);
+	}
+	vec2 p = (at - CLOUD_WIND * TIME) / 46.0;
+	float cloud = wet_noise(p) * 0.7 + wet_noise(p * 2.7 + 3.1) * 0.3;
+	return mix(vec3(1.0), CLOUD_BLUE, smoothstep(0.48, 0.66, cloud) * cloud_shade);
+}
+
 // How much water stands at `at` (world x and z), 0 to 1. `soaks` is how much of
 // it the ground takes in: 0 for stone, 1 for earth, which keeps small muddy
 // ones with soft edges.
@@ -28,9 +44,10 @@ float puddle(vec2 at, float soaks) {
 	return smoothstep(brim, brim + 0.025 + 0.05 * soaks, dips) * shallow * smoothstep(0.55, 1.0, wet);
 }
 
-// `facing` is how straight down the eye looks: flat water seen low takes the
+// The weather on the ground. `facing` is how straight down the eye looks: flat water seen low takes the
 // sky, which is what makes a puddle a puddle.
 void rain_on_soil(float soaks, vec2 at, float facing, inout vec3 col, inout float rough, inout float shine) {
+	col *= cloud_light(at);
 	if (wet <= 0.001) {
 		return;
 	}

@@ -34,7 +34,7 @@ func test_every_place_is_on_the_map() -> void:
 	for f in DirAccess.get_files_at("res://data/layouts"):
 		var lay := _layout(f.get_basename())
 		styles[lay.style] = GreyboxBuilder.load_style(lay)
-		for s in lay.solids:
+		for s in lay.drawn():
 			if GroundMesh.is_paved(s):
 				known["%s %s" % [lay.style, s.id]] = true
 				var flight := s.id.rstrip("0123456789").trim_suffix("_")
@@ -94,13 +94,13 @@ func test_the_ground_is_drawn_once_everywhere() -> void:
 		var tops: Array[Rect2] = []
 		var meshes: Dictionary[String, Mesh] = {}
 		var paved: Array[Rect2] = []
-		for s in lay.solids:
+		for s in lay.drawn():
 			if not GroundMesh.is_paved(s) or s.kind.id == "deck":
 				continue  # a deck is a floor over another, seen from below too
 			var rect := GroundMesh.rect_of(s)
 			paved.append(rect)
 			tops.append_array(
-				_tops(GroundMesh.mesh_for(s, lay, style, cache, meshes), rect.get_center())
+				_tops(GroundMesh.mesh_for(s, lay, style, cache, meshes), rect.get_center(), s.bend)
 			)
 		check(tops.size() >= paved.size(), "%s has ground" % barri)
 		var wrong := 0
@@ -116,8 +116,8 @@ func test_the_ground_is_drawn_once_everywhere() -> void:
 
 
 ## The faces the shaders draw, from the mesh: each is six corners of one
-## rectangle, wound to be seen from above.
-func _tops(mesh: Mesh, center: Vector2) -> Array[Rect2]:
+## rectangle, wound to be seen from above; on a bend, as if it were straight.
+func _tops(mesh: Mesh, center: Vector2, bend: Bend) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for i in mesh.get_surface_count():
 		var arrays := mesh.surface_get_arrays(i)
@@ -130,6 +130,9 @@ func _tops(mesh: Mesh, center: Vector2) -> Array[Rect2]:
 			check(wound.y > 0.0, "a top is seen from above")
 			var a := Vector2(at[q].x, at[q].z)
 			var c := Vector2(at[q + 2].x, at[q + 2].z)
+			if bend != null:
+				a.x -= bend.eased(center.y + a.y)
+				c.x -= bend.eased(center.y + c.y)
 			out.append(Rect2(center + a, c - a))
 	return out
 

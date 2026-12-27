@@ -25,8 +25,8 @@ from tiers import full_tier  # noqa: E402
 PLANTS = {
     "pr59_tiny_overview_labels": (
         "view/place_labels.gd",
-        "const OVERVIEW_PIXEL_SIZE := 0.23",
-        "const OVERVIEW_PIXEL_SIZE := 0.018",
+        "const STREET_CAP := 3.3",
+        "const STREET_CAP := 0.3",
         "gracia_loop",
         "readable:overview_labels",
         "floor for a place_label",

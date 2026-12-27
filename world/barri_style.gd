@@ -37,6 +37,9 @@ var laundry := 0.1
 var ac_units := 0.1
 ## Wear, 0 (fresh paint) to 1 (soot, streaks, splash dirt, gum).
 var grime := 0.4
+## Of the places on a street where something may lie, those with a child's
+## drawing in chalk (GroundBits).
+var chalk := 0.0
 ## How much of its shutters and end walls somebody has painted (WallArt).
 var street_art := 0.0
 ## Render flaked off to the brick, 0..1.
@@ -185,6 +188,8 @@ static func from_dict(d: Dictionary, r: DataReader) -> BarriStyle:
 	st.laundry = _unit(d, "laundry", ctx, st.laundry, r)
 	st.ac_units = _unit(d, "ac_units", ctx, st.ac_units, r)
 	st.grime = _unit(d, "grime", ctx, st.grime, r)
+	if d.has("chalk"):
+		st.chalk = _unit(d, "chalk", ctx, st.chalk, r)
 	st.street_art = _unit(d, "street_art", ctx, st.street_art, r)
 	st.leaf_color = _color(d, "leaf_color", ctx, st.leaf_color, r)
 	st.tree_pit = _one_of(d, "tree_pit", ctx, st.tree_pit, TREE_PITS, r)

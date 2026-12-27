@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import street_life  # noqa: E402
+from bends import bend  # noqa: E402
 
 THINGS = 10.0  # within 10 m of the longest walk, for each 100 m of it
 PEOPLE = 3.0
@@ -18,7 +19,7 @@ class StreetLifeTest(unittest.TestCase):
     def layouts(self):
         for name in street_life.BARRIS:
             path = ROOT / "data" / "layouts" / f"{name}.json"
-            yield name, json.loads(path.read_text(encoding="utf-8"))
+            yield name, bend(json.loads(path.read_text(encoding="utf-8")), -1)  # its streets straight
 
     def test_no_barri_is_barren(self):
         for name, doc in self.layouts():

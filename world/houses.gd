@@ -57,7 +57,12 @@ class Row:
 	var near := 0.0  # and across it
 	var far := 0.0
 	var inside := false  # between two others, its ends against them
+	var bend: Bend = null
 	var houses: Array[House] = []
+
+	## The end of the straight piece of it that starts at `from`, or `to`.
+	func stop(from: float, to: float) -> float:
+		return to if bend == null else bend.breaks(from, to)[1]
 
 
 ## One house of a row.
@@ -132,6 +137,7 @@ func rows(b: Solid, style: BarriStyle) -> Array[Row]:
 		out.append(_strip(false, z0, z1, hi.x - DEEP, hi.x, true))
 	var first := 0
 	for one in out:
+		one.bend = null if one.along_x else b.bend
 		if landmarks.has(b.id):
 			one.houses = [_landmark(b, one.lo, one.hi, style.walls.size())]
 		else:
@@ -172,8 +178,9 @@ func _fill(b: Solid, of: Row, first: int, style: BarriStyle) -> Array[House]:
 		h.lo = at
 		var wide := lerpf(plot.x, plot.y, roll([b.id, n], 1))
 		h.hi = roundf((at + wide) / bay) * bay
-		if h.hi < at + bay or hi - h.hi < plot.x:
-			h.hi = hi
+		var end := of.stop(at, hi)  # where the street turns, so does a new house
+		if h.hi < at + bay or end - h.hi < plot.x:
+			h.hi = end
 		h.wall = int(roll([b.id, n], 2) * walls) % walls
 		if h.wall == last:  # never the same colour twice running
 			h.wall = (h.wall + 1) % walls

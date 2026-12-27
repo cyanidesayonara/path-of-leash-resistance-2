@@ -29,6 +29,7 @@ const COPING := Vector2(0.12, 0.16)  # m up, and out past the parapet in all
 var _st := SurfaceTool.new()
 var _foot := 0.0
 var _origin := Vector3.ZERO
+var _bend: Bend = null
 var _code := 0.0
 var _pattern := 0
 var _seed := 0.0
@@ -54,6 +55,7 @@ func own() -> float:
 func _build(b: Solid, style: BarriStyle) -> void:
 	_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_origin = b.center
+	_bend = b.bend
 	_foot = Houses.foot(b)
 	var h := style.houses
 	h.rhythm = style.bay_width
@@ -63,13 +65,11 @@ func _build(b: Solid, style: BarriStyle) -> void:
 	if rows.size() > 1:  # the courtyard, a storey up: the shops run in under it
 		_long = true
 		var y := _foot + h.storey
-		var yard: Array[Vector3] = [
-			p(rows[2].far, y, rows[0].far),
-			p(rows[3].near, y, rows[0].far),
-			p(rows[3].near, y, rows[1].near),
-			p(rows[2].far, y, rows[1].near),
-		]
-		quad(yard, Vector3.UP, Part.TERRACE)
+		var cuts := PackedFloat64Array([rows[0].far, rows[1].near])
+		if _bend != null:
+			cuts = _bend.breaks(cuts[0], cuts[1])
+		for i in range(1, cuts.size()):
+			_floor(rows[2].far, rows[3].near, cuts[i - 1], cuts[i], y)
 
 
 func _row(b: Solid, style: BarriStyle, of: Houses.Row, rows: Array[Houses.Row]) -> void:
@@ -158,7 +158,8 @@ static func corner(one: Houses.House, near: float, far: float, k: int) -> HouseC
 
 ## A point: `a` along the row, `d` across it.
 func p(a: float, y: float, d: float) -> Vector3:
-	return (Vector3(a, y, d) if _long else Vector3(d, y, a)) - _origin
+	var at := Vector3(a, y, d) if _long else Vector3(d, y, a)
+	return (at if _bend == null else _bend.carry(at)) - _origin
 
 
 func _wall(lo: float, hi: float, d: float, y0: float, y1: float, back: bool) -> void:
@@ -362,7 +363,11 @@ func quad(q: Array[Vector3], n: Vector3, part: Part) -> void:
 
 ## Wound to face `n`, whichever way round its corners came.
 func _tri(a: Vector3, b: Vector3, c: Vector3, n: Vector3, part: Part) -> void:
-	var flip := (b - a).cross(c - a).dot(n) > 0.0
+	var way := (b - a).cross(c - a)
+	var flip := way.dot(n) > 0.0
+	if _bend != null:  # the way it faces where the street has turned
+		var turned := way.normalized() * (1.0 if flip else -1.0)
+		n = turned if turned.dot(n) > 0.7 else n
 	for v: Vector3 in [a, c, b] if flip else [a, b, c]:
 		_st.set_normal(n)
 		_st.set_uv(Vector2(_seed, v.y + _origin.y - _foot))

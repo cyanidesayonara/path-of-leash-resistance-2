@@ -44,6 +44,11 @@ tree that sheds. Stains, gum and
 paper grow with the barri's `grime`. Quads a hair
 over the paving, nothing to trip on, not in the sim.
 
+Children have been here with chalk: hopscotch, hearts, suns and the like, as many
+as the barri's `chalk` (its style, none if it is not there), always at a good
+distance from anything that stands. Rain washes them off, and they do not come
+back on that walk. `test_ground_life.gd`.
+
 ## Litter
 
 Santtu, 2026-12-27: "empty paper cups and food containers on the ground,

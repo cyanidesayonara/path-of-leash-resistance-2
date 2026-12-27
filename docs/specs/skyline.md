@@ -46,6 +46,24 @@ on a name.
 - The font is cut by `tools/cut_letters.py`: the engine cannot fill an outline
   that crosses itself.
 
+## Names of places
+
+A square's or a street's name used to float over it as loose text. Santtu,
+2026-12-27: make it "look as nice as the level label", something that "blends
+in". So nothing floats in play (`view/place_labels.gd`): each name is where a town
+has it, in the barri sign's own letters (`view/plaque.gd`).
+
+- A square's name is laid in its paving in brick red, by its anchor, on the nearest
+  stretch of one paving with nothing standing on it (a test), to be read from
+  the south, as the map is. It gets smaller before it goes without.
+- A street's name is on a white strip with navy capitals on the last house of
+  each side, at both ends: over the shops and under the first balconies.
+- Zoomed out (V), plates like the barri's come up on poles over the roofs, one
+  after another: red for squares, white for streets. The far ones are larger, so
+  that all read the same from up there (floors in `docs/ART_DIRECTION.md`).
+- What sort of place it is ("Carrer de") is half the size of what it is called.
+  "L'" and "d'" stay with the name.
+
 ## Which way up
 
 As Barcelona draws its maps: the sea at the bottom, Collserola at the top, the

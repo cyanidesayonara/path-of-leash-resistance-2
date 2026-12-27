@@ -94,6 +94,9 @@ static func build(layout: Layout) -> Node3D:
 	var materials: Dictionary[String, Material] = {}
 	var sculpted: Dictionary[String, Mesh] = {}
 	for s in layout.solids:
+		if s.piece_of != "":  # what it is a piece of is drawn whole
+			root.add_child(_unseen(s))
+	for s in layout.drawn():
 		var mat := BarcelonaDressing.material_for(materials, s, style)
 		var node := Node3D.new()
 		node.name = s.id.validate_node_name()
@@ -123,20 +126,16 @@ static func build(layout: Layout) -> Node3D:
 			var occ := OccluderInstance3D.new()
 			var box_occ := BoxOccluder3D.new()
 			box_occ.size = s.half * 2.0 - OCCLUDER_INSET
+			if s.bend != null:
+				box_occ.size.x -= s.bend.most() * 2.0
 			if style.houses != null:  # no higher than its lowest house
 				var top := minf(LandmarkBuildings.hides_to(s), style.houses.lowest(s, style))
 				box_occ.size.y = top - s.bottom()
 				occ.position.y = (top - s.top()) * 0.5
 			occ.occluder = box_occ
 			node.add_child(occ)
-		if s.kind.is_solid():
-			var body := StaticBody3D.new()
-			body.set_meta(META, s.id)
-			var col := CollisionShape3D.new()
-			col.shape = _collider(s)
-			col.transform = _shape_offset(s)
-			body.add_child(col)
-			node.add_child(body)
+		if s.kind.is_solid() and s.bend == null:
+			node.add_child(_body(s, s.id))
 		root.add_child(node)
 	if style.coast:
 		var over := Coast.land(layout).intersection(built_over(layout))
@@ -159,6 +158,26 @@ static func build(layout: Layout) -> Node3D:
 		var drawn := PlazaFurniture.loose_mesh(s, materials, sculpted)
 		root.add_child(_loose(s, BarcelonaDressing.material_for(materials, s), physics, drawn))
 	return root
+
+
+## The body of a piece of something that is drawn whole.
+static func _unseen(s: Solid) -> Node3D:
+	var node := Node3D.new()
+	node.name = s.id.validate_node_name()
+	node.transform = Transform3D(Basis(Vector3.UP, s.yaw), s.center)
+	if s.kind.is_solid():
+		node.add_child(_body(s, s.piece_of))
+	return node
+
+
+static func _body(s: Solid, id: String) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.set_meta(META, id)
+	var col := CollisionShape3D.new()
+	col.shape = _collider(s)
+	col.transform = _shape_offset(s)
+	body.add_child(col)
+	return body
 
 
 ## How far under the streets a river's surface lies, with its bed's worth more

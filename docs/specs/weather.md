@@ -67,6 +67,13 @@ of day". It is a look and nothing else for now: no rule reads it.
 First on La Volta de Gràcia. Still to come: people who hurry, and a wind that
 takes an umbrella.
 
+## Clouds
+
+On a fair day the shadows of clouds drift over the ground of every barri, big and
+soft, the way the wind goes (`cloud_light` in `world/shaders/wet.gdshaderinc`, the
+`cloud_shade` shader global; `view/weather_view.gd`). None at night or in the
+rain, when all is in the shade.
+
 ## Where
 
 First on one walk that wants it: the Badalona promenade is the open coast. Then

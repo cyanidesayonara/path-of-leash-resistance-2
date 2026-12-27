@@ -27,16 +27,21 @@ class Street:
 	var rect := Rect2()
 	var ground := 0.0
 	var theme := FestaShapes.Motif.SEA
+	var bend: Bend = null
 
 	func along_z() -> bool:
 		return rect.size.y > rect.size.x
+
+	## How far its middle is off to the side, `z` m along it from its own middle.
+	func aside(z: float) -> float:
+		return bend.at(rect.get_center().y + z) if bend != null and along_z() else 0.0
 
 
 ## The streets of a layout, in reading order, each with a theme of its own
 ## until they run out.
 static func streets(layout: Layout) -> Array[Street]:
 	var houses: Array[Rect2] = []
-	for s in layout.solids:
+	for s in layout.drawn():
 		if s.kind.id == "building":
 			houses.append(GreyboxBuilder.footprint(s))
 	var out: Array[Street] = []
@@ -53,6 +58,7 @@ static func streets(layout: Layout) -> Array[Street]:
 				var one := Street.new()
 				one.rect = gap
 				one.ground = _ground(layout, gap)
+				one.bend = layout.bend
 				out.append(one)
 	out.sort_custom(
 		func(p: Street, q: Street) -> bool:
@@ -123,16 +129,17 @@ static func places(s: Street, kinds: int, cords: ToyMesh) -> Array[Array]:
 	var each := maxi(2, floori((wide - WALLS * 2.0) / ACROSS))
 	for r in rows:
 		var z := (r - (rows - 1) * 0.5) * EVERY
+		var aside := Vector3.RIGHT * s.aside(z)
 		var points := PackedVector3Array()
 		for k in 9:
-			points.append(_on_cord(k / 4.0 - 1.0, wide, z))
+			points.append(aside + _on_cord(k / 4.0 - 1.0, wide, z))
 		cords.tube(line, points, 0.009, 3)
 		var gate := r == 0 or r == rows - 1
 		var count := 3 if gate else each
 		for k in count:
 			var free := WALLS * (GATE * 0.8 if gate else 1.0)
 			var share := lerpf(-1.0, 1.0, k / float(count - 1)) * (1.0 - 2.0 * free / wide)
-			var from := _on_cord(share, wide, z)
+			var from := aside + _on_cord(share, wide, z)
 			var size := GATE if gate else rng.randf_range(0.8, 1.15)
 			var room := from.y - LOWEST - TALLEST * size
 			var drop := minf(DROP * share * share + rng.randf_range(0.05, 0.4), maxf(0.0, room))

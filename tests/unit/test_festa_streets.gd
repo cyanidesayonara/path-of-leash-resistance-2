@@ -31,7 +31,10 @@ func test_everything_hangs_between_the_walls_and_over_the_heads() -> void:
 				count += 1
 				var one := FestaStreets.frame_of(s) * at * box
 				var flat := Rect2(one.position.x, one.position.z, one.size.x, one.size.z)
-				check(s.rect.grow(0.05).encloses(flat), "%s in %s" % [flat, s.rect])
+				for z: float in [flat.position.y, flat.end.y]:  # the walls beside it, there
+					var walls := s.rect.grow(0.05)
+					walls.position.x += s.aside(z - s.rect.get_center().y)
+					check(walls.encloses(flat), "%s in %s" % [flat, walls])
 				check(one.position.y > s.ground + 2.9, "%s is over the heads" % one)
 	check(count > 400, "%d things hang" % count)
 	var root := FestaStreets.build(lay, FestaStreets.material())

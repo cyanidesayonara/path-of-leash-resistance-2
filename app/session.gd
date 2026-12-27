@@ -249,7 +249,7 @@ func _ready() -> void:
 	# drawn under drives too, so a drive sees and measures them (Readable)
 	place_labels = PlaceLabels.new()
 	add_child(place_labels)
-	place_labels.bind(layout, true)
+	place_labels.bind(layout, true, skyline.sign_view.material)
 	if not shooting:
 		var line := LookLine.new()
 		add_child(line)
@@ -552,7 +552,7 @@ func _draw(alpha: float) -> void:
 	if place_labels != null and place_banner != null and not world.dogs.is_empty():
 		place_banner.set_place(place_labels.nearest_label(world.dogs[0].position))
 	if place_labels != null and camera != null:
-		place_labels.update(camera.overview.share())
+		place_labels.follow(camera.overview, camera.position)
 		skyline.update(camera.overview)
 	SessionUi.check_mission_done(self)
 

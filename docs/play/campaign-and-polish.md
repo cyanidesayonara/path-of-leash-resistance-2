@@ -879,6 +879,24 @@ Fun 1-5, and why:
 
 Fun 1-5, and why:
 
+## 2au. Gràcia's streets and squares (feel)
+
+`--mission=res://data/missions/el_barri.json`
+
+1. Do: walk all of El Barri and look where you are going. Expect: a street that
+   bends makes you want to see what is round it, and the leash does not catch on
+   the walls more than it did.
+2. Do: stop in each square. Expect: you can tell the five apart by their floor
+   alone, and you read the square's name in it without looking for it.
+3. Do: find out the name of the street you are in. Expect: you look at the corner
+   house, as you would in Barcelona.
+4. Do: press V. Expect: the plates on poles look like they belong with the barri's
+   big one, and you can read them all.
+5. Do: watch the ground for a minute. Expect: the clouds' shadows make the light
+   livelier and never look like dirt or like something to step round.
+
+Fun 1-5, and why:
+
 ## 8. Co-op (feel)
 
 `--players=2 --mission=res://data/missions/gotic_far.json`: the new walks

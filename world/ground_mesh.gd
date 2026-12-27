@@ -7,6 +7,8 @@ extends RefCounted
 ## through it.
 
 ## Tops this close are the same height, m.
+const PIECE := 0.8  # m of a bending street that is laid straight
+const UNDER := 0.5  # m that its paving goes in under the houses
 const LEVEL := 0.005
 const NOSING := 0.05  # m, the worn pale edge along a step
 const NOSE_COLOR := 0.3  # how much paler
@@ -28,7 +30,7 @@ static func mesh_for(
 	var here := rect_of(s)
 	var paving := style.paving_of(s.id)
 	var over: Array[Rect2] = []
-	for other in layout.solids:
+	for other in layout.drawn():
 		if other == s:
 			break
 		if is_paved(other) and absf(_top(other) - _top(s)) < LEVEL:
@@ -51,14 +53,16 @@ static func mesh_for(
 		var st := _tool(tools, zone.paving, zone.along_z, materials)
 		for part in parts:
 			var local := Rect2(part.position - here.get_center(), part.size)
-			_top_face(st, local, s.half.y)
+			for cut in _cuts(local, s):
+				_top_face(st, cut, s.half.y, s)
 	var turned := here.size.y > here.size.x
 	if is_step(s.id):
 		var worn := Paving.make("kerb", paving.color.lightened(NOSE_COLOR), 0.0)
 		nose.position -= here.get_center()
-		_top_face(_tool(tools, worn, false, materials), nose, s.half.y)
+		_top_face(_tool(tools, worn, false, materials), nose, s.half.y, s)
 		paving = Paving.make(paving.kind, paving.color.darkened(RISER_COLOR), paving.grime)
-	_sides(_tool(tools, paving, turned, materials), s.half)
+	if s.bend == null:  # between houses, where nobody sees its edge
+		_sides(_tool(tools, paving, turned, materials), s.half)
 	var mesh := ArrayMesh.new()
 	for key: String in tools:
 		tools[key].commit(mesh)
@@ -94,6 +98,8 @@ static func _tool(
 	materials: Dictionary[String, Material]
 ) -> SurfaceTool:
 	var key := "paving %s %s %s %s" % [paving.kind, paving.color, paving.other, along_z]
+	if paving.design != "":
+		key += " %s %s" % [paving.design, paving.design_at]
 	if not tools.has(key):
 		if not materials.has(key):
 			materials[key] = paving.material(along_z)
@@ -104,11 +110,33 @@ static func _tool(
 	return tools[key]
 
 
-static func _top_face(st: SurfaceTool, r: Rect2, y: float) -> void:
-	var a := Vector3(r.position.x, y, r.position.y)
-	var b := Vector3(r.end.x, y, r.position.y)
-	var c := Vector3(r.end.x, y, r.end.y)
-	var d := Vector3(r.position.x, y, r.end.y)
+## `r` (from the middle of `s`) in pieces that are each straight.
+static func _cuts(r: Rect2, s: Solid) -> Array[Rect2]:
+	if s.bend == null:
+		return [r]
+	var out: Array[Rect2] = []
+	var n := ceili(r.size.y / PIECE)
+	var long := r.size.y / n
+	for i in n:
+		var piece := Rect2(r.position.x, r.position.y + i * long, r.size.x, long)
+		var z := s.center.z + piece.get_center().y
+		if not is_zero_approx(s.bend.eased(z)):
+			# its edges go in under the houses, whose fronts have corners
+			if is_equal_approx(r.position.x, -s.half.x):
+				piece = piece.grow_side(SIDE_LEFT, UNDER)
+			if is_equal_approx(r.end.x, s.half.x):
+				piece = piece.grow_side(SIDE_RIGHT, UNDER)
+		out.append(piece)
+	return out
+
+
+static func _top_face(st: SurfaceTool, r: Rect2, y: float, s: Solid) -> void:
+	var north := 0.0 if s.bend == null else s.bend.eased(r.position.y + s.center.z)
+	var south := 0.0 if s.bend == null else s.bend.eased(r.end.y + s.center.z)
+	var a := Vector3(r.position.x + north, y, r.position.y)
+	var b := Vector3(r.end.x + north, y, r.position.y)
+	var c := Vector3(r.end.x + south, y, r.end.y)
+	var d := Vector3(r.position.x + south, y, r.end.y)
 	_quad(st, Vector3.UP, [a, b, c, d])
 
 

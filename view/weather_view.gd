@@ -11,6 +11,10 @@ const FIELD_RADIUS := 18.0  # m around the player
 const DROP_HEIGHT := 14.0  # m
 const DROP_SPEED := 19.0  # m/s
 const BLEND_TIME := 1.0  # s fade in/out
+## How dark a passing cloud's shadow is, by light; none where the sun is not out.
+const CLOUD_SHADE: Dictionary[LightPreset.Setting, float] = {
+	LightPreset.Setting.DAY: 0.8, LightPreset.Setting.GOLDEN: 0.55, LightPreset.Setting.DAWN: 0.45
+}
 const SOAK_TIME := 9.0  # s for a street to get wet through
 const DRY_TIME := 75.0  # s
 const CLEAR_TIME := 14.0  # s for the clouds to part
@@ -190,3 +194,12 @@ func _setup_ripples(rng: RandomNumberGenerator) -> void:
 
 func _soak() -> void:
 	RenderingServer.global_shader_parameter_set("wet", wet)
+	RenderingServer.global_shader_parameter_set("cloud_shade", cloud_shade())
+
+
+## How dark the clouds' shadows are: the sun must be out for there to be any.
+func cloud_shade() -> float:
+	if _look == null:
+		return 0.0
+	var by_light: float = CLOUD_SHADE.get(_look.light, 0.0)
+	return by_light * (1.0 - maxf(clouds, share))

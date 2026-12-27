@@ -61,6 +61,20 @@ class Placed:
 	## Unit boxes scaled into the cornice's courses and the string course.
 	var mouldings: Array[Transform3D] = []
 
+	## Everything to where it is on a street that bends.
+	func carry(bend: Bend) -> void:
+		if bend == null:
+			return
+		for list: Array[Transform3D] in [
+			balconies, acs, pots, bushes, cloths, lanterns, solids, awnings, mouldings
+		]:
+			for i in list.size():
+				var aslant := bend.slope(list[i].origin.z)
+				var turned := Basis(Vector3.UP, atan2(aslant, 1.0))
+				list[i] = Transform3D(turned * list[i].basis, bend.carry(list[i].origin))
+				if list == mouldings:  # as long as its wall is, which is on a slant
+					list[i].basis.z *= sqrt(1.0 + aslant * aslant)
+
 
 ## A stretch of one face with one height: a house of a row, or the whole face.
 class Front:
@@ -80,7 +94,7 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 		if n is Node3D and n.has_meta(GreyboxBuilder.META):
 			nodes[str(n.get_meta(GreyboxBuilder.META))] = n
 	var buildings: Array[Solid] = []
-	for s in layout.solids:
+	for s in layout.drawn():
 		if s.kind.id == "building" and is_zero_approx(fmod(s.yaw, PI * 0.5)):
 			buildings.append(s)
 	var balcony := _balcony_mesh(style.bay_width * 0.64, style.balcony_depth, style, false)
@@ -112,6 +126,7 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 		if node == null:
 			continue
 		var at := _place(buildings, bi, style, hill)
+		at.carry(buildings[bi].bend)
 		var local := node.transform.affine_inverse()
 		_multi(node, "Balconies", balcony, at.balconies, [], local, false)
 		_multi(node, "BalconyShades", spare, at.balconies, [], local, true)

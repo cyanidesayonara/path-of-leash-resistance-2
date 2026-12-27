@@ -897,8 +897,12 @@ sights. Each starts with its spec; feel and choice items carry a card.
       parapets and corner towers under glazed domes; a lower follow camera and
       a warm sun over blue shade; noon exposed for the roofs when zoomed out;
       shop names people can read.
-    - Next: livelier ground; streets that bend; a surprise every few
-      seconds. (Bunting, pitched roofs on the pale city and rounded harbor
+    - Done after that, awaiting his look: each square has a floor of its own design,
+      chalk drawings, the shadows of clouds (`docs/specs/barri-style.md`,
+      `weather.md`), the names of squares in their paving and of streets on
+      plaques (`skyline.md`), and four streets that bend (`gracia.md`, Bends).
+    - Next: a surprise every few seconds; bends in the other old barris once he
+      likes these. (Bunting, pitched roofs on the pale city and rounded harbor
       corners in Sitges and Tarragona are in, and neighbors on their balconies,
       the first of the surprises.)
     - The camera's cost, same two spots in Gràcia, old against new (software

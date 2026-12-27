@@ -62,14 +62,24 @@ var anchor_yaws: Dictionary[String, float] = {}
 ## Parts of the document read but not built yet (crossings, grades).
 var notes: Array[String] = []
 
+## Where its streets bend, null where all are straight.
+var bend: Bend = null
+
 var _ids: Dictionary[String, bool] = {}
+var _drawn: Array[Solid] = []
 
 
 func solid(id: String) -> Solid:
-	for s in solids:
+	for s in drawn():
 		if s.id == id:
 			return s
 	return null
+
+
+## What there is to draw: every solid, but where a street bends its houses and its
+## paving whole, not the pieces a body meets.
+func drawn() -> Array[Solid]:
+	return solids if bend == null else _drawn
 
 
 func anchor(id: String) -> Vector3:
@@ -123,6 +133,11 @@ func _district(d: Dictionary, reg: Registry, r: DataReader) -> void:
 		if _overlaps(b, district_bounds[other]):
 			r.fail(ctx, "overlaps district %s" % other)
 	district_bounds[id] = b
+	if d.has("bends"):
+		if bend != null:
+			r.fail(ctx, "only one district has bends")
+		bend = Bend.from_list(r.dicts(d, "bends", ctx), ctx + " bends", r)
+		_drawn = solids.duplicate()
 	for s in r.dicts(d, "surfaces", ctx):
 		_surface(s, id, b, reg, r)
 	for road in r.dicts(d, "roads", ctx):
@@ -156,7 +171,14 @@ func _surface(s: Dictionary, district: String, b: Rect2, reg: Registry, r: DataR
 	var c := Vector3(rect.get_center().x, top - SLAB * 0.5, rect.get_center().y)
 	var h := Vector3(rect.size.x * 0.5, SLAB * 0.5, rect.size.y * 0.5)
 	var deck := r.flag(s, "deck", ctx)  # a floor over another one
-	_add(Solid.make(id, reg.get_kind("deck" if deck else "ground"), district, c, h), r)
+	var laid := Solid.make(id, reg.get_kind("deck" if deck else "ground"), district, c, h)
+	if r.flag(s, "bends", ctx):
+		if bend == null:
+			r.fail(ctx, "bends, in a district without bends")
+			return
+		_add_bent(laid, BentBlock.floor_of(laid, bend), r)
+		return
+	_add(laid, r)
 
 
 ## A flight up from `low` at the surface's z1 toward its z0, a slab a step
@@ -239,7 +261,11 @@ func _parcels(
 		var h := floors * FLOOR_HEIGHT
 		var c := Vector3(rect.get_center().x, base + h * 0.5, rect.get_center().y)
 		var half := Vector3(rect.size.x * 0.5, h * 0.5, rect.size.y * 0.5)
-		_add(Solid.make(id, reg.get_kind("building"), district, c, half), r)
+		var house := Solid.make(id, reg.get_kind("building"), district, c, half)
+		if bend != null and bend.touches(rect.position.y, rect.end.y):
+			_add_bent(house, BentBlock.pieces(house, bend), r)
+		else:
+			_add(house, r)
 	for i in parcels.size():
 		for j in range(i + 1, parcels.size()):
 			var pair := "parcels %s and %s" % [parcels[i].get("id"), parcels[j].get("id")]
@@ -341,6 +367,17 @@ func _add(s: Solid, r: DataReader) -> void:
 		loose.append(s)
 	else:
 		solids.append(s)
+		if bend != null and s.piece_of == "":
+			_drawn.append(s)
+
+
+## `whole`, to be drawn along the bend, and the `pieces` of it that are there.
+func _add_bent(whole: Solid, pieces: Array[Solid], r: DataReader) -> void:
+	whole.bend = bend
+	_drawn.append(whole)
+	for p in pieces:
+		p.piece_of = whole.id
+		_add(p, r)
 
 
 static func _kind(reg: Registry, id: String, ctx: String, r: DataReader) -> KindRecord:

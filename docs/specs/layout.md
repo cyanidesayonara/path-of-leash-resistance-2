@@ -56,6 +56,10 @@ How each part is built:
 - **parcels**: a `building` box, `floors` x 3.2 m tall.
 - **barriers**: one box per segment, of the kind named by `kind`, which
   must be in the registry.
+- **bends** (of a district, ours): `{"z", "by"}` from north to south, first and
+  last by 0: how far the parcels there, and the surfaces that say `"bends"`,
+  stand off to the side, in a straight line from point to point. One district a
+  layout. `docs/specs/gracia.md`, Bends.
 - **anchors**: named points gameplay binds to (spawns, routes, quests).
 - **crossings**: read, reported in `Layout.notes`, not built yet.
 

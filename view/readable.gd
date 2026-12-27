@@ -10,10 +10,13 @@ extends RefCounted
 const GROUP := &"readable"
 const KIND := &"readable_kind"
 const ID := &"readable_id"
+## On a node in the middle of a line of raised letters, along its x: how wide it
+## is and how tall, as a label's line of text is (m).
+const LINE := &"readable_line"
 const SCREEN := Vector2(1920.0, 1080.0)
 ## The smallest on-screen height each kind may have, in 1080p pixels: a
 ## label's line of text, a landmark's height above the ground.
-const FLOORS := {"place_label": 18.0, "landmark": 40.0}
+const FLOORS := {"place_label": 18.0, "place_name": 18.0, "landmark": 40.0}
 ## Heights up each column, as shares, that rays are cast to: a readable is
 ## seen when one of them is in frame and nothing solid is in the way.
 const SAMPLES: Array[float] = [0.1, 0.3, 0.5, 0.7, 0.9]
@@ -40,7 +43,7 @@ static func all(tree: SceneTree) -> Array[Node3D]:
 	return out
 
 
-## {id, kind, px, in_frame, seen}: `px` its tallest column's height on
+## {id, kind, px, in_frame, seen, shown}: `px` its tallest column's height on
 ## screen, clipped to the screen, unrounded; `in_frame` a sample point is
 ## on screen (for a label, its whole line, end to end), `seen` one is on
 ## screen and no static collider is in the way. Colliders stand for what
@@ -53,7 +56,7 @@ static func measure(cam: Camera3D, node: Node3D, ground_y: float) -> Dictionary:
 	var see_through := node is Label3D and (node as Label3D).no_depth_test
 	for col in _columns(cam, node, ground_y):
 		px = maxf(px, _clipped_height(cam, col[0], col[1]))
-		if node is Label3D and not _whole_line_on_screen(cam, node as Label3D, col):
+		if not _whole_line_on_screen(cam, node, col):
 			continue
 		for share in SAMPLES:
 			var p := col[0].lerp(col[1], share)
@@ -68,6 +71,7 @@ static func measure(cam: Camera3D, node: Node3D, ground_y: float) -> Dictionary:
 		"px": px,
 		"in_frame": in_frame,
 		"seen": seen,
+		"shown": node.is_visible_in_tree(),
 	}
 
 
@@ -75,6 +79,8 @@ static func measure(cam: Camera3D, node: Node3D, ground_y: float) -> Dictionary:
 static func judge(m: Dictionary) -> String:
 	var kind: String = m["kind"]
 	var floor_px: float = FLOORS.get(kind, 0.0)
+	if not m.get("shown", true):
+		return "not shown"
 	if not m["in_frame"]:
 		return "out of frame"
 	if not m["seen"]:
@@ -92,6 +98,11 @@ static func judge(m: Dictionary) -> String:
 ## those shorter than FLAT left out.
 static func _columns(cam: Camera3D, node: Node3D, ground_y: float) -> Array[PackedVector3Array]:
 	var out: Array[PackedVector3Array] = []
+	if node.has_meta(LINE):
+		var line: Vector2 = node.get_meta(LINE)
+		var tall := node.global_basis.y * line.y * 0.5
+		out.append(PackedVector3Array([node.global_position - tall, node.global_position + tall]))
+		return out
 	if node is Label3D:
 		var lbl := node as Label3D
 		var half := lbl.font_size * lbl.pixel_size * lbl.global_basis.get_scale().y * 0.5
@@ -135,11 +146,19 @@ static func _meshes(node: Node3D) -> Array[MeshInstance3D]:
 ## Whether a label's line is on screen at both ends and top and bottom:
 ## `col` its upright line at the centre, the width from its own box, along
 ## the camera's right when it is a billboard.
-static func _whole_line_on_screen(cam: Camera3D, lbl: Label3D, col: PackedVector3Array) -> bool:
-	var half_w := lbl.get_aabb().size.x * lbl.global_basis.get_scale().x * 0.5
-	var right := lbl.global_basis.x.normalized()
-	if lbl.billboard != BaseMaterial3D.BILLBOARD_DISABLED:
-		right = cam.global_basis.x.normalized()
+static func _whole_line_on_screen(cam: Camera3D, node: Node3D, col: PackedVector3Array) -> bool:
+	var half_w := 0.0
+	var right := node.global_basis.x.normalized()
+	if node.has_meta(LINE):
+		var line: Vector2 = node.get_meta(LINE)
+		half_w = line.x * node.global_basis.get_scale().x * 0.5
+	elif node is Label3D:
+		var lbl := node as Label3D
+		half_w = lbl.get_aabb().size.x * lbl.global_basis.get_scale().x * 0.5
+		if lbl.billboard != BaseMaterial3D.BILLBOARD_DISABLED:
+			right = cam.global_basis.x.normalized()
+	else:
+		return true
 	var mid := col[0].lerp(col[1], 0.5)
 	var ends := PackedVector3Array([col[0], col[1], mid - right * half_w, mid + right * half_w])
 	for p in ends:
