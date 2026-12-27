@@ -47,6 +47,8 @@ var sea_level := 0.0
 ## The look this layout is drawn in (data/styles/<style>.json); the sim
 ## never reads it.
 var style := "gracia"
+## The time of year of the walk on it (Mission.season), "" for summer; as above.
+var season := ""
 var district_bounds: Dictionary[String, Rect2] = {}
 var solids: Array[Solid] = []
 ## Loose props (KindRecord.loose): drawn and knocked about by the view's

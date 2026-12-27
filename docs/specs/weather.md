@@ -52,9 +52,9 @@ of day". It is a look and nothing else for now: no rule reads it.
 - **The sky** (`view/cloud_light.gd`): the sun behind clouds, shadows a third
   as deep and some lights on indoors.
 - **The street** (`world/shaders/wet.gdshaderinc`, the `wet` shader global):
-  stone darkens and shines, and puddles stand in the same dips every time.
-  Every floor shader calls `rain_on`, and a test finds one that does not. A
-  street takes 9 s to soak and 75 s to dry.
+  stone darkens and shines, and puddles stand in the same dips every time, fewer
+  and muddier on earth. Every floor shader calls `rain_on` or `rain_on_soil`, and
+  a test finds one that does not. A street takes 9 s to soak and 75 s to dry.
 - **The rain** (`view/weather_view.gd`): streaks, rings and a patter. J
   toggles it anywhere.
 
@@ -71,6 +71,22 @@ takes an umbrella.
 
 First on one walk that wants it: the Badalona promenade is the open coast. Then
 a second walk in the hills.
+
+## Seasons
+
+A mission's `"season"`: `"autumn"` or `"winter"`; with none it is summer. The
+layout carries it to whoever draws the barri (`Layout.season`,
+`world/seasons.gd`); no rule reads it.
+
+- **Autumn:** each plane tree has turned its own shade, a few hold out green,
+  leaves lie in heaps under them and all over the streets, and more come down
+  round the dog (`view/falling_leaves.gd`).
+- **Winter:** plane trees are bare, with the last leaves on the
+  ground.
+- Palms, pines, cypresses and holm oaks look the same all year.
+
+El Barri is walked in autumn. Not yet: coats, lights over the streets, what the
+stalls sell, and snow on Tibidabo.
 
 ## Checks
 

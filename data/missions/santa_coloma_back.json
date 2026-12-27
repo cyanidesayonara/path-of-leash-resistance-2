@@ -3,6 +3,7 @@
   "title": "Costa Avall",
   "notes": "Santa Coloma's second walk (backlog 59): the first one backwards, down every stair.",
   "layout": "res://data/layouts/santa_coloma.json",
+  "light": "golden",
   "start_human": "back_human",
   "start_dog": "back_dog",
   "route": "back",

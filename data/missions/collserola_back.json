@@ -3,6 +3,7 @@
   "title": "Baixada del Pantà",
   "notes": "The fourteenth barri's second walk: the first one backwards, the farm first.",
   "layout": "res://data/layouts/collserola.json",
+  "light": "golden",
   "start_human": "back_human",
   "start_dog": "back_dog",
   "route": "back",

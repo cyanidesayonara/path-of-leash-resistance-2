@@ -222,7 +222,7 @@ func _ready() -> void:
 	gegant_view.bind(world)
 	SessionBoss.open(self)
 	castellers_view.bind(world)
-	ambient_life.bind(layout)
+	ambient_life.bind(layout, greybox)
 	skyline.bind(layout)
 	dog_vfx.bind(world)
 	SnackView.open(self, world)
@@ -245,7 +245,7 @@ func _ready() -> void:
 	look.setup(opts, rope_view, BarriStyle.load_id(layout.style, DataReader.new()))
 	weather.under(look, world)
 	look.changed.connect(func(text: String) -> void: print("look: ", text))
-	SessionBoss.light(self, opts)
+	SessionBoss.light(self)
 	# drawn under drives too, so a drive sees and measures them (Readable)
 	place_labels = PlaceLabels.new()
 	add_child(place_labels)
@@ -412,7 +412,7 @@ func _process(delta: float) -> void:
 	if not (photo_mode.active or menus_freeze()):
 		leash_sound.update(view_dt)
 		barri_audio.update(view_dt)
-		ambient_life.update(view_dt, world)
+		ambient_life.update(view_dt, world, weather.share > 0.3)
 		dog_vfx.update(view_dt)
 		if weather != null and not world.dogs.is_empty():
 			weather.update(world.dogs[0].position, view_dt)

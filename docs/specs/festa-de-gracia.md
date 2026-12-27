@@ -55,8 +55,11 @@ leash can snag.
 10. **The music (`view/sound/festa_synth.gd`).** Two gralles, the reed pipes of
     every Catalan festival, a third apart over a drum, in a tune of our own. It
     comes from where the giants are and carries 46 m, runs a little quicker
-    while they spin, and the game's own music gives way to it. Nobody is seen
-    playing yet.
+    while they spin, and the game's own music gives way to it.
+11. **The band (`view/festa_band.gd`).** Two pipers and a drummer in white, with
+    plum sashes and red kerchiefs, walk on El Gegant's free side and turn to watch
+    when the giants spin. `GegantSim.band` places them, so a leash catches on them
+    as on the giants.
 
 ## Tests
 

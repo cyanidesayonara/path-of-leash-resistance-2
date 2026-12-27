@@ -18,22 +18,30 @@ float wet_noise(vec2 p) {
 	return mix(a, b, f.y);
 }
 
-// How much water stands at `at` (world x and z), 0 to 1.
-float puddle(vec2 at) {
+// How much water stands at `at` (world x and z), 0 to 1. `soaks` is how much of
+// it the ground takes in: 0 for stone, 1 for earth, which keeps small muddy
+// ones with soft edges.
+float puddle(vec2 at, float soaks) {
 	float dips = wet_noise(at * 0.31) * 0.68 + wet_noise(at * 0.97 + 7.3) * 0.32;
-	return smoothstep(0.665, 0.69, dips) * smoothstep(0.55, 1.0, wet);
+	float brim = 0.665 + 0.09 * soaks;
+	float shallow = 1.0 - 0.45 * soaks;
+	return smoothstep(brim, brim + 0.025 + 0.05 * soaks, dips) * shallow * smoothstep(0.55, 1.0, wet);
 }
 
 // `facing` is how straight down the eye looks: flat water seen low takes the
 // sky, which is what makes a puddle a puddle.
-void rain_on(vec2 at, float facing, inout vec3 col, inout float rough, inout float shine) {
+void rain_on_soil(float soaks, vec2 at, float facing, inout vec3 col, inout float rough, inout float shine) {
 	if (wet <= 0.001) {
 		return;
 	}
-	float pool = puddle(at);
+	float pool = puddle(at, soaks);
 	float sky = mix(0.6, 0.12, clamp(facing, 0.0, 1.0));
 	col *= mix(1.0, 0.52, wet);
 	col = mix(col, mix(col * 0.55, PUDDLE_SKY, sky), pool);
 	rough = mix(rough, mix(0.55, 0.05, pool), wet);
 	shine = mix(shine, mix(0.3, 0.6, pool), wet);
+}
+
+void rain_on(vec2 at, float facing, inout vec3 col, inout float rough, inout float shine) {
+	rain_on_soil(0.0, at, facing, col, rough, shine);
 }

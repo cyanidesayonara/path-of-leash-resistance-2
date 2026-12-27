@@ -17,6 +17,9 @@ uniform vec3 pool_color : source_color = vec3(0.16, 0.43, 0.46);
 #include "res://world/shaders/shoreline.gdshaderinc"
 
 instance uniform vec4 shore = vec4(0.0, 1.0, 0.0, 0.0);
+// a cove's: the beach on its west and on its east (shore_round)
+instance uniform vec4 corner_w = vec4(0.0);
+instance uniform vec4 corner_e = vec4(0.0);
 
 varying vec3 v_world;
 
@@ -59,6 +62,25 @@ void fragment() {
 	float sea = min(shore.w, 1.0);
 	float along = dot(w, vec2(shore.y, -shore.x));
 	float out_m = dot(w, shore.xy) - shore.z - step(1.5, shore.w) * shore_bay(along);
+	float seam = 1.0;  // foam gives out where the waves of two shores meet
+	vec2 west = shore_round(w, corner_w);
+	if (corner_w.w > 0.0) {
+		seam = smoothstep(0.0, 4.0, abs(west.y - out_m));
+	}
+	if (corner_w.w > 0.0 && west.y < out_m) {
+		along = west.x;
+		out_m = west.y;
+	}
+	vec2 east = shore_round(w, corner_e);
+	if (corner_e.w > 0.0) {
+		seam *= smoothstep(0.0, 4.0, abs(east.y - out_m));
+	}
+	if (corner_e.w > 0.0 && east.y < out_m) {
+		along = east.x;
+		out_m = east.y;
+	}
+	// and the depth goes over smoothly, not by a crease
+	out_m -= 1.2 * (1.0 - seam) * (1.0 - seam) * step(0.5, corner_w.w + corner_e.w);
 	vec2 p = mix(w, vec2(along, out_m), sea);
 	float t = TIME;
 	float px = length(fwidth(w));
@@ -87,7 +109,7 @@ void fragment() {
 	float ride = out_m * 0.62 + t * 0.55 + noise(vec2(along * 0.09, 2.0)) * 5.0;
 	float crest = smoothstep(0.86, 0.99, sin(ride) * 0.5 + 0.5);
 	float broken = smoothstep(0.35, 0.65, noise(vec2(along * 0.7, out_m * 2.2 + t * 0.5)));
-	float roll = crest * broken * (1.0 - smoothstep(4.0, 9.0, out_m));
+	float roll = crest * broken * seam * (1.0 - smoothstep(4.0, 9.0, out_m));
 	float wash = (1.0 - smoothstep(0.0, 1.1, out_m)) * smoothstep(0.35, 0.7, noise(w * 3.5 + t * 0.2));
 	float foam = clamp((roll * 0.8 + wash * 0.55) * sea, 0.0, 1.0);
 

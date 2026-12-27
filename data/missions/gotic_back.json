@@ -3,6 +3,7 @@
   "title": "La Tornada pel Gòtic",
   "notes": "Backlog 59: the Gòtic's second walk, the first one backwards: home from Carrer de Ferran by La Rambla and Plaça Reial.",
   "layout": "res://data/layouts/gotic.json",
+  "light": "night",
   "start_human": "back_human",
   "start_dog": "back_dog",
   "route": "back",

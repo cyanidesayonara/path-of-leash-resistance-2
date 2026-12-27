@@ -71,6 +71,7 @@ func test_la_geganta_dances_beside_him_at_the_festa_only() -> void:
 	var ropes: Array[RopeSim] = []
 	var near := INF
 	var hit := ""
+	var crowded := INF  # m from any player to either skirt's middle
 	for _t in roundi(70.0 * SimClock.HZ):
 		g.step(dogs, humans, ropes, SimClock.DT)
 		near = minf(near, g.pos.distance_to(g.partner))
@@ -79,11 +80,20 @@ func test_la_geganta_dances_beside_him_at_the_festa_only() -> void:
 			if s.top() > g.partner.y + 0.3 and s.center.y - s.half.y < g.partner.y + 3.0:
 				if maxf(gap.x, gap.z) < GegantSim.RADIUS:
 					hit = s.id
+				for at in g.band:
+					gap = (at - s.center).abs() - s.half
+					if maxf(gap.x, gap.z) < GegantSim.PLAYER.x:
+						hit = "%s, a player" % s.id
+		for at in g.band:
+			crowded = minf(crowded, minf(at.distance_to(g.pos), at.distance_to(g.partner)))
 	check(near > 2.0 * GegantSim.SKIRT_RADIUS, "their skirts never meet (%.2f m)" % near)
-	check_eq(hit, "", "and she walks through nothing")
+	check_eq(hit, "", "and nobody walks through anything")
+	check_eq(g.band.size(), GegantSim.BAND, "two pipes and a drum go with them")
+	var room := GegantSim.SKIRT_RADIUS + GegantSim.PLAYER.x
+	check(crowded > room, "clear of the skirts (%.2f m)" % crowded)
 	var bodies: Array[Vector4] = []
 	g.append_bodies(bodies)
-	check_eq(bodies.size(), 2, "a leash goes round either of them")
+	check_eq(bodies.size(), 2 + GegantSim.BAND, "a leash goes round any of them")
 	var dog := DogSim.new()
 	dog.position = g.partner
 	g.state = GegantSim.State.TWIRL
@@ -114,3 +124,41 @@ func test_the_band_goes_with_the_giants() -> void:
 	var far := a.follow(w.gegant, w.gegant.pos + Vector3(80.0, 0.0, 0.0), 0.1)
 	check(near > 0.5 and is_zero_approx(far), "our own music gives way only beside them")
 	a.free()
+
+
+func test_you_can_see_who_is_playing() -> void:
+	var got := MissionFiles.load_mission(FESTA, DataReader.new())
+	var m: Mission = got[0]
+	var lay: Layout = got[1]
+	var w := SimWorld.new(1, 1, lay)
+	w.start_mission(m)
+	var view := FestaBand.new()
+	view.bind(w.gegant)
+	var no_dogs: Array[DogSim] = []
+	var no_humans: Array[HumanSim] = []
+	var no_ropes: Array[RopeSim] = []
+	for _t in 90:
+		view.before_step(w.gegant)
+		w.gegant.step(no_dogs, no_humans, no_ropes, SimClock.DT)
+		view.draw(w.gegant, 1.0, SimClock.DT)
+	check_eq(view.players.size(), GegantSim.BAND, "one body each")
+	for i in view.players.size():
+		var one := view.players[i]
+		check(
+			(
+				(
+					Vector2(
+						one.position.x - w.gegant.band[i].x, one.position.z - w.gegant.band[i].z
+					)
+					. length()
+				)
+				< 0.01
+			),
+			"where the sim has them"
+		)
+		check(not (one.phone.get_node("Phone") as Node3D).visible, "nobody is on the phone")
+		var head := one.torso.transform * one.chest.transform * one.face.transform
+		if i != FestaBand.DRUM:
+			var mouth := head * FestaBand.MOUTH
+			check(one.phone.position.distance_to(mouth) < 0.35, "a pipe at the mouth")
+	view.free()

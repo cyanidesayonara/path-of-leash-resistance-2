@@ -3,6 +3,7 @@
   "title": "Del Pont a la Vila",
   "notes": "Badalona's second walk (backlog 59): the first one backwards, the sea first.",
   "layout": "res://data/layouts/badalona.json",
+  "light": "dawn",
   "start_human": "back_human",
   "start_dog": "back_dog",
   "route": "back",

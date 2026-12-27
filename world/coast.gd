@@ -112,8 +112,7 @@ static func slope(x: Vector2, edge: float, top: float, drop: float) -> ArrayMesh
 		if flat:
 			return Vector3(px, top, edge + (LEVEL_SHELF + bay(px)) * j)
 		var f := SHELF_END * j / SHELF_ROWS / SHELF
-		var down := drop * (f * f * (1.6 - 0.6 * f) if f < 1.0 else f)
-		return Vector3(px, top - down, edge + f * (SHELF + bay(px)))
+		return Vector3(px, top - drop * sunk(f), edge + f * (SHELF + bay(px)))
 	for j in rows:
 		for i in cols:
 			var a: Vector3 = at.call(i, j)
@@ -125,6 +124,12 @@ static func slope(x: Vector2, edge: float, top: float, drop: float) -> ArrayMesh
 				st.set_normal(n)
 				st.add_vertex(v)
 	return st.commit()
+
+
+## How far down the sand is `f` of the way out to the waterline, as a share of
+## the drop to the water: slowly at first.
+static func sunk(f: float) -> float:
+	return f * f * (1.6 - 0.6 * f) if f < 1.0 else f
 
 
 ## The pier's concrete piles in pairs, a beam across each pair.

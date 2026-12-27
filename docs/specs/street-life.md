@@ -64,6 +64,15 @@ SNACK in her pair's combo (`combos.md`), so it can keep a chain open. They lie
 1.2 to 4.5 m off a walk's line: she has to pull for it. `view/snack_view.gd`
 draws them half again their size, with a munch and crumbs.
 
+## Neighbors
+
+Every ten seconds or so somebody comes out on a balcony the camera sees the front
+of, up to 24 m from the dog (`view/neighbors.gd`): to water the plants, which
+drips on the street and leaves it wet a while, to shake a cloth out over it, or
+to say hello to the dog. Then they go in again. One at a time, never above the
+second floor, where nobody looks, and nobody in the rain. They are drawn only:
+the sim does not know them. `tests/unit/test_neighbors.gd`.
+
 ## Checks
 
 `python tools/street_life.py` prints how full each barri is.

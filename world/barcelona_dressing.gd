@@ -96,7 +96,8 @@ static func dress_solid(
 			if BarriTrees.kind_of(s, style) == "oak":
 				BarriTrees.oak(node, s, cache, meshes)
 			elif BarriTrees.kind_of(s, style) == "cherry":
-				BarriTrees.oak(node, s, cache, meshes, BarriTrees.BLOSSOM)
+				var bloom := Seasons.leaf(style.season, s.id, BarriTrees.BLOSSOM)
+				BarriTrees.oak(node, s, cache, meshes, bloom)
 			elif StreetFurniture.is_sculpted_tree(s, style):
 				StreetFurniture.dress(node, s, style, cache)
 			else:

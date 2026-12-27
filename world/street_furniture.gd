@@ -185,10 +185,15 @@ static func _plane_tree(
 		limbs.append(
 			_part(limb, Vector3(0.0, top - 2.0 * grow, 0.0) + lean.y * 1.2 * grow, bark, lean)
 		)
+		if Seasons.is_bare(style.season):
+			var foot := Vector3(0.0, top - 2.0 * grow, 0.0) + lean.y * 1.2 * grow
+			limbs.append_array(Seasons.twigs(lean, foot, grow, h + i * 90, bark))
 	var wood := _instance(_compose(limbs), null)
 	wood.name = "Limbs"
 	node.add_child(wood)
-	var leaves := foliage(cache, style.leaf_color, true)
+	if Seasons.is_bare(style.season):
+		return
+	var leaves := foliage(cache, Seasons.leaf(style.season, s.id, style.leaf_color), true)
 	var canopy := _instance(_crown(h % CROWNS), leaves)
 	canopy.scale = Vector3.ONE * grow * (0.94 + 0.03 * float((h >> 4) % 5))
 	canopy.rotation.y = turn

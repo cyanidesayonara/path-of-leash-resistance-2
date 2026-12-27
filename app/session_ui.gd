@@ -307,7 +307,9 @@ static func refresh_map(sess: Session, fresh: Array[String] = []) -> void:
 		for path in net.walks_at(at):
 			var stars := sess.progress.stars_for(path)
 			done += 1 if finished.has(path) else 0
-			list.append({"path": path, "title": titles.get(path, path.get_file()), "stars": stars})
+			var title: String = titles.get(path, path.get_file())
+			var day := WalkDay.of(path)
+			list.append({"path": path, "title": title, "stars": stars, "day": day})
 		walks[at] = list
 		var met := 0
 		var total := 0

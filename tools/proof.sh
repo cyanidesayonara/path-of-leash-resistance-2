@@ -2,7 +2,8 @@
 # Visible proof for a pull request: plays every drive in a project's
 # tools/drives/ in proof mode (fast, no budget samples; app/drive.gd) and
 # writes each drive's shots and report.json to <out>/<drive>/.
-#   bash tools/proof.sh [--project DIR] [--out DIR] [--size WxH] [--jobs N]
+#   bash tools/proof.sh [--project DIR] [--out DIR] [--size WxH] [--jobs N] [--since SHA]
+# --since plays the drives changed since SHA first (tools/proof_order.py).
 # --project defaults to this checkout; CI also runs it on the base commit
 # so tools/contact_sheet.py --before can show before and after side by side.
 # A drive that fails is reported and the others still run; the exit code
@@ -15,12 +16,14 @@ PROJECT="${HERE}"
 OUT="${HERE}/out/proof/after"
 SIZE="1280x720"
 JOBS=1  # drives side by side
+SINCE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --project) PROJECT="$(cd "$2" && pwd)"; shift 2 ;;
     --out) OUT="$2"; shift 2 ;;
     --size) SIZE="$2"; shift 2 ;;
     --jobs) JOBS="$2"; shift 2 ;;
+    --since) SINCE="$2"; shift 2 ;;
     *) echo "unknown option $1"; exit 2 ;;
   esac
 done
@@ -57,5 +60,11 @@ export OUT PROJECT SIZE GODOT
 shopt -s nullglob
 drives=("${PROJECT}"/tools/drives/*.json)
 [ ${#drives[@]} -eq 0 ] && exit 0
+if [ -n "${SINCE}" ]; then  # without an order, the alphabet's
+  names=()
+  for d in "${drives[@]}"; do names+=("$(basename "${d}" .json)"); done
+  mapfile -t names < <(python "${HERE}/tools/proof_order.py" --since "${SINCE}" "${names[@]}" | tr -d '\r')
+  [ ${#names[@]} -eq ${#drives[@]} ] && drives=("${names[@]/%/.json}")
+fi
 # xargs is 123 when any of them failed
 printf '%s\0' "${drives[@]}" | xargs -0 -P "${JOBS}" -I{} bash -c 'play "$1"' _ {} || exit 1

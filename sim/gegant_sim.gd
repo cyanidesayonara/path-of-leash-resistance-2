@@ -21,6 +21,10 @@ const WRAP_CD := 3.0  # s
 const BUMP_CD := 2.0  # s
 const COURT := 2.9  # m between him and La Geganta
 const COURT_SPEED := 2.2  # m/s, how fast she steps back to his side
+const BAND := 3  # two pipes and a drum, on his other side
+const BAND_ASIDE := 2.5  # m from him
+const BAND_FILE := 1.2  # m from one to the next
+const PLAYER := Vector2(0.24, 1.6)  # m, how wide and tall one of them is
 
 var route: Array[Vector3] = []
 var pos := Vector3.ZERO
@@ -40,6 +44,8 @@ var last_bump_pair := 0
 ## other way. NAN on any other day.
 var partner := Vector3(NAN, NAN, NAN)
 var partner_yaw := 0.0
+## The players, one behind the other; none on a day without her.
+var band: Array[Vector3] = []
 var _wrap_cd := 0.0
 var _bump_cd := 0.0
 
@@ -60,6 +66,9 @@ func _init(pts: Array[Vector3]) -> void:
 func court() -> void:
 	partner = _her_place()
 	partner_yaw = yaw
+	band.clear()
+	for i in BAND:
+		band.append(_band_place(i))
 
 
 func paired() -> bool:
@@ -98,6 +107,8 @@ func append_bodies(out: Array[Vector4]) -> void:
 	out.append(Vector4(pos.x, pos.y + HEIGHT, pos.z, RADIUS))
 	if paired():
 		out.append(Vector4(partner.x, partner.y + HEIGHT, partner.z, RADIUS))
+	for at in band:
+		out.append(Vector4(at.x, at.y + PLAYER.y, at.z, PLAYER.x))
 
 
 func write_state(out: StreamPeerBuffer) -> void:
@@ -119,6 +130,9 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_double(partner.x)
 		out.put_double(partner.z)
 		out.put_double(partner_yaw)
+	for at in band:
+		out.put_double(at.x)
+		out.put_double(at.z)
 
 
 func _walk(dt: float) -> void:
@@ -146,6 +160,8 @@ func _walk(dt: float) -> void:
 	if paired():
 		partner = partner.move_toward(_her_place(), COURT_SPEED * dt)
 		partner_yaw = yaw
+	for i in band.size():
+		band[i] = band[i].move_toward(_band_place(i), COURT_SPEED * dt)
 
 
 func _drop_rosette() -> void:
@@ -201,13 +217,24 @@ func _check_wrap(ropes: Array[RopeSim]) -> void:
 ## Her place beside him: always the same side of the street, so that they turn
 ## round without walking through one another.
 func _her_place() -> Vector3:
+	var way := _street()
+	return pos + Vector3(-way.z, 0.0, way.x) * COURT
+
+
+## The band's `i`th place, on the side of him she is not.
+func _band_place(i: int) -> Vector3:
+	var way := _street()
+	return pos + Vector3(way.z, 0.0, -way.x) * BAND_ASIDE + way * (i - 0.5 * (BAND - 1)) * BAND_FILE
+
+
+## Which way the street under him runs, the same coming and going.
+func _street() -> Vector3:
 	if route.size() < 2:
-		return pos + Vector3(COURT, 0.0, 0.0)
+		return Vector3.FORWARD
 	var from := clampi(mini(seg, seg + dir), 0, route.size() - 2)
 	var a := route[from]
 	var b := route[from + 1]
-	var way := Vector3(b.x - a.x, 0.0, b.z - a.z).normalized()
-	return pos + Vector3(-way.z, 0.0, way.x) * COURT
+	return Vector3(b.x - a.x, 0.0, b.z - a.z).normalized()
 
 
 ## From `at` to the nearer of the two, m along the ground.

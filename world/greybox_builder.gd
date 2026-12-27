@@ -299,7 +299,10 @@ static func load_style(layout: Layout) -> BarriStyle:
 	var style := BarriStyle.load_id(layout.style, r)
 	for e in r.errors:
 		push_error(e)
-	return style if r.errors.is_empty() else BarriStyle.new()
+	if not r.errors.is_empty():
+		style = BarriStyle.new()
+	style.season = layout.season
+	return style
 
 
 static func visibility_range_of(s: Solid) -> float:

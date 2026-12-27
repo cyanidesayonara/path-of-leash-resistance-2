@@ -65,7 +65,7 @@ void fragment() {
 	col *= mix(1.0, 0.8, smoothstep(0.55, 0.85, value_noise(w * 0.33 + 5.0)) * grime);
 	float matte = 0.96;
 	float shine = 0.08;
-	rain_on(v_world_pos.xz, dot(NORMAL, VIEW), col, matte, shine);
+	rain_on_soil(1.0, v_world_pos.xz, dot(NORMAL, VIEW), col, matte, shine);
 	ALBEDO = col;
 	ROUGHNESS = matte;
 	SPECULAR = shine;

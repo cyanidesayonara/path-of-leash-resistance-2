@@ -3,6 +3,7 @@
   "title": "Del Mar a l'Avinguda",
   "notes": "Sant Adrià's second walk (backlog 59): the first one backwards, in from the sea.",
   "layout": "res://data/layouts/sant_adria.json",
+  "light": "golden",
   "start_human": "back_human",
   "start_dog": "back_dog",
   "route": "back",

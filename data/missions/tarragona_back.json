@@ -3,6 +3,7 @@
   "title": "Toca Ferro",
   "notes": "Tarragona's second walk (backlog 59): the first one backwards, out of the arena and home to the Rambla.",
   "layout": "res://data/layouts/tarragona.json",
+  "light": "golden",
   "start_human": "back_human",
   "start_dog": "back_dog",
   "route": "back",

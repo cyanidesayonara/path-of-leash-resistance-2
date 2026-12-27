@@ -3,6 +3,8 @@
   "title": "Xamfrans de l'Eixample",
   "notes": "Backlog 59: the Eixample's second walk, the first one backwards: corner to corner by the chamfers.",
   "layout": "res://data/layouts/eixample.json",
+  "season": "autumn",
+  "light": "golden",
   "start_human": "back_human",
   "start_dog": "back_dog",
   "route": "back",

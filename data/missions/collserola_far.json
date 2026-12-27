@@ -3,6 +3,8 @@
   "title": "La Volta Llarga",
   "notes": "The fourteenth barri's third walk: under the clearing, up the east steps and right round the reservoir.",
   "layout": "res://data/layouts/collserola.json",
+  "light": "cloudy",
+  "weather": "rain",
   "route": "far",
   "cracks": 2,
   "goals": [

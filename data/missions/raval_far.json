@@ -3,6 +3,8 @@
   "title": "Pels Carrers Llargs",
   "notes": "The fifteenth barri's third walk: the long streets either side, and the courtyard between them.",
   "layout": "res://data/layouts/raval.json",
+  "light": "cloudy",
+  "weather": "rain",
   "route": "far",
   "cracks": 2,
   "goals": [

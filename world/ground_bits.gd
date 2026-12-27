@@ -46,12 +46,13 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 	var trees: Array[Vector3] = []
 	var cache: Dictionary[String, Material] = {}
 	var street := on_street(style.grime)
+	street[Bit.LEAVES] *= Seasons.strewn(style.season)
 	for s in layout.solids:
 		if s.kind.id == "tree" and BarriTrees.kind_of(s, style) != "palm":
 			trees.append(Vector3(s.center.x, s.bottom(), s.center.z))
 		if s.kind.shape != KindRecord.Shape.GROUND or GroundMesh.is_step(s.id):
 			continue
-		if s.kind.id == "road" or s.id.begins_with(BeachDressing.SAND):
+		if s.kind.id == "road" or BeachDressing.is_shore(s):
 			continue
 		for zone in style.paving_of(s.id).zones(GroundMesh.rect_of(s)):
 			if zone.paving.kind == "saulo" and is_lawn(zone.paving.color):
@@ -66,7 +67,7 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = absi(style.id.hash())
 	for foot in trees:
-		for _k in DRIFTS:
+		for _k in roundi(DRIFTS * Seasons.heaps(style.season)):
 			var a := rng.randf() * TAU
 			var out := Vector3(cos(a), 0.0, sin(a)) * DRIFT_REACH * sqrt(rng.randf())
 			var y := Collide.floor_near(grid, foot + out + Vector3.UP * 0.1, -INF)
@@ -160,7 +161,9 @@ static func _draw(root: Node3D, laid: Array[Array], style: BarriStyle) -> void:
 	quad.size = Vector2.ONE
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
-	mat.set_shader_parameter("leaf_color", style.leaf_color.lerp(FALLEN, 0.6))
+	mat.set_shader_parameter(
+		"leaf_color", Seasons.fallen(style.season, style.leaf_color.lerp(FALLEN, 0.6))
+	)
 	quad.material = mat
 	for cell: Vector2i in cells:
 		var mm := MultiMesh.new()
@@ -173,7 +176,7 @@ static func _draw(root: Node3D, laid: Array[Array], style: BarriStyle) -> void:
 			var xf: Transform3D = cells[cell][k][0]
 			var data: Color = cells[cell][k][1]
 			xf.origin -= origin
-			mm.set_instance_transform(k, xf)
+			MeshSpots.put(mm, k, xf)
 			mm.set_instance_custom_data(k, data)
 		var mi := MultiMeshInstance3D.new()
 		mi.name = "Bits_%d_%d" % [cell.x, cell.y]

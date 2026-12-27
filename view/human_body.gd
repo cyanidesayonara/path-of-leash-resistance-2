@@ -97,6 +97,9 @@ var sat := 0.0  # 0-1, how far down onto it they are
 ## A film's face over the mood's own (EXPRESSIONS), and what it has them look
 ## at, in this body's frame; INF leaves the eyes to the mood.
 var expression := ""
+## Where the hand that has no leash is, instead of on the phone, in this body's
+## frame: a pipe, a drumstick (view/festa_band.gd). INF is the phone.
+var other_hand := Vector3.INF
 var look_at_point := Vector3.INF
 
 var jacket: StandardMaterial3D
@@ -183,6 +186,19 @@ func build(outfit: Dictionary, who := 0) -> void:
 		for c in CHANNELS:
 			_pose[c] = start.get(c, 0.0)
 	tick(0.0)
+
+
+## No phone, no reel, no headphones: only the hands (leash_hand, other_hand).
+func empty_hands() -> void:
+	for part in phone.get_children():
+		var mi := part as MeshInstance3D
+		if mi != null and mi.name != "PhoneHand":
+			mi.visible = false
+	phone.remove_from_group("phones")
+	for from: Node in [arms[1][2], face]:
+		for part in from.get_children():
+			if part.name in ["Reel", "Cans"]:
+				(part as Node3D).visible = false
 
 
 ## A place on them a film may name, in this body's frame.
@@ -456,6 +472,10 @@ func _set_arms() -> void:
 	var scroll := fposmod(_time * 0.62, 1.0)
 	var flick := smoothstep(0.0, 0.1, scroll) - smoothstep(0.1, 0.32, scroll)
 	_thumb.rotation = Vector3(-0.32 * flick, 0.0, -0.12 * flick) * (1.0 - _ear)
+	if other_hand.is_finite():
+		phone.position = other_hand
+		phone.rotation = Vector3(-0.5, 0.0, 0.0)
+		_thumb.rotation = Vector3.ZERO
 	_reach(0, phone.transform * PHONE_WRIST)
 	_hold_leash()
 

@@ -500,10 +500,13 @@ func _rebuild() -> void:
 			btn.theme_type_variation = "MenuRow"
 			btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			btn.custom_minimum_size = Vector2(0, 44)
+			btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # the card stays as wide
 			btn.text = Words.t(str(walk.get("title", walk.get("path", ""))))
 			if walk.has("stars"):
 				var got: int = walk["stars"]
 				btn.text += "  ·  " + stars_text(got)
+			if str(walk.get("day", "")) != "":
+				btn.text += "  ·  " + Words.t(str(walk["day"]))
 			var target := str(walk.get("path", ""))
 			btn.pressed.connect(func() -> void: _pick(target))
 			_walk_row.add_child(btn)

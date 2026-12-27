@@ -3,6 +3,7 @@
   "title": "Mirador i Canons",
   "notes": "Backlog 61: Montjuïc's third walk: the mirador first, then the hill's outer gardens round to the castle side.",
   "layout": "res://data/layouts/montjuic.json",
+  "light": "dawn",
   "route": "far",
   "cracks": 2,
   "goals": [

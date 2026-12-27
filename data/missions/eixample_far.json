@@ -3,6 +3,8 @@
   "title": "El Passeig de Gràcia",
   "notes": "Backlog 61: the Eixample's third walk: along Aragó to the Passeig de Gràcia, past the three famous houses, back by Consell de Cent and up Enric Granados.",
   "layout": "res://data/layouts/eixample.json",
+  "season": "winter",
+  "light": "night",
   "route": "far",
   "cracks": 2,
   "goals": [

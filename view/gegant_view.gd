@@ -19,6 +19,7 @@ var _shoes: Array[MeshInstance3D] = []
 var _partner: GegantFigure
 var _prev_partner := Vector3.ZERO
 var _prev_partner_yaw := 0.0
+var _band: FestaBand
 
 
 func bind(world: SimWorld) -> void:
@@ -28,6 +29,9 @@ func bind(world: SimWorld) -> void:
 	_giant = _carried(false)
 	if world.gegant.paired():
 		_partner = _carried(true)
+		_band = FestaBand.new()
+		add_child(_band)
+		_band.bind(world.gegant)
 	_rosette = _build_rosette()
 	_rosette.visible = false
 	add_child(_rosette)
@@ -52,6 +56,8 @@ func before_step() -> void:
 	_prev_yaw = _world.gegant.yaw
 	_prev_partner = _world.gegant.partner
 	_prev_partner_yaw = _world.gegant.partner_yaw
+	if _band != null:
+		_band.before_step(_world.gegant)
 
 
 func draw(alpha: float, dt := SimClock.DT) -> void:
@@ -70,6 +76,8 @@ func draw(alpha: float, dt := SimClock.DT) -> void:
 		_partner.warn(g.state == GegantSim.State.WARN)
 	for i in _shoes.size():
 		_shoes[i].position.z = -0.82 + STEP * sin(_time * PACE + PI * i)
+	if _band != null:
+		_band.draw(g, alpha, dt)
 	_rosette.visible = g.rosette_active
 	if g.rosette_active:
 		_rosette.position = g.rosette_pos + Vector3(0.0, 0.14, 0.0)

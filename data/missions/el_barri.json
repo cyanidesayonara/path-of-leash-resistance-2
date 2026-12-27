@@ -3,6 +3,7 @@
   "title": "El Barri",
   "notes": "Backlog 33 (PoLR 1 walk 1): petanca in Plaça de la Virreina, from Plaça de la Revolució to Plaça del Diamant.",
   "layout": "res://data/layouts/gracia_loop.json",
+  "season": "autumn",
   "start_dog": "el_barri_start_dog",
   "start_human": "el_barri_start_human",
   "route": "el_barri",

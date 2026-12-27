@@ -52,6 +52,7 @@ var places: Dictionary[String, Paving] = {}
 var balcony_depth := 0.5
 ## Street furniture (docs/specs/barri-style.md, Street furniture).
 var leaf_color := Color("#7a9a48")
+var season := ""  # the layout's (Seasons), not the file's
 ## The street tree: a plane, a palm or an umbrella pine (a solid can still
 ## name its own with a variant).
 var tree := "plane"

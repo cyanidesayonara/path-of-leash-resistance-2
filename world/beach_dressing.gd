@@ -39,6 +39,7 @@ static func add(root: Node3D, layout: Layout, coast := false) -> void:
 	if cove != null:  # it breaks on the wall
 		var foot := Vector4(0.0, 1.0, cove.center.z - cove.half.z, 1.0)
 		_mesh_of(root, cove).set_instance_shader_parameter("shore", foot)
+		CoveShore.add(root, layout, _mesh_of)
 	for sand in layout.solids:
 		if not sand.id.begins_with(SAND):
 			continue
@@ -65,6 +66,12 @@ static func add(root: Node3D, layout: Layout, coast := false) -> void:
 			_afloat(root, sea, line)
 			var level := NAN if Coast.level_sea(drop) else sea.top()
 			_open_sea(root, layout, line, level)
+
+
+## True for a beach's sand and for the sea: no street, so nothing a street
+## gathers lies on it.
+static func is_shore(s: Solid) -> bool:
+	return s.id.begins_with(SAND) or s.id.begins_with(SEA)
 
 
 ## The waterline between two slabs lying square to the world: a unit normal

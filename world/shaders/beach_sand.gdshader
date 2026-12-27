@@ -14,6 +14,7 @@ uniform vec3 foam_color : source_color = vec3(0.93, 0.94, 0.9);
 #include "res://world/shaders/shoreline.gdshaderinc"
 
 instance uniform vec4 shore = vec4(0.0, 1.0, 0.0, 0.0);
+instance uniform vec4 corner = vec4(0.0);  // shore_round's
 
 varying vec3 v_world;
 
@@ -60,6 +61,11 @@ void fragment() {
 	float along = dot(w, vec2(shore.y, -shore.x));
 	float bend = step(1.5, shore.w) * shore_bay(along);
 	float room = on > 0.5 ? shore.z + bend - dot(w, shore.xy) : 1000.0;
+	if (corner.w > 0.0) {
+		vec2 bent = shore_round(w, corner);
+		along = bent.x;
+		room = -bent.y;
+	}
 	float ragged = noise(vec2(along * 0.22, 3.0)) * 1.6 + noise(vec2(along * 0.9, 8.0)) * 0.5;
 	// Two sets of waves run up out of step; each leaves the sand wet.
 	float run_a = 0.5 + 0.5 * sin(TIME * 0.55 + noise(vec2(along * 0.07, 1.0)) * 5.0);

@@ -870,7 +870,12 @@ Fun 1-5, and why:
    having two of them makes it better, not only harder.
 3. Do: walk the Volta in the rain straight after. Expect: it feels like another
    day in the same place, and you can still see everything you need to.
-4. Do: say which hour, weather or festival you would like next, and where.
+4. Do: open the map (T, `--unlock=1`) and pick a walk by its day: the Raval at
+   night, the Sagrada Família at dawn, Collserola in the rain. Expect: you can
+   see where you are going in all of them, and you want to try more.
+5. Do: walk El Barri slowly and look up now and then. Expect: you notice the
+   neighbors on the balconies without looking for them, and they do not repeat
+   too often. Then say which hour, weather or festival you would like next.
 
 Fun 1-5, and why:
 

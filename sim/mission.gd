@@ -6,6 +6,7 @@ extends RefCounted
 
 const CRACKS := 3
 const WEATHERS: Array[String] = ["clear", "rain"]
+const SEASONS: Array[String] = ["", "autumn", "winter"]
 const FESTIVALS: Array[String] = ["festa_major"]
 
 var id := ""
@@ -23,6 +24,8 @@ var light := ""
 var quiet := false
 ## "clear" or "rain" (WEATHERS); the view's, as the light is.
 var weather := "clear"
+## The time of year (SEASONS), "" for summer. The view's, by its layout.
+var season := ""
 ## The festival the barri keeps that day (FESTIVALS), "" on any other. The view's.
 var festival := ""
 ## Taught one goal at a time, in order (docs/specs/first-walk.md).
@@ -52,6 +55,10 @@ static func from_dict(doc: Dictionary, layout: Layout, ctx: String, r: DataReade
 	m.weather = r.text(doc, "weather", ctx, "clear", false)
 	if m.weather not in WEATHERS:
 		r.fail(ctx, "unknown weather %s" % m.weather)
+	m.season = r.text(doc, "season", ctx, "", false)
+	if m.season not in SEASONS:
+		r.fail(ctx, "unknown season %s" % m.season)
+	layout.season = m.season
 	m.festival = r.text(doc, "festival", ctx, "", false)
 	if m.festival != "" and m.festival not in FESTIVALS:
 		r.fail(ctx, "unknown festival %s" % m.festival)

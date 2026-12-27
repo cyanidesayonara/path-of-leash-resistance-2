@@ -38,9 +38,11 @@ static func open(sess: Session) -> void:
 
 
 ## The light the walk is always taken in, whatever the player's own is.
-static func light(sess: Session, opts: Dictionary[String, String]) -> void:
+static func light(sess: Session) -> void:
 	var m := sess.world.mission
-	if m != null and m.mission.light != "" and not opts.has("light"):
+	# --light only: the choice saved with K is for walks that have none
+	var asked := sess.options if sess.own_options else Session.command_line_options()
+	if m != null and m.mission.light != "" and not asked.has("light"):
 		sess.look.set_light(LightPreset.parse(m.mission.light))
 
 

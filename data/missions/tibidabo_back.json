@@ -3,6 +3,7 @@
   "title": "Baixada del Tibidabo",
   "notes": "The eighth barri's second walk (backlog 59): the first one backwards, the track first.",
   "layout": "res://data/layouts/tibidabo.json",
+  "light": "golden",
   "start_human": "back_human",
   "start_dog": "back_dog",
   "route": "back",

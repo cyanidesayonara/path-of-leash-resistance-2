@@ -55,7 +55,7 @@ void fragment() {
 	col = mix(col, col * 0.86, rut * 0.5 * grime);
 	float matte = 0.95 - lane * 0.08;
 	float shine = 0.12;
-	rain_on(v_world_pos.xz, dot(NORMAL, VIEW), col, matte, shine);
+	rain_on_soil(0.6, v_world_pos.xz, dot(NORMAL, VIEW), col, matte, shine);
 	ALBEDO = col;
 	ROUGHNESS = matte;
 	SPECULAR = shine;

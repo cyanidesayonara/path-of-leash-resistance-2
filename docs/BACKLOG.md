@@ -897,9 +897,10 @@ sights. Each starts with its spec; feel and choice items carry a card.
       parapets and corner towers under glazed domes; a lower follow camera and
       a warm sun over blue shade; noon exposed for the roofs when zoomed out;
       shop names people can read.
-    - Next: bunting over the streets; livelier ground; streets that bend; a
-      surprise every few seconds; pitched roofs on the pale city's blocks. Sitges'
-      and Tarragona's harbor edges are still cut straight into the sea.
+    - Next: livelier ground; streets that bend; a surprise every few
+      seconds. (Bunting, pitched roofs on the pale city and rounded harbor
+      corners in Sitges and Tarragona are in, and neighbors on their balconies,
+      the first of the surprises.)
     - The camera's cost, same two spots in Gràcia, old against new (software
       rendering, so only the comparison counts): draw calls 973 and 1011 to 960
       and 942, triangles 1.70M and 1.83M to 1.96M and 1.95M (the round corners
@@ -914,14 +915,15 @@ sights. Each starts with its spec; feel and choice items carry a card.
 84. **Every walk its own day.** Santtu, 2026-12-27: the walks of one barri
     should feel different by time of day, weather, season and festival. Of 50
     walks two set a light and one a wind; a mission can already name both.
-    1. Give every walk its hour and weather: `light` and `weather` are there,
-       `season` (leaves, coats, lights, what the stalls sell) is to be added to
-       the mission format. La Volta de Gràcia is the first rainy walk
-       (`docs/specs/weather.md`, Rain).
+    1. Every barri has a walk or two at another hour or in the rain, and the
+       metro map says so (`docs/specs/loop.md`), awaiting his look. Five
+       are in autumn or winter (`docs/specs/weather.md`, Seasons). Next: coats,
+       winter lights over the streets, what the stalls sell.
     2. One festival walk per barri, never its first (`"festival"` in the
        mission). Gràcia's has its streets: six, each hung on its own theme, and
        a longer walk under four of them (`docs/specs/festa-de-gracia.md`), and
-       La Geganta to dance with. Next there: a band, capgrossos.
+       La Geganta to dance with and a band to dance to. Next there:
+       capgrossos.
 
     | Barri | Its festival walk |
     |---|---|
@@ -1044,8 +1046,8 @@ T18. **Two walks the bot loses.** Done: with the phone cracked once, the bot
      clear of a post they were towed at lost three other walks; at a walk it
      loses none. A pull request does not play the bots (`ci.yml`), so main went
      red unnoticed.
-T19. **The proof runs out of time.** 64 drives do not fit in the job's 28
-   minutes on CI (PR 138), so the last of the alphabet get no pictures and
-   their `expect` steps do not run there, while the job says success. Play only
-   the drives a change can touch, or deal them over two jobs; and name in the
-   comment the drives that did not run.
+T19. **The proof runs out of time.** 65 drives do not fit in the job's 28 minutes
+   on CI. It now plays the drives a change touches first and starts the others at
+   a different one on every push (`tools/proof_order.py`), and its comment names
+   the ones with no pictures. Dealing them over two jobs would show them all, for
+   twice the CI time: only if the missing ones are missed.

@@ -3,6 +3,7 @@
   "title": "Vespre a la Barceloneta",
   "notes": "Backlog 59: Barceloneta's second walk, the first one backwards: the promenade at dusk, the beach side first.",
   "layout": "res://data/layouts/barceloneta.json",
+  "light": "golden",
   "start_human": "back_human",
   "start_dog": "back_dog",
   "route": "back",

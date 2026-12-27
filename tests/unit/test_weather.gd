@@ -42,7 +42,8 @@ func test_every_floor_gets_wet() -> void:
 		if not name.ends_with(".gdshader") or walls or sea or not laid.contains(name):
 			continue
 		floors += 1
-		check(code.contains("rain_on("), "%s gets wet" % name)
+		var rained := code.contains("rain_on(") or code.contains("rain_on_soil(")
+		check(rained, "%s gets wet" % name)
 	check(floors >= 9, "and there are floors to get wet (%d)" % floors)
 
 

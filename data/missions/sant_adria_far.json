@@ -3,6 +3,7 @@
   "title": "On Acaba el Besòs",
   "notes": "Sant Adrià's third walk (backlog 61): the avenue, the east gate, the sand and back up the river.",
   "layout": "res://data/layouts/sant_adria.json",
+  "light": "cloudy",
   "route": "far",
   "cracks": 2,
   "goals": [

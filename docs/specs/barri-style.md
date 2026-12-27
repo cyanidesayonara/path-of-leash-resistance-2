@@ -218,6 +218,12 @@ slab meets a `sea_water*` one and hands both shaders that waterline:
   ground cover, no solids); boats and buoys ride past the swim line; and a
   backdrop sea runs from the tabletop's edge out to the haze.
 
+Where a beach ends beside a harbor's cove (`sea_water_cove`), its sand goes
+round the corner and up to the wall, sloping under the water as the beach does,
+and the water is pale over it (`world/cove_shore.gd`, `shore_round` in
+`shoreline.gdshaderinc`). Nothing a street gathers (leaves, papers, drains) lies
+on the sand or on the sea.
+
 ## The eight barris
 
 Backlog 50 gave every barri its own style; no two are drawn alike
