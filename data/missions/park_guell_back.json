@@ -1,6 +1,6 @@
 {
   "id": "park_guell_back",
-  "title": "Baixada del Park Güell",
+  "title": "Down through the Park",
   "notes": "Backlog 59: Park Güell's second walk, the first one backwards: down past the pavilions and home.",
   "layout": "res://data/layouts/park_guell.json",
   "light": "golden",
@@ -9,7 +9,7 @@
   "route": "back",
   "cracks": 2,
   "goals": [
-    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff a trencadís bench", "solid": "trencadis_bench_10/0"},
+    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff a mosaic bench", "solid": "trencadis_bench_10/0"},
     {"id": "dig_bed", "kind": "dig", "label": "Dig in the east flower bed", "solid": "guell_bed_e"},
     {"id": "mark_pillar", "kind": "mark", "label": "Mark the east column of the hall", "solid": "guell_pillar_e"},
     {"id": "wrap_pillar", "kind": "wrap", "label": "Wrap the west column of the hall", "solid": "guell_pillar_w", "turns": 1},

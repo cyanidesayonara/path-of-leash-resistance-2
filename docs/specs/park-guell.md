@@ -42,7 +42,7 @@ New round them, where the real park has them or near it:
 | East | a second long stair from the low garden to the high one |
 | South | the street outside the gate, with its houses |
 
-The third walk, *Volta pels Viaductes*, goes under the porch, up the long stair,
+The third walk, *Over the Viaducts*, goes under the porch, up the long stair,
 over the viaduct and home through the square: 535 m.
 
 The lodges are `world/guell_lodges.gd`, the hedges, borders and agaves

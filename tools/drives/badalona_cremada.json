@@ -1,5 +1,5 @@
 {
-  "notes": "La Nit de la Cremada (docs/specs/cremada.md): devils and their sparks on Carrer del Mar, then on the beach a drone show and the Dimoni burning under fireworks.",
+  "notes": "Night of the Burning Demon (docs/specs/cremada.md): devils and their sparks on Carrer del Mar, then on the beach a drone show and the Dimoni burning under fireworks.",
   "mission": "res://data/missions/badalona_cremada.json",
   "steps": [
     {"do": "teleport", "player": 0, "at": [93.6, 0.15, 72.6], "human": [94.4, 0.15, 71.8], "human_stop": true},

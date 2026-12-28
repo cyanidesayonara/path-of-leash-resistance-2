@@ -46,7 +46,7 @@ dog barks), the empanada to steal, the barber's dare (`docs/IDEAS.md`).
    walls hold the banks.
 8. **Public places only.** The river park, the Fondo market, the square and
    the lookout are named; the streets are not. No shop has a name.
-9. **Three walks and a Llista**: Costa Amunt, the same downhill, and Escales
+9. **Three walks and a Llista**: Uphill All the Way, the same downhill, and Escales
    de Veïns up the east stairs and down the west ones. L1 opens it with the
    Gòtic's stamp.
 

@@ -1,6 +1,6 @@
 {
   "id": "sant_adria",
-  "title": "La Llista de Sant Adrià",
+  "title": "The List: Sant Adrià",
   "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
   "station": "sant_adria",
   "layout": "res://data/layouts/sant_adria.json",

@@ -1,6 +1,6 @@
 {
   "id": "barceloneta_far",
-  "title": "De Punta a Punta",
+  "title": "From End to End",
   "notes": "Backlog 61: Barceloneta's third walk: the harbor side to the fishermen's dock, the thin streets to the market and home through the square.",
   "layout": "res://data/layouts/barceloneta.json",
   "route": "far",

@@ -1,4 +1,4 @@
-"""tools/demo_files.py: the demo build holds two barris' files and no others.
+"""tools/demo_files.py: the demo build holds three barris' files and no others.
 Run: python -m unittest discover -s tests/tools"""
 
 import json
@@ -25,7 +25,7 @@ class DemoFilesTest(unittest.TestCase):
 
     def test_every_map_and_walk_is_in_or_out_on_purpose(self):
         keep = set(demo_files.kept_barris())
-        self.assertEqual(keep, {"gracia", "barceloneta"})
+        self.assertEqual(keep, {"gracia", "gotic", "barceloneta"})
         ours = set()
         for barri in json.loads((ROOT / "data/network.json").read_text(encoding="utf-8"))["barris"]:
             if barri["station"] in keep:

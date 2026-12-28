@@ -1,4 +1,4 @@
-## 2026-12-27 - La Nit de la Cremada
+## 2026-12-27 - Night of the Burning Demon
 
 - Badalona has its festival walk: devils shower Carrer del Mar with sparks, and the Dimoni
   burns on the beach with fireworks over the town and a crowd round him.

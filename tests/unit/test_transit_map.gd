@@ -54,7 +54,7 @@ func test_counts_say_walks_and_the_llista() -> void:
 		"gotic": {"walked": 0, "walks": 2, "met": 0, "items": 0},
 	}
 	tm.set_counts(counts)
-	check_eq(tm.count_line("gracia"), "2 of 4 walks  ·  La Llista 9 of 15", "both counts")
+	check_eq(tm.count_line("gracia"), "2 of 4 walks  ·  The List 9 of 15", "both counts")
 	check_eq(tm.count_line("gotic"), "0 of 2 walks", "no list, no list count")
 	check_eq(tm.count_line("raval"), "", "a station with no barri says nothing")
 	check_eq(TransitMap.stars_text(0), "not walked yet", "a walk not finished")

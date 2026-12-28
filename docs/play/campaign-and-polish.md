@@ -1,6 +1,6 @@
-# Campaign and polish: what to play on this branch
+# Campaign and polish: what to play
 
-Everything built on `claude/tender-mendel-dws61s`, in the order worth
+Everything built since the Gràcia slice, in the order worth
 playing it. Each section says how to get there fastest, what to try, and
 what you should see. The machine already checked what a number can say
 (full tier ALL OK, the mission bots at three stars on every walk), so this
@@ -8,8 +8,8 @@ is for feel, fun and look. Write a line under each Result as you go.
 
 ## Before you start
 
-    git fetch origin claude/tender-mendel-dws61s
-    git checkout claude/tender-mendel-dws61s
+    git checkout main
+    git pull
     python tools/doctor.py
     godot/Godot_v4.7-stable_win64_console.exe --headless --path . --import
 
@@ -22,7 +22,7 @@ add `--save=user://test.json`. It lives in
 `%APPDATA%\Godot\app_userdata\Path of Leash Resistance 2\`; delete
 `test.json` there to start over.
 
-Keys: `Esc` pause, `T` metro map, `L` the Llista, `H` controls, `K` light,
+Keys: `Esc` pause, `T` metro map, `L` The List, `H` controls, `K` light,
 `J` rain, `C` camera, `V` overview, `P` photo mode, `R` restart a walk.
 
 ## 1. Menus and settings (look)
@@ -748,8 +748,8 @@ Rules now (decisions 36 and 37):
   and third walks break the phone at two cracks, not three.
 
 Try: `--save=user://test.json --unlock=1`, then in Gòtic play
-`Laberint del Gòtic`, then `La Tornada pel Gòtic`, then
-`Carrers Amagats del Gòtic`. Open the map between them.
+`The Gothic Maze`, then `Back through the Old Town`, then
+`Hidden Alleys`. Open the map between them.
 
 - The map shows "2 of 3 walks · La Llista 7 of 15" per barri, stars on
   each walk, the city total in the heading.
@@ -946,7 +946,7 @@ Fun 1-5, and why:
 2. Do: run down Carrer d'en Robador with the leash tight. Expect: no wall stops you where
    you see none, and none lets you in.
 
-## 2az. La Nit de la Cremada (feel)
+## 2az. Night of the Burning Demon (feel)
 
 `--mission=res://data/missions/badalona_cremada.json`
 
@@ -1023,5 +1023,5 @@ and what you did; the replay is in `user://replays/`.
    the station before you read its name.
 4. Do: walk the human through a terrace and round the monument. Expect: the leash catches on
    the posts and boxes, and neither of you gets stuck.
-5. Do: play De Plaça en Plaça (`badalona_places.json`): the metro, the park, the dancers, the
+5. Do: play From Square to Square (`badalona_places.json`): the metro, the park, the dancers, the
    court. Expect: every square tells itself apart, and the dancers let you in.

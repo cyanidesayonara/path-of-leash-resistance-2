@@ -1,6 +1,6 @@
 {
   "id": "poblenou_back",
-  "title": "Rambla Amunt",
+  "title": "Up the Rambla",
   "notes": "The sixteenth barri's second walk: the first one backwards, up from the beach at the light of the evening.",
   "layout": "res://data/layouts/poblenou.json",
   "start_human": "back_human",

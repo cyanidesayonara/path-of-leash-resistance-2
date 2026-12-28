@@ -1,6 +1,6 @@
 {
   "id": "badalona",
-  "title": "La Llista de Badalona",
+  "title": "The List: Badalona",
   "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
   "station": "badalona",
   "layout": "res://data/layouts/badalona.json",

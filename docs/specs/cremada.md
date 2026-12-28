@@ -1,4 +1,4 @@
-# Spec: La Nit de la Cremada (Badalona's festival walk)
+# Spec: Night of the Burning Demon (Badalona's festival walk)
 
 Status: draft 1, 2026-12-27 (backlog 84). On the night of 10 May, before Sant
 Anastasi, Badalona burns a Dimoni on the beach at the end of the Rambla, to

@@ -1,6 +1,6 @@
 {
   "id": "badalona_walk",
-  "title": "De la Vila al Pont",
+  "title": "Down to the Pier",
   "notes": "Decision 43: Badalona's first walk, after PoLR 1's walks 4 and 27: Carrer del Mar, the Rambla, the beach, the pier.",
   "layout": "res://data/layouts/badalona.json",
   "cracks": 3,

@@ -1,6 +1,6 @@
 {
   "id": "santa_coloma",
-  "title": "La Llista de Santa Coloma",
+  "title": "The List: Santa Coloma",
   "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
   "station": "santa_coloma",
   "layout": "res://data/layouts/santa_coloma.json",
@@ -24,7 +24,7 @@
     {
       "id": "domino",
       "kind": "domino",
-      "label": "Get your human past a Capicua with the phone in one piece",
+      "label": "Get your human past a domino slam with the phone in one piece",
       "core": true
     },
     {

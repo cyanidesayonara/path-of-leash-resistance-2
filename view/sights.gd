@@ -28,7 +28,7 @@ const LANDMARKS: Dictionary[String, String] = {
 	"pg_batllo_e": "Look at the roof like a dragon",
 	"pg_pedrera_w": "Look at La Pedrera",
 	"clock_tower": "Look at the clock tower",
-	"bad_works": "Look at the fàbrica",
+	"bad_works": "Look at the old factory",
 	"bad_hotel": "Look at the hotel",
 	"bad_piscina": "Look at the pools",
 	"far_port": "Look at the lighthouse",
@@ -85,7 +85,7 @@ func happening(world: SimWorld, p: Vector3) -> Dictionary:
 		if world.cremada.fire == CremadaSim.Fire.SHOW:
 			return {"id": "drones", "words": "Look at the drones", "at": world.cremada.sky()}
 		var top := world.cremada.dimoni + Vector3.UP * 4.0
-		return {"id": "dimoni", "words": "Look at the Dimoni", "at": top}
+		return {"id": "dimoni", "words": "Look at the demon", "at": top}
 	if world.train != null and world.train.here(world.tick):
 		var at := world.train.point(world.train.car(1, world.tick))
 		if at.distance_to(p) < TRAIN_NEAR:
@@ -94,5 +94,5 @@ func happening(world: SimWorld, p: Vector3) -> Dictionary:
 	if tower != null and tower.phase != CastellersSim.Phase.PINYA:
 		if tower.origin.distance_to(p) < CASTELL_NEAR:
 			var up := tower.origin + Vector3.UP * 4.5
-			return {"id": "castell", "words": "Look at the castell", "at": up}
+			return {"id": "castell", "words": "Look at the human tower", "at": up}
 	return {}

@@ -26,7 +26,7 @@ func test_a_language_the_game_does_not_have_is_english() -> void:
 
 func test_names_stay_as_they_are() -> void:
 	Words.use("es")
-	check_eq(Words.t("La Llista"), "La Llista", "a name")
+	check_eq(Words.t("El Gegant"), "El Gegant", "a name")
 	_back()
 
 

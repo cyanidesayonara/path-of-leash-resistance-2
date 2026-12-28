@@ -1,6 +1,6 @@
 {
   "id": "badalona_port",
-  "title": "Fins al Port",
+  "title": "All the Way to the Harbor",
   "notes": "Badalona's seafront (docs/specs/badalona.md): the Rambla going west, over the line by the red bridge, the port and out on the breakwater.",
   "layout": "res://data/layouts/badalona.json",
   "route": "port",

@@ -1,6 +1,6 @@
 {
   "id": "raval",
-  "title": "La Llista del Raval",
+  "title": "The List: the Raval",
   "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
   "station": "raval",
   "layout": "res://data/layouts/raval.json",

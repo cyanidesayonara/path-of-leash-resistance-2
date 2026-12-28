@@ -10,7 +10,7 @@ func test_results_card_formats_stars_quips_and_visibility() -> void:
 	check(ResultsCard.quip_for(true, 3).contains("Best walk"), "three-star quip")
 	var card := ResultsCard.new()
 	check(not card.visible, "hidden initially")
-	card.show_result(true, "El Barri", 3, 6, 6, 0, 3)
+	card.show_result(true, "Around the Neighborhood", 3, 6, 6, 0, 3)
 	check(card.shown and card.visible, "visible after show_result")
 	card.hide_card()
 	check(not card.shown and not card.visible, "hides cleanly")

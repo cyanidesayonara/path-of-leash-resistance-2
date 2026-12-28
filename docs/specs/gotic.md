@@ -38,7 +38,7 @@ own (`docs/WORLD_MAP.md`).
 
 ## The third walk
 
-*Carrers Amagats del Gòtic* used to go round Plaça Reial again. It now goes up
+*Hidden Alleys* used to go round Plaça Reial again. It now goes up
 to Plaça Sant Jaume, under the bridge, past the temple and the cathedral, and
 home by Sant Felip Neri: 387 m, nearly all of it ground the others never see.
 

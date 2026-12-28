@@ -37,7 +37,7 @@ func test_the_map_says_what_sort_of_day() -> void:
 	sess.progress = SaveProgress.new()
 	SessionUi.refresh_map(sess)
 	var volta: Dictionary = sess.transit_map.walks_at["gracia"][2]
-	check_eq(volta["day"], "Rain", "La Volta de Gràcia")
+	check_eq(volta["day"], "Rain", "the Gràcia loop")
 	sess.transit_map.free()
 	sess.free()
 

@@ -170,7 +170,7 @@ func _ready() -> void:
 
 static func _title(b: BossSim) -> String:
 	if b is SweeperSim:
-		return "LA NETEJA"
+		return "THE STREET SWEEPER"
 	if b is GatSim:
 		return "EL GAT"
 	if b is DracSim:

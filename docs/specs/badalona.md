@@ -52,10 +52,10 @@ court (`docs/IDEAS.md`).
 7. **Public places only.** The square, Carrer del Mar, the Rambla, the
    promenade, the beach and the pier keep their names; every other street has
    none. The works is ANÍS DEL GOS, nobody's brand.
-8. **Six walks, a festival and a Llista**: De la Vila al Pont, the same backwards,
-   Per Sota la Via through the lanes and over the sand, and Fins al Port: along the
-   Rambla, over the red bridge and out on the breakwater. El Primer Bany goes past the
-   pools to the dogs' beach and into the sea. De Plaça en Plaça goes from square to square and
+8. **Six walks, a festival and a Llista**: Down to the Pier, the same backwards,
+   Under the Railway through the lanes and over the sand, and All the Way to the Harbor: along the
+   Rambla, over the red bridge and out on the breakwater. First Swim of the Year goes past the
+   pools to the dogs' beach and into the sea. From Square to Square goes from square to square and
    round the park, and ends at the basketball court. The night is
    `cremada.md`. L2 opens it with the Sagrada Familia's stamp.
 

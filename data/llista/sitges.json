@@ -1,6 +1,6 @@
 {
   "id": "sitges",
-  "title": "La Llista de Sitges",
+  "title": "The List: Sitges",
   "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
   "station": "sitges",
   "layout": "res://data/layouts/sitges.json",
@@ -9,7 +9,7 @@
     {
       "id": "church",
       "kind": "visit",
-      "label": "Climb to Sant Bartomeu",
+      "label": "Climb to the church of Sant Bartomeu",
       "anchor": "place_church",
       "radius": 6.0,
       "core": true
@@ -67,7 +67,7 @@
     {
       "id": "bar",
       "kind": "sniff",
-      "label": "Sniff the xiringuito",
+      "label": "Sniff the beach bar",
       "solid": "sit_bar"
     },
     {

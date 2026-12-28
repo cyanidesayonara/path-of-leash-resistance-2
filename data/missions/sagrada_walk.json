@@ -1,6 +1,6 @@
 {
   "id": "sagrada_walk",
-  "title": "Volta a la Sagrada Família",
+  "title": "Round the Sagrada Família",
   "notes": "M5 Season 1: fifth playable barri on Metro L5 (central basilica monument, twin reflecting ponds & bustling tourist park).",
   "layout": "res://data/layouts/sagrada_familia.json",
   "cracks": 3,

@@ -51,7 +51,7 @@ once the Raval is stamped, one sniff too many and he gets up.
 
 ## After dark
 
-The second walk, *Amunt pel Raval*, is a night walk (`"light": "night"`,
+The second walk, *Up through the Raval*, is a night walk (`"light": "night"`,
 `look.md`): the cat lit from the ground, the hotel glowing, shops half shut
 and the terraces full.
 

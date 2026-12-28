@@ -771,7 +771,7 @@ Boot, the frame loop, input, saves, the test API.
   `static label() -> String`
 - **CameraInput** `app/camera_input.gd`: Reads the player's hand on the camera (CameraHand, docs/specs/camera.md, Input) in live play: the mouse wheel, - and = (or the keypad's) zoom, a right drag (the cursor held while it lasts) or the first pad's right stick turns and tilts, Z and X turn.
   `static live(s: Session) -> bool`
-- **Demo** `app/demo.gd`: The free demo (docs/specs/demo.md): two barris of the city, the rest of it gray on the metro map.
+- **Demo** `app/demo.gd`: The free demo (docs/specs/demo.md): three barris of the city, the rest of it gray on the metro map.
   `static on() -> bool`; `static cut(net: Progression) -> void`
 - **Drive** `app/drive.gd`: The test API: a JSON list of steps that drives a session in place of devices, so an agent or a tool can play the game, look at it and measure it without hands (`--drive=<file> --out=<dir>`).
   `static players_of(path: String, fallback: int) -> int`; `static mission_of(path: String) -> String`; `static layout_of(path: String, fallback: String) -> String`; `static leash_of(opts: Dictionary[String, String]) -> String`; `static string_of(path: String, key: String, fallback: String) -> String`; `pace_physics(fps: float) -> void`; `static paced_fps(text: String) -> float`; `static open(path: String, out: String, p_proof := false) -> Drive`; `frame(s: Session) -> void`; `finish(s: Session) -> void`; `failed_expects() -> int`
@@ -945,7 +945,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_cremada.gd`: The night the Dimoni burns (docs/specs/cremada.md).
 - `tests/unit/test_crowd_look.gd`: The crowd is people, not capsules (backlog 47, docs/specs/people.md, How they look): every part of the person and dog meshes is tagged for the shader, outfits vary, dog walkers hold the leash and not a phone, and a walker's gait advances with the distance walked and stops when they do.
 - `tests/unit/test_cutscene.gd`: Cutscenes (docs/specs/cutscenes.md): keys ease and cut as written, the leash sags and resolves, cues fire once in order, skipping waits for SKIP_AFTER, the film finishes once, and Walkies? reads whole.
-- `tests/unit/test_demo.gd`: The free demo (docs/specs/demo.md): two barris, one opening the other, and nothing of the rest behind a lock.
+- `tests/unit/test_demo.gd`: The free demo (docs/specs/demo.md): three barris, each opening the next, and nothing of the rest behind a lock.
 - `tests/unit/test_diorama_flythrough.gd`: DioramaFlythrough smooth camera orbit, altitude bounds, and Esc exit.
 - `tests/unit/test_dog_breeds.gd`: The dogs you can be (DogBreeds; B key, --dog=): PoLR 1's seven, a corgi and a bichon.
 - `tests/unit/test_dog_business.gd`: Dog business (docs/specs/dog-business.md) on DogBusiness alone: the spots from the registry, each act's time, once per dog per spot, letting go or being dragged, reach, the bladder, holding stops the dog, the hash.

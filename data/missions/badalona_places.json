@@ -1,6 +1,6 @@
 {
   "id": "badalona_places",
-  "title": "De Plaça en Plaça",
+  "title": "From Square to Square",
   "notes": "From square to square on a Sunday morning (docs/specs/badalona.md): Pompeu Fabra, the park of Can Solei, the town hall and Pep Ventura, where they dance the sardana.",
   "layout": "res://data/layouts/badalona.json",
   "start_human": "places_human",

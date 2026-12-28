@@ -22,7 +22,7 @@ const ITEMS: Array[Dictionary] = [
 	{"id": "walks", "label": "Switch walk", "key": KEY_NONE, "hint": ""},
 	{"id": "map", "label": "Metro map", "key": KEY_T, "hint": "T"},
 	{"id": "photo", "label": "Photo mode", "key": KEY_P, "hint": "P"},
-	{"id": "llista", "label": "La Llista", "key": KEY_L, "hint": "L"},
+	{"id": "llista", "label": "The List", "key": KEY_L, "hint": "L"},
 	{"id": "dogs", "label": "Choose your dog", "key": KEY_B, "hint": "B"},
 	{"id": "human", "label": "Choose your human", "key": KEY_NONE, "hint": ""},
 	{"id": "settings", "label": "Settings", "key": KEY_NONE, "hint": ""},

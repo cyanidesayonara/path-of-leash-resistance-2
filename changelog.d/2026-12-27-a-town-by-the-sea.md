@@ -9,7 +9,7 @@
   with its garden, a playground and a ring of people dancing a sardana, a basketball court, Plaça de
   Pompeu Fabra with the way down to the metro, and the park of Can Solei with its clock tower and pond.
 - A green for dogs by the red bridge, with bars to jump and poles to weave through.
-- A new walk, De Plaça en Plaça, goes through all of it.
+- A new walk, From Square to Square, goes through all of it.
 - The drawn floors of the squares are Gràcia's alone now.
 - The station is wine-red brick with cream stone, its name in large letters under the clock, and it
   has a platform with a roof. Wires run over the tracks.

@@ -27,9 +27,19 @@ speak English whatever the machine does.
 
 ## What stays as it is
 
-- Places, in Catalan with their accents: walks, stations, plazas, signs. The
-  metro announces the next stop in Catalan to everybody, as it does.
-- The title, the dogs' names, La Llista, La Gavina and El Gegant.
+- Places, in Catalan with their accents: stations, plazas, streets, shop
+  fronts, signs. The metro announces the next stop in Catalan to everybody.
+- The title, the dogs' names, and the bosses El Gegant, La Gavina, El Gat and
+  El Drac, each with a line in the player's language that says what it is.
+
+## Catalan is the spice
+
+Nobody playing has to know a word of it (Santtu, 2026-12-28, `DECISIONS.md`
+59). Whatever a player has to understand is in plain English, or plain Spanish:
+the walks' names, the goals, The List, what a button does. "The beach bar", not
+"the xiringuito"; "From End to End", not "De Punta a Punta". Only a player who
+picked Catalan gets the Catalan names of the walks. A goal may name a street
+if it also says what to look for there: "a lamp on Carrer del Mar".
 - The playtest kit, which is Santtu's own.
 
 ## The voice

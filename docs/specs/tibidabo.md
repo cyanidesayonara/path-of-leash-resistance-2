@@ -52,8 +52,8 @@ freewheels downhill on a dropped pram (`docs/IDEAS.md`).
 6. **The funfair is made up.** It is the Tibigós, no real park's name or logo.
    The mountain, the road and the funicular keep their public names.
 7. **Three walks and a Llista**, as every barri has
-   (`docs/specs/missions.md`, `docs/specs/llista.md`): La Volta del Tibidabo
-   round the summit, the same walk backwards, and La Carretera de Dalt along
+   (`docs/specs/missions.md`, `docs/specs/llista.md`): The Funfair on the Mountain
+   round the summit, the same walk backwards, and The Mountain Road along
    the road and through the pines. The FGC line opens it with Gràcia's stamp;
    Sarrià, on the way, has no barri yet and the train goes through.
 

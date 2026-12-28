@@ -1,6 +1,6 @@
 {
   "id": "festa_de_gracia",
-  "title": "Festa Major de Gràcia",
+  "title": "The Gràcia Street Party",
   "notes": "Backlog 35: El Gegant twirling in Plaça de la Vila and overhead garlands spanning Carrer de la Virtut.",
   "layout": "res://data/layouts/gracia_loop.json",
   "route": "festa",
@@ -8,8 +8,8 @@
   "light": "golden",
   "cracks": 3,
   "goals": [
-    {"id": "rosette", "kind": "rosette", "label": "Snatch a rosette dropped by El Gegant", "count": 1},
-    {"id": "wrap_gegant", "kind": "wrap_gegant", "label": "Wrap El Gegant's legs", "count": 1},
+    {"id": "rosette", "kind": "rosette", "label": "Snatch a rosette dropped by the giant", "count": 1},
+    {"id": "wrap_gegant", "kind": "wrap_gegant", "label": "Wrap the giant's legs", "count": 1},
     {"id": "pigeons", "kind": "scatter", "label": "Scatter the festival pigeons", "count": 1},
     {"id": "sniff_kiosk", "kind": "sniff", "label": "Sniff the clock-tower kiosk", "solid": "vila_clock_kiosk"},
     {"id": "mark_sol", "kind": "mark", "label": "Mark Sol's big lamp", "solid": "sol_lamp_c"}

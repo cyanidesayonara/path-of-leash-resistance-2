@@ -51,7 +51,7 @@ the stretch of shore that is sea, and `zones` the parts of it one may swim in, w
 ## Tests
 
 - `tests/unit/test_swimming.gd`.
-- `tests/unit/test_badalona.gd` loads the walk El Primer Bany; the mission bots swim it.
+- `tests/unit/test_badalona.gd` loads the walk First Swim of the Year; the mission bots swim it.
 
 ## Later
 

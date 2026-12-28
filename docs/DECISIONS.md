@@ -391,8 +391,14 @@ change one, add a new entry that supersedes it; never edit an old one.
    as in the portfolio walk. Numbers stay tuning.
 58. **The code goes private, and the page gets a demo.** Santtu, 2026-12-28.
    The game is meant to be sold, so its repository does not stay public, and
-   the browser version on the public page is two barris, Gràcia and
-   Barceloneta, instead of the whole game (`docs/specs/demo.md`). Private once
-   the demo is up and the work no longer needs GitHub's free minutes
+   the browser version on the public page is three barris, Gràcia, the
+   Gòtic and Barceloneta ("we could throw in a third level too"), instead of
+   the whole game (`docs/specs/demo.md`). Private once the demo is up and the work no longer needs GitHub's free minutes
    (`docs/PROCESS.md`, When it is private). No hurry: "let's get the repos and
    the game prepped properly".
+59. **Catalan is spice, never something to understand.** Santtu, 2026-12-28:
+   "only use Catalan for, I don't know, place names, shop fronts, things like
+   that. Only use it for spice." The game is to be sold, and the average player
+   "is not going to know what that means". So the walks, the goals and the
+   screens are in plain English (and plain Spanish); the Catalan names of the
+   walks are for whoever plays in Catalan (`docs/specs/languages.md`).

@@ -61,7 +61,7 @@ Santtu, 2026-12-27 (backlog 84): "each individual walk could have different
 weather, different time of day". A barri's first walk is at noon, the plain day
 others are measured by. Later ones may set `light`, `weather`, `wind`,
 `season` or `festival` in the mission. A walk's title keeps its word: "Matinada a la
-Sagrada Família" is at dawn, "Vespre a la Barceloneta" at sunset.
+Sagrada Família" is at dawn, "The Beach at Sunset" at sunset.
 
 The metro map says which beside the walk's name, in a word (`app/walk_day.gd`):
 the festival, or else the weather, the season or the hour. The light a player chose

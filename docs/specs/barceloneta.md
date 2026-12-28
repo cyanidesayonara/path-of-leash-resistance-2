@@ -33,7 +33,7 @@ Over the harbor the pale city goes on (`docs/specs/skyline.md`).
 
 ## The third walk
 
-*De Punta a Punta* used to follow the beach. It now goes up the harbor side to
+*From End to End* used to follow the beach. It now goes up the harbor side to
 the mouth of the dock, through the grid to the market and home down Carrer de
 Sant Carles: 494 m. It turns at the mouth and not out on the dock, because the
 human heads straight for the next corner: pulled past the mouth, they pushed at

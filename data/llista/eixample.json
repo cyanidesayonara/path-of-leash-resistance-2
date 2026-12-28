@@ -1,6 +1,6 @@
 {
   "id": "eixample",
-  "title": "La Llista de l'Eixample",
+  "title": "The List: the Eixample",
   "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
   "station": "eixample",
   "layout": "res://data/layouts/eixample.json",
@@ -11,7 +11,7 @@
       "kind": "visit",
       "anchor": "place_superilla",
       "radius": 15.0,
-      "label": "Claim the middle of the superilla",
+      "label": "Claim the middle of the superblock",
       "core": true
     },
     {
@@ -32,7 +32,7 @@
     {
       "id": "lamp_wrap",
       "kind": "wrap",
-      "label": "Two turns round the superilla's lamp",
+      "label": "Two turns round the superblock's lamp",
       "solid": "superilla_lamp_c",
       "turns": 2.0,
       "core": true
@@ -59,7 +59,7 @@
     {
       "id": "planter",
       "kind": "dig",
-      "label": "Dig in a superilla planter",
+      "label": "Dig in a superblock planter",
       "solid": "superilla_planter_sw"
     },
     {
@@ -71,14 +71,14 @@
     {
       "id": "whirl",
       "kind": "whirl",
-      "label": "Whirl your human at a chamfered corner",
+      "label": "Whirl your human at a cut-off corner",
       "count": 1,
       "core": true
     },
     {
       "id": "xamfrà",
       "kind": "sniff",
-      "label": "Inspect a xamfrà terrace",
+      "label": "Inspect a street-corner terrace",
       "solid": "xamfra_t1"
     },
     {
@@ -93,8 +93,8 @@
       "anchor": "find_chess",
       "radius": 1.6,
       "hidden": true,
-      "hint": "Someone is thinking very hard in the superilla.",
-      "label": "The chess tables in the superilla"
+      "hint": "Someone is thinking very hard in the superblock.",
+      "label": "The chess tables in the superblock"
     },
     {
       "id": "find_xamfra",

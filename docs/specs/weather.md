@@ -64,7 +64,7 @@ of day". It is a look and nothing else for now: no rule reads it.
 - **The people** (`view/umbrellas.gd`): most of those on their feet put an
   umbrella up. Whoever sits has the terrace's parasol.
 
-First on La Volta de Gràcia. Still to come: people who hurry, and a wind that
+First on The Gràcia Loop. Still to come: people who hurry, and a wind that
 takes an umbrella.
 
 ## Clouds

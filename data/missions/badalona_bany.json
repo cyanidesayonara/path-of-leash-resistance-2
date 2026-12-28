@@ -1,6 +1,6 @@
 {
   "id": "badalona_bany",
-  "title": "El Primer Bany",
+  "title": "First Swim of the Year",
   "notes": "The first swim of the year (docs/specs/swimming.md): past the pools to the dogs' beach, in, along the line of floats and out again.",
   "layout": "res://data/layouts/badalona.json",
   "start_human": "bany_human",

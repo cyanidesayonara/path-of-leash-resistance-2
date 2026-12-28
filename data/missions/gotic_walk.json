@@ -1,6 +1,6 @@
 {
   "id": "gotic_walk",
-  "title": "Laberint del Gòtic",
+  "title": "The Gothic Maze",
   "notes": "M5 Season 1: third playable barri on Metro L3 (Plaça Reial courtyard, Gaudí lampposts, medieval alleys & La Rambla).",
   "layout": "res://data/layouts/gotic.json",
   "cracks": 3,

@@ -53,10 +53,10 @@ courts, pigeons, ambient swifts, and Barcelona's Panot de flor sidewalks.
 Missions are data-driven JSON files under `data/missions/`:
 
 - `first_walk.json` -- The First Walk: get your human across Gràcia intact.
-- `el_barri.json` -- El Barri: sniff, mark, dig, and interrupt a petanca game.
-- `la_volta.json` -- La Volta de Gràcia: a full neighborhood circuit with
+- `el_barri.json` -- Around the Neighborhood: sniff, mark, dig, and interrupt a petanque game.
+- `la_volta.json` -- The Gràcia Loop: a full neighborhood circuit with
   live street traffic and walkers.
-- `festa.json` -- Festa de Gràcia: overhead garlands and El Gegant in the
+- `festa.json` -- The Gràcia Street Party: overhead garlands and El Gegant in the
   plaza.
 - `--mission=free` -- Free roam across the neighborhood.
 

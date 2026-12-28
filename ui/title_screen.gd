@@ -183,7 +183,7 @@ func buttons() -> Array[Button]:
 
 func _refresh_stars() -> void:
 	if _stars_label != null:
-		_stars_label.text = Words.t("T-Passeig  %d of %d stars") % [_earned, _possible]
+		_stars_label.text = Words.t("Metro pass  %d of %d stars") % [_earned, _possible]
 
 
 ## True on a bare launch (double-clicking the game) or with --title=1.

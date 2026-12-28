@@ -263,7 +263,7 @@
     {"id": "place_station", "kind": "place", "label": "Funicular del Tibidabo", "x": 143, "z": 30, "y": 0.15},
     {"id": "find_church_steps", "kind": "poi", "label": "Below the church", "x": 106, "z": 32.5, "y": 0.15},
     {"id": "find_bikes_turn", "kind": "poi", "label": "Where the cyclists turn", "x": 134.5, "z": 92.7, "y": 0.15},
-    {"id": "find_west_corner", "kind": "poi", "label": "The mirador's corner", "x": 11.5, "z": 131.5, "y": 0.15},
+    {"id": "find_west_corner", "kind": "poi", "label": "The lookout's corner", "x": 11.5, "z": 131.5, "y": 0.15},
     {"id": "cam_tib_s", "kind": "camera", "label": "Mirador cam", "x": 78, "z": 130, "y": 9.0},
     {"id": "cam_tib_w", "kind": "camera", "label": "Road cam", "x": 10, "z": 84, "y": 9.0},
     {"id": "cam_tib_e", "kind": "camera", "label": "Station cam", "x": 140, "z": 60, "y": 9.0},

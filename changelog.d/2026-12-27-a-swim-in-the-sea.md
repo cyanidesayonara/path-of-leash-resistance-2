@@ -8,7 +8,7 @@
   stands on the water any more.
 - The train comes out of the haze and goes back into it: the line runs on past the town at both
   ends, and the two tunnel fronts are gone.
-- A new walk there, El Primer Bany: to the dogs' beach, in, along the floats and out again.
+- A new walk there, First Swim of the Year: to the dogs' beach, in, along the floats and out again.
 - A new trick, DUNK, for getting your human into the water.
 - The ramp up to the pier is wide at its foot, like a funnel.
 - The Dimoni and his pennants are only there on the night he burns.

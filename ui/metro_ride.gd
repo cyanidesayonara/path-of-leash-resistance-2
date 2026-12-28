@@ -96,7 +96,7 @@ class _CarView:
 		draw_string(
 			font,
 			Vector2(bar.position.x, bar.position.y + 28.0),
-			"T-Passeig validated  --  Space or click to step off early",
+			"Metro pass validated  --  Space or click to step off early",
 			HORIZONTAL_ALIGNMENT_LEFT,
 			-1,
 			14,

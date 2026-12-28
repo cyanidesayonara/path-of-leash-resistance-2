@@ -1,6 +1,6 @@
 {
   "id": "tarragona",
-  "title": "La Llista de Tarragona",
+  "title": "The List: Tarragona",
   "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
   "station": "tarragona",
   "layout": "res://data/layouts/tarragona.json",
@@ -9,7 +9,7 @@
     {
       "id": "balco",
       "kind": "visit",
-      "label": "Lean out over the Balcó",
+      "label": "Lean out over the balcony by the sea",
       "anchor": "place_balco",
       "radius": 8.0,
       "core": true
@@ -17,7 +17,7 @@
     {
       "id": "placa",
       "kind": "visit",
-      "label": "Find the square where the colla rehearses",
+      "label": "Find the square where the human towers are rehearsed",
       "anchor": "place_placa",
       "radius": 7.0,
       "core": true
@@ -41,7 +41,7 @@
     {
       "id": "castell",
       "kind": "castell",
-      "label": "Get your human past the castell before it closes",
+      "label": "Get your human past the human tower before it closes",
       "core": true
     },
     {
@@ -54,13 +54,13 @@
     {
       "id": "iron",
       "kind": "mark",
-      "label": "Leave your own luck on the Balcó's iron",
+      "label": "Leave your own luck on the iron rail over the sea",
       "solid": "balco_rail/1"
     },
     {
       "id": "monument",
       "kind": "mark",
-      "label": "Mark the bronze castellers",
+      "label": "Mark the bronze tower climbers",
       "solid": "tar_castellers"
     },
     {

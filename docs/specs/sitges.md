@@ -48,7 +48,7 @@ From photos, in `world/sitges_town.gd`:
    through and pulling them to the dry side all count.
 6. **No city on the horizon**: `excursion` in the style leaves low hills and
    nothing of Barcelona (`docs/specs/skyline.md`).
-7. **Three walks and a Llista**: Fins a l'Església, De Baixada al Mar and El
+7. **Three walks and a Llista**: The Church on the Rock, Down to the Sea and El
    Carrer Blanc. The R2 opens it from the Passeig de Gràcia.
 
 ## The map
