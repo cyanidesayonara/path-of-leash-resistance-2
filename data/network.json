@@ -114,8 +114,8 @@
       "id": "poblenou",
       "name": "Poblenou",
       "pt": [
-        0.86,
-        0.62
+        0.81,
+        0.66
       ],
       "line": "L4"
     },
@@ -123,7 +123,7 @@
       "id": "badalona",
       "name": "Badalona",
       "pt": [
-        0.9,
+        0.94,
         0.34
       ],
       "line": "L2"
@@ -132,7 +132,7 @@
       "id": "santa_coloma",
       "name": "Santa Coloma",
       "pt": [
-        0.9,
+        0.87,
         0.15
       ],
       "line": "L1"
@@ -141,8 +141,8 @@
       "id": "sant_adria",
       "name": "Sant Adrià",
       "pt": [
-        0.94,
-        0.49
+        0.88,
+        0.51
       ],
       "line": "R1"
     },

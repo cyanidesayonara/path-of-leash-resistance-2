@@ -22,7 +22,7 @@ add `--save=user://test.json`. It lives in
 `%APPDATA%\Godot\app_userdata\Path of Leash Resistance 2\`; delete
 `test.json` there to start over.
 
-Keys: `Esc` pause, `T` metro map, `L` The List, `H` controls, `K` light,
+Keys: `Esc` pause, `T` metro map, `L` the goals, `H` controls, `K` light,
 `J` rain, `C` camera, `V` overview, `P` photo mode, `R` restart a walk.
 
 ## 1. Menus and settings (look)

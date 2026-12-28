@@ -1,6 +1,6 @@
 {
   "id": "park_guell",
-  "title": "The List: Park Güell",
+  "title": "Goals: Park Güell",
   "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
   "station": "park_guell",
   "layout": "res://data/layouts/park_guell.json",

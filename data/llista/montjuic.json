@@ -1,6 +1,6 @@
 {
   "id": "montjuic",
-  "title": "The List: Montjuïc",
+  "title": "Goals: Montjuïc",
   "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
   "station": "montjuic",
   "layout": "res://data/layouts/montjuic.json",

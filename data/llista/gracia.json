@@ -1,6 +1,6 @@
 {
   "id": "gracia",
-  "title": "The List: Gràcia",
+  "title": "Goals: Gràcia",
   "notes": "Backlog 54 (docs/specs/llista.md): Gràcia's goal list, met in any walk on the barri's layout and kept in the save. Shaped as a mission so the mission bot plays it (route: the layout's own walk).",
   "station": "gracia",
   "layout": "res://data/layouts/gracia_loop.json",

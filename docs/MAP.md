@@ -726,6 +726,8 @@ Menus, HUD, text.
   `show_sight(what: Dictionary, key: String, dt: float) -> void`; `showing() -> bool`
 - **LookRow** `ui/look_row.gd`: One part of a look (docs/specs/your-human.md): its name on the left and its options on the right, as swatches of color or as one name between two arrows.
   `count() -> int`; `show_choice(index: int) -> void`; `turn(step: int) -> void`; `choose(index: int) -> void`; `option_at(p: Vector2) -> int`
+- **MapGround** `ui/map_ground.gd`: What lies under the metro map's lines, as on a transport map: the sea at the bottom, the coast going up to the right, the two rivers and the hills.
+  `static draw(on: Control, size: Vector2, pad: Vector2) -> void`; `static is_land(pt: Vector2) -> bool`; `static smooth(pts: Array[Vector2], closed := false) -> PackedVector2Array`
 - **MetroRide** `ui/metro_ride.gd`: Stylized Barcelona Metro car transition when traveling via the TransitMap (T) (docs/WORLD_MAP.md Principle 2: never a black loading screen).
   `static destination_for(mission_path: String) -> Dictionary`; `start_ride(mission_path: String) -> void`; `step_ride(dt: float) -> void`; `finish_now() -> void`
 - **MissionHud** `ui/mission_hud.gd`: The mission's HUD (docs/specs/missions.md, item 8), diegetic as ART_DIRECTION.md (UI) asks: the goals are a to-do list on the human's phone, top left, and each crack the phone takes is drawn across its screen.

@@ -1,6 +1,6 @@
 {
   "id": "tarragona",
-  "title": "The List: Tarragona",
+  "title": "Goals: Tarragona",
   "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
   "station": "tarragona",
   "layout": "res://data/layouts/tarragona.json",

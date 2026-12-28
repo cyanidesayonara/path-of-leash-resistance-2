@@ -45,7 +45,7 @@ func _ready() -> void:
 ## Queues a card: the item's label, and how many of how many are met.
 func show_item(label: String, met: int, total: int, found := false) -> void:
 	var note := Words.t("%d of %d on the list") % [met, total]
-	show_card("FOUND ONE" if found else "THE LIST", label, note)
+	show_card("FOUND ONE" if found else "GOALS", label, note)
 
 
 ## Queues any other card.

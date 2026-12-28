@@ -54,7 +54,7 @@ func test_counts_say_walks_and_the_llista() -> void:
 		"gotic": {"walked": 0, "walks": 2, "met": 0, "items": 0},
 	}
 	tm.set_counts(counts)
-	check_eq(tm.count_line("gracia"), "2 of 4 walks  ·  The List 9 of 15", "both counts")
+	check_eq(tm.count_line("gracia"), "2 of 4 walks  ·  Goals 9 of 15", "both counts")
 	check_eq(tm.count_line("gotic"), "0 of 2 walks", "no list, no list count")
 	check_eq(tm.count_line("raval"), "", "a station with no barri says nothing")
 	check_eq(TransitMap.stars_text(0), "not walked yet", "a walk not finished")
@@ -184,3 +184,14 @@ func test_the_metro_takes_you_to_a_boss() -> void:
 		MetroRide.destination_for("res://data/bosses/la_gavina.json")["stop"], "Barceloneta", "L4"
 	)
 	check(str(MetroRide.destination_for(GEGANT)["stop"]).contains("Gràcia"), "L3")
+
+
+func test_the_stations_stand_on_land_and_badalona_is_up_the_coast() -> void:
+	var at: Dictionary[String, Vector2] = {}
+	for st in Progression.load_network().stations:
+		var pt: Vector2 = st["pt"]
+		at[str(st["id"])] = pt
+		check(MapGround.is_land(pt), "%s is on dry land" % st["id"])
+	check(not MapGround.is_land(Vector2(0.95, 0.9)), "the sea is at the bottom right")
+	check(at["badalona"].x > at["sant_adria"].x, "Badalona is past Sant Adrià")
+	check(at["badalona"].y < at["sant_adria"].y, "and farther up the coast")

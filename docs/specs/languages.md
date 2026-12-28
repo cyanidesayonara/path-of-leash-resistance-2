@@ -36,7 +36,7 @@ speak English whatever the machine does.
 
 Nobody playing has to know a word of it (Santtu, 2026-12-28, `DECISIONS.md`
 59). Whatever a player has to understand is in plain English, or plain Spanish:
-the walks' names, the goals, The List, what a button does. "The beach bar", not
+the walks' names, the goals, the Goals, what a button does. "The beach bar", not
 "the xiringuito"; "From End to End", not "De Punta a Punta". Only a player who
 picked Catalan gets the Catalan names of the walks. A goal may name a street
 if it also says what to look for there: "a lamp on Carrer del Mar".

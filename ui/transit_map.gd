@@ -55,6 +55,7 @@ class _Diagram:
 		var s := size
 		named.clear()
 		draw_rect(Rect2(Vector2.ZERO, s), PAPER)
+		MapGround.draw(self, s, PAD)
 		# a faint grid, as on a printed diagram
 		for gx in range(0, int(s.x), 40):
 			draw_line(Vector2(gx, 0), Vector2(gx, s.y), GRID, 1.0)
@@ -371,7 +372,7 @@ static func boss_text(stars: int) -> String:
 	return "awake" if stars <= 0 else "settled"
 
 
-## "2 of 4 walks  ·  The List 9 of 15" for a barri, "" with no counts.
+## "2 of 4 walks  ·  Goals 9 of 15" for a barri, "" with no counts.
 func count_line(id: String) -> String:
 	if not counts.has(id):
 		return ""
@@ -382,7 +383,7 @@ func count_line(id: String) -> String:
 	var items: int = c["items"]
 	var line := Words.t("%d of %d walks") % [walked, walks]
 	if items > 0:
-		line += "  ·  " + Words.t("The List %d of %d") % [met, items]
+		line += "  ·  " + Words.t("Goals %d of %d") % [met, items]
 	var dogs: int = c.get("dogs", 0)
 	if dogs > 0:
 		line += (
@@ -461,7 +462,7 @@ func _refresh_head() -> void:
 		items += n
 	var line := Words.t("%d of %d stars") % [_earned, _possible]
 	if items > 0:
-		line += "  ·  " + Words.t("The List %d of %d") % [met, items]
+		line += "  ·  " + Words.t("Goals %d of %d") % [met, items]
 	line += "  ·  " + Words.t("T or Esc to close")
 	if _demo:
 		line += "\n" + Words.t("This is the demo. The gray stations are in the full game.")

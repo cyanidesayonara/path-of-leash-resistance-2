@@ -1,6 +1,6 @@
 {
   "id": "sitges",
-  "title": "The List: Sitges",
+  "title": "Goals: Sitges",
   "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
   "station": "sitges",
   "layout": "res://data/layouts/sitges.json",

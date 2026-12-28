@@ -1,6 +1,6 @@
 {
   "id": "eixample",
-  "title": "The List: the Eixample",
+  "title": "Goals: the Eixample",
   "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
   "station": "eixample",
   "layout": "res://data/layouts/eixample.json",

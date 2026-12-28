@@ -107,3 +107,9 @@ Take a barri's again when it looks different. When it has grown,
   same save must offer Continue and open the map on Gràcia with the stamp.
   It then rides to Park Güell, launches again, and the map must open
   there.
+
+## The ground under the map
+
+`MapGround` (`ui/map_ground.gd`) draws the sea at the bottom, the coast, the Llobregat, the
+Besòs and the hills under the lines, as a transport map does (Santtu, 2026-12-28). A diagram,
+not a survey: the stations keep their places in `data/network.json`, all of them on land.
