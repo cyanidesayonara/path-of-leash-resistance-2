@@ -229,7 +229,7 @@ func _on_resumed() -> void:
 		_go("done")
 		return
 	_press(park, "map")
-	var walk := _button(tm, "Terrasses")
+	var walk := _button(tm, "The Mosaic Terrace")
 	if walk == null:
 		_fail("Park Güell lists no walk")
 		_go("done")

@@ -438,4 +438,6 @@ static func flat(v: Vector3) -> Vector2:
 
 ## Whether a try at a goal of `kind`, `steps` of path away, lasts longer.
 static func takes_long(kind: MissionGoal.Kind, steps: int) -> bool:
-	return kind in LONG_TRIES or (kind == MissionGoal.Kind.SCATTER and steps > FAR_BIRDS)
+	# a visit is only the way there: from the end of a pier, a swim across the bay
+	var far := kind in [MissionGoal.Kind.SCATTER, MissionGoal.Kind.VISIT] and steps > FAR_BIRDS
+	return far or kind in LONG_TRIES
