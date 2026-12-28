@@ -16,24 +16,42 @@ var _prev_pos := Vector3.ZERO
 var _prev_yaw := 0.0
 var _time := 0.0
 var _shoes: Array[MeshInstance3D] = []
+var _partner: GegantFigure
+var _prev_partner := Vector3.ZERO
+var _prev_partner_yaw := 0.0
+var _band: FestaBand
+var _capgrossos: CapgrosView
 
 
 func bind(world: SimWorld) -> void:
 	_world = world
 	if world.gegant == null:
 		return
-	_giant = GegantFigure.new()
-	add_child(_giant)
-	# somebody is in there, and in espadrilles
-	for side: float in [-1.0, 1.0]:
-		var rope := SkinMesh.flat(Color("#d9c08c"), 0.95)
-		_shoes.append(
-			Carved.ball(_giant, Vector3(0.065, 0.05, 0.15), Vector3(side * 0.17, 0.045, 0.0), rope)
-		)
+	_giant = _carried(false)
+	if world.gegant.paired():
+		_partner = _carried(true)
+		_band = FestaBand.new()
+		add_child(_band)
+		_band.bind(world.gegant)
+	if world.capgrossos != null:
+		_capgrossos = CapgrosView.new()
+		add_child(_capgrossos)
+		_capgrossos.bind(world.capgrossos)
 	_rosette = _build_rosette()
 	_rosette.visible = false
 	add_child(_rosette)
 	before_step()
+
+
+## A giant and whoever is under the robe, in espadrilles.
+func _carried(queen: bool) -> GegantFigure:
+	var giant := GegantFigure.new(queen)
+	add_child(giant)
+	var rope := SkinMesh.flat(Color("#d9c08c"), 0.95)
+	for side: float in [-1.0, 1.0]:
+		var at := Vector3(side * 0.17, 0.045, 0.0)
+		_shoes.append(Carved.ball(giant, Vector3(0.065, 0.05, 0.15), at, rope))
+	return giant
 
 
 func before_step() -> void:
@@ -41,6 +59,12 @@ func before_step() -> void:
 		return
 	_prev_pos = _world.gegant.pos
 	_prev_yaw = _world.gegant.yaw
+	_prev_partner = _world.gegant.partner
+	_prev_partner_yaw = _world.gegant.partner_yaw
+	if _band != null:
+		_band.before_step(_world.gegant)
+	if _capgrossos != null:
+		_capgrossos.before_step(_world.capgrossos)
 
 
 func draw(alpha: float, dt := SimClock.DT) -> void:
@@ -52,8 +76,17 @@ func draw(alpha: float, dt := SimClock.DT) -> void:
 	_time += dt
 	_giant.rotation.z = sin(_time * 1.7) * SWAY
 	_giant.warn(g.state == GegantSim.State.WARN)
-	for i in 2:
+	if _partner != null:
+		_partner.position = _prev_partner.lerp(g.partner, alpha)
+		_partner.rotation.y = lerpf(_prev_partner_yaw, g.partner_yaw, alpha)
+		_partner.rotation.z = -_giant.rotation.z
+		_partner.warn(g.state == GegantSim.State.WARN)
+	for i in _shoes.size():
 		_shoes[i].position.z = -0.82 + STEP * sin(_time * PACE + PI * i)
+	if _band != null:
+		_band.draw(g, alpha, dt)
+	if _capgrossos != null:
+		_capgrossos.draw(_world.capgrossos, alpha, dt)
 	_rosette.visible = g.rosette_active
 	if g.rosette_active:
 		_rosette.position = g.rosette_pos + Vector3(0.0, 0.14, 0.0)

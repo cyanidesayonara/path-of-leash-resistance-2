@@ -189,7 +189,7 @@ def anchors() -> list[dict]:
         anchor("place_mirador", "place", "Mirador del Migdia", 85, 118, LOW),
         # Llista finds (docs/specs/llista.md): off the route, in reach of the leash
         anchor("find_cannon", "poi", "Cannon on the castle walk", 70, 48.4, HIGH),
-        anchor("find_magica_back", "poi", "Behind the Font Màgica", 85, 89.5, LOW),
+        anchor("find_magica_back", "poi", "Behind the Magic Fountain", 85, 89.5, LOW),
         anchor("find_cable_car", "poi", "Cable car stop", 134.8, 100.4, LOW),
         anchor("cam_mont_s", "camera", "Mirador cam", 85, 124, 10),
         anchor("cam_mont_w", "camera", "West garden cam", 20, 70, 9),

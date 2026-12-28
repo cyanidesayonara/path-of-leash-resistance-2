@@ -62,8 +62,17 @@ in metres, a ground of its own and an `at`: `sides` (both long sides),
 | `waves` | the Rambla's, `wave_paving.gdshader` |
 | `games` | a superilla: rings, bows, stripes, dots and hopscotch in road paint, `painted_games.gdshader` |
 | `saulo` | packed granite sand, `saulo_ground.gdshader` |
+| `lattice` | small red blocks with lines of cream ones crossing on the slant, the garden at Pep Ventura, `lattice_paving.gdshader` |
 | `yard` | cracked concrete with moss in it, `cracked_yard.gdshader`; `WildWeeds` grows grass and rubble on it |
 | `hex` | Gaudi's hexagon, `hex_paving.gdshader`; for the Passeig de Gracia only, which no layout has yet |
+
+`design` lays a pattern of a darker `color` in a place's cut stone: `rays`,
+`rings`, `diamonds`, `stripes` or `checks` (`kind`), round the point `x`, `z`, repeated
+`every` so many metres (rays: so many round). Gràcia's five squares have one each: rings round the clock tower
+in Vila, a sun's rays in Sol, diamonds in Diamant, rings from the church door in
+Virreina and stripes in Revolució. The colors are close: a floor, not a carpet. They are
+Gràcia's alone (Santtu, 2026-12-27; `test_ground_life.gd`): the real squares have none, and a
+square elsewhere is told by its own paving, its street art and what stands on it.
 
 Rules, each checked by `test_paving.gd`:
 
@@ -73,6 +82,24 @@ Rules, each checked by `test_paving.gd`:
   and the other is cut away: every spot is drawn once.
 
 ## Houses
+
+**Corners.** No street corner is a knife edge (Santtu, 2026-12-27: "drawn with
+a razor"): it is rounded by 0.6 m, wall, stone courses and parapet with it
+(`HouseCorner`). The collider keeps its square corner, so a leash round it is
+drawn 0.25 m off the wall. `towers` is the chance that a corner carries a round
+tower under a glazed dome, over everybody's head.
+
+**Street art.** `street_art`, 0 to 1, is how much of a barri somebody has
+painted: roll shutters, small tags and stickers on the stone between shops
+(both in the facade shader), and end walls with a mural and a piece at its foot
+(`world/wall_art.gd`), which have no windows then. Ten murals and 36 small
+pictures, all Santtu's own from his portfolio walk (`docs/ASSETS.md`), about
+this game's own world: no real artist, crew or brand. The two that say BDN
+stayed behind.
+
+**Shop names.** The sign over a shop names what is in its window. The names are
+ours, all made up (`data/shop_names.json`); `python tools/shop_signs.py` letters
+them into one sheet the facade shader reads, so they cost no draw call.
 
 A building in a layout is one box, 30 to 80 m long. `Houses`
 (`world/houses.gd`) says which houses stand there and `HouseMesh`
@@ -98,6 +125,16 @@ same every time.
 | `cornice` | a stone cornice and a string course |
 | `landmarks` | buildings that are one thing, by id: `church`, `fort`, `works` or `palace`. No balconies, nothing hung out |
 
+**Kinds.** A real street is a mix. `kinds` names some (`world/house_kind.gd`), each
+of the fields above it wants different, and more: how many floors it has
+(`floors`), how wide its plot is, its balconies' reach, glazed bay windows, a ceramic
+frieze and which `crowns` its front may end in (a gable, an arch, a bell, a wave,
+steps). `streets` says how often each kind stands in a row, by the row
+(`bad_w1 south`), by the building or for the rest (`""`), and `one_off` puts one
+house where only one stands. Without them a barri builds one way.
+`test_house_kinds.gd` checks that every name is a real street and every kind stands
+somewhere. Only Badalona has them so far.
+
 | Barri | Told by |
 |---|---|
 | Santa Coloma | brick flats up a hill, walled balconies, green awnings, aerials |
@@ -105,7 +142,7 @@ same every time.
 | Eixample | wide, tall, one height, sgraffito, attics |
 | Gòtic | dark ashlar, blind bays, half the roofs tiled |
 | Gràcia | mixed low pastel houses with green blinds |
-| Badalona | low painted houses with shutters and cornices |
+| Badalona | a mix: low painted houses with shaped crowns, modernista fronts with tiles and glazed bays, brick and pale flats between them |
 | Sant Adrià | three giant concrete silos with chimneys, a hall of broken windows, graffiti |
 | Sagrada Família | cream flats with awnings round the church |
 | Montjuïc | the fort: blocks, slits, battlements |
@@ -116,6 +153,14 @@ Checked by `test_houses.gd`: no two barris build alike; rows fill their
 building with whole bays and no two neighbours in one colour; houses keep to
 their ground plan; and what a building hides (its occluder) is no higher than
 its lowest roof. Nothing hangs lower than 2.6 m over a hill's streets.
+
+### Inside the blocks
+
+A block wide enough to be a ring of houses has a yard inside, a storey up over the
+shops (`world/yards.gd`): plots of about 6.4 by 9 m behind low walls, half of them
+gardens with trees, the rest workshops under tiled roofs, terraces with skylights
+and washing lines. It is for the picture from above (V, the films, the
+postcards). `test_yards.gd` keeps it inside its houses and under their roofs.
 
 ## Facade details
 
@@ -200,6 +245,12 @@ slab meets a `sea_water*` one and hands both shaders that waterline:
   ground cover, no solids); boats and buoys ride past the swim line; and a
   backdrop sea runs from the tabletop's edge out to the haze.
 
+Where a beach ends beside a harbor's cove (`sea_water_cove`), its sand goes
+round the corner and up to the wall, sloping under the water as the beach does,
+and the water is pale over it (`world/cove_shore.gd`, `shore_round` in
+`shoreline.gdshaderinc`). Nothing a street gathers (leaves, papers, drains) lies
+on the sand or on the sea.
+
 ## The eight barris
 
 Backlog 50 gave every barri its own style; no two are drawn alike
@@ -215,6 +266,7 @@ Backlog 50 gave every barri its own style; no two are drawn alike
 | Park Guell | rubble stone, white and broken-tile roofs | sauló, pale slabs in the hall, lawns | umbrella pine | warm, rich colour |
 | Tibidabo | painted funfair halls, arcades, iron window rails | stone, setts, granite, sauló under the pines | umbrella pine | thin and clear, blue fill |
 | El Raval | tall narrow plaster, ochre, rose and washed-out green, washing out, shutters down and tagged; a white museum, a stone hospital | dark granite, setts, sand in the courtyard, square slabs under the palms | orange trees, plane, palm | a deep street's warm light, violet in the shade |
+| Poblenou | flats in ochre, brick and gray-green, mills in red brick with arched windows and saw-toothed roofs; a gold and mirror roof on poles, a round tower in red and blue | concrete under the market, setts in the yard, granite down the Rambla, yellow paint on a street with no cars, sand | plane, palm | clear sea light, blue in the shade |
 | Collserola | none: a stone farmhouse and a halt | fallen leaves, moss, sand paths, log steps | holm oak, umbrella pine | warm sun, green fill, a little mist |
 | Santa Coloma | brick and render flats up a hill, washing on every balcony, roll-down shops | granite stairs, slabs, sauló and grass by the river | plane | clear hillside sun |
 | Badalona | low cream, ochre and pink houses, shopfronts, a brick chimney | slabs, granite, sauló, timber on the pier | palm | bright sea sun, thin haze |

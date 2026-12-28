@@ -108,6 +108,15 @@
       "options": [
         "--mission=res://data/missions/raval_walk.json"
       ]
+    },
+    {
+      "title": "Poblenou: a tower of chairs, and a leash to hold it up",
+      "why": "The sixteenth barri and a new thing to do with the rope: Els Encants, under its mirror.",
+      "do": "Stand by the tower of chairs till it leans. Run round its far side and dig in (Space). Then once more, and let it come down.",
+      "expect": "Held, it stands up again. Left, it falls on the hatched strip. You see which way from the first wobble.",
+      "options": [
+        "--mission=res://data/missions/poblenou_walk.json"
+      ]
     }
   ]
 }

@@ -64,6 +64,10 @@ gdscript/warnings/unsafe_call_argument=2
 window/size/viewport_width=1600
 window/size/viewport_height=900
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/tight_data/plugin.cfg")
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
@@ -78,4 +82,12 @@ renderer/rendering_method="forward_plus"
 gust={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
+}
+wet={
+"type": "float",
+"value": 0.0
+}
+cloud_shade={
+"type": "float",
+"value": 0.0
 }

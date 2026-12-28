@@ -8,11 +8,11 @@ extends Node3D
 const ROWS: Array[float] = [0, 1.5, 4, 8, 14, 22, 32, 46, 64, 88, 118, 155, 200]  # m out
 const STEP := 7.0  # m between points along the edge
 const FAN := 9  # points round each corner
-const RIDGE := 44.0  # m over the valley
+const RIDGE := 54.0  # m over the valley
 const RISES := Vector2(6.0, 125.0)  # m out: where it starts, where the ridge is
 const FALLS := 34.0  # m down on the south side
 const FALLS_BY := 120.0  # m out
-const BUMP := 5.0  # m
+const BUMP := 9.0  # m
 const TREES := 2100
 const TREES_FROM := 3.0  # m out
 const TREES_TO := 165.0

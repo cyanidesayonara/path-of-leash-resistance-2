@@ -38,12 +38,27 @@ const LARGE_KINDS: Array[String] = [
 	"dimoni",
 	"lifeguard_tower",
 	"pier_rail",
+	"paling",
+	"pool_deck",
+	"dog_sign",
+	"weave_pole",
+	"agility_bar",
+	"agility_table",
+	"bridge_rail",
+	"xiringuito",
+	"lighthouse",
 	"spice_stall",
 	"clock_tower",
 	"retaining_wall",
 	"arcade_wall",
 	"hall_column",
 	"hall_front",
+	"stone_bridge",
+	"leaning_column",
+	"viaduct_beam",
+	"stone_cross",
+	"beached_boat",
+	"temple_column",
 	"mosaic_bench",
 	"hedge",
 	"border",
@@ -61,9 +76,22 @@ const LARGE_KINDS: Array[String] = [
 	"gothic_pier",
 	"casteller_bronze",
 	"admiral",
-	"big_cat"
+	"big_cat",
+	"market_pole",
+	"chair_tower",
+	"mill_chimney"
 ]
 const TOWERS_OVER := 15.0  # m, half its height: seen from anywhere
+const SIGHTS: Array[String] = [
+	"star_cubes",
+	"lighthouse",
+	"golden_fish",
+	"sail_boat",
+	"wave_vault",
+	"arcade_wall",
+	"stone_cross",
+	"mosaic_bench"
+]  # these too
 const RANGE_SMALL := 75.0  # m (bench, bin, bollard, terrace, flower bed)
 const RANGE_LOOSE := 45.0  # m (cups, bottles, boxes, cones)
 const RANGE_MARGIN := 10.0  # m fade/hysteresis band
@@ -76,6 +104,9 @@ static func build(layout: Layout) -> Node3D:
 	var materials: Dictionary[String, Material] = {}
 	var sculpted: Dictionary[String, Mesh] = {}
 	for s in layout.solids:
+		if s.piece_of != "":  # what it is a piece of is drawn whole
+			root.add_child(_unseen(s))
+	for s in layout.drawn():
 		var mat := BarcelonaDressing.material_for(materials, s, style)
 		var node := Node3D.new()
 		node.name = s.id.validate_node_name()
@@ -89,7 +120,7 @@ static func build(layout: Layout) -> Node3D:
 			mesh.mesh = shaped
 		else:
 			var houses := s.kind.id == "building" and style.houses != null
-			mesh.mesh = HouseMesh.build(s, style) if houses else _mesh(s)
+			mesh.mesh = HouseMesh.build(s, style) if houses else _shared(s, sculpted)
 			mesh.material_override = mat
 			mesh.transform = _shape_offset(s)
 			if mat is ShaderMaterial and s.kind.id == "road":
@@ -97,37 +128,39 @@ static func build(layout: Layout) -> Node3D:
 				mesh.set_instance_shader_parameter("half_size", s.half)
 		mesh.set_meta(META, s.id)
 		_apply_visibility(mesh, visibility_range_of(s))
+		if s.kind.id == "ground" and GroundMesh.is_step(s.id):  # its walls cast enough
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(mesh)
 		BarcelonaDressing.dress_solid(node, s, materials, style, sculpted)
 		if s.kind.id == "building":
 			var occ := OccluderInstance3D.new()
 			var box_occ := BoxOccluder3D.new()
 			box_occ.size = s.half * 2.0 - OCCLUDER_INSET
+			if s.bend != null:
+				var most := s.bend.most()
+				box_occ.size -= Vector3(most.x, 0.0, most.y) * 2.0
 			if style.houses != null:  # no higher than its lowest house
 				var top := minf(LandmarkBuildings.hides_to(s), style.houses.lowest(s, style))
 				box_occ.size.y = top - s.bottom()
 				occ.position.y = (top - s.top()) * 0.5
 			occ.occluder = box_occ
 			node.add_child(occ)
-		if s.kind.is_solid():
-			var body := StaticBody3D.new()
-			body.set_meta(META, s.id)
-			var col := CollisionShape3D.new()
-			col.shape = _collider(s)
-			col.transform = _shape_offset(s)
-			body.add_child(col)
-			node.add_child(body)
+		if s.kind.is_solid() and s.bend == null:
+			node.add_child(_body(s, s.id))
 		root.add_child(node)
 	if style.coast:
-		BarcelonaDressing.add_diorama_plinth(root, layout, Coast.land(layout))
+		var over := Coast.land(layout).intersection(built_over(layout))
+		BarcelonaDressing.add_diorama_plinth(root, layout, over)
 		Coast.add(root, layout)
 	elif not (style.hilltop or style.woods):  # slopes instead (view/hilltop.gd, view/woods.gd)
-		BarcelonaDressing.add_diorama_plinth(root, layout, Rect2(), _river_depth(layout))
+		BarcelonaDressing.add_diorama_plinth(root, layout, built_over(layout), _river_depth(layout))
 	FairFurniture.add_marquee(root, layout)
 	FacadeDetails.add(root, layout, style)
 	BeachDressing.add(root, layout, style.coast)
 	WildWeeds.add(root, layout, style)
 	GroundBits.add(root, layout, style)
+	HouseFloors.add(root, layout)
+	Catenary.add(root, layout)
 	TarracoArena.add(root, layout)
 	if style.woods:
 		ForestTrails.add(root, layout)
@@ -140,8 +173,45 @@ static func build(layout: Layout) -> Node3D:
 	return root
 
 
+## The body of a piece of something that is drawn whole.
+static func _unseen(s: Solid) -> Node3D:
+	var node := Node3D.new()
+	node.name = s.id.validate_node_name()
+	node.transform = Transform3D(Basis(Vector3.UP, s.yaw), s.center)
+	if s.kind.is_solid():
+		node.add_child(_body(s, s.piece_of))
+	return node
+
+
+static func _body(s: Solid, id: String) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.set_meta(META, id)
+	var col := CollisionShape3D.new()
+	col.shape = _collider(s)
+	col.transform = _shape_offset(s)
+	body.add_child(col)
+	return body
+
+
 ## How far under the streets a river's surface lies, with its bed's worth more
 ## (docs/specs/santa-coloma.md); 0 where all the water is level with the land.
+## The ground under a solid (x and z), turned as it stands.
+static func footprint(s: Solid) -> Rect2:
+	var c := absf(s.cos_yaw)
+	var t := absf(s.sin_yaw)
+	var half := Vector2(s.half.x * c + s.half.z * t, s.half.x * t + s.half.z * c)
+	return Rect2(Vector2(s.center.x, s.center.z) - half, half * 2.0)
+
+
+## The ground a barri really takes up: its bounds leave a margin round it.
+static func built_over(layout: Layout) -> Rect2:
+	var out := Rect2()
+	for s in layout.solids:
+		var one := footprint(s)
+		out = one if not out.has_area() else out.merge(one)
+	return out.intersection(layout.world_bounds)
+
+
 static func _river_depth(layout: Layout) -> float:
 	var low := layout.ground_y - RIVER_LOW
 	for s in layout.solids:
@@ -160,7 +230,7 @@ static func _sculpted(
 	meshes: Dictionary[String, Mesh]
 ) -> Mesh:
 	if s.kind.id in ["ground", "deck"]:
-		return GroundMesh.mesh_for(s, layout, style, materials)
+		return GroundMesh.mesh_for(s, layout, style, materials, meshes)
 	if s.kind.id == "building":
 		return LandmarkBuildings.mesh_for(s, materials)
 	if s.kind.id == "fountain":
@@ -180,6 +250,18 @@ static func _sculpted(
 	var hill := HillFurniture.mesh_for(s, materials, meshes)
 	if hill != null:
 		return hill
+	var upper := GuellUpper.mesh_for(s, materials, meshes)
+	if upper != null:
+		return upper
+	var port := PortTown.mesh_for(s, materials, meshes)
+	if port != null:
+		return port
+	var rambla := RamblaTown.mesh_for(s, materials, meshes)
+	if rambla != null:
+		return rambla
+	var span := GoticTown.mesh_for(s, materials, meshes)
+	if span != null:
+		return span
 	var guell := GuellFurniture.mesh_for(s, materials, meshes)
 	if guell != null:
 		return guell
@@ -201,6 +283,30 @@ static func _sculpted(
 	var hotel := RoundHotel.mesh_for(s, materials, meshes)
 	if hotel != null:
 		return hotel
+	var shore := SeafrontTown.mesh_for(s, materials, meshes)
+	if shore != null:
+		return shore
+	var side := PontPetroli.mesh_for(s, materials, meshes)
+	if side != null:
+		return side
+	var quay := PortBadalona.mesh_for(s, materials, meshes)
+	if quay != null:
+		return quay
+	var paseo := RamblaFurniture.mesh_for(s, materials, meshes)
+	if paseo != null:
+		return paseo
+	var square := TownSquares.mesh_for(s, materials, meshes)
+	if square != null:
+		return square
+	var dogs := DogBeach.mesh_for(s, materials, meshes)
+	if dogs != null:
+		return dogs
+	var pools := PoolClub.mesh_for(s, materials, meshes)
+	if pools != null:
+		return pools
+	var market := MarketFurniture.mesh_for(s, materials, meshes)
+	if market != null:
+		return market
 	var life := StreetLife.mesh_for(s, materials, meshes)
 	if life != null:
 		return life
@@ -246,13 +352,16 @@ static func load_style(layout: Layout) -> BarriStyle:
 	var style := BarriStyle.load_id(layout.style, r)
 	for e in r.errors:
 		push_error(e)
-	return style if r.errors.is_empty() else BarriStyle.new()
+	if not r.errors.is_empty():
+		style = BarriStyle.new()
+	style.season = layout.season
+	return style
 
 
 static func visibility_range_of(s: Solid) -> float:
 	if s.kind.shape == KindRecord.Shape.GROUND or s.kind.id == "building":
 		return 0.0
-	if s.half.y > TOWERS_OVER:
+	if s.half.y > TOWERS_OVER or s.kind.id in SIGHTS:
 		return 0.0
 	if s.kind.id in LARGE_KINDS:
 		return RANGE_LARGE
@@ -283,6 +392,17 @@ static func _shape_offset(s: Solid) -> Transform3D:
 	if s.kind.shape == KindRecord.Shape.BAR:
 		return Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3.ZERO)
 	return Transform3D.IDENTITY
+
+
+## Plain shapes of one size share a mesh, so a wood's trunks draw together.
+static func _shared(s: Solid, meshes: Dictionary[String, Mesh]) -> Mesh:
+	var size := Vector3(s.kind.draw_radius, s.radius(), _length(s))
+	if not s.kind.shape in [KindRecord.Shape.POLE, KindRecord.Shape.BAR]:
+		size = s.half
+	var key := "plain %d %s" % [s.kind.shape, size.snappedf(0.001)]
+	if not meshes.has(key):
+		meshes[key] = _mesh(s)
+	return meshes[key]
 
 
 static func _mesh(s: Solid) -> Mesh:

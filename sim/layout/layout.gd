@@ -7,6 +7,7 @@ extends RefCounted
 
 const FLOOR_HEIGHT := 3.2  # m per storey
 const SLAB := 0.2  # m, thickness of ground, road and sidewalk slabs
+const TOUCH := 0.05  # m from a street that a wall still stands on
 const WALK_AROUND_CLEARANCE := 1.5  # m, as in schema.ts
 ## The anchor kinds in use; any other is a typo. Six barris once named
 ## their pigeons "pigeon", which nothing read, so no flock landed there
@@ -29,12 +30,16 @@ const ANCHOR_KINDS: Array[String] = [
 	"route",
 	"sit",
 	"skate",
+	"snack",
+	"chairs",
 	"spawn",
 	"spot",
 	"spray",
 	"stand",
+	"watch",
 	"start",
 	"traca",
+	"diable",
 	"train",
 	"wave",
 ]
@@ -45,6 +50,8 @@ var sea_level := 0.0
 ## The look this layout is drawn in (data/styles/<style>.json); the sim
 ## never reads it.
 var style := "gracia"
+## The time of year of the walk on it (Mission.season), "" for summer; as above.
+var season := ""
 var district_bounds: Dictionary[String, Rect2] = {}
 var solids: Array[Solid] = []
 ## Loose props (KindRecord.loose): drawn and knocked about by the view's
@@ -58,14 +65,31 @@ var anchor_yaws: Dictionary[String, float] = {}
 ## Parts of the document read but not built yet (crossings, grades).
 var notes: Array[String] = []
 
+## Its streets that bend, the paving of each (Solid.bend says how).
+var bent: Array[Solid] = []
+
+## The sea to swim in, where there is one.
+var sea: SwimSea
+## What is only there on a festival (a prop's `festival`), by festival, until
+## `keep` puts it out.
+var festive: Dictionary[String, Array] = {}
+
+var _for_festival := ""
 var _ids: Dictionary[String, bool] = {}
+var _drawn: Array[Solid] = []
 
 
 func solid(id: String) -> Solid:
-	for s in solids:
+	for s in drawn():
 		if s.id == id:
 			return s
 	return null
+
+
+## What there is to draw: every solid, but where a street bends its houses and its
+## paving whole, not the pieces a body meets.
+func drawn() -> Array[Solid]:
+	return solids if bent.is_empty() else _drawn
 
 
 func anchor(id: String) -> Vector3:
@@ -104,7 +128,19 @@ static func from_dict(doc: Dictionary, reg: Registry, r: DataReader) -> Layout:
 	lay.style = r.text(m, "style", "manifest", lay.style, false)
 	for d in r.dicts(doc, "districts", "layout", true):
 		lay._district(d, reg, r)
+	if doc.has("swim"):
+		lay.sea = SwimSea.from_dict(r.obj(doc, "swim", "layout"), r)
 	return lay
+
+
+## Puts out what is only there on `festival`; the walk that keeps it says so
+## (Mission.festival) before anything is built.
+func keep(festival: String) -> void:
+	for s: Solid in festive.get(festival, []):
+		solids.append(s)
+		if not bent.is_empty():
+			_drawn.append(s)
+	festive.erase(festival)
 
 
 func _district(d: Dictionary, reg: Registry, r: DataReader) -> void:
@@ -127,7 +163,9 @@ func _district(d: Dictionary, reg: Registry, r: DataReader) -> void:
 	for bar in r.dicts(d, "barriers", ctx):
 		_barrier(bar, id, reg, r)
 	for p in r.dicts(d, "props", ctx):
+		_for_festival = r.text(p, "festival", ctx, "", false)
 		_prop(p, id, b, reg, r)
+	_for_festival = ""
 	for a in r.dicts(d, "anchors", ctx):
 		_anchor(a, id, b, r)
 	var crossings := r.dicts(d, "crossings", ctx)
@@ -152,11 +190,27 @@ func _surface(s: Dictionary, district: String, b: Rect2, reg: Registry, r: DataR
 	var c := Vector3(rect.get_center().x, top - SLAB * 0.5, rect.get_center().y)
 	var h := Vector3(rect.size.x * 0.5, SLAB * 0.5, rect.size.y * 0.5)
 	var deck := r.flag(s, "deck", ctx)  # a floor over another one
-	_add(Solid.make(id, reg.get_kind("deck" if deck else "ground"), district, c, h), r)
+	var laid := Solid.make(id, reg.get_kind("deck" if deck else "ground"), district, c, h)
+	if s.has("bend"):
+		var bend := Bend.new()
+		bend.rect = rect
+		var line := Bend.checked(r.points(s, "bend", ctx), ctx, r)
+		if rect.size.y >= rect.size.x:
+			bend.west = line
+			bend.east = line
+		else:
+			bend.north = line
+			bend.south = line
+		if bent.is_empty():
+			_drawn = solids.duplicate()
+		bent.append(laid)
+		_add_bent(laid, bend, BentBlock.floor_of(laid, bend), r)
+		return
+	_add(laid, r)
 
 
-## A flight up from `low` at the surface's z1 toward its z0, a slab a step
-## (docs/specs/layout.md): the last one is the landing.
+## A flight up from `low` at the surface's z1 toward its z0, or the way `up`
+## says, a slab a step (docs/specs/layout.md): the last one is the landing.
 func _stairs(
 	d: Dictionary,
 	id: String,
@@ -170,16 +224,33 @@ func _stairs(
 	var steps := int(r.num(d, "steps", ctx))
 	var rise := r.num(d, "rise", ctx)
 	var tread := r.num(d, "tread", ctx)
-	if steps < 1 or rise <= 0.0 or rise > Collide.STEP_UP or tread * steps > rect.size.y + tread:
-		r.fail(ctx, "needs steps a body can climb, that fit between z0 and z1")
+	var up := r.text(d, "up", ctx) if d.has("up") else "n"
+	var room := rect.size.x if up in ["e", "w"] else rect.size.y
+	if not up in ["n", "s", "e", "w"]:
+		r.fail(ctx, "goes up n, s, e or w")
 		return
-	var z := rect.end.y
+	if steps < 1 or rise <= 0.0 or rise > Collide.STEP_UP or tread * steps > room + tread:
+		r.fail(ctx, "needs steps a body can climb, that fit between its ends")
+		return
+	var across := up in ["e", "w"]
+	var ends := (
+		Vector2(rect.position.x, rect.end.x) if across else Vector2(rect.position.y, rect.end.y)
+	)
+	var back := up in ["n", "w"]  # toward the lower number
+	var at := ends.y if back else ends.x
 	for n in range(1, steps + 1):
-		var to := z - tread if n < steps else rect.position.y
-		var c := Vector3(rect.get_center().x, low + rise * n - SLAB * 0.5, (z + to) * 0.5)
-		var h := Vector3(rect.size.x * 0.5, SLAB * 0.5, (z - to) * 0.5)
+		var to := at - tread if back else at + tread
+		if n == steps:
+			to = ends.x if back else ends.y
+		var mid := (at + to) * 0.5
+		var deep := absf(at - to) * 0.5
+		var c := Vector3(rect.get_center().x, low + rise * n - SLAB * 0.5, mid)
+		var h := Vector3(rect.size.x * 0.5, SLAB * 0.5, deep)
+		if across:
+			c = Vector3(mid, c.y, rect.get_center().y)
+			h = Vector3(deep, h.y, rect.size.y * 0.5)
 		_add(Solid.make("%s_%d" % [id, n], reg.get_kind("ground"), district, c, h), r)
-		z = to
+		at = to
 
 
 func _road(road: Dictionary, district: String, reg: Registry, r: DataReader) -> void:
@@ -235,7 +306,14 @@ func _parcels(
 		var h := floors * FLOOR_HEIGHT
 		var c := Vector3(rect.get_center().x, base + h * 0.5, rect.get_center().y)
 		var half := Vector3(rect.size.x * 0.5, h * 0.5, rect.size.y * 0.5)
-		_add(Solid.make(id, reg.get_kind("building"), district, c, half), r)
+		var house := Solid.make(id, reg.get_kind("building"), district, c, half)
+		var bend := null if r.flag(p, "straight", ctx) else _bend_of(rect)
+		if bend != null:
+			_add_bent(house, bend, BentBlock.pieces(house, bend), r)
+		else:
+			_add(house, r)
+	for street in bent:
+		_edges(street)
 	for i in parcels.size():
 		for j in range(i + 1, parcels.size()):
 			var pair := "parcels %s and %s" % [parcels[i].get("id"), parcels[j].get("id")]
@@ -333,10 +411,76 @@ func _add(s: Solid, r: DataReader) -> void:
 	if _ids.has(s.id):
 		r.fail("solid %s" % s.id, "duplicate id")
 	_ids[s.id] = true
-	if s.kind.loose:
+	if _for_festival != "":
+		var kept: Array = festive.get_or_add(_for_festival, [])
+		kept.append(s)
+	elif s.kind.loose:
 		loose.append(s)
 	else:
 		solids.append(s)
+		if not bent.is_empty() and s.piece_of == "":
+			_drawn.append(s)
+
+
+## How the walls of a block stand, each along its own street; null where none of
+## them bends.
+func _bend_of(block: Rect2) -> Bend:
+	var out := Bend.new()
+	out.rect = block
+	for street in bent:
+		var s := street.bend.rect
+		if not s.grow(TOUCH).intersects(block):
+			continue
+		if not street.bend.west.is_empty():
+			if not Bend.touches(street.bend.west, block.position.y, block.end.y):
+				continue
+			if absf(s.end.x - block.position.x) < TOUCH:
+				out.west = Bend.joined(out.west, street.bend.west)
+			elif absf(s.position.x - block.end.x) < TOUCH:
+				out.east = Bend.joined(out.east, street.bend.west)
+		elif Bend.touches(street.bend.north, block.position.x, block.end.x):
+			if absf(s.end.y - block.position.y) < TOUCH:
+				out.north = Bend.joined(out.north, street.bend.north)
+			elif absf(s.position.y - block.end.y) < TOUCH:
+				out.south = Bend.joined(out.south, street.bend.north)
+	return out if out.most() != Vector2.ZERO else null
+
+
+## The paving of a street goes off with the blocks beside it, and nowhere else: on
+## a square, or by a block that stands straight, its edge is where it was.
+func _edges(street: Solid) -> void:
+	var on := street.bend.rect
+	var along_z := not street.bend.west.is_empty()
+	var line := street.bend.west if along_z else street.bend.north
+	var low: Array[Vector2] = []
+	var high: Array[Vector2] = []
+	for s in _drawn:
+		if s.kind.id != "building" or s.bend == null:
+			continue
+		var b := s.bend.rect
+		var span := Vector2(b.position.y, b.end.y) if along_z else Vector2(b.position.x, b.end.x)
+		var near := on.position.x - b.end.x if along_z else on.position.y - b.end.y
+		var far := b.position.x - on.end.x if along_z else b.position.y - on.end.y
+		if absf(near) < TOUCH:
+			low.append(span)
+		elif absf(far) < TOUCH:
+			high.append(span)
+	street.bend.middle = line
+	if along_z:
+		street.bend.west = Bend.only(line, low)
+		street.bend.east = Bend.only(line, high)
+	else:
+		street.bend.north = Bend.only(line, low)
+		street.bend.south = Bend.only(line, high)
+
+
+## `whole`, to be drawn along the bend, and the `pieces` of it that are there.
+func _add_bent(whole: Solid, bend: Bend, pieces: Array[Solid], r: DataReader) -> void:
+	whole.bend = bend
+	_drawn.append(whole)
+	for p in pieces:
+		p.piece_of = whole.id
+		_add(p, r)
 
 
 static func _kind(reg: Registry, id: String, ctx: String, r: DataReader) -> KindRecord:

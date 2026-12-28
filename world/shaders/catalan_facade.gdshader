@@ -30,6 +30,17 @@ uniform float evening : hint_range(0.0, 1.0) = 0.0;
 uniform bool row = false;
 uniform vec3 walls[12] : source_color;
 uniform vec3 shutters[8] : source_color;
+// The shops' names (tools/shop_signs.py): two columns, eight names to a trade.
+uniform sampler2D shop_signs : filter_linear_mipmap, repeat_disable, hint_default_black;
+const vec2 SIGN_CELLS = vec2(2.0, 24.0);
+const vec2 SIGN_PX = vec2(384.0, 64.0);
+const float SIGN_NAMES = 8.0;
+// Street art (WallArt): small things to tag a doorway with, then pieces.
+uniform float street_art : hint_range(0.0, 1.0) = 0.0;
+uniform sampler2D street_art_sheet : source_color, filter_linear_mipmap, repeat_disable, hint_default_transparent;
+const vec2 ART_CELLS = vec2(6.0, 6.0);
+const float ART_PX = 384.0;
+const float ART_TAGS = 8.0;
 const int FRONT = 0;
 const int BLANK = 1;
 const int TERRACE = 2;
@@ -37,6 +48,11 @@ const int TILES = 3;
 const int DARK = 4;
 const int CLOTH = 6;
 const int SIGN = 7;
+const int TOWER = 8;
+const int DOME = 9;
+const int GREEN = 10;
+const int GLAZED = 11;
+const int CERAMIC = 12;
 
 varying vec3 v_world_pos;
 varying vec3 v_world_nor;
@@ -69,34 +85,49 @@ float fbm(vec2 p) {
 	return s;
 }
 
-vec3 tag_color(float r) {
-	if (r < 0.3) {
-		return vec3(0.07, 0.07, 0.08);
-	} else if (r < 0.55) {
-		return vec3(0.93, 0.92, 0.88);
-	} else if (r < 0.75) {
-		return vec3(0.62, 0.16, 0.20);
+// Picture `n` of the street art (WallArt) at `u`, 0-1 over a place `wide`
+// metres wide and half as high, `px` metres to a pixel. Weathered.
+vec4 sprayed(vec2 u, float n, float px, float wide) {
+	if (min(u.x, u.y) < 0.0 || max(u.x, u.y) > 1.0) {
+		return vec4(0.0);
 	}
-	return vec3(0.16, 0.42, 0.62);
+	vec2 cell = vec2(mod(n, ART_CELLS.x), floor(n / ART_CELLS.x));
+	vec2 at = clamp(vec2(u.x, 1.0 - u.y), vec2(0.01), vec2(0.99));
+	float blur = max(log2(px * ART_PX / wide * 0.5), 0.0);
+	vec4 art = textureLod(street_art_sheet, (cell + at) / ART_CELLS, blur);
+	art.a *= 1.0 - 0.8 * smoothstep(0.72, 0.8, value_noise(u * vec2(9.0, 5.0) + n * 3.7));
+	return art;
 }
 
-// Corrugated roll shutter, most of them tagged: a spray-paint scribble
-// (contour lines of noise) over a loose patch of fill, low enough to reach.
-vec3 roll_shutter(vec2 uv, float seed, float y, inout float rough) {
+// Corrugated roll shutter `size` metres, sprayed on where a barri has street
+// art, low enough to reach. `flip`: the wall runs from right to left.
+vec3 roll_shutter(vec2 uv, vec2 size, float px, float seed, float y, bool flip, inout float rough) {
 	float rib = 0.82 + 0.18 * smoothstep(0.2, 0.8, abs(fract(y * 9.0) - 0.5) * 2.0);
-	vec3 col = metal_color * rib * (0.9 + 0.2 * hash21(vec2(seed, 3.1)));
+	vec3 col = metal_color * (0.9 + 0.2 * hash21(vec2(seed, 3.1)));
 	rough = 0.55;
-	vec2 c = uv - vec2(0.5, 0.36);
-	float patch = 1.0 - smoothstep(0.8, 1.0, length(c * vec2(2.4, 4.2)));
-	float n = fbm(uv * vec2(4.0, 6.5) + vec2(seed * 13.7, seed * 5.3));
-	float stroke = (1.0 - smoothstep(0.012, 0.024, abs(n - 0.5))) * patch;
-	float fill = smoothstep(0.5, 0.53, n) * patch * step(0.6, hash21(vec2(seed, 6.6)));
-	float tagged = step(0.2, hash21(vec2(seed, 9.9)));
-	vec3 ink = tag_color(hash21(vec2(seed, 4.4)));
-	vec3 fill_col = tag_color(hash21(vec2(seed, 5.5)));
-	col = mix(col, fill_col, fill * tagged * 0.9);
-	col = mix(col, ink, stroke * tagged);
-	return col;
+	if (hash21(vec2(seed, 9.9)) < street_art * 1.15) {
+		float wide = size.x * 0.96;
+		vec2 at = vec2((uv.x - 0.5) * size.x / wide + 0.5, (uv.y * size.y - 0.35) / (wide * 0.5));
+		at.x = flip ? 1.0 - at.x : at.x;
+		vec4 art = sprayed(at, ART_TAGS + floor(hash21(vec2(seed, 4.4)) * 27.99), px, wide);
+		col = mix(col, art.rgb * 0.86, art.a);
+	}
+	return col * rib;
+}
+
+// What a shop sells, by its number: its window and its name say the same.
+int trade_of(float seed) {
+	return int(hash21(vec2(seed, 1.9)) * 5.99);
+}
+
+// The letters of a shop's name at `u` (0-1 over its sign, as it is read),
+// `px` metres to a pixel on a sign `wide` metres wide.
+float shop_name(vec2 u, float seed, float px, float wide) {
+	float n = float(trade_of(seed)) * SIGN_NAMES + floor(hash21(vec2(seed, 8.3)) * (SIGN_NAMES - 0.01));
+	vec2 cell = vec2(mod(n, SIGN_CELLS.x), floor(n / SIGN_CELLS.x));
+	vec2 at = clamp(vec2(u.x, 1.0 - u.y), vec2(0.01), vec2(0.99));
+	float blur = max(log2(px * SIGN_PX.x / wide * 0.6), 0.0);
+	return textureLod(shop_signs, (cell + at) / SIGN_CELLS, blur).r;
 }
 
 // Muted bright paints for goods, books and clothes.
@@ -112,7 +143,7 @@ vec3 shop_window(vec2 u, vec2 size, float px, float seed, vec3 paint, inout floa
 	vec2 m = u * size;
 	float near = clamp(1.3 - px / 0.1, 0.0, 1.0);
 	float left = size.x * 0.62;
-	int kind = int(hash21(vec2(seed, 1.9)) * 5.99);
+	int kind = trade_of(seed);
 	vec3 col = mix(vec3(0.20, 0.17, 0.15), vec3(0.46, 0.36, 0.24), smoothstep(0.1, 0.95, u.y));
 	rough = 0.25;
 	vec3 frame_col = mix(paint, iron_color, 0.25);
@@ -227,13 +258,30 @@ vec2 laid(vec2 uv, vec2 size, float px) {
 	return vec2(mix(0.5, hash21(floor(b)), near), mix(0.18, joint, near));
 }
 
+// What is seen in a window: a dark room, now and then behind a net curtain or a
+// drawn one, with the sky in the upper part of the glass. `u` is 0-1 over it.
+vec3 window_glass(vec2 u, float seed, float lit) {
+	float r = hash21(vec2(seed, 4.7));
+	vec3 room = mix(vec3(0.055, 0.06, 0.07), glass_color * 0.62, 0.45);
+	float fold = 0.5 + 0.5 * sin(u.x * 42.0 + 3.0 * sin(u.x * 9.0 + seed));
+	vec3 net = mix(vec3(0.60, 0.59, 0.55), vec3(0.76, 0.74, 0.69), fold);
+	float side = abs(u.x - 0.5) * 2.0;
+	float drawn = r < 0.34 ? 0.72 : (r < 0.62 ? step(0.46 + 0.06 * u.y, side) * 0.8 : 0.0);
+	vec3 col = mix(room, net * 0.62, drawn);
+	float sky = smoothstep(0.25, 1.0, u.y + 0.35 * (u.x - 0.5)) * (0.16 + 0.3 * hash21(vec2(seed, 8.8)));
+	col = mix(col, vec3(0.47, 0.57, 0.64), sky * (1.0 - evening));
+	return mix(col, vec3(0.98, 0.82, 0.48) * (0.8 + 0.3 * drawn), lit);
+}
+
 // A glazed opening with its blind: returns true inside it.
-bool pane(vec2 q, vec4 box, float cut, vec3 blind, float lit, inout vec3 col, inout float rough) {
+bool pane(vec2 q, vec4 box, float cut, vec3 blind, float seed, float lit, inout vec3 col, inout float rough) {
 	if (q.x < box.x || q.x > box.z || q.y < box.y || q.y > box.w) {
 		return false;
 	}
 	vec2 u = (q - box.xy) / (box.zw - box.xy);
-	float frame = step(u.x, 0.05) + step(0.95, u.x) + step(abs(u.x - 0.5), 0.025);
+	float rail = 0.028 / max((box.w - box.y) * floor_height, 0.1);
+	float frame = step(u.x, 0.05) + step(0.95, u.x) + step(abs(u.x - 0.5), 0.025)
+			+ step(u.y, rail) + step(abs(u.y - 0.74), rail * 0.6);
 	if (u.y > cut) {
 		col = blind * (0.86 + 0.14 * sin(q.y * 150.0));
 		rough = 0.7;
@@ -241,7 +289,7 @@ bool pane(vec2 q, vec4 box, float cut, vec3 blind, float lit, inout vec3 col, in
 		col = vec3(0.80, 0.80, 0.77);
 		rough = 0.5;
 	} else {
-		col = mix(glass_color, vec3(0.98, 0.82, 0.48), lit);
+		col = window_glass(u, seed, lit);
 		rough = 0.2;
 	}
 	return true;
@@ -265,8 +313,8 @@ bool flats(vec2 q, vec2 uv, float px, float house, vec2 id, float lit, vec3 wall
 	if (q.x > 0.10 && q.x < 0.90 && q.y > 0.80 && q.y < 0.90) {
 		col = vec3(0.80, 0.77, 0.71) * 0.94; // the lintel and the blind's box
 	}
-	bool door = pane(q, vec4(0.14, 0.11, 0.44, 0.80), cut, blind, lit, col, rough);
-	bool wide = pane(q, vec4(0.44, 0.38, 0.86, 0.80), cut, blind, lit, col, rough);
+	bool door = pane(q, vec4(0.14, 0.11, 0.44, 0.80), cut, blind, dot(id, vec2(7.3, 31.7)) + house * 5.1, lit, col, rough);
+	bool wide = pane(q, vec4(0.44, 0.38, 0.86, 0.80), cut, blind, dot(id, vec2(7.3, 31.7)) + house * 5.1, lit, col, rough);
 	return door || wide;
 }
 
@@ -283,7 +331,7 @@ bool quarts(vec2 q, float house, vec2 id, float lit, vec3 wall, vec3 shut, inout
 		return true;
 	}
 	float cut = hash21(id + house) < 0.4 ? 0.0 : 1.1;
-	return pane(q, vec4(0.31, 0.10, 0.69, 0.84), cut, shut, lit, col, rough);
+	return pane(q, vec4(0.31, 0.10, 0.69, 0.84), cut, shut, dot(id, vec2(7.3, 31.7)) + house * 5.1, lit, col, rough);
 }
 
 // Old stone: uneven ashlar, small deep windows under heavy lintels, now and
@@ -313,7 +361,7 @@ bool stone(vec2 q, vec2 uv, float px, float house, vec2 id, float lit, vec3 wall
 		rough = 0.3;
 		return true;
 	}
-	return pane(q, vec4(0.32, 0.24, 0.68, 0.76), r < 0.6 ? 0.45 : 1.1, shut, lit, col, rough);
+	return pane(q, vec4(0.32, 0.24, 0.68, 0.76), r < 0.6 ? 0.45 : 1.1, shut, dot(id, vec2(7.3, 31.7)) + house * 5.1, lit, col, rough);
 }
 
 // The exhibition's palaces: a round arch to a bay, columns between, a band of
@@ -472,7 +520,110 @@ bool eixample(vec2 q, vec2 uv, float house, vec2 id, float lit, vec3 wall, vec3 
 		rough = 0.7;
 		return true;
 	}
-	return pane(q, vec4(0.29, 0.07, 0.71, 0.82), cut, shut, lit, col, rough);
+	return pane(q, vec4(0.29, 0.07, 0.71, 0.82), cut, shut, dot(id, vec2(7.3, 31.7)) + house * 5.1, lit, col, rough);
+}
+
+// The modernista houses of a town by the sea: false ashlar, sprays of flowers
+// or glazed brick between doors whose stone frames spread at the head.
+bool modernista(vec2 q, vec2 uv, float px, float house, vec2 id, float lit, vec3 wall, vec3 shut, inout vec3 col, inout float rough) {
+	vec3 stone = mix(vec3(0.84, 0.79, 0.69), wall, 0.18);
+	float kind = hash21(vec2(house, 6.3));
+	float near = clamp(1.3 - px / 0.05, 0.0, 1.0);
+	if (kind < 0.30) {
+		vec2 g = uv / vec2(0.94, 0.37);
+		g.x += 0.5 * mod(floor(g.y), 2.0);
+		float joint = max(step(fract(g.y), 0.07), step(fract(g.x), 0.025));
+		col = mix(wall, wall * 0.78, joint * near);
+	} else if (kind < 0.58) {
+		// Sgraffito: stems that wave up between the doors, with round flowers
+		vec2 g = vec2((abs(q.x - 0.5) - 0.40) * bay_width, uv.y);
+		vec3 ink = mix(stone * 1.06, shut, step(0.8, kind * 1.72) * 0.35);
+		float stem = 1.0 - smoothstep(0.018, 0.035, abs(g.x - 0.07 * sin(g.y * 5.2)));
+		vec2 f = vec2(g.x + 0.07 * sin(g.y * 5.2), mod(g.y, 1.208) - 0.6);
+		float petals = 1.0 - smoothstep(0.0, 0.03, length(f) - 0.10 - 0.03 * sin(atan(f.y, f.x) * 6.0));
+		col = mix(wall, ink, clamp(stem + petals, 0.0, 1.0) * 0.85);
+	} else if (kind < 0.76) {
+		vec2 b = laid(uv, vec2(0.20, 0.10), px);
+		vec3 glaze = mix(vec3(0.86, 0.84, 0.76), wall, 0.4);
+		col = mix(glaze * (0.92 + 0.14 * b.x), glaze * 0.72, b.y * 0.7);
+		rough = 0.45;
+	}
+	if (q.y < 0.045) {
+		col = stone; // the course at each floor
+	}
+	float x = abs(q.x - 0.5);
+	float head = 0.80 + 0.045 * (1.0 - pow(x / 0.19, 2.0));
+	float spread = 0.225 + 0.055 * smoothstep(0.64, 0.80, q.y) - 0.02 * smoothstep(0.10, 0.02, q.y);
+	if (x < spread && q.y > 0.03 && q.y < head + 0.085) {
+		col = stone * (1.0 - 0.16 * smoothstep(0.02, 0.0, head + 0.085 - q.y));
+		rough = 0.85;
+		vec2 boss = vec2(x * bay_width, (q.y - head - 0.045) * floor_height);
+		if (length(boss * vec2(0.7, 1.0)) < 0.10) {
+			col = stone * 1.12; // the flower on its keystone
+		}
+	}
+	if (x > 0.19 || q.y < 0.045 || q.y > head) {
+		return false;
+	}
+	float r = hash21(id + house);
+	if (x > 0.115 && r > 0.2) {
+		col = shut * (0.80 + 0.20 * sin(q.y * 135.0)); // its book shutters, folded
+		rough = 0.7;
+		return true;
+	}
+	float cut = r > 0.72 ? 0.0 : (r > 0.2 ? 1.1 : 0.55);
+	float wide = r > 0.2 ? 0.115 : 0.19;
+	return pane(q, vec4(0.5 - wide, 0.045, 0.5 + wide, head), cut, shut, dot(id, vec2(7.3, 31.7)) + house * 5.1, lit, col, rough);
+}
+
+// A glazed bay out over the street: small panes in painted wood over a panel,
+// colored ones along the top. `y` is m over the foot.
+vec3 glazed_bay(float along, float y, float px, float house, vec3 wall, vec3 shut, float lit, out float rough) {
+	float fy = fract((y - 0.12) / floor_height);
+	float pick = hash21(vec2(house, 5.5));
+	vec3 wood = pick < 0.5 ? vec3(0.86, 0.84, 0.77) : mix(shut, vec3(0.3), 0.12);
+	rough = 0.6;
+	float cell = 0.45;
+	float a = abs(fract(along / cell) - 0.5);
+	if (fy < 0.25) {
+		return wood * (a < 0.40 && fy > 0.05 && fy < 0.21 ? 0.88 : 1.0);
+	}
+	float bar = step(0.445, a) + step(fy, 0.275) + step(0.925, fy) + step(abs(fy - 0.72), 0.012);
+	if (bar > 0.5) {
+		return wood;
+	}
+	rough = 0.2;
+	float seed = floor(along / cell) + house * 3.0;
+	if (fy > 0.72) {
+		float t = hash21(vec2(floor(along / cell * 2.0), floor(fy * 26.0)) + house);
+		vec3 stain = t < 0.22 ? vec3(0.42, 0.36, 0.20) : (t < 0.4 ? vec3(0.19, 0.30, 0.26) : (t < 0.5 ? vec3(0.36, 0.20, 0.17) : vec3(0.36, 0.43, 0.46)));
+		return stain * mix(0.75, 1.5, lit);
+	}
+	return window_glass(vec2(fract(along / cell), (fy - 0.25) / 0.47), floor(along / 1.35) + house, lit);
+}
+
+// Glazed tiles, each house's own pattern: flowers, waves or lozenges.
+vec3 ceramic(float along, float y, float px, float house) {
+	const float TILE = 0.206;
+	float near = clamp(1.3 - px / 0.10, 0.0, 1.0);
+	vec2 g = vec2(along, y) / TILE;
+	vec2 f = fract(g) - 0.5;
+	float pick = hash21(vec2(house, 7.7));
+	vec3 ground_c = pick < 0.4 ? vec3(0.84, 0.82, 0.72) : (pick < 0.7 ? vec3(0.72, 0.59, 0.26) : vec3(0.26, 0.45, 0.42));
+	vec3 ink = pick < 0.4 ? vec3(0.15, 0.31, 0.52) : (pick < 0.7 ? vec3(0.20, 0.40, 0.28) : vec3(0.86, 0.82, 0.68));
+	float kind = hash21(vec2(house, 3.9));
+	float on;
+	if (kind < 0.4) {
+		on = step(length(f), 0.24 + 0.12 * cos(atan(f.y, f.x) * 4.0));
+	} else if (kind < 0.7) {
+		on = step(abs(f.y - 0.24 * sin((g.x) * 6.28318)), 0.12);
+	} else {
+		on = step(abs(f.x) + abs(f.y), 0.36);
+	}
+	vec3 mean = mix(ground_c, ink, 0.32);
+	vec3 col = mix(ground_c, ink, on);
+	col *= 1.0 - 0.3 * step(0.47, max(abs(f.x), abs(f.y)));
+	return mix(mean, col, near);
 }
 
 const float REVEAL = 0.2;  // m, how deep a window is set
@@ -497,7 +648,7 @@ bool front(
 	emit = vec3(0.0);
 	bool opening = false;
 
-	if (pattern >= 6) {
+	if (pattern >= 6 && pattern <= 8) {
 		float lit = evening * 0.5;
 		if (pattern == 6) {
 			opening = church(vec2(bx, y), wall_uv, px, bay_i, lit, wall, col, rough);
@@ -537,6 +688,7 @@ bool front(
 		col = plinth_color * (0.95 + plaster + (mottle - 0.5) * 0.15);
 		float seed = bay_i + house * 17.0 + floor(nor.x * 3.0 + nor.z * 7.0) * 101.0;
 		float r0 = hash21(vec2(seed, 7.0));
+		bool flip = nor.x > 0.5 || nor.z < -0.5;
 		vec2 ouv = vec2((bx - 0.1) / 0.8, fy / 0.78);
 		bool in_open = bx > 0.1 && bx < 0.9 && fy > 0.0 && fy < 0.78;
 		if (ground_floor == 1) {
@@ -547,7 +699,7 @@ bool front(
 		if (in_open) {
 			opening = true;
 			if (r0 < roll_shutters) {
-				col = roll_shutter(ouv, seed, y, rough);
+				col = roll_shutter(ouv, vec2(bay_width * 0.8, tall * 0.78), px, seed, y, flip, rough);
 			} else {
 				vec2 size = vec2(bay_width * 0.8, tall * 0.78);
 					col = shop_window(ouv, size, px, seed, shut, rough);
@@ -558,16 +710,31 @@ bool front(
 				col = mix(col, vec3(0.45, 0.55, 0.63), glass * 0.15 * sheen * (1.0 - evening));
 				emit = col * vec3(1.15, 0.92, 0.62) * glass * 0.9 * evening * step(0.3, r0);
 			}
-		} else if (ground_floor == 0 && bx > 0.08 && bx < 0.92 && fy > 0.80 && fy < 0.92) {
+		} else if (ground_floor == 0 && bx > 0.08 && bx < 0.92 && fy > 0.79 && fy < 0.93) {
 			// Painted sign band over the shopfront
 			float rs = hash21(vec2(seed, 2.2));
 			vec3 sign_col = mix(shut, vec3(0.72, 0.30, 0.18), step(0.55, rs));
 			sign_col = mix(sign_col, vec3(0.90, 0.86, 0.76), step(0.82, rs));
 			col = sign_col * (0.9 + 0.1 * value_noise(wall_uv * 3.0));
-			float letters = step(0.5, value_noise(vec2(bx * 30.0, fy * 40.0 + seed)));
-			float in_text = step(0.25, bx) * step(bx, 0.75) * step(0.83, fy) * step(fy, 0.89);
-			col = mix(col, vec3(0.95, 0.92, 0.84), letters * in_text * 0.7);
+			vec2 at = vec2((bx - 0.08) / 0.84, (fy - 0.79) / 0.14);
+			// it reads from left to right for whoever faces the wall
+			at.x = flip ? 1.0 - at.x : at.x;
+			float letters = shop_name(at, seed, px, 0.84 * bay_width);
+			vec3 ink = rs > 0.82 ? shut * 0.8 : vec3(0.97, 0.94, 0.86);
+			col = mix(col, ink, letters);
+			emit = ink * letters * 0.5 * evening;
 			rough = 0.7;
+		} else if (street_art > 0.0 && px < 0.05 && y < 2.0) {
+			// the stone between two shops, tagged and stickered
+			float jamb = bay_i + step(0.5, bx) + floor(nor.x * 3.0 + nor.z * 7.0) * 101.0;
+			if (hash21(vec2(jamb, 5.7)) < street_art * 0.8) {
+				float wide = 0.2 * bay_width + 0.06;
+				float up = 0.9 + 0.7 * hash21(vec2(jamb, 2.9));
+				vec2 at = vec2((bx > 0.5 ? bx - 1.0 : bx) * bay_width / wide + 0.5, (y - up) / (wide * 0.5));
+				at.x = flip ? 1.0 - at.x : at.x;
+				vec4 art = sprayed(at, floor(hash21(vec2(jamb, 8.1)) * (ART_TAGS - 0.01)), px, wide);
+				col = mix(col, art.rgb * 0.9, art.a);
+			}
 		}
 		if (fy > 0.94) {
 			col = plinth_color * 1.1;
@@ -585,6 +752,8 @@ bool front(
 			opening = stone(q, wall_uv, px, house, id, lit, wall, shut, col, rough);
 		} else if (pattern == 5) {
 			opening = palace(q, lit, wall, col, rough);
+		} else if (pattern == 9) {
+			opening = modernista(q, wall_uv, px, house, id, lit, wall, shut, col, rough);
 		} else {
 			opening = eixample(q, wall_uv, house, id, lit, wall, shut, col, rough);
 		}
@@ -604,7 +773,11 @@ bool front(
 				col = shut * slat * faded;
 				rough = 0.72;
 			} else {
-				col = mix(glass_color, vec3(0.98, 0.82, 0.48), evening * step(0.45, rnd) * 0.65);
+				vec2 u = vec2((bx - 0.34) / 0.32, (fy - 0.14) / 0.70);
+				col = window_glass(u, rnd * 91.0 + house, evening * step(0.45, rnd) * 0.65);
+				if (abs(u.x - 0.5) < 0.028 || min(u.x, 1.0 - u.x) < 0.05 || u.y < 0.02) {
+					col = mix(shut, vec3(0.80, 0.79, 0.74), 0.55); // its two leaves
+				}
 				rough = 0.2;
 				if (rnd > 0.45) {
 					float warmth = 0.75 + 0.45 * fract(rnd * 13.7);
@@ -677,6 +850,62 @@ void fragment() {
 		ALBEDO = tint;
 		ROUGHNESS = 0.5;
 		EMISSION = tint * 2.4 * evening;
+	} else if (part == TOWER) {
+		// A corner tower: UV.x also says how far round it this is, and a tall
+		// window stands in every other face of each storey
+		float u = (UV.x - house) / 0.8 + 0.5;
+		float bx = abs(fract(u * 7.0) - 0.5);
+		float fy = fract(UV.y / tall);
+		float top = 0.80 - 0.5 * bx * bx;
+		vec3 stone = mix(wall_c, vec3(0.90, 0.86, 0.77), 0.45);
+		vec3 col = stone * (0.95 + 0.08 * value_noise(vec2(u * 40.0, UV.y * 2.0)));
+		ROUGHNESS = 0.9;
+		if (bx < 0.27 && fy > 0.12 && fy < top + 0.05) {
+			col = vec3(0.90, 0.87, 0.79);
+			if (bx < 0.21 && fy > 0.15 && fy < top) {
+				float lit = evening * step(0.4, hash21(vec2(floor(u * 7.0) + house, floor(UV.y / tall))));
+				bool bar = bx < 0.018 || abs(fy - 0.58) < 0.012;
+				col = bar ? shut : mix(glass_color, vec3(0.98, 0.82, 0.48), lit * 0.65);
+				EMISSION = bar ? vec3(0.0) : vec3(1.25, 0.80, 0.32) * lit * 0.6;
+				ROUGHNESS = bar ? 0.6 : 0.2;
+			}
+		}
+		if (fy < 0.05) {
+			col = vec3(0.86, 0.82, 0.73);
+		}
+		ALBEDO = col;
+	} else if (part == DOME) {
+		// Glazed scales, each house's in its own color
+		float u = (UV.x - house) / 0.8 + 0.5;
+		vec2 s = vec2(u * 36.0, UV.y * 4.5);
+		s.x += 0.5 * mod(floor(s.y), 2.0);
+		vec2 f = fract(s) - vec2(0.5, 0.0);
+		float edge = smoothstep(0.42, 0.52, length(f * vec2(1.0, 0.62)));
+		float near = clamp(1.3 - fwidth(UV.y) * 9.0, 0.0, 1.0);
+		float pick = hash21(vec2(house, 6.1));
+		vec3 glaze = pick < 0.34 ? vec3(0.13, 0.42, 0.43) : (pick < 0.6 ? vec3(0.16, 0.30, 0.52) : (pick < 0.82 ? vec3(0.62, 0.27, 0.16) : vec3(0.72, 0.52, 0.17)));
+		float shade = 0.82 + 0.4 * hash21(floor(s) + house);
+		ALBEDO = glaze * mix(1.0, shade * (1.0 - 0.45 * edge), near);
+		ROUGHNESS = 0.35;
+	} else if (part == GREEN) {
+		// A garden behind the houses, and its trees
+		float leaf = value_noise(v_world_pos.xz * 1.7 + v_world_pos.y);
+		vec3 green = mix(vec3(0.36, 0.49, 0.20), vec3(0.52, 0.60, 0.26), hash21(vec2(house, 3.3)));
+		ALBEDO = green * (0.72 + 0.5 * leaf);
+		ROUGHNESS = 0.95;
+	} else if (part == GLAZED || part == CERAMIC) {
+		float along = abs(v_world_nor.x) > 0.5 ? v_world_pos.z : v_world_pos.x;
+		float px = fwidth(along) + fwidth(UV.y);
+		if (part == CERAMIC) {
+			ALBEDO = ceramic(along, UV.y, px, house);
+			ROUGHNESS = 0.3;
+		} else {
+			float lit = evening * step(0.4, hash21(vec2(house, floor(UV.y / tall)))) * 0.65;
+			float rough;
+			ALBEDO = glazed_bay(along, UV.y, px, house, wall_c, shut, lit, rough);
+			ROUGHNESS = rough;
+			EMISSION = rough < 0.3 ? vec3(1.25, 0.80, 0.32) * lit * 0.6 : vec3(0.0);
+		}
 	} else if (part >= DARK) {
 		ALBEDO = part == DARK ? vec3(0.23, 0.24, 0.25) : vec3(0.80, 0.77, 0.71);
 		ROUGHNESS = 0.7;
@@ -688,7 +917,7 @@ void fragment() {
 		float bared = 0.16 + 0.62 * flaking;
 		float cover = smoothstep(bared, bared + 0.03, fbm(at * 0.22 + house * 3.7));
 		float stain = value_noise(vec2(at.x * 3.0, at.y * 0.25));
-		ALBEDO = mix(bare, wall_c * 0.94, cover) * (1.0 - 0.28 * grime * stain);
+		ALBEDO = mix(mix(bare, wall_c, 0.3), wall_c * 0.94, cover) * (1.0 - 0.28 * grime * stain);
 		ROUGHNESS = 0.94;
 	} else if (part == TILES) {
 		// Roof: terracotta clay tiles, sun-faded and patched

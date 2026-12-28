@@ -1,0 +1,18 @@
+{
+  "id": "badalona_places",
+  "title": "From Square to Square",
+  "notes": "From square to square on a Sunday morning (docs/specs/badalona.md): Pompeu Fabra, the park of Can Solei, the town hall and Pep Ventura, where they dance the sardana.",
+  "layout": "res://data/layouts/badalona.json",
+  "start_human": "places_human",
+  "start_dog": "places_dog",
+  "route": "places",
+  "cracks": 2,
+  "goals": [
+    {"id": "metro", "kind": "sniff", "label": "Sniff the sign over the metro", "solid": "metro_sign"},
+    {"id": "clock", "kind": "mark", "label": "Mark the clock tower in the park", "solid": "park_clock"},
+    {"id": "dig", "kind": "dig", "label": "Dig in the park's flower bed", "solid": "park_dig"},
+    {"id": "scatter", "kind": "scatter", "label": "Scatter the pigeons on a square", "count": 1},
+    {"id": "sardana", "kind": "visit", "label": "Join the ring of dancers", "anchor": "sardana", "radius": 1.2},
+    {"id": "wrap_hoop", "kind": "wrap", "label": "Wrap the post of a basketball hoop", "solid": "hoop_1", "turns": 1}
+  ]
+}

@@ -14,6 +14,7 @@ const BARRIS: Array[String] = [
 	"tibidabo",
 	"collserola",
 	"raval",
+	"poblenou",
 	"badalona",
 	"santa_coloma",
 	"sant_adria",
@@ -33,7 +34,7 @@ func test_every_place_is_on_the_map() -> void:
 	for f in DirAccess.get_files_at("res://data/layouts"):
 		var lay := _layout(f.get_basename())
 		styles[lay.style] = GreyboxBuilder.load_style(lay)
-		for s in lay.solids:
+		for s in lay.drawn():
 			if GroundMesh.is_paved(s):
 				known["%s %s" % [lay.style, s.id]] = true
 				var flight := s.id.rstrip("0123456789").trim_suffix("_")
@@ -91,13 +92,19 @@ func test_the_ground_is_drawn_once_everywhere() -> void:
 		var style := GreyboxBuilder.load_style(lay)
 		var cache: Dictionary[String, Material] = {}
 		var tops: Array[Rect2] = []
+		var meshes: Dictionary[String, Mesh] = {}
 		var paved: Array[Rect2] = []
-		for s in lay.solids:
+		for s in lay.drawn():
 			if not GroundMesh.is_paved(s) or s.kind.id == "deck":
 				continue  # a deck is a floor over another, seen from below too
 			var rect := GroundMesh.rect_of(s)
+			tops.append_array(
+				_tops(GroundMesh.mesh_for(s, lay, style, cache, meshes), rect.get_center(), s)
+			)
+			if PontPetroli.is_ramp(s.id):  # a slab of the funnel: as wide as its upper end is
+				var less := rect.size.x * (PontPetroli.narrows(s) - 1.0) * 0.5
+				rect = rect.grow_individual(less, 0.0, less, 0.0)
 			paved.append(rect)
-			tops.append_array(_tops(GroundMesh.mesh_for(s, lay, style, cache), rect.get_center()))
 		check(tops.size() >= paved.size(), "%s has ground" % barri)
 		var wrong := 0
 		for rect in paved:
@@ -112,8 +119,8 @@ func test_the_ground_is_drawn_once_everywhere() -> void:
 
 
 ## The faces the shaders draw, from the mesh: each is six corners of one
-## rectangle, wound to be seen from above.
-func _tops(mesh: ArrayMesh, center: Vector2) -> Array[Rect2]:
+## rectangle, wound to be seen from above; on a bend, as if it were straight.
+func _tops(mesh: Mesh, center: Vector2, s: Solid) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for i in mesh.get_surface_count():
 		var arrays := mesh.surface_get_arrays(i)
@@ -126,8 +133,20 @@ func _tops(mesh: ArrayMesh, center: Vector2) -> Array[Rect2]:
 			check(wound.y > 0.0, "a top is seen from above")
 			var a := Vector2(at[q].x, at[q].z)
 			var c := Vector2(at[q + 2].x, at[q + 2].z)
+			if s.bend != null:
+				var mid := (a + c) * 0.5
+				a = _straight(s, a, mid)
+				c = _straight(s, c, mid)
 			out.append(Rect2(center + a, c - a))
 	return out
+
+
+## Where a spot of `s` would lie if its street were straight.
+func _straight(s: Solid, at: Vector2, mid: Vector2) -> Vector2:
+	var was := at
+	for _k in 12:
+		was = at - GroundMesh.off(s, was.lerp(mid, GroundMesh.INSIDE))
+	return was
 
 
 func _times(tops: Array[Rect2], at: Vector2) -> int:

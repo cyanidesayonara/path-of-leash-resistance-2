@@ -17,6 +17,8 @@ const GOALS := {"corner": Corner.TOP_LEFT, "from": MARGIN, "room": Vector2(380, 
 ## The place banner, and under it a line per pair of the combo bar.
 const PLACE := {"corner": Corner.TOP_CENTER, "from": 10.0, "room": Vector2(480, 46)}
 const COMBOS := {"corner": Corner.TOP_CENTER, "from": 64.0, "room": Vector2(480, 134)}
+## What is worth a look, and the button for it (LookPrompt).
+const LOOK := {"corner": Corner.TOP_CENTER, "from": 204.0, "room": Vector2(480, 56)}
 ## The feel card item being tried (FeelCardPanel, playtests only).
 const CARD := {"corner": Corner.TOP_RIGHT, "from": MARGIN, "room": Vector2(380, 340)}
 ## A boss's banner, over the controls legend, and the business prompt: in
@@ -28,6 +30,7 @@ const ALL := {
 	"goals": GOALS,
 	"place": PLACE,
 	"combos": COMBOS,
+	"look": LOOK,
 	"card": CARD,
 	"boss": BOSS,
 	"prompt": PROMPT_OVER_BOSS,

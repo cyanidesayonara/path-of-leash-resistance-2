@@ -64,6 +64,8 @@ const COURSE := 0.55  # m of wall between its stone courses
 const POST_STEP := 2.6  # m between a rope's posts
 const RAIL_STEP := 1.9  # m between a pier rail's posts
 const TIE_STEP := 0.9  # m between sleepers
+const LINE_WALL := 0.34  # m thick, on each side of the line
+const WALL_OVER := 0.85  # m its walls stand over the rails
 const TRACKS: Array[float] = [-1.9, 1.9]  # m off the bank's middle
 const GAUGE := 0.84  # m, half of it
 const CANOPY := 1.25  # m, a parasol's reach
@@ -157,25 +159,26 @@ static func _in(half: Vector3, x: float, y: float, z: float) -> Vector3:
 	return Vector3(half.x * x, half.y * y, half.z * z)
 
 
-## The bank: battered stone in courses under a coping, two tracks on ballast.
+## The line at street level: a wall in courses under a coping on each side, and
+## two tracks on ballast between them.
 static func _bank(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void:
 	var stone := ToyMesh.paint(cache, "_coast_stone", STONE, 0.92)
 	var dark := ToyMesh.paint(cache, "_coast_joint", STONE.darkened(0.18), 0.95)
 	var coping := ToyMesh.paint(cache, "_coast_coping", COPING, 0.85)
+	var long := half.x * 2.0
 	var tall := half.y * 2.0
-	var face := minf(0.35, tall * 0.3)
-	t.box(stone, Vector3(half.x * 2.0, tall - face, half.z * 2.0 - 0.12), Vector3.DOWN * face * 0.5)
-	var rows := floori((tall - face) / COURSE)
-	for k in rows:
-		var y := -half.y + COURSE * (k + 1) - 0.03
-		t.box(dark, Vector3(half.x * 2.0, 0.05, half.z * 2.0 - 0.07), Vector3.UP * y)
 	for z: float in [-1.0, 1.0]:
-		var at := Vector3(0.0, half.y - face * 0.5, z * (half.z - 0.22))
-		t.box(coping, Vector3(half.x * 2.0, face, 0.44), at)
-	_way(t, half, half.y - face, cache)
+		var wall := z * (half.z - LINE_WALL * 0.5)
+		t.box(stone, Vector3(long, tall - 0.14, LINE_WALL), Vector3(0.0, -0.07, wall))
+		for k in floori((tall - 0.14) / COURSE):
+			var y := -half.y + COURSE * (k + 1) - 0.03
+			t.box(dark, Vector3(long, 0.04, LINE_WALL + 0.02), Vector3(0.0, y, wall))
+		t.box(coping, Vector3(long, 0.14, LINE_WALL + 0.1), Vector3(0.0, half.y - 0.07, wall))
+	_way(t, half, -half.y, half.y - WALL_OVER, cache)
 
 
-## A bridge over an underpass: a riveted girder each side, the ballast between.
+## The line over an underpass: a riveted girder each side, as high as the walls
+## it runs on from, and the ballast between.
 static func _deck(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void:
 	var iron := ToyMesh.paint(cache, "_coast_girder", Color("#5d6b62"), 0.6, 0.2)
 	var plate := ToyMesh.paint(cache, "_coast_plate", Color("#4a564e"), 0.7, 0.2)
@@ -186,19 +189,21 @@ static func _deck(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]
 		for k in ribs + 1:
 			var x := (float(k) / ribs - 0.5) * (half.x * 2.0 - 0.12)
 			t.box(plate, Vector3(0.1, tall * 0.86, 0.34), Vector3(x, 0.0, z * (half.z - 0.17)))
-	var slab := tall * 0.45
+	var slab := 0.22
 	t.box(
 		plate, Vector3(half.x * 2.0, slab, half.z * 2.0 - 0.6), Vector3.UP * (slab * 0.5 - half.y)
 	)
-	_way(t, half, slab - half.y, cache)
+	_way(t, half, slab - half.y, half.y - WALL_OVER, cache)
 
 
-## Ballast, sleepers and two pairs of rails, from `y` up to the top.
-static func _way(t: ToyMesh, half: Vector3, y: float, cache: Dictionary[String, Material]) -> void:
+## Ballast, sleepers and two pairs of rails, from `y` up to `top`.
+static func _way(
+	t: ToyMesh, half: Vector3, y: float, top: float, cache: Dictionary[String, Material]
+) -> void:
 	var gravel := ToyMesh.paint(cache, "_coast_ballast", BALLAST, 1.0)
 	var tie := ToyMesh.paint(cache, "_coast_tie", SLEEPER, 0.95)
 	var steel := ToyMesh.paint(cache, "_coast_rail", STEEL, 0.35, 0.6)
-	var room := half.y - y
+	var room := top - y
 	var long := half.x * 2.0
 	t.box(gravel, Vector3(long, room * 0.5, half.z * 2.0 - 0.9), Vector3.UP * (y + room * 0.25))
 	for z in TRACKS:
@@ -387,7 +392,7 @@ static func _face(t: ToyMesh, half: Vector3, mats: Array[Material]) -> void:
 		t.lathe(mats[4 if k % 2 == 0 else 2], tuft, root, 7, Basis(Vector3.BACK, -a * 0.7))
 
 
-## The bronze dog's plinth, and the bottle at its foot.
+## The bronze dog's plinth.
 static func _plinth(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void:
 	var stone := ToyMesh.paint(cache, "_coast_coping", COPING, 0.85)
 	var r := half.x

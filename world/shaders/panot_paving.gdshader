@@ -1,4 +1,6 @@
 shader_type spatial;
+
+#include "res://world/shaders/wet.gdshaderinc"
 // The panots, Barcelona's pavement: tiles of pressed cement, a flat face with
 // its pattern pressed in. Four are drawn, measured off a photo of a real
 // pavement: the flower (four round petals and a ring round a button that lies
@@ -193,9 +195,12 @@ void fragment() {
 	v_in_tile = p;
 	v_groove = groove * near;
 	v_fw = fw_groove;
+	float matte = mix(0.88, 0.97, max(groove, joint));
+	float shine = 0.16;
+	rain_on(v_world_pos.xz, dot(NORMAL, VIEW), col, matte, shine);
 	ALBEDO = col;
-	ROUGHNESS = mix(0.88, 0.97, max(groove, joint));
-	SPECULAR = 0.16;
+	ROUGHNESS = matte;
+	SPECULAR = shine;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 }
 

@@ -6,6 +6,8 @@ extends RefCounted
 const ANCHORS: Dictionary[String, Array] = {
 	"gull": [GullSim.ANCHOR, GullSim.SEA_ANCHOR],
 	"gegant": [GegantBossSim.ANCHOR],
+	"gat": [GatSim.ANCHOR],
+	"drac": [DracSim.ANCHOR, DracSim.COLUMN],
 	"sweeper": [],
 }
 
@@ -24,9 +26,13 @@ static func missing(kind: String, layout: Layout) -> String:
 static func of(m: Mission, pairs: int) -> BossSim:
 	match m.boss:
 		"gull":
-			return GullSim.new(m.boss_layout, pairs)
+			return GullSim.new(m.layout, pairs)
 		"gegant":
-			return GegantBossSim.new(m.boss_layout, pairs)
+			return GegantBossSim.new(m.layout, pairs)
+		"gat":
+			return GatSim.new(m.layout, pairs)
+		"drac":
+			return DracSim.new(m.layout, pairs)
 		"sweeper":
 			return SweeperSim.new(m, pairs)
 	return null

@@ -32,13 +32,21 @@ SAYS = [
 ]
 # whole functions whose every returned line is shown
 RETURNS = {
-    "ui/boss_banner.gd": ["gull_hint", "gegant_hint", "sweeper_hint"],
+    "ui/boss_banner.gd": ["gull_hint", "gegant_hint", "gat_hint", "drac_hint", "sweeper_hint"],
     "ui/results_card.gd": ["quip_for"],
     "ui/title_screen.gd": ["play_label"],
     "view/capsule_view.gd": ["callout_of"],
 }
 # the playtest kit is Santtu's own, in English
 ENGLISH = {"feel_card_panel.gd", "playtest_card.gd", "playtest_hub.gd", "look_line.gd", "debug_overlay.gd"}
+
+# what a player has to understand, said in Catalan
+CATALAN = re.compile(
+    r"\b(?:barris?|llista|xiringuitos?|rovell\w+|mirador|superilla|xamfr\w+|capicua|castell(?:s|ers?)?|trencad\w+"
+    r"|colla|dimonis?|neteja|petanca|f\xe0brica|Font|Balc\xf3|T-Passeig  )\b|T-Passeig validated|LLISTA|NETEJA",
+    re.IGNORECASE,
+)
+LITTLE_WORDS = re.compile(r"\b(?:el|la|els|les|de|del|dels|al|als|pel|pels|per|i|d'|l')\b", re.IGNORECASE)
 
 
 def words() -> dict[str, list[str]]:
@@ -132,6 +140,14 @@ class WordsTest(unittest.TestCase):
         bare = re.compile(r"\b(Placa|Gracia|Guell|Gotic|Familia|Montjuic|Magica|Revolucio|Arago|Gaudi)\b")
         for text, at in {**said_in_data(), **said_in_code()}.items():
             self.assertIsNone(bare.search(text), f"{at}: {text}")
+
+    def test_nobody_has_to_know_catalan(self):
+        """Catalan is for places and signs (docs/DECISIONS.md, 59)."""
+        for text in words():
+            self.assertIsNone(CATALAN.search(HELD.sub("", text)), f"say it in English: {text}")
+        for path in sorted((ROOT / "data" / "missions").glob("*.json")):
+            title = json.loads(path.read_text(encoding="utf-8"))["title"]
+            self.assertIsNone(LITTLE_WORDS.search(title), f"{path.name} is called {title}")
 
 
 class HudFitTest(unittest.TestCase):

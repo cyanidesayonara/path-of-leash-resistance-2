@@ -152,7 +152,8 @@ static func loose_mesh(
 			var tape := ToyMesh.paint(cache, "_box_tape", s.kind.color.darkened(0.25), 0.4)
 			t.box(tape, Vector3(s.half.x * 2.0 + 0.004, s.half.y * 2.0 + 0.004, 0.05), Vector3.ZERO)
 		_:
-			return null
+			meshes[key] = Litter.mesh(s, cache)
+			return meshes[key]
 	if not profile.is_empty():
 		_turned(t, main, s.half, profile)
 	meshes[key] = t.mesh()

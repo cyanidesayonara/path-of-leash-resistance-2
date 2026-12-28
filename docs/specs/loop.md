@@ -9,8 +9,10 @@ lines). One flow that saves and resumes:
    (`docs/specs/first-walk.md`); the map comes after its results.
 2. **The metro map.** Continue opens it; Esc goes back to the
    title. Stations with a barri are
-   open, locked or stamped; picking an open one lists its walks, and a walk
-   starts the metro ride into it. The map opens on the station last played
+   open, locked or stamped, and each has a postcard under the lines
+   (`ui/postcard.gd`): the barri from above with its name in front of it, a
+   locked one faded. Picking an open one shows its card large, with its walks
+   under it, and a walk starts the metro ride into it. The map opens on the station last played
    from. The barri picked says how far along it is ("1 of 2 walks  ·  La
    Llista 6 of 15"), each walk its stars or "not walked yet", and the
    heading the whole campaign's stars and Llista items.
@@ -53,12 +55,32 @@ station a barri sits at, its walks, its core walks). `Progression`
 - `--unlock=1` opens every station, for testing and playtests; a
   `--mission` or `--layout` on the command line skips the loop as before.
 
+## Each walk its own day
+
+Santtu, 2026-12-27 (backlog 84): "each individual walk could have different
+weather, different time of day". A barri's first walk is at noon, the plain day
+others are measured by. Later ones may set `light`, `weather`, `wind`,
+`season` or `festival` in the mission. A walk's title keeps its word: "Matinada a la
+Sagrada Família" is at dawn, "The Beach at Sunset" at sunset.
+
+The metro map says which beside the walk's name, in a word (`app/walk_day.gd`):
+the festival, or else the weather, the season or the hour. The light a player chose
+with K is for walks that have none of their own.
+
 ## The save
 
 `SaveProgress` version 3 adds `last_station`, the station the map opens
 on; versions 1 and 2 migrate to it with Gràcia (`docs/PROCESS.md`, Saves
 are a promise; fixtures in `tests/fixtures/saves/`). The session saves to
 `--save=<path>` when given, everywhere it saves.
+
+## The postcards
+
+`python tools/postcards.py [station ...]` takes them in the game itself, the
+overview's own view (`docs/specs/skyline.md`), into `ui/postcards/`. A small card shows
+the part round the name (`taken.json`), so it can be read and needs no caption.
+Take a barri's again when it looks different. When it has grown,
+`tests/unit/test_postcards.gd` asks for it.
 
 ## Tests
 
@@ -85,3 +107,9 @@ are a promise; fixtures in `tests/fixtures/saves/`). The session saves to
   same save must offer Continue and open the map on Gràcia with the stamp.
   It then rides to Park Güell, launches again, and the map must open
   there.
+
+## The ground under the map
+
+`MapGround` (`ui/map_ground.gd`) draws the sea at the bottom, the coast, the Llobregat, the
+Besòs and the hills under the lines, as a transport map does (Santtu, 2026-12-28). A diagram,
+not a survey: the stations keep their places in `data/network.json`, all of them on land.

@@ -45,8 +45,9 @@ static func front(
 		return  # none of its own, or no front on this side
 	var own := m.own()
 	var out := 1.0 if far else -1.0
-	var wide := one.hi - one.lo
-	var mid := (one.lo + one.hi) * 0.5
+	var off := m.cut(far)
+	var wide := one.hi - one.lo - off.x - off.y
+	var mid := (one.lo + off.x + one.hi - off.y) * 0.5
 	var bay := h.rhythm
 	var floors := roundi((top - foot) / h.storey)
 	m.box(
@@ -56,8 +57,12 @@ static func front(
 		Vector3(wide, COURSE.x, COURSE.y),
 		HouseMesh.Part.PALE
 	)
+	var y1 := foot + h.storey - COURSE.x * 0.5
+	for c in _corners(m, one, d, far):
+		HouseCorner.course(m, c, y1 - COURSE.x, y1, COURSE.y)
 	if Houses.roll([own], 32) < 0.6:
-		var pipe := one.lo + PIPE if Houses.roll([own], 33) < 0.5 else one.hi - PIPE
+		var low_end := Houses.roll([own], 33) < 0.5
+		var pipe := one.lo + off.x + PIPE if low_end else one.hi - off.y - PIPE
 		var tall := top - foot - 0.4
 		m.box(
 			pipe,
@@ -66,7 +71,7 @@ static func front(
 			Vector3(PIPE, tall, PIPE),
 			HouseMesh.Part.DARK
 		)
-	var hooded := h.pattern in HOODED and Houses.roll([own], 34) < 0.75
+	var hooded := one.kind.pattern in HOODED and Houses.roll([own], 34) < 0.75
 	for k in range(ceili((one.lo - 0.01) / bay), floori((one.hi + 0.01) / bay)):
 		var a := (k + 0.5) * bay
 		for flr in range(1, floors if hooded else 1):
@@ -75,7 +80,18 @@ static func front(
 			m.box(a, y, d + out * HOOD.z * 0.5, size, HouseMesh.Part.PALE)
 		if shops:
 			_shop(m, a, bay, d, out, k)
-	_crown(m, one, d, out, top)
+	HouseFronts.dress(m, h, one, d, far, top)
+	var crowns := one.kind.crowns
+	if crowns.is_empty() or one.roof == "tiled":
+		_crown(m, one, d, far, top, crown_of(one, own))
+		return
+	var name := crowns[int(Houses.roll([own], 35) * crowns.size()) % crowns.size()]
+	var known := HouseKind.CROWNS.find(name)  # the first of them are the ones below
+	if known < Crown.size():
+		var here: Crown = Crown.values()[known]
+		_crown(m, one, d, far, top, here)
+	else:
+		HouseFronts.crown(m, name, one, d, far, top + HouseMesh.PARAPET)
 
 
 static func _shop(m: HouseMesh, a: float, bay: float, d: float, out: float, k: int) -> void:
@@ -109,10 +125,24 @@ static func _shop(m: HouseMesh, a: float, bay: float, d: float, out: float, k: i
 		m.box(a + bay * 0.5, foot + SIGN_AT, at, SIGN, HouseMesh.Part.SIGN)
 
 
-static func _crown(m: HouseMesh, one: Houses.House, d: float, out: float, top: float) -> void:
-	var wide := one.hi - one.lo
-	var mid := (one.lo + one.hi) * 0.5
-	match crown_of(one, m.own()):
+## The rounded corners at the ends of a front.
+static func _corners(m: HouseMesh, one: Houses.House, d: float, far: bool) -> Array[HouseCorner]:
+	var out: Array[HouseCorner] = []
+	var off := m.cut(far)
+	for low: bool in [true, false]:
+		if (off.x if low else off.y) > 0.0:
+			out.append(HouseMesh.corner(one, d, d, (0 if low else 1) + (2 if far else 0)))
+	return out
+
+
+static func _crown(
+	m: HouseMesh, one: Houses.House, d: float, far: bool, top: float, crown: Crown
+) -> void:
+	var out := 1.0 if far else -1.0
+	var off := m.cut(far)
+	var wide := one.hi - one.lo - off.x - off.y
+	var mid := (one.lo + off.x + one.hi - off.y) * 0.5
+	match crown:
 		Crown.EAVE:
 			for step: Vector3 in [
 				Vector3(EAVE, 0.12, -0.06),
@@ -121,6 +151,9 @@ static func _crown(m: HouseMesh, one: Houses.House, d: float, out: float, top: f
 			]:
 				var size := Vector3(wide, step.y, step.x)
 				m.box(mid, top + step.z, d + out * step.x * 0.5, size, HouseMesh.Part.PALE)
+				for c in _corners(m, one, d, far):
+					var y := top + step.z
+					HouseCorner.course(m, c, y - step.y * 0.5, y + step.y * 0.5, step.x)
 		Crown.GABLE:
 			var from := top + HouseMesh.PARAPET
 			var half := minf(wide * 0.36, 2.2)
@@ -137,7 +170,7 @@ static func _crown(m: HouseMesh, one: Houses.House, d: float, out: float, top: f
 			var step := Vector3(wide, 0.16, 0.24)
 			m.box(mid, top - 0.02, d + out * 0.12, step, HouseMesh.Part.PALE)
 			for k in floori(wide / 2.4):
-				var a := one.lo + (k + 0.5) * wide / floori(wide / 2.4)
+				var a := one.lo + off.x + (k + 0.5) * wide / floori(wide / 2.4)
 				var y := top + HouseMesh.PARAPET + 0.22
 				var urn := URN
 				m.box(a, y, d - out * HouseMesh.THICK * 0.5, urn, HouseMesh.Part.PALE)

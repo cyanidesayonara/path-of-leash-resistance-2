@@ -29,11 +29,12 @@ itch.io; the hosts' limits are in `docs/research/2026-12-21-web-build.md`.
 6. **Fits the embed.** At 1280x720 every menu fits (`UiFit` scales a menu
    down to the window, never up), and the web builds have no Quit.
 
-7. **Small whichever way they count.** CrazyGames takes 50 MB before play
+7. **Small.** CrazyGames takes 50 MB before play
    starts and does not say whether that is before or after compression. Plain,
    the build is 50.8 MB. `tools/pack_web.py` stores the engine and the pack
    gzipped and has the page unpack them as they arrive: 20.4 MB in all
-   (2026-12-25). Their mobile homepage takes 20.
+   (2026-12-25). Their mobile homepage takes 20. Our own part may grow to
+   20 MB before it is squeezed (decision 56), about 28 in all after.
 
 ## Not yet
 
@@ -83,7 +84,7 @@ CrazyGames, then the Microsoft Store or Steam. He says when for each one.
 - **CrazyGames** takes no new games until some time in January 2027. The
   export and its check are ready.
 - **itch.io**, once he has played a version he would show a stranger:
-  1. The `Web` export, zipped with `index.html` at the root, set to play in
+  1. The `Web (demo)` export (decision 58), zipped with `index.html` at the root, set to play in
      the browser at 1280 x 720 with the full-screen button.
   2. A page: the title, one line, five pictures and the whirl as a GIF, the
      controls, "in development", free, no donations asked at first.

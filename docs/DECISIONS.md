@@ -360,3 +360,45 @@ change one, add a new entry that supersedes it; never edit an old one.
    issues, we can always change them later." This lifts the wait in decisions
    34 and 40: PoLR 1's statue bosses and the city's sights may be modeled.
    Real businesses, brands and clubs stay made up (decision 35).
+54. **A barri is the painted piece of a plaster city, with its name before
+   it.** Santtu, 2026-12-26. The far sights are out of the city: "they're all
+   just floating in the air". Round a barri the city goes on, faded, "somewhat
+   realistic to the neighborhood", and the river and the boulevards go on with
+   it. Its name stands there in raised letters "sort of like the Barcelona
+   sign". The map lies as Barcelonians look at it: "on the bottom you have the
+   sea, on top you have Collserola", the Llobregat to the left, the Besòs to
+   the right. Montjuïc, Tarragona and Collserola stand up on their hills, the
+   first two over "a very steep drop" to the sea. The tilt-shift blur is weaker and leaves the whole barri sharp:
+   it was "a little bit too blurry" (`docs/specs/skyline.md`).
+55. **The barris are about one size.** Santtu, 2026-12-26, asked for levels
+   one and a half to two times as big, "a little bit more of an open world
+   feel", and then: "should the levels be pretty much the same size each?" So
+   about 240 x 240 m, near Gràcia's, grown one barri at a time, the Gòtic
+   first because it was the smallest. A barri grows round what it has: its
+   walks stay where they are. It grows as far as its own sights go and no
+   farther; what is past them is the next barri's.
+56. **Our part of the web download may be 20 MB.** It was 10, our own number,
+   picked so that the build fit CrazyGames' 50 MB before anything squeezed it.
+   Santtu, 2026-12-26: "10 way too limiting". The build they get is squeezed
+   (`tools/pack_web.py`), so a full 20 MB still comes to about 30 in all. What
+   it costs is the first load on a phone; 20 is a ceiling, not a target.
+57. **One barri made excellent before any other grows, and it is Gràcia.**
+   Santtu, 2026-12-27, on a review that said so: "I agree with it. You can
+   definitely start from Gracia. All your points are valid. Including the
+   camera angle." The bar is his: better than PoLR 1 "in terms of how it
+   looks, how it plays, how buggy it is". The follow camera comes down so the
+   street is in the picture, and noon is a warm sun over a small blue fill,
+   as in the portfolio walk. Numbers stay tuning.
+58. **The code goes private, and the page gets a demo.** Santtu, 2026-12-28.
+   The game is meant to be sold, so its repository does not stay public, and
+   the browser version on the public page is three barris, Gràcia, the
+   Gòtic and Barceloneta ("we could throw in a third level too"), instead of
+   the whole game (`docs/specs/demo.md`). Private once the demo is up and the work no longer needs GitHub's free minutes
+   (`docs/PROCESS.md`, When it is private). No hurry: "let's get the repos and
+   the game prepped properly".
+59. **Catalan is spice, never something to understand.** Santtu, 2026-12-28:
+   "only use Catalan for, I don't know, place names, shop fronts, things like
+   that. Only use it for spice." The game is to be sold, and the average player
+   "is not going to know what that means". So the walks, the goals and the
+   screens are in plain English (and plain Spanish); the Catalan names of the
+   walks are for whoever plays in Catalan (`docs/specs/languages.md`).

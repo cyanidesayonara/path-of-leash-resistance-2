@@ -2,14 +2,7 @@
   "version": 1,
   "id": "badalona",
   "note": "Badalona (docs/specs/badalona.md): low houses in cream, ochre and pink off a pedestrian street hung for the fiesta, a Rambla of palms, a brick works by the railway, then the promenade, wide sand and the pier.",
-  "walls": [
-    "#ead9b8",
-    "#dcae86",
-    "#e6c4b0",
-    "#efe6d2",
-    "#d9c08c",
-    "#c9b7a4"
-  ],
+  "walls": ["#e6d8bd", "#d3a57c", "#dcc0ac", "#ebe4d3", "#d2bd8c", "#c9bcab", "#e2cfa6", "#bcc3ae", "#a9694c", "#b98863", "#8f5a44", "#cdbfae"],
   "shutters": [
     "#35584a",
     "#5a3b2c",
@@ -18,11 +11,13 @@
   ],
   "plinth": "#a39a8c",
   "bay_width": 3.0,
-  "houses": {"landmarks": {"bad_town_hall": "palace", "bad_station": "works", "bad_works": "works"}, "narrowest": 6.0, "widest": 9.0, "under": 1, "over": 1, "storey": 3.3, "pattern": "quarts", "balcony": "iron", "tiled": 0.35, "attic": 0.0, "awnings": 0.15, "awning_colors": ["#e8e0cc", "#4a7fa5"], "clutter": 0.35, "cornice": true},
+  "houses": {"landmarks": {"bad_town_hall": "works", "bad_mercat": "works", "bad_station": "works", "bad_works": "works", "bad_piscina": "works", "bad_hotel": "works", "bad_bar_1": "works", "bad_bar_2": "works", "bad_bar_3": "works", "bad_bar_4": "works"}, "narrowest": 6.0, "widest": 9.0, "under": 1, "over": 1, "storey": 3.3, "pattern": "quarts", "balcony": "iron", "tiled": 0.35, "attic": 0.0, "awnings": 0.15, "awning_colors": ["#e3dac6", "#5e7a58", "#b47a4c", "#e3dac6", "#50748c"], "clutter": 0.35, "cornice": true, "towers": 0.0, "kinds": {"vila": {"pattern": "quarts", "narrowest": 6, "widest": 7.5, "least": 2, "most": 3, "tiled": 0.45, "cornice": true, "balconies": 0.8, "crowns": ["plain", "eave", "posts"], "walls": [0, 1, 3, 4, 5, 6]}, "front": {"pattern": "modernista", "narrowest": 7.5, "widest": 10.5, "least": 3, "most": 4, "tiled": 0.0, "balconies": 0.85, "longer": 1.1, "deeper": 1.4, "cornice": true, "awnings": 0.05, "ac_units": 0.02, "bay_window": 0.4, "frieze": 0.6, "crowns": ["arch", "bell", "wave", "steps", "posts", "eave"], "walls": [0, 1, 2, 3, 4, 6, 7]}, "flats": {"pattern": "flats", "narrowest": 10.5, "widest": 16.5, "least": 5, "most": 6, "tiled": 0.0, "attic": 0.35, "cornice": false, "balconies": 0.92, "balcony": "iron", "longer": 1.5, "deeper": 2.3, "awnings": 0.35, "ac_units": 0.3, "crowns": ["plain"], "walls": [3, 5, 8, 9, 10, 11]}, "flats_low": {"pattern": "flats", "narrowest": 9, "widest": 13.5, "least": 4, "most": 5, "tiled": 0.0, "attic": 0.2, "cornice": false, "balconies": 0.9, "balcony": "solid", "longer": 1.0, "deeper": 2.0, "awnings": 0.45, "ac_units": 0.3, "crowns": ["plain"], "walls": [3, 5, 8, 9, 10, 11]}, "ship": {"pattern": "modernista", "narrowest": 9, "widest": 10.5, "least": 4, "most": 4, "balconies": 1.0, "longer": 1.1, "deeper": 1.4, "bay_window": 0.0, "frieze": 1.0, "cornice": true, "crowns": ["ship"], "walls": [3, 6]}}, "streets": {"": {"vila": 3, "front": 2, "flats_low": 1}, "bad_nw": {"vila": 2, "front": 2, "flats_low": 1.5, "flats": 1}, "bad_ne": {"vila": 1, "flats": 2, "flats_low": 2}, "bad_ne2": {"vila": 1, "flats": 2, "flats_low": 1}, "bad_n1": {"front": 3, "vila": 1}, "bad_n2": {"front": 3, "vila": 1}, "bad_w2 south": {"front": 3, "vila": 2, "flats_low": 1}, "bad_w2 east": {"front": 1}, "bad_w2 north": {"front": 1, "vila": 2}, "bad_e1 south": {"front": 3, "vila": 2, "flats_low": 1}, "bad_e1 west": {"front": 1}, "bad_e1 north": {"front": 1, "vila": 2}, "bad_w1 south": {"vila": 2, "front": 1, "flats": 1.5}, "bad_e2 south": {"vila": 2, "front": 1, "flats_low": 1}, "bad_mar_wu": {"front": 1}, "bad_mar_wm": {"front": 1}, "bad_mar_eu": {"front": 1}, "bad_mar_em": {"front": 1}, "bad_w1u": {"vila": 2, "flats_low": 1, "flats": 1}, "bad_w1m": {"vila": 3, "front": 1, "flats_low": 1}, "bad_f5": {"flats": 1, "flats_low": 1}, "bad_f6": {"vila": 1, "flats_low": 2}, "bad_f1u": {"vila": 1, "flats_low": 2}, "bad_f1m": {"vila": 2, "front": 1, "flats": 1}, "bad_f1": {"vila": 1, "flats": 2, "flats_low": 1, "front": 1}, "bad_f2": {"vila": 1, "flats": 1, "flats_low": 2}, "bad_f3": {"flats": 2, "flats_low": 1}, "bad_e3": {"flats": 1}, "bad_menjar": {"flats_low": 1}}, "one_off": {"bad_e1 south 1": "ship"}},
   "ground_floor": "shopfront",
   "roll_shutters": 0.3,
   "grime": 0.25,
-  "flaking": 0.18,
+  "chalk": 0.004,
+  "street_art": 0.45,
+  "flaking": 0.09,
   "ground": "panot_squares",
   "ground_color": "#98968f",
   "sidewalk_color": "#94928b",
@@ -39,17 +34,7 @@
         }
       ]
     },
-    "bad_mar": {
-      "ground": "granite",
-      "color": "#98907f",
-      "strips": [
-        {
-          "at": "sides",
-          "width": 2.0,
-          "ground": "panot_squares"
-        }
-      ]
-    },
+    "bad_mar": {"ground": "slabs", "color": "#8f8a80"},
     "bad_cross": {
       "ground": "granite",
       "color": "#8e8b84",
@@ -69,6 +54,30 @@
     },
     "bad_lane_w": {"ground": "panot_squares", "color": "#98968f", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6d6b67"}]},
     "bad_lane_e": {"ground": "panot_squares", "color": "#98968f", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6d6b67"}]},
+    "bad_side_v": {"ground": "panot_squares", "color": "#98968f", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6d6b67"}]},
+    "bad_side_f": {"ground": "panot_squares", "color": "#98968f", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6d6b67"}]},
+    "bad_alley": {"ground": "panot_squares", "color": "#98968f", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6d6b67"}]},
+    "bad_pep": {"ground": "concrete", "color": "#b5ae9f", "piece": 4.0, "piece_deep": 4.0},
+    "bad_pep_kerb": {"ground": "kerb", "color": "#c3bbab"},
+    "bad_pep_garden": {"ground": "lattice", "color": "#9d7467", "other": "#b9ab98"},
+    "bad_pep_play": {"ground": "concrete", "color": "#3f78a8", "piece": 3.0, "piece_deep": 3.0},
+    "bad_court": {"ground": "concrete", "color": "#4f7a8a", "piece": 5.5, "piece_deep": 5.5},
+    "bad_pompeu": {"ground": "granite", "color": "#a29d92"},
+    "metro_pit_floor": {"ground": "granite", "color": "#8b877e"},
+    "metro_pit_steps": {"ground": "granite", "color": "#8b877e"},
+    "park_walk_w": {"ground": "saulo", "color": "#c9ab7c"},
+    "park_walk_e": {"ground": "saulo", "color": "#c9ab7c"},
+    "park_edge": {"ground": "saulo", "color": "#7d8f52"},
+    "park_path": {"ground": "saulo", "color": "#c9ab7c"},
+    "park_square": {"ground": "saulo", "color": "#c9ab7c"},
+    "park_pines": {"ground": "saulo", "color": "#8a8a58"},
+    "park_lawn": {"ground": "saulo", "color": "#7d9450"},
+    "dogs_green": {"ground": "saulo", "color": "#7f9950"},
+    "park_shore": {"ground": "saulo", "color": "#7d9450"},
+    "bad_side_w": {"ground": "panot_squares", "color": "#98968f", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6d6b67"}]},
+    "bad_side_m": {"ground": "panot_squares", "color": "#98968f", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6d6b67"}]},
+    "bad_side_n": {"ground": "panot_squares", "color": "#98968f", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6d6b67"}]},
+    "bad_side_e": {"ground": "panot_squares", "color": "#98968f", "strips": [{"at": "middle", "width": 0.4, "ground": "kerb", "color": "#6d6b67"}]},
     "bad_rambla": {"ground": "concrete", "color": "#aca594", "piece": 3.0, "piece_deep": 2.5, "strips": [{"at": "sides", "width": 3.0, "ground": "panot_squares"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a8a49a"}]},
     "bad_under": {
       "ground": "granite",
@@ -82,7 +91,16 @@
     "bad_pont_head": {
       "ground": "timber",
       "color": "#8f7a62"
-    }
+    },
+    "bad_jardi": {"ground": "saulo", "color": "#c9ab7c"},
+    "bad_pont_rampa": {"ground": "timber", "color": "#8f7a62"},
+    "bad_pont_port": {"ground": "timber", "color": "#8f7a62"},
+    "bad_vermell": {"ground": "timber", "color": "#8a7258"},
+    "bad_vermell_n": {"ground": "granite", "color": "#a39a8b"},
+    "bad_vermell_s": {"ground": "granite", "color": "#a39a8b"},
+    "bad_moll": {"ground": "slabs", "color": "#c4b189", "strips": [{"at": "round", "width": 1.0, "ground": "kerb", "color": "#a8a49a"}]},
+    "bad_mole": {"ground": "concrete", "color": "#9f9b91", "piece": 3.0, "piece_deep": 3.0},
+    "bad_fabrica_st": {"ground": "granite", "color": "#8e8b84", "strips": [{"at": "sides", "width": 2.0, "ground": "panot_squares"}]}
   },
   "balconies": 0.75,
   "balcony_depth": 0.4,

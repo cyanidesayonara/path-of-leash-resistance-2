@@ -47,13 +47,13 @@ static func lamp_lit(cache: Dictionary[String, Material]) -> Material:
 	return m
 
 
-## The skin of the one built, for the evening to reach.
+## The skin of the one built, or of the glass tower, for the evening to reach.
 static func skin_of(mi: MeshInstance3D) -> Material:
 	if mi == null or mi.mesh == null:
 		return null
 	for k in mi.mesh.get_surface_count():
 		var m := mi.mesh.surface_get_material(k) as ShaderMaterial
-		if m != null and m.shader == SHADER:
+		if m != null and m.shader in [SHADER, MarketFurniture.SHADER]:
 			return m
 	return null
 

@@ -105,6 +105,9 @@ func _bonk() -> InputFrame:
 		_t = 0.0
 		_letting = false
 		_bonk_at = BotSpots.bonk_spot(world, nav, _bonks_failed)
+		if _bonk_at == Vector3.INF and not _bonks_failed.is_empty():
+			_bonks_failed.clear()  # they have walked on: all of them again
+			_bonk_at = BotSpots.bonk_spot(world, nav, _bonks_failed)
 		if _bonk_at == Vector3.INF:
 			return _heel()
 	if h.arrived or h.next >= h.route.size():

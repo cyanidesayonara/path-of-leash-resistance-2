@@ -165,7 +165,7 @@ func _pines(top: float) -> void:
 			if y + tall > top - VIEW_CLEAR or absf(p.x - _track_x) < TRACK_ROOM:
 				continue
 		var turn := Basis(Vector3.UP, rng.randf() * TAU) * Basis.from_scale(Vector3.ONE * tall)
-		mm.set_instance_transform(stood, Transform3D(turn, Vector3(p.x, y, p.y)))
+		MeshSpots.put(mm, stood, Transform3D(turn, Vector3(p.x, y, p.y)))
 		stood += 1
 	mm.visible_instance_count = stood
 	var mi := MultiMeshInstance3D.new()

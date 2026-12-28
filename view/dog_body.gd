@@ -59,6 +59,7 @@ var planted := false
 var low := false
 ## How far through a leap she is (DogLeap), 0 to 1; under 0 on the ground.
 var air := -1.0
+var water := 0.0  # how deep in the sea she is (SwimSea), 1 afloat
 var woof := 0.0  # 1 as he barks, falling to 0
 var pull := 0.0  # 0-1, how hard the leash holds her
 var act := 0  # DogBusiness.Act
@@ -374,6 +375,8 @@ func _want() -> Dictionary[String, float]:
 		w = {"drop": 0.05, "pitch": -0.28, "neck": -0.95, "head": 0.1, "tail": 1.0, "hind": 0.05}
 	elif act == DogBusiness.Act.MARK:
 		w = {"roll": -0.16, "lift": 1.0, "neck": 0.1, "head": 0.1, "tail": 0.7, "ears": -0.3}
+	elif water > 0.6:
+		w = OffGround.SWIM.duplicate()
 	elif planted:
 		w = {"drop": 0.075, "pitch": 0.2, "back": 0.075, "neck": -0.35, "head": 0.12}
 		w.merge({"tail": -0.35, "front": 0.11, "hind": -0.05, "ears": 0.6})
@@ -510,7 +513,9 @@ func _paw_target(i: int) -> Vector3:
 		at.z = lerpf(at.z, 0.09 * _length, sit)
 		at.x += side * 0.045 * sit
 	if air >= 0.0:
-		return at + _tuck(front)
+		return at + OffGround.leap(front, air) * _leg_scale
+	if water > 0.6:
+		return at + OffGround.paddle(front, i, _time) * _leg_scale
 	if _gait > 0.001:
 		var turnover := lerpf(TROT_PHASE[i], RUN_PHASE[i], _run)
 		var p := fposmod(phase + turnover, 1.0)
@@ -532,16 +537,6 @@ func _paw_target(i: int) -> Vector3:
 	if i == Leg.HIND_RIGHT and _pose["lift"] > 0.01:
 		at += Vector3(0.2, 0.27 * _leg_scale, 0.05) * _pose["lift"]
 	return at
-
-
-## In the air: forelegs folded over the bench and then reaching for the
-## ground, hind legs trailing and then drawn up after them.
-func _tuck(front: bool) -> Vector3:
-	var over := sin(clampf(air, 0.0, 1.0) * PI)
-	if front:
-		return Vector3(0.0, 0.2 * over, lerpf(-0.06, -0.2, air)) * _leg_scale
-	var late := smoothstep(0.25, 0.9, air)
-	return Vector3(0.0, 0.05 + 0.17 * over * late, lerpf(0.24, -0.02, late)) * _leg_scale
 
 
 func _set_leg(i: int) -> void:

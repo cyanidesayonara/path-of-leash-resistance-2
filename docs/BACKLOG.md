@@ -652,7 +652,9 @@ sights. Each starts with its spec; feel and choice items carry a card.
     barri. The research note is done
     (`docs/research/2026-12-16-hero-models.md`): procedural meshes in code,
     grown from `SkylineShapes` into a hero mesh kit of ruled surfaces, the
-    backdrops as the same mesh's far LOD at each sight's real bearing,
+    backdrops as the same mesh's far LOD at each sight's real bearing (the old
+    cut-outs are out of the city since 2026-12-26; `docs/specs/skyline.md` has
+    the four rules for coming back),
     Torre Glòries first in a test layout until its barri can start
     (decision 27), Blender only as an escape hatch for sculpture.
     No longer blocked: the lawyer has cleared them (decision 53). Two questions for Santtu remain: his own reference photos,
@@ -700,9 +702,9 @@ sights. Each starts with its spec; feel and choice items carry a card.
     (`LightPreset.web_sun`), low suns cast whole buildings' shadows, and a
     building in the way is left out, since that renderer draws nothing half
     see-through. Left there: a dithered fade in place of the cut.
-    The pack is held to 10 MB by a test. For CrazyGames `tools/pack_web.py`
-    squeezes the whole build from 50.8 to 20.4 MB. When their QA Tool has
-    taken it, that limit can go up.
+    The pack is held to 20 MB by a test (decision 56). For CrazyGames
+    `tools/pack_web.py` squeezes the whole build from 50.8 to 20.4 MB. Left:
+    their QA Tool has yet to take a squeezed build.
     Left: saves through the SDK's Data module (Full launch), a play in a real browser at the budget, covers and videos.
 
 61. **Third walks.** Each barri past Gràcia gains a walk through streets
@@ -743,11 +745,13 @@ sights. Each starts with its spec; feel and choice items carry a card.
     parts are 380, each drawn again per shadow cascade), and the frame time
     on both GPUs, which no machine here can measure.
 66. **The bosses.** Decision 40, spec `docs/specs/bosses.md`: La
-    Gavina, the gull of Barceloneta, and El Gegant, the Festa's giant, are
-    built on one grammar, with their final bodies, two films each, sounds
-    of their own and a place on the map (decision 42), and await a feel play (`docs/play/campaign-and-polish.md`,
-    2e, 2g, 2q and 2r). A lost fight restarts at its part. PoLR 1's statues
-    are cleared (decision 53): El Gat next, his cat stands in the Raval.
+    Gavina, the gull of Barceloneta, El Gegant, the Festa's giant, El Gat,
+    the bronze cat of the Raval, and El Drac, the mosaic salamander of Park
+    Güell, are built on one grammar, with their final bodies, two films each,
+    sounds of their own and a place on the map (decision 42), and await a feel
+    play (`docs/play/campaign-and-polish.md`, 2e, 2g, 2q, 2r, 2aj and 2ak). A
+    lost fight restarts at its part. Els Lleons of Port Vell are left: they
+    need their barri first.
 67. **What the other games asked for.** In `polr-series`. Done: `AGENTS.md`
     points to the shared `RULES.md` (its #7) and `docs/SERIES.md` to the only
     copy (its #3). Left: load the Badalona draft and say what the format is
@@ -764,10 +768,12 @@ sights. Each starts with its spec; feel and choice items carry a card.
     (`ui/hud_kit.gd`); the place name is a street plaque. Each has a spot of
     its own (`ui/hud_spots.gd`) and fits it in every language
     (`tools/hud_fit.gd`).
-70. **The chassis, what is left.** Credits; a pause when the window loses focus;
-    keys and pad buttons of the player's own choosing; a check that walks every
-    screen by pad alone. Settings, saves, the title and the way back from each
-    screen are done.
+70. **The chassis, what is left.** Built, awaiting play: credits with every
+    license; a pause when the window goes behind another or a pad comes loose;
+    keys and pad buttons of the player's own choosing (`docs/specs/controls.md`);
+    `tools/pad_walk.gd`, which walks every screen by pad alone. It found that a
+    pad could press nothing on any screen, title included. Settings, saves, the
+    title and the way back from each screen were done.
 71. **The ground, true to the street.** Built, awaiting the look round.
     Santtu, 2026-12-16: the panot de flor is iconic and must look right, and
     ours was too thick and raised; 2026-12-23: panots do not mix and do not
@@ -848,8 +854,10 @@ sights. Each starts with its spec; feel and choice items carry a card.
     (`docs/specs/collserola.md`), awaiting his look: trails, the reservoir,
     wild boars, a mushroom forager who has not noticed either. The Raval is
     built too (`docs/specs/raval.md`), awaiting his look: a skater who ollies a
-    low leash, the white museum, palms. Then Poblenou and the Encants, Horta,
-    a day trip; and the Fòrum. Done as item 72's are.
+    low leash, the white museum, palms. Poblenou and the Encants are built
+    (`docs/specs/poblenou.md`), awaiting his look: a tower of chairs a leash
+    holds up, a market under a mirror, a mill, a beach. Then Horta, a day
+    trip; and the Fòrum. Done as item 72's are.
 
 79. **Night, wind and weather.** Decision 52. Dawn is built, for the chase.
     The wind is built on one walk, Badalona's third (`docs/specs/weather.md`,
@@ -866,6 +874,109 @@ sights. Each starts with its spec; feel and choice items carry a card.
     look very barren." Built in every barri (`docs/specs/street-life.md`),
     awaiting his look, with less boxy houses (`barri-style.md`, House
     relief). Left: a market day, people in doorways, more of it moving.
+
+81. **Barris about one size.** Decision 55: about 240 x 240 m each, one at a
+    time. The Gòtic, the Barceloneta and Park Güell (their
+    specs say how) are grown, awaiting his play. Next the
+    smallest first; Tarragona with a cliff about twice
+    as high inside the level. Each done when its old walks still pass, a walk
+    goes through what is new, and the frame budget holds.
+
+82. **Postcards on the metro map.** Built, in playtest (feel card 2ar): every
+    barri from above with its name, photographed in the game
+    (`tools/postcards.py`, `docs/specs/loop.md`). A barri that grows needs a
+    new one, and a test says so.
+
+83. **One barri made excellent: Gràcia.** Santtu, 2026-12-27, on "stop growing
+    barris and make one of them better than PoLR 1 first": "go ahead", the
+    camera angle included. No barri grows until he says Gràcia beats PoLR 1.
+    His words on the look: "very square, very angular", the buildings and the
+    shorelines "like drawn with a razor".
+    - Done, awaiting his play: waterlines that bend and beaches that run on
+      past the level (every beach barri), houses with round corners, round
+      parapets and corner towers under glazed domes; a lower follow camera and
+      a warm sun over blue shade; noon exposed for the roofs when zoomed out;
+      shop names people can read.
+    - Done after that, awaiting his look: each square has a floor of its own design,
+      chalk drawings, the shadows of clouds (`docs/specs/barri-style.md`,
+      `weather.md`), the names of squares in their paving and of streets on
+      plaques (`skyline.md`), and streets that bend (`gracia.md`, Bends).
+    - And: yards behind the houses, and a surprise every quarter of a minute
+      (`docs/specs/street-life.md`, Surprises). With the neighbors, the food and
+      the litter something happens every few seconds.
+    - His word, the same day: "Looks pretty awesome now, much better than before",
+      "it is fun to play". On to El Gòtic, whose lanes now bend, "not the same every
+      time" (`docs/specs/gotic.md`, Its lanes), and Gràcia's with them.
+    - El Raval's streets bend too (`docs/specs/raval.md`), and Badalona's street under
+      the square. The Barceloneta and Poblenou are straight in life and stay so.
+    - Poblenou's way back is hard on the phone: a bot cracks it twice, on the poles
+      of the Rambla, on two seeds of five. Look at where those stand.
+    - The camera's cost, same two spots in Gràcia, old against new (software
+      rendering, so only the comparison counts): draw calls 973 and 1011 to 960
+      and 942, triangles 1.70M and 1.83M to 1.96M and 1.95M (the round corners
+      are in that), frame time up 19% at one spot and level at the other. To be
+      measured on a graphics card.
+    - Asked for on 2026-12-27: "more graffiti, more street art, more just
+      overall grime and dirt on the streets to make it look more lived in", as
+      the portfolio walk has. The street art and more stains are in, a dose for
+      each barri. The lettering and the murals are ours: no real artist's work,
+      tag or crew. So is litter as in PoLR 1, paper cups, food boxes and wrappers,
+      with things for the dog to eat (a SNACK in the combo).
+84. **Every walk its own day.** Santtu, 2026-12-27: the walks of one barri
+    should feel different by time of day, weather, season and festival. Of 50
+    walks two set a light and one a wind; a mission can already name both.
+    1. Every barri has a walk or two at another hour or in the rain, and the
+       metro map says so (`docs/specs/loop.md`), awaiting his look. Five
+       are in autumn or winter (`docs/specs/weather.md`, Seasons). Next: coats,
+       winter lights over the streets, what the stalls sell.
+    2. One festival walk per barri, never its first (`"festival"` in the
+       mission). Gràcia's has its streets: six, each hung on its own theme, and
+       a longer walk under four of them (`docs/specs/festa-de-gracia.md`), and
+       La Geganta to dance with, a band to dance to and three capgrossos to
+       tease. Badalona's is La Nit de la Cremada (`docs/specs/cremada.md`):
+       devils with sparks, then the Dimoni burns on the beach under fireworks.
+       Next: the other barris' festivals.
+
+    | Barri | Its festival walk |
+    |---|---|
+    | Gràcia | Festa Major: decorated streets, gegants (August) |
+    | El Gòtic | La Mercè: gegants' parade, castells, correfoc (September) |
+    | L'Eixample | Sant Jordi: roses and book stalls everywhere (April) |
+    | Barceloneta | Sant Joan: bonfires and firecrackers on the beach (June) |
+    | Badalona | La Cremada del Dimoni: the demon burns on the beach (May) |
+    | Sitges | Carnival, or Corpus with its carpets of flowers |
+    | Tarragona | Santa Tecla and its castells (September) |
+    | Sagrada Família | the Christmas fair, with a caganer |
+    | Montjuïc | the magic fountain with fireworks |
+    | Poblenou | a night of light art |
+    | Collserola | Sant Medir: riders throw sweets (March) |
+    | Tibidabo | the fair at Halloween, or its first snow |
+    | El Raval | its Festa Major, with a street concert (July) |
+    | Sant Adrià | a music festival under the three chimneys |
+    | Santa Coloma | Lunar New Year with a dragon |
+    | Park Güell | none known: fog at dawn and nobody else there |
+
+    Check each against sources before it is built (dates, and that it is this
+    barri's). No real event's logo or sponsor.
+85. **Borrow from the portfolio walk** (`portfolio-site`, `/walk`), compared
+    side by side on 2026-12-27. It looks better at street level: the camera is
+    low, so the street fills the picture; a warm sun (3.7) over a small blue
+    fill (0.66) where ours was white on white; strong wall colors; shop names
+    with jokes in them; flags overhead; weather that eases in, wets the ground
+    and leaves a rainbow. Ours has the better people, leash comedy, breadth and
+    speed. Take its light, camera height, signs and weather changes; leave its
+    realism, as ours is a toy town.
+
+86. **Swimming.** Built at Badalona (`docs/specs/swimming.md`), awaiting his play. Next:
+    Barceloneta, Sitges, Tarragona and Sant Adrià each get a `swim` block, a line of floats and
+    a reason to go in; their beach walks' bots too.
+
+87. **Off the leash.** Santtu, 2026-12-27, offered Badalona's dogs' beach for "another
+    off-leash area". There is none yet: PoLR 1's off-leash games (decision 19, kept: tug-of-war,
+    fetch, the wave game on a dogs' beach) need a leash that comes off the hand, which no sim
+    has. The place is built (`docs/specs/badalona.md`), with two dogs loose on it, and a
+    second one, a green by the red bridge with an agility course (Santtu, 2026-12-27). Next: a gate
+    where the human unclips her, the pair apart but both in the sim, and the wave game first.
 
 ## Testing by machine (decision 28)
 
@@ -952,3 +1063,20 @@ T16. **The laptop runs the suite.** Built. `python tools/laptop_run.py`
 T17. **Play stats.** `python tools/play_stats.py` counts what each play
      level found, from `out/playtest/` and the look rounds, for the
      milestone check and the retro log (`docs/PROCESS.md`, Measuring it).
+T18. **Two walks the bot loses.** Done: with the phone cracked once, the bot
+     looks for a post in its human's way, or right beside them when it tows
+     them, and steers them past it (`tests/lib/bot_traffic.gd`). Sprinting
+     clear of a post they were towed at lost three other walks; at a walk it
+     loses none. A pull request does not play the bots (`ci.yml`), so main went
+     red unnoticed.
+T19. **The proof runs out of time.** 65 drives do not fit in the job's 28 minutes
+   on CI. It now plays the drives a change touches first and starts the others at
+   a different one on every push (`tools/proof_order.py`), and its comment names
+   the ones with no pictures. Dealing them over two jobs would show them all, for
+   twice the CI time: only if the missing ones are missed.
+T20. **The joint between two steps.** `Collide.floor_y` finds no floor exactly on a
+   joint where two slabs miss each other by a 32-bit rounding (found 2026-12-27 on the
+   Pont del Petroli's ramp, whose slabs are half a meter now and add up exactly).
+   Nobody has been seen to stand there, and a tolerance of 0.05 mm changes runs in
+   other barris: `tarragona_back` with seed 1 lost the phone. Do it with a change
+   that moves the sim anyway, and play every walk after.

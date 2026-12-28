@@ -8,7 +8,7 @@ miniature Barcelona, starting in Vila de Gràcia.
 
 - **Website:** https://cyanidesayonara.github.io/path-of-leash-resistance-2/
 - **Engine:** Godot 4.7 (Forward+, typed GDScript with warnings as errors)
-- **Status:** fifteen barris to walk, playable in the browser, in playtesting
+- **Status:** sixteen barris to walk, a demo of two in the browser, in playtesting
 
 ![A small dog and its human under the big bronze cat of the Rambla del Raval](site/img/raval-cat.jpg)
 
@@ -53,10 +53,10 @@ courts, pigeons, ambient swifts, and Barcelona's Panot de flor sidewalks.
 Missions are data-driven JSON files under `data/missions/`:
 
 - `first_walk.json` -- The First Walk: get your human across Gràcia intact.
-- `el_barri.json` -- El Barri: sniff, mark, dig, and interrupt a petanca game.
-- `la_volta.json` -- La Volta de Gràcia: a full neighborhood circuit with
+- `el_barri.json` -- Around the Neighborhood: sniff, mark, dig, and interrupt a petanque game.
+- `la_volta.json` -- The Gràcia Loop: a full neighborhood circuit with
   live street traffic and walkers.
-- `festa.json` -- Festa de Gràcia: overhead garlands and El Gegant in the
+- `festa.json` -- The Gràcia Street Party: overhead garlands and El Gegant in the
   plaza.
 - `--mission=free` -- Free roam across the neighborhood.
 
@@ -91,14 +91,17 @@ godot/Godot_v4.7-stable_win64_console.exe --path . -- --mission=free
 | Action | Player 1 (Keyboard) | Player 2 (Shared Keyboard) | Gamepad |
 |---|---|---|---|
 | Move | `W A S D` | Arrow keys | Left stick |
-| Sprint | `Shift` | Right `Shift` | `RT` / `A` |
-| Bark / Tug | `Space` | `Enter` | `LB` / `LT` |
+| Sprint | `Shift` | Right `Shift` | `RB` |
+| Plant your paws | `Space` | Right `Ctrl` | `A` |
 | Sniff / Mark / Dig | `E` / `Q` / `F` | `.` / `,` / `/` | `X` / `Y` / `B` |
-| Camera mode / Overview | `C` / `V` | -- | `RB` / `Select` |
+| Camera mode / Overview | `C` / `V` | -- | D-pad right / up |
+| Pause / Go back | `Tab` / `Esc` | -- | `Start` / `B` |
 | Sun (Day / Golden Hour) | `K` | -- | -- |
 | Rain shower / Dog breed | `J` / `B` | -- | -- |
-| Metro map / Controls | `T` / `H` | -- | -- |
+| Metro map / Controls | `T` / `H` | -- | `Back` / D-pad left |
 | Restart / Mute audio | `R` / `N` | -- | -- |
+
+What the dog does is yours to change, under Settings, Keys and buttons.
 
 ## Architecture and Engineering
 

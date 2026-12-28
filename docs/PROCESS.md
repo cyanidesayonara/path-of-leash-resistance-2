@@ -321,6 +321,27 @@ and pictures in branches). So PoLR 2 stays lean:
   run's jobs). Over 10 runner-hours in a day without a release, stop and
   find out why.
 
+## When it is private
+
+Decision 58. A private repository's Actions minutes are few and shared with
+every other private one of the account, and they run out. So nothing may
+depend on them:
+
+- **CI turns itself off.** Every workflow asks `github.event.repository.private`
+  and skips; a skipped job costs nothing and mails nobody.
+- **The full tier before a push is the gate**, run by whoever made the change
+  (`bash tools/run_tests.sh`, bots included). The pull request says that it
+  passed and on which commit.
+- **Playtests run from source.** With no CI build, `python tools/play.py <pr>`
+  offers it; `--source` goes straight there. Before and after sheets are made
+  with `tools/proof.sh` when a change is one to look at.
+- **The page moves out first.** GitHub takes a page down when its repository
+  goes private on a free plan. The site and the demo go to a small public
+  repository of their own, which holds nothing else.
+- Then: the switch itself (Santtu, in the repository's settings), `AGENTS.md`,
+  `LICENSE` and `README.md` stop saying "public", and one push proves that no
+  workflow ran.
+
 ## Hygiene, weekly and automated
 
 A weekly check reports stale worktrees and branches, untracked files in the
@@ -344,6 +365,20 @@ fragments; commits by Santtu only, no AI attribution; small CI; skills for
 recurring jobs; no handover files.
 
 ## Retro log
+
+- **2026-12-27, draft 15.** CI's "rest" job reached 13 to 14 minutes of its 15 and then
+  ran out, and one test process in it ran past its 300 s, with no test failing. The tool
+  tests start Godot too, beside four test processes on four cores. They are a job
+  of their own now: CI runs the full tier as three shares, `run_tests.sh
+  --share=bouts`, `tools` and `game`, and a test checks that CI has all of them.
+  Nothing is left out. New number: none.
+
+- **2026-12-26, draft 14.** On a slow runner every test took 1.4 times as long
+  and the pull request job was cut off at its 15 minutes, with 10 to 12 the
+  usual by then. CI now runs the full tier as two jobs side by side, the boss
+  fights and the rest (`run_tests.sh --half=`), and `tests` is green only when
+  both are. El Gegant's bout with every dog, near its own 300 s, is a file of its
+  own. Nothing is left out. New number: none.
 
 - **2026-12-25, draft 13.** Each new barri brings tests, and Sitges took the
   full tier past its 300 s and CI's test job past its 15 minutes. The job

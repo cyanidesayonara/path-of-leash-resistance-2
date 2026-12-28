@@ -1,6 +1,6 @@
 {
   "id": "badalona",
-  "title": "La Llista de Badalona",
+  "title": "Goals: Badalona",
   "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
   "station": "badalona",
   "layout": "res://data/layouts/badalona.json",
@@ -10,16 +10,39 @@
       "id": "pont",
       "kind": "visit",
       "label": "Walk out to the end of the pier",
-      "anchor": "route_7",
+      "anchor": "route_8",
       "radius": 4.0,
       "core": true
     },
     {
-      "id": "dimoni",
-      "kind": "sniff",
-      "label": "Sniff the Dimoni before they burn him",
-      "solid": "dimoni",
+      "id": "swim",
+      "kind": "visit",
+      "label": "Swim out to the line of floats",
+      "anchor": "swim_line",
+      "radius": 3.0,
       "core": true
+    },
+    {
+      "id": "dogs_beach",
+      "kind": "visit",
+      "label": "Find the dogs' beach",
+      "anchor": "dog_beach",
+      "radius": 3.0,
+      "core": false
+    },
+    {
+      "id": "dogs_green",
+      "kind": "visit",
+      "label": "Find the dogs' green by the red bridge",
+      "anchor": "dogs_green",
+      "radius": 3.0,
+      "core": false
+    },
+    {
+      "id": "castle",
+      "kind": "sniff",
+      "label": "Sniff the castle in the pond",
+      "solid": "park_pond"
     },
     {
       "id": "traca",
@@ -46,6 +69,18 @@
       "kind": "mark",
       "label": "Mark the bronze dog. It has it coming",
       "solid": "bronze_dog"
+    },
+    {
+      "id": "mono",
+      "kind": "sniff",
+      "label": "Sniff the bronze monkey's bottle",
+      "solid": "mono"
+    },
+    {
+      "id": "letters",
+      "kind": "mark",
+      "label": "Mark the port's big letters",
+      "solid": "port_name"
     },
     {
       "id": "cyclist",
@@ -75,8 +110,8 @@
     {
       "id": "shower",
       "kind": "mark",
-      "label": "Mark the shower by the Dimoni",
-      "solid": "shower_e"
+      "label": "Mark the shower on the beach",
+      "solid": "shower_w"
     },
     {
       "id": "whirl",

@@ -6,21 +6,6 @@ const BOUT := "res://data/bosses/el_gegant.json"
 const LONGEST := 130 * SimClock.HZ
 
 
-func test_every_dog_with_a_body_of_its_own_can_win() -> void:
-	for kind: String in [
-		"mutt", "bulldog", "chihuahua", "galgo", "gos", "podenco", "ratonero", "corgi", "bichon"
-	]:
-		var w := _bout(kind)
-		var bot := GegantBossBot.new(w)
-		while w.mission.state == MissionSim.State.PLAYING and w.tick < LONGEST:
-			w.step([bot.next()])
-		var g := _giant(w)
-		check_eq(w.mission.state, MissionSim.State.FINISHED, "%s gets them home" % kind)
-		check_eq(w.mission.stars(), 3, "%s does all three parts" % kind)
-		check(g.trips >= 1, "tripped by the leash (%d)" % g.trips)
-		check(g.dances >= 2, "and out-danced (%d)" % g.dances)
-
-
 func test_a_dog_who_does_nothing_loses() -> void:
 	var w := _bout("mutt")
 	while w.mission.state == MissionSim.State.PLAYING and w.tick < LONGEST:

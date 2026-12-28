@@ -1,5 +1,5 @@
 {
-  "notes": "The menus on the UI theme (ART_DIRECTION.md, UI; docs/specs/settings.md): the title over golden-hour Gràcia, the metro map, the walks menu, the pause menu, the settings and a walk's results card. Each screen is shown by a ui step and settles for its motion before its shot.",
+  "notes": "The menus on the UI theme (ART_DIRECTION.md, UI; docs/specs/settings.md): the title over golden-hour Gràcia, the metro map, the walks menu, the pause menu, the settings with their controls and credits, and a walk's results card. Each screen is shown by a ui step and settles for its motion before its shot.",
   "mission": "res://data/missions/first_walk.json",
   "steps": [
     {
@@ -219,6 +219,52 @@
     {
       "do": "state",
       "name": "05_settings"
+    },
+    {
+      "do": "expect",
+      "path": "ui.fits",
+      "is": true,
+      "note": "nothing on this screen runs off it"
+    },
+    {
+      "do": "ui",
+      "screen": "controls"
+    },
+    {
+      "do": "wait",
+      "frames": 30
+    },
+    {
+      "do": "shot",
+      "name": "05b_controls",
+      "note": "every key and pad button, one row a thing she does"
+    },
+    {
+      "do": "state",
+      "name": "05b_controls"
+    },
+    {
+      "do": "expect",
+      "path": "ui.fits",
+      "is": true,
+      "note": "nothing on this screen runs off it"
+    },
+    {
+      "do": "ui",
+      "screen": "credits"
+    },
+    {
+      "do": "wait",
+      "frames": 30
+    },
+    {
+      "do": "shot",
+      "name": "05c_credits",
+      "note": "who made it, and the licenses, which scroll"
+    },
+    {
+      "do": "state",
+      "name": "05c_credits"
     },
     {
       "do": "expect",

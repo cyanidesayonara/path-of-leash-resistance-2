@@ -40,18 +40,76 @@ is room beside a walk; a few wait alone (`people.md`, Standing about).
 `world/ground_bits.gd` paints manhole covers, drains, stains, gum and the odd
 flyer on paved ground; pebbles, twigs and the prints of shoes and paws on
 sand; daisies on lawns, with grass that stands up; and leaves round every
-tree that sheds. Quads a hair
+tree that sheds. Stains, gum and
+paper grow with the barri's `grime`. Quads a hair
 over the paving, nothing to trip on, not in the sim.
+
+Children have been here with chalk: hopscotch, hearts, suns and the like, as many
+as the barri's `chalk` (its style, none if it is not there), always at a good
+distance from anything that stands. Rain washes them off, and they do not come
+back on that walk. `test_ground_life.gd`.
+
+## Litter
+
+Santtu, 2026-12-27: "empty paper cups and food containers on the ground,
+wrappers and all kinds of throwaway stuff. As well as things to eat", as PoLR
+1 had. Paper cups, food boxes, wrappers, cans, bags and pizza boxes
+(`world/litter.gd`) are loose props (`layout.md`): the dog, the human and the
+leash kick them about, and the sim never sees them. `street_life.py` drops
+them after everything else (`_litter`), three in five near a bench, a table or
+a bin, up to 19 for each 100 m of walks in the grimiest barri and 3 in a
+spotless one (`filth`). No brands.
+
+## Things to eat
+
+A kebab, a croissant, a slice of pizza, churros, half a sandwich or croquettes,
+as anchors of kind `snack` whose label is the food. A dog whose nose gets to one
+eats it (`sim/snack_sim.gd`): no button, once, whoever comes first. It is a
+SNACK in her pair's combo (`combos.md`), so it can keep a chain open. They lie
+1.2 to 4.5 m off a walk's line: she has to pull for it. `view/snack_view.gd`
+draws them half again their size, with a munch and crumbs.
+
+## Neighbors
+
+Every ten seconds or so somebody comes out on a balcony the camera sees the front
+of, up to 24 m from the dog (`view/neighbors.gd`): to water the plants, which
+drips on the street and leaves it wet a while, to shake a cloth out over it, or
+to say hello to the dog. Then they go in again. One at a time, never above the
+second floor, where nobody looks, and nobody in the rain. They are drawn only:
+the sim does not know them. `tests/unit/test_neighbors.gd`.
+
+## Surprises
+
+Every quarter of a minute or so something small happens near the dog
+(`view/surprises.gd`), one at a time and never the same twice running:
+
+- **A football** rolls out ahead of her and off the walls. She sends it on by
+  running into it, as often as she likes; left alone it is gone after a while.
+- **Soap bubbles** come down from a balcony, drift her way and burst on her nose.
+- **A paper plane** goes round over the street and lands.
+- **A sheet** comes off its line. If she is under it, it lands on her, and for a
+  few steps she wears it like a cape.
+- **Swifts** come screaming down the street from behind her, round its bends.
+  Summer only: in autumn they have left for Africa.
+
+What needs a balcony starts on one the camera sees, ahead of her if there is one;
+where a barri has none it is footballs and swifts. Nothing in the rain. Drawn only,
+like the neighbors: a ball a sim knew would have to be in every replay, and nobody
+scores with it. To see one: `--surprise=ball` (or `bubbles`, `plane`, `sheet`,
+`swifts`), or a drive's `surprise` step. `tests/unit/test_surprises.gd`.
 
 ## Checks
 
 `python tools/street_life.py` prints how full each barri is.
 `tests/tools/test_street_life.py` keeps every barri above 10 things within
 10 m of its longest walk for each 100 m of it and 3 people who stay, and
-every thing clear of every walk. `test_street_life.gd` checks each kind's mesh
+every thing clear of every walk, and the food within a leash of one.
+`test_snacks.gd` eats it and checks the meshes. `test_street_life.gd` checks each kind's mesh
 fills its collider. The bots walk every walk with all of it there.
 
 ## Not done
 
+A human who says no, or food that costs patience (PoLR 1's Blai, "leave it");
+pigeons and gulls that get there first; what Millie smells of it from afar.
 Coats and awnings in the wind; market days; people who go in and out of
 doors.

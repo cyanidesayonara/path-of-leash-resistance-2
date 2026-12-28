@@ -49,7 +49,7 @@ touches a node.
   and the rope's midpoint (0.5), plus look-ahead.
 - **Look-ahead:** the dog's velocity times 0.35 s, capped at 2.0 m, Y ignored,
   smoothed with a 0.2 s half-life.
-- **Hazard pull:** hazards within 15 m with a predicted time to contact under
+- **Hazard pull:** hazards within 18 m with a predicted time to contact under
   2.5 s join the group at weight 0.3. They pull the frame without
   centring it.
 - **Dead zone:** 0.6 m round the framing point.
@@ -59,8 +59,10 @@ touches a node.
 ## Zoom: pitch, distance, FOV
 
 - FOV is fixed at a 58-degree vertical default (user range 50-75).
-- One zoom parameter t from 0 to 1 drives pitch from 38 to 58 degrees and
-  distance from 8 to 13 m.
+- One zoom parameter t from 0 to 1 drives pitch from 24 to 46 degrees and
+  distance from 7.2 to 13 m (DECISIONS.md 57; it was 38 to 58 and 8).
+- It looks 7 degrees over the pair (`CameraLook`), so they stand low in the
+  picture and the street fills the rest; from 50 degrees up it looks at them.
 - t comes from the group's bounding radius r: distance needed =
   (r + 1.5 m) / tan(fov / 2). A 5 m leash (r about 3 m) gives about 8.1 m.
 - Narrow-street zones add 0.3 to t: higher and further, not pushed in.
@@ -125,14 +127,15 @@ for the overview (DECISIONS.md 23).
 
 V zooms out from play to the whole layout and back (`Overview`,
 `--view=overview`): over 1.2 s, eased at both ends, the camera rises to
-look down at 52 degrees from the side play faced when it zoomed out, held
-there while play's camera turns underneath, close enough that the view's
-half-height spans 0.8 of the layout's half diagonal (its corners may leave
-the frame), and the tilt-shift lens eases in with it. The barri's haze thins
+look down at 52 degrees, always with the sea at the bottom as Barcelona draws
+its maps (`skyline.md`, Which way up), swinging round the shorter way and held
+there while play's camera turns underneath. The barri's own ground and its name
+before it fill the picture, every corner in it (`Overview.pose`), and the
+tilt-shift lens eases in with it. The barri's haze thins
 to a quarter on the way up (`Look.OVERVIEW_HAZE`): from there the whole barri
 is as far off as a hill is in play. Zooming in drops back
 to the dog the same way. Play goes on underneath, steered from the side
-the overview looks from (Input, below); only the pair and the leash are kept sharp, so before anything
+the overview looks from (Input, below); the whole barri is kept sharp, but before anything
 else that moves matters (a threat, a telegraph), the overview either pauses
 play or keeps it sharp too (`tilt-shift.md`, Rules). Once there are barris it
 frames the current one, and the trip to the next (IDEAS.md, dioramas

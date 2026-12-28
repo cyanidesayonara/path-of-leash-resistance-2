@@ -1,0 +1,143 @@
+{
+  "notes": "Poblenou (docs/specs/poblenou.md): the market under its mirror, the chair tower, the Superilla, the mill and the beach.",
+  "layout": "res://data/layouts/poblenou.json",
+  "steps": [
+    {
+      "do": "hold",
+      "move": [
+        0,
+        0
+      ],
+      "ticks": 120
+    },
+    {
+      "do": "camera",
+      "at": [
+        66,
+        5,
+        34
+      ],
+      "offset": [
+        -22,
+        -2.5,
+        24
+      ]
+    },
+    {
+      "do": "shot",
+      "name": "01_encants",
+      "note": "stalls under folded mirror, a round red and blue tower behind"
+    },
+    {
+      "do": "camera",
+      "at": [
+        62,
+        1.6,
+        47
+      ],
+      "offset": [
+        4,
+        2.4,
+        8
+      ]
+    },
+    {
+      "do": "shot",
+      "name": "02_chairs",
+      "note": "a tower of chairs higher than a person, its seller sitting by it"
+    },
+    {
+      "do": "camera",
+      "at": [
+        82,
+        1,
+        109
+      ],
+      "offset": [
+        10,
+        14,
+        24
+      ]
+    },
+    {
+      "do": "shot",
+      "name": "03_superilla",
+      "note": "a yellow street with picnic tables and table tennis"
+    },
+    {
+      "do": "camera",
+      "at": [
+        48,
+        3,
+        139
+      ],
+      "offset": [
+        14,
+        12,
+        14
+      ]
+    },
+    {
+      "do": "shot",
+      "name": "04_mill",
+      "note": "brick, arched windows, a saw-toothed roof, a chimney"
+    },
+    {
+      "do": "camera",
+      "at": [
+        82,
+        1,
+        185
+      ],
+      "offset": [
+        -6,
+        8,
+        24
+      ]
+    },
+    {
+      "do": "shot",
+      "name": "05_rambla",
+      "note": "plane trees either side of a walk, benches, a horchata cart"
+    },
+    {
+      "do": "camera",
+      "at": [
+        82,
+        1,
+        226
+      ],
+      "offset": [
+        -14,
+        12,
+        -24
+      ]
+    },
+    {
+      "do": "shot",
+      "name": "06_beach",
+      "note": "sand, parasols, a breakwater and the sea"
+    },
+    {
+      "do": "camera",
+      "at": [
+        82,
+        6,
+        120
+      ],
+      "offset": [
+        -60,
+        70,
+        120
+      ]
+    },
+    {
+      "do": "shot",
+      "name": "07_barri",
+      "note": "the whole barri from the sea"
+    },
+    {
+      "do": "quit"
+    }
+  ]
+}

@@ -189,3 +189,15 @@ func _offered(line: BusinessPrompt.Line) -> Array[String]:
 			var verb: Label = pair.get_child(1)
 			out.append("%s %s" % [cap.letter.text, verb.text])
 	return out
+
+
+## El Gat gets up, so a world has a statue of its own; a goal means it too.
+func test_a_solid_the_world_may_move_still_counts() -> void:
+	var lay := LayoutFiles.load_layout("res://data/layouts/raval.json", DataReader.new())
+	var w := SimWorld.new(1, 1, lay)
+	var cat := lay.solid("rav_gat")
+	var at := w.business.spot_of(cat)
+	check(at >= 0, "the layout's cat is a spot in the world")
+	check(w.business.spots[at] != cat, "though the world's is its own")
+	w.business.done[0][at] = DogBusiness.Act.MARK
+	check(w.business.done_at(cat, DogBusiness.Act.MARK), "and marking it counts")

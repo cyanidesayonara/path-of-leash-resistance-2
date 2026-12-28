@@ -1,6 +1,6 @@
 """Readable at a distance (backlog T14, docs/ART_DIRECTION.md): the floors
-in the doc are the code's, and PR 59's tiny overview labels and PR 60's
-landmarks out of the overview, planted back into a scratch copy of the
+in the doc are the code's, and PR 59's tiny overview labels and a
+landmark too small to see, planted back into a scratch copy of the
 project, fail the drives that hold them. The drives with a `readable` step
 pass on the real code in test_drive_expects. Needs Godot, as run_tests.sh
 does. Run: python -m unittest discover -s tests/tools"""
@@ -25,20 +25,19 @@ from tiers import full_tier  # noqa: E402
 PLANTS = {
     "pr59_tiny_overview_labels": (
         "view/place_labels.gd",
-        "const OVERVIEW_PIXEL_SIZE := 0.38",
-        "const OVERVIEW_PIXEL_SIZE := 0.018",
+        "const STREET_CAP := 3.3",
+        "const STREET_CAP := 0.3",
         "gracia_loop",
         "readable:overview_labels",
         "floor for a place_label",
     ),
-    "pr60_landmarks_out_of_the_overview": (
+    "pr60_landmark_too_small_to_see": (
         "view/skyline_landmarks.gd",
-        "\tvar sc := clampf(span / 260.0, 0.34, 1.0)\n\tvar pad := clampf(span * 0.42, 26.0, 150.0)",
-        # PR 60's fixed scale and stand-off, whatever the layout's size
-        "\tvar sc := clampf(span / 260.0, 1.0, 1.0)\n\tvar pad := clampf(span * 0.42, 190.0, 190.0)",
-        "placa_del_sol",
+        "const CHURCH_SCALE := 0.8",
+        "const CHURCH_SCALE := 0.03",
+        "tibidabo",
         "readable:overview_landmarks",
-        "out of frame",
+        "floor for a landmark",
     ),
 }
 

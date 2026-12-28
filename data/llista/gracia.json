@@ -1,6 +1,6 @@
 {
   "id": "gracia",
-  "title": "La Llista de Gràcia",
+  "title": "Goals: Gràcia",
   "notes": "Backlog 54 (docs/specs/llista.md): Gràcia's goal list, met in any walk on the barri's layout and kept in the save. Shaped as a mission so the mission bot plays it (route: the layout's own walk).",
   "station": "gracia",
   "layout": "res://data/layouts/gracia_loop.json",
@@ -80,7 +80,7 @@
       "id": "boule",
       "kind": "boop",
       "count": 1,
-      "label": "Nose a boule at the petanca court"
+      "label": "Nose a ball at the petanque court"
     },
     {
       "id": "big_combo",

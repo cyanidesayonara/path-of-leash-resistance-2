@@ -27,18 +27,21 @@ func test_the_pose_frames_the_layout_from_plays_side() -> void:
 		var pose := Overview.pose(b, lay.ground_y, yaw, CameraRig.FOV_DEG)
 		var at := pose[0]
 		var pivot := pose[1]
-		check_near(pivot.x, b.get_center().x, 1e-4, "looks at the middle (x)")
-		check_near(pivot.z, b.get_center().y, 1e-4, "looks at the middle (z)")
+		var off := Vector2(pivot.x, pivot.z) - b.get_center()
+		check_near(off.dot(Vector2(cos(yaw), -sin(yaw))), 0.0, 1e-4, "straight at the middle")
 		var arm := at - pivot
 		var pitch := rad_to_deg(atan2(arm.y, Vector2(arm.x, arm.z).length()))
 		check_near(pitch, Overview.PITCH, 1e-3, "looks down at the pitch")
 		check_near(atan2(arm.x, arm.z), yaw, 1e-4, "from the side play faces")
 		var rig := CameraRig.new()
+		rig.mode = CameraRig.Mode.STREET  # it looks right at its pivot
 		rig.position = at
 		rig.pivot = pivot
-		for corner: Vector2 in [b.position, b.end]:
+		for corner: Vector2 in [
+			b.position, b.end, Vector2(b.position.x, b.end.y), Vector2(b.end.x, b.position.y)
+		]:
 			var p := Vector3(corner.x, lay.ground_y, corner.y)
-			check(rig.project_ndc(p, 16.0 / 9.0).z > 0.0, "a corner in front of the camera")
+			check(rig.on_screen(p, 16.0 / 9.0), "every corner on screen")
 		check(rig.on_screen(pivot, 16.0 / 9.0), "the middle on screen")
 
 

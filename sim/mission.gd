@@ -5,6 +5,9 @@ extends RefCounted
 ## MissionFiles (world/) reads the file; MissionSim plays it.
 
 const CRACKS := 3
+const WEATHERS: Array[String] = ["clear", "rain"]
+const SEASONS: Array[String] = ["", "autumn", "winter"]
+const FESTIVALS: Array[String] = ["festa_major", CremadaSim.KIND]
 
 var id := ""
 var title := ""
@@ -19,52 +22,79 @@ var cracks := CRACKS
 ## are empty, as they are at dawn (docs/specs/chases.md).
 var light := ""
 var quiet := false
+## "clear" or "rain" (WEATHERS); the view's, as the light is.
+var weather := "clear"
+## The time of year (SEASONS), "" for summer. The view's, by its layout.
+var season := ""
+## The festival the barri keeps that day (FESTIVALS), "" on any other. The view's.
+var festival := ""
 ## Taught one goal at a time, in order (docs/specs/first-walk.md).
 var lessons := false
 ## The way the wind blows to on it (WindSim), zero for a still day.
 var wind := Vector3.ZERO
 ## The boss to fight there (Bosses), "" without one.
 var boss := ""
-## The layout whose anchors place the boss; null without one.
-var boss_layout: Layout
+## Where it is walked: its anchors place the boss and the devils.
+var layout: Layout
 
 
 ## A mission from its record and its loaded layout. Check `r.errors`.
-static func from_dict(doc: Dictionary, layout: Layout, ctx: String, r: DataReader) -> Mission:
+static func from_dict(doc: Dictionary, p_layout: Layout, ctx: String, r: DataReader) -> Mission:
 	var m := Mission.new()
+	m.layout = p_layout
 	m.id = r.text(doc, "id", ctx)
 	m.title = r.text(doc, "title", ctx)
 	m.layout_path = r.text(doc, "layout", ctx)
-	m.start_human = _anchor(layout, r.text(doc, "start_human", ctx, "spawn_human", false), ctx, r)
-	m.start_dog = _anchor(layout, r.text(doc, "start_dog", ctx, "spawn_dog", false), ctx, r)
+	m.start_human = _anchor(p_layout, r.text(doc, "start_human", ctx, "spawn_human", false), ctx, r)
+	m.start_dog = _anchor(p_layout, r.text(doc, "start_dog", ctx, "spawn_dog", false), ctx, r)
 	var prefix := r.text(doc, "route", ctx, "route", false)
-	m.route = layout.route(prefix)
+	m.route = p_layout.route(prefix)
 	if m.route.is_empty():
 		r.fail(ctx, "no route %s_0 in the layout" % prefix)
 	m.cracks = maxi(1, roundi(r.num(doc, "cracks", ctx, CRACKS, false)))
 	m.light = r.text(doc, "light", ctx, "", false)
+	m.weather = r.text(doc, "weather", ctx, "clear", false)
+	if m.weather not in WEATHERS:
+		r.fail(ctx, "unknown weather %s" % m.weather)
+	m.season = r.text(doc, "season", ctx, "", false)
+	if m.season not in SEASONS:
+		r.fail(ctx, "unknown season %s" % m.season)
+	p_layout.season = m.season
+	m.festival = r.text(doc, "festival", ctx, "", false)
+	if m.festival != "" and m.festival not in FESTIVALS:
+		r.fail(ctx, "unknown festival %s" % m.festival)
+	p_layout.keep(m.festival)
+	if m.festival == CremadaSim.KIND and CremadaSim.spots_of(p_layout).is_empty():
+		r.fail(ctx, "no devils dance in the layout")
 	m.quiet = r.flag(doc, "quiet", ctx, false)
 	m.lessons = r.flag(doc, "lessons", ctx, false)
 	if doc.has("wind"):
 		m.wind = WindSim.towards(r.num(doc, "wind", ctx))
 	m.boss = r.text(doc, "boss", ctx, "", false)
 	if m.boss != "":
-		m.boss_layout = layout
-		var wrong := Bosses.missing(m.boss, layout)
+		var wrong := Bosses.missing(m.boss, p_layout)
 		if wrong != "":
 			r.fail(ctx, wrong)
 	var records := r.dicts(doc, "goals", ctx, true)
 	if records.is_empty():
 		r.fail(ctx, "goals must list at least one goal")
 	for d in records:
-		var g := MissionGoal.from_dict(d, layout, ctx, r)
+		var g := MissionGoal.from_dict(d, p_layout, ctx, r)
 		if g != null:
 			m.goals.append(g)
 	return m
 
 
-static func _anchor(layout: Layout, anchor: String, ctx: String, r: DataReader) -> Vector3:
-	if not layout.anchors.has(anchor):
+static func _anchor(p_layout: Layout, anchor: String, ctx: String, r: DataReader) -> Vector3:
+	if not p_layout.anchors.has(anchor):
 		r.fail(ctx, "no anchor %s in the layout" % anchor)
 		return Vector3.ZERO
-	return layout.anchors[anchor]
+	return p_layout.anchors[anchor]
+
+
+## Whether the humans stand and wait for any of the goals.
+func waits() -> bool:
+	for g in goals:
+		if g.waits >= 0:
+			return true
+	return false

@@ -53,11 +53,10 @@ grass along the beach (`world/wild_weeds.gd`).
    through both count.
 5. **The silos are seen from anywhere** in the barri: no visibility range on
    anything over 30 m. One between the camera and the dog fades.
-6. **The skyline** has no Three Chimneys here, since they stand here. From
-   Badalona they are down the coast with the same outline
+6. **The Three Chimneys stand here** and are in no other barri's sky
    (`docs/specs/skyline.md`).
-7. **Three walks and a Llista**: Sota les Xemeneies, Del Mar a l'Avinguda and
-   On Acaba el Besòs. The R1 opens it from Poblenou and goes on to Badalona.
+7. **Three walks and a Llista**: Under the Three Chimneys, Up from the Sea and
+   Where the River Ends. The R1 opens it from Poblenou and goes on to Badalona.
 
 ## The map
 

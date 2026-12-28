@@ -1,4 +1,6 @@
 shader_type spatial;
+
+#include "res://world/shaders/wet.gdshaderinc"
 // Barcelona street asphalt (docs/ART_DIRECTION.md, Streets): warm slate
 // tarmac with aggregate grain, polished wheel tracks, patched repairs,
 // pale concrete gutters at both kerbs, a dashed lane line, a mid-block
@@ -142,6 +144,10 @@ void fragment() {
 
 	// Only the top face carries the street; the sides read as kerb shadow.
 	col = mix(asphalt_color * 0.7, col, v_top);
+	float matte = rough;
+	float shine = 0.5;
+	rain_on(v_world.xz, dot(NORMAL, VIEW), col, matte, shine);
 	ALBEDO = col;
-	ROUGHNESS = rough;
+	ROUGHNESS = matte;
+	SPECULAR = shine;
 }

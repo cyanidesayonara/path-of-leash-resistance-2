@@ -15,6 +15,7 @@ const LINE_INFO: Dictionary[String, Dictionary] = {
 	"montjuic": {"line": "L3", "color": Color("#2fa84f"), "stop": "Espanya -- Montjuïc"},
 	"tibidabo": {"line": "FGC", "color": Color("#e87a24"), "stop": "Tibidabo"},
 	"raval": {"line": "L3", "color": Color("#2fa84f"), "stop": "Paral·lel"},
+	"poblenou": {"line": "L4", "color": Color("#f2b200"), "stop": "Poblenou"},
 	"collserola": {"line": "FGC", "color": Color("#e87a24"), "stop": "Baixador de Vallvidrera"},
 	"badalona": {"line": "L2", "color": Color("#8e3f97"), "stop": "Badalona"},
 	"santa_coloma": {"line": "L1", "color": Color("#df3638"), "stop": "Santa Coloma"},
@@ -95,7 +96,7 @@ class _CarView:
 		draw_string(
 			font,
 			Vector2(bar.position.x, bar.position.y + 28.0),
-			"T-Passeig validated  --  Space or click to step off early",
+			"Metro pass validated  --  Space or click to step off early",
 			HORIZONTAL_ALIGNMENT_LEFT,
 			-1,
 			14,
@@ -140,6 +141,8 @@ static func destination_for(mission_path: String) -> Dictionary:
 		return LINE_INFO["santa_coloma"]
 	if mission_path.contains("raval"):
 		return LINE_INFO["raval"]
+	if mission_path.contains("poblenou"):
+		return LINE_INFO["poblenou"]
 	if mission_path.contains("collserola"):
 		return LINE_INFO["collserola"]
 	if mission_path.contains("tibidabo"):
@@ -191,6 +194,9 @@ func _input(event: InputEvent) -> void:
 		if k.pressed and not k.echo and k.keycode in [KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
 			get_viewport().set_input_as_handled()
 			finish_now()
+	elif event is InputEventJoypadButton and event.is_pressed():
+		get_viewport().set_input_as_handled()
+		finish_now()
 	elif event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event
 		if mb.pressed:

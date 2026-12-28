@@ -1,5 +1,5 @@
 """Packs boot_splash.png into 256 colors, half its size: the web build has
-10 MB for everything that is ours (tests/tools/test_web_size.py). Millie's
+20 MB for everything that is ours (tests/tools/test_web_size.py). Millie's
 collar keeps off the logo's own red, which tests/unit/test_boot_splash.gd
 looks for. Needs Pillow and numpy.
 

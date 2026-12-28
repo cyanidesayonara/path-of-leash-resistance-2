@@ -26,7 +26,7 @@ func test_a_language_the_game_does_not_have_is_english() -> void:
 
 func test_names_stay_as_they_are() -> void:
 	Words.use("es")
-	check_eq(Words.t("La Llista"), "La Llista", "a name")
+	check_eq(Words.t("El Gegant"), "El Gegant", "a name")
 	_back()
 
 
@@ -37,13 +37,13 @@ func test_lines_put_together_are_all_in_one_language() -> void:
 	map.counts = {"gracia": {"walked": 2, "walks": 4, "met": 9, "items": 15, "dogs": 1}}
 	check_eq(
 		map.count_line("gracia"),
-		"2 de 4 passejos  ·  La Llista 9 de 15  ·  un gos per conèixer  ·  El Gegant despert",
+		"2 de 4 passejos  ·  Objectius 9 de 15  ·  un gos per conèixer  ·  El Gegant despert",
 		"the barri's counts"
 	)
 	map.free()
 	check_eq(
 		SessionUi.stamp_line("eixample", ["gotic"] as Array[String]),
-		"Segellat: Eixample. Ja hi pots anar: Gòtic / Born.",
+		"Segellat: L'Eixample. Ja hi pots anar: El Gòtic / El Born.",
 		"the stamp's line"
 	)
 	_back()

@@ -106,7 +106,8 @@ The shared ones are in `polr-series`' `RULES.md`. On top of those, here:
   Expect line a number can say is a check. A WIP limit applies to feel and
   choice changes awaiting his acceptance.
 - Commits carry no `Co-authored-by` trailer and no tool's name, whatever a
-  tool adds by itself: this repo is public.
+  tool adds by itself: this repo is public. The one GitHub writes into a
+  squash merge names Santtu and passes (`tools/attribution.py`, in CI).
 - A line a player reads is written in English and has its Catalan and Spanish
   in `data/words/` (`docs/specs/languages.md`); a check finds the missing ones.
 - CI is small: run picks on a PR and everything on a tag. No pictures in
@@ -133,6 +134,12 @@ The web renderer keeps a MultiMesh's custom data
 as half floats (whole up to 2048): pack small numbers, wrap angles. A varying
 runs past its ends at an antialiased edge, and `pow` of a negative is NaN,
 which draws colored specks: clamp it first.
+A fragment shader's `ALPHA` starts as the instance's `transparency`: a shader
+that sets it, and does not multiply it, never fades (`OcclusionFader`); cut
+holes with `discard`.
+Without a renderer (`--headless`, so in every test) `MultiMesh.get_instance_transform` returns
+the identity whatever was set: place with `MeshSpots.put` and read with `MeshSpots.at`
+(`check.py`, headless-mesh).
 Add a trap to this list whenever you find one.
 
 ## Strict-typing traps (warnings are errors here)

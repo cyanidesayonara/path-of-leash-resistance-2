@@ -1,4 +1,6 @@
 shader_type spatial;
+
+#include "res://world/shaders/wet.gdshaderinc"
 // Old-town paving (docs/specs/barri-style.md): big sandstone slabs in
 // courses of varying length, joints packed with dark grit, edges worn round,
 // the stone polished where feet go and stained everywhere else: gum, spills,
@@ -75,9 +77,12 @@ void fragment() {
 	col = mix(col, vec3(0.28, 0.27, 0.27), gum * 0.8 * grime);
 	col = mix(col, joint_color, joint);
 
+	float matte = mix(0.9, 0.62, lane * (1.0 - stain)) + joint * 0.08;
+	float shine = 0.22;
+	rain_on(v_world_pos.xz, dot(NORMAL, VIEW), col, matte, shine);
 	ALBEDO = col;
-	ROUGHNESS = mix(0.9, 0.62, lane * (1.0 - stain)) + joint * 0.08;
-	SPECULAR = 0.22;
+	ROUGHNESS = matte;
+	SPECULAR = shine;
 	// Bevelled edges lean the normal toward the joint for raking light.
 	vec2 to_edge = vec2(rx < 0.5 ? -1.0 : 1.0, ry < 0.5 ? -1.0 : 1.0);
 	vec2 tilt = edge_d.x < edge_d.y ? vec2(to_edge.x, 0.0) : vec2(0.0, to_edge.y);

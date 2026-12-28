@@ -30,7 +30,7 @@ const NET := Color("#3a3a38")
 const NET_DROP := 1.25  # m of net under its tape
 const NET_MESH := 0.16  # m
 const OPEN_SEA := Vector2(2400.0, 900.0)  # m, along the shore and out
-const OPEN_SEA_DROP := 0.4  # m under the tabletop
+const OPEN_SEA_DROP := -0.02  # m under the tabletop: just over the slab's foot
 
 
 ## Meets every beach's sand to its sea and dresses it.
@@ -39,6 +39,7 @@ static func add(root: Node3D, layout: Layout, coast := false) -> void:
 	if cove != null:  # it breaks on the wall
 		var foot := Vector4(0.0, 1.0, cove.center.z - cove.half.z, 1.0)
 		_mesh_of(root, cove).set_instance_shader_parameter("shore", foot)
+		CoveShore.add(root, layout, _mesh_of)
 	for sand in layout.solids:
 		if not sand.id.begins_with(SAND):
 			continue
@@ -48,9 +49,10 @@ static func add(root: Node3D, layout: Layout, coast := false) -> void:
 			var line := shoreline(sand, sea)
 			if line.w < 0.5:
 				continue
-			if coast:
-				line = Coast.waterline(line)
-				var dry := _mesh_of(root, sand)
+			var drop := sand.top() - sea.top()
+			var dry := _mesh_of(root, sand)
+			if line.y > 0.5 and dry != null:  # out to the south, as here it always is
+				line = Coast.waterline(line, drop)
 				var shelf := Coast.shelf(sand, sea, dry.material_override)
 				root.add_child(shelf)
 				shelf.set_instance_shader_parameter("shore", line)
@@ -61,8 +63,15 @@ static func add(root: Node3D, layout: Layout, coast := false) -> void:
 			_towels(root, layout, sand, line)
 			if coast and root.has_node("OpenSea"):
 				continue
-			_afloat(root, sea, line)
-			_open_sea(root, layout, line, sea.top() if coast else NAN)
+			_afloat(root, sea, line, layout.sea)
+			var level := NAN if Coast.level_sea(drop) else sea.top()
+			_open_sea(root, layout, line, level)
+
+
+## True for a beach's sand and for the sea: no street, so nothing a street
+## gathers lies on it.
+static func is_shore(s: Solid) -> bool:
+	return s.id.begins_with(SAND) or s.id.begins_with(SEA)
 
 
 ## The waterline between two slabs lying square to the world: a unit normal
@@ -112,6 +121,7 @@ static func _towels(root: Node3D, layout: Layout, sand: Solid, line: Vector4) ->
 			var pair := rng.randf() < 0.55
 			var pick := rng.randi() % TOWELS.size()
 			var room := line.z - (at.x * line.x + at.z * line.y)
+			room += Coast.bay(at.x) * line.y  # the water's edge bends
 			if skip or room < TOWEL_KEEP or not _clear(layout, at):
 				continue
 			var rot := Basis(Vector3.UP, turn)
@@ -129,7 +139,7 @@ static func _towels(root: Node3D, layout: Layout, sand: Solid, line: Vector4) ->
 		mm.instance_count = laid[c].size()
 		for k in laid[c].size():
 			var xf: Transform3D = laid[c][k]
-			mm.set_instance_transform(k, xf)
+			MeshSpots.put(mm, k, xf)
 		var mi := MultiMeshInstance3D.new()
 		mi.name = "Towels%d" % c
 		mi.multimesh = mm
@@ -178,7 +188,7 @@ static func _clear(layout: Layout, at: Vector3) -> bool:
 
 ## Rowing boats and a line of buoys, moored along the shore past the swim
 ## line.
-static func _afloat(root: Node3D, sea: Solid, line: Vector4) -> void:
+static func _afloat(root: Node3D, sea: Solid, line: Vector4, swim: SwimSea) -> void:
 	var out := Vector3(line.x, 0.0, line.y)
 	var along := Vector3(line.y, 0.0, -line.x)
 	var wide := absf(along.dot(sea.half))
@@ -190,6 +200,9 @@ static func _afloat(root: Node3D, sea: Solid, line: Vector4) -> void:
 		var at := mid + along * f * (wide - 8.0) + out * deep * (0.15 + 0.3 * float(k % 3))
 		var turn := Basis(Vector3.UP, 0.5 * sin(float(k) * 2.1) + PI * float(k % 2))
 		root.add_child(_moored("Boat%d" % k, _boat(HULLS[k % HULLS.size()]), at, turn))
+	if swim != null:
+		SwimLine.add(root, swim)
+		return
 	var buoys := floori(wide * 2.0 / 12.0)
 	var buoy := _buoy()
 	for k in buoys:
@@ -238,7 +251,7 @@ static func net(s: Solid, cache: Dictionary[String, Material]) -> Mesh:
 ## out on water. A backdrop: it lies under the plinth's rim and nothing
 ## reaches it.
 static func _open_sea(root: Node3D, layout: Layout, line: Vector4, level := NAN) -> void:
-	var b := layout.world_bounds
+	var b := GreyboxBuilder.built_over(layout)
 	var out := Vector3(line.x, 0.0, line.y)
 	var edge := out * Vector3(b.size.x * 0.5, 0.0, b.size.y * 0.5)
 	var mid := b.get_center()
@@ -254,6 +267,9 @@ static func _open_sea(root: Node3D, layout: Layout, line: Vector4, level := NAN)
 	mi.position = (
 		Vector3(mid.x, layout.ground_y - OPEN_SEA_DROP, mid.y) + edge + out * OPEN_SEA.y * 0.5
 	)
+	if is_nan(level) and absf(line.y) > 0.5:  # from the waterline, past the slab's ends
+		var from := line.z - (Coast.LEVEL_SHELF if line.w > 1.5 else 0.0)
+		mi.position.z = line.y * from + line.y * OPEN_SEA.y * 0.5
 	if not is_nan(level):  # the coast's own sea, from the land's edge out
 		var start := line.z - Coast.SHELF
 		mi.position = Vector3(mid.x, level - 0.03, start + OPEN_SEA.y * 0.5)

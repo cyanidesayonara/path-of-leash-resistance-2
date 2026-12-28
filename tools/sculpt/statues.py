@@ -1,6 +1,7 @@
-"""Sculpts the city's statues into world/models/statues.glb.
+"""Sculpts the city's statues into world/models/statues.glb, and El Gat, who
+is one of them got up, into view/models/gat.glb.
 
-    python tools/sculpt/statues.py
+    python tools/sculpt/statues.py [--gat]
 
 One material each, its color in the vertices: bronze that hands and children
 have rubbed bright goes over into bronze they cannot reach. Each stands on the
@@ -165,11 +166,271 @@ def big_cat():
     return {"bronze": join(body, pupils, whiskers)}
 
 
+# --- the monkey at the foot of the Pont del Petroli --------------------------
+# He sits with his seat 0.45 m up, on a bench the game builds, and looks at the
+# bottle in his left hand (-z). After the portfolio walk's.
+
+FACE = v(0.1, 1.3, -0.01)
+BIG = 1.16  # his head, for a statue seen from a street
+LOOK = turn(ry=0.42, rz=0.2)  # his head, from straight on
+
+
+def mono_body(p):
+    q = mirrored(p)
+    d = egg(p, (-0.05, 0.58, 0), (0.2, 0.15, 0.22))
+    d = melt(d, bone(p, (-0.07, 0.66, 0), (-0.01, 0.98, 0), 0.17, 0.16), 0.12)
+    d = melt(d, egg(p, (0.05, 0.73, 0), (0.16, 0.16, 0.17)), 0.1)  # the belly
+    d = melt(d, egg(p, (0.0, 1.0, 0), (0.15, 0.13, 0.22)), 0.1)
+    d = melt(d, bone(p, (0.02, 1.06, 0), FACE - v(0.04, 0.08, 0), 0.1, 0.09), 0.08)
+    # legs over the bench's edge, and long feet
+    knee, ankle = v(0.36, 0.61, 0.16), v(0.43, 0.2, 0.17)
+    d = melt(d, bone(q, (-0.02, 0.57, 0.11), knee, 0.105, 0.078), 0.07)
+    d = melt(d, bone(q, knee, ankle, 0.072, 0.048), 0.03)
+    d = melt(d, egg(q, ankle + v(0.1, -0.06, 0.01), (0.17, 0.042, 0.062)), 0.05)
+    return melt(d, bone(q, ankle + v(0.06, -0.06, -0.04), ankle + v(0.16, -0.07, -0.1), 0.024, 0.018), 0.03)
+
+
+def mono_arms(p):
+    right = [v(-0.01, 1.03, 0.2), v(0.1, 0.77, 0.32), v(0.31, 0.71, 0.18)]
+    left = [v(-0.01, 1.03, -0.2), v(0.17, 0.9, -0.36), v(0.29, 1.15, -0.27)]
+    out = None
+    for a, b, c in (right, left):
+        d = melt(bone(p, a, b, 0.085, 0.058), bone(p, b, c, 0.06, 0.044), 0.04)
+        out = d if out is None else np.minimum(out, d)
+    d = melt(out, egg(p, right[2] + v(0.05, -0.005, -0.01), (0.085, 0.035, 0.055)), 0.04)
+    for k in range(4):  # fingers round the bottle
+        a = left[2] + v(0.0, 0.0 + k * 0.032, 0.02)
+        d = melt(d, tube(p, [a, a + v(0.075, 0.012, 0.02), a + v(0.1, 0.016, -0.05)], [0.02, 0.018, 0.013]), 0.012)
+    return d
+
+
+def mono_bottle(p):
+    foot = v(0.335, 1.1, -0.275)
+    way = v(0.07, 1.0, -0.16) / np.linalg.norm(v(0.07, 1.0, -0.16))
+    d = bone(p, foot, foot + way * 0.17, 0.05, 0.052)
+    d = melt(d, bone(p, foot + way * 0.2, foot + way * 0.33, 0.032, 0.018), 0.04)
+    return np.minimum(d, bone(p, foot + way * 0.33, foot + way * 0.36, 0.024, 0.024))
+
+
+def mono_head(p):
+    q = (p - FACE) @ LOOK / BIG
+    m = mirrored(q)
+    d = egg(q, (-0.03, 0.04, 0), (0.16, 0.16, 0.15))
+    d = melt(d, egg(m, (0.065, 0.08, 0.05), (0.075, 0.026, 0.075)), 0.03)  # the brow
+    d = melt(d, egg(q, (0.1, -0.06, 0), (0.095, 0.075, 0.095)), 0.05)  # the muzzle
+    d = melt(d, egg(m, (0.03, -0.03, 0.085), (0.08, 0.07, 0.05)), 0.03)  # cheeks
+    d = melt(d, egg(q, (0.165, -0.012, 0), (0.026, 0.022, 0.042)), 0.03)
+    ear = carve(egg(m, (-0.03, 0.03, 0.178), (0.03, 0.085, 0.066)), egg(m, (0.005, 0.03, 0.188), (0.022, 0.058, 0.042)), 0.012)
+    d = melt(d, ear, 0.02)
+    d = carve(d, egg(m, (0.13, 0.034, 0.055), (0.035, 0.034, 0.038)), 0.012)
+    d = np.minimum(d, egg(m, (0.104, 0.032, 0.054), (0.032, 0.031, 0.031)))
+    for k in range(7):  # a beard in locks, longest in the middle
+        z = (k - 3) * 0.032
+        long = 0.17 - 0.02 * abs(k - 3)
+        d = melt(d, lock(q, (0.1 - abs(z) * 0.5, -0.09, z), (0.13, -0.13, z), (0.1, -0.09 - long, z * 0.6), 0.034), 0.02)
+    for k in range(6):  # and hair, combed back
+        z = (k - 2.5) * 0.045
+        d = melt(d, lock(q, (0.06 - abs(z) * 0.4, 0.17 - abs(z) * 0.45, z), (0.0, 0.25 - abs(z) * 0.6, z), (-0.15, 0.15, z * 1.2), 0.034), 0.03)
+    smile = [v(0.194, -0.082, 0), v(0.176, -0.076, 0.045), v(0.14, -0.05, 0.078)]
+    d = carve(d, tube(m, smile, [0.011, 0.011, 0.008]), 0.01) * BIG
+    return d
+
+
+def mono_tail(p):
+    pts = [v(-0.18, 0.55, 0), v(-0.36, 0.53, -0.04), v(-0.46, 0.4, -0.1), v(-0.48, 0.24, -0.2), v(-0.46, 0.13, -0.34), v(-0.45, 0.17, -0.46), v(-0.45, 0.28, -0.47), v(-0.45, 0.31, -0.38)]
+    return tube(p, pts, [0.055, 0.045, 0.04, 0.037, 0.034, 0.031, 0.028, 0.026], 0.03)
+
+
+def mono_whole(p):
+    d = melt(mono_body(p), mono_arms(p), 0.05)
+    d = melt(d, mono_tail(p), 0.06)
+    d = melt(d, mono_head(p), 0.03)
+    return np.minimum(d, mono_bottle(p))
+
+
+def mono_rubbed(p, n):
+    """Whoever sits down next to him puts a hand on his knee or his head."""
+    q = mirrored(p)
+    up = smooth(-0.2, 0.6, n[:, 1])
+    knees = smooth(0.2, 0.08, np.linalg.norm(q - v(0.33, 0.66, 0.16), axis=1)) * up
+    crown = smooth(0.17, 0.06, np.linalg.norm(p - FACE - v(-0.02, 0.18, 0), axis=1)) * up * 0.8
+    nose = smooth(0.055, 0.02, np.linalg.norm((p - FACE) @ LOOK / BIG - v(0.185, -0.012, 0), axis=1)) * 0.7
+    glass = smooth(0.012, 0.0, mono_bottle(p)) * 0.85
+    return np.maximum.reduce([knees, crown, nose, glass])
+
+
+def monkey():
+    lo, hi = v(-0.56, 0.04, -0.56), v(0.76, 1.64, 0.46)
+    return {"bronze": sculpt(mono_whole, lo, hi, 0.0125, 7000, paint=bronze(mono_rubbed))}
+
+
+# --- the Rambla of Badalona -------------------------------------------------
+# The city's benefactor with two children, up on his pedestal, and the two boys at
+# leapfrog on their plate of rusty steel. After the portfolio walk's.
+
+
+def child(p, at, tall, skirt):
+    """One standing at `at` (x, z), its arms down; its height over 1.1 is `tall`."""
+    q = (p - v(at[0], 0, at[1])) / tall
+    m = mirrored(q)
+    d = bone(q, (0, 0.52, 0), (0, 0.8, 0), 0.1, 0.095)
+    if skirt:
+        d = melt(d, bone(q, (0, 0.34, 0), (0, 0.6, 0), 0.165, 0.09), 0.04)
+    else:
+        d = melt(d, bone(m, (0, 0.3, 0.06), (0, 0.54, 0.055), 0.062, 0.08), 0.03)
+    d = melt(d, bone(m, (0, 0.06, 0.06), (0, 0.36, 0.06), 0.042, 0.055), 0.02)
+    d = melt(d, egg(m, (0.05, 0.03, 0.06), (0.1, 0.035, 0.045)), 0.02)
+    d = melt(d, bone(m, (0, 0.8, 0.1), (0.03, 0.52, 0.155), 0.045, 0.033), 0.03)
+    d = melt(d, bone(q, (0, 0.82, 0), (0.01, 0.92, 0), 0.045, 0.045), 0.02)
+    d = melt(d, egg(q, (0.015, 1.0, 0), (0.1, 0.115, 0.09)), 0.015)
+    return melt(d, egg(q, (-0.02, 1.04, 0), (0.105, 0.1, 0.1)), 0.015) * tall
+
+
+def roca_whole(p):
+    m = mirrored(p)
+    # a frock coat to the knees, open in front, over trousers
+    d = bone(p, (-0.02, 0.62, 0), (0, 1.02, 0), 0.235, 0.165)
+    d = carve(d, bone(p, (0.27, 0.42, 0), (0.2, 1.0, 0), 0.075, 0.015), 0.03)
+    d = np.maximum(d, 0.5 - p[:, 1])
+    d = melt(d, bone(m, (0, 0.06, 0.1), (0, 0.62, 0.09), 0.068, 0.085), 0.02)
+    d = melt(d, egg(m, (0.06, 0.04, 0.105), (0.145, 0.045, 0.06)), 0.02)
+    d = melt(d, bone(p, (0, 1.05, 0), (0, 1.34, 0), 0.16, 0.175), 0.08)
+    d = melt(d, egg(p, (-0.01, 1.4, 0), (0.12, 0.09, 0.25)), 0.08)
+    d = melt(d, egg(p, (-0.16, 1.02, 0), (0.07, 0.5, 0.2)), 0.06)  # the fall of his cloak
+    d = melt(d, bone(p, (0.0, 1.44, 0), (0.02, 1.58, 0), 0.075, 0.07), 0.03)
+    d = melt(d, egg(p, (0.02, 1.68, 0), (0.108, 0.135, 0.096)), 0.02)
+    d = melt(d, egg(p, (0.085, 1.6, 0), (0.05, 0.085, 0.07)), 0.03)  # a full beard
+    d = melt(d, egg(p, (0.125, 1.68, 0), (0.025, 0.03, 0.018)), 0.02)
+    d = carve(d, egg(m, (0.118, 1.715, 0.035), (0.02, 0.016, 0.022)), 0.012)
+    for side, hand in ((1, v(0.1, 1.02, 0.36)), (-1, v(0.12, 0.93, -0.37))):  # one to each child
+        elbow = v(-0.02, 1.13, side * 0.33)
+        arm = melt(bone(p, (0, 1.38, side * 0.21), elbow, 0.08, 0.068), bone(p, elbow, hand, 0.066, 0.05), 0.04)
+        d = melt(d, melt(arm, egg(p, hand + v(0.04, 0, 0), (0.07, 0.035, 0.05)), 0.03), 0.04)
+    d = np.minimum(d, child(p, (0.13, 0.42), 1.06, False))
+    d = np.minimum(d, child(p, (0.15, -0.43), 0.96, True))
+    return melt(d, slab(p, (0, 0.0, 0), (0.33, 0.04, 0.66)), 0.03)
+
+
+def slab(p, at, half):
+    q = np.abs(p - v(*at)) - v(*half)
+    return np.linalg.norm(np.maximum(q, 0.0), axis=1) + np.minimum(q.max(axis=1), 0.0)
+
+
+def leap_whole(p):
+    m = mirrored(p)
+    # the one bent double, his hands on his knees and his head tucked in
+    d = tube(p, [v(-0.22, 0.64, 0), v(0.0, 0.73, 0), v(0.26, 0.62, 0)], [0.13, 0.15, 0.115], 0.05)
+    d = melt(d, tube(m, [v(-0.16, 0.06, 0.1), v(-0.05, 0.33, 0.11), v(-0.18, 0.62, 0.08)], [0.05, 0.066, 0.1], 0.03), 0.04)
+    d = melt(d, egg(m, (-0.09, 0.03, 0.1), (0.11, 0.035, 0.045)), 0.02)
+    d = melt(d, tube(m, [v(0.22, 0.62, 0.13), v(0.13, 0.44, 0.17), v(-0.02, 0.36, 0.12)], [0.052, 0.043, 0.036], 0.02), 0.03)
+    d = melt(d, egg(p, (0.4, 0.55, 0), (0.115, 0.105, 0.1)), 0.03)
+    # the one in the air: his hands on that back, his legs flung wide; he looks along +z
+    q = p * v(1, 1, 1)
+    q[:, 0] = np.abs(q[:, 0])
+    j = tube(p, [v(0, 0.98, -0.16), v(0, 1.18, -0.04), v(0, 1.36, 0.08)], [0.125, 0.125, 0.115], 0.05)
+    j = melt(j, tube(q, [v(0.13, 1.33, 0.08), v(0.13, 1.06, 0.14), v(0.06, 0.83, 0.07)], [0.054, 0.043, 0.038], 0.02), 0.04)
+    j = melt(j, tube(q, [v(0.07, 1.0, -0.15), v(0.36, 0.97, -0.05), v(0.54, 0.76, -0.13), v(0.68, 0.66, -0.2)], [0.095, 0.078, 0.052, 0.036], 0.03), 0.05)
+    j = melt(j, egg(q, (0.73, 0.65, -0.16), (0.05, 0.035, 0.1)), 0.02)
+    j = melt(j, egg(p, (0, 1.53, 0.14), (0.105, 0.12, 0.115)), 0.03)
+    return np.minimum(d, j)
+
+
+def held(p, n):
+    """Too high to reach: only the rain has been at it."""
+    return smooth(0.3, 1.0, n[:, 1]) * 0.12
+
+
+def rambla_statues():
+    roca = sculpt(roca_whole, v(-0.4, -0.06, -0.72), v(0.42, 1.88, 0.72), 0.016, 5200, paint=bronze(held))
+    leap = sculpt(leap_whole, v(-0.84, -0.04, -0.36), v(0.84, 1.72, 0.36), 0.016, 4200, paint=bronze(held))
+    return {"roca": {"bronze": roca}, "leapfrog": {"bronze": leap}}
+
+
+# --- El Gat: the same cat in pieces, so that he can get up ------------------
+# Each piece is baked where the statue has it, his feet on the ground, and then
+# moved so that its joint is the origin (view/gat_body.gd puts it back).
+
+HIP = v(1.06, 1.12, 0.53)  # the right foreleg's; the others are its copies
+DOWN = v(0, BASE, 0)
+
+
+def gat_trunk(p):
+    q = mirrored(p)
+    d = bone(p * v(1, 1, 0.94), (-1.42, 1.5, 0), (0.86, 1.5, 0), 0.87, 0.83)
+    d = melt(d, egg(p, (-0.3, 1.27, 0), (1.5, 0.74, 0.92)), 0.3)
+    d = melt(d, egg(q, (-1.42, 1.22, 0.42), (0.74, 0.78, 0.54)), 0.3)
+    d = melt(d, egg(q, (0.98, 1.3, 0.4), (0.62, 0.74, 0.52)), 0.3)
+    d = melt(d, bone(p, (-1.9, 1.5, 0), (-2.2, 1.6, 0), 0.4, 0.25), 0.25)  # where the tail begins
+    return melt(d, bone(p, (1.1, 1.66, 0), (1.62, 1.85, 0), 0.74, 0.54), 0.3)
+
+
+def gat_head(p):
+    d = melt(cat_face(p), bone(p, (1.72, 1.88, 0), (2.0, 1.99, 0), 0.5, 0.46), 0.16)
+    # no eyes of bronze: his own go in
+    q = mirrored(p) - HEAD
+    return carve(d, egg(q, EYE - v(0.02, 0, 0), (0.1, 0.112, 0.112), turn(ry=-0.32)), 0.01)
+
+
+def gat_leg(p):
+    """The right foreleg, down to its toes."""
+    x, z = HIP[0], HIP[2]
+    d = bone(p, (x, 1.12, z), (x + 0.03, 0.5, z + 0.02), 0.45, 0.33)
+    d = melt(d, egg(p, (x + 0.24, BASE + 0.14, z + 0.02), (0.52, 0.25, 0.37)), 0.2)
+    for k in (-0.11, 0.0, 0.11):
+        cut = bone(p, (x + 0.65, BASE + 0.32, z + k + 0.02), (x + 0.83, BASE, z + k + 0.02), 0.022, 0.026)
+        d = carve(d, cut, 0.03)
+    return np.maximum(d, BASE - p[:, 1])
+
+
+def gat_lid(p):
+    """A lid over an eye, shut: half a shell, its hinge through the eye."""
+    q = p - HEAD - EYE
+    shell = carve(egg(q, (-0.03, 0, 0), (0.145, 0.146, 0.146)), egg(q, (-0.03, 0, 0), (0.122, 0.123, 0.123)), 0.004)
+    return np.maximum(shell, -0.012 - q[:, 0])
+
+
+def gat_pupil(p):
+    """Laid on the ball, so it stays on it narrow and wide."""
+    q = p - HEAD - EYE
+    skin = np.abs(egg(q, (-0.045, 0, 0), (0.12, 0.12, 0.12))) - 0.007
+    return np.maximum(np.maximum(skin, egg(q, (0, 0, 0), (0.4, 0.094, 0.05))), -q[:, 0])
+
+
+def moved(m, by):
+    return m | {"pos": m["pos"] - by}
+
+
+def el_gat():
+    pale = lambda p, n: np.tile(rgb("#e8b23a"), (len(p), 1))  # noqa: E731
+    dark = lambda p, n: np.tile(DEEP * 0.35, (len(p), 1))  # noqa: E731
+    plain = bronze(lambda p, n: np.full(len(p), 0.25))
+    metal = bronze(cat_rubbed)
+    face = HEAD + v(-0.75, -0.75, -0.8), HEAD + v(0.8, 0.8, 0.8)
+    near = HEAD + v(0.2, -0.3, -0.75), HEAD + v(0.75, 0.35, 0.75)
+    eye = HEAD + EYE - v(0.25, 0.25, 0.25), HEAD + EYE + v(0.25, 0.25, 0.25)
+    head = join(sculpt(gat_head, *face, 0.022, 3600, paint=metal), sculpt(cat_whiskers, *near, 0.0125, 420, paint=plain))
+    ball = sculpt(lambda p: egg(p - HEAD - EYE, (-0.045, 0, 0), (0.12, 0.12, 0.12)), *eye, 0.014, 260, paint=pale)
+    slit = sculpt(gat_pupil, *eye, 0.007, 160, paint=dark)
+    return {
+        "gat_trunk": {"bronze": moved(sculpt(gat_trunk, v(-2.7, 0.3, -1.15), v(2.4, 2.8, 1.15), 0.035, 3600, paint=metal), DOWN)},
+        "gat_head": {"bronze": moved(head, HEAD)},
+        "gat_eye": {"bronze": moved(ball, HEAD + EYE)},
+        "gat_slit": {"bronze": moved(slit, HEAD + EYE)},
+        "gat_lid": {"bronze": moved(sculpt(gat_lid, *eye, 0.01, 200, paint=plain), HEAD + EYE)},
+        "gat_leg": {"bronze": moved(sculpt(gat_leg, v(0.4, BASE - 0.06, -0.1), v(2.1, 1.7, 1.15), 0.025, 1100, paint=metal), HIP)},
+    }
+
+
 def bake():
     OUT.mkdir(exist_ok=True)
-    write_glb(OUT / "statues.glb", slimmed({"big_cat": big_cat()}, CLOSE))
+    write_glb(OUT / "statues.glb", slimmed({"big_cat": big_cat(), "monkey": monkey()} | rambla_statues(), CLOSE))
+    bake_gat()
+
+
+def bake_gat():
+    write_glb(OUT.parent.parent / "view" / "models" / "gat.glb", slimmed(el_gat(), CLOSE))
 
 
 if __name__ == "__main__":
-    bake()
+    bake_gat() if "--gat" in sys.argv else bake()
     print("baked the statues")

@@ -39,7 +39,7 @@ physical problem -- and every knot you tie is yours to untie.
   Panot de flor sidewalks, terracotta rooftops, faded green *persianes*,
   distant Barcelona landmarks, and live golden-hour lighting.
 - Sniff, mark, and dig across the neighborhood, boop petanca boules
-  mid-match, dodge El Gegant under Festa de Gràcia garlands, and freeze any
+  mid-match, dodge El Gegant under street-party garlands, and freeze any
   moment in Diorama Photo Mode.
 
 ### Two-Player Couch Co-op

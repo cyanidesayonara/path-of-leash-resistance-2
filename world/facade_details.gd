@@ -61,6 +61,31 @@ class Placed:
 	## Unit boxes scaled into the cornice's courses and the string course.
 	var mouldings: Array[Transform3D] = []
 
+	## Whether what is at `p` hangs on a wall of `block` that runs along x.
+	static func on_x(block: Rect2, p: Vector3) -> bool:
+		var to_x := minf(absf(p.x - block.position.x), absf(p.x - block.end.x))
+		var to_z := minf(absf(p.z - block.position.y), absf(p.z - block.end.y))
+		return to_z < to_x
+
+	## Everything to where it is on a street that bends.
+	func carry(bend: Bend) -> void:
+		if bend == null:
+			return
+		for list: Array[Transform3D] in [
+			balconies, acs, pots, bushes, cloths, lanterns, solids, awnings, mouldings
+		]:
+			for i in list.size():
+				var from := list[i].origin
+				var slant := bend.slant(from.x, from.z)
+				var along_x := on_x(bend.rect, from)
+				var aslant := slant.y if along_x else slant.x
+				var turned := Basis(Vector3.UP, atan(-aslant if along_x else aslant))
+				var stretch := Vector3.ONE  # as long as its wall is, which is on a slant
+				if list == mouldings:
+					stretch[0 if along_x else 2] = sqrt(1.0 + aslant * aslant)
+				var made := turned * Basis.from_scale(stretch) * list[i].basis
+				list[i] = Transform3D(made, bend.carry(from))
+
 
 ## A stretch of one face with one height: a house of a row, or the whole face.
 class Front:
@@ -73,6 +98,11 @@ class Front:
 	var house: Houses.House = null
 	var back := 0.0  # m behind the building's own face
 
+	func glazed(b: Solid, style: BarriStyle, far: bool) -> int:
+		if not (is_equal_approx(lo, house.lo) and is_equal_approx(hi, house.hi)):
+			return -1  # the end of a row has none
+		return house.kind.bay_of(lo, hi, style.bay_width, HouseMesh.own_of(b, house), far)
+
 
 static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 	var nodes: Dictionary[String, Node3D] = {}
@@ -80,7 +110,7 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 		if n is Node3D and n.has_meta(GreyboxBuilder.META):
 			nodes[str(n.get_meta(GreyboxBuilder.META))] = n
 	var buildings: Array[Solid] = []
-	for s in layout.solids:
+	for s in layout.drawn():
 		if s.kind.id == "building" and is_zero_approx(fmod(s.yaw, PI * 0.5)):
 			buildings.append(s)
 	var balcony := _balcony_mesh(style.bay_width * 0.64, style.balcony_depth, style, false)
@@ -112,6 +142,7 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 		if node == null:
 			continue
 		var at := _place(buildings, bi, style, hill)
+		at.carry(buildings[bi].bend)
 		var local := node.transform.affine_inverse()
 		_multi(node, "Balconies", balcony, at.balconies, [], local, false)
 		_multi(node, "BalconyShades", spare, at.balconies, [], local, true)
@@ -154,7 +185,7 @@ static func _place(
 		var facing := Basis.looking_at(-out, Vector3.UP)
 		for f in _fronts(b, style, face, lo, hi):
 			var landmark := f.house != null and f.house.landmark
-			if style.houses == null or style.houses.cornice and not landmark:
+			if style.houses == null or f.house.kind.cornice and not landmark:
 				_mouldings(at, buildings, bi, face, f)
 			if landmark:
 				continue
@@ -182,8 +213,11 @@ static func _fronts(b: Solid, style: BarriStyle, face: int, lo: float, hi: float
 				var f := _front(b, style, h, h.lo, h.hi)
 				f.back = h.back
 				out.append(f)
-		elif not one.inside:  # the end of a row is its last house's
-			var last := one.houses[-1] if _is_far(face) else one.houses[0]
+			continue
+		var end := 1 if _is_far(face) else -1
+		# the end of a row is its last house's, and nothing hangs on a mural
+		if not one.inside and not WallArt.painted(b, style, one, end):
+			var last := one.houses[-1] if end > 0 else one.houses[0]
 			out.append(_front(b, style, last, one.near, one.far))
 	return out
 
@@ -229,6 +263,15 @@ static func _bays(
 	var b := buildings[bi]
 	var bw := style.bay_width
 	var depth := style.balcony_depth
+	var balconies := style.balconies
+	var units := style.ac_units
+	var glazed := -1  # the bay with a glazed bay window, which has no balcony
+	if f.house != null:
+		var kind := f.house.kind
+		depth *= kind.reach.y
+		balconies = kind.balconies if kind.balconies >= 0.0 else balconies
+		units = kind.ac_units if kind.ac_units >= 0.0 else units
+		glazed = f.glazed(b, style, _is_far(face))
 	var out := _normal(face)
 	var along_x := absf(out.z) > 0.5
 	# only the ends of the whole face are kept clear: houses meet on a bay
@@ -252,11 +295,11 @@ static func _bays(
 				continue
 			var key := [b.id, face, k, flr]
 			var spot := Transform3D(facing, foot + Vector3(0.0, y + SILL * f.storey, 0.0))
-			if _roll(key, 1) < style.ac_units:
+			if _roll(key, 1) < units:
 				var side := Vector3(foot.x, y + 1.25, foot.z)
 				side += facing.x * (bw * 0.5) + out * (AC_SIZE.z * 0.5)
 				at.acs.append(Transform3D(facing, side))
-			if _roll(key, 0) >= style.balconies:
+			if k == glazed or _roll(key, 0) >= balconies:
 				continue
 			HouseFittings.place(at, style, f, spot, key)
 			if _roll(key, 2) < style.plants:
@@ -350,7 +393,7 @@ static func _multi(
 	mm.mesh = mesh
 	mm.instance_count = xforms.size()
 	for i in xforms.size():
-		mm.set_instance_transform(i, local * xforms[i])
+		MeshSpots.put(mm, i, local * xforms[i])
 		if mm.use_colors:
 			mm.set_instance_color(i, colors[i])
 	var mmi := MultiMeshInstance3D.new()

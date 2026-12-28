@@ -18,6 +18,7 @@ const LAYOUTS := [
 	"tibidabo",
 	"collserola",
 	"raval",
+	"poblenou",
 ]
 ## m, what may stand out from a wall: eaves, a coping, an attic's lid.
 const OVERHANG := 0.4
@@ -92,13 +93,22 @@ func test_houses_stand_on_their_buildings_ground_plan() -> void:
 		for b in _buildings(layout):
 			var mesh: ArrayMesh = HouseMesh.build(b, style)
 			var box := _lowest_of(mesh, -b.half.y + HEAD)
-			check(box.position.x > -b.half.x - OVERHANG, "%s keeps off the street west" % b.id)
-			check(box.position.z > -b.half.z - OVERHANG, "%s keeps off the street north" % b.id)
-			check(box.end.x < b.half.x + OVERHANG, "%s keeps off the street east" % b.id)
-			check(box.end.z < b.half.z + OVERHANG, "%s keeps off the street south" % b.id)
+			var bent := Vector2.ZERO if b.bend == null else b.bend.most()
+			check(
+				box.position.x > -b.half.x - bent.x - OVERHANG,
+				"%s keeps off the street west" % b.id
+			)
+			check(
+				box.position.z > -b.half.z - bent.y - OVERHANG,
+				"%s keeps off the street north" % b.id
+			)
+			check(box.end.x < b.half.x + bent.x + OVERHANG, "%s keeps off the street east" % b.id)
+			check(box.end.z < b.half.z + bent.y + OVERHANG, "%s keeps off the street south" % b.id)
 			check_near(box.position.y, -b.half.y, 1e-3, "%s stands on the ground" % b.id)
 			var all := mesh.get_aabb()
-			var out := maxf(all.size.x * 0.5 - b.half.x, all.size.z * 0.5 - b.half.z)
+			var out := maxf(
+				all.size.x * 0.5 - b.half.x - bent.x, all.size.z * 0.5 - b.half.z - bent.y
+			)
 			check(out < SHADE, "%s shades %.2f m of the street" % [b.id, out])
 
 
@@ -146,7 +156,86 @@ func _style(layout: Layout) -> BarriStyle:
 
 func _buildings(layout: Layout) -> Array[Solid]:
 	var out: Array[Solid] = []
-	for s in layout.solids:
+	for s in layout.drawn():
 		if s.kind.id == "building":
 			out.append(s)
 	return out
+
+
+## The facade shader picks a shop's name by its trade: eight to each, in the
+## order it draws their windows, on a sheet of two columns.
+func test_every_trade_has_its_shop_names() -> void:
+	var said: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string("res://data/shop_names.json")
+	)
+	var seen := {}
+	for trade: String in ["greengrocer", "books", "bakery", "clothes", "bar", "plants"]:
+		var names: Array = said.get(trade, [])
+		check_eq(names.size(), 8, "%s has eight names" % trade)
+		for one: String in names:
+			check(not seen.has(one), "%s is one shop's name" % one)
+			seen[one] = true
+	check_eq(BarriStyle.SHOP_SIGNS.get_size(), Vector2(768, 1536), "the sheet holds all of them")
+
+
+## No building ends in a knife edge: its corners are round, and only its own.
+func test_a_building_has_round_corners() -> void:
+	var layout := _layout("eixample")
+	var style := _style(layout)
+	for b in _buildings(layout):
+		if style.houses.landmarks.has(b.id):
+			continue
+		var sharp := 0
+		for v in LayoutAudit.corners(HouseMesh.build(b, style).surface_get_arrays(0)):
+			var in_x := absf(absf(v.x) - b.half.x) < 0.01
+			if in_x and absf(absf(v.z) - b.half.z) < 0.01 and v.y < 0.0:
+				sharp += 1
+		check_eq(sharp, 0, "%s has a sharp corner" % b.id)
+
+
+## Street art (WallArt): a painted wall is a bare one, the picture lies on it
+## and inside it, and a barri without street art has none.
+func test_murals_hang_on_bare_walls() -> void:
+	var layout := _layout("gracia_loop")
+	var style := _style(layout)
+	var none := _style(layout)
+	none.street_art = 0.0
+	var walls := 0
+	for b in _buildings(layout):
+		var node := Node3D.new()
+		WallArt.add(node, b, none, {})
+		check_eq(node.get_child_count(), 0, "%s: none where there is no street art" % b.id)
+		WallArt.add(node, b, style, {})
+		for row in style.houses.rows(b, style):
+			for end: int in [-1, 1]:
+				walls += 1 if WallArt.painted(b, style, row, end) else 0
+		# headless, a MultiMesh gives no transform back: ask where they go
+		var at: Array[Transform3D] = []
+		var what: Array[Color] = []
+		WallArt.pictures(b, style, at, what)
+		check_eq(node.get_child_count(), 0 if at.is_empty() else 1, "%s: drawn if painted" % b.id)
+		var room := AABB(-b.half, b.half * 2.0).grow(WallArt.OFF + 0.01)
+		room.end.y = 99.0  # a house may stand over its solid
+		for i in at.size():
+			var spot := at[i] * AABB(Vector3(-0.5, -0.5, 0), Vector3(1, 1, 0))
+			check(room.encloses(spot), "%s: picture %d at %s is on the wall" % [b.id, i, spot])
+			check(spot.position.y + b.center.y > Houses.foot(b), "%s: over the ground" % b.id)
+		node.free()
+	check(walls > 5, "Gràcia has %d painted walls" % walls)
+
+
+## The sheets hold as many pictures as WallArt and the facade shader count on.
+func test_the_sheets_of_street_art_are_full() -> void:
+	check_eq(WallArt.PIECES.get_size(), Vector2(6 * 384, 6 * 192), "36 small ones")
+	check_eq(WallArt.TAGS + WallArt.PIECE_COUNT, 36, "all of them used")
+	check_eq(WallArt.MURALS.get_size(), Vector2(5 * 512, 2 * 384), "ten murals")
+
+
+func test_a_grimy_street_has_more_on_it() -> void:
+	var clean := GroundBits.on_street(0.0)
+	var grimy := GroundBits.on_street(1.0)
+	var all := 0.0
+	for bit: GroundBits.Bit in grimy:
+		all += grimy[bit]
+	check(grimy[GroundBits.Bit.STAIN] > clean[GroundBits.Bit.STAIN] * 2.0, "more stains")
+	check(all < 1.0, "and clean places left")

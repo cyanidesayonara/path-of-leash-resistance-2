@@ -36,7 +36,9 @@ is a brand. Shops, stalls and whoever runs them are made up.
   business, so it has no name here. After dark its rooms light the mesh from
   behind and the colors drift (`world/round_hotel.gd`).
 - **Carrer de Sant Pau** and the little church, south-west.
-- **The long streets**, one down either side, for the third walk.
+- **The long streets**, one down either side, for the third walk: Riereta and
+  Robador. Each stretch of them bends its own way (`gotic.md`, Its lanes), and
+  so do Carme and Hospital; the old hospital's walls bend with them.
 
 ## The cat
 
@@ -44,12 +46,12 @@ Fernando Botero's bronze stands at the bottom of the Rambla: as long as a van,
 as round as a barrel, with a very small face that has seen everything. Ours is
 sculpted by a script (`tools/sculpt/statues.py`), cartoon like the rest of the city, on
 Santtu's word that his lawyer clears the statues (decision 53). A dog may
-sniff it and mark it. It is also where **El Gat**, the boss, will come from
-(`bosses.md`): it is not built.
+sniff it and mark it. It is also **El Gat**, the barri's boss (`bosses.md`):
+once the Raval is stamped, one sniff too many and he gets up.
 
 ## After dark
 
-The second walk, *Amunt pel Raval*, is a night walk (`"light": "night"`,
+The second walk, *Up through the Raval*, is a night walk (`"light": "night"`,
 `look.md`): the cat lit from the ground, the hotel glowing, shops half shut
 and the terraces full.
 

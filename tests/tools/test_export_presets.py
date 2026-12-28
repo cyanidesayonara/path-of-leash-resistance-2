@@ -33,8 +33,8 @@ class PresetsTest(unittest.TestCase):
         self.assertEqual(web["html/head_include"], '""')
         self.assertEqual(web["custom_features"], '""')
 
-    def test_both_web_builds_are_single_threaded(self):
-        for name in ["Web", "Web (CrazyGames)"]:
+    def test_every_web_build_is_single_threaded(self):
+        for name in ["Web", "Web (demo)", "Web (CrazyGames)"]:
             self.assertEqual(self.p[name]["variant/thread_support"], "false", name)
 
     def test_no_build_carries_an_earlier_build(self):

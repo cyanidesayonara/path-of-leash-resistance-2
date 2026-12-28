@@ -108,7 +108,7 @@ func test_a_dog_off_screen_is_caught() -> void:
 	rig.snap_world(w)
 	s.check_camera(w, rig, 0.1)
 	check(not _has(s, "dog framed"), "the dog starts framed")
-	w.dogs[0].position += Vector3(0.0, 0.0, -80.0)
+	w.dogs[0].position += Vector3(80.0, 0.0, 0.0)  # aside: up the street she would be in view
 	for _t in 5:
 		s.check_camera(w, rig, 0.1)
 	check(not _has(s, "dog framed"), "0.5 s off screen is allowed")

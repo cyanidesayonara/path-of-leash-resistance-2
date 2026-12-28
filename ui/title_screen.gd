@@ -130,11 +130,16 @@ func _ready() -> void:
 		_buttons[0].grab_focus()
 
 
+## A pad has a button to start from.
+func focus() -> void:
+	if not _buttons.is_empty() and is_inside_tree():
+		_buttons[0].grab_focus()
+
+
 func open() -> void:
 	showing = true
 	visible = true
-	if not _buttons.is_empty():
-		_buttons[0].grab_focus()
+	focus()
 	if _menu != null:
 		UiMotion.enter(_root)
 		UiMotion.cascade(_menu)
@@ -178,7 +183,7 @@ func buttons() -> Array[Button]:
 
 func _refresh_stars() -> void:
 	if _stars_label != null:
-		_stars_label.text = Words.t("T-Passeig  %d of %d stars") % [_earned, _possible]
+		_stars_label.text = Words.t("Metro pass  %d of %d stars") % [_earned, _possible]
 
 
 ## True on a bare launch (double-clicking the game) or with --title=1.

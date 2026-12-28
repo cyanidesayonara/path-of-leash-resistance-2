@@ -50,7 +50,7 @@
       "station": "gotic",
       "layout": "res://data/layouts/gotic.json",
       "at": [
-        26,
+        26.6,
         55
       ],
       "hint": "In the Gòtic, guarding a whole street.",

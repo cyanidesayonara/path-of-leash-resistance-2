@@ -26,6 +26,7 @@
   "ground_floor": "shopfront",
   "roll_shutters": 0.12,
   "grime": 0.16,
+  "street_art": 0.25,
   "flaking": 0.1,
   "ground": "stone",
   "ground_color": "#c9b48c",

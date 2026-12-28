@@ -3,7 +3,13 @@ extends TestCase
 ## walked over while down, a post for bodies and the leash while up.
 
 const LAYOUT := "res://data/layouts/gotic.json"
-const MIDDLE := Vector3(48.0, 0.15, 29.0)
+
+
+static func _middle() -> Vector3:
+	for s in LayoutFiles.load_layout(LAYOUT, DataReader.new()).solids:
+		if s.id == "ferran_pilona_2":
+			return Vector3(s.center.x, 0.15, s.center.z)
+	return Vector3.INF
 
 
 func _world() -> SimWorld:
@@ -31,17 +37,18 @@ func test_three_stand_across_carrer_de_ferran() -> void:
 
 
 func test_down_they_are_paving_and_up_they_are_posts() -> void:
+	var middle := _middle()
 	var w := _world()
-	var body := MIDDLE + Vector3(0.1, 0.0, 0.0)
+	var body := middle + Vector3(0.1, 0.0, 0.0)
 	var past := Collide.push_out_near(w.solid_grid, body, HumanSim.RADIUS, HumanSim.HEIGHT)
 	check(past == body, "walked over while down")
 	_run_to(w, PilonaSim.Phase.UP)
 	past = Collide.push_out_near(w.solid_grid, body, HumanSim.RADIUS, HumanSim.HEIGHT)
-	check(past.distance_to(MIDDLE) > 0.43, "pushed off one that stands")
-	var o := w.rope_obstacles.center.find(Vector2(MIDDLE.x, MIDDLE.z))
+	check(past.distance_to(middle) > 0.43, "pushed off one that stands")
+	var o := w.rope_obstacles.center.find(Vector2(middle.x, middle.z))
 	check_near(w.rope_obstacles.top[o], 1.15, 0.001, "and the leash meets it")
 	check(
-		HumanAutopilot.pole_ahead(MIDDLE - Vector3(1.0, 0.0, 0.0), Vector3.RIGHT, w.rope_obstacles),
+		HumanAutopilot.pole_ahead(middle - Vector3(1.0, 0.0, 0.0), Vector3.RIGHT, w.rope_obstacles),
 		"tall enough to walk into"
 	)
 	_run_to(w, PilonaSim.Phase.DOWN)
@@ -57,17 +64,18 @@ func test_the_layout_keeps_its_own_posts() -> void:
 
 
 func test_one_coming_up_under_a_human_trips_them_once() -> void:
+	var middle := _middle()
 	var w := _world()
 	_run_to(w, PilonaSim.Phase.STROBE)
 	var none: Array[InputFrame] = [InputFrame.new()]
 	for i in PilonaSim.ROUND:
 		if w.pilones.phase() == PilonaSim.Phase.STROBE:
-			w.humans[0].position = MIDDLE + Vector3(0.05, 0.0, 0.0)
+			w.humans[0].position = middle + Vector3(0.05, 0.0, 0.0)
 		w.step(none)
 		if w.pilones.phase() == PilonaSim.Phase.UP:
 			break
 	check_eq(w.pilones.hits[0], 1, "one trip")
-	check(w.humans[0].position.distance_to(MIDDLE) > 0.4, "and they are off it")
+	check(w.humans[0].position.distance_to(middle) > 0.4, "and they are off it")
 
 
 func test_the_clock_alone_decides() -> void:

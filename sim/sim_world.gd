@@ -17,6 +17,9 @@ const CAP_HOLD_KEPT := 0.5
 ## few steps of a hard pull (backlog 19b, the `pull_far` scenario: pulled
 ## back 1 m in four seconds). 1 mm stays hundreds of steps of rounding clear.
 const CAP_HOLD_MIN := 0.001  # m
+## The cap can take a body several steps up a stair in one tick, and feet that
+## skip a step end up under the rest of them: so it goes no further at once.
+const CAP_STRIDE := 0.3  # m
 
 var tick := 0
 var world_seed := 0
@@ -37,6 +40,8 @@ var combos: Array[ComboSim] = []
 ## Sniff, mark and dig (docs/specs/dog-business.md); null without a layout.
 var business: DogBusiness
 var rng_crowd: SimRng
+## Food dropped in the street (SnackSim); null where there is none.
+var snacks: SnackSim
 ## The layout's pigeons (docs/specs/pigeons.md); null when it has no flock spots.
 var flock: PigeonSim
 ## Moving traffic hazards (docs/specs/hazards.md); null when the layout has none.
@@ -55,6 +60,7 @@ var train: CoastTrain
 var spray: SpraySim
 var wind: WindSim  ## null on a still day
 var skater: SkaterSim
+var chairs: ChairTower
 ## The wave over the seawall; null where a layout has none.
 var wave: WaveSim
 ## The colla that rehearses (docs/specs/tarragona.md); null where none does.
@@ -73,6 +79,10 @@ var crowd: CrowdSim
 var petanca: PetancaSim
 ## El Gegant set piece (docs/specs/festa-de-gracia.md); null when absent.
 var gegant: GegantSim
+## The big-heads who go with the giants at the Festa Major; null otherwise.
+var capgrossos: CapgrosSim
+## The devils and the Dimoni on the night he burns (docs/specs/cremada.md); null else.
+var cremada: CremadaSim
 ## The boss of the mission being played, if it has one (docs/specs/bosses.md).
 var boss: BossSim
 ## Castellers human tower (PoLR 1 catalogue #3); null when absent.
@@ -103,10 +113,14 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	solids = PilonaSim.own(layout.solids)
 	rope_obstacles = RopeObstacles.from_solids(solids)
 	solid_grid = SolidGrid.new(solids)
+	solid_grid.sea = layout.sea
+	rope_obstacles.sea = layout.sea
 	if not PilonaSim.none_in(solids):
 		pilones = PilonaSim.new(solids, solid_grid, rope_obstacles, players)
 	way_round = WayRound.new(solid_grid)
 	business = DogBusiness.new(solids, players)
+	if "snack" in layout.anchor_kinds.values():
+		snacks = SnackSim.new(layout, players)
 	var spots := PigeonSim.spots_of(layout)
 	if not spots.is_empty():
 		flock = PigeonSim.new(spots, SimRng.for_system(seed_value, "pigeons"))
@@ -128,6 +142,10 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var skated := SkaterSim.ends_of(layout)
 	if not skated.is_empty():
 		skater = SkaterSim.new(skated, players)
+	var stacked := ChairTower.spot_of(layout)
+	if not stacked.is_empty():
+		chairs = ChairTower.new(stacked[0], players)
+		chairs.find_post(rope_obstacles)
 	var washed := WaveSim.ground_of(layout)
 	if washed.has_area():
 		wave = WaveSim.new(washed, players)
@@ -216,6 +234,7 @@ func step(inputs: Array[InputFrame]) -> void:
 			and tugs[i].state != TugSim.Conv.GRACE
 		)
 		var busy := (i < whirls.size() and whirls[i].is_active()) or tug_busy
+		busy = busy or humans[i].water >= SwimSea.DEEP  # no time for a phone
 		way_round.step(humans[i], tick, mission != null and mission.all_done())
 		var ap := autopilots[i]
 		var before := humans[i].position
@@ -237,6 +256,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		spray.step(self)
 	if skater != null:
 		skater.step(self)
+	if chairs != null:
+		chairs.step(self)
 	if wave != null:
 		wave.step(self)
 	if pinya != null:
@@ -254,6 +275,10 @@ func step(inputs: Array[InputFrame]) -> void:
 		petanca.step(dogs, SimClock.DT)
 	if gegant != null:
 		gegant.step(dogs, humans, ropes, SimClock.DT)
+	if capgrossos != null:
+		capgrossos.step(self, SimClock.DT)
+	if cremada != null:
+		cremada.step(self, SimClock.DT)
 	if boss != null:
 		boss.step(self, SimClock.DT)
 	if castellers != null:
@@ -276,8 +301,11 @@ func step(inputs: Array[InputFrame]) -> void:
 			var moved := dogs[i].position - _was[i]
 			var speed := Vector2(moved.x, moved.z).length() / SimClock.DT
 			Barking.step(self, i, inputs[i], SimClock.DT)
-			business.step(i, dogs[i].position, speed, inputs[i], SimClock.DT)
-			Digging.step(self, i, inputs[i], speed, SimClock.DT)
+			var wants := inputs[i] if dogs[i].water < SwimSea.DEEP else InputFrame.new()
+			business.step(i, dogs[i].position, speed, wants, SimClock.DT)
+			Digging.step(self, i, wants, speed, SimClock.DT)
+	if snacks != null:
+		snacks.step(dogs)
 	tick += 1
 	if mission != null:
 		mission.step(self)
@@ -300,6 +328,14 @@ func start_mission(m: Mission, part := 1) -> void:
 		dogs[i].velocity = Vector3.ZERO
 		autopilots[i].reset_all()
 		reset_leash(i)
+	capgrossos = null
+	if gegant != null and m.festival != "":
+		gegant.court()
+		capgrossos = CapgrosSim.new(gegant, dogs.size())
+	cremada = null
+	if m.festival == CremadaSim.KIND:
+		cremada = CremadaSim.new(m.layout, dogs.size())
+		crowd = CrowdSim.new(CrowdSim.routes_of(m.layout, true))
 	if boss != null:
 		boss.leave(self)
 	boss = Bosses.of(m, dogs.size())
@@ -308,6 +344,7 @@ func start_mission(m: Mission, part := 1) -> void:
 		boss.place(self)
 	if boss is GegantBossSim:
 		gegant = null  # he has left the parade
+		capgrossos = null
 	if m.quiet:
 		_empty_streets()
 	wind = null
@@ -376,6 +413,12 @@ func _fill_bodies() -> void:
 		crowd.append_bodies(_bodies)
 	if gegant != null:
 		gegant.append_bodies(_bodies)
+	if capgrossos != null:
+		capgrossos.append_bodies(_bodies)
+	if cremada != null:
+		cremada.append_bodies(_bodies)
+	if boss != null:
+		boss.append_bodies(_bodies)
 
 
 ## The rope follows both ends, whirl or tug runs, then the stretch cap holds
@@ -465,15 +508,15 @@ func _cap_body(dog: DogSim, human: HumanSim, move: Vector3, by: float) -> float:
 	if m2 < 1e-12:
 		return 0.0
 	var before := dog.position if dog != null else human.position
-	var after := before + move
-	if dog != null:
-		dog.position = after
-		dog.collide(solid_grid)
-		after = dog.position
-	else:
-		human.position = after
-		human.collide(solid_grid)
-		after = human.position
+	var strides := maxi(ceili(sqrt(m2) / CAP_STRIDE), 1)
+	for _i in strides:
+		if dog != null:
+			dog.position += move / strides
+			dog.collide(solid_grid)
+		else:
+			human.position += move / strides
+			human.collide(solid_grid)
+	var after := dog.position if dog != null else human.position
 	var moved := Vector3(after.x - before.x, 0.0, after.z - before.z)
 	var kept := clampf(moved.dot(move) / m2, 0.0, 1.0)
 	if dog != null and kept < CAP_HOLD_KEPT and m2 >= CAP_HOLD_MIN * CAP_HOLD_MIN:
@@ -512,6 +555,8 @@ func state_hash() -> String:
 		spray.write_state(buf)
 	if skater != null:
 		skater.write_state(buf)
+	if chairs != null:
+		chairs.write_state(buf)
 	if wave != null:
 		wave.write_state(buf)
 	if pinya != null:
@@ -528,6 +573,10 @@ func state_hash() -> String:
 		petanca.write_state(buf)
 	if gegant != null:
 		gegant.write_state(buf)
+	if capgrossos != null:
+		capgrossos.write_state(buf)
+	if cremada != null:
+		cremada.write_state(buf)
 	if boss != null:
 		boss.write_state(buf)
 	if castellers != null:
@@ -536,6 +585,8 @@ func state_hash() -> String:
 		cross.write_state(buf)
 	if business != null:
 		business.write_state(buf)
+	if snacks != null:
+		snacks.write_state(buf)
 	if wind != null:
 		wind.write_state(buf)
 	if mission != null:

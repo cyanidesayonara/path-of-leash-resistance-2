@@ -136,6 +136,15 @@ func draw(alpha: float) -> void:
 		_draw_rope(k, c.ropes[k], alpha)
 
 
+## Where everybody stands, as drawn.
+func places() -> Array[Transform3D]:
+	return _at
+
+
+func sits(i: int) -> bool:
+	return _world.crowd.still[i] == CrowdSim.Still.SITS
+
+
 ## Where the crowd is seen up close from: the cameras, and each dog, whom the
 ## second player's camera is never far from.
 func _eyes() -> PackedVector3Array:

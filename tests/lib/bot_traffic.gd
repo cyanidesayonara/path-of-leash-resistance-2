@@ -15,10 +15,26 @@ const LONG_TRIES: Array[MissionGoal.Kind] = [
 	MissionGoal.Kind.SPRAY,
 	MissionGoal.Kind.WAVE,
 	MissionGoal.Kind.CASTELL,
-	MissionGoal.Kind.OLLIE
+	MissionGoal.Kind.OLLIE,
+	MissionGoal.Kind.CHAIRS,
+	MissionGoal.Kind.SPARKS,
+	MissionGoal.Kind.CREMADA,
+	MissionGoal.Kind.SWIM
+]
+## Goals she goes to where they are just now (haunt).
+const HAUNTS: Array[MissionGoal.Kind] = [
+	MissionGoal.Kind.KITE,
+	MissionGoal.Kind.BOAR,
+	MissionGoal.Kind.OLLIE,
+	MissionGoal.Kind.CHAIRS,
+	MissionGoal.Kind.SPARKS
 ]
 const FAR_BIRDS := 160  # steps of path, a flock right across the barri: the same
 const HELD_AT := 2.6  # m behind her human, where she digs in
+const POST_SEEN := 4.0  # m ahead of her human
+const POST_CLEAR := HumanSim.RADIUS + 0.15  # m from its side
+const TOW_SEEN := 1.2
+const TOW_CLEAR := HumanSim.RADIUS + 0.35  # the same, towed
 ## The muralist's cloud: the seconds a human needs to be past it.
 const CROSS_TIME := 3.9
 ## The skater's line: this far from it her human waits, and she stands to have
@@ -26,6 +42,7 @@ const CROSS_TIME := 3.9
 const LINE_CLEAR := 2.8  # m
 const LINE_ON := 1.2  # m
 const LINE_STAND := 0.75  # m
+const CHAIRS_BACK := 1.6  # m past the tower, where she leans back
 const OFF_AT := 5.4  # m, from a table: its slam reaches further
 
 
@@ -62,9 +79,19 @@ static func dodge(world: SimWorld, waiting: bool) -> InputFrame:
 ## The firecrackers are lit and her human would walk under them: she runs
 ## back the way they came and digs in until the smoke clears
 ## (docs/specs/badalona.md). Null when there is nothing to hold back from.
-static func hold_back(world: SimWorld) -> InputFrame:
+static func hold_back(world: SimWorld, careful := true) -> InputFrame:
+	var first := _hold_from_the_rest(world)
+	if first != null or not careful:
+		return first
+	return _off_the_post(world)
+
+
+static func _hold_from_the_rest(world: SimWorld) -> InputFrame:
 	if world.boars != null and world.boars.minds():
 		return _off_her_line(world)
+	var sparks := _off_the_sparks(world)
+	if sparks != null:
+		return sparks
 	var string := world.traca
 	if world.skater != null:
 		var off := _off_the_line(world)
@@ -80,6 +107,50 @@ static func hold_back(world: SimWorld) -> InputFrame:
 	var across := flat(string.to - string.from).orthogonal().normalized()
 	var away := across * signf(flat(human - mid).dot(across))
 	return _hold(world, away, HELD_AT)
+
+
+## The phone is cracked and a post stands in her human's way: she pulls them
+## past it, to the side she is on. The warning over their head comes too late
+## for a slack leash, so she looks further. A first crack she risks, as
+## players do.
+static func _off_the_post(world: SimWorld) -> InputFrame:
+	var h := world.humans[0]
+	if world.mission.cracks[0] < 1 or h.arrived or h.paused or h.next >= h.route.size():
+		return null
+	var way := flat(h.route[h.next] - h.position).normalized()
+	if world.autopilots[0].state in [HumanAutopilot.State.TURN, HumanAutopilot.State.DASH]:
+		way = flat(h.facing).normalized()  # off their route, eyes on the phone
+	var off := _past_a_post(world, way, POST_CLEAR, POST_SEEN)
+	if off == null and world.ropes[0].stretch > 1.0:
+		var pull := flat(world.dogs[0].position - h.position).normalized()
+		off = _past_a_post(world, pull, TOW_CLEAR, TOW_SEEN)
+		if off != null:
+			off = InputFrame.make(off.move, 0)
+	return off
+
+
+## Pulls to one side of the first post her human meets going `way`, or null.
+static func _past_a_post(world: SimWorld, way: Vector2, clear: float, seen: float) -> InputFrame:
+	var h := world.humans[0]
+	var across := way.orthogonal()
+	var at := flat(h.position)
+	var obs := world.rope_obstacles
+	var lat := INF
+	var near := seen
+	for o in obs.near(at.min(at + way * near), at.max(at + way * near), clear + 0.3):
+		var rel := obs.center[o] - at
+		var along := rel.dot(way)
+		if not obs.is_pole(o) or obs.top[o] < h.position.y + HumanAutopilot.BUMP_MIN_TOP:
+			continue
+		if along <= 0.0 or along > near or absf(rel.dot(across)) > obs.radius[o] + clear:
+			continue
+		near = along
+		lat = rel.dot(across)
+	if lat == INF:
+		return null
+	var hers := flat(world.dogs[0].position - h.position).dot(across)
+	var side := signf(hers) if absf(hers) > 0.8 or absf(lat) < 0.05 else -signf(lat)
+	return InputFrame.make(across * (side if side != 0.0 else 1.0), InputFrame.Act.SPRINT)
 
 
 ## The sow has seen them (docs/specs/collserola.md): her human is towed out
@@ -236,6 +307,21 @@ static func _off_the_line(world: SimWorld) -> InputFrame:
 	return _hold(world, off, OFF_AT)
 
 
+## A devil's sparks fall, or are about to, where her human walks next.
+static func _off_the_sparks(world: SimWorld) -> InputFrame:
+	var sim := world.cremada
+	if sim == null:
+		return null
+	var h := world.humans[0]
+	for i in sim.at.size():
+		var off := flat(h.position - sim.at[i])
+		if sim.state[i] != CremadaSim.Devil.SHOWER and sim.state[i] != CremadaSim.Devil.RAISE:
+			continue
+		if off.length() < CremadaSim.REACH + 1.2 and sim.state[i] != CremadaSim.Devil.SIT:
+			return _hold(world, off.normalized(), HELD_AT)
+	return null
+
+
 ## From the skater's line to `p`, square to it, 1 m long.
 static func _side_of(sim: SkaterSim, p: Vector3) -> Vector2:
 	var across := flat(sim.to - sim.from).orthogonal().normalized()
@@ -253,9 +339,18 @@ static func _bar(world: SimWorld) -> Vector3:
 	return sim.from + way * along + Vector3(off.x, 0.0, off.y)
 
 
+## Across the tower from the way it leans, or from her human while it stands.
+static func _behind_the_chairs(world: SimWorld) -> Vector3:
+	var sim := world.chairs
+	var way := (world.humans[0].position - sim.at) * Vector3(1.0, 0.0, 1.0)
+	if sim.warns():
+		way = sim.way
+	return sim.at - way.normalized() * CHAIRS_BACK
+
+
 ## Standing still where a goal wants the leash held, she digs in.
 static func dig_in(g: MissionGoal, f: InputFrame) -> InputFrame:
-	if g.kind == MissionGoal.Kind.OLLIE and f.move == Vector2.ZERO:
+	if g.kind in [MissionGoal.Kind.OLLIE, MissionGoal.Kind.CHAIRS] and f.move == Vector2.ZERO:
 		return InputFrame.make(Vector2.ZERO, InputFrame.Act.PLANT)
 	return f
 
@@ -267,10 +362,27 @@ static func haunt(world: SimWorld, g: MissionGoal) -> Vector3:
 		return world.boars.pos
 	if g.kind == MissionGoal.Kind.OLLIE:
 		return _bar(world)
+	if g.kind == MissionGoal.Kind.SPARKS:
+		return _by_a_devil(world)
+	if g.kind == MissionGoal.Kind.CHAIRS:
+		return _behind_the_chairs(world)
 	if g.kind == MissionGoal.Kind.DOMINO:
 		return BotSpots.table_on_the_way(world)
 	var sim := world.kite
 	return sim.pos if sim.low() else (sim.land + sim.haul) * 0.5
+
+
+## Beside the devil her human comes to next.
+static func _by_a_devil(world: SimWorld) -> Vector3:
+	var sim := world.cremada
+	var best := INF
+	var out := sim.at[0]
+	for i in sim.at.size():
+		var gap := flat(world.humans[0].position - sim.at[i]).length()
+		if gap < best and sim.rest[i] <= 0.0 and sim.state[i] != CremadaSim.Devil.SIT:
+			best = gap
+			out = sim.at[i] + (world.dogs[0].position - sim.at[i]).normalized() * 1.1
+	return out
 
 
 ## Runs `away` from her human till she is `out` from them, and digs in.
@@ -326,4 +438,6 @@ static func flat(v: Vector3) -> Vector2:
 
 ## Whether a try at a goal of `kind`, `steps` of path away, lasts longer.
 static func takes_long(kind: MissionGoal.Kind, steps: int) -> bool:
-	return kind in LONG_TRIES or (kind == MissionGoal.Kind.SCATTER and steps > FAR_BIRDS)
+	# a visit is only the way there: from the end of a pier, a swim across the bay
+	var far := kind in [MissionGoal.Kind.SCATTER, MissionGoal.Kind.VISIT] and steps > FAR_BIRDS
+	return far or kind in LONG_TRIES

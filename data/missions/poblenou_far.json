@@ -1,0 +1,16 @@
+{
+  "id": "poblenou_far",
+  "title": "The Old Mill Chimney",
+  "notes": "The sixteenth barri's third walk: both long streets and the old mill's yard between them.",
+  "layout": "res://data/layouts/poblenou.json",
+  "route": "far",
+  "cracks": 2,
+  "goals": [
+    {"id": "chairs", "kind": "chairs", "label": "Hold up the chair tower: round it, then lean back", "count": 1},
+    {"id": "sniff_ping", "kind": "sniff", "label": "Sniff the table tennis in the superblock", "solid": "pob_ping_1"},
+    {"id": "mark_chimney", "kind": "mark", "label": "Mark the mill's chimney. Nothing else has smoked in years", "solid": "pob_xemeneia"},
+    {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap a lamp on the long street", "solid": "pob_lamp_13", "turns": 1},
+    {"id": "dig_plane", "kind": "dig", "label": "Dig at a plane tree on the Rambla", "solid": "pob_plane_8"},
+    {"id": "scatter", "kind": "scatter", "label": "Scatter Poblenou's pigeons", "count": 1}
+  ]
+}

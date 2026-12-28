@@ -3,6 +3,8 @@ shader_type spatial;
 // trencadis of the bench and the dragon, the rubble the terraces are built
 // of, and, with leaves for pieces, a clipped hedge or a bed of flowers. Laid
 // on the world, so neighbours join; every joint fades to its average far off.
+// On something that moves they are laid on its own skin instead (`carried`):
+// UV in meters, and COLOR for how much belly (r) and spots (g) there is.
 
 uniform vec3 colors[6] : source_color;
 uniform vec3 mortar : source_color = vec3(0.8, 0.77, 0.7);
@@ -12,6 +14,9 @@ uniform float patch_size = 1.0; // m, how far one color holds
 uniform float mixed : hint_range(0.0, 1.0) = 0.25; // pieces of another color
 uniform float uneven : hint_range(0.0, 1.0) = 0.12; // shade, piece to piece
 uniform float gloss : hint_range(0.0, 1.0) = 0.5;
+uniform bool carried = false;
+uniform vec3 belly : source_color = vec3(0.95);
+uniform vec3 spot : source_color = vec3(0.85, 0.5, 0.2);
 
 varying vec3 v_at;
 varying vec3 v_normal;
@@ -34,6 +39,7 @@ void vertex() {
 void fragment() {
 	vec3 n = abs(v_normal);
 	vec2 at = n.y > max(n.x, n.z) ? v_at.xz : (n.x > n.z ? v_at.zy : v_at.xy);
+	at = carried ? UV : at;
 	vec2 p = at / cell;
 	float fw = max(length(dFdx(p)), length(dFdy(p)));
 	float told = 1.0 - smoothstep(0.35, 1.1, fw);
@@ -62,6 +68,13 @@ void fragment() {
 	piece *= 1.0 + (roll.y - 0.5) * 2.0 * uneven;
 	float gap = 1.0 - smoothstep(joint, joint + 0.08 + fw, next - near);
 	vec3 mean = mix(field, (colors[0] + colors[1] + colors[2] + colors[3] + colors[4] + colors[5]) / 6.0, mixed);
+	if (carried) {
+		// a piece is one color or the other, whatever line runs across it
+		float choice = 0.2 + 0.6 * fract(roll.x * 7.0 + roll.y);
+		piece = mix(piece, spot * (0.9 + 0.2 * roll.y), step(choice, COLOR.g));
+		piece = mix(piece, belly * (0.92 + 0.12 * roll.y), step(choice, COLOR.r));
+		mean = mix(mix(mean, spot, COLOR.g), belly, COLOR.r);
+	}
 	ALBEDO = mix(mix(mean, mortar, joint * 1.6), mix(piece, mortar, gap), told);
 	ROUGHNESS = mix(0.95, 0.35, gloss * (1.0 - gap * told));
 	SPECULAR = 0.2 + 0.3 * gloss;

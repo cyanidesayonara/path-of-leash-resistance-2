@@ -15,7 +15,11 @@ back to the screen that opened it.
 | `vsync` | vertical sync | on/off | on |
 | `render_scale` | the 3D resolution, of the window's | 0.5, 0.67, 0.75, 0.85, 1.0 | 1.0 |
 | `show_hints` | the controls legend in play | on/off | on |
+| `pause_unfocused` | a walk pauses when the window goes behind another, or a pad comes loose | on/off | on |
 | `language` | what the game speaks (`languages.md`) | the system's, `en`, `ca`, `es` | the system's |
+
+The dog's keys and pad buttons are in the same file (`controls.md`). Keys and
+buttons, and Credits, open over the settings and go back to them.
 
 A slider's 0-1 becomes decibels on a squared curve (`AudioBuses.db_of`),
 silence at 0 and 0 dB at 1. A render scale between the offered ones snaps

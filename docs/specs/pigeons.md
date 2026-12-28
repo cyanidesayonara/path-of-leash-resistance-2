@@ -13,7 +13,10 @@ playing; lines marked [inference] are our own design reasoning.
    `<prefix>_0`, which would read as a route). The flock starts on the
    first spot by id. Every spot is off the human's route, at least
    `ROUTE_CLEAR` (5 m) from it, so getting there means dragging your human
-   off their way: that is the temptation [inference].
+   off their way: that is the temptation [inference]. No two spots are more
+   than 90 m apart: a goal can ask for the flock twice, and one that flew to
+   the far end of a big barri could not be reached before the walk was over
+   (`tests/unit/test_barri_size.gd`).
 2. **It pecks.** `BIRDS` (7) birds stand within `SPREAD` (1.4 m) of the
    spot. Each takes a `HOP` (0.15 m) step every `HOP_MIN` to `HOP_MAX`
    (0.6 to 2.0 s), staying inside the spread, and faces the way it hopped.

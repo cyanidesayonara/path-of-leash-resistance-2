@@ -1,6 +1,6 @@
-# Campaign and polish: what to play on this branch
+# Campaign and polish: what to play
 
-Everything built on `claude/tender-mendel-dws61s`, in the order worth
+Everything built since the Gràcia slice, in the order worth
 playing it. Each section says how to get there fastest, what to try, and
 what you should see. The machine already checked what a number can say
 (full tier ALL OK, the mission bots at three stars on every walk), so this
@@ -8,8 +8,8 @@ is for feel, fun and look. Write a line under each Result as you go.
 
 ## Before you start
 
-    git fetch origin claude/tender-mendel-dws61s
-    git checkout claude/tender-mendel-dws61s
+    git checkout main
+    git pull
     python tools/doctor.py
     godot/Godot_v4.7-stable_win64_console.exe --headless --path . --import
 
@@ -22,7 +22,7 @@ add `--save=user://test.json`. It lives in
 `%APPDATA%\Godot\app_userdata\Path of Leash Resistance 2\`; delete
 `test.json` there to start over.
 
-Keys: `Esc` pause, `T` metro map, `L` the Llista, `H` controls, `K` light,
+Keys: `Esc` pause, `T` metro map, `L` the goals, `H` controls, `K` light,
 `J` rain, `C` camera, `V` overview, `P` photo mode, `R` restart a walk.
 
 ## 1. Menus and settings (look)
@@ -617,6 +617,96 @@ Then `tarragona_back.json` and `tarragona_far.json` the same way.
 Expect: old gold stone everywhere, three heights and the sea from two of them.
 Result:
 
+## 2aj. El Gat, the third boss (feel)
+
+`--mission=res://data/bosses/el_gat.json`. Any dog. R starts again at the part
+you lost; `--part=2` or `--part=3` skips ahead. Sound on.
+
+1. Do: watch him wake, then stand still. Expect: you know which ring is the
+   paw's and get out of it on your second try without being told.
+2. Do: boop him while he looks at his paw. Expect: it is funny that he is
+   sulking about it, and there is time to get there.
+3. Do: when he turns his back, hold the leash tight behind him. Expect: the
+   tail catches on it. Say if you only ever run away from it instead.
+4. Do: `--part=2`, and have him land on a palm once and on the leash once.
+   Expect: you choose which. Say if the ring follows you too long to set
+   anything up.
+5. Do: `--part=3`, wind the leash round his tail and meet him nose to nose.
+   Expect: a statue again, mostly.
+
+Say if he ever stands between you and the dog: he is long, and the camera
+does not go round him. Result:
+
+## 2ak. El Drac, the fourth boss (feel)
+
+`--mission=res://data/bosses/el_drac.json`. Any dog. R starts again at the part
+you lost; `--part=2` or `--part=3` skips ahead. Sound on.
+
+1. Do: watch him wake, then have him spit at you with a column in between.
+   Expect: you work out by yourself that the column is what does it.
+2. Do: let him lie down in your human's way, then boop him. Expect: it is
+   funny that he thinks he is a statue, and there is time to get to his nose.
+3. Do: `--part=2`, and run round a column with him after you. Expect: tight,
+   and yours when he ties himself up. Say if he catches you when you did
+   nothing wrong.
+4. Do: look for him while he chases you. Expect: you always know where his
+   nose is. Say if the roof or the columns hide it.
+5. Do: `--part=3`, wind the leash round his column and boop him. Expect: you
+   knew which column was his without being told.
+
+He is the longest thing in the game and one skin of tiles: say if they ever
+crawl or tear. Result:
+
+## 2al. A pad, and your own keys (feel)
+
+`--mission=res://data/missions/first_walk.json`, and once with no options.
+
+1. Do: put the keyboard away and play from the title with a gamepad. Expect:
+   you never miss it. Say on which screen you looked for a button.
+2. Do: in Settings, Keys and buttons, put running on another key. Expect: it
+   is obvious how, and the lessons say the new key.
+3. Do: click another window in the middle of a walk. Expect: it waits for you,
+   and that is welcome, not in the way.
+
+## 2am. Poblenou, and a tower of chairs (feel, look)
+
+`--mission=res://data/missions/poblenou_walk.json`
+
+1. Do: stop near the tower of chairs. When it leans, run round the far side
+   and dig in. Expect: you work out what to do before it falls the second time,
+   and holding it up feels like holding something up.
+2. Do: let it come down on purpose. Expect: you knew where it would land. If it
+   ever hits your human and that is not your fault, say so.
+3. Do: walk on through the mill to the sea. Expect: four different places, and
+   you would know Els Encants from a picture.
+
+## 2an. A city round the barri, and its name (look)
+
+`--layout=res://data/layouts/santa_coloma.json`, then the Gòtic, Park Güell and
+Tibidabo at night (`--light=night`). Press `V`.
+
+1. Do: zoom out and in a few times. Expect: the letters come up as you rise, you
+   read the name at once, and the swing of the camera does not turn your stomach.
+2. Do: look past the barri's edge. Expect: a city that belongs to that
+   neighborhood and never takes your eye off the barri.
+3. Do: look for the river, the sea and La Rambla. Expect: all where they are on
+   the map in your head.
+4. Do: look at the blur. Expect: the barri is sharp to its corners. `L` switches
+   it off to compare.
+
+## 2ao. The bigger Gòtic (feel)
+
+`--mission=res://data/missions/gotic_far.json`
+
+1. Do: walk it to the end. Expect: you never wonder whether you have been in
+   this street before, and it does not feel long.
+2. Do: go under the bridge on Carrer del Bisbe, the camera as you like it.
+   Expect: the bridge never hides the dog.
+3. Do: leave the route and find your own way from the cathedral to La Rambla.
+   Expect: you get a little lost, and like it.
+4. Do: stand in Plaça Sant Jaume. Expect: a big empty square, as it is. Say if
+   it is too empty.
+
 ## 3. The Llista (feel)
 
 Any walk, press `L`.
@@ -658,8 +748,8 @@ Rules now (decisions 36 and 37):
   and third walks break the phone at two cracks, not three.
 
 Try: `--save=user://test.json --unlock=1`, then in Gòtic play
-`Laberint del Gòtic`, then `La Tornada pel Gòtic`, then
-`Carrers Amagats del Gòtic`. Open the map between them.
+`The Gothic Maze`, then `Back through the Old Town`, then
+`Hidden Alleys`. Open the map between them.
 
 - The map shows "2 of 3 walks · La Llista 7 of 15" per barri, stars on
   each walk, the city total in the heading.
@@ -711,6 +801,179 @@ its mute switch should silence the game.
 
 Expect: playable at the low-end budget on your laptop. Result:
 
+## 2ap. The bigger Barceloneta (feel)
+
+`--mission=res://data/missions/barceloneta_far.json`
+
+1. Do: walk it to the end. Expect: harbor, thin streets, market and square feel
+   like four places, and it does not feel long.
+2. Do: wrap a palm on the harbor side. Expect: the human comes along without
+   walking into it.
+3. Do: pull your human out on the fishermen's dock. Expect: you want to sniff
+   everything, and they find their way back.
+4. Do: after the walk, go down to the beach and find the golden fish. Expect:
+   you know it at once.
+
+## 2ar. The metro map's postcards (choice)
+
+`--unlock=1`, then T
+
+1. Do: open the map and look at the small cards. Expect: you know your way
+   round without reading a name.
+2. Do: pick a few barris. Expect: the large card makes you want to go there.
+3. Do: pick one with the arrow keys or a pad. Expect: you always see which one
+   you are on.
+4. Do: open the map on a new save, without `--unlock=1`. Expect: the faded cards
+   make you curious, and it is clear that they are locked.
+
+## 2aq. The bigger Park Güell (feel)
+
+`--mission=res://data/missions/park_guell_far.json`
+
+1. Do: walk it to the end. Expect: you feel the climb, and the way down through
+   the square feels like coming home.
+2. Do: walk under the porch, the camera as you like it. Expect: the roof never
+   hides the dog.
+3. Do: cross the viaduct, then go down and walk under it. Expect: the leash and
+   the camera behave in both places.
+4. Do: find the three crosses on your own. Expect: worth the climb.
+
+## 2as. The lower camera, the light and the shapes (feel)
+
+`--mission=res://data/missions/el_barri.json`
+
+1. Do: walk round Gràcia for five minutes without touching the camera. Expect:
+   you always see where you are going, and the dog never gets lost behind you.
+2. Do: wind the leash round a lamp, then whirl your human off it. Expect: the
+   camera rises by itself and you can count the coils.
+3. Do: go down the narrowest street you find, both ways. Expect: no wall jumps
+   in between, and the camera never makes you wait.
+4. Do: read the shop signs. Expect: at least one makes you smile.
+5. Do: walk round Gràcia and the Raval and look at the walls. Expect: the paint
+   makes the place feel lived in, not vandalized, and you find Millie.
+6. Do: pull him off his line for the food you see, once in the middle of a
+   chain of tricks. Expect: you want to go for it, and it keeps the chain open.
+7. Do: zoom out (`V`) at the beach in Barceloneta. Expect: nothing looks drawn
+   with a ruler. `--mission=res://data/missions/barceloneta_walk.json`
+
+Fun 1-5, and why:
+
+## 2at. Gràcia on two different days (feel)
+
+`--mission=res://data/missions/festa_de_gracia.json`, then
+`--mission=res://data/missions/volta_de_gracia.json`
+
+1. Do: walk the Festa with sound, under all four decorated streets. Expect: you hear
+   the giants before you see them, and their band does not get on your nerves. You look up,
+   and you can say what each street is about. The dog is never lost under it.
+2. Do: snatch a rosette while both giants spin. Expect: you can time it, and
+   having two of them makes it better, not only harder.
+3. Do: walk the Volta in the rain straight after. Expect: it feels like another
+   day in the same place, and you can still see everything you need to.
+4. Do: open the map (T, `--unlock=1`) and pick a walk by its day: the Raval at
+   night, the Sagrada Família at dawn, Collserola in the rain. Expect: you can
+   see where you are going in all of them, and you want to try more.
+5. Do: walk El Barri slowly and look up now and then. Expect: you notice the
+   neighbors on the balconies without looking for them, and they do not repeat
+   too often. Then say which hour, weather or festival you would like next.
+
+Fun 1-5, and why:
+
+## 2au. Gràcia's streets and squares (feel)
+
+`--mission=res://data/missions/el_barri.json`
+
+1. Do: walk all of El Barri and look where you are going. Expect: a street that
+   bends makes you want to see what is round it, and the leash does not catch on
+   the walls more than it did.
+2. Do: stop in each square. Expect: you can tell the five apart by their floor
+   alone, and you read the square's name in it without looking for it.
+3. Do: find out the name of the street you are in. Expect: you look at the corner
+   house, as you would in Barcelona.
+4. Do: press V. Expect: the plates on poles look like they belong with the barri's
+   big one, and you can read them all.
+5. Do: watch the ground for a minute. Expect: the clouds' shadows make the light
+   livelier and never look like dirt or like something to step round.
+
+Fun 1-5, and why:
+
+## 2av. Surprises in the street (feel)
+
+`--mission=res://data/missions/el_barri.json`, and one kind after another with
+`--surprise=ball`, `bubbles`, `plane`, `sheet` or `swifts`
+
+1. Do: walk El Barri for five minutes without knowing what comes. Expect: you smile at
+   least twice, and nothing gets on your nerves.
+2. Do: play with the football (`--surprise=ball`). Expect: you run after it by yourself,
+   and forget the walk for a moment.
+3. Do: get under a falling sheet (`--surprise=sheet`). Expect: you laugh, and want to do it
+   again. Then say whether the human should react to the cape.
+4. Do: listen to the swifts (`--surprise=swifts`). Expect: a summer evening in Barcelona,
+   not a noise.
+
+Fun 1-5, and why:
+
+## 2aw. The big-heads at the Festa (feel)
+
+`--mission=res://data/missions/festa_de_gracia.json`
+
+1. Do: go near the giants in Plaça de la Vila. Expect: a big-head comes after you with a
+   broom, and you want to run.
+2. Do: pull the leash tight across one's shins. Expect: they sit down with the head on
+   backwards, and you want to do it to the other two.
+3. Do: walk the rest of the Festa. Expect: they add to the square without getting in the
+   way of the rosette and the giants' legs.
+
+## 2ax. The lanes of El Gòtic (feel)
+
+`--mission=res://data/missions/gotic_far.json`
+
+1. Do: walk it all and look down each lane as you turn into it. Expect: they bend like
+   an old town's, no two the same, and you want to see what is round the next one.
+2. Do: pull hard where a lane swings. Expect: the leash slides along the walls as it
+   does in a straight street, and your human does not get stuck.
+3. Do: zoom out (`V`) and find the lane you are in by its name, then zoom back in and
+   find that name on a corner. Expect: both are quick.
+4. Do: walk close by a wall with the camera behind a house. Expect: you still see
+   yourself, and the floor inside the house does not catch your eye.
+
+## 2ay. The streets of El Raval (feel)
+
+`--mission=res://data/missions/raval_far.json`
+
+1. Do: walk it all. Expect: every stretch turns its own way, and it feels like El Raval,
+   not like El Gòtic with other colors.
+2. Do: run down Carrer d'en Robador with the leash tight. Expect: no wall stops you where
+   you see none, and none lets you in.
+
+## 2az. Night of the Burning Demon (feel)
+
+`--mission=res://data/missions/badalona_cremada.json`
+
+1. Do: walk down Carrer del Mar toward the first devil. Expect: the fork going up and the
+   glowing disc give you time to hold your human back.
+2. Do: leave your human outside and dance under the sparks. Expect: it is worth it, and
+   nobody is hurt.
+3. Do: pull the leash tight across a devil's shins. Expect: they sit down and the sparks stop.
+4. Do: walk down to the sand, press Y (LB) when it says so, and stay till he falls in. Expect:
+   the drones, the fire and the crowd make it the high point of Badalona.
+
+## 2ba. The look button (feel)
+
+`--mission=res://data/missions/gotic_far.json`
+
+1. Do: press Y (LB) at the cathedral, once with a tap and once held. Expect: the camera is there
+   before you wonder where it went, and back as soon.
+2. Do: keep walking while you look. Expect: the dog goes where you were steering, with no jerk.
+3. Do: walk on past a few more sights. Expect: the prompt is a tip and not a nag.
+
+## 2bb. Floors for the squares (look)
+
+`--mission=res://data/missions/gotic_far.json`, then the same in Barceloneta and El Raval.
+
+1. Do: zoom out over a few squares. Expect: each has its own floor, and none looks like a
+   carpet laid on top.
+
 ## 8. Co-op (feel)
 
 `--players=2 --mission=res://data/missions/gotic_far.json`: the new walks
@@ -720,3 +983,45 @@ with two pairs. Expect: both pairs fit through every street. Result:
 
 A bug you find is a missing check (`AGENTS.md`). Note the walk, the flags
 and what you did; the replay is in `user://replays/`.
+
+## 2bc. Badalona's seafront (feel)
+
+`--mission=res://data/missions/badalona_port.json`
+
+1. Do: walk to the port over the red bridge. Expect: the shore is in the order you know, and you
+   could say where you are at any point of it.
+2. Do: stop on the bridge till a train comes. Expect: it goes under your feet and is worth waiting
+   for.
+3. Do: take the steps with the leash taut. Expect: neither of you catches on a wall or a rail.
+4. Do: walk out to the lighthouse. Expect: a good end to a walk, with the whole shore behind you.
+5. Do: look round the port's square, the monkey by the pier and the painted underpasses. Expect: it
+   is Badalona to somebody who knows it, and nothing there is in the way.
+
+## 2bd. A swim at Badalona (feel)
+
+`--mission=res://data/missions/badalona_bany.json`
+
+1. Do: go past the pools to the dogs' beach, through its gate on the left, and straight in.
+   Expect: it goes from walking to wading to swimming with no jolt, and you want to see their face.
+2. Do: swim out to the floats and along them. Expect: slower than land but not dull, and it is
+   clear how far you may go.
+3. Do: get out and wait a second. Expect: she shakes herself, and you see the drops.
+4. Do: wait for a train at either end of the promenade. Expect: it comes out of the haze and is
+   lost in it again, with nothing across the tracks that looks painted on.
+5. Do: play `badalona_far`, which has wind, and look up at the town hall. Expect: four real flags
+   that stir in the breeze and stand out in a gust; no Dimoni on the beach.
+
+## 2be. A more real Badalona (look)
+
+`--mission=res://data/missions/badalona_walk.json`
+
+1. Do: walk down Carrer del Mar from the square and look into the side streets. Expect: no two
+   fronts alike, and a street you could have walked down.
+2. Do: go along the Rambla both ways. Expect: palms on both sides, terraces, and flats and low
+   houses mixed as they are in a real town.
+3. Do: look at the station from the Rambla. Expect: brick, cream stone, a clock, and it reads as
+   the station before you read its name.
+4. Do: walk the human through a terrace and round the monument. Expect: the leash catches on
+   the posts and boxes, and neither of you gets stuck.
+5. Do: play From Square to Square (`badalona_places.json`): the metro, the park, the dancers, the
+   court. Expect: every square tells itself apart, and the dancers let you in.

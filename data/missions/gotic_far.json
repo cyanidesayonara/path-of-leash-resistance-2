@@ -1,16 +1,17 @@
 {
   "id": "gotic_far",
-  "title": "Carrers Amagats del Gòtic",
-  "notes": "Backlog 61: the Gòtic's third walk, drawn through streets the first never takes: the east alley, Ferran's far end and the Rambla's east side.",
+  "title": "Hidden Alleys",
+  "notes": "Backlog 61: the Gòtic's third walk, through what the first never sees: Plaça Sant Jaume, Carrer del Bisbe under its bridge, the cathedral, Sant Felip Neri and El Call.",
   "layout": "res://data/layouts/gotic.json",
   "route": "far",
   "cracks": 2,
   "goals": [
-    {"id": "wrap_gaudi_w", "kind": "wrap", "label": "Wrap Gaudí's west lamp on the way back in", "solid": "gaudi_lamp_w", "turns": 1},
-    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff the north bench of Plaça Reial", "solid": "reial_bench_n"},
-    {"id": "mark_palm", "kind": "mark", "label": "Mark the south-east palm", "solid": "palm_reial_se"},
-    {"id": "dig_bed", "kind": "dig", "label": "Dig in the east flower bed", "solid": "reial_bed_e"},
-    {"id": "visit_ferran", "kind": "visit", "label": "Reach Carrer de Ferran from the east", "anchor": "place_ferran", "radius": 8.0},
+    {"id": "visit_bisbe", "kind": "visit", "label": "Walk under the bridge on Carrer del Bisbe", "anchor": "place_bisbe", "radius": 8.0},
+    {"id": "visit_temple", "kind": "visit", "label": "Find the Roman columns in a courtyard", "anchor": "place_temple", "radius": 5.0},
+    {"id": "mark_lamp", "kind": "mark", "label": "Mark the lamp by the cathedral's cloister", "solid": "seu_lamp_4"},
+    {"id": "sniff_stall", "kind": "sniff", "label": "Sniff the bakery stall on the cathedral square", "solid": "seu_stall_2"},
+    {"id": "dig_bed", "kind": "dig", "label": "Dig in the flower bed of Sant Felip Neri", "solid": "neri_bed"},
+    {"id": "wrap_tree", "kind": "wrap", "label": "Wrap a tree in Sant Felip Neri", "solid": "neri_tree_1", "turns": 1},
     {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of Gòtic pigeons", "count": 2},
     {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a post", "count": 1}
   ]

@@ -1,17 +1,25 @@
 """Generates data/layouts/barceloneta.json (M5 Season 1: second playable barri).
 
-Barceloneta in TownMapV2 format (180 x 140 m, open south Mediterranean front):
+Barceloneta in TownMapV2 format (242 x 240 m, open to the sea in the south and
+to the harbor in the west; docs/specs/barceloneta.md). First the beach, the
+promenade and the square, where they were before it grew (decision 55):
   - Tight fisherfolk apartment blocks north of Passeig Marítim (Carrer de Sant
     Carles and Carrer de l'Almirall Cervera opening onto Plaça de la Barceloneta)
   - Panot-paved Passeig Marítim seafront promenade with palms, lamps, benches
   - Golden Platja de la Barceloneta beach sand with xiringuito terrace & beach
     volleyball net (overhead bar snag)
   - Turquoise Mediterranean sea band along the open south diorama plinth
+Then what grew round it:
+  - Passeig de Joan de Borbó down the harbor side, boats moored along it, the
+    fishermen's dock with its clock tower, the cable car's tower at the end
+  - the fishermen's grid north of the square: long thin blocks, thin streets
+  - the market on its own square, and on the beach the cubes and the fish
 """
 
 from pathlib import Path
 
 from barri_routes import drawn_walk, reverse_walk
+from layout_parts import anchor, block, ground, prop, row, wall
 from layout_json import compact
 from street_life import dress
 
@@ -19,21 +27,20 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "layouts" / "barceloneta.json"
 
 # The third walk's corners (backlog 61): streets the first walk never takes.
+# It turns at the dock's mouth, not out on the dock: a human pulled past the
+# corner would push at the quay's rail to get there.
 FAR_WALK = [
-    (90, 48),
-    (20, 48),
-    (150, 48),
-    (105, 53),
-    (90, 60),
-    (49, 100),
-    (49, 104),
-    (40, 110),
-    (107, 111),
-    (110, 109),
-    (140, 110),
-    (100, 105),
-    (90, 100),
+    (-28, 79), (-28, -34), (-33, -48), (-27, -34), (-17, -32), (0, -32), (90, -32), (100, -32),
+    (90, -12), (90, 40), (87, 45), (80, 62), (80, 79),
 ]
+
+WEST, EAST = -62, 180
+NORTH, SOUTH = -100, 140
+QUAY = (-36, -12)  # x, Passeig de Joan de Borbó
+DOCK = (-62, -38)  # z, the fishermen's dock, out into the harbor
+ROWS = ((-72, -36), (-28, 2))  # z, the two rows of thin blocks
+THIN = ((15, 28), (34, 47), (53, 66), (72, 85))  # x, the thin blocks
+FONT = ((95, 150), (-60, -14))  # the market's square
 
 Y = 0.15  # promenade & plaza paving elevation (m)
 SAND_Y = 0.08  # beach sand slightly below promenade kerb
@@ -70,23 +77,162 @@ def terraces() -> list[dict]:
     return out
 
 
+def new_surfaces() -> list[dict]:
+    return [
+        ground("passeig_borbo", QUAY, (NORTH, 66), Y),
+        ground("moll_pescadors", (WEST, QUAY[0]), DOCK, Y),
+        ground("sea_water_port_n", (WEST, QUAY[0]), (NORTH, DOCK[0]), SEA_Y),
+        ground("sea_water_port_s", (WEST, QUAY[0]), (DOCK[1], 66), SEA_Y),
+        # across: the wide street, and two of the thin ones
+        ground("carrer_doria", (QUAY[1], EAST), (-84, -72), Y),
+        ground("carrer_baluard", (QUAY[1], 85), (-36, -28), Y),
+        ground("carrer_baluard_e", (150, EAST), (-36, -28), Y),
+        ground("carrer_maquinista_w", (QUAY[1], 85), (2, 10), Y),
+        ground("carrer_maquinista_e", (95, EAST), (2, 10), Y),
+        # down: between the thin blocks
+        ground("carrer_sevilla_n", (8, 15), (-72, -36), Y),
+        ground("carrer_sevilla_m", (8, 15), (-28, 2), Y),
+        ground("carrer_sevilla_s", (8, 15), (10, 44), Y),
+        ground("carrer_sevilla_t", (8, 15), (54, 66), Y),
+        *[ground(f"carrer_prim_{n}{m}", (a[1], b[0]), z, Y)
+          for n, (a, b) in enumerate(zip(THIN, THIN[1:]), 1) for m, z in zip("ab", ROWS)],
+        ground("placa_font", *FONT, Y),
+        ground("carrer_font_n", (120, 126), (-72, -60), Y),
+        ground("carrer_font_s", (120, 126), (-14, 2), Y),
+        ground("carrer_ginebra", (150, 156), (-72, -36), Y),
+        ground("carrer_ginebra_s", (150, 156), (-28, 2), Y),
+        ground("carrer_andrea", (165, 171), (10, 44), Y),
+        ground("carrer_andrea_s", (165, 171), (54, 66), Y),
+    ]
+
+
+CREAM, OCHRE, PINK, BLUE, SAND = "#e3c9a0", "#dfc39c", "#e0b196", "#c3d0d4", "#d6ab83"
+
+
+def new_parcels() -> list[dict]:
+    colors = (OCHRE, BLUE, PINK, CREAM, SAND)
+    out = [
+        # the harbor side
+        block("barc_palau_mar", (QUAY[1], 8), ROWS[0], 0, 4, "#a9644a", "-x", "+x", "-z", "+z"),
+        block("barc_borbo_1", (QUAY[1], 8), ROWS[1], 0, 5, OCHRE, "-x", "+x", "-z", "+z"),
+        block("barc_borbo_2", (QUAY[1], 8), (10, 44), 0, 5, PINK, "-x", "+x", "-z", "+z"),
+        block("barc_borbo_3", (QUAY[1], 8), (54, 66), 0, 4, BLUE, "-x", "+x", "-z", "+z"),
+        block("barc_rellotge", (-52, -46), (-53, -47), 0, 4, CREAM, "-x", "+x", "-z", "+z"),
+        block("barc_torre_mar", (-54, -44), (72, 82), 0, 1.6, SAND, "-x", "+x", "-z", "+z"),
+        # the far side of the wide street
+        block("barc_edge_n1", (QUAY[1], 40), (NORTH, -84), 0, 5, SAND, "+z", "-x"),
+        block("barc_edge_n2", (40, 110), (NORTH, -84), 0, 6, CREAM, "+z"),
+        block("barc_edge_n3", (110, EAST), (NORTH, -84), 0, 5, PINK, "+z"),
+        # round the market's square
+        block("barc_mercat", (108, 138), (-47, -25), 0, 2.4, CREAM, "-x", "+x", "-z", "+z"),
+        block("barc_font_nw", (95, 120), (-72, -60), 0, 4, BLUE, "-x", "+x", "-z", "+z"),
+        block("barc_font_ne", (126, 150), (-72, -60), 0, 5, OCHRE, "-x", "+x", "-z", "+z"),
+        block("barc_font_sw", (95, 120), (-14, 2), 0, 4, PINK, "-x", "+x", "-z", "+z"),
+        block("barc_font_se", (126, 150), (-14, 2), 0, 4, CREAM, "-x", "+x", "-z", "+z"),
+        # toward the Olympic harbor
+        block("barc_east_1", (156, EAST), ROWS[0], 0, 5, SAND, "-x", "-z", "+z"),
+        block("barc_east_2", (156, EAST), ROWS[1], 0, 4, BLUE, "-x", "-z", "+z"),
+        block("barc_east_3", (171, EAST), (10, 66), 0, 5, OCHRE, "-x", "-z", "+z"),
+    ]
+    for r, z in enumerate(ROWS):
+        for n, x in enumerate(THIN):
+            out.append(block(f"barc_quart_{r + 1}{n + 1}", x, z, 0, 4 + (n + r) % 2, colors[(n + 2 * r) % 5],
+                             "-x", "+x", "-z", "+z"))
+    return out
+
+
+def new_barriers() -> list[dict]:
+    rail = QUAY[0] + 0.2
+    return [
+        wall("quay_rail_n", "pier_rail", Y, Y + 1.0, (rail, NORTH), (rail, DOCK[0])),
+        wall("quay_rail_s", "pier_rail", Y, Y + 1.0, (rail, DOCK[1]), (rail, 66)),
+        wall("dock_rail_n", "pier_rail", Y, Y + 1.0, (WEST, DOCK[0] + 0.2), (rail, DOCK[0] + 0.2)),
+        wall("dock_rail_s", "pier_rail", Y, Y + 1.0, (WEST, DOCK[1] - 0.2), (rail, DOCK[1] - 0.2)),
+        wall("dock_rail_w", "pier_rail", Y, Y + 1.0, (WEST + 0.2, DOCK[0]), (WEST + 0.2, DOCK[1])),
+        wall("quay_rail_e", "pier_rail", Y, Y + 1.0, (WEST, 66.2), (rail, 66.2)),
+        wall("barc_espigo", "breakwater", SAND_Y, SAND_Y + 1.1, (-58, 104), (-58, 123)),
+        wall("font_bed_n", "border", Y, Y + 0.45, (102, -57), (116, -57)),
+        wall("font_bed_s", "border", Y, Y + 0.45, (130, -17.4), (144, -17.4)),
+    ]
+
+
+def new_props() -> list[dict]:
+    out = [
+        # the dock: what came in this morning, and what it came in
+        prop("moll_boat_1", "beached_boat", -56, -57, Y, yaw=12),
+        prop("moll_boat_2", "beached_boat", -57, -42.4, Y, yaw=-8),
+        prop("moll_bench", "bench", -39.4, -57.6, Y, yaw=90),
+        # the market
+        prop("mercat_stall_1", "spice_stall", 97.4, -39.5, Y, variant="fruit", yaw=90),
+        prop("mercat_stall_2", "spice_stall", 97.4, -46.5, Y, variant="bakery", yaw=90),
+        prop("mercat_stall_3", "spice_stall", 142.4, -40, Y, variant="tea", yaw=-90),
+        prop("mercat_bed", "flower_bed", 104, -21, Y),
+        prop("mercat_font", "fountain", 143, -52, Y),
+        prop("mercat_bin", "bin", 98, -56.6, Y),
+        # on the sand
+        prop("estel_ferit", "star_cubes", 4, 113, SAND_Y),
+        prop("peix_daurat", "golden_fish", 166, 114, SAND_Y),
+        prop("sand_boat_1", "beached_boat", -20, 100, SAND_Y, yaw=70),
+        prop("sand_boat_2", "beached_boat", -14, 102, SAND_Y, yaw=82),
+        prop("sand_shower", "beach_shower", -30, 93.6, SAND_Y),
+        prop("sand_tower", "lifeguard_tower", -34, 113, SAND_Y),
+    ]
+    out += row("moll_crates", "crates", Y, (-55, -52), (-54.2, -51.2), (-42.4, -58.8), (-43.2, -59.4), (-37.5, -51.5))
+    out += row("borbo_palm", "tree", Y, *[(-32, z) for z in (-92, -80, -68, -30, -18, -6, 6, 18, 30, 42, 54)])
+    out += row("borbo_lamp", "lamppost", Y, *[(-17, z) for z in (-88, -62, -34, -8, 18, 40, 60)])
+    out += row("borbo_bench", "bench", Y, *[(-35.25, z) for z in (-86, -74, -24, 0, 24, 48)], yaw=90)
+    out += row("borbo_bollard", "bollard", Y, *[(-35.3, z) for z in (-96, -70, -22, 12, 36, 58)])
+    out += row("palau_table", "cafe_table", Y, *[(-15, z) for z in (-68, -64, -57, -53, -46, -42)])
+    out += row("palau_chair", "cafe_chair", Y, *[(-15.9, z) for z in (-68, -64, -57, -53, -46, -42)])
+    out += row("palau_parasol", "parasol", Y, *[(-15.2, z) for z in (-66, -55, -44)])
+    out += row("doria_palm", "tree", Y, *[(x, -82) for x in (20, 44, 68, 104, 128, 152, 170)])
+    out += row("doria_lamp", "lamppost", Y, *[(x, -73.4) for x in (24, 60, 102, 138, 168)])
+    out += row("font_tree", "tree", Y, (99, -51), (141, -21), (105, -55), (147, -46))
+    out += row("font_lamp", "lamppost", Y, (104, -36), (142, -30), (122, -56))
+    out += row("font_bench", "bench", Y, (112, -20.6), (118, -20.6), (112, -52), (134, -52))
+    out += row("quart_lamp", "lamppost", Y, (24, -28.4), (56, -35.6), (81, -28.4), (40, 2.4), (70, 9.6), (110, 2.4), (146, 9.6))
+    out += row("passeig_palm", "tree", Y, (-34, 72), (-6, 72), (174, 72), (-38, 87), (-16, 87))
+    out += row("passeig_lamp", "lamppost", Y, (-34, 88), (-4, 88), (174, 88))
+    boats = [-92, -84, -76, -69, -30, -23, -14, -7, 1, 9, 18, 26, 34, 43, 51, 59]
+    out += [prop(f"port_boat_{n}", "sail_boat", -42.4, z, SEA_Y, yaw=90) for n, z in enumerate(boats, 1)]
+    return out
+
+
+def new_anchors() -> list[dict]:
+    return [
+        anchor("place_borbo", "place", "Passeig de Joan de Borbó", -24, 4, Y),
+        anchor("place_palau", "place", "Palau de Mar", -22, -56, Y),
+        anchor("place_moll", "place", "Moll dels Pescadors", -40, -48, Y),
+        anchor("place_torre", "place", "Torre de Sant Sebastià", -42, 78, Y),
+        anchor("place_font", "place", "Mercat de la Barceloneta", 102, -36, Y),
+        anchor("place_estel", "place", "L'Estel Ferit", 4, 108, SAND_Y),
+        anchor("place_peix", "place", "El Peix", 160, 104, SAND_Y),
+        anchor("cam_borbo", "camera", "Joan de Borbó cam", -14, 6, 8.5),
+        anchor("cam_font", "camera", "Market cam", 104, -14.5, 8.5),
+        anchor("crowd_ped_b_0", "crowd", "Harbor walkers south", -20.5, 56, Y),
+        anchor("crowd_ped_b_1", "crowd", "Harbor walkers north", -20.5, -92, Y),
+        anchor("crowd_ped_c_0", "crowd", "Wide street walkers west", 0, -78, Y),
+        anchor("crowd_ped_c_1", "crowd", "Wide street walkers east", 172, -78, Y),
+    ]
+
+
 def build() -> dict:
     surfaces = [
         # Laid into the square and the promenade: a painted playground, a
         # petanca pitch, and the waves the promenade is known by
         {"id": "barc_jocs", "kind": "paving", "x0": 96, "x1": 112, "z0": 55, "z1": 63.4, "elevation": Y},
         {"id": "barc_petanca", "kind": "paving", "x0": 68, "x1": 81, "z0": 44, "z1": 54, "elevation": Y},
-        {"id": "barc_onades", "kind": "paving", "x0": 10, "x1": 170, "z0": 77.5, "z1": 82.5, "elevation": Y},
+        {"id": "barc_onades", "kind": "paving", "x0": -34, "x1": 178, "z0": 77.5, "z1": 82.5, "elevation": Y},
         # Fisherfolk plaza & alleys
         {"id": "placa_barceloneta", "kind": "paving", "x0": 65, "x1": 115, "z0": 28, "z1": 66, "elevation": Y},
-        {"id": "carrer_sant_carles", "kind": "paving", "x0": 85, "x1": 95, "z0": 10, "z1": 74, "elevation": Y},
-        {"id": "carrer_cervera", "kind": "paving", "x0": 15, "x1": 165, "z0": 44, "z1": 54, "elevation": Y},
+        {"id": "carrer_sant_carles", "kind": "paving", "x0": 85, "x1": 95, "z0": -72, "z1": 74, "elevation": Y},
+        {"id": "carrer_cervera", "kind": "paving", "x0": -12, "x1": 171, "z0": 44, "z1": 54, "elevation": Y},
         # Wide seafront promenade (Passeig Marítim)
-        {"id": "passeig_maritim", "kind": "paving", "x0": 10, "x1": 170, "z0": 66, "z1": 92, "elevation": Y},
+        {"id": "passeig_maritim", "kind": "paving", "x0": WEST, "x1": EAST, "z0": 66, "z1": 92, "elevation": Y},
         # Golden Barceloneta beach sand
-        {"id": "beach_sand_main", "kind": "paving", "x0": 10, "x1": 170, "z0": 92, "z1": 124, "elevation": SAND_Y},
+        {"id": "beach_sand_main", "kind": "paving", "x0": WEST, "x1": EAST, "z0": 92, "z1": 124, "elevation": SAND_Y},
         # Turquoise Mediterranean seafront
-        {"id": "sea_water_med", "kind": "paving", "x0": 10, "x1": 170, "z0": 124, "z1": 138, "elevation": SEA_Y},
+        {"id": "sea_water_med", "kind": "paving", "x0": WEST, "x1": EAST, "z0": 124, "z1": 138, "elevation": SEA_Y},
     ]
 
     # Tight Barceloneta fisherfolk blocks (north half only; open south seafront)
@@ -102,7 +248,7 @@ def build() -> dict:
     # Beach volleyball net (overhead bar snag) + seafront guardrail along sea edge
     barriers = [
         {"id": "volley_net_1", "kind": "garland", "points": [[122, 106], [136, 106]], "baseY": round(SAND_Y + 2.2, 2), "height": 0.1},
-        {"id": "sea_edge_rail", "kind": "guardrail", "points": [[10, 123.6], [170, 123.6]], "y": SAND_Y, "height": 0.45},
+        {"id": "sea_edge_rail", "kind": "guardrail", "points": [[WEST, 123.6], [EAST, 123.6]], "y": SAND_Y, "height": 0.45},
     ]
 
     props = [
@@ -189,6 +335,7 @@ def build() -> dict:
         {"id": "crowd_walker_a_1", "kind": "crowd", "label": "Beach dog walker east", "x": 118, "z": 114, "y": SAND_Y},
     ]
 
+    anchors += new_anchors()
     anchors += drawn_walk(anchors, FAR_WALK)
     anchors += reverse_walk(anchors)
     # after the walks are drawn: La Gavina's bout (docs/specs/bosses.md)
@@ -209,7 +356,7 @@ def build() -> dict:
         "manifest": {
             "version": 2,
             "units": "meters",
-            "worldBounds": {"x0": 0, "x1": 180, "z0": 0, "z1": 140},
+            "worldBounds": {"x0": WEST, "x1": EAST, "z0": NORTH, "z1": SOUTH},
             "seaLevel": SEA_Y,
             "style": "barceloneta",
             "groundY": 0,
@@ -220,13 +367,13 @@ def build() -> dict:
             {
                 "id": "barceloneta",
                 "label": "Barceloneta (Passeig Marítim & Beach)",
-                "bounds": {"x0": 0, "x1": 180, "z0": 0, "z1": 140},
-                "surfaces": surfaces,
+                "bounds": {"x0": WEST, "x1": EAST, "z0": NORTH, "z1": SOUTH},
+                "surfaces": surfaces + new_surfaces(),
                 "roads": [],
-                "parcels": parcels,
-                "barriers": barriers + beds(),
+                "parcels": parcels + new_parcels(),
+                "barriers": barriers + beds() + new_barriers(),
                 "crossings": [],
-                "props": props + terraces(),
+                "props": props + terraces() + new_props(),
                 "anchors": anchors,
             }
         ],

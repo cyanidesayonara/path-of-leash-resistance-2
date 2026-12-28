@@ -26,6 +26,14 @@ squeezed to 240 x 330 m with the open south diorama front (`docs/WORLD_MAP.md`).
    solids (`LayoutAudit.routes`, `test_pigeon_layout.gd`), the human walks
    the entire five-plaza loop to arrival, and the short soak passes on it.
 
+## Bends
+
+The streets of the old town are not straight, and no two bend alike. Astúries is one
+long arc, Or goes straight and then kinks, Torrijos wanders one way and back, and Verdi
+drifts off. Virtut and Terol are as straight as a street that was paced out by hand.
+You do not see the next square until you are nearly there. How it is made:
+`docs/specs/layout.md`, Bends.
+
 ## Tests
 
 - `tests/unit/test_gracia.gd`: layout loads, passes `LayoutAudit.audit` and
@@ -34,5 +42,6 @@ squeezed to 240 x 330 m with the open south diorama front (`docs/WORLD_MAP.md`).
   full loop to arrival.
 - `tests/scenario/test_gracia_soak.gd`: short soak on `gracia_loop.json`
   with all invariants held.
+- `tests/unit/test_bends.gd`: `docs/specs/layout.md`, Bends.
 - Drive `tools/drives/gracia_loop.json`: zoomed-out diorama overview +
   street-level shots across the five plazas + budget sample.

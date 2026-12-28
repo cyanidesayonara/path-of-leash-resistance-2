@@ -11,6 +11,9 @@ const RANGE := 48.0  # m
 const VOICES := 5
 const STEP_EVERY := 0.55  # s, El Gegant walking
 const RUN_EVERY := 0.17  # s, and charging
+const PAD_EVERY := 0.5  # s, El Gat, as his feet go in GatBody
+const TAP_EVERY := 0.17  # s, El Drac's feet
+const TAP_FAST := 0.085  # s, and after a dog
 const FLAP_EVERY := 0.37  # s, La Gavina holding a human up
 const CRY_CHANCES := 3  # a cry on every third turn round the sky
 const HURRY := 0.35  # how much faster the tune goes at the dance's end
@@ -36,6 +39,34 @@ const GEGANT: Dictionary[GegantBossSim.State, String] = {
 	GegantBossSim.State.SPENT: "creak",
 	GegantBossSim.State.BOW: "creak",
 	GegantBossSim.State.SETTLED: "creak",
+}
+const GAT: Dictionary[GatSim.State, String] = {
+	GatSim.State.WAKE: "yowl",
+	GatSim.State.SWAT: "growl",
+	GatSim.State.SORE: "clang",
+	GatSim.State.WARN: "lash",
+	GatSim.State.SWEEP: "sweep",
+	GatSim.State.CROUCH: "chatter",
+	GatSim.State.DOWN: "bong",
+	GatSim.State.HOME: "grumble",
+	GatSim.State.SULK: "grumble",
+	GatSim.State.NOSE: "mrrp",
+	GatSim.State.SETTLED: "purr",
+}
+const DRAC: Dictionary[DracSim.State, String] = {
+	DracSim.State.WAKE: "clatter",
+	DracSim.State.AIM: "gurgle",
+	DracSim.State.SPRAY: "spout",
+	DracSim.State.WET: "splutter",
+	DracSim.State.LIE: "whistle",
+	DracSim.State.SCENT: "snuffle",
+	DracSim.State.CHASE: "rasp",
+	DracSim.State.KNOT: "twang",
+	DracSim.State.DOWN: "plates",
+	DracSim.State.HUG: "hum",
+	DracSim.State.SLIP: "slide",
+	DracSim.State.NOSE: "bloop",
+	DracSim.State.SETTLED: "trickle",
 }
 
 ## Every sound begun, in order, for the checks.
@@ -74,6 +105,32 @@ static func makers() -> Dictionary[String, Callable]:
 		"creak": BossSynth.creak,
 		"step": BossSynth.step,
 		"tune": BossSynth.tune,
+		"yowl": GatSynth.yowl,
+		"growl": GatSynth.growl,
+		"clang": GatSynth.clang,
+		"lash": GatSynth.lash,
+		"sweep": GatSynth.sweep,
+		"chatter": GatSynth.chatter,
+		"bong": GatSynth.bong,
+		"land": GatSynth.land,
+		"pad": GatSynth.pad,
+		"grumble": GatSynth.grumble,
+		"mrrp": GatSynth.mrrp,
+		"purr": GatSynth.purr,
+		"clatter": DracSynth.clatter,
+		"gurgle": DracSynth.gurgle,
+		"spout": DracSynth.spout,
+		"splutter": DracSynth.splutter,
+		"whistle": DracSynth.whistle,
+		"snuffle": DracSynth.snuffle,
+		"rasp": DracSynth.rasp,
+		"twang": DracSynth.twang,
+		"plates": DracSynth.plates,
+		"tap": DracSynth.tap,
+		"hum": DracSynth.hum,
+		"slide": DracSynth.slide,
+		"bloop": DracSynth.bloop,
+		"trickle": DracSynth.trickle,
 		"crack": SoundSynth.phone_crack,
 	}
 
@@ -87,6 +144,12 @@ func bind(world: SimWorld) -> void:
 	elif world.boss is GegantBossSim:
 		wanted.append_array(["step", "tune"])
 		wanted.append_array(GEGANT.values())
+	elif world.boss is GatSim:
+		wanted.append_array(["land", "pad"])
+		wanted.append_array(GAT.values())
+	elif world.boss is DracSim:
+		wanted.append("tap")
+		wanted.append_array(DRAC.values())
 	var make := makers()
 	for key in wanted:
 		if not _streams.has(key):
@@ -107,6 +170,12 @@ func update(dt: float) -> void:
 	elif b is GegantBossSim:
 		var giant: GegantBossSim = b
 		_gegant(giant, dt)
+	elif b is GatSim:
+		var cat: GatSim = b
+		_gat(cat, dt)
+	elif b is DracSim:
+		var drac: DracSim = b
+		_drac(drac, dt)
 	var hits := _all_hits()
 	if hits > _hits:
 		_say("crack", _world.humans[b.prey].position)
@@ -150,6 +219,31 @@ func _gegant(g: GegantBossSim, dt: float) -> void:
 	if dances:
 		_tune.position = g.pos + Vector3.UP * 2.0
 		_tune.pitch_scale = 1.0 + HURRY * clampf(g.lead / GegantBossSim.LEAD, 0.0, 1.0)
+
+
+func _gat(g: GatSim, dt: float) -> void:
+	if g.state != _was:
+		if GAT.has(g.state):
+			_say(GAT[g.state], g.mark if g.state == GatSim.State.SORE else g.pos)
+		elif _was == GatSim.State.LEAP:
+			_say("land", g.pos)
+		_beat = 0.0
+		_was = g.state
+	if g.state in [GatSim.State.PROWL, GatSim.State.BACK, GatSim.State.HOME]:
+		if _due(dt, PAD_EVERY):
+			_say("pad", g.pos)
+
+
+func _drac(g: DracSim, dt: float) -> void:
+	if g.state != _was:
+		if DRAC.has(g.state):
+			_say(DRAC[g.state], g.pos)
+		_beat = 0.0
+		_was = g.state
+	var fast := g.state in [DracSim.State.CHASE, DracSim.State.CROSS, DracSim.State.HOME]
+	if fast or g.state in [DracSim.State.PROWL, DracSim.State.CLIMB]:
+		if _due(dt, TAP_FAST if fast else TAP_EVERY):
+			_say("tap", g.pos)
 
 
 ## Whether something that happens every `every` seconds happens now.

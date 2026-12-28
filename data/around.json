@@ -1,0 +1,116 @@
+{
+ "notes": "What lies round each barri, by its style's id, and how its name stands in front of it (docs/specs/skyline.md). block, street, low and more are meters; hill is how far the land climbs away from its layout's z1 side; from is the side (deg, as the camera's yaw) its map is seen from; roofs, green: shares.",
+ "version": 1,
+ "barris": {
+  "gracia": {
+   "around": {"block": [24, 30], "street": 5, "low": 9, "more": 7, "roofs": 0.3, "green": 0.0, "trees": false, "chamfer": false, "hill": 6, "cars": 24},
+   "sign": {"text": "GRÀCIA", "color": "#b8402c"}
+  },
+  "park_guell": {
+   "around": {"block": [28, 26], "street": 6, "low": 5, "more": 5, "roofs": 0.33, "green": 0.45, "trees": false, "chamfer": false, "hill": 30, "cars": 20, "relief": [[-80, 12.5], [-20, 12], [10, 8.5], [60, 6.5], [110, 1.5], [142, 0]]},
+   "sign": {"text": "PARK GÜELL", "color": "#1f6d94"}
+  },
+  "tibidabo": {
+   "around": {"block": [30, 30], "street": 8, "low": 6, "more": 6, "roofs": 0.18, "green": 0.0, "trees": false, "chamfer": false, "hill": 0, "cars": 40},
+   "sign": {"text": "TIBIDABO", "color": "#34407f"}
+  },
+  "collserola": {
+   "around": {"block": [30, 30], "street": 8, "low": 6, "more": 6, "roofs": 0.18, "green": 0.0, "trees": false, "chamfer": false, "hill": 0, "cars": 40},
+   "sign": {"text": "COLLSEROLA", "color": "#466b34"}
+  },
+  "sagrada_familia": {
+   "around": {"block": [46, 46], "street": 13, "low": 16, "more": 5, "roofs": 0.21, "green": 0.0, "trees": true, "chamfer": true, "hill": 0, "cars": 60},
+   "sign": {"text": "SAGRADA FAMÍLIA", "color": "#94551f"}
+  },
+  "eixample": {
+   "around": {"block": [46, 46], "street": 13, "low": 16, "more": 5, "roofs": 0.21, "green": 0.0, "trees": true, "chamfer": true, "hill": 0, "cars": 70},
+   "sign": {"text": "L'EIXAMPLE", "color": "#4b5563"}
+  },
+  "gotic": {
+   "around": {"from": 90, "block": [19, 23], "street": 3.4, "low": 11, "more": 7, "roofs": 0.36, "green": 0.0, "trees": false, "chamfer": false, "hill": 0, "cars": 8},
+   "sign": {"text": "EL GÒTIC", "color": "#6c5539"}
+  },
+  "raval": {
+   "around": {"block": [22, 34], "street": 4.2, "low": 13, "more": 7, "roofs": 0.3, "green": 0.0, "trees": false, "chamfer": false, "hill": 0, "cars": 14},
+   "sign": {"text": "EL RAVAL", "color": "#a62d62"}
+  },
+  "montjuic": {
+   "around": {
+    "harbor": true,
+    "graves": true,
+    "relief": [
+     [-230, -26],
+     [-150, -22],
+     [-40, 0],
+     [10, 2.6],
+     [52, 2.6],
+     [60, 0],
+     [149, 0],
+     [172, -26]
+    ],
+    "block": [40, 40],
+    "street": 10,
+    "low": 8,
+    "more": 7,
+    "roofs": 0.18,
+    "green": 0.93,
+    "trees": true,
+    "chamfer": false,
+    "hill": 0,
+    "cars": 6
+   },
+   "sign": {"text": "MONTJUÏC", "color": "#2a7052"}
+  },
+  "barceloneta": {
+   "around": {"block": [12, 44], "street": 5, "low": 11, "more": 5, "roofs": 0.33, "green": 0.0, "trees": false, "chamfer": false, "hill": 0, "cars": 22, "basin": 130},
+   "sign": {"text": "BARCELONETA", "color": "#1f62a3"}
+  },
+  "badalona": {
+   "around": {"block": [26, 34], "street": 7, "low": 7, "more": 8, "roofs": 0.27, "green": 0.0, "trees": false, "chamfer": false, "hill": 8, "cars": 34},
+   "sign": {"text": "BADALONA", "color": "#14706f"}
+  },
+  "santa_coloma": {
+   "around": {"from": 90, "block": [34, 22], "street": 7, "low": 16, "more": 14, "roofs": 0.18, "green": 0.0, "trees": false, "chamfer": false, "hill": 30, "cars": 30},
+   "sign": {"text": "SANTA COLOMA", "color": "#8c3b1f"}
+  },
+  "sant_adria": {
+   "around": {"block": [40, 30], "street": 10, "low": 10, "more": 16, "roofs": 0.09, "green": 0.0, "trees": true, "chamfer": false, "hill": 0, "cars": 34},
+   "sign": {"text": "SANT ADRIÀ", "color": "#665a52"}
+  },
+  "poblenou": {
+   "around": {"block": [46, 46], "street": 12, "low": 8, "more": 11, "roofs": 0.21, "green": 0.0, "trees": true, "chamfer": true, "hill": 0, "cars": 44},
+   "sign": {"text": "POBLENOU", "color": "#8a4032"}
+  },
+  "sitges": {
+   "around": {"block": [26, 26], "street": 6, "low": 6, "more": 5, "roofs": 0.21, "green": 0.15, "trees": false, "chamfer": false, "hill": 6, "cars": 14},
+   "sign": {"text": "SITGES", "color": "#2a66ad"}
+  },
+  "tarragona": {
+   "around": {
+    "swell": 2.4,
+    "sea": 30,
+    "relief": [
+     [-90, 2],
+     [-20, 8],
+     [2, 9.3],
+     [50, 9.3],
+     [52, 4.8],
+     [81, 4.8],
+     [87, 0],
+     [109, 0]
+    ],
+    "block": [28, 30],
+    "street": 6,
+    "low": 9,
+    "more": 7,
+    "roofs": 0.3,
+    "green": 0.0,
+    "trees": false,
+    "chamfer": false,
+    "hill": 0,
+    "cars": 20
+   },
+   "sign": {"text": "TARRAGONA", "color": "#a05628"}
+  }
+ }
+}

@@ -12,6 +12,7 @@ const SHADE := Color("#6b5638")
 const EYE := Color("#20242a")
 const ARCH := 3.4  # m from one leaning pier of an arcade to the next
 const DOME := 3.6  # m between the hall's columns, and its ceiling's domes
+const BLOCK := 0.62  # m, what the dragon lies on
 
 
 static func mesh_for(
@@ -58,19 +59,23 @@ static func _bench(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material
 	t.box(white, small, Vector3(0.0, seat + 0.2 - half.y, half.z - back - 0.05))
 
 
+## What the dragon lies on: all there is to see while it is away (DracView).
+static func dragon_block(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void:
+	var white := BrokenTiles.paint(cache, "white")
+	var rubble := BrokenTiles.paint(cache, "rubble")
+	var foot := -half.y
+	var wide := half.x * 2.0
+	t.box(rubble, Vector3(wide, BLOCK, half.z * 2.0), Vector3.UP * (foot + BLOCK * 0.5))
+	t.box(white, Vector3(wide, 0.1, half.z * 2.0), Vector3.UP * (foot + BLOCK + 0.05))
+
+
 ## The dragon, head down the stairs (+z), on a tiled block with the water it
 ## lets out in front.
 static func _dragon(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void:
+	dragon_block(t, half, cache)
 	var skin := BrokenTiles.paint(cache, "dragon")
-	var white := BrokenTiles.paint(cache, "white")
-	var rubble := BrokenTiles.paint(cache, "rubble")
 	var eye := ToyMesh.paint(cache, "_guell_eye", EYE, 0.25)
-	var foot := -half.y
-	var bed := 0.62
-	var wide := half.x * 2.0
-	t.box(rubble, Vector3(wide, bed, half.z * 2.0), Vector3.UP * (foot + bed * 0.5))
-	t.box(white, Vector3(wide, 0.1, half.z * 2.0), Vector3.UP * (foot + bed + 0.05))
-	var on := foot + bed + 0.1
+	var on := -half.y + BLOCK + 0.1
 	# hips, belly, shoulders and neck, along a lazy bend
 	var spine: Array[Array] = [
 		[-1.05, 0.02, 0.3, 0.25],
@@ -202,6 +207,9 @@ static func _pier(
 ## The hall's ceiling, under the terrace: white mosaic, a shallow dome over
 ## every four columns and a colored rose in some of them.
 static func dress_deck(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
+	if s.id == GuellUpper.VIADUCT:
+		GuellUpper.dress_viaduct(node, s, cache)
+		return
 	var t := ToyMesh.new()
 	var white := BrokenTiles.paint(cache, "white")
 	var tiles := BrokenTiles.paint(cache, "bench")

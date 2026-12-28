@@ -15,6 +15,7 @@ and a long narrow street down either side of it all.
 from pathlib import Path
 
 from barri_routes import drawn_walk, reverse_walk
+from bends import carry, shape
 from layout_json import compact
 from layout_parts import anchor, block, ground, layout, prop, row, wall
 from street_life import dress
@@ -25,6 +26,11 @@ OUT = ROOT / "data" / "layouts" / "raval.json"
 Y = 0.15
 W, E = (20, 30), (130, 140)  # the two long streets
 PLAZA = ((30, 130), (26, 56))
+# the two long streets, each stretch of them its own way
+BENDS = {
+    "costa": (("s", 2.2), ("drift", -1.8), ("arc", 2.4)),
+    "robador": (("arc", -2.0), ("kink", 1.7), ("s", -2.2)),
+}
 ANGELS = ((62, 72), (56, 84))
 CARME = (84, 92)
 PATI = ((54, 90), (102, 122))
@@ -36,26 +42,28 @@ SANT_PAU = (205, 226)
 SKATE_Z = 45.5
 
 # The third walk's corners (backlog 61): the long streets either side.
-FAR_WALK = [(46, 32), (25, 34), (25, 88), (70, 88), (70, 94), (70, 106), (70, 121), (72, 136),
+FAR_WALK = [(46, 32), (25, 34), (25, 89.2), (70, 89.2), (70, 94), (70, 106), (70, 121), (72, 136),
             (135, 136), (135, 180), (135, 212), (112, 214)]
+
+GAT_ROUND = [(71.6, 196.5), (80.5, 194.6), (80.5, 190), (71.6, 189.6), (71.6, 182), (71.6, 176), (71.6, 166)]
 
 
 def surfaces() -> list[dict]:
     out = [
         ground("placa_angels", *PLAZA, Y),
         ground("rav_carrer_angels", *ANGELS, Y),
-        ground("rav_carme", (W[0], E[1]), CARME, Y),
+        ground("rav_carme", (W[0], E[1]), CARME, Y, bend=("s", 1.5)),
         ground("rav_pati", *PATI, Y),
         ground("rav_pas_n", PASS, (CARME[1], PATI[1][0]), Y),
         ground("rav_pas_s", PASS, (PATI[1][1], HOSPITAL[0]), Y),
-        ground("rav_hospital", (W[0], E[1]), HOSPITAL, Y),
+        ground("rav_hospital", (W[0], E[1]), HOSPITAL, Y, bend=("arc", -1.6)),
         ground("rambla_raval", *RAMBLA, Y),
         ground("placa_montalban", *SQUARE, Y),
         ground("rav_sant_pau", (8, 152), SANT_PAU, Y),
     ]
     for n, x in (("costa", W), ("robador", E)):
         for k, z in enumerate(((26, CARME[0]), (CARME[1], HOSPITAL[0]), (HOSPITAL[1], SANT_PAU[0])), 1):
-            out.append(ground(f"rav_{n}_{k}", x, z, Y))
+            out.append(ground(f"rav_{n}_{k}", x, z, Y, bend=BENDS[n][k - 1]))
     return out
 
 
@@ -173,6 +181,9 @@ def anchors() -> list[dict]:
         anchor("place_carme", "place", "Carrer del Carme", 90, 88, Y),
         anchor("place_pati", "place", "Hospital de la Santa Creu", 72, 109, Y),
         anchor("place_hospital", "place", "Carrer de l'Hospital", 56, 136, Y),
+        anchor("place_riereta", "place", "Carrer de la Riereta", 25, 172, Y),
+        anchor("place_robador", "place", "Carrer d'en Robador", 135, 172, Y),
+        anchor("place_carrer_angels", "place", "Carrer dels Àngels", 67, 70, Y),
         anchor("place_rambla", "place", "Rambla del Raval", 76, 172, Y),
         anchor("place_sant_pau", "place", "Sant Pau del Camp", 26, 208, Y),
         # Llista finds (docs/specs/llista.md)
@@ -191,7 +202,18 @@ def anchors() -> list[dict]:
         anchor("crowd_walker_a_1", "crowd", "Dog walker, Sant Pau E", 122, 214.4, Y),
     ]
     out += drawn_walk(out, FAR_WALK)
-    return out + reverse_walk(out)
+    return out + reverse_walk(out) + bout()
+
+
+def bout() -> list[dict]:
+    """El Gat (docs/specs/bosses.md): his plinth, and your human's round of the
+    Rambla south of it, so that he is up the picture; the last two points lead home."""
+    return [
+        anchor("gat_home", "boss", "El Gat: his plinth", 78, 186, Y),
+        anchor("bout_dog", "spawn", "El Gat: dog start", 73.4, 200.4, Y),
+        anchor("bout_human", "spawn", "El Gat: human start", 71.6, 202, Y),
+        *[anchor(f"bout_{n}", "poi", f"El Gat: round the Rambla {n}", x, z, Y) for n, (x, z) in enumerate(GAT_ROUND)],
+    ]
 
 
 def build() -> dict:
@@ -201,7 +223,7 @@ def build() -> dict:
 
 
 def main() -> None:
-    OUT.write_text(compact(dress(build())) + "\n", encoding="utf-8")
+    OUT.write_text(compact(carry(dress(shape(build())))) + "\n", encoding="utf-8")
     print(f"wrote {OUT}")
 
 

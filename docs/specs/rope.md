@@ -458,3 +458,10 @@ only its floor, a segment skips a pole beyond its reach before any square
 root, and the distance pass is unrolled. Every change keeps the
 arithmetic: the goldens and replays did not move. Two ropes went from
 about 1.0 ms a step to 0.53 ms.
+
+Looking up what is near a leash went through every pole, box and bar in the
+barri. `RopeObstacles` files them in the same 4 m cells (2026-12-26): a lookup
+takes 1 to 3 microseconds instead of 17 to 33, and a whole tick with one pair
+12 to 25 percent less in the four barris measured. It gives the same list in
+the same order (`tests/unit/test_rope_grid.gd`). Posts a boss adds later are
+not filed, and are always looked at.

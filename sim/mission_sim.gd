@@ -33,6 +33,7 @@ var _slams_at_start := 0
 var _clean_at_start := 0
 var _dry_at_start := 0
 var _ollies_at_start := 0
+var _chairs_at_start := 0
 var _castells_at_start := 0
 var _kites_at_start := 0
 var _boars_at_start := 0
@@ -57,6 +58,8 @@ var _off_area := PackedByteArray()
 ## Per human, the ticks they have waited for lessons, and 1 while they do.
 var _waited := PackedInt32Array()
 var _waiting := PackedByteArray()
+## The ticks a dog and her human have both been afloat.
+var _swum := 0
 
 
 func _init(m: Mission, world: SimWorld) -> void:
@@ -85,6 +88,7 @@ func _init(m: Mission, world: SimWorld) -> void:
 	_saves_at_start = world.traca.saves if world.traca != null else 0
 	_clean_at_start = world.spray.clean if world.spray != null else 0
 	_ollies_at_start = world.skater.jumped if world.skater != null else 0
+	_chairs_at_start = world.chairs.saves if world.chairs != null else 0
 	_dry_at_start = world.wave.clean if world.wave != null else 0
 	_kites_at_start = world.kite.caught if world.kite != null else 0
 	_boars_at_start = world.boars.seen_off if world.boars != null else 0
@@ -104,10 +108,12 @@ func _init(m: Mission, world: SimWorld) -> void:
 func step(world: SimWorld) -> void:
 	if state != State.PLAYING:
 		return
+	if world.solid_grid.sea != null:
+		_swum += _swimming(world)
 	if watch_only:
 		_step_watch(world)
 		return
-	if mission.lessons:
+	if mission.waits():
 		_step_waits(world)
 	for i in world.tugs.size():
 		# Normal leash yanks reel the dog back without cracking the human's
@@ -179,7 +185,7 @@ func lesson() -> int:
 	return done.find(0)
 
 
-## A human stands at a lesson's route point until it is met, quietly: an
+## A human stands at a goal's route point (`waits`) until it is met, quietly: an
 ## event of the autopilot's would walk them into the lamp they wait by.
 func _step_waits(world: SimWorld) -> void:
 	for i in world.humans.size():
@@ -194,7 +200,7 @@ func _step_waits(world: SimWorld) -> void:
 		if wait == (_waiting[i] == 1):
 			continue
 		_waiting[i] = 1 if wait else 0
-		h.paused = wait
+		h.waiting = wait
 		world.autopilots[i].enabled = not wait
 
 
@@ -244,10 +250,12 @@ func write_state(out: StreamPeerBuffer) -> void:
 	for n in _falls_was:
 		out.put_32(n)
 	out.put_data(_off_area)
-	if mission.lessons:
+	if mission.waits():
 		for n in _waited:
 			out.put_32(n)
 		out.put_data(_waiting)
+	if _swum > 0:
+		out.put_32(_swum)
 
 
 func _end(s: State, tick: int) -> void:
@@ -301,12 +309,19 @@ func _met(index: int, world: SimWorld) -> bool:
 				ok = ok or world.funicular.passes(d.position, g.radius, world.tick)
 		MissionGoal.Kind.TRACA:
 			ok = world.traca.saves - _saves_at_start >= g.amount
+		MissionGoal.Kind.SPARKS when world.cremada != null:
+			for n in world.cremada.dances:
+				ok = ok or n >= g.amount
+		MissionGoal.Kind.CREMADA when world.cremada != null:
+			ok = world.cremada.watched
 		MissionGoal.Kind.DOMINO:
 			ok = world.domino.saves - _slams_at_start >= g.amount
 		MissionGoal.Kind.SPRAY:
 			ok = world.spray.clean - _clean_at_start >= g.amount
 		MissionGoal.Kind.OLLIE when world.skater != null:
 			ok = world.skater.jumped - _ollies_at_start >= g.amount
+		MissionGoal.Kind.CHAIRS:
+			ok = world.chairs.saves - _chairs_at_start >= g.amount
 		MissionGoal.Kind.WAVE:
 			ok = world.wave.clean - _dry_at_start >= g.amount
 		MissionGoal.Kind.KITE:
@@ -320,18 +335,30 @@ func _met(index: int, world: SimWorld) -> bool:
 				var off := d.position - g.at
 				var under := Vector2(off.x, off.z).length() <= g.radius
 				ok = ok or (under and world.train.over(d.position, world.tick))
+		MissionGoal.Kind.SWIM:
+			ok = _swum >= g.amount * SimClock.HZ
 		MissionGoal.Kind.COMBO:
 			for c in world.combos:
 				ok = ok or c.last_banked >= g.amount
 	return ok
 
 
+## 1 when a dog and her own human are both off their feet.
+static func _swimming(world: SimWorld) -> int:
+	for i in mini(world.dogs.size(), world.humans.size()):
+		if minf(world.dogs[i].water, world.humans[i].water) >= SwimSea.DEEP:
+			return 1
+	return 0
+
+
 static func _knocks(world: SimWorld, pair: int) -> int:
 	var n := world.hazards.knocks[pair] if world.hazards != null else 0
 	n += world.spray.hits[pair] if world.spray != null else 0
 	n += world.skater.hits[pair] if world.skater != null else 0
+	n += world.chairs.hits[pair] if world.chairs != null else 0
 	n += world.wave.hits[pair] if world.wave != null else 0
 	n += world.kite.hits[pair] if world.kite != null else 0
+	n += world.cremada.knocks[pair] if world.cremada != null else 0
 	n += world.boars.hits[pair] if world.boars != null else 0
 	n += world.pilones.hits[pair] if world.pilones != null else 0
 	n += world.pinya.hits[pair] if world.pinya != null else 0

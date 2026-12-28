@@ -105,7 +105,8 @@ By decision 43, each copying what PoLR 1 did there first. Paused after Santa
 Coloma by decision 46, until the ten there are have buildings of their own:
 
 8. **Badalona:** built (decision 44, `docs/specs/badalona.md`): from the town
-   square to the end of the pier, on L2 from the Sagrada Família.
+   square to the end of the pier, and along the shore past the fàbrica and over
+   the red footbridge to the port, on L2 from the Sagrada Família.
 9. **Santa Coloma:** built (decision 45, `docs/specs/santa-coloma.md`): from
    the river up its stairs to the lookout, on L1 from the Gòtic.
    Then **Sant Adrià**: built (decision 48, `docs/specs/sant-adria.md`): the
@@ -122,6 +123,9 @@ Coloma by decision 46, until the ten there are have buildings of their own:
    FGC.
 13. **El Raval**: built (decision 50, `docs/specs/raval.md`): the skaters'
    square, the old hospital and the palms, one stop on from the Gòtic on L3.
+14. **Poblenou**: built (decision 50, `docs/specs/poblenou.md`): Els Encants
+   under its mirror, the Superilla, an old mill, the Rambla and the Bogatell
+   beach, on L4 and L1.
 
 Then outward: Sants and Les Corts on L3; Sarrià and Sant Cugat on
 FGC; Castelldefels on R2 Sud; R2 Nord to El Prat.

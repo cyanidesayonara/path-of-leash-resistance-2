@@ -1,6 +1,6 @@
 {
   "id": "barceloneta",
-  "title": "La Llista de la Barceloneta",
+  "title": "Goals: Barceloneta",
   "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
   "station": "barceloneta",
   "layout": "res://data/layouts/barceloneta.json",
@@ -27,7 +27,7 @@
       "kind": "visit",
       "anchor": "place_xiringuito",
       "radius": 8.0,
-      "label": "Visit the xiringuito, for research"
+      "label": "Visit the beach bar, for research"
     },
     {
       "id": "palm_wrap",
@@ -47,7 +47,7 @@
     {
       "id": "bar_sniff",
       "kind": "sniff",
-      "label": "Sniff the xiringuito's bar",
+      "label": "Sniff the beach bar's counter",
       "solid": "xiringuito_bar"
     },
     {

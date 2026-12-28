@@ -1,6 +1,6 @@
 {
   "id": "la_neteja",
-  "title": "La Neteja",
+  "title": "The Street Sweeper",
   "notes": "Backlog 77 (docs/specs/chases.md): the street sweeper of the Gòtic, just after dawn. Any barri with narrow streets can carry the same chase.",
   "layout": "res://data/layouts/gotic.json",
   "start_human": "chase_human",

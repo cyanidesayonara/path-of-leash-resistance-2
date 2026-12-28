@@ -1,8 +1,9 @@
 {
   "id": "sitges_back",
-  "title": "De Baixada al Mar",
+  "title": "Down to the Sea",
   "notes": "Sitges' second walk (backlog 59): the first one backwards, over the rock and down to the promenade.",
   "layout": "res://data/layouts/sitges.json",
+  "light": "golden",
   "start_human": "back_human",
   "start_dog": "back_dog",
   "route": "back",

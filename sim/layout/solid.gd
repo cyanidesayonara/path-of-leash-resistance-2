@@ -22,6 +22,11 @@ var yaw := 0.0:
 		yaw = value
 		cos_yaw = SimMath.cos(value)
 		sin_yaw = SimMath.sin(value)
+## The line it is drawn along, where its street bends (Bend). Its box is where it
+## would stand if it did not; the pieces a body meets are solids of their own.
+var bend: Bend = null
+## The id of what it is a piece of, which is drawn whole; "" for a whole thing.
+var piece_of := ""
 var cos_yaw := 1.0
 var sin_yaw := 0.0
 

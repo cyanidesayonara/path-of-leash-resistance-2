@@ -67,7 +67,7 @@
     },
     {
       "id": "eixample",
-      "name": "Eixample",
+      "name": "L'Eixample",
       "pt": [
         0.46,
         0.58
@@ -76,7 +76,7 @@
     },
     {
       "id": "gotic",
-      "name": "Gòtic / Born",
+      "name": "El Gòtic / El Born",
       "pt": [
         0.54,
         0.72
@@ -85,7 +85,7 @@
     },
     {
       "id": "raval",
-      "name": "Raval",
+      "name": "El Raval",
       "pt": [
         0.38,
         0.72
@@ -114,8 +114,8 @@
       "id": "poblenou",
       "name": "Poblenou",
       "pt": [
-        0.86,
-        0.62
+        0.81,
+        0.66
       ],
       "line": "L4"
     },
@@ -123,7 +123,7 @@
       "id": "badalona",
       "name": "Badalona",
       "pt": [
-        0.9,
+        0.94,
         0.34
       ],
       "line": "L2"
@@ -132,7 +132,7 @@
       "id": "santa_coloma",
       "name": "Santa Coloma",
       "pt": [
-        0.9,
+        0.87,
         0.15
       ],
       "line": "L1"
@@ -141,8 +141,8 @@
       "id": "sant_adria",
       "name": "Sant Adrià",
       "pt": [
-        0.94,
-        0.49
+        0.88,
+        0.51
       ],
       "line": "R1"
     },
@@ -273,7 +273,8 @@
       ],
       "core": [
         "res://data/missions/park_guell_walk.json"
-      ]
+      ],
+      "boss": "res://data/bosses/el_drac.json"
     },
     {
       "station": "sagrada",
@@ -340,6 +341,18 @@
       ],
       "core": [
         "res://data/missions/raval_walk.json"
+      ],
+      "boss": "res://data/bosses/el_gat.json"
+    },
+    {
+      "station": "poblenou",
+      "walks": [
+        "res://data/missions/poblenou_walk.json",
+        "res://data/missions/poblenou_back.json",
+        "res://data/missions/poblenou_far.json"
+      ],
+      "core": [
+        "res://data/missions/poblenou_walk.json"
       ]
     },
     {
@@ -358,7 +371,11 @@
       "walks": [
         "res://data/missions/badalona_walk.json",
         "res://data/missions/badalona_back.json",
-        "res://data/missions/badalona_far.json"
+        "res://data/missions/badalona_far.json",
+        "res://data/missions/badalona_port.json",
+        "res://data/missions/badalona_bany.json",
+        "res://data/missions/badalona_places.json",
+        "res://data/missions/badalona_cremada.json"
       ],
       "core": [
         "res://data/missions/badalona_walk.json"

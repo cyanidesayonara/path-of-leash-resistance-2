@@ -28,7 +28,7 @@ static var _net: Progression
 ## others; the pause menu opens over any of them and takes every key while
 ## it shows. So Esc always closes the one on top.
 static func handle_overlay_key(sess: Session, code: Key) -> bool:
-	if sess.settings_menu != null and sess.settings_menu.handle_key(code):
+	if SessionMenus.handle_key(sess, code):
 		return true
 	if sess.dog_picker != null and sess.dog_picker.handle_key(code):
 		return true
@@ -117,11 +117,12 @@ static func open_map_from_title(sess: Session) -> void:
 ## Esc on the map or the walks menu opened from the title: back to the
 ## title, not a camera drifting over no dog.
 static func back_to_title(sess: Session) -> void:
-	if sess.title_screen == null or sess.title_screen.visible:
+	if sess.title_screen == null or not open_overlays(sess).is_empty():
 		return
-	if not open_overlays(sess).is_empty():
-		return
-	sess.title_screen.open()
+	if sess.title_screen.visible:
+		sess.title_screen.focus()
+	else:
+		sess.title_screen.open()
 
 
 ## Opens the walks menu ("walks"), the transit map ("map") or photo mode
@@ -247,6 +248,7 @@ static func show_stamp_film(sess: Session, stamp: String) -> void:
 		return
 	var net := network()
 	var last := net.all_stamped(sess.progress.finished_walks(), sess.progress.llista)
+	last = last and not Demo.on()  # the line goes on
 	sess.set_meta(SessionHome.FILMED, true)
 	play_film(sess, FINALE if last else STAMP, {"barri": net.station_name(stamp)})
 
@@ -267,6 +269,8 @@ static func stamp_line(stamp: String, opened: Array[String]) -> String:
 static func network() -> Progression:
 	if _net == null:
 		_net = Progression.load_network()
+		if Demo.on():
+			Demo.cut(_net)
 		for e in _net.errors:
 			printerr("network: ", e)
 	return _net
@@ -306,7 +310,9 @@ static func refresh_map(sess: Session, fresh: Array[String] = []) -> void:
 		for path in net.walks_at(at):
 			var stars := sess.progress.stars_for(path)
 			done += 1 if finished.has(path) else 0
-			list.append({"path": path, "title": titles.get(path, path.get_file()), "stars": stars})
+			var title: String = titles.get(path, path.get_file())
+			var day := WalkDay.of(path)
+			list.append({"path": path, "title": title, "stars": stars, "day": day})
 		walks[at] = list
 		var met := 0
 		var total := 0
@@ -323,6 +329,7 @@ static func refresh_map(sess: Session, fresh: Array[String] = []) -> void:
 	var open_ids := net.open_from(stamps, unlocked(sess))
 	sess.transit_map.set_state(open_ids, stamps, walks, sess.progress.last_station, fresh)
 	sess.transit_map.set_counts(counts)
+	sess.transit_map.set_demo(Demo.on())
 	var awake := net.awake(stamps, unlocked(sess))
 	var bosses: Dictionary[String, Dictionary] = {}
 	for at in awake:
@@ -416,6 +423,7 @@ static func mount(sess: Session, show_title: bool) -> void:
 	sess.results_card.replay_requested.connect(sess.restart)
 	sess.results_card.menu_requested.connect(func() -> void: SessionHome.leave(sess))
 	sess.add_child(CameraInput.new(sess))
+	sess.add_child(SessionLook.new(sess))
 	var ride := MetroRide.new()
 	sess.add_child(ride)
 	ride.arrived.connect(func(path: String) -> void: sess.switch_walk(path, 0, true))
@@ -424,14 +432,16 @@ static func mount(sess: Session, show_title: bool) -> void:
 	play_arrival(sess)
 	sess.pause_menu.key_picked.connect(sess._on_pause_key)
 	sess.pause_menu.walks_picked.connect(func() -> void: toggle_overlay(sess, "walks"))
-	mount_settings(sess)
+	SessionMenus.mount(sess)
 	SessionDogs.mount(sess)
 	SessionHumans.mount(sess)
 	sess.pause_menu.dogs_picked.connect(func() -> void: SessionDogs.open(sess, "pause"))
 	sess.pause_menu.human_picked.connect(func() -> void: SessionHumans.open(sess, "pause"))
 	if sess.driver == null:
 		sess.llista_run = SessionLlista.start(sess, layout_path_of(sess))
-	sess.pause_menu.settings_picked.connect(func() -> void: open_settings(sess, "pause"))
+	sess.pause_menu.settings_picked.connect(
+		func() -> void: SessionMenus.open_settings(sess, "pause")
+	)
 	if show_title:
 		sess.look.hold_light(TITLE_LIGHT)
 		sess.title_screen = TitleScreen.new()
@@ -443,7 +453,9 @@ static func mount(sess: Session, show_title: bool) -> void:
 		sess.title_screen.open_map.connect(func() -> void: open_map_from_title(sess))
 		sess.title_screen.open_walks.connect(func() -> void: toggle_overlay(sess, "walks"))
 		sess.title_screen.quit_requested.connect(func() -> void: sess.get_tree().quit())
-		sess.title_screen.open_settings.connect(func() -> void: open_settings(sess, "title"))
+		sess.title_screen.open_settings.connect(
+			func() -> void: SessionMenus.open_settings(sess, "title")
+		)
 		sess.title_screen.open_dogs.connect(func() -> void: SessionDogs.open(sess, "title"))
 		sess.title_screen.open_human.connect(func() -> void: SessionHumans.open(sess, "title"))
 		sess.title_screen.visibility_changed.connect(func() -> void: sync_hud(sess))
@@ -455,43 +467,6 @@ static func picking(sess: Session) -> bool:
 	if sess.dog_picker != null and sess.dog_picker.showing:
 		return true
 	return sess.human_picker != null and sess.human_picker.showing
-
-
-## The settings menu (docs/specs/settings.md): each change is applied and
-## saved at once; closing it goes back to the screen that opened it.
-static func mount_settings(sess: Session) -> void:
-	if sess.settings == null:
-		sess.settings = GameSettings.new()
-	sess.settings_menu = SettingsMenu.new()
-	sess.add_child(sess.settings_menu)
-	sess.settings_menu.set_values(sess.settings.to_dict())
-	sync_hud(sess)
-	sess.settings_menu.changed.connect(
-		func(key: String, value: Variant) -> void:
-			if not sess.settings.set_value(key, value):
-				return
-			sess.settings.apply(sess.get_viewport(), not sess.own_options)
-			if key == "language":
-				Words.use(sess.settings.language)
-			if sess.save_path != "":
-				sess.settings.save_to()
-			sync_hud(sess)
-	)
-	sess.settings_menu.closed.connect(
-		func() -> void:
-			var back: String = sess.settings_menu.get_meta("back", "")
-			if back == "title" and sess.title_screen != null:
-				sess.title_screen.open()
-			elif back == "pause":
-				sess.pause_menu.open(sess._can_restart())
-	)
-
-
-## Opens the settings from the title or the pause menu, which close under it.
-static func open_settings(sess: Session, from: String) -> void:
-	sess.settings_menu.set_meta("back", from)
-	sess.settings_menu.set_values(sess.settings.to_dict())
-	sess.settings_menu.open()
 
 
 ## The HUD, the place name and the controls legend stay off the title; the legend also

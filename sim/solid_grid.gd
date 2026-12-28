@@ -14,6 +14,8 @@ const PAD := 0.01
 const QUERY_WRAP := 1 << 30
 
 var solids: Array[Solid] = []
+## The sea beside them, where there is one to swim in; null elsewhere.
+var sea: SwimSea
 ## Per solid: 1 where it blocks bodies (not ground, and solid to bodies).
 var blocker := PackedByteArray()
 ## Per solid: 1 where it is ground, which gives bodies their floor.

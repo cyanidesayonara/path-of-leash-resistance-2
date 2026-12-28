@@ -4,6 +4,7 @@ extends TestCase
 ## and clear of solids, items are met from the sim's own state, met items
 ## start met, and watching never touches the state hash.
 
+const WALKS := "res://data/missions"
 const GRACIA := "res://data/llista/gracia.json"
 ## The leash's reel and the dog's reach past it: a place further than this
 ## from the route makes the dog drag the human off it.
@@ -19,7 +20,7 @@ func _load(path: String) -> Array:
 
 func test_every_list_loads_with_core_items_and_hints() -> void:
 	var paths := LlistaFiles.paths()
-	check_eq(paths.size(), 15, "a list for each of the fifteen barris")
+	check_eq(paths.size(), 16, "a list for each of the sixteen barris")
 	var stations: Array[String] = []
 	for path in paths:
 		var got := _load(path)
@@ -41,14 +42,18 @@ func test_every_place_is_in_reach_of_the_route_and_clear_of_solids() -> void:
 		var lay: Layout = got[1]
 		if l == null:
 			continue
-		var route := l.mission.route
+		var routes := _walked(path, lay)
+		check(routes.has(l.mission.route), "%s follows a walk of its barri" % l.id)
 		for g in l.mission.goals:
 			if g.kind != MissionGoal.Kind.VISIT:
 				continue
-			var off := _off_route(route, g.at) - g.radius
-			if g.area != null:  # a plaza: any point of its paving will do
-				off = _area_off_route(route, g.area)
-			check(off <= REACH, "%s %s is %.1f m past the route" % [l.id, g.id, off])
+			var off := INF
+			for route in routes:  # met in any walk
+				if g.area != null:  # a plaza: any point of its paving will do
+					off = minf(off, _area_off_route(route, g.area))
+				else:
+					off = minf(off, _off_route(route, g.at) - g.radius)
+			check(off <= REACH, "%s %s is %.1f m past every walk's route" % [l.id, g.id, off])
 			for s in lay.solids:
 				if s.kind.id == "deck":
 					continue  # a roof over the place
@@ -157,6 +162,18 @@ func test_the_panel_shows_hints_until_found() -> void:
 	check(LlistaPanel.row_text(hid).contains("Look up."), "a hidden item shows its hint")
 	hid["met"] = true
 	check_eq(LlistaPanel.row_text(hid), "The cat", "found, it shows its name")
+
+
+## The routes of all the walks on a list's layout.
+static func _walked(path: String, lay: Layout) -> Array[Array]:
+	var r := DataReader.new()
+	var home := r.text(LayoutFiles.read_json(path, r), "layout", path)
+	var out: Array[Array] = []
+	for f in DirAccess.get_files_at(WALKS):
+		var doc := LayoutFiles.read_json(WALKS.path_join(f), r)
+		if f.ends_with(".json") and r.text(doc, "layout", f, "", false) == home:
+			out.append(lay.route(r.text(doc, "route", f, "route", false)))
+	return out
 
 
 static func _area_off_route(route: Array[Vector3], area: Solid) -> float:

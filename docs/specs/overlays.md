@@ -41,6 +41,14 @@ and `tests/tools/test_monkey.py`.
    (T, which the results card's button also opens), the pause menu's Switch
    Walk and the title.
 
+8. **A pad does all of it.** Start is Tab, Back is T, B is Esc while a screen
+   is open, and A presses (`controls.md`). `tools/pad_walk.gd` holds it: the
+   D-pad reaches everything on every screen and nothing outside it.
+9. **A walk nobody looks at pauses.** When the window loses focus or a pad
+   comes loose, the pause menu opens over a walk with nothing else open: not
+   over a film, a metro ride, the title, a results card or a playtest's try
+   (`SessionMenus.nobody_looks`; a setting turns it off).
+
 ## The monkey
 
 A seeded run, headless, in the real input path: `Input.parse_input_event`

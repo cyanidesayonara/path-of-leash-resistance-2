@@ -27,7 +27,7 @@ const DEPTH_BACK := 1.5
 ## How much depth alone blurs, inside the band or out.
 const IN_BAND_DEPTH := 0.4
 ## The widest blur at full strength, in pixels at 1080 lines.
-const MAX_BLUR_PX := 8.0
+const MAX_BLUR_PX := 5.0
 const LINES := 1080.0
 ## SUBTLE's share of FULL.
 const SUBTLE := 0.5

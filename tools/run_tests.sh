@@ -2,6 +2,9 @@
 # Runs everything a change must pass, the way CI runs it:
 #   bash tools/run_tests.sh [FILTER]          the full tier, before a commit
 #   bash tools/run_tests.sh --fast [FILTER]   the fast tier, after every edit
+#   bash tools/run_tests.sh --share=bouts     the full tier's boss fights only,
+#   bash tools/run_tests.sh --share=tools     its checks and Python tool tests,
+#   bash tools/run_tests.sh --share=game      and all the rest: CI's three jobs
 # 1. static checks (tools/check.py), 2. Python tool tests, 3. the GDScript
 # tests, 4. smoke runs. Any SCRIPT ERROR or Parse Error in Godot's output
 # fails the run even if every check passed: a runtime error in code a test
@@ -14,15 +17,18 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 FAST_BUDGET=30
-SLOW_PARTS=3
-FAST_PARTS=2  # building every barri takes one process over its limit on CI
+SLOW_PARTS=12  # the heaviest takes 120 s on a good machine, and CI has some at half speed
+FAST_PARTS=4  # small enough that a slow machine of CI's is inside the limit too
+USAGE="run_tests.sh [--fast | --share=bouts|tools|game] [FILTER]"
 FAST=0
+SHARE=""
 FILTER=""
 for arg in "$@"; do
   case "${arg}" in
     --fast) FAST=1 ;;
-    -*) echo "unknown option ${arg} (run_tests.sh [--fast] [FILTER])"; exit 2 ;;
-    *) [ -z "${FILTER}" ] || { echo "one FILTER only (run_tests.sh [--fast] [FILTER])"; exit 2; }; FILTER="${arg}" ;;
+    --share=bouts|--share=tools|--share=game) SHARE="${arg#--share=}" ;;
+    -*) echo "unknown option ${arg} (${USAGE})"; exit 2 ;;
+    *) [ -z "${FILTER}" ] || { echo "one FILTER only (${USAGE})"; exit 2; }; FILTER="${arg}" ;;
   esac
 done
 GODOT="$(bash tools/godot.sh)" || exit 1
@@ -80,24 +86,42 @@ if [ "${FAST}" -eq 1 ]; then
   exit "${status}"
 fi
 
-python tools/check.py || status=1
+case "${SHARE}" in ""|tools) python tools/check.py || status=1 ;; esac
 # the tool tests, beside the boss fights below. Their last lines when green;
 # every line when not, so CI's log names the test
 py_log="$(mktemp)"
+p_py=""
+tool_tests_done() {
+  [ -n "${p_py}" ] || return 0
+  if wait "${p_py}"; then tail -3 "${py_log}"; else cat "${py_log}"; status=1; fi
+  p_py=""
+}
 # POLR2_TIER=full: an exported fast would skip the @full_tier tests here
-POLR2_TIER=full python -m unittest discover -s tests/tools -q > "${py_log}" 2>&1 &
-p_py=$!
+case "${SHARE}" in ""|tools)
+  POLR2_TIER=full python -m unittest discover -s tests/tools -q > "${py_log}" 2>&1 &
+  p_py=$!
+esac
+if [ "${SHARE}" = tools ]; then
+  tool_tests_done
+  rm -f "${py_log}"
+  [ "${status}" -eq 0 ] && echo "TOOLS OK (--share=bouts and --share=game run the others)" || echo "FAILED"
+  exit "${status}"
+fi
 
 log="$(mktemp)"
 rc=0
 # boss fights played whole (`const TIER := "bouts"`): long but not timed, so
-# each file has a process of its own, side by side, before anything timed
+# each file has a process of its own, side by side, before anything timed; as
+# many at once as there are cores, or each is slowed past its limit
 bouts_dir="$(mktemp -d)"
+cores="$(nproc 2>/dev/null || echo 4)"
 bouts=()
 for f in $(grep -l '^const TIER := "bouts"' tests/*/test_*.gd); do
+  [ "${SHARE}" != game ] || break
   name="$(basename "${f}" .gd)"
   [ -z "${FILTER}" ] || [[ "res://${f}" == *"${FILTER}"* ]] || continue
-  timeout 300 "${GODOT}" --headless --path . -s tools/run_tests.gd -- --tier=bouts --filter="${name}" > "${bouts_dir}/${name}" 2>&1 &
+  while [ "$(jobs -rp | wc -l)" -ge "${cores}" ]; do sleep 0.5; done
+  timeout 300 "${GODOT}" --headless --path . -s tools/run_tests.gd -- --tier=bouts --filter="${name}.gd" > "${bouts_dir}/${name}" 2>&1 &
   bouts+=("${name}:$!")
 done
 for b in ${bouts[@]+"${bouts[@]}"}; do
@@ -108,16 +132,22 @@ for b in ${bouts[@]+"${bouts[@]}"}; do
   script_errors "${bouts_dir}/${b%%:*}" || rc=1
 done
 rm -rf "${bouts_dir}"
-if wait "${p_py}"; then tail -3 "${py_log}"; else cat "${py_log}"; status=1; fi
-rm -f "${py_log}"
+if [ "${SHARE}" = bouts ]; then
+  rm -f "${py_log}" "${log}"
+  [ "${rc}" -eq 0 ] && echo "BOUTS OK (--share=tools and --share=game run the others)" || echo "FAILED"
+  exit "${rc}"
+fi
+tool_tests_done
 # the fast-tier files beside the full-tier ones (goldens, replays, soak),
-# dealt over FAST_PARTS and SLOW_PARTS processes; each has its own timeout
+# dealt over FAST_PARTS and SLOW_PARTS processes, no more at once than there
+# are cores; each has its own timeout
 parts_dir="$(mktemp -d)"
 runs=()
 for k in $(seq "${FAST_PARTS}"); do runs+=("fast:${k}/${FAST_PARTS}"); done
 for k in $(seq "${SLOW_PARTS}"); do runs+=("slow:${k}/${SLOW_PARTS}"); done
 pids=()
 for r in "${runs[@]}"; do
+  while [ "$(jobs -rp | wc -l)" -ge "${cores}" ]; do sleep 0.5; done
   timeout 300 "${GODOT}" --headless --path . -s tools/run_tests.gd -- --tier="${r%%:*}" --part="${r#*:}" ${FILTER:+--filter=$FILTER} > "${parts_dir}/${r//[:\/]/_}" 2>&1 &
   pids+=("$!")
 done
@@ -130,6 +160,7 @@ for i in "${!runs[@]}"; do
   script_errors "${out}" || rc=1
 done
 rm -rf "${parts_dir}"
+rm -f "${py_log}"
 # what is measured (`const TIER := "timed"`) has the machine to itself
 timeout 120 "${GODOT}" --headless --path . -s tools/run_tests.gd -- --tier=timed ${FILTER:+--filter=$FILTER} 2>&1 | tee "${log}" | grep -vE '^Godot Engine|^$'
 rc_t=${PIPESTATUS[0]}
@@ -174,5 +205,7 @@ if [ -z "${FILTER}" ]; then
 fi
 rm -f "${log}"
 [ "${rc}" -eq 0 ] || status=1
-[ "${status}" -eq 0 ] && echo "ALL OK" || echo "FAILED"
+done_as="ALL OK"
+[ -z "${SHARE}" ] || done_as="GAME OK (--share=bouts and --share=tools run the others)"
+[ "${status}" -eq 0 ] && echo "${done_as}" || echo "FAILED"
 exit "${status}"

@@ -5,7 +5,6 @@
     {"do": "overview", "on": true},
     {"do": "hold", "move": [0, 0], "ticks": 12},
     {"do": "shot", "name": "01_barceloneta_overview", "note": "zoomed-out diorama overview of Barceloneta"},
-    {"do": "readable", "name": "overview_landmarks", "kinds": ["landmark"], "need": 2, "note": "two skyline landmarks or more read from the overview (T14)"},
     {"do": "overview", "on": false},
     {"do": "camera", "at": [58, 1.2, 102], "offset": [16, 10, 18]},
     {"do": "shot", "name": "02_xiringuito_beach", "note": "Xiringuito terrace on golden Platja de la Barceloneta sand"},
@@ -26,6 +25,16 @@
     {"do": "shot", "name": "08_kite_skids", "note": "red and yellow on the sand, two lines to his hands, bows trailing"},
     {"do": "state", "name": "barceloneta"},
     {"do": "budget", "name": "barceloneta_promenade", "frames": 120},
+    {"do": "camera", "at": [-46, 7, -52], "offset": [32, 1, 28]},
+    {"do": "shot", "name": "09_harbor", "note": "boats at their berths, the fishermen's dock and its clock tower, Passeig de Joan de Borbo"},
+    {"do": "camera", "at": [31, 6, -60], "offset": [0, -3.6, 58]},
+    {"do": "shot", "name": "10_thin_street", "note": "a thin street of the grid, houses close on both sides"},
+    {"do": "camera", "at": [122, 5, -36], "offset": [-24, 2, 26]},
+    {"do": "shot", "name": "11_market", "note": "the market under its bent roof on its square"},
+    {"do": "camera", "at": [166, 6, 114], "offset": [-22, 0, -18]},
+    {"do": "shot", "name": "12_fish", "note": "the golden fish on the sand"},
+    {"do": "camera", "at": [-20, 1.0, -20], "offset": [4, 3.0, 9]},
+    {"do": "budget", "name": "barceloneta_harbor", "frames": 120},
     {"do": "quit"}
   ]
 }

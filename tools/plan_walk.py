@@ -40,6 +40,8 @@ def blocked_fn(b, dd):
         circles.append((p['x'], p['z'], r))
     segs = []
     for bar in dd.get('barriers', []):
+        if KINDS.get(bar['kind'], {}).get('body') == 'walk_through':
+            continue  # a bridge overhead, a flower border
         pts = bar['points']
         segs += [(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
     def seg_d(x, z, a, c):

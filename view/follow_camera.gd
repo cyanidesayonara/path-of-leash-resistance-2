@@ -12,29 +12,37 @@ const EASE := 4.0  # 1/s
 var rig := CameraRig.new()
 var overview := Overview.new()
 var surveillance := SurveillanceRig.new()
+var sight := SightLook.new()
 ## The camera of a chase, in place of play's; null without one.
 var chase: ChaseRig
 var _target := Vector3.ZERO
+var _solids: Array[Solid] = []
 var _bounds := Rect2()
+var _front := 0.0
+var _from_yaw := 0.0
 var _ground_y := 0.0
 
 
-## What the overview frames: the layout's bounds (x and z) at its ground.
-func frame_overview(bounds: Rect2, ground_y: float) -> void:
+## What the overview frames: the barri's ground (x and z) and `front` m before
+## it for its name, from the side `from_yaw` faces: mountain up and sea down,
+## as Barcelona draws its maps, whichever way play was looking.
+func frame_overview(bounds: Rect2, ground_y: float, front := 0.0, from_yaw := 0.0) -> void:
+	_from_yaw = from_yaw
 	_bounds = bounds
+	_front = front
 	_ground_y = ground_y
 
 
 ## Zooms out to the overview, or back in to play; `snap` arrives at once.
 func set_overview(on: bool, snap := false) -> void:
-	overview.set_on(on, rig.yaw)
+	overview.set_on(on, _from_yaw)
 	if snap:
 		overview.snap()
 
 
 ## V: zooms out, or back in.
 func toggle_overview() -> void:
-	overview.toggle(rig.yaw)
+	overview.toggle(_from_yaw)
 
 
 func set_mode(m: CameraRig.Mode) -> void:
@@ -48,10 +56,17 @@ func cycle_mode() -> String:
 	return CameraRig.mode_name(rig.mode)
 
 
-## The layout's surveillance mounts (SurveillanceRig.spots_of).
-func set_mounts(spots: Array[Vector3]) -> void:
-	surveillance.spots = spots
+## The spots of `layout`: where the surveillance cameras hang, and what is worth
+## a look.
+func bind_layout(layout: Layout) -> void:
+	surveillance.spots = SurveillanceRig.spots_of(layout)
 	surveillance.current = -1
+	sight.bind(layout)
+
+
+## Whether the look button turns this camera.
+func can_look() -> bool:
+	return _handed() and not _surveilling()
 
 
 func snap_world(world: SimWorld) -> void:
@@ -62,6 +77,7 @@ func snap_world(world: SimWorld) -> void:
 	if _surveilling():
 		surveillance.snap(world)
 	overview.snap()
+	_solids = world.solids
 	_apply_rig()
 
 
@@ -77,6 +93,8 @@ func follow_world(world: SimWorld, dt: float) -> void:
 	if _surveilling():
 		surveillance.step(world, dt)
 	overview.step(dt)
+	sight.step(world, rig.pivot, dt)
+	_solids = world.solids
 	_apply_rig()
 
 
@@ -97,10 +115,17 @@ func _surveilling() -> bool:
 	return rig.mode == CameraRig.Mode.SURVEILLANCE and surveillance.has_spots()
 
 
+## Where it is and looks, zoomed all the way out.
+func zoomed_out() -> Array[Vector3]:
+	var picture := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2.ZERO
+	var aspect := picture.x / picture.y if picture.y > 0.0 else Overview.ASPECT
+	return Overview.pose(_bounds, _ground_y, overview.yaw, rig.fov_deg, _front, aspect)
+
+
 func _apply_rig() -> void:
 	fov = rig.fov_deg
 	var at := rig.position
-	var look := rig.pivot
+	var look := rig.look_point()
 	if _surveilling() and surveillance.current >= 0:
 		fov = surveillance.fov_deg
 		at = surveillance.position
@@ -109,11 +134,18 @@ func _apply_rig() -> void:
 		fov = ChaseRig.FOV
 		at = chase.position
 		look = chase.look
+	var turned := sight.eased()
+	if turned > 0.0 and can_look():
+		var to := sight.pose(rig.pivot, _solids)
+		var over := Overview.swing(at - look, to[0] - to[1], turned)
+		look = look.lerp(to[1], turned)
+		at = look + over
 	var e := overview.eased()
 	if e > 0.0 and _bounds.has_area():
-		var zoomed := Overview.pose(_bounds, _ground_y, overview.yaw, rig.fov_deg)
-		at = at.lerp(zoomed[0], e)
+		var zoomed := zoomed_out()
+		var arm := Overview.swing(at - look, zoomed[0] - zoomed[1], e)
 		look = look.lerp(zoomed[1], e)
+		at = look + arm
 	position = at
 	if at.distance_squared_to(look) > 1e-4:
 		basis = Basis.looking_at(look - at, Vector3.UP)

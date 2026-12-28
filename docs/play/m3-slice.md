@@ -23,7 +23,7 @@ Switcher opens from the Pause Menu's *Switch Walk* and the Title Screen.
 2. **El Barri & Petanca:** Open the metro map (`T`), play *El Barri*, boop a
    petanca boule in Plaça de la Virreina, and verify earned stars persist in
    `T`.
-3. **La Volta de Gràcia & Festa de Gràcia:** Walk the five-plaza loop through
+3. **The Gràcia Loop & Festa de Gràcia:** Walk the five-plaza loop through
    live street traffic and El Gegant / overhead garlands; swing day/golden
    hour (`K`) and try rain (`J`).
 4. **Photo Mode & Co-op:** Freeze a golden-hour moment with `P`, snap a shot

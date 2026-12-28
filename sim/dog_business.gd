@@ -98,9 +98,18 @@ func count(a: Act) -> int:
 	return 0
 
 
+## Which spot the solid `s` is, or -1: by its id, as a world has copies of its
+## own of the ones it may move (PilonaSim.own) and a goal names the layout's.
+func spot_of(s: Solid) -> int:
+	for k in spots.size():
+		if spots[k].id == s.id:
+			return k
+	return -1
+
+
 ## Whether any dog has done `a` at the solid `s`.
 func done_at(s: Solid, a: Act) -> bool:
-	var at := spots.find(s)
+	var at := spot_of(s)
 	if at < 0:
 		return false
 	for bits in done:

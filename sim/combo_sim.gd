@@ -5,10 +5,10 @@ extends RefCounted
 ## runs out and lost when the pair's phone takes a knock. Reads what the sim
 ## already does and changes none of it.
 
-enum Trick { WRAP, WHIRL, FLING, SCATTER }
+enum Trick { WRAP, WHIRL, FLING, SCATTER, SNACK, TUMBLE, DUNK }
 
-const NAMES: Array[String] = ["WRAP", "WHIRL", "FLING", "SCATTER"]
-const POINTS: Array[int] = [100, 250, 400, 150]
+const NAMES: Array[String] = ["WRAP", "WHIRL", "FLING", "SCATTER", "SNACK", "TUMBLE", "DUNK"]
+const POINTS: Array[int] = [100, 250, 400, 150, 50, 200, 300]
 ## A repeat in the same chain is worth half the last of its kind, never less.
 const REPEAT_MIN := 10
 ## Seconds a chain stays open after its last trick (PoLR 1's combo window).
@@ -40,8 +40,12 @@ var _bumps_was := 0
 var _falls_was := 0
 var _bursts_was := 0
 var _hits_was := 0
+var _snacks_was := 0
+var _tumbles_was := 0
 var _gegant_was := 0
 var _mission_was := 0
+## Their human has been afloat since they were last dry (SwimSea).
+var _dunked := false
 
 
 func _init(p_pair: int, world: SimWorld) -> void:
@@ -51,6 +55,8 @@ func _init(p_pair: int, world: SimWorld) -> void:
 	_falls_was = world.autopilots[pair].falls
 	_bursts_was = world.flock.bursts if world.flock != null else 0
 	_hits_was = world.hazards.hits if world.hazards != null else 0
+	_snacks_was = _snacks(world)
+	_tumbles_was = _tumbles(world)
 	_gegant_was = world.gegant.bumps if world.gegant != null else 0
 	_mission_was = world.mission.state if world.mission != null else 0
 
@@ -75,6 +81,18 @@ func step(world: SimWorld, dt: float) -> void:
 		_bursts_was = world.flock.bursts
 		if world.flock.burst_by == pair:
 			add(Trick.SCATTER)
+	if _snacks(world) > _snacks_was:
+		_snacks_was = _snacks(world)
+		add(Trick.SNACK)
+	if _tumbles(world) != _tumbles_was:
+		if _tumbles(world) > _tumbles_was:
+			add(Trick.TUMBLE)
+		_tumbles_was = _tumbles(world)
+	var wet := world.humans[pair].water
+	if wet >= SwimSea.DEEP and not _dunked:
+		_dunked = true
+		add(Trick.DUNK)
+	_dunked = _dunked and wet > 0.0
 	if multiplier > 0 and not whirl.is_active():
 		window -= dt
 		if window <= 0.0:
@@ -144,6 +162,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_u8(_whirl_was)
 	for n: int in [_bumps_was, _falls_was, _bursts_was, _hits_was, _gegant_was, _mission_was]:
 		out.put_32(n)
+	if _dunked:
+		out.put_u8(1)
 
 
 func _clear() -> void:
@@ -151,6 +171,17 @@ func _clear() -> void:
 	multiplier = 0
 	tricks.clear()
 	window = 0.0
+
+
+## What this pair's dog has eaten off the street.
+func _snacks(world: SimWorld) -> int:
+	return world.snacks.had[pair] if world.snacks != null and pair < world.snacks.had.size() else 0
+
+
+## The big-heads this pair's leash has sat down.
+func _tumbles(world: SimWorld) -> int:
+	var n := world.capgrossos.tumbles[pair] if world.capgrossos != null else 0
+	return n + (world.cremada.tumbles[pair] if world.cremada != null else 0)
 
 
 ## Any knock to this pair's phone since the last step.

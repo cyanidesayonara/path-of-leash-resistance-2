@@ -47,8 +47,8 @@ How each part is built:
 - **surfaces**: a ground slab with its top at `elevation` (default
   `groundY`). A `grade` is drawn flat at its mean height for now. With
   `stairs` (`steps`, `rise`, `tread`) it is a flight up from `elevation` at
-  its z1 toward its z0, a slab a step named `<id>_1` on; the last is the
-  landing. A style paves the whole flight by `<id>`.
+  its z1 toward its z0, or the way `up` says (`n`, `s`, `e` or `w`), a slab a
+  step named `<id>_1` on; the last is the landing. A style paves the whole flight by `<id>`.
 - **roads**: per segment, a carriageway slab with its top at `groundY` and
   sidewalk slabs raised by `curbHeight`. Left is the walker's left facing
   from one point to the next (up cross forward: a road running +x has its
@@ -56,8 +56,36 @@ How each part is built:
 - **parcels**: a `building` box, `floors` x 3.2 m tall.
 - **barriers**: one box per segment, of the kind named by `kind`, which
   must be in the registry.
+- **bend** (of a surface, ours): `[[along, off], ...]`, below.
 - **anchors**: named points gameplay binds to (spawns, routes, quests).
 - **crossings**: read, reported in `Layout.notes`, not built yet.
+- **swim** (ours): the sea one may swim in (`docs/specs/swimming.md`).
+
+## Bends
+
+A street's surface may have a `bend`: how far off it is at a few points along it (z,
+or x for a street that runs that way), in a straight line from one to the next, first
+and last 0. The blocks beside it bend with it, each on the side that faces it, so a
+block may bend with the lane behind it and stand straight on its square. One marked
+`"straight"` does not: a landmark is one house. Its street is wider or narrower there,
+as old streets are.
+
+- **Written** by a generator as if every street were straight, with the way each one
+  bends: `"bend": ["arc", 3]` is one of the `WAYS` of `tools/bends.py` and how many
+  meters off at the most. `shape` picks where the street can turn: on the bays of its
+  houses, or at the corner of a block. `carry` moves the props and the anchors along.
+  The points of the walks stay where they are.
+- **In the sim** (`sim/layout/bent_block.gd`): such a block is boxes, a turned slab for
+  each piece of wall and a fill behind them. Nothing else in the sim knows of bends; it
+  always met turned boxes.
+- **In the picture**: the block is drawn whole, along the same lines
+  (`Layout.drawn()`, `Solid.bend`). A house is straight and turns where it meets the
+  next one. The paving goes round in a curve (`Bend.eased`), its edges in under the
+  houses. Balconies, plaques and the Festa's cords go along.
+- **Checked** by `tests/unit/test_bends.gd`: a body is stopped where the house is
+  drawn, along every wall of every block that bends; no street is pinched, and all are
+  paved to the wall; no house is bent and none is a sliver; and none vanishes when
+  nothing is behind it.
 
 ## The `props` extension
 
@@ -75,6 +103,10 @@ how this one is drawn within its kind (`"gaudi"` for a Placa Reial
 lamppost, a stream such as `"vidre"` for a recycling container); the sim
 never reads it (`docs/specs/barri-style.md`, Street furniture). Other
 TownMapV2 readers ignore `props`.
+
+`festival` puts a prop out only on the walk that keeps it: a mission's `festival` of the same
+name (`Layout.keep`). On every other walk it is not there, for the sim or the view. Badalona's
+Dimoni has one.
 
 ## Loose props
 

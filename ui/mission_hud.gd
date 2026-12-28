@@ -68,6 +68,11 @@ func _notification(what: int) -> void:
 		_shown = ""
 
 
+## Says it again: the player has other keys now.
+func refresh() -> void:
+	_shown = ""
+
+
 func _ready() -> void:
 	layer = 10
 	_root = PanelContainer.new()
@@ -146,7 +151,7 @@ func _process(_delta: float) -> void:
 		var tick := _Tick.new()
 		tick.on = met
 		row.add_child(tick)
-		var l := _label(m.mission.goals[g].label, "Body" if not met else "Muted")
+		var l := _label(KeyNames.fill(m.mission.goals[g].label), "Body" if not met else "Muted")
 		l.add_theme_font_size_override("font_size", 15)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(290, 0)
@@ -170,8 +175,8 @@ func _teach(m: MissionSim, at: int) -> void:
 	_app.text = Words.t("LESSON %d OF %d") % [at + 1, m.mission.goals.size()]
 	if watching:
 		_app.text = Words.t("WATCH")
-	_title.text = g.label
-	var how := _label(g.hint, "Body")
+	_title.text = KeyNames.fill(g.label)
+	var how := _label(KeyNames.fill(g.hint), "Body")
 	how.add_theme_font_size_override("font_size", 16)
 	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	how.custom_minimum_size = Vector2(300, 0)
@@ -234,7 +239,7 @@ static func describe(m: MissionSim) -> String:
 	var lines: Array[String] = [m.mission.title]
 	for g in m.mission.goals.size():
 		var mark := "[x]" if m.done[g] == 1 else "[ ]"
-		lines.append("%s %s" % [mark, m.mission.goals[g].label])
+		lines.append("%s %s" % [mark, KeyNames.fill(m.mission.goals[g].label)])
 	var phones: Array[String] = []
 	for c in m.cracks:
 		phones.append(phone(c, m.mission.cracks))

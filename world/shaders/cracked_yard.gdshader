@@ -1,4 +1,6 @@
 shader_type spatial;
+
+#include "res://world/shaders/wet.gdshaderinc"
 // A yard nobody has swept in fifteen years (docs/specs/sant-adria.md): cast
 // concrete in big bays, cracked across, patched with tar, stained with rust
 // and oil, moss and grass in every joint, a tag here and there.
@@ -78,7 +80,10 @@ void fragment() {
 	float grown = (1.0 - smoothstep(0.02, 0.05 + 0.2 * noise(p * 5.0), from)) * damp;
 	col = mix(col, moss * (0.75 + 0.5 * noise(p * 14.0)), grown * 0.9);
 	col *= 1.0 - 0.15 * grime;
+	float matte = 0.95;
+	float shine = 0.12;
+	rain_on(v_at.xz, dot(NORMAL, VIEW), col, matte, shine);
 	ALBEDO = col;
-	ROUGHNESS = 0.95;
-	SPECULAR = 0.12;
+	ROUGHNESS = matte;
+	SPECULAR = shine;
 }

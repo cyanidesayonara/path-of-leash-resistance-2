@@ -2,8 +2,9 @@ class_name TransitMap
 extends CanvasLayer
 ## The metro map (docs/WORLD_MAP.md Principle 6, docs/specs/loop.md): our own
 ## Barcelona transit diagram with the real line colors. Stations with a
-## barri are open, locked or stamped; picking an open one lists its walks,
-## and a walk emits walk_selected. Fed plain data by the app (set_network,
+## barri are open, locked or stamped, each with a postcard under the lines
+## (Postcard); picking an open one shows its own large, with its walks, and
+## a walk emits walk_selected. Fed plain data by the app (set_network,
 ## set_state); pure ui/, never imports app/.
 
 signal walk_selected(mission_path: String)
@@ -25,19 +26,24 @@ const PAPER := Color("#f6f0e2")
 const GRID := Color(0.08, 0.13, 0.24, 0.05)
 const STAMP_RED := Color("#c8372d")
 const NAVY := Color("#14203d")
-const BRISTLE := Color("#7a4a2c")
 const CREAM := Color("#fff8eb")
 const LOCKED_FILL := Color("#d8d2c5")
 const LOCKED_TEXT := Color("#4a5568")
 const PAD := Vector2(40, 30)
 ## Where a boss sits, from its station: the stamp has the other side.
 const BOSS_AT := Vector2(-34, -20)
+const LINES := Vector2(902, 412)  # px, the diagram
+const CARD_WIDE := 540.0  # px, the picked barri's postcard
+const SMALL_WIDE := 142.0  # px, six to a row under the diagram
 
 
 class _Diagram:
 	extends Control
 
+	const LEGEND := 34.0  # px kept for it at the foot
+
 	var map: TransitMap
+	var named: Array[Rect2] = []  # where the names went, this frame
 	var pulse := 0.0
 
 	func _process(delta: float) -> void:
@@ -47,7 +53,9 @@ class _Diagram:
 
 	func _draw() -> void:
 		var s := size
+		named.clear()
 		draw_rect(Rect2(Vector2.ZERO, s), PAPER)
+		MapGround.draw(self, s, PAD)
 		# a faint grid, as on a printed diagram
 		for gx in range(0, int(s.x), 40):
 			draw_line(Vector2(gx, 0), Vector2(gx, s.y), GRID, 1.0)
@@ -101,7 +109,8 @@ class _Diagram:
 		_legend(small)
 
 	## Where a station's name goes: of eight places round it, the one whose
-	## box the fewest lines cross, then the one nearest the right.
+	## box the fewest lines, badges and names cross, then the one nearest the
+	## right.
 	func _label_offset(
 		pos: Vector2, rad: float, w: float, fsize: int, segs: Array[PackedVector2Array]
 	) -> Vector2:
@@ -125,6 +134,10 @@ class _Diagram:
 			for id: String in map.bosses:
 				var badge := Rect2(map.badge_at(id, size) - Vector2.ONE * 20.0, Vector2.ONE * 40.0)
 				hits += 6 if badge.intersects(box) else 0
+			for other in named:
+				hits += 6 if other.grow(-3.0).intersects(box) else 0
+			if box.end.y > size.y - LEGEND:
+				hits += 6
 			for sg in segs:
 				for k in 13:
 					if box.has_point(sg[0].lerp(sg[1], k / 12.0)):
@@ -134,6 +147,7 @@ class _Diagram:
 			if hits < best_hits:
 				best_hits = hits
 				best = c
+		named.append(Rect2(pos + best - Vector2(2, h), Vector2(w + 4, h + 5)))
 		return best
 
 	## A rubber stamp: a red ring, slightly turned, round a star.
@@ -152,66 +166,10 @@ class _Diagram:
 			draw_arc(c, 17.0 + k * 9.0, 0.0, TAU, 32, Color(STAMP_RED, 1.0 - k), 2.5, true)
 		draw_circle(c, 18.0, STAMP_RED if up else NAVY)
 		draw_circle(c, 15.5, CREAM)
-		if str(boss["path"]).contains("gavina"):
-			_gull(c)
-		elif str(boss["path"]).contains("neteja"):
-			_sweeper(c)
-		else:
-			_king(c)
+		BossFaces.draw(self, c, str(boss["path"]))
 		if not up:
 			draw_circle(c + Vector2(13.0, 13.0), 8.0, NAVY)
 			UiShapes.draw_star(self, c + Vector2(13.0, 13.0), 5.5, true, OPEN_RING)
-
-	## Two lamps in a scowl over a bristle moustache.
-	func _sweeper(c: Vector2) -> void:
-		for side: float in [-1.0, 1.0]:
-			var eye := c + Vector2(side * 5.5, -2.5)
-			draw_circle(eye, 4.2, Color.WHITE)
-			draw_arc(eye, 4.2, 0.0, TAU, 20, NAVY, 1.3, true)
-			draw_circle(eye + Vector2(-side * 0.8, 0.8), 1.7, NAVY)
-			var inner := eye + Vector2(-side * 4.5, -2.6)
-			draw_line(inner, eye + Vector2(side * 4.0, -6.0), NAVY, 2.4, true)
-			for k in 4:
-				var root := c + Vector2(side * (1.0 + k * 2.6), 4.0 + k * 0.4)
-				var tip := root + Vector2(side * (0.6 + k * 0.7), 5.0 - k * 0.6)
-				draw_line(root, tip, BRISTLE, 2.3, true)
-
-	func _gull(c: Vector2) -> void:
-		draw_circle(c + Vector2(3.0, 0.0), 8.5, Color.WHITE)
-		draw_arc(c + Vector2(3.0, 0.0), 8.5, 0.0, TAU, 28, NAVY, 1.5, true)
-		var bill := PackedVector2Array(
-			[
-				c + Vector2(-4.0, -2.0),
-				c + Vector2(-13.0, 1.0),
-				c + Vector2(-12.5, 5.0),
-				c + Vector2(-3.5, 4.0)
-			]
-		)
-		draw_colored_polygon(bill, LINE_COLORS["L4"])
-		bill.append(bill[0])
-		draw_polyline(bill, NAVY, 1.2, true)
-		draw_circle(c + Vector2(0.0, -1.0), 1.8, NAVY)
-		draw_line(c + Vector2(-3.5, -3.0), c + Vector2(3.5, -5.5), NAVY, 2.0, true)
-
-	func _king(c: Vector2) -> void:
-		draw_circle(c + Vector2(0.0, 3.5), 7.0, Color("#ecc4a0"))
-		draw_arc(c + Vector2(0.0, 3.5), 7.0, 0.1, PI - 0.1, 20, Color("#4b2a1a"), 4.0, true)
-		var crown := PackedVector2Array()
-		for p: Vector2 in [
-			Vector2(-8, -1),
-			Vector2(-9, -10),
-			Vector2(-4, -5.5),
-			Vector2(0, -12),
-			Vector2(4, -5.5),
-			Vector2(9, -10),
-			Vector2(8, -1)
-		]:
-			crown.append(c + p)
-		draw_colored_polygon(crown, OPEN_RING)
-		crown.append(crown[0])
-		draw_polyline(crown, NAVY, 1.2, true)
-		draw_circle(c + Vector2(-2.7, 2.5), 1.3, NAVY)
-		draw_circle(c + Vector2(2.7, 2.5), 1.3, NAVY)
 
 	func _legend(f: Font) -> void:
 		var x := 18.0
@@ -244,9 +202,11 @@ var _walk_label: Label
 var _walk_counts: Label
 var _diagram: _Diagram
 var _station_row: HFlowContainer
-var _walk_row: HFlowContainer
+var _walk_row: VBoxContainer
+var _card_at: CenterContainer
 var _earned := 0
 var _possible := 12
+var _demo := false
 
 
 func _init() -> void:
@@ -271,7 +231,7 @@ func _ready() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(center)
 	_panel = PanelContainer.new()
-	_panel.custom_minimum_size = Vector2(1000, 0)
+	_panel.custom_minimum_size = Vector2(1500, 0)
 	center.add_child(_panel)
 	var root_box := VBoxContainer.new()
 	root_box.add_theme_constant_override("separation", 12)
@@ -295,33 +255,11 @@ func _ready() -> void:
 	_head.size_flags_vertical = Control.SIZE_SHRINK_END
 	_head.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	top.add_child(_head)
-	var sheet := PanelContainer.new()
-	sheet.theme_type_variation = "Sheet"
-	sheet.clip_contents = true
-	root_box.add_child(sheet)
-	_diagram = _Diagram.new()
-	_diagram.map = self
-	_diagram.custom_minimum_size = Vector2(940, 380)
-	sheet.add_child(_diagram)
-	var lbl := Label.new()
-	lbl.text = "STATIONS"
-	lbl.theme_type_variation = "Kicker"
-	root_box.add_child(lbl)
-	# rows that wrap: seven barris do not fit one line of the panel
-	_station_row = _row()
-	root_box.add_child(_station_row)
-	_walk_label = Label.new()
-	_walk_label.theme_type_variation = "Kicker"
-	# every barri open and stamped has to fit: the counts are the picked one's
-	var walk_head := HBoxContainer.new()
-	walk_head.add_theme_constant_override("separation", 18)
-	root_box.add_child(walk_head)
-	walk_head.add_child(_walk_label)
-	_walk_counts = Label.new()
-	_walk_counts.theme_type_variation = "Muted"
-	walk_head.add_child(_walk_counts)
-	_walk_row = _row()
-	root_box.add_child(_walk_row)
+	var halves := HBoxContainer.new()
+	halves.add_theme_constant_override("separation", 26)
+	root_box.add_child(halves)
+	halves.add_child(_lines_side())
+	halves.add_child(_card_side())
 	visibility_changed.connect(
 		func() -> void:
 			if visible:
@@ -330,11 +268,48 @@ func _ready() -> void:
 	_rebuild()
 
 
+## The lines, and every barri's postcard under them.
+func _lines_side() -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	var sheet := PanelContainer.new()
+	sheet.theme_type_variation = "Sheet"
+	sheet.clip_contents = true
+	box.add_child(sheet)
+	_diagram = _Diagram.new()
+	_diagram.map = self
+	_diagram.custom_minimum_size = LINES
+	sheet.add_child(_diagram)
+	_station_row = _row()
+	box.add_child(_station_row)
+	return box
+
+
+## The picked barri: its postcard, how far its walks are, and the walks.
+func _card_side() -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_card_at = CenterContainer.new()
+	_card_at.custom_minimum_size = Postcard.size_for(CARD_WIDE) + Vector2(10, 14)
+	box.add_child(_card_at)
+	_walk_label = Label.new()
+	_walk_label.theme_type_variation = "Kicker"
+	box.add_child(_walk_label)
+	_walk_counts = Label.new()
+	_walk_counts.theme_type_variation = "Muted"
+	_walk_counts.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_walk_counts)
+	_walk_row = VBoxContainer.new()
+	_walk_row.add_theme_constant_override("separation", 2)
+	box.add_child(_walk_row)
+	return box
+
+
 static func _row() -> HFlowContainer:
 	var row := HFlowContainer.new()
 	row.alignment = FlowContainer.ALIGNMENT_BEGIN
-	row.add_theme_constant_override("h_separation", 8)
-	row.add_theme_constant_override("v_separation", 8)
+	row.add_theme_constant_override("h_separation", 10)
+	row.add_theme_constant_override("v_separation", 10)
 	return row
 
 
@@ -361,6 +336,12 @@ func set_state(
 	if selected == "" and not open_ids.is_empty():
 		selected = open_ids[0]
 	_rebuild()
+
+
+## In the demo the map says what the gray stations are (docs/specs/demo.md).
+func set_demo(on: bool) -> void:
+	_demo = on
+	_refresh_head()
 
 
 func set_counts(p_counts: Dictionary[String, Dictionary]) -> void:
@@ -391,7 +372,7 @@ static func boss_text(stars: int) -> String:
 	return "awake" if stars <= 0 else "settled"
 
 
-## "2 of 4 walks  ·  La Llista 9 of 15" for a barri, "" with no counts.
+## "2 of 4 walks  ·  Goals 9 of 15" for a barri, "" with no counts.
 func count_line(id: String) -> String:
 	if not counts.has(id):
 		return ""
@@ -402,7 +383,7 @@ func count_line(id: String) -> String:
 	var items: int = c["items"]
 	var line := Words.t("%d of %d walks") % [walked, walks]
 	if items > 0:
-		line += "  ·  " + Words.t("La Llista %d of %d") % [met, items]
+		line += "  ·  " + Words.t("Goals %d of %d") % [met, items]
 	var dogs: int = c.get("dogs", 0)
 	if dogs > 0:
 		line += (
@@ -453,7 +434,7 @@ func select_station(id: String) -> void:
 ## The buttons on the map, for tools that play it: stations, then walks.
 func buttons() -> Array[Button]:
 	var out: Array[Button] = []
-	for row: HFlowContainer in [_station_row, _walk_row]:
+	for row: Container in [_station_row, _walk_row]:
 		if row == null:
 			continue
 		for c in row.get_children():
@@ -481,8 +462,10 @@ func _refresh_head() -> void:
 		items += n
 	var line := Words.t("%d of %d stars") % [_earned, _possible]
 	if items > 0:
-		line += "  ·  " + Words.t("La Llista %d of %d") % [met, items]
+		line += "  ·  " + Words.t("Goals %d of %d") % [met, items]
 	line += "  ·  " + Words.t("T or Esc to close")
+	if _demo:
+		line += "\n" + Words.t("This is the demo. The gray stations are in the full game.")
 	if not fresh_ids.is_empty():
 		var names: Array[String] = []
 		for id in fresh_ids:
@@ -495,7 +478,7 @@ func _rebuild() -> void:
 	_refresh_head()
 	if _station_row == null:
 		return
-	for row: HFlowContainer in [_station_row, _walk_row]:
+	for row: Container in [_station_row, _walk_row, _card_at]:
 		for c in row.get_children():
 			row.remove_child(c)
 			c.queue_free()
@@ -503,16 +486,17 @@ func _rebuild() -> void:
 		var id: String = st["id"]
 		if not walks_at.has(id):
 			continue
-		var btn := Button.new()
-		btn.add_theme_font_size_override("font_size", 16)
-		var is_open := open_ids.has(id)
-		var mark := "stamped" if stamped_ids.has(id) else ("" if is_open else "locked")
-		btn.text = str(st["name"]) + ("" if mark == "" else "  ·  " + Words.t(mark))
-		btn.disabled = not is_open
+		var btn := Postcard.make(id, str(st["name"]), SMALL_WIDE)
+		btn.stamped = stamped_ids.has(id)
+		btn.disabled = not open_ids.has(id)
 		btn.toggle_mode = true
 		btn.button_pressed = id == selected
 		btn.pressed.connect(func() -> void: select_station(id))
 		_station_row.add_child(btn)
+	if selected != "":
+		var card := Postcard.make(selected, station_label(selected), CARD_WIDE, true)
+		card.stamped = stamped_ids.has(selected)
+		_card_at.add_child(card)
 	if _walk_label != null:
 		_walk_label.text = Words.t("WALKS FROM %s") % station_label(selected).to_upper()
 		_walk_label.visible = selected != ""
@@ -524,11 +508,15 @@ func _rebuild() -> void:
 			var walk: Dictionary = w
 			var btn := Button.new()
 			btn.theme_type_variation = "MenuRow"
-			btn.custom_minimum_size = Vector2(0, 46)
+			btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			btn.custom_minimum_size = Vector2(0, 44)
+			btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # the card stays as wide
 			btn.text = Words.t(str(walk.get("title", walk.get("path", ""))))
 			if walk.has("stars"):
 				var got: int = walk["stars"]
 				btn.text += "  ·  " + stars_text(got)
+			if str(walk.get("day", "")) != "":
+				btn.text += "  ·  " + Words.t(str(walk["day"]))
 			var target := str(walk.get("path", ""))
 			btn.pressed.connect(func() -> void: _pick(target))
 			_walk_row.add_child(btn)
@@ -545,7 +533,8 @@ func _rebuild() -> void:
 func _boss_button(boss: Dictionary) -> Button:
 	var btn := Button.new()
 	btn.theme_type_variation = "MenuRow"
-	btn.custom_minimum_size = Vector2(0, 46)
+	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn.custom_minimum_size = Vector2(0, 44)
 	var stars: int = boss["stars"]
 	btn.text = Words.t("%s  ·  %s" % [boss["title"], boss_text(stars)])
 	if stars > 0:
@@ -560,7 +549,7 @@ func _boss_button(boss: Dictionary) -> Button:
 func _focus() -> void:
 	if _walk_row == null or not is_inside_tree():
 		return
-	for row: HFlowContainer in [_walk_row, _station_row]:
+	for row: Container in [_walk_row, _station_row]:
 		for c in row.get_children():
 			var b: Button = c
 			if not b.disabled and (row == _walk_row or b.button_pressed):

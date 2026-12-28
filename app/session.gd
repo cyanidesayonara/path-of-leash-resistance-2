@@ -19,6 +19,7 @@ extends Node3D
 ##   --lens=off|subtle|full --gi=none|ssao|ssil|sdfgi --outline=1   the look (Look)
 ##   --light=day|golden                  the light (LightPreset; K cycles in play)
 ##   --view=overview                     start zoomed out (Overview; V zooms in and out)
+##   --surprise=ball|bubbles|plane|sheet|swifts   only that one, one after another (Surprises)
 ##   --part=2                            start a boss fight at a part, 1 to 3
 ##   --mission=<path>                    a mission and its layout; R restarts (missions.md)
 ## A playtest (PlaytestRunner) sets `options` instead of the command line.
@@ -33,7 +34,6 @@ signal restarted(fresh: Node)
 const DEFAULT_LAYOUT := "res://data/layouts/test_street.json"
 const SHOT_FRAMES := 30
 const SETTLE_DT := 2.0  # s, long enough for any eased value to arrive
-const DOG_TOP := 0.6  # m, over her position: the lens keeps her sharp to here
 
 var world: SimWorld
 var view: CapsuleView
@@ -67,6 +67,7 @@ var layout_id := ""
 var driver: Drive
 var overlay: DebugOverlay
 var hud: MissionHud
+var business_prompt: BusinessPrompt
 var mission_menu: MissionMenu
 var place_labels: PlaceLabels
 var place_banner: PlaceBanner
@@ -79,10 +80,13 @@ var progress: SaveProgress
 var save_path := SaveProgress.DEFAULT_PATH
 var pause_menu: PauseMenu
 var settings_menu: SettingsMenu
+var controls_menu: ControlsMenu
+var credits_screen: CreditsScreen
 var dog_picker: DogPicker
 var human_picker: HumanPicker
 ## The player's settings (GameSettings); live play reads them at start.
 var settings: GameSettings
+var settings_path := GameSettings.PATH
 ## The barri's Llista in live play, or null (docs/specs/llista.md).
 var llista_run: SessionLlista
 ## A film playing over the walk, which holds it still.
@@ -169,9 +173,9 @@ func _ready() -> void:
 		recording.mission_id = mission_path
 		recording.game_version = str(ProjectSettings.get_setting("application/config/version"))
 	if world.business != null:
-		var prompt := BusinessPrompt.new()
-		add_child(prompt)
-		prompt.bind(world, InputSetup.business_keys(world.dogs.size()))
+		business_prompt = BusinessPrompt.new()
+		add_child(business_prompt)
+		business_prompt.bind(world, InputSetup.business_keys(world.dogs.size()))
 	if mission != null:
 		SessionBoss.start(self, mission)
 		hud = MissionHud.of(world)
@@ -202,7 +206,8 @@ func _ready() -> void:
 	if live_play:
 		save_path = opts.get("save", save_path)
 		progress = SaveProgress.load_save(save_path)
-		settings = GameSettings.load_from(str(opts.get("settings", GameSettings.PATH)))
+		settings_path = opts.get("settings", settings_path)
+		settings = GameSettings.load_from(settings_path)
 		settings.apply(get_viewport(), not own_options)
 		# Before any player starts: muted means silent from the first frame.
 		AudioMute.set_muted(progress.muted)
@@ -218,11 +223,17 @@ func _ready() -> void:
 	gegant_view.bind(world)
 	SessionBoss.open(self)
 	castellers_view.bind(world)
-	ambient_life.bind(layout)
+	ambient_life.bind(layout, greybox)
+	ambient_life.surprises.only = opts.get("surprise", "")
 	skyline.bind(layout)
 	dog_vfx.bind(world)
-	var rain_arg: String = opts.get("weather", "")
-	weather.bind(layout.ground_y, rain_arg == "rain", not shooting)
+	SnackView.open(self, world)
+	FestaView.open(self, world, layout, greybox)
+	view.bind_company(world, layout)
+	var fair := world.mission.mission.weather if world.mission != null else "clear"
+	var sky_arg: String = opts.get("weather", fair)
+	weather.bind(layout.ground_y, sky_arg == "rain", not shooting)
+	Umbrellas.open(crowd_view, weather)
 	leash_sound.bind(world)
 	barri_audio.bind(world, not shooting)
 	if progress != null and progress.muted:
@@ -235,12 +246,13 @@ func _ready() -> void:
 	add_child(look)
 	look.city(greybox, layout, skyline)
 	look.setup(opts, rope_view, BarriStyle.load_id(layout.style, DataReader.new()))
+	weather.under(look, world)
 	look.changed.connect(func(text: String) -> void: print("look: ", text))
-	SessionBoss.light(self, opts)
+	SessionBoss.light(self)
 	# drawn under drives too, so a drive sees and measures them (Readable)
 	place_labels = PlaceLabels.new()
 	add_child(place_labels)
-	place_labels.bind(layout, true)
+	place_labels.bind(layout, true, skyline.sign_view.material)
 	if not shooting:
 		var line := LookLine.new()
 		add_child(line)
@@ -255,11 +267,11 @@ func _ready() -> void:
 	camera = FollowCamera.new()
 	add_child(camera)
 	camera.make_current()
-	camera.frame_overview(layout.world_bounds, layout.ground_y)
+	skyline.frame(camera, layout.ground_y)
 	flythrough.over(layout, world.dogs[0].position)
 	if want_fly or show_title:
 		flythrough.start()
-	camera.set_mounts(SurveillanceRig.spots_of(layout))
+	camera.bind_layout(layout)
 	if opts.get("view", "") == "overview":
 		camera.set_overview(true, true)
 	if opts.has("camera"):
@@ -403,7 +415,7 @@ func _process(delta: float) -> void:
 	if not (photo_mode.active or menus_freeze()):
 		leash_sound.update(view_dt)
 		barri_audio.update(view_dt)
-		ambient_life.update(view_dt, world)
+		ambient_life.update(view_dt, world, weather.share > 0.3)
 		dog_vfx.update(view_dt)
 		if weather != null and not world.dogs.is_empty():
 			weather.update(world.dogs[0].position, view_dt)
@@ -415,8 +427,8 @@ func _process(delta: float) -> void:
 			camera.follow_world(world, view_dt)
 	if split != null:
 		split.update(world, camera, view_dt, follow_camera)
-	fader.update(camera, _sample_points(), view_dt, _second_camera())
-	look.update(camera, _sharp_points(), _lens_share())
+	fader.update(camera, SessionPoints.near_pairs(self), view_dt, _second_camera())
+	look.update(camera, SessionPoints.sharp(self), _lens_share())
 	_frames += 1
 	if _shot_path != "" and _frames == SHOT_FRAMES:
 		await RenderingServer.frame_post_draw
@@ -446,7 +458,19 @@ func _next_inputs() -> Array[InputFrame]:
 	return playback.inputs_at(world.tick)
 
 
+func _input(event: InputEvent) -> void:
+	SessionMenus.touched(self, event)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		SessionMenus.nobody_looks(self)
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton:
+		if SessionKeys.handle_pad(self, event as InputEventJoypadButton):
+			get_viewport().set_input_as_handled()
 	if event is InputEventKey:
 		var k: InputEventKey = event
 		if handle_unhandled_key(k) and get_viewport() != null:
@@ -498,12 +522,12 @@ func _toggle_photo_mode() -> void:
 
 
 func _map_input() -> void:
+	InputSetup.binds = settings.binds if settings != null else KeyBinds.new()
 	InputSetup.install(world.dogs.size(), Input.get_connected_joypads())
 
 
-func _on_joy_changed(_device: int, _connected: bool) -> void:
-	if world != null:
-		_map_input()
+func _on_joy_changed(_device: int, connected: bool) -> void:
+	SessionMenus.pads_changed(self, connected)
 
 
 func _second_camera() -> Camera3D:
@@ -531,36 +555,13 @@ func _draw(alpha: float) -> void:
 	if place_labels != null and place_banner != null and not world.dogs.is_empty():
 		place_banner.set_place(place_labels.nearest_label(world.dogs[0].position))
 	if place_labels != null and camera != null:
-		place_labels.update(camera.overview.share())
+		place_labels.follow(camera)
+		skyline.update(camera.overview)
 	SessionUi.check_mission_done(self)
-
-
-func _sample_points() -> Array[Vector3]:
-	var out: Array[Vector3] = []
-	for i in world.dogs.size():
-		if i < world.humans.size() and i < world.ropes.size():
-			out.append_array(
-				CameraRig.sample_points(world.dogs[i], world.humans[i], world.ropes[i])
-			)
-		else:
-			out.append(view.dog_position(i) + Vector3(0.0, 0.35, 0.0))
-	return out
 
 
 func _lens_share() -> float:
 	return camera.overview.share() if follow_camera else 0.0
-
-
-func _sharp_points() -> Array[Vector3]:
-	var out: Array[Vector3] = []
-	for i in world.dogs.size():
-		var d := view.dog_position(i)
-		out.append_array([d, d + Vector3(0.0, DOG_TOP, 0.0)])
-	for h in world.humans:
-		out.append_array([h.position, h.position + Vector3(0.0, HumanSim.HEIGHT, 0.0)])
-	for r in world.ropes:
-		out.append_array(Array(r.points))
-	return out
 
 
 ## Snaps eased camera and fades so drive shots are frame-rate independent.
@@ -570,8 +571,8 @@ func settle_view() -> void:
 	if split != null:
 		split.update(world, camera, 0.0, follow_camera)
 		split.snap(world, camera)
-	fader.update(camera, _sample_points(), SETTLE_DT, _second_camera())
-	look.update(camera, _sharp_points(), _lens_share())
+	fader.update(camera, SessionPoints.near_pairs(self), SETTLE_DT, _second_camera())
+	look.update(camera, SessionPoints.sharp(self), _lens_share())
 
 
 func focus() -> Vector3:

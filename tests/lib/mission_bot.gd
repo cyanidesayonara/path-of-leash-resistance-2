@@ -136,7 +136,7 @@ func next() -> InputFrame:
 	var waiting := goal >= 0 and m.mission.goals[goal].kind == MissionGoal.Kind.NEAR_MISS
 	var dodge := BotTraffic.dodge(world, waiting)
 	if dodge == null:
-		dodge = BotTraffic.hold_back(world)
+		dodge = BotTraffic.hold_back(world, mode != Mode.BREAK)
 	if dodge != null:
 		return dodge
 	if mode == Mode.BREAK:
@@ -282,7 +282,7 @@ func _where(g: MissionGoal) -> Vector3:
 			at = world.petanca.boule if world.petanca != null else Vector3.INF
 		MissionGoal.Kind.ROSETTE, MissionGoal.Kind.WRAP_GEGANT:
 			at = world.gegant.pos if world.gegant != null else Vector3.INF
-		MissionGoal.Kind.DOMINO, MissionGoal.Kind.BOAR, MissionGoal.Kind.OLLIE:
+		_ when g.kind == MissionGoal.Kind.DOMINO or g.kind in BotTraffic.HAUNTS:
 			at = BotTraffic.haunt(world, g)
 		MissionGoal.Kind.WHIRL, MissionGoal.Kind.NEAR_MISS:
 			at = world.dogs[0].position
@@ -312,7 +312,7 @@ func _work(g: MissionGoal) -> InputFrame:
 			f = _wrap_gegant()
 		MissionGoal.Kind.FUNICULAR, MissionGoal.Kind.TRAIN:
 			f = _goto(g.at, 1.0)  # and waits there for it
-		MissionGoal.Kind.KITE, MissionGoal.Kind.BOAR, MissionGoal.Kind.OLLIE:
+		_ when g.kind in BotTraffic.HAUNTS:
 			f = BotTraffic.dig_in(g, _goto(BotTraffic.haunt(world, g), 0.4))
 		_ when g.kind == MissionGoal.Kind.TRACA or g.kind in BotTraffic.LONG_TRIES:
 			f = _heel()  # their human lights it, and she holds them back
@@ -345,8 +345,8 @@ func _goto(to: Vector3, arrive: float, bits := 0) -> InputFrame:
 		return InputFrame.make(Vector2.ZERO, bits)
 	_stuck_t += SimClock.DT
 	if _stuck_t >= STUCK_TIME:
-		if _flat(dog - _stuck_at).length() < STUCK_MOVE:
-			_path_to = Vector3.INF  # replan from here
+		if _path.is_empty() or _flat(dog - _stuck_at).length() < STUCK_MOVE:
+			_path_to = Vector3.INF  # replan from here, or find a way at last
 		_stuck_t = 0.0
 		_stuck_at = dog
 	if _path_to.distance_to(to) > 1.0:

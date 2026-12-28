@@ -15,273 +15,291 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "2",
-		"title": "El Barri",
-		"sub": "Petanca boule in Virreina -> Diamant",
+		"title": "Around the Neighborhood",
+		"sub": "A petanque ball in Virreina -> Diamant",
 		"path": "res://data/missions/el_barri.json",
 	},
 	{
 		"key": "3",
-		"title": "La Volta de Gràcia",
+		"title": "The Gràcia Loop",
 		"sub": "Full five-plaza loop with traffic & crowd",
 		"path": "res://data/missions/volta_de_gracia.json",
 	},
 	{
 		"key": "4",
-		"title": "Festa de Gràcia",
-		"sub": "El Gegant & overhead garlands in Vila",
+		"title": "The Gràcia Street Party",
+		"sub": "A dancing giant & garlands overhead in Vila",
 		"path": "res://data/missions/festa_de_gracia.json",
 	},
 	{
 		"key": "5",
-		"title": "Passeig de la Barceloneta",
-		"sub": "Metro L4: beach promenade, sand & xiringuito",
+		"title": "A Day at the Beach",
+		"sub": "Metro L4: beach promenade, sand & beach bar",
 		"path": "res://data/missions/barceloneta_walk.json",
 	},
 	{
 		"key": "6",
-		"title": "Laberint del Gòtic",
+		"title": "The Gothic Maze",
 		"sub": "Metro L3: Plaça Reial courtyard & medieval alleys",
 		"path": "res://data/missions/gotic_walk.json",
 	},
 	{
 		"key": "7",
-		"title": "La Superilla de l'Eixample",
-		"sub": "Metro L3/FGC: chamfered xamfrà & Consell de Cent",
+		"title": "The Superblock",
+		"sub": "Metro L3/FGC: cut-off corners and a street with no cars",
 		"path": "res://data/missions/eixample_walk.json",
 	},
 	{
 		"key": "8",
-		"title": "Volta a la Sagrada Família",
+		"title": "Round the Sagrada Família",
 		"sub": "Metro L5: central monument, twin ponds & crowds",
 		"path": "res://data/missions/sagrada_walk.json",
 	},
 	{
 		"key": "9",
-		"title": "Terrasses del Park Güell",
+		"title": "The Mosaic Terrace",
 		"sub": "Metro L3: Plaça de la Natura mosaic terrace & palms",
 		"path": "res://data/missions/park_guell_walk.json",
 	},
 	{
 		"key": "0",
-		"title": "Jardins de Montjuïc",
-		"sub": "Metro L3: Castle ridge, Font Màgica & botanical gardens",
+		"title": "The Gardens of Montjuïc",
+		"sub": "Metro L3: Castle ridge, Magic Fountain & botanical gardens",
 		"path": "res://data/missions/montjuic_walk.json",
 	},
 	{
 		"key": "",
-		"title": "La Volta del Tibidabo",
+		"title": "The Funfair on the Mountain",
 		"sub": "FGC: the mountaintop funfair, the funicular, the whole city",
 		"path": "res://data/missions/tibidabo_walk.json",
 	},
 	{
 		"key": "",
-		"title": "De la Vila al Pont",
+		"title": "Down to the Pier",
 		"sub": "Metro L2: Carrer del Mar, the beach, the pier, firecrackers",
 		"path": "res://data/missions/badalona_walk.json",
 	},
 	{
 		"key": "",
-		"title": "Costa Amunt",
+		"title": "Uphill All the Way",
 		"sub": "Metro L1: the river, the Fondo market, dominoes, stairs",
 		"path": "res://data/missions/santa_coloma_walk.json",
 	},
 	{
 		"key": "",
-		"title": "Sota les Xemeneies",
-		"sub": "Rodagossos R1: the power station, its murals, the beach",
+		"title": "Under the Three Chimneys",
+		"sub": "Train R1: the power station, its murals, the beach",
 		"path": "res://data/missions/sant_adria_walk.json",
 	},
 	{
 		"key": "",
-		"title": "Fins a l'Església",
-		"sub": "Rodagossos R2: palms, the big wave, the church on its rock",
+		"title": "The Church on the Rock",
+		"sub": "Train R2: palms, the big wave, the church on its rock",
 		"path": "res://data/missions/sitges_walk.json",
 	},
 	{
 		"key": "",
-		"title": "De la Rambla a l'Arena",
-		"sub": "Rodagossos R16: the Balcó, the castell, the cathedral, the arena",
+		"title": "The Way to the Arena",
+		"sub": "Train R16: the balcony over the sea, the human tower, the cathedral, the arena",
 		"path": "res://data/missions/tarragona_walk.json",
 	},
 	{
 		"key": "",
-		"title": "El Camí del Pantà",
+		"title": "The Way to the Reservoir",
 		"sub": "FGC: Collserola's woods, the boars, the reservoir",
 		"path": "res://data/missions/collserola_walk.json",
 	},
 	{
 		"key": "",
-		"title": "Dels Àngels a Sant Pau",
+		"title": "Skaters and Orange Trees",
 		"sub": "Metro L3: skaters, orange trees, palms, a very big cat",
 		"path": "res://data/missions/raval_walk.json",
 	},
 	{
 		"key": "",
-		"title": "La Tornada pel Gòtic",
+		"title": "From the Flea Market to the Beach",
+		"sub": "Metro L4: the flea market, the Rambla, the sea",
+		"path": "res://data/missions/poblenou_walk.json",
+	},
+	{
+		"key": "",
+		"title": "Back through the Old Town",
 		"sub": "The Gòtic backwards: Ferran, La Rambla, Plaça Reial",
 		"path": "res://data/missions/gotic_back.json",
 	},
 	{
 		"key": "",
-		"title": "Xamfrans de l'Eixample",
-		"sub": "The Eixample backwards: chamfer to chamfer",
+		"title": "Corner to Corner",
+		"sub": "The Eixample backwards: corner to corner",
 		"path": "res://data/missions/eixample_back.json",
 	},
 	{
 		"key": "",
-		"title": "Matinada a la Sagrada Família",
+		"title": "Before the Tour Groups",
 		"sub": "Round the basilica the other way, before the tour groups",
 		"path": "res://data/missions/sagrada_back.json",
 	},
 	{
 		"key": "",
-		"title": "Baixada del Park Güell",
+		"title": "Down through the Park",
 		"sub": "Down past the gate pavilions and home",
 		"path": "res://data/missions/park_guell_back.json",
 	},
 	{
 		"key": "",
-		"title": "Baixada de Montjuïc",
-		"sub": "Down the gardens by the Font Màgica",
+		"title": "Downhill from the Castle",
+		"sub": "Down the gardens by the Magic Fountain",
 		"path": "res://data/missions/montjuic_back.json",
 	},
 	{
 		"key": "",
-		"title": "Vespre a la Barceloneta",
+		"title": "The Beach at Sunset",
 		"sub": "The promenade at dusk, the beach side first",
 		"path": "res://data/missions/barceloneta_back.json",
 	},
 	{
 		"key": "",
-		"title": "Baixada del Tibidabo",
-		"sub": "The mountain backwards: track, terrace, gate, mirador",
+		"title": "Down the Mountain",
+		"sub": "The mountain backwards: track, terrace, gate, lookout",
 		"path": "res://data/missions/tibidabo_back.json",
 	},
 	{
 		"key": "",
-		"title": "Del Pont a la Vila",
+		"title": "Back from the Pier",
 		"sub": "Badalona backwards: pier, promenade, Rambla, square",
 		"path": "res://data/missions/badalona_back.json",
 	},
 	{
 		"key": "",
-		"title": "Costa Avall",
+		"title": "Downhill All the Way",
 		"sub": "Santa Coloma downhill: lookout, square, market, river",
 		"path": "res://data/missions/santa_coloma_back.json",
 	},
 	{
 		"key": "",
-		"title": "Del Mar a l'Avinguda",
+		"title": "Up from the Sea",
 		"sub": "Sant Adrià from the sea: the boards, the muralist, the avenue",
 		"path": "res://data/missions/sant_adria_back.json",
 	},
 	{
 		"key": "",
-		"title": "De Baixada al Mar",
+		"title": "Down to the Sea",
 		"sub": "Sitges from the little beach: over the rock and down to the sea",
 		"path": "res://data/missions/sitges_back.json",
 	},
 	{
 		"key": "",
-		"title": "Toca Ferro",
+		"title": "Touch Iron for Luck",
 		"sub": "Tarragona from the arena: up to the cathedral and home for luck",
 		"path": "res://data/missions/tarragona_back.json",
 	},
 	{
 		"key": "",
-		"title": "Baixada del Pantà",
+		"title": "Back from the Reservoir",
 		"sub": "Collserola backwards: the farm, the dam, the woods",
 		"path": "res://data/missions/collserola_back.json",
 	},
 	{
 		"key": "",
-		"title": "Amunt pel Raval",
+		"title": "Up through the Raval",
 		"sub": "The Raval uphill: the old church, the palms, the skaters",
 		"path": "res://data/missions/raval_back.json",
 	},
 	{
 		"key": "",
-		"title": "Carrers Amagats del Gòtic",
+		"title": "Up the Rambla",
+		"sub": "Poblenou uphill: the sand, the planes, the market",
+		"path": "res://data/missions/poblenou_back.json",
+	},
+	{
+		"key": "",
+		"title": "Hidden Alleys",
 		"sub": "The east alley, Ferran's far end and Vidre",
 		"path": "res://data/missions/gotic_far.json",
 	},
 	{
 		"key": "",
-		"title": "El Passeig de Gràcia",
+		"title": "The Famous Houses",
 		"sub": "Aragó to the famous houses, back and up Granados",
 		"path": "res://data/missions/eixample_far.json",
 	},
 	{
 		"key": "",
-		"title": "Carrer de Mallorca",
+		"title": "Between the Ponds",
 		"sub": "The length of Mallorca, back between the ponds",
 		"path": "res://data/missions/sagrada_far.json",
 	},
 	{
 		"key": "",
-		"title": "Volta pels Pavellons",
+		"title": "Over the Viaducts",
 		"sub": "Dragon stairs, the garden's edge, the gate pavilions",
 		"path": "res://data/missions/park_guell_far.json",
 	},
 	{
 		"key": "",
-		"title": "Mirador i Canons",
-		"sub": "The mirador, the outer gardens, the castle side",
+		"title": "Lookouts and Cannons",
+		"sub": "The lookout, the outer gardens, the castle side",
 		"path": "res://data/missions/montjuic_far.json",
 	},
 	{
 		"key": "",
-		"title": "De Punta a Punta",
+		"title": "From End to End",
 		"sub": "The plaza street end to end, then the whole beach",
 		"path": "res://data/missions/barceloneta_far.json",
 	},
 	{
 		"key": "",
-		"title": "La Carretera de Dalt",
+		"title": "The Mountain Road",
 		"sub": "The pine garden, the cyclists' road, the far side",
 		"path": "res://data/missions/tibidabo_far.json",
 	},
 	{
 		"key": "",
-		"title": "Per Sota la Via",
+		"title": "Under the Railway",
 		"sub": "The lanes, the far underpass, the sand",
 		"path": "res://data/missions/badalona_far.json",
 	},
 	{
 		"key": "",
-		"title": "Escales de Veïns",
+		"title": "The Neighbors' Stairs",
 		"sub": "The side stairs, up one and down the other",
 		"path": "res://data/missions/santa_coloma_far.json",
 	},
 	{
 		"key": "",
-		"title": "On Acaba el Besòs",
+		"title": "Where the River Ends",
 		"sub": "The avenue, the sand and back up the river",
 		"path": "res://data/missions/sant_adria_far.json",
 	},
 	{
 		"key": "",
-		"title": "El Carrer Blanc",
+		"title": "The White Lane",
 		"sub": "The white lane, the sand and up to the cannons",
 		"path": "res://data/missions/sitges_far.json",
 	},
 	{
 		"key": "",
-		"title": "La Porta dels Gladiadors",
+		"title": "The Gladiators' Gate",
 		"sub": "The beach under the cliff, the arena's west gate, the rim",
 		"path": "res://data/missions/tarragona_far.json",
 	},
 	{
 		"key": "",
-		"title": "La Volta Llarga",
+		"title": "The Long Way Round",
 		"sub": "The clearing, the east steps, right round the water",
 		"path": "res://data/missions/collserola_far.json",
 	},
 	{
 		"key": "",
-		"title": "Pels Carrers Llargs",
+		"title": "The Long Streets",
 		"sub": "The long streets, the barber, the spice stall",
 		"path": "res://data/missions/raval_far.json",
+	},
+	{
+		"key": "",
+		"title": "The Old Mill Chimney",
+		"sub": "The long streets, the mill, the chimney",
+		"path": "res://data/missions/poblenou_far.json",
 	},
 	{
 		"key": "",
@@ -293,13 +311,27 @@ const WALKS: Array[Dictionary] = [
 	{
 		"key": "",
 		"title": "El Gegant",
-		"sub": "The giant of the Festa, out of the parade",
+		"sub": "The giant of the street party, out of the parade",
 		"path": "res://data/bosses/el_gegant.json",
 		"boss": true,
 	},
 	{
 		"key": "",
-		"title": "La Neteja",
+		"title": "El Gat",
+		"sub": "The bronze cat of the Raval, off his plinth",
+		"path": "res://data/bosses/el_gat.json",
+		"boss": true,
+	},
+	{
+		"key": "",
+		"title": "El Drac",
+		"sub": "The mosaic salamander of Park Güell, off its stairs",
+		"path": "res://data/bosses/el_drac.json",
+		"boss": true,
+	},
+	{
+		"key": "",
+		"title": "The Street Sweeper",
 		"sub": "Six in the morning. The street sweeper is not stopping",
 		"path": "res://data/chases/la_neteja.json",
 		"boss": true,
@@ -381,7 +413,7 @@ func _ready() -> void:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 2)
 	gutter.add_child(rows)
-	for w in WALKS:
+	for w in walks():
 		var btn := _row(str(w["key"]))
 		var target: String = w["path"]
 		btn.pressed.connect(func() -> void: _pick(target))
@@ -464,9 +496,19 @@ func is_locked(mission_path: String) -> bool:
 	return _locked.has(mission_path)
 
 
+## The walks this build has: a demo leaves files out (docs/specs/demo.md).
+static func walks() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for w: Dictionary in WALKS:
+		var path: String = w["path"]
+		if path == "" or FileAccess.file_exists(path):
+			out.append(w)
+	return out
+
+
 static func possible_stars() -> int:
 	var total := 0
-	for w in WALKS:
+	for w in walks():
 		var target: String = w["path"]
 		if target != "":
 			total += 3
@@ -483,8 +525,9 @@ func _refresh_labels() -> void:
 		return
 	var earned := 0
 	var max_total := 0
-	for i in WALKS.size():
-		var w := WALKS[i]
+	var here := walks()
+	for i in here.size():
+		var w := here[i]
 		var target: String = w["path"]
 		var got := 0
 		if target != "":
@@ -499,7 +542,7 @@ func _refresh_labels() -> void:
 		if locked:
 			sub_text = "Locked: open its line on the metro map"
 			if w.has("boss"):
-				sub_text = "Not awake yet: stamp its barri first"
+				sub_text = "Not awake yet: stamp its neighborhood first"
 		var t := btn.find_child("Title", true, false) as Label
 		var sub := btn.find_child("Sub", true, false) as Label
 		var stars := btn.find_child("Stars", true, false) as UiShapes.StarRow
@@ -535,8 +578,9 @@ func handle_key(keycode: Key) -> bool:
 		_pick("")
 		return true
 	var idx := 9 if keycode == KEY_0 else int(keycode) - int(KEY_1)
-	if idx >= 0 and idx < WALKS.size():
-		var target: String = WALKS[idx]["path"]
+	var here := walks()
+	if idx >= 0 and idx < here.size():
+		var target: String = here[idx]["path"]
 		_pick(target)
 		return true
 	return false

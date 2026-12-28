@@ -9,7 +9,7 @@ extends RefCounted
 const DIR := "res://data/styles/"
 const DEFAULT_ID := "gracia"
 const GROUND_FLOORS := ["shopfront", "arcade", "farm"]
-const TREES := ["plane", "palm", "pine", "cypress", "oak"]
+const TREES := ["plane", "palm", "pine", "cypress", "oak", "cherry"]
 const TREE_PITS := ["grate", "curb", "none"]
 const LAMPS := ["column", "lantern", "mast"]
 const BENCHES := ["romantic", "stone", "block"]
@@ -21,6 +21,7 @@ const SUN_YAW := Vector2(-180.0, 180.0)
 ## Low enough to stay golden, high enough to reach a street floor.
 const SUN_PITCH := Vector2(-35.0, -6.0)
 const FACADE_SHADER := preload("res://world/shaders/catalan_facade.gdshader")
+const SHOP_SIGNS := preload("res://world/textures/shop_signs.webp")
 
 var id := DEFAULT_ID
 var walls: Array[Color] = [Color("#e2c59f")]
@@ -36,6 +37,11 @@ var laundry := 0.1
 var ac_units := 0.1
 ## Wear, 0 (fresh paint) to 1 (soot, streaks, splash dirt, gum).
 var grime := 0.4
+## Of the places on a street where something may lie, those with a child's
+## drawing in chalk (GroundBits).
+var chalk := 0.0
+## How much of its shutters and end walls somebody has painted (WallArt).
+var street_art := 0.0
 ## Render flaked off to the brick, 0..1.
 var flaking := 0.1
 ## How this barri builds (docs/specs/barri-style.md, Houses); null draws each
@@ -49,6 +55,7 @@ var places: Dictionary[String, Paving] = {}
 var balcony_depth := 0.5
 ## Street furniture (docs/specs/barri-style.md, Street furniture).
 var leaf_color := Color("#7a9a48")
+var season := ""  # the layout's (Seasons), not the file's
 ## The street tree: a plane, a palm or an umbrella pine (a solid can still
 ## name its own with a variant).
 var tree := "plane"
@@ -111,7 +118,12 @@ func facade_material(cache: Dictionary[String, Material], h: int) -> Material:
 		sm.set_shader_parameter("bay_width", bay_width)
 		sm.set_shader_parameter("ground_floor", GROUND_FLOORS.find(ground_floor))
 		sm.set_shader_parameter("roll_shutters", roll_shutters)
+		if ground_floor == "shopfront":
+			sm.set_shader_parameter("shop_signs", SHOP_SIGNS)
 		sm.set_shader_parameter("grime", grime)
+		if street_art > 0.0:
+			sm.set_shader_parameter("street_art", street_art)
+			sm.set_shader_parameter("street_art_sheet", WallArt.PIECES)
 		sm.set_shader_parameter("flaking", flaking)
 		sm.set_shader_parameter("painted_rails", balconies <= 0.0)
 		if houses != null:
@@ -176,6 +188,9 @@ static func from_dict(d: Dictionary, r: DataReader) -> BarriStyle:
 	st.laundry = _unit(d, "laundry", ctx, st.laundry, r)
 	st.ac_units = _unit(d, "ac_units", ctx, st.ac_units, r)
 	st.grime = _unit(d, "grime", ctx, st.grime, r)
+	if d.has("chalk"):
+		st.chalk = _unit(d, "chalk", ctx, st.chalk, r)
+	st.street_art = _unit(d, "street_art", ctx, st.street_art, r)
 	st.leaf_color = _color(d, "leaf_color", ctx, st.leaf_color, r)
 	st.tree_pit = _one_of(d, "tree_pit", ctx, st.tree_pit, TREE_PITS, r)
 	st.tree = _one_of(d, "tree", ctx, st.tree, TREES, r)

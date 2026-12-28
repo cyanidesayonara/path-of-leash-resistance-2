@@ -27,7 +27,11 @@ enum Kind {
 	KITE,
 	BOAR,
 	OLLIE,
-	CHASE
+	CHASE,
+	CHAIRS,
+	SPARKS,
+	CREMADA,
+	SWIM
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -55,6 +59,10 @@ const KINDS: Dictionary[String, Kind] = {
 	"boar": Kind.BOAR,
 	"ollie": Kind.OLLIE,
 	"chase": Kind.CHASE,
+	"chairs": Kind.CHAIRS,
+	"sparks": Kind.SPARKS,
+	"cremada": Kind.CREMADA,
+	"swim": Kind.SWIM,
 }
 ## Each business kind's DogBusiness act.
 const ACTS: Dictionary[Kind, DogBusiness.Act] = {
@@ -151,6 +159,14 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 			g.at = (layout.anchors[TracaSim.WEST] + layout.anchors[TracaSim.EAST]) * 0.5
 			g.at.y = layout.ground_y
 			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.SPARKS, Kind.CREMADA:
+			var devils := CremadaSim.spots_of(layout)
+			var him := layout.solid(CremadaSim.DIMONI)
+			if devils.is_empty() or him == null:
+				r.fail(here, "no devils dance in the layout")
+				return null
+			g.at = devils[0] if g.kind == Kind.SPARKS else him.center
+			g.amount = r.num(d, "count", here, 1.0, false)
 		Kind.DOMINO:
 			var tables := DominoSim.tables_of(layout)
 			if tables.is_empty():
@@ -193,6 +209,13 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				return null
 			g.at = (ends[0] + ends[1]) * 0.5
 			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.CHAIRS:
+			var stacked := ChairTower.spot_of(layout)
+			if stacked.is_empty():
+				r.fail(here, "nobody sells chairs in the layout")
+				return null
+			g.at = stacked[0]
+			g.amount = r.num(d, "count", here, 1.0, false)
 		Kind.CASTELL:
 			var towers := PinyaSim.spot_of(layout)
 			if towers.is_empty():
@@ -207,6 +230,13 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				return null
 			g.at = layout.anchors[under]
 			g.radius = r.num(d, "radius", here, CoastTrain.OVER_RADIUS, false)
+		Kind.SWIM:
+			var by := r.text(d, "anchor", here)
+			if layout.sea == null or not layout.anchors.has(by):
+				r.fail(here, "nobody swims at anchor %s in the layout" % by)
+				return null
+			g.at = layout.anchors[by]
+			g.amount = r.num(d, "seconds", here, 10.0, false)
 		Kind.COMBO:
 			g.amount = r.num(d, "points", here, 500.0, false)
 		Kind.SNIFF, Kind.MARK, Kind.DIG:

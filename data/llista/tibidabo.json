@@ -1,6 +1,6 @@
 {
   "id": "tibidabo",
-  "title": "La Llista del Tibidabo",
+  "title": "Goals: Tibidabo",
   "notes": "Backlog 54 (docs/specs/llista.md): the barri's goal list, met in any walk on its layout.",
   "station": "tibidabo",
   "layout": "res://data/layouts/tibidabo.json",
@@ -9,7 +9,7 @@
     {
       "id": "city",
       "kind": "visit",
-      "label": "See the whole city from the mirador",
+      "label": "See the whole city from the lookout",
       "anchor": "place_mirador",
       "radius": 6.0,
       "core": true
@@ -113,7 +113,7 @@
     {
       "id": "find_west_corner",
       "kind": "visit",
-      "label": "The mirador's corner",
+      "label": "The lookout's corner",
       "anchor": "find_west_corner",
       "radius": 1.6,
       "hidden": true,

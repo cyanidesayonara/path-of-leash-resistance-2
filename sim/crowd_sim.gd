@@ -20,6 +20,8 @@ const COLLAR_HEIGHT := 0.35  # m
 ## What an anchor of this kind has: somebody standing about, or sitting on
 ## what is there (docs/specs/people.md, Standing about).
 const STILL := {"stand": Still.STANDS, "sit": Still.SITS}
+## Who has come for a festival, and is not there on another day.
+const FESTIVE := {"watch": Still.STANDS}
 const PED_PER_ROUTE := 6  # 3 ped routes * 6 + 2 walkers = 20 on the plaza
 
 var routes: Array = []  # Array[Array[Vector3]] per walker
@@ -41,7 +43,7 @@ var minds: CrowdMinds
 
 
 ## Finds every route in `layout` whose _0 anchor has kind "crowd".
-static func routes_of(layout: Layout) -> Array[Dictionary]:
+static func routes_of(layout: Layout, festive := false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for prefix in layout.route_names():
 		var first_id := "%s_0" % prefix
@@ -52,20 +54,22 @@ static func routes_of(layout: Layout) -> Array[Dictionary]:
 			continue
 		var walker := prefix.contains("walker")
 		out.append({"walker": walker, "route": pts, "count": 1 if walker else PED_PER_ROUTE})
-	out.append_array(_still_of(layout))
+	out.append_array(_still_of(layout, STILL))
+	if festive:
+		out.append_array(_still_of(layout, FESTIVE))
 	return out
 
 
-static func _still_of(layout: Layout) -> Array[Dictionary]:
+static func _still_of(layout: Layout, kinds: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var ids := layout.anchor_kinds.keys()
 	ids.sort()
 	for id: String in ids:
-		if STILL.has(layout.anchor_kinds[id]):
+		if kinds.has(layout.anchor_kinds[id]):
 			var at: Array[Vector3] = [layout.anchors[id]]
 			var yaw: float = layout.anchor_yaws.get(id, 0.0)
 			var face := Vector3(SimMath.sin(yaw), 0.0, SimMath.cos(yaw))
-			out.append({"route": at, "still": STILL[layout.anchor_kinds[id]], "face": face})
+			out.append({"route": at, "still": kinds[layout.anchor_kinds[id]], "face": face})
 	return out
 
 

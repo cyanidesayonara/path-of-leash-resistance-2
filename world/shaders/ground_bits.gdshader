@@ -4,6 +4,7 @@ render_mode blend_mix, depth_draw_never, cull_back;
 // painted on a quad a hair over the paving: INSTANCE_CUSTOM is the kind
 // (GroundBits.Bit), a seed, and the quad's size (m).
 
+global uniform float wet;  // rain takes the chalk with it
 uniform vec3 leaf_color : source_color = vec3(0.55, 0.45, 0.2);
 
 varying flat float v_kind;
@@ -11,6 +12,8 @@ varying flat float v_seed;
 varying flat vec2 v_size;
 
 const float PI2 = 6.28318;
+const vec3 CHALKS[5] = vec3[5](
+	vec3(0.98, 0.97, 0.94), vec3(0.98, 0.84, 0.42), vec3(0.97, 0.66, 0.72), vec3(0.56, 0.78, 0.94), vec3(0.66, 0.87, 0.60));
 const vec3 IRON = vec3(0.45, 0.45, 0.46);
 const vec3 PAPERS[5] = vec3[5](
 	vec3(0.97, 0.96, 0.93), vec3(0.98, 0.89, 0.53), vec3(0.93, 0.58, 0.53), vec3(0.70, 0.85, 0.90), vec3(0.97, 0.96, 0.93));
@@ -78,6 +81,102 @@ void leaf(vec2 p, vec2 id, float px, bool srgb, inout vec3 col, inout float a) {
 	c *= 0.85 + 0.35 * step(0.0, p.y) - 0.3 * fill(abs(p.y) - 0.0015, px);
 	col = mix(col, c, in_leaf);
 	a = max(a, in_leaf);
+}
+
+// m from the line a to b.
+float stroke(vec2 p, vec2 a, vec2 b) {
+	vec2 ab = b - a;
+	return length(p - a - ab * clamp(dot(p - a, ab) / dot(ab, ab), 0.0, 1.0));
+}
+
+float box_line(vec2 p, vec2 at, vec2 half_size) {
+	vec2 d = abs(p - at) - half_size;
+	return abs(length(max(d, 0.0)) + min(max(d.x, d.y), 0.0));
+}
+
+// A child's drawing in chalk, 2 across: how far `p` is from a line of it (x) and
+// from a line of its second color (y).
+vec2 drawn(int what, vec2 p) {
+	float a = 1e3;
+	float b = 1e3;
+	if (what == 0) {
+		// a sun that smiles
+		a = abs(length(p) - 0.42);
+		float turn = atan(p.y, p.x) / PI2 * 10.0;
+		float off = (fract(turn) - 0.5) / 10.0 * PI2;
+		vec2 q = length(p) * vec2(cos(off), sin(off));
+		a = min(a, stroke(q, vec2(0.55, 0.0), vec2(0.8 + 0.1 * mod(floor(turn), 2.0), 0.0)));
+		b = min(length(p - vec2(-0.14, -0.1)), length(p - vec2(0.14, -0.1)));
+		b = min(b, abs(length(p) - 0.24) + 10.0 * max(0.0, 0.08 - p.y));
+	} else if (what == 1) {
+		// a dog, to somebody
+		a = abs(length(p * vec2(0.62, 1.15)) - 0.32);
+		a = min(a, abs(length(p - vec2(0.6, -0.36)) - 0.21));
+		for (int k = 0; k < 4; k++) {
+			float x = -0.36 + 0.24 * float(k);
+			a = min(a, stroke(p, vec2(x, 0.25), vec2(x - 0.02, 0.62)));
+		}
+		a = min(a, stroke(p, vec2(-0.5, -0.05), vec2(-0.8, -0.42)));
+		b = min(stroke(p, vec2(0.5, -0.55), vec2(0.38, -0.25)), length(p - vec2(0.67, -0.4)));
+		b = min(b, stroke(p, vec2(0.44, -0.2), vec2(0.66, -0.13)));
+	} else if (what == 2) {
+		// home, with smoke
+		a = box_line(p, vec2(0.0, 0.25), vec2(0.42, 0.36));
+		a = min(a, min(stroke(p, vec2(-0.55, -0.1), vec2(0.0, -0.6)), stroke(p, vec2(0.0, -0.6), vec2(0.55, -0.1))));
+		b = min(box_line(p, vec2(0.14, 0.4), vec2(0.11, 0.21)), box_line(p, vec2(-0.2, 0.16), vec2(0.1, 0.1)));
+		b = min(b, abs(length(p - vec2(0.46, -0.6)) - 0.08));
+		b = min(b, abs(length(p - vec2(0.62, -0.78)) - 0.11));
+	} else if (what == 3) {
+		// a heart
+		vec2 q = vec2(abs(p.x), 0.3 - p.y);
+		float y = q.y - 0.75 * sqrt(max(0.0, q.x * (1.4 - q.x))) + 0.25;
+		a = abs(length(vec2(q.x, y)) - 0.62) * 0.8;
+		b = abs(length(vec2(q.x, y)) - 0.42) * 0.8;
+	} else {
+		// a flower
+		float turn = atan(p.y, p.x);
+		a = abs(length(p + vec2(0.0, 0.3)) - 0.3 - 0.1 * cos(atan(p.y + 0.3, p.x) * 6.0)) * 0.8;
+		b = min(abs(length(p + vec2(0.0, 0.3)) - 0.1), stroke(p, vec2(0.0, 0.1), vec2(0.04, 0.85)));
+		b = min(b, stroke(p, vec2(0.03, 0.6), vec2(0.3, 0.38)));
+	}
+	return vec2(a, b);
+}
+
+// Squares to hop: one, one, two, one, two, one. `p` is in squares.
+float hopscotch(vec2 p) {
+	float row = floor(p.y);
+	if (row < 0.0 || row > 5.0) {
+		return min(abs(p.y), abs(p.y - 6.0)) + 10.0 * max(0.0, abs(p.x) - 0.5);
+	}
+	bool two = row == 2.0 || row == 4.0;
+	float d = two ? min(abs(p.x), abs(abs(p.x) - 1.0)) : abs(abs(p.x) - 0.5);
+	float line = abs(fract(p.y + 0.5) - 0.5);
+	float r = floor(p.y + 0.5);  // the line at its foot, as wide as the wider side
+	float wide = (r >= 2.0 && r <= 5.0) ? 1.0 : 0.5;
+	return min(d, line + 10.0 * max(0.0, abs(p.x) - wide));
+}
+
+void chalk(vec2 p, float px, bool srgb, out vec3 col, out float a) {
+	int what = int(v_seed * 5.99);
+	float hue = hash(vec2(floor(v_seed * 977.0), 4.0));
+	vec3 one = CHALKS[int(hue * 3.99)];
+	vec3 two = CHALKS[int(fract(hue * 7.3) * 1.99) + 3];
+	vec2 d;
+	if (what == 5) {
+		float side = v_size.y / 6.3;
+		d = vec2(hopscotch(vec2(p.x, p.y + v_size.y * 0.476) / side) * side, 1e3);
+	} else {
+		float unit = v_size.x * 0.5;
+		// nobody draws a straight line
+		vec2 shaky = (vec2(noise(p * 5.0), noise(p * 5.0 + 9.0)) - 0.5) * 0.05;
+		d = drawn(what, p / unit + shaky) * unit;
+	}
+	const float HALF = 0.022;
+	float first = fill(d.x - HALF, px);
+	float second = fill(d.y - HALF, px);
+	col = seen(mix(one, two, step(first, second)), srgb);
+	float rubbed = 0.35 + 0.65 * smoothstep(0.25, 0.6, noise(p * 46.0));
+	a = max(first, second) * rubbed * (0.6 + 0.3 * noise(p * 1.7 + v_seed * 9.0)) * (1.0 - 0.85 * wet);
 }
 
 void fragment() {
@@ -155,6 +254,8 @@ void fragment() {
 		a = fill(length(q) - petals, px) * step(hash(cell + v_seed * 5.0), keep * 0.9);
 		bool yolk = hash(cell + 3.0) < 0.2;  // a dandelion
 		col = seen(yolk ? vec3(0.96, 0.80, 0.20) : mix(vec3(0.97, 0.96, 0.93), vec3(0.95, 0.76, 0.20), fill(length(q) - 0.008, px)), srgb);
+	} else if (kind == 9) {
+		chalk(p, px, srgb, col, a);
 	} else {
 		// a flyer, a ticket, a napkin
 		vec2 d = abs(p) - v_size * 0.5 + 0.012 + 0.006 * noise(p * 40.0);

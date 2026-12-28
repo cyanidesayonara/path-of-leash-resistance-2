@@ -17,6 +17,16 @@ static func open(sess: Session) -> void:
 		sess.add_child(giant)
 		giant.bind(sess.world)
 		body = giant
+	elif boss is GatSim:
+		var cat := GatView.new()
+		sess.add_child(cat)
+		cat.bind(sess.world, sess.greybox, sess.dog_vfx)
+		body = cat
+	elif boss is DracSim:
+		var drac := DracView.new()
+		sess.add_child(drac)
+		drac.bind(sess.world, sess.greybox, sess.dog_vfx)
+		body = drac
 	elif boss is SweeperSim:
 		var sweeper := SweeperView.new()
 		sess.add_child(sweeper)
@@ -28,9 +38,11 @@ static func open(sess: Session) -> void:
 
 
 ## The light the walk is always taken in, whatever the player's own is.
-static func light(sess: Session, opts: Dictionary[String, String]) -> void:
+static func light(sess: Session) -> void:
 	var m := sess.world.mission
-	if m != null and m.mission.light != "" and not opts.has("light"):
+	# --light only: the choice saved with K is for walks that have none
+	var asked := sess.options if sess.own_options else Session.command_line_options()
+	if m != null and m.mission.light != "" and not asked.has("light"):
 		sess.look.set_light(LightPreset.parse(m.mission.light))
 
 

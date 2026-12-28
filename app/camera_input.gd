@@ -23,7 +23,7 @@ func _init(sess: Session) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _live():
+	if not live(_sess):
 		_drag(false)
 		return
 	if event is InputEventMouseButton:
@@ -56,7 +56,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if not _live():
+	if not live(_sess):
 		_drag(false)
 		return
 	var rate := Vector2.ZERO
@@ -79,8 +79,8 @@ func _drag(on: bool) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if on else Input.MOUSE_MODE_VISIBLE
 
 
-func _live() -> bool:
-	var s := _sess
+## Whether the camera is the player's to move just now.
+static func live(s: Session) -> bool:
 	return (
 		s.camera != null
 		and s.follow_camera

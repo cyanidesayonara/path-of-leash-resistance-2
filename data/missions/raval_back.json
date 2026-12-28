@@ -1,6 +1,6 @@
 {
   "id": "raval_back",
-  "title": "Amunt pel Raval",
+  "title": "Up through the Raval",
   "notes": "The fifteenth barri's second walk: the first one backwards, the old church first, after dark.",
   "layout": "res://data/layouts/raval.json",
   "start_human": "back_human",

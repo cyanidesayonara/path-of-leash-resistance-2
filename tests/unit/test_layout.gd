@@ -37,6 +37,28 @@ func test_shapes_land_where_the_data_says() -> void:
 	check_near(lay.solid("north_b").top(), 5 * Layout.FLOOR_HEIGHT, 1e-6, "parcel floors")
 
 
+func test_a_flight_goes_up_the_way_it_is_told() -> void:
+	for up: String in ["n", "s", "e", "w"]:
+		var doc := LayoutFiles.read_json(STREET, DataReader.new())
+		var districts: Array = doc["districts"]
+		var first: Dictionary = districts[0]
+		var laid: Array = first["surfaces"]
+		var flight := {"steps": 5, "rise": 0.18, "tread": 0.4, "up": up}
+		var rect := {"x0": 10.0, "x1": 13.0, "z0": -2.0, "z1": 1.0, "elevation": 0.15}
+		laid.append(rect.merged({"id": "up_there", "kind": "paving", "stairs": flight}))
+		var r := DataReader.new()
+		var lay := Layout.from_dict(doc, LayoutFiles.load_registry(r), r)
+		check_eq(r.errors, [] as Array[String], "a flight to the %s loads" % up)
+		var foot := lay.solid("up_there_1").center
+		var top := lay.solid("up_there_5").center
+		var way := Vector2(top.x - foot.x, top.z - foot.z).normalized()
+		var want: Vector2 = {
+			"n": Vector2.UP, "s": Vector2.DOWN, "e": Vector2.RIGHT, "w": Vector2.LEFT
+		}[up]
+		check(way.is_equal_approx(want), "it climbs %s" % up)
+		check_near(top.y - foot.y, 0.18 * 4, 1e-6, "a step at a time")
+
+
 func test_walk_through_kinds_get_no_collider() -> void:
 	var lay := LayoutFiles.load_layout(STREET, DataReader.new())
 	check(not lay.solid("bed_plaza").kind.is_solid(), "a flower bed is walk-through")

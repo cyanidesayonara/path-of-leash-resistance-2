@@ -229,7 +229,7 @@ def build() -> dict:
         # hidden finds (docs/specs/llista.md)
         anchor("find_church_steps", "poi", "Below the church", 106, 32.5),
         anchor("find_bikes_turn", "poi", "Where the cyclists turn", 134.5, 92.7),
-        anchor("find_west_corner", "poi", "The mirador's corner", 11.5, 131.5),
+        anchor("find_west_corner", "poi", "The lookout's corner", 11.5, 131.5),
         # surveillance cameras
         anchor("cam_tib_s", "camera", "Mirador cam", 78, 130, 9.0),
         anchor("cam_tib_w", "camera", "Road cam", 10, 84, 9.0),

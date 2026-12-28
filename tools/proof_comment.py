@@ -29,6 +29,7 @@ MARKER = "<!-- polr2-proof -->"
 ARTIFACT = "proof-sheets"
 JPEG_QUALITY = 80
 SHEET_WIDTH = 1600  # px; wider sheets are scaled down
+DRIVES = Path(__file__).resolve().parent / "drives"
 KEEP_DAYS = 5  # matches retention-days in .github/workflows/ci.yml
 
 
@@ -44,12 +45,13 @@ def drives(proof: Path) -> list[tuple[str, list[dict]]]:
     return out
 
 
-def body(repo: str, pr: int, head: str, base: str, found: list[tuple[str, list[dict]]], run: str = "") -> str:
+def body(repo: str, pr: int, head: str, base: str, found: list[tuple[str, list[dict]]], run: str = "",
+         missing: list[str] | None = None) -> str:
     lines = [
         MARKER,
         "## Proof: before and after",
         "",
-        f"Every drive in `tools/drives/`, played on `{base[:7]}` (before) and "
+        f"The drives in `tools/drives/`, played on `{base[:7]}` (before) and "
         f"`{head[:7]}` (after). Rendered in software on CI, so colours and shadows are "
         "approximate and no budget is measured here (`bash tools/capture.sh` on the laptop does that).",
         "",
@@ -66,6 +68,10 @@ def body(repo: str, pr: int, head: str, base: str, found: list[tuple[str, list[d
             if new:
                 text += f" New shots: {', '.join(new)}."
         lines.append(f"- **{drive}**: {text}")
+    if missing:
+        lines += ["", f"**No pictures this time** (the job ran out of time, or the drive failed): "
+                  f"{', '.join(missing)}. The drives this change touches are played first, the others from a "
+                  "different one on every push."]
     where = f"[this run](https://github.com/{repo}/actions/runs/{run})" if run else "this run"
     lines += [
         "",
@@ -123,7 +129,9 @@ def main(argv: list[str]) -> int:
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     found = drives(a.proof)
     write_sheets(a.proof, found, a.sheets)
-    text = body(repo, a.pr, a.head, a.base, found, os.environ.get("GITHUB_RUN_ID", ""))
+    shown = {name for name, _ in found}
+    missing = sorted(p.stem for p in DRIVES.glob("*.json") if p.stem not in shown)
+    text = body(repo, a.pr, a.head, a.base, found, os.environ.get("GITHUB_RUN_ID", ""), missing)
     if a.dry_run:
         print(text)
         return 0

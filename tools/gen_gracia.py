@@ -9,6 +9,7 @@ with an open south front for the diorama overview (docs/WORLD_MAP.md).
 
 from pathlib import Path
 
+from bends import carry, shape
 from layout_json import compact
 from street_life import dress
 
@@ -107,13 +108,13 @@ def build() -> dict:
         {"id": "plaza_virreina", "kind": "paving", "x0": 90, "x1": 150, "z0": 40, "z1": 95, "elevation": Y},
         {"id": "plaza_revolucio", "kind": "paving", "x0": 35, "x1": 90, "z0": 140, "z1": 195, "elevation": Y},
         # Connecting streets (real Gràcia width: 10 m)
-        {"id": "carrer_virtut", "kind": "paving", "x0": 95, "x1": 135, "z0": 265, "z1": 275, "elevation": Y},
-        {"id": "carrer_asturies", "kind": "paving", "x0": 165, "x1": 175, "z0": 195, "z1": 240, "elevation": Y},
-        {"id": "carrer_torrijos_s", "kind": "paving", "x0": 140, "x1": 150, "z0": 95, "z1": 165, "elevation": Y},
+        {"id": "carrer_virtut", "kind": "paving", "x0": 95, "x1": 135, "z0": 265, "z1": 275, "elevation": Y, "bend": ["nearly", 0.8]},
+        {"id": "carrer_asturies", "kind": "paving", "x0": 165, "x1": 175, "z0": 195, "z1": 240, "elevation": Y, "bend": ["arc", 3]},
+        {"id": "carrer_torrijos_s", "kind": "paving", "x0": 140, "x1": 150, "z0": 95, "z1": 165, "elevation": Y, "bend": ["s", -2.4]},
         {"id": "carrer_torrijos_e", "kind": "paving", "x0": 140, "x1": 150, "z0": 155, "z1": 165, "elevation": Y},
-        {"id": "carrer_lor", "kind": "paving", "x0": 90, "x1": 100, "z0": 95, "z1": 165, "elevation": Y},
-        {"id": "carrer_verdi", "kind": "paving", "x0": 60, "x1": 70, "z0": 195, "z1": 245, "elevation": Y},
-        {"id": "carrer_terol", "kind": "paving", "x0": 90, "x1": 150, "z0": 162, "z1": 172, "elevation": Y},
+        {"id": "carrer_lor", "kind": "paving", "x0": 90, "x1": 100, "z0": 95, "z1": 165, "elevation": Y, "bend": ["kink", -3]},
+        {"id": "carrer_verdi", "kind": "paving", "x0": 60, "x1": 70, "z0": 195, "z1": 245, "elevation": Y, "bend": ["drift", 2.6]},
+        {"id": "carrer_terol", "kind": "paving", "x0": 90, "x1": 150, "z0": 162, "z1": 172, "elevation": Y, "bend": ["nearly", -0.7]},
         # Open south promenade strip (diorama front)
         {"id": "front_promenade", "kind": "paving", "x0": 15, "x1": 225, "z0": 295, "z1": 310, "elevation": Y},
     ]
@@ -294,12 +295,18 @@ def build() -> dict:
         anchors.append({"id": f"bout_{i}", "kind": "poi", "label": f"El Gegant: round the plaza {i}", "x": rx, "z": rz, "y": Y})
     # Castellers human tower in Plaça del Diamant (catalogue #3, backlog 35)
     anchors.append({"id": "castellers_0", "kind": "castellers", "label": "Castellers in Diamant", "x": 182, "z": 160, "y": Y})
-    # Festa de Gràcia route: Vila -> under Virtut garlands -> Sol
+    # Festa de Gràcia route: a loop under four decorated streets, back to the giant
     festa_pts = [
         (55, 282, "Start in Plaça de la Vila"),
         (88, 270, "Enter decorated Carrer de la Virtut"),
         (142, 270, "Arrive in Plaça del Sol"),
-        (172, 274, "Finish in Plaça del Sol"),
+        (170, 255, "Up the second decorated street"),
+        (170, 167, "Arrive in Plaça del Diamant"),
+        (144, 167, "Into the third decorated street"),
+        (94, 167, "Out of it again"),
+        (65, 167, "Turn for home"),
+        (65, 252, "Down the fourth decorated street"),
+        (58, 268, "Back to El Gegant in Plaça de la Vila"),
     ]
     for i, (rx, rz, label) in enumerate(festa_pts):
         anchors.append({"id": f"festa_{i}", "kind": "poi", "label": label, "x": rx, "z": rz, "y": Y})
@@ -324,6 +331,7 @@ def build() -> dict:
         ("cam_lor_n", "Camera over Carrer de l'Or north", 94, 95, 9.0),
         ("cam_lor_mid", "Camera over Carrer de l'Or mid", 94, 122, 9.0),
         ("cam_lor_s", "Camera over Carrer de l'Or south", 94, 150, 9.0),
+        ("cam_terol_mid", "Camera over Carrer de Terol", 118, 167, 9.0),
         ("cam_rev_se", "Camera over Revolució south-east", 82, 185, 9.0),
         ("cam_rev_nw", "Camera over Revolució north-west", 44, 150, 9.0),
         ("cam_verdi_n", "Camera over Carrer de Verdi north", 65, 198, 9.0),
@@ -393,7 +401,7 @@ def build() -> dict:
 
 
 def main() -> None:
-    OUT.write_text(compact(dress(build())) + "\n", encoding="utf-8")
+    OUT.write_text(compact(carry(dress(shape(build())))) + "\n", encoding="utf-8")
     print(f"wrote {OUT}")
 
 

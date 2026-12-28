@@ -52,6 +52,8 @@ static func _edge(s: Solid, way: Vector2, grid: SolidGrid) -> String:
 		var side := along * ((k + 0.5) / count * long - long * 0.5)
 		var edge := Vector2(s.center.x, s.center.z) + way * (half + Vector2.ONE * NUDGE) + side
 		var out := edge + way * OUT
+		if _floor(grid, out, s.top() + Collide.STEP_UP) >= s.top():
+			continue  # a step up, whatever lies under it
 		var low := _floor(grid, out, s.top() + 0.01)
 		if low == -INF or s.top() - low <= Collide.STEP_UP or s.top() - low > LEVELS:
 			continue

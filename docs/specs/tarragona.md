@@ -53,7 +53,7 @@ after PoLR 1's walk 47.
    hurried through, held back until the tower stands and the lane beside it is
    free, or pulled round under the arcade.
 6. **No city on the horizon**: `excursion` in the style.
-7. **Three walks and a Llista**: De la Rambla a l'Arena, Toca Ferro and La Porta
+7. **Three walks and a Llista**: The Way to the Arena, Touch Iron for Luck and La Porta
    dels Gladiadors. The R16 opens it from Sitges.
 
 ## The map

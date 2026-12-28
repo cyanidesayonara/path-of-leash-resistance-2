@@ -22,8 +22,13 @@ extends RefCounted
 ##             (deg, + higher): the player's hand on the follow camera
 ##             (CameraHand), as a wheel and a drag: the turn lands at
 ##             once, the zoom and tilt ease in
+##   sight     on: true / false: turns to what is worth a look, or back, at once
+##             (SightLook, docs/specs/look-at.md); the camera follows again
 ##   overview  on: true / false: zooms out to the whole layout, or back to
 ##             play, at once; the camera follows again (Overview)
+##             bare: true leaves out the street names (tools/postcards.py)
+##   surprise  kind: ball | bubbles | plane | sheet | swifts, now, or as it is
+##             `after` so many ticks (Surprises)
 ##   wait      frames to render without stepping the sim
 ##   shot      name, note: saves <out>/<name>.png; its report entry has the
 ##             camera pose the image was drawn from
@@ -332,10 +337,18 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 			s.follow_camera = true
 			s.camera.zoom_by(_int(st, "zoom", 0))
 			s.camera.drag(Vector2(_int(st, "turn", 0), _int(st, "tilt", 0)) / CameraHand.MOUSE_DEG)
+		"sight":
+			s.follow_camera = true
+			s.camera.follow_world(s.world, 1.0)
+			s.camera.sight.snap(_flag(st, "on", true))
+			SessionLook.clear_view(s, s.camera.sight.on)
+			s.camera.snap_world(s.world)
 		"overview":
 			s.follow_camera = true
 			s.camera.set_overview(_flag(st, "on", true), true)
 			s.camera.snap_world(s.world)
+			if s.place_labels != null and _flag(st, "bare", false):  # a postcard
+				s.place_labels.visible = false
 		"look":
 			if st.has("light"):
 				s.look.set_light(LightPreset.parse(str(st.get("light"))))
@@ -357,6 +370,15 @@ func _instant(s: Session, st: Dictionary, kind: String) -> void:
 						s.world.autopilots[p].trigger_event(
 							ev, s.world.humans[p], s.world.rope_obstacles
 						)
+		"surprise":
+			var life := s.ambient_life
+			var act := life.surprises.named(str(st.get("kind", "")))
+			if act == null:
+				push_error("drive: no surprise %s" % str(st.get("kind", "")))
+			elif not life.surprises.begin(act, s.world.dogs[0].position, life.neighbors.balconies):
+				push_error("drive: no room for %s here" % act.name)
+			else:
+				life.surprises.skip(_int(st, "after", 0) * SimClock.DT, s.world.dogs)
 		"state":
 			_states.append(DriveState.of(s, str(st.get("name", "state")), _cutscene.last))
 		"expect":
@@ -388,6 +410,9 @@ func _shot(s: Session, st: Dictionary) -> void:
 		"file": "",
 		"camera": _pose(s.camera),
 	}
+	var name_at := _name_at(s)
+	if not name_at.is_empty():
+		entry["name_at"] = name_at
 	if not report["headless"]:
 		var img := s.get_viewport().get_texture().get_image()
 		if img != null:
@@ -398,6 +423,27 @@ func _shot(s: Session, st: Dictionary) -> void:
 				printerr("drive: cannot save %s (%s)" % [file, error_string(saved)])
 				_unsaved += 1
 	_shots.append(entry)
+
+
+## The barri's raised name on the picture, as shares of it: left, top, right,
+## bottom. Empty where it does not show.
+static func _name_at(s: Session) -> Array[float]:
+	var out: Array[float] = []
+	if s.skyline == null:
+		return out
+	var size := s.camera.get_viewport().get_visible_rect().size
+	var box := Rect2()
+	for corner in s.skyline.sign_view.corners():
+		var at := s.camera.unproject_position(corner) / size
+		box = (
+			Rect2(at, Vector2.ZERO)
+			if not box.has_area() and box.position == Vector2.ZERO
+			else box.expand(at)
+		)
+	if box.has_area():
+		for f: float in [box.position.x, box.position.y, box.end.x, box.end.y]:
+			out.append(snappedf(f, 0.001))
+	return out
 
 
 ## Where the camera is drawn from and what it faces, rounded for the report:

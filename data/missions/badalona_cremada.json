@@ -1,0 +1,17 @@
+{
+  "id": "badalona_cremada",
+  "title": "Night of the Burning Demon",
+  "notes": "Badalona's festival walk (backlog 84, docs/specs/cremada.md): devils and their sparks down Carrer del Mar, then the Dimoni burns on the beach.",
+  "layout": "res://data/layouts/badalona.json",
+  "light": "night",
+  "festival": "cremada",
+  "route": "cremada",
+  "cracks": 3,
+  "goals": [
+    {"id": "sparks", "kind": "sparks", "label": "Dance under the devils' sparks", "count": 1},
+    {"id": "traca", "kind": "traca", "label": "Keep your human out from under the firecrackers"},
+    {"id": "sniff_cart", "kind": "sniff", "label": "Sniff the churro cart", "solid": "churro_cart"},
+    {"id": "mark_lamp", "kind": "mark", "label": "Mark a lamp on Carrer del Mar", "solid": "bad_mar_lamp2"},
+    {"id": "cremada", "kind": "cremada", "label": "Watch the demon burn", "waits": 6}
+  ]
+}

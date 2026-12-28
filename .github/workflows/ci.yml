@@ -1,7 +1,8 @@
 name: CI
 
 # Small on purpose (docs/PROCESS.md; PoLR 1 docs/ci-budget.md):
-# - a ready pull request runs `attribution`, `tests` (the whole suite), and,
+# - a ready pull request runs `attribution`, `tests` (the whole suite, in two
+#   halves side by side), and,
 #   when the game changed, `build` (a Windows build Santtu plays with
 #   `python tools/play.py <pr>`) and `proof` (before and after shots of every
 #   drive: a text comment on the pull request, the sheets as an artifact). A docs-only change runs the quick
@@ -12,6 +13,8 @@ name: CI
 # - the mission bots (tests/tools/test_mission_bots.py) are too long for a
 #   pull request's 15 minutes: `tests` skips them, and `mission-bots` plays
 #   them on a version tag, weekly and by hand. Locally the full tier runs them.
+# - in a private repository nothing here runs at all: its minutes are few and
+#   shared with every other private one (docs/PROCESS.md, When it is private).
 # Test locally first (bash tools/run_tests.sh); a push is for work believed
 # done. Do not poll. No pictures in git or comments; artifacts are kept 5
 # days and only for a branch's latest push (docs/PROCESS.md, What we ask of
@@ -43,25 +46,19 @@ jobs:
   # Commits carry Santtu Nykänen's name only (AGENTS.md). A local hook does
   # not travel with a clone, so the whole history is checked here.
   attribution:
-    if: ${{ github.event_name != 'schedule' && !github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base) }}
+    if: ${{ github.event.repository.private != true && github.event_name != 'schedule' && !github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - name: No co-author or tool attribution in any commit
-        run: |
-          pattern='^(co-authored-by|generated-by|assisted-by|made-with):|noreply@anthropic|cursoragent@'
-          if git log --format='%B' HEAD | grep -qiE "$pattern"; then
-            echo "Attribution trailers are not allowed in this repo:"
-            git log --format='%h %s' -i -E --grep="$pattern" HEAD
-            exit 1
-          fi
+      - name: Nobody but Santtu, and no tool, is named in any commit
+        run: python3 tools/attribution.py
 
   # Does this change touch the game, or only docs?
   scope:
-    if: ${{ !github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base) }}
+    if: ${{ github.event.repository.private != true && !github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -80,10 +77,16 @@ jobs:
             echo "game=yes" >> "$GITHUB_OUTPUT"
           fi
 
-  tests:
+  # The full tier in three shares side by side (docs/PROCESS.md, draft 14).
+  tests-share:
     needs: scope
+    if: ${{ needs.scope.outputs.game == 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [bouts, tools, game]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
@@ -91,21 +94,38 @@ jobs:
           python-version: "3.12"
       - name: Python tools
         run: pip install -r tools/requirements.txt
-      - name: Static checks (docs-only changes stop here)
-        if: ${{ needs.scope.outputs.game == 'no' }}
-        run: python tools/check.py emoji process map
       - uses: ./.github/actions/godot
-        if: ${{ needs.scope.outputs.game == 'yes' }}
-      - name: Everything (checks, tool tests, GDScript tests, smoke runs)
-        if: ${{ needs.scope.outputs.game == 'yes' }}
-        run: bash tools/run_tests.sh
+      - name: Tests (bouts, the boss fights; tools, checks and tool tests; game, the other GDScript tests and smoke runs)
+        run: bash tools/run_tests.sh --share=${{ matrix.share }}
         env:
           POLR2_SKIP_BOTS: "1"
+
+  # Green only when all three are, or a docs-only change passes its checks.
+  tests:
+    needs: [scope, tests-share]
+    if: ${{ !cancelled() && needs.scope.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All shares passed
+        if: ${{ needs.scope.outputs.game == 'yes' }}
+        run: test "${{ needs.tests-share.result }}" = success
+      - uses: actions/checkout@v5
+        if: ${{ needs.scope.outputs.game == 'no' }}
+      - uses: actions/setup-python@v5
+        if: ${{ needs.scope.outputs.game == 'no' }}
+        with:
+          python-version: "3.12"
+      - name: Static checks (docs-only changes)
+        if: ${{ needs.scope.outputs.game == 'no' }}
+        run: |
+          pip install -r tools/requirements.txt
+          python tools/check.py emoji process map
 
   # The mission bots (backlog T13, docs/specs/missions.md, Bots): every
   # mission to three stars and every phone broken, one Godot process a core.
   mission-bots:
-    if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event.repository.private != true && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -122,7 +142,7 @@ jobs:
   # every tick, weekly and by hand only. A breach fails the run and keeps
   # its replays (small) as the `soak-replays` artifact for 5 days.
   soak:
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event.repository.private != true && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -241,14 +261,18 @@ jobs:
       - name: Shots after
         continue-on-error: true
         timeout-minutes: 28
-        run: xvfb-run -a -s "-screen 0 1280x720x24" bash tools/proof.sh --jobs 2 --out out/proof/after || echo "a drive failed; see its godot.log"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: xvfb-run -a -s "-screen 0 1280x720x24" bash tools/proof.sh --jobs 2 --since "${BASE}" --out out/proof/after || echo "a drive failed; see its godot.log"
       - id: base_shots
         name: Shots before
         if: ${{ steps.before.outputs.cache-hit != 'true' }}
         continue-on-error: true
         # what does not fit goes without a before: the sheets still come out
         timeout-minutes: 5
-        run: xvfb-run -a -s "-screen 0 1280x720x24" bash tools/proof.sh --jobs 2 --project "${RUNNER_TEMP}/base" --out out/proof/before
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: xvfb-run -a -s "-screen 0 1280x720x24" bash tools/proof.sh --jobs 2 --since "${BASE}" --project "${RUNNER_TEMP}/base" --out out/proof/before
       - name: Keep a complete base run
         if: ${{ steps.before.outputs.cache-hit != 'true' && steps.base_shots.outcome == 'success' }}
         uses: actions/cache/save@v4

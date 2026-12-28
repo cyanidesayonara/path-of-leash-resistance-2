@@ -12,6 +12,7 @@ const PINE_NEEDLES := Color("#3f5a2e")
 ## An umbrella crown: wide, flat, dark; its blobs squashed to a lid.
 const PINE_SQUASH := Vector3(1.0, 0.38, 1.0)
 const PINE_RING := 7
+const PINE_SHAPES := 5
 const OAK_BARK := Color("#5d5044")
 const OAK_LEAVES := Color("#4c6a34")
 const OAK_SHAPES := 4  # crowns shared by a whole forest
@@ -27,10 +28,13 @@ const FRONDS := 30
 const LEAFLETS := 15  # pairs along a frond
 const FROND_LENGTH := 2.7  # m, on a 6 m palm
 const LEAFLET := 0.62  # m, the longest
+const BLOSSOM := Color("#e7a9b8")
 const GOLDEN_ANGLE := 2.39996
 const PALM_STUB := Vector3(0.09, 0.2, 0.05)
 const DATE_BUNCH := Vector3(0.8, 1.5, 0.8)
 const PALM_SIDES := 9
+
+static var _pines: Dictionary[int, Mesh] = {}
 
 
 ## Which tree `s` is drawn as: its variant or a palm_ id names one,
@@ -47,71 +51,83 @@ static func kind_of(s: Solid, style: BarriStyle) -> String:
 ## broad flat crown that leans with them, dark green above, darker below.
 static func pine(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:
 	var grow := s.half.y / 3.0
-	var top := s.half.y
 	var h := absi(s.id.hash())
-	var turn := float(h % 360) * PI / 180.0
-	var lean := Vector3(sin(turn), 0.0, cos(turn)) * 0.7 * grow
-	var bark := _mat(cache, "_pine_bark", PINE_BARK)
-	for i in 2:
-		var yaw := turn + (0.7 if i == 0 else -0.9)
-		var tilt := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, 0.75)
-		var limb := MeshInstance3D.new()
-		var c := CylinderMesh.new()
-		c.top_radius = 0.05 * grow
-		c.bottom_radius = 0.11 * grow
-		c.height = 2.2 * grow
-		c.radial_segments = 6
-		limb.mesh = c
-		limb.material_override = bark
-		limb.transform = Transform3D(tilt, Vector3(0.0, top - 0.6 * grow, 0.0) + tilt.y * grow)
-		node.add_child(limb)
-	var needles := _foliage(cache)
+	var shape := h % PINE_SHAPES
+	if not _pines.has(shape):
+		_pines[shape] = _pine_crown(shape)
 	var crown := MeshInstance3D.new()
+	crown.name = "Crown"
+	crown.mesh = _pines[shape]
+	crown.set_surface_override_material(0, _foliage(cache))
+	crown.set_surface_override_material(1, _mat(cache, "_pine_bark", PINE_BARK))
+	crown.scale = Vector3.ONE * grow
+	crown.rotation.y = float(h % 360) * PI / 180.0
+	crown.position = Vector3.UP * s.half.y
+	node.add_child(crown)
+
+
+## What stands on a trunk, its needles and then its two limbs, for a pine 6 m
+## tall that leans along z. A wood of them shares PINE_SHAPES.
+static func _pine_crown(shape: int) -> ArrayMesh:
+	var h := shape * 7919 + 13
+	var needles := SurfaceTool.new()
+	needles.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var over := Vector3.UP + Vector3.BACK * 0.7
 	var blobs: Array[Array] = [[Vector3.ZERO, 1.7]]
 	for i in PINE_RING:
-		var yaw := turn + float(i) * TAU / float(PINE_RING) + float((h >> i) % 5) * 0.09
+		var yaw := float(i) * TAU / float(PINE_RING) + float((h >> i) % 5) * 0.09
 		var reach := 2.3 + float((h >> (i + 2)) % 4) * 0.18
 		blobs.append(
 			[Vector3(sin(yaw) * reach, -0.15 + float(i % 2) * 0.2, cos(yaw) * reach), 1.15]
 		)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for b in blobs:
 		var at: Vector3 = b[0]
 		var r: float = b[1]
 		var sp := SphereMesh.new()
-		sp.radius = r * grow
-		sp.height = r * grow * 2.0
+		sp.radius = r
+		sp.height = r * 2.0
 		sp.radial_segments = 8
 		sp.rings = 4
-		st.append_from(sp, 0, Transform3D(Basis().scaled(PINE_SQUASH), at * grow))
-	crown.mesh = st.commit()
-	crown.material_override = needles
-	crown.name = "Crown"
-	crown.position = Vector3(0.0, top + 1.0 * grow, 0.0) + lean
-	node.add_child(crown)
+		needles.append_from(sp, 0, Transform3D(Basis().scaled(PINE_SQUASH), over + at))
+	var limbs := SurfaceTool.new()
+	limbs.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 2:
+		var tilt := Basis(Vector3.UP, 0.7 if i == 0 else -0.9) * Basis(Vector3.RIGHT, 0.75)
+		var c := CylinderMesh.new()
+		c.top_radius = 0.05
+		c.bottom_radius = 0.11
+		c.height = 2.2
+		c.radial_segments = 6
+		limbs.append_from(c, 0, Transform3D(tilt, Vector3.DOWN * 0.6 + tilt.y))
+	return limbs.commit(needles.commit())
 
 
 ## A holm oak: a short dark trunk under a round, close crown, evergreen. A
 ## forest of them shares OAK_SHAPES crowns, turned and stretched.
+## In bloom it is a cherry.
 static func oak(
-	node: Node3D, s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]
+	node: Node3D,
+	s: Solid,
+	cache: Dictionary[String, Material],
+	meshes: Dictionary[String, Mesh],
+	leaves := OAK_LEAVES
 ) -> void:
 	var h := absi(s.id.hash())
 	var key := "oak_crown_%d" % (h % OAK_SHAPES)
-	if not cache.has("_oak_leaves"):
+	var paint := "_oak_leaves " + leaves.to_html()
+	if not cache.has(paint):
 		var sm := ShaderMaterial.new()
 		sm.shader = StreetFurniture.FOLIAGE_SHADER
-		sm.set_shader_parameter("leaf_dark", OAK_LEAVES.darkened(0.5))
-		sm.set_shader_parameter("leaf_light", OAK_LEAVES.lightened(0.14))
+		sm.set_shader_parameter("leaf_dark", leaves.darkened(0.5 if leaves == OAK_LEAVES else 0.14))
+		sm.set_shader_parameter("leaf_light", leaves.lightened(0.14))
 		sm.set_shader_parameter("sway_amp", 0.02)
-		cache["_oak_leaves"] = sm
+		cache[paint] = sm
 	if not meshes.has(key):
 		meshes[key] = _oak_crown(h % OAK_SHAPES)
 	var tall := s.half.y * 2.0
 	var crown := MeshInstance3D.new()
 	crown.mesh = meshes[key]
-	crown.material_override = cache["_oak_leaves"]
+	crown.material_override = cache[paint]
 	crown.name = "Crown"
 	var wide := tall * (0.9 + 0.05 * float((h >> 5) % 5))
 	crown.scale = Vector3(wide, tall, wide)
@@ -201,17 +217,24 @@ static func palm_trunk(
 static func palm(
 	node: Node3D, s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]
 ) -> void:
-	var grow := s.half.y / 3.0
+	var mi := palm_top(s.half.y / 3.0, s.radius(), cache, meshes)
+	mi.position = Vector3(0.0, s.half.y, 0.0)
+	mi.rotation.y = float(absi(s.id.hash()) % 360) * PI / 180.0
+	node.add_child(mi)
+
+
+## A palm's crown, `grow` times a 6 m one's, for a trunk `trunk` m thick.
+static func palm_top(
+	grow: float, trunk: float, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]
+) -> MeshInstance3D:
 	var key := "palm_crown_%.2f" % grow
 	if not meshes.has(key):
-		meshes[key] = _palm_crown(grow, s.radius(), cache)
+		meshes[key] = _palm_crown(grow, trunk, cache)
 	var mi := MeshInstance3D.new()
 	mi.name = "Crown"
 	mi.mesh = meshes[key]
-	mi.position = Vector3(0.0, s.half.y, 0.0)
-	mi.rotation.y = float(absi(s.id.hash()) % 360) * PI / 180.0
 	mi.visibility_range_end = GreyboxBuilder.RANGE_LARGE
-	node.add_child(mi)
+	return mi
 
 
 static func _palm_crown(grow: float, trunk: float, cache: Dictionary[String, Material]) -> Mesh:

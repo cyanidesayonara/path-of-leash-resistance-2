@@ -8,6 +8,7 @@ const TIER := "full"  # a few seconds: the fast tier stays under 30 s
 func test_each_sound_is_sound() -> void:
 	_check_sound("flutter", SoundSynth.flutter(), SoundSynth.FLUTTER_TIME)
 	_check_sound("coo", SoundSynth.coo(), SoundSynth.COO_TIME)
+	_check_sound("munch", SoundSynth.munch(), SoundSynth.MUNCH_TIME)
 	_check_sound("taut", SoundSynth.taut(), SoundSynth.TAUT_TIME)
 	_check_sound("bonk", SoundSynth.bonk(), SoundSynth.BONK_TIME)
 	_check_sound("phone_crack", SoundSynth.phone_crack(), SoundSynth.CRACK_TIME)

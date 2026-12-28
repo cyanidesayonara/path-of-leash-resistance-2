@@ -6,7 +6,16 @@ extends RefCounted
 ## style's `houses`; a style without one draws its boxes whole.
 
 const PATTERNS := [
-	"balconies", "flats", "quarts", "stone", "eixample", "palace", "church", "fort", "works"
+	"balconies",
+	"flats",
+	"quarts",
+	"stone",
+	"eixample",
+	"palace",
+	"church",
+	"fort",
+	"works",
+	"modernista",
 ]
 ## The roof of a building that is one thing.
 const LANDMARK_ROOFS: Dictionary[String, String] = {
@@ -21,6 +30,8 @@ const DEEP := 10.0
 const RING := 26.0
 ## The ground outside, over the foot of a building that starts at 0.
 const GROUND := 0.15
+## The rows of a ring, in the order they are built.
+const SIDES := ["north", "south", "west", "east"]
 
 ## m, the narrowest and widest a house is.
 var plot := Vector2(6.0, 12.0)
@@ -44,6 +55,16 @@ var awning_colors: Array[Color] = [Color("#3f7a55")]
 var clutter := 0.5
 ## A stone cornice along the top, and a string course over the shops.
 var cornice := true
+## Chance that a street corner carries a round tower under a dome.
+var towers := 0.0
+## The kinds of houses it is a mix of, by name; none, and all are `plain`.
+var kinds: Dictionary[String, HouseKind] = {}
+## How many of each stand along a street, against the others: by building, by
+## building and side ("bad_w2 south"), or for all the rest under "".
+var streets: Dictionary[String, Dictionary] = {}
+## The one house of its kind: "bad_e1 south 2" is the third along that row.
+var one_off: Dictionary[String, String] = {}
+var plain := HouseKind.new()
 
 
 ## Houses side by side. A slim building is one row; a wide block is a ring of
@@ -55,7 +76,13 @@ class Row:
 	var near := 0.0  # and across it
 	var far := 0.0
 	var inside := false  # between two others, its ends against them
+	var side := ""  # of a ring, which
+	var bend: Bend = null
 	var houses: Array[House] = []
+
+	## The end of the straight piece of it that starts at `from`, or `to`.
+	func stop(from: float, to: float) -> float:
+		return to if bend == null else bend.turns(along_x, from, to)[1]
 
 
 ## One house of a row.
@@ -67,6 +94,7 @@ class House:
 	var shutter := 0
 	var roof := "terrace"
 	var number := 0
+	var kind: HouseKind = null
 	var pattern := 0  # index into PATTERNS
 	var landmark := false
 	var back := 0.0  # m its fronts stand back from the row's
@@ -91,9 +119,60 @@ static func from_dict(d: Dictionary, ctx: String, r: DataReader) -> Houses:
 		for id: String in named:
 			h.landmarks[id] = BarriStyle._one_of(named, id, ctx, "church", PATTERNS, r)
 	h.cornice = r.flag(d, "cornice", ctx, h.cornice)
+	h.towers = r.num(d, "towers", ctx, h.towers, false)
 	if d.has("awning_colors"):
 		h.awning_colors = BarriStyle._colors(d, "awning_colors", ctx, h.awning_colors, r)
+	h._read_kinds(d, ctx, r)
 	return h
+
+
+func _read_kinds(d: Dictionary, ctx: String, r: DataReader) -> void:
+	plain.pattern = pattern
+	plain.plot = plot
+	plain.tiled = tiled
+	plain.attic = attic
+	plain.towers = towers
+	plain.cornice = cornice
+	plain.balcony = balcony
+	plain.awnings = awnings
+	if not d.has("kinds"):
+		return
+	var named := r.obj(d, "kinds", ctx)
+	for id: String in named:
+		kinds[id] = HouseKind.from_dict(r.obj(named, id, ctx), plain, "%s %s" % [ctx, id], r)
+	var along := r.obj(d, "streets", ctx)
+	for street: String in along:
+		streets[street] = r.obj(along, street, ctx)
+		for id: String in streets[street]:
+			if not kinds.has(id):
+				r.fail(ctx, "%s has houses of no kind: %s" % [street, id])
+	if d.has("one_off"):
+		var ones := r.obj(d, "one_off", ctx)
+		for at: String in ones:
+			one_off[at] = str(ones[at])
+			if not kinds.has(one_off[at]):
+				r.fail(ctx, "%s is of no kind: %s" % [at, one_off[at]])
+
+
+## What kind the house `n` of building `id` is, the `i`th along its row.
+func _kind(id: String, side: String, i: int, n: int) -> HouseKind:
+	if kinds.is_empty():
+		return plain
+	var row := ("%s %s" % [id, side]).strip_edges()
+	if one_off.has("%s %d" % [row, i]):
+		return kinds[one_off["%s %d" % [row, i]]]
+	var mix: Dictionary = streets.get(row, streets.get(id, streets.get("", {})))
+	var all := 0.0
+	for name: String in mix:
+		var share: float = mix[name]
+		all += share
+	var at := roll([id, n], 7) * all
+	for name: String in mix:
+		var share: float = mix[name]
+		at -= share
+		if at < 0.0:
+			return kinds[name]
+	return plain
 
 
 static func along_x(b: Solid) -> bool:
@@ -128,7 +207,10 @@ func rows(b: Solid, style: BarriStyle) -> Array[Row]:
 		out.append(_strip(false, z0, z1, lo.x, lo.x + DEEP, true))
 		out.append(_strip(false, z0, z1, hi.x - DEEP, hi.x, true))
 	var first := 0
-	for one in out:
+	for i in out.size():
+		var one := out[i]
+		one.side = SIDES[i] if out.size() > 1 else ""
+		one.bend = b.bend
 		if landmarks.has(b.id):
 			one.houses = [_landmark(b, one.lo, one.hi, style.walls.size())]
 		else:
@@ -164,22 +246,38 @@ func _fill(b: Solid, of: Row, first: int, style: BarriStyle) -> Array[House]:
 	while at < hi - 0.01:
 		var n := first + out.size()
 		var h := House.new()
+		var kind := _kind(b.id, of.side, out.size(), n)
 		h.number = n
-		h.pattern = PATTERNS.find(pattern)
+		h.kind = kind
+		h.pattern = PATTERNS.find(kind.pattern)
 		h.lo = at
-		var wide := lerpf(plot.x, plot.y, roll([b.id, n], 1))
+		var wide := lerpf(kind.plot.x, kind.plot.y, roll([b.id, n], 1))
 		h.hi = roundf((at + wide) / bay) * bay
-		if h.hi < at + bay or hi - h.hi < plot.x:
-			h.hi = hi
+		var end := of.stop(at, hi)  # where the street turns, so does a new house
+		if h.hi < at + bay or end - h.hi < plot.x:
+			h.hi = end
 		h.wall = int(roll([b.id, n], 2) * walls) % walls
+		if not kind.walls.is_empty():
+			h.wall = kind.walls[h.wall % kind.walls.size()]
 		if h.wall == last:  # never the same colour twice running
 			h.wall = (h.wall + 1) % walls
+			if not kind.walls.is_empty():
+				h.wall = kind.walls[(kind.walls.find(last) + 1) % kind.walls.size()]
 		h.shutter = int(roll([b.id, n], 3) * shutters) % shutters
-		h.storeys = maxi(2, tall - under + int(roll([b.id, n], 4) * float(under + over + 1)))
-		if h.storeys == before and under + over > 0:  # nor the same height
-			h.storeys += 1 if h.storeys < tall + over else -1
+		var span := Vector2i(maxi(2, tall - under), tall + over)
+		if kind.floors.y > 0:
+			span = kind.floors
+			h.storeys = span.x + int(roll([b.id, n], 4) * float(span.y - span.x + 1))
+		else:
+			h.storeys = maxi(2, tall - under + int(roll([b.id, n], 4) * float(under + over + 1)))
+		if h.storeys == before and span.y > span.x:  # nor the same height
+			h.storeys += 1 if h.storeys < span.y else -1
 		var top := roll([b.id, n], 5)
-		h.roof = "tiled" if top < tiled else ("attic" if top < tiled + attic else "terrace")
+		h.roof = "terrace"
+		if top < kind.tiled:
+			h.roof = "tiled"
+		elif top < kind.tiled + kind.attic:
+			h.roof = "attic"
 		h.back = BACKS[int(roll([b.id, n], 6) * BACKS.size()) % BACKS.size()]
 		if at <= lo + 0.01 or h.hi >= hi - 0.01:
 			h.back = 0.0  # a corner stands on the corner
@@ -195,6 +293,7 @@ func _landmark(b: Solid, lo: float, hi: float, walls: int) -> House:
 	h.lo = lo
 	h.hi = hi
 	h.landmark = true
+	h.kind = plain
 	h.pattern = PATTERNS.find(landmarks[b.id])
 	h.wall = int(roll([b.id], 2) * walls) % walls
 	h.storeys = maxi(1, roundi((b.top() - foot(b)) / storey))
