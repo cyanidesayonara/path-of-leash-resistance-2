@@ -389,3 +389,10 @@ change one, add a new entry that supersedes it; never edit an old one.
    looks, how it plays, how buggy it is". The follow camera comes down so the
    street is in the picture, and noon is a warm sun over a small blue fill,
    as in the portfolio walk. Numbers stay tuning.
+58. **The code goes private, and the page gets a demo.** Santtu, 2026-12-28.
+   The game is meant to be sold, so its repository does not stay public, and
+   the browser version on the public page is two barris, Gràcia and
+   Barceloneta, instead of the whole game (`docs/specs/demo.md`). Private once
+   the demo is up and the work no longer needs GitHub's free minutes
+   (`docs/PROCESS.md`, When it is private). No hurry: "let's get the repos and
+   the game prepped properly".

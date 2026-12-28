@@ -26,6 +26,16 @@ func test_no_two_squares_of_gracia_are_laid_alike() -> void:
 		check(around.has_point(paving.design_at), "%s: it starts in its own square" % id)
 
 
+## The drawn floors are Gràcia's alone (docs/specs/barri-style.md, Ground).
+func test_no_other_barri_has_drawn_floors() -> void:
+	for file in DirAccess.get_files_at(BarriStyle.DIR):
+		if file.get_extension() != "json" or file == "gracia.json":
+			continue
+		var style := BarriStyle.load_id(file.get_basename(), DataReader.new())
+		for place in style.places:
+			check_eq(style.places[place].design, "", "%s in %s has a design" % [place, file])
+
+
 func test_a_design_is_read_strictly() -> void:
 	for bad: Dictionary in [
 		{"kind": "swirls", "x": 0, "z": 0, "every": 4}, {"kind": "rays", "x": 0, "z": 0, "every": 0}
@@ -33,6 +43,25 @@ func test_a_design_is_read_strictly() -> void:
 		var r := DataReader.new()
 		Paving.from_dict({"ground": "stone", "design": bad}, "x", Paving.new(), r)
 		check(not r.errors.is_empty(), "refused: %s" % bad)
+
+
+## Santtu, 2026-12-27: the name of Pompeu Fabra's square lay on a drain.
+func test_a_name_is_laid_on_clean_paving() -> void:
+	for path: String in [GRACIA, "res://data/layouts/badalona.json"]:
+		var lay := LayoutFiles.load_layout(path, DataReader.new())
+		var root := Node3D.new()
+		var names := GroundBits.names_of(lay)
+		check(names.size() >= 4, "%s has names" % path)
+		for one in GroundBits.spread(root, lay, GreyboxBuilder.load_style(lay)):
+			var data: Color = one[1]
+			var at: Transform3D = one[0]
+			if roundi(data.r) not in [GroundBits.Bit.MANHOLE, GroundBits.Bit.DRAIN]:
+				continue
+			for r in names:
+				check(
+					not r.has_point(Vector2(at.origin.x, at.origin.z)), "on a name: %s" % at.origin
+				)
+		root.free()
 
 
 func test_children_draw_where_there_is_room() -> void:

@@ -17,6 +17,9 @@ const CAP_HOLD_KEPT := 0.5
 ## few steps of a hard pull (backlog 19b, the `pull_far` scenario: pulled
 ## back 1 m in four seconds). 1 mm stays hundreds of steps of rounding clear.
 const CAP_HOLD_MIN := 0.001  # m
+## The cap can take a body several steps up a stair in one tick, and feet that
+## skip a step end up under the rest of them: so it goes no further at once.
+const CAP_STRIDE := 0.3  # m
 
 var tick := 0
 var world_seed := 0
@@ -505,15 +508,15 @@ func _cap_body(dog: DogSim, human: HumanSim, move: Vector3, by: float) -> float:
 	if m2 < 1e-12:
 		return 0.0
 	var before := dog.position if dog != null else human.position
-	var after := before + move
-	if dog != null:
-		dog.position = after
-		dog.collide(solid_grid)
-		after = dog.position
-	else:
-		human.position = after
-		human.collide(solid_grid)
-		after = human.position
+	var strides := maxi(ceili(sqrt(m2) / CAP_STRIDE), 1)
+	for _i in strides:
+		if dog != null:
+			dog.position += move / strides
+			dog.collide(solid_grid)
+		else:
+			human.position += move / strides
+			human.collide(solid_grid)
+	var after := dog.position if dog != null else human.position
 	var moved := Vector3(after.x - before.x, 0.0, after.z - before.z)
 	var kept := clampf(moved.dot(move) / m2, 0.0, 1.0)
 	if dog != null and kept < CAP_HOLD_KEPT and m2 >= CAP_HOLD_MIN * CAP_HOLD_MIN:

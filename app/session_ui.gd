@@ -248,6 +248,7 @@ static func show_stamp_film(sess: Session, stamp: String) -> void:
 		return
 	var net := network()
 	var last := net.all_stamped(sess.progress.finished_walks(), sess.progress.llista)
+	last = last and not Demo.on()  # the line goes on
 	sess.set_meta(SessionHome.FILMED, true)
 	play_film(sess, FINALE if last else STAMP, {"barri": net.station_name(stamp)})
 
@@ -268,6 +269,8 @@ static func stamp_line(stamp: String, opened: Array[String]) -> String:
 static func network() -> Progression:
 	if _net == null:
 		_net = Progression.load_network()
+		if Demo.on():
+			Demo.cut(_net)
 		for e in _net.errors:
 			printerr("network: ", e)
 	return _net
@@ -326,6 +329,7 @@ static func refresh_map(sess: Session, fresh: Array[String] = []) -> void:
 	var open_ids := net.open_from(stamps, unlocked(sess))
 	sess.transit_map.set_state(open_ids, stamps, walks, sess.progress.last_station, fresh)
 	sess.transit_map.set_counts(counts)
+	sess.transit_map.set_demo(Demo.on())
 	var awake := net.awake(stamps, unlocked(sess))
 	var bosses: Dictionary[String, Dictionary] = {}
 	for at in awake:

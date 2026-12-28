@@ -84,7 +84,7 @@ CrazyGames, then the Microsoft Store or Steam. He says when for each one.
 - **CrazyGames** takes no new games until some time in January 2027. The
   export and its check are ready.
 - **itch.io**, once he has played a version he would show a stranger:
-  1. The `Web` export, zipped with `index.html` at the root, set to play in
+  1. The `Web (demo)` export (decision 58), zipped with `index.html` at the root, set to play in
      the browser at 1280 x 720 with the full-screen button.
   2. A page: the title, one line, five pictures and the whirl as a GIF, the
      controls, "in development", free, no donations asked at first.

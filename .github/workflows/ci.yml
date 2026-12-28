@@ -13,6 +13,8 @@ name: CI
 # - the mission bots (tests/tools/test_mission_bots.py) are too long for a
 #   pull request's 15 minutes: `tests` skips them, and `mission-bots` plays
 #   them on a version tag, weekly and by hand. Locally the full tier runs them.
+# - in a private repository nothing here runs at all: its minutes are few and
+#   shared with every other private one (docs/PROCESS.md, When it is private).
 # Test locally first (bash tools/run_tests.sh); a push is for work believed
 # done. Do not poll. No pictures in git or comments; artifacts are kept 5
 # days and only for a branch's latest push (docs/PROCESS.md, What we ask of
@@ -44,7 +46,7 @@ jobs:
   # Commits carry Santtu Nykänen's name only (AGENTS.md). A local hook does
   # not travel with a clone, so the whole history is checked here.
   attribution:
-    if: ${{ github.event_name != 'schedule' && !github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base) }}
+    if: ${{ github.event.repository.private != true && github.event_name != 'schedule' && !github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -56,7 +58,7 @@ jobs:
 
   # Does this change touch the game, or only docs?
   scope:
-    if: ${{ !github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base) }}
+    if: ${{ github.event.repository.private != true && !github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -123,7 +125,7 @@ jobs:
   # The mission bots (backlog T13, docs/specs/missions.md, Bots): every
   # mission to three stars and every phone broken, one Godot process a core.
   mission-bots:
-    if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event.repository.private != true && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -140,7 +142,7 @@ jobs:
   # every tick, weekly and by hand only. A breach fails the run and keeps
   # its replays (small) as the `soak-replays` artifact for 5 days.
   soak:
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event.repository.private != true && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

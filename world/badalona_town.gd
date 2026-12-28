@@ -263,8 +263,8 @@ static func _skyline(f: float) -> float:
 
 
 static func _market(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void:
-	var low := _mat(cache, "brick_low", BRICK_LOW)
-	var high := _mat(cache, "brick", BRICK)
+	var low := StationHouse.paint(cache, "_vila_brick_low", BRICK_LOW)
+	var high := StationHouse.paint(cache, "_vila_brick", BRICK)
 	var ledge := _mat(cache, "ledge", LEDGE)
 	var roof := _mat(cache, "roof", ROOF)
 	var z := half.z - BACK
@@ -325,10 +325,16 @@ static func _pier(
 	var cast := _mat(cache, "cast", CAST)
 	var top := sky + 0.6
 	t.box(
-		_mat(cache, "brick_low", BRICK_LOW), Vector3(1.3, FRONT, 0.34), Vector3(x, FRONT * 0.5, z)
+		StationHouse.paint(cache, "_vila_brick_low", BRICK_LOW),
+		Vector3(1.3, FRONT, 0.34),
+		Vector3(x, FRONT * 0.5, z)
 	)
 	var rise := top - FRONT
-	t.box(_mat(cache, "brick", BRICK), Vector3(1.1, rise, 0.4), Vector3(x, FRONT + rise * 0.5, z))
+	t.box(
+		StationHouse.paint(cache, "_vila_brick", BRICK),
+		Vector3(1.1, rise, 0.4),
+		Vector3(x, FRONT + rise * 0.5, z)
+	)
 	t.box(cast, Vector3(1.5, 0.6, 0.6), Vector3(x, FRONT + 0.4, z))  # coord-ok
 	t.box(cast, Vector3(1.3, 0.45, 0.54), Vector3(x, HEAD + 0.2, z))  # coord-ok
 	t.box(cast, Vector3(1.24, 1.2, 0.66), Vector3(x, top - 0.5, z))  # coord-ok

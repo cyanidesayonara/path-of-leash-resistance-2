@@ -229,7 +229,7 @@ func _ready() -> void:
 	dog_vfx.bind(world)
 	SnackView.open(self, world)
 	FestaView.open(self, world, layout, greybox)
-	view.loose.bind(world, layout, view.breed_names)
+	view.bind_company(world, layout)
 	var fair := world.mission.mission.weather if world.mission != null else "clear"
 	var sky_arg: String = opts.get("weather", fair)
 	weather.bind(layout.ground_y, sky_arg == "rain", not shooting)

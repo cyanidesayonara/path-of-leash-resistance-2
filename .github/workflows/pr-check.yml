@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   ladder:
-    if: ${{ !github.event.pull_request.draft }}
+    if: ${{ github.event.repository.private != true && !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

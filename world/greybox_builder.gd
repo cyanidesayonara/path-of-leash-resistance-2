@@ -41,6 +41,9 @@ const LARGE_KINDS: Array[String] = [
 	"paling",
 	"pool_deck",
 	"dog_sign",
+	"weave_pole",
+	"agility_bar",
+	"agility_table",
 	"bridge_rail",
 	"xiringuito",
 	"lighthouse",
@@ -157,6 +160,7 @@ static func build(layout: Layout) -> Node3D:
 	WildWeeds.add(root, layout, style)
 	GroundBits.add(root, layout, style)
 	HouseFloors.add(root, layout)
+	Catenary.add(root, layout)
 	TarracoArena.add(root, layout)
 	if style.woods:
 		ForestTrails.add(root, layout)
@@ -288,6 +292,12 @@ static func _sculpted(
 	var quay := PortBadalona.mesh_for(s, materials, meshes)
 	if quay != null:
 		return quay
+	var paseo := RamblaFurniture.mesh_for(s, materials, meshes)
+	if paseo != null:
+		return paseo
+	var square := TownSquares.mesh_for(s, materials, meshes)
+	if square != null:
+		return square
 	var dogs := DogBeach.mesh_for(s, materials, meshes)
 	if dogs != null:
 		return dogs

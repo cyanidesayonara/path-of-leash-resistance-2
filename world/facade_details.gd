@@ -98,6 +98,11 @@ class Front:
 	var house: Houses.House = null
 	var back := 0.0  # m behind the building's own face
 
+	func glazed(b: Solid, style: BarriStyle, far: bool) -> int:
+		if not (is_equal_approx(lo, house.lo) and is_equal_approx(hi, house.hi)):
+			return -1  # the end of a row has none
+		return house.kind.bay_of(lo, hi, style.bay_width, HouseMesh.own_of(b, house), far)
+
 
 static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 	var nodes: Dictionary[String, Node3D] = {}
@@ -180,7 +185,7 @@ static func _place(
 		var facing := Basis.looking_at(-out, Vector3.UP)
 		for f in _fronts(b, style, face, lo, hi):
 			var landmark := f.house != null and f.house.landmark
-			if style.houses == null or style.houses.cornice and not landmark:
+			if style.houses == null or f.house.kind.cornice and not landmark:
 				_mouldings(at, buildings, bi, face, f)
 			if landmark:
 				continue
@@ -258,6 +263,15 @@ static func _bays(
 	var b := buildings[bi]
 	var bw := style.bay_width
 	var depth := style.balcony_depth
+	var balconies := style.balconies
+	var units := style.ac_units
+	var glazed := -1  # the bay with a glazed bay window, which has no balcony
+	if f.house != null:
+		var kind := f.house.kind
+		depth *= kind.reach.y
+		balconies = kind.balconies if kind.balconies >= 0.0 else balconies
+		units = kind.ac_units if kind.ac_units >= 0.0 else units
+		glazed = f.glazed(b, style, _is_far(face))
 	var out := _normal(face)
 	var along_x := absf(out.z) > 0.5
 	# only the ends of the whole face are kept clear: houses meet on a bay
@@ -281,11 +295,11 @@ static func _bays(
 				continue
 			var key := [b.id, face, k, flr]
 			var spot := Transform3D(facing, foot + Vector3(0.0, y + SILL * f.storey, 0.0))
-			if _roll(key, 1) < style.ac_units:
+			if _roll(key, 1) < units:
 				var side := Vector3(foot.x, y + 1.25, foot.z)
 				side += facing.x * (bw * 0.5) + out * (AC_SIZE.z * 0.5)
 				at.acs.append(Transform3D(facing, side))
-			if _roll(key, 0) >= style.balconies:
+			if k == glazed or _roll(key, 0) >= balconies:
 				continue
 			HouseFittings.place(at, style, f, spot, key)
 			if _roll(key, 2) < style.plants:

@@ -1010,3 +1010,18 @@ and what you did; the replay is in `user://replays/`.
    lost in it again, with nothing across the tracks that looks painted on.
 5. Do: play `badalona_far`, which has wind, and look up at the town hall. Expect: four real flags
    that stir in the breeze and stand out in a gust; no Dimoni on the beach.
+
+## 2be. A more real Badalona (look)
+
+`--mission=res://data/missions/badalona_walk.json`
+
+1. Do: walk down Carrer del Mar from the square and look into the side streets. Expect: no two
+   fronts alike, and a street you could have walked down.
+2. Do: go along the Rambla both ways. Expect: palms on both sides, terraces, and flats and low
+   houses mixed as they are in a real town.
+3. Do: look at the station from the Rambla. Expect: brick, cream stone, a clock, and it reads as
+   the station before you read its name.
+4. Do: walk the human through a terrace and round the monument. Expect: the leash catches on
+   the posts and boxes, and neither of you gets stuck.
+5. Do: play De Plaça en Plaça (`badalona_places.json`): the metro, the park, the dancers, the
+   court. Expect: every square tells itself apart, and the dancers let you in.

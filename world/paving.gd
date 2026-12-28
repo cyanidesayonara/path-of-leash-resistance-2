@@ -13,6 +13,7 @@ const SAULO_SHADER := preload("res://world/shaders/saulo_ground.gdshader")
 const STONE_SHADER := preload("res://world/shaders/cut_stone.gdshader")
 const YARD_SHADER := preload("res://world/shaders/cracked_yard.gdshader")
 const GAMES_SHADER := preload("res://world/shaders/painted_games.gdshader")
+const LATTICE_SHADER := preload("res://world/shaders/lattice_paving.gdshader")
 const WAVE_SHADER := preload("res://world/shaders/wave_paving.gdshader")
 ## The tiles of panot_paving.gdshader, in its order. One to a pavement.
 const PANOTS := ["panot", "panot_rings", "panot_small_rings", "panot_squares"]
@@ -53,6 +54,7 @@ const KINDS := [
 	"waves",
 	"yard",
 	"games",
+	"lattice",
 ]
 ## What a square may have laid in it in another stone, as cut_stone.gdshader
 ## numbers them from 1.
@@ -177,6 +179,10 @@ func material(along_z: bool) -> ShaderMaterial:
 	elif kind == "games":
 		sm.shader = GAMES_SHADER
 		sm.set_shader_parameter("asphalt", color)
+	elif kind == "lattice":
+		sm.shader = LATTICE_SHADER
+		sm.set_shader_parameter("block_color", color)
+		sm.set_shader_parameter("line_color", other)
 	elif kind == "waves":
 		sm.shader = WAVE_SHADER
 		sm.set_shader_parameter("light_color", color)

@@ -27,7 +27,7 @@ const INLAY_REACH := Vector2i(14, 12)  # m from its anchor, on a square
 const INLAY_BY := Vector2i(6, 6)  # and by a sight: any farther is another place
 const INLAY_WIDE := 18.5  # m, a line of it
 ## Ground that nobody would lay a name in: sand, leaves, and what has a pattern.
-const INLAY_NOT: Array[String] = ["litter", "saulo", "waves", "games", "yard"]
+const INLAY_NOT: Array[String] = ["litter", "saulo", "waves", "games", "yard", "lattice"]
 const OVERHEAD := 2.0  # m over an anchor, a floor is a roof
 const INLAY_CLEAR := 0.5  # m round it
 const INLAY_UP := 0.012  # m over the paving

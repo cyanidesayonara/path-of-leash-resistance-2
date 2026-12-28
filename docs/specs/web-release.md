@@ -6,7 +6,7 @@ test it extensively. I can do the user testing." The game is played at
 
 ## Putting it up
 
-- `.github/workflows/pages.yml` builds the `Web` preset from `main` into
+- `.github/workflows/pages.yml` builds the `Web (demo)` preset (`docs/specs/demo.md`) from `main` into
   `site/play/` and puts the whole site up. Nothing built is committed.
 - It runs when something under `site/` changes on `main`. A new version goes
   up by changing `site/play.version`, a line of text the build's label opens

@@ -39,6 +39,10 @@ const TUFT_SHARE := 0.55
 const TUFT_TALL := 0.13  # m
 const DRIFTS := 7  # of leaves round a tree
 const DRIFT_REACH := 3.2  # m
+## A square's name is laid about its anchor (PlaceLabels): this much each way round it is
+## kept from what would show through the letters.
+const NAME_ROOM := Vector2(9.5, 2.6)  # m
+const OFF_NAMES: Array[Bit] = [Bit.MANHOLE, Bit.DRAIN, Bit.CHALK]
 const HOPSCOTCH := 5.0 / 5.99  # of the drawings, the seed from which it is one (the shader's)
 const FALLEN := Color("#a07a35")
 
@@ -83,7 +87,27 @@ static func spread(root: Node3D, layout: Layout, style: BarriStyle) -> Array[Arr
 			var y := Collide.floor_near(grid, foot + out + Vector3.UP * 0.1, -INF)
 			if is_equal_approx(y, foot.y):
 				_lay(laid, grid, rng, Bit.LEAVES, foot + out)
-	return laid
+	var names := names_of(layout)
+	return laid.filter(func(one: Array) -> bool: return not _under_a_name(one, names))
+
+
+## Where a place's name may be laid.
+static func names_of(layout: Layout) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for id: String in layout.anchors:
+		if id.begins_with("plaza_") or layout.anchor_kinds[id] == "place":
+			var at := layout.anchor(id)
+			out.append(Rect2(Vector2(at.x, at.z) - NAME_ROOM, NAME_ROOM * 2.0))
+	return out
+
+
+static func _under_a_name(one: Array, names: Array[Rect2]) -> bool:
+	var data: Color = one[1]
+	var where: Transform3D = one[0]
+	if roundi(data.r) not in OFF_NAMES:
+		return false
+	var at := Vector2(where.origin.x, where.origin.z)
+	return names.any(func(r: Rect2) -> bool: return r.has_point(at))
 
 
 ## How much of what lies on a street in a barri as grimy as this. The covers

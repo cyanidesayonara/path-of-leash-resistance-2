@@ -36,7 +36,6 @@
   "sc_placa": {
    "ground": "square",
    "color": "#b7a081",
-   "design": {"kind": "rings", "x": 60, "z": 62, "every": 6, "color": "#96836a"},
    "strips": [
     {"at": "round", "width": 1.4, "ground": "granite", "color": "#86796a"}
    ]

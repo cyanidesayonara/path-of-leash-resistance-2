@@ -974,7 +974,8 @@ sights. Each starts with its spec; feel and choice items carry a card.
 87. **Off the leash.** Santtu, 2026-12-27, offered Badalona's dogs' beach for "another
     off-leash area". There is none yet: PoLR 1's off-leash games (decision 19, kept: tug-of-war,
     fetch, the wave game on a dogs' beach) need a leash that comes off the hand, which no sim
-    has. The place is built (`docs/specs/badalona.md`), with two dogs loose on it. Next: a gate
+    has. The place is built (`docs/specs/badalona.md`), with two dogs loose on it, and a
+    second one, a green by the red bridge with an agility course (Santtu, 2026-12-27). Next: a gate
     where the human unclips her, the pair apart but both in the sim, and the wave game first.
 
 ## Testing by machine (decision 28)

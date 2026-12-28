@@ -31,6 +31,20 @@
       "core": false
     },
     {
+      "id": "dogs_green",
+      "kind": "visit",
+      "label": "Find the dogs' green by the red bridge",
+      "anchor": "dogs_green",
+      "radius": 3.0,
+      "core": false
+    },
+    {
+      "id": "castle",
+      "kind": "sniff",
+      "label": "Sniff the castle in the pond",
+      "solid": "park_pond"
+    },
+    {
       "id": "traca",
       "kind": "traca",
       "label": "Get your human past the firecrackers with the phone in one piece",

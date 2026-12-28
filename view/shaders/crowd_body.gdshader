@@ -36,6 +36,9 @@ uniform float lean = 0.0;  // rad, over the bars
 // Somebody in the sea (SeaSwimmers): in a swimsuit, barefoot, and with a swing they
 // do the crawl, lying the way the instance lies.
 uniform bool bathing = false;
+// Dancing hand in hand (SardanaView): arms this far out from their sides.
+uniform bool dancing = false;
+uniform float raise = 1.0;  // rad
 
 const int TOP = 0, BOTTOM = 1, SKIN = 2, HAIR = 3, SHOES = 4, ACCENT = 5, SCREEN = 6, EYES = 7, DARK = 8;
 const int LEASH = 0, SKIRT = 1, LONG = 2, CAP = 4, PHONE = 5, SHORT = 6, BEARD = 9;
@@ -143,6 +146,14 @@ void swing_x(inout vec3 p, inout vec3 n, vec3 pivot, float a) {
 
 void swing_y(inout vec3 p, inout vec3 n, vec3 pivot, float a) {
 	mat3 m = about_y(a);
+	p = m * (p - pivot) + pivot;
+	n = m * n;
+}
+
+void swing_z(inout vec3 p, inout vec3 n, vec3 pivot, float a) {
+	float c = cos(a);
+	float s = sin(a);
+	mat3 m = mat3(vec3(c, s, 0.0), vec3(-s, c, 0.0), vec3(0.0, 0.0, 1.0));
 	p = m * (p - pivot) + pivot;
 	n = m * n;
 }
@@ -290,8 +301,15 @@ void pose_person(inout vec3 p, inout vec3 n, vec3 rest, int limb, int feature, v
 			a = right ? lift.y : lift.x;
 			bend = 0.12;
 		}
+		if (dancing) {
+			a = 0.0;
+			bend = 0.1;
+		}
 		swing_x(p, n, vec3(0.0, elbow_y, 0.005), bend * smoothstep(elbow_y + 0.045, elbow_y - 0.045, rest.y));
 		swing_x(p, n, vec3(0.0, shoulder_y, 0.005), a);
+		if (dancing) {
+			swing_z(p, n, vec3(sign(rest.x) * shoulder_x, shoulder_y, 0.0), sign(rest.x) * (raise - outward));
+		}
 	} else if (feature == SKIRT) {
 		// it follows whichever leg is out
 		float low = smoothstep(0.84, 0.42, rest.y);

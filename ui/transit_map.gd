@@ -205,6 +205,7 @@ var _walk_row: VBoxContainer
 var _card_at: CenterContainer
 var _earned := 0
 var _possible := 12
+var _demo := false
 
 
 func _init() -> void:
@@ -336,6 +337,12 @@ func set_state(
 	_rebuild()
 
 
+## In the demo the map says what the gray stations are (docs/specs/demo.md).
+func set_demo(on: bool) -> void:
+	_demo = on
+	_refresh_head()
+
+
 func set_counts(p_counts: Dictionary[String, Dictionary]) -> void:
 	counts = p_counts
 	_rebuild()
@@ -456,6 +463,8 @@ func _refresh_head() -> void:
 	if items > 0:
 		line += "  ·  " + Words.t("La Llista %d of %d") % [met, items]
 	line += "  ·  " + Words.t("T or Esc to close")
+	if _demo:
+		line += "\n" + Words.t("This is the demo. The gray stations are in the full game.")
 	if not fresh_ids.is_empty():
 		var names: Array[String] = []
 		for id in fresh_ids:

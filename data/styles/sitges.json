@@ -59,7 +59,6 @@
     "sit_placa": {
       "ground": "square",
       "color": "#ad9c80",
-      "design": {"kind": "rays", "x": 144, "z": 34, "every": 12, "color": "#8e8069"},
       "strips": [
         {
           "at": "round",

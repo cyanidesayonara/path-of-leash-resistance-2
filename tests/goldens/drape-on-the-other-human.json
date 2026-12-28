@@ -23,38 +23,38 @@
     "flings == 0"
   ],
   "pin": {
-    "platform": "Windows",
+    "platform": "Linux",
     "hashes": {
       "600": "7cc8bcd25fa4c7673669ffe8582f5380f9d82875d2195cdee7a5a0fd8e5bdc2d",
       "1200": "07d8c85a1a89bcd67d286ca993492367a576ef2ea9ea26095fca1ee1a2f67500",
       "1800": "704cce0a1e4e2ab13e3903791c6a1b7671f039daac183edbeb3cd088f0aac296",
       "2400": "e5d52642be180d6ee154d47b19fa6402e53ad6a431a36e120116c7e814de3823",
       "3000": "85b3dd7d11fa99639e3f2c0f2ec6b973851730a2bc07b0cd3a4a82d5c31a6ccb",
-      "3600": "f3d29ca850e17261f7b1a65f69d152774e407a75bf582372df63b730f232bcf3",
-      "3743": "ff1fce5250dc9c0a058b8a04593081f840a25ec44a57549408251424edc23ff8"
+      "3600": "a8e5ac9791a9b942961074c560e3892c819faca34488c64fb5bc5d2bfb220706",
+      "3743": "34b89d1fd44413f4c62f1002ad0cfbdf7dee04d029798e62459ab48e5cafe104"
     },
     "numbers": [
       {
         "coil_max": 1.53,
         "contact_share": 0.5,
-        "dog_dragged": 57.6,
-        "dog_held": 42.88,
-        "dog_pulled_back": 2.05,
+        "dog_dragged": 57.61,
+        "dog_held": 42.96,
+        "dog_pulled_back": 2.1,
         "dog_yanked": 1.22,
         "fling_speed_max": 0.0,
         "flings": 0,
         "hard_share": 0.5,
-        "human_dragged": 10.21,
+        "human_dragged": 10.35,
         "other_wrap_max": 0.68,
         "other_wrap_time": 0.82,
         "own_wrap_max": 0.21,
         "own_wrap_time": 0.0,
         "reach_lost_max": 4.18,
-        "reach_lost_time": 13.25,
+        "reach_lost_time": 13.22,
         "seconds": 31.19,
         "stretch_max": 1.26,
         "tension_max": 23.5,
-        "tension_mean": 12.04,
+        "tension_mean": 12.05,
         "untangle_worst": 0.0,
         "whirls": 0,
         "yanks": 1
@@ -142,6 +142,13 @@
       "platform": "Windows",
       "reason": "The state hash now carries each pair's combo (backlog 53, docs/specs/combos.md): its score, open chain and window. The combo only reads the sim, so the play is unchanged.",
       "final": "ff1fce5250dc9c0a058b8a04593081f840a25ec44a57549408251424edc23ff8"
+    },
+    {
+      "date": "2026-12-28",
+      "commit": "2cbef31+",
+      "platform": "Linux",
+      "reason": "The leash's cap moves a body in strides of at most 0.3 m, so that one it pulls up a stair climbs it instead of ending under it; a pull past 0.3 m lands a centimeter elsewhere.",
+      "final": "34b89d1fd44413f4c62f1002ad0cfbdf7dee04d029798e62459ab48e5cafe104"
     }
   ]
 }

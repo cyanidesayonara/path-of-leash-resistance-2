@@ -4,7 +4,7 @@ extends TestCase
 ## them, and the train runs by the clock alone.
 
 const TIER := "full"  # plays the street and builds the town
-const WALKS: Array[String] = ["walk", "back", "far", "port", "bany", "cremada"]
+const WALKS: Array[String] = ["walk", "back", "far", "port", "bany", "places", "cremada"]
 const FIRST := "res://data/missions/badalona_walk.json"
 const PLAIN := "res://data/layouts/montjuic.json"
 
@@ -253,8 +253,10 @@ func test_left_alone_they_walk_into_it_and_held_back_they_do_not() -> void:
 		var w := _world()
 		var string := w.traca
 		var mid := string.from.lerp(string.to, 0.5)
-		var start := Vector3(mid.x, w.humans[0].position.y, 50.0)
+		var start := Vector3(mid.x, w.humans[0].position.y, string.from.z - 15.0)
 		_stand(w, start, -1.0)
+		w.humans[0].next = 1  # on their way down already
+		w.reset_leash(0)
 		for _t in SimClock.HZ * 20:
 			var act := BotTraffic.hold_back(w) if held else null
 			if act == null:  # at heel, in nobody's way

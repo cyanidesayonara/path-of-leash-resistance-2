@@ -7,7 +7,9 @@ extends RefCounted
 ## Every vertex says what it is part of: UV is (the house's own number, m over
 ## the foot), UV2 is (wall colour + 16 x shutter colour, Part + 16 x pattern).
 
-enum Part { FRONT, BLANK, TERRACE, TILES, DARK, PALE, CLOTH, SIGN, TOWER, DOME, GREEN }
+enum Part {
+	FRONT, BLANK, TERRACE, TILES, DARK, PALE, CLOTH, SIGN, TOWER, DOME, GREEN, GLAZED, CERAMIC
+}
 
 const PARAPET := 0.95  # m
 const THICK := 0.22  # m, a parapet
@@ -53,6 +55,11 @@ func own() -> float:
 	return _seed
 
 
+## The number a house's rolls are made with.
+static func own_of(b: Solid, one: Houses.House) -> float:
+	return float(one.number) + float(absi(b.id.hash()) % 89)
+
+
 func _build(b: Solid, style: BarriStyle) -> void:
 	_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_origin = b.center
@@ -85,7 +92,7 @@ func _row(b: Solid, style: BarriStyle, of: Houses.Row, rows: Array[Houses.Row]) 
 		var one := row[i]
 		_code = float(one.wall + 16 * one.shutter)
 		_pattern = one.pattern
-		_seed = float(one.number) + float(absi(b.id.hash()) % 89)
+		_seed = own_of(b, one)
 		var top := h.top_of(b, one)
 		var body := top - (h.storey if one.roof == "attic" else 0.0)
 		var near := of.near + one.back
@@ -96,7 +103,7 @@ func _row(b: Solid, style: BarriStyle, of: Houses.Row, rows: Array[Houses.Row]) 
 		for k in 4:
 			if _cut[k] > 0.0:
 				HouseCorner.wall(self, corner(one, near, far, k), low, body)
-				if Houses.roll([_seed, k], 51) < h.towers:
+				if Houses.roll([_seed, k], 51) < one.kind.towers:
 					HouseCorner.tower(self, corner(one, near, far, k), _foot + h.storey, top)
 		HouseRelief.front(self, h, one, near, false, body, shops)
 		HouseRelief.front(self, h, one, far, true, body, shops)

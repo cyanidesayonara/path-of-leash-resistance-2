@@ -56,6 +56,8 @@ static func load_network(path := DEFAULT_PATH) -> Progression:
 			out.bosses[at] = r.text(b, "boss", at)
 	var lists := LlistaFiles.by_station()
 	for at: String in out.items:
+		if not lists.has(at) and Demo.on():
+			continue  # its list stayed out of the build
 		if not lists.has(at):
 			r.fail(at, "needs its Llista's core items but has no list")
 			continue

@@ -321,6 +321,27 @@ and pictures in branches). So PoLR 2 stays lean:
   run's jobs). Over 10 runner-hours in a day without a release, stop and
   find out why.
 
+## When it is private
+
+Decision 58. A private repository's Actions minutes are few and shared with
+every other private one of the account, and they run out. So nothing may
+depend on them:
+
+- **CI turns itself off.** Every workflow asks `github.event.repository.private`
+  and skips; a skipped job costs nothing and mails nobody.
+- **The full tier before a push is the gate**, run by whoever made the change
+  (`bash tools/run_tests.sh`, bots included). The pull request says that it
+  passed and on which commit.
+- **Playtests run from source.** With no CI build, `python tools/play.py <pr>`
+  offers it; `--source` goes straight there. Before and after sheets are made
+  with `tools/proof.sh` when a change is one to look at.
+- **The page moves out first.** GitHub takes a page down when its repository
+  goes private on a free plan. The site and the demo go to a small public
+  repository of their own, which holds nothing else.
+- Then: the switch itself (Santtu, in the repository's settings), `AGENTS.md`,
+  `LICENSE` and `README.md` stop saying "public", and one push proves that no
+  workflow ran.
+
 ## Hygiene, weekly and automated
 
 A weekly check reports stale worktrees and branches, untracked files in the

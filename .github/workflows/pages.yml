@@ -19,6 +19,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: ${{ github.event.repository.private != true }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -27,16 +28,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      # The game itself, at /play (docs/specs/web-release.md). A deploy
+      # The demo, never the whole game, at /play (docs/specs/demo.md). A deploy
       # replaces the whole site, so every one builds it, from main.
       - uses: ./.github/actions/godot
         with:
           templates: "true"
-      - name: Export the game for the browser
+      - name: Export the demo for the browser
         run: |
           echo "$(cat site/play.version), ${GITHUB_SHA::7}, $(date -u +%Y-%m-%d)" > build_label.txt
           mkdir -p site/play
-          ./Godot_v4.7-stable_linux.x86_64 --headless --path . --export-release "Web" site/play/index.html
+          ./Godot_v4.7-stable_linux.x86_64 --headless --path . --export-release "Web (demo)" site/play/index.html
           test -s site/play/index.wasm
           test -s site/play/index.pck
           ls -la site/play

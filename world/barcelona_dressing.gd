@@ -12,7 +12,7 @@ const SEA_SHADER := preload("res://world/shaders/med_sea.gdshader")
 
 const WOOD_COLOR := Color("#9c6b3f")
 const PLASTER := Color("#dccfb8")  # under a barri, as the city round it (view/pale_city.gd)
-const DIPS: Array[String] = ["bad_sota_", "bad_escales_"]  # ground under the streets
+const DIPS: Array[String] = ["bad_sota_", "bad_escales_", "metro_pit_"]  # ground under the streets
 const PENNANT_SIZE := Vector3(0.42, 0.48, 0.04)
 const CHIMNEY_SIZE := Vector3(0.95, 1.1, 0.75)
 const CLOCK_HAND_H := Vector3(0.06, 0.34, 0.04)
@@ -139,6 +139,10 @@ static func dress_solid(
 			DogBeach.dress(node, s, cache)
 		"potted_palm":
 			PortBadalona.dress(node, s, cache, meshes)
+		"terrace_box", "arch_post", "leapfrog":
+			RamblaFurniture.dress(node, s, cache)
+		"hoop", "metro_sign", "park_clock", "park_pond":
+			TownSquares.dress(node, s, cache)
 		"parasol", "beach_shower":
 			CoastFurniture.dress(node, s, cache)
 

@@ -51,6 +51,8 @@ const int SIGN = 7;
 const int TOWER = 8;
 const int DOME = 9;
 const int GREEN = 10;
+const int GLAZED = 11;
+const int CERAMIC = 12;
 
 varying vec3 v_world_pos;
 varying vec3 v_world_nor;
@@ -256,13 +258,30 @@ vec2 laid(vec2 uv, vec2 size, float px) {
 	return vec2(mix(0.5, hash21(floor(b)), near), mix(0.18, joint, near));
 }
 
+// What is seen in a window: a dark room, now and then behind a net curtain or a
+// drawn one, with the sky in the upper part of the glass. `u` is 0-1 over it.
+vec3 window_glass(vec2 u, float seed, float lit) {
+	float r = hash21(vec2(seed, 4.7));
+	vec3 room = mix(vec3(0.055, 0.06, 0.07), glass_color * 0.62, 0.45);
+	float fold = 0.5 + 0.5 * sin(u.x * 42.0 + 3.0 * sin(u.x * 9.0 + seed));
+	vec3 net = mix(vec3(0.60, 0.59, 0.55), vec3(0.76, 0.74, 0.69), fold);
+	float side = abs(u.x - 0.5) * 2.0;
+	float drawn = r < 0.34 ? 0.72 : (r < 0.62 ? step(0.46 + 0.06 * u.y, side) * 0.8 : 0.0);
+	vec3 col = mix(room, net * 0.62, drawn);
+	float sky = smoothstep(0.25, 1.0, u.y + 0.35 * (u.x - 0.5)) * (0.16 + 0.3 * hash21(vec2(seed, 8.8)));
+	col = mix(col, vec3(0.47, 0.57, 0.64), sky * (1.0 - evening));
+	return mix(col, vec3(0.98, 0.82, 0.48) * (0.8 + 0.3 * drawn), lit);
+}
+
 // A glazed opening with its blind: returns true inside it.
-bool pane(vec2 q, vec4 box, float cut, vec3 blind, float lit, inout vec3 col, inout float rough) {
+bool pane(vec2 q, vec4 box, float cut, vec3 blind, float seed, float lit, inout vec3 col, inout float rough) {
 	if (q.x < box.x || q.x > box.z || q.y < box.y || q.y > box.w) {
 		return false;
 	}
 	vec2 u = (q - box.xy) / (box.zw - box.xy);
-	float frame = step(u.x, 0.05) + step(0.95, u.x) + step(abs(u.x - 0.5), 0.025);
+	float rail = 0.028 / max((box.w - box.y) * floor_height, 0.1);
+	float frame = step(u.x, 0.05) + step(0.95, u.x) + step(abs(u.x - 0.5), 0.025)
+			+ step(u.y, rail) + step(abs(u.y - 0.74), rail * 0.6);
 	if (u.y > cut) {
 		col = blind * (0.86 + 0.14 * sin(q.y * 150.0));
 		rough = 0.7;
@@ -270,7 +289,7 @@ bool pane(vec2 q, vec4 box, float cut, vec3 blind, float lit, inout vec3 col, in
 		col = vec3(0.80, 0.80, 0.77);
 		rough = 0.5;
 	} else {
-		col = mix(glass_color, vec3(0.98, 0.82, 0.48), lit);
+		col = window_glass(u, seed, lit);
 		rough = 0.2;
 	}
 	return true;
@@ -294,8 +313,8 @@ bool flats(vec2 q, vec2 uv, float px, float house, vec2 id, float lit, vec3 wall
 	if (q.x > 0.10 && q.x < 0.90 && q.y > 0.80 && q.y < 0.90) {
 		col = vec3(0.80, 0.77, 0.71) * 0.94; // the lintel and the blind's box
 	}
-	bool door = pane(q, vec4(0.14, 0.11, 0.44, 0.80), cut, blind, lit, col, rough);
-	bool wide = pane(q, vec4(0.44, 0.38, 0.86, 0.80), cut, blind, lit, col, rough);
+	bool door = pane(q, vec4(0.14, 0.11, 0.44, 0.80), cut, blind, dot(id, vec2(7.3, 31.7)) + house * 5.1, lit, col, rough);
+	bool wide = pane(q, vec4(0.44, 0.38, 0.86, 0.80), cut, blind, dot(id, vec2(7.3, 31.7)) + house * 5.1, lit, col, rough);
 	return door || wide;
 }
 
@@ -312,7 +331,7 @@ bool quarts(vec2 q, float house, vec2 id, float lit, vec3 wall, vec3 shut, inout
 		return true;
 	}
 	float cut = hash21(id + house) < 0.4 ? 0.0 : 1.1;
-	return pane(q, vec4(0.31, 0.10, 0.69, 0.84), cut, shut, lit, col, rough);
+	return pane(q, vec4(0.31, 0.10, 0.69, 0.84), cut, shut, dot(id, vec2(7.3, 31.7)) + house * 5.1, lit, col, rough);
 }
 
 // Old stone: uneven ashlar, small deep windows under heavy lintels, now and
@@ -342,7 +361,7 @@ bool stone(vec2 q, vec2 uv, float px, float house, vec2 id, float lit, vec3 wall
 		rough = 0.3;
 		return true;
 	}
-	return pane(q, vec4(0.32, 0.24, 0.68, 0.76), r < 0.6 ? 0.45 : 1.1, shut, lit, col, rough);
+	return pane(q, vec4(0.32, 0.24, 0.68, 0.76), r < 0.6 ? 0.45 : 1.1, shut, dot(id, vec2(7.3, 31.7)) + house * 5.1, lit, col, rough);
 }
 
 // The exhibition's palaces: a round arch to a bay, columns between, a band of
@@ -501,7 +520,110 @@ bool eixample(vec2 q, vec2 uv, float house, vec2 id, float lit, vec3 wall, vec3 
 		rough = 0.7;
 		return true;
 	}
-	return pane(q, vec4(0.29, 0.07, 0.71, 0.82), cut, shut, lit, col, rough);
+	return pane(q, vec4(0.29, 0.07, 0.71, 0.82), cut, shut, dot(id, vec2(7.3, 31.7)) + house * 5.1, lit, col, rough);
+}
+
+// The modernista houses of a town by the sea: false ashlar, sprays of flowers
+// or glazed brick between doors whose stone frames spread at the head.
+bool modernista(vec2 q, vec2 uv, float px, float house, vec2 id, float lit, vec3 wall, vec3 shut, inout vec3 col, inout float rough) {
+	vec3 stone = mix(vec3(0.84, 0.79, 0.69), wall, 0.18);
+	float kind = hash21(vec2(house, 6.3));
+	float near = clamp(1.3 - px / 0.05, 0.0, 1.0);
+	if (kind < 0.30) {
+		vec2 g = uv / vec2(0.94, 0.37);
+		g.x += 0.5 * mod(floor(g.y), 2.0);
+		float joint = max(step(fract(g.y), 0.07), step(fract(g.x), 0.025));
+		col = mix(wall, wall * 0.78, joint * near);
+	} else if (kind < 0.58) {
+		// Sgraffito: stems that wave up between the doors, with round flowers
+		vec2 g = vec2((abs(q.x - 0.5) - 0.40) * bay_width, uv.y);
+		vec3 ink = mix(stone * 1.06, shut, step(0.8, kind * 1.72) * 0.35);
+		float stem = 1.0 - smoothstep(0.018, 0.035, abs(g.x - 0.07 * sin(g.y * 5.2)));
+		vec2 f = vec2(g.x + 0.07 * sin(g.y * 5.2), mod(g.y, 1.208) - 0.6);
+		float petals = 1.0 - smoothstep(0.0, 0.03, length(f) - 0.10 - 0.03 * sin(atan(f.y, f.x) * 6.0));
+		col = mix(wall, ink, clamp(stem + petals, 0.0, 1.0) * 0.85);
+	} else if (kind < 0.76) {
+		vec2 b = laid(uv, vec2(0.20, 0.10), px);
+		vec3 glaze = mix(vec3(0.86, 0.84, 0.76), wall, 0.4);
+		col = mix(glaze * (0.92 + 0.14 * b.x), glaze * 0.72, b.y * 0.7);
+		rough = 0.45;
+	}
+	if (q.y < 0.045) {
+		col = stone; // the course at each floor
+	}
+	float x = abs(q.x - 0.5);
+	float head = 0.80 + 0.045 * (1.0 - pow(x / 0.19, 2.0));
+	float spread = 0.225 + 0.055 * smoothstep(0.64, 0.80, q.y) - 0.02 * smoothstep(0.10, 0.02, q.y);
+	if (x < spread && q.y > 0.03 && q.y < head + 0.085) {
+		col = stone * (1.0 - 0.16 * smoothstep(0.02, 0.0, head + 0.085 - q.y));
+		rough = 0.85;
+		vec2 boss = vec2(x * bay_width, (q.y - head - 0.045) * floor_height);
+		if (length(boss * vec2(0.7, 1.0)) < 0.10) {
+			col = stone * 1.12; // the flower on its keystone
+		}
+	}
+	if (x > 0.19 || q.y < 0.045 || q.y > head) {
+		return false;
+	}
+	float r = hash21(id + house);
+	if (x > 0.115 && r > 0.2) {
+		col = shut * (0.80 + 0.20 * sin(q.y * 135.0)); // its book shutters, folded
+		rough = 0.7;
+		return true;
+	}
+	float cut = r > 0.72 ? 0.0 : (r > 0.2 ? 1.1 : 0.55);
+	float wide = r > 0.2 ? 0.115 : 0.19;
+	return pane(q, vec4(0.5 - wide, 0.045, 0.5 + wide, head), cut, shut, dot(id, vec2(7.3, 31.7)) + house * 5.1, lit, col, rough);
+}
+
+// A glazed bay out over the street: small panes in painted wood over a panel,
+// colored ones along the top. `y` is m over the foot.
+vec3 glazed_bay(float along, float y, float px, float house, vec3 wall, vec3 shut, float lit, out float rough) {
+	float fy = fract((y - 0.12) / floor_height);
+	float pick = hash21(vec2(house, 5.5));
+	vec3 wood = pick < 0.5 ? vec3(0.86, 0.84, 0.77) : mix(shut, vec3(0.3), 0.12);
+	rough = 0.6;
+	float cell = 0.45;
+	float a = abs(fract(along / cell) - 0.5);
+	if (fy < 0.25) {
+		return wood * (a < 0.40 && fy > 0.05 && fy < 0.21 ? 0.88 : 1.0);
+	}
+	float bar = step(0.445, a) + step(fy, 0.275) + step(0.925, fy) + step(abs(fy - 0.72), 0.012);
+	if (bar > 0.5) {
+		return wood;
+	}
+	rough = 0.2;
+	float seed = floor(along / cell) + house * 3.0;
+	if (fy > 0.72) {
+		float t = hash21(vec2(floor(along / cell * 2.0), floor(fy * 26.0)) + house);
+		vec3 stain = t < 0.22 ? vec3(0.42, 0.36, 0.20) : (t < 0.4 ? vec3(0.19, 0.30, 0.26) : (t < 0.5 ? vec3(0.36, 0.20, 0.17) : vec3(0.36, 0.43, 0.46)));
+		return stain * mix(0.75, 1.5, lit);
+	}
+	return window_glass(vec2(fract(along / cell), (fy - 0.25) / 0.47), floor(along / 1.35) + house, lit);
+}
+
+// Glazed tiles, each house's own pattern: flowers, waves or lozenges.
+vec3 ceramic(float along, float y, float px, float house) {
+	const float TILE = 0.206;
+	float near = clamp(1.3 - px / 0.10, 0.0, 1.0);
+	vec2 g = vec2(along, y) / TILE;
+	vec2 f = fract(g) - 0.5;
+	float pick = hash21(vec2(house, 7.7));
+	vec3 ground_c = pick < 0.4 ? vec3(0.84, 0.82, 0.72) : (pick < 0.7 ? vec3(0.72, 0.59, 0.26) : vec3(0.26, 0.45, 0.42));
+	vec3 ink = pick < 0.4 ? vec3(0.15, 0.31, 0.52) : (pick < 0.7 ? vec3(0.20, 0.40, 0.28) : vec3(0.86, 0.82, 0.68));
+	float kind = hash21(vec2(house, 3.9));
+	float on;
+	if (kind < 0.4) {
+		on = step(length(f), 0.24 + 0.12 * cos(atan(f.y, f.x) * 4.0));
+	} else if (kind < 0.7) {
+		on = step(abs(f.y - 0.24 * sin((g.x) * 6.28318)), 0.12);
+	} else {
+		on = step(abs(f.x) + abs(f.y), 0.36);
+	}
+	vec3 mean = mix(ground_c, ink, 0.32);
+	vec3 col = mix(ground_c, ink, on);
+	col *= 1.0 - 0.3 * step(0.47, max(abs(f.x), abs(f.y)));
+	return mix(mean, col, near);
 }
 
 const float REVEAL = 0.2;  // m, how deep a window is set
@@ -526,7 +648,7 @@ bool front(
 	emit = vec3(0.0);
 	bool opening = false;
 
-	if (pattern >= 6) {
+	if (pattern >= 6 && pattern <= 8) {
 		float lit = evening * 0.5;
 		if (pattern == 6) {
 			opening = church(vec2(bx, y), wall_uv, px, bay_i, lit, wall, col, rough);
@@ -630,6 +752,8 @@ bool front(
 			opening = stone(q, wall_uv, px, house, id, lit, wall, shut, col, rough);
 		} else if (pattern == 5) {
 			opening = palace(q, lit, wall, col, rough);
+		} else if (pattern == 9) {
+			opening = modernista(q, wall_uv, px, house, id, lit, wall, shut, col, rough);
 		} else {
 			opening = eixample(q, wall_uv, house, id, lit, wall, shut, col, rough);
 		}
@@ -649,7 +773,11 @@ bool front(
 				col = shut * slat * faded;
 				rough = 0.72;
 			} else {
-				col = mix(glass_color, vec3(0.98, 0.82, 0.48), evening * step(0.45, rnd) * 0.65);
+				vec2 u = vec2((bx - 0.34) / 0.32, (fy - 0.14) / 0.70);
+				col = window_glass(u, rnd * 91.0 + house, evening * step(0.45, rnd) * 0.65);
+				if (abs(u.x - 0.5) < 0.028 || min(u.x, 1.0 - u.x) < 0.05 || u.y < 0.02) {
+					col = mix(shut, vec3(0.80, 0.79, 0.74), 0.55); // its two leaves
+				}
 				rough = 0.2;
 				if (rnd > 0.45) {
 					float warmth = 0.75 + 0.45 * fract(rnd * 13.7);
@@ -765,6 +893,19 @@ void fragment() {
 		vec3 green = mix(vec3(0.36, 0.49, 0.20), vec3(0.52, 0.60, 0.26), hash21(vec2(house, 3.3)));
 		ALBEDO = green * (0.72 + 0.5 * leaf);
 		ROUGHNESS = 0.95;
+	} else if (part == GLAZED || part == CERAMIC) {
+		float along = abs(v_world_nor.x) > 0.5 ? v_world_pos.z : v_world_pos.x;
+		float px = fwidth(along) + fwidth(UV.y);
+		if (part == CERAMIC) {
+			ALBEDO = ceramic(along, UV.y, px, house);
+			ROUGHNESS = 0.3;
+		} else {
+			float lit = evening * step(0.4, hash21(vec2(house, floor(UV.y / tall)))) * 0.65;
+			float rough;
+			ALBEDO = glazed_bay(along, UV.y, px, house, wall_c, shut, lit, rough);
+			ROUGHNESS = rough;
+			EMISSION = rough < 0.3 ? vec3(1.25, 0.80, 0.32) * lit * 0.6 : vec3(0.0);
+		}
 	} else if (part >= DARK) {
 		ALBEDO = part == DARK ? vec3(0.23, 0.24, 0.25) : vec3(0.80, 0.77, 0.71);
 		ROUGHNESS = 0.7;
@@ -776,7 +917,7 @@ void fragment() {
 		float bared = 0.16 + 0.62 * flaking;
 		float cover = smoothstep(bared, bared + 0.03, fbm(at * 0.22 + house * 3.7));
 		float stain = value_noise(vec2(at.x * 3.0, at.y * 0.25));
-		ALBEDO = mix(bare, wall_c * 0.94, cover) * (1.0 - 0.28 * grime * stain);
+		ALBEDO = mix(mix(bare, wall_c, 0.3), wall_c * 0.94, cover) * (1.0 - 0.28 * grime * stain);
 		ROUGHNESS = 0.94;
 	} else if (part == TILES) {
 		// Roof: terracotta clay tiles, sun-faded and patched

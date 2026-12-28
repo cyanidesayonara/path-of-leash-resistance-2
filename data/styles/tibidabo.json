@@ -41,7 +41,6 @@
       "ground": "stone",
       "color": "#a4937a",
       "other": "#8a7760",
-      "design": {"kind": "rings", "x": 62, "z": 56, "every": 8, "color": "#867964"},
       "strips": [
         {
           "at": "round",
@@ -54,7 +53,6 @@
     "tib_stage": {
       "ground": "square",
       "color": "#9c8f7c",
-      "design": {"kind": "rays", "x": 98, "z": 53, "every": 16, "color": "#807566"},
       "strips": [
         {
           "at": "round",

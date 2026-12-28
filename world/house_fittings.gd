@@ -32,13 +32,18 @@ static func place(
 		at.balconies.append(spot)
 		return
 	var own := [key[0], f.house.number]
-	if h.balcony == "solid" and Houses.roll(own, 21) < WALLED:
+	var kind := f.house.kind
+	var stand := spot
+	spot = (
+		spot * Transform3D(Basis.from_scale(Vector3(kind.reach.x, 1.0, kind.reach.y)), Vector3.ZERO)
+	)
+	if kind.balcony == "solid" and Houses.roll(own, 21) < WALLED:
 		at.solids.append(spot)
 		at.solid_cols.append(CREAM.lerp(style.walls[f.house.wall], Houses.roll(own, 22)))
 	else:
 		at.balconies.append(spot)
-	if Houses.roll(key, 23) < h.awnings:
-		at.awnings.append(spot)
+	if Houses.roll(key, 23) < kind.awnings:
+		at.awnings.append(stand)
 		# a house agrees on a colour, all but the odd one
 		var pick := own if Houses.roll(key, 24) < 0.8 else key
 		var c := int(Houses.roll(pick, 25) * h.awning_colors.size()) % h.awning_colors.size()

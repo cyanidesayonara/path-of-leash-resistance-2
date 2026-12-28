@@ -27,34 +27,34 @@
     "hashes": {
       "600": "0e8494bff131879aeef4b5b3687a79117035476f32a3de10f87b6092611185cb",
       "1200": "52c5984e1522a2501741c38d11a977d190d59cc11602db2bd521eff4064cc82d",
-      "1800": "2484270f74d64cad874e476fe367995637829e5ded5a3058f9dc5348f1687847",
-      "2400": "2a8614d68f1be471f7b737b16f729e07d220e4080f7b2a1a19ede2a9ad88a028",
-      "3000": "2648b28100e95c9894a208d02eda7ec53ed66f2627544764e34a96c886eade8f",
-      "3600": "ed52a0fa9dba3cff9d27a7fd9eac63fa63736aa4f9fa68272e8f19aec4ae672a",
-      "3984": "8e89236bd9ad1c6c2e2efc030515c68831115c6e59d9d76abecd9230dd7123e4"
+      "1800": "ffb83fad3468ffc591ad4523f5a18a2e027c0ad189e13f3fae0b8370f6f322bb",
+      "2400": "f3473b6132572479d6525a829ba2f088c1aae1019c99f023132dd293759d6e9d",
+      "3000": "c650da967d0d9a278a8b985f9ac639010628e65efa7faffaadb72cbcf1cca475",
+      "3600": "04598470c75b19cc1dc17c1426ffad453ca1d91c78cde20589e6a70efe7183f0",
+      "3984": "0551110a94c1d5e722e93d85064355661c85d76a2d0d9b02c57da6b89d3bb7fb"
     },
     "numbers": [
       {
         "coil_max": 1.85,
-        "contact_share": 0.32,
-        "dog_dragged": 42.41,
-        "dog_held": 30.99,
+        "contact_share": 0.31,
+        "dog_dragged": 42.43,
+        "dog_held": 31.0,
         "dog_pulled_back": 0.14,
         "dog_yanked": 1.61,
         "fling_speed_max": 7.0,
         "flings": 2,
         "hard_share": 0.33,
-        "human_dragged": 30.68,
+        "human_dragged": 30.69,
         "other_wrap_max": 0.0,
         "other_wrap_time": 0.0,
         "own_wrap_max": 0.72,
         "own_wrap_time": 0.03,
-        "reach_lost_max": 4.16,
+        "reach_lost_max": 4.15,
         "reach_lost_time": 6.43,
         "seconds": 33.2,
         "stretch_max": 1.26,
         "tension_max": 23.5,
-        "tension_mean": 8.35,
+        "tension_mean": 8.36,
         "untangle_worst": 0.03,
         "whirls": 2,
         "yanks": 1
@@ -110,6 +110,13 @@
       "platform": "Linux",
       "reason": "SimMath's angle, turn and rotated call its own atan2, sin and cos, not the C library's, whose last bit differs in a browser",
       "final": "8e89236bd9ad1c6c2e2efc030515c68831115c6e59d9d76abecd9230dd7123e4"
+    },
+    {
+      "date": "2026-12-28",
+      "commit": "2cbef31+",
+      "platform": "Linux",
+      "reason": "The leash's cap moves a body in strides of at most 0.3 m, so that one it pulls up a stair climbs it instead of ending under it; a pull past 0.3 m lands a centimeter elsewhere.",
+      "final": "0551110a94c1d5e722e93d85064355661c85d76a2d0d9b02c57da6b89d3bb7fb"
     }
   ]
 }

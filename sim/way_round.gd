@@ -82,9 +82,10 @@ func step(human: HumanSim, tick: int, done := false) -> void:
 
 ## To another point of the route they can see from here; false with none.
 func _look_along(human: HumanSim, homeward: bool) -> bool:
-	# led off early and far, the nearest corner in sight can be many further on
+	# led off early and far, the nearest corner in sight can be many further on;
+	# so it can for one on the way home: they walked into a house for good
 	var far := homeward or _looks[human] >= LOST
-	var to := human.route.size() if _looks[human] >= LOST else human.next + AHEAD + 1
+	var to := human.route.size() if far else human.next + AHEAD + 1
 	for k in range(human.next + 1, mini(to, human.route.size())):
 		if clear(human.position, human.route[k], _looks[human] < DESPERATE):
 			return _go_on_to(human, k)

@@ -52,17 +52,19 @@ court (`docs/IDEAS.md`).
 7. **Public places only.** The square, Carrer del Mar, the Rambla, the
    promenade, the beach and the pier keep their names; every other street has
    none. The works is ANÍS DEL GOS, nobody's brand.
-8. **Five walks, a festival and a Llista**: De la Vila al Pont, the same backwards,
+8. **Six walks, a festival and a Llista**: De la Vila al Pont, the same backwards,
    Per Sota la Via through the lanes and over the sand, and Fins al Port: along the
    Rambla, over the red bridge and out on the breakwater. El Primer Bany goes past the
-   pools to the dogs' beach and into the sea. The night is
+   pools to the dogs' beach and into the sea. De Plaça en Plaça goes from square to square and
+   round the park, and ends at the basketball court. The night is
    `cremada.md`. L2 opens it with the Sagrada Familia's stamp.
 
 ## The map
 
-322 x 206 m, open to the south, the sea at the bottom of the map as Barcelona
+310 x 251 m, open to the south, the sea at the bottom of the map as Barcelona
 draws itself: west is down the coast towards the city. From north to south: the
-square under the town hall, the street across, Carrer del Mar between two lanes,
+square under the town hall, the street across, Carrer del Mar between two lanes and over
+two side streets,
 the Rambla under its palms, the railway between its walls, the promenade, the beach, the
 sea.
 
@@ -90,8 +92,51 @@ upright on the coat of arms; Santtu, 2026-12-27), Catalonia's, Spain's and Europ
 (`tools/make_flags.py`, `world/flag_cloth.gd`). They follow the weather: they lift and sink in a light breeze off the sea, a gust (`weather.md`) swings them
 round and snaps them out straight, and rain weighs them down.
 
-East of Carrer del Mar (Santtu, 2026-12-27): the station and a row of flats on the town's side
-of the tracks, and on the sea's side a swimming complex between the promenade and the sea,
+The town (Santtu, 2026-12-27: "make the buildings and the area look realistic", not the
+exact layout) is a mix of houses (`barri-style.md`, Kinds): low ones and modernista
+fronts on Carrer del Mar and the square, brick flats among them on the Rambla. One
+front there ends in a round top with a sailing boat on it. The Rambla has two full rows of palms,
+terraces under white canvas between boxes of green, the monument to Roca i Pi facing the
+sea and the two boys at leapfrog by the line (`world/rambla_furniture.gd`,
+`tools/sculpt/statues.py`: ours, plain figures, not copies). A steel arch with a round
+blue sign opens Carrer del Mar, which is laid in gray slabs. Masts and wires run
+over the tracks (`world/catenary.gd`).
+
+Carrer del Mar was one block long until 2026-12-27. Santtu missed the streets that go off it to
+both sides before the square, so it is 72 m now, and two side streets cross it, from the
+Fàbrica's street in the west to the end of town (`side_streets()` in the generator). Houses
+10 m deep face it, and behind them others face the side streets
+(`between_the_side_streets()`).
+
+Then he wanted more streets across, everything within reach and squares that break up the
+blocks, so both side streets run from the west end of town to the park, and three places are
+cut out of the blocks or stand where the map was empty (`world/town_squares.gd`,
+`world/playground.gd`; `test_badalona_places.gd` walks to all of them):
+
+- **Plaça Pep Ventura**, west, after the portfolio walk's: one half bare worn concrete, the
+  other a garden laid in red and cream blocks (`lattice`), with plane trees, a round clipped
+  bed and a playground on a blue floor. A ring of people dances a sardana on the bare half
+  (`view/sardana_view.gd`; he whose name it has gave the dance its music). They make room for
+  whoever comes through. A basketball court with painted lines is beside it, and no club's name.
+- **Plaça de Pompeu Fabra**, east of Carrer del Mar: palms, benches and the way down to the
+  metro's L2, 14 steps to a grille.
+- **Can Solei**, the park at the east end, past the clock tower of brick and stone: a square of
+  sand round it, a pond with a brick castle in it, pines, and lawns with a hedge to the street.
+
+A passage crosses the three longest blocks. At the west end of the Rambla, by the red
+bridge, is the dogs' green (`green_*`, `DogBeach`): grass in a fence with bars to jump, poles to
+weave through and a table, and two dogs loose on it, as on the beach.
+
+The station (`world/station_house.gd`) follows the one of 1899: exposed brick in three parts,
+round arches at the street, flatter ones on the first floor, square windows at the top, the
+middle taller under a gable. The words are from a local-history paper and the shapes from the
+portfolio walk's. Its name stands on a wall of its own over the middle, clear of the windows:
+written over them nobody could read it (Santtu, 2026-12-27). On the line's side it has a
+platform with an iron roof and the name on two boards.
+
+East of Carrer del Mar (Santtu, 2026-12-27): the station on the town's side of the tracks,
+between two underpasses and with the monument in an open square before it (it stood wall to
+wall with the flats first), a row of flats on the same side past the next underpass, and on the sea's side a swimming complex between the promenade and the sea,
 `bad_piscina` and `pool_deck` (`world/pool_club.gd`). Past it is the dogs' beach
 (`world/dog_beach.gd`), fenced, its gate on the west down the lane beside the pools. Two dogs
 run loose on it and in the sea off it (`view/loose_dogs.gd`; drawing only, they keep off

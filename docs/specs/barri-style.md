@@ -62,6 +62,7 @@ in metres, a ground of its own and an `at`: `sides` (both long sides),
 | `waves` | the Rambla's, `wave_paving.gdshader` |
 | `games` | a superilla: rings, bows, stripes, dots and hopscotch in road paint, `painted_games.gdshader` |
 | `saulo` | packed granite sand, `saulo_ground.gdshader` |
+| `lattice` | small red blocks with lines of cream ones crossing on the slant, the garden at Pep Ventura, `lattice_paving.gdshader` |
 | `yard` | cracked concrete with moss in it, `cracked_yard.gdshader`; `WildWeeds` grows grass and rubble on it |
 | `hex` | Gaudi's hexagon, `hex_paving.gdshader`; for the Passeig de Gracia only, which no layout has yet |
 
@@ -69,8 +70,9 @@ in metres, a ground of its own and an `at`: `sides` (both long sides),
 `rings`, `diamonds`, `stripes` or `checks` (`kind`), round the point `x`, `z`, repeated
 `every` so many metres (rays: so many round). Gràcia's five squares have one each: rings round the clock tower
 in Vila, a sun's rays in Sol, diamonds in Diamant, rings from the church door in
-Virreina and stripes in Revolució. The squares of El Gòtic, El Raval, the
-Barceloneta, Santa Coloma, Sitges, the Sagrada Família and Tibidabo have theirs too. The colors are close: a floor, not a carpet.
+Virreina and stripes in Revolució. The colors are close: a floor, not a carpet. They are
+Gràcia's alone (Santtu, 2026-12-27; `test_ground_life.gd`): the real squares have none, and a
+square elsewhere is told by its own paving, its street art and what stands on it.
 
 Rules, each checked by `test_paving.gd`:
 
@@ -123,6 +125,16 @@ same every time.
 | `cornice` | a stone cornice and a string course |
 | `landmarks` | buildings that are one thing, by id: `church`, `fort`, `works` or `palace`. No balconies, nothing hung out |
 
+**Kinds.** A real street is a mix. `kinds` names some (`world/house_kind.gd`), each
+of the fields above it wants different, and more: how many floors it has
+(`floors`), how wide its plot is, its balconies' reach, glazed bay windows, a ceramic
+frieze and which `crowns` its front may end in (a gable, an arch, a bell, a wave,
+steps). `streets` says how often each kind stands in a row, by the row
+(`bad_w1 south`), by the building or for the rest (`""`), and `one_off` puts one
+house where only one stands. Without them a barri builds one way.
+`test_house_kinds.gd` checks that every name is a real street and every kind stands
+somewhere. Only Badalona has them so far.
+
 | Barri | Told by |
 |---|---|
 | Santa Coloma | brick flats up a hill, walled balconies, green awnings, aerials |
@@ -130,7 +142,7 @@ same every time.
 | Eixample | wide, tall, one height, sgraffito, attics |
 | Gòtic | dark ashlar, blind bays, half the roofs tiled |
 | Gràcia | mixed low pastel houses with green blinds |
-| Badalona | low painted houses with shutters and cornices |
+| Badalona | a mix: low painted houses with shaped crowns, modernista fronts with tiles and glazed bays, brick and pale flats between them |
 | Sant Adrià | three giant concrete silos with chimneys, a hall of broken windows, graffiti |
 | Sagrada Família | cream flats with awnings round the church |
 | Montjuïc | the fort: blocks, slits, battlements |

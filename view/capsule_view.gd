@@ -62,7 +62,8 @@ var vfx: DogVfx:
 		vfx = p_vfx
 		sea.vfx = p_vfx
 var sea := SwimView.new()
-var loose := LooseDogs.new()
+var loose: Array[LooseDogs] = []
+var sardana := SardanaView.new()
 var swimmers := SeaSwimmers.new()
 var _world: SimWorld
 var _dogs: Array[DogBody] = []
@@ -99,8 +100,11 @@ func bind(world: SimWorld) -> void:
 	add_child(holes)
 	if sea.get_parent() == null:
 		add_child(sea)
-		add_child(loose)
+		for place in LooseDogs.PLACES:
+			loose.append(LooseDogs.new(place))
+			add_child(loose[-1])
 		add_child(swimmers)
+		add_child(sardana)
 	sea.bind(world)
 	swimmers.sea_view = sea
 	swimmers.bind(world)
@@ -127,8 +131,17 @@ func draw(alpha: float, dt := SimClock.DT) -> void:
 	for k in _world.humans.size():
 		_draw_human(k, alpha, dt)
 	sea.draw(_dogs_at + _humans_at, dt)
-	loose.draw(dt, _dogs_at + _humans_at)
+	for pair in loose:
+		pair.draw(dt, _dogs_at + _humans_at)
+	sardana.draw(dt, _dogs_at + _humans_at)
 	swimmers.draw(dt, _dogs_at + _humans_at)
+
+
+## Who else is about on the ground: dogs off their leashes, a sardana.
+func bind_company(world: SimWorld, layout: Layout) -> void:
+	for pair in loose:
+		pair.bind(world, layout, breed_names)
+	sardana.bind(world, layout)
 
 
 func _draw_human(k: int, alpha: float, dt: float) -> void:

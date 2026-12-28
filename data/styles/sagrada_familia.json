@@ -32,7 +32,7 @@
     "sf_mallorca": {"ground": "granite", "color": "#85827a", "strips": [{"at": "sides", "width": 6, "ground": "panot_small_rings"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a39f96"}]},
     "sf_lepant": {"ground": "granite", "color": "#85827a", "strips": [{"at": "sides", "width": 2.4, "ground": "panot_small_rings"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a39f96"}]},
     "sf_sicilia": {"ground": "granite", "color": "#85827a", "strips": [{"at": "sides", "width": 2.4, "ground": "panot_small_rings"}, {"at": "sides", "width": 0.3, "ground": "kerb", "color": "#a39f96"}]},
-    "sf_precinct": {"ground": "square", "color": "#cfc4ae", "design": {"kind": "checks", "x": 90, "z": 62, "every": 8, "color": "#bab09d"}},
+    "sf_precinct": {"ground": "square", "color": "#cfc4ae"},
     "sf_park_w": {"ground": "saulo", "color": "#cdb78c"},
     "sf_park_e": {"ground": "saulo", "color": "#cdb78c"},
     "sf_lawn": {"ground": "saulo", "color": "#7c8d55"}

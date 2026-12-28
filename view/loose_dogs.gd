@@ -1,11 +1,12 @@
 class_name LooseDogs
 extends Node3D
-## Two dogs off their leashes on the dogs' beach (docs/specs/badalona.md): one
+## Two dogs off their leashes on the dogs' beach (docs/specs/badalona.md), and two on
+## the green by the red bridge: one
 ## runs, the other is after it, over the sand and into the sea and out again, and
 ## then it is the other's turn. They run round whoever is in the way. Drawing only.
 
-const FROM := "dogs_play_a"
-const TO := "dogs_play_b"
+## Each place with two: its corners are the anchors NAME_a and NAME_b.
+const PLACES: Array[String] = ["dogs_play", "green_play"]
 const PAIR: Array[String] = ["corgi", "podenco", "mutt"]  # two nobody here is playing as
 const DRAWN := 70.0  # m
 const RUN := 4.6  # m/s
@@ -15,6 +16,7 @@ const ROOM := 1.7  # m they keep from everybody
 const TURNS := 11.0  # s before the other one is chased
 const REST := 2.6  # s they stand about between two chases
 
+var _place := PLACES[0]
 var _sea: SwimSea
 var _ground := 0.0
 var _bodies: Array[DogBody] = []
@@ -25,20 +27,24 @@ var _walls: Array[Solid] = []
 var _time := 0.0
 
 
+func _init(p_place := PLACES[0]) -> void:
+	_place = p_place
+
+
 func bind(world: SimWorld, layout: Layout, taken: Array[String]) -> void:
 	_sea = world.solid_grid.sea
-	_ground = layout.ground_y
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
 	_bodies.clear()
 	_walls.clear()
 	var here := layout.anchors
-	visible = here.has(FROM) and here.has(TO)
+	visible = here.has(_place + "_a") and here.has(_place + "_b")
 	if not visible:
 		return
-	var a: Vector3 = here[FROM]
-	var b: Vector3 = here[TO]
+	var a: Vector3 = here[_place + "_a"]
+	_ground = a.y
+	var b: Vector3 = here[_place + "_b"]
 	_area = Rect2(a.x, a.z, b.x - a.x, b.z - a.z)
 	for s in world.solids:
 		var on := Vector2(s.center.x, s.center.z)
@@ -96,7 +102,6 @@ func _go(i: int, aim: Vector3, resting: bool, others: PackedVector3Array, dt: fl
 	p.z = clampf(p.z, _area.position.y, _area.end.y)
 	p.y = _ground
 	if _sea != null:
-		p.y = _sea.sand
 		p.y = _sea.stand(p, SwimSea.DOG_DRAUGHT)
 		_bodies[i].water = _sea.depth(p, SwimSea.DOG_DRAUGHT)
 	_at[i] = p

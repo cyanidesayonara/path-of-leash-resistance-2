@@ -1,17 +1,21 @@
 class_name DogBeach
 extends RefCounted
 ## The dogs' beach at Badalona, past the station (docs/specs/badalona.md): a
-## fence of split stakes wired together, a little crooked, and the board by its gate.
+## fence of split stakes wired together, a little crooked, and the board by its gate;
+## and at the town's green one the bars, the table and the poles of an agility course.
 
-const KINDS: Array[String] = ["paling", "dog_sign"]
+const KINDS: Array[String] = ["paling", "dog_sign", "agility_bar", "agility_table", "weave_pole"]
 const WOOD: Array[Color] = [Color("#b98f5c"), Color("#a67c4c"), Color("#c9a26d")]
 const POST := Color("#7d5f3e")
 const WIRE := Color("#8b9093")
 const BOARD := Color("#2f6f8f")
+const GREEN := Color("#3f7a45")
+const RED := Color("#d8452f")
 const WHITE := Color("#f6f1e6")
 const EVERY := 0.135  # m from stake to stake
 const POST_EVERY := 2.4
 const NAME: Array[String] = ["PLATJA", "DE GOSSOS"]
+const NAME_GREEN: Array[String] = ["ÀREA", "DE GOSSOS"]
 const PANEL := Vector3(1.9, 1.05, 0.05)
 const SIGN_UP := 2.95  # m, the board's middle: over anybody's head
 
@@ -25,11 +29,14 @@ static func mesh_for(
 	if not meshes.has(key):
 		var t := ToyMesh.new()
 		t.frame = Transform3D(Basis.IDENTITY, Vector3.DOWN * s.half.y)
-		if s.kind.id == "paling":
-			_paling(t, s.half, cache)
-		else:
-			var post := ToyMesh.paint(cache, "_dogs_post", POST, 0.9)
-			t.cylinder(post, s.half.x, s.half.x, s.half.y * 2.0, Vector3.UP * s.half.y, 9)
+		match s.kind.id:
+			"paling":
+				_paling(t, s.half, cache)
+			"agility_bar", "agility_table", "weave_pole":
+				_agility(t, s, cache)
+			_:
+				var post := ToyMesh.paint(cache, "_dogs_post", POST, 0.9)
+				t.cylinder(post, s.half.x, s.half.x, s.half.y * 2.0, Vector3.UP * s.half.y, 9)
 		meshes[key] = t.mesh()
 	return meshes[key]
 
@@ -44,22 +51,55 @@ static func dress(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -
 	var high := SIGN_UP - PANEL.y * 0.5 - s.half.y * 2.0
 	t.cylinder(post, s.half.x, s.half.x, high, Vector3.UP * (s.half.y * 2.0 + high * 0.5), 9)
 	t.box(white, PANEL + Vector3(0.1, 0.1, -0.02), middle)  # coord-ok
-	t.box(ToyMesh.paint(cache, "_dogs_board", BOARD, 0.6), PANEL, middle)
+	var green := s.variant == "green"
+	var board := ToyMesh.paint(cache, "_dogs_board", BOARD, 0.6)
+	if green:
+		board = ToyMesh.paint(cache, "_dogs_green", GREEN, 0.6)
+	t.box(board, PANEL, middle)
 	for face: float in [1.0, -1.0]:
 		var on := middle + Vector3.BACK * (face * PANEL.z * 0.5)
 		_paw(t, white, on + Vector3(0.0, -0.32, 0.0))  # coord-ok
 	var out := t.mesh()
+	var words := NAME_GREEN if green else NAME
 	for face: float in [1.0, -1.0]:
 		var turn := Basis(Vector3.UP, 0.0 if face > 0.0 else PI)
-		for k in NAME.size():
+		for k in words.size():
 			var at := middle + Vector3(0.0, 0.23 - 0.27 * k, face * (PANEL.z * 0.5 + 0.01))
 			at.y -= s.half.y
-			Lettering.onto(out, NAME[k], 0.19, 0.02, Transform3D(turn, at), white)
+			Lettering.onto(out, words[k], 0.19, 0.02, Transform3D(turn, at), white)
 	var part := MeshInstance3D.new()
 	part.name = "Board"
 	part.mesh = out
 	part.visibility_range_end = GreyboxBuilder.RANGE_LARGE
 	node.add_child(part)
+
+
+## A bar to jump, a table to stand on and a pole to weave round, in red and white.
+static func _agility(t: ToyMesh, s: Solid, cache: Dictionary[String, Material]) -> void:
+	var red := ToyMesh.paint(cache, "_dogs_red", RED, 0.6)
+	var white := ToyMesh.paint(cache, "_dogs_white", WHITE, 0.7)
+	var h := s.half
+	var tall := h.y * 2.0
+	if s.kind.id == "weave_pole":
+		for k in 5:
+			var mat := red if k % 2 == 0 else white
+			t.cylinder(mat, h.x, h.x, tall / 5.0, Vector3.UP * tall * (k + 0.5) / 5.0, 8)
+	elif s.kind.id == "agility_bar":
+		for side: float in [-1.0, 1.0]:
+			var at := Vector3(side * (h.x - 0.05), h.y, 0.0)
+			t.box(white, Vector3(0.1, tall, h.z * 2.0), at)
+		for k in 7:
+			var wide := (h.x * 2.0 - 0.2) / 7.0
+			var at := Vector3((k - 3) * wide, tall - 0.08, 0.0)
+			t.box(red if k % 2 == 0 else white, Vector3(wide, 0.06, 0.06), at)
+	else:
+		var board := ToyMesh.paint(cache, "_dogs_board", BOARD, 0.6)
+		t.box(board, Vector3(h.x * 2.0, 0.08, h.z * 2.0), Vector3.UP * (tall - 0.04))
+		t.box(white, Vector3(h.x * 2.0, 0.05, h.z * 2.0) * 0.98, Vector3.UP * (tall - 0.1))
+		for x: float in [-1.0, 1.0]:
+			for z: float in [-1.0, 1.0]:
+				var at := Vector3(x * (h.x - 0.08), h.y - 0.04, z * (h.z - 0.08))
+				t.box(white, Vector3(0.1, tall - 0.08, 0.1), at)
 
 
 static func _paw(t: ToyMesh, mat: Material, at: Vector3) -> void:

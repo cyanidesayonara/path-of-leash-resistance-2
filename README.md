@@ -8,7 +8,7 @@ miniature Barcelona, starting in Vila de Gràcia.
 
 - **Website:** https://cyanidesayonara.github.io/path-of-leash-resistance-2/
 - **Engine:** Godot 4.7 (Forward+, typed GDScript with warnings as errors)
-- **Status:** sixteen barris to walk, playable in the browser, in playtesting
+- **Status:** sixteen barris to walk, a demo of two in the browser, in playtesting
 
 ![A small dog and its human under the big bronze cat of the Rambla del Raval](site/img/raval-cat.jpg)
 

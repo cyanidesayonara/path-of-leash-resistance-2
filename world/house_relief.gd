@@ -71,7 +71,7 @@ static func front(
 			Vector3(PIPE, tall, PIPE),
 			HouseMesh.Part.DARK
 		)
-	var hooded := h.pattern in HOODED and Houses.roll([own], 34) < 0.75
+	var hooded := one.kind.pattern in HOODED and Houses.roll([own], 34) < 0.75
 	for k in range(ceili((one.lo - 0.01) / bay), floori((one.hi + 0.01) / bay)):
 		var a := (k + 0.5) * bay
 		for flr in range(1, floors if hooded else 1):
@@ -80,7 +80,18 @@ static func front(
 			m.box(a, y, d + out * HOOD.z * 0.5, size, HouseMesh.Part.PALE)
 		if shops:
 			_shop(m, a, bay, d, out, k)
-	_crown(m, one, d, far, top)
+	HouseFronts.dress(m, h, one, d, far, top)
+	var crowns := one.kind.crowns
+	if crowns.is_empty() or one.roof == "tiled":
+		_crown(m, one, d, far, top, crown_of(one, own))
+		return
+	var name := crowns[int(Houses.roll([own], 35) * crowns.size()) % crowns.size()]
+	var known := HouseKind.CROWNS.find(name)  # the first of them are the ones below
+	if known < Crown.size():
+		var here: Crown = Crown.values()[known]
+		_crown(m, one, d, far, top, here)
+	else:
+		HouseFronts.crown(m, name, one, d, far, top + HouseMesh.PARAPET)
 
 
 static func _shop(m: HouseMesh, a: float, bay: float, d: float, out: float, k: int) -> void:
@@ -124,12 +135,14 @@ static func _corners(m: HouseMesh, one: Houses.House, d: float, far: bool) -> Ar
 	return out
 
 
-static func _crown(m: HouseMesh, one: Houses.House, d: float, far: bool, top: float) -> void:
+static func _crown(
+	m: HouseMesh, one: Houses.House, d: float, far: bool, top: float, crown: Crown
+) -> void:
 	var out := 1.0 if far else -1.0
 	var off := m.cut(far)
 	var wide := one.hi - one.lo - off.x - off.y
 	var mid := (one.lo + off.x + one.hi - off.y) * 0.5
-	match crown_of(one, m.own()):
+	match crown:
 		Crown.EAVE:
 			for step: Vector3 in [
 				Vector3(EAVE, 0.12, -0.06),

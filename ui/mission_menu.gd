@@ -413,7 +413,7 @@ func _ready() -> void:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 2)
 	gutter.add_child(rows)
-	for w in WALKS:
+	for w in walks():
 		var btn := _row(str(w["key"]))
 		var target: String = w["path"]
 		btn.pressed.connect(func() -> void: _pick(target))
@@ -496,9 +496,19 @@ func is_locked(mission_path: String) -> bool:
 	return _locked.has(mission_path)
 
 
+## The walks this build has: a demo leaves files out (docs/specs/demo.md).
+static func walks() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for w: Dictionary in WALKS:
+		var path: String = w["path"]
+		if path == "" or FileAccess.file_exists(path):
+			out.append(w)
+	return out
+
+
 static func possible_stars() -> int:
 	var total := 0
-	for w in WALKS:
+	for w in walks():
 		var target: String = w["path"]
 		if target != "":
 			total += 3
@@ -515,8 +525,9 @@ func _refresh_labels() -> void:
 		return
 	var earned := 0
 	var max_total := 0
-	for i in WALKS.size():
-		var w := WALKS[i]
+	var here := walks()
+	for i in here.size():
+		var w := here[i]
 		var target: String = w["path"]
 		var got := 0
 		if target != "":
@@ -567,8 +578,9 @@ func handle_key(keycode: Key) -> bool:
 		_pick("")
 		return true
 	var idx := 9 if keycode == KEY_0 else int(keycode) - int(KEY_1)
-	if idx >= 0 and idx < WALKS.size():
-		var target: String = WALKS[idx]["path"]
+	var here := walks()
+	if idx >= 0 and idx < here.size():
+		var target: String = here[idx]["path"]
 		_pick(target)
 		return true
 	return false
