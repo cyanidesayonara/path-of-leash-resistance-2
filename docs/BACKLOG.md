@@ -978,6 +978,55 @@ sights. Each starts with its spec; feel and choice items carry a card.
     second one, a green by the red bridge with an agility course (Santtu, 2026-12-27). Next: a gate
     where the human unclips her, the pair apart but both in the sim, and the wave game first.
 
+## Make the game better (2026-12-28)
+
+No new levels for now. About 25 all-different levels remain the plan, but first
+the 16 we have must be fun, polished and glitch-free. From the review:
+
+- **Good:** the hook (you are the dog, your human is on their phone, the leash
+  is a real rope), the bosses, the real Barcelona.
+- **Bad:** the walks blur together (sniff, mark, dig, scatter), too many goals
+  do not use the leash, your human is barely a character, there is little
+  tension, and hardly anyone has played it.
+
+Work through these in order after the private-repo switch (88).
+
+88. **Go private and move the public demo.** Move `site/` and the three-barri
+    demo (`/play/`) to a small public repository of their own via
+    `tools/public_site.py`, disable the `"main: tests must pass"` ruleset once
+    CI turns itself off (`docs/PROCESS.md`, When it is private), then flip this
+    repository to private and update `AGENTS.md`, `LICENSE` and `README.md`.
+    Tooling and checks (`public_site.py`, `check.py private-ci`, `check.py
+    privacy`) are ready; publishing and the visibility switch wait on Santtu.
+89. **A signature leash trick per level.** Give every one of the 16 barris a
+    leash trick of its own — like Poblenou's chair tower and El Raval's skater
+    who ollies a low leash — and rebuild its walks around it. Starts with a
+    one-per-level proposal for Santtu to approve before anything is built.
+90. **Better goal variety.** Fewer `sniff`, `mark`, `dig` and `scatter` goals,
+    and more kinds of goal, some of them easy. Borrow from PoLR 1: collecting
+    the LEASH letters, finding a hidden item, and goals that use the leash.
+    The barri list is called **Goals** everywhere a player reads it (plain
+    English; Catalan only for spice: place names, shop fronts, signs).
+91. **A campaign people want to finish.** Give your human a real arc: they
+    react to what happens on the walk, get to know the dog across the barris,
+    and slowly put the phone away.
+92. **Couch co-op as a selling point.** Add goals and moments that genuinely
+    need two leashes working together (not just two pairs in the same plaza).
+93. **Level-by-level polish and glitch pass.** Polish models, animations and
+    graphics and fix glitches across all 16 barris, one level at a time.
+    Drawn floor shapes stay in Gràcia only (`test_ground_life.gd`).
+94. **Off-leash play in the dogs' areas.** Finish item 87 (unclipping at the
+    gate, pair apart in the sim, wave game and agility in Badalona's dogs'
+    areas).
+95. **Five-person demo playtest.** Five people who do not know the game play
+    the three-barri browser demo while Santtu watches and says nothing
+    (`docs/play/five-person-demo.md`). Every bug or confusion found becomes a
+    backlog item or a `missing-check`.
+
+**Later, when new levels start again:** on the metro map (`data/network.json`),
+Sitges and Tarragona may have to move left to make room for the airport (El
+Prat), and the map may have to grow to the right for places like Girona.
+
 ## Testing by machine (decision 28)
 
 Santtu's play time goes to feel, fun and choices; the machine plays the

@@ -335,6 +335,52 @@ static func rotated(v: Vector2, a: float) -> Vector2: return v * SimMath.cos(a)
         root = self.tree({"sim/ugly.gd": "extends RefCounted\nvar   a:=1\n"})
         self.assertTrue(check.check_format(root))
 
+    def test_private_ci_catches_any_job_that_would_run_when_private(self):
+        clean = (
+            "jobs:\n"
+            "  scope:\n"
+            "    if: ${{ github.event.repository.private != true }}\n"
+            "    steps:\n      - run: echo ok\n"
+            "  tests:\n"
+            "    needs: [scope]\n"
+            "    if: ${{ !cancelled() && needs.scope.result == 'success' }}\n"
+            "    steps:\n      - run: echo ok\n"
+            "  build:\n"
+            "    needs: scope\n"
+            "    if: ${{ needs.scope.outputs.game == 'yes' }}\n"
+            "    steps:\n      - run: echo ok\n"
+        )
+        root = self.tree({".github/workflows/ci.yml": clean})
+        self.assertEqual(check.check_private_ci(root), [])
+
+        bad = (
+            clean
+            + "  leak_direct:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo bad\n"
+            + "  leak_always:\n    needs: scope\n    if: ${{ always() }}\n    steps:\n      - run: echo bad\n"
+        )
+        (root / ".github/workflows/ci.yml").write_text(bad, encoding="utf-8")
+        problems = check.check_private_ci(root)
+        self.assertEqual(len(problems), 2, problems)
+        self.assertTrue(any("'leak_direct'" in p for p in problems), problems)
+        self.assertTrue(any("'leak_always'" in p for p in problems), problems)
+
+    def test_privacy_catches_home_paths_steam_accounts_and_residence(self):
+        clean = self.tree({
+            "docs/a.md": "Steam Direct and Steam Deck are fine. Never say where Santtu lives.\n",
+            "tests/t.py": r'stub = r"C:\Users\me\AppData"' + "\n",
+        })
+        self.assertEqual(check.check_privacy(clean), [])
+
+        bad = self.tree({
+            "docs/path.md": "Log at " + "/home/" + "someuser/repo/out.log\n",
+            "docs/steam1.md": "Profile: https://steamcommunity.com/" + "id/myhandle\n",
+            "docs/steam2.md": "ID is " + "7656119" + "8000000001 in config\n",
+            "docs/where.md": "Note: " + "Santtu " + "lives in Aometown.\n",
+        })
+        problems = check.check_privacy(bad)
+        self.assertEqual(len(problems), 4, problems)
+
 
 if __name__ == "__main__":
     unittest.main()
+

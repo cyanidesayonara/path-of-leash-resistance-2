@@ -22,7 +22,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".git", ".godot", "godot", "build", "out", "shots", "__pycache__", "addons"}
-TEXT_SUFFIXES = {".gd", ".md", ".py", ".sh", ".json", ".tscn", ".tres", ".cfg", ".godot", ".yml", ".txt"}
+TEXT_SUFFIXES = {
+    ".gd", ".md", ".py", ".sh", ".json", ".tscn", ".tres", ".cfg", ".godot", ".yml", ".txt",
+    ".html", ".css", ".gdshader", ".gdshaderinc",
+}
 
 # Allowed imports point down: app -> ui, view, world -> sim -> data.
 # A layer may reference its own classes and the layers listed here.
@@ -448,6 +451,142 @@ def check_headless_mesh(root: Path) -> list[str]:
     ]
 
 
+JOB_HEADER = re.compile(r"^  ([A-Za-z0-9_-]+):\s*(?:#.*)?$")
+PRIVATE_OFF = re.compile(
+    r"github\.event\.repository\.private\s*!=\s*true|!\s*github\.event\.repository\.private\b"
+)
+HOME_PATH = re.compile(r"(?:[A-Za-z]:[/\\]Users[/\\]|(?<![\w./])/(?:Users|home)/)([A-Za-z0-9._-]{3,})[/\\]")
+HOME_OK = {"runner", "public", "default"}
+STEAM_ID_RE = re.compile(
+    r"steamcommunity\.com/(?:id|profiles)/\S+"
+    r"|partner\.steamgames\.com/(?:apps|pub|partner)\S*\d"
+    r"|\b7656119\d{10}\b"
+    r"|\bSTEAM_[0-5]:[01]:\d+\b"
+    r"|\[U:1:\d+\]"
+    r"|(?i:\bsteam\s+account\s*(?:is|:)\s*[A-Za-z0-9_.-]+)"
+)
+RESIDENCE = re.compile(r"(?i)\b(?:santtu|the author|the developer|i)\s+(?:live|lives|reside|resides)\s+(?:in|at|near)\b")
+
+
+def _workflow_jobs(text: str) -> dict[str, tuple[int, str, list[str]]]:
+    """job_id -> (line, job-level if expression, needed job ids)."""
+    jobs: dict[str, tuple[int, str, list[str]]] = {}
+    in_jobs = False
+    cur = ""
+    cur_line = 0
+    cur_if = ""
+    cur_needs: list[str] = []
+    in_steps = False
+    in_needs_list = False
+
+    def flush() -> None:
+        if cur:
+            jobs[cur] = (cur_line, cur_if, list(cur_needs))
+
+    for i, raw in enumerate(text.splitlines(), 1):
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if not raw.startswith(" "):
+            if in_jobs:
+                flush()
+                cur = ""
+            in_jobs = stripped.startswith("jobs:")
+            continue
+        if not in_jobs:
+            continue
+        m = JOB_HEADER.match(raw)
+        if m:
+            flush()
+            cur, cur_line, cur_if, cur_needs = m.group(1), i, "", []
+            in_steps = in_needs_list = False
+            continue
+        if not cur or in_steps:
+            continue
+        if re.match(r"^    steps:\s*(?:#.*)?$", raw):
+            in_steps = True
+            in_needs_list = False
+            continue
+        if in_needs_list:
+            nm = re.match(r"^      -\s*([A-Za-z0-9_-]+)\s*(?:#.*)?$", raw)
+            if nm:
+                cur_needs.append(nm.group(1))
+                continue
+            in_needs_list = False
+        im = re.match(r"^    if:\s*(.+?)\s*$", raw)
+        if im:
+            cur_if = im.group(1)
+            continue
+        nm_inline = re.match(r"^    needs:\s*\[([^\]]*)\]", raw)
+        if nm_inline:
+            cur_needs.extend(n.strip() for n in nm_inline.group(1).split(",") if n.strip())
+            continue
+        nm_one = re.match(r"^    needs:\s*([A-Za-z0-9_-]+)\s*(?:#.*)?$", raw)
+        if nm_one:
+            cur_needs.append(nm_one.group(1))
+            continue
+        if re.match(r"^    needs:\s*(?:#.*)?$", raw):
+            in_needs_list = True
+    if in_jobs:
+        flush()
+    return jobs
+
+
+def check_private_ci(root: Path) -> list[str]:
+    """Every workflow job turns itself off when the repository is private, so a
+    private repo spends zero Actions minutes (docs/PROCESS.md, When it is private)."""
+    problems: list[str] = []
+    wf_dir = root / ".github" / "workflows"
+    if not wf_dir.is_dir():
+        return problems
+    for wf in sorted(wf_dir.glob("*.yml")):
+        jobs = _workflow_jobs(wf.read_text(encoding="utf-8"))
+        guarded: set[str] = {name for name, (_, cond, _) in jobs.items() if PRIVATE_OFF.search(cond)}
+        changed = True
+        while changed:
+            changed = False
+            for name, (_, cond, needs) in jobs.items():
+                if name in guarded or not needs:
+                    continue
+                guarded_needs = [n for n in needs if n in guarded]
+                if not guarded_needs:
+                    continue
+                unconditional = "always()" in cond or "!cancelled()" in cond
+                ties_to_guarded = any(
+                    f"needs.{n}.result == 'success'" in cond
+                    or f'needs.{n}.result == "success"' in cond
+                    or f"needs.{n}.outputs." in cond
+                    for n in guarded_needs
+                )
+                if not cond or not unconditional or ties_to_guarded:
+                    guarded.add(name)
+                    changed = True
+        for name, (line, _, _) in jobs.items():
+            if name not in guarded:
+                problems.append(
+                    f"{rel(root, wf)}:{line}: job '{name}' would run when the repository is private "
+                    "(docs/PROCESS.md, When it is private)"
+                )
+    return problems
+
+
+def check_privacy(root: Path) -> list[str]:
+    """Nothing in the repository names a user's home path, where Santtu lives,
+    or a Steam account (docs/PROCESS.md, When it is private; docs/LESSONS.md)."""
+    problems: list[str] = []
+    for p in files(root, TEXT_SUFFIXES):
+        r = rel(root, p)
+        for i, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            hm = HOME_PATH.search(line)
+            if hm and hm.group(1).lower() not in HOME_OK:
+                problems.append(f"{r}:{i}: local home path '{hm.group(0)}' (strip personal machine paths)")
+            if STEAM_ID_RE.search(line):
+                problems.append(f"{r}:{i}: Steam account or profile identifier (never mention a Steam account)")
+            if RESIDENCE.search(line):
+                problems.append(f"{r}:{i}: personal residence statement (never say where Santtu lives)")
+    return problems
+
+
 CHECKS = {
     "format": check_format,
     "lint": check_lint,
@@ -463,6 +602,8 @@ CHECKS = {
     "map": check_map,
     "process": check_process,
     "workflows": check_workflows,
+    "private-ci": check_private_ci,
+    "privacy": check_privacy,
     "goldens": check_goldens,
     "determinism": check_determinism,
     "uids": check_uids,
