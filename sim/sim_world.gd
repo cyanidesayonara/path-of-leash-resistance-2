@@ -444,7 +444,8 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 		_hold_cap(dog, human, rope, tug, whirl)
 		return
 	var strain := WhirlSim.dog_strains(dog, intent, rope)
-	whirl.step(human, rope, tug, strain, rope_obstacles, solid_grid, SimClock.DT)
+	var drop := intent.held(InputFrame.Act.PLANT)
+	whirl.step(human, rope, tug, strain, rope_obstacles, solid_grid, SimClock.DT, drop, boss)
 	if whirl.hard_hit and i < autopilots.size():
 		autopilots[i].trigger_fall(human)
 	var fallen := i < autopilots.size() and autopilots[i].is_fallen()

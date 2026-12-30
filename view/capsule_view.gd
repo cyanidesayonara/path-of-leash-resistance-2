@@ -80,6 +80,7 @@ var _stairs: Array[StairEase] = []
 var _prev_facing: PackedVector3Array = []
 var _noses := PackedVector3Array()
 var _throws := PackedInt32Array()
+var _whirl_aim := WhirlAimView.new()
 
 
 func bind(world: SimWorld) -> void:
@@ -105,9 +106,11 @@ func bind(world: SimWorld) -> void:
 			add_child(loose[-1])
 		add_child(swimmers)
 		add_child(sardana)
+		add_child(_whirl_aim)
 	sea.bind(world)
 	swimmers.sea_view = sea
 	swimmers.bind(world)
+	_whirl_aim.bind(world)
 	before_step()
 
 
@@ -130,6 +133,7 @@ func draw(alpha: float, dt := SimClock.DT) -> void:
 	scents.draw(_noses, dt)
 	for k in _world.humans.size():
 		_draw_human(k, alpha, dt)
+	_whirl_aim.draw(_humans_at)
 	sea.draw(_dogs_at + _humans_at, dt)
 	for pair in loose:
 		pair.draw(dt, _dogs_at + _humans_at)
@@ -161,10 +165,15 @@ func _draw_human(k: int, alpha: float, dt: float) -> void:
 		body.look = atan2(-to.x, -to.z)
 	var col := _human_colors[k]
 	if k < _world.whirls.size() and _world.whirls[k].is_active():
-		if _world.whirls[k].state == WhirlSim.State.WHIRLING:
+		var w := _world.whirls[k]
+		if w.state == WhirlSim.State.WHIRLING:
 			col = WHIRL_COLOR
 			body.mood = HumanBody.Mood.WHIRL
-			body.basis *= Basis(Vector3.FORWARD, -WHIRL_LEAN * _world.whirls[k].spin_dir)
+			body.basis *= Basis(Vector3.FORWARD, -WHIRL_LEAN * w.spin_dir)
+		elif w.super_spin:
+			col = FLUNG_COLOR
+			body.mood = HumanBody.Mood.WHIRL
+			body.basis = Basis(Vector3.UP, w.spin_angle) * body.basis
 		else:
 			col = FLUNG_COLOR
 			body.mood = HumanBody.Mood.FLUNG

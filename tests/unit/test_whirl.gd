@@ -21,6 +21,7 @@ func test_coiled_pole_with_tension_arms_whirls_flings_and_cools_down() -> void:
 	var saw_flung := false
 	var saw_cool := false
 	var peak_speed := 0.0
+	var was_super := false
 	var slip_on_fling := 0.0
 	for _t in roundi(6.0 * SimClock.HZ):
 		whirl.step(human, rope, tug, true, obs, empty_solids, SimClock.DT)
@@ -32,6 +33,7 @@ func test_coiled_pole_with_tension_arms_whirls_flings_and_cools_down() -> void:
 		elif whirl.state == WhirlSim.State.FLUNG and not saw_flung:
 			saw_flung = true
 			peak_speed = whirl.fling_vel.length()
+			was_super = whirl.super_spin
 			slip_on_fling = rope.free_slip
 			check(not rope.whirl, "rope.whirl cleared on fling")
 		elif whirl.state == WhirlSim.State.COOLDOWN:
@@ -42,8 +44,9 @@ func test_coiled_pole_with_tension_arms_whirls_flings_and_cools_down() -> void:
 	check(saw_flung, "launched into FLUNG")
 	check(saw_cool, "entered COOLDOWN")
 	check_eq(whirl.state, WhirlSim.State.IDLE, "returned to IDLE after cooldown")
+	var max_speed := WhirlSim.SUPER_FLING_MAX if was_super else WhirlSim.FLING_MAX
 	check(
-		peak_speed >= WhirlSim.FLING_MIN - 0.1 and peak_speed <= WhirlSim.FLING_MAX + 0.1,
+		peak_speed >= WhirlSim.FLING_MIN - 0.1 and peak_speed <= max_speed + 0.1,
 		"fling speed in spec range (%.2f m/s)" % peak_speed
 	)
 	check(slip_on_fling >= WhirlSim.FREE_SLIP_TIME - 0.05, "free_slip set on fling")
@@ -258,6 +261,11 @@ func test_whirl_state_covers_every_field() -> void:
 		"turn_budget": func(w: WhirlSim) -> void: w.turn_budget = 2.0,
 		"turns_done": func(w: WhirlSim) -> void: w.turns_done = 0.5,
 		"fling_vel": func(w: WhirlSim) -> void: w.fling_vel = Vector3(5.0, 0.0, 2.0),
+		"super_spin": func(w: WhirlSim) -> void: w.super_spin = true,
+		"spin_angle": func(w: WhirlSim) -> void: w.spin_angle = 3.2,
+		"hit_boss": func(w: WhirlSim) -> void: w.hit_boss = true,
+		"aim_snapped": func(w: WhirlSim) -> void: w.aim_snapped = true,
+		"release_held": func(w: WhirlSim) -> void: w.release_held = true,
 	}
 	for field: String in changes:
 		var c := WhirlSim.new()
@@ -269,6 +277,140 @@ func _state(w: WhirlSim) -> PackedByteArray:
 	var buf := StreamPeerBuffer.new()
 	w.write_state(buf)
 	return buf.data_array
+
+
+func test_hammer_throw_release_launches_early_along_aim_heading() -> void:
+	var pole := _pole("lamp", Vector3.ZERO, 0.08)
+	var obs := RopeObstacles.from_solids([pole])
+	var whirl := WhirlSim.new()
+	var human := HumanSim.new()
+	var rope := RopeSim.new()
+	var tug := TugSim.new()
+	human.start(Vector3(-0.8, 0.0, 0.0), [] as Array[Vector3])
+	rope.reset(Vector3(3.0, 0.35, 0.0), human.hand())
+	whirl.state = WhirlSim.State.WHIRLING
+	whirl.pole_id = 0
+	whirl.pole_center = Vector2.ZERO
+	whirl.orbit_r = WhirlSim.ORBIT_RADIUS
+	whirl.turn_budget = 2.5
+	whirl.omega = WhirlSim.OMEGA_START
+	# Before MIN_RELEASE_TURNS, holding or tapping Plant does not launch yet.
+	whirl.step(human, rope, tug, true, obs, SolidGrid.new(), SimClock.DT, true)
+	check_eq(whirl.state, WhirlSim.State.WHIRLING, "holds before MIN_RELEASE_TURNS")
+	# Keeping Plant held across MIN_RELEASE_TURNS does not abort the whirl.
+	while whirl.turns_done < WhirlSim.MIN_RELEASE_TURNS + 0.05:
+		whirl.step(human, rope, tug, true, obs, SolidGrid.new(), SimClock.DT, true)
+	check_eq(whirl.state, WhirlSim.State.WHIRLING, "holding Plant continuously does not launch")
+	# Release Plant, then tap fresh to launch along aim_heading.
+	whirl.step(human, rope, tug, true, obs, SolidGrid.new(), SimClock.DT, false)
+	var expected_dir := whirl.aim_heading()
+	whirl.step(human, rope, tug, true, obs, SolidGrid.new(), SimClock.DT, true)
+	check_eq(whirl.state, WhirlSim.State.FLUNG, "fresh Plant tap launches early")
+	check(not whirl.super_spin, "early release before SUPER_TURNS is a normal fling")
+	var got_dir := Vector2(whirl.fling_vel.x, whirl.fling_vel.z).normalized()
+	check(got_dir.dot(expected_dir) > 0.99, "launched along aim_heading")
+
+
+func test_super_whirl_charges_past_super_turns_and_spins_fast() -> void:
+	var pole := _pole("lamp", Vector3.ZERO, 0.08)
+	var obs := RopeObstacles.from_solids([pole])
+	var whirl := WhirlSim.new()
+	var human := HumanSim.new()
+	var rope := RopeSim.new()
+	var tug := TugSim.new()
+	human.start(Vector3(-0.8, 0.0, 0.0), [] as Array[Vector3])
+	rope.reset(Vector3(3.0, 0.35, 0.0), human.hand())
+	whirl.state = WhirlSim.State.WHIRLING
+	whirl.pole_id = 0
+	whirl.pole_center = Vector2.ZERO
+	whirl.orbit_r = WhirlSim.ORBIT_RADIUS
+	whirl.turn_budget = WhirlSim.TURN_BUDGET_MAX
+	whirl.omega = WhirlSim.OMEGA_START
+	while whirl.turns_done < WhirlSim.SUPER_TURNS + 0.05:
+		whirl.step(human, rope, tug, true, obs, SolidGrid.new(), SimClock.DT)
+	check(whirl.is_super_ready(), "super whirl is charged past SUPER_TURNS")
+	# Release via Plant tap (release = true) even while still straining.
+	whirl.step(human, rope, tug, true, obs, SolidGrid.new(), SimClock.DT, true)
+	check_eq(whirl.state, WhirlSim.State.FLUNG, "Plant tap launches immediately")
+	check(whirl.super_spin, "launched as Super Whirl")
+	check(
+		whirl.fling_vel.length() > WhirlSim.FLING_MAX,
+		"Super Whirl launches faster than normal FLING_MAX (%.2f)" % whirl.fling_vel.length()
+	)
+	var before_spin := whirl.spin_angle
+	whirl.step(human, rope, tug, false, obs, SolidGrid.new(), SimClock.DT)
+	check(whirl.spin_angle > before_spin + 0.1, "spin_angle advances rapidly while super_spin")
+
+
+func test_soft_magnetism_snaps_within_cone_and_range_only() -> void:
+	var raw := Vector2(1.0, 0.0)
+	var from := Vector3.ZERO
+	# Target dead-center (0 deg) still reports snapped (no bullseye flicker).
+	var bullseye := Vector3(5.0, 0.0, 0.0)
+	check(
+		WhirlSim.aim_snap(raw, from, [bullseye] as Array[Vector3]) != Vector2.ZERO,
+		"dead-center bullseye stays snapped"
+	)
+	# Target 10 degrees off, 6 m away -> snaps onto it.
+	var near_target := Vector3(6.0, 0.0, 1.05)
+	var aimed := WhirlSim.snap_heading(raw, from, [near_target] as Array[Vector3])
+	var want := Vector2(near_target.x, near_target.z).normalized()
+	check(aimed.dot(want) > 0.999, "target inside cone and range is snapped")
+	# Target 45 degrees off -> ignored.
+	var wide_target := Vector3(5.0, 0.0, 5.0)
+	var kept := WhirlSim.snap_heading(raw, from, [wide_target] as Array[Vector3])
+	check(kept.dot(raw) > 0.999, "target outside cone is ignored")
+	# Target out of range -> ignored.
+	var far_target := Vector3(WhirlSim.AIM_MAGNET_RANGE + 5.0, 0.0, 1.0)
+	var kept_far := WhirlSim.snap_heading(raw, from, [far_target] as Array[Vector3])
+	check(kept_far.dot(raw) > 0.999, "target beyond AIM_MAGNET_RANGE is ignored")
+
+
+func test_super_whirl_hits_boss_once_and_bounces_without_hard_hit() -> void:
+	var boss := _DummyBoss.new()
+	boss.pos = Vector3(1.5, 0.0, 0.0)
+	var whirl := WhirlSim.new()
+	var human := HumanSim.new()
+	human.start(Vector3(0.5, 0.0, 0.0), [] as Array[Vector3])
+	whirl.state = WhirlSim.State.FLUNG
+	whirl.super_spin = true
+	whirl.fling_vel = Vector3.RIGHT * WhirlSim.SUPER_FLING_MAX
+	for _t in 10:
+		whirl.step(
+			human,
+			RopeSim.new(),
+			TugSim.new(),
+			false,
+			RopeObstacles.new(),
+			SolidGrid.new(),
+			SimClock.DT,
+			false,
+			boss
+		)
+	check_eq(boss.wear, 1, "Super Whirl dealt 1 wear to the boss")
+	check(whirl.hit_boss, "hit_boss set so it cannot double-hit")
+	check(not whirl.hard_hit, "bouncing off a boss does not crack the phone")
+	check(whirl.fling_vel.x < 0.0, "human bounced back off the boss")
+
+
+func test_boss_spin_guards_gull_midair_and_reaches_gat_past_keep_off() -> void:
+	var lay := Layout.new()
+	lay.anchors["gull_home"] = Vector3.ZERO
+	lay.anchors["gull_sea"] = Vector3(0.0, 0.0, 10.0)
+	lay.anchors["gat_home"] = Vector3.ZERO
+	var gull := GullSim.new(lay, 1)
+	gull.state = GullSim.State.WARN
+	gull.pos = Vector3(0.0, 3.5, 0.0)
+	check(not gull.spin_target().is_finite(), "GullSim in mid-air WARN is unhittable")
+	gull.state = GullSim.State.LAND
+	gull.pos = Vector3.ZERO
+	check(gull.spin_target().is_finite(), "GullSim on ground in LAND is hittable")
+	var gat := GatSim.new(lay, 1)
+	gat.state = GatSim.State.PROWL
+	gat.pos = Vector3.ZERO
+	gat.facing = Vector3.FORWARD
+	var front := gat.pos + gat.facing * (GatSim.ALONG[0] + GatSim.BODY + HumanSim.RADIUS + 0.1)
+	check(gat.hit_by_spin(front, WhirlSim.SUPER_HIT_RADIUS), "GatSim hittable past _keep_off nose")
 
 
 func test_a_fling_back_into_its_own_pole_is_no_hard_fall() -> void:
@@ -319,3 +461,13 @@ static func _pole(id: String, at: Vector3, radius: float) -> Solid:
 	k.shape = KindRecord.Shape.POLE
 	k.rope = KindRecord.Rope.WRAP
 	return Solid.make(id, k, "", at + Vector3(0.0, 2.0, 0.0), Vector3(radius, 2.0, radius))
+
+
+class _DummyBoss:
+	extends BossSim
+
+	func spin_target() -> Vector3:
+		return pos
+
+	func _worn(_in_part: int) -> void:
+		wear += 1

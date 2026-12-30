@@ -7,6 +7,7 @@ extends Node3D
 ## props gets no stand-ins.
 
 const ROPE_RADIUS := 0.04  # m, about the drawn tube
+const SUPER_PUSHER_SCALE := 2.4  # horizontal scale during a Super Whirl
 ## Physics frames a snap keeps the stand-ins out of contact: the step that
 ## carries them to their new spots, and the frame before it.
 const SNAP_FRAMES := 2
@@ -14,6 +15,7 @@ const SNAP_FRAMES := 2
 var _world: SimWorld
 var _dogs: Array[AnimatableBody3D] = []
 var _humans: Array[AnimatableBody3D] = []
+var _human_shapes: Array[CapsuleShape3D] = []
 ## One body per rope point, rope after rope.
 var _rope: Array[AnimatableBody3D] = []
 ## Where update() last sent each body, dogs, humans, rope points. In the
@@ -29,7 +31,9 @@ func bind(world: SimWorld, layout: Layout) -> void:
 	for _d in world.dogs:
 		_dogs.append(_body(_capsule(DogSim.RADIUS, DogSim.HEIGHT)))
 	for _h in world.humans:
-		_humans.append(_body(_capsule(HumanSim.RADIUS, HumanSim.HEIGHT)))
+		var shape := _capsule(HumanSim.RADIUS, HumanSim.HEIGHT)
+		_human_shapes.append(shape)
+		_humans.append(_body(shape))
 	var dot := SphereShape3D.new()
 	dot.radius = ROPE_RADIUS
 	for rope in world.ropes:
@@ -47,6 +51,14 @@ func update() -> void:
 	for i in _dogs.size():
 		_send(_dogs[i], _world.dogs[i].position + Vector3.UP * DogSim.HEIGHT * 0.5)
 	for i in _humans.size():
+		var spinning := (
+			i < _world.whirls.size()
+			and _world.whirls[i].state == WhirlSim.State.FLUNG
+			and _world.whirls[i].super_spin
+		)
+		var r := HumanSim.RADIUS * (SUPER_PUSHER_SCALE if spinning else 1.0)
+		_human_shapes[i].radius = r
+		_human_shapes[i].height = maxf(HumanSim.HEIGHT, r * 2.0)
 		_send(_humans[i], _world.humans[i].position + Vector3.UP * HumanSim.HEIGHT * 0.5)
 	var k := 0
 	for rope in _world.ropes:

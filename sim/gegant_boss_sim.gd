@@ -261,6 +261,18 @@ func _worn(in_part: int) -> void:
 	_go(State.DOWN, DOWN_TIME)
 
 
+func spin_target() -> Vector3:
+	if (
+		part() < 3
+		and (
+			state
+			not in [State.WAKE, State.DOWN, State.DANCE, State.SPENT, State.BOW, State.SETTLED]
+		)
+	):
+		return pos
+	return Vector3.INF
+
+
 func _step_twirl(world: SimWorld, dt: float) -> void:
 	if state == State.DIZZY:
 		for d in world.dogs:

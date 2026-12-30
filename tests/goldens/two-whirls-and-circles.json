@@ -25,37 +25,37 @@
   "pin": {
     "platform": "Linux",
     "hashes": {
-      "600": "0e8494bff131879aeef4b5b3687a79117035476f32a3de10f87b6092611185cb",
-      "1200": "52c5984e1522a2501741c38d11a977d190d59cc11602db2bd521eff4064cc82d",
-      "1800": "ffb83fad3468ffc591ad4523f5a18a2e027c0ad189e13f3fae0b8370f6f322bb",
-      "2400": "f3473b6132572479d6525a829ba2f088c1aae1019c99f023132dd293759d6e9d",
-      "3000": "c650da967d0d9a278a8b985f9ac639010628e65efa7faffaadb72cbcf1cca475",
-      "3600": "04598470c75b19cc1dc17c1426ffad453ca1d91c78cde20589e6a70efe7183f0",
-      "3984": "0551110a94c1d5e722e93d85064355661c85d76a2d0d9b02c57da6b89d3bb7fb"
+      "600": "af5239ade60a1ccf80794c02755520976717b340cdb5c19f1418f239c0cf0722",
+      "1200": "6548ff80a68ce2b075fd667dec8f72825f706e9dd89616e0c893f96a552de2a5",
+      "1800": "9104174c7c16a4d213c1a8d59597e242834135032f6ec74f30288ce7b3e183f8",
+      "2400": "4e50a7525e73a1b45cab7dc8fb728446dec76d57016f4dbe021ec9baad048a79",
+      "3000": "709d98b0ef5fbe6662893f22c1c87f9cad80cbe4618ef699131524f4635829dc",
+      "3600": "3f8dafd1932fe8676a838e6149ac1ca0eb8006b1e023b9600d251827165ddd6a",
+      "3984": "be3edbffe96f37578060de933e97a7f1282a0e3d1d63a69e8ae09df872985a75"
     },
     "numbers": [
       {
         "coil_max": 1.85,
-        "contact_share": 0.31,
-        "dog_dragged": 42.43,
-        "dog_held": 31.0,
-        "dog_pulled_back": 0.14,
+        "contact_share": 0.35,
+        "dog_dragged": 42.71,
+        "dog_held": 31.02,
+        "dog_pulled_back": 0.24,
         "dog_yanked": 1.61,
-        "fling_speed_max": 7.0,
+        "fling_speed_max": 10.5,
         "flings": 2,
         "hard_share": 0.33,
-        "human_dragged": 30.69,
+        "human_dragged": 33.62,
         "other_wrap_max": 0.0,
         "other_wrap_time": 0.0,
         "own_wrap_max": 0.72,
         "own_wrap_time": 0.03,
-        "reach_lost_max": 4.15,
-        "reach_lost_time": 6.43,
+        "reach_lost_max": 3.87,
+        "reach_lost_time": 6.18,
         "seconds": 33.2,
         "stretch_max": 1.26,
         "tension_max": 23.5,
         "tension_mean": 8.36,
-        "untangle_worst": 0.03,
+        "untangle_worst": 2.39,
         "whirls": 2,
         "yanks": 1
       }
@@ -117,6 +117,20 @@
       "platform": "Linux",
       "reason": "The leash's cap moves a body in strides of at most 0.3 m, so that one it pulls up a stair climbs it instead of ending under it; a pull past 0.3 m lands a centimeter elsewhere.",
       "final": "0551110a94c1d5e722e93d85064355661c85d76a2d0d9b02c57da6b89d3bb7fb"
+    },
+    {
+      "date": "2026-12-30",
+      "commit": "328e81f+",
+      "platform": "Linux",
+      "reason": "WhirlSim write_state adds super_spin fields and 2.2+ turn wraps now trigger Aimed Super Whirl (10.5 m/s fling)",
+      "final": "f24cf2f96f07f9ff3dda8cf565631b0672be41a56ff7806a0546f47c4eee10bc"
+    },
+    {
+      "date": "2026-12-30",
+      "commit": "328e81f+",
+      "platform": "Linux",
+      "reason": "WhirlSim write_state adds Aimed Super Whirl fields and ~1.6+ lap wrap triggers Super Whirl (10.5 m/s fling)",
+      "final": "be3edbffe96f37578060de933e97a7f1282a0e3d1d63a69e8ae09df872985a75"
     }
   ]
 }
