@@ -257,7 +257,8 @@
         "res://data/missions/first_walk.json",
         "res://data/missions/el_barri.json",
         "res://data/missions/volta_de_gracia.json",
-        "res://data/missions/festa_de_gracia.json"
+        "res://data/missions/festa_de_gracia.json",
+        "res://data/missions/dollhouse_gracia.json"
       ],
       "core": [
         "res://data/missions/first_walk.json"
@@ -281,7 +282,8 @@
       "walks": [
         "res://data/missions/sagrada_walk.json",
         "res://data/missions/sagrada_back.json",
-        "res://data/missions/sagrada_far.json"
+        "res://data/missions/sagrada_far.json",
+        "res://data/missions/dollhouse_sagrada.json"
       ],
       "core": [
         "res://data/missions/sagrada_walk.json"
@@ -292,7 +294,8 @@
       "walks": [
         "res://data/missions/eixample_walk.json",
         "res://data/missions/eixample_back.json",
-        "res://data/missions/eixample_far.json"
+        "res://data/missions/eixample_far.json",
+        "res://data/missions/dollhouse_metro.json"
       ],
       "core": [
         "res://data/missions/eixample_walk.json"

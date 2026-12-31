@@ -192,6 +192,12 @@ def anchors() -> list[dict]:
         anchor("flock_street", "flock", "Street pigeons", 28.0, 22.0, t0),
         anchor("place_street", "place", "Carrer de Gràcia", 28.0, 16.0, t0),
         anchor("place_roof", "place", "Terrat", 28.0, 10.6, t3),
+        # Floating L-E-A-S-H letters across tiers and mid-slide on the awning cascade
+        anchor("letter_l", "letter", "L", 32.0, 14.5, t0),
+        anchor("letter_e", "letter", "E", 26.0, 10.8, t1),
+        anchor("letter_a", "letter", "A", 26.0, 10.8, t2),
+        anchor("letter_s", "letter", "S", 28.0, 10.8, t3),
+        anchor("letter_h", "letter", "H", 14.0, 13.6, 5.2),
     ]
     for i, (x, z, y) in enumerate(waypoints):
         out.append(anchor(f"route_{i}", "route", f"Step {i}", x, z, y))

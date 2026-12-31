@@ -9,7 +9,7 @@
   "cracks": 3,
   "goals": [
     {"id": "wrap_tier1", "kind": "wrap", "label": "Wrap a first-floor balcony lamp", "solid": "dh_pole_t1_w", "turns": 1},
-    {"id": "mark_tier2", "kind": "mark", "label": "Mark the second-floor lamp under the laundry", "solid": "dh_pole_t2_c"},
+    {"id": "leash_letters", "kind": "letters", "label": "Collect the 5 LEASH letters", "count": 5},
     {"id": "dig_roof", "kind": "dig", "label": "Dig in the rooftop flower bed", "solid": "dh_bed_roof"},
     {"id": "scatter_roof", "kind": "scatter", "label": "Scatter the rooftop pigeons", "count": 1},
     {"id": "reach_roof", "kind": "visit", "label": "Reach the rooftop terrace", "anchor": "roof_terrace", "radius": 2.5}

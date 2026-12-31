@@ -274,6 +274,12 @@ def anchors() -> list[dict]:
         stand("stand_t2_view", "Scaffold inspector T2", 24.0, 8.9, t2, 0.0),
         # Classic Sagrada Família plaza pickpocket lurking in the tourist crowd
         anchor("pest_sf_pickpocket", "pickpocket", "Plaza pickpocket", 31.0, 15.8, t0),
+        # Floating L-E-A-S-H letters across plaza, scaffolding tiers, and top tarpaulin chute
+        anchor("letter_l", "letter", "L", 30.0, 14.5, t0),
+        anchor("letter_e", "letter", "E", 24.0, 10.8, t1),
+        anchor("letter_a", "letter", "A", 28.0, 10.8, t2),
+        anchor("letter_s", "letter", "S", 25.0, 10.8, t3),
+        anchor("letter_h", "letter", "H", 31.0, 13.6, 11.6),
     ]
     for i, (x, z, y) in enumerate(waypoints):
         out.append(anchor(f"route_{i}", "route", f"Step {i}", x, z, y))

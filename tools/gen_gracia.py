@@ -394,6 +394,9 @@ def build() -> dict:
     anchors.append({"id": "chairs_0", "kind": "chairs", "label": "The chair tower in Vila", "x": 78.0, "z": 262.0, "y": Y})
     anchors.append({"id": "musician_sol", "kind": "musician", "label": "Plaça del Sol busker", "x": 158.0, "z": 264.0, "y": Y})
     anchors.append({"id": "musician_virreina", "kind": "musician", "label": "Plaça de la Virreina busker", "x": 114.0, "z": 64.0, "y": Y})
+    # Floating L-E-A-S-H letters along the Gràcia neighborhood loop (backlog 90)
+    for glyph, lx, lz in [("L", 78.0, 167.0), ("E", 94.0, 122.0), ("A", 118.0, 72.0), ("S", 144.0, 122.0), ("H", 174.0, 171.0)]:
+        anchors.append({"id": f"letter_{glyph.lower()}", "kind": "letter", "label": glyph, "x": lx, "z": lz, "y": Y})
     return {
         "manifest": {
             "version": 2,
