@@ -76,6 +76,8 @@ var fov_deg := FOV_DEG
 var split := false
 ## The player's own zoom, turn and tilt (CameraHand).
 var hand := CameraHand.new()
+## 2.5D dollhouse camera lock (SideLock), active when layout.camera_spec sets mode="side_lock".
+var side_lock := SideLock.new()
 
 var _lookahead := Vector3.ZERO
 var _yaw_vel := 0.0
@@ -83,11 +85,8 @@ var _yaw_acc := 0.0
 var _manual_timer := 0.0
 var _pole_blend := 0.0
 var _last_pole := Vector3.ZERO
-## Per pair: the flung human's extra framing weight, decaying after the fling.
 var _fling_weights := PackedFloat32Array()
 var _split_dwell := SPLIT_MIN_DWELL
-## Last frame's target distance: the arm follows its growth at once and eases
-## out only what an obstacle took (ARM_EASE_OUT_HALF_LIFE).
 var _last_target := FOLLOW_DIST_MIN
 
 
@@ -97,7 +96,7 @@ static func parse_mode(text: String) -> Mode:
 			return Mode.STREET
 		"shoulder", "ots", "over_the_shoulder":
 			return Mode.SHOULDER
-		"side", "side_on", "side-on":
+		"side", "side_on", "side-on", "side_lock":
 			return Mode.SIDE
 		"surveillance", "cctv":
 			return Mode.SURVEILLANCE
@@ -123,15 +122,26 @@ static func next_mode(m: Mode) -> Mode:
 	return ((int(m) + 1) % Mode.size()) as Mode
 
 
+func configure_side_lock(spec: Dictionary) -> void:
+	side_lock = SideLock.from_spec(spec)
+	if side_lock.active:
+		set_mode(Mode.SIDE)
+	else:
+		fov_deg = FOV_DEG
+
+
 func set_mode(m: Mode) -> void:
 	mode = m
 	if mode == Mode.SIDE:
-		yaw = 0.0
+		yaw = side_lock.yaw_rad if side_lock.active else 0.0
+		fov_deg = side_lock.fov_deg if side_lock.active else FOV_DEG
 		_yaw_vel = 0.0
 		_yaw_acc = 0.0
-	elif mode == Mode.STREET:
-		_yaw_vel = 0.0
-		_yaw_acc = 0.0
+	else:
+		fov_deg = FOV_DEG
+		if mode == Mode.STREET:
+			_yaw_vel = 0.0
+			_yaw_acc = 0.0
 
 
 func snap_single(dog: Vector3, human: Vector3, rope_mid: Vector3) -> void:
@@ -154,7 +164,9 @@ func snap_world(world: SimWorld) -> void:
 		return
 	_fling_weights.clear()
 	var g := _world_group(world, [] as Array[Vector4])
-	pivot = g["center"]
+	var locked := side_lock.active and mode == Mode.SIDE
+	var ctr: Vector3 = g["center"]
+	pivot = side_lock.clamp_pivot(ctr) if locked else ctr
 	var rad: float = g["radius"]
 	var t := _zoom_t(rad)
 	pitch_deg = _mode_pitch(t) if mode == Mode.SIDE else hand.pitch(_mode_pitch(t))
@@ -189,7 +201,6 @@ func step_world(world: SimWorld, dt: float, hazards: Array[Vector4] = []) -> voi
 	var blend_step := dt / POLE_BLEND_TIME
 	_pole_blend = clampf(_pole_blend + (blend_step if in_pole else -blend_step), 0.0, 1.0)
 	_step_fling_weights(world, dt)
-	# Every pair alike (ARCHITECTURE rule 3): the mean of the dogs' velocities.
 	var vel := Vector3.ZERO
 	var sprinting := false
 	for d in world.dogs:
@@ -212,22 +223,28 @@ func step_world(world: SimWorld, dt: float, hazards: Array[Vector4] = []) -> voi
 		)
 		var reel: float = pole_info["reel"]
 		want_radius = lerpf(want_radius, maxf(want_radius, reel + FRAME_PAD), _pole_blend)
-	# Dead zone on XZ; smooth ground height vertically.
+	var locked := side_lock.active and mode == Mode.SIDE
+	if locked:
+		want_pivot = side_lock.clamp_pivot(want_pivot)
 	var diff_xz := Vector2(want_pivot.x - pivot.x, want_pivot.z - pivot.z)
 	var move_target := Vector3(pivot.x, want_pivot.y, pivot.z)
 	if diff_xz.length() > DEAD_ZONE:
 		var excess := diff_xz - diff_xz.normalized() * DEAD_ZONE
 		move_target.x = pivot.x + excess.x
 		move_target.z = pivot.z + excess.y
+	if locked:
+		move_target = side_lock.clamp_pivot(move_target)
 	var hl := SPRINT_HALF_LIFE if sprinting else PIVOT_HALF_LIFE
 	pivot = pivot.lerp(move_target, _hl(hl, dt))
 	_step_yaw(world, dt, in_pole or whirling)
 	var t := _zoom_t(want_radius)
 	var base_pitch := _mode_pitch(t)
-	var want_pitch := lerpf(base_pitch, POLE_PITCH, _pole_blend)
+	var want_pitch := side_lock.pitch_deg if locked else lerpf(base_pitch, POLE_PITCH, _pole_blend)
 	if mode != Mode.SIDE:
 		want_pitch = hand.pitch(want_pitch)
 	var want_dist := _mode_dist(t) * (1.0 if mode == Mode.SIDE else hand.zoom)
+	if locked:
+		want_dist = side_lock.whirl_dist(want_dist, _pole_blend)
 	var coop := world.dogs.size() > 1 and mode == Mode.STREET
 	if coop:
 		want_dist = _fit_dogs(
@@ -237,7 +254,6 @@ func step_world(world: SimWorld, dt: float, hazards: Array[Vector4] = []) -> voi
 	pitch_deg = lerpf(pitch_deg, want_pitch, k)
 	target_distance = lerpf(target_distance, want_dist, k)
 	if coop:
-		# The smoothed zoom may trail, but never so far that a dog leaves.
 		target_distance = _fit_dogs(world, target_distance, pitch_deg, 1.0)
 	_resolve_arm(world.solids, dt)
 	distance = arm_distance
@@ -301,7 +317,7 @@ func on_screen(world_pos: Vector3, aspect: float, margin := 1.0) -> bool:
 func _step_yaw(world: SimWorld, dt: float, frozen: bool) -> void:
 	var want_vel := 0.0
 	if mode == Mode.SIDE:
-		yaw = 0.0
+		yaw = side_lock.yaw_rad if side_lock.active else 0.0
 		_yaw_vel = 0.0
 		_yaw_acc = 0.0
 		return
@@ -336,8 +352,6 @@ func _step_yaw(world: SimWorld, dt: float, frozen: bool) -> void:
 	yaw = wrapf(yaw + _yaw_vel * dt, -PI, PI)
 
 
-## The player's turn (CameraHand); any touch holds off the recentre for
-## MANUAL_LOCK_TIME. The side-on camera keeps its fixed yaw.
 func _take_hand() -> void:
 	var turn := hand.take_yaw()
 	if hand.take_touched():
@@ -346,10 +360,6 @@ func _take_hand() -> void:
 		yaw = wrapf(yaw + turn, -PI, PI)
 
 
-## Pulls the arm in for a solid it cannot go over. A bollard, bench or bin
-## next to the pivot crosses the arm's first meter but hides nothing the
-## camera above it needs: pulling in to 1.5 m for one lost the dog off screen
-## for up to 1.8 s (found by the soak, docs/specs/soak.md).
 func _resolve_arm(solids: Array[Solid], dt: float) -> void:
 	var dir := _arm_dir()
 	var want := target_distance
@@ -398,8 +408,6 @@ func _update_split(world: SimWorld, dt: float) -> void:
 		_split_dwell = 0.0
 
 
-## Pole mode for the first pair whirling, else the first wound round a pole;
-## whirling and flung if any pair is. Every pair counts alike.
 func _detect_pole_mode(world: SimWorld) -> Dictionary:
 	var out := {
 		"active": false,
@@ -435,7 +443,6 @@ func _detect_pole_mode(world: SimWorld) -> Dictionary:
 	return out
 
 
-## A flung human gets extra framing weight that decays over FLING_DECAY_TIME.
 func _step_fling_weights(world: SimWorld, dt: float) -> void:
 	_fling_weights.resize(world.whirls.size())
 	for i in world.whirls.size():
@@ -478,14 +485,10 @@ func _world_group(world: SimWorld, hazards: Array[Vector4]) -> Dictionary:
 static func _group_radius(center: Vector3, pts: Array[Vector3]) -> float:
 	var r := 1.0
 	for p in pts:
-		r = maxf(r, Vector2(p.x - center.x, p.z - center.z).length())
+		r = maxf(r, maxf(Vector2(p.x - center.x, p.z - center.z).length(), absf(p.y - center.y)))
 	return r
 
 
-## The shortest distance from `start` up, in COOP_FIT_STEP steps, at which
-## every dog projects inside `ndc`. A ground circle round the group
-## is not the frame: tilted 55-65 degrees, the near half of the street drops
-## off the bottom of the screen (found by the soak, docs/specs/soak.md).
 func _fit_dogs(world: SimWorld, start: float, pitch: float, ndc: float) -> float:
 	var p := deg_to_rad(pitch)
 	var cp := cos(p)
@@ -531,7 +534,7 @@ func _mode_pitch(t: float) -> float:
 		Mode.SHOULDER:
 			return lerpf(SHOULDER_PITCH_MIN, SHOULDER_PITCH_MAX, t)
 		Mode.SIDE:
-			return SIDE_PITCH
+			return side_lock.pitch_deg if side_lock.active else SIDE_PITCH
 		_:
 			return lerpf(FOLLOW_PITCH_MIN, FOLLOW_PITCH_MAX, t)
 
@@ -543,6 +546,8 @@ func _mode_dist(t: float) -> float:
 		Mode.SHOULDER:
 			return lerpf(SHOULDER_DIST_MIN, SHOULDER_DIST_MAX, t)
 		Mode.SIDE:
+			if side_lock.active:
+				return side_lock.mode_dist(t)
 			return lerpf(SIDE_DIST_MIN, SIDE_DIST_MAX, t)
 		_:
 			return lerpf(FOLLOW_DIST_MIN, FOLLOW_DIST_MAX, t)
@@ -562,13 +567,10 @@ static func _hl(half_life: float, dt: float) -> float:
 	return 1.0 - pow(0.5, dt / maxf(half_life, 1e-4))
 
 
-## Ray-box intersection fraction in [0, 1] for segment from -> to against solid s
-## (returns 1.0 on miss).
 static func _segment_hits_solid(from: Vector3, to: Vector3, s: Solid) -> float:
 	var inv := Basis(Vector3.UP, -s.yaw)
 	var a := inv * (from - s.center)
-	var b := inv * (to - s.center)
-	var d := b - a
+	var d := inv * (to - s.center) - a
 	var tmin := 0.0
 	var tmax := 1.0
 	for axis in 3:
@@ -581,12 +583,8 @@ static func _segment_hits_solid(from: Vector3, to: Vector3, s: Solid) -> float:
 		else:
 			var t1 := (-h - o) / dir
 			var t2 := (h - o) / dir
-			if t1 > t2:
-				var tmp := t1
-				t1 = t2
-				t2 = tmp
-			tmin = maxf(tmin, t1)
-			tmax = minf(tmax, t2)
+			tmin = maxf(tmin, minf(t1, t2))
+			tmax = minf(tmax, maxf(t1, t2))
 			if tmin > tmax:
 				return 1.0
 	return tmin if tmin >= 0.0 and tmin <= 1.0 else 1.0

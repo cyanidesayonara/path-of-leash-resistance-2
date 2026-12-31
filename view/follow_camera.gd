@@ -56,12 +56,14 @@ func cycle_mode() -> String:
 	return CameraRig.mode_name(rig.mode)
 
 
-## The spots of `layout`: where the surveillance cameras hang, and what is worth
-## a look.
+## The spots of `layout`: where the surveillance cameras hang, what is worth
+## a look, and any layout-driven side_lock camera profile.
 func bind_layout(layout: Layout) -> void:
 	surveillance.spots = SurveillanceRig.spots_of(layout)
 	surveillance.current = -1
 	sight.bind(layout)
+	rig.configure_side_lock(layout.camera_spec)
+	fov = rig.fov_deg
 
 
 ## Whether the look button turns this camera.

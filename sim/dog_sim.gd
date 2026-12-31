@@ -57,6 +57,8 @@ var air_time := 0.0
 var air_floor := 0.0
 ## How deep in the sea she is (SwimSea): 0 dry, 1 afloat.
 var water := 0.0
+## Downward speed (m/s) while dropping off a ledge; 0 on solid footing.
+var fall_vel := 0.0
 
 
 func step(intent: InputFrame, dt: float) -> void:
@@ -116,10 +118,14 @@ func footing() -> Vector3:
 
 ## Pushes the body out of blocking solids, stands it on the floor, and drops
 ## the part of its velocity that ran into a wall.
-func collide(grid: SolidGrid) -> void:
+func collide(grid: SolidGrid, dt := 0.0) -> void:
 	if air_left > 0.0:
 		_fly(grid)
 		return
+	if dt > 0.0:
+		var slide := Collide.slide_near(grid, position)
+		if slide != Vector3.ZERO:
+			position += slide * dt
 	var fixed := Collide.push_out_near(grid, position, radius, HEIGHT, ducks)
 	var push := fixed - position
 	if push.length_squared() > 0.0:
@@ -128,7 +134,16 @@ func collide(grid: SolidGrid) -> void:
 		if into < 0.0:
 			velocity -= n * into
 	position = fixed
-	position.y = Collide.floor_near(grid, position, position.y)
+	var floor_h := Collide.floor_near(grid, position, position.y)
+	if floor_h < position.y - Collide.STEP_UP:
+		if dt > 0.0:
+			fall_vel += RopeSim.GRAVITY * dt
+			position.y = maxf(floor_h, position.y - fall_vel * dt)
+			if position.y <= floor_h:
+				fall_vel = 0.0
+	else:
+		position.y = floor_h
+		fall_vel = 0.0
 	if grid.sea != null:
 		position = grid.sea.hold(position, radius)
 		position.y = grid.sea.stand(position, SwimSea.DOG_DRAUGHT)
@@ -172,3 +187,5 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_double(air_left)
 		out.put_double(air_time)
 		out.put_double(air_floor)
+	if fall_vel != 0.0:
+		out.put_double(fall_vel)

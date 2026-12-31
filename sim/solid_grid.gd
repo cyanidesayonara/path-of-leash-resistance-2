@@ -16,10 +16,14 @@ const QUERY_WRAP := 1 << 30
 var solids: Array[Solid] = []
 ## The sea beside them, where there is one to swim in; null elsewhere.
 var sea: SwimSea
+## True when any ground solid has a non-zero slope (Collide.slide_near fast path).
+var has_slopes := false
 ## Per solid: 1 where it blocks bodies (not ground, and solid to bodies).
 var blocker := PackedByteArray()
 ## Per solid: 1 where it is ground, which gives bodies their floor.
 var ground := PackedByteArray()
+## Per solid: 1 where it is a sloped ground surface (Solid.slope_axis != 0).
+var sloped := PackedByteArray()
 var top := PackedFloat64Array()
 var bottom := PackedFloat64Array()
 ## Per solid: its footprint's box on the ground plane, min and max (x, z).
@@ -37,6 +41,7 @@ func _init(p_solids: Array[Solid] = []) -> void:
 	var n := solids.size()
 	blocker.resize(n)
 	ground.resize(n)
+	sloped.resize(n)
 	top.resize(n)
 	bottom.resize(n)
 	lo.resize(n)
@@ -47,6 +52,10 @@ func _init(p_solids: Array[Solid] = []) -> void:
 		var s := solids[i]
 		var is_ground := s.kind.shape == KindRecord.Shape.GROUND
 		ground[i] = 1 if is_ground else 0
+		var is_sloped := is_ground and s.slope_axis != 0
+		sloped[i] = 1 if is_sloped else 0
+		if is_sloped:
+			has_slopes = true
 		blocker[i] = 1 if not is_ground and s.kind.is_solid() else 0
 		top[i] = s.top()
 		bottom[i] = s.bottom()

@@ -58,7 +58,11 @@ func _route_distance(route: Array[Vector3], p: Vector3) -> float:
 	var best := INF
 	var q := Vector2(p.x, p.z)
 	for i in range(1, route.size()):
-		var a := Vector2(route[i - 1].x, route[i - 1].z)
-		var b := Vector2(route[i].x, route[i].z)
+		var r0 := route[i - 1]
+		var r1 := route[i]
+		if p.y < minf(r0.y, r1.y) - 2.0 or p.y > maxf(r0.y, r1.y) + 2.0:
+			continue
+		var a := Vector2(r0.x, r0.z)
+		var b := Vector2(r1.x, r1.z)
 		best = minf(best, q.distance_to(Geometry2D.get_closest_point_to_segment(q, a, b)))
 	return best

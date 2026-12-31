@@ -615,5 +615,11 @@
   "Wrap the lamp on the quay": ["Enrotlla el fanal del moll", "Enrolla la farola del muelle"],
   "Mark the lighthouse": ["Marca el far", "Marca el faro"],
   "Sniff the bronze monkey's bottle": ["Ensuma l'ampolla del mico de bronze", "Huele la botella del mono de bronce"],
-  "Mark the port's big letters": ["Marca les lletres grans del port", "Marca las letras grandes del puerto"]
+  "Mark the port's big letters": ["Marca les lletres grans del port", "Marca las letras grandes del puerto"],
+  "Stairs and Awnings": ["Escala i tendals", "Escaleras y toldos"],
+  "Wrap a first-floor balcony lamp": ["Enrotlla el fanal del primer pis", "Enrolla la farola del primer piso"],
+  "Mark the second-floor lamp under the laundry": ["Marca el fanal del segon pis sota la roba estesa", "Marca la farola del segundo piso bajo la ropa tendida"],
+  "Dig in the rooftop flower bed": ["Excava al parterre del terrat", "Cava en el parterre de la azotea"],
+  "Scatter the rooftop pigeons": ["Espanta els coloms del terrat", "Espanta a las palomas de la azotea"],
+  "Reach the rooftop terrace": ["Arriba al terrat", "Llega a la azotea"]
 }

@@ -48,6 +48,8 @@ var nudge := Vector3.ZERO
 ## its usual height that has them hold the leash, out of the water.
 var water := 0.0
 var hand_up := 0.0
+## Downward speed (m/s) while dropping off a ledge; 0 on solid footing.
+var fall_vel := 0.0
 
 
 func start(at: Vector3, wanted: Array[Vector3]) -> void:
@@ -62,6 +64,7 @@ func start(at: Vector3, wanted: Array[Vector3]) -> void:
 	nudge = Vector3.ZERO
 	water = 0.0
 	hand_up = 0.0
+	fall_vel = 0.0
 	reset_hand()
 
 
@@ -82,6 +85,12 @@ func stands() -> bool:
 
 func step(dt: float, grid: SolidGrid) -> void:
 	if stands():
+		if (
+			fall_vel != 0.0
+			or grid.has_slopes
+			or Collide.floor_near(grid, position, position.y) < position.y - Collide.STEP_UP
+		):
+			collide(grid, dt)
 		return
 	var budget := WALK_SPEED * dt
 	if water > 0.0:
@@ -105,7 +114,7 @@ func step(dt: float, grid: SolidGrid) -> void:
 			budget = 0.0
 	# A human pulled off their route walks straight back to it, so the walk
 	# goes round what is in the way (found by the soak: through a bollard).
-	collide(grid)
+	collide(grid, dt)
 
 
 ## The leash hand, held out on the side the leash goes.
@@ -206,9 +215,22 @@ static func _entry(obs: RopeObstacles, o: int, from: Vector2, dir: Vector2, most
 
 
 ## Pushed out of what they were pulled into, and stood on the floor.
-func collide(grid: SolidGrid) -> void:
+func collide(grid: SolidGrid, dt := 0.0) -> void:
+	if dt > 0.0:
+		var slide := Collide.slide_near(grid, position)
+		if slide != Vector3.ZERO:
+			position += slide * dt
 	position = Collide.push_out_near(grid, position, RADIUS, HEIGHT)
-	position.y = Collide.floor_near(grid, position, position.y)
+	var floor_h := Collide.floor_near(grid, position, position.y)
+	if floor_h < position.y - Collide.STEP_UP:
+		if dt > 0.0:
+			fall_vel += RopeSim.GRAVITY * dt
+			position.y = maxf(floor_h, position.y - fall_vel * dt)
+			if position.y <= floor_h:
+				fall_vel = 0.0
+	else:
+		position.y = floor_h
+		fall_vel = 0.0
 	if grid.sea != null:
 		position = grid.sea.hold(position, RADIUS)
 		position.y = grid.sea.stand(position, SwimSea.HUMAN_DRAUGHT)
@@ -232,3 +254,5 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_double(nudge.z)
 	if water > 0.0:
 		out.put_double(water)
+	if fall_vel != 0.0:
+		out.put_double(fall_vel)

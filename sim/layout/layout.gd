@@ -50,6 +50,8 @@ var sea_level := 0.0
 ## The look this layout is drawn in (data/styles/<style>.json); the sim
 ## never reads it.
 var style := "gracia"
+## View-only camera hint from manifest.camera (e.g. side_lock); ignored by the sim.
+var camera_spec: Dictionary = {}
 ## The time of year of the walk on it (Mission.season), "" for summer; as above.
 var season := ""
 var district_bounds: Dictionary[String, Rect2] = {}
@@ -62,7 +64,7 @@ var anchor_kinds: Dictionary[String, String] = {}
 var anchor_labels: Dictionary[String, String] = {}
 ## Which way whoever is there looks, where the data says (0 is south, +z).
 var anchor_yaws: Dictionary[String, float] = {}
-## Parts of the document read but not built yet (crossings, grades).
+## Parts of the document read but not built yet (crossings).
 var notes: Array[String] = []
 
 ## Its streets that bend, the paving of each (Solid.bend says how).
@@ -126,6 +128,8 @@ static func from_dict(doc: Dictionary, reg: Registry, r: DataReader) -> Layout:
 	lay.ground_y = r.num(m, "groundY", "manifest")
 	lay.sea_level = r.num(m, "seaLevel", "manifest")
 	lay.style = r.text(m, "style", "manifest", lay.style, false)
+	if m.has("camera"):
+		lay.camera_spec = r.obj(m, "camera", "manifest")
 	for d in r.dicts(doc, "districts", "layout", true):
 		lay._district(d, reg, r)
 	if doc.has("swim"):
@@ -180,17 +184,36 @@ func _surface(s: Dictionary, district: String, b: Rect2, reg: Registry, r: DataR
 	if not b.encloses(rect):
 		r.fail(ctx, "lies outside district %s bounds" % district)
 	var top := r.num(s, "elevation", ctx, ground_y, false)
+	var slope_axis := 0
+	var slope_at0 := 0.0
+	var slope_at1 := 0.0
+	var slide_boost := 0.0
 	if s.has("grade"):
 		var g := r.obj(s, "grade", ctx)
-		top = (r.num(g, "at0", ctx) + r.num(g, "at1", ctx)) * 0.5
-		notes.append("%s: grade drawn flat at its mean height" % ctx)
+		var axis := r.text(g, "axis", ctx, "x", false)
+		if axis == "x":
+			slope_axis = 1
+		elif axis == "z":
+			slope_axis = 2
+		else:
+			r.fail(ctx, "grade axis must be x or z")
+		slope_at0 = r.num(g, "at0", ctx)
+		slope_at1 = r.num(g, "at1", ctx)
+		slide_boost = r.num(g, "slide_boost", ctx, 0.0, false)
+		top = (slope_at0 + slope_at1) * 0.5
+	var deck := r.flag(s, "deck", ctx)  # a floor over another one
+	var drop := r.flag(s, "drop", ctx)  # stepping off this edge is allowed
 	if s.has("stairs"):
-		_stairs(r.obj(s, "stairs", ctx), id, rect, top, district, reg, r)
+		_stairs(r.obj(s, "stairs", ctx), id, rect, top, district, reg, r, deck)
 		return
 	var c := Vector3(rect.get_center().x, top - SLAB * 0.5, rect.get_center().y)
 	var h := Vector3(rect.size.x * 0.5, SLAB * 0.5, rect.size.y * 0.5)
-	var deck := r.flag(s, "deck", ctx)  # a floor over another one
 	var laid := Solid.make(id, reg.get_kind("deck" if deck else "ground"), district, c, h)
+	laid.slope_axis = slope_axis
+	laid.slope_at0 = slope_at0
+	laid.slope_at1 = slope_at1
+	laid.slide_boost = slide_boost
+	laid.drop_ok = drop
 	if s.has("bend"):
 		var bend := Bend.new()
 		bend.rect = rect
@@ -218,7 +241,8 @@ func _stairs(
 	low: float,
 	district: String,
 	reg: Registry,
-	r: DataReader
+	r: DataReader,
+	deck := false
 ) -> void:
 	var ctx := "stairs %s" % id
 	var steps := int(r.num(d, "steps", ctx))
@@ -238,6 +262,7 @@ func _stairs(
 	)
 	var back := up in ["n", "w"]  # toward the lower number
 	var at := ends.y if back else ends.x
+	var kind := reg.get_kind("deck" if deck else "ground")
 	for n in range(1, steps + 1):
 		var to := at - tread if back else at + tread
 		if n == steps:
@@ -249,7 +274,7 @@ func _stairs(
 		if across:
 			c = Vector3(mid, c.y, rect.get_center().y)
 			h = Vector3(deep, h.y, rect.size.y * 0.5)
-		_add(Solid.make("%s_%d" % [id, n], reg.get_kind("ground"), district, c, h), r)
+		_add(Solid.make("%s_%d" % [id, n], kind, district, c, h), r)
 		at = to
 
 
