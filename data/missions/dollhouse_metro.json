@@ -1,0 +1,17 @@
+{
+  "id": "dollhouse_metro",
+  "title": "Rush Hour Shaft",
+  "notes": "Third 2.5D Dollhouse Cross-Section stage (docs/specs/dollhouse.md): descending 3-level metro shaft with express down-escalators, concourse pillars, and a platform dash.",
+  "layout": "res://data/layouts/dollhouse_metro.json",
+  "start_dog": "spawn_dog",
+  "start_human": "spawn_human",
+  "route": "route",
+  "cracks": 3,
+  "goals": [
+    {"id": "mark_mt_hall", "kind": "mark", "label": "Mark the ticket-hall pillar", "solid": "mt_pole_t2_w"},
+    {"id": "wrap_mt_concourse", "kind": "wrap", "label": "Wrap a concourse pillar", "solid": "mt_pole_t1_c", "turns": 1},
+    {"id": "whirl_mt", "kind": "whirl", "label": "Whirl your human in the metro shaft", "count": 1},
+    {"id": "scatter_mt", "kind": "scatter", "label": "Scatter the platform pigeons", "count": 1},
+    {"id": "reach_platform", "kind": "visit", "label": "Reach the boarding platform", "anchor": "platform_gate", "radius": 2.5}
+  ]
+}

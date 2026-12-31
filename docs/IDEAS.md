@@ -176,3 +176,13 @@ are where they live.
 - **PoLR 1 as the funnel.** The CrazyGames and itch versions of PoLR 1 end
   with a pointer to PoLR 2.
 
+## More 2.5D Dollhouse interiors & landmarks (Santtu, 2026-12-31)
+
+- **Casa Batlló interior cut-away:** Gaudí's blue-tiled patio of lights, curving
+  stairwells, mezzanine gallery, and dragon-back roof terrace.
+- **Train station (Estació de França / Sants):** vaulted concourse, footbridges,
+  escalators, luggage clutter, and departing trains below.
+- **El Prat Airport terminal:** multi-level check-in, security queue mazes,
+  moving walkways/escalators, and boarding-gate lounges.
+
+

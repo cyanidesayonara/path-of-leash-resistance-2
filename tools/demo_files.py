@@ -25,6 +25,10 @@ LOOSE = [
     "data/layouts/placa_del_sol.json",
     "data/missions/dollhouse_gracia.json",
     "data/layouts/dollhouse_gracia.json",
+    "data/missions/dollhouse_sagrada.json",
+    "data/layouts/dollhouse_sagrada.json",
+    "data/missions/dollhouse_metro.json",
+    "data/layouts/dollhouse_metro.json",
 ]
 
 

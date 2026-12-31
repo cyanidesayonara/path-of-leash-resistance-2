@@ -158,14 +158,15 @@ func test_side_lock_camera_locks_yaw_pitch_on_whirl_and_frames_vertical_pairs() 
 
 
 func test_dollhouse_gracia_layout_and_mission_pass_audits() -> void:
-	var r := DataReader.new()
-	var got := MissionFiles.load_mission("dollhouse_gracia", r)
-	check_eq(r.errors, [] as Array[String], "bare mission id loads without errors")
-	var m: Mission = got[0]
-	var lay: Layout = got[1]
-	check(m != null and lay != null, "mission and layout loaded")
-	check_eq(m.goals.size(), 5, "five mission goals resolved")
-	var built := GreyboxBuilder.build(lay)
-	check_eq(LedgeAudit.problems(lay), [] as Array[String], "LedgeAudit clean")
-	check_eq(LayoutAudit.audit(lay, built), [] as Array[String], "LayoutAudit clean")
-	built.free()
+	for id: String in ["dollhouse_gracia", "dollhouse_sagrada", "dollhouse_metro"]:
+		var r := DataReader.new()
+		var got := MissionFiles.load_mission(id, r)
+		check_eq(r.errors, [] as Array[String], "%s loads without errors" % id)
+		var m: Mission = got[0]
+		var lay: Layout = got[1]
+		check(m != null and lay != null, "%s mission and layout loaded" % id)
+		check_eq(m.goals.size(), 5, "%s five mission goals resolved" % id)
+		var built := GreyboxBuilder.build(lay)
+		check_eq(LedgeAudit.problems(lay), [] as Array[String], "%s LedgeAudit clean" % id)
+		check_eq(LayoutAudit.audit(lay, built), [] as Array[String], "%s LayoutAudit clean" % id)
+		built.free()

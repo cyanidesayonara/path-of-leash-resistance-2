@@ -1,0 +1,18 @@
+{
+  "id": "dollhouse_sagrada",
+  "title": "Tower Scaffolding",
+  "notes": "Second 2.5D Dollhouse Cross-Section stage (docs/specs/dollhouse.md): 5-tier Sagrada Família scaffolding climb with crosswind, crane bars, and sloped chute slides.",
+  "layout": "res://data/layouts/dollhouse_sagrada.json",
+  "start_dog": "spawn_dog",
+  "start_human": "spawn_human",
+  "route": "route",
+  "wind": 90,
+  "cracks": 3,
+  "goals": [
+    {"id": "wrap_sf_t1", "kind": "wrap", "label": "Wrap a first-tier scaffold pole", "solid": "sf_pole_t1_w", "turns": 1},
+    {"id": "whirl_sf", "kind": "whirl", "label": "Whirl your human on the scaffolding", "count": 1},
+    {"id": "mark_sf_t3", "kind": "mark", "label": "Mark the third-tier pole under the crane", "solid": "sf_pole_t3_c"},
+    {"id": "scatter_sf", "kind": "scatter", "label": "Scatter the belfry pigeons", "count": 1},
+    {"id": "reach_belfry", "kind": "visit", "label": "Reach the belfry overlook", "anchor": "belfry_overlook", "radius": 2.5}
+  ]
+}

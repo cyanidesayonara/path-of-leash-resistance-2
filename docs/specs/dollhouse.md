@@ -105,20 +105,32 @@ storeys.
     `drop: true`) and West Grand Awning Cascade (Tier 3 -> Tier 2 -> Tier 1 ->
     Street, `axis: "x"`, `slide_boost: 1.5`, `drop: true`).
 
-## Future 2.5D stage outlines
+## Wave 2 playable stages
 
-### Sagrada Família Scaffolding (vertical climb)
-- Open stone facade backdrop (`z: [0, 8]`) rising 6–8 tiers (`y = 0.15` to
-  `~22.55 m`) with steel scaffolding decks (`deck: true`), narrow crane-hoist
-  poles (`z = 9.8`), wind gusts (`WindSim`), and canvas dust-chute slides
-  (`grade`, `drop: true`, `slide_boost: 2.0`) returning to lower landings.
-- Camera: `side_lock` with `bounds_y` spanning the full tower height and
-  telephoto `fov_deg: 40`.
+### Sagrada Família Scaffolding (`dollhouse_sagrada`, "Tower Scaffolding")
+- Generator: `tools/gen_dollhouse_sagrada.py`, layout `data/layouts/dollhouse_sagrada.json`,
+  mission `data/missions/dollhouse_sagrada.json` (`--mission=dollhouse_sagrada`).
+- 5-tier Nativity Facade climb (`y = 0.15` to `12.95 m`) with `WindSim` crosswind,
+  overhead crane `garland` bars, 4-tier sloped tarpaulin chutes (`slide_boost: 1.65`),
+  and a bustling plaza below: hordes of walking and photo-snapping tourists (`CrowdSim`),
+  anti-vehicle bollards, velvet-rope ticket queues (`rope_rail`), security screening
+  railings (`rail_fence`), ticket/security `kiosk` booths, `works_fence` construction
+  barricades, a wrappable crane `lattice_mast`, loose `traffic_cone`s, and a plaza pickpocket.
 
-### Metro Escalator Shaft (diagonal descent)
-- Cut-away underground L3 station shaft (Fontana / Diagonal): street entrance
-  deck -> ticket mezzanine -> twin opposing sloped escalator decks (`grade`
-  along X with opposing `slide_boost` vectors: up-escalator and down-escalator)
-  -> platform deck with commuter crowd (`CrowdSim`) and wrappable stanchions.
-- Camera: `side_lock` with `pitch_deg: 5`, framing the diagonal shaft descent
-  from street daylight down to the tiled platform.
+### Metro Escalator Shaft (`dollhouse_metro`, "Rush Hour Shaft")
+- Generator: `tools/gen_dollhouse_metro.py`, layout `data/layouts/dollhouse_metro.json`,
+  mission `data/missions/dollhouse_metro.json` (`--mission=dollhouse_metro`).
+- Descending 3-level station cross-section (Ticket Hall `y = 6.55` -> Concourse `y = 3.35`
+  -> Platform `y = 0.15`) with express down-escalators (`slide_boost: 1.85`), `metro_gate`
+  turnstiles, `metro_sign`s, rush-hour commuter streams across all three tiers, and a
+  platform pickpocket.
+
+## Future 2.5D interior & landmark candidates (Santtu, 2026-12-31)
+
+- **Casa Batlló interior cut-away:** Gaudí's blue-tiled light well, undulating staircases,
+  stained-glass mezzanine, and dragon-spine roof terrace.
+- **Train station (Estació de França / Sants):** grand vaulted concourse, elevated ticket
+  bridges, baggage carts, and platform departures.
+- **El Prat Airport terminal:** multi-level check-in halls, security zig-zag queues,
+  sloped travelators/escalators, and boarding-gate concourses.
+
