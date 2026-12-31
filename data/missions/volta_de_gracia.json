@@ -16,5 +16,8 @@
     {"id": "save_chairs", "kind": "chairs", "label": "Hold up the leaning chair tower in Vila", "count": 1},
     {"id": "whirl_loop", "kind": "whirl", "label": "Pull taut around a post to whirl your human", "count": 1},
     {"id": "foil_pest", "kind": "pest", "label": "Foil a pickpocket or unfriendly dog in Gràcia", "count": 1}
+  ],
+  "coop_goals": [
+    {"id": "coop_maypole", "kind": "coop", "what": "maypole", "label": "Wrap the same pole together (Maypole)", "count": 1}
   ]
 }

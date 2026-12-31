@@ -23,6 +23,8 @@ var whirls: Array[WhirlSim] = []
 var autopilots: Array[HumanAutopilot] = []
 ## Leash on leash (RopeCross): null with fewer than two ropes.
 var cross: RopeCross
+## Two-leash couch co-op tricks (CoopSim); null in solo play.
+var coop: CoopSim
 ## The mission being played (start_mission); null in a free walk.
 var mission: MissionSim
 ## Each pair's combo (docs/specs/combos.md); one per human, free walks too.
@@ -197,6 +199,8 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var total_ropes := ropes.size() + (crowd.ropes.size() if crowd != null else 0)
 	if total_ropes > 1:
 		cross = RopeCross.new(total_ropes)
+	if players > 1:
+		coop = CoopSim.new(players)
 	_new_combos()
 
 
@@ -320,6 +324,8 @@ func step(inputs: Array[InputFrame]) -> void:
 	if letters != null:
 		letters.step(dogs, humans)
 	HumanMoodSim.step_all(self, inputs, SimClock.DT)
+	if coop != null:
+		coop.step(self, SimClock.DT)
 	tick += 1
 	if mission != null:
 		mission.step(self)
@@ -548,6 +554,8 @@ func state_hash() -> String:
 		castellers.write_state(buf)
 	if cross != null:
 		cross.write_state(buf)
+	if coop != null and coop.has_activity():
+		coop.write_state(buf)
 	if business != null:
 		business.write_state(buf)
 	if snacks != null:

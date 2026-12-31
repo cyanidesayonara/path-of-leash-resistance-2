@@ -10,5 +10,8 @@
     {"id": "sniff_cafe", "kind": "sniff", "label": "Sniff a Plaça Reial terrace table", "solid": "reial_cafe_t1"},
     {"id": "leash_letters", "kind": "letters", "label": "Collect the 5 LEASH letters", "count": 5},
     {"id": "visit_ferran", "kind": "visit", "label": "Visit Carrer de Ferran", "anchor": "place_ferran", "radius": 8.0}
+  ],
+  "coop_goals": [
+    {"id": "coop_sync_whirl", "kind": "coop", "what": "sync_whirl", "label": "Whirl both humans at the same time", "count": 1}
   ]
 }

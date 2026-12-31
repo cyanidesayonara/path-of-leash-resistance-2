@@ -34,7 +34,8 @@ enum Kind {
 	SWIM,
 	PEST,
 	BELL,
-	LETTERS
+	LETTERS,
+	COOP
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -69,8 +70,10 @@ const KINDS: Dictionary[String, Kind] = {
 	"pest": Kind.PEST,
 	"bell": Kind.BELL,
 	"letters": Kind.LETTERS,
+	"coop": Kind.COOP,
 }
 const PEST_WHATS: Array[String] = ["", "pickpocket", "dog", "ko"]
+const COOP_WHATS: Array[String] = ["", "maypole", "sync_whirl", "team_save", "cross"]
 ## Each business kind's DogBusiness act.
 const ACTS: Dictionary[Kind, DogBusiness.Act] = {
 	Kind.SNIFF: DogBusiness.Act.SNIFF,
@@ -237,6 +240,12 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 			var preview := LeashLettersSim.new(layout, 1)
 			g.at = preview.spots[0]
 			g.amount = r.num(d, "count", here, float(preview.spots.size()), false)
+		Kind.COOP:
+			g.what = r.text(d, "what", here, "", false)
+			if g.what not in COOP_WHATS:
+				r.fail(here, "a coop goal does not count %s" % g.what)
+				return null
+			g.amount = r.num(d, "count", here, 1.0, false)
 		Kind.CASTELL:
 			var towers := PinyaSim.spot_of(layout)
 			if towers.is_empty():

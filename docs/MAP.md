@@ -32,6 +32,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `static floor_y(solids: Array[Solid], p: Vector3, fallback: float) -> float`; `static buried(solids: Array[Solid], p: Vector3) -> float`; `static push_out(solids: Array[Solid], p: Vector3, radius: float, height: float, ducks := false, over := -INF) -> Vector3`; `static floor_near(grid: SolidGrid, p: Vector3, fallback: float) -> float`; `static slide_near(grid: SolidGrid, p: Vector3) -> Vector3`; `static push_out_near(grid: SolidGrid, p: Vector3, radius: float, height: float, ducks := false, over := -INF) -> Vector3`; `static gap(s: Solid, p: Vector3) -> float`
 - **ComboSim** `sim/combo_sim.gd`: One pair's combo (docs/specs/combos.md): the leash's verbs scored as tricks, chained inside a window into a multiplier, banked when the window runs out and lost when the pair's phone takes a knock.
   `step(world: SimWorld, dt: float) -> void`; `worth(trick: Trick) -> int`; `add(trick: Trick) -> void`; `bank() -> void`; `lose() -> void`; `open_worth() -> int`; `write_state(out: StreamPeerBuffer) -> void`; `static wraps_in(turns: float) -> int`
+- **CoopSim** `sim/coop_sim.gd`: Two-leash couch co-op mechanics (docs/BACKLOG.md, item 92): active only when players > 1 (null in solo so solo goldens are untouched).
+  `step(world: SimWorld, dt: float) -> void`; `tally(what: String) -> int`; `has_activity() -> bool`; `write_state(out: StreamPeerBuffer) -> void`
 - **CremadaSim** `sim/cremada_sim.gd`: The night of the Cremada in Badalona (docs/specs/cremada.md): devils who shower the street with sparks from a fork, and the Dimoni, who burns on the beach once somebody has come to see it and the drones have drawn over the sea what they came to draw.
   `static spots_of(layout: Layout) -> Array[Vector3]`; `step(world: SimWorld, dt: float) -> void`; `share(i: int) -> float`; `burnt() -> float`; `show_t() -> float`; `sky() -> Vector3`; `append_bodies(out: Array[Vector4]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **CrowdMinds** `sim/crowd_minds.gd`: What passersby do besides walk their route (docs/specs/dog-traits.md): leave it to coo over a dog everyone loves, and jump back from a bark.
@@ -107,7 +109,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **Meeting** `sim/meeting.gd`: Two dogs meet nose to nose (docs/specs/meeting-dogs.md): a dog who comes within REACH of the one waiting at `at` and stays there, nearly still, has met them.
   `step(world: SimWorld, dt: float) -> bool`
 - **Mission** `sim/mission.gd`: A mission record (docs/specs/missions.md): its layout, start, route, goals and how many cracks a phone takes, resolved against the layout.
-  `static from_dict(doc: Dictionary, p_layout: Layout, ctx: String, r: DataReader) -> Mission`; `waits() -> bool`
+  `static from_dict(doc: Dictionary, p_layout: Layout, ctx: String, r: DataReader) -> Mission`; `for_players(players: int) -> Mission`; `waits() -> bool`
 - **MissionGoal** `sim/mission_goal.gd`: One goal of a mission (docs/specs/missions.md, item 3): what to do and where, resolved against the layout when the mission loads.
   `static from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader) -> MissionGoal`
 - **MissionSim** `sim/mission_sim.gd`: A mission being played (docs/specs/missions.md): which goals are done, each phone's cracks, and whether it is playing, finished or failed.
@@ -969,6 +971,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_combo_sim.gd`: The combo's rules (docs/specs/combos.md) on a world that stands still: points, repeats, the window, a held window, cracks and a mission's end.
 - `tests/unit/test_controls.gd`: The player's own keys and buttons (docs/specs/controls.md): kept in the settings, swapped and never doubled, refused where a key has a job, and named wherever a line names one.
 - `tests/unit/test_controls_legend.gd`: The key bar names the keys the game listens to: it said Shift planted long after Space did.
+- `tests/unit/test_coop_mechanics.gd`: Two-leash couch co-op mechanics & bonus goals (docs/BACKLOG.md, item 92): (a) CoopSim is null in solo and active in 2-player mode.
 - `tests/unit/test_coop_systems.gd`: Couch co-op audit across all Wave 1-2 systems (backlog 92): (a) 2-player 2.5D Dollhouses spawn cleanly, step 180 ticks safely, and keep SideLock shared-screen framing without splitting.
 - `tests/unit/test_cove_shore.gd`: Where sand meets a harbor's cove (docs/specs/barri-style.md, The beach): its corner is rounded, not cut, and nothing a street gathers lies on the sea.
 - `tests/unit/test_cremada.gd`: The night the Dimoni burns (docs/specs/cremada.md).

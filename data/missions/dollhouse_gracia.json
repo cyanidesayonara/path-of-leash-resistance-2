@@ -13,5 +13,8 @@
     {"id": "dig_roof", "kind": "dig", "label": "Dig in the rooftop flower bed", "solid": "dh_bed_roof"},
     {"id": "scatter_roof", "kind": "scatter", "label": "Scatter the rooftop pigeons", "count": 1},
     {"id": "reach_roof", "kind": "visit", "label": "Reach the rooftop terrace", "anchor": "roof_terrace", "radius": 2.5}
+  ],
+  "coop_goals": [
+    {"id": "coop_maypole", "kind": "coop", "what": "maypole", "label": "Wrap the same pole together (Maypole)", "count": 1}
   ]
 }

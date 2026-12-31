@@ -14,5 +14,8 @@
     {"id": "leash_letters", "kind": "letters", "label": "Collect the 5 LEASH letters", "count": 5},
     {"id": "scatter_sf", "kind": "scatter", "label": "Scatter the belfry pigeons", "count": 1},
     {"id": "reach_belfry", "kind": "visit", "label": "Reach the belfry overlook", "anchor": "belfry_overlook", "radius": 2.5}
+  ],
+  "coop_goals": [
+    {"id": "coop_sync_whirl", "kind": "coop", "what": "sync_whirl", "label": "Whirl both humans at the same time", "count": 1}
   ]
 }

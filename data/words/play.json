@@ -215,5 +215,8 @@
   "Whoa—my phone!": ["Ep—el mòbil!", "¡Uy—mi móvil!"],
   "GOOD DOG": ["BONA GOSSA", "BUENA PERRA"],
   "HEROIC SAVE": ["RESCAT", "RESCATE"],
-  "L-E-A-S-H": ["=", "="]
+  "L-E-A-S-H": ["=", "="],
+  "TEAM SAVE": ["EN EQUIP", "EN EQUIPO"],
+  "MAYPOLE": ["MAIG", "MAYO"],
+  "SYNC WHIRL": ["GIR DOBLE", "GIRO DOBLE"]
 }
