@@ -636,5 +636,8 @@
   "Wrap a concourse pillar": ["Enrotlla una columna del passadís", "Enrolla una columna del pasillo"],
   "Whirl your human in the metro shaft": ["Fes girar el teu humà al metro", "Haz girar a tu humano en el metro"],
   "Scatter the platform pigeons": ["Espanta els coloms de l'andana", "Espanta a las palomas del andén"],
-  "Reach the boarding platform": ["Arriba a l'andana", "Llega al andén"]
+  "Reach the boarding platform": ["Arriba a l'andana", "Llega al andén"],
+  "Hold up the leaning chair tower in Vila": ["Aguanta la torre de cadires a la Vila", "Aguanta la torre de sillas en la Vila"],
+  "Ring the cathedral cloister bell-rope": ["Fes sonar la campana del claustre de la catedral", "Haz sonar la campana del claustro de la catedral"],
+  "Get a boardwalk skater to ollie your leash": ["Fes saltar un patinador sobre la corretja al passeig", "Haz saltar a un patinador sobre tu correa en el paseo"]
 }

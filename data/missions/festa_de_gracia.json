@@ -12,6 +12,6 @@
     {"id": "wrap_gegant", "kind": "wrap_gegant", "label": "Wrap the giant's legs", "count": 1},
     {"id": "pigeons", "kind": "scatter", "label": "Scatter the festival pigeons", "count": 1},
     {"id": "sniff_kiosk", "kind": "sniff", "label": "Sniff the clock-tower kiosk", "solid": "vila_clock_kiosk"},
-    {"id": "mark_sol", "kind": "mark", "label": "Mark Sol's big lamp", "solid": "sol_lamp_c"}
+    {"id": "save_chairs", "kind": "chairs", "label": "Hold up the leaning chair tower in Vila", "count": 1}
   ]
 }

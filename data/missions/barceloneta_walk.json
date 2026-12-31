@@ -7,7 +7,7 @@
   "goals": [
     {"id": "sniff_xiringuito", "kind": "sniff", "label": "Sniff the beach bar's seafood grill", "solid": "xiringuito_bar"},
     {"id": "dig_sand", "kind": "dig", "label": "Dig in the Barceloneta beach sand", "solid": "beach_dig_1"},
-    {"id": "mark_palm", "kind": "mark", "label": "Mark a palm on the seafront", "solid": "palm_c1"},
+    {"id": "ollie_boardwalk", "kind": "ollie", "label": "Get a boardwalk skater to ollie your leash", "count": 1},
     {"id": "scatter_pigeons", "kind": "scatter", "label": "Scatter the beach pigeons", "count": 1},
     {"id": "visit_plaza", "kind": "visit", "label": "Visit Plaça de la Barceloneta", "anchor": "place_placa_barc", "area": "placa_barceloneta"}
   ]

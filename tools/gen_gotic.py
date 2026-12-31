@@ -276,10 +276,23 @@ def build() -> dict:
         *[{"id": f"ferran_pilona_{n}", "kind": "pilona", "x": 48, "z": z, "y": Y} for n, z in enumerate((26.6, 29, 31.4), 1)],
         {"id": "rambla_bollard_1", "kind": "bollard", "x": 76, "z": 100, "y": Y},
         {"id": "rambla_bollard_2", "kind": "bollard", "x": 84, "z": 100, "y": Y},
-        # Loose cafe props
+        # Loose cafe props & Super Whirl bowling clusters within 6.5 m of Gaudí lamps
         {"id": "reial_cup_1", "kind": "cup", "x": 52.1, "z": 66.0, "y": Y + 0.75},
         {"id": "reial_bot_1", "kind": "bottle", "x": 108.1, "z": 74.0, "y": Y + 0.75},
+        {"id": "reial_whirl_pot_w1", "kind": "flower_pot", "x": 62.5, "z": 68.5, "y": Y},
+        {"id": "reial_whirl_pot_w2", "kind": "flower_pot", "x": 62.5, "z": 69.8, "y": Y},
+        {"id": "reial_whirl_box_w", "kind": "cardboard_box", "x": 62.5, "z": 73.5, "y": Y},
+        {"id": "reial_whirl_pot_e1", "kind": "flower_pot", "x": 97.5, "z": 68.5, "y": Y},
+        {"id": "reial_whirl_pot_e2", "kind": "flower_pot", "x": 97.5, "z": 69.8, "y": Y},
+        {"id": "reial_whirl_box_e", "kind": "cardboard_box", "x": 97.5, "z": 73.5, "y": Y},
         {"id": "vidre_lamp", "kind": "lamppost", "x": 76.4, "z": 42.5, "y": Y},
+        # Overhead medieval laundry garlands spanning Carrer del Vidre
+        {"id": "vidre_clothesline_1", "kind": "garland", "x": 75.5, "z": 36.5, "y": Y, "to": [84.5, 36.5], "height": 2.8},
+        {"id": "vidre_clothesline_2", "kind": "garland", "x": 75.5, "z": 41.5, "y": Y, "to": [84.5, 41.5], "height": 2.8},
+        # Cathedral Cloister signature leash trick: bell-rope post (sim/bell_rope.gd)
+        {"id": "cloister_bell_pole", "kind": "lamppost", "x": -16.0, "z": -64.0, "y": Y, "height": 3.8},
+        # Human Look-Up bakery cart on La Rambla
+        {"id": "rambla_bakery", "kind": "candy_cart", "x": 72.0, "z": 115.5, "y": Y},
         *new_props(),
     ]
 
@@ -323,6 +336,10 @@ def build() -> dict:
         {"id": "pest_reial_pickpocket", "kind": "pickpocket", "label": "Pickpocket by Plaça Reial terrace", "x": 61.5, "z": 72.0, "y": Y},
         {"id": "pest_vidre_dog", "kind": "pest_dog", "label": "Unfriendly dog in Carrer del Vidre", "x": 82.5, "z": 42.0, "y": Y},
         {"id": "pest_neri_dog", "kind": "pest_dog", "label": "Unfriendly dog in Sant Felip Neri", "x": 7.0, "z": -14.0, "y": Y},
+        # Cathedral Cloister bell-rope & busker Look-Up spots
+        {"id": "bell_0", "kind": "bell", "label": "Cathedral cloister bell-rope", "x": -16.0, "z": -64.0, "y": Y},
+        {"id": "musician_reial", "kind": "musician", "label": "Plaça Reial guitarist", "x": 80.0, "z": 62.0, "y": Y},
+        {"id": "musician_seu", "kind": "musician", "label": "Cathedral square violinist", "x": -31.0, "z": -62.0, "y": Y},
         *new_anchors(),
     ]
 
