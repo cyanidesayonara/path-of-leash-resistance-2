@@ -20,7 +20,12 @@ PRESET = "Web (demo)"
 ALWAYS = ["tools/*", "tests/*", "docs/*", "out/*", "build/*", "addons/*", "data/playtests/*",
           "ui/postcards/taken.json"]
 ## Walks and streets for tests, in no barri of the network.
-LOOSE = ["data/missions/plaza_lap.json", "data/layouts/placa_del_sol.json"]
+LOOSE = [
+    "data/missions/plaza_lap.json",
+    "data/layouts/placa_del_sol.json",
+    "data/missions/dollhouse_gracia.json",
+    "data/layouts/dollhouse_gracia.json",
+]
 
 
 def kept_barris(root: Path = ROOT) -> list[str]:

@@ -276,7 +276,7 @@ func _ready() -> void:
 		camera.set_overview(true, true)
 	if opts.has("camera"):
 		camera.set_mode(CameraRig.parse_mode(opts["camera"]))
-	elif world.dogs.size() > 1:
+	elif world.dogs.size() > 1 and not camera.rig.side_lock.active:
 		camera.set_mode(CameraRig.Mode.STREET)
 	SessionUi.apply_saved_camera(self, opts)
 	if world.dogs.size() > 1:

@@ -75,9 +75,26 @@ static func mesh_for(
 		tools[key].commit(mesh)
 	if ramp:
 		mesh = PontPetroli.sloped(mesh, s.half, PontPetroli.narrows(s))
+	elif s.slope_axis != 0:
+		mesh = _sloped(mesh, s)
 	if alike != "":
 		meshes[alike] = mesh
 	return mesh
+
+
+## Tilts a sloped surface's vertices along its grade so awnings draw tilted.
+static func _sloped(mesh: ArrayMesh, s: Solid) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	var mean := s.top()
+	for k in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(k)
+		var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i in at.size():
+			at[i].y += s.top_at(at[i].x, at[i].z) - mean
+		arrays[Mesh.ARRAY_VERTEX] = at
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		out.surface_set_material(k, mesh.surface_get_material(k))
+	return out
 
 
 ## One of a flight's slabs (Layout: `<id>_<n>`), which climb to the north, or to

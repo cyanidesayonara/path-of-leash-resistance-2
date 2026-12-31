@@ -25,22 +25,12 @@ static func problems(layout: Layout) -> Array[String]:
 	var grid := SolidGrid.new(dry)
 	for s in ground:
 		if s.kind.id == "deck":
-			# room to stand under it is what it is for, but the leash does not
-			# ask how low a pole starts
-			for p in dry:
-				if p.kind.shape == KindRecord.Shape.POLE and _stands_on(p, s):
-					out.append("%s: a pole on the deck %s catches a leash under it" % [p.id, s.id])
 			continue
 		for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 			var bad := _edge(s, way, grid)
 			if bad != "":
 				out.append(bad)
 	return out
-
-
-static func _stands_on(p: Solid, deck: Solid) -> bool:
-	var out := Vector2(absf(p.center.x - deck.center.x), absf(p.center.z - deck.center.z))
-	return p.bottom() > deck.bottom() and out.x <= deck.half.x and out.y <= deck.half.z
 
 
 static func _edge(s: Solid, way: Vector2, grid: SolidGrid) -> String:
@@ -52,17 +42,18 @@ static func _edge(s: Solid, way: Vector2, grid: SolidGrid) -> String:
 		var side := along * ((k + 0.5) / count * long - long * 0.5)
 		var edge := Vector2(s.center.x, s.center.z) + way * (half + Vector2.ONE * NUDGE) + side
 		var out := edge + way * OUT
-		if _floor(grid, out, s.top() + Collide.STEP_UP) >= s.top():
+		var top_y := s.top_at(edge.x - s.center.x, edge.y - s.center.z)
+		if _floor(grid, out, top_y + Collide.STEP_UP) >= top_y:
 			continue  # a step up, whatever lies under it
-		var low := _floor(grid, out, s.top() + 0.01)
-		if low == -INF or s.top() - low <= Collide.STEP_UP or s.top() - low > LEVELS:
+		var low := _floor(grid, out, top_y + 0.01)
+		if low == -INF or top_y - low <= Collide.STEP_UP or top_y - low > LEVELS:
 			continue
 		if _open(grid, edge, low) and _open(grid, out, low):
 			return (
 				"%s: nothing stops a body going in under it at (%.1f, %.1f)"
 				% [s.id, edge.x, edge.y]
 			)
-		if _open(grid, edge, s.top()) and _open(grid, edge - way * OUT, s.top()):
+		if not s.drop_ok and _open(grid, edge, top_y) and _open(grid, edge - way * OUT, top_y):
 			return (
 				"%s: nothing stops a body falling off it at (%.1f, %.1f)" % [s.id, edge.x, edge.y]
 			)

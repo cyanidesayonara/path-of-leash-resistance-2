@@ -10,8 +10,9 @@ const REACH_SLACK := 0.001  # m, far beyond rounding
 var pole_ids := PackedInt32Array()
 var pole_c := PackedVector2Array()
 var pole_r := PackedFloat64Array()
-## Heights a near pole or box acts below: its top plus the clearance.
+## Heights a near pole or box acts between: bottom minus clearance to top plus clearance.
 var pole_top := PackedFloat64Array()
+var pole_bottom := PackedFloat64Array()
 var box_top := PackedFloat64Array()
 var box_bottom := PackedFloat64Array()
 var box_ids := PackedInt32Array()
@@ -30,6 +31,7 @@ func split(obs: RopeObstacles, near: PackedInt32Array) -> void:
 	pole_c.clear()
 	pole_r.clear()
 	pole_top.clear()
+	pole_bottom.clear()
 	box_top.clear()
 	box_bottom.clear()
 	box_ids.clear()
@@ -42,6 +44,7 @@ func split(obs: RopeObstacles, near: PackedInt32Array) -> void:
 			pole_c.append(obs.center[o])
 			pole_r.append(obs.radius[o] + RopeSim.CLEARANCE)
 			pole_top.append(obs.top[o] + RopeSim.CLEARANCE)
+			pole_bottom.append(obs.bottom[o] - RopeSim.CLEARANCE)
 		elif obs.is_bar(o):
 			bar_ids.append(o)
 		else:

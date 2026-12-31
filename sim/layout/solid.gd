@@ -29,6 +29,14 @@ var bend: Bend = null
 var piece_of := ""
 var cos_yaw := 1.0
 var sin_yaw := 0.0
+## Optional surface grade: 0 flat, 1 along local X, 2 along local Z.
+var slope_axis := 0
+var slope_at0 := 0.0
+var slope_at1 := 0.0
+## Downhill velocity boost (m/s) while standing on a sloped awning.
+var slide_boost := 0.0
+## True when stepping off this surface's edge is an intentional drop.
+var drop_ok := false
 
 
 func radius() -> float:
@@ -39,6 +47,24 @@ func radius() -> float:
 
 func top() -> float:
 	return center.y + half.y
+
+
+func top_at(lx: float, lz: float) -> float:
+	if slope_axis == 1:
+		var u := clampf(0.5 + 0.5 * lx / maxf(half.x, 1e-6), 0.0, 1.0)
+		return lerpf(slope_at0, slope_at1, u)
+	if slope_axis == 2:
+		var u := clampf(0.5 + 0.5 * lz / maxf(half.z, 1e-6), 0.0, 1.0)
+		return lerpf(slope_at0, slope_at1, u)
+	return top()
+
+
+func top_min() -> float:
+	return minf(slope_at0, slope_at1) if slope_axis != 0 else top()
+
+
+func top_max() -> float:
+	return maxf(slope_at0, slope_at1) if slope_axis != 0 else top()
 
 
 func bottom() -> float:

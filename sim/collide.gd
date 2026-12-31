@@ -23,12 +23,21 @@ static func floor_y(solids: Array[Solid], p: Vector3, fallback: float) -> float:
 	for s in solids:
 		if s.kind.shape != KindRecord.Shape.GROUND:
 			continue
-		var top := s.top()
-		if top > p.y + STEP_UP or top <= best:
-			continue
-		var l := _local(s, p)
-		if absf(l.x) <= s.half.x and absf(l.y) <= s.half.z:
-			best = top
+		if s.slope_axis == 0:
+			var top := s.top()
+			if top > p.y + STEP_UP or top <= best:
+				continue
+			var l := _local(s, p)
+			if absf(l.x) <= s.half.x and absf(l.y) <= s.half.z:
+				best = top
+		else:
+			if s.top_min() > p.y + STEP_UP or s.top_max() <= best:
+				continue
+			var l := _local(s, p)
+			if absf(l.x) <= s.half.x and absf(l.y) <= s.half.z:
+				var top := s.top_at(l.x, l.y)
+				if top <= p.y + STEP_UP and top > best:
+					best = top
 	return best if best > -INF else fallback
 
 
@@ -85,14 +94,64 @@ static func floor_near(grid: SolidGrid, p: Vector3, fallback: float) -> float:
 	for i in _near:
 		if grid.ground[i] == 0:
 			continue
-		var t := grid.top[i]
-		if t > p.y + STEP_UP or t <= best:
+		if grid.sloped[i] == 0:
+			var t := grid.top[i]
+			if t > p.y + STEP_UP or t <= best:
+				continue
+			var s := grid.solids[i]
+			var l := _local(s, p)
+			if absf(l.x) <= s.half.x and absf(l.y) <= s.half.z:
+				best = t
+		else:
+			var s := grid.solids[i]
+			if s.top_min() > p.y + STEP_UP or s.top_max() <= best:
+				continue
+			var l := _local(s, p)
+			if absf(l.x) <= s.half.x and absf(l.y) <= s.half.z:
+				var t := s.top_at(l.x, l.y)
+				if t <= p.y + STEP_UP and t > best:
+					best = t
+	return best if best > -INF else fallback
+
+
+## Downhill slide boost vector (m/s) when standing on a sloped surface with
+## slide_boost > 0; Vector3.ZERO elsewhere.
+static func slide_near(grid: SolidGrid, p: Vector3) -> Vector3:
+	if not grid.has_slopes:
+		return Vector3.ZERO
+	grid.near(p.x, p.z, 0.0, 0.0, _near)
+	var best := -INF
+	var on: Solid = null
+	for i in _near:
+		if grid.ground[i] == 0:
 			continue
 		var s := grid.solids[i]
-		var l := _local(s, p)
-		if absf(l.x) <= s.half.x and absf(l.y) <= s.half.z:
-			best = t
-	return best if best > -INF else fallback
+		var t := grid.top[i]
+		if grid.sloped[i] != 0:
+			if s.top_min() > p.y + STEP_UP or s.top_max() <= best:
+				continue
+			var l := _local(s, p)
+			if absf(l.x) > s.half.x or absf(l.y) > s.half.z:
+				continue
+			t = s.top_at(l.x, l.y)
+			if t <= p.y + STEP_UP and t > best:
+				best = t
+				on = s
+		else:
+			if t > p.y + STEP_UP or t <= best:
+				continue
+			var l := _local(s, p)
+			if absf(l.x) <= s.half.x and absf(l.y) <= s.half.z:
+				best = t
+				on = s
+	if on == null or on.slope_axis == 0 or on.slide_boost <= 0.0 or p.y - best > STEP_UP:
+		return Vector3.ZERO
+	var diff := on.slope_at0 - on.slope_at1
+	if absf(diff) < 1e-6:
+		return Vector3.ZERO
+	var local_dir := Vector2(signf(diff), 0.0) if on.slope_axis == 1 else Vector2(0.0, signf(diff))
+	var w := _world_dir(on, local_dir)
+	return Vector3(w.x, 0.0, w.y) * on.slide_boost
 
 
 ## push_out over the grid's solids near p: the same answer, bit for bit, as

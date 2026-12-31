@@ -224,7 +224,7 @@ func step(inputs: Array[InputFrame]) -> void:
 		if i < ropes.size():
 			DogLeap.try(dogs[i], inputs[i], solid_grid, humans[i].hand(), ropes[i].rest)
 		dogs[i].step(inputs[i], SimClock.DT)
-		dogs[i].collide(solid_grid)
+		dogs[i].collide(solid_grid, SimClock.DT)
 	for i in humans.size():
 		if boss != null and (boss.holds(i) or boss.filmed() or boss.slides(i)):
 			continue

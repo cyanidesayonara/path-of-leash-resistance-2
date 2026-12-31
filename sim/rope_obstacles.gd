@@ -376,6 +376,7 @@ func push_pole_segments(
 	pole_c: PackedVector2Array,
 	pole_r: PackedFloat64Array,
 	pole_top: PackedFloat64Array,
+	pole_bottom: PackedFloat64Array,
 	lock: bool
 ) -> void:
 	var n := points.size()
@@ -385,14 +386,10 @@ func push_pole_segments(
 		var a := b
 		b = points[i + 1]
 		var e := Vector2(b.x - a.x, b.z - a.z)
-		# At least the segment's length, without its square root.
 		var span_max := absf(e.x) + absf(e.y)
 		for k in np:
 			var c := pole_c[k]
 			var min_d := pole_r[k]
-			# Past this on either axis the pole's axis lies beyond the
-			# segment's ends or farther from it than min_d + span, which
-			# the tests below skip anyway (NEAR_SLACK covers rounding).
 			var limit := min_d + 2.0 * span_max + NEAR_SLACK
 			if absf(c.x - a.x) > limit or absf(c.y - a.z) > limit:
 				continue
@@ -404,7 +401,8 @@ func push_pole_segments(
 			var t := rel.dot(e) / (span * span)
 			if t <= 0.0 or t >= 1.0:
 				continue
-			if lerpf(a.y, b.y, t) >= pole_top[k]:
+			var py := lerpf(a.y, b.y, t)
+			if py >= pole_top[k] or py <= pole_bottom[k]:
 				continue
 			var s := rel.dot(norm)
 			if absf(s) > min_d + span:
@@ -418,11 +416,13 @@ func push_pole_segments(
 				var prel := Vector2(c.x - la.x, c.y - la.z)
 				var pt := prel.dot(pe) / plen2
 				var ps := pe.cross(prel) / sqrt(plen2)
+				var prev_y := lerpf(la.y, lb.y, clampf(pt, 0.0, 1.0))
 				if (
 					pt > -0.25
 					and pt < 1.25
 					and absf(ps) > 1e-4
-					and lerpf(la.y, lb.y, clampf(pt, 0.0, 1.0)) < pole_top[k]
+					and prev_y < pole_top[k]
+					and prev_y > pole_bottom[k]
 				):
 					side = signf(ps)
 			if s * side >= min_d:
@@ -436,20 +436,19 @@ func push_pole_segments(
 			var push := signf(delta) * minf(absf(delta / den), _CAP_K * absf(delta) + _CAP_ADD)
 			var move := Vector3(norm.x, 0.0, norm.y) * push
 			if wa > 0.0:
-				a = _outside_pole(a + move * wa, c, min_d, pole_top[k])
+				a = _outside_pole(a + move * wa, c, min_d, pole_top[k], pole_bottom[k])
 				points[i] = a
 				touch[i] = pole_ids[k]
 			if wb > 0.0:
-				b = _outside_pole(b + move * wb, c, min_d, pole_top[k])
+				b = _outside_pole(b + move * wb, c, min_d, pole_top[k], pole_bottom[k])
 				points[i + 1] = b
 				touch[i + 1] = pole_ids[k]
 
 
-## p moved out to `r` from a pole's axis at c when it lies inside it below
-## its top: a short segment's side push can shove an end into the pole it
-## keeps the segment off (found by the soak, docs/specs/soak.md).
-static func _outside_pole(p: Vector3, c: Vector2, r: float, top_y: float) -> Vector3:
-	if p.y >= top_y:
+## p moved out to `r` from a pole's axis at c when it lies inside it between
+## its bottom and top (found by the soak, docs/specs/soak.md).
+static func _outside_pole(p: Vector3, c: Vector2, r: float, top_y: float, bot_y := -INF) -> Vector3:
+	if p.y >= top_y or p.y <= bot_y:
 		return p
 	var d := Vector2(p.x - c.x, p.z - c.y)
 	var span := d.length()

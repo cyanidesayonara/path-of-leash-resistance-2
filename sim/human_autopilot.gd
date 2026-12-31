@@ -233,8 +233,17 @@ func _step_recover(human: HumanSim, grid: SolidGrid, dt: float) -> void:
 	state_t -= dt
 	if state == State.STUMBLE:
 		human.position += _move_dir * dt
-		human.collide(grid)
+		human.collide(grid, dt)
 		_move_dir *= SimMath.exp(-STUMBLE_DAMP * dt)
+	elif (
+		human.fall_vel != 0.0
+		or grid.has_slopes
+		or (
+			Collide.floor_near(grid, human.position, human.position.y)
+			< human.position.y - Collide.STEP_UP
+		)
+	):
+		human.collide(grid, dt)
 	if state_t <= 0.0:
 		state = State.WALK
 		state_t = 0.0
@@ -294,34 +303,52 @@ func _step_active(human: HumanSim, obs: RopeObstacles, grid: SolidGrid, dt: floa
 	match state:
 		State.STOP, State.CALL:
 			bump_warn = false
+			if (
+				human.fall_vel != 0.0
+				or grid.has_slopes
+				or (
+					Collide.floor_near(grid, human.position, human.position.y)
+					< human.position.y - Collide.STEP_UP
+				)
+			):
+				human.collide(grid, dt)
 		State.SELFIE:
 			bump_warn = false
 			var back := Vector3(-human.facing.x, 0.0, -human.facing.z)
 			if back.length_squared() > 1e-6:
-				human.position += back.normalized() * (SELFIE_SPEED * dt)
-				human.collide(grid)
+				_safe_step(human, grid, back.normalized() * (SELFIE_SPEED * dt), dt)
 		State.SIGNAL:
 			bump_warn = false
 			_weave_t += dt
 			var right := Vector3(-human.facing.z, 0.0, human.facing.x)
 			if right.length_squared() > 1e-6:
 				var sway := SimMath.sin(_weave_t * SIGNAL_FREQ) * SIGNAL_WEAVE
-				human.position += right.normalized() * (sway * dt)
-				human.collide(grid)
+				_safe_step(human, grid, right.normalized() * (sway * dt), dt)
 		State.TURN, State.DASH:
 			var spd := TURN_SPEED if state == State.TURN else DASH_SPEED
 			var dir := _move_dir.normalized() if _move_dir.length_squared() > 1e-6 else human.facing
 			bump_warn = pole_ahead(human.position, dir, obs)
 			var before := human.position
 			human.facing = dir
-			human.position += dir * (spd * dt)
-			human.collide(grid)
-			if _check_pole_bonk(human, before, dir, spd, obs, dt):
-				return
+			if _safe_step(human, grid, dir * (spd * dt), dt):
+				if _check_pole_bonk(human, before, dir, spd, obs, dt):
+					return
 	if state_t <= 0.0:
 		state = State.WALK
 		state_t = 0.0
 		bump_warn = false
+
+
+static func _safe_step(human: HumanSim, grid: SolidGrid, delta: Vector3, dt: float) -> bool:
+	var next_pos := Collide.push_out_near(
+		grid, human.position + delta, HumanSim.RADIUS, HumanSim.HEIGHT
+	)
+	var floor_h := Collide.floor_near(grid, next_pos, human.position.y)
+	var moved := floor_h >= human.position.y - Collide.STEP_UP
+	if moved:
+		human.position += delta
+	human.collide(grid, dt)
+	return moved
 
 
 func _roll_event() -> State:

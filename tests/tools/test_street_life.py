@@ -89,7 +89,11 @@ class StreetLifeTest(unittest.TestCase):
                         self.assertGreater(a.get("y", 0), swim["level"], f"{name}: {a['id']}")
 
     def test_every_layout_has_a_place_in_the_table(self):
-        named = set(street_life.BARRIS) | {"placa_del_sol", "test_street"}  # where the tests live
+        named = set(street_life.BARRIS) | {
+            "placa_del_sol",
+            "test_street",
+            "dollhouse_gracia",
+        }  # where the tests and 2.5D cross-section prototype live
         self.assertEqual({p.stem for p in (ROOT / "data" / "layouts").glob("*.json")}, named)
 
     def test_filling_is_the_same_each_time(self):

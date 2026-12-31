@@ -172,6 +172,7 @@ static func apply_saved_camera(sess: Session, opts: Dictionary[String, String]) 
 		and sess.progress.camera_mode != ""
 		and sess.world.dogs.size() == 1
 		and sess.camera != null
+		and not sess.camera.rig.side_lock.active
 	):
 		sess.camera.set_mode(CameraRig.parse_mode(sess.progress.camera_mode))
 

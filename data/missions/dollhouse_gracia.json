@@ -1,0 +1,17 @@
+{
+  "id": "dollhouse_gracia",
+  "title": "Stairs and Awnings",
+  "notes": "First playable 2.5D Dollhouse Cross-Section prototype (docs/specs/dollhouse.md): Gràcia 4-tier apartment block with scaffolding staircases, upper-deck poles, overhead laundry and sloped awning slides.",
+  "layout": "res://data/layouts/dollhouse_gracia.json",
+  "start_dog": "spawn_dog",
+  "start_human": "spawn_human",
+  "route": "route",
+  "cracks": 3,
+  "goals": [
+    {"id": "wrap_tier1", "kind": "wrap", "label": "Wrap a first-floor balcony lamp", "solid": "dh_pole_t1_w", "turns": 1},
+    {"id": "mark_tier2", "kind": "mark", "label": "Mark the second-floor lamp under the laundry", "solid": "dh_pole_t2_c"},
+    {"id": "dig_roof", "kind": "dig", "label": "Dig in the rooftop flower bed", "solid": "dh_bed_roof"},
+    {"id": "scatter_roof", "kind": "scatter", "label": "Scatter the rooftop pigeons", "count": 1},
+    {"id": "reach_roof", "kind": "visit", "label": "Reach the rooftop terrace", "anchor": "roof_terrace", "radius": 2.5}
+  ]
+}
