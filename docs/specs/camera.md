@@ -233,7 +233,8 @@ the default; backlog 18 builds them that way.
   1 is the main camera, pair 2 a SubViewport drawn over it with a
   shader that keeps its side of the cut and draws the line. Over 0.35 s
   after the cut each half slides its pair to the middle of its half. No
-  split in the overview (V) or while a drive holds the camera. Occlusion
+  split in the overview (V) or while a drive holds the camera. In a
+  dollhouse each half has its side camera (`dollhouse.md`). Occlusion
   fades look from both cameras.
 - Keys: two at one keyboard, player 1 has WASD, left Shift, Space and
   player 2 the arrows, right Shift, right Ctrl. Pads go to players in order

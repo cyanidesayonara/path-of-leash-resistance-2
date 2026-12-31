@@ -83,7 +83,7 @@ func _still_raining(dt: float) -> bool:
 		return raining
 	_left -= dt
 	var m := _world.mission
-	return _left > 0.0 and m.goals_done() * 2 < m.mission.goals.size()
+	return _left > 0.0 and m.goals_done() * 2 < m.mission.core_goals()
 
 
 func toggle() -> bool:

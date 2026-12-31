@@ -216,11 +216,12 @@ func _step_waits(world: SimWorld) -> void:
 
 
 func all_done() -> bool:
-	return goals_done() == mission.goals.size()
+	return goals_done() == mission.core_goals()
 
 
+## The mission's own goals done, without the co-op extras (Mission.bonus).
 func goals_done() -> int:
-	return done.count(1)
+	return done.slice(0, mission.core_goals()).count(1)
 
 
 ## One star for finishing, two with at least half the goals done (rounded
@@ -229,7 +230,7 @@ func stars() -> int:
 	if state != State.FINISHED:
 		return 0
 	var n := goals_done()
-	var total := done.size()
+	var total := mission.core_goals()
 	if n >= total:
 		return 3
 	# At least half, rounded up: 3 of 5, 2 of 4.

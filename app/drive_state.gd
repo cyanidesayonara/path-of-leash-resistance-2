@@ -74,6 +74,14 @@ static func of(s: Session, name: String, cutscene_last: Dictionary) -> Dictionar
 		state["mission"] = {
 			"state": m.state, "done": Array(m.done), "cracks": Array(m.cracks), "stars": m.stars()
 		}
+	var co := s.world.coop
+	if co != null:
+		state["coop"] = {
+			"maypoles": co.maypoles,
+			"sync_whirls": co.sync_whirls,
+			"team_saves": co.team_saves,
+			"cross_holds": co.cross_holds
+		}
 	var combos: Array = []
 	for c in s.world.combos:
 		var names: Array = []

@@ -32,7 +32,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `static floor_y(solids: Array[Solid], p: Vector3, fallback: float) -> float`; `static buried(solids: Array[Solid], p: Vector3) -> float`; `static push_out(solids: Array[Solid], p: Vector3, radius: float, height: float, ducks := false, over := -INF) -> Vector3`; `static floor_near(grid: SolidGrid, p: Vector3, fallback: float) -> float`; `static slide_near(grid: SolidGrid, p: Vector3) -> Vector3`; `static push_out_near(grid: SolidGrid, p: Vector3, radius: float, height: float, ducks := false, over := -INF) -> Vector3`; `static gap(s: Solid, p: Vector3) -> float`
 - **ComboSim** `sim/combo_sim.gd`: One pair's combo (docs/specs/combos.md): the leash's verbs scored as tricks, chained inside a window into a multiplier, banked when the window runs out and lost when the pair's phone takes a knock.
   `step(world: SimWorld, dt: float) -> void`; `worth(trick: Trick) -> int`; `add(trick: Trick) -> void`; `bank() -> void`; `lose() -> void`; `open_worth() -> int`; `write_state(out: StreamPeerBuffer) -> void`; `static wraps_in(turns: float) -> int`
-- **CoopSim** `sim/coop_sim.gd`: Two-leash couch co-op mechanics (docs/BACKLOG.md, item 92): active only when players > 1 (null in solo so solo goldens are untouched).
+- **CoopSim** `sim/coop_sim.gd`: What two leashes do together in couch co-op (docs/specs/coop.md).
   `step(world: SimWorld, dt: float) -> void`; `tally(what: String) -> int`; `has_activity() -> bool`; `write_state(out: StreamPeerBuffer) -> void`
 - **CremadaSim** `sim/cremada_sim.gd`: The night of the Cremada in Badalona (docs/specs/cremada.md): devils who shower the street with sparks from a fork, and the Dimoni, who burns on the beach once somebody has come to see it and the drones have drawn over the sea what they came to draw.
   `static spots_of(layout: Layout) -> Array[Vector3]`; `step(world: SimWorld, dt: float) -> void`; `share(i: int) -> float`; `burnt() -> float`; `show_t() -> float`; `sky() -> Vector3`; `append_bodies(out: Array[Vector4]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
@@ -109,7 +109,7 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 - **Meeting** `sim/meeting.gd`: Two dogs meet nose to nose (docs/specs/meeting-dogs.md): a dog who comes within REACH of the one waiting at `at` and stays there, nearly still, has met them.
   `step(world: SimWorld, dt: float) -> bool`
 - **Mission** `sim/mission.gd`: A mission record (docs/specs/missions.md): its layout, start, route, goals and how many cracks a phone takes, resolved against the layout.
-  `static from_dict(doc: Dictionary, p_layout: Layout, ctx: String, r: DataReader) -> Mission`; `for_players(players: int) -> Mission`; `waits() -> bool`
+  `static from_dict(doc: Dictionary, p_layout: Layout, ctx: String, r: DataReader) -> Mission`; `core_goals() -> int`; `for_players(players: int) -> Mission`; `waits() -> bool`
 - **MissionGoal** `sim/mission_goal.gd`: One goal of a mission (docs/specs/missions.md, item 3): what to do and where, resolved against the layout when the mission loads.
   `static from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader) -> MissionGoal`
 - **MissionSim** `sim/mission_sim.gd`: A mission being played (docs/specs/missions.md): which goals are done, each phone's cracks, and whether it is playing, finished or failed.
@@ -659,7 +659,7 @@ Reads the sim and draws it. Never writes to it.
   `static roar(time: float) -> AudioStreamWAV`; `static crash(time: float) -> AudioStreamWAV`
 - **WindSynth** `view/sound/wind_synth.gd`: The wind's sound (docs/specs/weather.md), made as SoundSynth makes its own: a low roar with a whistle moving about in it, to loop.
   `static loop() -> AudioStreamWAV`
-- **SplitScreen** `view/split_screen.gd`: The co-op dynamic split (docs/specs/camera.md, Co-op): while the shared camera's rig says the pairs are too far apart, each pair gets its own street-camera rig over a `PairSlice`, and the screen is cut by a line perpendicular to the line between them, so each half sits on the side its pair is on.
+- **SplitScreen** `view/split_screen.gd`: The co-op dynamic split (docs/specs/camera.md, Co-op): while the shared camera's rig says the pairs are too far apart, each pair gets its own street-camera rig (in a dollhouse, its side camera) over a `PairSlice`, and the screen is cut by a line perpendicular to the line between them, so each half sits on the side its pair is on.
   `bind(root: Viewport) -> void`; `camera_for(p: int, main: FollowCamera) -> FollowCamera`; `update(world: SimWorld, main: FollowCamera, dt: float, holding: bool) -> void`; `snap(world: SimWorld, main: FollowCamera) -> void`
 - **SprayView** `view/spray_view.gd`: What moves at the muralist's wall (docs/specs/sant-adria.md), drawn from SpraySim: her arm rattling the can, the burst on the wall and the cloud the sea wind blows back over the walk, the ring on the ground that says where it comes down, the wall filling up burst by burst, and the colored paws of a dog who went through it.
   `bind(world: SimWorld) -> void`; `draw(alpha: float) -> void`; `static color(burst: int) -> Color`
@@ -759,7 +759,7 @@ Menus, HUD, text.
 - **MissionMenu** `ui/mission_menu.gd`: Minimal Gràcia walk switcher (backlog 34): pick any of the slice's missions or Free Walk (no goals, full five-plaza loop).
   `set_progress(stars_by_walk: Dictionary[String, int]) -> void`; `set_locked(paths: Array[String]) -> void`; `is_locked(mission_path: String) -> bool`; `static walks() -> Array[Dictionary]`; `static possible_stars() -> int`; `static star_badge(stars: int) -> String`; `toggle() -> void`; `handle_key(keycode: Key) -> bool`
 - **PauseMenu** `ui/pause_menu.gd`: The pause menu for standalone play (Esc in live play, Tab anywhere).
-  `open(can_restart := true) -> void`; `close() -> void`; `toggle(can_restart := true) -> bool`; `handle_key(code: Key, esc_opens := false, can_restart := true) -> bool`; `set_coop(active: bool) -> void`
+  `open(can_restart := true) -> void`; `close() -> void`; `toggle(can_restart := true) -> bool`; `handle_key(code: Key, esc_opens := false, can_restart := true) -> bool`; `offer_coop() -> void`; `set_coop(active: bool) -> void`
 - **PlaceBanner** `ui/place_banner.gd`: The name of the plaza or street the dog is in, top center, on the pale stone plaque Barcelona hangs on its street corners.
   `set_place(place_name: String) -> void`
 - **PlaytestCard** `ui/playtest_card.gd`: A feel card played inside the game (docs/specs/playtest.md): its items, their results so far and the cursor on the hub.
@@ -847,7 +847,7 @@ Boot, the frame loop, input, saves, the test API.
 - **SessionHumans** `app/session_humans.gd`: What each player's human looks like in a Session: the save's, and the picker that changes it (docs/specs/your-human.md).
   `static dress(sess: Session) -> void`; `static bond_of(progress: SaveProgress, net: Progression) -> float`; `static mount(sess: Session) -> void`; `static open(sess: Session, from: String) -> void`; `static choose(sess: Session, look: Dictionary, who: int) -> void`
 - **SessionKeys** `app/session_keys.gd`: Live play's keys for a Session (moved out of session.gd for its size): overlays first, then the toggles each key names in the pause menu and the controls legend.
-  `static from_pad(sess: Session, button: JoyButton) -> Key`; `static handle_pad(sess: Session, pad: InputEventJoypadButton) -> bool`; `static screen_up(sess: Session) -> bool`; `static handle(sess: Session, k: InputEventKey) -> bool`
+  `static from_pad(sess: Session, button: JoyButton) -> Key`; `static handle_pad(sess: Session, pad: InputEventJoypadButton) -> bool`; `static asks_to_join(players: int, connected: Array[int], device: int) -> bool`; `static screen_up(sess: Session) -> bool`; `static handle(sess: Session, k: InputEventKey) -> bool`
 - **SessionLessons** `app/session_lessons.gd`: The first walk's teacher (docs/specs/first-walk.md): shows a trick once before asking for it, and again when it is taking a while.
   `static mount(sess: Session) -> void`
 - **SessionLlista** `app/session_llista.gd`: The barri's Llista in live play (docs/specs/llista.md): watches the walk after each sim step, saves the items met, toasts each one and feeds the paper list.
@@ -971,7 +971,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_combo_sim.gd`: The combo's rules (docs/specs/combos.md) on a world that stands still: points, repeats, the window, a held window, cracks and a mission's end.
 - `tests/unit/test_controls.gd`: The player's own keys and buttons (docs/specs/controls.md): kept in the settings, swapped and never doubled, refused where a key has a job, and named wherever a line names one.
 - `tests/unit/test_controls_legend.gd`: The key bar names the keys the game listens to: it said Shift planted long after Space did.
-- `tests/unit/test_coop_mechanics.gd`: Two-leash couch co-op mechanics & bonus goals (docs/BACKLOG.md, item 92): (a) CoopSim is null in solo and active in 2-player mode.
+- `tests/unit/test_coop_mechanics.gd`: What two leashes do together (CoopSim, docs/specs/coop.md), played by input wherever input can do it: each trick counts when the pairs do it, once, and not for what only looks like it.
 - `tests/unit/test_coop_systems.gd`: Couch co-op audit across all Wave 1-2 systems (backlog 92): (a) 2-player 2.5D Dollhouses spawn cleanly, step 180 ticks safely, and keep SideLock shared-screen framing without splitting.
 - `tests/unit/test_cove_shore.gd`: Where sand meets a harbor's cove (docs/specs/barri-style.md, The beach): its corner is rounded, not cut, and nothing a street gathers lies on the sea.
 - `tests/unit/test_cremada.gd`: The night the Dimoni burns (docs/specs/cremada.md).

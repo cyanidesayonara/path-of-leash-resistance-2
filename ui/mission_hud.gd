@@ -146,6 +146,8 @@ func _process(_delta: float) -> void:
 		if at >= 0:
 			break
 		var met := m.done[g] == 1
+		if g == m.mission.core_goals():
+			_rows.add_child(_label("BONUS FOR TWO DOGS", "Kicker"))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		var tick := _Tick.new()
@@ -239,6 +241,8 @@ static func describe(m: MissionSim) -> String:
 	var lines: Array[String] = [m.mission.title]
 	for g in m.mission.goals.size():
 		var mark := "[x]" if m.done[g] == 1 else "[ ]"
+		if g == m.mission.core_goals():
+			lines.append(Words.t("BONUS FOR TWO DOGS"))
 		lines.append("%s %s" % [mark, KeyNames.fill(m.mission.goals[g].label)])
 	var phones: Array[String] = []
 	for c in m.cracks:

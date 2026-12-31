@@ -59,3 +59,39 @@ func test_cuts_far_apart_and_joins_close() -> void:
 	check(not split.active, "back together: one screen again")
 	split.free()
 	main.free()
+
+
+func test_a_dollhouse_is_cut_seen_from_its_side() -> void:
+	# found reading the co-op branch: each half took the street camera, from
+	# above and through the floors
+	var tree: SceneTree = Engine.get_main_loop()
+	for id: String in ["dollhouse_gracia", "dollhouse_sagrada", "dollhouse_metro"]:
+		var got := MissionFiles.load_mission(id, DataReader.new())
+		var lay: Layout = got[1]
+		var world := SimWorld.new(1, 2, lay)
+		var m: Mission = got[0]
+		world.start_mission(m)
+		var main := FollowCamera.new()
+		tree.root.add_child(main)
+		main.bind_layout(lay)
+		var split := SplitScreen.new()
+		tree.root.add_child(split)
+		split.bind(tree.root)
+		# one at the street's west end, one up a floor at the east
+		_place(world, 0, Vector3(12.0, 0.15, 14.0))  # coord-ok: the street
+		_place(world, 1, Vector3(43.0, 3.35, 10.5))  # coord-ok: the first floor
+		for i in 2:
+			world.reset_leash(i)
+		main.snap_world(world)
+		_run(world, main, split, 1.0)
+		check(split.active, "%s: 31 m apart, cut" % id)
+		var rigs: Array[CameraRig] = [split._rig0, split.second.rig]
+		for i in 2:
+			var rig := rigs[i]
+			check_eq(rig.mode, CameraRig.Mode.SIDE, "%s half %d is side on" % [id, i])
+			check_near(rig.yaw, main.rig.yaw, 1e-4, "%s half %d keeps the yaw" % [id, i])
+			check_near(rig.pitch_deg, main.rig.side_lock.pitch_deg, 0.5, "%s: and the pitch" % id)
+			check(rig.on_screen(world.dogs[i].position, 0.5), "%s half %d has its dog" % [id, i])
+		check(split.normal.x > 0.7 and split.normal.y > 0.0, "%s: cut to the right and up" % id)
+		split.free()
+		main.free()

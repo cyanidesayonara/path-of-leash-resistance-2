@@ -420,7 +420,7 @@ func _dog_acted(world: SimWorld, i: int, dog: DogSim) -> bool:
 		var cur := world.business.act[i]
 		if cur == DogBusiness.Act.MARK or cur == DogBusiness.Act.DIG:
 			acted = true
-		var total := world.business.marks + world.business.digs
+		var total := world.business.naughty[i]
 		if total > _acts_was:
 			acted = true
 		_acts_was = total

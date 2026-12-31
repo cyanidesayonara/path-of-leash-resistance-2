@@ -28,10 +28,10 @@
       "600": "168493096ed3b11eebd2e6f8c0a49c4f6824e285c26e7bde2b23b98cb6a62b6b",
       "1200": "530e753979ff4e2400385a5d53b1cff3c53503e79b774ad282d00201a9f2eec8",
       "1800": "c02e22591135578b6aa9bc1045e35fc891925b87a0b69242f643d26bc7ef58a9",
-      "2400": "59f1b8f34e00a4515b7c75f78362fcf29ec7db57f7b67c438636f2551132ebd3",
-      "3000": "896747a9931a688da926656bb9ba8539f99af73c382470f1151e5f4086a220ea",
-      "3600": "e634f8020d1ea72eeb403fb8f3bd92c85e9ed8ae603cbffd114ff207e63a442b",
-      "3743": "0349ef52a77c4db05ec3e3ed295842b7cd7a4bd073fe042df199a935cecee6ed"
+      "2400": "846cab7052ad35dbd7f51dcd3420ed7cbd5441c293b13cba881ddcf3f71a2a59",
+      "3000": "271e21fcdd3e57a5dc9c2f5d8630f1ef7498a71b3934d40fea7cbd85a99b60f9",
+      "3600": "ce0e7c3567745edb74d7f27ac02884665c37cc10f7e5f58a165211f0a1e71434",
+      "3743": "1197d8268448ad7d0dc27cb37cecf3420d02ab74425425c729253aaaff52086d"
     },
     "numbers": [
       {
@@ -170,6 +170,13 @@
       "platform": "Linux",
       "reason": "HumanMoodSim cartoon phone-juggle raises leash hand during yanks and records juggle state",
       "final": "0349ef52a77c4db05ec3e3ed295842b7cd7a4bd073fe042df199a935cecee6ed"
+    },
+    {
+      "date": "2026-12-31",
+      "commit": "13d284e+",
+      "platform": "Linux",
+      "reason": "The state hash now holds what two leashes do together (CoopSim): the leashes catch taut here at 20 s. Every dog, human, leash and score is where it was, compared tick for tick with main.",
+      "final": "1197d8268448ad7d0dc27cb37cecf3420d02ab74425425c729253aaaff52086d"
     }
   ]
 }

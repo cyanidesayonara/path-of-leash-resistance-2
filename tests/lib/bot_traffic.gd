@@ -19,7 +19,8 @@ const LONG_TRIES: Array[MissionGoal.Kind] = [
 	MissionGoal.Kind.CHAIRS,
 	MissionGoal.Kind.SPARKS,
 	MissionGoal.Kind.CREMADA,
-	MissionGoal.Kind.SWIM
+	MissionGoal.Kind.SWIM,
+	MissionGoal.Kind.LETTERS
 ]
 ## Goals she goes to where they are just now (haunt).
 const HAUNTS: Array[MissionGoal.Kind] = [
@@ -27,7 +28,8 @@ const HAUNTS: Array[MissionGoal.Kind] = [
 	MissionGoal.Kind.BOAR,
 	MissionGoal.Kind.OLLIE,
 	MissionGoal.Kind.CHAIRS,
-	MissionGoal.Kind.SPARKS
+	MissionGoal.Kind.SPARKS,
+	MissionGoal.Kind.LETTERS
 ]
 const FAR_BIRDS := 160  # steps of path, a flock right across the barri: the same
 const HELD_AT := 2.6  # m behind her human, where she digs in
@@ -358,6 +360,8 @@ static func dig_in(g: MissionGoal, f: InputFrame) -> InputFrame:
 ## Where a goal that moves about is: where to pounce on the kite or wait for
 ## it, near enough to the boars for them to mind, the table on the way.
 static func haunt(world: SimWorld, g: MissionGoal) -> Vector3:
+	if g.kind == MissionGoal.Kind.LETTERS and world.letters != null:
+		return world.letters.next_uncollected(world.dogs[0].position)
 	if g.kind == MissionGoal.Kind.BOAR:
 		return world.boars.pos
 	if g.kind == MissionGoal.Kind.OLLIE:

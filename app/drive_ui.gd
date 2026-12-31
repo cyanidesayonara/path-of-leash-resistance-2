@@ -91,7 +91,7 @@ static func show(s: Session, st: Dictionary) -> String:
 			if s.world.mission != null and st.has("stars"):
 				# a staged card: the walk's own title and goals, the step's result
 				var m := s.world.mission
-				var total := m.mission.goals.size()
+				var total := m.mission.core_goals()
 				s.results_card.show_result(
 					_flag(st, "finished", true),
 					m.mission.title,

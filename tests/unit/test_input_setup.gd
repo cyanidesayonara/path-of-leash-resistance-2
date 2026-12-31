@@ -95,6 +95,14 @@ func test_pads_for() -> void:
 	check_eq(InputSetup.pads_for(2, two), [3, 5], "two pads in order")
 
 
+func test_start_on_a_second_pad_asks_to_join() -> void:
+	var two: Array[int] = [3, 5]
+	check(SessionKeys.asks_to_join(1, two, 5), "alone, the pad that came second")
+	check(not SessionKeys.asks_to_join(1, two, 3), "not the player's own")
+	check(not SessionKeys.asks_to_join(1, [3] as Array[int], 3), "nor the only one")
+	check(not SessionKeys.asks_to_join(2, two, 5), "nor once two are walking")
+
+
 func test_one_pad_with_two_players_is_player_two() -> void:
 	var one: Array[int] = [0]
 	InputSetup.install(2, one)

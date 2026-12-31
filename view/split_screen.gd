@@ -2,9 +2,10 @@ class_name SplitScreen
 extends Node
 ## The co-op dynamic split (docs/specs/camera.md, Co-op): while the shared
 ## camera's rig says the pairs are too far apart, each pair gets its own
-## street-camera rig over a `PairSlice`, and the screen is cut by a line
-## perpendicular to the line between them, so each half sits on the side its
-## pair is on. Pair 1's half draws through a SubViewport over the main one;
+## street-camera rig (in a dollhouse, its side camera) over a `PairSlice`,
+## and the screen is cut by a line perpendicular to the line between them, so
+## each half sits on the side its pair is on. Pair 1's half draws through a
+## SubViewport over the main one;
 ## pair 0's half is the main camera itself, placed from its own rig. Both
 ## halves keep the shared camera's yaw, so neither player's controls turn
 ## when the screen splits or merges. No split in the overview or while a
@@ -129,8 +130,12 @@ func snap(world: SimWorld, main: FollowCamera) -> void:
 func _start(world: SimWorld, main: FollowCamera) -> void:
 	active = true
 	_slide = 0.0
+	# a dollhouse is seen from its side in both halves too: from the street
+	# camera's height the floors above hide the pair
+	var side := main.rig.side_lock.active and main.rig.mode == CameraRig.Mode.SIDE
 	for rig: CameraRig in [_rig0, second.rig]:
-		rig.set_mode(CameraRig.Mode.STREET)
+		rig.side_lock = main.rig.side_lock
+		rig.set_mode(CameraRig.Mode.SIDE if side else CameraRig.Mode.STREET)
 		rig.yaw = main.rig.yaw
 	_rig0.snap_world(_slices[0].fill(world, 0))
 	second.rig.snap_world(_slices[1].fill(world, 1))
@@ -147,12 +152,13 @@ func _stop() -> void:
 
 
 ## Pair 0 to pair 1 as it reads on screen: across by the camera's right,
-## up the screen by how far, foreshortened by the pitch.
+## up the screen by how far and how high, foreshortened by the pitch.
 static func _screen_dir(world: SimWorld, rig: CameraRig) -> Vector2:
 	var d := world.dogs[1].position - world.dogs[0].position
 	var right := Vector3(cos(rig.yaw), 0.0, -sin(rig.yaw))
 	var ahead := Vector3(-sin(rig.yaw), 0.0, -cos(rig.yaw))
-	var s := Vector2(d.dot(right), d.dot(ahead) * sin(deg_to_rad(rig.pitch_deg)))
+	var pitch := deg_to_rad(rig.pitch_deg)
+	var s := Vector2(d.dot(right), d.dot(ahead) * sin(pitch) + d.y * cos(pitch))
 	return s.normalized() if s.length_squared() > 1e-6 else Vector2.RIGHT
 
 

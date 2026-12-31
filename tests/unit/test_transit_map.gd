@@ -73,7 +73,7 @@ func test_the_session_counts_every_barris_walks_and_list() -> void:
 	SessionUi.refresh_map(sess)
 	var c: Dictionary = sess.transit_map.counts["gracia"]
 	check_eq(c["walked"], 1, "the first walk finished")
-	check_eq(c["walks"], 4, "of Gràcia's four")
+	check_eq(c["walks"], 5, "of Gràcia's five, the dollhouse with them")
 	check_eq(c["met"], 1, "one item met")
 	var items: int = c["items"]
 	check(items >= 10, "of a list of ten or more")

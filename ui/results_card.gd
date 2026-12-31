@@ -139,7 +139,7 @@ func show_mission(m: MissionSim) -> void:
 		m.mission.title,
 		m.stars(),
 		m.goals_done(),
-		m.mission.goals.size(),
+		m.mission.core_goals(),
 		c,
 		m.mission.cracks
 	)

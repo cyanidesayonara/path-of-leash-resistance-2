@@ -1007,11 +1007,18 @@ Work through these in order after the private-repo switch (88).
     the LEASH letters, finding a hidden item, and goals that use the leash.
     The barri list is called **Goals** everywhere a player reads it (plain
     English; Catalan only for spice: place names, shop fronts, signs).
+    First part built, awaiting play: the LEASH letters, in Gràcia, the Gòtic,
+    Barceloneta and the dollhouses. Left: a hidden item to find.
 91. **A campaign people want to finish.** Give your human a real arc: they
     react to what happens on the walk, get to know the dog across the barris,
     and slowly put the phone away.
 92. **Couch co-op as a selling point.** Add goals and moments that genuinely
     need two leashes working together (not just two pairs in the same plaza).
+    First part built, awaiting play (`docs/specs/coop.md`): maypole, two
+    whirls at once, team save and crossed leashes, as tricks and bonus goals;
+    one row in the pause menu, or Start and A on a second pad, to join. Left:
+    a pickpocket caught between two leashes, one dog breaking the other's
+    human out of a scold and bonus goals in the other barris.
 93. **Level-by-level polish and glitch pass.** Polish models, animations and
     graphics and fix glitches across all 16 barris, one level at a time.
     Drawn floor shapes stay in Gràcia only (`test_ground_life.gd`).
@@ -1129,3 +1136,13 @@ T20. **The joint between two steps.** `Collide.floor_y` finds no floor exactly o
    Nobody has been seen to stand there, and a tolerance of 0.05 mm changes runs in
    other barris: `tarragona_back` with seed 1 lost the phone. Do it with a change
    that moves the sim anyway, and play every walk after.
+T21. **The bots lose eleven walks on main.** Found 2026-12-31: a pull request does
+   not play the bots (`ci.yml`), so main went red unnoticed again, somewhere in
+   PRs 139-145. Goals not met or phone broken with seed 1: `barceloneta_back`,
+   `barceloneta_walk`, `gotic_walk`, `gotic_back`, `gotic_far` (every dog kind),
+   `montjuic_back`, `montjuic_far`, `sitges_back` and the three dollhouses; also
+   `volta_de_gracia` with the chihuahua, Collserola's goals list and the break
+   run of `sant_adria_far`. The likely first look [inference]: the bot has never
+   heard of pickpockets, who break the phone with no bump, fall or traffic, nor
+   of stairs. For each, find out whether the bot or the walk is wrong before
+   changing either. Run `python -m unittest tests.tools.test_mission_bots`.

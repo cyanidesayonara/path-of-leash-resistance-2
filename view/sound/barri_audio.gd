@@ -80,7 +80,7 @@ func bind(world: SimWorld, play_music := true) -> void:
 	_woofs_was = _woofs()
 	_boops_was = world.petanca.boops if world.petanca != null else 0
 	_near_was = world.hazards.near_misses if world.hazards != null else 0
-	_goals_was = world.mission.goals_done() if world.mission != null else 0
+	_goals_was = world.mission.done.count(1) if world.mission != null else 0
 	_rosettes_was = world.gegant.rosettes if world.gegant != null else 0
 	_gegant_warn_was = world.gegant != null and world.gegant.state == GegantSim.State.WARN
 	if world.boss != null:
@@ -155,11 +155,11 @@ func update(dt: float) -> void:
 		_near_was = _world.hazards.near_misses
 	if (
 		_world.mission != null
-		and _world.mission.goals_done() > _goals_was
+		and _world.mission.done.count(1) > _goals_was
 		and not _world.dogs.is_empty()
 	):
 		_play("goal", _world.dogs[0].position)
-		_goals_was = _world.mission.goals_done()
+		_goals_was = _world.mission.done.count(1)
 	if _world.gegant != null:
 		var g_warn := _world.gegant.state == GegantSim.State.WARN
 		if g_warn and not _gegant_warn_was:

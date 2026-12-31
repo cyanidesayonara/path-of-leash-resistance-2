@@ -36,6 +36,9 @@ var done: Array[PackedByteArray] = []
 var sniffs := 0
 var marks := 0
 var digs := 0
+## Per dog: her own marks and digs, what her own human scolds (HumanMoodSim).
+## Not in the hash: `done` holds the same acts.
+var naughty := PackedInt32Array()
 
 
 func _init(solids: Array[Solid], dogs: int) -> void:
@@ -50,6 +53,7 @@ func _init(solids: Array[Solid], dogs: int) -> void:
 	bladder.fill(1.0)
 	dig_rate.resize(dogs)
 	dig_rate.fill(1.0)
+	naughty.resize(dogs)
 	for _i in dogs:
 		var bits := PackedByteArray()
 		bits.resize(spots.size())
@@ -79,8 +83,10 @@ func step(i: int, p: Vector3, speed: float, intent: InputFrame, dt: float) -> vo
 				sniffs += 1
 			Act.MARK:
 				marks += 1
+				naughty[i] += 1
 			Act.DIG:
 				digs += 1
+				naughty[i] += 1
 		progress[i] = 0.0
 		act[i] = Act.NONE
 		spot[i] = -1

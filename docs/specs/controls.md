@@ -27,6 +27,9 @@ The second player at a shared keyboard has the arrows and the keys by them.
 | B | digs | go back |
 | D-pad | up overview, right camera, down the list, left the legend | move |
 
+With one dog walking, Start on a pad that is not the first one connected opens
+the pause menu on "Two dogs (couch co-op)", and A there joins (`coop.md`).
+
 The engine's own "accept" action has no pad button, so `InputSetup` gives it
 A. In a playtest's try Start and Back are the hub's.
 

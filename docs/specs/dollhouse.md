@@ -75,6 +75,8 @@ storeys.
      `bounds_x` / `bounds_y`.
    - `CameraRig._group_radius` includes `absf(p.y - center.y)` so a vertically
      separated dog and human stay framed together.
+   - Two pairs far apart split the screen, each half with this same side
+     camera (`SplitScreen`, `coop.md`).
 
 6. **Vertical soft-lock recovery:**
    - Storey height is 3.2 m vs. standard leash `RopeSim.REST` = 5.0 m, so a

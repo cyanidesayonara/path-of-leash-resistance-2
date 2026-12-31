@@ -376,6 +376,8 @@ func start_mission(m: Mission, part := 1) -> void:
 	wind = null
 	if m.wind != Vector3.ZERO:
 		wind = WindSim.new(m.wind, SimRng.for_system(world_seed, "wind"))
+	if coop != null:
+		coop = CoopSim.new(dogs.size())
 	mission = MissionSim.new(m, self)
 	_new_combos()
 

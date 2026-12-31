@@ -76,6 +76,7 @@ func _play() -> void:
 		"human from pause", pause, "Choose your human", func() -> Node: return sess.human_picker
 	)
 	await _back("pause", pause, null)
+	await _join(pause)
 	await _tap(JOY_BUTTON_BACK)
 	await _look("map in play", sess.transit_map)
 	await _back("map in play", sess.transit_map, null)
@@ -90,6 +91,33 @@ func _play() -> void:
 	sess.world.mission.state = MissionSim.State.FAILED
 	await _settle()
 	await _look("results", sess.results_card)
+
+
+## A second pad's Start, then its A: the same walk with two dogs, and there
+## the first pad's Start pauses on Resume again.
+func _join(pause: PauseMenu) -> void:
+	SessionKeys.pads = func() -> Array[int]: return [0, 1]
+	await _tap(JOY_BUTTON_START, 0)
+	if not _on(pause, "Resume"):
+		_fail("join", "the first pad's Start is not on Resume")
+	await _tap(JOY_BUTTON_B, 0)
+	await _tap(JOY_BUTTON_START, 1)
+	if not _on(pause, "Two dogs"):
+		_fail("join", "the second pad's Start is not on Two dogs")
+	var was := sess
+	sess.restarted.connect(func(fresh: Session) -> void: sess = fresh)
+	await _tap(JOY_BUTTON_A, 1)
+	if sess == was or sess.world.dogs.size() != 2:
+		_fail("join", "A did not bring a second dog")
+	elif sess.mission_path != WALK:
+		_fail("join", "it is another walk")
+	SessionKeys.pads = Callable(Input, "get_connected_joypads")
+
+
+## Whether `screen`'s button that says `text` has the focus.
+func _on(screen: Node, text: String) -> bool:
+	var at := root.gui_get_focus_owner() as Button
+	return at != null and screen.is_ancestor_of(at) and _says(at, text)
 
 
 func _there_and_back(what: String, from: Node, button: String, to: Callable) -> void:
@@ -193,14 +221,15 @@ static func _name_of(c: Control) -> String:
 	return "'%s'" % b.text if b != null and b.text != "" else str(c.get_path())
 
 
-func _tap(button: JoyButton) -> void:
-	_send(button)
+func _tap(button: JoyButton, device := 0) -> void:
+	_send(button, device)
 	await _settle()
 
 
-func _send(button: JoyButton) -> void:
+func _send(button: JoyButton, device := 0) -> void:
 	for down: bool in [true, false]:
 		var ev := InputEventJoypadButton.new()
+		ev.device = device
 		ev.button_index = button
 		ev.pressed = down
 		ev.pressure = 1.0 if down else 0.0

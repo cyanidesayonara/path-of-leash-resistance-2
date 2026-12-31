@@ -90,7 +90,7 @@ func _ready() -> void:
 		btn.theme_type_variation = "MenuRow"
 		btn.text = str(it["label"])
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.add_theme_font_size_override("font_size", ROW_TEXT)  # fourteen of them
+		btn.add_theme_font_size_override("font_size", ROW_TEXT)  # fifteen of them
 		btn.custom_minimum_size = Vector2(0, 38)
 		var hint := str(it["hint"])
 		if hint != "":
@@ -171,6 +171,12 @@ func handle_key(code: Key, esc_opens := false, can_restart := true) -> bool:
 			_pick(aid, kcode)
 			break
 	return true
+
+
+## Moves to the two dogs row: a second player's pad opened the menu.
+func offer_coop() -> void:
+	if _buttons.has("coop"):
+		_buttons["coop"].grab_focus()
 
 
 func set_coop(active: bool) -> void:

@@ -50,6 +50,8 @@ starting points; lines marked [inference] are our own design reasoning.
      train is over her.
    - `swim`: a dog and her human both afloat for `seconds` (default 10) in all;
      `anchor` is where the markers point (`docs/specs/swimming.md`).
+   - `coop`: `count` times (default 1) the two pairs did `what` together, in
+     the mission's `coop_goals`: a bonus the stars never count (`coop.md`).
    Dog business (sniff, mark, dig) joins as kinds in backlog 25.
    A mission with `"lessons": true` is taught a goal at a time: a goal's
    `hint`, `shown` and `waits` are `docs/specs/first-walk.md`'s.
@@ -119,6 +121,7 @@ teleports.
 - **Road sense.** A vehicle whose lane will pass within 0.6 m of touching
   her or her human in the next 2.5 s: she pulls off its lane, her human after
   her (`tests/lib/bot_traffic.gd`).
+- **LEASH letters.** She goes to the nearest one left, then the next.
 - **Unwinding.** A wrap met leaves the leash wound round its solid; she
   laps back the other way until the rope is free. Heeling, a human held
   to under 0.5 m in 3 s with the rope on something is a snag: she laps
