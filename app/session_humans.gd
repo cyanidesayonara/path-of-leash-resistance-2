@@ -6,13 +6,51 @@ extends RefCounted
 
 
 ## Before the view builds anybody: live play wears the save's looks, and
-## drives and replays the usual ones.
+## drives and replays the usual ones. Sets campaign bond on every pair.
 static func dress(sess: Session) -> void:
 	for who in HumanLook.worn.size():
 		var saved: Dictionary = {}
 		if sess.progress != null:
 			saved = sess.progress.human_looks[who]
 		HumanLook.worn[who] = HumanLook.valid(saved, who)
+	if sess.world == null:
+		return
+	var b := _bond_arg(sess)
+	if b < 0.0 and sess.progress != null:
+		b = bond_of(sess.progress, Progression.load_network())
+	if b > 0.0:
+		for ap in sess.world.autopilots:
+			ap.mood.bond = clampf(b, 0.0, 1.0)
+
+
+## Campaign phone-away arc (docs/specs/human-mood.md): 0.0 before the first
+## barri is stamped, rising linearly to 1.0 when every barri with core walks
+## is stamped.
+static func bond_of(progress: SaveProgress, net: Progression) -> float:
+	if progress == null or net == null:
+		return 0.0
+	var total := 0
+	for id: String in net.barris:
+		var core: Array[String] = net.barris[id]["core"]
+		if not core.is_empty():
+			total += 1
+	if total <= 0:
+		return 0.0
+	var got := net.stamped(progress.finished_walks(), progress.llista).size()
+	return clampf(float(got) / float(total), 0.0, 1.0)
+
+
+static func _bond_arg(sess: Session) -> float:
+	if sess.own_options and sess.options.has("bond"):
+		var raw: String = sess.options["bond"]
+		if raw.is_valid_float():
+			return clampf(raw.to_float(), 0.0, 1.0)
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--bond="):
+			var raw := arg.substr(7)
+			if raw.is_valid_float():
+				return clampf(raw.to_float(), 0.0, 1.0)
+	return -1.0
 
 
 static func mount(sess: Session) -> void:

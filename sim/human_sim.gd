@@ -50,6 +50,8 @@ var water := 0.0
 var hand_up := 0.0
 ## Downward speed (m/s) while dropping off a ledge; 0 on solid footing.
 var fall_vel := 0.0
+## Extra hand height during a cartoon phone-juggle (HumanMoodSim), 0 normally.
+var juggle_up := 0.0
 
 
 func start(at: Vector3, wanted: Array[Vector3]) -> void:
@@ -65,6 +67,7 @@ func start(at: Vector3, wanted: Array[Vector3]) -> void:
 	water = 0.0
 	hand_up = 0.0
 	fall_vel = 0.0
+	juggle_up = 0.0
 	reset_hand()
 
 
@@ -119,7 +122,7 @@ func step(dt: float, grid: SolidGrid) -> void:
 
 ## The leash hand, held out on the side the leash goes.
 func hand() -> Vector3:
-	return position + hand_off + Vector3(0.0, HAND_HEIGHT + hand_up, 0.0)
+	return position + hand_off + Vector3(0.0, HAND_HEIGHT + hand_up + juggle_up, 0.0)
 
 
 ## The hand goes round the body after the leash, as a person turns or passes
@@ -155,7 +158,7 @@ func follow_leash(points: PackedVector3Array, dt: float) -> void:
 ## of PR 15: a radial push out of a post put the hand on its far side, and
 ## a fence thinner than the reach let it straight through).
 func fit_hand(obs: RopeObstacles) -> void:
-	var y := position.y + HAND_HEIGHT + hand_up
+	var y := position.y + HAND_HEIGHT + hand_up + juggle_up
 	var from := Vector2(position.x, position.z)
 	var dir := Vector2(hand_dir.x, hand_dir.z)
 	var reach := HAND_OUT
@@ -256,3 +259,5 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_double(water)
 	if fall_vel != 0.0:
 		out.put_double(fall_vel)
+	if juggle_up > 0.0:
+		out.put_double(juggle_up)

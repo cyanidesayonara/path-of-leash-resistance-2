@@ -59,6 +59,8 @@ var air_floor := 0.0
 var water := 0.0
 ## Downward speed (m/s) while dropping off a ledge; 0 on solid footing.
 var fall_vel := 0.0
+## Speed multiplier from a Good Dog or Heroic Save beat (HumanMoodSim).
+var boost := 1.0
 
 
 func step(intent: InputFrame, dt: float) -> void:
@@ -78,7 +80,7 @@ func step(intent: InputFrame, dt: float) -> void:
 	busy = intent.buttons & DogBusiness.BUTTONS != 0
 	sniffing = intent.held(InputFrame.Act.SNIFF)
 	var sprint := intent.held(InputFrame.Act.SPRINT)
-	var top := SPEED * pace * (TURBO_MULT if sprint else 1.0)
+	var top := SPEED * pace * boost * (TURBO_MULT if sprint else 1.0)
 	if water > 0.0:
 		top *= lerpf(1.0, SwimSea.DOG_PACE, water)
 	if runs:
@@ -189,3 +191,5 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_double(air_floor)
 	if fall_vel != 0.0:
 		out.put_double(fall_vel)
+	if boost != 1.0:
+		out.put_double(boost)

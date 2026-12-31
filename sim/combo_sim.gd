@@ -5,12 +5,21 @@ extends RefCounted
 ## runs out and lost when the pair's phone takes a knock. Reads what the sim
 ## already does and changes none of it.
 
-enum Trick { WRAP, WHIRL, FLING, SUPER_WHIRL, SCATTER, SNACK, TUMBLE, DUNK }
+enum Trick { WRAP, WHIRL, FLING, SUPER_WHIRL, SCATTER, SNACK, TUMBLE, DUNK, GOOD_DOG, HERO_SAVE }
 
 const NAMES: Array[String] = [
-	"WRAP", "WHIRL", "FLING", "SUPER WHIRL", "SCATTER", "SNACK", "TUMBLE", "DUNK"
+	"WRAP",
+	"WHIRL",
+	"FLING",
+	"SUPER WHIRL",
+	"SCATTER",
+	"SNACK",
+	"TUMBLE",
+	"DUNK",
+	"GOOD DOG",
+	"HEROIC SAVE",
 ]
-const POINTS: Array[int] = [100, 250, 400, 600, 150, 50, 200, 300]
+const POINTS: Array[int] = [100, 250, 400, 600, 150, 50, 200, 300, 150, 500]
 ## A repeat in the same chain is worth half the last of its kind, never less.
 const REPEAT_MIN := 10
 ## Seconds a chain stays open after its last trick (PoLR 1's combo window).
@@ -46,6 +55,8 @@ var _snacks_was := 0
 var _tumbles_was := 0
 var _gegant_was := 0
 var _mission_was := 0
+var _good_was := 0
+var _hero_was := 0
 ## Their human has been afloat since they were last dry (SwimSea).
 var _dunked := false
 
@@ -61,6 +72,8 @@ func _init(p_pair: int, world: SimWorld) -> void:
 	_tumbles_was = _tumbles(world)
 	_gegant_was = world.gegant.bumps if world.gegant != null else 0
 	_mission_was = world.mission.state if world.mission != null else 0
+	_good_was = world.autopilots[pair].mood.good_dogs
+	_hero_was = world.autopilots[pair].mood.hero_saves
 
 
 ## After the world's step: knocks first (a fling that lands hard cracks the
@@ -95,6 +108,13 @@ func step(world: SimWorld, dt: float) -> void:
 		_dunked = true
 		add(Trick.DUNK)
 	_dunked = _dunked and wet > 0.0
+	var mood := world.autopilots[pair].mood
+	while mood.good_dogs > _good_was:
+		_good_was += 1
+		add(Trick.GOOD_DOG)
+	while mood.hero_saves > _hero_was:
+		_hero_was += 1
+		add(Trick.HERO_SAVE)
 	if multiplier > 0 and not whirl.is_active():
 		window -= dt
 		if window <= 0.0:
@@ -166,6 +186,10 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_32(n)
 	if _dunked:
 		out.put_u8(1)
+	if _good_was > 0:
+		out.put_32(_good_was)
+	if _hero_was > 0:
+		out.put_32(_hero_was)
 
 
 func _clear() -> void:
