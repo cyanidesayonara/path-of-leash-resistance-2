@@ -757,7 +757,7 @@ Menus, HUD, text.
 - **MissionMenu** `ui/mission_menu.gd`: Minimal Gràcia walk switcher (backlog 34): pick any of the slice's missions or Free Walk (no goals, full five-plaza loop).
   `set_progress(stars_by_walk: Dictionary[String, int]) -> void`; `set_locked(paths: Array[String]) -> void`; `is_locked(mission_path: String) -> bool`; `static walks() -> Array[Dictionary]`; `static possible_stars() -> int`; `static star_badge(stars: int) -> String`; `toggle() -> void`; `handle_key(keycode: Key) -> bool`
 - **PauseMenu** `ui/pause_menu.gd`: The pause menu for standalone play (Esc in live play, Tab anywhere).
-  `open(can_restart := true) -> void`; `close() -> void`; `toggle(can_restart := true) -> bool`; `handle_key(code: Key, esc_opens := false, can_restart := true) -> bool`
+  `open(can_restart := true) -> void`; `close() -> void`; `toggle(can_restart := true) -> bool`; `handle_key(code: Key, esc_opens := false, can_restart := true) -> bool`; `set_coop(active: bool) -> void`
 - **PlaceBanner** `ui/place_banner.gd`: The name of the plaza or street the dog is in, top center, on the pale stone plaque Barcelona hangs on its street corners.
   `set_place(place_name: String) -> void`
 - **PlaytestCard** `ui/playtest_card.gd`: A feel card played inside the game (docs/specs/playtest.md): its items, their results so far and the cursor on the hub.
@@ -969,6 +969,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_combo_sim.gd`: The combo's rules (docs/specs/combos.md) on a world that stands still: points, repeats, the window, a held window, cracks and a mission's end.
 - `tests/unit/test_controls.gd`: The player's own keys and buttons (docs/specs/controls.md): kept in the settings, swapped and never doubled, refused where a key has a job, and named wherever a line names one.
 - `tests/unit/test_controls_legend.gd`: The key bar names the keys the game listens to: it said Shift planted long after Space did.
+- `tests/unit/test_coop_systems.gd`: Couch co-op audit across all Wave 1-2 systems (backlog 92): (a) 2-player 2.5D Dollhouses spawn cleanly, step 180 ticks safely, and keep SideLock shared-screen framing without splitting.
 - `tests/unit/test_cove_shore.gd`: Where sand meets a harbor's cove (docs/specs/barri-style.md, The beach): its corner is rounded, not cut, and nothing a street gathers lies on the sea.
 - `tests/unit/test_cremada.gd`: The night the Dimoni burns (docs/specs/cremada.md).
 - `tests/unit/test_crowd_look.gd`: The crowd is people, not capsules (backlog 47, docs/specs/people.md, How they look): every part of the person and dog meshes is tagged for the shader, outfits vary, dog walkers hold the leash and not a phone, and a walker's gait advances with the distance walked and stops when they do.
