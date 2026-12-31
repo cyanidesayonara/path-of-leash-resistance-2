@@ -286,11 +286,19 @@ def build() -> dict:
         {"id": "volley_pole_e", "kind": "lamppost", "x": 136, "z": 106, "y": SAND_Y, "height": 2.5},
         # The man with the kite (docs/specs/kite.md); he faces where it comes down
         {"id": "barc_kite_man", "kind": "kite_man", "x": 112, "z": 102, "y": SAND_Y, "yaw": 45},
-        # Loose beach/cafe props
+        # Loose beach/cafe props & wrappable beach umbrella launch spots
         {"id": "xiri_cup_1", "kind": "cup", "x": 56.1, "z": 101.0, "y": SAND_Y + 0.75},
         {"id": "xiri_bot_1", "kind": "bottle", "x": 62.1, "z": 101.0, "y": SAND_Y + 0.75},
         {"id": "xiringuito_parasol", "kind": "parasol", "x": 59, "z": 99.5, "y": SAND_Y},
+        {"id": "beach_parasol_c", "kind": "parasol", "x": 82.0, "z": 102.0, "y": SAND_Y},
+        {"id": "beach_parasol_e", "kind": "parasol", "x": 116.0, "z": 108.0, "y": SAND_Y},
         {"id": "beach_cone_1", "kind": "traffic_cone", "x": 118, "z": 98, "y": SAND_Y},
+        {"id": "beach_cone_2", "kind": "traffic_cone", "x": 77.5, "z": 104.5, "y": SAND_Y},
+        {"id": "beach_cone_3", "kind": "traffic_cone", "x": 78.5, "z": 105.2, "y": SAND_Y},
+        {"id": "beach_box_1", "kind": "cardboard_box", "x": 64.0, "z": 103.5, "y": SAND_Y},
+        {"id": "beach_box_2", "kind": "cardboard_box", "x": 86.5, "z": 104.0, "y": SAND_Y},
+        # Human Look-Up churro & ice-cream cart on Passeig Marítim
+        {"id": "barc_churro_cart", "kind": "candy_cart", "x": 52.0, "z": 73.5, "y": Y},
     ]
 
     anchors = [
@@ -310,6 +318,11 @@ def build() -> dict:
         {"id": "pigeon_0", "kind": "flock", "label": "Promenade pigeons", "x": 66, "z": 86, "y": Y},
         {"id": "pigeon_1", "kind": "flock", "label": "Beach pigeons", "x": 100, "z": 104, "y": SAND_Y},
         {"id": "pigeon_2", "kind": "flock", "label": "Plaza pigeons", "x": 90, "z": 52, "y": Y},
+        # Passeig Marítim signature leash trick: boardwalk skater jump (sim/skater_sim.gd)
+        {"id": "skate_from", "kind": "skate", "label": "Boardwalk skater west", "x": 46.0, "z": 76.0, "y": Y},
+        {"id": "skate_to", "kind": "skate", "label": "Boardwalk skater east", "x": 126.0, "z": 76.0, "y": Y},
+        # Human Look-Up seafront busker
+        {"id": "musician_passeig", "kind": "musician", "label": "Passeig seafront busker", "x": 96.0, "z": 73.5, "y": Y},
         # The kite: its flyer, its place over the water, where it dives, where it is hauled
         {"id": "kite_flyer", "kind": "kite", "label": "The kite flyer", "x": 112, "z": 102, "y": SAND_Y},
         {"id": "kite_home", "kind": "kite", "label": "The kite in the sky", "x": 101, "z": 118, "y": 11},

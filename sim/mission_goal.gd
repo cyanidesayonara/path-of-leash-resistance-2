@@ -32,7 +32,8 @@ enum Kind {
 	SPARKS,
 	CREMADA,
 	SWIM,
-	PEST
+	PEST,
+	BELL
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -65,6 +66,7 @@ const KINDS: Dictionary[String, Kind] = {
 	"cremada": Kind.CREMADA,
 	"swim": Kind.SWIM,
 	"pest": Kind.PEST,
+	"bell": Kind.BELL,
 }
 const PEST_WHATS: Array[String] = ["", "pickpocket", "dog", "ko"]
 ## Each business kind's DogBusiness act.
@@ -218,6 +220,13 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				r.fail(here, "nobody sells chairs in the layout")
 				return null
 			g.at = stacked[0]
+			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.BELL:
+			var rung := BellRopeSim.spot_of(layout)
+			if rung.is_empty():
+				r.fail(here, "no cloister bell hangs in the layout")
+				return null
+			g.at = rung[0]
 			g.amount = r.num(d, "count", here, 1.0, false)
 		Kind.CASTELL:
 			var towers := PinyaSim.spot_of(layout)

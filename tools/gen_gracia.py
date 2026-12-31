@@ -174,6 +174,14 @@ def build() -> dict:
     props.append({"id": "rev_kiosk", "kind": "kiosk", "x": 58, "z": 162, "y": Y})
     for idx, tx in enumerate([178, 182, 186], start=1):
         props.append({"id": f"sol_table_{idx}", "kind": "cafe_table", "x": tx, "z": 268, "y": Y})
+    # Plaça de la Vila signature leash trick: leaning chair tower (sim/chair_tower.gd) + pastry cart Look-Up spot
+    props.append({"id": "vila_chairs", "kind": "chair_tower", "x": 78.0, "z": 262.0, "y": Y})
+    props.append({"id": "vila_bakery", "kind": "candy_cart", "x": 54.0, "z": 265.0, "y": Y})
+    # Super Whirl bowling clusters within 6.5 m of Sol & Virreina central lamps
+    for idx, (px, pz) in enumerate([(169.5, 263.5), (170.3, 264.2), (124.5, 63.5), (125.3, 64.2)], start=1):
+        props.append({"id": f"gracia_whirl_pot_{idx}", "kind": "flower_pot", "x": px, "z": pz, "y": Y})
+    for idx, (px, pz) in enumerate([(160.5, 263.5), (115.5, 63.5)], start=1):
+        props.append({"id": f"gracia_whirl_box_{idx}", "kind": "cardboard_box", "x": px, "z": pz, "y": Y})
     # The dog groomer's van, where the first walk ends (docs/specs/furgoneta.md)
     props.append({"id": "gracia_furgoneta", "kind": "fur-goneta", "x": 192, "z": 277.5, "y": Y})
     # Bollards lining the south promenade kerb along Travessera de Gràcia
@@ -187,11 +195,13 @@ def build() -> dict:
             {"id": f"front_recycling_{stream}", "kind": "container", "variant": stream, "x": 196.6 + i * 1.8, "z": 304.5, "y": Y}
         )
     props.append({"id": "front_bike_dock", "kind": "bike_dock", "x": 34, "z": 304.5, "y": Y})
-    # Overhead Festa de Gràcia street garlands spanning Carrer de la Virtut (backlog 35)
+    # Overhead Festa de Gràcia street garlands & wrappable streamer poles spanning Carrer de la Virtut
     for i, gx in enumerate([104, 115, 126], start=1):
         props.append(
             {"id": f"festa_garland_{i}", "kind": "garland", "x": gx, "z": 265.5, "y": Y, "to": [gx, 274.5]}
         )
+        pz = 266.2 if i % 2 == 1 else 273.8
+        props.append({"id": f"virtut_streamer_pole_{i}", "kind": "bollard", "x": gx, "z": pz, "y": Y})
 
     # Full five-plaza loop route (clear of every prop!)
     # Vila -> Virtut -> Sol -> Asturies -> Diamant -> Terol/Torrijos -> Virreina -> L'Or -> Revolució -> Verdi -> Vila
@@ -380,6 +390,10 @@ def build() -> dict:
     ]
     for pid, pkind, label, px, pz in pests:
         anchors.append({"id": pid, "kind": pkind, "label": label, "x": px, "z": pz, "y": Y})
+    # Plaça de la Vila chair tower anchor & busker Look-Up spots
+    anchors.append({"id": "chairs_0", "kind": "chairs", "label": "The chair tower in Vila", "x": 78.0, "z": 262.0, "y": Y})
+    anchors.append({"id": "musician_sol", "kind": "musician", "label": "Plaça del Sol busker", "x": 158.0, "z": 264.0, "y": Y})
+    anchors.append({"id": "musician_virreina", "kind": "musician", "label": "Plaça de la Virreina busker", "x": 114.0, "z": 64.0, "y": Y})
     return {
         "manifest": {
             "version": 2,

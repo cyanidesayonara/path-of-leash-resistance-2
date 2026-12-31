@@ -43,3 +43,4 @@ static func open(s: Session) -> void:
 	SnackView.open(s, s.world)
 	FestaView.open(s, s.world, s.layout, s.greybox)
 	s.pest_view = PestView.open(s, s.world)
+	BellRopeView.open(s, s.world)

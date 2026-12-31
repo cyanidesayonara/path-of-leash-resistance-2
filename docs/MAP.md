@@ -10,6 +10,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
 
 - **Barking** `sim/barking.gd`: A dog who barks (docs/specs/dog-traits.md, Pep): Mark, pressed where there is nothing to mark.
   `static step(world: SimWorld, i: int, intent: InputFrame, dt: float) -> void`
+- **BellRopeSim** `sim/bell_rope.gd`: The Cathedral Cloister bell-rope in Barri Gòtic: wrap your leash around the cloister bell post and pull taut to ring the bronze bell overhead.
+  `static spot_of(layout: Layout) -> Array[Vector3]`; `find_post(obs: RopeObstacles) -> void`; `step(world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **BoarSim** `sim/boar_sim.gd`: The boars of Collserola (docs/specs/collserola.md): a sow and her four young nose to tail on a round between the bins and the oaks.
   `static round_of(layout: Layout) -> Array[Vector3]`; `at(s: float) -> Vector3`; `young(k: int) -> Vector3`; `young_facing(k: int) -> Vector3`; `rooting() -> bool`; `minds() -> bool`; `static length_of(p: Phase) -> float`; `share() -> float`; `line() -> Vector3`; `step(world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **BossSim** `sim/boss_sim.gd`: What every boss shares (docs/specs/bosses.md): where it is, how worn it is, what it has cost each phone, and what the world asks of it each step.
@@ -361,6 +363,8 @@ Reads the sim and draws it. Never writes to it.
   `bind(layout: Layout, city: Node3D = null) -> void`; `update(dt: float, world: SimWorld = null, raining := false) -> void`; `swift_position(i: int) -> Vector3`
 - **BarriSign** `view/barri_sign.gd`: The barri's name on a plate in front of it in the zoomed-out view, as a model town has on its base (docs/specs/skyline.md, The name): one color, cream letters raised off it, a thin line round the edge.
   `bind(over: Rect2, ground_y: float, around: BarriAround) -> void`; `depth() -> float`; `update(yaw: float, share: float, city: PaleCity) -> void`; `static rise(share: float, i: int, n: int) -> float`; `corners() -> Array[Vector3]`
+- **BellRopeView** `view/bell_rope_view.gd`: Draws the Cathedral Cloister bronze bell overhead and an expanding golden chime ring when BellRopeSim tolls.
+  `static open(parent: Node, world: SimWorld) -> BellRopeView`; `bind(world: SimWorld) -> void`
 - **BoarBody** `view/boar_body.gd`: A wild boar of Collserola (docs/specs/collserola.md): all shoulders, a ridge of bristles along the back, a wedge of a head with a wet disc at the end of it, and legs much too small for the rest.
   `build(young: bool) -> void`; `pose(t: float, pace: float, down: float, cross: float) -> void`
 - **BoarView** `view/boar_view.gd`: The boars drawn from BoarSim (docs/specs/collserola.md): the sow and her file of young, noses down where they root, her line on the ground as she makes up her mind, dust as she comes, stars when she has met a tree.
@@ -943,6 +947,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_barceloneta.gd`: Barceloneta beach barri (M5 Season 1): layout audit, mission goals, 120-tick sim soak, and Metro L4 unlock.
 - `tests/unit/test_barri_size.gd`: The barris that have grown (decision 55): each as big as every barri is to be, and its third walk goes by what is new.
 - `tests/unit/test_barri_style.gd`: Barri styles (docs/specs/barri-style.md): every style file reads clean, mistakes in one are reported, every layout names a style that exists, the ten barris are each drawn in their own style and no two alike, and facade details hang only on free walls, a storey up or more.
+- `tests/unit/test_bell_rope.gd`: Cathedral Cloister bell-rope & Demo Barri signature tricks: (a) BellRopeSim rings on taut wrapped pull, wakes human, startles pigeons, spooks nearby pests, hashes deterministically, and completes Kind.BELL.
 - `tests/unit/test_bends.gd`: Streets that bend (sim/layout/bend.gd, docs/specs/layout.md, bend): what a body meets is where the houses are drawn, and no street is pinched.
 - `tests/unit/test_boot_splash.gd`: The window opens on the game's own picture, never the engine's logo, and the picture covers a window of any shape without cutting the logo.
 - `tests/unit/test_boss_films.gd`: The bosses' films (docs/specs/bosses.md, Films) and what they needed of cutscenes: a stage in the walk's own world, bosses who act, things that are carried, and cues that are heard.

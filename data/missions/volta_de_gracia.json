@@ -13,7 +13,7 @@
     {"id": "pigeons", "kind": "scatter", "label": "Scatter two flocks of Gràcia pigeons", "count": 2},
     {"id": "visit_diamant", "kind": "visit", "label": "Reach Plaça del Diamant", "anchor": "plaza_diamant", "area": "plaza_diamant"},
     {"id": "boop_virreina", "kind": "boop", "label": "Boop the rolling petanque ball in Virreina", "count": 1},
-    {"id": "sniff_rev", "kind": "sniff", "label": "Sniff the bookshop on Revolució (hold {sniff})", "solid": "rev_kiosk"},
+    {"id": "save_chairs", "kind": "chairs", "label": "Hold up the leaning chair tower in Vila", "count": 1},
     {"id": "whirl_loop", "kind": "whirl", "label": "Pull taut around a post to whirl your human", "count": 1},
     {"id": "foil_pest", "kind": "pest", "label": "Foil a pickpocket or unfriendly dog in Gràcia", "count": 1}
   ]
