@@ -8,18 +8,8 @@ extends RefCounted
 const PAIR_OFFSET := Vector3(1.5, 0.0, 0.0)
 ## Pairs at most (two-pair couch co-op, ROADMAP M2).
 const MAX_PAIRS := 2
-## A dog whose cap move a solid takes back past this share loses her speed:
-## circling the bollard her leash winds on, she would wind it past its cap.
-const CAP_HOLD_KEPT := 0.5
-## A cap move shorter than this can say nothing of a solid: 50 m out a
-## single-precision position keeps about 4 micrometers, so a move of one
-## rounds away and read as taken back whole, which took the dog's speed every
-## few steps of a hard pull (backlog 19b, the `pull_far` scenario: pulled
-## back 1 m in four seconds). 1 mm stays hundreds of steps of rounding clear.
-const CAP_HOLD_MIN := 0.001  # m
-## The cap can take a body several steps up a stair in one tick, and feet that
-## skip a step end up under the rest of them: so it goes no further at once.
-const CAP_STRIDE := 0.3  # m
+## Kept for tests that check the cap hold share directly (RopeCap.HOLD_KEPT).
+const CAP_HOLD_KEPT := RopeCap.HOLD_KEPT
 
 var tick := 0
 var world_seed := 0
@@ -71,6 +61,8 @@ var way_round: WayRound
 var kite: KiteSim
 ## The boars of the forest; null where a layout has none.
 var boars: BoarSim
+## Street pests (docs/specs/street-pests.md); null where a layout has none.
+var pests: PestSim
 ## The bollards that rise; null where a layout has none.
 var pilones: PilonaSim
 ## Pedestrians and other dog walkers (docs/specs/people.md); null when none.
@@ -158,6 +150,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var herd := BoarSim.round_of(layout)
 	if not herd.is_empty():
 		boars = BoarSim.new(herd, players)
+	var pest_defs := PestSim.spawns_of(layout)
+	if not pest_defs.is_empty():
+		pests = PestSim.new(pest_defs, players)
 	var line := CoastTrain.ends_of(layout)
 	if not line.is_empty():
 		train = CoastTrain.new(line)
@@ -269,6 +264,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		kite.step(self)
 	if boars != null:
 		boars.step(self)
+	if pests != null:
+		pests.step(self, SimClock.DT)
 	if crowd != null:
 		crowd.step(SimClock.DT)
 		crowd.minds.step(self, SimClock.DT)
@@ -297,11 +294,13 @@ func step(inputs: Array[InputFrame]) -> void:
 		if crowd != null:
 			all_ropes.append_array(crowd.ropes)
 		cross.step(all_ropes)
+	if business != null or pests != null:
+		for i in dogs.size():
+			Barking.step(self, i, inputs[i], SimClock.DT)
 	if business != null:
 		for i in dogs.size():
 			var moved := dogs[i].position - _was[i]
 			var speed := Vector2(moved.x, moved.z).length() / SimClock.DT
-			Barking.step(self, i, inputs[i], SimClock.DT)
 			var wants := inputs[i] if dogs[i].water < SwimSea.DEEP else InputFrame.new()
 			business.step(i, dogs[i].position, speed, wants, SimClock.DT)
 			Digging.step(self, i, wants, speed, SimClock.DT)
@@ -349,6 +348,12 @@ func start_mission(m: Mission, part := 1) -> void:
 		capgrossos = null
 	if m.quiet:
 		_empty_streets()
+	var pest_defs := PestSim.spawns_of(m.layout) if m.layout != null else ([] as Array[Dictionary])
+	pests = (
+		null
+		if m.quiet or m.lessons or boss != null or pest_defs.is_empty()
+		else PestSim.new(pest_defs, dogs.size())
+	)
 	wind = null
 	if m.wind != Vector3.ZERO:
 		wind = WindSim.new(m.wind, SimRng.for_system(world_seed, "wind"))
@@ -360,6 +365,7 @@ func start_mission(m: Mission, part := 1) -> void:
 func _empty_streets() -> void:
 	crowd = null
 	hazards = null
+	pests = null
 	cross = RopeCross.new(ropes.size()) if ropes.size() > 1 else null
 
 
@@ -406,6 +412,8 @@ func _fill_bodies() -> void:
 		_bodies.append(Vector4(p.x, p.y + HumanSim.HEIGHT, p.z, RopeSim.HUMAN_BODY_RADIUS))
 	if crowd != null:
 		crowd.append_bodies(_bodies)
+	if pests != null:
+		pests.append_bodies(_bodies)
 	if gegant != null:
 		gegant.append_bodies(_bodies)
 	if capgrossos != null:
@@ -429,18 +437,21 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 	rope.step(dog.collar(), human.hand(), rope_obstacles, _bodies, i, dogs.size() + i)
 	if boss != null and boss.holds(i):
 		tug.hang(dog, intent)
-		_hold_cap(dog, human, rope, tug, whirl)
+		RopeCap.hold(dog, human, rope, tug, whirl, solid_grid)
 		boss.carry(human)
 		return
 	tug.slip = boss.slip(i) if boss != null else 0.0
 	if tug.slip > 0.0:
 		whirl.reset()
 		tug.step(dog, human, rope, intent, rope_obstacles, solid_grid, SimClock.DT)
-		_hold_cap(dog, human, rope, tug, whirl)
+		RopeCap.hold(dog, human, rope, tug, whirl, solid_grid)
 		return
 	var strain := WhirlSim.dog_strains(dog, intent, rope)
 	var drop := intent.held(InputFrame.Act.PLANT)
-	whirl.step(human, rope, tug, strain, rope_obstacles, solid_grid, SimClock.DT, drop, boss)
+	whirl.pair_id = i
+	whirl.step(human, rope, tug, strain, rope_obstacles, solid_grid, SimClock.DT, drop, boss, pests)
+	if pests != null:
+		pests.flush_saves(autopilots)
 	if whirl.hard_hit and i < autopilots.size():
 		autopilots[i].trigger_fall(human)
 	var fallen := i < autopilots.size() and autopilots[i].is_fallen()
@@ -453,72 +464,13 @@ func _step_rope(i: int, intent: InputFrame) -> void:
 		if dog.gallop >= DogSim.GALLOP_HAULS and not whirl.is_active() and not fallen:
 			autopilots[i].stumble_to(human, dog.position, HumanAutopilot.HAUL_LURCH)
 		dog.gallop = 0.0
-	_hold_cap(dog, human, rope, tug, whirl)
+	RopeCap.hold(dog, human, rope, tug, whirl, solid_grid)
 	var pulling := strain and not whirl.is_active() and tug.tension >= TugSim.PATIENCE_HARD
 	RopeLift.step(rope, rope_obstacles, pulling)
 
 
-## The stretch cap holds both ends within reach using effective masses.
-func _hold_cap(dog: DogSim, human: HumanSim, rope: RopeSim, tug: TugSim, whirl: WhirlSim) -> void:
-	var over := RopeEnds.over_cap(rope)
-	if over <= 0.0:
-		return
-	# On the ground plane (RopeEnds.cap): bodies stand on their own floors.
-	# Each end takes at most its reach (RopeEnds.reach), and a body its move
-	# pushes into a solid (a dog against the bollard her leash wraps) takes
-	# less: what one end cannot take goes to the other, so the cap holds
-	# unless both ends are pinned (found by the soak, docs/specs/soak.md).
-	# Whirling or flung, the human takes it all first: the dog is the anchor
-	# the human swings from, and the whirl closes its orbit again (WhirlSim).
-	# Were it the dog, each lap would reel her in by the orbit's swing in rope
-	# length, faster than she can run it back, and a fling away from her would
-	# drag her after it (PR 15 playtest: pulled back to the post).
-	# Riding over a snag box (RopeSim.lift) the rope's path grows by the box's
-	# height at once: the human takes that too, or the release would pull
-	# back the dog it frees.
-	var first_human := whirl.is_active() or rope.lift > 0.0
-	var share := (
-		0.0 if first_human or dog.immovable() else RopeEnds.cap_share(tug.dog_mass, tug.human_mass)
-	)
-	var reach_d := RopeEnds.reach(rope, 0)
-	var want_d := minf(over * share, reach_d)
-	var got_d := _cap_body(dog, null, RopeEnds.cap_end(rope, 0, want_d), want_d)
-	var want_h := minf(over - got_d, RopeEnds.reach(rope, 1))
-	var got_h := _cap_body(null, human, RopeEnds.cap_end(rope, 1, want_h), want_h)
-	# An anchor stays put: what a flung human or lifted rope cannot take, the
-	# rope slides off (let_go), never the dog. While whirling, a dog sprinting
-	# away still meets the cap once the orbiting human cannot absorb the stretch.
-	var anchor := whirl.state == WhirlSim.State.FLUNG or rope.lift > 0.0 or dog.immovable()
-	var more := 0.0 if anchor else minf(over - got_d - got_h, reach_d - want_d)
-	if more > 0.0:
-		got_d += _cap_body(dog, null, RopeEnds.cap_end(rope, 0, more), more)
-	# What neither end could take is stretch the grips hold between them: the
-	# tension is past what friction holds, so next step the rope slides.
-	rope.let_go = over - got_d - got_h > RopeSim.LET_GO_OVER
-
-
-## Moves one body (the dog or the human) by `move`, collides it, and returns
-## how much of `by` the move still takes off the rope after the collision.
 func _cap_body(dog: DogSim, human: HumanSim, move: Vector3, by: float) -> float:
-	var m2 := move.length_squared()
-	if m2 < 1e-12:
-		return 0.0
-	var before := dog.position if dog != null else human.position
-	var strides := maxi(ceili(sqrt(m2) / CAP_STRIDE), 1)
-	for _i in strides:
-		if dog != null:
-			dog.position += move / strides
-			dog.collide(solid_grid)
-		else:
-			human.position += move / strides
-			human.collide(solid_grid)
-	var after := dog.position if dog != null else human.position
-	var moved := Vector3(after.x - before.x, 0.0, after.z - before.z)
-	var kept := clampf(moved.dot(move) / m2, 0.0, 1.0)
-	if dog != null and kept < CAP_HOLD_KEPT and m2 >= CAP_HOLD_MIN * CAP_HOLD_MIN:
-		# Pinned by the leash against what it winds on, she goes no further.
-		dog.velocity = Vector3.ZERO
-	return by * kept
+	return RopeCap.move_body(dog, human, move, by, solid_grid)
 
 
 ## SHA-256 over every piece of state in a fixed order. Equal hashes mean
@@ -563,6 +515,8 @@ func state_hash() -> String:
 		kite.write_state(buf)
 	if boars != null:
 		boars.write_state(buf)
+	if pests != null:
+		pests.write_state(buf)
 	if crowd != null:
 		crowd.write_state(buf)
 	if petanca != null:

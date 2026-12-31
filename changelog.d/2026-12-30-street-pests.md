@@ -1,0 +1,3 @@
+- Added Street Pests (`PestSim`, `PestView`): Pickpockets that stalk distracted humans for their phone and Unfriendly Dogs that guard corners with locked-line lunges, with bark, taut-leash trip/tie, sprint shove, pole dodge, and Aimed Super Whirl KO counters.
+- Added Heroic Save feedback (`HumanAutopilot.trigger_hero_save`, turquoise `"My phone! Good dog!"` callout and grin expression, `HEROIC SAVE` and `KNOCKOUT` combo tricks).
+- Placed street pests and added pest mission goals across Gràcia, El Gòtic, and Barceloneta while keeping `first_walk.json` and dawn chases pest-free.

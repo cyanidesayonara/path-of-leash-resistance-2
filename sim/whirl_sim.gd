@@ -71,6 +71,8 @@ var hit_boss := false
 var aim_snapped := false
 ## Tracks previous-tick Plant button state so only a fresh tap releases a whirl.
 var release_held := false
+## Which dog-human pair owns this whirl (used for pest credit).
+var pair_id := 0
 
 
 func is_active() -> bool:
@@ -125,12 +127,14 @@ static func snap_heading(raw: Vector2, from: Vector3, targets: Array[Vector3]) -
 	return snap if snap != Vector2.ZERO else raw
 
 
-static func targets_of(boss: BossSim) -> Array[Vector3]:
+static func targets_of(boss: BossSim, pests: PestSim = null) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	if boss != null:
 		var t := boss.spin_target()
 		if t.is_finite():
 			out.append(t)
+	if pests != null:
+		out.append_array(pests.spin_targets())
 	return out
 
 
@@ -185,7 +189,8 @@ func step(
 	grid: SolidGrid,
 	dt: float,
 	release := false,
-	boss: BossSim = null
+	boss: BossSim = null,
+	pests: PestSim = null
 ) -> void:
 	hard_hit = false
 	var release_tap := release and not release_held
@@ -194,9 +199,9 @@ func step(
 		State.IDLE:
 			_step_idle(human, rope, tug, strain, obs, dt)
 		State.WHIRLING:
-			_step_whirling(human, rope, grid, release_tap, boss, dt)
+			_step_whirling(human, rope, grid, release_tap, boss, pests, dt)
 		State.FLUNG:
-			_step_flung(human, grid, boss, dt)
+			_step_flung(human, grid, boss, pests, pair_id, dt)
 		State.COOLDOWN:
 			timer += dt
 			if timer >= REARM_TIME:
@@ -284,7 +289,13 @@ func _step_idle(
 
 
 func _step_whirling(
-	human: HumanSim, rope: RopeSim, grid: SolidGrid, release_tap: bool, boss: BossSim, dt: float
+	human: HumanSim,
+	rope: RopeSim,
+	grid: SolidGrid,
+	release_tap: bool,
+	boss: BossSim,
+	pests: PestSim,
+	dt: float
 ) -> void:
 	rope.whirl = true
 	human.paused = true
@@ -305,7 +316,7 @@ func _step_whirling(
 	human.facing = Vector3(along.x, 0.0, along.y)
 	human.collide(grid)
 	var raw_heading := aim_heading()
-	var targets := targets_of(boss)
+	var targets := targets_of(boss, pests)
 	var snap := aim_snap(raw_heading, human.position, targets)
 	aim_snapped = snap != Vector2.ZERO
 	var aimed := snap if aim_snapped else raw_heading
@@ -325,15 +336,23 @@ func _step_whirling(
 		timer = 0.0
 
 
-func _step_flung(human: HumanSim, grid: SolidGrid, boss: BossSim, dt: float) -> void:
+func _step_flung(
+	human: HumanSim, grid: SolidGrid, boss: BossSim, pests: PestSim, pair: int, dt: float
+) -> void:
 	human.paused = true
 	if super_spin:
 		spin_angle += SUPER_SPIN_RATE * spin_dir * dt
 	var want := human.position + fling_vel * dt
 	human.position = want
+	var hit_pest := false
+	if super_spin and pests != null:
+		var pt := pests.hit_by_spin(human.position, SUPER_HIT_RADIUS, pair)
+		if pt.is_finite():
+			hit_pest = true
+			_bounce_away(human.position, pt)
 	human.collide(grid)
 	var push := Vector2(human.position.x - want.x, human.position.z - want.z)
-	if push.length_squared() > 1e-6:
+	if not hit_pest and push.length_squared() > 1e-6:
 		var n := push.normalized()
 		var v := Vector2(fling_vel.x, fling_vel.z)
 		var into := v.dot(n)
@@ -360,14 +379,7 @@ func _step_flung(human: HumanSim, grid: SolidGrid, boss: BossSim, dt: float) -> 
 		var bt := boss.spin_target()
 		if bt.is_finite() and boss.hit_by_spin(human.position, SUPER_HIT_RADIUS):
 			hit_boss = true
-			var d := Vector2(human.position.x - bt.x, human.position.z - bt.z)
-			var away := (
-				d.normalized()
-				if d.length_squared() > 1e-4
-				else -Vector2(fling_vel.x, fling_vel.z).normalized()
-			)
-			var spd := maxf(FLING_MIN, fling_vel.length() * BOSS_BOUNCE)
-			fling_vel = Vector3(away.x, 0.0, away.y) * spd
+			_bounce_away(human.position, bt)
 	if fling_vel.length_squared() > 1e-6:
 		human.facing = fling_vel.normalized()
 	var damp := SUPER_FLING_DAMP if super_spin else FLING_DAMP
@@ -378,3 +390,14 @@ func _step_flung(human: HumanSim, grid: SolidGrid, boss: BossSim, dt: float) -> 
 		human.paused = false
 		state = State.COOLDOWN
 		timer = 0.0
+
+
+func _bounce_away(from: Vector3, target: Vector3) -> void:
+	var d := Vector2(from.x - target.x, from.z - target.z)
+	var away := (
+		d.normalized()
+		if d.length_squared() > 1e-4
+		else -Vector2(fling_vel.x, fling_vel.z).normalized()
+	)
+	var spd := maxf(FLING_MIN, fling_vel.length() * BOSS_BOUNCE)
+	fling_vel = Vector3(away.x, 0.0, away.y) * spd

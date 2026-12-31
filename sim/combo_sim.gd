@@ -5,7 +5,9 @@ extends RefCounted
 ## runs out and lost when the pair's phone takes a knock. Reads what the sim
 ## already does and changes none of it.
 
-enum Trick { WRAP, WHIRL, FLING, SUPER_WHIRL, SCATTER, SNACK, TUMBLE, DUNK, GOOD_DOG, HERO_SAVE }
+enum Trick {
+	WRAP, WHIRL, FLING, SUPER_WHIRL, SCATTER, SNACK, TUMBLE, DUNK, GOOD_DOG, HERO_SAVE, KNOCKOUT
+}
 
 const NAMES: Array[String] = [
 	"WRAP",
@@ -18,8 +20,9 @@ const NAMES: Array[String] = [
 	"DUNK",
 	"GOOD DOG",
 	"HEROIC SAVE",
+	"KNOCKOUT",
 ]
-const POINTS: Array[int] = [100, 250, 400, 600, 150, 50, 200, 300, 150, 500]
+const POINTS: Array[int] = [100, 250, 400, 600, 150, 50, 200, 300, 150, 500, 500]
 ## A repeat in the same chain is worth half the last of its kind, never less.
 const REPEAT_MIN := 10
 ## Seconds a chain stays open after its last trick (PoLR 1's combo window).
@@ -57,6 +60,8 @@ var _gegant_was := 0
 var _mission_was := 0
 var _good_was := 0
 var _hero_was := 0
+var _pest_kos_was := 0
+var _pest_hits_was := 0
 ## Their human has been afloat since they were last dry (SwimSea).
 var _dunked := false
 
@@ -74,6 +79,8 @@ func _init(p_pair: int, world: SimWorld) -> void:
 	_mission_was = world.mission.state if world.mission != null else 0
 	_good_was = world.autopilots[pair].mood.good_dogs
 	_hero_was = world.autopilots[pair].mood.hero_saves
+	_pest_kos_was = _pest_kos(world)
+	_pest_hits_was = _pest_hits(world)
 
 
 ## After the world's step: knocks first (a fling that lands hard cracks the
@@ -103,6 +110,10 @@ func step(world: SimWorld, dt: float) -> void:
 		if _tumbles(world) > _tumbles_was:
 			add(Trick.TUMBLE)
 		_tumbles_was = _tumbles(world)
+	var pk := _pest_kos(world)
+	if pk > _pest_kos_was:
+		_pest_kos_was = pk
+		add(Trick.KNOCKOUT)
 	var wet := world.humans[pair].water
 	if wet >= SwimSea.DEEP and not _dunked:
 		_dunked = true
@@ -190,6 +201,9 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_32(_good_was)
 	if _hero_was > 0:
 		out.put_32(_hero_was)
+	if _pest_kos_was > 0 or _pest_hits_was > 0:
+		out.put_32(_pest_kos_was)
+		out.put_32(_pest_hits_was)
 
 
 func _clear() -> void:
@@ -204,10 +218,21 @@ func _snacks(world: SimWorld) -> int:
 	return world.snacks.had[pair] if world.snacks != null and pair < world.snacks.had.size() else 0
 
 
-## The big-heads this pair's leash has sat down.
+## The big-heads and street pests this pair's leash or pole-dodge sat down.
 func _tumbles(world: SimWorld) -> int:
 	var n := world.capgrossos.tumbles[pair] if world.capgrossos != null else 0
-	return n + (world.cremada.tumbles[pair] if world.cremada != null else 0)
+	n += world.cremada.tumbles[pair] if world.cremada != null else 0
+	if world.pests != null and pair < world.pests.trips.size():
+		n += world.pests.trips[pair] + world.pests.dodges[pair]
+	return n
+
+
+func _pest_kos(world: SimWorld) -> int:
+	return world.pests.kos[pair] if world.pests != null and pair < world.pests.kos.size() else 0
+
+
+func _pest_hits(world: SimWorld) -> int:
+	return world.pests.hits[pair] if world.pests != null and pair < world.pests.hits.size() else 0
 
 
 ## Any knock to this pair's phone since the last step.
@@ -224,6 +249,10 @@ func _cracked(world: SimWorld) -> bool:
 	if world.gegant != null and world.gegant.bumps > _gegant_was:
 		hit = hit or world.gegant.last_bump_pair == pair
 		_gegant_was = world.gegant.bumps
+	var ph := _pest_hits(world)
+	if ph > _pest_hits_was:
+		hit = true
+		_pest_hits_was = ph
 	return hit
 
 

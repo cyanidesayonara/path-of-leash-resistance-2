@@ -15,6 +15,7 @@
     {"id": "dig_bed", "kind": "dig", "label": "Dig in Plaça Reial's east flower bed", "solid": "reial_bed_e"},
     {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of Gòtic pigeons", "count": 2},
     {"id": "visit_rambla", "kind": "visit", "label": "Reach La Rambla", "anchor": "place_rambla", "radius": 8.0},
-    {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a post", "count": 1}
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a post", "count": 1},
+    {"id": "foil_pickpocket", "kind": "pest", "what": "pickpocket", "label": "Stop a pickpocket on La Rambla or Plaça Reial", "count": 1}
   ]
 }

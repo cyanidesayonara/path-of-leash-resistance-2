@@ -11,7 +11,7 @@ func test_volta_de_gracia_loads_with_live_crowd_and_hazards() -> void:
 	check_eq(r.errors, [] as Array[String], "volta_de_gracia loads")
 	var m: Mission = got[0]
 	var lay: Layout = got[1]
-	check_eq(m.goals.size(), 7, "seven goals across the five-plaza loop")
+	check_eq(m.goals.size(), 8, "eight goals across the five-plaza loop")
 	check_eq(LayoutAudit.routes(lay), [] as Array[String], "all routes clear of solids")
 	var w := SimWorld.new(1, 1, lay)
 	check(w.hazards != null, "gracia_loop has live traffic hazards")

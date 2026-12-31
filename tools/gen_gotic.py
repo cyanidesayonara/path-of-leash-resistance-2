@@ -279,6 +279,7 @@ def build() -> dict:
         # Loose cafe props
         {"id": "reial_cup_1", "kind": "cup", "x": 52.1, "z": 66.0, "y": Y + 0.75},
         {"id": "reial_bot_1", "kind": "bottle", "x": 108.1, "z": 74.0, "y": Y + 0.75},
+        {"id": "vidre_lamp", "kind": "lamppost", "x": 76.4, "z": 42.5, "y": Y},
         *new_props(),
     ]
 
@@ -317,6 +318,11 @@ def build() -> dict:
         {"id": "crowd_ped_a_1", "kind": "crowd", "label": "Reial walkers east", "x": 98, "z": 78, "y": Y},
         {"id": "crowd_walker_a_0", "kind": "crowd", "label": "Rambla dog walker W", "x": 36, "z": 108, "y": Y},
         {"id": "crowd_walker_a_1", "kind": "crowd", "label": "Rambla dog walker E", "x": 124, "z": 108, "y": Y},
+        # Street pests (docs/specs/street-pests.md), off walk lines and <= 7.5 m from wrappable poles
+        {"id": "pest_rambla_pickpocket", "kind": "pickpocket", "label": "Pickpocket on La Rambla", "x": 62.5, "z": 111.0, "y": Y},
+        {"id": "pest_reial_pickpocket", "kind": "pickpocket", "label": "Pickpocket by Plaça Reial terrace", "x": 61.5, "z": 72.0, "y": Y},
+        {"id": "pest_vidre_dog", "kind": "pest_dog", "label": "Unfriendly dog in Carrer del Vidre", "x": 82.5, "z": 42.0, "y": Y},
+        {"id": "pest_neri_dog", "kind": "pest_dog", "label": "Unfriendly dog in Sant Felip Neri", "x": 7.0, "z": -14.0, "y": Y},
         *new_anchors(),
     ]
 

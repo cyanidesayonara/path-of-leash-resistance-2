@@ -31,7 +31,8 @@ enum Kind {
 	CHAIRS,
 	SPARKS,
 	CREMADA,
-	SWIM
+	SWIM,
+	PEST
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -63,7 +64,9 @@ const KINDS: Dictionary[String, Kind] = {
 	"sparks": Kind.SPARKS,
 	"cremada": Kind.CREMADA,
 	"swim": Kind.SWIM,
+	"pest": Kind.PEST,
 }
+const PEST_WHATS: Array[String] = ["", "pickpocket", "dog", "ko"]
 ## Each business kind's DogBusiness act.
 const ACTS: Dictionary[Kind, DogBusiness.Act] = {
 	Kind.SNIFF: DogBusiness.Act.SNIFF,
@@ -239,6 +242,17 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 			g.amount = r.num(d, "seconds", here, 10.0, false)
 		Kind.COMBO:
 			g.amount = r.num(d, "points", here, 500.0, false)
+		Kind.PEST:
+			var spawns := PestSim.spawns_of(layout)
+			if spawns.is_empty():
+				r.fail(here, "no street pests in the layout")
+				return null
+			g.what = r.text(d, "what", here, "", false)
+			if g.what not in PEST_WHATS:
+				r.fail(here, "a pest goal does not count %s" % g.what)
+				return null
+			g.amount = r.num(d, "count", here, 1.0, false)
+			g.at = spawns[0]["pos"]
 		Kind.SNIFF, Kind.MARK, Kind.DIG:
 			g.amount = r.num(d, "count", here, 1.0, false)
 			if d.has("solid"):

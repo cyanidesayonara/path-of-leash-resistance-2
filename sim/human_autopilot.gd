@@ -39,6 +39,7 @@ const HAUL_LURCH := 4.0  # the same, after a galloping dog
 const STUMBLE_DAMP := 4.5  # 1/s
 const DUST_TIME := 1.8  # s, wiping dirt off the phone
 const LOOK_TIME := 2.5  # s, eyes up after a bark
+const HERO_SAVE_TIME := 3.2  # s, eyes up grinning after a Heroic Save
 const BARK_REST := 7.0  # s before another bark is worth looking up for
 const SIDESTEP := 1.0  # m/s round a pole they have seen
 const SEES := 2.2  # m
@@ -60,6 +61,9 @@ var hauled := false  # stumbling after a galloping dog, not off a bump
 var dusted := false  # stopped for dirt (Digging), not for a text
 ## Counts down from BARK_REST; the first LOOK_TIME of it their eyes are up.
 var heard := 0.0
+## Counts down from HERO_SAVE_TIME after a Heroic Save against a pickpocket.
+var look_t := 0.0
+var heroic_saves := 0
 var phone_broken := false
 var enabled := true
 ## Look-up beats and campaign phone-away arc (docs/specs/human-mood.md).
@@ -82,6 +86,7 @@ func reset() -> void:
 	state_t = 0.0
 	event_timer = EVENT_FIRST
 	heard = 0.0
+	look_t = 0.0
 	bump_warn = false
 	bump_cooldown = 0.0
 	_move_dir = Vector3.FORWARD
@@ -94,16 +99,21 @@ func reset_all() -> void:
 	call_used = false
 	bumps = 0
 	falls = 0
+	heroic_saves = 0
 	phone_broken = false
 	_events_fired = 0
 	mood.reset_all()
 
 
-## Forwarding hook for Heroic Save beats (docs/specs/human-mood.md).
-func trigger_hero_save(from: Vector3) -> void:
+## Heroic Save: the dog foiled a threat; updates look-up beat, pat/boost, and timer.
+func trigger_hero_save(from: Vector3 = Vector3.ZERO) -> void:
+	if state == State.FALLEN:
+		return
+	look_t = HERO_SAVE_TIME
+	heroic_saves += 1
 	cancel_telegraph()
 	bump_warn = false
-	if state != State.FALLEN and state != State.STUMBLE:
+	if state != State.STUMBLE:
 		state = State.WALK
 		state_t = 0.0
 	mood.trigger_hero_save(from)
@@ -186,6 +196,8 @@ func look_up() -> void:
 
 
 func is_looking() -> bool:
+	if look_t > 0.0 and state != State.FALLEN:
+		return true
 	return heard > BARK_REST - LOOK_TIME and state == State.WALK
 
 
@@ -215,6 +227,7 @@ func sidestep(human: HumanSim, obs: RopeObstacles, grid: SolidGrid, dt: float) -
 func step(human: HumanSim, obs: RopeObstacles, grid: SolidGrid, busy: bool, dt: float) -> bool:
 	bump_cooldown = maxf(0.0, bump_cooldown - dt)
 	heard = maxf(0.0, heard - dt)
+	look_t = maxf(0.0, look_t - dt)
 	if busy:
 		cancel_telegraph()
 		bump_warn = false
@@ -316,6 +329,9 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_u8(2)
 	if heard > 0.0:
 		out.put_double(heard)
+	if look_t > 0.0 or heroic_saves > 0:
+		out.put_double(look_t)
+		out.put_32(heroic_saves)
 	out.put_double(_weave_t)
 	out.put_32(_events_fired)
 	out.put_64(_rng.get_state())

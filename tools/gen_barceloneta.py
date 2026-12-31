@@ -289,6 +289,7 @@ def build() -> dict:
         # Loose beach/cafe props
         {"id": "xiri_cup_1", "kind": "cup", "x": 56.1, "z": 101.0, "y": SAND_Y + 0.75},
         {"id": "xiri_bot_1", "kind": "bottle", "x": 62.1, "z": 101.0, "y": SAND_Y + 0.75},
+        {"id": "xiringuito_parasol", "kind": "parasol", "x": 59, "z": 99.5, "y": SAND_Y},
         {"id": "beach_cone_1", "kind": "traffic_cone", "x": 118, "z": 98, "y": SAND_Y},
     ]
 
@@ -333,6 +334,11 @@ def build() -> dict:
         {"id": "crowd_ped_a_1", "kind": "crowd", "label": "Promenade walkers east", "x": 150, "z": 84, "y": Y},
         {"id": "crowd_walker_a_0", "kind": "crowd", "label": "Beach dog walker west", "x": 70, "z": 114, "y": SAND_Y},
         {"id": "crowd_walker_a_1", "kind": "crowd", "label": "Beach dog walker east", "x": 118, "z": 114, "y": SAND_Y},
+        # Street pests (docs/specs/street-pests.md), off walk lines and <= 7.5 m from wrappable poles
+        {"id": "pest_xiringuito_pickpocket", "kind": "pickpocket", "label": "Pickpocket by the beach bar", "x": 64.5, "z": 99.5, "y": SAND_Y},
+        {"id": "pest_passeig_pickpocket", "kind": "pickpocket", "label": "Pickpocket on Passeig Marítim", "x": 134.5, "z": 85.0, "y": Y},
+        {"id": "pest_barc_plaza_dog", "kind": "pest_dog", "label": "Unfriendly dog in Plaça de la Barceloneta", "x": 89.5, "z": 51.0, "y": Y},
+        {"id": "pest_borbo_dog", "kind": "pest_dog", "label": "Unfriendly dog on Passeig de Joan de Borbó", "x": -23.0, "z": 18.0, "y": Y},
     ]
 
     anchors += new_anchors()
