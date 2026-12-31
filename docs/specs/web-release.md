@@ -12,6 +12,9 @@ test it extensively. I can do the user testing." The game is played at
   up by changing `site/play.version`, a line of text the build's label opens
   with, so an ordinary merge publishes nothing. An edit to the page itself
   also puts up the game as `main` has it that day.
+- Once this repository goes private (`docs/PROCESS.md`, When it is private),
+  `pages.yml` skips itself and `python tools/public_site.py <dest> --url <url>`
+  stages `site/` and `Web (demo)` into the small public site repository.
 - When a new version goes up is Santtu's to say (decision 49).
 
 ## The address (`app/web_page.gd`)

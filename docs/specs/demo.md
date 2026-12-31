@@ -21,7 +21,11 @@ page gets a demo instead of the whole game.
   unlocked: maps, walks, styles, lists, films and postcards. `python
   tools/demo_files.py --write` puts the list in the preset. The code and the
   models built in code are all there, as compiled scripts.
-- `.github/workflows/pages.yml` puts up this preset and no other.
+- `.github/workflows/pages.yml` puts up this preset and no other while this
+  repository is public. Once the repository goes private (`docs/PROCESS.md`,
+  When it is private), `python tools/public_site.py <dest> --url <public-url>`
+  stages `site/` and the exported `Web (demo)` into the small public site
+  repository and audits the pack before anything is pushed.
 
 ## Checks
 
@@ -30,5 +34,9 @@ page gets a demo instead of the whole game.
 - `tests/tools/test_demo_files.py`: the preset leaves out what the tool says,
   every map and walk is in or out on purpose, and the page's workflow exports
   the demo only.
+- `tests/tools/test_public_site.py`: the staged site drops `.gdignore`, keeps
+  `.nojekyll`, and refuses any pack containing raw `.gd` files or non-demo
+  barris (also verified against a real `--export-pack "Web (demo)"` in the full
+  tier).
 - By hand, 2026-12-28: the exported pack (11 MB) run by itself. The title and
   a walk in Barceloneta start; an Eixample walk asked for by name is "not found".

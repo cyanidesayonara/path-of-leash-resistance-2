@@ -328,16 +328,26 @@ every other private one of the account, and they run out. So nothing may
 depend on them:
 
 - **CI turns itself off.** Every workflow asks `github.event.repository.private`
-  and skips; a skipped job costs nothing and mails nobody.
-- **The full tier before a push is the gate**, run by whoever made the change
-  (`bash tools/run_tests.sh`, bots included). The pull request says that it
-  passed and on which commit.
+  and skips (`python tools/check.py private-ci` enforces this on every job); a
+  skipped job costs nothing and mails nobody.
+- **The `"main: tests must pass"` ruleset comes off with the switch.** While
+  public, GitHub requires CI's `tests` status check before a merge; once
+  private, `tests` is skipped and an active ruleset would block every pull
+  request. Disable or delete it in Settings -> Rules -> Rulesets when flipping
+  the repository to private.
+- **The full tier before a push is the gate**, run locally by whoever made the
+  change (`bash tools/run_tests.sh`, bots included, plus `check.py privacy`).
+  The pull request says that it passed and on which commit.
 - **Playtests run from source.** With no CI build, `python tools/play.py <pr>`
   offers it; `--source` goes straight there. Before and after sheets are made
   with `tools/proof.sh` when a change is one to look at.
 - **The page moves out first.** GitHub takes a page down when its repository
-  goes private on a free plan. The site and the demo go to a small public
-  repository of their own, which holds nothing else.
+  goes private on a free plan. The site and the three-barri demo go to a small
+  public repository of their own, which holds nothing else, staged and audited
+  locally with `python tools/public_site.py <dest> --url <public-url>` (it
+  writes `.nojekyll`, so GitHub Pages serves from a branch with zero Actions
+  minutes, and verifies that no `.gd` source or non-demo barri files enter the
+  pack).
 - Then: the switch itself (Santtu, in the repository's settings), `AGENTS.md`,
   `LICENSE` and `README.md` stop saying "public", and one push proves that no
   workflow ran.
