@@ -624,5 +624,17 @@
   "Reach the rooftop terrace": ["Arriba al terrat", "Llega a la azotea"],
   "Foil a pickpocket or unfriendly dog in Gràcia": ["Atura un carterista o un gos esquerp a Gràcia", "Detén a un carterista o a un perro arisco en Gràcia"],
   "Stop a pickpocket on La Rambla or Plaça Reial": ["Atura un carterista a La Rambla o a la Plaça Reial", "Detén a un carterista en La Rambla o en la Plaça Reial"],
-  "Foil a street pest by the beach": ["Atura un brètol vora la platja", "Detén a un incordio junto a la playa"]
+  "Foil a street pest by the beach": ["Atura un brètol vora la platja", "Detén a un incordio junto a la playa"],
+  "Tower Scaffolding": ["Bastida de la torre", "Andamio de la torre"],
+  "Wrap a first-tier scaffold pole": ["Enrotlla un pal del primer nivell", "Enrolla un poste del primer nivel"],
+  "Whirl your human on the scaffolding": ["Fes girar el teu humà a la bastida", "Haz girar a tu humano en el andamio"],
+  "Mark the third-tier pole under the crane": ["Marca el pal del tercer nivell sota la grua", "Marca el poste del tercer nivel bajo la grúa"],
+  "Scatter the belfry pigeons": ["Espanta els coloms del campanar", "Espanta a las palomas del campanario"],
+  "Reach the belfry overlook": ["Arriba al mirador del campanar", "Llega al mirador del campanario"],
+  "Rush Hour Shaft": ["Escales d'hora punta", "Escaleras en hora punta"],
+  "Mark the ticket-hall pillar": ["Marca la columna del vestíbul", "Marca la columna del vestíbulo"],
+  "Wrap a concourse pillar": ["Enrotlla una columna del passadís", "Enrolla una columna del pasillo"],
+  "Whirl your human in the metro shaft": ["Fes girar el teu humà al metro", "Haz girar a tu humano en el metro"],
+  "Scatter the platform pigeons": ["Espanta els coloms de l'andana", "Espanta a las palomas del andén"],
+  "Reach the boarding platform": ["Arriba a l'andana", "Llega al andén"]
 }

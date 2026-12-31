@@ -93,7 +93,9 @@ class StreetLifeTest(unittest.TestCase):
             "placa_del_sol",
             "test_street",
             "dollhouse_gracia",
-        }  # where the tests and 2.5D cross-section prototype live
+            "dollhouse_sagrada",
+            "dollhouse_metro",
+        }  # where the tests and 2.5D cross-section stages live
         self.assertEqual({p.stem for p in (ROOT / "data" / "layouts").glob("*.json")}, named)
 
     def test_filling_is_the_same_each_time(self):
