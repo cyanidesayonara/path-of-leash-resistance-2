@@ -621,5 +621,8 @@
   "Mark the second-floor lamp under the laundry": ["Marca el fanal del segon pis sota la roba estesa", "Marca la farola del segundo piso bajo la ropa tendida"],
   "Dig in the rooftop flower bed": ["Excava al parterre del terrat", "Cava en el parterre de la azotea"],
   "Scatter the rooftop pigeons": ["Espanta els coloms del terrat", "Espanta a las palomas de la azotea"],
-  "Reach the rooftop terrace": ["Arriba al terrat", "Llega a la azotea"]
+  "Reach the rooftop terrace": ["Arriba al terrat", "Llega a la azotea"],
+  "Foil a pickpocket or unfriendly dog in Gràcia": ["Atura un carterista o un gos esquerp a Gràcia", "Detén a un carterista o a un perro arisco en Gràcia"],
+  "Stop a pickpocket on La Rambla or Plaça Reial": ["Atura un carterista a La Rambla o a la Plaça Reial", "Detén a un carterista en La Rambla o en la Plaça Reial"],
+  "Foil a street pest by the beach": ["Atura un brètol vora la platja", "Detén a un incordio junto a la playa"]
 }

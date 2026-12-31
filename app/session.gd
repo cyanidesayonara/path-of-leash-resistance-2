@@ -44,6 +44,7 @@ var crowd_view: CrowdView
 var petanca_view: PetancaView
 var gegant_view: GegantView
 var castellers_view: CastellersView
+var pest_view: PestView
 var ambient_life: AmbientLife
 var skyline: SkylineLandmarks
 var dog_vfx: DogVfx
@@ -181,25 +182,7 @@ func _ready() -> void:
 		hud = MissionHud.of(world)
 		add_child(hud)
 	add_child(ComboHud.of(world))
-	view = CapsuleView.new()
-	rope_view = RopeView.new()
-	pigeons = PigeonView.new()
-	hazard_view = HazardView.new()
-	crowd_view = CrowdView.new()
-	petanca_view = PetancaView.new()
-	gegant_view = GegantView.new()
-	castellers_view = CastellersView.new()
-	ambient_life = AmbientLife.new()
-	skyline = SkylineLandmarks.new()
-	dog_vfx = DogVfx.new()
-	weather = WeatherView.new()
-	leash_sound = LeashSound.new()
-	barri_audio = BarriAudio.new()
-	var views: Array[Node] = [view, rope_view, pigeons, hazard_view, crowd_view, petanca_view]
-	views.append_array([gegant_view, castellers_view, ambient_life, skyline, dog_vfx, weather])
-	views.append_array([leash_sound, barri_audio])
-	for child: Node in views:
-		add_child(child)
+	SessionViews.build_core(self)
 	# A drive's shots and a --shot frame stay comparable: no music, rain or HUD.
 	var shooting := opts.has("drive") or opts.has("shot")
 	var live_play := not shooting and playback == null
@@ -227,8 +210,7 @@ func _ready() -> void:
 	ambient_life.surprises.only = opts.get("surprise", "")
 	skyline.bind(layout)
 	dog_vfx.bind(world)
-	SnackView.open(self, world)
-	FestaView.open(self, world, layout, greybox)
+	SessionViews.open(self)
 	view.bind_company(world, layout)
 	var fair := world.mission.mission.weather if world.mission != null else "clear"
 	var sky_arg: String = opts.get("weather", fair)
@@ -379,6 +361,8 @@ func step_sim(inputs: Array[InputFrame]) -> void:
 	crowd_view.before_step()
 	petanca_view.before_step()
 	gegant_view.before_step()
+	if pest_view != null:
+		pest_view.before_step()
 	world.step(inputs)
 	if llista_run != null:
 		llista_run.step(world, inputs)
@@ -549,6 +533,8 @@ func _draw(alpha: float) -> void:
 	petanca_view.draw(alpha)
 	gegant_view.draw(alpha, _view_dt)
 	castellers_view.draw(_view_dt)
+	if pest_view != null:
+		pest_view.draw(alpha, _view_dt)
 	pushers.update()
 	if overlay != null and overlay.visible:
 		overlay.draw_ropes(world)

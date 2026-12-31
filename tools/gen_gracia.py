@@ -371,6 +371,15 @@ def build() -> dict:
     ]
     for cid, label, cx, cz in crowd:
         anchors.append({"id": cid, "kind": "crowd", "label": label, "x": cx, "z": cz, "y": Y})
+    # Street pests (docs/specs/street-pests.md), off walk lines and <= 7.5 m from wrappable poles
+    pests = [
+        ("pest_vila_pickpocket", "pickpocket", "Pickpocket by Vila terrace", 87.0, 282.5),
+        ("pest_sol_pickpocket", "pickpocket", "Pickpocket by Sol terrace", 171.5, 266.0),
+        ("pest_virreina_dog", "pest_dog", "Unfriendly dog by Virreina corner", 98.5, 81.0),
+        ("pest_diamant_dog", "pest_dog", "Unfriendly dog on Diamant shortcut", 173.5, 163.0),
+    ]
+    for pid, pkind, label, px, pz in pests:
+        anchors.append({"id": pid, "kind": pkind, "label": label, "x": px, "z": pz, "y": Y})
     return {
         "manifest": {
             "version": 2,

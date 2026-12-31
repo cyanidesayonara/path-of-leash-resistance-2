@@ -118,6 +118,12 @@ static func whereabouts(g: MissionGoal, world: SimWorld) -> Vector3:
 			return world.petanca.boule if world.petanca != null else Vector3.INF
 		MissionGoal.Kind.ROSETTE, MissionGoal.Kind.WRAP_GEGANT:
 			return world.gegant.pos if world.gegant != null else Vector3.INF
+		MissionGoal.Kind.PEST:
+			if world.pests != null:
+				var spots := world.pests.spin_targets()
+				if not spots.is_empty():
+					return spots[0]
+			return g.at
 	return Vector3.INF
 
 

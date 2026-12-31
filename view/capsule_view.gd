@@ -24,6 +24,7 @@ const BUBBLE_OUTLINE := 12
 const BUBBLE_PIXEL := 0.008
 const BUBBLE_COLOR := Color("#f6f2e8")
 const BUBBLE_WARN := Color("#ffd166")
+const BUBBLE_HERO := Color("#1fc9b7")
 const BUBBLE_OUTLINE_COLOR := Color("#12151f")
 ## What each of the autopilot's own moods looks like.
 const AP_MOODS: Dictionary[HumanAutopilot.State, HumanBody.Mood] = {
@@ -241,7 +242,7 @@ func _draw_dog(k: int, alpha: float, dt: float) -> void:
 		body.act = DogBusiness.Act.SNIFF
 	var ahead := -body.basis.z * Scents.NEAREST
 	_noses[k] = body.position + ahead + Vector3.UP * Scents.NOSE if nosy else Vector3.INF
-	body.woof = clampf(d.breath / Barking.AGAIN, 0.0, 1.0) if d.barks else 0.0
+	body.woof = clampf(d.breath / Barking.AGAIN, 0.0, 1.0)
 	if d.throws != _throws[k]:
 		_throws[k] = d.throws
 		holes.dig(d.position, d.facing)
@@ -266,6 +267,7 @@ func _add_dog(breed: String, collar: Color) -> DogBody:
 func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
 	var body := _humans[k]
 	var m := ap.mood
+	body.expression = ""
 	body.look_up.bond = m.bond
 	body.look_up.juggling = m.is_juggling()
 	body.look_up.juggle_share = (
@@ -297,9 +299,16 @@ func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
 				elif AP_MOODS.has(ap.state):
 					body.mood = AP_MOODS[ap.state]
 	body.eyes_up = ap.is_looking() or m.eyes_off_phone()
+	var hero_save := (
+		(m.beat == HumanMoodSim.Beat.HERO_SAVE or ap.look_t > 0.0) and not ap.is_fallen()
+	)
+	if hero_save:
+		body.expression = "grin"
 	var bubble := _human_bubbles[k]
 	var text := callout_of(ap)
-	if ap.state == HumanAutopilot.State.STUMBLE and _out_pulled(k):
+	if text == "" and hero_save:
+		text = "My phone! Good dog!"
+	elif ap.state == HumanAutopilot.State.STUMBLE and _out_pulled(k):
 		text = "Oh, come on."
 	elif ap.is_dusted():
 		text = "Pff! Pfff."
@@ -321,7 +330,12 @@ func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
 			or m.is_scolding()
 			or m.is_juggling()
 		)
-		bubble.modulate = YANK_COLOR if ap.is_fallen() else (BUBBLE_WARN if warn else BUBBLE_COLOR)
+		if hero_save:
+			bubble.modulate = BUBBLE_HERO
+		elif ap.is_fallen():
+			bubble.modulate = YANK_COLOR
+		else:
+			bubble.modulate = BUBBLE_WARN if warn else BUBBLE_COLOR
 		bubble.position = _humans[k].position + Vector3.UP * BUBBLE_HEIGHT
 	return col
 

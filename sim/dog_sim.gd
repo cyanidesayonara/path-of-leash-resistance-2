@@ -179,7 +179,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	if digs > 1.0:
 		out.put_double(dug)
 		out.put_32(throws)
-	if barks:
+	if barks or mouthing or breath > 0.0 or woofs > 0:
 		out.put_u8(1 if mouthing else 0)
 		out.put_double(breath)
 		out.put_32(woofs)

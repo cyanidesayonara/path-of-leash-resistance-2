@@ -7,19 +7,23 @@ extends RefCounted
 const CROWD := 5.0  # m
 const BIRDS := 6.0  # m
 const HUMANS := 9.0  # m
+const PEST := 5.5  # m, any dog can bark at a live pest this close
 const AGAIN := 0.7  # s between barks
 
 
 ## Dog `i`, before her business is stepped: a press at a spot is a mark.
 static func step(world: SimWorld, i: int, intent: InputFrame, dt: float) -> void:
 	var dog := world.dogs[i]
-	if not dog.barks:
+	var near_pest := world.pests != null and world.pests.has_live_near(dog.position, PEST)
+	if not dog.barks and not near_pest and dog.breath <= 0.0 and not dog.mouthing:
 		return
 	dog.breath = maxf(0.0, dog.breath - dt)
 	var held := DogBusiness.wanted(intent) == DogBusiness.Act.MARK and not dog.planted
 	var pressed := held and not dog.mouthing
 	dog.mouthing = held
 	if not pressed or dog.breath > 0.0:
+		return
+	if not dog.barks and not near_pest:
 		return
 	var b := world.business
 	var boar := world.boars != null and world.boars.minds()  # no time for a tree
@@ -32,6 +36,8 @@ static func step(world: SimWorld, i: int, intent: InputFrame, dt: float) -> void
 		return
 	dog.breath = AGAIN
 	dog.woofs += 1
+	if not dog.barks:
+		return
 	if world.crowd != null:
 		world.crowd.minds.startle(world.crowd, dog.position, CROWD)
 	if world.flock != null:

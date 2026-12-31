@@ -58,7 +58,7 @@ func bind(world: SimWorld) -> void:
 func draw(humans_at: PackedVector3Array) -> void:
 	if _world == null:
 		return
-	var targets := WhirlSim.targets_of(_world.boss)
+	var targets := WhirlSim.targets_of(_world.boss, _world.pests)
 	for i in mini(_world.whirls.size(), _arrows.size()):
 		var w := _world.whirls[i]
 		var h_at := humans_at[i] if i < humans_at.size() else _world.humans[i].position

@@ -40,6 +40,9 @@ var _boars_at_start := 0
 var _rosettes_at_start := 0
 var _gegant_wraps_at_start := 0
 var _gegant_bumps_was := 0
+var _pest_pick_at_start := 0
+var _pest_dog_at_start := 0
+var _pest_ko_at_start := 0
 ## Per pair, the knocks already counted: the unicycle's, the firecrackers'.
 var _knocks_was := PackedInt32Array()
 ## Per pair, the boss's hits already counted.
@@ -99,6 +102,10 @@ func _init(m: Mission, world: SimWorld) -> void:
 		_rosettes_at_start = world.gegant.rosettes
 		_gegant_wraps_at_start = world.gegant.wraps
 		_gegant_bumps_was = world.gegant.bumps
+	if world.pests != null:
+		_pest_pick_at_start = world.pests.cleared_pickpockets
+		_pest_dog_at_start = world.pests.cleared_dogs
+		_pest_ko_at_start = world.pests.cleared_kos
 	if world.business != null:
 		_acts_at_start = PackedInt32Array(
 			[world.business.sniffs, world.business.marks, world.business.digs]
@@ -340,7 +347,20 @@ func _met(index: int, world: SimWorld) -> bool:
 		MissionGoal.Kind.COMBO:
 			for c in world.combos:
 				ok = ok or c.last_banked >= g.amount
+		MissionGoal.Kind.PEST when world.pests != null:
+			ok = _pest_progress(g.what, world.pests) >= g.amount
 	return ok
+
+
+func _pest_progress(what: String, p: PestSim) -> int:
+	match what:
+		"pickpocket":
+			return p.cleared_pickpockets - _pest_pick_at_start
+		"dog":
+			return p.cleared_dogs - _pest_dog_at_start
+		"ko":
+			return p.cleared_kos - _pest_ko_at_start
+	return (p.cleared_pickpockets - _pest_pick_at_start) + (p.cleared_dogs - _pest_dog_at_start)
 
 
 ## 1 when a dog and her own human are both off their feet.
@@ -360,6 +380,7 @@ static func _knocks(world: SimWorld, pair: int) -> int:
 	n += world.kite.hits[pair] if world.kite != null else 0
 	n += world.cremada.knocks[pair] if world.cremada != null else 0
 	n += world.boars.hits[pair] if world.boars != null else 0
+	n += world.pests.hits[pair] if world.pests != null else 0
 	n += world.pilones.hits[pair] if world.pilones != null else 0
 	n += world.pinya.hits[pair] if world.pinya != null else 0
 	n += world.domino.knocks[pair] if world.domino != null else 0

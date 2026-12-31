@@ -89,6 +89,8 @@ func follow_world(world: SimWorld, dt: float) -> void:
 		hz = world.hazards.for_camera(world.dogs, world.humans)
 	if world.boss != null:
 		hz.append_array(world.boss.for_camera())
+	if world.pests != null:
+		hz.append_array(world.pests.for_camera())
 	rig.step_world(world, dt, hz)
 	if chase != null:
 		chase.step(world, dt)
