@@ -30,7 +30,7 @@ PoLR 1 (`main.gd` arming, `human.gd` whirl/fling), ported via
    never the dog: she is the anchor they swing from (PR 15 playtest: each
    lap reeled her in towards the post).
 3. **Flinging (`FLUNG`).** After spinning through the turn budget
-   (`0.6` to `2.5` turns, scaled by the initial wrap) or hitting the `3.5 s`
+   (`0.6` to `3.25` turns, scaled by the initial wrap) or hitting the `3.5 s`
    timeout, the human launches at `2.5` to `7.0 m/s` along the orbit's
    tangent turned `FLING_OUT` (35 degrees) outward, so they leave the post
    instead of skimming round it (a stumble of about two meters, not a
@@ -67,7 +67,7 @@ PoLR 1 (`main.gd` arming, `human.gd` whirl/fling), ported via
 | `FLING_MIN` | `2.5` | m/s, minimum tangential launch speed |
 | `FLING_MAX` | `7.0` | m/s, maximum tangential launch speed (PoLR 1's 14.0 read as violent) |
 | `TURN_BUDGET_MIN` | `0.6` | turns, minimum spin before fling |
-| `TURN_BUDGET_MAX` | `2.5` | turns, maximum spin before fling |
+| `TURN_BUDGET_MAX` | `3.25` | turns, maximum spin before fling (leaves a full 360-deg sweep once Super Whirl charges) |
 | `WHIRL_TIMEOUT` | `3.5` | s, safety cap on orbit duration |
 | `FREE_SLIP_TIME` | `1.2` | s, `rope.free_slip` granted on launch (a slower fling needs longer) |
 | `FLING_DAMP` | `3.5` | 1/s, damping on fling slide velocity |
@@ -75,10 +75,62 @@ PoLR 1 (`main.gd` arming, `human.gd` whirl/fling), ported via
 | `FLING_STOP_SPEED` | `0.5` | m/s, speed below which fling ends |
 | `FLING_MAX_TIME` | `2.0` | s, safety cap on fling slide duration |
 
+## Aimed Super Whirl (Hammer-Throw + Soft Magnetism)
+
+Santtu, 2026-12-29: make the whirl a skill-based move that can be aimed at
+targets, and add a stronger Crash Bandicoot-style spinning human ("Super
+Whirl") that scatters loose props and wears down bosses.
+
+1. **Hammer-Throw release.** While `WHIRLING`, `aim_heading()` gives the exact
+   launch direction at the current orbit angle (`tangent` turned `FLING_OUT`
+   outward). Once `turns_done >= MIN_RELEASE_TURNS` (`0.35` turns), a **fresh
+   Plant tap** (`Space` / `A`, rising edge of `release`) launches immediately at
+   that angle; holding Plant from before does not abort the whirl. Otherwise the
+   human orbits until `turn_budget` (or `WHIRL_TIMEOUT`).
+2. **Soft magnetism.** On launch, `WhirlSim.aim_snap(raw, from, targets)`
+   checks active aim targets (a live boss, and future street pests) within
+   `AIM_MAGNET_RANGE` (`7.5 m`) and `AIM_MAGNET_DEG` (`18` degrees) of the
+   raw heading, snapping onto the closest-angled target.
+3. **Super Whirl (`super_spin`).** Completing `SUPER_TURNS` (`2.2` turns,
+   reached from a ~1.6+ lap wrap) before launch charges a Super Whirl
+   (`super_charge()` reaches `1.0`). When launched charged:
+   - `super_spin = true`: launches up to `SUPER_FLING_MAX` (`10.5 m/s`) with
+     lighter damping (`SUPER_FLING_DAMP = 2.2`), spinning the human rapidly
+     around their vertical axis (`spin_angle` at `SUPER_SPIN_RATE = 26 rad/s`).
+   - **Loose props (`PropPushers`):** widens the human's kinematic
+     `CapsuleShape3D` radius (`SUPER_PUSHER_SCALE = 2.4`) so loose chairs,
+     cups, and cones are obliterated on contact.
+   - **Boss damage (`BossSim.hit_by_spin`):** colliding within
+     `SUPER_HIT_RADIUS + boss.spin_body_radius()` (`1.35 m` plus body radius)
+     and `1.8 m` vertically of any live boss spin point in parts 1 or 2 deals
+     `+1` `wear` (at most once per fling via `hit_boss`) and bounces the human
+     off cleanly without cracking the phone.
+   - **Risk/reward:** slamming a spinning human into a solid wall or another
+     lamppost still triggers `hard_hit` and cracks/breaks the phone.
+   - **Combo:** landing cleanly from a `super_spin` scores `SUPER WHIRL`
+     (`600` points) in `ComboSim` instead of `FLING`.
+
+| Constant | Value | Units / meaning |
+|---|---|---|
+| `MIN_RELEASE_TURNS` | `0.35` | turns before release-to-launch is enabled |
+| `SUPER_TURNS` | `2.2` | orbit turns needed to charge a Super Whirl (~1.6+ lap wrap) |
+| `SUPER_FLING_MAX` | `10.5` | m/s, peak launch speed of a Super Whirl |
+| `SUPER_FLING_DAMP` | `2.2` | 1/s, lighter glide damping during a Super Whirl |
+| `SUPER_SPIN_RATE` | `26.0` | rad/s, Crash-style vertical spin while `super_spin` |
+| `AIM_MAGNET_DEG` | `18.0` | degrees, soft-magnetism cone around aim targets |
+| `AIM_MAGNET_RANGE` | `7.5` | m, max target distance for soft magnetism |
+| `SUPER_HIT_RADIUS` | `1.35` | m, base hit radius against a boss during `super_spin` |
+
 ## Visual feedback (`view/`)
 
-- `CapsuleView`: leans the human capsule outward while `WHIRLING` (violet
-  tint) and tilts along velocity while `FLUNG` (magenta tint).
+- `CapsuleView`: leans the human outward while `WHIRLING`; during `super_spin`
+  in `FLUNG`, spins the human rapidly around Y (`whirl.spin_angle`) with arms
+  wide (`HumanBody.Mood.WHIRL`).
+- `WhirlAimView` (owned by `CapsuleView`): while `WHIRLING`, draws a sweeping
+  ground aim arrow from the human along `aim_heading()` — saffron while
+  charging, magenta when `is_super_ready()`, and turquoise when magnetized
+  onto a target. While `super_spin` is active in `FLUNG`, draws a spinning
+  tornado ring around the human.
 - `RopeView`: tints the leash electric cyan while `rope.whirl` is active.
 
 ## Failure modes
@@ -92,6 +144,8 @@ PoLR 1 (`main.gd` arming, `human.gd` whirl/fling), ported via
   trotting after the human, winds over a turn and the human's walk pulls
   it to the cap. Prevented by the strain gate: the human pulling is not
   the dog pulling.
+- **Double-hitting a boss on one spin:** prevented by `hit_boss = true` on
+  the first contact, cleared on reset/re-arm.
 - **A tangle after the whirl** (PR 13 playtest: "the human gets tangled on
   the leash while spinning and ends up in a tangle"): facing along the
   orbit put the hand outside it one way round, so the leash wrapped the
@@ -111,6 +165,17 @@ PoLR 1 (`main.gd` arming, `human.gd` whirl/fling), ported via
   `FLING_OUT` (35 degrees) outward of the orbit's tangent at
   `[FLING_MIN, FLING_MAX]`, sets `rope.free_slip > 0`, and
   slides the human cleanly to a stop before entering `COOLDOWN`.
+- **Hammer-throw release:** a fresh Plant tap (`release = true` after `false`)
+  past `MIN_RELEASE_TURNS` launches early along `aim_heading()`; holding Plant
+  continuously or tapping before `MIN_RELEASE_TURNS` keeps spinning.
+- **Super Whirl charge and spin:** orbiting past `SUPER_TURNS` sets
+  `super_spin = true`, launches above `FLING_MAX` (up to `SUPER_FLING_MAX`),
+  and advances `spin_angle`.
+- **Soft magnetism:** `WhirlSim.aim_snap` / `snap_heading` snaps onto a target
+  within `AIM_MAGNET_DEG` and `AIM_MAGNET_RANGE` (including dead-center
+  bullseyes), and ignores targets outside the cone or range.
+- **Boss hit:** a `super_spin` human colliding with a live boss deals `+1`
+  `wear` once, bounces cleanly without `hard_hit`, and cannot double-hit.
 - **Not by accident:** a coil at the cap without the dog straining never
   arms; neither does a planted dog, a light wrap or a soft pull; a strain
   shorter than `ARM_TIME` does not; and looping `lamp_s1` 0.75 to 4.5

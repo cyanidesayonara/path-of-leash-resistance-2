@@ -25,13 +25,13 @@
   "pin": {
     "platform": "Linux",
     "hashes": {
-      "600": "7cc8bcd25fa4c7673669ffe8582f5380f9d82875d2195cdee7a5a0fd8e5bdc2d",
-      "1200": "07d8c85a1a89bcd67d286ca993492367a576ef2ea9ea26095fca1ee1a2f67500",
-      "1800": "704cce0a1e4e2ab13e3903791c6a1b7671f039daac183edbeb3cd088f0aac296",
-      "2400": "e5d52642be180d6ee154d47b19fa6402e53ad6a431a36e120116c7e814de3823",
-      "3000": "85b3dd7d11fa99639e3f2c0f2ec6b973851730a2bc07b0cd3a4a82d5c31a6ccb",
-      "3600": "a8e5ac9791a9b942961074c560e3892c819faca34488c64fb5bc5d2bfb220706",
-      "3743": "34b89d1fd44413f4c62f1002ad0cfbdf7dee04d029798e62459ab48e5cafe104"
+      "600": "168493096ed3b11eebd2e6f8c0a49c4f6824e285c26e7bde2b23b98cb6a62b6b",
+      "1200": "530e753979ff4e2400385a5d53b1cff3c53503e79b774ad282d00201a9f2eec8",
+      "1800": "c02e22591135578b6aa9bc1045e35fc891925b87a0b69242f643d26bc7ef58a9",
+      "2400": "59f1b8f34e00a4515b7c75f78362fcf29ec7db57f7b67c438636f2551132ebd3",
+      "3000": "367062e670eca1a22098ba6dfa7c06338ddf6978b4251819da9f820141771ee6",
+      "3600": "771f143fea39517f9f71db470d5bba4de7ec6a3e0cf699265765f0c03c36d220",
+      "3743": "7795e943c2f120812d7f3bcca84307c64f3e251bb2caf3da140c83b744d2a47e"
     },
     "numbers": [
       {
@@ -149,6 +149,20 @@
       "platform": "Linux",
       "reason": "The leash's cap moves a body in strides of at most 0.3 m, so that one it pulls up a stair climbs it instead of ending under it; a pull past 0.3 m lands a centimeter elsewhere.",
       "final": "34b89d1fd44413f4c62f1002ad0cfbdf7dee04d029798e62459ab48e5cafe104"
+    },
+    {
+      "date": "2026-12-30",
+      "commit": "328e81f+",
+      "platform": "Linux",
+      "reason": "WhirlSim write_state adds super_spin, spin_angle and hit_boss for Aimed Super Whirl",
+      "final": "f825e6df77250c57771ddfdd7f44ef10ed9e0fd9addb5ed0742100318b72051c"
+    },
+    {
+      "date": "2026-12-30",
+      "commit": "328e81f+",
+      "platform": "Linux",
+      "reason": "WhirlSim write_state adds super_spin, spin_angle, hit_boss, aim_snapped and release_held for Aimed Super Whirl",
+      "final": "7795e943c2f120812d7f3bcca84307c64f3e251bb2caf3da140c83b744d2a47e"
     }
   ]
 }

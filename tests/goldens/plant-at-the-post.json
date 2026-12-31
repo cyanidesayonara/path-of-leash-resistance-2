@@ -25,12 +25,12 @@
     "dog_held/0 <= 0.3"
   ],
   "pin": {
-    "platform": "Windows",
+    "platform": "Linux",
     "hashes": {
-      "600": "60393284c1fa752c66d81584bf7c09f410bd98efdf6870c1438786637af1d6ea",
-      "1200": "e30722a00c8853b34afcd5128e98772629180b70c93ebc87253ab21645355afe",
-      "1800": "99bb33079dd83719c31bf1a71cb7bd2613b3d9913b20413587dcfdc2d8cb1798",
-      "2135": "692fd0a7a2021725769de455c92aff85617270ab0362a47aaa4ee82e5e4338f3"
+      "600": "dfd5d3d2caba900ab1101b4a7efb7349d6dd6b291c832af65f8888064ad7fcca",
+      "1200": "9cbccff041360491b1cb72839e232f6aa8de1622f27a20f90203f493d9283a72",
+      "1800": "0034c719e93e169f6b3e1836561316b6a3abcba39ed8cb68b3efa52da0fb5e4b",
+      "2135": "801e32cb1e7093b22d78cea06b88033b13e87641c3860ca3bea112229e0982d4"
     },
     "numbers": [
       {
@@ -109,6 +109,20 @@
       "platform": "Windows",
       "reason": "The state hash now carries each pair's combo (backlog 53, docs/specs/combos.md): its score, open chain and window. The combo only reads the sim, so the play is unchanged.",
       "final": "692fd0a7a2021725769de455c92aff85617270ab0362a47aaa4ee82e5e4338f3"
+    },
+    {
+      "date": "2026-12-30",
+      "commit": "328e81f+",
+      "platform": "Linux",
+      "reason": "WhirlSim write_state adds super_spin, spin_angle and hit_boss for Aimed Super Whirl",
+      "final": "cb6dbb76bab446bad35c3117cf2608f32d11eef2392625cc9c930f7eb5695aff"
+    },
+    {
+      "date": "2026-12-30",
+      "commit": "328e81f+",
+      "platform": "Linux",
+      "reason": "WhirlSim write_state adds super_spin, spin_angle, hit_boss, aim_snapped and release_held for Aimed Super Whirl",
+      "final": "801e32cb1e7093b22d78cea06b88033b13e87641c3860ca3bea112229e0982d4"
     }
   ]
 }

@@ -25,11 +25,11 @@
   "pin": {
     "platform": "Linux",
     "hashes": {
-      "600": "d12aeb95c1e722b69b297261c630baefe1e3ec724c4dd41b5dc18b89efbe11c9",
-      "1200": "491be5511a719baa88db798f6097b7215a70bfa3fe7c480dfb546e11f4aa4a1c",
-      "1800": "0cfbc65c4d267c97c69a6381fa2c1a6f8dca434f37056a50f656f46067f7f2d4",
-      "2400": "eea9d1f8bf0941209971f13160b96c2e8d4906dd7964183f3189afabf4ec1993",
-      "2820": "c20f0486fa608e6caaefa2deea13db83e68b16ad75d47226813a8c9b19e4a83e"
+      "600": "7c8b760b023a95ee1618f46521eb6929b3f57c3fad1fb8d17b0f2a0856355800",
+      "1200": "9f6dc7a89d3d4702cc18ac5307f9a6302d4b87e9f64313175e5384b8714ef994",
+      "1800": "1843f5b35fc8234e7ed7fe44420ab52dfd29c6020c60de089d234b781cdf513a",
+      "2400": "3a9dcc84e9e85066ec8e918ad84d3ee0995b532e41685ee071acfa27def7d997",
+      "2820": "08c56e8bb3c106e01e51d9338daee2249680e54367d2703916804e73189b66f3"
     },
     "numbers": [
       {
@@ -115,6 +115,20 @@
       "platform": "Linux",
       "reason": "SimMath's angle, turn and rotated call its own atan2, sin and cos, not the C library's, whose last bit differs in a browser",
       "final": "c20f0486fa608e6caaefa2deea13db83e68b16ad75d47226813a8c9b19e4a83e"
+    },
+    {
+      "date": "2026-12-30",
+      "commit": "328e81f+",
+      "platform": "Linux",
+      "reason": "WhirlSim write_state adds super_spin, spin_angle and hit_boss for Aimed Super Whirl",
+      "final": "1f24c1ca385a2635a50f66864504350edbe57a0da207149fd05a7cb6f0d2b9cf"
+    },
+    {
+      "date": "2026-12-30",
+      "commit": "328e81f+",
+      "platform": "Linux",
+      "reason": "WhirlSim write_state adds super_spin, spin_angle, hit_boss, aim_snapped and release_held for Aimed Super Whirl",
+      "final": "08c56e8bb3c106e01e51d9338daee2249680e54367d2703916804e73189b66f3"
     }
   ]
 }

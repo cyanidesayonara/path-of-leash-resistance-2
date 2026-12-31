@@ -262,6 +262,12 @@ func _worn(in_part: int) -> void:
 	_go(State.DOWN, DOWN_TIME)
 
 
+func spin_target() -> Vector3:
+	if part() < 3 and state in [State.LAND, State.BEAT, State.WINDED]:
+		return pos
+	return Vector3.INF
+
+
 func _blow(world: SimWorld, dt: float) -> void:
 	facing = Vector3.BACK
 	for i in world.humans.size():

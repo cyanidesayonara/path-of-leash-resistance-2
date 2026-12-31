@@ -470,6 +470,15 @@ func _worn(in_part: int) -> void:
 	_go(State.DOWN, DOWN_TIME)
 
 
+func spin_target() -> Vector3:
+	var live := state not in [State.WAKE, State.DOWN, State.KNOT, State.HOME, State.SETTLED]
+	return pos if part() < 3 and on_ground() and live else Vector3.INF
+
+
+func _spin_body_radius() -> float:
+	return BODY + 0.6
+
+
 ## Out of fight: up his column, down it again, and home.
 func _step_end(world: SimWorld, dt: float) -> void:
 	match state:
@@ -577,9 +586,7 @@ func _keep_off(world: SimWorld) -> void:
 ## The way your human is walking.
 static func _heading(h: HumanSim) -> Vector3:
 	var v := Vector3(h.velocity.x, 0.0, h.velocity.z)
-	if v.length() > 0.3:
-		return v.normalized()
-	return h.facing
+	return v.normalized() if v.length() > 0.3 else h.facing
 
 
 func _yard(p: Vector3) -> Vector3:

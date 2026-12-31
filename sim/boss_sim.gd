@@ -88,6 +88,36 @@ func for_camera() -> Array[Vector4]:
 	return []
 
 
+## Where a Super Whirl's soft magnetism may aim (Vector3.INF when unhittable).
+func spin_target() -> Vector3:
+	return Vector3.INF
+
+
+## Hit by a Super Whirl spinning human (docs/specs/whirl.md). True when it landed.
+func hit_by_spin(from: Vector3, reach: float = WhirlSim.SUPER_HIT_RADIUS) -> bool:
+	if not spin_target().is_finite():
+		return false
+	var cap := reach + _spin_body_radius()
+	for p in _spin_points():
+		if absf(from.y - p.y) <= 1.8 and Vector2(from.x - p.x, from.z - p.z).length() <= cap:
+			_worn(part())
+			return true
+	return false
+
+
+func _spin_points() -> Array[Vector3]:
+	var t := spin_target()
+	return [t] if t.is_finite() else ([] as Array[Vector3])
+
+
+func _spin_body_radius() -> float:
+	return 0.0
+
+
+func _worn(_in_part: int) -> void:
+	pass
+
+
 ## Takes its leg out of the leash's way, when it is settled or gone.
 func leave(world: SimWorld) -> void:
 	if _leg >= 0:

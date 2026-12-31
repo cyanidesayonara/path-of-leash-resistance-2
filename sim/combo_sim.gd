@@ -5,10 +5,12 @@ extends RefCounted
 ## runs out and lost when the pair's phone takes a knock. Reads what the sim
 ## already does and changes none of it.
 
-enum Trick { WRAP, WHIRL, FLING, SCATTER, SNACK, TUMBLE, DUNK }
+enum Trick { WRAP, WHIRL, FLING, SUPER_WHIRL, SCATTER, SNACK, TUMBLE, DUNK }
 
-const NAMES: Array[String] = ["WRAP", "WHIRL", "FLING", "SCATTER", "SNACK", "TUMBLE", "DUNK"]
-const POINTS: Array[int] = [100, 250, 400, 150, 50, 200, 300]
+const NAMES: Array[String] = [
+	"WRAP", "WHIRL", "FLING", "SUPER WHIRL", "SCATTER", "SNACK", "TUMBLE", "DUNK"
+]
+const POINTS: Array[int] = [100, 250, 400, 600, 150, 50, 200, 300]
 ## A repeat in the same chain is worth half the last of its kind, never less.
 const REPEAT_MIN := 10
 ## Seconds a chain stays open after its last trick (PoLR 1's combo window).
@@ -75,7 +77,7 @@ func step(world: SimWorld, dt: float) -> void:
 		add(Trick.WHIRL)
 	var landed := whirl.state == WhirlSim.State.COOLDOWN and not whirl.hard_hit
 	if _whirl_was == WhirlSim.State.FLUNG and landed:
-		add(Trick.FLING)
+		add(Trick.SUPER_WHIRL if whirl.super_spin else Trick.FLING)
 	_whirl_was = whirl.state
 	if world.flock != null and world.flock.bursts > _bursts_was:
 		_bursts_was = world.flock.bursts

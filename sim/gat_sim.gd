@@ -423,6 +423,24 @@ func _worn(in_part: int) -> void:
 	_go(State.DOWN, DOWN_TIME)
 
 
+func spin_target() -> Vector3:
+	if (
+		part() < 3
+		and not in_air()
+		and state not in [State.WAKE, State.DOWN, State.HOME, State.SULK, State.SETTLED]
+	):
+		return pos
+	return Vector3.INF
+
+
+func _spin_body_radius() -> float:
+	return BODY
+
+
+func _spin_points() -> Array[Vector3]:
+	return [pos + facing * ALONG[0], pos, pos + facing * ALONG[2]]
+
+
 ## Back to his plinth, where he sits down with his back to everybody. A palm
 ## in his way he jumps, or he would push at it for good.
 func _step_home(world: SimWorld, dt: float) -> void:
