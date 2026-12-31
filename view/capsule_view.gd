@@ -209,7 +209,7 @@ func _draw_human(k: int, alpha: float, dt: float) -> void:
 		body.mood = HumanBody.Mood.SWIM
 	body.jacket.albedo_color = _human_colors[k].lerp(col, TINT)
 	# the rope ends at this hand, whatever the body is doing
-	var held := at + h.hand_off + Vector3.UP * (HumanSim.HAND_HEIGHT + h.hand_up)
+	var held := at + h.hand_off + Vector3.UP * (HumanSim.HAND_HEIGHT + h.hand_up + h.juggle_up)
 	body.leash_hand = body.transform.affine_inverse() * held
 	var went := at.distance_to(_humans_at[k])
 	_humans_at[k] = at
@@ -265,9 +265,17 @@ func _add_dog(breed: String, collar: Color) -> DogBody:
 
 func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
 	var body := _humans[k]
+	var m := ap.mood
+	body.look_up.bond = m.bond
+	body.look_up.juggling = m.is_juggling()
+	body.look_up.juggle_share = (
+		1.0 - m.juggle_t / HumanMoodSim.JUGGLE_TIME if m.is_juggling() else 0.0
+	)
+	body.look_up.good_kind = m.good_kind
+	body.look_up.pausing = m.pause_t > 0.0
 	if ap.phone_broken:
 		body.screen.albedo_color = YANK_COLOR
-	if ap.is_telegraphing() or ap.bump_warn:
+	if ap.is_telegraphing() or ap.bump_warn or m.beat == HumanMoodSim.Beat.SCOLD_WARN:
 		body.alert = true
 		body.screen.albedo_color = TELEGRAPH_COLOR
 	match ap.state:
@@ -278,16 +286,24 @@ func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
 			body.mood = HumanBody.Mood.FALLEN
 			col = FALLEN_COLOR
 		_:
-			if body.mood == HumanBody.Mood.WALK and AP_MOODS.has(ap.state):
-				body.mood = AP_MOODS[ap.state]
-	body.eyes_up = ap.is_looking()
+			if body.mood == HumanBody.Mood.WALK:
+				if m.beat == HumanMoodSim.Beat.HERO_SAVE:
+					body.mood = HumanBody.Mood.HERO_SAVE
+				elif m.beat == HumanMoodSim.Beat.GOOD_DOG:
+					body.mood = HumanBody.Mood.GOOD_DOG
+				elif m.beat == HumanMoodSim.Beat.SCOLD:
+					body.mood = HumanBody.Mood.SCOLD
+					col = WARN_COLOR
+				elif AP_MOODS.has(ap.state):
+					body.mood = AP_MOODS[ap.state]
+	body.eyes_up = ap.is_looking() or m.eyes_off_phone()
 	var bubble := _human_bubbles[k]
 	var text := callout_of(ap)
 	if ap.state == HumanAutopilot.State.STUMBLE and _out_pulled(k):
 		text = "Oh, come on."
 	elif ap.is_dusted():
 		text = "Pff! Pfff."
-	elif ap.is_looking():
+	elif text == "" and ap.is_looking():
 		text = "What? What is it?"
 	elif text == "" and _is_boxed_in(k):
 		text = "Sorry. Can I just..."
@@ -298,7 +314,13 @@ func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
 	bubble.visible = text != ""
 	if bubble.visible:
 		bubble.text = text
-		var warn := ap.is_telegraphing() or ap.bump_warn or ap.state == HumanAutopilot.State.STUMBLE
+		var warn := (
+			ap.is_telegraphing()
+			or ap.bump_warn
+			or ap.state == HumanAutopilot.State.STUMBLE
+			or m.is_scolding()
+			or m.is_juggling()
+		)
 		bubble.modulate = YANK_COLOR if ap.is_fallen() else (BUBBLE_WARN if warn else BUBBLE_COLOR)
 		bubble.position = _humans[k].position + Vector3.UP * BUBBLE_HEIGHT
 	return col
@@ -323,6 +345,17 @@ func _is_boxed_in(k: int) -> bool:
 static func callout_of(ap: HumanAutopilot) -> String:
 	if ap.is_fallen():
 		return "Phone broken!"
+	if ap.mood.is_juggling():
+		return "Whoa—my phone!"
+	match ap.mood.beat:
+		HumanMoodSim.Beat.HERO_SAVE:
+			return "You caught them! Good dog!"
+		HumanMoodSim.Beat.GOOD_DOG:
+			return "Oh! Good dog!"
+		HumanMoodSim.Beat.SCOLD_WARN:
+			return "Wait..."
+		HumanMoodSim.Beat.SCOLD:
+			return "Hey—easy, buddy!" if ap.mood.bond >= 0.65 else "Hey! No!"
 	if ap.state == HumanAutopilot.State.STUMBLE:
 		return "Whoa, whoa." if ap.hauled else "Bonk!"
 	if ap.bump_warn:

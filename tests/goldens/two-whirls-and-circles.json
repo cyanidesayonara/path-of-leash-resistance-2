@@ -31,20 +31,20 @@
       "2400": "4e50a7525e73a1b45cab7dc8fb728446dec76d57016f4dbe021ec9baad048a79",
       "3000": "709d98b0ef5fbe6662893f22c1c87f9cad80cbe4618ef699131524f4635829dc",
       "3600": "3f8dafd1932fe8676a838e6149ac1ca0eb8006b1e023b9600d251827165ddd6a",
-      "3984": "be3edbffe96f37578060de933e97a7f1282a0e3d1d63a69e8ae09df872985a75"
+      "3984": "231467bad035752ae5af113a86e3d779636bf55d2f8159add08374f85f04f239"
     },
     "numbers": [
       {
         "coil_max": 1.85,
         "contact_share": 0.35,
-        "dog_dragged": 42.71,
-        "dog_held": 31.02,
-        "dog_pulled_back": 0.24,
-        "dog_yanked": 1.61,
+        "dog_dragged": 42.72,
+        "dog_held": 31.03,
+        "dog_pulled_back": 0.26,
+        "dog_yanked": 1.71,
         "fling_speed_max": 10.5,
         "flings": 2,
         "hard_share": 0.33,
-        "human_dragged": 33.62,
+        "human_dragged": 33.65,
         "other_wrap_max": 0.0,
         "other_wrap_time": 0.0,
         "own_wrap_max": 0.72,
@@ -131,6 +131,13 @@
       "platform": "Linux",
       "reason": "WhirlSim write_state adds Aimed Super Whirl fields and ~1.6+ lap wrap triggers Super Whirl (10.5 m/s fling)",
       "final": "be3edbffe96f37578060de933e97a7f1282a0e3d1d63a69e8ae09df872985a75"
+    },
+    {
+      "date": "2026-12-31",
+      "commit": "463c18a+",
+      "platform": "Linux",
+      "reason": "HumanMoodSim cartoon phone-juggle raises leash hand during yanks and records juggle state",
+      "final": "231467bad035752ae5af113a86e3d779636bf55d2f8159add08374f85f04f239"
     }
   ]
 }

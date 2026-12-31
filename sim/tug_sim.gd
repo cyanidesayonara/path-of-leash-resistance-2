@@ -43,6 +43,10 @@ var dog_pull_vel := Vector3.ZERO
 ## How much their soles slide, 0 to 1 (SweeperSim): sliding, nothing but the
 ## leash stops them and there is nothing to talk about.
 var slip := 0.0
+## Braced human mass during a scold (HumanMoodSim); 0 when not scolding.
+var scold_mass := 0.0
+## Slack leash rest multiplier during GOOD_DOG / HERO_SAVE (HumanMoodSim).
+var slack_mult := 1.0
 
 
 func reset(rest := RopeSim.REST) -> void:
@@ -54,6 +58,8 @@ func reset(rest := RopeSim.REST) -> void:
 	dog_mass = DOG_MASS
 	human_mass = HUMAN_MASS
 	dog_pull_vel = Vector3.ZERO
+	scold_mass = 0.0
+	slack_mult = 1.0
 
 
 static func pole_shield(contacts: int) -> float:
@@ -104,12 +110,17 @@ func step(
 	dt: float,
 	fallen := false
 ) -> void:
-	if state != Conv.YANK:
+	if state != Conv.YANK and scold_mass <= 0.0:
 		base_rest = rope.rest
-	var over := maxf(0.0, rope.length - rope.rest)
+	var eff_rest := rope.rest * slack_mult
+	var over := maxf(0.0, rope.length - eff_rest)
 	tension = minf(over * LEASH_K, TENSION_CAP)
 	if slip > 0.0:
 		_say_nothing(rope)
+	elif scold_mass > 0.0:
+		if state != Conv.GRACE:
+			state = Conv.CALM
+			state_timer = 0.0
 	else:
 		_step_conversation(dog, human, rope, dt)
 	if state == Conv.YANK:
@@ -117,7 +128,12 @@ func step(
 		tension = minf(over * LEASH_K, TENSION_CAP)
 	dog_mass = _mass_of(dog, intent)
 	var base_human := HUMAN_MASS * (HumanAutopilot.FALLEN_MASS_MULT if fallen else 1.0)
-	human_mass = YANK_HUMAN_MASS if state == Conv.YANK else base_human
+	if state == Conv.YANK:
+		human_mass = YANK_HUMAN_MASS
+	elif scold_mass > 0.0:
+		human_mass = maxf(base_human, scold_mass)
+	else:
+		human_mass = base_human
 	if tension > 0.0:
 		var inv_d := 1.0 / dog_mass
 		var inv_h := 1.0 / human_mass
@@ -191,6 +207,10 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_double(dog_pull_vel.z)
 	if slip > 0.0:
 		out.put_double(slip)
+	if scold_mass > 0.0:
+		out.put_double(scold_mass)
+	if slack_mult != 1.0:
+		out.put_double(slack_mult)
 
 
 func _say_nothing(rope: RopeSim) -> void:
@@ -201,6 +221,15 @@ func _say_nothing(rope: RopeSim) -> void:
 
 
 func _step_conversation(dog: DogSim, human: HumanSim, rope: RopeSim, dt: float) -> void:
+	if slack_mult > 1.0:
+		if state != Conv.CALM and state != Conv.GRACE:
+			if state == Conv.YANK:
+				rope.rest = base_rest
+			state = Conv.CALM
+			state_timer = 0.0
+		human.paused = false
+		patience = minf(1.0, patience + PATIENCE_REFILL * dt)
+		return
 	var hard := tension >= PATIENCE_HARD
 	match state:
 		Conv.CALM:

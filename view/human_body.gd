@@ -7,7 +7,24 @@ extends Node3D
 ## for the phone and the leash, and the clothes bend on ten bones after them.
 ## Drawing only. Feet at y 0, facing -z.
 
-enum Mood {WALK, STOP, CALL, SELFIE, SIGNAL, STUMBLE, FALLEN, WHIRL, FLUNG, WARN, YANK, SLIDE, SWIM}
+enum Mood {
+	WALK,
+	STOP,
+	CALL,
+	SELFIE,
+	SIGNAL,
+	STUMBLE,
+	FALLEN,
+	WHIRL,
+	FLUNG,
+	WARN,
+	YANK,
+	SLIDE,
+	SWIM,
+	SCOLD,
+	GOOD_DOG,
+	HERO_SAVE
+}
 
 # The sculpt's own measures (tools/sculpt/human.py).
 const HIP_Y := 0.68
@@ -125,6 +142,7 @@ var legs: Array[Array] = []  # left, right: thigh, shank, shoe
 var arms: Array[Array] = []  # phone arm, leash arm: upper, fore, hand
 var phase := 0.0
 var slide := SlidePose.new()  # what Mood.SLIDE does
+var look_up := LookUpPose.new()  # look-up beats, phone juggle, and bond posture
 
 var _bones: Skeleton3D
 var _on_bones: Dictionary[int, Node3D] = {}
@@ -328,7 +346,13 @@ func tick(dt: float, went := -1.0) -> void:
 			k
 		)
 	_told = lerpf(_told, 1.0 if look_at_point.is_finite() else 0.0, k)
-	var bothered := mood == Mood.WARN or mood == Mood.YANK or eyes_up
+	var bothered := (
+		mood == Mood.WARN
+		or mood == Mood.YANK
+		or mood == Mood.SCOLD
+		or mood == Mood.HERO_SAVE
+		or eyes_up
+	)
 	_look = lerpf(_look, clampf(look, -1.2, 1.2) if bothered else 0.0, k)
 	_set_torso()
 	_set_legs()
@@ -383,6 +407,7 @@ func _want() -> Dictionary[String, float]:
 		Mood.YANK:
 			w.merge({"nod": 0.0, "lean": 0.16, "curl": 0.08, "drop": 0.05}, true)
 			at = Vector3(-0.16, 1.1, -0.3)
+	at = look_up.apply_want(mood, w, at, _time)
 	if alert and mood == Mood.WALK:
 		w["nod"] = -0.12
 		at.y += 0.12
@@ -500,6 +525,7 @@ func _set_arms() -> void:
 		phone.position = other_hand
 		phone.rotation = Vector3(-0.5, 0.0, 0.0)
 		_thumb.rotation = Vector3.ZERO
+	look_up.apply_arms(mood, phone, _thumb, _time, other_hand)
 	_reach(0, phone.transform * PHONE_WRIST)
 	_hold_leash()
 
@@ -537,12 +563,13 @@ func _reach(i: int, at: Vector3) -> void:
 
 
 func _set_face(dt: float) -> void:
-	var shape: Dictionary = FACES.get(mood, {})
+	var lu_face := look_up.face_of(mood)
+	var shape: Dictionary = FACES.get(mood, {}) if lu_face.is_empty() else lu_face
 	face.want.clear()
 	for c: String in shape:
 		var to: float = shape[c]
 		face.want[c] = to
-	if mood == Mood.WALK:
+	if mood == Mood.WALK and lu_face.is_empty():
 		if eyes_up:
 			face.want.assign({"lid": 0.08, "brow": 0.9, "open": 0.14, "wide": 0.55, "smile": 0.0})
 		elif alert:
@@ -557,14 +584,12 @@ func _set_face(dt: float) -> void:
 	var seen := (
 		(chest.transform * face.transform).affine_inverse() * torso.transform.affine_inverse()
 	)
-	var off_phone := eyes_up or mood in [Mood.CALL, Mood.STUMBLE, Mood.WHIRL, Mood.FLUNG]
-	off_phone = off_phone or (mood == Mood.SLIDE and slide.fright > 0.45)
+	var away := eyes_up or look_up.looks_away(mood) or (mood == Mood.SLIDE and slide.fright > 0.45)
+	var off_phone := away or mood in [Mood.CALL, Mood.STUMBLE, Mood.WHIRL, Mood.FLUNG]
 	if look_at_point.is_finite():
 		face.gaze_at = seen * look_at_point
-	elif mood == Mood.WARN or mood == Mood.YANK:
+	elif mood in [Mood.WARN, Mood.YANK, Mood.SCOLD]:
 		face.gaze_at = seen * Vector3(-sin(look), 0.4, -cos(look))
-	elif off_phone:
-		face.gaze_at = Vector3.INF
 	else:
-		face.gaze_at = seen * phone.position
+		face.gaze_at = Vector3.INF if off_phone else seen * phone.position
 	face.tick(dt)

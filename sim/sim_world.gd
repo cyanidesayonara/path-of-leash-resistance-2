@@ -189,6 +189,7 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 		tugs.append(TugSim.new())
 		whirls.append(WhirlSim.new())
 		autopilots.append(HumanAutopilot.new(SimRng.for_system(seed_value, "human_%d" % i)))
+	HumanMoodSim.bind_world(self, layout)
 	var total_ropes := ropes.size() + (crowd.ropes.size() if crowd != null else 0)
 	if total_ropes > 1:
 		cross = RopeCross.new(total_ropes)
@@ -306,6 +307,7 @@ func step(inputs: Array[InputFrame]) -> void:
 			Digging.step(self, i, wants, speed, SimClock.DT)
 	if snacks != null:
 		snacks.step(dogs)
+	HumanMoodSim.step_all(self, inputs, SimClock.DT)
 	tick += 1
 	if mission != null:
 		mission.step(self)
@@ -375,12 +377,14 @@ func _new_combos() -> void:
 ## set them (found by review of the soak branch).
 func reset_leash(i: int) -> void:
 	var rope := ropes[i]
-	rope.rest = tugs[i].base_rest if tugs[i].state == TugSim.Conv.YANK else rope.rest
+	var scolding := i < autopilots.size() and autopilots[i].mood.is_scolding()
+	rope.rest = tugs[i].base_rest if tugs[i].state == TugSim.Conv.YANK or scolding else rope.rest
 	rope.whirl = false
 	rope.free_slip = 0.0
 	rope.let_go = false
 	rope.heave = 0.0
 	rope.lift = 0.0
+	humans[i].juggle_up = 0.0
 	humans[i].aim_hand(dogs[i].position)
 	humans[i].fit_hand(rope_obstacles)
 	rope.reset(dogs[i].collar(), humans[i].hand())
@@ -395,20 +399,11 @@ func reset_leash(i: int) -> void:
 func _fill_bodies() -> void:
 	_bodies.clear()
 	for d in dogs:
-		_bodies.append(
-			Vector4(
-				d.position.x, d.position.y + DogSim.HEIGHT, d.position.z, RopeSim.DOG_BODY_RADIUS
-			)
-		)
+		var p := d.position
+		_bodies.append(Vector4(p.x, p.y + DogSim.HEIGHT, p.z, RopeSim.DOG_BODY_RADIUS))
 	for h in humans:
-		_bodies.append(
-			Vector4(
-				h.position.x,
-				h.position.y + HumanSim.HEIGHT,
-				h.position.z,
-				RopeSim.HUMAN_BODY_RADIUS
-			)
-		)
+		var p := h.position
+		_bodies.append(Vector4(p.x, p.y + HumanSim.HEIGHT, p.z, RopeSim.HUMAN_BODY_RADIUS))
 	if crowd != null:
 		crowd.append_bodies(_bodies)
 	if gegant != null:

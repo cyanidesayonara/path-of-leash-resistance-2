@@ -24,6 +24,10 @@ var _tension_player: AudioStreamPlayer
 var _bumps_was: PackedInt32Array = []
 var _falls_was: PackedInt32Array = []
 var _tele_was: PackedByteArray = []
+var _scolds_was: PackedInt32Array = []
+var _goods_was: PackedInt32Array = []
+var _heroes_was: PackedInt32Array = []
+var _juggles_was: PackedInt32Array = []
 var _acts_was := 0
 var _woofs_was := 0
 var _boops_was := 0
@@ -55,13 +59,23 @@ func bind(world: SimWorld, play_music := true) -> void:
 		p.max_distance = SFX_RANGE
 		add_child(p)
 		_pool.append(p)
-	_bumps_was.resize(world.autopilots.size())
-	_falls_was.resize(world.autopilots.size())
-	_tele_was.resize(world.autopilots.size())
-	for i in world.autopilots.size():
-		_bumps_was[i] = world.autopilots[i].bumps
-		_falls_was[i] = world.autopilots[i].falls
-		_tele_was[i] = 1 if world.autopilots[i].is_telegraphing() else 0
+	var n := world.autopilots.size()
+	_bumps_was.resize(n)
+	_falls_was.resize(n)
+	_tele_was.resize(n)
+	_scolds_was.resize(n)
+	_goods_was.resize(n)
+	_heroes_was.resize(n)
+	_juggles_was.resize(n)
+	for i in n:
+		var ap := world.autopilots[i]
+		_bumps_was[i] = ap.bumps
+		_falls_was[i] = ap.falls
+		_tele_was[i] = 1 if ap.is_telegraphing() else 0
+		_scolds_was[i] = ap.mood.scolds
+		_goods_was[i] = ap.mood.good_dogs
+		_heroes_was[i] = ap.mood.hero_saves
+		_juggles_was[i] = ap.mood.juggles
 	_acts_was = _business_total()
 	_woofs_was = _woofs()
 	_boops_was = world.petanca.boops if world.petanca != null else 0
@@ -110,6 +124,18 @@ func update(dt: float) -> void:
 		if tele == 1 and _tele_was[i] == 0:
 			_play("telegraph", pos)
 		_tele_was[i] = tele
+		if ap.mood.scolds > _scolds_was[i]:
+			_play("telegraph", pos)
+			_scolds_was[i] = ap.mood.scolds
+		if ap.mood.good_dogs > _goods_was[i]:
+			_play("goal", pos)
+			_goods_was[i] = ap.mood.good_dogs
+		if ap.mood.hero_saves > _heroes_was[i]:
+			_play("goal", pos)
+			_heroes_was[i] = ap.mood.hero_saves
+		if ap.mood.juggles > _juggles_was[i]:
+			_play("near_miss", pos)
+			_juggles_was[i] = ap.mood.juggles
 	var acts := _business_total()
 	if acts > _acts_was and not _world.dogs.is_empty():
 		_play("business", _world.dogs[0].position)

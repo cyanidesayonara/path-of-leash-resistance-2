@@ -204,5 +204,13 @@
   "Look at the market": ["Mira el mercat", "Mira el mercado"],
   "Look at the old factory": ["Mira la fàbrica", "Mira la fábrica"],
   "Look at the pools": ["Mira les piscines", "Mira las piscinas"],
-  "Look at the hotel": ["Mira l'hotel", "Mira el hotel"]
+  "Look at the hotel": ["Mira l'hotel", "Mira el hotel"],
+  "Wait...": ["Espera...", "Espera..."],
+  "Hey! No!": ["Ei! No!", "¡Eh! ¡No!"],
+  "Hey—easy, buddy!": ["Ei—calma, campiona!", "¡Eh—tranquila, amiga!"],
+  "Oh! Good dog!": ["Oh! Bona gossa!", "¡Oh! ¡Buena perra!"],
+  "You caught them! Good dog!": ["Els has atrapat! Bona gossa!", "¡Los has atrapado! ¡Buena perra!"],
+  "Whoa—my phone!": ["Ep—el mòbil!", "¡Uy—mi móvil!"],
+  "GOOD DOG": ["BONA GOSSA", "BUENA PERRA"],
+  "HEROIC SAVE": ["RESCAT", "RESCATE"]
 }

@@ -62,6 +62,8 @@ var dusted := false  # stopped for dirt (Digging), not for a text
 var heard := 0.0
 var phone_broken := false
 var enabled := true
+## Look-up beats and campaign phone-away arc (docs/specs/human-mood.md).
+var mood := HumanMoodSim.new()
 
 var _move_dir := Vector3.FORWARD
 var _weave_t := 0.0
@@ -84,6 +86,7 @@ func reset() -> void:
 	bump_cooldown = 0.0
 	_move_dir = Vector3.FORWARD
 	_weave_t = 0.0
+	mood.reset()
 
 
 func reset_all() -> void:
@@ -93,6 +96,17 @@ func reset_all() -> void:
 	falls = 0
 	phone_broken = false
 	_events_fired = 0
+	mood.reset_all()
+
+
+## Forwarding hook for Heroic Save beats (docs/specs/human-mood.md).
+func trigger_hero_save(from: Vector3) -> void:
+	cancel_telegraph()
+	bump_warn = false
+	if state != State.FALLEN and state != State.STUMBLE:
+		state = State.WALK
+		state_t = 0.0
+	mood.trigger_hero_save(from)
 
 
 func is_fallen() -> bool:
@@ -211,6 +225,15 @@ func step(human: HumanSim, obs: RopeObstacles, grid: SolidGrid, busy: bool, dt: 
 	if state == State.FALLEN or state == State.STUMBLE:
 		_step_recover(human, grid, dt)
 		return true
+	if mood.human_paused():
+		cancel_telegraph()
+		bump_warn = false
+		var look_to := Vector3(
+			mood.focus.x - human.position.x, 0.0, mood.focus.z - human.position.z
+		)
+		if look_to.length_squared() > 1e-4:
+			human.facing = look_to.normalized()
+		return true
 	if human.stands() or human.route.is_empty():
 		cancel_telegraph()
 		bump_warn = false
@@ -223,7 +246,7 @@ func step(human: HumanSim, obs: RopeObstacles, grid: SolidGrid, busy: bool, dt: 
 		return true
 	# In WALK: check impending lamppost ahead, and tick event/telegraph timers.
 	bump_warn = pole_ahead(human.position, _walk_dir(human), obs)
-	if enabled and not is_looking():
+	if enabled and not is_looking() and not mood.eyes_off_phone():
 		_step_timers(human, obs, dt)
 	return false
 
@@ -296,6 +319,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_double(_weave_t)
 	out.put_32(_events_fired)
 	out.put_64(_rng.get_state())
+	mood.write_state(out)
 
 
 func _step_active(human: HumanSim, obs: RopeObstacles, grid: SolidGrid, dt: float) -> void:

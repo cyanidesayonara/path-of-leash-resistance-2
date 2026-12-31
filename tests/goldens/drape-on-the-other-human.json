@@ -29,32 +29,32 @@
       "1200": "530e753979ff4e2400385a5d53b1cff3c53503e79b774ad282d00201a9f2eec8",
       "1800": "c02e22591135578b6aa9bc1045e35fc891925b87a0b69242f643d26bc7ef58a9",
       "2400": "59f1b8f34e00a4515b7c75f78362fcf29ec7db57f7b67c438636f2551132ebd3",
-      "3000": "367062e670eca1a22098ba6dfa7c06338ddf6978b4251819da9f820141771ee6",
-      "3600": "771f143fea39517f9f71db470d5bba4de7ec6a3e0cf699265765f0c03c36d220",
-      "3743": "7795e943c2f120812d7f3bcca84307c64f3e251bb2caf3da140c83b744d2a47e"
+      "3000": "896747a9931a688da926656bb9ba8539f99af73c382470f1151e5f4086a220ea",
+      "3600": "e634f8020d1ea72eeb403fb8f3bd92c85e9ed8ae603cbffd114ff207e63a442b",
+      "3743": "0349ef52a77c4db05ec3e3ed295842b7cd7a4bd073fe042df199a935cecee6ed"
     },
     "numbers": [
       {
-        "coil_max": 1.53,
+        "coil_max": 1.61,
         "contact_share": 0.5,
-        "dog_dragged": 57.61,
-        "dog_held": 42.96,
-        "dog_pulled_back": 2.1,
-        "dog_yanked": 1.22,
+        "dog_dragged": 44.45,
+        "dog_held": 29.34,
+        "dog_pulled_back": 0.29,
+        "dog_yanked": 0.99,
         "fling_speed_max": 0.0,
         "flings": 0,
-        "hard_share": 0.5,
-        "human_dragged": 10.35,
+        "hard_share": 0.44,
+        "human_dragged": 10.22,
         "other_wrap_max": 0.68,
         "other_wrap_time": 0.82,
-        "own_wrap_max": 0.21,
+        "own_wrap_max": 0.24,
         "own_wrap_time": 0.0,
-        "reach_lost_max": 4.18,
-        "reach_lost_time": 13.22,
+        "reach_lost_max": 4.17,
+        "reach_lost_time": 11.87,
         "seconds": 31.19,
-        "stretch_max": 1.26,
+        "stretch_max": 1.2,
         "tension_max": 23.5,
-        "tension_mean": 12.05,
+        "tension_mean": 10.61,
         "untangle_worst": 0.0,
         "whirls": 0,
         "yanks": 1
@@ -163,6 +163,13 @@
       "platform": "Linux",
       "reason": "WhirlSim write_state adds super_spin, spin_angle, hit_boss, aim_snapped and release_held for Aimed Super Whirl",
       "final": "7795e943c2f120812d7f3bcca84307c64f3e251bb2caf3da140c83b744d2a47e"
+    },
+    {
+      "date": "2026-12-31",
+      "commit": "463c18a+",
+      "platform": "Linux",
+      "reason": "HumanMoodSim cartoon phone-juggle raises leash hand during yanks and records juggle state",
+      "final": "0349ef52a77c4db05ec3e3ed295842b7cd7a4bd073fe042df199a935cecee6ed"
     }
   ]
 }
