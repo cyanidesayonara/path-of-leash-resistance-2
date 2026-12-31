@@ -6,7 +6,18 @@ extends RefCounted
 ## already does and changes none of it.
 
 enum Trick {
-	WRAP, WHIRL, FLING, SUPER_WHIRL, SCATTER, SNACK, TUMBLE, DUNK, GOOD_DOG, HERO_SAVE, KNOCKOUT
+	WRAP,
+	WHIRL,
+	FLING,
+	SUPER_WHIRL,
+	SCATTER,
+	SNACK,
+	TUMBLE,
+	DUNK,
+	GOOD_DOG,
+	HERO_SAVE,
+	KNOCKOUT,
+	LEASH_WORD
 }
 
 const NAMES: Array[String] = [
@@ -21,8 +32,9 @@ const NAMES: Array[String] = [
 	"GOOD DOG",
 	"HEROIC SAVE",
 	"KNOCKOUT",
+	"L-E-A-S-H",
 ]
-const POINTS: Array[int] = [100, 250, 400, 600, 150, 50, 200, 300, 150, 500, 500]
+const POINTS: Array[int] = [100, 250, 400, 600, 150, 50, 200, 300, 150, 500, 500, 500]
 ## A repeat in the same chain is worth half the last of its kind, never less.
 const REPEAT_MIN := 10
 ## Seconds a chain stays open after its last trick (PoLR 1's combo window).
@@ -62,6 +74,7 @@ var _good_was := 0
 var _hero_was := 0
 var _pest_kos_was := 0
 var _pest_hits_was := 0
+var _letters_done := false
 ## Their human has been afloat since they were last dry (SwimSea).
 var _dunked := false
 
@@ -81,6 +94,7 @@ func _init(p_pair: int, world: SimWorld) -> void:
 	_hero_was = world.autopilots[pair].mood.hero_saves
 	_pest_kos_was = _pest_kos(world)
 	_pest_hits_was = _pest_hits(world)
+	_letters_done = world.letters != null and world.letters.completed
 
 
 ## After the world's step: knocks first (a fling that lands hard cracks the
@@ -106,6 +120,10 @@ func step(world: SimWorld, dt: float) -> void:
 	if _snacks(world) > _snacks_was:
 		_snacks_was = _snacks(world)
 		add(Trick.SNACK)
+	if world.letters != null and world.letters.completed and not _letters_done:
+		_letters_done = true
+		if world.letters.completed_by == pair:
+			add(Trick.LEASH_WORD)
 	if _tumbles(world) != _tumbles_was:
 		if _tumbles(world) > _tumbles_was:
 			add(Trick.TUMBLE)
@@ -204,6 +222,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	if _pest_kos_was > 0 or _pest_hits_was > 0:
 		out.put_32(_pest_kos_was)
 		out.put_32(_pest_hits_was)
+	if _letters_done:
+		out.put_u8(1)
 
 
 func _clear() -> void:

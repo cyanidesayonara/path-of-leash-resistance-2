@@ -110,6 +110,10 @@ static func whereabouts(g: MissionGoal, world: SimWorld) -> Vector3:
 			return world.chairs.at if world.chairs != null else Vector3.INF
 		MissionGoal.Kind.BELL:
 			return world.bell.at if world.bell != null else Vector3.INF
+		MissionGoal.Kind.LETTERS:
+			if world.letters != null and not world.dogs.is_empty():
+				return world.letters.next_uncollected(world.dogs[0].position)
+			return Vector3.INF
 		MissionGoal.Kind.BOAR:
 			return world.boars.pos if world.boars != null else Vector3.INF
 		MissionGoal.Kind.SNIFF, MissionGoal.Kind.MARK, MissionGoal.Kind.DIG:

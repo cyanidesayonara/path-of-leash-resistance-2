@@ -340,6 +340,12 @@ def build() -> dict:
         {"id": "bell_0", "kind": "bell", "label": "Cathedral cloister bell-rope", "x": -16.0, "z": -64.0, "y": Y},
         {"id": "musician_reial", "kind": "musician", "label": "Plaça Reial guitarist", "x": 80.0, "z": 62.0, "y": Y},
         {"id": "musician_seu", "kind": "musician", "label": "Cathedral square violinist", "x": -31.0, "z": -62.0, "y": Y},
+        # Floating L-E-A-S-H letters along Reial -> Vidre -> Ferran -> Colom -> Rambla
+        {"id": "letter_l", "kind": "letter", "label": "L", "x": 68.0, "z": 66.0, "y": Y},
+        {"id": "letter_e", "kind": "letter", "label": "E", "x": 80.0, "z": 39.0, "y": Y},
+        {"id": "letter_a", "kind": "letter", "label": "A", "x": 54.0, "z": 29.0, "y": Y},
+        {"id": "letter_s", "kind": "letter", "label": "S", "x": 29.0, "z": 66.0, "y": Y},
+        {"id": "letter_h", "kind": "letter", "label": "H", "x": 80.0, "z": 106.0, "y": Y},
         *new_anchors(),
     ]
 

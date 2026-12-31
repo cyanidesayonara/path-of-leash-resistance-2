@@ -96,6 +96,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `radius() -> float`; `top() -> float`; `top_at(lx: float, lz: float) -> float`; `top_min() -> float`; `top_max() -> float`; `bottom() -> float`; `static make(p_id: String, p_kind: KindRecord, p_district: String, p_center: Vector3, p_half: Vector3, p_yaw := 0.0) -> Solid`; `static along(p_id: String, p_kind: KindRecord, p_district: String, a: Vector2, b: Vector2, base_y: float, half_yz: Vector2) -> Solid`
 - **LeashKind** `sim/leash_kind.gd`: Leash types as play styles (docs/specs/leash-types.md).
   `static ids() -> Array[String]`; `static known(kind: String) -> bool`; `static apply(rope: RopeSim, kind: String) -> void`
+- **LeashLettersSim** `sim/leash_letters.gd`: Floating L-E-A-S-H letters placed along fun leash-trick lines (backlog 90).
+  `static has_in(layout: Layout) -> bool`; `step(dogs: Array[DogSim], humans: Array[HumanSim]) -> void`; `next_uncollected(from: Vector3) -> Vector3`; `write_state(out: StreamPeerBuffer) -> void`
 - **Llista** `sim/llista.gd`: A barri's goal list (docs/specs/llista.md, backlog 54): things to do, find and reach, met in any walk on the barri's layout.
   `static from_dict(doc: Dictionary, layout: Layout, ctx: String, r: DataReader) -> Llista`; `size() -> int`; `item_id(i: int) -> String`; `label(i: int) -> String`; `is_core(i: int) -> bool`; `is_hidden(i: int) -> bool`; `ids() -> Array[String]`; `core_ids() -> Array[String]`
 - **LlistaWatch** `sim/llista_watch.gd`: Watches a walk for a barri's Llista items (docs/specs/llista.md).
@@ -531,6 +533,8 @@ Reads the sim and draws it. Never writes to it.
   `present(look: Dictionary, who: int, close: bool) -> void`; `please() -> void`; `shown() -> HumanBody`; `advance(dt: float) -> void`
 - **KiteView** `view/kite_view.gd`: The stunt kite drawn from KiteSim (docs/specs/kite.md): a red and yellow sail that leans into its turns and shivers when the breeze drops, two tails of bows, two lines to its flyer's hands, the ring on the sand where it will come down, his shout, its rush and its flutter.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
+- **LeashLettersView** `view/leash_letters_view.gd`: Floating golden spinning L-E-A-S-H letters in the world (LeashLettersSim).
+  `static open(parent: Node, world: SimWorld) -> LeashLettersView`; `bind(world: SimWorld) -> void`
 - **LeashSound** `view/leash_sound.gd`: A dull thump when a leash that was slack snaps taut (docs/specs/pigeons.md, The first sounds), from where it went taut: the dog's end.
   `bind(world: SimWorld) -> void`; `update(dt: float) -> void`
 - **LightPreset** `view/light_preset.gd`: The light the plaza is lit by (backlog 22, docs/specs/look.md, The light; ART_DIRECTION.md, Pillars 1 and Palette).
@@ -778,6 +782,7 @@ Menus, HUD, text.
   `static star_points(c: Vector2, outer: float, inner := 0.0) -> PackedVector2Array`; `static draw_star(ci: CanvasItem, c: Vector2, outer: float, filled: bool, col: Color) -> void`; `static left_scrim(share: float) -> TextureRect`
 - **UiTheme** `ui/ui_theme.gd`: The game's one UI theme (ART_DIRECTION.md, UI): Bricolage Grotesque for display text and buttons, Inter for body text, navy panels with a cream hairline and a soft drop shadow, saffron for focus and the accent.
   `static display(weight := 700, width := 100) -> Font`; `static body(weight := 400) -> Font`; `static install() -> void`; `static engine_face() -> Font`; `static theme() -> Theme`; `static build() -> Theme`
+- **WalkList** `ui/walk_list.gd`: The catalog of walks shown in MissionMenu, extracted so ui/mission_menu.gd stays comfortably under the file-line cap.
 - **Wordmark** `ui/wordmark.gd`: The series' logo (docs/SERIES.md): PoLR 1's box-art lettering, three stacked lines fitted to one measure and tilted up toward the leash's pull, cut thick here because this game is the toy version, with a big red "2" after RESISTANCE.
   `lines() -> Array[Dictionary]`; `static face(px: int, track: float) -> FontVariation`; `static width_of(text: String, px: int, track: float) -> float`; `static fit(text: String, span: float, track: float) -> int`
 - **Words** `ui/words.gd`: What a player reads, in their language (docs/specs/languages.md).
@@ -1006,6 +1011,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_layout.gd`: The test street loads clean, builds, and passes the audit; planted mistakes in a layout or a build are each caught.
 - `tests/unit/test_layout_slots.gd`: Nobody can be wedged between two props (LayoutAudit.slots): the bots found a human held for two and a half minutes between a cafe table and its chair.
 - `tests/unit/test_leash_hand.gd`: The leash hand (docs/specs/leash.md, promise 1): it follows the leash round the body and stays on the human's side of whatever stands at its height.
+- `tests/unit/test_leash_letters.gd`: L-E-A-S-H collectible letters & Dollhouse menu wiring (backlog 90): (a) LeashLettersSim sorts L-E-A-S-H, lets either dog or flung human scoop letters, awards Trick.LEASH_WORD on completion, hashes deterministically, and completes MissionGoal.Kind.LETTERS.
 - `tests/unit/test_lessons.gd`: The first walk's lessons (docs/specs/first-walk.md): the trick shown ends in a whirl, the human waits for a lesson and not for ever, and no phone breaks.
 - `tests/unit/test_light_preset.gd`: The light presets (LightPreset, backlog 22): names round-trip, K cycles both, and golden hour is low, warm and hazy where day is not.
 - `tests/unit/test_llista.gd`: The Llista (docs/specs/llista.md): every barri's list loads against its layout, every place on it is in reach of the leash from the walk's route and clear of solids, items are met from the sim's own state, met items start met, and watching never touches the state hash.

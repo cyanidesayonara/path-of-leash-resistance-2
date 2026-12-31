@@ -33,7 +33,8 @@ enum Kind {
 	CREMADA,
 	SWIM,
 	PEST,
-	BELL
+	BELL,
+	LETTERS
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -67,6 +68,7 @@ const KINDS: Dictionary[String, Kind] = {
 	"swim": Kind.SWIM,
 	"pest": Kind.PEST,
 	"bell": Kind.BELL,
+	"letters": Kind.LETTERS,
 }
 const PEST_WHATS: Array[String] = ["", "pickpocket", "dog", "ko"]
 ## Each business kind's DogBusiness act.
@@ -228,6 +230,13 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				return null
 			g.at = rung[0]
 			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.LETTERS:
+			if not LeashLettersSim.has_in(layout):
+				r.fail(here, "no LEASH letters in the layout")
+				return null
+			var preview := LeashLettersSim.new(layout, 1)
+			g.at = preview.spots[0]
+			g.amount = r.num(d, "count", here, float(preview.spots.size()), false)
 		Kind.CASTELL:
 			var towers := PinyaSim.spot_of(layout)
 			if towers.is_empty():
