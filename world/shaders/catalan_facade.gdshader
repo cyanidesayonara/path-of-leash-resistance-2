@@ -104,11 +104,30 @@ vec4 sprayed(vec2 u, float n, float px, float wide) {
 }
 
 // Corrugated roll shutter `size` metres, sprayed on where a barri has street
-// art, low enough to reach. `flip`: the wall runs from right to left.
+// art, low enough to reach. `flip`: the wall runs from right to left. One in
+// three is painted; each has an age of its own, more in a grimy barri, which
+// rusts it at its foot and under its box, streaks it and scuffs it.
 vec3 roll_shutter(vec2 uv, vec2 size, float px, float seed, float y, bool flip, inout float rough) {
 	float rib = 0.82 + 0.18 * smoothstep(0.2, 0.8, abs(fract(y * 9.0) - 0.5) * 2.0);
-	vec3 col = metal_color * (0.9 + 0.2 * hash21(vec2(seed, 3.1)));
+	float coat = hash21(vec2(seed, 5.7));
+	vec3 col = metal_color;
+	if (coat < 0.33) {
+		col = coat < 0.13 ? shutter_color * 0.8 + 0.07
+				: (coat < 0.23 ? vec3(0.45, 0.30, 0.22) : vec3(0.72, 0.68, 0.58));
+	}
+	col *= 0.9 + 0.2 * hash21(vec2(seed, 3.1));
 	rough = 0.55;
+	float near = clamp(1.3 - px / 0.06, 0.0, 1.0);
+	float age = clamp(grime * (0.3 + 1.5 * hash21(vec2(seed, 6.2))), 0.0, 1.0);
+	float x = uv.x * size.x + seed * 3.7;
+	float up = uv.y * size.y;
+	float ends = smoothstep(0.55, 0.0, up) + 0.6 * smoothstep(0.35, 0.0, size.y - up);
+	float patchy = value_noise(vec2(x * 4.0, y * 3.0)) * 0.5 + value_noise(vec2(x * 19.0, y * 9.0)) * 0.5;
+	float rust = smoothstep(0.0, 0.3, patchy + ends * 0.5 - (1.15 - age * 0.5)) * near;
+	float streak = smoothstep(0.55, 0.9, value_noise(vec2(x * 15.0, y * 0.4))) * smoothstep(0.1, 1.0, uv.y);
+	col = mix(col, col * vec3(0.66, 0.52, 0.42), age * streak * near);
+	col = mix(col, vec3(0.42, 0.24, 0.14), rust * 0.75);
+	rough = mix(rough, 0.95, max(rust, age * 0.5));
 	if (hash21(vec2(seed, 9.9)) < street_art * 1.15) {
 		float wide = size.x * 0.96;
 		vec2 at = vec2((uv.x - 0.5) * size.x / wide + 0.5, (uv.y * size.y - 0.35) / (wide * 0.5));
@@ -116,7 +135,10 @@ vec3 roll_shutter(vec2 uv, vec2 size, float px, float seed, float y, bool flip, 
 		vec4 art = sprayed(at, ART_TAGS + floor(hash21(vec2(seed, 4.4)) * 27.99), px, wide);
 		col = mix(col, art.rgb * 0.86, art.a);
 	}
-	return col * rib;
+	// feet, dogs and what the street throws up; and the lock at the foot
+	col = mix(col, vec3(0.20, 0.18, 0.16), smoothstep(0.5, 0.0, up) * (0.25 + 0.5 * age) * patchy * near);
+	vec2 lock = abs(vec2((uv.x - 0.5) * size.x, up - 0.13));
+	return lock.x < 0.09 && lock.y < 0.05 ? vec3(0.13) : col * rib;
 }
 
 // What a shop sells, by its number: its window and its name say the same.

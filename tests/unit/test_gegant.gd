@@ -162,3 +162,16 @@ func test_you_can_see_who_is_playing() -> void:
 			var mouth := head * FestaBand.MOUTH
 			check(one.phone.position.distance_to(mouth) < 0.35, "a pipe at the mouth")
 	view.free()
+
+
+func test_a_rosette_falls_clear_of_her_skirt() -> void:
+	var g := GegantSim.new([Vector3.ZERO, Vector3(20, 0, 0)] as Array[Vector3])
+	g.court()
+	var dogs: Array[DogSim] = []
+	var humans: Array[HumanSim] = []
+	var ropes: Array[RopeSim] = []
+	while not g.rosette_active:
+		g.step(dogs, humans, ropes, SimClock.DT)
+	for at: Vector3 in [g.pos, g.partner]:
+		var gap := g.rosette_pos.distance_to(at)
+		check(gap > GegantSim.SKIRT_RADIUS + DogSim.RADIUS + 0.5, "%.1f m from a skirt" % gap)

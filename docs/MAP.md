@@ -22,6 +22,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `static has_in(solids: Array[Solid]) -> bool`; `step() -> void`; `dug(i: int, k: int) -> bool`; `smelled_from(p: Vector3) -> bool`; `write_state(out: StreamPeerBuffer) -> void`
 - **CapgrosSim** `sim/capgros_sim.gd`: The capgrossos, the big-heads who go with the giants of the Festa Major (docs/specs/festa-de-gracia.md): three of them skip round the giants with straw brooms.
   `step(world: SimWorld, dt: float) -> void`; `append_bodies(out: Array[Vector4]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+- **CarSim** `sim/car_sim.gd`: The cars that drive through a barri (docs/specs/street-life.md, Cars): each along a line of `car` anchors, in from the haze and out into it again.
+  `static of(layout: Layout, full := 1.0) -> CarSim`; `size() -> int`; `static long(line: PackedVector3Array) -> float`; `outside(i: int) -> float`; `step(world: SimWorld, dt: float) -> void`; `append_bodies(out: Array[Vector4]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **CastellersSim** `sim/castellers_sim.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35): cycles through PINYA -> CLIMB -> CROWN (enxaneta raises hand) -> DESCENT.
   `static spot_of(layout: Layout) -> Array[Vector3]`; `step(dogs: Array[DogSim], dt: float) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **ChairTower** `sim/chair_tower.gd`: The chair seller's tower at Els Encants (docs/specs/poblenou.md), after PoLR 1's walk 50: every chair they own, one on another.
@@ -218,6 +220,8 @@ Builds the 3D scene from data and the registry.
   `static mesh(half: Vector3, share: String, cache: Dictionary[String, Material]) -> ArrayMesh`; `static dress(node: Node3D, s: Solid, style: BarriStyle) -> void`
 - **BrokenTiles** `world/broken_tiles.gd`: The materials laid piece by piece (world/shaders/broken_tiles.gdshader): Park Güell's mosaics and rubble.
   `static paint(cache: Dictionary[String, Material], kind: String) -> Material`
+- **CarMesh** `world/car_mesh.gd`: The cars of the city (docs/specs/street-life.md, Cars): a small hatchback and a longer one, round and chunky like a die-cast toy, and the taxi, which in Barcelona is black with yellow doors.
+  `static paints(k: int) -> Color`; `static paint_of(k: int) -> Color`; `static mesh_for(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`; `static far_off() -> ArrayMesh`; `static build(body: int, paint: Color, cache: Dictionary[String, Material]) -> ArrayMesh`
 - **CastFiles** `world/cast_files.gd`: Reads where each dog is met (docs/specs/meeting-dogs.md) from data/cast.json: {id, station, layout, at (Vector2, x and z), hint, hello}.
   `static all(r: DataReader) -> Array[Dictionary]`; `static on_layout(path: String, r: DataReader) -> Array[Dictionary]`; `static foot(at: Vector2, lay: Layout) -> Vector3`
 - **Catenary** `world/catenary.gd`: The wires a coast line's trains run under (docs/specs/badalona.md): a dark mast every so often on the town's side of the walls, an arm out over both tracks, and a contact wire hung from the one that carries it.
@@ -348,6 +352,8 @@ Builds the 3D scene from data and the registry.
   `static paint(cache: Dictionary[String, Material], key: String, col: Color) -> Material`; `static mesh(s: Solid, cache: Dictionary[String, Material]) -> ArrayMesh`
 - **Statues** `world/statues.gd`: The city's sculpted statues (world/models/statues.glb, baked by tools/sculpt/statues.py), each a mesh with its bronze's wear in its colors.
   `static mesh(named: String) -> Mesh`; `static bronze() -> StandardMaterial3D`
+- **StreetBills** `world/street_bills.gd`: What people paste up (docs/specs/barri-style.md, Bills): lost dogs, rooms to let with strips to tear off, concerts.
+  `static on_wall(key: Array, from: float, to: float, place: Callable) -> Array[int]`; `static on_post(node: Node3D, s: Solid, style: BarriStyle, cache: Dictionary[String, Material]) -> void`
 - **StreetFurniture** `world/street_furniture.gd`: Street furniture in the barri's style (docs/specs/barri-style.md, Street furniture).
   `static pole_material(cache: Dictionary[String, Material], s: Solid, style: BarriStyle) -> Material`; `static mesh_for(s: Solid, style: BarriStyle, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`; `static dress(node: Node3D, s: Solid, style: BarriStyle, cache: Dictionary[String, Material]) -> void`; `static lamp_of(s: Solid, style: BarriStyle) -> String`; `static is_sculpted_tree(s: Solid, style: BarriStyle) -> bool`; `static foliage(cache: Dictionary[String, Material], leaf: Color, shaded := false) -> Material`; `static lamp_glass() -> StandardMaterial3D`
 - **StreetLife** `world/street_life.gd`: What a street in use has against its walls (docs/specs/street-life.md): crates, bags put out too early, parked mopeds and bicycles, a menu board, gas bottles, pots, a greengrocer's stand, a sofa nobody wanted.
@@ -423,6 +429,8 @@ Reads the sim and draws it. Never writes to it.
   `bind(c: CapgrosSim) -> void`; `before_step(c: CapgrosSim) -> void`; `draw(c: CapgrosSim, alpha: float, dt: float) -> void`
 - **CapsuleView** `view/capsule_view.gd`: The dogs (DogBody) and their humans (HumanBody).
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float, dt := SimClock.DT) -> void`; `bind_company(world: SimWorld, layout: Layout) -> void`; `static callout_of(ap: HumanAutopilot) -> String`; `collar_position(index: int) -> Vector3`; `dog_position(index: int) -> Vector3`; `set_breed(bname: String, pair_idx := 0) -> String`; `dress_human(who: int) -> void`; `add_body(dog: bool, tint := "") -> Node3D`; `play_part(dog: bool, k: int, speed: float, pose: String, dt := SimClock.DT) -> void`; `bark() -> void`
+- **CarView** `view/car_view.gd`: The cars that drive by (docs/specs/street-life.md, Cars): one MultiMesh for each kind of car.
+  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **CarouselRide** `view/carousel_ride.gd`: What goes round on Tibidabo's carousel (docs/specs/tibidabo.md): the game's own nine dogs as painted wooden animals on brass poles, rising and falling as they pass, to a band organ.
   `bind(layout: Layout) -> void`; `update(dt: float) -> void`; `static carved(id: String) -> ArrayMesh`
 - **Carved** `view/carved.gd`: Skins fine enough to carve: SkinMesh's rings, as many sides as asked, pushed about by hand and painted after.
@@ -950,6 +958,7 @@ Unit, scenario and tool tests.
 - **MissionBot** `tests/lib/mission_bot.gd`: A scripted player for a mission (backlog T13): she takes the nearest goal not yet met, walks her human there by the leash and does it as a player would, by input only, then heels home.
 - **MissionBreakBot** `tests/lib/mission_break_bot.gd`: A mission bot that sets out to break the phone (backlog T13, docs/specs/missions.md, Bots): whirls off poles with a solid in fling reach, then her human walked into lampposts.
 - **ReplayCase** `tests/lib/replay_case.gd`: A playtest replay kept as a regression test (backlog T4, tests/replays/README.md): the recorded input played into today's sim, the soak's invariants checked every tick, and every pair's leash numbers (LeashProbe) held to the case's expectations.
+- **ScriptErrors** `tests/lib/script_errors.gd`: Counts the script errors of a run.
 - **Soak** `tests/lib/soak.gd`: One soak run (docs/specs/soak.md): seeded random play on a layout with the game's promises checked every tick.
 - **SweeperBot** `tests/lib/sweeper_bot.gd`: Plays La Neteja (docs/specs/chases.md) by what it shows: runs ahead with the leash out, sprints when the brushes are near and picks the side of the street that takes her human past the next bins.
 - **TestCase** `tests/lib/test_case.gd`: Base for every GDScript test.
@@ -1009,6 +1018,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_camera_hand.gd`: The player's hand on the camera (CameraHand, docs/specs/camera.md, Input): the wheel zooms in gentle steps, a drag or stick turns and tilts within the pitch limits, a touch holds off the recentre for a while, and an untouched hand changes nothing.
 - `tests/unit/test_capgrossos.gd`: The big-heads of the Festa Major (docs/specs/festa-de-gracia.md).
+- `tests/unit/test_cars.gd`: The cars of the road (docs/specs/street-life.md, Cars): they stop for whoever and whatever is in their way, go on when it is gone, and nobody walks through one.
 - `tests/unit/test_castellers.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35).
 - `tests/unit/test_chair_tower.gd`: The chair seller's tower at Els Encants (docs/specs/poblenou.md): what each way of holding a leash round it does, and that a fall is fair.
 - `tests/unit/test_character_animation.gd`: Bodies posed by code (docs/specs/dog-body.md, docs/specs/human-body.md): feet on the ground, hands where the leash is, whatever they are up to.
@@ -1128,6 +1138,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_solid_grid.gd`: SolidGrid gives Collide the same answers as every solid, bit for bit: bodies collide through it, so a solid it left out would move a replay.
 - `tests/unit/test_sound_synth.gd`: The grey-box sounds (docs/specs/pigeons.md, The first sounds): each is mono 16-bit, as long as it says, never silent and never clipped.
 - `tests/unit/test_split_screen.gd`: The co-op split screen (SplitScreen, PairSlice; docs/specs/camera.md, Co-op): it cuts when the pairs are far apart, the cut faces from one pair to the other, neither player's controls turn, and it joins again.
+- `tests/unit/test_street_bills.gd`: Bills on walls and lampposts (docs/specs/barri-style.md, Bills).
 - `tests/unit/test_street_day.gd`: What is on today (docs/specs/street-life.md): the streets fill and empty with the hour and the weather, no two days are the same, and nobody is where they have no reason to be.
 - `tests/unit/test_street_furniture.gd`: Street furniture comes from the barri's style (backlog 46): Gràcia and the Gòtic share no bench, lamp or tree pit; a sculpted piece is drawn inside its collider; the Gràcia promenade has its recycling row and bike dock; Plaça Reial's lamps are Gaudí's; the Gòtic's wall lanterns light at dusk.
 - `tests/unit/test_street_life.gd`: What fills the streets (docs/specs/street-life.md): each thing fills its collider and no more, people who stay come back to where they were, and the night's lamps are the ones there are.

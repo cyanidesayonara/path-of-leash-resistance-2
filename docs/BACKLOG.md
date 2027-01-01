@@ -1023,11 +1023,10 @@ Work through these in order after the private-repo switch (88).
     graphics and fix glitches across all 16 barris, one level at a time.
     Gràcia's first look round is done (2027-01-01): trade signs in place of
     blank boards, shops that fit their corners in every barri, tags that keep
-    their letters, no mirrored street names, fans on the air conditioners. Left
-    there: in couch co-op the trick pills hide what is said over the human's
-    head. The Gòtic's first round too: the cathedral was a bare slab on three
-    sides and is finished all round, and the Liceu has doors and windows. Left
-    there: the Boqueria is dark behind its stalls. The landmarks of the other
+    their letters, no mirrored street names, fans on the air conditioners. In
+    couch co-op the combo lines are low on the right, off what the humans say. The Gòtic's first round too: the cathedral was a bare slab on three
+    sides and is finished all round, the Liceu has doors and windows, and the
+    Boqueria a lit hall behind its stalls. The landmarks of the other
     barris are done (2027-01-01): what were dark holes in the Barceloneta, the
     Raval, Badalona, Sitges, the Sagrada Família and Park Güell are windows
     and doors (`world/openings.gd`), and no row of windows is cut by the eaves
@@ -1062,10 +1061,11 @@ Work through these in order after the private-repo switch (88).
     chalk on the ground, one layer of wear on every paving and road, dirt along the
     walls, cigarette ends, patches, droppings. Three times the people, and
     bicycles, scooters, skaters and joggers passing, for the same frame
-    (`docs/specs/street-life.md`, Passing through). Left, in order: cars passing
-    (one MultiMesh, `view/` only where they never meet the leash); posters,
-    bills and worn shutters by barri; things left out (chairs by a door, crates,
-    bikes chained to a post). Measure the frame before and after. The walk's
+    (`docs/specs/street-life.md`, Passing through). Cars since 2027-01-01
+    (Cars, the same file): driving in the Eixample, parked in four barris. Bills
+    on walls and lampposts, and roll shutters painted and worn by barri
+    (`docs/specs/barri-style.md`, Bills and Roll shutters). Left: cars on Travessera de Gràcia, among the van and the
+    scooters there. Measure the frame before and after. The walk's
     `wear.ts`, `litterSpots.ts` and `townTraffic.ts` are the places to look.
 
 99. **Whoever lives here.** Santtu, 2027-01-01: "hawkers, scammers, pickpocketers, and

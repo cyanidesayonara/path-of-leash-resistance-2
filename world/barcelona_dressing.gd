@@ -108,6 +108,8 @@ static func dress_solid(
 				BarriTrees.palm(node, s, cache, meshes)
 		"lamppost":
 			StreetFurniture.dress(node, s, style, cache)
+			if style != null:
+				StreetBills.on_post(node, s, style, cache)
 		"bench":
 			if s.id.begins_with("trencadis_bench"):
 				_dress_bench(node, s, cache)

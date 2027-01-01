@@ -54,6 +54,9 @@ const LINE_CLEAR := 2.8  # m
 const LINE_ON := 1.2  # m
 const LINE_STAND := 0.75  # m
 const CHAIRS_BACK := 1.6  # m past the tower, where she leans back
+## The giants about to spin: how long before it she keeps off, and how far.
+const DANCE_SOON := 2.0  # s
+const DANCE_CLEAR := Vector2(0.5, 1.3)  # m past their skirts, she and her human
 const OFF_AT := 5.4  # m, from a table: its slam reaches further
 
 
@@ -104,6 +107,9 @@ static func hold_back(world: SimWorld, careful := true) -> InputFrame:
 
 
 static func _hold_from_the_rest(world: SimWorld) -> InputFrame:
+	var dance := _off_the_dance(world)
+	if dance != null:
+		return dance
 	if world.boars != null and world.boars.minds():
 		return _off_her_line(world)
 	var sparks := _off_the_sparks(world)
@@ -124,6 +130,22 @@ static func _hold_from_the_rest(world: SimWorld) -> InputFrame:
 	var across := flat(string.to - string.from).orthogonal().normalized()
 	var away := across * signf(flat(human - mid).dot(across))
 	return _hold(world, away, HELD_AT)
+
+
+## Away from whichever giant spins, or soon will, and her human with her.
+static func _off_the_dance(world: SimWorld) -> InputFrame:
+	var gg := world.gegant
+	if gg == null or (gg.state == GegantSim.State.WALK and gg.timer > DANCE_SOON):
+		return null
+	var clear := Vector2.ONE * GegantSim.SKIRT_RADIUS + DANCE_CLEAR
+	var who: Array[Vector3] = [world.dogs[0].position, world.humans[0].position]
+	for i in 2:
+		for at: Vector3 in [gg.pos, gg.partner]:
+			var off := flat(who[i] - at)
+			if gg.paired() or at == gg.pos:
+				if off.length() < clear[i]:
+					return InputFrame.make(off.normalized(), InputFrame.Act.SPRINT)
+	return null
 
 
 ## The phone is cracked and a post stands in her human's way: she pulls them

@@ -24,6 +24,7 @@ beside each file and the credits name both faces.
 | `world/textures/underpass_sealife.webp`, `underpass_beach.webp` | the murals in Badalona's underpasses | ours: drawn in code by Santtu for his portfolio walk (`underpassArt.ts` there) | each drawing's canvas saved, 2048 and 1024 px wide |
 | `world/textures/flags.webp` | the flags on Badalona's town hall | drawn by us: Badalona's after its picture on Wikimedia Commons, Catalonia's, Spain's with its arms made simple and the European Union's; flags are public signs | `tools/make_flags.py` |
 | `world/textures/shop_signs.webp` | the shops' names | ours: `data/shop_names.json` in Bricolage Grotesque (SIL OFL) | `tools/shop_signs.py` |
+| `world/textures/bills.webp` | bills on walls and lampposts | ours: drawn in code, letters in Bricolage Grotesque (SIL OFL) | `tools/bills.py` |
 | `boot_splash.png` | what is on screen while the game loads: Millie in Gràcia, the leash and the series logo | ours: a photograph of the game's own models; the letters are cut from the engine's built-in face (Open Sans, SIL OFL), as the title's are | `tools/make_splash.gd` |
 
 | `view/models/millie_portrait.png` | Millie in oils, over the sofa in the films | ours: the game's own Millie, brushed over by a filter | `tools/paint_portrait.gd` |

@@ -29,6 +29,7 @@ const FIRST := 300  # of the crowd's seeds: nobody has a double walking about
 
 var _world: SimWorld
 var _sets: Dictionary[int, Ride] = {}
+var _cars := CarView.new()
 var _prev := PackedVector3Array()
 var _yaw := PackedFloat32Array()
 var _bank := PackedFloat32Array()
@@ -51,8 +52,12 @@ class Ride:
 func bind(world: SimWorld) -> void:
 	_world = world
 	for c in get_children():
-		remove_child(c)
-		c.queue_free()
+		if c != _cars:
+			remove_child(c)
+			c.queue_free()
+	if _cars.get_parent() == null:
+		add_child(_cars)
+	_cars.bind(world)
 	_sets.clear()
 	if world.riders == null:
 		return
@@ -74,11 +79,13 @@ func bind(world: SimWorld) -> void:
 
 
 func before_step() -> void:
+	_cars.before_step()
 	if _world != null and _world.riders != null:
 		_prev = _world.riders.pos.duplicate()
 
 
 func draw(alpha: float) -> void:
+	_cars.draw(alpha)
 	if _world == null or _world.riders == null:
 		return
 	var r := _world.riders

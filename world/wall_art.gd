@@ -4,7 +4,7 @@ extends RefCounted
 ## (docs/specs/barri-style.md, Street art). A building's end that is painted
 ## has no windows (HouseMesh asks `painted`). The pictures are from Santtu's
 ## portfolio walk, two sheets of them; shutters and doorways take theirs in
-## the facade shader. One MultiMesh to a building.
+## the facade shader. Beside them bills (StreetBills). One MultiMesh to a building.
 
 const SHADER := preload("res://world/shaders/wall_art.gdshader")
 const PIECES := preload("res://world/textures/street_art.webp")
@@ -51,6 +51,7 @@ static func add(
 		sheet.shader = SHADER
 		sheet.set_shader_parameter("pieces", PIECES)
 		sheet.set_shader_parameter("murals", MURALS)
+		sheet.set_shader_parameter("bills", StreetBills.SHEET)
 		cache["wall_art"] = sheet
 	# one after another, so that no two walls near each other have the same cat
 	var paint: Material = cache["wall_art"]
@@ -110,6 +111,19 @@ static func _wall(
 	spot += (Houses.roll(key, 64) * 2.0 - 1.0) * slack
 	at.append(_hang(b, of, end, edge, spot, foot + REACH, PIECE))
 	what.append(Color(piece, 0.0, 0.0))
+	# the bills have the wider side of it
+	var middle := (of.near + of.far) * 0.5
+	var from := middle - room.x * 0.5
+	var to := spot - PIECE.x * 0.5
+	if middle > spot:
+		from = spot + PIECE.x * 0.5
+		to = middle + room.x * 0.5
+	var place := func(along: float, up: float, lean: float) -> void:
+		var hung := _hang(b, of, end, edge, along, foot + up, StreetBills.ON_WALL)
+		hung.basis = Basis(hung.basis.z, lean) * hung.basis
+		at.append(hung)
+	for bill in StreetBills.on_wall(key, from, to, place):
+		what.append(Color(bill, 0.0, 1.0))
 
 
 ## A picture `size` m on the wall at `edge` along the row, `across` it.

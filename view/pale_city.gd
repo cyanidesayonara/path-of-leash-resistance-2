@@ -580,7 +580,7 @@ func _traffic(south: float, spread: float) -> void:
 			lengths.append(last - north)
 	if runs.is_empty() or around.cars <= 0:
 		return
-	var mm := _many(BoxMesh.new(), around.cars, true)
+	var mm := _many(CarMesh.far_off(), around.cars, true)
 	for i in around.cars:
 		var k := _rng.randi() % runs.size()
 		var run := runs[k]

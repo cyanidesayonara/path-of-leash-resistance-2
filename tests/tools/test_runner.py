@@ -20,7 +20,7 @@ def godot() -> str | None:
 
 
 class RunnerTest(unittest.TestCase):
-    def test_fixture_reports_one_pass_one_fail(self):
+    def test_fixture_reports_a_pass_a_failure_and_a_script_error(self):
         g = godot()
         if g is None:
             self.skipTest("no Godot binary")
@@ -30,8 +30,9 @@ class RunnerTest(unittest.TestCase):
             cwd=ROOT, capture_output=True, text=True, timeout=120,
         )
         self.assertNotEqual(r.returncode, 0, r.stdout)
-        self.assertIn("1 passed, 1 failed", r.stdout)
+        self.assertIn("1 passed, 2 failed", r.stdout)
         self.assertIn("planted failure", r.stdout)
+        self.assertIn("script error: Out of bounds", r.stdout)
 
 
 def run_tiers(*args: str) -> subprocess.CompletedProcess:

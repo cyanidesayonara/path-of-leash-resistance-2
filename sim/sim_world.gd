@@ -178,7 +178,7 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 		crowd = CrowdSim.new(c_defs)
 	var r_defs := RiderSim.routes_of(layout)
 	if not r_defs.is_empty():
-		riders = RiderSim.new(r_defs)
+		riders = RiderSim.new(r_defs, CarSim.of(layout))
 	var court := PetancaSim.court_of(layout)
 	if court.size() == 2:
 		petanca = PetancaSim.new(court[0], court[1])

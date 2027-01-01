@@ -81,6 +81,30 @@ tricksters are nearly all men and none of them is old (Santtu, 2027-01-01). Thei
 are as mixed as the rest of the street's: what somebody does shows in what they carry
 and where they stand, never in the color of their skin.
 
+## Cars
+
+Decision 61, backlog 98. In the Eixample they drive: down Passeig de Gràcia and round into
+Carrer d'Aragó, up it in two lanes, and straight along Aragó (`CarSim`, the `car` anchors of
+`tools/gen_eixample.py`). They come in from the haze and go out into it, 70 m past the ends.
+
+- **They are no hazard.** They brake for a dog, a human or anybody else in the road, and for
+  one about to step into it. They stand as long as that takes. What breaks a phone is still
+  the scooter and the van (`docs/specs/hazards.md`).
+- **They are solid.** You walk round one that stands, and the leash goes round it. A car
+  the leash touches stays where it is.
+- **They give way** where the Passeig comes into Aragó, and never drive into each other.
+- **Fewer at dawn**, as with everybody (What is on today).
+
+Parked ones (`parked_car`) stand at the curbs of the Passeig, with a rank of taxis, and along
+the streets of Santa Coloma, Sant Adrià and Poblenou (`tools/parked.py`): in a street and not
+on a square, off the walks, away from a market, with room to walk between them and the houses.
+The other barris' streets here are closed to cars, as most of them are in life.
+
+One sculpt (`CarMesh`), a short and a long body and Barcelona's taxi, black with yellow doors,
+in eight paints. The pale city's traffic has a car's outline where it had boxes.
+
+Checked by `tests/unit/test_cars.gd`.
+
 ## What is on today
 
 Santtu, 2027-01-01: "Maybe this is how we make every walk to the same barri a little bit

@@ -21,9 +21,10 @@ leash can snag.
    `wraps` increments once (with `WRAP_CD := 3.0 s`) and a rosette drops.
 4. **Snatch a rosette.** When El Gegant begins a twirl or gets wrapped, a
    rosette drops `ROSETTE_DROP_DIST` (2.2 m) away on the paving. Any dog
-   running within `SNATCH_RADIUS` (1.1 m) snatches it (`rosettes += 1`).
+   running within `SNATCH_RADIUS` (1.1 m) snatches it (`rosettes += 1`). With
+   La Geganta at his side it drops ahead of them, clear of both skirts.
 5. **Dodge the twirl.** Overlapping `SKIRT_RADIUS` (1.15 m) during `TWIRL`
-   increments `bumps` (with `BUMP_CD := 2.0 s`); in a mission, each bump
+   increments `bumps` (`BUMP_CD` is as long as a twirl: once each); in a mission, each bump
    cracks the phone once.
 6. **Overhead street garlands.** `data/registry.json` adds kind `garland`
    (`shape: "bar"`, `rope: "snag"`, `body: "walk_through"`, `radius: 0.14`).

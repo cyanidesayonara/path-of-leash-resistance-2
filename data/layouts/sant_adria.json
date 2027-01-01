@@ -246,7 +246,10 @@
     {"id": "litter_wrapper_8", "kind": "wrapper", "x": 51.37, "z": 38.45, "y": 0.15, "yaw": 123},
     {"id": "litter_food_box_4", "kind": "food_box", "x": 170.04, "z": 75.77, "y": 0.15, "yaw": 46},
     {"id": "litter_drink_can_8", "kind": "drink_can", "x": 70.74, "z": 122.76, "y": 0.08, "yaw": 114},
-    {"id": "litter_paper_bag_7", "kind": "paper_bag", "x": 107.13, "z": 80.66, "y": 0.15, "yaw": 27}
+    {"id": "litter_paper_bag_7", "kind": "paper_bag", "x": 107.13, "z": 80.66, "y": 0.15, "yaw": 27},
+    {"id": "parked_car_1", "kind": "parked_car", "x": 62.6, "z": 33.6, "y": 0.15, "yaw": 0},
+    {"id": "parked_car_2", "kind": "parked_car", "x": 130.8, "z": 15.5, "y": 0.15, "yaw": 270},
+    {"id": "parked_car_3", "kind": "parked_car", "x": 79.2, "z": 15.5, "y": 0.15, "yaw": 90}
    ],
    "anchors": [
     {"id": "spawn_dog", "kind": "start", "label": "Start dog", "x": 34, "z": 31, "y": 0.15},

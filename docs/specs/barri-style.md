@@ -100,6 +100,18 @@ pictures, all Santtu's own from his portfolio walk (`docs/ASSETS.md`), about
 this game's own world: no real artist, crew or brand. The two that say BDN
 stayed behind.
 
+**Roll shutters.** One in three is painted, in the barri's shutter color, brown or cream;
+the rest are bare metal. Each has an age of its own that grows with the barri's `grime`: it
+rusts at the foot and under the box, and is streaked and scuffed (`catalan_facade.gdshader`).
+
+**Bills.** Beside the piece at the foot of a painted end wall hang rows of two bills, torn
+here and there, and up to six lampposts in ten have one to three at nose to eye height, the
+more the more `street_art` a barri has (`StreetBills`). Lost dogs, rooms to let with strips to
+tear off, a concert, neighbors who want to sleep: twelve of them, printed by `tools/bills.py`.
+All are made up, with no name, number or date, and say what they say in Catalan or Spanish
+whatever the game's language, as the shops' signs do. Those on walls cost no draw call; those
+on a post are drawn from 32 m.
+
 **Shop names.** The sign over a shop names what is in its window. The names are
 ours, all made up (`data/shop_names.json`); `python tools/shop_signs.py` letters
 them into one sheet the facade shader reads, so they cost no draw call.

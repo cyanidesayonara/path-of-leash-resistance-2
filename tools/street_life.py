@@ -14,6 +14,7 @@ import random
 from pathlib import Path
 
 from bends import line, streets
+from parked import parked
 from passing import RUGS, passing
 from sellers import sellers
 
@@ -374,6 +375,7 @@ def dress(doc: dict, name: str = "") -> dict:
     main["props"] += props
     main["anchors"] += folk
     main["anchors"] += passing(doc, Town(doc), name)
+    main["props"] += parked(Town(doc), name)
     return doc
 
 

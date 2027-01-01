@@ -256,6 +256,9 @@ static func _sculpted(
 	var port := PortTown.mesh_for(s, materials, meshes)
 	if port != null:
 		return port
+	var car := CarMesh.mesh_for(s, materials, meshes)
+	if car != null:
+		return car
 	var rambla := RamblaTown.mesh_for(s, materials, meshes)
 	if rambla != null:
 		return rambla

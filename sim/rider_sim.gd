@@ -4,6 +4,7 @@ extends RefCounted
 ## bicycles, electric scooters, skaters and joggers, each round and round a loop of its
 ## own (tools/passing.py). They are no hazard (HazardSim): they stop for a dog, a human,
 ## a leash or anybody else in their way, and wait. Bodies the leash catches.
+## The cars of the road go with them (CarSim).
 
 enum Kind { BIKE, KICK, SKATE, JOG }
 
@@ -37,6 +38,7 @@ var seg := PackedInt32Array()
 var along := PackedFloat64Array()
 ## 1 while somebody is in the way.
 var held := PackedByteArray()
+var cars: CarSim  # null where none drive
 var _ticks := 0
 
 
@@ -52,7 +54,8 @@ static func routes_of(layout: Layout) -> Array[Dictionary]:
 	return out
 
 
-func _init(defs: Array[Dictionary]) -> void:
+func _init(defs: Array[Dictionary], p_cars: CarSim = null) -> void:
+	cars = p_cars
 	for i in defs.size():
 		var kind: int = defs[i]["kind"]
 		var loop: PackedVector3Array = defs[i]["route"]
@@ -88,11 +91,15 @@ func step(world: SimWorld, dt: float) -> void:
 		speed[i] = move_toward(speed[i], most, by * dt)
 		if speed[i] > 0.0:
 			_go(i, speed[i] * dt)
+	if cars != null:
+		cars.step(world, dt)
 
 
 func append_bodies(out: Array[Vector4]) -> void:
 	for p in pos:
 		out.append(Vector4(p.x, p.y + HEIGHT, p.z, RADIUS))
+	if cars != null:
+		cars.append_bodies(out)
 
 
 func write_state(out: StreamPeerBuffer) -> void:
@@ -100,6 +107,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_32(seg[i])
 		out.put_double(along[i])
 		out.put_double(speed[i])
+	if cars != null:
+		cars.write_state(out)
 
 
 ## How fast it may go here: slowly round an end, and slowing for one.

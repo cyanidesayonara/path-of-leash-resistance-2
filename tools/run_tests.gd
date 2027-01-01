@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless test runner: one Godot process runs every tests/**/test_*.gd
-## (fixtures/ excluded). Run through tools/run_tests.sh, which also fails on
-## any SCRIPT ERROR the checks themselves cannot see.
+## (fixtures/ excluded). A test with a script error in it fails (ScriptErrors). Run
+## through tools/run_tests.sh, which also fails on any outside a test.
 ##   godot --headless --path . -s tools/run_tests.gd -- [--filter=rope] [--dir=res://tests]
 ##     [--tier=fast|slow|bouts|timed] [--part=1/3]
 ## A file that declares `const TIER := "full"` runs only in the full tier:
@@ -48,6 +48,8 @@ func _initialize() -> void:
 	var paths: Array[String] = []
 	_collect(dir, paths, dir != DEFAULT_DIR)
 	paths.sort()
+	var errors := ScriptErrors.new()
+	OS.add_logger(errors)
 	var passed := 0
 	var failed := 0
 	var t0 := Time.get_ticks_msec()
@@ -75,7 +77,10 @@ func _initialize() -> void:
 				continue
 			case.current = "%s::%s" % [path.get_file(), name]
 			var before := case.failures.size()
+			errors.seen.clear()
 			case.call(name)
+			for e in errors.seen:
+				case.failures.append("%s: script error: %s" % [case.current, e])
 			if case.failures.size() == before:
 				passed += 1
 			else:
@@ -86,6 +91,7 @@ func _initialize() -> void:
 		var took := Time.get_ticks_msec() - t_file
 		if tier == "fast" and took > SLOW_FILE_MS:
 			print("slow  %s took %d ms: speed it up or give it TIER full" % [path, took])
+	OS.remove_logger(errors)
 	print("%d passed, %d failed (%d ms)" % [passed, failed, Time.get_ticks_msec() - t0])
 	quit(1 if failed > 0 else 0)
 

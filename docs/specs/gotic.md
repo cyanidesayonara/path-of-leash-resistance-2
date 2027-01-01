@@ -23,7 +23,7 @@ round it:
 
 | Where | What |
 |---|---|
-| La Rambla, nearly twice as long | the Boqueria's gate with its fan of colored glass, the Liceu, a round mosaic in the pavement, the Canaletes fountain, and houses down the Raval's side |
+| La Rambla, nearly twice as long | the Boqueria's gate with its fan of colored glass and a lit hall behind it, the Liceu, a round mosaic in the pavement, the Canaletes fountain, and houses down the Raval's side |
 | Pla de la Seu, at the top | the cathedral, its cloister with the pond, and two towers of the Roman gate |
 | Carrer del Bisbe | the bridge over it; one door on, a courtyard with four columns of the Roman temple |
 | Plaça Sant Jaume, in the middle | two palaces that have disagreed across it for centuries |

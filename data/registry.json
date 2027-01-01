@@ -99,6 +99,7 @@
     {"id": "temple_column", "shape": "pole", "rope": "wrap", "body": "solid", "threat": "stops", "camera_fade": true, "color": "#cdbb98", "radius": 0.62, "height": 9.4, "business": ["sniff", "mark"]},
     {"id": "sail_boat", "shape": "box", "rope": "slip", "body": "solid", "threat": "stops", "camera_fade": false, "color": "#eef0ec", "size": [7.4, 1.0, 2.3]},
     {"id": "beached_boat", "shape": "box", "rope": "slip", "body": "solid", "threat": "stops", "camera_fade": false, "color": "#2f5f7a", "size": [4.0, 0.72, 1.5], "business": ["sniff", "mark"]},
+    {"id": "parked_car", "shape": "box", "rope": "slip", "body": "solid", "threat": "stops", "camera_fade": false, "color": "#9aa3a8", "size": [3.9, 1.5, 1.72], "business": ["sniff", "mark"]},
     {"id": "star_cubes", "shape": "box", "rope": "wrap", "body": "solid", "threat": "stops", "camera_fade": true, "color": "#7b5a45", "size": [3.0, 10.0, 3.0], "business": ["sniff", "mark"]},
     {"id": "golden_fish", "shape": "box", "rope": "slip", "body": "solid", "threat": "stops", "camera_fade": true, "color": "#c98a3c", "size": [15.0, 12.0, 5.0], "business": ["sniff", "mark"]},
     {"id": "stone_bridge", "shape": "box", "rope": "none", "body": "walk_through", "threat": "stops", "camera_fade": true, "color": "#dccdb0", "thickness": 3.6},

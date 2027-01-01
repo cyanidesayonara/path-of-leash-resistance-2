@@ -68,7 +68,7 @@ static func open(world: SimWorld, m: Mission) -> void:
 		for k in defs.size():
 			if _roll(world.world_seed, "rider", k) < full:
 				ride.append(defs[k])
-		world.riders = RiderSim.new(ride)
+		world.riders = RiderSim.new(ride, CarSim.of(m.layout, minf(full, 1.0)))
 	if not occasion(m, world.world_seed):
 		world.gegant = null
 		world.castellers = null

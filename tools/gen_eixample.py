@@ -60,6 +60,44 @@ def beds() -> list[dict]:
     ]
 
 
+# Cars (docs/specs/street-life.md): down the Passeig and round into Aragó, up from it, and
+# straight along it; and who is parked at the curbs, clear of the crossing.
+CURB_ROWS = {185.25: (16, 21.2, 31.6, 36.8, 42, 52.4, 99, 104.2, 114.6), 198.75: (16, 26.4, 31.6, 42, 47.2, 57.6, 93.8, 104.2, 109.4)}
+TAXI_RANK = ((185.25, 99), (185.25, 104.2), (198.75, 93.8))
+
+
+def corner(a: tuple, mid: tuple, b: tuple, r: float = 5.0) -> list[tuple]:
+    """From `a` round `mid` to `b`, a bend of four short pieces."""
+    def off(p: tuple) -> tuple:
+        d = ((p[0] - mid[0]) ** 2 + (p[1] - mid[1]) ** 2) ** 0.5
+        return mid[0] + (p[0] - mid[0]) / d * r, mid[1] + (p[1] - mid[1]) / d * r
+    p, q = off(a), off(b)
+    bend = [tuple((1 - t) ** 2 * p[k] + 2 * t * (1 - t) * mid[k] + t * t * q[k] for k in (0, 1)) for t in (0, 0.25, 0.5, 0.75, 1)]
+    return [a, *bend, b]
+
+
+def cars() -> list[dict]:
+    lane = 133.9
+    lines = {
+        "down": corner((188.3, NORTH), (188.3, lane), (242, lane)),
+        "up_a": corner((12, lane), (195.9, lane), (195.9, NORTH), 3.0),
+        "up_b": corner((12, lane), (193.1, lane), (193.1, NORTH), 3.0),
+        "past": [(12, lane), (242, lane)],
+    }
+    return [
+        {"id": f"car_{name}_{n}", "kind": "car", "label": f"Cars: {name}", "x": round(x, 2), "z": round(z, 2), "y": 0.0}
+        for name, line in lines.items() for n, (x, z) in enumerate(line)
+    ]
+
+
+def parked() -> list[dict]:
+    return [
+        {"id": f"parked_{'taxi' if (x, z) in TAXI_RANK else 'car'}_{int(x)}_{n}", "kind": "parked_car",
+         "x": x, "z": z, "y": 0.0, "yaw": 90 if x < 192 else -90}
+        for x, row in CURB_ROWS.items() for n, z in enumerate(row)
+    ]
+
+
 def build() -> dict:
     surfaces = [
         # two sand gardens either side of the lamp, laid over the granite
@@ -246,6 +284,8 @@ def build() -> dict:
         {"id": "crowd_walker_a_1", "kind": "crowd", "label": "Granados dog walker S", "x": 86, "z": 52, "y": Y},
     ]
 
+    anchors += cars()
+    props += parked()
     anchors += drawn_walk(anchors, FAR_WALK)
     anchors += reverse_walk(anchors)
 
