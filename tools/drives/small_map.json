@@ -1,0 +1,18 @@
+{
+  "notes": "The small map, the line and the banner (docs/specs/hud-wayfinding.md): a walk in Gràcia and one in the Gòtic, in play's own camera.",
+  "mission": "res://data/missions/el_barri.json",
+  "steps": [
+    {"do": "ui", "screen": "off"},
+    {"do": "hold", "move": [0, 0], "ticks": 240},
+    {"do": "wait", "frames": 30},
+    {"do": "shot", "name": "01_start", "note": "bottom left: you, your human, a line to the nearest thing to do and the meters left; the banner says the square"},
+    {"do": "camera_hand", "turn": 90},
+    {"do": "wait", "frames": 30},
+    {"do": "shot", "name": "02_turned", "note": "the camera turned right: the map turns with it, up is still ahead"},
+    {"do": "teleport", "player": 0, "at": [142, 0.15, 122], "human": [142, 0.15, 125]},
+    {"do": "hold", "move": [0, -0.6], "ticks": 120},
+    {"do": "wait", "frames": 30},
+    {"do": "shot", "name": "03_street", "note": "in a street: the banner says Carrer de Torrijos"},
+    {"do": "quit"}
+  ]
+}

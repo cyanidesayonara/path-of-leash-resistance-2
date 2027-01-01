@@ -1,6 +1,8 @@
 shader_type spatial;
 
+#include "res://world/shaders/unfolded.gdshaderinc"
 #include "res://world/shaders/wet.gdshaderinc"
+#include "res://world/shaders/worn.gdshaderinc"
 // The Rambla's waves (docs/specs/barri-style.md, Ground): square slabs in two
 // tones, laid so that long waves roll across the walk toward the sea.
 
@@ -34,7 +36,7 @@ float value_noise(vec2 p) {
 }
 
 void vertex() {
-	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_world_pos = laid_at((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, mat3(MODEL_MATRIX) * NORMAL);
 }
 
 void fragment() {
@@ -59,8 +61,7 @@ void fragment() {
 	vec3 col = mix(light_color, dark_color, dark);
 	col *= 1.0 + (hash21(floor(tiled)) - 0.5) * 0.1 * min(told.x, told.y);
 	col *= 1.0 + (value_noise(w * 2.1) - 0.5) * 0.08;
-	float stain = smoothstep(0.42, 0.85, value_noise(w * 0.3 + 4.0));
-	col = mix(col, col * vec3(0.7, 0.68, 0.66), stain * 0.55 * grime);
+	col = worn(col, w, grime);
 	col = mix(col, joint_color, max(line.x, line.y) * 0.7);
 
 	float matte = 0.82;

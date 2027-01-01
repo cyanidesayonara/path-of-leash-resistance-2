@@ -78,6 +78,7 @@
   "Game": ["Joc", "Juego"],
   "Language": ["Idioma", "Idioma"],
   "As the system": ["El del sistema", "El del sistema"],
+  "Small map in play": ["Mapa petit en joc", "Mapa pequeño en juego"],
   "Controls legend in play": ["Llegenda de controls en joc", "Leyenda de controles en juego"],
   "Pause when the window is behind another": ["Pausa quan la finestra queda darrere", "Pausa cuando la ventana queda detrás"],
   "Keys and buttons": ["Tecles i botons", "Teclas y botones"],

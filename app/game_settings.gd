@@ -17,6 +17,8 @@ var vsync := true
 var render_scale := 1.0
 ## The controls legend at the bottom right of play (H toggles it too).
 var show_hints := true
+## The small map at the bottom left of play (docs/specs/hud-wayfinding.md).
+var small_map := true
 ## The walk pauses when the window goes behind another.
 var pause_unfocused := true
 ## The player's own keys and buttons (docs/specs/controls.md).
@@ -37,6 +39,7 @@ static func load_from(path := PATH) -> GameSettings:
 	out.vsync = _bool(cfg, "display", "vsync", out.vsync)
 	out.render_scale = _num(cfg, "display", "render_scale", out.render_scale)
 	out.show_hints = _bool(cfg, "game", "show_hints", out.show_hints)
+	out.small_map = _bool(cfg, "game", "small_map", out.small_map)
 	out.pause_unfocused = _bool(cfg, "game", "pause_unfocused", out.pause_unfocused)
 	out.binds.read(cfg)
 	var lang: Variant = cfg.get_value("game", "language", "")
@@ -57,6 +60,7 @@ func save_to(path := PATH) -> bool:
 	cfg.set_value("display", "vsync", vsync)
 	cfg.set_value("display", "render_scale", render_scale)
 	cfg.set_value("game", "show_hints", show_hints)
+	cfg.set_value("game", "small_map", small_map)
 	cfg.set_value("game", "pause_unfocused", pause_unfocused)
 	cfg.set_value("game", "language", language)
 	binds.write(cfg)
@@ -84,6 +88,7 @@ func to_dict() -> Dictionary[String, Variant]:
 		"vsync": vsync,
 		"render_scale": render_scale,
 		"show_hints": show_hints,
+		"small_map": small_map,
 		"pause_unfocused": pause_unfocused,
 		"language": language,
 	}
@@ -97,7 +102,7 @@ func set_value(key: String, value: Variant) -> bool:
 				return false
 			var f: float = value
 			set(key, f)
-		"fullscreen", "vsync", "show_hints", "pause_unfocused":
+		"fullscreen", "vsync", "show_hints", "small_map", "pause_unfocused":
 			if typeof(value) != TYPE_BOOL:
 				return false
 			var b: bool = value

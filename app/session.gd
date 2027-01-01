@@ -71,6 +71,7 @@ var hud: MissionHud
 var business_prompt: BusinessPrompt
 var mission_menu: MissionMenu
 var place_labels: PlaceLabels
+var street_plaques: StreetPlaques
 var place_banner: PlaceBanner
 var controls_legend: ControlsLegend
 var results_card: ResultsCard
@@ -235,12 +236,14 @@ func _ready() -> void:
 	place_labels = PlaceLabels.new()
 	add_child(place_labels)
 	place_labels.bind(layout, true, skyline.sign_view.material)
+	street_plaques = StreetPlaques.new()
+	add_child(street_plaques)
+	street_plaques.bind(layout, greybox, fader)
 	if not shooting:
 		var line := LookLine.new()
 		add_child(line)
 		look.changed.connect(line.show_line)
-		place_banner = PlaceBanner.new()
-		add_child(place_banner)
+		SessionWay.mount(self)
 		if playback == null:
 			SessionUi.mount(self, show_title)
 	pushers = PropPushers.new()
@@ -538,8 +541,6 @@ func _draw(alpha: float) -> void:
 	pushers.update()
 	if overlay != null and overlay.visible:
 		overlay.draw_ropes(world)
-	if place_labels != null and place_banner != null and not world.dogs.is_empty():
-		place_banner.set_place(place_labels.nearest_label(world.dogs[0].position))
 	if place_labels != null and camera != null:
 		place_labels.follow(camera)
 		skyline.update(camera.overview)

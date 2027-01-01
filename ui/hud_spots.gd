@@ -7,7 +7,7 @@ extends RefCounted
 ## tests/unit/test_hud_spots.gd checks that no two overlap in the smallest
 ## window laid out for, and tools/hud_fit.gd that what goes in a spot fits.
 
-enum Corner { TOP_LEFT, TOP_CENTER, TOP_RIGHT, BOTTOM_CENTER }
+enum Corner { TOP_LEFT, TOP_CENTER, TOP_RIGHT, BOTTOM_CENTER, BOTTOM_LEFT }
 
 const MARGIN := 16.0
 ## The smallest window laid out for; under it the menus shrink (UiFit).
@@ -26,6 +26,8 @@ const CARD := {"corner": Corner.TOP_RIGHT, "from": MARGIN, "room": Vector2(380, 
 const BOSS := {"corner": Corner.BOTTOM_CENTER, "from": 66.0, "room": Vector2(720, 84)}
 const PROMPT := {"corner": Corner.BOTTOM_CENTER, "from": 66.0, "room": Vector2(720, 90)}
 const PROMPT_OVER_BOSS := {"corner": Corner.BOTTOM_CENTER, "from": 160.0, "room": Vector2(720, 90)}
+## The small map (MiniMap), over the controls legend.
+const MAP := {"corner": Corner.BOTTOM_LEFT, "from": 66.0, "room": Vector2(188, 188)}
 const ALL := {
 	"goals": GOALS,
 	"place": PLACE,
@@ -34,6 +36,7 @@ const ALL := {
 	"card": CARD,
 	"boss": BOSS,
 	"prompt": PROMPT_OVER_BOSS,
+	"map": MAP,
 }
 
 
@@ -47,6 +50,8 @@ static func place(spot: Dictionary, size: Vector2, screen: Vector2) -> Vector2:
 			return Vector2((screen.x - size.x) * 0.5, from)
 		Corner.BOTTOM_CENTER:
 			return Vector2((screen.x - size.x) * 0.5, screen.y - from - size.y)
+		Corner.BOTTOM_LEFT:
+			return Vector2(MARGIN, screen.y - from - size.y)
 	return Vector2(MARGIN, from)
 
 

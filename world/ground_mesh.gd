@@ -129,8 +129,6 @@ static func _tool(
 	materials: Dictionary[String, Material]
 ) -> SurfaceTool:
 	var key := "paving %s %s %s %s" % [paving.kind, paving.color, paving.other, along_z]
-	if paving.design != "":
-		key += " %s %s" % [paving.design, paving.design_at]
 	if not tools.has(key):
 		if not materials.has(key):
 			materials[key] = paving.material(along_z)

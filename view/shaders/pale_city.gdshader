@@ -94,6 +94,9 @@ void vertex() {
 	}
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_climb = climb(land ? v_world.xz : at);
+	if (land) {
+		v_climb *= 1.0 - UV.y; // the foot of the wall along the barri's edge
+	}
 	v_world.y += v_climb;
 	VERTEX.y += v_climb / length(MODEL_MATRIX[1].xyz);
 	v_normal = normalize(mat3(MODEL_MATRIX) * (facing / vec3(dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz), dot(MODEL_MATRIX[1].xyz, MODEL_MATRIX[1].xyz), dot(MODEL_MATRIX[2].xyz, MODEL_MATRIX[2].xyz))));
@@ -102,6 +105,10 @@ void vertex() {
 		vec2 slope = vec2(climb(v_world.xz + vec2(1.5, 0.0)) - climb(v_world.xz - vec2(1.5, 0.0)), climb(v_world.xz + vec2(0.0, 0.8)) - climb(v_world.xz - vec2(0.0, 0.8))) / vec2(3.0, 1.6);
 		v_normal = normalize(vec3(-slope.x, 1.0, -slope.y));
 		v_steep = length(slope);
+		if (abs(NORMAL.y) < 0.5) {
+			v_normal = NORMAL;
+			v_steep = 1.0;
+		}
 	}
 	v_what = land ? vec2(1.0, 0.0) : COLOR.rg;
 }
@@ -127,7 +134,7 @@ void fragment() {
 	if (land) {
 		body = mix(body, leaf_color * 1.06, meadow * (1.0 - smoothstep(0.1, 0.6, away)));
 		// bare rock where it falls away, in ledges
-		float ledge = hash21(vec2(floor(v_world.y / 1.7), floor(v_world.x / 9.0 + 3.0 * hash21(vec2(floor(v_world.y / 1.7), 2.0)))));
+		float ledge = hash21(vec2(floor(v_world.y / 1.7), floor((v_world.x + (abs(v_normal.y) < 0.01 ? v_world.z : 0.0)) / 9.0 + 3.0 * hash21(vec2(floor(v_world.y / 1.7), 2.0)))));
 		body = mix(body, rock_color * (0.86 + 0.26 * ledge), smoothstep(0.45, 0.85, v_steep));
 	}
 	vec3 col = body * v_what.x * mix(shade_color, sun_color, 0.15 + 0.85 * sun);

@@ -1,8 +1,8 @@
 shader_type spatial;
 // Pieces that never match, set side by side (docs/specs/park-guell.md): the
 // trencadis of the bench and the dragon, the rubble the terraces are built
-// of, and, with leaves for pieces, a clipped hedge or a bed of flowers. Laid
-// on the world, so neighbours join; every joint fades to its average far off.
+// of, and leaded glass. Laid on the world, so neighbours join; every joint
+// fades to its average far off.
 // On something that moves they are laid on its own skin instead (`carried`):
 // UV in meters, and COLOR for how much belly (r) and spots (g) there is.
 

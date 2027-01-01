@@ -1,6 +1,8 @@
 shader_type spatial;
 
+#include "res://world/shaders/unfolded.gdshaderinc"
 #include "res://world/shaders/wet.gdshaderinc"
+#include "res://world/shaders/worn.gdshaderinc"
 // Old-town paving (docs/specs/barri-style.md): big sandstone slabs in
 // courses of varying length, joints packed with dark grit, edges worn round,
 // the stone polished where feet go and stained everywhere else: gum, spills,
@@ -31,7 +33,7 @@ float value_noise(vec2 p) {
 }
 
 void vertex() {
-	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_world_pos = laid_at((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, mat3(MODEL_MATRIX) * NORMAL);
 }
 
 void fragment() {
@@ -71,7 +73,7 @@ void fragment() {
 	vec2 gum_cell = floor(w * 2.2);
 	vec2 gum_p = fract(w * 2.2) - vec2(hash21(gum_cell), hash21(gum_cell + 1.3)) * 0.6 - 0.2;
 	float gum = (1.0 - smoothstep(0.035, 0.05, length(gum_p))) * step(0.82, hash21(gum_cell + 7.7)) * detail;
-	col = mix(col, col * vec3(0.62, 0.6, 0.57), stain * 0.6 * grime);
+	col = worn(col, w, grime);
 	col = mix(col, col * vec3(0.72, 0.72, 0.74), damp * 0.5 * grime);
 	col = mix(col, col * 0.82, bevel * 0.5 * grime);
 	col = mix(col, vec3(0.28, 0.27, 0.27), gum * 0.8 * grime);

@@ -46,6 +46,7 @@ static func show(s: Session, st: Dictionary) -> String:
 		if DisplayServer.get_name() == "headless":
 			s.get_window().size = SMALLEST  # else 100 pixels, too few to measure in
 		SessionUi.mount(s, true)
+		SessionWay.mount(s)
 	_close_all(s)
 	match screen:
 		"title":

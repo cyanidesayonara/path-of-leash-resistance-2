@@ -60,6 +60,7 @@ static func material_for(
 		"road":
 			var sm := ShaderMaterial.new()
 			sm.shader = ROAD_SHADER
+			sm.set_shader_parameter("grime", style.grime if style != null else 0.5)
 			mat = sm
 		_:
 			var std := StandardMaterial3D.new()

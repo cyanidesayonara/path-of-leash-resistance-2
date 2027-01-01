@@ -1021,7 +1021,6 @@ Work through these in order after the private-repo switch (88).
     one row in the pause menu, or Start and A on a second pad, to join.
 93. **Level-by-level polish and glitch pass.** Polish models, animations and
     graphics and fix glitches across all 16 barris, one level at a time.
-    Drawn floor shapes stay in Gràcia only (`test_ground_life.gd`).
     Gràcia's first look round is done (2027-01-01): trade signs in place of
     blank boards, shops that fit their corners in every barri, tags that keep
     their letters, no mirrored street names, fans on the air conditioners. Left
@@ -1035,8 +1034,9 @@ Work through these in order after the private-repo switch (88).
     of a church or a works. The four with no landmark (Santa Coloma,
     Collserola, Tibidabo, Plaça del Sol) have had a look round: cornices no
     longer run past a round corner in any barri, and Plaça del Sol's handrails
-    stand on posts. Left to do: a look round the streets and props of the
-    barris that so far only had their landmarks done.
+    stand on posts. The streets and props round (2027-01-01): flower beds with
+    flowers in them, hedges, stairs without black risers, murals not crossed by
+    their wall's joints, no gap under the land beside Tarragona.
 94. **Off-leash play in the dogs' areas.** Finish item 87 (unclipping at the
     gate, pair apart in the sim, wave game and agility in Badalona's dogs'
     areas).
@@ -1052,6 +1052,20 @@ Work through these in order after the private-repo switch (88).
     Needs Santtu: what an edge is (a dressed barrier, a soft stop, the human
     turning round). Then the flood fill becomes the check. The dollhouses are
     done (`SolidGrid.keep_in`).
+
+97. **Where you are and where to go, on the HUD.** Decision 60. Done 2027-01-01,
+    awaiting Santtu's play: small plaques of each town's own kind on the houses,
+    nothing written on the ground, the square or street you are in at the top, and a
+    small map with a line to the next thing to do (`docs/specs/hud-wayfinding.md`).
+    Left if he wants it: bigger or smaller, and a second map for split screen.
+98. **Lived in, and full of life.** Decision 61. Done 2027-01-01: no patterns or
+    chalk on the ground, one layer of wear on every paving and road, dirt along the
+    walls, cigarette ends, patches, droppings. Left, in order: more people on the
+    streets and squares, then bikes, scooters, skaters and cars passing (cheap:
+    one MultiMesh each, `view/` only where they never meet the leash); posters,
+    bills and worn shutters by barri; things left out (chairs by a door, crates,
+    bikes chained to a post). Measure the frame before and after. The walk's
+    `wear.ts`, `litterSpots.ts` and `townTraffic.ts` are the places to look.
 
 **Later, when new levels start again:** on the metro map (`data/network.json`),
 Sitges and Tarragona may have to move left to make room for the airport (El

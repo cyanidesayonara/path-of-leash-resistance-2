@@ -60,19 +60,21 @@ in metres, a ground of its own and an `at`: `sides` (both long sides),
 | `litter` | a forest floor, `forest_floor.gdshader`: fallen leaves in `color`, moss in `other` |
 | `slabs` | the Gotic's worn sandstone, `stone_slabs.gdshader` |
 | `waves` | the Rambla's, `wave_paving.gdshader` |
-| `games` | a superilla: rings, bows, stripes, dots and hopscotch in road paint, `painted_games.gdshader` |
 | `saulo` | packed granite sand, `saulo_ground.gdshader` |
 | `lattice` | small red blocks with lines of cream ones crossing on the slant, the garden at Pep Ventura, `lattice_paving.gdshader` |
 | `yard` | cracked concrete with moss in it, `cracked_yard.gdshader`; `WildWeeds` grows grass and rubble on it |
 | `hex` | Gaudi's hexagon, `hex_paving.gdshader`; for the Passeig de Gracia only, which no layout has yet |
 
-`design` lays a pattern of a darker `color` in a place's cut stone: `rays`,
-`rings`, `diamonds`, `stripes` or `checks` (`kind`), round the point `x`, `z`, repeated
-`every` so many metres (rays: so many round). Gràcia's five squares have one each: rings round the clock tower
-in Vila, a sun's rays in Sol, diamonds in Diamant, rings from the church door in
-Virreina and stripes in Revolució. The colors are close: a floor, not a carpet. They are
-Gràcia's alone (Santtu, 2026-12-27; `test_ground_life.gd`): the real squares have none, and a
-square elsewhere is told by its own paving, its street art and what stands on it.
+Nothing is drawn or laid in a pattern that the real place does not have (Santtu,
+2027-01-01: the patterns in Gràcia's squares "wouldn't be there in real life"). A square
+is told by its paving, its street art and what stands on it.
+
+**Wear.** Every paving and the asphalt go through one function
+(`world/shaders/worn.gdshaderinc`): cleaner and dirtier stretches, dark patches, spills
+and specks, over joints and edges, as strong as the barri's `grime`. It costs no
+draw calls. What lies on top of it, and the dirt along the foot of every wall, is
+`world/ground_bits.gd` (`street-life.md`, Underfoot). On an upright edge the paving runs
+on down the face (`unfolded.gdshaderinc`).
 
 Rules, each checked by `test_paving.gd`:
 

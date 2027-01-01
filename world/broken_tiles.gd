@@ -1,8 +1,7 @@
 class_name BrokenTiles
 extends RefCounted
 ## The materials laid piece by piece (world/shaders/broken_tiles.gdshader):
-## Park Güell's mosaics and rubble, and the hedges and flower borders of the
-## parks. One of each in a build's cache.
+## Park Güell's mosaics and rubble. One of each in a build's cache.
 
 const SHADER := preload("res://world/shaders/broken_tiles.gdshader")
 ## Per kind: the size of a piece and how far a color holds, m; the joint's
@@ -128,39 +127,6 @@ const KINDS: Dictionary[String, Dictionary] = {
 		"gloss": 0.9,
 		"mortar": "#4a4038",
 		"colors": ["#2f6fb0", "#c9472e", "#e2a62b", "#3f8f6a", "#4f86c0", "#d9782f"]
-	},
-	"hedge":
-	{
-		"cell": 0.11,
-		"patch_size": 1.3,
-		"mixed": 0.5,
-		"uneven": 0.3,
-		"joint": 0.12,
-		"gloss": 0.0,
-		"mortar": "#2e4224",
-		"colors": ["#4c6b34", "#577a3a", "#435f2f", "#64883f", "#4f7038", "#3d5a2e"]
-	},
-	"lavender":
-	{
-		"cell": 0.13,
-		"patch_size": 2.2,
-		"mixed": 0.35,
-		"uneven": 0.25,
-		"joint": 0.16,
-		"gloss": 0.0,
-		"mortar": "#4d6340",
-		"colors": ["#8a74b0", "#6f8a4c", "#9c86c0", "#7a64a4", "#83995a", "#a796c8"]
-	},
-	"flowers":
-	{
-		"cell": 0.15,
-		"patch_size": 1.6,
-		"mixed": 0.4,
-		"uneven": 0.2,
-		"joint": 0.16,
-		"gloss": 0.0,
-		"mortar": "#46632f",
-		"colors": ["#d9573f", "#e8b33a", "#5d8a3c", "#f0e6d0", "#d77a94", "#6f9a45"]
 	},
 }
 

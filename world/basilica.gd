@@ -191,7 +191,7 @@ static func _facade(
 				t.ball(stone, 0.75 + 0.25 * (j % 2), lump, Vector3.ONE, 7)
 	if way == Way.NATIVITY:
 		var tree := turn * Vector3(0.0, foot + 23.5, half.x + 0.2)
-		var leaves := BrokenTiles.paint(cache, "hedge")
+		var leaves := GardenFurniture.hedge_leaves(cache)
 		t.lathe(
 			leaves,
 			PackedVector2Array([Vector2(1.7, 0.0), Vector2(1.3, 1.6), Vector2(0.0, 5.2)]),

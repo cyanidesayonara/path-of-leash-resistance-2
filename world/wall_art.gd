@@ -60,8 +60,8 @@ static func add(
 			what[i].r = next % MURAL_COUNT
 			next += 1
 	paint.set_meta(NEXT, next)
+	MeshSpots.put_all(mm, at)
 	for i in at.size():
-		mm.set_instance_transform(i, at[i])
 		mm.set_instance_custom_data(i, what[i])
 	var mi := MultiMeshInstance3D.new()
 	mi.name = "WallArt"

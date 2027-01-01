@@ -23,6 +23,7 @@
     "clutter": 0.35,
     "cornice": true
   },
+  "plaque": "carved",
   "ground_floor": "shopfront",
   "roll_shutters": 0.12,
   "grime": 0.16,

@@ -437,9 +437,12 @@ static func _multi(
 	mm.use_colors = not colors.is_empty()
 	mm.mesh = mesh
 	mm.instance_count = xforms.size()
-	for i in xforms.size():
-		MeshSpots.put(mm, i, local * xforms[i])
-		if mm.use_colors:
+	var placed: Array[Transform3D] = []
+	for xf in xforms:
+		placed.append(local * xf)
+	MeshSpots.put_all(mm, placed)
+	if mm.use_colors:
+		for i in xforms.size():
 			mm.set_instance_color(i, colors[i])
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = label

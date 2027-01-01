@@ -6,6 +6,7 @@ extends RefCounted
 ## balconies are, and what stands in its streets. A layout names its style
 ## in the manifest; one without a style is Gràcia.
 
+const PLAQUES: Array[String] = ["marble", "carved", "tile", "enamel"]
 const DIR := "res://data/styles/"
 const DEFAULT_ID := "gracia"
 const GROUND_FLOORS := ["shopfront", "arcade", "farm"]
@@ -37,9 +38,6 @@ var laundry := 0.1
 var ac_units := 0.1
 ## Wear, 0 (fresh paint) to 1 (soot, streaks, splash dirt, gum).
 var grime := 0.4
-## Of the places on a street where something may lie, those with a child's
-## drawing in chalk (GroundBits).
-var chalk := 0.0
 ## How much of its shutters and end walls somebody has painted (WallArt).
 var street_art := 0.0
 ## Render flaked off to the brick, 0..1.
@@ -65,6 +63,8 @@ var bench := "romantic"
 ## Whose bikes stand in the docks: the city's, the metropolitan ones or the
 ## neighbors' own on a rack.
 var bikes := "city"
+## What its streets' names are made of, on the corners (StreetPlaques.MADE).
+var plaque := "marble"
 ## Fraction of street-level bays with an iron lantern on a bracket.
 var wall_lanterns := 0.0
 ## On a mountaintop: no tabletop under it, slopes and the city below
@@ -188,8 +188,6 @@ static func from_dict(d: Dictionary, r: DataReader) -> BarriStyle:
 	st.laundry = _unit(d, "laundry", ctx, st.laundry, r)
 	st.ac_units = _unit(d, "ac_units", ctx, st.ac_units, r)
 	st.grime = _unit(d, "grime", ctx, st.grime, r)
-	if d.has("chalk"):
-		st.chalk = _unit(d, "chalk", ctx, st.chalk, r)
 	st.street_art = _unit(d, "street_art", ctx, st.street_art, r)
 	st.leaf_color = _color(d, "leaf_color", ctx, st.leaf_color, r)
 	st.tree_pit = _one_of(d, "tree_pit", ctx, st.tree_pit, TREE_PITS, r)
@@ -197,6 +195,7 @@ static func from_dict(d: Dictionary, r: DataReader) -> BarriStyle:
 	st.lamp = _one_of(d, "lamp", ctx, st.lamp, LAMPS, r)
 	st.bench = _one_of(d, "bench", ctx, st.bench, BENCHES, r)
 	st.bikes = _one_of(d, "bikes", ctx, st.bikes, BikeDocks.SHARES, r)
+	st.plaque = _one_of(d, "plaque", ctx, st.plaque, PLAQUES, r)
 	st.wall_lanterns = _unit(d, "wall_lanterns", ctx, st.wall_lanterns, r)
 	st.flaking = _unit(d, "flaking", ctx, st.flaking, r)
 	if d.has("houses"):
@@ -254,7 +253,7 @@ static func _within(
 static func _one_of(
 	d: Dictionary, key: String, ctx: String, fallback: String, choices: Array, r: DataReader
 ) -> String:
-	var v := r.text(d, key, ctx, fallback)
+	var v := r.text(d, key, ctx, fallback, false)
 	if not v in choices:
 		r.fail(ctx, "%s must be one of %s" % [key, choices])
 	return v

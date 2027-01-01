@@ -402,3 +402,17 @@ change one, add a new entry that supersedes it; never edit an old one.
    "is not going to know what that means". So the walks, the goals and the
    screens are in plain English (and plain Spanish); the Catalan names of the
    walks are for whoever plays in Catalan (`docs/specs/languages.md`).
+60. **The world has no signs a real street lacks; the HUD says where you are.**
+   Santtu, 2027-01-01: the street signs "should probably be more subtle, more
+   blended in, more like it looks in real life", "not the same in every area", and
+   the names painted on the ground should go: "the HUD should do most of the work in
+   terms of telling you where you are and where to go", with "a mini map and some
+   kind of arrows and lines". The names stay on the zoomed-out map
+   (`docs/specs/skyline.md`, Names of places).
+61. **Streets faithful to the area, used and full of life.** Santtu, 2027-01-01:
+   the patterns on the ground in Gràcia "wouldn't be there in real life"; "more
+   dirt and grime, make it look not so polished, but lived in", street art "where
+   appropriate"; "more people and vehicles and bikes and scooters and skaters",
+   "without making the game more choppy". Ideas go back and forth with the
+   portfolio walk, where such changes are tried first. This ends Gràcia's drawn
+   floors (2026-12-27).

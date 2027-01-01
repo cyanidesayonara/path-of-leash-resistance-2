@@ -15,6 +15,7 @@ back to the screen that opened it.
 | `vsync` | vertical sync | on/off | on |
 | `render_scale` | the 3D resolution, of the window's | 0.5, 0.67, 0.75, 0.85, 1.0 | 1.0 |
 | `show_hints` | the controls legend in play | on/off | on |
+| `small_map` | the small map in play (`hud-wayfinding.md`) | on/off | on |
 | `pause_unfocused` | a walk pauses when the window goes behind another, or a pad comes loose | on/off | on |
 | `language` | what the game speaks (`languages.md`) | the system's, `en`, `ca`, `es` | the system's |
 

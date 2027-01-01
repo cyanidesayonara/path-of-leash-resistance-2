@@ -1,6 +1,8 @@
 shader_type spatial;
 
+#include "res://world/shaders/unfolded.gdshaderinc"
 #include "res://world/shaders/wet.gdshaderinc"
+#include "res://world/shaders/worn.gdshaderinc"
 // Barcelona street asphalt (docs/ART_DIRECTION.md, Streets): warm slate
 // tarmac with aggregate grain, polished wheel tracks, patched repairs,
 // pale concrete gutters at both kerbs, a dashed lane line, a mid-block
@@ -9,6 +11,8 @@ shader_type spatial;
 // half extents, set per instance by the builder.
 
 uniform vec3 asphalt_color : source_color = vec3(0.26, 0.27, 0.30);
+// Oil, dust and spills (worn.gdshaderinc), 0 to 1.
+uniform float grime : hint_range(0.0, 1.0) = 0.5;
 uniform vec3 paint_color : source_color = vec3(0.93, 0.91, 0.85);
 uniform vec3 gutter_color : source_color = vec3(0.62, 0.61, 0.58);
 uniform vec3 iron_color : source_color = vec3(0.17, 0.16, 0.16);
@@ -63,7 +67,7 @@ float band_aa(float x, float w, float aa) {
 
 void vertex() {
 	v_local = VERTEX;
-	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_world = laid_at((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, mat3(MODEL_MATRIX) * NORMAL);
 	v_top = step(0.5, NORMAL.y);
 }
 
@@ -125,6 +129,11 @@ void fragment() {
 	float wear = mix(0.55, 1.0, noise(w * 6.0)) * (1.0 - track * 0.35);
 	col = mix(col, paint_color, clamp(paint * wear, 0.0, 1.0) * 0.92);
 	rough = mix(rough, 0.6, paint);
+
+	col = worn(col, w, grime);
+	// what engines drip, in the middle of each lane
+	float drip = band(abs(across) - lane, 0.3) * smoothstep(0.45, 0.8, noise(vec2(along * 0.5, 3.0)));
+	col *= 1.0 - 0.16 * drip * (0.5 + noise(w * 5.0));
 
 	// Manhole covers: a ring, a cast grid and a darker rim.
 	float k = floor(along / manhole_every);

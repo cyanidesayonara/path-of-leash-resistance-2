@@ -1,5 +1,6 @@
 shader_type spatial;
 
+#include "res://world/shaders/unfolded.gdshaderinc"
 #include "res://world/shaders/wet.gdshaderinc"
 // A yard nobody has swept in fifteen years (docs/specs/sant-adria.md): cast
 // concrete in big bays, cracked across, patched with tar, stained with rust
@@ -46,7 +47,7 @@ float cracks(vec2 p) {
 }
 
 void vertex() {
-	v_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_at = laid_at((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, mat3(MODEL_MATRIX) * NORMAL);
 }
 
 void fragment() {

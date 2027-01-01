@@ -7,6 +7,7 @@ extends RefCounted
 ## HillFurniture: a solid's one mesh stays inside its collider.
 
 const JETS_SHADER := preload("res://world/shaders/falling_water.gdshader")
+const BED_SHADER := preload("res://world/shaders/flower_bed.gdshader")
 const SEA_SHADER := preload("res://world/shaders/med_sea.gdshader")
 const KINDS: Array[String] = [
 	"hedge",
@@ -30,6 +31,14 @@ const CABIN := Color("#c9503c")
 const STEEL := Color("#8d979c")
 const GLASS := Color("#9cc3cc")
 const STEPS := 5  # of the cascade
+const HEDGE := "_garden_hedge"
+const LEAF := Color("#577a3a")
+const MEADOW: Array[Color] = [
+	Color("#e0533c"), Color("#f0b92e"), Color("#f4ecd8"), Color("#df7396")
+]
+const LAVENDER: Array[Color] = [
+	Color("#8a6cc0"), Color("#a58ad2"), Color("#7657ad"), Color("#c3aee0")
+]
 
 
 static func mesh_for(
@@ -37,14 +46,17 @@ static func mesh_for(
 ) -> Mesh:
 	if not s.kind.id in KINDS:
 		return null
+	var purple := s.id.hash() % 2 == 0  # which of two kinds of bed
 	var key := "garden %s %s %.2f %.2f" % [s.kind.id, s.variant, s.half.x, s.half.y]
+	if s.kind.id == "border":
+		key += " purple" if purple else " mixed"
 	if not meshes.has(key):
 		var t := ToyMesh.new()
 		match s.kind.id:
 			"hedge":
 				_hedge(t, s.half, cache)
 			"border":
-				_border(t, s.half, s.id.hash() % 2 == 0, cache)
+				_border(t, s.half, purple, cache)
 			"agave":
 				_agave(t, s.half, cache)
 			"basin_rim":
@@ -65,7 +77,7 @@ static func mesh_for(
 
 ## Clipped box, its shoulders rounded off by the shears.
 static func _hedge(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void:
-	var leaves := BrokenTiles.paint(cache, "hedge")
+	var leaves := hedge_leaves(cache)
 	var shear := minf(0.16, half.y * 0.5)
 	var profile: Array[Vector2] = [
 		Vector2(half.z * 0.92, -half.y),
@@ -77,12 +89,39 @@ static func _hedge(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material
 	_run(t, leaves, profile, half.x)
 
 
+## What a clipped hedge is covered in.
+static func hedge_leaves(cache: Dictionary[String, Material]) -> Material:
+	if not cache.has(HEDGE):
+		var m := ShaderMaterial.new()
+		m.shader = BED_SHADER
+		m.set_shader_parameter("full", 0.0)
+		m.set_shader_parameter("blooms", PackedColorArray(MEADOW))
+		m.set_shader_parameter("leaf", LEAF)
+		m.set_shader_parameter("leaf_size", 0.085)
+		cache[HEDGE] = m
+	return cache[HEDGE]
+
+
+static func _bed(cache: Dictionary[String, Material], purple: bool) -> Material:
+	var key := "_garden_bed_%s" % ("purple" if purple else "mixed")
+	if not cache.has(key):
+		var m := ShaderMaterial.new()
+		m.shader = BED_SHADER
+		m.set_shader_parameter("blooms", PackedColorArray(LAVENDER if purple else MEADOW))
+		if purple:
+			m.set_shader_parameter("every", 0.11)
+			m.set_shader_parameter("petals", 4.0)
+			m.set_shader_parameter("eye", LAVENDER[3])
+		cache[key] = m
+	return cache[key]
+
+
 ## A long mound of one kind of flower, in a stone edge a paw high.
 static func _border(
 	t: ToyMesh, half: Vector3, purple: bool, cache: Dictionary[String, Material]
 ) -> void:
 	var stone := ToyMesh.paint(cache, "_garden_stone", STONE, 0.9)
-	var flowers := BrokenTiles.paint(cache, "lavender" if purple else "flowers")
+	var flowers := _bed(cache, purple)
 	var edge := 0.12
 	var foot := -half.y
 	for side: float in [-1.0, 1.0]:
