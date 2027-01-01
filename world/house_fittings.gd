@@ -13,6 +13,13 @@ const AWNING_DROP := 0.95
 const AWNING_OUT := 0.45  # m past the balcony
 const VALANCE := 0.22
 const CREAM := Color("#e6dcc6")
+## An air conditioner: its case, the dark behind its grille, the fan and bars.
+const CASE := Color("#c9c5ba")
+const CASE_DARK := Color("#3c4043")
+const CASE_BARS := Color("#a19d93")
+const FAN := 0.19  # m, its radius
+const FAN_SIDES := 12
+const BLADES := 4
 
 
 static func width(style: BarriStyle) -> float:
@@ -57,14 +64,14 @@ static func parapet(style: BarriStyle) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var slab := Vector3(wide, SLAB, deep)
-	FacadeDetails._box(st, Vector3.UP * SLAB * 0.5 + Vector3.BACK * deep * 0.5, slab)
+	FacadeDetails.add_box(st, Vector3.UP * SLAB * 0.5 + Vector3.BACK * deep * 0.5, slab)
 	var mid := Vector3.UP * (SLAB + PANEL * 0.5)
 	var front := Vector3(wide, PANEL, PANEL_T)
-	FacadeDetails._box(st, mid + Vector3.BACK * (deep - PANEL_T * 0.5), front)
+	FacadeDetails.add_box(st, mid + Vector3.BACK * (deep - PANEL_T * 0.5), front)
 	for s: float in [-1.0, 1.0]:
 		var side := Vector3(PANEL_T, PANEL, deep)
 		var x := Vector3.RIGHT * s * (wide - PANEL_T) * 0.5
-		FacadeDetails._box(st, mid + x + Vector3.BACK * deep * 0.5, side)
+		FacadeDetails.add_box(st, mid + x + Vector3.BACK * deep * 0.5, side)
 	var mesh := st.commit()
 	var mat := FacadeDetails._mat(Color.WHITE, 0.85, true)
 	mat.vertex_color_is_srgb = true  # or the desktop washes the tint out
@@ -98,3 +105,45 @@ static func awning(style: BarriStyle) -> ArrayMesh:
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mesh.surface_set_material(0, mat)
 	return mesh
+
+
+## The box that hums on the wall, its fan toward +z: one surface, painted by
+## vertex, as there are hundreds.
+static func air_conditioner(size: Vector3) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_color(CASE)
+	FacadeDetails.add_box(st, Vector3.ZERO, size)
+	var face := size.z * 0.5
+	var hub := Vector3(-size.x * 0.5 + size.y * 0.5, 0.0, face + 0.004)
+	st.set_normal(Vector3.BACK)
+	_disc(st, hub, FAN, 0.0, TAU, CASE_DARK)
+	for k in BLADES:
+		var from := TAU * k / BLADES
+		_disc(st, hub + Vector3.BACK * 0.003, FAN * 0.9, from, from + 0.75, CASE_BARS)
+	_disc(st, hub + Vector3.BACK * 0.006, FAN * 0.3, 0.0, TAU, CASE)
+	st.set_color(CASE_BARS)
+	for k in 4:  # the slats beside it
+		var at := Vector3(size.x * 0.33, size.y * (0.27 - 0.18 * k), face)
+		FacadeDetails.add_box(st, at, Vector3(size.x * 0.24, 0.025, 0.02))
+	var mesh := st.commit()
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
+	mat.roughness = 0.6
+	mesh.surface_set_material(0, mat)
+	return mesh
+
+
+## A flat round, or a slice of one, facing +z.
+static func _disc(st: SurfaceTool, at: Vector3, r: float, a0: float, a1: float, col: Color) -> void:
+	var steps := maxi(2, roundi(FAN_SIDES * (a1 - a0) / TAU))
+	for k in steps:
+		var a := lerpf(a0, a1, float(k) / steps)
+		var b := lerpf(a0, a1, float(k + 1) / steps)
+		for p: Vector3 in [
+			at, at + Vector3(cos(b), sin(b), 0.0) * r, at + Vector3(cos(a), sin(a), 0.0) * r
+		]:
+			st.set_color(col)
+			st.set_normal(Vector3.BACK)
+			st.add_vertex(p)
