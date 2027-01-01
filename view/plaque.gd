@@ -86,13 +86,29 @@ static func strip(label: String, cap: float, paint: Material, enamel: Material) 
 	out.mesh = board(out.size, cap)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.append_from(big, 0, _centered(big, cap * STRIP.y, before * 0.5))
+	st.append_from(_fronts(big), 0, _centered(big, cap * STRIP.y, before * 0.5))
 	if small != null:
 		var left := -(out.wide + cap * APART) * 0.5
-		st.append_from(small, 0, _centered(small, cap * STRIP.y, left))
+		st.append_from(_fronts(small), 0, _centered(small, cap * STRIP.y, left))
 	out.mesh = st.commit(out.mesh)
 	out.mesh.surface_set_material(0, paint)
 	out.mesh.surface_set_material(1, enamel)
+	return out
+
+
+## The faces alone of a line of letters: on a wall nobody sees the rest, but for a
+## camera looking out through a house that has faded, and it read them mirrored.
+static func _fronts(mesh: TextMesh) -> ArrayMesh:
+	var a := mesh.surface_get_arrays(0)
+	var nor: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var order: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var kept := PackedInt32Array()
+	for k in range(0, order.size(), 3):
+		if nor[order[k]].z > 0.5:
+			kept.append_array(order.slice(k, k + 3))
+	a[Mesh.ARRAY_INDEX] = kept
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	return out
 
 

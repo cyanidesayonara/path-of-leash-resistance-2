@@ -1022,6 +1022,11 @@ Work through these in order after the private-repo switch (88).
 93. **Level-by-level polish and glitch pass.** Polish models, animations and
     graphics and fix glitches across all 16 barris, one level at a time.
     Drawn floor shapes stay in Gràcia only (`test_ground_life.gd`).
+    Gràcia's first look round is done (2027-01-01): trade signs in place of
+    blank boards, shops that fit their corners in every barri, tags that keep
+    their letters, no mirrored street names. Left there: the boxes of the air
+    conditioners are plain, and in couch co-op the trick pills hide what is
+    said over the human's head. The other barris are still to do.
 94. **Off-leash play in the dogs' areas.** Finish item 87 (unclipping at the
     gate, pair apart in the sim, wave game and agility in Badalona's dogs'
     areas).

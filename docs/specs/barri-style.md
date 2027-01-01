@@ -101,6 +101,14 @@ stayed behind.
 ours, all made up (`data/shop_names.json`); `python tools/shop_signs.py` letters
 them into one sheet the facade shader reads, so they cost no draw call.
 
+**At the end of a front** a bay is cut short, mostly by a round corner. The wall
+there says how much of it is lost (`HouseMesh.LOST`), and the shader makes the
+shop narrower, or leaves plain wall where under 0.45 of a bay is left.
+
+**Trade signs.** About one shop in three hangs a sign from an arm under the
+course, with its trade painted on both faces by the facade shader
+(`trade_mark`): the same trade as its window and its name.
+
 A building in a layout is one box, 30 to 80 m long. `Houses`
 (`world/houses.gd`) says which houses stand there and `HouseMesh`
 (`world/house_mesh.gd`) draws them as one mesh in one material, so it costs no

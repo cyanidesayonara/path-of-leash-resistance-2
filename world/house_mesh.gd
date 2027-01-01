@@ -6,6 +6,9 @@ extends RefCounted
 ##
 ## Every vertex says what it is part of: UV is (the house's own number, m over
 ## the foot), UV2 is (wall colour + 16 x shutter colour, Part + 16 x pattern).
+## Where the front ends inside a bay, its number there has the share of the bay
+## that is lost added, times LOST (taken off, at the front's high end), so the
+## shop in it is made to fit.
 
 enum Part {
 	FRONT, BLANK, TERRACE, TILES, DARK, PALE, CLOTH, SIGN, TOWER, DOME, GREEN, GLAZED, CERAMIC
@@ -26,6 +29,7 @@ const MERLON := Vector3(1.1, 0.8, 0.5)  # along the wall, up, across it
 const MERLON_EVERY := 2.2  # m
 const ROD := 0.05
 const ROUND := 0.6  # m, a corner: a leash laid round the box is 0.25 m off it
+const LOST := 0.4
 const BALL := Vector2i(8, 4)  # faces round, and up
 const COPING := Vector2(0.12, 0.16)  # m up, and out past the parapet in all
 
@@ -37,6 +41,7 @@ var _code := 0.0
 var _pattern := 0
 var _seed := 0.0
 var _long := true
+var _rhythm := 3.2
 var _cut: Array[float] = [0.0, 0.0, 0.0, 0.0]  # m off each corner
 
 
@@ -67,6 +72,7 @@ func _build(b: Solid, style: BarriStyle) -> void:
 	_foot = Houses.foot(b)
 	var h := style.houses
 	h.rhythm = style.bay_width
+	_rhythm = style.bay_width
 	var rows := h.rows(b, style)
 	for of in rows:
 		_row(b, style, of, rows)
@@ -172,14 +178,36 @@ func p(a: float, y: float, d: float) -> Vector3:
 	return (at if _bend == null else _bend.carry(at)) - _origin
 
 
+## A front from `lo` to `hi` in walls of (from, to, mark): a bay that it ends
+## inside is one of its own, marked with the share of the bay that is lost.
+func _bays(lo: float, hi: float) -> Array[Vector3]:
+	var first := lo / _rhythm - floorf(lo / _rhythm + 0.001)
+	var last := ceilf(hi / _rhythm - 0.001) - hi / _rhythm
+	var from := lo + (1.0 - first) * _rhythm if first > 0.002 else lo
+	var to := hi - (1.0 - last) * _rhythm if last > 0.002 else hi
+	if from > to + 0.01:  # all inside one bay
+		return [Vector3(lo, hi, LOST * (first if first > last else -last))]
+	var out: Array[Vector3] = []
+	if from > lo:
+		out.append(Vector3(lo, from, LOST * first))
+	if to > from + 0.01:
+		out.append(Vector3(from, to, 0.0))
+	if to < hi:
+		out.append(Vector3(to, hi, -LOST * last))
+	return out
+
+
 func _wall(lo: float, hi: float, d: float, y0: float, y1: float, back: bool) -> void:
 	var n := p(0.0, 0.0, 1.0 if back else -1.0) - p(0.0, 0.0, 0.0)
-	quad([p(lo, y0, d), p(hi, y0, d), p(hi, y1, d), p(lo, y1, d)], n, Part.FRONT)
+	for w in _bays(lo, hi):
+		quad([p(w.x, y0, d), p(w.y, y0, d), p(w.y, y1, d), p(w.x, y1, d)], n, Part.FRONT, w.z)
 
 
 func _side(d0: float, d1: float, a: float, y0: float, y1: float, end: bool, part: Part) -> void:
 	var n := p(1.0 if end else -1.0, 0.0, 0.0) - p(0.0, 0.0, 0.0)
-	quad([p(a, y0, d0), p(a, y0, d1), p(a, y1, d1), p(a, y1, d0)], n, part)
+	var walls: Array[Vector3] = [Vector3(d0, d1, 0.0)]
+	for w in _bays(d0, d1) if part == Part.FRONT else walls:
+		quad([p(a, y0, w.x), p(a, y0, w.y), p(a, y1, w.y), p(a, y1, w.x)], n, part, w.z)
 
 
 func _terrace(one: Houses.House, near: float, far: float, y: float) -> void:
@@ -425,13 +453,25 @@ func bent(q: Array[Vector3], n: Array[Vector3], part: Part, u := Vector2.ZERO) -
 		_st.add_vertex(q[k])
 
 
-func quad(q: Array[Vector3], n: Vector3, part: Part) -> void:
-	_tri(q[0], q[1], q[2], n, part)
-	_tri(q[0], q[2], q[3], n, part)
+## A face with a picture on it, from its low near corner round: UV is then where
+## on it, across (round the house's number, as a tower's is) and up, plus `mark`.
+func painted(q: Array[Vector3], n: Vector3, part: Part, mark := 0.0) -> void:
+	var flip := (q[1] - q[0]).cross(q[2] - q[0]).dot(n) > 0.0
+	for k: int in [0, 2, 1, 0, 3, 2] if flip else [0, 1, 2, 0, 2, 3]:
+		_st.set_normal(n)
+		var across := 0.4 if k == 1 or k == 2 else -0.4
+		_st.set_uv(Vector2(_seed + across, mark + (1.0 if k > 1 else 0.0)))
+		_st.set_uv2(Vector2(_code, float(part + 16 * _pattern)))
+		_st.add_vertex(q[k])
+
+
+func quad(q: Array[Vector3], n: Vector3, part: Part, mark := 0.0) -> void:
+	_tri(q[0], q[1], q[2], n, part, mark)
+	_tri(q[0], q[2], q[3], n, part, mark)
 
 
 ## Wound to face `n`, whichever way round its corners came.
-func _tri(a: Vector3, b: Vector3, c: Vector3, n: Vector3, part: Part) -> void:
+func _tri(a: Vector3, b: Vector3, c: Vector3, n: Vector3, part: Part, mark := 0.0) -> void:
 	var way := (b - a).cross(c - a)
 	var flip := way.dot(n) > 0.0
 	if _bend != null:  # the way it faces where the street has turned
@@ -439,6 +479,6 @@ func _tri(a: Vector3, b: Vector3, c: Vector3, n: Vector3, part: Part) -> void:
 		n = turned if turned.dot(n) > 0.7 else n
 	for v: Vector3 in [a, c, b] if flip else [a, b, c]:
 		_st.set_normal(n)
-		_st.set_uv(Vector2(_seed, v.y + _origin.y - _foot))
+		_st.set_uv(Vector2(_seed + mark, v.y + _origin.y - _foot))
 		_st.set_uv2(Vector2(_code, float(part + 16 * _pattern)))
 		_st.add_vertex(v)

@@ -245,7 +245,7 @@
     {"id": "sol_table_2", "kind": "cafe_table", "x": 182, "z": 268, "y": 0.15},
     {"id": "sol_table_3", "kind": "cafe_table", "x": 186, "z": 268, "y": 0.15},
     {"id": "diamant_earth_1", "kind": "loose_earth", "variant": "ham", "x": 169.5, "z": 151.2, "y": 0.15},
-    {"id": "diamant_earth_2", "kind": "loose_earth", "variant": "ham", "x": 169.5, "z": 182.6, "y": 0.15},
+    {"id": "diamant_earth_2", "kind": "loose_earth", "variant": "ham", "x": 173.4, "z": 181.4, "y": 0.15},
     {"id": "diamant_earth_3", "kind": "loose_earth", "variant": "ham", "x": 184.4, "z": 183.0, "y": 0.15},
     {"id": "diamant_earth_4", "kind": "loose_earth", "variant": "ham", "x": 189.6, "z": 165.8, "y": 0.15},
     {"id": "vila_chairs", "kind": "chair_tower", "x": 78.0, "z": 262.0, "y": 0.15},

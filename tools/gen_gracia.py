@@ -176,7 +176,7 @@ def build() -> dict:
         props.append({"id": f"sol_table_{idx}", "kind": "cafe_table", "x": tx, "z": 268, "y": Y})
     # Plaça de la Vila signature leash trick: leaning chair tower (sim/chair_tower.gd) + pastry cart Look-Up spot
     # loose earth round Diamant, one patch with something under it (docs/specs/buried-find.md)
-    for n, (ex, ez) in enumerate([(169.5, 151.2), (169.5, 182.6), (184.4, 183.0), (189.6, 165.8)], 1):
+    for n, (ex, ez) in enumerate([(169.5, 151.2), (173.4, 181.4), (184.4, 183.0), (189.6, 165.8)], 1):
         props.append({"id": f"diamant_earth_{n}", "kind": "loose_earth", "variant": "ham", "x": ex, "z": ez, "y": Y})
     props.append({"id": "vila_chairs", "kind": "chair_tower", "x": 78.0, "z": 262.0, "y": Y})
     props.append({"id": "vila_bakery", "kind": "candy_cart", "x": 54.0, "z": 265.0, "y": Y})

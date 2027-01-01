@@ -164,3 +164,18 @@ func test_no_plate_hides_another_in_the_zoomed_out_view() -> void:
 			for b in a:
 				check(not taken[a].intersects(taken[b]), "%s: two plates in one place" % id)
 		labels.free()
+
+
+## Seen from behind, through a house that has faded, a plate's letters were
+## there without it and mirrored (backlog 93).
+func test_a_wall_plates_letters_are_only_faces() -> void:
+	var plain := Plaque.painted(Color.WHITE)
+	var plate := Plaque.strip("Carrer dels Àngels", 0.3, plain, plain)
+	var a := plate.mesh.surface_get_arrays(1)
+	var nor: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var order: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var fronts := 0
+	for k in order:
+		fronts += int(nor[k].z > 0.5)
+	check_eq(fronts, order.size(), "nothing but faces, out from the wall")
+	check(fronts > 100, "and they are all there from the front: %d" % fronts)
