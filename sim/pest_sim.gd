@@ -470,24 +470,22 @@ func _wrapped_or_tripped_dog(world: SimWorld, i: int) -> int:
 
 
 func _taut_leash_hit(world: SimWorld, i: int, radius: float) -> int:
-	var p2 := Vector2(pos[i].x, pos[i].z)
-	var hit_r := radius + TAUT_PAD
 	for r in world.ropes.size():
-		var rope := world.ropes[r]
-		if rope.stretch < TAUT_STRETCH:
-			continue
-		var pts := rope.points
-		for k in pts.size():
-			if pts[k].y - pos[i].y >= TAUT_HEIGHT:
-				continue
-			if Vector2(pts[k].x, pts[k].z).distance_to(p2) <= hit_r:
-				return r
-			if k + 1 < pts.size() and pts[k + 1].y - pos[i].y < TAUT_HEIGHT:
-				var a := Vector2(pts[k].x, pts[k].z)
-				var b := Vector2(pts[k + 1].x, pts[k + 1].z)
-				if Geometry2D.get_closest_point_to_segment(p2, a, b).distance_to(p2) <= hit_r:
-					return r
+		if leash_on(world.ropes[r], i, radius):
+			return r
 	return -1
+
+
+## Whether `rope` lies taut across pest i.
+func leash_on(rope: RopeSim, i: int, radius: float) -> bool:
+	if rope.stretch < TAUT_STRETCH:
+		return false
+	return RopeWrap.passes(rope.points, pos[i], radius + TAUT_PAD, TAUT_HEIGHT)
+
+
+## The other pair's leash closes on a pickpocket one pair has put down.
+func tie_up(i: int) -> void:
+	_down(i, State.TIED, TIE_TIME)
 
 
 func _notice_human(world: SimWorld, i: int) -> int:

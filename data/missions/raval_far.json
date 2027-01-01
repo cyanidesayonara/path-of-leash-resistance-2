@@ -14,5 +14,8 @@
     {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap the lamp on Carrer d'en Robador", "solid": "rav_lamp_16", "turns": 1},
     {"id": "scatter", "kind": "scatter", "label": "Scatter the pigeons by the old church", "count": 1},
     {"id": "mark_orange", "kind": "mark", "label": "Mark an orange tree in the courtyard", "solid": "orange_pati_2"}
+  ],
+  "coop_goals": [
+    {"id": "coop_sync_whirl", "kind": "coop", "what": "sync_whirl", "label": "Whirl both humans at the same time", "count": 1}
   ]
 }

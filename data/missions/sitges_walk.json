@@ -10,5 +10,8 @@
     {"id": "mark_palm", "kind": "mark", "label": "Mark a palm on the promenade", "solid": "palm_sit_5"},
     {"id": "scatter", "kind": "scatter", "label": "Scatter the church's pigeons", "count": 1},
     {"id": "sniff_cannon", "kind": "sniff", "label": "Sniff a cannon on the bulwark", "solid": "cannon_2"}
+  ],
+  "coop_goals": [
+    {"id": "coop_bail", "kind": "coop", "what": "bail", "label": "Get the other dog out of a scolding", "count": 1}
   ]
 }

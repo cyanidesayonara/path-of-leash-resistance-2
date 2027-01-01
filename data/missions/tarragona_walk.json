@@ -11,5 +11,8 @@
     {"id": "castell", "kind": "castell", "label": "Get your human past the human tower before it closes"},
     {"id": "mark_lamp", "kind": "mark", "label": "Mark a lamp before the cathedral", "solid": "tar_seu_lamp_2"},
     {"id": "arena", "kind": "visit", "label": "Walk into the amphitheatre", "anchor": "place_arena", "radius": 7.0}
+  ],
+  "coop_goals": [
+    {"id": "coop_sync_whirl", "kind": "coop", "what": "sync_whirl", "label": "Whirl both humans at the same time", "count": 1}
   ]
 }

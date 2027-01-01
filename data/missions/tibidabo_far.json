@@ -13,5 +13,8 @@
     {"id": "funicular", "kind": "funicular", "label": "Watch the funicular go by, from the fence", "anchor": "watch_funicular"},
     {"id": "mark_viewfinder", "kind": "mark", "label": "Mark the middle viewfinder", "solid": "viewfinder_m"},
     {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of mountain pigeons", "count": 2}
+  ],
+  "coop_goals": [
+    {"id": "coop_sync_whirl", "kind": "coop", "what": "sync_whirl", "label": "Whirl both humans at the same time", "count": 1}
   ]
 }

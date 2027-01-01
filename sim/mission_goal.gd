@@ -73,7 +73,9 @@ const KINDS: Dictionary[String, Kind] = {
 	"coop": Kind.COOP,
 }
 const PEST_WHATS: Array[String] = ["", "pickpocket", "dog", "ko"]
-const COOP_WHATS: Array[String] = ["", "maypole", "sync_whirl", "team_save", "cross"]
+const COOP_WHATS: Array[String] = [
+	"", "maypole", "sync_whirl", "team_save", "cross", "caught", "bail"
+]
 ## Each business kind's DogBusiness act.
 const ACTS: Dictionary[Kind, DogBusiness.Act] = {
 	Kind.SNIFF: DogBusiness.Act.SNIFF,

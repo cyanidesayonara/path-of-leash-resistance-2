@@ -10,5 +10,8 @@
     {"id": "domino", "kind": "domino", "label": "Keep your human's phone clear of a domino slam"},
     {"id": "scatter", "kind": "scatter", "label": "Scatter some pigeons on the way up", "count": 1},
     {"id": "sniff_finder", "kind": "sniff", "label": "Sniff the viewfinder at the lookout", "solid": "mirador_finder"}
+  ],
+  "coop_goals": [
+    {"id": "coop_sync_whirl", "kind": "coop", "what": "sync_whirl", "label": "Whirl both humans at the same time", "count": 1}
   ]
 }

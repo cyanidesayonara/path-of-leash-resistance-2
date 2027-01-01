@@ -17,5 +17,8 @@
     {"id": "visit_platja", "kind": "visit", "label": "Reach the beach", "anchor": "place_platja", "radius": 10.0},
     {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of beach pigeons", "count": 2},
     {"id": "foil_pest", "kind": "pest", "label": "Foil a street pest by the beach", "count": 1}
+  ],
+  "coop_goals": [
+    {"id": "coop_caught", "kind": "coop", "what": "caught", "label": "Tie up a pickpocket with both leashes", "count": 1}
   ]
 }

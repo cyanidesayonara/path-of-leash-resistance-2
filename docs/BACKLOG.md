@@ -1014,11 +1014,10 @@ Work through these in order after the private-repo switch (88).
     and slowly put the phone away.
 92. **Couch co-op as a selling point.** Add goals and moments that genuinely
     need two leashes working together (not just two pairs in the same plaza).
-    First part built, awaiting play (`docs/specs/coop.md`): maypole, two
-    whirls at once, team save and crossed leashes, as tricks and bonus goals;
-    one row in the pause menu, or Start and A on a second pad, to join. Left:
-    a pickpocket caught between two leashes, one dog breaking the other's
-    human out of a scold and bonus goals in the other barris.
+    Built, awaiting play (`docs/specs/coop.md`): maypole, two whirls at once,
+    team save, crossed leashes, a pickpocket caught between two leashes and a
+    dog bailed out of a scolding, as tricks and as bonus goals in every barri;
+    one row in the pause menu, or Start and A on a second pad, to join.
 93. **Level-by-level polish and glitch pass.** Polish models, animations and
     graphics and fix glitches across all 16 barris, one level at a time.
     Drawn floor shapes stay in Gràcia only (`test_ground_life.gd`).

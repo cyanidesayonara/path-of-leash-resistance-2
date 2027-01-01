@@ -12,5 +12,8 @@
     {"id": "domino", "kind": "domino", "label": "Keep your human's phone clear of two domino slams", "count": 2},
     {"id": "mark_west", "kind": "mark", "label": "Mark the barber's pole on the west stairs", "solid": "barber_2"},
     {"id": "dig", "kind": "dig", "label": "Dig in a flower bed by the river", "count": 1}
+  ],
+  "coop_goals": [
+    {"id": "coop_bail", "kind": "coop", "what": "bail", "label": "Get the other dog out of a scolding", "count": 1}
   ]
 }

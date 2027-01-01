@@ -15,5 +15,8 @@
     {"id": "visit_discordia", "kind": "visit", "label": "Reach the house of bones", "anchor": "place_discordia", "radius": 8.0},
     {"id": "visit_granados", "kind": "visit", "label": "Reach the top of Enric Granados", "anchor": "place_granados", "radius": 8.0},
     {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of superblock pigeons", "count": 2}
+  ],
+  "coop_goals": [
+    {"id": "coop_maypole", "kind": "coop", "what": "maypole", "label": "Wrap the same pole together (Maypole)", "count": 1}
   ]
 }

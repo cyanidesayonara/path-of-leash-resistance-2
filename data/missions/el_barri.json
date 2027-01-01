@@ -15,5 +15,8 @@
     {"id": "leash_letters", "kind": "letters", "label": "Collect the 5 LEASH letters", "count": 5},
     {"id": "pigeons", "kind": "scatter", "label": "Scatter the pigeons", "count": 1},
     {"id": "wrap_diamant", "kind": "wrap", "label": "Wrap Diamant's big lamp", "solid": "diamant_lamp_c", "turns": 1}
+  ],
+  "coop_goals": [
+    {"id": "coop_bail", "kind": "coop", "what": "bail", "label": "Get the other dog out of a scolding", "count": 1}
   ]
 }

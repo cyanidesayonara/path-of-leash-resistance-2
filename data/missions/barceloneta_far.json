@@ -13,5 +13,8 @@
     {"id": "sniff_stall", "kind": "sniff", "label": "Sniff the fruit stall at the market", "solid": "mercat_stall_1"},
     {"id": "dig_bed", "kind": "dig", "label": "Dig in the market square's flower bed", "solid": "mercat_bed"},
     {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of beach pigeons", "count": 2}
+  ],
+  "coop_goals": [
+    {"id": "coop_sync_whirl", "kind": "coop", "what": "sync_whirl", "label": "Whirl both humans at the same time", "count": 1}
   ]
 }

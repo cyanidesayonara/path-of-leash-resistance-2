@@ -10,5 +10,8 @@
     {"id": "mark_viewfinder", "kind": "mark", "label": "Mark a viewfinder over the city", "solid": "viewfinder_e"},
     {"id": "wrap_post", "kind": "wrap", "label": "Wrap a post under the garlands", "solid": "fair_post_se", "turns": 1},
     {"id": "scatter_fair", "kind": "scatter", "label": "Scatter the fairground pigeons", "count": 1}
+  ],
+  "coop_goals": [
+    {"id": "coop_cross", "kind": "coop", "what": "cross", "label": "Cross both leashes and hold tension", "count": 1}
   ]
 }

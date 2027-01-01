@@ -53,3 +53,20 @@ static func from_end(
 		sweep += SimMath.angle_to(last, p)
 		last = p
 	return sweep / TAU
+
+
+## Whether a stretch of the rope under `height` above `at` passes within
+## `reach` of it on the ground plan.
+static func passes(pts: PackedVector3Array, at: Vector3, reach: float, height: float) -> bool:
+	var p2 := Vector2(at.x, at.z)
+	for k in pts.size():
+		if pts[k].y - at.y >= height:
+			continue
+		if Vector2(pts[k].x, pts[k].z).distance_to(p2) <= reach:
+			return true
+		if k + 1 < pts.size() and pts[k + 1].y - at.y < height:
+			var a := Vector2(pts[k].x, pts[k].z)
+			var b := Vector2(pts[k + 1].x, pts[k + 1].z)
+			if Geometry2D.get_closest_point_to_segment(p2, a, b).distance_to(p2) <= reach:
+				return true
+	return false

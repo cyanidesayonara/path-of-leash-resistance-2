@@ -20,7 +20,9 @@ enum Trick {
 	LEASH_WORD,
 	TEAM_SAVE,
 	MAYPOLE,
-	SYNC_WHIRL
+	SYNC_WHIRL,
+	ARREST,
+	PUPPY_EYES
 }
 
 const NAMES: Array[String] = [
@@ -39,9 +41,11 @@ const NAMES: Array[String] = [
 	"TEAM SAVE",
 	"MAYPOLE",
 	"SYNC WHIRL",
+	"CITIZEN'S ARREST",
+	"PUPPY EYES",
 ]
 const POINTS: Array[int] = [
-	100, 250, 400, 600, 150, 50, 200, 300, 150, 500, 500, 500, 600, 450, 550
+	100, 250, 400, 600, 150, 50, 200, 300, 150, 500, 500, 500, 600, 450, 550, 700, 350
 ]
 ## A repeat in the same chain is worth half the last of its kind, never less.
 const REPEAT_MIN := 10
@@ -86,6 +90,8 @@ var _letters_done := false
 var _maypoles_was := 0
 var _sync_whirls_was := 0
 var _team_saves_was := 0
+var _catches_was := 0
+var _bails_was := 0
 ## Their human has been afloat since they were last dry (SwimSea).
 var _dunked := false
 
@@ -110,6 +116,8 @@ func _init(p_pair: int, world: SimWorld) -> void:
 		_maypoles_was = world.coop.maypoles
 		_sync_whirls_was = world.coop.sync_whirls
 		_team_saves_was = world.coop.team_saves
+		_catches_was = world.coop.catches
+		_bails_was = world.coop.bails
 
 
 ## After the world's step: knocks first (a fling that lands hard cracks the
@@ -149,6 +157,12 @@ func step(world: SimWorld, dt: float) -> void:
 		while world.coop.team_saves > _team_saves_was:
 			_team_saves_was += 1
 			add(Trick.TEAM_SAVE)
+		while world.coop.catches > _catches_was:
+			_catches_was += 1
+			add(Trick.ARREST)
+		while world.coop.bails > _bails_was:
+			_bails_was += 1
+			add(Trick.PUPPY_EYES)
 	if _tumbles(world) != _tumbles_was:
 		if _tumbles(world) > _tumbles_was:
 			add(Trick.TUMBLE)
@@ -253,6 +267,9 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_32(_maypoles_was)
 		out.put_32(_sync_whirls_was)
 		out.put_32(_team_saves_was)
+	if _catches_was > 0 or _bails_was > 0:
+		out.put_32(_catches_was)
+		out.put_32(_bails_was)
 
 
 func _clear() -> void:

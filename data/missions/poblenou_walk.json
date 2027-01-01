@@ -10,5 +10,8 @@
     {"id": "scatter", "kind": "scatter", "label": "Scatter Poblenou's pigeons", "count": 1},
     {"id": "wrap_plane", "kind": "wrap", "label": "Wrap a plane tree on the Rambla", "solid": "pob_plane_8", "turns": 1},
     {"id": "sniff_orxata", "kind": "sniff", "label": "Sniff the horchata cart", "solid": "pob_orxata"}
+  ],
+  "coop_goals": [
+    {"id": "coop_maypole", "kind": "coop", "what": "maypole", "label": "Wrap the same pole together (Maypole)", "count": 1}
   ]
 }

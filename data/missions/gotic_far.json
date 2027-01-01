@@ -14,5 +14,8 @@
     {"id": "wrap_tree", "kind": "wrap", "label": "Wrap a tree in Sant Felip Neri", "solid": "neri_tree_1", "turns": 1},
     {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of Gòtic pigeons", "count": 2},
     {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a post", "count": 1}
+  ],
+  "coop_goals": [
+    {"id": "coop_cross", "kind": "coop", "what": "cross", "label": "Cross both leashes and hold tension", "count": 1}
   ]
 }

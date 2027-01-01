@@ -10,5 +10,8 @@
     {"id": "mark_mural", "kind": "mark", "label": "Mark a finished mural", "solid": "mural_e/0"},
     {"id": "spray", "kind": "spray", "label": "Get your human past the muralist without a faceful"},
     {"id": "sniff_cans", "kind": "sniff", "label": "Sniff the muralist's crate of cans", "solid": "paint_crate_1"}
+  ],
+  "coop_goals": [
+    {"id": "coop_cross", "kind": "coop", "what": "cross", "label": "Cross both leashes and hold tension", "count": 1}
   ]
 }

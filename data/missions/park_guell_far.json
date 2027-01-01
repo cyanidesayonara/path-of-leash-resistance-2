@@ -13,5 +13,8 @@
     {"id": "mark_ball", "kind": "mark", "label": "Mark a stone ball on the path", "solid": "guell_ball_8"},
     {"id": "sniff_dragon", "kind": "sniff", "label": "Sniff the dragon on the stairs", "solid": "guell_dragon"},
     {"id": "sniff_bench", "kind": "sniff", "label": "Sniff the bench by the stone balls", "solid": "guell_bench_top_2"}
+  ],
+  "coop_goals": [
+    {"id": "coop_bail", "kind": "coop", "what": "bail", "label": "Get the other dog out of a scolding", "count": 1}
   ]
 }

@@ -201,3 +201,123 @@ func test_a_human_scolds_only_their_own_dog() -> void:
 	check(w.autopilots[1].mood.scolds > 0, "and was told off")
 	check_eq(w.autopilots[0].mood.scolds, 0, "pair 0's dog did nothing")
 	check_eq(w.autopilots[0].mood.beat, HumanMoodSim.Beat.NONE, "and hears nothing")
+
+
+## A pickpocket after human 0, and the two leashes drawn across them in turn.
+func _thief() -> SimWorld:
+	var w := _walk("res://data/missions/gotic_back.json", 2)
+	var pick := w.pests.kinds.find(PestSim.Kind.PICKPOCKET)
+	var at := w.pests.pos[pick]
+	w.pests.state[pick] = PestSim.State.STALK
+	w.pests.target_pair[pick] = 0
+	for i in 2:
+		_put(w, i, at + Vector3(20.0 + i, 0.0, 0.0), at + Vector3(21.0 + i, 0.0, 0.0))
+	w.humans[0].position = at + Vector3(0.0, 0.0, 3.0)
+	return w
+
+
+## Pair `i`'s leash lies taut across the pickpocket for one step of the rules.
+func _across(w: SimWorld, i: int, dt := SimClock.DT) -> void:
+	var at := w.pests.pos[w.pests.kinds.find(PestSim.Kind.PICKPOCKET)]
+	var rope := w.ropes[i]
+	rope.reset(at + Vector3(-3.0, 0.4, 0.0), at + Vector3(3.0, 0.7, 0.0))
+	rope.stretch = 1.0
+	w.pests.step(w, dt)
+	w.coop.step(w, dt)
+	rope.reset(at + Vector3(20.0, 0.4, 0.0), at + Vector3(21.0, 0.7, 0.0))
+
+
+func test_a_pickpocket_between_two_leashes_is_tied_up() -> void:
+	var w := _thief()
+	var pick := w.pests.kinds.find(PestSim.Kind.PICKPOCKET)
+	_across(w, 0)
+	check_eq(w.pests.state[pick], PestSim.State.TRIPPED, "one leash trips them")
+	_across(w, 0)
+	check_eq(w.coop.catches, 0, "the same leash again is no catch")
+	check_eq(w.pests.state[pick], PestSim.State.TRIPPED, "and they will be up again")
+	_across(w, 1)
+	check_eq(w.coop.catches, 1, "the other pair's leash ties them up")
+	check_eq(w.pests.state[pick], PestSim.State.TIED, "tied")
+	_across(w, 1)
+	_across(w, 0)
+	check_eq(w.coop.catches, 1, "once")
+
+
+## Pair 1's dog has dug and is being told off, with pair 0 `away` from them.
+func _told_off(away: float) -> SimWorld:
+	var w := _world(STREET)
+	var bed: Solid = w.solids.filter(func(s: Solid) -> bool: return s.id == "bed_plaza")[0]
+	var by := Vector3(bed.center.x - 0.8, bed.center.y, bed.center.z)
+	var human := by + Vector3(-2.7, 0.0, 0.0)
+	_put(w, 1, by, human)
+	_put(w, 0, human + Vector3(0.0, 0.0, away), human + Vector3(-1.5, 0.0, away))
+	w.business.dig_rate[1] = 20.0
+	var dig := InputFrame.make(Vector2.ZERO, InputFrame.Act.DIG)
+	for _t in 3 * SimClock.HZ:
+		w.step([InputFrame.new(), dig])
+		if w.autopilots[1].mood.beat == HumanMoodSim.Beat.SCOLD:
+			break
+	check_eq(w.autopilots[1].mood.beat, HumanMoodSim.Beat.SCOLD, "pair 1's dog is told off")
+	return w
+
+
+func test_the_other_dog_runs_up_and_ends_a_scolding() -> void:
+	var w := _told_off(3.0)
+	var mood := w.autopilots[1].mood
+	var steps := 0
+	while mood.is_scolding() and steps < 3 * SimClock.HZ:
+		w.step([InputFrame.make(Vector2(0.0, -1.0), InputFrame.Act.SPRINT), InputFrame.new()])
+		steps += 1
+	check_eq(w.coop.bails, 1, "she is bailed out")
+	check(steps * SimClock.DT < mood.scold_duration(), "before they were done")
+	check_eq(mood.beat, HumanMoodSim.Beat.GOOD_DOG, "her human is charmed")
+	check_eq(mood.good_dogs, 0, "which is no Good Dog of hers")
+	check(w.combos[0].tricks.has(ComboSim.Trick.PUPPY_EYES), "pair 0 scores it")
+	check(w.combos[1].tricks.has(ComboSim.Trick.PUPPY_EYES), "and pair 1")
+
+
+func test_a_dog_who_stays_away_bails_nobody_out() -> void:
+	var w := _told_off(6.0)
+	var mood := w.autopilots[1].mood
+	_hold(w, mood.scold_duration() * 0.8)
+	check(mood.is_scolding(), "still told off")
+	check_eq(w.coop.bails, 0, "nobody came")
+
+
+## The bonus a walk asks for can be had there: a pickpocket, or something to
+## be told off at, by the way their humans go.
+func test_every_bonus_can_be_had_on_its_walk() -> void:
+	var asked: Dictionary[String, int] = {}
+	for f in DirAccess.get_files_at("res://data/missions"):
+		var doc: Dictionary = JSON.parse_string(
+			FileAccess.get_file_as_string("res://data/missions/" + f)
+		)
+		for g: Dictionary in doc.get("coop_goals", []):
+			var what: String = g["what"]
+			asked[what] = asked.get(what, 0) + 1
+			if what in ["team_save", "caught", "bail"]:
+				var gap := _nearest_on_the_way("res://data/missions/" + f, what)
+				check(gap < 5.0, "%s: %s is %.1f m off the way" % [f, what, gap])
+	for what in MissionGoal.COOP_WHATS:
+		check(what == "" or asked.has(what), "some walk asks for %s" % what)
+
+
+func _nearest_on_the_way(path: String, what: String) -> float:
+	var w := _walk(path, 2)
+	var way: Array[Vector3] = [w.humans[0].position]
+	way.append_array(w.humans[0].route)
+	var best := INF
+	for k in range(1, way.size()):
+		var steps := ceili(way[k].distance_to(way[k - 1]))
+		for s in steps:
+			var p := way[k - 1].lerp(way[k], float(s) / steps)
+			if what != "bail":
+				check(w.pests != null, "%s has pickpockets" % path)
+				for i in w.pests.size():
+					if w.pests.kinds[i] == PestSim.Kind.PICKPOCKET:
+						best = minf(best, p.distance_to(w.pests.homes[i]))
+				continue
+			for solid in w.solids:
+				if solid.kind != null and solid.kind.id in HumanMoodSim.SCOLD_KINDS:
+					best = minf(best, Collide.gap(solid, p))
+	return best

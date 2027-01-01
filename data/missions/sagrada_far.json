@@ -16,5 +16,8 @@
     {"id": "mark_tree", "kind": "mark", "label": "Mark a west plane tree", "solid": "sf_tree_w3"},
     {"id": "visit_mallorca", "kind": "visit", "label": "Walk Carrer de Mallorca", "anchor": "place_mallorca", "radius": 8.0},
     {"id": "scatter", "kind": "scatter", "label": "Scatter the Mallorca pigeons", "count": 1}
+  ],
+  "coop_goals": [
+    {"id": "coop_bail", "kind": "coop", "what": "bail", "label": "Get the other dog out of a scolding", "count": 1}
   ]
 }

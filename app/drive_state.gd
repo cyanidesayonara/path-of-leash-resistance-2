@@ -80,7 +80,9 @@ static func of(s: Session, name: String, cutscene_last: Dictionary) -> Dictionar
 			"maypoles": co.maypoles,
 			"sync_whirls": co.sync_whirls,
 			"team_saves": co.team_saves,
-			"cross_holds": co.cross_holds
+			"cross_holds": co.cross_holds,
+			"catches": co.catches,
+			"bails": co.bails
 		}
 	var combos: Array = []
 	for c in s.world.combos:

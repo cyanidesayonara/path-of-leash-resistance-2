@@ -392,6 +392,16 @@ func _end_scold(rope: RopeSim, tug: TugSim) -> void:
 	scold_cd = SCOLD_COOLDOWN
 
 
+## The other pair's dog has come up to them mid-scold: they let it go, and are
+## charmed (docs/specs/coop.md). No Good Dog moment of their own dog's.
+func bail_out(rope: RopeSim, tug: TugSim, at: Vector3) -> void:
+	_end_scold(rope, tug)
+	beat = Beat.GOOD_DOG
+	beat_t = good_duration()
+	pause_t = GOOD_PAUSE_TIME
+	focus = at
+
+
 func _clear_beat() -> void:
 	beat = Beat.NONE
 	good_kind = GoodKind.NONE

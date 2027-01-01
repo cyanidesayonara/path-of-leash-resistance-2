@@ -10,5 +10,8 @@
     {"id": "mark_palm", "kind": "mark", "label": "Mark a Montjuïc garden palm", "solid": "palm_mont_w1"},
     {"id": "wrap_magica", "kind": "wrap", "label": "Wrap a lamp by the Magic Fountain", "solid": "magica_lamp_sw", "turns": 1},
     {"id": "scatter_mont", "kind": "scatter", "label": "Scatter the castle pigeons", "count": 1}
+  ],
+  "coop_goals": [
+    {"id": "coop_cross", "kind": "coop", "what": "cross", "label": "Cross both leashes and hold tension", "count": 1}
   ]
 }

@@ -14,5 +14,8 @@
     {"id": "mark_log", "kind": "mark", "label": "Mark the log by the east steps", "solid": "log_4"},
     {"id": "wrap_shore", "kind": "wrap", "label": "Wrap the signpost on the east shore", "solid": "shore_post", "turns": 1},
     {"id": "sniff_north", "kind": "sniff", "label": "Sniff the bench behind the water", "solid": "panta_bench_3"}
+  ],
+  "coop_goals": [
+    {"id": "coop_sync_whirl", "kind": "coop", "what": "sync_whirl", "label": "Whirl both humans at the same time", "count": 1}
   ]
 }

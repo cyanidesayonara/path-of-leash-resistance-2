@@ -10,5 +10,8 @@
     {"id": "mark_park", "kind": "mark", "label": "Mark a park plane tree", "solid": "sf_tree_w2"},
     {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap a Mallorca plaza lamp", "solid": "sf_lamp_sw", "turns": 1},
     {"id": "scatter_sf", "kind": "scatter", "label": "Scatter the Sagrada Família pigeons", "count": 1}
+  ],
+  "coop_goals": [
+    {"id": "coop_maypole", "kind": "coop", "what": "maypole", "label": "Wrap the same pole together (Maypole)", "count": 1}
   ]
 }
