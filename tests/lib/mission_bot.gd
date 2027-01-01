@@ -9,40 +9,42 @@ extends RefCounted
 
 enum Mode { GOALS, BREAK }
 
-## Seconds one try at a goal may take before she counts it failed.
-const TRY_TIME := 45.0
-## A goal met only after this many tries is flagged for a feel item.
-const FEEL_TRIES := 3
-## Tries per goal before she gives it up.
-const MAX_TRIES := 4
+const TRY_TIME := 45.0  # s one try at a goal may take before it has failed
+const FEEL_TRIES := 3  # a goal met only after this many is flagged for a feel item
+const UNWINDS := 6  # with no step gained: then she takes the risk
+const MAX_TRIES := 4  # per goal before she gives it up
 ## Input noise: the move turned by up to this, re-rolled this often.
 const NOISE_TURN := deg_to_rad(25.0)
 const NOISE_EVERY := 0.4  # s
-## The chance, per re-roll, of letting go of the stick for one re-roll.
-const NOISE_IDLE := 0.06
-## Sprint when the next waypoint is farther than this.
-const SPRINT_FAR := 6.0  # m
+const NOISE_IDLE := 0.06  # the chance, per re-roll, of letting go of the stick
+const SPRINT_FAR := 6.0  # m to go
 const WAYPOINT_REACH := 0.45  # m
+const FELL := 1.2  # m
+const STOREY := 1.4  # m: a slide's middle belongs to its top
+const OTHER_FLOOR := 50.0  # m: what is on her human's floor comes first
+const STOREY_LEFT := 2.2  # m, and is given up only from further than this
 ## Replan when the dog has made less than this progress in STUCK_TIME.
 const STUCK_MOVE := 0.6  # m
 const STUCK_TIME := 2.5  # s
-## Dog business: stand this far off the spot's footprint, inside its reach.
-const SPOT_GAP := 0.25  # m
+## So many times over, her human is held by something she cannot see from
+## where she pulls: back to them, and slack, so that they walk on.
+const STUCKS := 3
+const BACK_OFF := 5.0  # s
+const NO_GAIN := 8.0  # s with no step further along her path: the same
+const FARTHER := 6  # cells
+const SPOT_GAP := 0.25  # m off a spot's footprint, for its business
 ## Circling: this far beyond the solid's radius, and laps past the goal.
 const LAP_OUT := 0.55  # m
 const LAP_EXTRA := 0.6
-## An unwinding lap that gains nothing for this long is jammed: turn round.
-const JAM_TIME := 4.0  # s
-## Dragged this far off the circle, she starts the laps again.
-const LAP_LOST := 1.5  # m
-## A whirl winds this many laps before the dog strains away.
-const WHIRL_LAPS := 1.6
-## Poles a whirl may use: tall enough, this near the dog.
-const POLE_TOP := 1.5  # m above the ground
-const POLE_SEEK := 25.0  # m
+const JAM_TIME := 4.0  # s an unwinding lap may gain nothing before she turns round
+const WALL := 4.0  # m: what the leash is round is too big to lap
+const ROUND_WALL := 60  # cells
+const LAP_LOST := 1.5  # m off the circle, and she starts the laps again
+const WHIRL_LAPS := 1.6  # before she strains away
+const POLE_TOP := 1.5  # m above the ground, for a whirl
+const POLE_SEEK := 25.0  # m from the dog
 const BREAK_SEEK := 400.0  # m
-## Pigeons: charge from this near.
-const CHARGE_FROM := 3.5  # m
+const CHARGE_FROM := 3.5  # m, at pigeons
 ## El Gegant: lap him this far beyond his skirt, farther while he twirls.
 const GEGANT_LAP := 0.5  # m
 const GEGANT_AWAY := 1.6  # m
@@ -66,6 +68,7 @@ var world: SimWorld
 var layout: Layout
 var mode: Mode = Mode.GOALS
 var nav: BotNav
+var walls := BotWalls.new()
 ## Per goal: tries begun and the tick it was met (-1 not yet).
 var tries := PackedInt32Array()
 var met_at := PackedInt32Array()
@@ -103,12 +106,19 @@ var _path := PackedVector3Array()
 var _path_i := 0
 var _path_to := Vector3.INF
 var _stuck_t := 0.0
+var _stucks := 0
+var _rest_t := 0.0
+## The fewest cells she has had left to go, and how long since she gained one.
+var _left := 0
+var _left_t := 0.0
 var _stuck_at := Vector3.ZERO
 ## Circling state: the center, sweep so far and last angle.
 var _swept := 0.0
 var _last := 0.0
 var _lapping := false
 var _pole := -1
+var _found := 0  # letters
+var _unwinds := 0  # to save the phone
 var _poles_tried: Array[int] = []
 var _lane := Vector3.INF
 
@@ -129,6 +139,11 @@ func _init(p_world: SimWorld, p_layout: Layout, seed_value: int, p_mode := Mode.
 
 ## This tick's input for player 0.
 func next() -> InputFrame:
+	var f := _next()
+	return f if mode == Mode.BREAK else BotPests.warned(world, f, _lapping)
+
+
+func _next() -> InputFrame:
 	var m := world.mission
 	for g in m.done.size():
 		if m.done[g] == 1 and met_at[g] < 0:
@@ -137,8 +152,15 @@ func next() -> InputFrame:
 	var dodge := BotTraffic.dodge(world, waiting)
 	if dodge == null:
 		dodge = BotTraffic.hold_back(world, mode != Mode.BREAK)
+	if mode != Mode.BREAK and _unwind_at == Vector3.INF and _unwinds < UNWINDS:
+		if BotTraffic.winds_them_in(world) and _set_unwind():
+			_unwinds += 1
+			dodge = _unwind()
+	if dodge == null and mode != Mode.BREAK and nav.slides(world.dogs[0].position):
+		if goal < 0 or not nav.slides(BotSpots.where(world, m.mission.goals[goal])):
+			dodge = nav.off_the_slide(world.dogs[0].position, world.humans[0].position)
 	if dodge != null:
-		return dodge
+		return nav.kept_on(world.dogs[0].position, dodge)
 	if mode == Mode.BREAK:
 		return _noise(_break())
 	if goal >= 0 and m.done[goal] == 1:
@@ -156,89 +178,47 @@ func next() -> InputFrame:
 		var f := _unwind()
 		if f != null:
 			return _noise(f)
+	var found := world.letters.found if world.letters != null else 0
+	if goal >= 0 and (found > _found or _later(m.mission.goals[goal], STOREY_LEFT)):
+		tries[goal] -= 1  # the walk went on without it, or the next letter is far
+		goal = -1
+	_found = found
 	if goal < 0:
 		goal = _pick()
 		if goal < 0:
-			return _noise(_unwind() if _snagged() else _heel())
+			return _noise(_unwind() if not _under() and _snagged() else _heel())
 		tries[goal] += 1
 		_begin()
+	return _noise(_try())
+
+
+## At the goal she has picked, or resting from it, for as long as a try lasts.
+func _try() -> InputFrame:
+	if _rest_t > 0.0:
+		_rest_t -= SimClock.DT
+		return _heel()
 	_t += SimClock.DT
 	# the walk itself has to bring her to a table
 	var slow := BotTraffic.takes_long(world.mission.mission.goals[goal].kind, _path.size())
-	if _t > TRY_TIME * (2.0 if slow else 1.0):
+	var nearing := _left_t < STUCK_TIME and _left > FARTHER and _left < FARTHER * 1000
+	if _t > TRY_TIME * (2.0 if slow else 1.0) and not nearing:
 		if tries[goal] >= MAX_TRIES:
 			gave_up[goal] = 1
 			goal = -1
-			return _noise(_heel())
+			return _heel()
 		tries[goal] += 1
 		_begin()
 		_set_unwind()  # a try lost to a wound leash: unwind it first
-	return _noise(_work(m.mission.goals[goal]))
+	return _work(world.mission.mission.goals[goal])
 
 
 ## What the run came to, one line per goal and one for the mission.
 func report() -> Array[String]:
-	var out: Array[String] = []
-	var m := world.mission
-	for g in m.done.size():
-		var id := m.mission.goals[g].id
-		if m.done[g] == 1:
-			out.append(
-				"%s met at %.1f s in %d tries" % [id, met_at[g] / float(SimClock.HZ), tries[g]]
-			)
-			if tries[g] >= FEEL_TRIES:
-				out.append("FEEL %s took %d tries: a feel item for its card" % [id, tries[g]])
-		else:
-			out.append("%s NOT met (%d tries)" % [id, tries[g]])
-	var states := ["playing", "finished", "failed"]
-	(
-		out
-		. append(
-			(
-				"mission %s at %.1f s, %d stars, cracks %s (bumps %d, falls %d, traffic %d)"
-				% [
-					states[m.state],
-					world.tick / float(SimClock.HZ),
-					m.stars(),
-					m.cracks,
-					world.autopilots[0].bumps,
-					world.autopilots[0].falls,
-					world.hazards.hits if world.hazards != null else 0,
-				]
-			)
-		)
-	)
-	return out
+	return BotReport.lines(self)
 
 
-## One line on what she is doing, for tools/mission_bots.gd --trace.
 func status() -> String:
-	var id := world.mission.mission.goals[goal].id if goal >= 0 else "-"
-	var d := world.dogs[0].position
-	var h := world.humans[0].position
-	var line := "%6.1f s %s try %d %.0f dog (%.1f, %.2f, %.1f) human (%.1f, %.2f, %.1f) "
-	line += "rope %.1f/%d tug %d path %d/%d %s"
-	return (
-		line
-		% [
-			world.tick / float(SimClock.HZ),
-			id,
-			tries[goal] if goal >= 0 else 0,
-			_t,
-			d.x,
-			d.y,
-			d.z,
-			h.x,
-			h.y,
-			h.z,
-			world.ropes[0].static_winding,
-			world.ropes[0].contacts,
-			world.tugs[0].state,
-			_path_i,
-			_path.size(),
-			_path_to,
-		]
-	)
+	return BotReport.status(self)
 
 
 func _begin() -> void:
@@ -248,6 +228,8 @@ func _begin() -> void:
 	_path = PackedVector3Array()
 	_path_to = Vector3.INF
 	_lapping = false
+	_left = FARTHER * 1000
+	_left_t = 0.0
 	_swept = 0.0
 	_pole = -1
 	_lane = Vector3.INF
@@ -262,31 +244,32 @@ func _pick() -> int:
 	for g in m.done.size():
 		if m.done[g] == 1 or gave_up[g] == 1:
 			continue
-		var d := dog.distance_to(_where(m.mission.goals[g]))
+		if _later(m.mission.goals[g]):
+			continue
+		var at := BotSpots.where(world, m.mission.goals[g])
+		var d := dog.distance_to(at) + (100.0 if nav.slides(at) else 0.0)
+		if nav.stacked() and absf(at.y - world.humans[0].position.y) > STOREY:
+			d += OTHER_FLOOR
 		if d < best_d:
 			best = g
 			best_d = d
 	return best
 
 
-## Where goal g's work is, for picking the next.
-func _where(g: MissionGoal) -> Vector3:
-	var at := g.at
-	match g.kind:
-		MissionGoal.Kind.SNIFF, MissionGoal.Kind.MARK, MissionGoal.Kind.DIG:
-			var s := _spot(g)
-			at = s.center if s != null else world.dogs[0].position
-		MissionGoal.Kind.SCATTER:
-			at = world.flock.spots[world.flock.spot] if world.flock != null else Vector3.INF
-		MissionGoal.Kind.BOOP:
-			at = world.petanca.boule if world.petanca != null else Vector3.INF
-		MissionGoal.Kind.ROSETTE, MissionGoal.Kind.WRAP_GEGANT:
-			at = world.gegant.pos if world.gegant != null else Vector3.INF
-		_ when g.kind == MissionGoal.Kind.DOMINO or g.kind in BotTraffic.HAUNTS:
-			at = BotTraffic.haunt(world, g)
-		MissionGoal.Kind.WHIRL, MissionGoal.Kind.NEAR_MISS:
-			at = world.dogs[0].position
-	return at
+## Whether her human's walk has yet to come to goal g: to its floor, in a
+## house of them, or to a far-off flock.
+func _later(g: MissionGoal, off := STOREY) -> bool:
+	var h := world.humans[0]
+	var waits := g.kind == MissionGoal.Kind.LETTERS and nav.stacked()
+	waits = waits or g.kind == MissionGoal.Kind.SCATTER
+	if waits and nav.passes(h, BotSpots.where(world, g)):
+		return true
+	if g.kind == MissionGoal.Kind.WHIRL and nav.stacked() and not h.arrived and _pole < 0:
+		return BotSpots.no_pole(world, layout, nav)
+	var y := nav.reached_from(BotSpots.where(world, g))
+	if not nav.stacked() or h.arrived or absf(y - h.position.y) <= off:
+		return false
+	return nav.comes_to(h, y)
 
 
 func _work(g: MissionGoal) -> InputFrame:
@@ -298,10 +281,12 @@ func _work(g: MissionGoal) -> InputFrame:
 			var s := BotSpots.solid_at(layout, g.at)
 			var r := (s.radius() if s != null else 0.2) + DogSim.RADIUS + LAP_OUT
 			f = _lap(g.at, r, g.amount + LAP_EXTRA)
+		MissionGoal.Kind.BELL:
+			f = _ring()
 		MissionGoal.Kind.SCATTER:
 			f = _scatter()
 		MissionGoal.Kind.WHIRL:
-			f = _whirl()
+			f = nav.kept_on(world.dogs[0].position, _whirl())
 		MissionGoal.Kind.BOOP:
 			f = _charge(world.petanca.boule, 0.0)
 		MissionGoal.Kind.NEAR_MISS:
@@ -310,6 +295,10 @@ func _work(g: MissionGoal) -> InputFrame:
 			f = _rosette()
 		MissionGoal.Kind.WRAP_GEGANT:
 			f = _wrap_gegant()
+		MissionGoal.Kind.PEST:
+			var pest := BotPests.nearest(world, g)
+			var there := pest == Vector3.INF or BotPests.in_reach(world, pest)
+			f = BotPests.bark(world) if there else _goto(pest, 1.0)
 		MissionGoal.Kind.FUNICULAR, MissionGoal.Kind.TRAIN:
 			f = _goto(g.at, 1.0)  # and waits there for it
 		_ when g.kind in BotTraffic.HAUNTS:
@@ -321,9 +310,23 @@ func _work(g: MissionGoal) -> InputFrame:
 	return f
 
 
+## She is a floor below her human, who will come down to her: she keeps under
+## them, for the leash is too short to reach the stairs without them.
+func _under() -> bool:
+	var h := world.humans[0]
+	var y := world.dogs[0].position.y
+	return nav.stacked() and h.position.y - y > FELL and nav.comes_to(h, y)
+
+
 ## Walks at heel just ahead of her human: no tug, so they keep their route.
 func _heel() -> InputFrame:
 	var h := world.humans[0]
+	var under := _under()
+	if absf(h.position.y - world.dogs[0].position.y) > FELL and not under:
+		return _goto(h.position, 0.5)  # by the stairs, not under them
+	var past := BotTraffic.off_the_post(world, true) if nav.stacked() and not under else null
+	if past != null:
+		return nav.kept_on(world.dogs[0].position, past)
 	if world.autopilots[0].bump_warn:
 		var side := Vector2(-h.facing.z, h.facing.x)
 		if side.length_squared() > 1e-6:
@@ -331,53 +334,79 @@ func _heel() -> InputFrame:
 	var ahead := h.position
 	if not h.arrived and h.next < h.route.size():
 		ahead += (h.route[h.next] - h.position).normalized() * LEAD
-	var to := ahead - world.dogs[0].position
-	var flat := Vector2(to.x, to.z)
-	if flat.length() < 0.5:
-		return InputFrame.make(Vector2.ZERO)
-	return InputFrame.make(flat.normalized())
+	var flat := BotSpots.flat(ahead - world.dogs[0].position)
+	return InputFrame.make(Vector2.ZERO if flat.length() < 0.5 else flat.normalized())
 
 
 ## Along a path to `to`; still once within `arrive` of it.
 func _goto(to: Vector3, arrive: float, bits := 0) -> InputFrame:
 	var dog := world.dogs[0].position
-	if _flat(to - dog).length() <= arrive:
+	if BotSpots.flat(to - dog).length() <= arrive and nav.same_floor(dog, to):
 		return InputFrame.make(Vector2.ZERO, bits)
 	_stuck_t += SimClock.DT
+	var on := walls.round_the_end(world, nav)
+	if on != Vector2.ZERO:
+		return InputFrame.make(on, bits | InputFrame.Act.SPRINT)
 	if _stuck_t >= STUCK_TIME:
-		if _path.is_empty() or _flat(dog - _stuck_at).length() < STUCK_MOVE:
+		var stuck := _path.is_empty() or BotSpots.flat(dog - _stuck_at).length() < STUCK_MOVE
+		_stucks = _stucks + 1 if stuck else 0
+		if stuck:
 			_path_to = Vector3.INF  # replan from here, or find a way at last
+		if _stucks >= STUCKS:
+			_stucks = 0
+			_rest_t = BACK_OFF
+			_left_t = 0.0
 		_stuck_t = 0.0
 		_stuck_at = dog
 	if _path_to.distance_to(to) > 1.0:
 		_path = nav.path(dog, to)
 		_path_i = 0
 		_path_to = to
-	while _path_i < _path.size() - 1 and _flat(_path[_path_i] - dog).length() < WAYPOINT_REACH:
+		if _path.size() > _left + FARTHER:
+			_left = _path.size()  # it has moved off
+	while (
+		_path_i < _path.size() - 1 and BotSpots.flat(_path[_path_i] - dog).length() < WAYPOINT_REACH
+	):
 		_path_i += 1
+	_left_t += SimClock.DT
+	if _path.size() - _path_i < _left:
+		_left_t = 0.0
+		_unwinds = 0
+	_left = mini(_left, _path.size() - _path_i)
+	if world.dogs[0].water > 0.0:  # nothing to be caught on, and a swimmer is slow
+		_left_t = 0.0
+		_stucks = 0
+	if _left_t > NO_GAIN and _left > 0:  # straining at it, wound or her human held
+		_rest_t = BACK_OFF
+		_left = FARTHER * 1000
+		_path_to = Vector3.INF
 	var aim := _path[_path_i] if _path_i < _path.size() else to
-	var way := _flat(aim - dog)
+	if absf(aim.y - dog.y) > FELL and _stuck_t > NOISE_EVERY and _path_i < _path.size():
+		_path_to = Vector3.INF  # fallen, or pulled, off the floor the path is on
+	if nav.slides(dog) and nav.slides(to):
+		aim = to  # down the middle of it: a path along its edge tips her off
+	var way := BotSpots.flat(aim - dog)
 	if way.length_squared() < 1e-6:
 		return InputFrame.make(Vector2.ZERO, bits)
-	var far := _flat(to - dog).length() > SPRINT_FAR
+	var far := BotSpots.flat(to - dog).length() > SPRINT_FAR
 	return InputFrame.make(way.normalized(), bits | (InputFrame.Act.SPRINT if far else 0))
 
 
 ## Straight at `at`, sprinting, once a path brings her within `from`.
 func _charge(at: Vector3, from: float) -> InputFrame:
-	var to := _flat(at - world.dogs[0].position)
+	var to := BotSpots.flat(at - world.dogs[0].position)
 	if to.length() > maxf(from, CHARGE_FROM):
 		return _goto(at, 0.0)
 	return InputFrame.make(to.normalized(), InputFrame.Act.SPRINT)
 
 
 func _business(g: MissionGoal) -> InputFrame:
-	var s := _spot(g)
+	var s := BotSpots.business(world, g)
 	if s == null:
 		return _heel()
 	var act: int = MissionGoal.ACTS[g.kind]
 	var dog := world.dogs[0].position
-	if Collide.gap(s, dog) <= DogBusiness.REACH - 0.1:
+	if Collide.gap(s, dog) <= DogBusiness.REACH - 0.1 and nav.same_floor(dog, s.center):
 		var button := {
 			DogBusiness.Act.SNIFF: InputFrame.Act.SNIFF,
 			DogBusiness.Act.MARK: InputFrame.Act.MARK,
@@ -388,34 +417,13 @@ func _business(g: MissionGoal) -> InputFrame:
 	return _goto(BotSpots.beside(s, dog, nav), 0.05)
 
 
-## The goal's spot: the one it names, else the nearest that offers its act
-## and the dog has not done it at.
-func _spot(g: MissionGoal) -> Solid:
-	if g.solid != null:
-		return g.solid
-	var act: int = MissionGoal.ACTS[g.kind]
-	var b := world.business
-	var dog := world.dogs[0].position
-	var best: Solid = null
-	var best_d := INF
-	for k in b.spots.size():
-		var s := b.spots[k]
-		if s.kind.business & act == 0 or b.done[0][k] & act != 0:
-			continue
-		var d := dog.distance_to(s.center)
-		if d < best_d:
-			best = s
-			best_d = d
-	return best
-
-
 ## Laps `center` at radius `r` until `laps` turns are swept.
 func _lap(center: Vector3, r: float, laps: float, bits := 0) -> InputFrame:
 	var dog := world.dogs[0].position
-	var to := _flat(dog - center)
+	var to := BotSpots.flat(dog - center)
 	if not _lapping:
 		var start := center + Vector3(to.x, 0.0, to.y).normalized() * r
-		if _flat(dog - start).length() > 0.6:
+		if BotSpots.flat(dog - start).length() > 0.6 or not nav.same_floor(dog, center):
 			return _goto(start, 0.3)
 		_lapping = true
 		_swept = 0.0
@@ -440,7 +448,7 @@ func _snagged() -> bool:
 	if _snag_t < SNAG_TIME:
 		return false
 	var h := world.humans[0].position
-	var moved := _flat(h - _snag_at).length()
+	var moved := BotSpots.flat(h - _snag_at).length()
 	_snag_t = 0.0
 	_snag_at = h
 	return moved < SNAG_MOVE and _set_unwind()
@@ -457,10 +465,10 @@ func _set_unwind() -> bool:
 		return false
 	var obs := world.rope_obstacles
 	_unwind_at = Vector3(obs.center[o].x, world.dogs[0].position.y, obs.center[o].y)
-	_unwind_r = obs.radius[o] + DogSim.RADIUS + LAP_OUT
+	_unwind_r = obs.reach[o] + DogSim.RADIUS + LAP_OUT
 	_unwind_laps = absf(rope.static_winding) + LAP_EXTRA
 	_unwind_from = rope.static_winding
-	_spin = 1.0
+	_spin = -1.0 if rope.static_winding < 0.0 else 1.0  # a lap forward winds it down
 	_begin()
 	return true
 
@@ -489,6 +497,10 @@ func _unwind() -> InputFrame:
 		_spin = 1.0
 		_begin()
 		return null
+	if _unwind_r > WALL:  # no lapping a wall: round its end, or if that is far, slack
+		var round_it := _goto(world.humans[0].position, 0.6)
+		var near := _path.size() < ROUND_WALL and round_it.move != Vector2.ZERO
+		return round_it if near else _heel()
 	return _lap(_unwind_at, _unwind_r, _unwind_laps + 1.0)
 
 
@@ -514,22 +526,14 @@ func _whirl() -> InputFrame:
 	var r := obs.radius[_pole] + DogSim.RADIUS + LAP_OUT
 	if not _lapping or absf(_swept) < WHIRL_LAPS * TAU:
 		return _lap(c, r, WHIRL_LAPS + 1.0)
-	return _strain()
+	return BotWalls.strain(world, fling_turn)
 
 
-## Full pull straight away from where the leash leaves her collar.
-func _strain() -> InputFrame:
-	var rope := world.ropes[0]
-	var collar := rope.points[0]
-	var pull := Vector2.ZERO
-	for k in range(1, rope.points.size()):
-		var d := rope.points[k] - collar
-		pull = Vector2(d.x, d.z)
-		if pull.length() >= WhirlSim.STRAIN_REACH:
-			break
-	if pull.length_squared() < 1e-6:
-		return InputFrame.make(Vector2.ZERO)
-	return InputFrame.make((-pull.normalized()).rotated(fling_turn if mode == Mode.BREAK else 0.0))
+## Once round the bell's post, and pulls.
+func _ring() -> InputFrame:
+	if not _lapping or absf(_swept) < TAU:
+		return _lap(world.bell.at, DogSim.RADIUS + LAP_OUT + 0.1, 2.0)
+	return BotWalls.strain(world, fling_turn)
 
 
 ## Waits beside a vehicle's lane, inside the near-miss margin and outside
@@ -543,7 +547,7 @@ func _near_miss() -> InputFrame:
 	var spot := _lane
 	if spot == Vector3.INF:
 		return _heel()
-	if _flat(spot - world.dogs[0].position).length() > 0.25:
+	if BotSpots.flat(spot - world.dogs[0].position).length() > 0.25:
 		return _goto(spot, 0.15)
 	return InputFrame.make(Vector2.ZERO, InputFrame.Act.PLANT)
 
@@ -560,7 +564,7 @@ func _rosette() -> InputFrame:
 ## Follows El Gegant at a respectful distance until he drops a rosette.
 func _keep_off(gg: GegantSim) -> InputFrame:
 	var r := GegantSim.SKIRT_RADIUS + DogSim.RADIUS + GEGANT_AWAY + 1.0
-	var to := _flat(world.dogs[0].position - gg.pos)
+	var to := BotSpots.flat(world.dogs[0].position - gg.pos)
 	if to.length() < r - 0.5:
 		return InputFrame.make(to.normalized(), InputFrame.Act.SPRINT)
 	return _goto(gg.pos, r)
@@ -594,7 +598,3 @@ func _noise(f: InputFrame) -> InputFrame:
 	if _idle:
 		return InputFrame.make(Vector2.ZERO, f.buttons)
 	return InputFrame.make(f.move.rotated(_turn), f.buttons)
-
-
-static func _flat(v: Vector3) -> Vector2:
-	return Vector2(v.x, v.z)

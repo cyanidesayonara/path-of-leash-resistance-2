@@ -284,12 +284,13 @@ func _met(index: int, world: SimWorld) -> bool:
 		MissionGoal.Kind.VISIT:
 			for d in world.dogs:
 				var off := d.position - g.at
-				if Vector2(off.x, off.z).length() <= g.radius:
+				if Vector2(off.x, off.z).length() <= g.radius and _on_floor(world, off.y):
 					ok = true
 					break
 		MissionGoal.Kind.WRAP:
-			for rope in world.ropes:
-				if absf(turns_round(rope, g.at)) >= g.amount:
+			for i in world.ropes.size():
+				var up := world.dogs[i].position.y - g.foot
+				if absf(turns_round(world.ropes[i], g.at)) >= g.amount and _on_floor(world, up):
 					ok = true
 					break
 		MissionGoal.Kind.SCATTER:
@@ -415,6 +416,11 @@ func _business_met(g: MissionGoal, b: DogBusiness) -> bool:
 	if g.solid != null:
 		return b.done_at(g.solid, a)
 	return b.count(a) - _acts_at_start[a >> 1] >= g.amount  # acts 1, 2, 4 index 0, 1, 2
+
+
+## In a house of floors, whether a dog `up` above a goal's foot is on its floor.
+static func _on_floor(world: SimWorld, up: float) -> bool:
+	return not world.solid_grid.has_slopes or absf(up) < HumanSim.STOREY_OFF
 
 
 ## Turns the leash makes round `center` on the ground plane, dog to hand.

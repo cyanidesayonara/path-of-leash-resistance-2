@@ -1029,6 +1029,14 @@ Work through these in order after the private-repo switch (88).
     the three-barri browser demo while Santtu watches and says nothing
     (`docs/play/five-person-demo.md`). Every bug or confusion found becomes a
     backlog item or a `missing-check`.
+96. **The edge of the map.** Nothing stops anybody there: in sixteen of the
+    seventeen barris a dog can walk past the last paving and on over nothing
+    (from the start in the Sagrada Família, straight south; 1,588 half-meter cells lead
+    out of that map, 22 out of Plaça del Sol), and Badalona's sea has no end to
+    the side. Found 2027-01-01 by a flood fill from the start of every layout.
+    Needs Santtu: what an edge is (a dressed barrier, a soft stop, the human
+    turning round). Then the flood fill becomes the check. The dollhouses are
+    done (`SolidGrid.keep_in`).
 
 **Later, when new levels start again:** on the metro map (`data/network.json`),
 Sitges and Tarragona may have to move left to make room for the airport (El
@@ -1136,13 +1144,17 @@ T20. **The joint between two steps.** `Collide.floor_y` finds no floor exactly o
    Nobody has been seen to stand there, and a tolerance of 0.05 mm changes runs in
    other barris: `tarragona_back` with seed 1 lost the phone. Do it with a change
    that moves the sim anyway, and play every walk after.
-T21. **The bots lose eleven walks on main.** Found 2026-12-31: a pull request does
-   not play the bots (`ci.yml`), so main went red unnoticed again, somewhere in
-   PRs 139-145. Goals not met or phone broken with seed 1: `barceloneta_back`,
-   `barceloneta_walk`, `gotic_walk`, `gotic_back`, `gotic_far` (every dog kind),
-   `montjuic_back`, `montjuic_far`, `sitges_back` and the three dollhouses; also
-   `volta_de_gracia` with the chihuahua, Collserola's goals list and the break
-   run of `sant_adria_far`. The likely first look [inference]: the bot has never
-   heard of pickpockets, who break the phone with no bump, fall or traffic, nor
-   of stairs. For each, find out whether the bot or the walk is wrong before
-   changing either. Run `python -m unittest tests.tools.test_mission_bots`.
+T21. **The bots lose eleven walks on main.** Done. A pull request does not play the
+   bots (`ci.yml`), so main went red unnoticed in PRs 139-145. Some of it was the
+   bot: it had never heard of pickpockets, bells or floors, went on pulling
+   at a goal she could not reach, lapped walls as if they were posts and turned
+   for the goal before her human was round the end of one. Some of it was the
+   game, and is fixed: a bark at the edge of its reach sounded and scared
+   nobody, a pickpocket goal's scent led to a dog, a lamppost upstairs bumped the
+   people under it, a human who fell a floor walked on under the stairs, the
+   roof's goals could be met from the street, a chute in the Sagrada Família
+   house dropped them into a pocket behind the works fence, a leash stayed lying
+   on the floor they had both dropped from and held them a meter apart, and anyone could walk
+   out of a dollhouse (backlog 96 is the same thing outdoors).
+   Play them after any change to the sim, the missions or the layouts:
+   `python -m unittest tests.tools.test_mission_bots`.

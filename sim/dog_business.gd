@@ -133,6 +133,8 @@ func nearest(i: int, p: Vector3, a: int) -> int:
 		var s := spots[k]
 		if s.kind.business & a == 0 or done[i][k] & a != 0:
 			continue
+		if _on_other_floor(s, p):
+			continue
 		var g := Collide.gap(s, p)
 		if g <= best_gap:
 			best = k
@@ -148,6 +150,8 @@ func offer(i: int, p: Vector3) -> Array[int]:
 	for k in spots.size():
 		var left := spots[k].kind.business & ~done[i][k]
 		if left == 0:
+			continue
+		if _on_other_floor(spots[k], p):
 			continue
 		var g := Collide.gap(spots[k], p)
 		if g <= best_gap:
@@ -176,6 +180,12 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(sniffs)
 	out.put_32(marks)
 	out.put_32(digs)
+
+
+## A bed on the roof is not for a dog on the street under it, nor the other
+## way round (docs/specs/dollhouse.md).
+static func _on_other_floor(s: Solid, p: Vector3) -> bool:
+	return s.bottom() > p.y + HumanSim.STOREY_OFF or s.top() < p.y - HumanSim.STOREY_OFF
 
 
 ## The act held: sniff over mark over dig when more than one is.

@@ -93,6 +93,7 @@ var waits := -1
 var kind: Kind = Kind.VISIT
 ## The anchor to visit, or the centre of the solid to wrap.
 var at := Vector3.ZERO
+var foot := 0.0  # height of the floor the solid to wrap stands on
 var radius := VISIT_RADIUS
 ## Turns to wind (wrap), bursts (scatter), whirls (whirl), acts or the
 ## points one banked chain must reach (combo).
@@ -146,6 +147,7 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				r.fail(here, "no solid %s in the layout" % solid_id)
 				return null
 			g.at = s.center
+			g.foot = s.bottom()
 			g.amount = r.num(d, "turns", here, 1.0, false)
 		Kind.SCATTER, Kind.WHIRL, Kind.NEAR_MISS, Kind.BOOP, Kind.ROSETTE, Kind.WRAP_GEGANT, Kind.BOSS:
 			g.amount = r.num(d, "count", here, 1.0, false)

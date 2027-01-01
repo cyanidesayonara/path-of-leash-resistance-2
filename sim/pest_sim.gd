@@ -38,7 +38,7 @@ const DOG_FLEE_TIME := 2.2  # s
 const DOG_WRAP_TURNS := 0.75  # RopeWrap.about turns to tie unfriendly dog
 const DOG_WRAP_REACH := 1.25  # m wrap radius around unfriendly dog
 
-const BARK_REACH := 5.5  # m any dog bark reach on pests
+const BARK_REACH := Barking.PEST + 0.1  # m, with room for the step both move in
 const PEP_BARK_REACH := 8.0  # m Pep bark reach on pests
 const TAUT_STRETCH := 0.92  # rope.stretch threshold for taut leash trip
 const TAUT_HEIGHT := 0.80  # m max rope height above pest feet
@@ -134,11 +134,11 @@ func has_live_near(at: Vector3, reach: float) -> bool:
 	return false
 
 
-## Positions of all live pests for Aimed Super Whirl soft magnetism.
-func spin_targets() -> Array[Vector3]:
+## Where the live pests are that a goal with this `what` counts ("" for all).
+func spin_targets(what := "") -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for i in kinds.size():
-		if is_live(i):
+		if is_live(i) and what != ("dog" if kinds[i] == Kind.PICKPOCKET else "pickpocket"):
 			out.append(pos[i])
 	return out
 

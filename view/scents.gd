@@ -125,12 +125,20 @@ static func whereabouts(g: MissionGoal, world: SimWorld) -> Vector3:
 		MissionGoal.Kind.ROSETTE, MissionGoal.Kind.WRAP_GEGANT:
 			return world.gegant.pos if world.gegant != null else Vector3.INF
 		MissionGoal.Kind.PEST:
-			if world.pests != null:
-				var spots := world.pests.spin_targets()
-				if not spots.is_empty():
-					return spots[0]
-			return g.at
+			return _pest(g, world)
 	return Vector3.INF
+
+
+## The nearest pest goal `g` counts: a pickpocket's trail ends at no dog.
+static func _pest(g: MissionGoal, world: SimWorld) -> Vector3:
+	var best := Vector3.INF
+	if world.pests == null or world.dogs.is_empty():
+		return best
+	var dog := world.dogs[0].position
+	for at in world.pests.spin_targets(g.what):
+		if dog.distance_squared_to(at) < dog.distance_squared_to(best):
+			best = at
+	return best
 
 
 ## The things there are to smell from `p`, nearest first, no more of each

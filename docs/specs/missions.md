@@ -121,19 +121,42 @@ teleports.
 - **Road sense.** A vehicle whose lane will pass within 0.6 m of touching
   her or her human in the next 2.5 s: she pulls off its lane, her human after
   her (`tests/lib/bot_traffic.gd`).
-- **LEASH letters.** She goes to the nearest one left, then the next.
+- **LEASH letters.** She goes to the nearest one left, then the next. One on a
+  slide comes last: it takes her off the floor.
+- **Pests.** She barks at a pest near her human as soon as one is in reach,
+  and goes on with the goal (`tests/lib/bot_pests.gd`).
+- **Floors.** In a house of floors she plans over the stairs and keeps off the
+  edges, and leaves a goal on a floor above to the walk, which gets there by
+  itself; so too a flock the walk will pass far off. A fallen human she goes
+  back to. She leads at the leash's full length past a post, since a floor is
+  too shallow to steer from the side.
+- **Backing off.** Eight seconds with no step nearer and she goes back to heel
+  for five: her human is held by something she cannot see from there. Not in the
+  water, where nothing catches. A try still bringing her nearer is not failed
+  by the clock.
+- **Posts in a house.** A floor is too shallow to pull anybody far aside, so at
+  heel she leads on past a post with the leash out, on the side her human is on
+  or else the open one, and keeps to that side once past it
+  (`BotTraffic._past_a_post`).
+- **What is here first.** In a house the goals on her human's floor come before
+  those on another, a letter on a chute waits until their walk comes by it, and
+  a floor below them she keeps under them until they come down.
+- **Walls.** Round the end of a wall with the leash taut against it, she pulls
+  on along the wall until her human has come round too
+  (`tests/lib/bot_walls.gd`).
 - **Unwinding.** A wrap met leaves the leash wound round its solid; she
   laps back the other way until the rope is free. Heeling, a human held
   to under 0.5 m in 3 s with the rope on something is a snag: she laps
   back round the contact nearest the hand, turning round if the winding
-  grows.
+  grows. A wall, over 4 m, she does not lap: she goes back to them round its
+  end, or heels if that is far, and they walk out of it themselves.
 - **Home.** With every goal met she heels just ahead of her human until
   they arrive.
 - **Noise.** A seed above 0 turns her stick by up to 25 degrees and now
   and then lets it go, re-rolled every 0.4 s.
 - **Breaking the phone** (`tests/lib/mission_break_bot.gd`). Up to six
   whirls off poles with a solid 0.6 to 2.4 m off their edge (room to lap
-  between; bollards included), then
+  between; bollards included), those with nothing in the straight way first, then
   she lines her human up for lampposts on the way to their next route
   point and lets them walk in. On the plaza
   lap a fling found by search (`tools/mission_bots.gd` FLINGS), once,

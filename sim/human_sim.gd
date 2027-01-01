@@ -3,6 +3,12 @@ extends RefCounted
 ## Your human on autopilot: walks the route they want, point to point, eyes
 ## on the phone. The leash can pull them off it (SimWorld); they walk back.
 
+## Two things this far apart in height are on different storeys (3.2 m).
+const STOREY_OFF := 2.0  # m
+## This far off the height their walk has here, they have fallen off it: the
+## stairs keep within half a meter of it, and the lowest fall is 1.6 m.
+const OFF_WALK := 1.0  # m
+const SAME_FLOOR := 0.6  # m
 const WALK_SPEED := 1.35  # m/s, PoLR 1's 92 px/s at 68 px = 1 m
 const RADIUS := 0.3  # m
 const HEIGHT := 1.75  # m
@@ -95,6 +101,8 @@ func step(dt: float, grid: SolidGrid) -> void:
 		):
 			collide(grid, dt)
 		return
+	if grid.has_slopes and fall_vel == 0.0:
+		_rejoin()
 	var budget := WALK_SPEED * dt
 	if water > 0.0:
 		budget *= lerpf(1.0, SwimSea.HUMAN_PACE, water)
@@ -118,6 +126,27 @@ func step(dt: float, grid: SolidGrid) -> void:
 	# A human pulled off their route walks straight back to it, so the walk
 	# goes round what is in the way (found by the soak: through a bollard).
 	collide(grid, dt)
+
+
+## In a house of floors (docs/specs/dollhouse.md): fallen a storey, they take
+## up their walk again on the floor they are on and climb back by its stairs,
+## and do not tick off the floor above from underneath.
+func _rejoin() -> void:
+	var from := route[maxi(next - 1, 0)]
+	var leg := Vector2(route[next].x - from.x, route[next].z - from.z)
+	var gone := Vector2(position.x - from.x, position.z - from.z)
+	var along := clampf(gone.dot(leg) / maxf(leg.length_squared(), 1e-6), 0.0, 1.0)
+	if absf(lerpf(from.y, route[next].y, along) - position.y) <= OFF_WALK:
+		return
+	var best := -1
+	for i in route.size():
+		if absf(route[i].y - position.y) > SAME_FLOOR:
+			continue
+		if best < 0 or absi(i - next) <= absi(best - next):
+			best = i
+	if best >= 0:
+		next = best
+		detour = Vector3.INF
 
 
 ## The leash hand, held out on the side the leash goes.
@@ -223,7 +252,7 @@ func collide(grid: SolidGrid, dt := 0.0) -> void:
 		var slide := Collide.slide_near(grid, position)
 		if slide != Vector3.ZERO:
 			position += slide * dt
-	position = Collide.push_out_near(grid, position, RADIUS, HEIGHT)
+	position = grid.keep_in(Collide.push_out_near(grid, position, RADIUS, HEIGHT), RADIUS)
 	var floor_h := Collide.floor_near(grid, position, position.y)
 	if floor_h < position.y - Collide.STEP_UP:
 		if dt > 0.0:

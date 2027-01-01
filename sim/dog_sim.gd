@@ -129,6 +129,7 @@ func collide(grid: SolidGrid, dt := 0.0) -> void:
 		if slide != Vector3.ZERO:
 			position += slide * dt
 	var fixed := Collide.push_out_near(grid, position, radius, HEIGHT, ducks)
+	fixed = grid.keep_in(fixed, radius)
 	var push := fixed - position
 	if push.length_squared() > 0.0:
 		var n := push.normalized()
@@ -158,6 +159,7 @@ func _fly(grid: SolidGrid) -> void:
 	position = Collide.push_out_near(
 		grid, position, radius, HEIGHT, false, air_floor + DogLeap.CLEARS
 	)
+	position = grid.keep_in(position, radius)
 	air_floor = Collide.floor_near(grid, position, air_floor)
 	if grid.sea != null:
 		var low := Vector3(position.x, air_floor, position.z)

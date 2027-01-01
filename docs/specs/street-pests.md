@@ -34,7 +34,8 @@ during quiet dawn chases (`m.quiet == true`).
 4. **Counters:**
    - **Bark:** Any dog pressing Mark with nothing to mark when a live pest is
      within `5.5 m` barks (`sim/barking.gd`); Pep keeps anytime bark and an
-     `8.0 m` pest reach. Scares the pickpocket into `FLEE` (`scares[pair] += 1`).
+     `8.0 m` pest reach. A pest hears it a step later, `0.1 m` further off, so
+     a bark that sounds always works. Scares the pickpocket into `FLEE` (`scares[pair] += 1`).
    - **Taut Leash Trip:** A taut leash (`rope.stretch >= 0.92`, height
      `< 0.80 m`) across the pickpocket trips them into `TRIPPED` (`3.0 s`,
      `trips[pair] += 1`, `TUMBLE` trick).

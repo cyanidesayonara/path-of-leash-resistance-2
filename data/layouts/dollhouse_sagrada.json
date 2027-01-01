@@ -265,8 +265,8 @@
     {"id": "sf_queue_e", "kind": "rope_rail", "points": [[33.5, 19.6], [41.5, 19.6]], "baseY": 0.15, "height": 0.95},
     {"id": "sf_sec_rail_w", "kind": "rail_fence", "points": [[11.5, 16.9], [21.0, 16.9]], "baseY": 0.15, "height": 1.05},
     {"id": "sf_sec_rail_e", "kind": "rail_fence", "points": [[35.0, 16.9], [43.5, 16.9]], "baseY": 0.15, "height": 1.05},
-    {"id": "sf_works_w", "kind": "works_fence", "points": [[6.0, 12.6], [14.5, 12.6]], "baseY": 0.15, "height": 1.85},
-    {"id": "sf_works_e", "kind": "works_fence", "points": [[40.5, 12.6], [43.8, 12.6]], "baseY": 0.15, "height": 1.85}
+    {"id": "sf_works_w", "kind": "works_fence", "points": [[11.0, 8.35], [19.5, 8.35]], "baseY": 0.15, "height": 1.85},
+    {"id": "sf_works_e", "kind": "works_fence", "points": [[37.0, 8.35], [43.8, 8.35]], "baseY": 0.15, "height": 1.85}
    ],
    "crossings": [],
    "props": [
