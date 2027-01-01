@@ -15,6 +15,8 @@ const DARK := Color("#2a2f36")
 const IRON := Color("#3f4a4c")
 const SHED := Color("#8d979a")
 const WOOD := Color("#6b4330")
+const PANE := Color("#48586a")
+const DRAPE := Color("#9c2f37")
 const GLASS: Array[Color] = [
 	Color("#e2a52e"), Color("#c8432f"), Color("#2f77a8"), Color("#3f9a6a"), Color("#e7d8a4")
 ]
@@ -147,10 +149,11 @@ static func _opera(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material
 	for k in 5:
 		var x := (k - 2) * half.x * 0.38
 		var middle := absi(k - 2) < 2
-		t.box(dark, Vector3(2.4, 3.6, 0.1), Vector3(x, 2.4, z + 0.03))  # coord-ok: sculpted
+		_opera_door(t, Vector3(x, 0.6, z), cache)
 		t.box(trim, Vector3(2.9, 0.3, 0.3), Vector3(x, 4.4, z + 0.12))  # coord-ok: sculpted
 		var tall := 5.0 if middle else 3.4
 		_round_window(t, Vector3(x, 6.4, z), 1.3 if middle else 0.9, tall, cache)
+		_drapes(t, Vector3(x, 6.4, z + 0.09), 1.3 if middle else 0.9, tall, cache)
 		t.box(
 			trim,
 			Vector3(0.7, high - 6.0, 0.24),
@@ -169,10 +172,50 @@ static func _opera(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material
 	)
 
 
+## Two leaves of wood with glass in them and a light above, and a playbill
+## beside them.
+static func _opera_door(t: ToyMesh, foot: Vector3, cache: Dictionary[String, Material]) -> void:
+	var wood := _paint(cache, "wood", WOOD)
+	var pane := ToyMesh.paint(cache, "_ram_pane", PANE, 0.25)
+	var gold := _paint(cache, "glass0", GLASS[0])
+	t.box(wood, Vector3(2.4, 3.6, 0.1), foot + Vector3(0.0, 1.8, 0.03))  # coord-ok: sculpted
+	t.box(pane, Vector3(2.1, 0.6, 0.06), foot + Vector3(0.0, 3.2, 0.07))  # coord-ok: sculpted
+	for side: float in [-1.0, 1.0]:
+		var leaf := foot + Vector3(side * 0.56, 0.0, 0.08)
+		for k in 2:
+			t.box(pane, Vector3(0.36, 1.7, 0.05), leaf + Vector3((k - 0.5) * 0.48, 1.85, 0.0))  # coord-ok
+		t.box(gold, Vector3(0.06, 0.5, 0.1), leaf + Vector3(-side * 0.48, 1.3, 0.05))  # coord-ok
+	var bill := foot + Vector3(1.95, 1.7, 0.03)  # coord-ok: sculpted
+	t.box(_paint(cache, "iron", IRON), Vector3(0.94, 1.5, 0.08), bill)  # coord-ok: sculpted
+	var sheet := Vector3(0.8, 1.36, 0.05)  # coord-ok: sculpted
+	t.box(_paint(cache, "bill", DRAPE), sheet, bill + Vector3.BACK * 0.04)
+	t.ball(gold, 0.24, bill + Vector3(0.0, 0.2, 0.07), Vector3(1.0, 1.0, 0.1), 12)  # coord-ok
+	for k in 2:
+		var line := bill + Vector3(0.0, -0.3 - 0.16 * k, 0.07)
+		t.box(_paint(cache, "trim", TRIM), Vector3(0.56 - 0.16 * k, 0.07, 0.02), line)
+
+
+## Red velvet gathered to both sides of a tall window, and its glazing bars.
+static func _drapes(
+	t: ToyMesh, foot: Vector3, half: float, high: float, cache: Dictionary[String, Material]
+) -> void:
+	var red := _paint(cache, "bill", DRAPE)
+	var trim := _paint(cache, "trim", TRIM)
+	for side: float in [-1.0, 1.0]:
+		for k in 3:
+			var wide := half * 0.16
+			var drop := high * (1.0 - 0.1 * k)
+			var at := Vector3(side * (half - wide * (k + 0.5)), high - drop * 0.5, 0.0)
+			t.box(red, Vector3(wide * 0.9, drop, 0.05 - 0.01 * k), foot + at)
+	t.box(trim, Vector3(0.1, high + half, 0.07), foot + Vector3(0.0, (high + half) * 0.5, 0.02))
+	for y: float in [high * 0.36, high * 0.7, high]:
+		t.box(trim, Vector3(half * 2.0, 0.09, 0.07), foot + Vector3(0.0, y, 0.02))
+
+
 static func _round_window(
 	t: ToyMesh, foot: Vector3, half: float, high: float, cache: Dictionary[String, Material]
 ) -> void:
-	var dark := _paint(cache, "dark", DARK)
+	var dark := ToyMesh.paint(cache, "_ram_pane", PANE, 0.25)
 	t.box(dark, Vector3(half * 2.0, high, 0.1), foot + Vector3(0.0, high * 0.5, 0.03))
 	var flat := Basis(Vector3.RIGHT, PI * 0.5)
 	t.cylinder(dark, half, half, 0.1, foot + Vector3(0.0, high, 0.03), 18, flat)

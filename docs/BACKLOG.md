@@ -1026,7 +1026,10 @@ Work through these in order after the private-repo switch (88).
     blank boards, shops that fit their corners in every barri, tags that keep
     their letters, no mirrored street names, fans on the air conditioners. Left
     there: in couch co-op the trick pills hide what is said over the human's
-    head. The other barris are still to do.
+    head. The Gòtic's first round too: the cathedral was a bare slab on three
+    sides and is finished all round, and the Liceu has doors and windows. Left
+    there: the Boqueria is dark behind its stalls. The other barris are still
+    to do.
 94. **Off-leash play in the dogs' areas.** Finish item 87 (unclipping at the
     gate, pair apart in the sim, wave game and agility in Badalona's dogs'
     areas).
