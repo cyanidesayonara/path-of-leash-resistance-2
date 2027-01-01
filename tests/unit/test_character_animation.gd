@@ -101,13 +101,14 @@ func test_the_collar_lies_over_the_fur() -> void:
 	for id: String in CapsuleView.BREED_ORDER:
 		var dog := DogBody.new()
 		dog.build(id, Color.TRANSPARENT)
-		var hoop: MeshInstance3D = dog.neck.find_child("Collar", false, false)
+		var hoop: MeshInstance3D = dog.collar.find_child("Collar", true, false)
 		var band: CylinderMesh = hoop.mesh
 		var throat: MeshInstance3D = dog.neck.find_child("Throat", false, false)
+		var lies := (hoop.get_parent() as Node3D).transform
 		var points: PackedVector3Array = throat.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		var most := 0.0
 		for p in points:
-			var at := hoop.transform.affine_inverse() * (throat.transform * p)
+			var at := lies.affine_inverse() * (throat.transform * p)
 			if absf(at.y) < band.height * 0.5:
 				most = maxf(most, Vector2(at.x, at.z).length())
 		check(most < band.top_radius, "%s: fur to %.3f under the collar" % [id, most])

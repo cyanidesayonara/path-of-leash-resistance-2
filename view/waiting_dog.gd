@@ -133,7 +133,7 @@ func _give_way(to: Vector3, near: float, dt: float) -> float:
 
 ## From her collar down to where it lies.
 func _lay_leash() -> void:
-	var clip := body.collar_at()
+	var clip := body.clip_leash(_trail[0])
 	var pts := PackedVector3Array([clip, clip.lerp(_trail[0], 0.6) + Vector3.DOWN * 0.08])
 	pts[1].y = maxf(pts[1].y, LEASH_RADIUS)
 	pts.append_array(_trail)
@@ -142,6 +142,7 @@ func _lay_leash() -> void:
 	RopeView.sample_catmull_rom(pts, center)
 	for i in center.size():
 		center[i].y = maxf(center[i].y, LEASH_RADIUS)
+	body.wear_leash(center, LEASH_RADIUS)
 	RopeView.write_tube(center, LEASH_RADIUS, _pos, _nor)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)

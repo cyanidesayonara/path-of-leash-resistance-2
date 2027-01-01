@@ -411,9 +411,14 @@ static func callout_of(ap: HumanAutopilot) -> String:
 
 
 ## Interpolated position of a dog, for the camera.
-## Where dog `index`'s collar is drawn: the rope's near end.
-func collar_position(index: int) -> Vector3:
-	return _dogs[index].collar_at()
+## Where the leash is drawn clipped to dog `index` as it pulls toward `to`.
+func clip_leash(index: int, to: Vector3) -> Vector3:
+	return _dogs[index].clip_leash(to)
+
+
+## Keeps the drawn leash on dog `index`, not through her.
+func wear_leash(index: int, line: PackedVector3Array, radius: float) -> void:
+	_dogs[index].wear_leash(line, radius)
 
 
 func dog_position(index: int) -> Vector3:
@@ -425,6 +430,8 @@ static func _place(n: Node3D, at: Vector3, facing: Vector3) -> void:
 	var flat := Vector3(facing.x, 0.0, facing.z)
 	if flat.length_squared() > 1e-6:
 		n.basis = Basis.looking_at(flat.normalized(), Vector3.UP)
+		if n is HumanBody:
+			n.scale = Vector3.ONE * (n as HumanBody).tall
 
 
 ## The next player's human, in what they wear (HumanLook.worn).

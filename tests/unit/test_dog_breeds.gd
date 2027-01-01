@@ -43,13 +43,16 @@ func test_the_leash_ends_at_every_dogs_own_collar() -> void:
 			w.step([InputFrame.make(Vector2(1.0, 0.0), 0)])
 			v.draw(1.0)
 			r.draw(1.0)
-		var hoop: Node3D = v._dogs[0].neck.find_child("Collar", false, false)
+		var hoop: Node3D = v._dogs[0].collar.find_child("Collar", true, false)
 		var at := Transform3D.IDENTITY
 		var n: Node3D = hoop
 		while n != v:
 			at = n.transform * at
 			n = n.get_parent()
-		check(r._ctl[0].distance_to(at.origin) < 0.001, "%s: the leash is on her collar" % id)
+		var off := at.affine_inverse() * r._ctl[0]
+		var out := Vector2(off.x, off.z).length() / v._dogs[0].collar.radius
+		check(absf(off.y) < 0.02, "%s: the leash is at her collar's height" % id)
+		check(out > 0.99 and out < 1.6, "%s: and clipped to the outside of it (%.2f)" % [id, out])
 		r.free()
 		v.free()
 

@@ -29,6 +29,8 @@ cutscene names:
   bodies are the game's (`CapsuleView`), so Millie looks as she does in
   play. Legs stride by how fast a key moves
   the actor.
+- The reel is where the leash is held: in a human's hand only while an anchor is that
+  `hand`, or else by itself in her mouth, on its hook or on the floor (`FilmLeash.lay_reel`).
 - `leash`: keys `[t, [anchor, anchor, ...]]`, each anchor a fixed point
   or a point on an actor, named `<actor>.<point>`: a dog's `mouth` or
   `collar`, a human's `hand` (`millie.collar`, `human.hand`). Between keys the leash

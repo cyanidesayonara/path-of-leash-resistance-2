@@ -61,6 +61,38 @@ const EXPRESSIONS: Dictionary[String, Dictionary] = {
 	{"lid": 0.02, "brow": 0.8, "worry": 0.4, "open": 0.3, "wide": 0.7, "smile": 0.4, "pupil": 0.36},
 }
 
+## What each mood does to the face (REST for the rest).
+const MOODS: Dictionary[HumanBody.Mood, Dictionary] = {
+	HumanBody.Mood.STOP: {"lid": 0.38, "brow": 0.25, "smile": 0.05, "worry": 0.3},
+	HumanBody.Mood.CALL: {"lid": 0.25, "brow": 0.35, "smile": 0.35},
+	HumanBody.Mood.SELFIE:
+	{"lid": 0.18, "cheek": 0.75, "brow": 0.7, "smile": 1.0, "open": 0.42, "wide": 1.15},
+	HumanBody.Mood.SIGNAL:
+	{"lid": 0.1, "brow": 0.6, "worry": 0.9, "smile": -0.5, "open": 0.12, "wide": 0.7},
+	HumanBody.Mood.STUMBLE:
+	{"lid": 0.0, "brow": 1.0, "worry": 0.6, "smile": -0.4, "open": 0.8, "wide": 0.8, "pupil": 0.17},
+	HumanBody.Mood.FALLEN:
+	{"lid": 0.15, "brow": 0.5, "worry": 1.0, "smile": -1.0, "open": 0.2, "wide": 0.9},
+	HumanBody.Mood.WHIRL:
+	{"lid": 0.0, "brow": 1.0, "worry": 0.8, "open": 1.0, "wide": 0.95, "smile": 0.2, "pupil": 0.14},
+	HumanBody.Mood.FLUNG:
+	{"lid": 0.0, "brow": 1.0, "worry": 1.0, "open": 1.0, "wide": 0.8, "smile": -0.5, "pupil": 0.14},
+	HumanBody.Mood.SWIM:
+	{"lid": 0.12, "brow": 0.7, "worry": 0.7, "smile": -0.15, "open": 0.1, "wide": 0.8},
+	HumanBody.Mood.WARN: {"lid": 0.35, "brow": -0.6, "worry": -0.7, "smile": -0.45, "skew": 0.8},
+	HumanBody.Mood.YANK:
+	{
+		"lid": 0.3,
+		"cheek": 0.6,
+		"brow": -0.8,
+		"worry": -1.0,
+		"smile": -0.2,
+		"open": 0.35,
+		"grit": 1.0,
+		"wide": 1.2
+	},
+}
+
 ## Channels to move toward; what is missing rests.
 var want: Dictionary[String, float] = {}
 ## What the eyes are on, in this head's own frame; INF for straight ahead.

@@ -72,6 +72,10 @@ sellers there. We should have those hawkers there and many different kinds of pe
   customer or two before them, and behind every second rug at Els Encants.
 - **Blankets** (`manta`): bags, sunglasses, football shirts without a badge or fans in
   rows on a white sheet with a string at each corner, and whoever sells them.
+- **A whistle** every minute or two, or when a dog barks within 7 m of one of them: whoever
+  hears it, 26 m about, has the blanket over the shoulder in half a second and is only
+  standing there. After 11 s or more it is laid out again, one by one (`BlanketSim`,
+  `BlanketView`). Nobody comes after them, and there is nothing to sniff meanwhile.
 - **A shell game** (`shell_game`): a cardboard box, three cups and a ring of people.
 - **Beer and water** out of a cool box, up and down where the tourists are.
 

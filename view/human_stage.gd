@@ -20,6 +20,7 @@ var _look := {}
 var _who := -1
 var _close := false
 var _near := 0.0
+var _tall := 1.0
 var _pleased := 0.0
 var _time := 0.0
 
@@ -59,7 +60,10 @@ func advance(dt: float) -> void:
 	_time += dt
 	_turn.rotation.y = FROM + sin(_time * TAU / SWAY_TIME) * SWAY
 	_near = lerpf(_near, 1.0 if _close else 0.0, 1.0 - exp(-NEARER * dt))
-	_frame(EYE.lerp(NEAR_EYE, _near), AIM.lerp(NEAR_AIM, _near))
+	_tall = lerpf(_tall, _human.tall, 1.0 - exp(-NEARER * dt))
+	var high := Vector3(1.0, _tall, 1.0)
+	var back := maxf(_tall, 1.0)  # all of them in the picture
+	_frame((EYE * back).lerp(NEAR_EYE * high, _near), (AIM * back).lerp(NEAR_AIM * high, _near))
 	_pleased = maxf(_pleased - dt, 0.0)
 	_human.expression = "grin" if _pleased > 0.0 else "soft"
 	_human.tick(dt)

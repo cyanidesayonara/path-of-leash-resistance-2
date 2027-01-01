@@ -8,7 +8,7 @@ PoLR games" (backlog 73). Code: `view/human_look.gd` (the parts),
 
 ## What it must do
 
-1. **Nine parts, each chosen by itself**: hair (eight, as in PoLR 1), its
+1. **Twelve parts, each chosen by itself**: height, build, size of head, hair (eight, as in PoLR 1), its
    color, face, skin, glasses, headphones, hoodie, trousers and shoes. Nothing
    is him or her, so nothing goes only with one of them.
 2. **Two ways in**: Choose your human on the title and in the pause menu. Esc
@@ -31,6 +31,13 @@ at the end of a list in `HumanLook`, never moved or removed. A part that is
 missing or makes no sense is as usual (`HumanLook.valid`). A replay says
 nothing about looks.
 
+## Sizes
+
+`HumanBody.tall` scales the whole of them, `_broad` the trunk's bones (limbs take half of
+it) and the face its own. The sim knows nothing of it: the same capsule, and the hand with
+the reel is where the leash ends whatever the arm (Santtu, 2027-01-01: "give the player
+free hands in the character editor to make up any kind of character they want").
+
 ## The models
 
 `tools/sculpt/human.py hair` bakes the five hairs that no head brings into
@@ -40,7 +47,7 @@ heads. Glasses are drawn by code.
 
 ## Not yet
 
-Hats, beards, skirts and other bodies. Whether the other games share the list
+Hats, beards and skirts. Whether the other games share the list
 of parts is a question for `polr-series`.
 
 ## Checks

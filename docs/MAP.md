@@ -12,6 +12,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `static step(world: SimWorld, i: int, intent: InputFrame, dt: float) -> void`
 - **BellRopeSim** `sim/bell_rope.gd`: The Cathedral Cloister bell-rope in Barri Gòtic: wrap your leash around the cloister bell post and pull taut to ring the bronze bell overhead.
   `static spot_of(layout: Layout) -> Array[Vector3]`; `find_post(obs: RopeObstacles) -> void`; `step(world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`
+- **BlanketSim** `sim/blanket_sim.gd`: The blankets things are sold on (docs/specs/street-life.md, Sellers).
+  `static sold_at(layout: Layout, at: Vector3) -> String`; `add(id: String, seller: int) -> void`; `away(k: int) -> bool`; `step(world: SimWorld, dt: float) -> void`; `startle(crowd: CrowdSim, from: Vector3) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **BoarSim** `sim/boar_sim.gd`: The boars of Collserola (docs/specs/collserola.md): a sow and her four young nose to tail on a round between the bins and the oaks.
   `static round_of(layout: Layout) -> Array[Vector3]`; `at(s: float) -> Vector3`; `young(k: int) -> Vector3`; `young_facing(k: int) -> Vector3`; `rooting() -> bool`; `minds() -> bool`; `static length_of(p: Phase) -> float`; `share() -> float`; `line() -> Vector3`; `step(world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **BossSim** `sim/boss_sim.gd`: What every boss shares (docs/specs/bosses.md): where it is, how worn it is, what it has cost each phone, and what the world asks of it each step.
@@ -390,11 +392,13 @@ Builds the 3D scene from data and the registry.
 Reads the sim and draws it. Never writes to it.
 
 - **AmbientLife** `view/ambient_life.gd`: Golden-scene ambient life (backlog 38, docs/ART_DIRECTION.md): circling Mediterranean swifts high over the plazas and sunlit plane-tree pollen motes drifting through the air (a MultiMesh each), Tofu on her bench, the carousel's dogs going round, neighbors on their balconies and a surprise now and then.
-  `bind(layout: Layout, city: Node3D = null) -> void`; `update(dt: float, world: SimWorld = null, raining := false) -> void`; `swift_position(i: int) -> Vector3`
+  `bind(layout: Layout, city: Node3D = null) -> void`; `update(dt: float, world: SimWorld = null, raining := false) -> void`; `swift_position(i: int) -> Vector3`; `swift_pose(i: int) -> Transform3D`; `static swift() -> ArrayMesh`
 - **BarriSign** `view/barri_sign.gd`: The barri's name on a plate in front of it in the zoomed-out view, as a model town has on its base (docs/specs/skyline.md, The name): one color, cream letters raised off it, a thin line round the edge.
   `bind(over: Rect2, ground_y: float, around: BarriAround) -> void`; `depth() -> float`; `update(yaw: float, share: float, city: PaleCity) -> void`; `static rise(share: float, i: int, n: int) -> float`; `corners() -> Array[Vector3]`
 - **BellRopeView** `view/bell_rope_view.gd`: Draws the Cathedral Cloister bronze bell overhead and an expanding golden chime ring when BellRopeSim tolls.
   `static open(parent: Node, world: SimWorld) -> BellRopeView`; `bind(world: SimWorld) -> void`
+- **BlanketView** `view/blanket_view.gd`: Draws BlanketSim: the blanket gathered up by its strings into a sack over the shoulder, the whistle that does it, and all of it laid out again.
+  `static open(crowd: CrowdView, sim: CrowdSim, greybox: Node3D) -> BlanketView`; `static sack() -> ArrayMesh`
 - **BoarBody** `view/boar_body.gd`: A wild boar of Collserola (docs/specs/collserola.md): all shoulders, a ridge of bristles along the back, a wedge of a head with a wet disc at the end of it, and legs much too small for the rest.
   `build(young: bool) -> void`; `pose(t: float, pace: float, down: float, cross: float) -> void`
 - **BoarView** `view/boar_view.gd`: The boars drawn from BoarSim (docs/specs/collserola.md): the sow and her file of young, noses down where they root, her line on the ground as she makes up her mind, dust as she comes, stars when she has met a tree.
@@ -428,7 +432,7 @@ Reads the sim and draws it. Never writes to it.
 - **CapgrosView** `view/capgros_view.gd`: The big-heads of the Festa Major, as CapgrosSim has them (docs/specs/ festa-de-gracia.md): they hop as they go, raise the broom at a dog, and when a leash sits one down the head goes on round.
   `bind(c: CapgrosSim) -> void`; `before_step(c: CapgrosSim) -> void`; `draw(c: CapgrosSim, alpha: float, dt: float) -> void`
 - **CapsuleView** `view/capsule_view.gd`: The dogs (DogBody) and their humans (HumanBody).
-  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float, dt := SimClock.DT) -> void`; `bind_company(world: SimWorld, layout: Layout) -> void`; `static callout_of(ap: HumanAutopilot) -> String`; `collar_position(index: int) -> Vector3`; `dog_position(index: int) -> Vector3`; `set_breed(bname: String, pair_idx := 0) -> String`; `dress_human(who: int) -> void`; `add_body(dog: bool, tint := "") -> Node3D`; `play_part(dog: bool, k: int, speed: float, pose: String, dt := SimClock.DT) -> void`; `bark() -> void`
+  `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float, dt := SimClock.DT) -> void`; `bind_company(world: SimWorld, layout: Layout) -> void`; `static callout_of(ap: HumanAutopilot) -> String`; `clip_leash(index: int, to: Vector3) -> Vector3`; `wear_leash(index: int, line: PackedVector3Array, radius: float) -> void`; `dog_position(index: int) -> Vector3`; `set_breed(bname: String, pair_idx := 0) -> String`; `dress_human(who: int) -> void`; `add_body(dog: bool, tint := "") -> Node3D`; `play_part(dog: bool, k: int, speed: float, pose: String, dt := SimClock.DT) -> void`; `bark() -> void`
 - **CarView** `view/car_view.gd`: The cars that drive by (docs/specs/street-life.md, Cars): one MultiMesh for each kind of car.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **CarouselRide** `view/carousel_ride.gd`: What goes round on Tibidabo's carousel (docs/specs/tibidabo.md): the game's own nine dogs as painted wooden animals on brass poles, rising and falling as they pass, to a band organ.
@@ -465,10 +469,14 @@ Reads the sim and draws it. Never writes to it.
   `bind(city: Node3D, layout: Layout) -> bool`; `draw(burnt: float, since: float, dt: float) -> void`; `static up_of(k: int) -> float`; `static glowing(col: Color, energy: float) -> StandardMaterial3D`
 - **DioramaFlythrough** `view/diorama_flythrough.gd`: Smooth golden-hour diorama flythrough camera for the Title Screen backdrop and --flythrough=1 trailer capture (M4 #42).
   `configure(bounds: Rect2, ground_y: float) -> void`; `over(layout: Layout, dog: Vector3) -> void`; `start(p_time := 0.0) -> void`; `stop() -> void`; `step(dt: float, rate := 1.0) -> void`; `camera_position() -> Vector3`; `look_target() -> Vector3`; `apply(cam: Camera3D) -> void`
+- **DogBack** `view/dog_back.gd`: How far out a dog's trunk reaches, fur and all, every way round and all along: what lies on her (DogCollar, the leash) is kept out of it.
+  `static of(torso: Mesh) -> DogBack`; `into(p: Vector3) -> float`; `out_of(p: Vector3, clear: float) -> Vector3`
 - **DogBody** `view/dog_body.gd`: One dog, built from DogShapes and posed by code (docs/specs/dog-body.md).
-  `build(id: String, collar := Color.TRANSPARENT) -> void`; `collar_at() -> Vector3`; `head_at(p: Vector3) -> Vector3`; `tick(dt: float, went := -1.0) -> void`; `static reach_of(from: Vector3, to: Vector3, most: float) -> Vector3`; `static bend(from: Vector3, to: Vector3, a: float, b: float, pole: Vector3) -> Vector3`; `static hang(n: Node3D, from: Vector3, to: Vector3) -> void`
+  `build(id: String, tint := Color.TRANSPARENT) -> void`; `neck_at() -> Vector3`; `clip_leash(to: Vector3) -> Vector3`; `wear_leash(line: PackedVector3Array, radius: float) -> void`; `head_at(p: Vector3) -> Vector3`; `head_way() -> Basis`; `tick(dt: float, went := -1.0) -> void`; `static reach_of(from: Vector3, to: Vector3, most: float) -> Vector3`; `static bend(from: Vector3, to: Vector3, a: float, b: float, pole: Vector3) -> Vector3`; `static hang(n: Node3D, from: Vector3, to: Vector3) -> void`
 - **DogBreeds** `view/dog_breeds.gd`: The dogs you can be: how each is built and what coat it wears (docs/specs/dog-body.md).
   `static breed(id: String) -> Dictionary`; `static title(id: String) -> String`
+- **DogCollar** `view/dog_collar.gd`: A dog's collar, its tag and the ring the leash is clipped to (docs/specs/dog-body.md, The collar).
+  `build(breed: String, color: Color, wide: float, throat: Mesh, torso: Mesh) -> void`; `settle(neck: Transform3D, dt: float) -> void`; `rim(a: float) -> Vector3`; `clip(to: Vector3) -> Vector3`; `snap() -> void`
 - **DogEye** `view/dog_eye.gd`: One eye of a dog (docs/specs/dog-body.md, Eyes).
   `static make(b: Dictionary, side: float, r: float) -> DogEye`; `look(gaze: Vector2, wide: float) -> void`
 - **DogShapes** `view/dog_shapes.gd`: The dog's meshes (docs/specs/dog-body.md): smooth skins lofted through oval rings (SkinMesh), their markings painted per vertex.
@@ -518,7 +526,7 @@ Reads the sim and draws it. Never writes to it.
 - **FilmBubble** `view/film_bubble.gd`: What somebody in a film says (docs/specs/cutscenes.md, captions): a paper bubble that pops up over their head and points at them.
   `say(line: String, since: float, left: float) -> void`; `point_at(tip: Vector2) -> void`
 - **FilmLeash** `view/film_leash.gd`: The leash in a film (docs/specs/cutscenes.md): hung between the points it is given, sagging by the slack it has left.
-  `static line(points: PackedVector3Array) -> PackedVector3Array`; `draw(points: PackedVector3Array) -> void`
+  `static line(points: PackedVector3Array, most := LEASH_LENGTH) -> PackedVector3Array`; `lay_reel(at: Vector3, loose: bool, mouth := Basis.IDENTITY) -> Vector3`; `draw(points: PackedVector3Array, dogs: Array[DogBody] = []) -> void`
 - **FilmRoom** `view/film_room.gd`: A film's modeled set (docs/specs/cutscenes.md, Sets): a room baked by tools/sculpt/, its soft light in its vertices, with the sun let in by its openings and what the actors need to be lit as the room is.
   `static known(id: String) -> bool`; `build(id: String, dusk := false) -> void`; `static mug(size: Vector3) -> ArrayMesh`; `light(look: Look) -> void`
 - **FilmStage** `view/film_stage.gd`: A place in the walk's own world for a film to play (docs/specs/cutscenes.md, On location): the barri as it stands, in its own light, with the walk's cast out of the picture until the film is over.
@@ -558,7 +566,7 @@ Reads the sim and draws it. Never writes to it.
 - **Hilltop** `view/hilltop.gd`: What a mountaintop barri stands on (docs/specs/tibidabo.md): wooded slopes falling from its edge in place of the tabletop, on the same curve the funicular's track lies on (Funicular.drop), and the city a long way down: a painted sheet and a thousand blocks, in the haze.
   `bind(layout: Layout, church := Vector2.INF) -> void`; `static edge_of(layout: Layout) -> Rect2`; `height(top: float, p: Vector2, out: float) -> float`
 - **HumanBody** `view/human_body.gd`: The payload: an adult in a hoodie and headphones, a phone in one hand and the leash reel in the other (docs/specs/character-brief.md), sculpted by tools/sculpt/human.py.
-  `build(outfit: Dictionary, who := 0) -> void`; `empty_hands() -> void`; `point(what: String) -> Vector3`; `static color_of(k: Dictionary, what: String) -> Color`; `static paint(col: Color, rough: float, rim: float) -> StandardMaterial3D`; `static dress(mi: MeshInstance3D, paints: Dictionary[String, Material]) -> void`; `static parts_of(model: PackedScene, paints: Dictionary[String, Material]) -> Dictionary[String, MeshInstance3D]`; `tick(dt: float, went := -1.0) -> void`
+  `build(outfit: Dictionary, who := 0) -> void`; `hold_reel(held: bool) -> void`; `empty_hands() -> void`; `point(what: String) -> Vector3`; `static color_of(k: Dictionary, what: String) -> Color`; `static paint(col: Color, rough: float, rim: float) -> StandardMaterial3D`; `static dress(mi: MeshInstance3D, paints: Dictionary[String, Material]) -> void`; `static parts_of(model: PackedScene, paints: Dictionary[String, Material]) -> Dictionary[String, MeshInstance3D]`; `tick(dt: float, went := -1.0) -> void`
 - **HumanFace** `view/human_face.gd`: The human's head (docs/specs/human-body.md, The face): the sculpted skull, hair and headphones, and what acts: eyes that look at things, lids, brows and a mouth.
   `build(k: Dictionary) -> void`; `lids() -> float`; `mouth_open() -> float`; `gaze() -> Vector2`; `tick(dt: float) -> void`
 - **HumanLook** `view/human_look.gd`: What your human looks like (docs/specs/your-human.md): one choice from each part, kept as {part: index}.
@@ -630,7 +638,7 @@ Reads the sim and draws it. Never writes to it.
 - **RiderView** `view/rider_view.gd`: Who rides and runs by (docs/specs/street-life.md, Passing through): one MultiMesh for each thing ridden, its wheels and the people on it, whatever their number, posed by `crowd_body.gdshader` as the crowd is.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **RopeView** `view/rope_view.gd`: Each leash as one tube mesh (docs/specs/rope.md, Drawing it), ported from the walk's ropeTube.ts: a Catmull-Rom curve through the rope's points, swept by a small ring with parallel-transport frames, rewritten every frame into one ArrayMesh surface.
-  `bind(world: SimWorld, bodies: CapsuleView = null) -> void`; `set_outline(grow: float, color: Color) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `center_line() -> PackedVector3Array`; `static ring_count(n: int) -> int`; `static tube_uv(rings: int, sides: int) -> PackedVector2Array`; `static tube_index(rings: int, sides: int) -> PackedInt32Array`; `static sample_catmull_rom(src: PackedVector3Array, out: PackedVector3Array) -> void`; `static write_tube(center: PackedVector3Array, radius: float, pos: PackedVector3Array, nor: PackedVector3Array) -> void`
+  `bind(world: SimWorld, bodies: CapsuleView = null) -> void`; `set_outline(grow: float, color: Color) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `center_line() -> PackedVector3Array`; `static ring_count(n: int) -> int`; `static tube_uv(rings: int, sides: int) -> PackedVector2Array`; `static tube_index(rings: int, sides: int) -> PackedInt32Array`; `static ease_free(line: PackedVector3Array, touch: PackedInt32Array) -> void`; `static sample_catmull_rom(src: PackedVector3Array, out: PackedVector3Array) -> void`; `static write_tube(center: PackedVector3Array, radius: float, pos: PackedVector3Array, nor: PackedVector3Array) -> void`
 - **SardanaView** `view/sardana_view.gd`: A sardana on the square named for Pep Ventura, who gave the dance its music (docs/specs/badalona.md): a ring of people hand in hand, a few steps one way and back, arms down for the short steps and up for the long ones.
   `bind(world: SimWorld, layout: Layout) -> void`; `draw(dt: float, others: PackedVector3Array) -> void`
 - **Scents** `view/scents.gd`: What a dog with a nose smells (docs/specs/dog-traits.md, Millie): ribbons of scent drifting in from what is left to do, what the Llista still hides the cat and dogs she has not met.
@@ -1012,6 +1020,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_barri_style.gd`: Barri styles (docs/specs/barri-style.md): every style file reads clean, mistakes in one are reported, every layout names a style that exists, the ten barris are each drawn in their own style and no two alike, and facade details hang only on free walls, a storey up or more.
 - `tests/unit/test_bell_rope.gd`: Cathedral Cloister bell-rope & Demo Barri signature tricks: (a) BellRopeSim rings on taut wrapped pull, wakes human, startles pigeons, spooks nearby pests, hashes deterministically, and completes Kind.BELL.
 - `tests/unit/test_bends.gd`: Streets that bend (sim/layout/bend.gd, docs/specs/layout.md, bend): what a body meets is where the houses are drawn, and no street is pinched.
+- `tests/unit/test_blankets.gd`: The blankets that are gone at a whistle (docs/specs/street-life.md, Sellers).
 - `tests/unit/test_boot_splash.gd`: The window opens on the game's own picture, never the engine's logo, and the picture covers a window of any shape without cutting the logo.
 - `tests/unit/test_boss_films.gd`: The bosses' films (docs/specs/bosses.md, Films) and what they needed of cutscenes: a stage in the walk's own world, bosses who act, things that are carried, and cues that are heard.
 - `tests/unit/test_buried_find.gd`: Something lost under loose earth (docs/specs/buried-find.md, backlog 90).
@@ -1040,6 +1049,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_diorama_flythrough.gd`: DioramaFlythrough smooth camera orbit, altitude bounds, and Esc exit.
 - `tests/unit/test_dog_breeds.gd`: The dogs you can be (DogBreeds; B key, --dog=): PoLR 1's seven, a corgi and a bichon.
 - `tests/unit/test_dog_business.gd`: Dog business (docs/specs/dog-business.md) on DogBusiness alone: the spots from the registry, each act's time, once per dog per spot, letting go or being dragged, reach, the bladder, holding stops the dog, the hash.
+- `tests/unit/test_dog_collar.gd`: The collar and the leash stay on the outside of a dog (docs/specs/dog-body.md, The collar): Millie's sank into her shoulders when she looked up.
 - `tests/unit/test_dog_picker.gd`: The dog picker (docs/specs/dog-picker.md) and the title's wordmark.
 - `tests/unit/test_dog_vfx.gd`: Tactile dog & impact VFX (DogVfx): sprint dust puffs, dig dirt bursts, and impact sparks emitted in a single pooled MultiMesh.
 - `tests/unit/test_dollhouse.gd`: 2.5D Dollhouse Cross-Section engine & stage unit tests (docs/specs/dollhouse.md): (a) upper-deck pole does not snag ground-floor leash (pole_bottom), (b) sloped awning interpolates Y and grants downhill slide_boost, (c) drop gravity fall_vel descends smoothly over multiple ticks & autopilot clamps edge drops, (d) side_lock camera locks yaw/pitch during whirl, zooms out, and frames vertical pairs, (e) dollhouse_gracia layout & mission load cleanly and pass LayoutAudit and LedgeAudit.
@@ -1050,6 +1060,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_fallen_seat.gd`: A fallen human is drawn clear of what stands round them (FallenSeat).
 - `tests/unit/test_feel_card_panel.gd`: The playtest card over the game folds once it has been read: at 1280x720 it stood over the human.
 - `tests/unit/test_festa_streets.gd`: Gràcia's streets hung for its Festa Major (docs/specs/festa-de-gracia.md, The streets): each with a theme of its own, everything between the walls and over the heads, and only on the festival's walk.
+- `tests/unit/test_film_leash.gd`: Where a film's leash is held, and its reel (FilmLeash).
 - `tests/unit/test_film_motion.gd`: Nobody in a film jumps (docs/specs/cutscenes.md, Checks): every film is stepped at 60 frames a second, and what each hand, foot, head and tail does from one frame to the next is measured.
 - `tests/unit/test_first_sights.gd`: A barri's first sight (docs/specs/cutscenes.md, First sights): every barri has a short film of what it is known by, in its own streets, with nobody in it, and the camera never goes through anything.
 - `tests/unit/test_first_walk.gd`: The first walk (backlog 32, decision 19): seven lessons taught by doing across Plaça de la Vila and Plaça del Sol on gracia_loop.json.

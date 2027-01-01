@@ -8,6 +8,9 @@ const HEARD := 9.0  # m from a dog
 const TIME := 1.9  # s
 const REST := 3.4  # s before the next
 const OOF := "Ei!"
+const WHISTLE := "Fiu-fiu!"
+## Whoever had a blanket before them a moment ago.
+const WHO_ME: Array[String] = ["Jo? Res, res.", "Me? Just standing.", "¿Yo? Paseando."]
 const CRIES: Dictionary[int, Array] = {
 	CrowdParty.Role.SELLER: ["Bon preu, bon preu!", "Digui, maco!", "Tres per cinc!"],
 	CrowdParty.Role.HAWKER: ["Cerveza, beer, amigo!", "Cold water, one euro!"],
@@ -21,6 +24,7 @@ var _world: SimWorld
 var _left := 0.0
 var _next := 1.0
 var _by := -1
+var _heard := 0
 var _n := 0
 
 
@@ -48,12 +52,16 @@ func _process(delta: float) -> void:
 		if c.leash.reel[i] > CrowdLeash.REELS - 0.1 and _by != i:
 			_say(i, OOF)
 			break
+	if c.blankets.whistles != _heard:
+		_heard = c.blankets.whistles
+		_say(c.blankets.sellers[c.blankets.by], WHISTLE)
 	if _next <= 0.0:
 		_next = 0.4
 		var i := _nearest(c)
 		if i >= 0:
 			_n += 1
-			var lines := CRIES[c.role[i]]
+			var k := c.blankets.sellers.find(i)
+			var lines := WHO_ME if k >= 0 and c.blankets.away(k) else CRIES[c.role[i]]
 			var line: String = lines[(_n + i) % lines.size()]
 			_say(i, line)
 	visible = _left > 0.0 and _by >= 0

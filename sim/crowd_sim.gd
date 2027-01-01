@@ -62,6 +62,7 @@ var rope_owner := PackedInt32Array()
 ## What takes them off their routes.
 var minds: CrowdMinds
 var stroll := CrowdStroll.new()
+var blankets := BlanketSim.new()
 var leash: CrowdLeash
 var _ticks := 0
 
@@ -98,7 +99,10 @@ static func _still_of(layout: Layout, kinds: Dictionary) -> Array[Dictionary]:
 			var face := Vector3(SimMath.sin(yaw), 0.0, SimMath.cos(yaw))
 			var what: String = layout.anchor_kinds[id]
 			var trade: int = TRADES.get(what, CrowdParty.Role.LOCAL)
-			out.append({"route": at, "still": kinds[what], "face": face, "trade": trade})
+			var d := {"route": at, "still": kinds[what], "face": face, "trade": trade}
+			if trade == CrowdParty.Role.VENDOR:
+				d["blanket"] = BlanketSim.sold_at(layout, at[0])
+			out.append(d)
 	return out
 
 
@@ -113,6 +117,9 @@ func _init(defs: Array[Dictionary]) -> void:
 			var face: Vector3 = d["face"]
 			_stand(rt, how, face)
 			role[-1] = d.get("trade", CrowdParty.Role.LOCAL)
+			var blanket: String = d.get("blanket", "")
+			if blanket != "":
+				blankets.add(blanket, pos.size() - 1)
 			continue
 		if d.has("loop"):
 			var loop: String = d["loop"]
@@ -223,6 +230,8 @@ func step(dt: float, world: SimWorld = null) -> void:
 			var want := _npc_dog_target(pos[i], facing[i])
 			dog_pos[i] = dog_pos[i].move_toward(want, spd * 1.4 * dt)
 			dog_facing[i] = facing[i]
+	if world != null:
+		blankets.step(world, dt)
 
 
 ## Who is near a dog or a human, who is not, and who is out of everybody's sight.
@@ -306,6 +315,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	minds.write_state(out)
 	stroll.write_state(out)
 	leash.write_state(out)
+	blankets.write_state(out)
 
 
 static func _npc_dog_target(human_p: Vector3, face: Vector3) -> Vector3:

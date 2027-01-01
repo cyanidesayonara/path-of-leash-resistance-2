@@ -18,7 +18,7 @@ by the sim. The photos show a home, so they are not in this repository.
   haunches; a silver crown; black round the eyes, back to the ears, down the
   sides of the muzzle and in streaks (`_mask`); a tan chin and beard; a
   white bib and toes; amber eyes under black lids; high ears folded forward;
-  a red collar with a grey lining and a yellow tag. A second player's
+  a red collar with a gray lining and a yellow tag. A second player's
   collar is turquoise.
 - **PoLR 1's others**, in its colors and collars (decision 39): Pipa, a
   brindled galgo with a deep chest and a drawn-up belly; Duna, a rust and
@@ -27,8 +27,18 @@ by the sim. The photos show a home, so they are not in this repository.
   Millie's size; Perla, a white ratonero in a black saddle with tan cheeks.
 - **Pep and Lola**, shared with Leash Party: a corgi with a white ruff,
   belly and socks, and a curly bichon.
-- **The leash ends at the collar as drawn** (`DogBody.collar_at`), at any
+- **The leash ends at a ring on the collar** (`DogBody.clip_leash`), at any
   size and in any pose. The sim's clip is the same for every dog.
+
+## The collar
+
+`DogCollar` (`view/dog_collar.gd`). It was a stiff hoop on the neck, and its back was
+4 cm inside Millie's shoulders as she stood and 13 cm as she looked up. Now it lies on
+them: `DogBack` measures how far her trunk reaches, fur and all, and whatever part of the
+hoop would be in there is pushed up the neck, so it leans as a real one does. The ring
+runs round it to the side the leash pulls from, and the drawn leash lies over her back,
+never through it (`DogBody.wear_leash`). `tests/unit/test_dog_collar.gd` turns every dog's
+neck every way.
 
 ## Eyes
 

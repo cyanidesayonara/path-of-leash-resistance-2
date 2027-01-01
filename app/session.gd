@@ -219,6 +219,7 @@ func _ready() -> void:
 	if world.crowd != null:
 		CrowdKit.open(crowd_view, world.crowd)
 		StreetCries.open(crowd_view, world)
+		BlanketView.open(crowd_view, world.crowd, greybox)
 	leash_sound.bind(world)
 	barri_audio.bind(world, not shooting)
 	if progress != null and progress.muted:

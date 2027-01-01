@@ -9,6 +9,12 @@ const HAIR_NAMES: Array[String] = [
 	"Bed hair", "Bun", "Short", "Curls", "Ponytail", "Bob", "Long", "Bald"
 ]
 const FACE_NAMES: Array[String] = ["Broad", "Fine"]
+const HEIGHT_NAMES: Array[String] = ["Tiny", "Small", "Medium", "Tall", "Towering"]
+const HEIGHTS: Array[float] = [0.84, 0.92, 1.0, 1.08, 1.17]  # of the sculpt's
+const BUILD_NAMES: Array[String] = ["Thin", "Slim", "Medium", "Sturdy", "Big"]
+const BUILDS: Array[float] = [0.8, 0.9, 1.0, 1.16, 1.34]
+const HEAD_NAMES: Array[String] = ["Little", "Just right", "Large"]
+const HEADS: Array[float] = [0.88, 1.0, 1.13]
 const GLASSES_NAMES: Array[String] = ["None", "Round", "Square"]
 
 const SKINS: Array[Color] = [
@@ -93,8 +99,12 @@ const SOCKS: Array[Color] = [
 ## The reel tells two players apart, so it is nobody's to choose.
 const REELS: Array[Color] = [Color("#ffb020"), Color("#1fc9b7")]
 
-## The parts in the order they are chosen; `face` ones are looked at close.
+## The parts in the order they are chosen; `face` ones are looked at close. What is
+## `usual` is the first, or the one named.
 const PARTS: Array[Dictionary] = [
+	{"id": "height", "label": "Height", "names": HEIGHT_NAMES, "face": false, "usual": 2},
+	{"id": "build", "label": "Build", "names": BUILD_NAMES, "face": false, "usual": 2},
+	{"id": "head", "label": "Head", "names": HEAD_NAMES, "face": false, "usual": 1},
 	{"id": "hair", "label": "Hair", "names": HAIR_NAMES, "face": true},
 	{"id": "hair_color", "label": "Hair color", "colors": HAIR_COLORS, "face": true},
 	{"id": "face", "label": "Face", "names": FACE_NAMES, "face": true},
@@ -116,7 +126,7 @@ static var worn: Array[Dictionary] = [usual(0), usual(1)]
 static func usual(who: int) -> Dictionary:
 	var out := {}
 	for part in PARTS:
-		out[part["id"]] = 0
+		out[part["id"]] = part.get("usual", 0)
 	if posmod(who, 2) == 1:
 		for id: String in [
 			"hair", "hair_color", "face", "skin", "cans", "hoodie", "trousers", "shoes"
@@ -126,11 +136,16 @@ static func usual(who: int) -> Dictionary:
 
 
 static func count(id: String) -> int:
+	var part := _part(id)
+	var options: Array = part.get("names", part.get("colors", []))
+	return options.size()
+
+
+static func _part(id: String) -> Dictionary:
 	for part in PARTS:
 		if part["id"] == id:
-			var options: Array = part.get("names", part.get("colors", []))
-			return options.size()
-	return 0
+			return part
+	return {}
 
 
 ## A saved look, checked part by part: what is missing or makes no sense is
@@ -166,6 +181,9 @@ static func paints(look: Dictionary, who: int) -> Dictionary:
 	var hair: int = look["hair_color"]
 	var shoe: int = look["shoes"]
 	return {
+		"tall": HEIGHTS[_at(look, "height")],
+		"broad": BUILDS[_at(look, "build")],
+		"head": HEADS[_at(look, "head")],
 		"hair_style": HAIRS[_at(look, "hair")],
 		"face": _at(look, "face"),
 		"glasses": _at(look, "glasses"),
@@ -182,6 +200,7 @@ static func paints(look: Dictionary, who: int) -> Dictionary:
 	}
 
 
+## What `look` has for a part; a short list of somebody's own has the usual for the rest.
 static func _at(look: Dictionary, id: String) -> int:
-	var i: int = look[id]
+	var i: int = look.get(id, _part(id).get("usual", 0))
 	return i

@@ -1064,18 +1064,18 @@ Work through these in order after the private-repo switch (88).
     (`docs/specs/street-life.md`, Passing through). Cars since 2027-01-01
     (Cars, the same file): driving in the Eixample, parked in four barris. Bills
     on walls and lampposts, and roll shutters painted and worn by barri
-    (`docs/specs/barri-style.md`, Bills and Roll shutters). Left: cars on Travessera de Gràcia, among the van and the
-    scooters there. Measure the frame before and after. The walk's
-    `wear.ts`, `litterSpots.ts` and `townTraffic.ts` are the places to look.
+    (`docs/specs/barri-style.md`, Bills and Roll shutters). No cars on Travessera
+    de Gràcia: its 7 m are full with the van, the bikes and the scooters, and the
+    walks there are tuned round those. It would need a wider road.
 
 99. **Whoever lives here.** Santtu, 2027-01-01: "hawkers, scammers, pickpocketers, and
     also normal people, tourists, locals, all kinds of life. People walking around in
     big groups ... shoulder to shoulder. The way Spanish people do." Done 2027-01-01:
     groups, families, old couples and tours, sellers behind what is for sale, a shell
     game, a leash the crowd steps over (`docs/specs/people.md`, Company), bodies of every
-    size, and cloth, hair and skin seen close, your own human's too. Left: pickpockets
-    after tourists; the seller of a blanket gone with it when somebody whistles; free
-    proportions for the player's own human in the editor (`docs/specs/your-human.md`).
+    size, and cloth, hair and skin seen close, your own human's too, whose height, build
+    and head are the player's to choose (`docs/specs/your-human.md`, Sizes). Left:
+    pickpockets after tourists.
 
 100. **What is on today.** Done 2027-01-01 (`docs/specs/street-life.md`, What is on
     today; `StreetDay`): the streets fill and empty with the hour, the weather and the

@@ -23,6 +23,8 @@ const MARK_DRAIN := 0.16
 
 ## The solids that offer business, in layout order.
 var spots: Array[Solid] = []
+## Which of them are not there just now (BlanketSim).
+var gone := PackedByteArray()
 ## Per dog: the act being filled, its spot index (-1 none) and progress (s).
 var act := PackedInt32Array()
 var spot := PackedInt32Array()
@@ -45,6 +47,7 @@ func _init(solids: Array[Solid], dogs: int) -> void:
 	for s in solids:
 		if s.kind.business != 0:
 			spots.append(s)
+	gone.resize(spots.size())
 	act.resize(dogs)
 	spot.resize(dogs)
 	spot.fill(-1)
@@ -131,7 +134,7 @@ func nearest(i: int, p: Vector3, a: int) -> int:
 	var best_gap := REACH
 	for k in spots.size():
 		var s := spots[k]
-		if s.kind.business & a == 0 or done[i][k] & a != 0:
+		if s.kind.business & a == 0 or done[i][k] & a != 0 or gone[k] == 1:
 			continue
 		if _on_other_floor(s, p):
 			continue
@@ -149,7 +152,7 @@ func offer(i: int, p: Vector3) -> Array[int]:
 	var best_gap := REACH
 	for k in spots.size():
 		var left := spots[k].kind.business & ~done[i][k]
-		if left == 0:
+		if left == 0 or gone[k] == 1:
 			continue
 		if _on_other_floor(spots[k], p):
 			continue

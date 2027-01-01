@@ -72,35 +72,6 @@ const CHANNELS: Array[String] = [
 	"swim"
 ]
 
-## What each mood does to the face (HumanFace.REST for the rest).
-const FACES: Dictionary[Mood, Dictionary] = {
-	Mood.STOP: {"lid": 0.38, "brow": 0.25, "smile": 0.05, "worry": 0.3},
-	Mood.CALL: {"lid": 0.25, "brow": 0.35, "smile": 0.35},
-	Mood.SELFIE:
-	{"lid": 0.18, "cheek": 0.75, "brow": 0.7, "smile": 1.0, "open": 0.42, "wide": 1.15},
-	Mood.SIGNAL: {"lid": 0.1, "brow": 0.6, "worry": 0.9, "smile": -0.5, "open": 0.12, "wide": 0.7},
-	Mood.STUMBLE:
-	{"lid": 0.0, "brow": 1.0, "worry": 0.6, "smile": -0.4, "open": 0.8, "wide": 0.8, "pupil": 0.17},
-	Mood.FALLEN: {"lid": 0.15, "brow": 0.5, "worry": 1.0, "smile": -1.0, "open": 0.2, "wide": 0.9},
-	Mood.WHIRL:
-	{"lid": 0.0, "brow": 1.0, "worry": 0.8, "open": 1.0, "wide": 0.95, "smile": 0.2, "pupil": 0.14},
-	Mood.FLUNG:
-	{"lid": 0.0, "brow": 1.0, "worry": 1.0, "open": 1.0, "wide": 0.8, "smile": -0.5, "pupil": 0.14},
-	Mood.SWIM: {"lid": 0.12, "brow": 0.7, "worry": 0.7, "smile": -0.15, "open": 0.1, "wide": 0.8},
-	Mood.WARN: {"lid": 0.35, "brow": -0.6, "worry": -0.7, "smile": -0.45, "skew": 0.8},
-	Mood.YANK:
-	{
-		"lid": 0.3,
-		"cheek": 0.6,
-		"brow": -0.8,
-		"worry": -1.0,
-		"smile": -0.2,
-		"open": 0.35,
-		"grit": 1.0,
-		"wide": 1.2
-	},
-}
-
 var mood := Mood.WALK
 var speed := 0.0
 var leash_hand := REST_HAND  # where the rope ends, in the body's own frame
@@ -136,9 +107,13 @@ var phase := 0.0
 var slide := SlidePose.new()  # what Mood.SLIDE does
 var look_up := LookUpPose.new()  # look-up beats, phone juggle, and bond posture
 
+## How tall they are beside the sculpt: whoever places them scales them by it.
+var tall := 1.0
+
 var _hoodie: Array[ShaderMaterial] = []
 var _bones: Skeleton3D
 var _on_bones: Dictionary[int, Node3D] = {}
+var _broad := 1.0  # their trunk beside the sculpt's; what it carries, half as much more
 var _thumb: Node3D
 var _nose := REEL_NOSE
 var _pose: Dictionary[String, float] = {}
@@ -193,6 +168,11 @@ func build(outfit: Dictionary, who := 0) -> void:
 	face.position = NECK
 	chest.add_child(face)
 	face.build(k)
+	tall = k["tall"]
+	_broad = k["broad"]
+	var head: float = k["head"]
+	face.scale = Vector3.ONE * head
+	scale = Vector3.ONE * tall
 	var bits := parts_of(BITS, paints)
 	_things(bits)
 	_on_bones[_bones.find_bone("hips")] = torso
@@ -216,6 +196,14 @@ func build(outfit: Dictionary, who := 0) -> void:
 		for c in CHANNELS:
 			_pose[c] = start.get(c, 0.0)
 	tick(0.0)
+
+
+## The reel in the leash hand, or nothing in it when the leash is somebody else's or on
+## its hook.
+func hold_reel(held: bool) -> void:
+	var grip: Node3D = arms[1][2]
+	(grip.get_node("Reel") as Node3D).visible = held
+	_nose = REEL_NOSE if held else Vector3.ZERO
 
 
 ## No phone, no reel, no headphones: only the hands (leash_hand, other_hand).
@@ -266,7 +254,8 @@ static func paint(col: Color, rough: float, rim: float) -> StandardMaterial3D:
 static func dress(mi: MeshInstance3D, paints: Dictionary[String, Material]) -> void:
 	for i in mi.mesh.get_surface_count():
 		var label := mi.mesh.surface_get_material(i).resource_name
-		mi.set_surface_override_material(i, paints[label])
+		if paints.has(label):
+			mi.set_surface_override_material(i, paints[label])
 
 
 ## A sculpt's pieces by name, dressed and loose.
@@ -360,9 +349,9 @@ func tick(dt: float, went := -1.0) -> void:
 	_set_face(dt)
 	for b in _on_bones:
 		var on := _on_bones[b]
-		_bones.set_bone_global_pose(
-			b, torso.transform * on.transform if on == chest else on.transform
-		)
+		var at := torso.transform * on.transform if on == chest else on.transform
+		var thick := _broad if on == torso or on == chest else 0.5 + 0.5 * _broad
+		_bones.set_bone_global_pose(b, at.scaled_local(Vector3(thick, 1.0, thick)))
 
 
 ## Where each part of the pose is heading: phone_* is the phone hand's place,
@@ -465,8 +454,8 @@ func _set_legs() -> void:
 	var ski := _pose["ski"]
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
-		var hip := torso.position + torso.basis * Vector3(side * HIP_X, -HIP_DROP, 0.0)
-		var ankle := Vector3(side * (HIP_X + 0.012), ANKLE_Y, 0.02)
+		var hip := torso.position + torso.basis * Vector3(side * HIP_X * _broad, -HIP_DROP, 0.0)
+		var ankle := Vector3(side * (HIP_X * _broad + 0.012), ANKLE_Y, 0.02)
 		var pitch := 0.0
 		if _gait > 0.001:
 			var p := fposmod(phase + 0.5 * i, 1.0)
@@ -534,7 +523,7 @@ func _set_arms() -> void:
 ## shoulder.
 func _hold_leash() -> void:
 	var grip: Node3D = arms[1][2]
-	var from := torso.transform * chest.transform * SHOULDER
+	var from := torso.transform * chest.transform * (SHOULDER * Vector3(_broad, 1.0, 1.0))
 	var up := (from - leash_hand).normalized().lerp(Vector3.UP, 0.35).normalized()
 	var out := Vector3(leash_hand.x, 0.0, leash_hand.z)
 	out = Vector3.FORWARD if out.length_squared() < 1e-6 else out.normalized()
@@ -549,7 +538,7 @@ func _hold_leash() -> void:
 ## Bends arm `i` so its hand is at `at`, stretching it a little if it must.
 func _reach(i: int, at: Vector3) -> void:
 	var side := -1.0 if i == 0 else 1.0
-	var from := torso.transform * chest.transform * (SHOULDER * Vector3(side, 1.0, 1.0))
+	var from := torso.transform * chest.transform * (SHOULDER * Vector3(side * _broad, 1.0, 1.0))
 	var far := from.distance_to(at) / (UPPER + FOREARM)
 	var s := clampf(far * 1.01, 1.0, STRETCH)
 	var pole := Vector3(side * 0.7, -0.8, 0.5)
@@ -565,7 +554,7 @@ func _reach(i: int, at: Vector3) -> void:
 
 func _set_face(dt: float) -> void:
 	var lu_face := look_up.face_of(mood)
-	var shape: Dictionary = FACES.get(mood, {}) if lu_face.is_empty() else lu_face
+	var shape: Dictionary = HumanFace.MOODS.get(mood, {}) if lu_face.is_empty() else lu_face
 	face.want.clear()
 	for c: String in shape:
 		var to: float = shape[c]

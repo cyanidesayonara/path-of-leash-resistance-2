@@ -14,9 +14,6 @@ const SHOULDER := Vector3(0.078, -0.035, -0.2)
 const HIP := Vector3(0.082, 0.0, 0.2)
 const NECK_AT := Vector3(0.0, 0.03, -0.24)
 const HEAD_AT := Vector3(0.0, 0.17, -0.105)
-const COLLAR_TILT := -0.62
-const COLLAR_TALL := 0.034
-const COLLAR_AT := Vector3(0.0, 0.052, -0.038)
 const TAIL_AT := Vector3(0.0, 0.085, 0.27)
 const EYE_AT := Vector3(0.05, 0.1, -0.072)
 const EYE_R := 0.031
@@ -72,6 +69,7 @@ var look_at_point := Vector3.INF
 
 var trunk: Node3D
 var neck: Node3D
+var collar: DogCollar
 var head: Node3D
 var legs: Array[Array] = []  # per Leg: its parts, hip to paw
 var ears: Array[Node3D] = []
@@ -98,8 +96,8 @@ var _felt := Vector2(1.0, 0.0)  # a film's: how wide her eyes are, her head asid
 var _gaze := EaseSpring.new()  # her head's pitch, yaw and tilt
 
 
-## Builds her as `id`, wearing `collar` instead of the breed's own if given.
-func build(id: String, collar := Color.TRANSPARENT) -> void:
+## Builds her as `id`, wearing a collar of `tint` instead of the breed's own if given.
+func build(id: String, tint := Color.TRANSPARENT) -> void:
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
@@ -123,7 +121,15 @@ func build(id: String, collar := Color.TRANSPARENT) -> void:
 	_part(trunk, "Torso", DogShapes.torso(b), skin)
 	neck = _joint(trunk, "Neck", NECK_AT * Vector3(1.0, 1.0, _length))
 	_part(neck, "Throat", DogShapes.neck(b), skin)
-	_collar(b, collar)
+	collar = DogCollar.new()
+	neck.add_child(collar)
+	var own: Color = b["collar"]
+	var girth: Vector2 = b["girth"]
+	var throat: MeshInstance3D = neck.get_node("Throat")
+	var torso: MeshInstance3D = trunk.get_node("Torso")
+	collar.build(
+		breed, tint if tint.a > 0.0 else own, lerpf(1.0, girth.x, 0.6), throat.mesh, torso.mesh
+	)
 	var tall: float = b.get("neck", 1.0)
 	head = _joint(neck, "Head", HEAD_AT * tall)
 	var size: float = b["head"]
@@ -136,15 +142,38 @@ func build(id: String, collar := Color.TRANSPARENT) -> void:
 	tick(0.0)
 
 
-## Where her collar is, in the space she stands in.
-func collar_at() -> Vector3:
-	var at := trunk.transform * neck.transform * COLLAR_AT
-	return transform * (_frame.transform * at)
+## The middle of her neck where the collar goes round it, in the space she stands in.
+func neck_at() -> Vector3:
+	return transform * (_frame.transform * (trunk.transform * neck.transform * DogCollar.AT))
+
+
+## Where the leash is clipped on, in the space she stands in, as it pulls toward `to`:
+## the ring runs round her collar to that side.
+func clip_leash(to: Vector3) -> Vector3:
+	var around := transform * _frame.transform * trunk.transform * neck.transform
+	return around * collar.clip(around.affine_inverse() * to)
+
+
+## Lifts what of a leash's `line` goes through her trunk out to lie on it.
+func wear_leash(line: PackedVector3Array, radius: float) -> void:
+	var around := transform * _frame.transform * trunk.transform
+	var inside := around.affine_inverse()
+	for i in line.size():
+		if line[i].distance_squared_to(around.origin) < 0.5:
+			var p := inside * line[i]
+			var out := collar.back.out_of(p, radius / _size)
+			if out != p:
+				line[i] = around * out
 
 
 ## A point on her head, in the space she stands in.
 func head_at(p: Vector3) -> Vector3:
 	return transform * (_frame.transform * (trunk.transform * neck.transform * head.transform * p))
+
+
+## Which way her head is turned, in the space she stands in.
+func head_way() -> Basis:
+	return (transform.basis * trunk.basis * neck.basis * head.basis).orthonormalized()
 
 
 func _trunk_y() -> float:
@@ -172,51 +201,6 @@ static func _ball(r: float, fine := false) -> SphereMesh:
 	m.radial_segments = 40 if fine else 16  # else an iris has a chipped edge
 	m.rings = 20 if fine else 8
 	return m
-
-
-## How big a hoop goes over the neck and its fur where the collar sits.
-func _girth_at_collar() -> float:
-	var throat: MeshInstance3D = neck.get_node("Throat")
-	var points: PackedVector3Array = throat.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	var hoop := Transform3D(Basis(Vector3.RIGHT, COLLAR_TILT), COLLAR_AT).affine_inverse()
-	var most := 0.0
-	for p in points:
-		var at := hoop * (throat.transform * p)
-		if absf(at.y) < COLLAR_TALL:
-			most = maxf(most, Vector2(at.x, at.z).length())
-	return most + 0.002
-
-
-func _collar(b: Dictionary, tint: Color) -> void:
-	var g: Vector2 = b["girth"]
-	var wide := lerpf(1.0, g.x, 0.6)
-	var own: Color = b["collar"]
-	var band := CylinderMesh.new()
-	var fit := _girth_at_collar()
-	band.top_radius = fit
-	band.bottom_radius = fit + 0.004
-	band.height = COLLAR_TALL
-	band.radial_segments = 20
-	band.rings = 1
-	var hoop := _part(neck, "Collar", band, SkinMesh.flat(tint if tint.a > 0.0 else own, 0.5))
-	hoop.position = COLLAR_AT
-	hoop.rotation.x = COLLAR_TILT
-	if breed == "mutt":  # its grey lining shows at the lower edge
-		var lining := CylinderMesh.new()
-		lining.top_radius = fit + 0.005
-		lining.bottom_radius = fit + 0.006
-		lining.height = 0.013
-		lining.radial_segments = 20
-		lining.rings = 1
-		_part(hoop, "Lining", lining, SkinMesh.flat(Color("#868b94"), 0.5)).position.y = -0.02
-	var tag := CylinderMesh.new()
-	tag.top_radius = 0.022
-	tag.bottom_radius = 0.022
-	tag.height = 0.007
-	tag.radial_segments = 12
-	var disc := _part(neck, "Tag", tag, SkinMesh.flat(Color("#fad12e"), 0.35))
-	disc.position = COLLAR_AT + Vector3(0.0, -0.07, -0.1) * wide
-	disc.rotation.x = PI * 0.5 - 0.2
 
 
 func _face(b: Dictionary, skin: Material) -> void:
@@ -456,6 +440,7 @@ func _set_head(dt: float) -> void:
 		cock = 0.0
 	var aim := _gaze.step(Vector3(up, look, cock), GAZE, dt)
 	neck.rotation = Vector3(_pose["neck"] + level * 0.6 + nod + aim.x * 0.35, aim.y * 0.45, 0.0)
+	collar.settle(neck.transform, dt)
 	head.rotation = Vector3(
 		_pose["head"] + level * 0.4 - nod * 0.6 + aim.x * 0.6, aim.y * 0.55, aim.z + _felt.y
 	)

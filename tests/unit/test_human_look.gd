@@ -63,6 +63,33 @@ func test_every_hair_and_face_builds_and_keeps_the_pose() -> void:
 	body.free()
 
 
+func test_bodies_of_every_size_hold_the_same_leash() -> void:
+	var body := HumanBody.new()
+	var heads: Array[float] = []
+	for height in HumanLook.HEIGHTS.size():
+		for build in HumanLook.BUILDS.size():
+			var look := HumanLook.usual(0)
+			look["height"] = height
+			look["build"] = build
+			body.build(look)
+			check_near(body.scale.y, HumanLook.HEIGHTS[height], 1e-6, "as tall as chosen")
+			var held := Vector3(0.35, 0.95, -0.2)
+			body.leash_hand = body.transform.affine_inverse() * held
+			for _k in 30:
+				body.tick(1.0 / 60.0)
+			var fist: Node3D = body.arms[1][2]
+			var nose := body.transform * (fist.transform * body._nose)
+			check(nose.distance_to(held) < 0.01, "the reel is where the leash is")
+			var foot: Node3D = body.legs[0][2]
+			check((body.transform * foot.position).y > 0.04, "on the ground, not in it")
+		heads.append((body.transform * body.point("head")).y)
+	for k in range(1, heads.size()):
+		check(heads[k] > heads[k - 1] + 0.05, "each taller than the last")
+	var old := HumanLook.valid({"hair": 2}, 0)
+	check_eq([old["height"], old["build"], old["head"]], [2, 2, 1], "a save from before: as he was")
+	body.free()
+
+
 func test_the_picker_changes_one_part_at_a_time() -> void:
 	var picker := HumanPicker.new()
 	picker.set_parts(HumanLook.PARTS)

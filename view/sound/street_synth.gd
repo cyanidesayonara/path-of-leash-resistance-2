@@ -23,6 +23,8 @@ static func of(sound: String) -> AudioStreamWAV:
 				out = _bonk()
 			"rattle":
 				out = _rattle()
+			"whistle":
+				out = _whistle()
 		_made[sound] = SoundSynth._wav(out)
 	return _made[sound]
 
@@ -44,6 +46,24 @@ static func _swifts() -> PackedFloat32Array:
 			turn += TAU * (high * (1.0 - 0.22 * u) + 260.0 * trill) / SoundSynth.RATE
 			if from + i < out.size():
 				out[from + i] += sin(turn) * (0.35 + 0.65 * trill) * sin(PI * u) * (0.5 + 0.1 * k)
+	return out
+
+
+## Two fingers in the mouth: up, and up again.
+static func _whistle() -> PackedFloat32Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SoundSynth.SEED + 7
+	var out := PackedFloat32Array()
+	out.resize(int(0.75 * SoundSynth.RATE))
+	for k in 2:
+		var from := int(0.33 * k * SoundSynth.RATE)
+		var span := int((0.24 + 0.12 * k) * SoundSynth.RATE)
+		var turn := 0.0
+		for i in span:
+			var u := i / float(span)
+			turn += TAU * (1750.0 + 1150.0 * u * u) / SoundSynth.RATE
+			var loud := minf(1.0, u * 14.0) * minf(1.0, (1.0 - u) * 7.0)
+			out[from + i] = (sin(turn) + rng.randf_range(-0.1, 0.1)) * loud * 0.6
 	return out
 
 

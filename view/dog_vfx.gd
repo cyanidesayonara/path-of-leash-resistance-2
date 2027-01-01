@@ -109,7 +109,7 @@ func update(dt: float) -> void:
 		_vel[i].y -= _grav[i] * dt
 		_pos[i] += _vel[i] * dt
 		var frac := _life[i] / maxf(_max_life[i], 0.01)
-		var sc := _size[i] * (0.35 + 0.65 * sin(frac * PI))
+		var sc := _size[i] * sin(PI * (1.0 - 0.85 * frac))  # swells, then shrinks to nothing
 		_mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * sc), _pos[i]))
 	active_count = alive
 
