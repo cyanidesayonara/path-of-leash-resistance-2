@@ -13,7 +13,7 @@ real sculptures, simplified; the stalls and the bars are made up.
 
 ## The map
 
-242 x 240 m, level but for the beach. The sea at the bottom, the harbor on the
+242 x 285 m, level but for the beach. The sea at the bottom, the harbor on the
 left, as Barcelona draws it.
 
 The beach, the promenade, the square, the church and the first market are where

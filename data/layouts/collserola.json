@@ -109,14 +109,17 @@
     {"id": "steps_eb_low", "kind": "retaining_wall", "points": [[143.25, 67.5], [143.25, 70]], "baseY": 0.15, "height": 1.1},
     {"id": "reeds_1", "kind": "reeds", "points": [[60, 17], [60, 20]], "baseY": 2.29, "height": 1.25},
     {"id": "reeds_2", "kind": "reeds", "points": [[60, 20], [50, 20]], "baseY": 2.29, "height": 1.25},
-    {"id": "reeds_3", "kind": "reeds", "points": [[50, 20], [50, 37]], "baseY": 2.29, "height": 1.25},
+    {"id": "reeds_3", "kind": "reeds", "points": [[50, 20], [50, 24]], "baseY": 2.29, "height": 1.25},
+    {"id": "reeds_3b", "kind": "reeds", "points": [[50, 33], [50, 37]], "baseY": 2.29, "height": 1.25},
     {"id": "reeds_4", "kind": "reeds", "points": [[50, 37], [60, 37]], "baseY": 2.29, "height": 1.25},
     {"id": "reeds_5", "kind": "reeds", "points": [[60, 37], [60, 44]], "baseY": 2.29, "height": 1.25},
-    {"id": "reeds_6", "kind": "reeds", "points": [[60, 17], [87, 17]], "baseY": 2.29, "height": 1.25},
+    {"id": "reeds_6", "kind": "reeds", "points": [[60, 17], [68, 17]], "baseY": 2.29, "height": 1.25},
+    {"id": "reeds_6b", "kind": "reeds", "points": [[78, 17], [87, 17]], "baseY": 2.29, "height": 1.25},
     {"id": "reeds_7", "kind": "reeds", "points": [[87, 17], [114, 17]], "baseY": 2.29, "height": 1.25},
     {"id": "reeds_8", "kind": "reeds", "points": [[114, 17], [114, 22]], "baseY": 2.29, "height": 1.25},
     {"id": "reeds_9", "kind": "reeds", "points": [[114, 22], [124, 22]], "baseY": 2.29, "height": 1.25},
-    {"id": "reeds_10", "kind": "reeds", "points": [[124, 22], [124, 40]], "baseY": 2.29, "height": 1.25},
+    {"id": "reeds_10", "kind": "reeds", "points": [[124, 22], [124, 26]], "baseY": 2.29, "height": 1.25},
+    {"id": "reeds_10b", "kind": "reeds", "points": [[124, 35], [124, 40]], "baseY": 2.29, "height": 1.25},
     {"id": "reeds_11", "kind": "reeds", "points": [[124, 40], [114, 40]], "baseY": 2.29, "height": 1.25},
     {"id": "reeds_12", "kind": "reeds", "points": [[114, 40], [114, 44]], "baseY": 2.29, "height": 1.25},
     {"id": "dam_rail", "kind": "rope_rail", "points": [[60, 44.2], [114, 44.2]], "baseY": 2.39, "height": 0.95},
@@ -564,5 +567,6 @@
     {"id": "crowd_pass_3_9", "kind": "crowd", "label": "Passing through", "x": 67.85, "z": 81.75, "y": 0.15}
    ]
   }
- ]
+ ],
+ "swim": {"waters": [[[60, 17], [114, 44]], [[50, 20], [60, 37]], [[114, 22], [124, 40]]], "banks": [[[60, 17], [60, 20]], [[60, 20], [50, 20]], [[50, 20], [50, 37]], [[50, 37], [60, 37]], [[60, 37], [60, 44]], [[60, 17], [87, 17]], [[87, 17], [114, 17]], [[114, 17], [114, 22]], [[114, 22], [124, 22]], [[124, 22], [124, 40]], [[124, 40], [114, 40]], [[114, 40], [114, 44]]], "sand": 2.39, "level": 2.25, "shelf": 4.0, "deepest": 1.9}
 }

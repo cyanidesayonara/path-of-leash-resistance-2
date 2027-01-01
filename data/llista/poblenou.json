@@ -21,6 +21,6 @@
     {"id": "combo", "kind": "combo", "label": "Bank a combo worth 800", "points": 800},
     {"id": "find_sofa", "kind": "visit", "label": "Behind the sofa", "anchor": "find_sofa", "radius": 1.6, "hidden": true, "hint": "Where the last sofa turns its back on the market."},
     {"id": "find_yard", "kind": "visit", "label": "The yard's far corner", "anchor": "find_yard", "radius": 1.6, "hidden": true, "hint": "In the old mill, as far from the chimney as the yard goes."},
-    {"id": "find_rocks", "kind": "visit", "label": "Where the rocks stop", "anchor": "find_rocks", "radius": 1.6, "hidden": true, "hint": "On the sand, where the breakwater gives up and the rope takes over."}
+    {"id": "find_rocks", "kind": "visit", "label": "Where the rocks stop", "anchor": "find_rocks", "radius": 1.6, "hidden": true, "hint": "On the sand, where the breakwater gives up halfway to the water."}
   ]
 }

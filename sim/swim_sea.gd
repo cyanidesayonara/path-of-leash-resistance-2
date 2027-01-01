@@ -22,11 +22,20 @@ var shore := 0.0  # z where the flat sand ends
 var far := 0.0  # z of the swim line
 var sand := 0.0  # m, the beach
 var level := 0.0  # m, the water
+## A river's bank is steeper than a beach, bends less and is soon at the bottom.
+var shelf := SHELF
+var bend := 1.0  # of `bay`
+var deepest := INF  # m of water
 
 
 ## From a layout's "swim" (docs/specs/layout.md); null with the reason in `r`.
 static func from_dict(d: Dictionary, r: DataReader) -> SwimSea:
+	if d.has("waters"):
+		return SwimPond.of(d, r)
 	var out := SwimSea.new()
+	out.shelf = maxf(1.0, r.num(d, "shelf", "swim", SHELF, false))
+	out.bend = r.num(d, "bend", "swim", 1.0, false)
+	out.deepest = r.num(d, "deepest", "swim", INF, false)
 	out.shore = r.num(d, "shore", "swim")
 	out.far = r.num(d, "far", "swim")
 	out.sand = r.num(d, "sand", "swim")
@@ -63,7 +72,8 @@ func covers(p: Vector3) -> bool:
 
 ## The sand under the water at (x, z), out from the shore.
 func bed(x: float, z: float) -> float:
-	return sand - (sand - level) * sunk((z - shore) / (SHELF + bay(x)))
+	var down := sand - (sand - level) * sunk((z - shore) / (shelf + bend * bay(x)))
+	return maxf(down, level - deepest)
 
 
 ## `p` kept inside the swim line, and off the sea where it is not open.

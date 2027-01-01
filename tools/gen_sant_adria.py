@@ -13,7 +13,7 @@ from pathlib import Path
 
 from barri_routes import drawn_walk, reverse_walk
 from layout_json import compact
-from layout_parts import anchor, around, block, ground, layout, prop, row, wall
+from layout_parts import anchor, around, block, ground, layout, prop, row, swim, wall
 from street_life import dress
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,6 +28,7 @@ AVENUE = (20, 40)
 YARD = (40, 108)
 PROM = (108, 116)
 SHORE = 140
+SWIM = (29, 198)  # x, the sea off the sand, clear of the river
 HALL = ((56, 164), (82, 97))
 SILOS = (70, 110, 150)
 SILO_Z = 64
@@ -72,7 +73,7 @@ def barriers() -> list[dict]:
         wall("river_rail", "guardrail", Y, Y + 0.95, (BANK + 0.1, 6), (BANK + 0.1, 60), (BANK + 0.1, SHORE)),
         wall("edge_e", "guardrail", Y, Y + 0.95, (EAST - 0.1, 20), (EAST - 0.1, 46)),
         wall("edge_e2", "guardrail", Y, Y + 0.95, (EAST - 0.1, 102), (EAST - 0.1, SHORE)),
-        wall("shore_rope", "rope_rail", SAND, SAND + 0.6, (BANK, SHORE - 0.4), (90, SHORE - 0.4), (EAST, SHORE - 0.4)),
+        wall("shore_rope", "rope_rail", SAND, SAND + 0.6, (BANK, SHORE - 0.4), (SWIM[0], SHORE - 0.4)),
         # the yard's fence, its two blue gates standing open
         wall("fence_w", fence, Y, Y + 2.2, (36, 42), (42, 42)),
         wall("gate_w1", fence, Y, Y + 1.9, (42, 42), (45, 42)),
@@ -193,6 +194,7 @@ def build() -> dict:
         "surfaces": surfaces(), "parcels": parcels(), "barriers": barriers(), "props": props(), "anchors": anchors(),
     })
     doc["manifest"]["seaLevel"] = SEA
+    doc["swim"] = swim((BANK, EAST), [SWIM], SHORE, SAND, SEA)
     return doc
 
 

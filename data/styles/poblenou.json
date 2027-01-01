@@ -186,5 +186,6 @@
     "golden_exposure": 1.08,
     "saturation": 1.04,
     "contrast": 1.09
-  }
+  },
+  "coast": true
 }

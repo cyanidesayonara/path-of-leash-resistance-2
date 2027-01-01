@@ -91,23 +91,27 @@ func test_sand_and_sea_share_a_waterline() -> void:
 	var sand := _by_id(lay, "beach_sand_main")
 	var sea := _by_id(lay, "sea_water_med")
 	var line := BeachDressing.shoreline(sand, sea)
-	check_eq(line, Vector4(0.0, 1.0, 124.0, 1.0), "the sea is south, from z 124")
-	check_eq(BeachDressing.shoreline(sea, sand), Vector4(0.0, -1.0, -124.0, 1.0), "and back again")
+	check_eq(line, Vector4(0.0, 1.0, 119.0, 1.0), "the sea is south, from z 119")
+	check_eq(BeachDressing.shoreline(sea, sand), Vector4(0.0, -1.0, -119.0, 1.0), "and back again")
 	for s: Solid in [sand, sea]:
 		var got: Vector4 = _solid_mesh(root, s).get_instance_shader_parameter("shore")
-		check_eq(got, Coast.waterline(line, 0.05), "%s is told where it is" % s.id)
+		check_eq(
+			got,
+			Coast.waterline(line, lay.sea.sand - lay.sea.level),
+			"%s is told where it is" % s.id
+		)
 	var towels := 0
 	for n in root.find_children("Towels*", "MultiMeshInstance3D", true, false):
 		var mm := (n as MultiMeshInstance3D).multimesh
 		for i in mm.instance_count:
 			towels += 1
 			var at := MeshSpots.at(mm, i).origin
-			var wet := Coast.waterline(line, 0.05).z + Coast.bay(at.x)
+			var wet := Coast.waterline(line, lay.sea.sand - lay.sea.level).z + Coast.bay(at.x)
 			check(at.z < wet - 4.0, "a towel at z %.1f is out of the surf at %.1f" % [at.z, wet])
 			check(at.y < sand.top() + LayoutAudit.DRESSING_STEP, "and flat on the sand")
 	check(towels >= 15, "a beach with people's towels on it (%d)" % towels)
 	check(root.has_node("OpenSea"), "water out to the haze")
-	check(root.has_node("Boat0") and root.has_node("Buoy0"), "boats and buoys")
+	check(root.has_node("Boat0") and root.has_node("SwimCord"), "boats, and floats nearer in")
 	root.free()
 
 

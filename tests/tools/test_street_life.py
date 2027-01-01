@@ -94,7 +94,8 @@ class StreetLifeTest(unittest.TestCase):
 
     def test_nobody_stands_on_the_sea(self):
         for name, doc in self.layouts():
-            swim = doc.get("swim")
+            swim = doc.get("swim", {})
+            swim = swim if "shore" in swim else {}  # a pond lies higher than a valley beside it
             for d in doc["districts"] if swim else []:
                 for a in d["anchors"]:
                     if a["kind"] in ("stand", "sit", "snack", "litter"):

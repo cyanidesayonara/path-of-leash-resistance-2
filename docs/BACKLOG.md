@@ -1083,12 +1083,11 @@ Work through these in order after the private-repo switch (88).
     own. Left: which stalls are open, a market day, a street band on some corners, and
     terraces with their chairs stacked in the rain. Goes with 84.
 
-101. **Every water to swim in.** Santtu, 2027-01-01: "about the beach and the rivers and
-    the other bodies of water, I think we should be able to go in the water and swim.
-    Similarly, how it's implemented in the portfolio game." `SwimSea` does it in Badalona
-    (`docs/specs/swimming.md`), on the portfolio's model. Next: the beaches of
-    Barceloneta, Poblenou, Sant Adrià, Sitges and Tarragona, the Besòs, the pantà in
-    Collserola and the ponds a dog would jump into.
+101. **Every water to swim in.** Done 2027-01-01 (`docs/specs/swimming.md`). Santtu: "about
+    the beach and the rivers and the other bodies of water, I think we should be able to go
+    in the water and swim. Similarly, how it's implemented in the portfolio game." Six
+    beaches, the Besòs at Santa Coloma and Collserola's reservoir. Left: walks that go for a
+    swim in the other barris, and fountains a dog would jump into.
 
 **Later, when new levels start again:** on the metro map (`data/network.json`),
 Sitges and Tarragona may have to move left to make room for the airport (El

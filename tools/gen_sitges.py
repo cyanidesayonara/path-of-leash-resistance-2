@@ -14,7 +14,7 @@ from pathlib import Path
 
 from barri_routes import drawn_walk, reverse_walk
 from layout_json import compact
-from layout_parts import PARAPET, anchor, around, block, ground, layout, level, prop, row, stairs, wall
+from layout_parts import PARAPET, anchor, around, block, ground, layout, level, prop, row, stairs, swim, wall
 from street_life import dress
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,6 +30,7 @@ TREAD = 0.34
 T = level(Y, STEPS)  # the top of the rock
 WALL_Z = 78  # the seawall, and the edge of the sand
 SHORE = 98  # where the flat sand ends
+SWIM = [(2, 98), (203, 238)]  # x, the sea off each beach, between the breakwaters
 ROCK_S = 92
 FLIGHT = (48, 60)
 UP = (134, 146)
@@ -133,8 +134,6 @@ def barriers() -> list[dict]:
         # the map's edges
         wall("edge_w", "balustrade", Y, Y + 0.95, (0.17, 56), (0.17, WALL_Z)),
         wall("edge_w2", "rope_rail", SAND, SAND + 0.6, (0.1, WALL_Z), (0.1, SHORE - 0.4)),
-        wall("shore_w", "rope_rail", SAND, SAND + 0.6, (0, SHORE - 0.4), (50, SHORE - 0.4), (99.6, SHORE - 0.4)),
-        wall("shore_e", "rope_rail", SAND, SAND + 0.6, (201.6, SHORE - 0.4), (EAST, SHORE - 0.4)),
         wall("edge_e", "rope_rail", SAND, SAND + 0.6, (EAST - 0.1, 50), (EAST - 0.1, SHORE - 0.4)),
     ]
 
@@ -244,6 +243,7 @@ def build() -> dict:
         "surfaces": surfaces(), "parcels": parcels(), "barriers": barriers(), "props": props(), "anchors": anchors(),
     })
     doc["manifest"]["seaLevel"] = SEA
+    doc["swim"] = swim((0, EAST), SWIM, SHORE, SAND, SEA)
     return doc
 
 

@@ -22,6 +22,7 @@ KINDS = {k["id"]: k for k in json.loads((ROOT / "data" / "registry.json").read_t
 
 WALK = 2.0  # m clear on either side of a walk's own line
 OTHERS = 1.0  # m, and of where passersby and traffic go
+WAVES = 1.0  # m of sand left to the sea
 GAP = 0.75  # m between two things: nobody is wedged there (LayoutAudit.slots)
 WALL_GAP = 0.08  # m off the wall
 PAST = 2.0  # m left in front of a thing by a wall, to walk past it: no passage is blocked
@@ -71,6 +72,9 @@ class Town:
         parts = [d for d in self.districts]
         self.ground = [s for d in parts for s in d["surfaces"] if "x0" in s and "stairs" not in s and not s["id"].endswith("_roof")]
         self.ground = [s for s in self.ground if not s["id"].startswith("sea_water")]  # nobody stands on the sea
+        if "shore" in doc.get("swim", {}):  # nor walks where the last of the waves reach
+            dry = doc["swim"]["shore"] - WAVES
+            self.ground = [{**s, "z1": min(s["z1"], dry)} if s["elevation"] < 0.5 and s["z0"] < dry else s for s in self.ground]
         self.stairs = [_rect(s) for d in parts for s in d["surfaces"] if "stairs" in s]
         self.blocks = [p for d in parts for p in d["parcels"]]
         self.walls = [seg for d in parts for b in d["barriers"] for seg in _segments(b["points"])]

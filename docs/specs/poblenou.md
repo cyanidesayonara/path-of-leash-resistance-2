@@ -19,7 +19,7 @@ bars, the horchata counter and the offices are made up.
 
 ## The map
 
-160 x 250 m, level, north at the top, open to the sea in the south.
+160 x 300 m, level, north at the top, open to the sea in the south.
 
 - **Els Encants** (north): stalls and rugs on the ground under a high roof in
   folded mirror, on thin poles. It shows the market upside down.
