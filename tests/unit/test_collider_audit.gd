@@ -193,7 +193,7 @@ func test_a_bar_is_checked_both_ways() -> void:
 	var rail: Node3D = root.get_node("handrail_0")
 	var mesh: MeshInstance3D = null
 	for c in rail.get_children():
-		if c is MeshInstance3D:
+		if c is MeshInstance3D and c.has_meta(GreyboxBuilder.META):  # not its posts
 			mesh = c
 	mesh.scale = Vector3(1.0, 0.5, 1.0)
 	check(

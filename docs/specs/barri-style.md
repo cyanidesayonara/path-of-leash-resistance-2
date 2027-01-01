@@ -85,7 +85,8 @@ Rules, each checked by `test_paving.gd`:
 
 **Corners.** No street corner is a knife edge (Santtu, 2026-12-27: "drawn with
 a razor"): it is rounded by 0.6 m, wall, stone courses and parapet with it
-(`HouseCorner`). The collider keeps its square corner, so a leash round it is
+(`HouseCorner`). The cornice turns with it too (`FacadeDetails`,
+`test_mouldings.gd`). The collider keeps its square corner, so a leash round it is
 drawn 0.25 m off the wall. `towers` is the chance that a corner carries a round
 tower under a glazed dome, over everybody's head.
 

@@ -37,6 +37,7 @@ const LAUNDRY_COLORS: Array[Color] = [
 const CORNICE: Array[Vector2] = [Vector2(0.16, 0.42), Vector2(0.14, 0.3), Vector2(0.1, 0.18)]
 ## The string course over the shops: height and depth, m.
 const COURSE := Vector2(0.16, 0.12)
+const INTO_WALL := 0.04  # m a course round a corner reaches into its facets
 const OVERHEAD := 2.6  # m, nothing hangs lower than this over a hill's streets
 const DETAIL_RANGE := 160.0  # m; the overview sees the painted facade beyond it
 const LEAF_COLORS: Array[Color] = [
@@ -96,6 +97,8 @@ class Front:
 	var top := 0.0
 	var storey := Layout.FLOOR_HEIGHT
 	var house: Houses.House = null
+	var is_end := false  # of a row, where no house turns its front
+	var cut := Vector2.ZERO  # m its round corners take, at `lo` and at `hi`
 	var back := 0.0  # m behind the building's own face
 
 	func glazed(b: Solid, style: BarriStyle, far: bool) -> int:
@@ -185,6 +188,9 @@ static func _place(
 		var facing := Basis.looking_at(-out, Vector3.UP)
 		for f in _fronts(b, style, face, lo, hi):
 			var landmark := f.house != null and f.house.landmark
+			if f.house != null and not landmark:  # the building's own corners
+				f.cut.x = HouseMesh.ROUND if f.lo < lo + 0.01 else 0.0
+				f.cut.y = HouseMesh.ROUND if f.hi > hi - 0.01 else 0.0
 			if style.houses == null or f.house.kind.cornice and not landmark:
 				_mouldings(at, buildings, bi, face, f)
 			if landmark:
@@ -218,7 +224,9 @@ static func _fronts(b: Solid, style: BarriStyle, face: int, lo: float, hi: float
 		# the end of a row is its last house's, and nothing hangs on a mural
 		if not one.inside and not WallArt.painted(b, style, one, end):
 			var last := one.houses[-1] if end > 0 else one.houses[0]
-			out.append(_front(b, style, last, one.near, one.far))
+			var f := _front(b, style, last, one.near, one.far)
+			f.is_end = true
+			out.append(f)
 	return out
 
 
@@ -353,24 +361,61 @@ static func _mouldings(at: Placed, buildings: Array[Solid], bi: int, face: int, 
 static func _run(
 	at: Placed, out: Vector3, along_x: bool, wall: Vector3, from: float, to: float, f: Front
 ) -> void:
-	var reach := CORNICE[0].y
-	var a0 := from - (reach if from <= f.lo + 0.01 else 0.0)
-	var a1 := to + (reach if to >= f.hi - 0.01 else 0.0)
-	var mid := (a0 + a1) * 0.5
-	var length := a1 - a0
+	var at_lo := from <= f.lo + 0.01
+	var at_hi := to >= f.hi - 0.01
+	var cut := Vector2(f.cut.x if at_lo else 0.0, f.cut.y if at_hi else 0.0)
 	var courses: Array[Vector3] = []  # height, depth, centre y
 	var y := f.top
 	for k in CORNICE:
 		courses.append(Vector3(k.x, k.y, y - k.x * 0.5))
 		y -= k.x
-	if f.floors > 1:
-		var course_y := f.foot + f.storey - COURSE.x
-		courses.append(Vector3(COURSE.x, COURSE.y, course_y))
+	var reach := Vector2(CORNICE[0].y if at_lo else 0.0, CORNICE[0].y if at_hi else 0.0)
 	for k in courses:
-		var size := Vector3(length, k.x, k.y) if along_x else Vector3(k.y, k.x, length)
-		var pos := Vector3(mid, k.z, wall.z) if along_x else Vector3(wall.x, k.z, mid)
-		pos += out * (k.y * 0.5)
-		at.mouldings.append(Transform3D(Basis().scaled(size), pos))
+		var a0 := from + (cut.x if cut.x > 0.0 else -reach.x)
+		_course(at, out, along_x, wall, a0, to - (cut.y if cut.y > 0.0 else -reach.y), k)
+		if cut.x > 0.0 and not f.is_end:
+			_round(at, out, along_x, wall, from, 1.0, k)
+		if cut.y > 0.0 and not f.is_end:
+			_round(at, out, along_x, wall, to, -1.0, k)
+	if f.floors < 2:
+		return
+	if f.house == null:
+		var band := Vector3(COURSE.x, COURSE.y, f.foot + f.storey - COURSE.x)
+		_course(at, out, along_x, wall, from - reach.x, to + reach.y, band)
+	elif f.is_end:  # HouseRelief draws it on the fronts and round the corners
+		var size := HouseRelief.COURSE
+		var band := Vector3(size.x, size.y, f.foot + f.storey - size.x)
+		_course(at, out, along_x, wall, from + cut.x, to - cut.y, band)
+
+
+## One straight course of stone, `k` its height, its depth and its middle's y.
+static func _course(
+	at: Placed, out: Vector3, along_x: bool, wall: Vector3, a0: float, a1: float, k: Vector3
+) -> void:
+	var size := Vector3(a1 - a0, k.x, k.y) if along_x else Vector3(k.y, k.x, a1 - a0)
+	var mid := (a0 + a1) * 0.5
+	var pos := Vector3(mid, k.z, wall.z) if along_x else Vector3(wall.x, k.z, mid)
+	at.mouldings.append(Transform3D(Basis().scaled(size), pos + out * (k.y * 0.5)))
+
+
+## A course round the corner at `edge`, the building `inward` of it along the
+## wall, drawn with the front and not with the row's end, which may be a mural.
+## The wall is round there (HouseCorner) and a straight course ran on past it.
+static func _round(
+	at: Placed, out: Vector3, along_x: bool, wall: Vector3, edge: float, inward: float, k: Vector3
+) -> void:
+	var along := (Vector3.RIGHT if along_x else Vector3.BACK) * inward
+	var middle := Vector3(edge, k.z, wall.z) if along_x else Vector3(wall.x, k.z, edge)
+	middle += (along - out) * HouseMesh.ROUND
+	var step := PI * 0.5 / HouseCorner.STEPS
+	var deep := k.y + INTO_WALL
+	var wide := 2.0 * (HouseMesh.ROUND + k.y) * tan(step * 0.5)
+	for i in HouseCorner.STEPS:
+		var a := step * (i + 0.5)
+		var way := out * cos(a) - along * sin(a)
+		var turn := Basis(Vector3.UP, atan2(way.x, way.z))
+		var pos := middle + way * (HouseMesh.ROUND + k.y - deep * 0.5)
+		at.mouldings.append(Transform3D(turn * Basis.from_scale(Vector3(wide, k.x, deep)), pos))
 
 
 ## Instances under a building's node, so the camera fades them with it;

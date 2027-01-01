@@ -129,6 +129,8 @@ static func collider_drawn(layout: Layout, root: Node) -> Array[String]:
 		var lo := Vector2(INF, INF)
 		var hi := Vector2(-INF, -INF)
 		for part in _reachable(s, node):
+			if part[0] == BarcelonaDressing.RAIL_LEGS:
+				continue  # posts end to end would hide a rail drawn short
 			var box: AABB = part[1]
 			lo = lo.min(Vector2(box.position.x, box.position.z))
 			hi = hi.max(Vector2(box.end.x, box.end.z))

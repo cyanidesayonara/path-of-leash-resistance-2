@@ -1032,9 +1032,11 @@ Work through these in order after the private-repo switch (88).
     barris are done (2027-01-01): what were dark holes in the Barceloneta, the
     Raval, Badalona, Sitges, the Sagrada Família and Park Güell are windows
     and doors (`world/openings.gd`), and no row of windows is cut by the eaves
-    of a church or a works. Left to do: a look round each of those barris'
-    streets and props, and the barris with no landmark of their own (Santa
-    Coloma, Collserola, Tibidabo, Plaça del Sol).
+    of a church or a works. The four with no landmark (Santa Coloma,
+    Collserola, Tibidabo, Plaça del Sol) have had a look round: cornices no
+    longer run past a round corner in any barri, and Plaça del Sol's handrails
+    stand on posts. Left to do: a look round the streets and props of the
+    barris that so far only had their landmarks done.
 94. **Off-leash play in the dogs' areas.** Finish item 87 (unclipping at the
     gate, pair apart in the sim, wave game and agility in Badalona's dogs'
     areas).

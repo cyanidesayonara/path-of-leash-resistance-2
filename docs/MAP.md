@@ -1037,6 +1037,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_mission.gd`: Missions as data (docs/specs/missions.md): a mission loads and is checked against its layout, its goals are met from the sim's own state, a yank cracks the phone and the third breaks it, a finish scores stars, and the mission is in the state hash.
 - `tests/unit/test_mission_menu_lock.gd`: Walks in barris not yet open stay shut in the walks menu (docs/specs/loop.md).
 - `tests/unit/test_montjuic.gd`: Montjuïc Castle, Font Màgica & Gardens (M5 Season 1): layout audit, route audit, 5 mission goals, garden crowd, and 120-tick sim step.
+- `tests/unit/test_mouldings.gd`: Stone courses on houses with round corners (docs/specs/barri-style.md, Corners): they turn with the wall.
 - `tests/unit/test_neighbors.gd`: Neighbors on their balconies (view/neighbors.gd, docs/specs/street-life.md): on a real balcony you can see, one at a time, in again after, never in the rain.
 - `tests/unit/test_occlusion_fader.gd`: The camera fade takes a solid's dressing with it: a building between the camera and the dog fades its balconies, laundry and cornice too, so none of them is left hanging in the air (the look-first pass, 2026-12-14).
 - `tests/unit/test_openings.gd`: Windows and doors of the buildings that are only themselves (docs/specs/barri-style.md, Houses): glass and leaves, never a dark hole.
