@@ -196,7 +196,7 @@ static func table_on_the_way(world: SimWorld) -> Vector3:
 static func where(world: SimWorld, g: MissionGoal) -> Vector3:
 	var at := g.at
 	match g.kind:
-		MissionGoal.Kind.SNIFF, MissionGoal.Kind.MARK, MissionGoal.Kind.DIG:
+		MissionGoal.Kind.SNIFF, MissionGoal.Kind.MARK, MissionGoal.Kind.DIG, MissionGoal.Kind.FIND:
 			var s := business(world, g)
 			at = s.center if s != null else world.dogs[0].position
 		MissionGoal.Kind.SCATTER:
@@ -238,13 +238,16 @@ static func letter(world: SimWorld) -> Vector3:
 static func business(world: SimWorld, g: MissionGoal) -> Solid:
 	if g.solid != null:
 		return g.solid
-	var act: int = MissionGoal.ACTS[g.kind]
+	var find := g.kind == MissionGoal.Kind.FIND  # no peeking: patch by patch
+	var act: int = DogBusiness.Act.DIG if find else MissionGoal.ACTS[g.kind]
 	var b := world.business
 	var best: Solid = null
 	var best_d := INF
 	for k in b.spots.size():
 		var s := b.spots[k]
 		if s.kind.business & act == 0 or b.done[0][k] & act != 0:
+			continue
+		if find and s.kind.id != BuriedFind.KIND:
 			continue
 		var d := world.dogs[0].position.distance_to(s.center)
 		if d < best_d:

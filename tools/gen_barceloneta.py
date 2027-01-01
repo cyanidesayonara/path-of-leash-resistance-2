@@ -280,6 +280,11 @@ def build() -> dict:
         {"id": "xiringuito_c1", "kind": "cafe_chair", "x": 56, "z": 102.4, "y": SAND_Y},
         {"id": "xiringuito_c2", "kind": "cafe_chair", "x": 62, "z": 102.4, "y": SAND_Y},
         # Sand dig spots (low beach flower_bed markers) + volleyball poles
+        # turned sand, one heap with something under it (docs/specs/buried-find.md)
+        *(
+            {"id": f"beach_earth_{n}", "kind": "loose_earth", "variant": "bottle", "x": x, "z": z, "y": SAND_Y}
+            for n, (x, z) in enumerate([(72, 103.5), (93, 103.5), (108, 105.5), (124, 103)], 1)
+        ),
         {"id": "beach_dig_1", "kind": "flower_bed", "x": 90, "z": 108, "y": SAND_Y},
         {"id": "beach_dig_2", "kind": "flower_bed", "x": 112, "z": 112, "y": SAND_Y},
         {"id": "volley_pole_w", "kind": "lamppost", "x": 122, "z": 106, "y": SAND_Y, "height": 2.5},

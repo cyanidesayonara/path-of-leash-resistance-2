@@ -29,6 +29,7 @@
   "the container": ["el contenidor", "el contenedor"],
   "the cup": ["el got", "el vaso"],
   "the flower bed": ["el parterre", "el parterre"],
+  "the loose earth": ["la terra remoguda", "la tierra removida"],
   "the flower pot": ["el test", "la maceta"],
   "the fountain": ["la font", "la fuente"],
   "the garland": ["la garlanda", "la guirnalda"],
@@ -221,5 +222,6 @@
   "BONUS FOR TWO DOGS": ["EXTRA PER A DUES GOSSES", "EXTRA PARA DOS PERROS"],
   "SYNC WHIRL": ["GIR DOBLE", "GIRO DOBLE"],
   "CITIZEN'S ARREST": ["DETENCIÓ CIUTADANA", "ARRESTO CIUDADANO"],
-  "PUPPY EYES": ["ULLS DE CADELL", "OJITOS DE CACHORRO"]
+  "PUPPY EYES": ["ULLS DE CADELL", "OJITOS DE CACHORRO"],
+  "BURIED TREASURE": ["TRESOR ENTERRAT", "TESORO ENTERRADO"]
 }

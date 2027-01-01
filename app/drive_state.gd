@@ -84,6 +84,8 @@ static func of(s: Session, name: String, cutscene_last: Dictionary) -> Dictionar
 			"catches": co.catches,
 			"bails": co.bails
 		}
+	if s.world.buried != null:
+		state["buried"] = {"item": s.world.buried.item, "found_by": s.world.buried.found_by}
 	var combos: Array = []
 	for c in s.world.combos:
 		var names: Array = []

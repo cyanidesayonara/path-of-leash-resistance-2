@@ -45,3 +45,4 @@ static func open(s: Session) -> void:
 	s.pest_view = PestView.open(s, s.world)
 	BellRopeView.open(s, s.world)
 	LeashLettersView.open(s, s.world)
+	BuriedFindView.open(s, s.world)

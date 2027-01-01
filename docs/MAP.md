@@ -18,6 +18,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `parts() -> Array[int]`; `start_at(p: int) -> void`; `part() -> int`; `parts_done() -> int`; `settled() -> bool`; `holds(_i: int) -> bool`; `filmed() -> bool`; `slides(_i: int) -> bool`; `slip(_i: int) -> float`; `place(_world: SimWorld) -> void`; `warning() -> float`; `step(_world: SimWorld, _dt: float) -> void`; `carry(_human: HumanSim) -> void`; `append_bodies(_out: Array[Vector4]) -> void`; `for_camera() -> Array[Vector4]`; `spin_target() -> Vector3`; `hit_by_spin(from: Vector3, reach: float = WhirlSim.SUPER_HIT_RADIUS) -> bool`; `leave(world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **Bosses** `sim/bosses.gd`: The bosses a mission record can name (docs/specs/bosses.md), and the anchors each needs in its layout.
   `static missing(kind: String, layout: Layout) -> String`; `static of(m: Mission, pairs: int) -> BossSim`
+- **BuriedFind** `sim/buried_find.gd`: Something lost, buried under one of a barri's patches of loose earth (docs/specs/buried-find.md, backlog 90).
+  `static has_in(solids: Array[Solid]) -> bool`; `step() -> void`; `dug(i: int, k: int) -> bool`; `smelled_from(p: Vector3) -> bool`; `write_state(out: StreamPeerBuffer) -> void`
 - **CapgrosSim** `sim/capgros_sim.gd`: The capgrossos, the big-heads who go with the giants of the Festa Major (docs/specs/festa-de-gracia.md): three of them skip round the giants with straw brooms.
   `step(world: SimWorld, dt: float) -> void`; `append_bodies(out: Array[Vector4]) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **CastellersSim** `sim/castellers_sim.gd`: Castellers human tower set piece (PoLR 1 catalogue #3, backlog 35): cycles through PINYA -> CLIMB -> CROWN (enxaneta raises hand) -> DESCENT.
@@ -280,6 +282,8 @@ Builds the 3D scene from data and the registry.
   `static mesh(s: Solid, cache: Dictionary[String, Material]) -> Mesh`
 - **LlistaFiles** `world/llista_files.gd`: Reads the barris' Llistes (docs/specs/llista.md) from data/llista/.
   `static paths() -> Array[String]`; `static load_llista(path: String, r: DataReader) -> Array`; `static for_layout(layout_path: String, layout: Layout, r: DataReader) -> Llista`; `static path_at(station: String) -> String`; `static by_station() -> Dictionary[String, Dictionary]`
+- **LostThings** `world/lost_things.gd`: What lies buried in a barri (BuriedFind, docs/specs/buried-find.md), and the patch of loose earth over it: a low heap with clods on it.
+  `static mesh_for(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`; `static item_mesh(item: String, cache: Dictionary[String, Material]) -> Mesh`
 - **MarketFurniture** `world/market_furniture.gd`: Els Encants and what stands round it (docs/specs/poblenou.md): the thin poles and the folded mirror they hold up, the feet of the chair seller's tower, the round glass tower across the way and the mill's chimney.
   `static mesh_for(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`; `static chair(t: ToyMesh, cache: Dictionary[String, Material], k: int, at: Transform3D) -> void`; `static dress_roof(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`; `static dress_floor(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`
 - **MeshSpots** `world/mesh_spots.gd`: Where a MultiMesh's instances are, for the tests: without a renderer (`--headless`) `get_instance_transform` gives the identity whatever was set, so a test that reads it checks nothing (tools/check.py, headless-mesh).
@@ -375,6 +379,8 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`
 - **BossMarks** `view/boss_marks.gd`: What a boss is about to do, drawn flat on the ground (docs/specs/bosses.md): the shape, and its fill as the warning runs.
   `static disc(on: Node3D, r: float, col: Color) -> MeshInstance3D`; `static half_disc(on: Node3D, r: float, col: Color) -> MeshInstance3D`; `static lane(on: Node3D, half: float, col: Color) -> MeshInstance3D`; `static arrows(on: Node3D, r: float, col: Color) -> MeshInstance3D`; `static mark(on: Node3D, m: Mesh, col: Color) -> MeshInstance3D`
+- **BuriedFindView** `view/buried_find_view.gd`: Loose earth a dog has dug, and what comes up out of it (BuriedFind, docs/specs/buried-find.md): a hole where she dug, and over the right one the thing itself, up in the air, turning, until it has been looked at.
+  `static open(parent: Node, world: SimWorld) -> BuriedFindView`; `bind(world: SimWorld) -> void`
 - **CameraHand** `view/camera/camera_hand.gd`: The player's own hand on the camera (docs/specs/camera.md, Input): the mouse wheel zooms in gentle steps, a right drag, the right stick or Z and X turn it round the pair and tilt it.
   `wheel(notches: float) -> void`; `drag(px: Vector2, pitch_now: float) -> void`; `hold(rate: Vector2, pitch_now: float, dt: float) -> void`; `take_yaw() -> float`; `take_touched() -> bool`; `pitch(base: float) -> float`; `static shaped(v: float) -> float`
 - **CameraLook** `view/camera/camera_look.gd`: Where the follow camera points (docs/specs/camera.md): a little over the pair, so they stand low in the picture and the street fills the rest; right at them from high up, where there is only ground to see.
@@ -592,7 +598,7 @@ Reads the sim and draws it. Never writes to it.
 - **SardanaView** `view/sardana_view.gd`: A sardana on the square named for Pep Ventura, who gave the dance its music (docs/specs/badalona.md): a ring of people hand in hand, a few steps one way and back, arms down for the short steps and up for the long ones.
   `bind(world: SimWorld, layout: Layout) -> void`; `draw(dt: float, others: PackedVector3Array) -> void`
 - **Scents** `view/scents.gd`: What a dog with a nose smells (docs/specs/dog-traits.md, Millie): ribbons of scent drifting in from what is left to do, what the Llista still hides the cat and dogs she has not met.
-  `bind(world: SimWorld) -> void`; `draw(noses: PackedVector3Array, dt: float) -> void`; `static strength(d: DogSim, gap: float) -> float`; `static whereabouts(g: MissionGoal, world: SimWorld) -> Vector3`; `around(p: Vector3) -> Array[Dictionary]`
+  `bind(world: SimWorld) -> void`; `draw(noses: PackedVector3Array, keen: PackedByteArray, dt: float) -> void`; `static strength(d: DogSim, gap: float) -> float`; `static whereabouts(g: MissionGoal, world: SimWorld) -> Vector3`; `around(p: Vector3) -> Array[Dictionary]`
 - **SeaSwimmers** `view/sea_swimmers.gd`: People in the sea where one may swim (docs/specs/swimming.md): most do lengths along the shore, some stand up to their necks and talk.
   `bind(world: SimWorld) -> void`; `draw(dt: float, others: PackedVector3Array) -> void`
 - **Sights** `view/sights.gd`: What is worth turning to look at just now (docs/specs/look-at.md): a show in the sky, a train going by, a landmark one is walking under.
@@ -961,6 +967,7 @@ Unit, scenario and tool tests.
 - `tests/unit/test_bends.gd`: Streets that bend (sim/layout/bend.gd, docs/specs/layout.md, bend): what a body meets is where the houses are drawn, and no street is pinched.
 - `tests/unit/test_boot_splash.gd`: The window opens on the game's own picture, never the engine's logo, and the picture covers a window of any shape without cutting the logo.
 - `tests/unit/test_boss_films.gd`: The bosses' films (docs/specs/bosses.md, Films) and what they needed of cutscenes: a stage in the walk's own world, bosses who act, things that are carried, and cues that are heard.
+- `tests/unit/test_buried_find.gd`: Something lost under loose earth (docs/specs/buried-find.md, backlog 90).
 - `tests/unit/test_camera.gd`: CameraRig and ControlFrame unit tests (docs/specs/camera.md): modes by situation (follow, street, shoulder, side), zoom/pitch coupling, held control frame lock/re-lock/blend, and projection helpers.
 - `tests/unit/test_camera_hand.gd`: The player's hand on the camera (CameraHand, docs/specs/camera.md, Input): the wheel zooms in gentle steps, a drag or stick turns and tilts within the pitch limits, a touch holds off the recentre for a while, and an untouched hand changes nothing.
 - `tests/unit/test_capgrossos.gd`: The big-heads of the Festa Major (docs/specs/festa-de-gracia.md).

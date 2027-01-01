@@ -1007,8 +1007,9 @@ Work through these in order after the private-repo switch (88).
     the LEASH letters, finding a hidden item, and goals that use the leash.
     The barri list is called **Goals** everywhere a player reads it (plain
     English; Catalan only for spice: place names, shop fronts, signs).
-    First part built, awaiting play: the LEASH letters, in Gràcia, the Gòtic,
-    Barceloneta and the dollhouses. Left: a hidden item to find.
+    Built, awaiting play: the LEASH letters, in Gràcia, the Gòtic, Barceloneta
+    and the dollhouses, and something buried to sniff out and dig up in each
+    of the three barris (`docs/specs/buried-find.md`).
 91. **A campaign people want to finish.** Give your human a real arc: they
     react to what happens on the walk, get to know the dog across the barris,
     and slowly put the phone away.

@@ -262,6 +262,11 @@ def build() -> dict:
         # Benches, bins, bollards & flower beds
         {"id": "reial_bench_n", "kind": "bench", "x": 72, "z": 50, "y": Y},
         {"id": "reial_bench_s", "kind": "bench", "x": 88, "z": 92, "y": Y},
+        # loose earth by the palms, one with something under it (docs/specs/buried-find.md)
+        *(
+            {"id": f"reial_earth_{n}", "kind": "loose_earth", "variant": "key", "x": x, "z": z, "y": Y}
+            for n, (x, z) in {"nw": (59.6, 55.4), "sw": (59.6, 86.6), "ne": (100.4, 55.4), "se": (100.4, 86.6)}.items()
+        ),
         {"id": "reial_bed_w", "kind": "flower_bed", "x": 66, "z": 58, "y": Y},
         {"id": "reial_bed_e", "kind": "flower_bed", "x": 94, "z": 84, "y": Y},
         {"id": "reial_bin_1", "kind": "bin", "x": 50, "z": 92, "y": Y},

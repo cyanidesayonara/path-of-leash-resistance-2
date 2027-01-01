@@ -50,6 +50,8 @@ starting points; lines marked [inference] are our own design reasoning.
      train is over her.
    - `swim`: a dog and her human both afloat for `seconds` (default 10) in all;
      `anchor` is where the markers point (`docs/specs/swimming.md`).
+   - `find`: what lies buried in the barri dug up by any dog
+     (`docs/specs/buried-find.md`).
    - `coop`: `count` times (default 1) the two pairs did `what` together, in
      the mission's `coop_goals`: a bonus the stars never count (`coop.md`).
    Dog business (sniff, mark, dig) joins as kinds in backlog 25.
@@ -121,6 +123,8 @@ teleports.
 - **Road sense.** A vehicle whose lane will pass within 0.6 m of touching
   her or her human in the next 2.5 s: she pulls off its lane, her human after
   her (`tests/lib/bot_traffic.gd`).
+- **Something buried.** She digs up the nearest patch of loose earth she has
+  not dug, then the next: she does not know which one it is under.
 - **LEASH letters.** She goes to the nearest one left, then the next. One on a
   slide comes last: it takes her off the floor.
 - **Pests.** She barks at a pest near her human as soon as one is in reach,

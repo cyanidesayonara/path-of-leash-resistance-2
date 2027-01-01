@@ -275,7 +275,7 @@ func _later(g: MissionGoal, off := STOREY) -> bool:
 func _work(g: MissionGoal) -> InputFrame:
 	var f: InputFrame
 	match g.kind:
-		MissionGoal.Kind.SNIFF, MissionGoal.Kind.MARK, MissionGoal.Kind.DIG:
+		MissionGoal.Kind.SNIFF, MissionGoal.Kind.MARK, MissionGoal.Kind.DIG, MissionGoal.Kind.FIND:
 			f = _business(g)
 		MissionGoal.Kind.WRAP:
 			var s := BotSpots.solid_at(layout, g.at)
@@ -404,7 +404,7 @@ func _business(g: MissionGoal) -> InputFrame:
 	var s := BotSpots.business(world, g)
 	if s == null:
 		return _heel()
-	var act: int = MissionGoal.ACTS[g.kind]
+	var act: int = MissionGoal.ACTS.get(g.kind, DogBusiness.Act.DIG)
 	var dog := world.dogs[0].position
 	if Collide.gap(s, dog) <= DogBusiness.REACH - 0.1 and nav.same_floor(dog, s.center):
 		var button := {

@@ -80,6 +80,7 @@ var _prev: PackedVector3Array = []
 var _stairs: Array[StairEase] = []
 var _prev_facing: PackedVector3Array = []
 var _noses := PackedVector3Array()
+var _keen := PackedByteArray()
 var _throws := PackedInt32Array()
 var _whirl_aim := WhirlAimView.new()
 
@@ -94,6 +95,7 @@ func bind(world: SimWorld) -> void:
 		_stairs.append(StairEase.new())
 	for d in world.dogs:
 		_noses.append(Vector3.INF)
+		_keen.append(0)
 		_throws.append(d.throws)
 	scents = Scents.new()
 	scents.bind(world)
@@ -131,7 +133,7 @@ func before_step() -> void:
 func draw(alpha: float, dt := SimClock.DT) -> void:
 	for k in _world.dogs.size():
 		_draw_dog(k, alpha, dt)
-	scents.draw(_noses, dt)
+	scents.draw(_noses, _keen, dt)
 	for k in _world.humans.size():
 		_draw_human(k, alpha, dt)
 	_whirl_aim.draw(_humans_at)
@@ -238,10 +240,14 @@ func _draw_dog(k: int, alpha: float, dt: float) -> void:
 	if body.act == 0 and d.dug > 0.0:
 		body.act = DogBusiness.Act.DIG
 	var nosy: bool = DogBreeds.breed(body.breed).get("nose", false)
-	if body.act == 0 and nosy and d.sniffing:
+	var scents_it := _world.buried != null and _world.buried.smelled_from(d.position)
+	if body.act == 0 and d.sniffing and (nosy or scents_it):
 		body.act = DogBusiness.Act.SNIFF
 	var ahead := -body.basis.z * Scents.NEAREST
-	_noses[k] = body.position + ahead + Vector3.UP * Scents.NOSE if nosy else Vector3.INF
+	_keen[k] = int(nosy)
+	_noses[k] = Vector3.INF
+	if nosy or scents_it:
+		_noses[k] = body.position + ahead + Vector3.UP * Scents.NOSE
 	body.woof = clampf(d.breath / Barking.AGAIN, 0.0, 1.0)
 	if d.throws != _throws[k]:
 		_throws[k] = d.throws

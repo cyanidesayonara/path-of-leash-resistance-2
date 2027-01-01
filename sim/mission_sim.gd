@@ -339,6 +339,8 @@ func _met(index: int, world: SimWorld) -> bool:
 			ok = world.bell.rings - _bells_at_start >= g.amount
 		MissionGoal.Kind.LETTERS when world.letters != null:
 			ok = world.letters.found - _letters_at_start >= g.amount
+		MissionGoal.Kind.FIND when world.buried != null:
+			ok = world.buried.found_by >= 0
 		MissionGoal.Kind.COOP when world.coop != null:
 			ok = world.coop.tally(g.what) >= g.amount
 		MissionGoal.Kind.WAVE:

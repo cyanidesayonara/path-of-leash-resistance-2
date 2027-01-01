@@ -70,12 +70,12 @@ physical, so the layout does not matter.
 
 ## In the open
 
-Away from any spot the buttons only stop the dog, but for three of them:
+Loose earth is a spot to dig, and sometimes there is something under it
+(`buried-find.md`). Away from any spot the buttons only stop the dog, but for three of them:
 Perla digs anywhere, Millie smells what is where, and Pep barks on Mark
 (`docs/specs/dog-traits.md`). None of it counts as business done.
 
 ## Out of scope here
 
 Bark, poop and bag, pick up and drink (backlog 25 names sniff, mark and
-dig); over-marking other dogs' marks (with free dogs); buried finds that
-pay bones (with bones); puddles and marks drawn on the ground.
+dig); over-marking other dogs' marks (with free dogs); puddles and marks drawn on the ground.

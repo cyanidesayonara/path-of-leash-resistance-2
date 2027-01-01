@@ -36,6 +36,8 @@ var rng_crowd: SimRng
 var snacks: SnackSim
 ## Floating L-E-A-S-H letters (LeashLettersSim); null where there are none.
 var letters: LeashLettersSim
+## Something lost under a patch of loose earth; null where there are none.
+var buried: BuriedFind
 ## The layout's pigeons (docs/specs/pigeons.md); null when it has no flock spots.
 var flock: PigeonSim
 ## Moving traffic hazards (docs/specs/hazards.md); null when the layout has none.
@@ -120,6 +122,8 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 		snacks = SnackSim.new(layout, players)
 	if LeashLettersSim.has_in(layout):
 		letters = LeashLettersSim.new(layout, players)
+	if BuriedFind.has_in(solids):
+		buried = BuriedFind.new(business, SimRng.for_system(seed_value, "buried"))
 	var spots := PigeonSim.spots_of(layout)
 	if not spots.is_empty():
 		flock = PigeonSim.new(spots, SimRng.for_system(seed_value, "pigeons"))
@@ -323,6 +327,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		snacks.step(dogs)
 	if letters != null:
 		letters.step(dogs, humans)
+	if buried != null:
+		buried.step()
 	HumanMoodSim.step_all(self, inputs, SimClock.DT)
 	if coop != null:
 		coop.step(self, SimClock.DT)
@@ -564,6 +570,8 @@ func state_hash() -> String:
 		snacks.write_state(buf)
 	if letters != null:
 		letters.write_state(buf)
+	if buried != null:
+		buried.write_state(buf)
 	if wind != null:
 		wind.write_state(buf)
 	if mission != null:

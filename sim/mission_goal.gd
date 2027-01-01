@@ -35,7 +35,8 @@ enum Kind {
 	PEST,
 	BELL,
 	LETTERS,
-	COOP
+	COOP,
+	FIND
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -71,6 +72,7 @@ const KINDS: Dictionary[String, Kind] = {
 	"bell": Kind.BELL,
 	"letters": Kind.LETTERS,
 	"coop": Kind.COOP,
+	"find": Kind.FIND,
 }
 const PEST_WHATS: Array[String] = ["", "pickpocket", "dog", "ko"]
 const COOP_WHATS: Array[String] = [
@@ -244,6 +246,10 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 			var preview := LeashLettersSim.new(layout, 1)
 			g.at = preview.spots[0]
 			g.amount = r.num(d, "count", here, float(preview.spots.size()), false)
+		Kind.FIND:
+			if not BuriedFind.has_in(layout.solids):
+				r.fail(here, "nothing is buried in the layout")
+				return null
 		Kind.COOP:
 			g.what = r.text(d, "what", here, "", false)
 			if g.what not in COOP_WHATS:
