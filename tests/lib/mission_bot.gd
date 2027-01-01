@@ -30,6 +30,7 @@ const STUCK_TIME := 2.5  # s
 ## where she pulls: back to them, and slack, so that they walk on.
 const STUCKS := 3
 const BACK_OFF := 5.0  # s
+const HOME := Vector2(1.3, 8.0)  # m from her human is back with them, and s to get there
 const NO_GAIN := 8.0  # s with no step further along her path: the same
 const FARTHER := 6  # cells
 const SPOT_GAP := 0.25  # m off a spot's footprint, for its business
@@ -95,6 +96,8 @@ var _unwind_far := 0.0
 var _unwind_still := 0.0
 var _snag_t := 0.0
 var _snag_at := Vector3.ZERO
+var _unwound := Vector3.INF  # the last thing; caught on it again, she goes back first
+var _back_t := 0.0
 
 var _rng: SimRng
 var _noisy := false
@@ -178,6 +181,10 @@ func _next() -> InputFrame:
 		var f := _unwind()
 		if f != null:
 			return _noise(f)
+	_back_t -= SimClock.DT
+	var human := world.humans[0].position
+	if _back_t > 0.0 and world.dogs[0].position.distance_to(human) > HOME.x:
+		return _noise(_goto(human, 0.6))
 	var found := world.letters.found if world.letters != null else 0
 	if goal >= 0 and (found > _found or _later(m.mission.goals[goal], STOREY_LEFT)):
 		tries[goal] -= 1  # the walk went on without it, or the next letter is far
@@ -186,7 +193,13 @@ func _next() -> InputFrame:
 	if goal < 0:
 		goal = _pick()
 		if goal < 0:
-			return _noise(_unwind() if not _under() and _snagged() else _heel())
+			return _noise(
+				(
+					_unwind()
+					if not nav.under(world.dogs[0].position.y, world.humans[0]) and _snagged()
+					else _heel()
+				)
+			)
 		tries[goal] += 1
 		_begin()
 	return _noise(_try())
@@ -310,18 +323,10 @@ func _work(g: MissionGoal) -> InputFrame:
 	return f
 
 
-## She is a floor below her human, who will come down to her: she keeps under
-## them, for the leash is too short to reach the stairs without them.
-func _under() -> bool:
-	var h := world.humans[0]
-	var y := world.dogs[0].position.y
-	return nav.stacked() and h.position.y - y > FELL and nav.comes_to(h, y)
-
-
 ## Walks at heel just ahead of her human: no tug, so they keep their route.
 func _heel() -> InputFrame:
 	var h := world.humans[0]
-	var under := _under()
+	var under := nav.under(world.dogs[0].position.y, world.humans[0])
 	if absf(h.position.y - world.dogs[0].position.y) > FELL and not under:
 		return _goto(h.position, 0.5)  # by the stairs, not under them
 	var past := BotTraffic.off_the_post(world, true) if nav.stacked() and not under else null
@@ -493,6 +498,8 @@ func _unwind() -> InputFrame:
 	_t += SimClock.DT
 	var free := world.ropes[0].contacts == 0 or _t > TRY_TIME
 	if lap_done or free:
+		_back_t = HOME.y if _unwind_at.distance_to(_unwound) < HOME.x else 0.0
+		_unwound = _unwind_at
 		_unwind_at = Vector3.INF
 		_spin = 1.0
 		_begin()
@@ -536,8 +543,7 @@ func _ring() -> InputFrame:
 	return BotWalls.strain(world, fling_turn)
 
 
-## Waits beside a vehicle's lane, inside the near-miss margin and outside
-## its hit radius, until one passes.
+## Waits beside a vehicle's lane, as near as does not hit, until one passes.
 func _near_miss() -> InputFrame:
 	var hz := world.hazards
 	if hz == null:
@@ -552,17 +558,11 @@ func _near_miss() -> InputFrame:
 	return InputFrame.make(Vector2.ZERO, InputFrame.Act.PLANT)
 
 
+## Follows El Gegant at a respectful distance until he drops a rosette.
 func _rosette() -> InputFrame:
 	var gg := world.gegant
-	if gg == null:
-		return _heel()
-	if gg.rosette_active:
-		return _charge(gg.rosette_pos, 0.0)
-	return _keep_off(gg)
-
-
-## Follows El Gegant at a respectful distance until he drops a rosette.
-func _keep_off(gg: GegantSim) -> InputFrame:
+	if gg == null or gg.rosette_active:
+		return _heel() if gg == null else _charge(gg.rosette_pos, 0.0)
 	var r := GegantSim.SKIRT_RADIUS + DogSim.RADIUS + GEGANT_AWAY + 1.0
 	var to := BotSpots.flat(world.dogs[0].position - gg.pos)
 	if to.length() < r - 0.5:

@@ -429,3 +429,9 @@ func _swap(a: int, b: int) -> void:
 	var c := _heap_c[a]
 	_heap_c[a] = _heap_c[b]
 	_heap_c[b] = c
+
+
+## A dog at height `y` is a floor below her human, who will come down to her: she keeps
+## under them, for the leash is too short to reach the stairs without them.
+func under(y: float, h: HumanSim) -> bool:
+	return stacked() and h.position.y - y > MissionBot.FELL and comes_to(h, y)

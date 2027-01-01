@@ -35,6 +35,31 @@ the sweeper throws what is `plowable`, a dog can sniff most of it.
 Benches and cafe chairs get sitters; twos and threes stand talking where there
 is room beside a walk; a few wait alone (`people.md`, Standing about).
 
+## Passing through
+
+Santtu, 2027-01-01: "Everything still looks very barren and empty to me."
+`tools/passing.py` runs last of all. It lays the free ground of a barri out in
+rows, finds the long straight lanes in them and sends somebody round each: up
+one side and down the other. Lanes by a walk are twice as likely. Nobody's lane
+meets a thing, a wall, a rug at Els Encants or the line of a walk except across
+it, and no wheel goes on sand or a court. How many, and what they ride, is a
+row for each barri (`BARRIS`).
+
+Strollers (`crowd_pass_*`, `CrowdSim`): one every 18 m of a loop, each at a
+pace of their own, one in three with company beside them.
+
+Riders (`crowd_ride_<kind>_*`, `RiderSim`): bicycles, electric scooters,
+skaters and joggers, one to a loop, slow round its ends. They are no hazard:
+they brake for a dog, a human, a leash or a passerby in their way and wait. All
+of them are bodies the leash catches.
+
+What it costs, on the machine that builds this, for a frame at 60 FPS in
+Gràcia: 220 people where there were 77, the sim 2.26 ms against 2.29, drawing
+them 0.47 ms against 0.35, their shadows a third of the triangles. It is paid
+for by `InView`, which leaves out whoever no camera sees, and by
+`CrowdSim.AFAR`: a passerby's leash farther than 45 m from every dog only hangs
+there.
+
 ## Underfoot
 
 `world/ground_bits.gd` paints manhole covers, drains, stains, gum and the odd

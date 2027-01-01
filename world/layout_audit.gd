@@ -263,25 +263,30 @@ static func _dressing(n: Node3D, xf: Transform3D) -> Array[Array]:
 ## adding the rope, backlog 14).
 static func routes(layout: Layout) -> Array[String]:
 	var problems: Array[String] = []
+	# the bollards that rise may stand in the way: half the time they do not
+	var standing := SolidGrid.new(
+		layout.solids.filter(func(s: Solid) -> bool: return s.kind.id != PilonaSim.KIND)
+	)
 	for name: String in layout.route_names():
-		for pair in SimWorld.MAX_PAIRS:
-			problems.append_array(_route_clear(layout, name, pair))
+		# a passerby walks it, and no second player's human beside them
+		for pair in 1 if name.begins_with("crowd_") else SimWorld.MAX_PAIRS:
+			problems.append_array(_route_clear(layout, standing, name, pair))
 	return problems
 
 
-static func _route_clear(layout: Layout, name: String, pair: int) -> Array[String]:
+static func _route_clear(
+	layout: Layout, standing: SolidGrid, name: String, pair: int
+) -> Array[String]:
 	var problems: Array[String] = []
 	var route := layout.route(name)
 	var shift := SimWorld.PAIR_OFFSET * pair
-	# the bollards that rise may stand in the way: half the time they do not
-	var standing := layout.solids.filter(func(s: Solid) -> bool: return s.kind.id != PilonaSim.KIND)
 	for i in range(1, route.size()):
 		var a := route[i - 1] + shift
 		var b := route[i] + shift
 		var steps := maxi(1, ceili(a.distance_to(b) / ROUTE_SAMPLE))
 		for k in steps + 1:
 			var p := a.lerp(b, float(k) / steps)
-			if Collide.push_out(standing, p, HumanSim.RADIUS, HumanSim.HEIGHT) != p:
+			if Collide.push_out_near(standing, p, HumanSim.RADIUS, HumanSim.HEIGHT) != p:
 				problems.append(
 					(
 						"route %s, pair %d: blocked near (%.1f, %.1f) between points %d and %d"

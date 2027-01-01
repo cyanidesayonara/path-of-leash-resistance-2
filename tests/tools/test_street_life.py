@@ -1,13 +1,16 @@
 """Every barri is lived in, and nothing it is filled with stands in a walk's
 way (docs/specs/street-life.md)."""
 
+import functools
 import json
+import math
 import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import passing  # noqa: E402
 import street_life  # noqa: E402
 import gen_badalona  # noqa: E402
 import gen_gotic  # noqa: E402
@@ -25,13 +28,22 @@ BENT = {
 }
 
 
+@functools.cache
+def built() -> dict:
+    """Every barri's layout with its streets straight; made once, and only read."""
+    out = {}
+    for name in street_life.BARRIS:
+        path = ROOT / "data" / "layouts" / f"{name}.json"
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if any("bend" in s for d in doc["districts"] for s in d["surfaces"]):
+            doc = street_life.dress(shape(BENT[name].build()))  # its streets straight
+        out[name] = doc
+    return out
+
+
 class StreetLifeTest(unittest.TestCase):
     def layouts(self):
-        for name in street_life.BARRIS:
-            path = ROOT / "data" / "layouts" / f"{name}.json"
-            doc = json.loads(path.read_text(encoding="utf-8"))
-            if any("bend" in s for d in doc["districts"] for s in d["surfaces"]):
-                doc = street_life.dress(shape(BENT[name].build()))  # its streets straight
+        for name, doc in built().items():
             yield name, doc
 
     def test_no_barri_is_barren(self):
@@ -102,13 +114,34 @@ class StreetLifeTest(unittest.TestCase):
         def bare(doc):
             for d in doc["districts"]:
                 d["props"] = [p for p in d["props"] if not p["id"].startswith(("life_", "litter_"))]
-                d["anchors"] = [a for a in d["anchors"] if a["kind"] not in ("sit", "stand", "snack")]
+                d["anchors"] = [
+                    a
+                    for a in d["anchors"]
+                    if a["kind"] not in ("sit", "stand", "snack") and not a["id"].startswith(passing.OWN)
+                ]
             return doc
 
         for name, doc in self.layouts():
             if name in ("raval", "gotic", "tibidabo"):
                 again = street_life.dress(bare(json.loads(json.dumps(doc))), name)
                 self.assertEqual(json.dumps(again, sort_keys=True), json.dumps(doc, sort_keys=True), name)
+
+    def test_who_passes_by_keeps_clear_of_a_walk(self):
+        """Across a walk or along it, but never up and down the line of it."""
+        for name, doc in self.layouts():
+            town = street_life.Town(doc)
+            loops = {}
+            for d in doc["districts"]:
+                for a in d["anchors"]:
+                    if a["id"].startswith(passing.OWN):
+                        loops.setdefault(a["id"].rsplit("_", 1)[0], []).append((a["x"], a["z"]))
+            self.assertGreater(len(loops), 3, name)
+            for key, loop in loops.items():
+                for a, b in zip(loop, loop[1:] + loop[:1]):
+                    n = max(1, round(math.dist(a, b)))
+                    at = [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n + 1)]
+                    on = [min(street_life._seg_gap(p, s) for s in town.walks) < 0.5 for p in at]
+                    self.assertLess(sum(on), 8, f"{name}: {key} goes along a walk")
 
 
 if __name__ == "__main__":

@@ -39,6 +39,8 @@ uniform bool bathing = false;
 // Dancing hand in hand (SardanaView): arms this far out from their sides.
 uniform bool dancing = false;
 uniform float raise = 1.0;  // rad
+uniform float crouch = 0.0;  // rad, each thigh: on a board, knees bent
+uniform float stance = 0.0;  // rad, each leg out to its side
 
 const int TOP = 0, BOTTOM = 1, SKIN = 2, HAIR = 3, SHOES = 4, ACCENT = 5, SCREEN = 6, EYES = 7, DARK = 8;
 const int LEASH = 0, SKIRT = 1, LONG = 2, CAP = 4, PHONE = 5, SHORT = 6, BEARD = 9;
@@ -265,7 +267,7 @@ void pose_seated(inout vec3 p, inout vec3 n, vec3 rest, int region, int limb, ve
 	}
 }
 
-void pose_person(inout vec3 p, inout vec3 n, vec3 rest, int limb, int feature, vec4 gait, int mask, float t) {
+void pose_person(inout vec3 p, inout vec3 n, vec3 rest, int region, int limb, int feature, vec4 gait, int mask, float t) {
 	float phase = gait.x;
 	float swing = max(gait.y, 0.0);
 	float bow = gait.z;
@@ -277,7 +279,14 @@ void pose_person(inout vec3 p, inout vec3 n, vec3 rest, int limb, int feature, v
 		float side = limb == 2 ? PI : 0.0;
 		float fold = max(0.0, cos(phase + side)) * swing * 2.0 + swing * 0.12;
 		swing_x(p, n, vec3(0.0, knee_y, 0.0), -fold * smoothstep(knee_y + 0.05, knee_y - 0.05, rest.y));
-		swing_x(p, n, vec3(0.0, hip_y, 0.0), sin(phase + side) * swing);
+		if (crouch > 0.0) {
+			if (region == SHOES) {
+				swing_x(p, n, vec3(0.0, 0.07, 0.0), crouch);  // flat on the board
+			}
+			swing_x(p, n, vec3(0.0, knee_y, 0.0), -2.0 * crouch * smoothstep(knee_y + 0.05, knee_y - 0.05, rest.y));
+		}
+		swing_x(p, n, vec3(0.0, hip_y, 0.0), sin(phase + side) * swing + crouch);
+		swing_z(p, n, vec3(sign(rest.x) * 0.08, hip_y, 0.0), sign(rest.x) * stance);
 	} else if (limb >= 3) {
 		// Arms swing against the leg on their side, elbows a little bent; a
 		// phone is held up to read, a leash out in front.
@@ -338,7 +347,7 @@ void pose_person(inout vec3 p, inout vec3 n, vec3 rest, int limb, int feature, v
 	}
 	// weight on one leg, then the other
 	p.x += idle * 0.035 * sin(t * 0.37) * smoothstep(0.1, hip_y, rest.y) * (1.0 - 0.6 * smoothstep(hip_y, neck_y, rest.y));
-	p.y += (abs(cos(phase)) - 0.5) * swing * 0.05;
+	p.y += (abs(cos(phase)) - 0.5) * swing * 0.05 - (hip_y - 0.07) * (1.0 - cos(crouch) * cos(stance));
 }
 
 // The crawl: an arm goes round over the water as the other pulls under it.
@@ -458,7 +467,7 @@ void vertex() {
 			} else if (gait.y < -0.5) {
 				pose_seated(p, n, v_rest, tag.r, tag.g, gait, mask, t);
 			} else {
-				pose_person(p, n, v_rest, tag.g, tag.b, gait, mask, t);
+				pose_person(p, n, v_rest, tag.r, tag.g, tag.b, gait, mask, t);
 			}
 		}
 		VERTEX = p;

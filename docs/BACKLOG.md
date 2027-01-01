@@ -1060,12 +1060,35 @@ Work through these in order after the private-repo switch (88).
     Left if he wants it: bigger or smaller, and a second map for split screen.
 98. **Lived in, and full of life.** Decision 61. Done 2027-01-01: no patterns or
     chalk on the ground, one layer of wear on every paving and road, dirt along the
-    walls, cigarette ends, patches, droppings. Left, in order: more people on the
-    streets and squares, then bikes, scooters, skaters and cars passing (cheap:
-    one MultiMesh each, `view/` only where they never meet the leash); posters,
+    walls, cigarette ends, patches, droppings. Three times the people, and
+    bicycles, scooters, skaters and joggers passing, for the same frame
+    (`docs/specs/street-life.md`, Passing through). Left, in order: cars passing
+    (one MultiMesh, `view/` only where they never meet the leash); posters,
     bills and worn shutters by barri; things left out (chairs by a door, crates,
     bikes chained to a post). Measure the frame before and after. The walk's
     `wear.ts`, `litterSpots.ts` and `townTraffic.ts` are the places to look.
+
+99. **Whoever lives here.** Santtu, 2027-01-01: "hawkers, scammers, pickpocketers, and
+    also normal people, tourists, locals, all kinds of life. People walking around in
+    big groups ... shoulder to shoulder. The way Spanish people do." In order: a
+    seller behind every stall and rug; groups of three to five abreast who stop in the
+    middle of the street to talk; families, tours behind a raised umbrella, people
+    with a beer to sell; a shell game and its crowd; pickpockets after tourists too.
+    And the leash in a crowd, "fun and challenging, but doesn't hold you back too
+    much": people make way for your human, step over a leash that stays in their way
+    and never hold it for more than a second.
+    Bodies too (the same day: "a city full of tweens"): smaller heads, longer legs,
+    tall and short, broad and round, old ones with gray hair and a stoop, and real
+    children. Then the player's own human: free hands with the same proportions in
+    the editor (`docs/specs/your-human.md`).
+
+100. **What is on today.** Santtu, 2027-01-01: should the gegants be there all the
+    time? "Maybe this is how we make every walk to the same barri a little bit
+    different." Nobody stands about all day who would not in Barcelona: gegants,
+    castellers and the band come out for an occasion, and the same walk has another
+    day each time it is played (who is out, which stalls, which hour). When it rains
+    there is barely anybody outside: a few under umbrellas, the rugs rolled up, the
+    terraces empty. A goal that needs somebody always finds them. Goes with 84.
 
 **Later, when new levels start again:** on the metro map (`data/network.json`),
 Sitges and Tarragona may have to move left to make room for the airport (El

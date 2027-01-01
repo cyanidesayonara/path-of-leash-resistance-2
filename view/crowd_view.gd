@@ -40,6 +40,7 @@ var _dog_swing := PackedFloat32Array()
 var _dog_drawn := PackedVector3Array()
 var _bow := PackedFloat32Array()
 var _mask := PackedInt32Array()
+var _size := PackedVector3Array()
 var _dog_mask := PackedInt32Array()
 ## Where each stands, as drawn: reading it back from a MultiMesh is slow.
 var _at: Array[Transform3D] = []
@@ -97,19 +98,27 @@ func draw(alpha: float) -> void:
 		return
 	var c := _world.crowd
 	var eyes := _eyes()
+	var seen := InView.of(self)
 	var near := 0
 	var far := 0
+	var shades := 0
 	for i in c.size():
 		var p := _prev_pos[i].lerp(c.pos[i], alpha)
+		if not seen.sees(p):
+			_at[i] = Transform3D(Basis.IDENTITY, p)
+			_drawn[i] = p
+			continue
 		var look := _facing(c.facing[i])
-		var size := CrowdBodies.build(i, false)
+		var size := _size[i]
 		if c.still[i] == CrowdSim.Still.SITS:
 			p.y -= CrowdBodies.SEAT_DROP * size.y
 		var at := Transform3D(look.scaled_local(size), p)
 		_at[i] = at
-		_humans_shade.set_instance_transform(i, at)
 		var gait := _walk(i, p, false)
-		_humans_shade.set_instance_custom_data(i, gait)
+		if seen.shades(p):
+			_humans_shade.set_instance_transform(shades, at)
+			_humans_shade.set_instance_custom_data(shades, gait)
+			shades += 1
 		if _is_near(p, eyes):
 			_humans_mm.set_instance_transform(near, at)
 			_humans_mm.set_instance_custom_data(near, gait)
@@ -120,17 +129,24 @@ func draw(alpha: float) -> void:
 			far += 1
 	_humans_mm.visible_instance_count = near
 	_humans_far.visible_instance_count = far
+	_humans_shade.visible_instance_count = shades
+	var dogs := 0
 	for di in _dog_indices.size():
 		var wi := _dog_indices[di]
 		var dp := _prev_dog[wi].lerp(c.dog_pos[wi], alpha)
 		var size := CrowdBodies.build(wi, true)
 		var look := _facing(c.dog_facing[wi]).scaled_local(size)
 		_dog_at[di] = Transform3D(look, dp)
-		_dogs_mm.set_instance_transform(di, _dog_at[di])
-		_dogs_shade.set_instance_transform(di, _dog_at[di])
 		var gait := _walk(di, dp, true)
-		_dogs_mm.set_instance_custom_data(di, gait)
-		_dogs_shade.set_instance_custom_data(di, gait)
+		if not seen.sees(dp):
+			continue
+		_dogs_mm.set_instance_transform(dogs, _dog_at[di])
+		_dogs_shade.set_instance_transform(dogs, _dog_at[di])
+		_dogs_mm.set_instance_custom_data(dogs, gait)
+		_dogs_shade.set_instance_custom_data(dogs, gait)
+		dogs += 1
+	_dogs_mm.visible_instance_count = dogs
+	_dogs_shade.visible_instance_count = dogs
 	_draw_says(c)
 	for k in c.ropes.size():
 		_draw_rope(k, c.ropes[k], alpha)
@@ -244,6 +260,7 @@ func _make_humans_multimesh(c: CrowdSim) -> MultiMesh:
 		)
 		_drawn.append(c.pos[i])
 		_mask.append(mask)
+		_size.append(CrowdBodies.build(i, false))
 	_at.resize(c.size())
 	_bow.resize(c.size())
 	_phase.resize(c.size())

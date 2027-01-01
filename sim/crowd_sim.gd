@@ -22,6 +22,12 @@ const COLLAR_HEIGHT := 0.35  # m
 const STILL := {"stand": Still.STANDS, "sit": Still.SITS}
 ## Who has come for a festival, and is not there on another day.
 const FESTIVE := {"watch": Still.STANDS}
+const PACES := Vector2(0.95, 1.35)  # m/s, of who passes through
+const LOOP := "crowd_pass"  # the routes that go round (tools/passing.py)
+const PASS_EVERY := 18.0  # m of a loop to each of them
+const BESIDE := 0.48  # m between two who walk together
+const TOGETHER := 3  # one in so many has company
+const AFAR := 45.0  # m from every dog, where a leash is not solved
 const PED_PER_ROUTE := 6  # 3 ped routes * 6 + 2 walkers = 20 on the plaza
 
 var routes: Array = []  # Array[Array[Vector3]] per walker
@@ -32,7 +38,10 @@ var rests := PackedVector3Array()
 var pos := PackedVector3Array()
 var facing := PackedVector3Array()
 var seg := PackedInt32Array()
-var dir := PackedInt32Array()  # +1 forward, -1 backward
+var dir := PackedInt32Array()  # +1 forward, -1 backward, 0 round and round
+var paces := PackedFloat64Array()  # m/s
+## Whom each walks beside, or -1.
+var beside := PackedInt32Array()
 var dog_pos := PackedVector3Array()
 var dog_facing := PackedVector3Array()
 ## Real RopeSim leashes for NPC dog walkers only, and which walker owns each.
@@ -53,6 +62,9 @@ static func routes_of(layout: Layout, festive := false) -> Array[Dictionary]:
 		if pts.size() < 2:
 			continue
 		var walker := prefix.contains("walker")
+		if prefix.begins_with(LOOP):
+			out.append({"route": pts, "loop": true})
+			continue
 		out.append({"walker": walker, "route": pts, "count": 1 if walker else PED_PER_ROUTE})
 	out.append_array(_still_of(layout, STILL))
 	if festive:
@@ -83,6 +95,9 @@ func _init(defs: Array[Dictionary]) -> void:
 			var face: Vector3 = d["face"]
 			_stand(rt, how, face)
 			continue
+		if d.has("loop"):
+			_stroll(rt)
+			continue
 		for k in count:
 			var frac := (float(k) + 0.5) / float(maxi(count, 1))
 			var start_p := rt[0].lerp(rt[1], frac)
@@ -99,6 +114,8 @@ func _init(defs: Array[Dictionary]) -> void:
 			facing.append(face * float(d_sign))
 			seg.append(0 if d_sign > 0 else 1)
 			dir.append(d_sign)
+			paces.append(WALKER_SPEED if walker else PED_SPEED)
+			beside.append(-1)
 			var dp := _npc_dog_target(start_p, face * float(d_sign))
 			dog_pos.append(dp)
 			dog_facing.append(face * float(d_sign))
@@ -111,6 +128,40 @@ func _init(defs: Array[Dictionary]) -> void:
 	minds = CrowdMinds.new(pos.size())
 
 
+## People all along a loop, some of them two by two.
+func _stroll(rt: Array[Vector3]) -> void:
+	var span := RiderSim.long(PackedVector3Array(rt))
+	var count := maxi(1, roundi(span / PASS_EVERY))
+	for k in count:
+		var who := pos.size()
+		var share := fposmod(who * 0.618, 1.0)
+		var left := span * (k + share * 0.8) / count
+		var at := 0
+		while left > rt[at].distance_to(rt[(at + 1) % rt.size()]):
+			left -= rt[at].distance_to(rt[(at + 1) % rt.size()])
+			at = (at + 1) % rt.size()
+		var way := (rt[(at + 1) % rt.size()] - rt[at]).normalized()
+		_walk_round(rt, at, rt[at] + way * left, way, lerpf(PACES.x, PACES.y, share), -1)
+		if who % TOGETHER == 0:
+			_walk_round(rt, at, _by(pos[who], way), way, paces[who], who)
+
+
+func _walk_round(
+	rt: Array[Vector3], at: int, p: Vector3, way: Vector3, pace: float, friend: int
+) -> void:
+	_stand(rt, Still.WALKS, way)
+	pos[-1] = p
+	seg[-1] = at
+	dir[-1] = 0
+	paces[-1] = pace
+	beside[-1] = friend
+
+
+## Beside somebody at `p` who walks along `way`, on the inside of their loop.
+static func _by(p: Vector3, way: Vector3) -> Vector3:
+	return p + Vector3(way.z, 0.0, -way.x) * BESIDE
+
+
 func _stand(rt: Array[Vector3], how: int, face: Vector3) -> void:
 	routes.append(rt)
 	is_walker.append(0)
@@ -120,6 +171,8 @@ func _stand(rt: Array[Vector3], how: int, face: Vector3) -> void:
 	facing.append(face)
 	seg.append(0)
 	dir.append(1)
+	paces.append(PED_SPEED)
+	beside.append(-1)
 	dog_pos.append(rt[0])
 	dog_facing.append(face)
 
@@ -142,7 +195,13 @@ func step(dt: float) -> void:
 			facing[i] = rests[i]
 			continue
 		var rt: Array[Vector3] = routes[i]
-		var spd := WALKER_SPEED if is_walker[i] == 1 else PED_SPEED
+		var spd := paces[i]
+		if beside[i] >= 0:
+			_keep_up(i, spd * 1.6 * dt)
+			continue
+		if dir[i] == 0:
+			_go_round(i, spd * dt)
+			continue
 		var target_idx := seg[i] + dir[i]
 		if target_idx < 0 or target_idx >= rt.size():
 			dir[i] = -dir[i]
@@ -168,11 +227,59 @@ func step(dt: float) -> void:
 			dog_facing[i] = facing[i]
 
 
-## Steps each NPC dog walker's RopeSim leash against obstacles and bodies.
-func step_ropes(obs: RopeObstacles, bodies: Array[Vector4]) -> void:
+func _go_round(i: int, by: float) -> void:
+	var rt: Array[Vector3] = routes[i]
+	var next := (seg[i] + 1) % rt.size()
+	var to := Vector3(rt[next].x - pos[i].x, 0.0, rt[next].z - pos[i].z)
+	var far := to.length()
+	if far <= by:
+		pos[i] = rt[next]
+		seg[i] = next
+		return
+	facing[i] = to / far
+	pos[i] += facing[i] * by
+
+
+func _keep_up(i: int, by: float) -> void:
+	var friend := beside[i]
+	var want := _by(pos[friend], facing[friend])
+	facing[i] = facing[friend]
+	if not pos[i].is_equal_approx(want):
+		pos[i] = pos[i].move_toward(want, by)
+
+
+## Steps each NPC dog walker's RopeSim leash against obstacles and bodies. Out of
+## everybody's sight, AFAR from every one of `dogs`, it only hangs there: solving it
+## costs as much as a hundred passersby.
+func step_ropes(obs: RopeObstacles, bodies: Array[Vector4], dogs: Array[DogSim] = []) -> void:
 	for k in ropes.size():
 		var wi := rope_owner[k]
-		ropes[k].step(_collar(dog_pos[wi]), _hand(pos[wi], facing[wi]), obs, bodies, -1, -1)
+		var collar := _collar(dog_pos[wi])
+		var hand := _hand(pos[wi], facing[wi])
+		if _afar(pos[wi], dogs):
+			_hang(ropes[k], collar, hand)
+		else:
+			ropes[k].step(collar, hand, obs, bodies, -1, -1)
+
+
+static func _hang(rope: RopeSim, a: Vector3, b: Vector3) -> void:
+	var spare := maxf(rope.rest - a.distance_to(b), 0.0)
+	var sag := minf(sqrt(0.375 * spare * a.distance_to(b)), COLLAR_HEIGHT)
+	var last := RopeSim.N - 1
+	for i in RopeSim.N:
+		var t := float(i) / last
+		var p := a.lerp(b, t)
+		p.y -= 4.0 * sag * t * (1.0 - t)
+		rope.points[i] = p
+		rope.prev[i] = p
+		rope.touch[i] = -1
+
+
+static func _afar(p: Vector3, dogs: Array[DogSim]) -> bool:
+	for d in dogs:
+		if p.distance_squared_to(d.position) < AFAR * AFAR:
+			return false
+	return not dogs.is_empty()
 
 
 ## Appends every walking or standing passerby and NPC dog as

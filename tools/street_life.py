@@ -14,6 +14,7 @@ import random
 from pathlib import Path
 
 from bends import line, streets
+from passing import passing
 
 ROOT = Path(__file__).resolve().parent.parent
 KINDS = {k["id"]: k for k in json.loads((ROOT / "data" / "registry.json").read_text(encoding="utf-8"))["kinds"]}
@@ -72,6 +73,7 @@ class Town:
         self.stairs = [_rect(s) for d in parts for s in d["surfaces"] if "stairs" in s]
         self.blocks = [p for d in parts for p in d["parcels"]]
         self.walls = [seg for d in parts for b in d["barriers"] for seg in _segments(b["points"])]
+        self.thick = [KINDS[b["kind"]].get("thickness", 0.3) / 2 for d in parts for b in d["barriers"] for _ in b["points"][1:]]
         self.roads = [(seg, r["carriagewayWidth"] / 2) for d in parts for r in d["roads"] for seg in _segments(r["points"])]
         self.props = [_circle(p) for d in parts for p in d["props"] if "to" not in p and p["kind"] not in LITTER]
         self.wires = [((p["x"], p["z"]), tuple(p["to"])) for d in parts for p in d["props"] if "to" in p]
@@ -363,6 +365,7 @@ def dress(doc: dict, name: str = "") -> dict:
     low, high = LITTER_PER
     main["props"] += _litter(town, rng, round((low + (high - low) * filth(doc)) * hundreds))
     main["anchors"] += _food(town, rng, max(3, round(FOOD_PER * hundreds)))
+    main["anchors"] += passing(doc, Town(doc), name)
     return doc
 
 

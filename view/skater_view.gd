@@ -68,7 +68,11 @@ func bind(world: SimWorld) -> void:
 	body.build(LOOK, 1)
 	if body.phone != null:
 		body.phone.visible = false
-	board = _board()
+	board = Node3D.new()
+	board.name = "Board"
+	var deck := MeshInstance3D.new()
+	deck.mesh = board_mesh()
+	board.add_child(deck)
 	add_child(board)
 	said = Label3D.new()
 	said.font_size = 46
@@ -190,7 +194,7 @@ func _sounds(sim: SkaterSim, at: Vector3) -> void:
 		_knock.play()
 
 
-func _board() -> Node3D:
+static func board_mesh() -> ArrayMesh:
 	var t := ToyMesh.new()
 	var cache: Dictionary[String, Material] = {}
 	var maple := ToyMesh.paint(cache, "maple", MAPLE, 0.6)
@@ -209,12 +213,7 @@ func _board() -> Node3D:
 		for side: float in [-1.0, 1.0]:
 			var hub := truck + Vector3(side * 0.09, -0.03, 0.0)
 			t.cylinder(rubber, WHEEL, WHEEL, 0.035, hub, 10, Basis(Vector3.BACK, PI * 0.5))
-	var out := Node3D.new()
-	out.name = "Board"
-	var mi := MeshInstance3D.new()
-	mi.mesh = t.mesh()
-	out.add_child(mi)
-	return out
+	return t.mesh()
 
 
 ## Dashes along the whole line, just over the stone.

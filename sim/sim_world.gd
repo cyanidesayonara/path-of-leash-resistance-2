@@ -74,6 +74,8 @@ var pests: PestSim
 var pilones: PilonaSim
 ## Pedestrians and other dog walkers (docs/specs/people.md); null when none.
 var crowd: CrowdSim
+## Who rides and runs by, and stops for you; null where nobody does.
+var riders: RiderSim
 ## Petanca court (docs/specs/el-barri.md); null when the layout has none.
 var petanca: PetancaSim
 ## El Gegant set piece (docs/specs/festa-de-gracia.md); null when absent.
@@ -174,6 +176,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var c_defs := CrowdSim.routes_of(layout)
 	if not c_defs.is_empty():
 		crowd = CrowdSim.new(c_defs)
+	var r_defs := RiderSim.routes_of(layout)
+	if not r_defs.is_empty():
+		riders = RiderSim.new(r_defs)
 	var court := PetancaSim.court_of(layout)
 	if court.size() == 2:
 		petanca = PetancaSim.new(court[0], court[1])
@@ -288,6 +293,8 @@ func step(inputs: Array[InputFrame]) -> void:
 	if crowd != null:
 		crowd.step(SimClock.DT)
 		crowd.minds.step(self, SimClock.DT)
+	if riders != null:
+		riders.step(self, SimClock.DT)
 	if petanca != null:
 		petanca.step(dogs, SimClock.DT)
 	if gegant != null:
@@ -306,7 +313,7 @@ func step(inputs: Array[InputFrame]) -> void:
 	for i in ropes.size():
 		_step_rope(i, inputs[i])
 	if crowd != null:
-		crowd.step_ropes(rope_obstacles, _bodies)
+		crowd.step_ropes(rope_obstacles, _bodies, dogs)
 	if cross != null:
 		var all_ropes: Array[RopeSim] = []
 		all_ropes.append_array(ropes)
@@ -391,6 +398,7 @@ func start_mission(m: Mission, part := 1) -> void:
 ## Nobody is up yet: no walkers, no traffic.
 func _empty_streets() -> void:
 	crowd = null
+	riders = null
 	hazards = null
 	pests = null
 	cross = RopeCross.new(ropes.size()) if ropes.size() > 1 else null
@@ -439,6 +447,8 @@ func _fill_bodies() -> void:
 		_bodies.append(Vector4(p.x, p.y + HumanSim.HEIGHT, p.z, RopeSim.HUMAN_BODY_RADIUS))
 	if crowd != null:
 		crowd.append_bodies(_bodies)
+	if riders != null:
+		riders.append_bodies(_bodies)
 	if pests != null:
 		pests.append_bodies(_bodies)
 	if gegant != null:
@@ -548,6 +558,8 @@ func state_hash() -> String:
 		pests.write_state(buf)
 	if crowd != null:
 		crowd.write_state(buf)
+	if riders != null:
+		riders.write_state(buf)
 	if petanca != null:
 		petanca.write_state(buf)
 	if gegant != null:

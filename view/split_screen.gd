@@ -129,6 +129,7 @@ func snap(world: SimWorld, main: FollowCamera) -> void:
 
 func _start(world: SimWorld, main: FollowCamera) -> void:
 	active = true
+	second.add_to_group(InView.EYES)
 	_slide = 0.0
 	# a dollhouse is seen from its side in both halves too: from the street
 	# camera's height the floors above hide the pair
@@ -147,6 +148,8 @@ func _start(world: SimWorld, main: FollowCamera) -> void:
 
 func _stop() -> void:
 	active = false
+	if second.is_in_group(InView.EYES):
+		second.remove_from_group(InView.EYES)
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_rect.visible = false
 

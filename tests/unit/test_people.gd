@@ -4,6 +4,7 @@ extends TestCase
 ## and determinism.
 
 const PLAZA := "res://data/layouts/placa_del_sol.json"
+const GRACIA := "res://data/layouts/gracia_loop.json"
 
 
 func _layout() -> Layout:
@@ -55,3 +56,19 @@ func test_twenty_walkers_are_deterministic_and_in_hash() -> void:
 	a.write_state(ba)
 	b.write_state(bb)
 	check_eq(ba.data_array, bb.data_array, "twenty walkers step identically")
+
+
+func test_a_leash_nobody_is_near_hangs_between_its_ends() -> void:
+	var w := SimWorld.new(1, 1, LayoutFiles.load_layout(GRACIA, DataReader.new()))
+	var c := w.crowd
+	check(c.ropes.size() > 0, "somebody walks a dog")
+	var dogs: Array[DogSim] = [DogSim.new()]
+	var who := c.pos[c.rope_owner[0]]
+	for far: bool in [true, false]:
+		dogs[0].position = who + Vector3(CrowdSim.AFAR + 5.0 if far else 5.0, 0.0, 0.0)
+		for i in 30:
+			c.step_ropes(w.rope_obstacles, [], dogs)
+			var rope := c.ropes[0]
+			for p in rope.points:
+				check(p.y > -0.05 and p.distance_to(who) < 4.0, "the leash is by them: %s" % p)
+			check(rope.stretch < 1.2, "and does not snap tight when somebody comes")

@@ -70,6 +70,7 @@ var _boars := BoarView.new()
 var _squirrels := SquirrelView.new()
 var _skater := SkaterView.new()
 var _wind := WindView.new()
+var _passing := RiderView.new()
 var _chairs := ChairTowerView.new()
 var _prev: PackedVector3Array = []
 var _prev_facing: PackedVector3Array = []
@@ -125,6 +126,10 @@ func bind(world: SimWorld, fader: OcclusionFader = null) -> void:
 		if _skater.get_parent() == null:
 			add_child(_skater)
 		_skater.bind(world)
+	if world.riders != null or _passing.get_parent() != null:
+		if _passing.get_parent() == null:
+			add_child(_passing)
+		_passing.bind(world)
 	if world.chairs != null:
 		if _chairs.get_parent() == null:
 			add_child(_chairs)
@@ -146,6 +151,7 @@ func before_step() -> void:
 	_kite.before_step()
 	_boars.before_step()
 	_skater.before_step()
+	_passing.before_step()
 	if _world == null or _world.hazards == null:
 		return
 	var hz := _world.hazards
@@ -168,6 +174,7 @@ func draw(alpha: float) -> void:
 	_boars.draw(alpha)
 	_squirrels.draw(alpha)
 	_skater.draw(alpha)
+	_passing.draw(alpha)
 	_wind.draw(alpha)
 	_chairs.draw(alpha)
 	if _world.hazards == null:
@@ -265,20 +272,25 @@ func _build(kind: int, i: int) -> Node3D:
 
 
 func _part(root: Node3D, label: String, kind: int, at := Vector3.ZERO) -> MeshInstance3D:
+	var out := MeshInstance3D.new()
+	var mesh := mesh_of(label)
+	out.mesh = mesh
+	out.position = at
+	for k in mesh.get_surface_count():
+		var kept := mesh.surface_get_material(k)
+		out.set_surface_override_material(k, paint_of(kept.resource_name, COLORS[kind]))
+	root.add_child(out)
+	return out
+
+
+## A part of the sculpt by its name.
+static func mesh_of(label: String) -> Mesh:
 	if _parts.is_empty():
 		var whole := MODEL.instantiate()
 		for mi: MeshInstance3D in whole.find_children("*", "MeshInstance3D", true, false):
 			_parts[String(mi.name)] = mi.mesh
 		whole.free()
-	var out := MeshInstance3D.new()
-	var mesh: Mesh = _parts[label]
-	out.mesh = mesh
-	out.position = at
-	for k in mesh.get_surface_count():
-		var kept := mesh.surface_get_material(k)
-		out.set_surface_override_material(k, _paint(kept.resource_name, COLORS[kind]))
-	root.add_child(out)
-	return out
+	return _parts[label]
 
 
 ## Someone from the crowd in the saddle, helmet on.
@@ -331,7 +343,7 @@ static func _sign(root: Node3D) -> void:
 		root.add_child(l)
 
 
-static func _paint(what: String, color: Color) -> StandardMaterial3D:
+static func paint_of(what: String, color: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
 	m.vertex_color_is_srgb = true

@@ -36,7 +36,7 @@ Budget: twenty walkers on the integrated GPU.
 6. **Budget: twenty walkers (`CrowdView`).** `CrowdView` draws all human
    bodies in one `MultiMeshInstance3D` and all NPC dogs in a second
    `MultiMeshInstance3D` (two draw calls total for 20 walkers), plus one
-   tube mesh per NPC walker leash.
+   tube mesh per NPC walker leash. Since 2027-01-01 a barri has up to 220.
 
 ## Off their routes
 
@@ -60,6 +60,17 @@ where there is room beside a walk.
 Beyond 15 m of the camera and of every dog a person is drawn as the coarse
 twin that also casts their shadow, in the same clothes: a sixth of the
 triangles.
+
+Whoever no camera sees is left out of the MultiMesh, and so is every shadow
+farther off than 45 m (`InView`). The second player's camera is in the group
+`InView.EYES`.
+
+## Going round
+
+A route that starts with `crowd_pass` is a loop: those on it go round and never
+turn back, spread along it, each at their own pace (0.95 to 1.35 m/s). One in
+three walks beside the one in front and keeps up with them
+(`street-life.md`, Passing through).
 
 ## How they look
 
