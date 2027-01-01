@@ -16,6 +16,8 @@ const SAY_TIME := 1.8  # s
 const BOW_RATE := 3.0  # 1/s, down to her and up again
 const ENDS := 6  # points at either end of a leash that lead to collar and hand
 const NEAR := 15.0  # m within which somebody is drawn in full
+const DUCKS := 0.8  # of a bow, under a leash or finding their feet
+const HOP := 0.13  # m, over one
 const SWING_EASE := 0.25  # per tick, toward walking or standing
 
 var _world: SimWorld
@@ -40,6 +42,9 @@ var _dog_swing := PackedFloat32Array()
 var _dog_drawn := PackedVector3Array()
 var _bow := PackedFloat32Array()
 var _mask := PackedInt32Array()
+var _who := PackedInt32Array()
+var _seen := PackedByteArray()
+var _idle := PackedByteArray()  # ticks each has stood still
 var _size := PackedVector3Array()
 var _dog_mask := PackedInt32Array()
 ## Where each stands, as drawn: reading it back from a MultiMesh is slow.
@@ -74,8 +79,13 @@ func before_step() -> void:
 	# Walking or standing is judged once a tick, from the last tick's move:
 	# judged per frame it read as standing whenever frames outran ticks.
 	for i in mini(_prev_pos.size(), _swing.size()):
-		var on := _flat(c.pos[i] - _prev_pos[i]) > SimClock.DT * 0.2
+		_idle[i] = (
+			0 if _flat(c.pos[i] - _prev_pos[i]) > SimClock.DT * 0.2 else mini(_idle[i] + 1, 9)
+		)
+		var on := _idle[i] < CrowdStroll.FAR_STEP  # the far ones move every so many ticks
 		var bent := 1.0 if c.minds.mind[i] == CrowdMinds.Mind.COOING else 0.0
+		if c.leash.passes(i) and (c.leash.reeling(i) or c.leash.high[i] == 1):
+			bent = DUCKS
 		if c.still[i] == CrowdSim.Still.SITS:
 			_swing[i] = CrowdBodies.SEATED
 			continue
@@ -104,7 +114,8 @@ func draw(alpha: float) -> void:
 	var shades := 0
 	for i in c.size():
 		var p := _prev_pos[i].lerp(c.pos[i], alpha)
-		if not seen.sees(p):
+		_seen[i] = 1 if seen.sees(p) else 0
+		if _seen[i] == 0:
 			_at[i] = Transform3D(Basis.IDENTITY, p)
 			_drawn[i] = p
 			continue
@@ -112,6 +123,8 @@ func draw(alpha: float) -> void:
 		var size := _size[i]
 		if c.still[i] == CrowdSim.Still.SITS:
 			p.y -= CrowdBodies.SEAT_DROP * size.y
+		elif c.leash.over[i] > 0.0 and c.leash.high[i] == 0:
+			p.y += HOP * sin(PI * c.leash.over[i] / CrowdLeash.OVER)
 		var at := Transform3D(look.scaled_local(size), p)
 		_at[i] = at
 		var gait := _walk(i, p, false)
@@ -159,6 +172,15 @@ func places() -> Array[Transform3D]:
 
 func sits(i: int) -> bool:
 	return _world.crowd.still[i] == CrowdSim.Still.SITS
+
+
+## Whether a camera may see them, and how much higher than the mesh's their hands are.
+func in_sight(i: int) -> bool:
+	return _seen[i] == 1
+
+
+func lift(i: int) -> float:
+	return CrowdBodies.lift(_who[i])
 
 
 ## Where the crowd is seen up close from: the cameras, and each dog, whom the
@@ -237,7 +259,7 @@ func _walk(i: int, p: Vector3, dog: bool) -> Color:
 	if dog:
 		var who := CrowdBodies.seed_of(_dog_indices[i], true)
 		return CrowdBodies.pack(who, _dog_mask[i], phase, swing)
-	return CrowdBodies.pack(CrowdBodies.seed_of(i, false), _mask[i], phase, swing, _bow[i])
+	return CrowdBodies.pack(_who[i], _mask[i], phase, swing, _bow[i])
 
 
 static func _flat(v: Vector3) -> float:
@@ -254,14 +276,17 @@ static func _facing(f: Vector3) -> Basis:
 func _make_humans_multimesh(c: CrowdSim) -> MultiMesh:
 	var mm := _multimesh(CrowdBodies.person_mesh(), c.size())
 	for i in c.size():
-		var mask := CrowdBodies.outfit_mask(i, c.is_walker[i] == 1)
-		mm.set_instance_custom_data(
-			i, CrowdBodies.pack(CrowdBodies.seed_of(i, false), mask, 0.0, 0.0)
-		)
+		var role := c.role[i] as CrowdParty.Role
+		var mask := CrowdBodies.outfit_mask(i, c.is_walker[i] == 1, role)
+		_who.append(CrowdBodies.seed_in(i, role))
+		mm.set_instance_custom_data(i, CrowdBodies.pack(_who[i], mask, 0.0, 0.0))
 		_drawn.append(c.pos[i])
 		_mask.append(mask)
-		_size.append(CrowdBodies.build(i, false))
+		_size.append(CrowdBodies.stature(i, role))
 	_at.resize(c.size())
+	_seen.resize(c.size())
+	_idle.resize(c.size())
+	_idle.fill(9)
 	_bow.resize(c.size())
 	_phase.resize(c.size())
 	_swing.resize(c.size())
@@ -320,7 +345,9 @@ func _build_npc_ropes(c: CrowdSim) -> void:
 ## Where a leash is drawn from and to: the dog's own collar and the hand held
 ## out for it. The sim's ends are on nobody in particular.
 func leash_ends(k: int) -> PackedVector3Array:
-	return [_dog_at[k] * CrowdBodies.DOG_COLLAR, _at[_dog_indices[k]] * CrowdBodies.HAND]
+	var i := _dog_indices[k]
+	var hand := CrowdBodies.HAND + Vector3.UP * lift(i)
+	return [_dog_at[k] * CrowdBodies.DOG_COLLAR, _at[i] * hand]
 
 
 func _draw_rope(k: int, rope: RopeSim, alpha: float) -> void:

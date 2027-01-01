@@ -12,11 +12,17 @@ phone in one hand and the leash reel in the other. Drawing only.
 - **A face that acts** (`HumanFace`): eyes that look at a place, pupils, two
   lids, brows and a drawn mouth, on channels (`lid`, `worry`, `smile`,
   `open`...) that every mood sets and a film may set by name
-  (`HumanBody.EXPRESSIONS`). They blink.
+  (`HumanFace.EXPRESSIONS`). They blink.
 
+- **What they wear** is drawn close (`HumanWear`, `human_wear.gdshader`, with the crowd's
+  `cloth.gdshaderinc`): fleece with a ribbed hem and a pocket for both hands, jeans with
+  seams and worn thighs, hair in locks. `HumanWear.rested` keeps where each point lies at
+  rest in its UVs, for the bones have moved it by the time a shader sees it.
+- **The reel** is a retractable leash's: a flat round case, a loop to hold, a brake, and
+  a nose the cord comes out of, where the rope ends.
 - **A look chosen by the player** (`docs/specs/your-human.md`), one for each,
   so couch co-op tells them apart by it as well as by the reel.
-- **The leash hand is where the rope ends**, every frame, whatever the body
+- **The rope ends at the reel's nose**, every frame, whatever the body
   is doing (a test). The arm may stretch a little to get there. The other
   hand goes where the mood puts the phone.
 - **Moods**, from the autopilot, the tug and the whirl: walking and

@@ -20,6 +20,8 @@ STEEP = 0.4  # a walk turned less than this from a lane runs along it
 ALONG = 1.1  # m a lane keeps from a walk's own line that runs along it
 STROLL = {"half": 0.85, "room": 0.45, "least": 16.0, "most": 60.0}  # m
 RIDE = {"half": 0.8, "room": 0.55, "least": 30.0, "most": 110.0}
+BAND = {"half": 1.5, "room": 1.35, "least": 18.0, "most": 70.0}  # whole parties, abreast
+BAND_ALONG = 2.3  # m they keep from a walk's own line
 BETWEEN = 0.5  # m between two lanes side by side
 SEEN = 24.0  # m from a walk that is worth filling
 EVERY = 6.0  # m between two points of a loop where its street bends
@@ -29,7 +31,7 @@ SHORE = {"bike": 3, "kick": 2, "skate": 3, "jog": 4}
 PATHS = {"bike": 1, "jog": 3}
 CAST = json.loads((Path(__file__).resolve().parent.parent / "data" / "cast.json").read_text(encoding="utf-8"))
 OFF_CAST = 1.55  # m a loop keeps from a dog who waits there to be met
-OWN = ("crowd_pass_", "crowd_ride_")  # the anchors made here
+OWN = ("crowd_pass_", "crowd_ride_", "crowd_band_")  # the anchors made here
 NEAR = 11.0  # m from a walk, where it pays twice to be seen
 SANDY = ("beach_sand", "court_")  # where no wheel goes
 RUG = (1.7, 1.3)  # m, half of what is laid out on the ground at Els Encants, and a step
@@ -39,6 +41,9 @@ RUGS = [  # MarketFurniture.RUGS, which are no solids; tests/unit/test_passing.g
     (85, 38), (72.4, 44.6), (81, 45), (72.6, 50.4), (46, 42), (50.2, 42.4),
     (41.6, 41.6), (54.2, 42.2), (53, 47), (41, 47.6), (33, 49),
 ]
+SIGHTS = ("sagrada_familia", "park_guell", "gotic", "barceloneta", "tibidabo", "tarragona", "montjuic", "sitges")  # tours go there
+BEER = ("barceloneta", "badalona", "sitges", "gotic", "gracia_loop")  # and somebody with a cool box
+BANDS = 34.0  # m of a street with parties on it for each 100 m walked
 def waiting(layout: str) -> list[tuple[float, float]]:
     """Where the dogs wait who can be met there (data/cast.json)."""
     return [tuple(d["at"]) for d in CAST["dogs"] if Path(d["layout"]).stem == layout]
@@ -68,7 +73,7 @@ class Free:
     """Every row of a barri's ground as the bits of a number, 1 where it is free: along
     x, or along z if `turned`."""
 
-    def __init__(self, town, turned: bool, room: float, *, wheels: bool, rugs: bool) -> None:
+    def __init__(self, town, turned: bool, room: float, *, wheels: bool, rugs: bool, along: float = ALONG) -> None:
         self.turned = turned
         ground = [s for s in town.ground if "grade" not in s]
         xs = [s[k] for s in ground for k in ("x0", "x1")]
@@ -98,14 +103,14 @@ class Free:
         for x, z, r in town.props:
             self._close((x, z), (x, z), r + room + 0.1)
         for a in town.anchors:
-            if a["kind"] in ("stand", "sit", "watch", "boss", "gegant", "flock"):
+            if a["kind"] in ("stand", "sit", "sell", "hawk", "cheat", "watch", "boss", "gegant", "flock"):
                 self._close((a["x"], a["z"]), (a["x"], a["z"]), room + (0.35 if a["kind"] != "flock" else 2.0))
         for x, z in waiting(town.name):
             self._close((x, z), (x, z), room + OFF_CAST)
         for kind, segs in town.paths:
             for a, b in segs:
                 if kind in ("hazard", "ride", "skate", "gegant", "boar") or self._runs_along(a, b):
-                    self._line(a, b, ALONG if kind not in ("hazard", "skate") else ALONG + 0.6)
+                    self._line(a, b, along if kind not in ("hazard", "skate") else along + 0.6)
 
     def _runs_along(self, a: tuple, b: tuple) -> bool:
         dx, dz = abs(b[0] - a[0]), abs(b[1] - a[1])
@@ -240,10 +245,16 @@ def passing(doc: dict, town, name: str) -> list[dict]:
         if not got:
             continue
         out += _anchors(f"crowd_ride_{kind}_{n}", "ride", f"Passing by: {kind}", got[0], RIDE, bent)
+    wide = [Free(town, turned, BAND["room"], wheels=False, rugs=rugs, along=BAND_ALONG) for turned in (False, True)]
+    what = "sights" if name in SIGHTS else "city"
+    quiet = 0.4 if name in ("collserola", "sant_adria") else 1.0
+    for n, lane in enumerate(_pick(wide, BAND, rng, town, taken, BANDS * quiet * hundreds)):
+        out += _anchors(f"crowd_band_{what}_{n}", "crowd", "In company", lane, BAND, bent)
     feet = [Free(town, turned, STROLL["room"], wheels=False, rugs=rugs) for turned in (False, True)]
     per = 9.0  # m of a street to each of them
     for n, lane in enumerate(_pick(feet, STROLL, rng, town, taken, people * hundreds * per)):
-        out += _anchors(f"crowd_pass_{n}", "crowd", "Passing through", lane, STROLL, bent)
+        beer = "beer_" if name in BEER and n < 2 else ""
+        out += _anchors(f"crowd_pass_{beer}{n}", "crowd", "Passing through", lane, STROLL, bent)
     return out
 
 

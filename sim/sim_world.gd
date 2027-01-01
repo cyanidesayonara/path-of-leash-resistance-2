@@ -291,7 +291,7 @@ func step(inputs: Array[InputFrame]) -> void:
 	if pests != null:
 		pests.step(self, SimClock.DT)
 	if crowd != null:
-		crowd.step(SimClock.DT)
+		crowd.step(SimClock.DT, self)
 		crowd.minds.step(self, SimClock.DT)
 	if riders != null:
 		riders.step(self, SimClock.DT)
@@ -361,6 +361,7 @@ func start_mission(m: Mission, part := 1) -> void:
 		dogs[i].velocity = Vector3.ZERO
 		autopilots[i].reset_all()
 		reset_leash(i)
+	StreetDay.open(self, m)
 	capgrossos = null
 	if gegant != null and m.festival != "":
 		gegant.court()
@@ -368,7 +369,6 @@ func start_mission(m: Mission, part := 1) -> void:
 	cremada = null
 	if m.festival == CremadaSim.KIND:
 		cremada = CremadaSim.new(m.layout, dogs.size())
-		crowd = CrowdSim.new(CrowdSim.routes_of(m.layout, true))
 	if boss != null:
 		boss.leave(self)
 	boss = Bosses.of(m, dogs.size())

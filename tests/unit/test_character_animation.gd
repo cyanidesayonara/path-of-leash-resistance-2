@@ -27,7 +27,7 @@ func test_dog_and_human_walk_when_moving() -> void:
 	)
 
 
-func test_the_leash_hand_is_where_the_rope_ends() -> void:
+func test_the_rope_comes_out_of_the_reel() -> void:
 	_street(
 		func(w: SimWorld, v: CapsuleView) -> void:
 			for t in 180:
@@ -36,8 +36,10 @@ func test_the_leash_hand_is_where_the_rope_ends() -> void:
 				w.step([InputFrame.make(way, InputFrame.Act.SPRINT)])
 				v.draw(1.0)
 				var hand: Node3D = v._humans[0].arms[1][2]
-				var at := v._humans[0].transform * hand.position
-				check(at.distance_to(w.humans[0].hand()) < 0.001, "tick %d: hand on the rope" % t)
+				var at := v._humans[0].transform * (hand.transform * HumanBody.REEL_NOSE)
+				check(
+					at.distance_to(w.humans[0].hand()) < 0.001, "tick %d: the reel on the rope" % t
+				)
 	)
 
 

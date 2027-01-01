@@ -46,6 +46,21 @@ const REST: Dictionary[String, float] = {
 	"pupil": 0.27,
 }
 
+## Faces a film may ask for by name.
+const EXPRESSIONS: Dictionary[String, Dictionary] = {
+	"blank": {"lid": 0.4, "smile": 0.0, "worry": 0.0, "brow": 0.0},
+	"smirk": {"lid": 0.4, "cheek": 0.5, "smile": 0.8, "skew": 0.7, "brow": 0.3},
+	"grin": {"lid": 0.2, "cheek": 0.8, "smile": 1.0, "open": 0.45, "wide": 1.15, "brow": 0.6},
+	"soft": {"lid": 0.22, "cheek": 0.4, "smile": 0.7, "worry": 0.45, "brow": 0.35, "pupil": 0.34},
+	"hm": {"lid": 0.2, "smile": -0.1, "skew": -0.8, "brow": 0.5, "wide": 0.8, "worry": -0.1},
+	"startled": {"lid": 0.0, "brow": 1.0, "open": 0.35, "wide": 0.6, "smile": 0.0, "pupil": 0.18},
+	"panic": {"lid": 0.0, "brow": 1.0, "worry": 0.9, "open": 1.0, "wide": 0.95, "pupil": 0.13},
+	"sorry": {"lid": 0.3, "brow": 0.5, "worry": 1.0, "smile": -0.6, "wide": 0.8},
+	"asleep": {"lid": 1.0, "smile": 0.35, "open": 0.12, "brow": 0.2, "worry": 0.15},
+	"awe":
+	{"lid": 0.02, "brow": 0.8, "worry": 0.4, "open": 0.3, "wide": 0.7, "smile": 0.4, "pupil": 0.36},
+}
+
 ## Channels to move toward; what is missing rests.
 var want: Dictionary[String, float] = {}
 ## What the eyes are on, in this head's own frame; INF for straight ahead.
@@ -70,7 +85,7 @@ var _was := Vector2.ZERO
 
 func build(k: Dictionary) -> void:
 	var paints: Dictionary[String, Material] = {
-		"hair": HumanBody.paint(HumanBody.color_of(k, "hair"), 0.55, 0.45),
+		"hair": HumanWear.worn(HumanBody.color_of(k, "hair"), HumanWear.HAIR),
 		"cans": HumanBody.paint(HumanBody.color_of(k, "cans"), 0.35, 0.3),
 		"cushion": HumanBody.paint(HumanBody.color_of(k, "cans").darkened(0.3), 0.8, 0.1),
 		"accent": HumanBody.paint(HumanBody.color_of(k, "reel"), 0.4, 0.3),

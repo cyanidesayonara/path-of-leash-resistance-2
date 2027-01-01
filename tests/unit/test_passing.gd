@@ -81,17 +81,17 @@ func test_a_rider_stops_for_a_leash() -> void:
 func test_people_stroll_round_some_two_by_two() -> void:
 	var rt: Array[Vector3] = []
 	rt.assign(_loop())
-	var c := CrowdSim.new([{"route": rt, "loop": true}])
+	var c := CrowdSim.new([{"route": rt, "loop": "crowd_pass"}])
 	check(c.size() >= 4, "several on it (%d)" % c.size())
 	var pairs := 0
 	for _i in roundi(60.0 * SimClock.HZ):
 		c.step(SimClock.DT)
 	for i in c.size():
 		check(absf(c.pos[i].z - 8.0) < 1.0, "%d is on the loop" % i)
-		if c.beside[i] >= 0:
+		if c.stroll.lead[i] >= 0:
 			pairs += 1
-			var gap := c.pos[i].distance_to(c.pos[c.beside[i]])
-			check(gap < CrowdSim.BESIDE + 0.4, "%d keeps up (%.2f m)" % [i, gap])
+			var gap := c.pos[i].distance_to(c.pos[c.stroll.lead[i]])
+			check(gap < CrowdParty.ABREAST + 0.4, "%d keeps up (%.2f m)" % [i, gap])
 	check(pairs > 0, "and some have company")
 
 

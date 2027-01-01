@@ -210,7 +210,7 @@ func _draw_human(k: int, alpha: float, dt: float) -> void:
 	body.water = h.water
 	if h.water >= SwimSea.DEEP and body.mood in DRY_MOODS:
 		body.mood = HumanBody.Mood.SWIM
-	body.jacket.albedo_color = _human_colors[k].lerp(col, TINT)
+	body.jacket = _human_colors[k].lerp(col, TINT)
 	# the rope ends at this hand, whatever the body is doing
 	var held := at + h.hand_off + Vector3.UP * (HumanSim.HAND_HEIGHT + h.hand_up + h.juggle_up)
 	body.leash_hand = body.transform.affine_inverse() * held
@@ -436,7 +436,7 @@ func _add_human() -> HumanBody:
 	_humans.append(body)
 	_humans_at.append(Vector3.ZERO)
 	_seats.append(FallenSeat.new())
-	_human_colors.append(body.jacket.albedo_color)
+	_human_colors.append(body.jacket)
 	var bubble := Label3D.new()
 	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	bubble.no_depth_test = true
@@ -469,7 +469,7 @@ func set_breed(bname: String, pair_idx := 0) -> String:
 func dress_human(who: int) -> void:
 	if who < _humans.size():
 		_humans[who].build(HumanLook.worn[who % HumanLook.worn.size()], who)
-		_human_colors[who] = _humans[who].jacket.albedo_color
+		_human_colors[who] = _humans[who].jacket
 
 
 ## A body for a scene with no sim (a cutscene, docs/specs/cutscenes.md);
@@ -480,7 +480,7 @@ func add_body(dog: bool, tint := "") -> Node3D:
 	var body := _add_human()
 	if tint != "":
 		_human_colors[-1] = Color(tint)
-		body.jacket.albedo_color = Color(tint)
+		body.jacket = Color(tint)
 	return body
 
 

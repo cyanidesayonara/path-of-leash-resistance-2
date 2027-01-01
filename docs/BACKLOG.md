@@ -1070,25 +1070,25 @@ Work through these in order after the private-repo switch (88).
 
 99. **Whoever lives here.** Santtu, 2027-01-01: "hawkers, scammers, pickpocketers, and
     also normal people, tourists, locals, all kinds of life. People walking around in
-    big groups ... shoulder to shoulder. The way Spanish people do." In order: a
-    seller behind every stall and rug; groups of three to five abreast who stop in the
-    middle of the street to talk; families, tours behind a raised umbrella, people
-    with a beer to sell; a shell game and its crowd; pickpockets after tourists too.
-    And the leash in a crowd, "fun and challenging, but doesn't hold you back too
-    much": people make way for your human, step over a leash that stays in their way
-    and never hold it for more than a second.
-    Bodies too (the same day: "a city full of tweens"): smaller heads, longer legs,
-    tall and short, broad and round, old ones with gray hair and a stoop, and real
-    children. Then the player's own human: free hands with the same proportions in
-    the editor (`docs/specs/your-human.md`).
+    big groups ... shoulder to shoulder. The way Spanish people do." Done 2027-01-01:
+    groups, families, old couples and tours, sellers behind what is for sale, a shell
+    game, a leash the crowd steps over (`docs/specs/people.md`, Company), bodies of every
+    size, and cloth, hair and skin seen close, your own human's too. Left: pickpockets
+    after tourists; the seller of a blanket gone with it when somebody whistles; free
+    proportions for the player's own human in the editor (`docs/specs/your-human.md`).
 
-100. **What is on today.** Santtu, 2027-01-01: should the gegants be there all the
-    time? "Maybe this is how we make every walk to the same barri a little bit
-    different." Nobody stands about all day who would not in Barcelona: gegants,
-    castellers and the band come out for an occasion, and the same walk has another
-    day each time it is played (who is out, which stalls, which hour). When it rains
-    there is barely anybody outside: a few under umbrellas, the rugs rolled up, the
-    terraces empty. A goal that needs somebody always finds them. Goes with 84.
+100. **What is on today.** Done 2027-01-01 (`docs/specs/street-life.md`, What is on
+    today; `StreetDay`): the streets fill and empty with the hour, the weather and the
+    day, giants and castellers come out for a reason, and every walk has a day of its
+    own. Left: which stalls are open, a market day, a street band on some corners, and
+    terraces with their chairs stacked in the rain. Goes with 84.
+
+101. **Every water to swim in.** Santtu, 2027-01-01: "about the beach and the rivers and
+    the other bodies of water, I think we should be able to go in the water and swim.
+    Similarly, how it's implemented in the portfolio game." `SwimSea` does it in Badalona
+    (`docs/specs/swimming.md`), on the portfolio's model. Next: the beaches of
+    Barceloneta, Poblenou, Sant Adrià, Sitges and Tarragona, the Besòs, the pantà in
+    Collserola and the ponds a dog would jump into.
 
 **Later, when new levels start again:** on the metro map (`data/network.json`),
 Sitges and Tarragona may have to move left to make room for the airport (El

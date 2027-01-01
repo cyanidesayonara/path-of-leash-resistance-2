@@ -71,6 +71,7 @@ static func from_dict(doc: Dictionary, p_layout: Layout, ctx: String, r: DataRea
 	if m.festival == CremadaSim.KIND and CremadaSim.spots_of(p_layout).is_empty():
 		r.fail(ctx, "no devils dance in the layout")
 	m.quiet = r.flag(doc, "quiet", ctx, false)
+	StreetDay.pack_up(m, p_layout)
 	m.lessons = r.flag(doc, "lessons", ctx, false)
 	if doc.has("wind"):
 		m.wind = WindSim.towards(r.num(doc, "wind", ctx))

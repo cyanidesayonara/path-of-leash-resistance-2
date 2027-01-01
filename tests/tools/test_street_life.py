@@ -113,11 +113,11 @@ class StreetLifeTest(unittest.TestCase):
     def test_filling_is_the_same_each_time(self):
         def bare(doc):
             for d in doc["districts"]:
-                d["props"] = [p for p in d["props"] if not p["id"].startswith(("life_", "litter_"))]
+                d["props"] = [p for p in d["props"] if not p["id"].startswith(("life_", "litter_", "manta_", "shell_game_"))]
                 d["anchors"] = [
                     a
                     for a in d["anchors"]
-                    if a["kind"] not in ("sit", "stand", "snack") and not a["id"].startswith(passing.OWN)
+                    if a["kind"] not in ("sit", "stand", "snack", "sell", "hawk", "cheat") and not a["id"].startswith(passing.OWN)
                 ]
             return doc
 
@@ -125,6 +125,18 @@ class StreetLifeTest(unittest.TestCase):
             if name in ("raval", "gotic", "tibidabo"):
                 again = street_life.dress(bare(json.loads(json.dumps(doc))), name)
                 self.assertEqual(json.dumps(again, sort_keys=True), json.dumps(doc, sort_keys=True), name)
+
+    def test_whatever_is_for_sale_has_a_seller(self):
+        for name, doc in self.layouts():
+            folk = [a for d in doc["districts"] for a in d["anchors"]]
+            for d in doc["districts"]:
+                for p in d["props"]:
+                    want = {"manta": "hawk", "shell_game": "cheat"}.get(p["kind"])
+                    if want:
+                        near = [a for a in folk if a["kind"] == want and math.dist((a["x"], a["z"]), (p["x"], p["z"])) < 1.2]
+                        self.assertEqual(len(near), 1, f"{name}: {p['id']}")
+        stalls = [a for _, doc in self.layouts() for d in doc["districts"] for a in d["anchors"] if a["kind"] == "sell"]
+        self.assertGreater(len(stalls), 20)
 
     def test_who_passes_by_keeps_clear_of_a_walk(self):
         """Across a walk or along it, but never up and down the line of it."""

@@ -33,6 +33,9 @@ const ANCHOR_KINDS: Array[String] = [
 	"place",
 	"poi",
 	"ride",
+	"sell",
+	"hawk",
+	"cheat",
 	"route",
 	"sit",
 	"skate",
@@ -151,6 +154,19 @@ func keep(festival: String) -> void:
 		if not bent.is_empty():
 			_drawn.append(s)
 	festive.erase(festival)
+
+
+## Takes every solid of `kinds` away, and the anchor `id`, as if they had never been
+## there: before anything is built (StreetDay).
+func take_away(kinds: Array[String]) -> void:
+	var stays := func(s: Solid) -> bool: return s.kind.id not in kinds
+	solids.assign(solids.filter(stays))
+	_drawn.assign(_drawn.filter(stays))
+
+
+func forget(id: String) -> void:
+	for about: Dictionary in [anchors, anchor_kinds, anchor_labels, anchor_yaws]:
+		about.erase(id)
 
 
 func _district(d: Dictionary, reg: Registry, r: DataReader) -> void:

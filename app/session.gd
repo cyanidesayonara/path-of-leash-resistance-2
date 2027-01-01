@@ -163,9 +163,8 @@ func _ready() -> void:
 		var players_arg: String = opts.get("players", "1")
 		if opts.has("drive") and not opts.has("players"):
 			players_arg = str(Drive.players_of(opts["drive"], 1))
-		var seed_arg: String = opts.get("seed", "1")
 		var players := clampi(players_arg.to_int(), 1, InputSetup.PLAYERS)
-		world = SimWorld.new(seed_arg.to_int(), players, layout)
+		world = SimWorld.new(Drive.seed_of(opts), players, layout)
 		world.use_leash(leash_arg)
 		recording = Replay.new()
 		recording.leash = world.leash
@@ -217,6 +216,9 @@ func _ready() -> void:
 	var sky_arg: String = opts.get("weather", fair)
 	weather.bind(layout.ground_y, sky_arg == "rain", not shooting)
 	Umbrellas.open(crowd_view, weather)
+	if world.crowd != null:
+		CrowdKit.open(crowd_view, world.crowd)
+		StreetCries.open(crowd_view, world)
 	leash_sound.bind(world)
 	barri_audio.bind(world, not shooting)
 	if progress != null and progress.muted:

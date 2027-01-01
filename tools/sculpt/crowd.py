@@ -26,7 +26,7 @@ OUT = Path(__file__).resolve().parent.parent.parent / "view" / "models"
 
 TOP, BOTTOM, SKIN, HAIR, SHOES, ACCENT, SCREEN, EYES, DARK = range(9)
 NONE, L_LEG, R_LEG, L_ARM, R_ARM, TAIL = range(6)
-ALWAYS, SKIRT, LONG, BAG, CAP, PHONE, SHORT, BUN, CURLS, BEARD, GLASSES = range(11)
+ALWAYS, SKIRT, LONG, BAG, CAP, PHONE, SHORT, BUN, CURLS, BEARD, GLASSES, HAT, PACK = range(13)
 FLOPPY, PRICKED, WHIP, CURLED, BANDANA = range(1, 6)
 
 # shared with view/crowd_bodies.gd
@@ -170,7 +170,6 @@ def crop(p):
         ((0.09, 0.385, -0.04), (0.08, 0.42, -0.15), (-0.01, 0.35, -0.185), 0.04),
         ((0.1, 0.37, -0.03), (0.15, 0.38, -0.1), (0.12, 0.31, -0.145), 0.036),
         ((-0.03, 0.4, -0.02), (-0.13, 0.42, -0.08), (-0.17, 0.32, -0.1), 0.042),
-        ((0.02, 0.41, 0.06), (0.03, 0.46, 0.1), (-0.03, 0.44, 0.15), 0.036),
     ])
 
 
@@ -199,11 +198,7 @@ def bun(p):
     c = p - v(0, 0.452, 0.09)
     knot = egg(c, (0, 0, 0), (0.086, 0.074, 0.084))
     knot = knot - 0.006 * np.sin(np.arctan2(c[:, 0], c[:, 2]) * 3.0 + c[:, 1] * 70.0)
-    d = melt(d, knot, 0.012)
-    return locks(d, p, [
-        ((0.13, 0.33, -0.09), (0.19, 0.26, -0.13), (0.155, 0.12, -0.11), 0.017),
-        ((-0.13, 0.33, -0.09), (-0.2, 0.25, -0.12), (-0.165, 0.1, -0.1), 0.018),
-    ])
+    return melt(d, knot, 0.012)
 
 
 def curly(p):
@@ -231,8 +226,8 @@ def cap(p):
 
 def beard(p):
     f = face(p, HEAD)
-    d = np.maximum(f - 0.02, 0.072 + 0.62 * np.abs(p[:, 0]) - p[:, 1] - 0.03 - 0.02)
-    low = p[:, 1] - (0.082 + 5.0 * np.maximum(np.abs(p[:, 0]) - 0.05, 0.0) ** 1.5)
+    # along the jaw and up to the ear, clear of the eyes
+    low = p[:, 1] - (0.082 + 2.0 * np.maximum(np.abs(p[:, 0]) - 0.06, 0.0) ** 1.3 + 3.0 * np.maximum(np.abs(p[:, 0]) - 0.145, 0.0))
     d = np.maximum(f - 0.019 - 0.004 * np.sin(p[:, 0] * 90.0), low)
     d = np.maximum(d, np.maximum(p[:, 2] - 0.0, -0.012 - p[:, 1]))
     d = carve(d, egg(p, (0, 0.093, -0.16), (0.053, 0.021, 0.08)), 0.01)
@@ -250,8 +245,43 @@ def glasses(p):
 
 
 def brow(p):
-    q = mirror(p) - v(0.062, 0.288, -0.158)
-    return tube(q, [v(-0.032, -0.003, -0.006), v(-0.004, 0.006, -0.003), v(0.036, -0.004, 0.02)], [0.011, 0.0115, 0.006], 0.01)
+    """Lying on the forehead, half sunk in."""
+    x = np.array([0.028, 0.058, 0.1])
+    y = np.array([0.283, 0.292, 0.281])
+    near, far = np.full(3, -0.3), np.zeros(3)
+    for _ in range(24):
+        z = (near + far) / 2
+        out = face(np.stack([x, y, z], axis=1), HEAD) > 0.002
+        near, far = np.where(out, z, near), np.where(out, far, z)
+    return tube(mirror(p), [v(*q) for q in zip(x, y, near)], [0.011, 0.0115, 0.006], 0.01)
+
+
+def sun_hat(p):
+    """Straw, over the hair and down to the forehead; the brim up a little in front."""
+    q = p - v(0, 0.322, 0.006)
+    y = q[:, 1] + 0.1 * q[:, 2]
+    r = np.hypot(q[:, 0], q[:, 2] * 0.97)
+    brim = np.maximum(r - 0.325, np.abs(y + 0.9 * np.maximum(r - 0.22, 0.0) ** 2 * (1.0 + 3.0 * np.abs(q[:, 0]))) - 0.006)
+    wall = r - (0.207 - 0.13 * np.maximum(y, 0.0))
+    top = y - (0.19 - 0.035 * np.exp(-((q[:, 0] / 0.035) ** 2)) + 0.05 * q[:, 2])  # pinched
+    crown = carve(wall, -top, 0.04)
+    crown = np.maximum(crown, -y)
+    return melt(brim, crown, 0.008)
+
+
+def backpack(p):
+    d = box(p, (0, 0.975, 0.185), (0.125, 0.165, 0.07), 0.05)
+    d = melt(d, box(p, (0, 0.905, 0.262), (0.092, 0.07, 0.022), 0.02), 0.006)
+    return melt(d, tube(p, [v(-0.03, 1.13, 0.16), v(-0.02, 1.17, 0.16), v(0.02, 1.17, 0.16), v(0.03, 1.13, 0.16)], [0.008] * 4), 0.006)
+
+
+def pack_straps(p):
+    """Over each shoulder, down the chest and back under the arm, on the shirt."""
+    q = mirror(p)
+    on = np.abs(trunk(p)) - 0.008
+    down = np.maximum(np.abs(q[:, 0] - 0.088 - 0.5 * np.maximum(0.96 - q[:, 1], 0.0)) - 0.019, 0.875 - q[:, 1])
+    under = np.maximum(np.abs(q[:, 1] - 0.875 + 0.1 * q[:, 2]) - 0.012, 0.118 - q[:, 0])
+    return np.maximum(on, np.minimum(down, under))
 
 
 # --- a dog ------------------------------------------------------------------
@@ -377,6 +407,9 @@ PERSON = [
     (skirt, (-0.28, 0.4, -0.24), (0.28, 0.86, 0.24), 0.008, 420, BOTTOM, NONE, SKIRT),
     (up(flowing), *HEAD_BOX, 0.007, 760, HAIR, NONE, LONG),
     (bag, (-0.33, 0.55, -0.18), (0.24, 1.24, 0.18), 0.006, 260, ACCENT, NONE, BAG),
+    (up(sun_hat), (-0.36, 1.45, -0.36), (0.36, 1.76, 0.37), 0.006, 460, ACCENT, NONE, HAT),
+    (backpack, (-0.17, 0.78, 0.07), (0.17, 1.22, 0.31), 0.007, 300, ACCENT, NONE, PACK),
+    (pack_straps, (-0.24, 0.82, -0.18), (0.24, 1.25, 0.18), 0.0045, 380, DARK, NONE, PACK),
     (up(cap), *HEAD_BOX, 0.006, 460, ACCENT, NONE, CAP),
     (phone, (0.14, 0.53, -0.1), (0.3, 0.74, 0.0), 0.004, 44, DARK, R_ARM, PHONE),
     (screen, (0.14, 0.53, -0.1), (0.3, 0.74, 0.0), 0.002, 12, SCREEN, R_ARM, PHONE),

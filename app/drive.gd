@@ -138,6 +138,18 @@ static func leash_of(opts: Dictionary[String, String]) -> String:
 	return LeashKind.STANDARD
 
 
+## The world's seed: --seed= first. Somebody who plays gets a day of their own each time
+## (StreetDay); a drive, a shot and whatever runs without a screen always the same one.
+static func seed_of(opts: Dictionary[String, String]) -> int:
+	if opts.has("seed"):
+		return opts["seed"].to_int()
+	if opts.has("drive") or opts.has("shot") or DisplayServer.get_name() == "headless":
+		return 1
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	return rng.randi_range(1, 0x7FFFFFFF)
+
+
 ## A drive's top-level string `key`, or `fallback`.
 static func string_of(path: String, key: String, fallback: String) -> String:
 	if not FileAccess.file_exists(path):

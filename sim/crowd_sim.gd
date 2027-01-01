@@ -5,6 +5,8 @@ extends RefCounted
 ## dog walkers whose real RopeSim leashes tangle with yours through RopeCross.
 
 enum Still { WALKS, STANDS, SITS }
+## How near the nearest dog or human is: FAR and somebody goes by fewer, longer steps.
+enum { FAR, MID, NEAR }
 
 const PED_SPEED := 1.15  # m/s
 const WALKER_SPEED := 1.2  # m/s
@@ -19,14 +21,25 @@ const HAND_HEIGHT := 0.9  # m
 const COLLAR_HEIGHT := 0.35  # m
 ## What an anchor of this kind has: somebody standing about, or sitting on
 ## what is there (docs/specs/people.md, Standing about).
-const STILL := {"stand": Still.STANDS, "sit": Still.SITS}
+const STILL := {
+	"stand": Still.STANDS,
+	"sit": Still.SITS,
+	"sell": Still.STANDS,
+	"hawk": Still.STANDS,
+	"cheat": Still.STANDS
+}
+const TRADES: Dictionary[String, CrowdParty.Role] = {
+	"sell": CrowdParty.Role.SELLER,
+	"hawk": CrowdParty.Role.VENDOR,
+	"cheat": CrowdParty.Role.TRICKSTER
+}
 ## Who has come for a festival, and is not there on another day.
 const FESTIVE := {"watch": Still.STANDS}
-const PACES := Vector2(0.95, 1.35)  # m/s, of who passes through
 const LOOP := "crowd_pass"  # the routes that go round (tools/passing.py)
-const PASS_EVERY := 18.0  # m of a loop to each of them
-const BESIDE := 0.48  # m between two who walk together
-const TOGETHER := 3  # one in so many has company
+const WIDE := "crowd_band"  # and those for whole parties
+const CHILD_HEIGHT := 1.15  # m
+const NEARBY := 9.0  # m
+const SORTS := 8  # ticks from one look at that to the next
 const AFAR := 45.0  # m from every dog, where a leash is not solved
 const PED_PER_ROUTE := 6  # 3 ped routes * 6 + 2 walkers = 20 on the plaza
 
@@ -38,10 +51,9 @@ var rests := PackedVector3Array()
 var pos := PackedVector3Array()
 var facing := PackedVector3Array()
 var seg := PackedInt32Array()
-var dir := PackedInt32Array()  # +1 forward, -1 backward, 0 round and round
-var paces := PackedFloat64Array()  # m/s
-## Whom each walks beside, or -1.
-var beside := PackedInt32Array()
+var dir := PackedInt32Array()  # +1 forward, -1 backward, 0 as CrowdStroll says
+var role := PackedByteArray()
+var reach := PackedByteArray()
 var dog_pos := PackedVector3Array()
 var dog_facing := PackedVector3Array()
 ## Real RopeSim leashes for NPC dog walkers only, and which walker owns each.
@@ -49,6 +61,9 @@ var ropes: Array[RopeSim] = []
 var rope_owner := PackedInt32Array()
 ## What takes them off their routes.
 var minds: CrowdMinds
+var stroll := CrowdStroll.new()
+var leash: CrowdLeash
+var _ticks := 0
 
 
 ## Finds every route in `layout` whose _0 anchor has kind "crowd".
@@ -62,8 +77,8 @@ static func routes_of(layout: Layout, festive := false) -> Array[Dictionary]:
 		if pts.size() < 2:
 			continue
 		var walker := prefix.contains("walker")
-		if prefix.begins_with(LOOP):
-			out.append({"route": pts, "loop": true})
+		if prefix.begins_with(LOOP) or prefix.begins_with(WIDE):
+			out.append({"route": pts, "loop": prefix})
 			continue
 		out.append({"walker": walker, "route": pts, "count": 1 if walker else PED_PER_ROUTE})
 	out.append_array(_still_of(layout, STILL))
@@ -81,7 +96,9 @@ static func _still_of(layout: Layout, kinds: Dictionary) -> Array[Dictionary]:
 			var at: Array[Vector3] = [layout.anchors[id]]
 			var yaw: float = layout.anchor_yaws.get(id, 0.0)
 			var face := Vector3(SimMath.sin(yaw), 0.0, SimMath.cos(yaw))
-			out.append({"route": at, "still": kinds[layout.anchor_kinds[id]], "face": face})
+			var what: String = layout.anchor_kinds[id]
+			var trade: int = TRADES.get(what, CrowdParty.Role.LOCAL)
+			out.append({"route": at, "still": kinds[what], "face": face, "trade": trade})
 	return out
 
 
@@ -89,14 +106,20 @@ func _init(defs: Array[Dictionary]) -> void:
 	for d in defs:
 		var walker: bool = d.get("walker", false)
 		var rt: Array[Vector3] = d["route"]
-		var count: int = d.get("count", 1)
+		var usual: int = d.get("count", 1)
+		var count := StreetDay.heads(usual, d)
 		if d.has("still"):
 			var how: int = d["still"]
 			var face: Vector3 = d["face"]
 			_stand(rt, how, face)
+			role[-1] = d.get("trade", CrowdParty.Role.LOCAL)
 			continue
 		if d.has("loop"):
-			_stroll(rt)
+			var loop: String = d["loop"]
+			if loop.begins_with(WIDE):
+				stroll.fill_wide(self, rt, loop.contains("sights"), d)
+			else:
+				stroll.fill(self, rt, loop.contains("beer"), d)
 			continue
 		for k in count:
 			var frac := (float(k) + 0.5) / float(maxi(count, 1))
@@ -114,8 +137,7 @@ func _init(defs: Array[Dictionary]) -> void:
 			facing.append(face * float(d_sign))
 			seg.append(0 if d_sign > 0 else 1)
 			dir.append(d_sign)
-			paces.append(WALKER_SPEED if walker else PED_SPEED)
-			beside.append(-1)
+			role.append(CrowdParty.Role.LOCAL)
 			var dp := _npc_dog_target(start_p, face * float(d_sign))
 			dog_pos.append(dp)
 			dog_facing.append(face * float(d_sign))
@@ -125,41 +147,17 @@ func _init(defs: Array[Dictionary]) -> void:
 				rope.reset(_collar(dp), _hand(start_p, face * float(d_sign)))
 				ropes.append(rope)
 				rope_owner.append(idx)
+	reach.resize(pos.size())
+	reach.fill(MID)
 	minds = CrowdMinds.new(pos.size())
+	leash = CrowdLeash.new(pos.size())
 
 
-## People all along a loop, some of them two by two.
-func _stroll(rt: Array[Vector3]) -> void:
-	var span := RiderSim.long(PackedVector3Array(rt))
-	var count := maxi(1, roundi(span / PASS_EVERY))
-	for k in count:
-		var who := pos.size()
-		var share := fposmod(who * 0.618, 1.0)
-		var left := span * (k + share * 0.8) / count
-		var at := 0
-		while left > rt[at].distance_to(rt[(at + 1) % rt.size()]):
-			left -= rt[at].distance_to(rt[(at + 1) % rt.size()])
-			at = (at + 1) % rt.size()
-		var way := (rt[(at + 1) % rt.size()] - rt[at]).normalized()
-		_walk_round(rt, at, rt[at] + way * left, way, lerpf(PACES.x, PACES.y, share), -1)
-		if who % TOGETHER == 0:
-			_walk_round(rt, at, _by(pos[who], way), way, paces[who], who)
-
-
-func _walk_round(
-	rt: Array[Vector3], at: int, p: Vector3, way: Vector3, pace: float, friend: int
-) -> void:
-	_stand(rt, Still.WALKS, way)
-	pos[-1] = p
-	seg[-1] = at
+## Somebody of CrowdStroll's, at `p` on their way along `way`.
+func stroller(p: Vector3, way: Vector3, what: int) -> void:
+	_stand([p], Still.WALKS, way)
 	dir[-1] = 0
-	paces[-1] = pace
-	beside[-1] = friend
-
-
-## Beside somebody at `p` who walks along `way`, on the inside of their loop.
-static func _by(p: Vector3, way: Vector3) -> Vector3:
-	return p + Vector3(way.z, 0.0, -way.x) * BESIDE
+	role[-1] = what
 
 
 func _stand(rt: Array[Vector3], how: int, face: Vector3) -> void:
@@ -171,8 +169,7 @@ func _stand(rt: Array[Vector3], how: int, face: Vector3) -> void:
 	facing.append(face)
 	seg.append(0)
 	dir.append(1)
-	paces.append(PED_SPEED)
-	beside.append(-1)
+	role.append(CrowdParty.Role.LOCAL)
 	dog_pos.append(rt[0])
 	dog_facing.append(face)
 
@@ -187,20 +184,21 @@ func size() -> int:
 	return pos.size()
 
 
-func step(dt: float) -> void:
+func step(dt: float, world: SimWorld = null) -> void:
+	_ticks += 1
+	if world != null:
+		_sort(world)
+		leash.step(world, self, dt, _ticks)
+	stroll.step(world, self, dt, _ticks)
 	for i in pos.size():
-		if not minds.own(i):
+		if dir[i] == 0 or not minds.own(i):
 			continue
 		if still[i] != Still.WALKS and pos[i] == rests_at(i):
 			facing[i] = rests[i]
 			continue
 		var rt: Array[Vector3] = routes[i]
-		var spd := paces[i]
-		if beside[i] >= 0:
-			_keep_up(i, spd * 1.6 * dt)
-			continue
-		if dir[i] == 0:
-			_go_round(i, spd * dt)
+		var spd := (WALKER_SPEED if is_walker[i] == 1 else PED_SPEED) * leash.slowed(i)
+		if leash.reeling(i):
 			continue
 		var target_idx := seg[i] + dir[i]
 		if target_idx < 0 or target_idx >= rt.size():
@@ -227,25 +225,15 @@ func step(dt: float) -> void:
 			dog_facing[i] = facing[i]
 
 
-func _go_round(i: int, by: float) -> void:
-	var rt: Array[Vector3] = routes[i]
-	var next := (seg[i] + 1) % rt.size()
-	var to := Vector3(rt[next].x - pos[i].x, 0.0, rt[next].z - pos[i].z)
-	var far := to.length()
-	if far <= by:
-		pos[i] = rt[next]
-		seg[i] = next
-		return
-	facing[i] = to / far
-	pos[i] += facing[i] * by
-
-
-func _keep_up(i: int, by: float) -> void:
-	var friend := beside[i]
-	var want := _by(pos[friend], facing[friend])
-	facing[i] = facing[friend]
-	if not pos[i].is_equal_approx(want):
-		pos[i] = pos[i].move_toward(want, by)
+## Who is near a dog or a human, who is not, and who is out of everybody's sight.
+func _sort(world: SimWorld) -> void:
+	for i in range(_ticks % SORTS, pos.size(), SORTS):
+		var gap := INF
+		for d in world.dogs:
+			gap = minf(gap, pos[i].distance_squared_to(d.position))
+		for h in world.humans:
+			gap = minf(gap, pos[i].distance_squared_to(h.position))
+		reach[i] = NEAR if gap < NEARBY * NEARBY else MID if gap < AFAR * AFAR else FAR
 
 
 ## Steps each NPC dog walker's RopeSim leash against obstacles and bodies. Out of
@@ -288,10 +276,11 @@ static func _afar(p: Vector3, dogs: Array[DogSim]) -> bool:
 ## over a low seat blocks RopeLift and traps the leash against the seat.
 func append_bodies(out: Array[Vector4]) -> void:
 	for i in pos.size():
-		if still[i] == Still.SITS:
+		if still[i] == Still.SITS or (dir[i] == 0 and reach[i] != NEAR) or leash.passes(i):
 			continue
 		var p := pos[i]
-		out.append(Vector4(p.x, p.y + HUMAN_HEIGHT, p.z, HUMAN_RADIUS))
+		var tall := CHILD_HEIGHT if role[i] == CrowdParty.Role.CHILD else HUMAN_HEIGHT
+		out.append(Vector4(p.x, p.y + tall, p.z, HUMAN_RADIUS))
 		if is_walker[i] == 1:
 			var dp := dog_pos[i]
 			out.append(Vector4(dp.x, dp.y + DOG_HEIGHT, dp.z, DOG_RADIUS))
@@ -315,6 +304,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	for r in ropes:
 		r.write_state(out)
 	minds.write_state(out)
+	stroll.write_state(out)
+	leash.write_state(out)
 
 
 static func _npc_dog_target(human_p: Vector3, face: Vector3) -> Vector3:

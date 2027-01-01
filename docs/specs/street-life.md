@@ -60,6 +60,56 @@ for by `InView`, which leaves out whoever no camera sees, and by
 `CrowdSim.AFAR`: a passerby's leash farther than 45 m from every dog only hangs
 there.
 
+Some of them go in company (`people.md`, Company).
+
+## Sellers
+
+Santtu, 2027-01-01: "there's like food carts and rugs on the ground, but there's no
+sellers there. We should have those hawkers there and many different kinds of people."
+`tools/sellers.py`, before those who pass are laid out:
+
+- **Behind every stall, cart and kiosk** that is near a walk stands somebody, with a
+  customer or two before them, and behind every second rug at Els Encants.
+- **Blankets** (`manta`): bags, sunglasses, football shirts without a badge or fans in
+  rows on a white sheet with a string at each corner, and whoever sells them.
+- **A shell game** (`shell_game`): a cardboard box, three cups and a ring of people.
+- **Beer and water** out of a cool box, up and down where the tourists are.
+
+How many a barri has is `HAWKERS`. What they call out when a dog comes near is
+`StreetCries`, in whatever gets a tourist's attention. Hawkers, blanket sellers and
+tricksters are nearly all men and none of them is old (Santtu, 2027-01-01). Their faces
+are as mixed as the rest of the street's: what somebody does shows in what they carry
+and where they stand, never in the color of their skin.
+
+## What is on today
+
+Santtu, 2027-01-01: "Maybe this is how we make every walk to the same barri a little bit
+different", and "I want the streets to feel like they're actually crowded, at least at
+some times of the day." `StreetDay` decides it as a walk starts, from its light, its
+weather and the day (the world's seed, a new one for every walk that is played):
+
+| When | Of what the layout has |
+| --- | --- |
+| dawn | 0.18 |
+| day | 1 |
+| cloudy | 0.85 |
+| evening (`golden`) | 1.3 |
+| night | 0.8 |
+| a festival | 1.4 |
+| rain | 0.12 of that |
+
+and up to 15% either way from one day to the next. Parties and strollers are fewer or
+more on the same loops, and so are those who stand about and sit. Whoever walks a dog
+goes out whatever the day is like, and somebody minds every stall. At dawn and in the
+rain nobody has anything laid out: the blankets and the shell game are not there.
+
+**Giants and castellers** come out for a festival, for a goal that needs them, and on one
+fine day in six, never in the rain.
+
+**A boss has the square to himself:** nobody strolls or rides through while one is about,
+and every dog can beat every boss (`tests/scenario/test_*_dogs.gd`). Who lives there stays
+to look.
+
 ## Underfoot
 
 `world/ground_bits.gd` paints manhole covers, drains, stains, gum and the odd

@@ -310,6 +310,9 @@ static func _sculpted(
 	var market := MarketFurniture.mesh_for(s, materials, meshes)
 	if market != null:
 		return market
+	var goods := HawkerGoods.mesh_for(s, materials, meshes)
+	if goods != null:
+		return goods
 	var life := StreetLife.mesh_for(s, materials, meshes)
 	if life != null:
 		return life

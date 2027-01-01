@@ -495,14 +495,20 @@ def fist(p):
 
 
 def reel(p):
-    d = box(p, (0, -0.085, -0.008), (0.027, 0.046, 0.06), 0.025)
-    d = melt(d, tube(p, [v(0, -0.06, 0.05), v(0, -0.01, 0.054), v(0, 0.0, 0.03), v(0, 0.0, -0.035), v(0, -0.012, -0.06), v(0, -0.06, -0.055)], [0.013] * 6, 0.012), 0.014)
-    return melt(d, bone(p, (0, -0.058, -0.06), (0, -0.05, -0.082), 0.017, 0.012), 0.01)
+    """A retractable leash as the shops sell them: a flat round case in front of the
+    fist, a loop behind it to hold, and the nose the cord comes out of."""
+    q = p - v(0, -0.05, -0.105)
+    flat = np.stack([np.hypot(q[:, 1], q[:, 2]) - 0.056, np.abs(q[:, 0]) - 0.016], axis=1)
+    d = np.linalg.norm(np.maximum(flat, 0), axis=1) + np.minimum(flat.max(axis=1), 0) - 0.008
+    loop = [v(0, 0.0, -0.06), v(0, 0.002, 0.0), v(0, -0.006, 0.045), v(0, -0.045, 0.056), v(0, -0.08, 0.03), v(0, -0.085, -0.06)]
+    d = melt(d, tube(p, loop, [0.012] * 6, 0.02), 0.012)
+    return melt(d, bone(p, (0, -0.085, -0.15), (0, -0.1, -0.178), 0.014, 0.01), 0.012)
 
 
 def disc(p):
     q = np.abs(p * v(1, 0, 0)) + p * v(0, 1, 1)
-    return egg(q, (0.022, -0.085, -0.008), (0.013, 0.034, 0.04))
+    d = egg(q, (0.022, -0.05, -0.105), (0.009, 0.036, 0.036))
+    return np.minimum(d, box(p, (0, 0.016, -0.085), (0.009, 0.01, 0.016), 0.006))  # the brake
 
 
 def shoe(p):
@@ -536,7 +542,7 @@ def laces(p):
 
 
 def sock(p):
-    return bone(p, (0, 0.0, 0.012), (0, 0.075, 0.006), 0.037, 0.037)
+    return bone(p, (0, 0.0, 0.012), (0, 0.05, 0.004), 0.037, 0.034)
 
 
 def bits():
@@ -556,8 +562,8 @@ def bits():
             "Thumb": {"skin": sculpt(thumb, *small, 0.0028, 700)},
             "Fist": {"skin": sculpt(fist, *small, 0.0028, 2200, grip)},
             "Reel": {
-                "reel": sculpt(reel, (-0.06, -0.16, -0.12), (0.06, 0.03, 0.1), 0.003, 1500, grip),
-                "accent": sculpt(disc, (-0.06, -0.16, -0.12), (0.06, 0.03, 0.1), 0.003, 700),
+                "reel": sculpt(reel, (-0.06, -0.16, -0.21), (0.06, 0.04, 0.1), 0.003, 1500, grip),
+                "accent": sculpt(disc, (-0.06, -0.16, -0.21), (0.06, 0.05, 0.1), 0.003, 700),
             },
             "Phone": {"phone": sculpt(lambda p: np.minimum(box(p, (0, 0, 0), PHONE, 0.007), box(p, (0.022, 0.066, -0.009), (0.017, 0.022, 0.005), 0.004)), *small, 0.0028, 500)},
             "Shoe": {

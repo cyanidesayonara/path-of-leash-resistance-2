@@ -14,7 +14,8 @@ import random
 from pathlib import Path
 
 from bends import line, streets
-from passing import passing
+from passing import RUGS, passing
+from sellers import sellers
 
 ROOT = Path(__file__).resolve().parent.parent
 KINDS = {k["id"]: k for k in json.loads((ROOT / "data" / "registry.json").read_text(encoding="utf-8"))["kinds"]}
@@ -365,6 +366,9 @@ def dress(doc: dict, name: str = "") -> dict:
     low, high = LITTER_PER
     main["props"] += _litter(town, rng, round((low + (high - low) * filth(doc)) * hundreds))
     main["anchors"] += _food(town, rng, max(3, round(FOOD_PER * hundreds)))
+    props, folk = sellers(Town(doc), KINDS, name, RUGS)
+    main["props"] += props
+    main["anchors"] += folk
     main["anchors"] += passing(doc, Town(doc), name)
     return doc
 
