@@ -43,6 +43,22 @@ func test_one_whistles_now_and_then_with_no_dog_in_it() -> void:
 	check(w.crowd.blankets.whistles in [1, 2], "%d times" % w.crowd.blankets.whistles)
 
 
+## The line for an empty hand failed, and took everybody else's cries with it.
+func test_whoever_sells_calls_out_and_plays_innocent_when_it_is_gone() -> void:
+	var w := _walk()
+	var c := w.crowd
+	var roles: Array[int] = []
+	for i in c.size():
+		if StreetCries.CRIES.has(c.role[i]):
+			var line := StreetCries.line_of(c, i, i)
+			check(line in StreetCries.CRIES[c.role[i]], "role %d says %s" % [c.role[i], line])
+			if c.role[i] not in roles:
+				roles.append(c.role[i])
+	check(roles.size() > 1, "%d kinds of seller here" % roles.size())
+	c.blankets.startle(c, c.pos[c.blankets.sellers[0]])
+	check(StreetCries.line_of(c, c.blankets.sellers[0], 1) in StreetCries.WHO_ME, "who, me?")
+
+
 func _walk() -> SimWorld:
 	var got := MissionFiles.load_mission(MISSION, DataReader.new())
 	var m: Mission = got[0]

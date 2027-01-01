@@ -60,13 +60,17 @@ func _process(delta: float) -> void:
 		var i := _nearest(c)
 		if i >= 0:
 			_n += 1
-			var k := c.blankets.sellers.find(i)
-			var lines := WHO_ME if k >= 0 and c.blankets.away(k) else CRIES[c.role[i]]
-			var line: String = lines[(_n + i) % lines.size()]
-			_say(i, line)
+			_say(i, line_of(c, i, _n + i))
 	visible = _left > 0.0 and _by >= 0
 	if visible:
 		position = _crowd.places()[_by].origin + Vector3.UP * CrowdView.SAY_HEIGHT
+
+
+## What person `i` of `c` calls out, the `n`th time.
+static func line_of(c: CrowdSim, i: int, n: int) -> String:
+	var k := c.blankets.sellers.find(i)
+	var lines: Array = WHO_ME if k >= 0 and c.blankets.away(k) else CRIES[c.role[i]]
+	return lines[n % lines.size()]
 
 
 func _say(i: int, what: String) -> void:
