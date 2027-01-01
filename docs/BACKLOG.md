@@ -1028,8 +1028,13 @@ Work through these in order after the private-repo switch (88).
     there: in couch co-op the trick pills hide what is said over the human's
     head. The Gòtic's first round too: the cathedral was a bare slab on three
     sides and is finished all round, and the Liceu has doors and windows. Left
-    there: the Boqueria is dark behind its stalls. The other barris are still
-    to do.
+    there: the Boqueria is dark behind its stalls. The landmarks of the other
+    barris are done (2027-01-01): what were dark holes in the Barceloneta, the
+    Raval, Badalona, Sitges, the Sagrada Família and Park Güell are windows
+    and doors (`world/openings.gd`), and no row of windows is cut by the eaves
+    of a church or a works. Left to do: a look round each of those barris'
+    streets and props, and the barris with no landmark of their own (Santa
+    Coloma, Collserola, Tibidabo, Plaça del Sol).
 94. **Off-leash play in the dogs' areas.** Finish item 87 (unclipping at the
     gate, pair apart in the sim, wave game and agility in Badalona's dogs'
     areas).

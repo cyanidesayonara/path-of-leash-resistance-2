@@ -25,10 +25,16 @@ const GOLD := Color("#d29a45")
 const WOOD := Color("#a9835a")
 const GLASS := Color("#7ea3ad")
 const PANEL := Color("#27405e")
+const LEDGE := 1.1  # m, the foot of the market's glass
+const LAMP := Color("#ffe6a8")
+const STALLS: Array[Color] = [
+	Color("#c94b36"), Color("#e6b63c"), Color("#5f9a4b"), Color("#e08a3a")
+]
 const HULLS: Array[Color] = [Color("#eef0ec"), Color("#2f5f7a"), Color("#e8e2d4"), Color("#a5483a")]
 const TOWER_TOP := 40.0  # m, the cable car's landing
 const NECK := 1.9  # m from its middle to a leg up there
 const CUBES := 4
+const SIGN_AT := 4.3  # m, the foot of the market's name
 
 
 static func is_part(id: String) -> bool:
@@ -48,6 +54,11 @@ static func mesh(s: Solid, cache: Dictionary[String, Material]) -> ArrayMesh:
 			_cable(t, s.half, cache)
 		MARKET:
 			_market(t, s.half, cache)
+			var hall := t.mesh()
+			var over := Vector3(-s.half.x - 0.1, SIGN_AT - s.half.y, 0.0)
+			var stand := Transform3D(Basis(Vector3.UP, -PI * 0.5), over)
+			Lettering.onto(hall, "MERCAT", 0.9, 0.12, stand, _paint(cache, "cabin", CABIN))
+			return hall
 	return t.mesh()
 
 
@@ -88,7 +99,6 @@ static func _paint(
 static func _palau(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void:
 	var brick := _paint(cache, "brick", BRICK, 0.95)
 	var trim := _paint(cache, "trim", TRIM)
-	var dark := _paint(cache, "dark", DARK, 0.3)
 	var tile := _paint(cache, "tile", TILE, 0.95)
 	var high := half.y * 2.0
 	var long := half.x * 2.0
@@ -111,11 +121,12 @@ static func _palau(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material
 			var foot := Vector3((k % 3 - 1) * half.z * 0.6, 0.0, half.x + 0.02)
 			@warning_ignore("integer_division")
 			foot.y = (k / 3 + 1) * storey + 0.7
-			_window(t, foot, 1.4, storey * 0.5, dark, trim)
+			_window(t, foot, Vector2(1.4, storey * 0.5), cache)
 	t.frame = front
 	var bays := int(long / 3.6)
-	for face: float in [-1.0, 1.0]:
-		var z := face * (half.z + 0.02)
+	for face: float in [0.0, 1.0]:
+		t.frame.basis = front.basis * Basis(Vector3.UP, face * PI)
+		var z := half.z + 0.02
 		for y: float in [storey, high - 0.2]:
 			t.box(trim, Vector3(long + 0.1, 0.34, 0.24), Vector3(0.0, y, z))
 		for k in bays:
@@ -124,22 +135,28 @@ static func _palau(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material
 				var wide := 2.3 if floor_n == 0 else 1.4
 				var tall := storey * (0.62 if floor_n == 0 else 0.5)
 				var foot := floor_n * storey + (0.1 if floor_n == 0 else 0.7)
-				_window(t, Vector3(x, foot, z), wide, tall, dark, trim)
+				_window(
+					t, Vector3(x, foot, half.z + 0.02), Vector2(wide, tall), cache, floor_n == 0
+				)
 			t.box(
 				trim,
 				Vector3(0.3, high - storey, 0.14),
 				Vector3(x + long / bays * 0.5, high * 0.625, z)
 			)
+	t.frame = front
 
 
-## A window with a round head, in a wall that faces along z.
+## A window with a round head, or a `door`, in a wall that faces +z.
 static func _window(
-	t: ToyMesh, foot: Vector3, wide: float, tall: float, dark: Material, trim: Material
+	t: ToyMesh, foot: Vector3, size: Vector2, cache: Dictionary[String, Material], door := false
 ) -> void:
-	var r := wide * 0.5
-	t.box(dark, Vector3(wide, tall, 0.12), foot + Vector3.UP * tall * 0.5)
-	var flat := Basis(Vector3.RIGHT, PI * 0.5)
-	t.cylinder(dark, r, r, 0.12, foot + Vector3.UP * tall, 12, flat)
+	var trim := _paint(cache, "trim", TRIM)
+	var r := size.x * 0.5
+	var tall := size.y
+	if door:
+		Openings.door(t, foot, size, cache, true)
+	else:
+		Openings.window(t, foot, size, cache, true)
 	var arch := PackedVector3Array()
 	for k in 9:
 		var a := PI * k / 8.0
@@ -173,10 +190,12 @@ static func _clock(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material
 		t.box(dark, Vector3(0.12, 0.86, 0.05), hand, turn)  # coord-ok: sculpted
 		var short := turn * Vector3(0.26, 13.5, out + 0.17)
 		t.box(dark, Vector3(0.6, 0.12, 0.05), short, turn)  # coord-ok: sculpted
-		for y: float in [1.4, 6.6, 9.0]:
-			var deep := (half.x if y < 4.0 else out) + 0.02
-			var tall := 2.6 if y < 4.0 else 1.5
-			t.box(dark, Vector3(1.0, tall, 0.08), turn * Vector3(0.0, y, deep), turn)
+		var straight := t.frame
+		t.frame.basis = straight.basis * turn
+		Openings.door(t, Vector3(0.0, 0.1, half.x), Vector2(1.4, 2.7), cache)
+		for y: float in [5.9, 8.3]:
+			Openings.window(t, Vector3(0.0, y, out), Vector2(1.0, 1.5), cache)
+		t.frame = straight
 
 
 ## The cable car's tower: a waiting hall, four lattice legs leaning together,
@@ -191,9 +210,15 @@ static func _cable(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material
 	t.box(iron, Vector3(half.x * 2.0 + 0.6, 0.3, half.z * 2.0 + 0.6), Vector3.UP * hall)
 	for k in 4:
 		var turn := Basis(Vector3.UP, PI * 0.5 * k)
+		var straight := t.frame
+		t.frame.basis = straight.basis * turn
 		for x: float in [-3.0, 0.0, 3.0]:
-			var pane := Vector3(1.8, hall * 0.62, 0.1)
-			t.box(dark, pane, turn * Vector3(x, hall * 0.4, half.z + 0.02), turn)
+			if x == 0.0:
+				Openings.door(t, Vector3(x, 0.05, half.z), Vector2(2.0, hall * 0.7), cache)
+			else:
+				var size := Vector2(1.8, hall * 0.48)
+				Openings.window(t, Vector3(x, hall * 0.22, half.z), size, cache)
+		t.frame = straight
 	var low := half.x - 0.6
 	var steps := 9
 	for k in 4:
@@ -252,15 +277,14 @@ static func _market(t: ToyMesh, half: Vector3, cache: Dictionary[String, Materia
 			t.box(iron, Vector3(0.26, high, 0.26), Vector3(side * half.x, high * 0.5, z))
 	for y: float in [3.0, high]:
 		t.box(iron, Vector3(half.x * 2.0 + 0.2, 0.24, half.z * 2.0 + 0.2), Vector3.UP * y)
-	var dark := _paint(cache, "dark", DARK, 0.3)
 	var flat_on := t.frame
 	for k in 4:  # a way in on every side, under a canopy
 		var out := half.z if k % 2 == 0 else half.x
 		t.frame.basis = flat_on.basis * Basis(Vector3.UP, PI * 0.5 * k)
-		t.box(rust, Vector3(5.2, 3.3, 0.18), Vector3(0.0, 1.65, out))  # coord-ok: sculpted
-		t.box(dark, Vector3(4.6, 2.9, 0.22), Vector3(0.0, 1.45, out))  # coord-ok: sculpted
-		for x: float in [-1.15, 0.0, 1.15]:
-			t.box(rust, Vector3(0.1, 2.9, 0.26), Vector3(x, 1.45, out))  # coord-ok: sculpted
+		t.box(rust, Vector3(5.2, 3.3, 0.18), Vector3(0.0, 1.65, out - 0.03))  # coord-ok: sculpted
+		for x: float in [-1.15, 1.15]:
+			Openings.door(t, Vector3(x, 0.02, out + 0.02), Vector2(2.2, 3.0), cache, false, RUST)
+		_stalls(t, out, half.x if k % 2 == 0 else half.z, cache)
 		t.box(rust, Vector3(6.4, 0.2, 0.7), Vector3(0.0, 3.4, out + 0.05))  # coord-ok: sculpted
 	t.frame = flat_on
 	var ribbons := 5
@@ -281,6 +305,34 @@ static func _market(t: ToyMesh, half: Vector3, cache: Dictionary[String, Materia
 					var flat := Vector3(piece.x - 0.24, 0.08, wide - 0.6)
 					t.box(panel, flat, mid + tilt.y * 0.18, tilt)
 			last = at
+
+
+## The stalls behind the glass, seen from the street on either side of a door:
+## striped awnings, heaps of fruit and fish on ice, and lamps over them.
+static func _stalls(
+	t: ToyMesh, out: float, wide: float, cache: Dictionary[String, Material]
+) -> void:
+	var lamp := ToyMesh.paint(cache, "_port_lamp", LAMP, 0.4)
+	var z := out - 0.2
+	var n := maxi(2, int((wide - 3.6) / 2.6))
+	for side: float in [-1.0, 1.0]:
+		for k in n:
+			var step := (wide - 3.6) / n
+			var x := side * (3.1 + step * (k + 0.5))
+			var hue := (k + (0 if side < 0.0 else 2)) % STALLS.size()
+			for j in 7:  # the awning's stripes
+				var stripe := _paint(cache, "stall%d" % hue, STALLS[hue])
+				var at := Vector3(x + (j - 3) * step * 0.12, 2.62, z)
+				var drop := Vector3(step * 0.12, 0.4, 0.1)
+				t.box(stripe if j % 2 == 0 else _paint(cache, "white", WHITE), drop, at)
+			for j in 3:  # crates on the ledge, each of one fruit
+				var kind := (hue + j + 1) % STALLS.size()
+				var at := Vector3(x + (j - 1) * step * 0.29, LEDGE + 0.12, out - 0.12)
+				t.box(_paint(cache, "wood", WOOD), Vector3(step * 0.26, 0.24, 0.2), at)
+				for f in 5:
+					var on := at + Vector3((f - 2) * step * 0.05, 0.13 + 0.05 * (f % 2), 0.02)
+					t.ball(_paint(cache, "stall%d" % kind, STALLS[kind]), step * 0.036, on)
+			t.ball(lamp, 0.13, Vector3(x, 3.6, z))
 
 
 # --- boats ------------------------------------------------------------------

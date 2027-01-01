@@ -101,6 +101,8 @@ func _row(b: Solid, style: BarriStyle, of: Houses.Row, rows: Array[Houses.Row]) 
 		_seed = own_of(b, one)
 		var top := h.top_of(b, one)
 		var body := top - (h.storey if one.roof == "attic" else 0.0)
+		if one.landmark:  # its wall in quarter meters, for its rows of windows
+			_code += 256.0 * floorf((body - _foot) * 4.0)
 		var near := of.near + one.back
 		var far := of.far - one.back
 		_cut_corners(rows, of, i)

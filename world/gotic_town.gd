@@ -70,20 +70,10 @@ static func mesh_for(
 
 static func _stones(cache: Dictionary[String, Material]) -> Array[Material]:
 	return [
-		_laid(cache, "_got_laid_stone", STONE),
-		_laid(cache, "_got_laid_pale", PALE),
-		_laid(cache, "_got_laid_dark", DARK)
+		ToyMesh.stone(cache, "_got_laid_stone", STONE),
+		ToyMesh.stone(cache, "_got_laid_pale", PALE),
+		ToyMesh.stone(cache, "_got_laid_dark", DARK)
 	]
-
-
-## Stone in courses, for walls.
-static func _laid(cache: Dictionary[String, Material], key: String, col: Color) -> Material:
-	if not cache.has(key):
-		var m := ShaderMaterial.new()
-		m.shader = Basilica.STONE_SHADER
-		m.set_shader_parameter("stone_color", col)
-		cache[key] = m
-	return cache[key]
 
 
 ## The same stones cut from one piece each, for columns.

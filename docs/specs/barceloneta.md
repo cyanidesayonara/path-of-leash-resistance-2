@@ -43,7 +43,8 @@ the quay's rail to get there and never came loose.
 
 - `tools/gen_barceloneta.py` writes the layout; never edit the JSON by hand.
 - `world/port_town.gd`: the warehouse, the clock tower, the cable car's tower,
-  the market, the boats, the cubes and the fish.
+  the market and its stalls, the boats, the cubes and the fish. Windows and
+  doors are `world/openings.gd`.
 - The palms on the quay stand 4 m from the walk. At 7 m, wrapping one dragged
   the human into it.
 

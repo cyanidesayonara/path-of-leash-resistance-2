@@ -20,9 +20,13 @@ const PALE := Color("#cdb991")
 const DARK := Color("#8f7b5b")
 const SHADE := Color("#2c2620")
 const TILE := Color("#a8623f")
+const WALK := Color("#6f5f49")  # the arcade's back wall, in the shade
+const SASH := Color("#5d4a38")
 const WOOD := Color("#5c4030")
 const PANEL := 2.0  # m, the museum's square panels
 const VOUSSOIR := Vector3(0.24, 0.34, 0.12)  # m
+const DOORWAY := Vector2(1.5, 2.3)  # m, and a window by it under an arch
+const LIGHT := Vector2(1.1, 1.3)
 const ARCH := 4.0  # m from pier to pier in the courtyard
 
 
@@ -127,7 +131,7 @@ static func _bar(
 ## Gothic wards: bare ashlar with small high windows to the street, and to the
 ## courtyard an arcade of low round arches under a tiled roof.
 static func _hospital(t: ToyMesh, s: Solid, cache: Dictionary[String, Material]) -> void:
-	var stone := ToyMesh.paint(cache, "_rav_stone", STONE, 0.95)
+	var stone := ToyMesh.stone(cache, "_rav_stone", STONE)
 	var pale := ToyMesh.paint(cache, "_rav_pale", PALE, 0.95)
 	var tile := ToyMesh.paint(cache, "_rav_tile", TILE, 0.92)
 	var half := s.half
@@ -196,27 +200,35 @@ static func _arcade(
 	cache: Dictionary[String, Material]
 ) -> void:
 	var pale := ToyMesh.paint(cache, "_rav_pale", PALE, 0.95)
-	var shade := ToyMesh.paint(cache, "_rav_shade", SHADE, 1.0)
 	var dark := ToyMesh.paint(cache, "_rav_dark", DARK, 0.95)
+	var walk := ToyMesh.paint(cache, "_rav_walk", WALK, 1.0)
 	var turn := _facing(face)
+	var was := t.frame
 	var n := maxi(1, int(wide / ARCH))
 	var bay := wide / n
 	var r := bay * 0.36
 	for k in n:
 		var x := -wide * 0.5 + bay * (k + 0.5)
 		var mid := turn * Vector3(x, 0.0, out - 0.13)
-		t.box(shade, Vector3(r * 2.0, 2.2, 0.06), mid + Vector3.UP * 1.1, turn)
+		t.box(walk, Vector3(r * 2.0, 2.2, 0.06), mid + Vector3.UP * 1.1, turn)
 		var round_top := turn * Basis(Vector3.RIGHT, PI * 0.5)
-		t.cylinder(shade, r, r, 0.06, mid + Vector3.UP * 2.2, 20, round_top)
+		t.cylinder(walk, r, r, 0.06, mid + Vector3.UP * 2.2, 20, round_top)
 		for i in 9:
 			var a := PI * i / 8.0
 			var stone_at := (
 				turn * Vector3(x + cos(a) * (r + 0.12), 2.2 + sin(a) * (r + 0.12), out - 0.08)
 			)
 			t.box(pale, VOUSSOIR, stone_at, turn * Basis(Vector3.BACK, a - PI * 0.5))
-		# a window over it, and its sill
+		# what opens on the walk, and a window over it with its sill
+		t.frame.basis = was.basis * turn
+		if k % 2 == 0:
+			Openings.door(t, Vector3(x, 0.02, out - 0.14), DOORWAY, cache, false, WOOD)
+		else:
+			Openings.window(t, Vector3(x, 0.9, out - 0.14), LIGHT, cache, false, SASH)
+		var sill := Vector3(x, wall * 0.78 - 0.75, out - 0.16)
+		Openings.window(t, sill, Vector2(0.9, 1.5), cache, false, SASH)
+		t.frame = was
 		var up := turn * Vector3(x, wall * 0.78, out - 0.12)
-		t.box(shade, Vector3(0.9, 1.5, 0.06), up, turn)  # coord-ok: a size
 		t.box(pale, Vector3(1.2, 0.14, 0.12), up + Vector3.DOWN * 0.82, turn)  # coord-ok: a size
 	for k in n + 1:
 		var x := clampf(-wide * 0.5 + bay * k, -wide * 0.5 + 0.3, wide * 0.5 - 0.3)
@@ -232,14 +244,17 @@ static func _street_side(
 	cache: Dictionary[String, Material]
 ) -> void:
 	var pale := ToyMesh.paint(cache, "_rav_pale", PALE, 0.95)
-	var shade := ToyMesh.paint(cache, "_rav_shade", SHADE, 1.0)
 	var turn := _facing(face)
+	var was := t.frame
 	var n := maxi(1, int(wide / 5.0))
 	for k in n:
 		var x := -wide * 0.5 + wide * (k + 0.5) / n
 		var at := turn * Vector3(x, wall * 0.66, out - 0.13)
 		t.box(pale, Vector3(1.3, 2.3, 0.05), at, turn)  # coord-ok: a size
-		t.box(shade, Vector3(0.8, 1.8, 0.09), at, turn)  # coord-ok: a size
+		t.frame.basis = was.basis * turn
+		var sill := Vector3(x, wall * 0.66 - 0.9, out - 0.14)
+		Openings.window(t, sill, Vector2(0.8, 1.8), cache, false, SASH)
+		t.frame = was
 	t.box(pale, Vector3(wide - 0.3, 0.5, 0.12), turn * Vector3(0.0, 0.25, out - 0.09), turn)
 
 
@@ -249,7 +264,7 @@ static func _street_side(
 ## Small, square and a thousand years old: a nave, two low arms, an eight-sided
 ## lantern on the crossing, and a round door between two borrowed columns.
 static func _church(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void:
-	var stone := ToyMesh.paint(cache, "_rav_stone", STONE, 0.95)
+	var stone := ToyMesh.stone(cache, "_rav_stone", STONE)
 	var pale := ToyMesh.paint(cache, "_rav_pale", PALE, 0.95)
 	var dark := ToyMesh.paint(cache, "_rav_dark", DARK, 0.95)
 	var shade := ToyMesh.paint(cache, "_rav_shade", SHADE, 1.0)
@@ -257,6 +272,7 @@ static func _church(t: ToyMesh, half: Vector3, cache: Dictionary[String, Materia
 	var wood := ToyMesh.paint(cache, "_rav_wood", WOOD, 0.85)
 	var h := half.y * 2.0
 	var x := half.x - 0.1
+	var was := t.frame
 	t.box(stone, Vector3(x * 2.0, h * 0.62, half.z * 2.0 - 0.2), Vector3.UP * h * 0.31)
 	t.box(stone, Vector3(7.0, h * 0.84, half.z * 2.0 - 0.2), Vector3.UP * h * 0.42)
 	t.box(tile, Vector3(7.4, 0.16, half.z * 2.0 - 0.1), Vector3.UP * h * 0.85)
@@ -287,5 +303,19 @@ static func _church(t: ToyMesh, half: Vector3, cache: Dictionary[String, Materia
 		t.box(dark, Vector3(0.44, 0.5, 0.06), at)  # coord-ok: a size
 	t.cylinder(shade, 0.5, 0.5, 0.06, Vector3(0.0, h * 0.6, z), 16, Basis(Vector3.RIGHT, PI * 0.5))
 	for k in 3:
-		var at := Vector3(x - 0.02, h * 0.36, -half.z * 0.6 + half.z * 0.6 * k)
-		t.box(shade, Vector3(0.06, 1.7, 0.5), at)  # coord-ok: a size
+		var along := -half.z * 0.6 + half.z * 0.6 * k
+		for side: float in [-1.0, 1.0]:
+			t.frame.basis = was.basis * Basis(Vector3.UP, side * PI * 0.5)
+			var sill := Vector3(-side * along, h * 0.28, x)
+			t.box(pale, Vector3(1.1, 2.5, 0.06), sill + Vector3.UP * 0.95)  # coord-ok: a size
+			Openings.window(t, sill, Vector2(0.56, 1.5), cache, true, SASH)
+	# strips of wall standing out, and a row of blind arches between them
+	for side: float in [-1.0, 1.0]:
+		t.frame.basis = was.basis * Basis(Vector3.UP, side * PI * 0.5)
+		for k in 4:
+			var along := (k - 1.5) * half.z * 0.6
+			t.box(pale, Vector3(0.5, h * 0.6, 0.14), Vector3(along, h * 0.3, x))
+		for k in int(half.z * 2.4):
+			var along := -half.z + 0.4 + k * (half.z * 2.0 - 0.8) / int(half.z * 2.4)
+			t.box(dark, Vector3(0.44, 0.5, 0.06), Vector3(along, h * 0.56, x))  # coord-ok: a size
+	t.frame = was

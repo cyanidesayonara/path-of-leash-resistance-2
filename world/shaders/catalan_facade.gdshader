@@ -395,9 +395,15 @@ bool palace(vec2 q, float lit, vec3 wall, inout vec3 col, inout float rough) {
 
 // Landmarks are drawn from the ground up, not storey by storey: q.y is metres.
 
+// How tall each row of windows is in a wall `high` m tall: as many whole rows as
+// fit at `least` m each, so the eaves cut none off. 0 m tall: nobody said.
+float tier_of(float high, float least, float usual) {
+	return high > 0.0 ? high / max(floor(high / least), 1.0) : usual;
+}
+
 // A church: dressed stone, buttresses, a tall lancet of coloured glass to a
 // bay in tiers, a portal every fourth.
-bool church(vec2 q, vec2 uv, float px, float bay, float lit, vec3 wall, inout vec3 col, inout float rough) {
+bool church(vec2 q, vec2 uv, float px, float bay, float high, float lit, vec3 wall, inout vec3 col, inout float rough) {
 	vec2 b = laid(uv, vec2(1.1, 0.5), px);
 	col = mix(wall * (0.90 + 0.18 * b.x), wall * 0.72, b.y * 0.5);
 	if (q.x < 0.10 || q.x > 0.90) {
@@ -406,9 +412,10 @@ bool church(vec2 q, vec2 uv, float px, float bay, float lit, vec3 wall, inout ve
 	}
 	float x = abs(q.x - 0.5) * bay_width;
 	bool door = q.y < 5.0 && mod(bay, 4.0) < 1.0;
-	float t = door ? q.y : mod(q.y, 9.6) - 3.0;
+	float tier = tier_of(high, 8.2, 9.6);
+	float t = door ? q.y : mod(q.y, tier) - 3.0;
 	float wide = door ? 1.25 : 0.62;
-	float spring = door ? 2.4 : 4.4;
+	float spring = door ? 2.4 : min(tier - 5.2, 9.0);
 	if (t < 0.0) {
 		return false;
 	}
@@ -468,7 +475,7 @@ bool fort(vec2 q, vec2 uv, float px, float bay, float lit, vec3 wall, inout vec3
 
 // A works or a market hall: brick piers and big iron windows under segmental
 // arches.
-bool works(vec2 q, vec2 uv, float px, float bay, float lit, vec3 wall, inout vec3 col, inout float rough) {
+bool works(vec2 q, vec2 uv, float px, float bay, float high, float lit, vec3 wall, inout vec3 col, inout float rough) {
 	vec2 b = laid(uv, vec2(0.30, 0.10), px);
 	vec3 brick = mix(brick_color, wall, 0.25);
 	col = mix(brick * (0.84 + 0.30 * b.x), vec3(0.74, 0.68, 0.59), b.y * 0.7);
@@ -478,13 +485,14 @@ bool works(vec2 q, vec2 uv, float px, float bay, float lit, vec3 wall, inout vec
 		col *= 1.14;
 		return false;
 	}
-	float t = mod(q.y, 5.6) - 0.9;
-	if (t > 4.3) {
-		col *= t > 4.45 ? 1.12 : 0.8;
+	float tier = tier_of(high, 4.6, 5.6);
+	float t = mod(q.y, tier) - 0.9;
+	if (t > tier - 1.3) {
+		col *= t > tier - 1.15 ? 1.12 : 0.8;
 		return false;
 	}
 	float wide = half_bay - 0.45;
-	float top = 3.6 - 0.5 * pow(x / wide, 2.0);
+	float top = tier - 2.0 - 0.5 * pow(x / wide, 2.0);
 	if (x > wide + 0.16 || t < -0.12 || t > top + 0.24) {
 		return false;
 	}
@@ -683,9 +691,9 @@ const float SHOP_DEEP = 0.38;
 
 // What is painted at `along`, `y` of a front: true in an opening. `cut`: the
 // share of bay z that is lost at its low end (x) and its high end (y), where the
-// front ends: at a round corner, mostly.
+// front ends: at a round corner, mostly. `high`: the wall's, where it is known.
 bool front(
-	float along, float y, float px, vec3 nor, int pattern, float house, vec3 cut, vec3 wall_c, vec3 shut,
+	float along, float y, float px, vec3 nor, int pattern, float house, float high, vec3 cut, vec3 wall_c, vec3 shut,
 	out vec3 wall, out vec3 col, out float rough, out vec3 emit
 ) {
 	float tall = floor_height;
@@ -705,11 +713,11 @@ bool front(
 	if (pattern >= 6 && pattern <= 8) {
 		float lit = evening * 0.5;
 		if (pattern == 6) {
-			opening = church(vec2(bx, y), wall_uv, px, bay_i, lit, wall, col, rough);
+			opening = church(vec2(bx, y), wall_uv, px, bay_i, high, lit, wall, col, rough);
 		} else if (pattern == 7) {
 			opening = fort(vec2(bx, y), wall_uv, px, bay_i, lit, wall, col, rough);
 		} else {
-			opening = works(vec2(bx, y), wall_uv, px, bay_i, lit, wall, col, rough);
+			opening = works(vec2(bx, y), wall_uv, px, bay_i, high, lit, wall, col, rough);
 		}
 		if (opening && rough < 0.35) {
 			emit = vec3(1.15, 0.76, 0.40) * lit;
@@ -879,8 +887,10 @@ void fragment() {
 	float house = 0.0;
 	int part = v_world_nor.y > 0.6 ? TILES : FRONT;
 	int pattern = 0; // Houses.PATTERNS
+	float high = 0.0; // m, a landmark's wall (HouseMesh._code)
 	if (row) {
-		int code = int(UV2.x + 0.5);
+		int code = int(UV2.x + 0.5) % 256;
+		high = floor((UV2.x + 0.5) / 256.0) * 0.25;
 		part = int(UV2.y + 0.5) % 16;
 		pattern = int(UV2.y + 0.5) / 16;
 		wall_c = walls[code % 16];
@@ -1016,7 +1026,7 @@ void fragment() {
 			float lost = (UV.x - house) / LOST;
 			cut.xy = vec2(max(lost, 0.0), max(-lost, 0.0));
 		}
-		bool opening = front(along, y, px, v_world_nor, pattern, house, cut, wall_c, shut, wall, col, rough, emit);
+		bool opening = front(along, y, px, v_world_nor, pattern, house, high, cut, wall_c, shut, wall, col, rough, emit);
 		vec2 wall_uv = vec2(along, y);
 		float flr_i = floor(y / tall);
 		float fy = fract(y / tall);
@@ -1026,13 +1036,14 @@ void fragment() {
 			// the back of it, or the side it meets first.
 			vec3 eye = normalize(v_world_pos - CAMERA_POSITION_WORLD);
 			float into = max(-dot(eye, v_world_nor), 0.12);
-			float deep = flr_i < 1.0 ? SHOP_DEEP : REVEAL;
+			bool whole = pattern >= 6 && pattern <= 8; // its openings pass from floor to floor
+			float deep = flr_i < 1.0 && !whole ? SHOP_DEEP : REVEAL;
 			vec2 slide = vec2(abs(v_world_nor.x) > 0.5 ? eye.z : eye.x, eye.y) / into * deep;
 			vec3 back_col;
 			float back_rough;
 			vec3 back_emit;
-			if (front(along + slide.x, max(y + slide.y, 0.0), px, v_world_nor, pattern, house, cut, wall_c, shut, wall, back_col, back_rough, back_emit)
-					&& floor(y / tall) == floor(max(y + slide.y, 0.0) / tall)) {
+			if (front(along + slide.x, max(y + slide.y, 0.0), px, v_world_nor, pattern, house, high, cut, wall_c, shut, wall, back_col, back_rough, back_emit)
+					&& (whole || floor(y / tall) == floor(max(y + slide.y, 0.0) / tall))) {
 				col = back_col;
 				rough = back_rough;
 				emit = back_emit;
@@ -1040,7 +1051,7 @@ void fragment() {
 				vec3 c0;
 				float r0;
 				vec3 e0;
-				if (!front(along + slide.x, y + slide.y + deep * 1.3, px, v_world_nor, pattern, house, cut, wall_c, shut, wall, c0, r0, e0)) {
+				if (!front(along + slide.x, y + slide.y + deep * 1.3, px, v_world_nor, pattern, house, high, cut, wall_c, shut, wall, c0, r0, e0)) {
 					col *= 0.55;
 				}
 			} else {

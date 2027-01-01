@@ -162,6 +162,13 @@ building with whole bays and no two neighbours in one colour; houses keep to
 their ground plan; and what a building hides (its occluder) is no higher than
 its lowest roof. Nothing hangs lower than 2.6 m over a hill's streets.
 
+**Windows and doors.** A `church` or a `works` has whole rows of windows that fit
+under its eaves: the mesh tells the shader how high each wall is (`HouseMesh._row`).
+A sculpted building (`port_town.gd`, `raval_town.gd`, `seafront_town.gd`,
+`sitges_town.gd`, `guell_lodges.gd`, `basilica.gd`) takes its windows and doors from
+`world/openings.gd`: glass behind bars, and doors with two leaves, never a dark hole.
+Old stone is `ToyMesh.stone`, cut in courses. Checked by `test_openings.gd`.
+
 ### Inside the blocks
 
 A block wide enough to be a ring of houses has a yard inside, a storey up over the

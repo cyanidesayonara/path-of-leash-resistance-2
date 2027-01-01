@@ -29,6 +29,7 @@ const WHITE := Color("#f0efe9")
 const CREAM := Color("#e4dccb")
 const GLASS := Color("#4f7386")
 const DARK := Color("#2e3a42")
+const SASH := Color("#4b5f58")
 const LOUVER := Color("#b08a5e")
 const POOL := Color("#43b6c4")
 const GREEN := Color("#6f8f4f")
@@ -116,6 +117,14 @@ static func _hotel(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material
 		for k in slats:
 			var x := lerpf(-half.x + 0.9, half.x - 0.9, (k + 0.5) / slats)
 			t.box(louver, Vector3(0.16, 1.9, 0.12), Vector3(x, y, deep * 0.5 + 0.14))  # coord-ok: a size
+		for side: float in [-1.0, 1.0]:  # the ends' bands of glass, in panes
+			for k in 5:
+				var at := Vector3(side * (half.x + 0.03), y, (k - 2) * (deep - 1.3) * 0.25)
+				t.box(white, Vector3(0.12, 1.8, 0.1), at)  # coord-ok: a size
+	for side: float in [-1.0, 1.0]:  # and the lobby's
+		for k in 6:
+			var at := Vector3(side * (half.x - 1.18), STOREY * 0.5, (k - 2.5) * (deep - 1.9) * 0.2)
+			t.box(white, Vector3(0.1, STOREY, 0.1), at)
 	for k in 7:
 		var at := Vector3(lerpf(0.0, half.x - 1.4, k / 6.0), low + 0.3, 1.6 * sin(k * 2.1))
 		t.ball(green, 0.75, at, Vector3(1.2, 0.7, 1.0), 8)  # coord-ok: a size
@@ -157,7 +166,7 @@ static func _works(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material
 	var wall := ToyMesh.paint(cache, "_sea_plaster", PLASTER, 0.95)
 	var brick := ToyMesh.paint(cache, "_sea_brick", BRICK, 0.92)
 	var tile := ToyMesh.paint(cache, "_sea_tile", TILE, 0.9)
-	var dark := ToyMesh.paint(cache, "_sea_dark", DARK, 0.3)
+	var was := t.frame
 	var wide := half.x * 2.0
 	var deep := half.z * 2.0
 	t.box(wall, Vector3(wide, WORKS_WALL, deep), Vector3.UP * WORKS_WALL * 0.5)
@@ -193,21 +202,24 @@ static func _works(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material
 		var gate := k == 2
 		var w := 2.6 if gate else 1.5
 		var high := 2.6 if gate else 4.2
-		for part: Array in [[brick, 0.18, 0.03], [dark, 0.0, 0.06]]:
-			var mat: Material = part[0]
-			var grow: float = part[1]
-			var out: float = part[2]
-			var from := 0.6 if gate else 1.6
-			var size := Vector3(w + grow * 2.0, high - from + grow, 0.1)
-			var at := Vector3(x, (high + from - grow) * 0.5, -half.z - out + 0.05)
-			t.box(mat, size, at)
-			var r := w * 0.5 + grow
-			t.cylinder(mat, r, r, 0.1, Vector3(x, high, at.z), 20, lying)
+		var from := 0.6 if gate else 1.6
+		var size := Vector3(w + 0.36, high - from + 0.18, 0.1)
+		var at := Vector3(x, (high + from - 0.18) * 0.5, -half.z + 0.02)
+		t.box(brick, size, at)
+		t.cylinder(brick, w * 0.5 + 0.18, w * 0.5 + 0.18, 0.1, Vector3(x, high, at.z), 20, lying)
+		t.frame.basis = was.basis * Basis(Vector3.UP, PI)
+		var foot := Vector3(-x, from, half.z + 0.02)
+		if gate:
+			Openings.door(t, foot, Vector2(w, high - from), cache, true)
+		else:
+			Openings.window(t, foot, Vector2(w, high - from), cache, true, SASH)
+		t.frame = was
 	# and an end wall's window each, high up
 	for side: float in [-1.0, 1.0]:
-		var at := Vector3(side * half.x, 4.6, 0.0)
-		t.box(brick, Vector3(0.1, 1.9, 2.7), at)  # coord-ok: a size
-		t.box(dark, Vector3(0.16, 1.6, 2.4), at)  # coord-ok: a size
+		t.box(brick, Vector3(0.1, 1.9, 2.7), Vector3(side * half.x, 4.6, 0.0))  # coord-ok: a size
+		t.frame.basis = was.basis * Basis(Vector3.UP, side * PI * 0.5)
+		Openings.window(t, Vector3(0.0, 3.8, half.x), Vector2(2.4, 1.6), cache, false, SASH)
+		t.frame = was
 
 
 # --- the bars ---------------------------------------------------------------
