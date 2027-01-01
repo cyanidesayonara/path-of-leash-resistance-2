@@ -18,7 +18,7 @@ person, and it makes the walk go round a whole square.
    scent comes from the right patch to her nose. It is the one Millie has for
    everything (`dog-traits.md`), who smells this too, from anywhere.
 4. **Up it comes.** Dug up, it rises out of the hole and turns in the air for
-   five seconds, and the dog who did it has the trick BURIED TREASURE, 400. It
+   five seconds, and the dog who did it has the trick TREASURE, 400. It
    is there on every walk in the barri, asked for or not, once a walk.
 5. **A goal.** Kind `find` is met when it is out (`missions.md`). The Gràcia
    Loop, the Gòtic's way back and Barceloneta's way back ask for it, each in

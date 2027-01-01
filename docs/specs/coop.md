@@ -18,7 +18,7 @@ coil left on a lamp or a leash left crossed never scores again by itself.
 | sync_whirl | both humans whirl or fly at the same moment | SYNC WHIRL, 550 |
 | team_save | a pair sees off the pickpocket that is after the other pair's human (`street-pests.md`). Saving your own is a Heroic Save only | TEAM SAVE, 600 |
 | cross | the two leashes are caught on each other (`rope.md`, Leash on leash), both stretched to `CROSS_TAUT` (1.02) or more, for `CROSS_HOLD` (0.5 s) in all | none, a goal only |
-| caught | a pickpocket one pair has put down (by leash or by shove) has the other pair's taut leash drawn across them before they are up again (3 s). They are tied up instead (`PestSim.tie_up`) | CITIZEN'S ARREST, 700 |
+| caught | a pickpocket one pair has put down (by leash or by shove) has the other pair's taut leash drawn across them before they are up again (3 s). They are tied up instead (`PestSim.tie_up`) | BUSTED, 700 |
 | bail | a dog stands within `BAIL_REACH` (1.2 m) of the other pair's human for `BAIL_HOLD` (0.25 s) while they scold their own dog. The scolding ends there and the human is charmed (`HumanMoodSim.bail_out`) | PUPPY EYES, 350 |
 
 - **A touch is not a wrap.** A leash that runs straight past a lamp touches it

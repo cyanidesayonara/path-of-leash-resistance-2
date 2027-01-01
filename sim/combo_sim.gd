@@ -42,9 +42,9 @@ const NAMES: Array[String] = [
 	"TEAM SAVE",
 	"MAYPOLE",
 	"SYNC WHIRL",
-	"CITIZEN'S ARREST",
+	"BUSTED",
 	"PUPPY EYES",
-	"BURIED TREASURE",
+	"TREASURE",
 ]
 const POINTS: Array[int] = [
 	100, 250, 400, 600, 150, 50, 200, 300, 150, 500, 500, 500, 600, 450, 550, 700, 350, 400
