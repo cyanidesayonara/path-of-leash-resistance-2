@@ -718,7 +718,7 @@ Reads the sim and draws it. Never writes to it.
 - **StairEase** `view/stair_ease.gd`: A body going up or down a stair, drawn climbing it: the sim puts its feet on the next tread in one tick, and the view takes a moment over it (docs/specs/santa-coloma.md).
   `ease_in(at: Vector3, dt: float, flying := false) -> Vector3`
 - **StreetCries** `view/street_cries.gd`: What is called out in the street (docs/specs/people.md, Company), in whatever the street speaks: whoever sells something, when a dog comes near, and whoever tripped over a leash.
-  `static open(crowd: CrowdView, world: SimWorld) -> StreetCries`
+  `static open(crowd: CrowdView, world: SimWorld) -> StreetCries`; `static line_of(c: CrowdSim, i: int, n: int) -> String`
 - **StreetMap** `view/street_map.gd`: A barri from above for the HUD (docs/specs/hud-wayfinding.md): a picture of its streets, the square or street a spot is in, and the way from one spot to another.
   `static of(layout: Layout) -> StreetMap`; `label_at(p: Vector3, last := "") -> String`; `way(from: Vector3, to: Vector3) -> PackedVector2Array`; `static left_of(line: PackedVector2Array, p: Vector2, off: float) -> PackedVector2Array`; `static long(line: PackedVector2Array) -> float`; `is_open(p: Vector2) -> bool`; `clear(a: Vector2, b: Vector2) -> bool`
 - **StreetPlaques** `view/street_plaques.gd`: The names of streets and squares on the walls, where a town has them (docs/specs/skyline.md, Names of places): a small plaque near the corner, of what this town makes them of.
