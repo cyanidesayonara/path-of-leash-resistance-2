@@ -13,8 +13,15 @@ const COURSES := preload("res://world/shaders/temple_stone.gdshader")
 
 ## Everything added lands through this: a building modelled facing +z, turned.
 var frame := Transform3D.IDENTITY
+var _bufs: Dictionary[Material, _Buf] = {}
 var _tools: Dictionary[Material, SurfaceTool] = {}
 var _order: Array[Material] = []
+
+
+class _Buf:
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var uvs := PackedVector2Array()
 
 
 ## A material in the build's shared cache, made the first time.
@@ -52,10 +59,27 @@ static func cloth(cache: Dictionary[String, Material], key: String, col: Color) 
 func mesh() -> ArrayMesh:
 	var out := ArrayMesh.new()
 	for mat in _order:
-		var st := _tools[mat]
-		st.index()
-		st.commit(out)
-		out.surface_set_material(out.get_surface_count() - 1, mat)
+		if _bufs.has(mat):
+			var b := _bufs[mat]
+			var count := b.verts.size()
+			if count > 0:
+				var idx := PackedInt32Array()
+				idx.resize(count)
+				for i in count:
+					idx[i] = i
+				var arrays: Array = []
+				arrays.resize(Mesh.ARRAY_MAX)
+				arrays[Mesh.ARRAY_VERTEX] = b.verts
+				arrays[Mesh.ARRAY_NORMAL] = b.norms
+				arrays[Mesh.ARRAY_TEX_UV] = b.uvs
+				arrays[Mesh.ARRAY_INDEX] = idx
+				out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+				out.surface_set_material(out.get_surface_count() - 1, mat)
+		if _tools.has(mat):
+			var st := _tools[mat]
+			st.index()
+			st.commit(out)
+			out.surface_set_material(out.get_surface_count() - 1, mat)
 	return out
 
 
@@ -271,23 +295,43 @@ func _tri(
 	xf: Transform3D,
 	uvs: Array[Vector2] = []
 ) -> void:
-	xf = frame * xf
-	var a := xf * verts[pick[0]]
-	var b := xf * verts[pick[1]]
-	var c := xf * verts[pick[2]]
+	var full := frame * xf
+	var i0 := pick[0]
+	var i1 := pick[1]
+	var i2 := pick[2]
+	var a := full * verts[i0]
+	var b := full * verts[i1]
+	var c := full * verts[i2]
 	var face := (b - a).cross(c - a)
 	if face.length_squared() < 1e-14:
 		return
-	var turn := xf.basis.inverse().transposed()
-	var n := turn * (norms[pick[0]] + norms[pick[1]] + norms[pick[2]])
-	var order: Array[int] = [0, 1, 2]
-	if face.dot(n) > 0.0:
-		order = [0, 2, 1]
-	var st := _surface(mat)
-	for i in order:
-		st.set_normal((turn * norms[pick[i]]).normalized())
-		st.set_uv(uvs[pick[i]] if not uvs.is_empty() else Vector2.ZERO)
-		st.add_vertex(xf * verts[pick[i]])
+	var turn := full.basis.inverse().transposed()
+	var n0 := (turn * norms[i0]).normalized()
+	var n1 := (turn * norms[i1]).normalized()
+	var n2 := (turn * norms[i2]).normalized()
+	var flip := face.dot(n0 + n1 + n2) > 0.0
+	var has_uv := not uvs.is_empty()
+	var u0 := uvs[i0] if has_uv else Vector2.ZERO
+	var u1 := uvs[i1] if has_uv else Vector2.ZERO
+	var u2 := uvs[i2] if has_uv else Vector2.ZERO
+	var buf := _buf(mat)
+	buf.verts.append(a)
+	buf.norms.append(n0)
+	buf.uvs.append(u0)
+	if flip:
+		buf.verts.append(c)
+		buf.norms.append(n2)
+		buf.uvs.append(u2)
+		buf.verts.append(b)
+		buf.norms.append(n1)
+		buf.uvs.append(u1)
+	else:
+		buf.verts.append(b)
+		buf.norms.append(n1)
+		buf.uvs.append(u1)
+		buf.verts.append(c)
+		buf.norms.append(n2)
+		buf.uvs.append(u2)
 
 
 ## Where `mat`'s triangles go, for what brings its own UVs; put `frame` on them.
@@ -295,10 +339,19 @@ func raw(mat: Material) -> SurfaceTool:
 	return _surface(mat)
 
 
+func _buf(mat: Material) -> _Buf:
+	if not _bufs.has(mat):
+		_bufs[mat] = _Buf.new()
+		if not _tools.has(mat):
+			_order.append(mat)
+	return _bufs[mat]
+
+
 func _surface(mat: Material) -> SurfaceTool:
 	if not _tools.has(mat):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		_tools[mat] = st
-		_order.append(mat)
+		if not _bufs.has(mat):
+			_order.append(mat)
 	return _tools[mat]

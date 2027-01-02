@@ -198,9 +198,10 @@ static func _fill(
 	var room := rect.grow(-EDGE)
 	if minf(room.size.x, room.size.y) <= 0.0:
 		return
-	for i in ceili(room.size.x / EVERY):
-		for j in ceili(room.size.y / EVERY):
-			var at := room.position + Vector2(i + rng.randf(), j + rng.randf()) * EVERY
+	var step := EVERY * (1.5 if (WebPerf.is_web() or WebPerf.is_phone()) else 1.0)
+	for i in ceili(room.size.x / step):
+		for j in ceili(room.size.y / step):
+			var at := room.position + Vector2(i + rng.randf(), j + rng.randf()) * step
 			var roll := rng.randf()
 			if not room.has_point(at):
 				continue
@@ -288,5 +289,7 @@ static func _draw(root: Node3D, laid: Array[Array], style: BarriStyle) -> void:
 		mi.multimesh = mm
 		mi.position = origin
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.visibility_range_end = RANGE
+		mi.visibility_range_end = (
+			RANGE * WebPerf.prop_range_scale(WebPerf.is_web(), WebPerf.is_phone())
+		)
 		root.add_child(mi)

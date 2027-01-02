@@ -283,7 +283,6 @@ func _ready() -> void:
 	camera.snap_world(world)
 	overlay = DebugOverlay.new()
 	add_child(overlay)
-	overlay.build(layout)
 	var overlay_arg: String = opts.get("overlay", "")
 	set_overlay(overlay_arg == "1")
 	if opts.has("drive"):
@@ -358,6 +357,8 @@ func flag() -> Replay:
 
 
 func set_overlay(on: bool) -> void:
+	if on and overlay.get_child_count() == 0 and layout != null:
+		overlay.build(layout)
 	overlay.visible = on
 
 
@@ -397,7 +398,8 @@ func _process(delta: float) -> void:
 	elif photo_mode.active:
 		photo_mode.step_from_input(camera, delta)
 	else:
-		for _i in clock.advance(delta):
+		var on_title := title_screen != null and title_screen.visible
+		for _i in clock.advance(WebPerf.title_sim_dt(delta, on_title)):
 			var inputs := _next_inputs()
 			if inputs.is_empty():
 				break

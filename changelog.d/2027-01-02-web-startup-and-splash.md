@@ -1,0 +1,1 @@
+- Sped up startup and browser performance (direct packed-array geometry in `HouseMesh` and `ToyMesh`, static `SoundSynth` caching, lazy tension music and debug overlay, crowd culling, and tighter WebGL2 shadow/glow/prop budgets) and updated `boot_splash.png` with sculpted Millie in golden-hour Gràcia.
