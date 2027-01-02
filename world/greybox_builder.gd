@@ -348,6 +348,8 @@ static func _loose(
 		mesh.material_override = mat
 	mesh.set_meta(LOOSE_META, s.id)
 	_apply_visibility(mesh, RANGE_LOOSE)
+	if WebPerf.is_web() or WebPerf.is_phone():
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(mesh)
 	var col := CollisionShape3D.new()
 	col.shape = _collider(s)
@@ -380,8 +382,9 @@ static func visibility_range_of(s: Solid) -> float:
 static func _apply_visibility(mesh: MeshInstance3D, end_dist: float) -> void:
 	if end_dist <= 0.0:
 		return
-	mesh.visibility_range_end = end_dist
-	mesh.visibility_range_end_margin = RANGE_MARGIN
+	var scale := WebPerf.prop_range_scale(WebPerf.is_web(), WebPerf.is_phone())
+	mesh.visibility_range_end = end_dist * scale
+	mesh.visibility_range_end_margin = RANGE_MARGIN * scale
 	mesh.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 

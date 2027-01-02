@@ -109,13 +109,22 @@ func draw(alpha: float) -> void:
 	var c := _world.crowd
 	var eyes := _eyes()
 	var seen := InView.of(self)
+	var on_web := WebPerf.is_web()
+	var phone := WebPerf.is_phone()
+	var near_d := WebPerf.crowd_near_dist(on_web, phone)
+	var near_sq := near_d * near_d
+	var max_d := WebPerf.crowd_max_dist(on_web, phone)
+	var max_sq := max_d * max_d
 	var near := 0
 	var far := 0
 	var shades := 0
 	for i in c.size():
 		var p := _prev_pos[i].lerp(c.pos[i], alpha)
-		_seen[i] = 1 if seen.sees(p) else 0
-		if _seen[i] == 0:
+		var visible_here := seen.sees(p)
+		if visible_here and max_sq > 0.0:
+			visible_here = _within(p, eyes, max_sq)
+		_seen[i] = 1 if visible_here else 0
+		if not visible_here:
 			_at[i] = Transform3D(Basis.IDENTITY, p)
 			_drawn[i] = p
 			continue
@@ -132,7 +141,7 @@ func draw(alpha: float) -> void:
 			_humans_shade.set_instance_transform(shades, at)
 			_humans_shade.set_instance_custom_data(shades, gait)
 			shades += 1
-		if _is_near(p, eyes):
+		if _within(p, eyes, near_sq):
 			_humans_mm.set_instance_transform(near, at)
 			_humans_mm.set_instance_custom_data(near, gait)
 			near += 1
@@ -162,7 +171,8 @@ func draw(alpha: float) -> void:
 	_dogs_shade.visible_instance_count = dogs
 	_draw_says(c)
 	for k in c.ropes.size():
-		_draw_rope(k, c.ropes[k], alpha)
+		if _seen[_dog_indices[k]] == 1:
+			_draw_rope(k, c.ropes[k], alpha)
 
 
 ## Where everybody stands, as drawn.
@@ -195,10 +205,9 @@ func _eyes() -> PackedVector3Array:
 	return out
 
 
-static func _is_near(p: Vector3, eyes: PackedVector3Array) -> bool:
+static func _within(p: Vector3, eyes: PackedVector3Array, dist_sq: float) -> bool:
 	for e in eyes:
-		var near_dist := WebPerf.crowd_near_dist(WebPerf.is_web(), WebPerf.is_phone())
-		if p.distance_squared_to(e) < near_dist * near_dist:
+		if p.distance_squared_to(e) < dist_sq:
 			return true
 	return false
 

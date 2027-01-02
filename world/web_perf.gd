@@ -14,25 +14,40 @@ const PHONE_SHELLS := 5
 const DESKTOP_CROWD_NEAR := 15.0
 const WEB_CROWD_NEAR := 11.0
 const PHONE_CROWD_NEAR := 8.0
+const WEB_CROWD_MAX := 85.0
+const PHONE_CROWD_MAX := 60.0
+const WEB_PROP_RANGE_SCALE := 0.7
+const PHONE_PROP_RANGE_SCALE := 0.55
 const WEB_SHADOW_DIST := 85.0
 const PHONE_SHADOW_DIST := 55.0
 
 ## Set by tests or --touch=1 to exercise the phone profile on desktop.
 static var force_mobile := false
+static var _web_checked := false
+static var _web_value := false
+static var _phone_checked := false
+static var _phone_value := false
 
 
 static func is_web() -> bool:
-	return OS.has_feature("web")
+	if not _web_checked:
+		_web_value = OS.has_feature("web")
+		_web_checked = true
+	return _web_value
 
 
 static func is_phone() -> bool:
-	return (
-		force_mobile
-		or DisplayServer.is_touchscreen_available()
-		or OS.has_feature("web_android")
-		or OS.has_feature("web_ios")
-		or OS.has_feature("mobile")
-	)
+	if force_mobile:
+		return true
+	if not _phone_checked:
+		_phone_value = (
+			DisplayServer.is_touchscreen_available()
+			or OS.has_feature("web_android")
+			or OS.has_feature("web_ios")
+			or OS.has_feature("mobile")
+		)
+		_phone_checked = true
+	return _phone_value
 
 
 ## Target 3D render scale for a viewport of `screen` pixels, snapped to `scales`.
@@ -71,6 +86,31 @@ static func crowd_near_dist(on_web: bool, phone: bool) -> float:
 	return DESKTOP_CROWD_NEAR
 
 
+## Max distance (m) at which CrowdView draws pedestrians; 0 means unlimited (desktop).
+static func crowd_max_dist(on_web: bool, phone: bool) -> float:
+	if phone:
+		return PHONE_CROWD_MAX
+	if on_web:
+		return WEB_CROWD_MAX
+	return 0.0
+
+
+## Multiplier for prop and facade detail visibility ranges on web/phone.
+static func prop_range_scale(on_web: bool, phone: bool) -> float:
+	if phone:
+		return PHONE_PROP_RANGE_SCALE
+	if on_web:
+		return WEB_PROP_RANGE_SCALE
+	return 1.0
+
+
+## Caps title-screen sim catch-up to one tick per frame on web/phone to stop stutter spirals.
+static func title_sim_dt(delta: float, on_title: bool) -> float:
+	if on_title and (is_web() or is_phone()):
+		return minf(delta, SimClock.DT)
+	return delta
+
+
 ## Tunes shadows, MSAA, and glow for browsers and phones. Native desktop is untouched.
 static func tune_viewport(
 	viewport: Viewport, sun: DirectionalLight3D, env: Environment, on_web: bool, phone: bool
@@ -80,8 +120,8 @@ static func tune_viewport(
 	if sun != null:
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		sun.directional_shadow_max_distance = PHONE_SHADOW_DIST if phone else WEB_SHADOW_DIST
-	if phone:
-		if viewport != null:
-			viewport.msaa_3d = Viewport.MSAA_DISABLED
-		if env != null:
-			env.glow_enabled = false
+		sun.directional_shadow_blend_splits = false
+	if env != null:
+		env.glow_enabled = false
+	if viewport != null:
+		viewport.msaa_3d = Viewport.MSAA_DISABLED if phone else Viewport.MSAA_2X

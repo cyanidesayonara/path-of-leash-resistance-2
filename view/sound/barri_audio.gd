@@ -98,12 +98,6 @@ func bind(world: SimWorld, play_music := true) -> void:
 		_calm_player.bus = AudioBuses.MUSIC
 		add_child(_calm_player)
 		_calm_player.play()
-		_tension_player = AudioStreamPlayer.new()
-		_tension_player.stream = SoundSynth.music_tension()
-		_tension_player.volume_db = MUTE_DB
-		_tension_player.bus = AudioBuses.MUSIC
-		add_child(_tension_player)
-		_tension_player.play()
 
 
 func update(dt: float) -> void:
@@ -226,9 +220,18 @@ func _play(key: String, at: Vector3) -> void:
 
 
 func _apply_music_volumes() -> void:
-	if _calm_player == null or _tension_player == null:
+	if _calm_player == null:
 		return
 	var loud := maxf(1.0 - _hush, 0.0001)
 	_calm_player.volume_db = MUSIC_CALM_DB + linear_to_db(loud)
 	var up := _excitement * loud
+	if _tension_player == null:
+		if up < 0.02:
+			return
+		_tension_player = AudioStreamPlayer.new()
+		_tension_player.stream = SoundSynth.music_tension()
+		_tension_player.volume_db = MUTE_DB
+		_tension_player.bus = AudioBuses.MUSIC
+		add_child(_tension_player)
+		_tension_player.play(_calm_player.get_playback_position())
 	_tension_player.volume_db = MUTE_DB if up < 0.02 else lerpf(-34.0, MUSIC_TENSION_DB, up)
