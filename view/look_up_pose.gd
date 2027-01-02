@@ -36,22 +36,22 @@ func apply_want(
 ) -> Vector3:
 	match mood:
 		HumanBody.Mood.SCOLD:
-			w.merge({"lean": -0.14, "curl": -0.06, "nod": -0.18, "tip": -0.4}, true)
-			at = Vector3(-0.22, 0.96, -0.28)
+			w.merge({"lean": -0.3, "curl": -0.16, "nod": -0.28, "tip": -0.4, "drop": 0.06}, true)
+			at = Vector3(-0.28, 1.06, -0.48)
 		HumanBody.Mood.GOOD_DOG:
 			if pausing and good_kind == HumanMoodSim.GoodKind.LANDMARK:
-				w.merge({"lean": 0.04, "curl": 0.06, "nod": 0.12, "tip": 0.15}, true)
-				at = Vector3(-0.18, 1.38, -0.36)
+				w.merge({"lean": 0.08, "curl": 0.12, "nod": 0.18, "tip": 0.15}, true)
+				at = Vector3(-0.24, 1.54, -0.44)
 			elif pausing:
-				w.merge({"lean": -0.12, "curl": -0.04, "nod": -0.15, "drop": 0.05}, true)
-				at = Vector3(-0.24, 0.82, -0.34)
+				w.merge({"lean": -0.24, "curl": -0.1, "nod": -0.22, "drop": 0.12}, true)
+				at = Vector3(-0.26, 0.76, -0.38)
 			else:
 				w.merge({"lean": 0.03, "curl": 0.02, "nod": 0.06, "tip": -1.0}, true)
 				at = Vector3(-0.24, 0.78 + sin(time * 3.0) * 0.03, -0.06)
 		HumanBody.Mood.HERO_SAVE:
 			if pausing:
-				w.merge({"lean": -0.22, "curl": -0.08, "nod": -0.24, "drop": 0.12}, true)
-				at = Vector3(-0.22, 0.74, -0.38)
+				w.merge({"lean": -0.36, "curl": -0.14, "nod": -0.3, "drop": 0.2}, true)
+				at = Vector3(-0.24, 0.7, -0.42)
 			else:
 				w.merge({"lean": 0.05, "curl": 0.04, "nod": 0.08, "tip": -1.0}, true)
 				at = Vector3(-0.25, 0.8 + sin(time * 3.4) * 0.04, -0.06)
@@ -97,13 +97,13 @@ func apply_arms(
 	var arc := 4.0 * u * (1.0 - u) if juggling else 0.0
 	if mood == HumanBody.Mood.SCOLD and not juggling:
 		var wag := sin(time * 13.0)
-		phone.position += Vector3(wag * 0.055, absf(wag) * 0.02, -0.02)
-		phone.rotation.z += wag * 0.35
+		phone.position += Vector3(wag * 0.11, absf(wag) * 0.03, -0.03)
+		phone.rotation.z += wag * 0.55
 		thumb.rotation = Vector3.ZERO
 	elif (mood == HumanBody.Mood.GOOD_DOG or mood == HumanBody.Mood.HERO_SAVE) and pausing:
 		if not (mood == HumanBody.Mood.GOOD_DOG and good_kind == HumanMoodSim.GoodKind.LANDMARK):
 			var pat_hz := 10.5 if mood == HumanBody.Mood.HERO_SAVE else 7.5
-			phone.position.y += sin(time * pat_hz) * 0.045
+			phone.position.y += sin(time * pat_hz) * 0.06
 			thumb.rotation = Vector3.ZERO
 	for part in phone.get_children():
 		var mi := part as MeshInstance3D

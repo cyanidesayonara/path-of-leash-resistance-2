@@ -465,19 +465,20 @@ static func _shifted(
 
 
 ## The fur of `mesh`, which fleece made.
-static func coat(mesh: Mesh, rim: bool, pepper := 0.12) -> ShaderMaterial:
-	var m := fur_material(rim, pepper)
+static func coat(mesh: Mesh, rim: bool, pepper := 0.12, lift := 0.0) -> ShaderMaterial:
+	var m := fur_material(rim, pepper, lift)
 	m.set_shader_parameter("points", mesh.get_meta("points", 0))
 	m.set_shader_parameter("shells", mesh.get_meta("shells", 0))
 	return m
 
 
 ## The material of a skin with fur on it, its colors painted.
-static func fur_material(rim: bool, pepper := 0.12) -> ShaderMaterial:
+static func fur_material(rim: bool, pepper := 0.12, lift := 0.0) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = FUR
 	m.set_shader_parameter("pepper", pepper)
-	m.set_shader_parameter("rim", 0.3 if rim else 0.0)
+	m.set_shader_parameter("rim", 0.65 if rim else 0.0)
+	m.set_shader_parameter("lift", lift)
 	return m
 
 

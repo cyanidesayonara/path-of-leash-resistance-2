@@ -373,26 +373,26 @@ func _want() -> Dictionary[String, float]:
 	var at := Vector3(-0.05, 1.09, -0.34)
 	match mood:
 		Mood.STOP:
-			w.merge({"lean": -0.06, "curl": -0.22, "nod": -0.38}, true)
-			at = Vector3(-0.04, 1.07, -0.34)
+			w.merge({"lean": -0.12, "curl": -0.34, "nod": -0.52}, true)
+			at = Vector3(-0.04, 1.02, -0.36)
 		Mood.CALL:
-			w.merge({"lean": 0.02, "curl": 0.02, "nod": 0.02, "tip": 0.0}, true)
-			at = Vector3(-0.235, 1.35, -0.045)
+			w.merge({"lean": 0.06, "curl": 0.08, "nod": 0.08, "tip": 0.0}, true)
+			at = Vector3(-0.24, 1.38, -0.04)
 		Mood.SELFIE:
-			w.merge({"lean": 0.04, "curl": 0.12, "nod": 0.12, "tip": 0.12}, true)
-			at = Vector3(-0.33, 1.46, -0.4)
+			w.merge({"lean": 0.1, "curl": 0.18, "nod": 0.18, "tip": 0.12}, true)
+			at = Vector3(-0.42, 1.62, -0.52)
 		Mood.SIGNAL:
-			w.merge({"lean": 0.04, "curl": 0.1, "nod": 0.4, "tip": 0.7}, true)
-			at = Vector3(-0.23, 1.58, -0.15)
+			w.merge({"lean": 0.08, "curl": 0.16, "nod": 0.52, "tip": 0.7}, true)
+			at = Vector3(-0.22, 1.78, -0.16)
 		Mood.STUMBLE:
-			w.merge({"lean": 0.36, "curl": 0.16, "nod": 0.2, "wild": 0.55, "drop": 0.05}, true)
-			at = Vector3(-0.4, 1.3, -0.25)
+			w.merge({"lean": 0.48, "curl": 0.24, "nod": 0.3, "wild": 0.85, "drop": 0.11}, true)
+			at = Vector3(-0.52, 1.42, -0.22)
 		Mood.FALLEN:
 			w.merge({"sit": 1.0, "lean": 0.14, "curl": -0.3, "nod": -0.35}, true)
 			at = Vector3(-0.03, 0.58, -0.36)
 		Mood.WHIRL, Mood.FLUNG:
-			w.merge({"wild": 1.0, "nod": 0.25, "lean": 0.08, "curl": 0.14}, true)
-			at = Vector3(-0.46, 1.32, -0.05)
+			w.merge({"wild": 1.0, "nod": 0.32, "lean": 0.14, "curl": 0.2}, true)
+			at = Vector3(-0.56, 1.46, -0.06)
 		Mood.SLIDE:  # all of it in SlidePose
 			w.merge({"lean": slide.lean, "drop": slide.drop, "ski": 1.0}, true)
 			w["curl"] = -0.22 + 0.1 * slide.fright
@@ -403,10 +403,11 @@ func _want() -> Dictionary[String, float]:
 			w["swim"] = 1.0
 			at = Vector3(-0.17, 1.6 + 0.03 * sin(_time * 2.3), -0.5)
 		Mood.WARN:
-			w.merge({"nod": -0.02, "lean": 0.03, "curl": 0.0}, true)
+			w.merge({"lean": 0.18, "curl": 0.06, "nod": 0.08, "drop": 0.04}, true)
+			at = Vector3(-0.28, 0.94, -0.12)
 		Mood.YANK:
-			w.merge({"nod": 0.0, "lean": 0.16, "curl": 0.08, "drop": 0.05}, true)
-			at = Vector3(-0.16, 1.1, -0.3)
+			w.merge({"lean": 0.36, "curl": 0.16, "nod": 0.12, "drop": 0.14}, true)
+			at = Vector3(-0.44, 1.32, -0.14)
 	at = look_up.apply_want(mood, w, at, _time)
 	if alert and mood == Mood.WALK:
 		w["nod"] = -0.12

@@ -1,0 +1,1 @@
+- Raised dark dog coats in shade and at night with a soft sRGB lift and grazing Fresnel rim (`view/shaders/fur.gdshader`, `DogSculpt`), stopped recoloring the human's top for trouble (`CapsuleView`), and pushed human mood poses (`HumanBody`, `LookUpPose`) so they read as silhouettes from play distance (backlog 105).

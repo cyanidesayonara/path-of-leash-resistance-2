@@ -39,8 +39,10 @@ func _init(id: String) -> void:
 			if what == "Body":
 				_measure(mi.mesh, mi.get_parent() as Skeleton3D)
 			pieces[what] = SkinMesh.fleece(mi.mesh)
-			var rim := dark.get_luminance() < 0.5 and not b.has("limb")
-			paints[what] = SkinMesh.coat(pieces[what], rim, pepper)
+			var luma := dark.get_luminance()
+			var rim := luma < 0.5 and not b.has("limb")
+			var lift := clampf((0.45 - luma) / 0.3, 0.0, 1.0) if rim else 0.0
+			paints[what] = SkinMesh.coat(pieces[what], rim, pepper, lift)
 		else:
 			pieces[what] = (
 				SkinMesh.cut(mi.mesh.surface_get_arrays(0)) if SkinMesh.carving else mi.mesh

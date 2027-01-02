@@ -1107,12 +1107,13 @@ Work through these in order after the private-repo switch (88).
     scope: it is his to change.
 105. **The walk agent's review** of `d8f665a` (2027-01-01, sent by Santtu). Checked here.
     Done: the street cries, words on top of each other and of the map, dashes in what people
-    say, drives that fail on a script error. Agreed and not begun, in the order proposed:
-    people who hide the dog (after the walk has tried its three answers), a paler dog and
-    rim light in the shade and at night, trouble shown without recoloring the hoodie, poses
-    that read from afar, small scenes in place of sniff and mark goals (89, 90: 231 of 342
-    goals are of five kinds), play off the leash (87, 94), a note for phones on the demo's
-    page before it loads (60). Santtu picks which comes first.
+    say, drives that fail on a script error, a paler dark dog and shade/night rim light,
+    trouble shown by posture and face without recoloring the top, and bigger mood silhouettes
+    that read from afar. Agreed and not begun, in the order proposed:
+    people who hide the dog (after the walk has tried its three answers), small scenes in
+    place of sniff and mark goals (89, 90: 231 of 342 goals are of five kinds), play off the
+    leash (87, 94), a note for phones on the demo's page before it loads (60). Santtu picks
+    which comes first.
 106. **Tops and bottoms, and American English.** Done 2027-01-02 (`docs/specs/your-human.md`).
     Santtu: "more options for tops and bottoms. Not just a hoodie and trousers." A test
     keeps British words out of every line a player reads; comments and docs still mix.

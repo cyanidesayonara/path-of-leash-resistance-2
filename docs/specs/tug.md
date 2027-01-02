@@ -116,8 +116,8 @@ States: `CALM`, `WAIT`, `WARN`, `YANK`, `GRACE`.
 
 - `RopeView`: interpolates leash color toward warm coral-red as tension rises
   (bright flash during `YANK`).
-- `CapsuleView`: crouches the dog capsule slightly when `dog.planted`;
-  tints/leans the human capsule amber in `WARN` and magenta-red in `YANK`.
+- `CapsuleView`: crouches the dog slightly when `dog.planted`; shows `WARN` and
+  `YANK` on the human by bracing posture and face without recoloring the top.
 
 ## Failure modes
 

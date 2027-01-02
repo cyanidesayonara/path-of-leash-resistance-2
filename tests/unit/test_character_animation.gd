@@ -166,3 +166,66 @@ func test_a_human_stops_and_sits_without_a_jump() -> void:
 			check(went < 0.09, "tick %d: part %d goes %.2f m in a frame" % [t, i, went])
 		last = now
 	body.free()
+
+
+func test_dark_dogs_get_lift_and_rim_light() -> void:
+	for id: String in ["mutt", "bulldog"]:
+		var sculpt := DogSculpt.of(id)
+		var mat := sculpt.paints["Body"] as ShaderMaterial
+		check(mat != null, "%s has a fur shader" % id)
+		var rim: float = mat.get_shader_parameter("rim")
+		var lift: float = mat.get_shader_parameter("lift")
+		check(rim >= 0.5, "%s gets a shade/night rim light (%.2f)" % [id, rim])
+		check(lift > 0.2, "%s gets a dark-coat lift (%.2f)" % [id, lift])
+	for id: String in ["bichon", "chihuahua"]:
+		var sculpt := DogSculpt.of(id)
+		var mat := sculpt.paints["Body"] as ShaderMaterial
+		var rim: float = mat.get_shader_parameter("rim")
+		var lift: float = mat.get_shader_parameter("lift")
+		check_eq(rim, 0.0, "%s needs no dark-coat rim" % id)
+		check_eq(lift, 0.0, "%s needs no dark-coat lift" % id)
+
+
+func test_trouble_never_recolors_the_human_top() -> void:
+	_street(
+		func(w: SimWorld, v: CapsuleView) -> void:
+			var human := v._humans[0]
+			var start := human.jacket
+			for tug_state: TugSim.Conv in [TugSim.Conv.WARN, TugSim.Conv.YANK]:
+				w.tugs[0].state = tug_state
+				v.before_step()
+				v.draw(1.0)
+				check_eq(human.jacket, start, "tug %d keeps top color" % tug_state)
+			w.tugs[0].state = TugSim.Conv.CALM
+			for ap_state: HumanAutopilot.State in [
+				HumanAutopilot.State.STUMBLE, HumanAutopilot.State.FALLEN
+			]:
+				w.autopilots[0].state = ap_state
+				v.before_step()
+				v.draw(1.0)
+				check_eq(human.jacket, start, "autopilot %d keeps top color" % ap_state)
+	)
+
+
+func test_human_moods_separate_in_silhouette() -> void:
+	var settled := func(mood: HumanBody.Mood) -> HumanBody:
+		var body := HumanBody.new()
+		body.build(HumanLook.usual(0), 0)
+		body.mood = mood
+		for _t in 90:
+			body.tick(1.0 / 60.0)
+		return body
+	var walk: HumanBody = settled.call(HumanBody.Mood.WALK)
+	var signal_body: HumanBody = settled.call(HumanBody.Mood.SIGNAL)
+	var selfie: HumanBody = settled.call(HumanBody.Mood.SELFIE)
+	var warn: HumanBody = settled.call(HumanBody.Mood.WARN)
+	var yank: HumanBody = settled.call(HumanBody.Mood.YANK)
+	var scold: HumanBody = settled.call(HumanBody.Mood.SCOLD)
+	check(signal_body.phone.position.y > walk.phone.position.y + 0.5, "SIGNAL reaches high")
+	check(selfie.phone.position.y > walk.phone.position.y + 0.4, "SELFIE holds phone high")
+	check(warn.torso.rotation.x > walk.torso.rotation.x + 0.12, "WARN pulls back from WALK")
+	check(yank.torso.rotation.x > warn.torso.rotation.x + 0.1, "YANK braces harder than WARN")
+	check(yank.torso.position.y < walk.torso.position.y - 0.08, "YANK drops hips into a brace")
+	check(scold.torso.rotation.x < walk.torso.rotation.x - 0.18, "SCOLD leans forward")
+	for body: HumanBody in [walk, signal_body, selfie, warn, yank, scold]:
+		body.free()

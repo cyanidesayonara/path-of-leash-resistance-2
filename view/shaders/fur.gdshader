@@ -10,6 +10,7 @@ uniform float strand = 0.0021;  // m between hairs
 uniform float clump = 0.011;  // m, a lock of them
 uniform float pepper = 0.12;  // how unlike each other the hairs are
 uniform float rim = 0.0;  // keeps a dark coat's outline on dark ground
+uniform float lift = 0.0;  // raises a dark coat so it still reads in shade and at night
 uniform int points = 0;
 uniform int shells = 0;
 
@@ -59,7 +60,11 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 coat = max(COLOR.rgb, vec3(0.0));
+	vec3 srgb = max(COLOR.rgb, vec3(0.0));
+	float luma = dot(srgb, vec3(0.299, 0.587, 0.114));
+	float dark_w = 1.0 - smoothstep(0.16, 0.55, luma);
+	srgb += vec3(0.11, 0.105, 0.10) * lift * dark_w;
+	vec3 coat = srgb;
 	if (!OUTPUT_IS_SRGB) {  // the web renderer takes colors as they are
 		coat = pow(coat, vec3(2.2));
 	}
@@ -100,6 +105,7 @@ void fragment() {
 	} else if (v_tall > 0.0) {
 		shade = mix(mix(0.55, 0.84, downy), 1.0, far * downy);  // the skin between the hairs
 	}
+	shade = mix(shade, max(shade, 0.85), lift * dark_w);
 	ALBEDO = coat * shade;
 	ROUGHNESS = 0.62;
 	SPECULAR = 0.3 * v_out;
@@ -107,9 +113,18 @@ void fragment() {
 	RIM_TINT = 0.6;
 	// light comes through the ends of the hair from behind
 	BACKLIGHT = coat * 0.35 * v_out;
+	float edge = pow(clamp(1.0 - abs(dot(NORMAL, VIEW)), 0.0, 1.0), 1.6);
 	if (points > 0) {
 		// each hair is a cylinder: it shines across itself, not along
 		vec3 over = NORMAL - v_comb * dot(NORMAL, v_comb) * 0.6;
 		NORMAL = normalize(over + VIEW * 0.12 * v_out);
+	}
+	if (rim > 0.0) {
+		vec3 rim_col = mix(vec3(0.72, 0.76, 0.84), max(srgb, vec3(0.36)), 0.35);
+		vec3 glow = rim_col * edge * rim * (0.48 + 0.22 * v_out) + srgb * lift * dark_w * 0.12;
+		if (!OUTPUT_IS_SRGB) {
+			glow = pow(max(glow, vec3(0.0)), vec3(2.2));
+		}
+		EMISSION = glow;
 	}
 }
