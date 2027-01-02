@@ -233,6 +233,8 @@ static func english(s: Session) -> Array[String]:
 			text = (found as Button).text if (found as Button).is_visible_in_tree() else ""
 		elif found is Label3D:
 			text = (found as Label3D).text if (found as Label3D).is_visible_in_tree() else ""
+		elif found is Speech:
+			text = (found as Speech).text if (found as Speech).is_visible_in_tree() else ""
 		var left := _unmarked(found.atr(text))
 		for n in names:
 			left = left.replace(n, "")

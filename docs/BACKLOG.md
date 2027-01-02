@@ -1088,6 +1088,34 @@ Work through these in order after the private-repo switch (88).
     in the water and swim. Similarly, how it's implemented in the portfolio game." Six
     beaches, the Besòs at Santa Coloma and Collserola's reservoir. Left: walks that go for a
     swim in the other barris, and fountains a dog would jump into.
+102. **The dogs to the humans' standard, and faces that act.** Done 2027-01-01
+    (`docs/specs/dog-body.md`, `docs/specs/human-body.md`). Santtu: "a little bit more fuzzy
+    polished and professional in that Pixar-ish way", and "A mouth that can be open, panting,
+    or closed, or baring its teeth". All nine dogs and Tofu are sculpted, with teeth, a
+    tongue and lips; your human has a character and remembers what happened. Left: poses
+    that read as a black shape at play distance (the walk agent's review, point 9), and
+    faces for the crowd that are not all the same one.
+    Small and seen close only: at a snarl the short-haired dogs' muzzle shows flat patches,
+    where the skin comes through the fur shells.
+103. **Speech bubbles.** Done 2027-01-01 (`docs/specs/speech.md`). Santtu: "Now the speech
+    text is just floating in the air."
+104. **Voices.** Santtu, 2027-01-01: "could we actually give them audio, some kind of vocal
+    speech? ... Make them speak in multiple languages?" Recorded ahead by an offline speech
+    generator and shipped as small sound files (about 5 KB a second), hung on `Speech`.
+    First a few samples in Catalan, Spanish and English for him to judge, each voice's
+    license checked for use in a game that is sold. `docs/VISION.md` has voice acting out of
+    scope: it is his to change.
+105. **The walk agent's review** of `d8f665a` (2027-01-01, sent by Santtu). Checked here.
+    Done: the street cries, words on top of each other and of the map, dashes in what people
+    say, drives that fail on a script error. Agreed and not begun, in the order proposed:
+    people who hide the dog (after the walk has tried its three answers), a paler dog and
+    rim light in the shade and at night, trouble shown without recoloring the hoodie, poses
+    that read from afar, small scenes in place of sniff and mark goals (89, 90: 231 of 342
+    goals are of five kinds), play off the leash (87, 94), a note for phones on the demo's
+    page before it loads (60). Santtu picks which comes first.
+106. **Tops and bottoms, and American English.** Done 2027-01-02 (`docs/specs/your-human.md`).
+    Santtu: "more options for tops and bottoms. Not just a hoodie and trousers." A test
+    keeps British words out of every line a player reads; comments and docs still mix.
 
 **Later, when new levels start again:** on the metro map (`data/network.json`),
 Sitges and Tarragona may have to move left to make room for the airport (El

@@ -12,8 +12,8 @@ const LOOK := {
 	"face": 0,
 	"skin": 2,
 	"glasses": 0,
-	"hoodie": 4,
-	"trousers": 2,
+	"top_color": 4,
+	"pants": 2,
 	"shoes": 1,
 	"cans": 2
 }
@@ -41,7 +41,7 @@ const SIDE_ON := 1.25  # rad from the way they go
 
 var body: HumanBody
 var board: Node3D
-var said: Label3D
+var said: Speech
 var _world: SimWorld
 var _line: StandardMaterial3D
 var _wheels: AudioStreamPlayer3D
@@ -74,14 +74,7 @@ func bind(world: SimWorld) -> void:
 	deck.mesh = board_mesh()
 	board.add_child(deck)
 	add_child(board)
-	said = Label3D.new()
-	said.font_size = 46
-	said.pixel_size = 0.008
-	said.outline_size = 12
-	said.outline_modulate = INK
-	said.modulate = HOT
-	said.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	add_child(said)
+	said = Speech.open(self, Speech.Kind.SHOUT)
 	_wheels = _sound(SkateSynth.roll(), -8.0)
 	_knock = _sound(SkateSynth.pop(), 0.0)
 	_add_line(world.skater)

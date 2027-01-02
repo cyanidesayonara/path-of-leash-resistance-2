@@ -32,7 +32,7 @@ var _world: SimWorld
 var _bows: MultiMesh
 var _lines: Array[MeshInstance3D] = []
 var _ring: MeshInstance3D
-var _call: Label3D
+var _call: Speech
 var _rush: AudioStreamPlayer3D
 var _flap: AudioStreamPlayer3D
 var _was := KiteSim.Phase.FLY
@@ -93,15 +93,7 @@ func bind(world: SimWorld) -> void:
 	_ring.position = sim.land + Vector3.UP * 0.02
 	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_ring)
-	_call = Label3D.new()
-	_call.font_size = 64
-	_call.pixel_size = 0.016
-	_call.outline_size = 16
-	_call.modulate = Color("#fff7e6")
-	_call.outline_modulate = INK
-	_call.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_call.position = sim.flyer + Vector3.UP * 2.5
-	add_child(_call)
+	_call = Speech.open(self, Speech.Kind.SHOUT, "", sim.flyer + Vector3.UP * 2.1)
 	_rush = _sound(KiteSynth.rush(KiteSim.DIVE_TIME + 0.3), 0.0)
 	_flap = _sound(KiteSynth.flap(KiteSim.STALL_TIME), -3.0)
 	draw(0.0)

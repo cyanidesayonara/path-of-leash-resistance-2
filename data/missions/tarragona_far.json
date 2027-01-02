@@ -12,7 +12,7 @@
     {"id": "wrap_column", "kind": "wrap", "label": "Wrap a Roman column by the sea", "solid": "tar_ruin_y_1", "turns": 1},
     {"id": "gate", "kind": "visit", "label": "Come in by the gladiators' gate", "anchor": "place_arena", "radius": 8.0},
     {"id": "mark_column", "kind": "mark", "label": "Mark a Roman column outside the arena", "solid": "tar_ruin_y_3"},
-    {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a post", "count": 1}
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human around a post", "count": 1}
   ],
   "coop_goals": [
     {"id": "coop_maypole", "kind": "coop", "what": "maypole", "label": "Wrap the same pole together (Maypole)", "count": 1}

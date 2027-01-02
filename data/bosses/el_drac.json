@@ -9,7 +9,7 @@
   "boss": "drac",
   "goals": [
     {"id": "spit", "kind": "boss", "label": "Boop him when he has spat at a column, or is playing statue", "count": 1},
-    {"id": "knot", "kind": "boss", "label": "Lead him round a column until he is in a knot", "count": 2},
-    {"id": "settle", "kind": "boss", "label": "Wind the leash round his column, then a boop", "count": 3}
+    {"id": "knot", "kind": "boss", "label": "Lead him around a column until he is in a knot", "count": 2},
+    {"id": "settle", "kind": "boss", "label": "Wind the leash around his column, then a boop", "count": 3}
   ]
 }

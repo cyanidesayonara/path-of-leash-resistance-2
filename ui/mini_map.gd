@@ -118,6 +118,7 @@ func _init() -> void:
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHEET
 	sheet.material = _mat
+	sheet.add_to_group(HudSpots.PANELS)
 	add_child(sheet)
 	marks = Marks.new()
 	marks.size = sheet.size

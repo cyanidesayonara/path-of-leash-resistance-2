@@ -44,7 +44,7 @@ var _pupils: Array[Node3D] = []
 var _lids: Array[Node3D] = []
 var _lamps: StandardMaterial3D
 var _beacon: StandardMaterial3D
-var _call: Label3D
+var _call: Speech
 var _wet: ShaderMaterial
 var _junk: Array[Node3D] = []
 var _fates := PackedByteArray()
@@ -327,16 +327,7 @@ func _build_machine() -> void:
 	var top := _mesh(_shell, lamp)
 	top.material_override = _beacon
 	top.position = Sweeper.BEACON
-	_call = Label3D.new()
-	_call.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_call.font_size = 96
-	_call.pixel_size = 0.007
-	_call.outline_size = 26
-	_call.modulate = CREAM
-	_call.outline_modulate = Color("#1b2440")
-	_call.no_depth_test = true
-	_call.visible = false
-	_machine.add_child(_call)
+	_call = Speech.open(_machine, Speech.Kind.SOUND)
 
 
 ## A ribbon the length of the way, which the shader wets.

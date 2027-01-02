@@ -232,7 +232,7 @@ func test_phone_juggle_raises_hand_and_clears_low_bollard_in_rope_sim() -> void:
 	ap.stumble_to(h, w.dogs[0].position, HumanAutopilot.HAUL_LURCH)
 	w.step([InputFrame.new()])
 	check(ap.mood.is_juggling(), "hauled stumble triggered phone juggle")
-	check_eq(CapsuleView.callout_of(ap), "Whoa—my phone!", "juggle callout")
+	check_eq(CapsuleView.callout_of(ap), "Whoa, my phone!", "juggle callout")
 	check_near(h.juggle_up, HumanMoodSim.JUGGLE_HAND_UP, 1e-4, "juggle_up set to 0.55 m")
 	check_near(
 		h.hand().y,
@@ -278,7 +278,7 @@ func test_bond_scaling_and_session_humans_bond_of() -> void:
 	var ap := HumanAutopilot.new()
 	ap.mood.beat = HumanMoodSim.Beat.SCOLD
 	ap.mood.bond = 0.8
-	check_eq(CapsuleView.callout_of(ap), "Hey—easy, buddy!", "softened scold callout at high bond")
+	check_eq(CapsuleView.callout_of(ap), "Hey, easy, buddy!", "softened scold callout at high bond")
 
 	# SessionHumans.bond_of progression.
 	var net := Progression.load_network()

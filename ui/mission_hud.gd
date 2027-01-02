@@ -87,6 +87,7 @@ func _ready() -> void:
 	_root.add_theme_stylebox_override("panel", body)
 	_root.position = Vector2(HudSpots.MARGIN, HudSpots.MARGIN)
 	_root.custom_minimum_size = Vector2(370, 0)
+	_root.add_to_group(HudSpots.PANELS)
 	add_child(_root)
 	var screen := PanelContainer.new()
 	var sb := StyleBoxFlat.new()

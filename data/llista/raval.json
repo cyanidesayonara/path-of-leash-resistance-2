@@ -15,7 +15,7 @@
     {"id": "gat", "kind": "mark", "label": "Mark the big bronze cat", "solid": "rav_gat"},
     {"id": "ledge", "kind": "sniff", "label": "Sniff the waxed ledge under the museum", "solid": "ledge_museu_1/0"},
     {"id": "spices", "kind": "sniff", "label": "Sniff the spice stall", "solid": "rav_spices"},
-    {"id": "palm", "kind": "wrap", "label": "Two turns round a palm", "solid": "palm_rav_e_4", "turns": 2.0},
+    {"id": "palm", "kind": "wrap", "label": "Two turns around a palm", "solid": "palm_rav_e_4", "turns": 2.0},
     {"id": "bed", "kind": "dig", "label": "Dig in the Rambla's other flower bed", "solid": "rav_bed_s"},
     {"id": "whirl", "kind": "whirl", "label": "Whirl your human under the palms", "count": 1},
     {"id": "combo", "kind": "combo", "label": "Bank a combo worth 800", "points": 800},

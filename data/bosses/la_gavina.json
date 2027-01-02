@@ -10,6 +10,6 @@
   "goals": [
     {"id": "trip", "kind": "boss", "label": "Pull the leash tight where she lands", "count": 1},
     {"id": "hold", "kind": "boss", "label": "Plant, and do not let her fly off with them", "count": 2},
-    {"id": "settle", "kind": "boss", "label": "Wind the leash round her leg, then a boop", "count": 3}
+    {"id": "settle", "kind": "boss", "label": "Wind the leash around her leg, then a boop", "count": 3}
   ]
 }

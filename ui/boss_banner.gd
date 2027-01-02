@@ -36,11 +36,11 @@ static func gull_hint(g: GullSim) -> String:
 		GullSim.State.GRAB:
 			return "She wants your human. Get ready to plant."
 		GullSim.State.LIFT:
-			return "Plant. A turn round a post holds twice as well."
+			return "Plant. A turn around a post holds twice as well."
 		GullSim.State.DOWN:
 			return "Down she goes."
 		GullSim.State.SPENT:
-			return "Now the beak." if g.tied else "Round her leg, twice."
+			return "Now the beak." if g.tied else "Around her leg, twice."
 		GullSim.State.SETTLED:
 			return "Settled. She has given back a sandwich."
 	return ""
@@ -90,7 +90,7 @@ static func gat_hint(g: GatSim) -> String:
 		GatSim.State.HOME:
 			return "He has had enough. After him."
 		GatSim.State.SULK:
-			return "He is sulking. Wind the leash round his tail."
+			return "He is sulking. Wind the leash around his tail."
 		GatSim.State.ROUND:
 			return "Now he wants to know who that was."
 		GatSim.State.NOSE:
@@ -116,13 +116,13 @@ static func drac_hint(g: DracSim) -> String:
 		DracSim.State.SCENT:
 			return "He has your scent. He goes where you have been."
 		DracSim.State.CHASE:
-			return "Run round a column. He is longer than he thinks."
+			return "Run around a column. He is longer than he thinks."
 		DracSim.State.KNOT:
 			return "That is a knot."
 		DracSim.State.HOME, DracSim.State.CLIMB:
 			return "He has had enough. After him."
 		DracSim.State.HUG:
-			return "Up his column. Wind the leash round it."
+			return "Up his column. Wind the leash around it."
 		DracSim.State.SLIP:
 			return "Down he comes."
 		DracSim.State.NOSE:
@@ -141,9 +141,9 @@ static func sweeper_hint(g: SweeperSim) -> String:
 			return "Stuck on a scooter. Get a head start."
 		SweeperSim.State.SWEEP:
 			if g.choke > 0.0:
-				return "It has swallowed a bin."
+				return "It has swallowed a trash can."
 			if g.part() == 1 and g.fed == 0:  # later they know
-				return "The street is wet and they slide. Tow them. Swing them past the bins."
+				return "The street is wet and they slide. Tow them. Swing them past the trash cans."
 		SweeperSim.State.DONE:
 			return "Home, and very clean."
 	return ""

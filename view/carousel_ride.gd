@@ -93,6 +93,7 @@ static func carved(id: String) -> ArrayMesh:
 	body.speed = RUNNING
 	for _i in 20:
 		body.tick(0.03)
+	body.stiffen()
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
@@ -124,7 +125,7 @@ static func _gather(
 		if arrays[Mesh.ARRAY_COLOR] != null:
 			tints = arrays[Mesh.ARRAY_COLOR]
 		var plain := mi.material_override as StandardMaterial3D
-		var flat := plain.albedo_color if plain != null else DogShapes.INK
+		var flat := plain.albedo_color if plain != null else DogEye.LASH
 		var turned := here.basis.inverse().transposed()
 		var kept: Dictionary[int, int] = {}
 		var its_index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]

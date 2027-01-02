@@ -10,7 +10,7 @@
   "light": "dawn",
   "quiet": true,
   "goals": [
-    {"id": "feed", "kind": "chase", "what": "fed", "label": "Pull 3 bins over with the leash, into its brushes", "count": 3},
+    {"id": "feed", "kind": "chase", "what": "fed", "label": "Pull 3 trash cans over with the leash, into its brushes", "count": 3},
     {"id": "spray", "kind": "chase", "what": "spray", "label": "Ride the spray right by the brushes, 8 seconds in all", "count": 8},
     {"id": "fast", "kind": "chase", "what": "speed", "label": "Get your human up to 20 km/h", "count": 20}
   ]

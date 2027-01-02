@@ -9,7 +9,9 @@ const TILT := -0.62  # as the neck leans
 const TALL := 0.034
 const AT := Vector3(0.0, 0.052, -0.038)  # from the neck's joint
 const LINING := 0.026  # m below its middle, the lowest of it
-const PROUD := 0.006  # m outside the band, the lining
+const THICK := 0.0055
+const BAND_ROUND := 48
+const BAND_EDGE := 17
 const SPOTS := 24  # looked at round its lower edge
 const TRIES := 26
 const PUSH := 1.15  # of how deep it is, since it goes up the neck and not straight out
@@ -32,38 +34,42 @@ var back: DogBack
 
 var _hoop: Node3D  # the band, leaning as it must
 var _ring: MeshInstance3D
+var _oval := 1.0  # how much wider than deep
+var _led := false  # a leash pulled on it since the last frame
+var _out := 0.0  # 0-1, how far the ring stands out to it; else it hangs by the tag
 var _pull := 0.0  # where round the hoop the leash pulls, and where the ring is
-var _ring_at := 0.0
+var _ring_at := PI
 var _seen := Vector3(INF, 0.0, 0.0)
 ## Where it should lie, and lies: how far the hoop leans back and to her side, and up (m).
 var _goal := Vector3.ZERO
 var _lies := Vector3.ZERO
 
 
-func build(breed: String, color: Color, wide: float, throat: Mesh, torso: Mesh) -> void:
+func build(breed: String, color: Color, dog: DogSculpt) -> void:
 	name = "CollarOf"
 	if not _backs.has(breed):
-		_backs[breed] = DogBack.of(torso)
+		_backs[breed] = DogBack.of(dog.trunk)
 	back = _backs[breed]
-	var fit := _girth(throat)
-	radius = fit + PROUD
+	var fit := _girth(dog.throat)
+	_oval = fit.x / fit.y
+	radius = fit.y + THICK
 	_hoop = Node3D.new()
 	_hoop.name = "Hoop"
 	add_child(_hoop)
-	_band("Collar", fit, fit + 0.004, TALL, color)
+	_band("Collar", fit.y, TALL, color)
 	if breed == "mutt":  # its gray lining shows at the lower edge
-		_band("Lining", fit + 0.005, fit + 0.006, 0.013, Color("#868b94")).position.y = -0.02
+		_band("Lining", fit.y - 0.0012, 0.013, Color("#868b94")).position.y = -0.016
 	var tag := CylinderMesh.new()
-	tag.top_radius = 0.022
-	tag.bottom_radius = 0.022
-	tag.height = 0.007
-	tag.radial_segments = 12
+	tag.top_radius = 0.019
+	tag.bottom_radius = 0.019
+	tag.height = 0.004
+	tag.radial_segments = 24
 	var disc := SkinMesh.part(_hoop, tag, SkinMesh.flat(Color("#fad12e"), 0.35))
 	disc.name = "Tag"
-	var hang := Transform3D(Basis(Vector3.RIGHT, TILT), AT).affine_inverse()
+	var lies := _lie(Vector3.ZERO)
+	var front := lies * Vector3(0.0, -0.012, -radius) + Vector3(0.0, -0.022, -0.003)
 	disc.transform = (
-		hang
-		* Transform3D(Basis(Vector3.RIGHT, PI * 0.5 - 0.2), AT + Vector3(0.0, -0.07, -0.1) * wide)
+		lies.affine_inverse() * Transform3D(Basis(Vector3.RIGHT, PI * 0.5 - 0.12), front)
 	)
 	var loop := TorusMesh.new()
 	loop.inner_radius = RING_R - RING_TUBE
@@ -79,7 +85,10 @@ func build(breed: String, color: Color, wide: float, throat: Mesh, torso: Mesh) 
 
 ## Lays it where there is room, with the neck as `neck` says in her trunk.
 func settle(neck: Transform3D, dt: float) -> void:
-	_ring_at = lerp_angle(_ring_at, _pull, 1.0 - exp(-RING_RATE * dt))
+	var soon := 1.0 - exp(-RING_RATE * dt)
+	_ring_at = lerp_angle(_ring_at, _pull if _led else PI, soon)
+	_out = lerpf(_out, float(_led), soon)
+	_led = false
 	_turn_ring()
 	var now := neck.basis.get_euler()
 	if _seen.is_finite() and now.distance_to(_seen) < STILL and _lies.is_equal_approx(_goal):
@@ -120,11 +129,11 @@ func _room(neck: Transform3D) -> Vector3:
 	return at
 
 
-static func _lie(at: Vector3) -> Transform3D:
+func _lie(at: Vector3) -> Transform3D:
 	var along := Basis(Vector3.RIGHT, TILT)
 	var tip := Basis(Vector3.RIGHT, at.x) * Basis(Vector3.BACK, at.y)
 	# a hoop that leans goes round more of the neck
-	var longer := Vector3(1.0 / cos(at.y), 1.0, 1.0 / cos(at.x))
+	var longer := Vector3(_oval / cos(at.y), 1.0, 1.0 / cos(at.x))
 	return Transform3D(along * tip * Basis.from_scale(longer), AT + along.y * at.z)
 
 
@@ -139,6 +148,7 @@ func _rim(at: Vector3, a: float) -> Vector3:
 
 ## Where the leash is clipped, in the neck's space, as it pulls toward `to`.
 func clip(to: Vector3) -> Vector3:
+	_led = true
 	var at := _hoop.transform.affine_inverse() * to
 	if Vector2(at.x, at.z).length() > radius:
 		_pull = atan2(at.x, at.z)
@@ -148,33 +158,74 @@ func clip(to: Vector3) -> Vector3:
 ## At once, for a dog just placed.
 func snap() -> void:
 	_ring_at = _pull
+	_out = 1.0
 	_turn_ring()
 
 
 func _turn_ring() -> void:
 	var out := Vector3(sin(_ring_at), 0.0, cos(_ring_at))
-	_ring.transform = Transform3D(Basis(Vector3.UP, _ring_at), out * (radius + RING_R * 0.55))
+	var drop := 1.0 - _out
+	var turned := Basis(Vector3.UP, _ring_at) * Basis(Vector3.RIGHT, drop * 1.1)
+	var far := radius + RING_R * (0.55 - 0.35 * drop)
+	_ring.transform = Transform3D(turned, out * far + Vector3.DOWN * RING_R * drop)
 
 
-func _band(label: String, top: float, low: float, tall: float, color: Color) -> MeshInstance3D:
-	var band := CylinderMesh.new()
-	band.top_radius = top
-	band.bottom_radius = low
-	band.height = tall
-	band.radial_segments = 28
-	band.rings = 1
-	var mi := SkinMesh.part(_hoop, band, SkinMesh.flat(color, 0.5))
+## A strap round the neck, `inside` meters off its middle, with rounded edges.
+func _band(label: String, inside: float, tall: float, color: Color) -> MeshInstance3D:
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var index := PackedInt32Array()
+	for k in BAND_ROUND + 1:
+		var a := TAU * k / BAND_ROUND
+		for i in BAND_EDGE:
+			var b := TAU * i / (BAND_EDGE - 1)
+			var out := Vector2(cos(b), sin(b))
+			var at := Vector2(
+				signf(out.x) * sqrt(sqrt(absf(out.x))) * THICK * 0.5,
+				signf(out.y) * sqrt(sqrt(absf(out.y))) * tall * 0.5
+			)
+			var far := inside + THICK * 0.5 + at.x
+			points.append(Vector3(sin(a) * far, at.y, cos(a) * far))
+			var n := Vector2(
+				pow(absf(out.x), 1.5) * signf(out.x), pow(absf(out.y), 1.5) * signf(out.y)
+			)
+			n = n.normalized()
+			normals.append(Vector3(sin(a) * n.x, n.y, cos(a) * n.x))
+			if k > 0 and i > 0:
+				var here := k * BAND_EDGE + i
+				var last := here - BAND_EDGE
+				index.append_array([last - 1, here - 1, last, last, here - 1, here])
+	var colors := PackedColorArray()
+	colors.resize(points.size())
+	colors.fill(Color.WHITE)
+	var mi := SkinMesh.part(
+		_hoop, Carved.mesh(points, normals, index, colors), SkinMesh.flat(color, 0.55)
+	)
 	mi.name = label
 	return mi
 
 
-## How big a hoop goes over the neck and its fur where the collar sits.
-static func _girth(throat: Mesh) -> float:
-	var points: PackedVector3Array = throat.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+## How wide and how deep a hoop goes round the neck and its fur where the collar sits.
+static func _girth(points: PackedVector3Array) -> Vector2:
 	var hoop := Transform3D(Basis(Vector3.RIGHT, TILT), AT).affine_inverse()
-	var most := 0.0
+	var far := PackedFloat32Array()
+	far.resize(SPOTS)
 	for p in points:
 		var at := hoop * p
-		if absf(at.y) < TALL:
-			most = maxf(most, Vector2(at.x, at.z).length())
-	return most + 0.002
+		if absf(at.y) < TALL * 0.5:
+			var k := posmod(roundi(atan2(at.x, at.z) / TAU * SPOTS), SPOTS)
+			far[k] = maxf(far[k], Vector2(at.x, at.z).length())
+	@warning_ignore("integer_division")
+	var quarter := SPOTS / 4
+	var wide := 0.0
+	var deep := 0.0
+	for k: int in [-1, 0, 1]:
+		wide = maxf(wide, maxf(far[quarter + k], far[3 * quarter + k]))
+		deep = maxf(deep, far[2 * quarter + k])
+	var fit := Vector2(wide, maxf(deep, wide * 0.8)) + Vector2.ONE * 0.002
+	var most := 1.0  # a tip between those ways may stand farther out
+	for p in points:
+		var at := hoop * p
+		if absf(at.y) < TALL * 0.5 and at.z < fit.y * 0.5:
+			most = maxf(most, Vector2(at.x / fit.x, at.z / fit.y).length())
+	return fit * most

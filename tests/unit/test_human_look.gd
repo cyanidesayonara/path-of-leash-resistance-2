@@ -5,10 +5,10 @@ extends TestCase
 func test_a_look_is_checked_part_by_part() -> void:
 	check_eq(HumanLook.valid(null, 0), HumanLook.usual(0), "nothing saved: as usual")
 	check_eq(HumanLook.valid("him", 1), HumanLook.usual(1), "nonsense: as usual")
-	var raw := {"hair": 3.0, "skin": 99, "shoes": -1, "hoodie": "red", "hat": 2}
+	var raw := {"hair": 3.0, "skin": 99, "shoes": -1, "top_color": "red", "hat": 2}
 	var look := HumanLook.valid(raw, 0)
 	check_eq(look["hair"], 3, "a part that makes sense is kept")
-	for id: String in ["skin", "shoes", "hoodie"]:
+	for id: String in ["skin", "shoes", "top_color"]:
 		check_eq(look[id], 0, "%s falls back" % id)
 	check(not look.has("hat"), "a part nobody knows is dropped")
 
@@ -41,6 +41,37 @@ func test_the_dice_never_gives_the_same_one_back() -> void:
 		check(next != look, "somebody else")
 		check_eq(HumanLook.valid(next, 0), next, "and somebody possible")
 		look = next
+
+
+func test_every_top_goes_with_every_bottoms() -> void:
+	check_eq(HumanLook.TOPS.size(), HumanLook.TOP_NAMES.size(), "every top has a name")
+	check_eq(HumanLook.BOTTOMS.size(), HumanLook.BOTTOM_NAMES.size(), "and all bottoms")
+	var body := HumanBody.new()
+	for top in HumanLook.TOPS.size():
+		for bottoms in HumanLook.BOTTOMS.size():
+			var look := HumanLook.usual(0)
+			look["top"] = top
+			look["bottoms"] = bottoms
+			body.build(look)
+			var wears := HumanWear.pieces(HumanLook.TOPS[top], HumanLook.BOTTOMS[bottoms])
+			var worn: Array[String] = []
+			for skin: MeshInstance3D in body._bones.find_children(
+				"*", "MeshInstance3D", true, false
+			):
+				worn.append(String(skin.name))
+				for i in skin.mesh.get_surface_count():
+					var cloth := skin.get_surface_override_material(i)
+					check(cloth != null, "%s: every cloth has a color" % skin.name)
+			worn.sort()
+			wears.sort()
+			check_eq(worn, wears, "only what was chosen")
+	body.free()
+
+
+func test_a_save_from_before_the_tops_keeps_its_colors() -> void:
+	var look := HumanLook.valid({"hoodie": 3, "trousers": 2}, 0)
+	check_eq([look["top_color"], look["pants"]], [3, 2], "the colors stay")
+	check_eq([look["top"], look["bottoms"]], [0, 0], "on the hoodie and jeans they were")
 
 
 func test_every_hair_and_face_builds_and_keeps_the_pose() -> void:

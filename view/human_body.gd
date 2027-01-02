@@ -80,7 +80,7 @@ var strain := 0.0  # 0-1, how hard the leash pulls
 var water := 0.0  # how deep in the sea they are (SwimSea), 1 afloat
 var alert := false  # about to do something: the phone comes up
 var eyes_up := false  # off the phone, for once
-## The hoodie's color, and its cuffs'.
+## The color of what they have on top, and its cuffs'.
 var jacket := Color.WHITE:
 	set(to):
 		jacket = to
@@ -105,6 +105,7 @@ var legs: Array[Array] = []  # left, right: thigh, shank, shoe
 var arms: Array[Array] = []  # phone arm, leash arm: upper, fore, hand
 var phase := 0.0
 var slide := SlidePose.new()  # what Mood.SLIDE does
+var temper := HumanTemper.new()
 var look_up := LookUpPose.new()  # look-up beats, phone juggle, and bond posture
 
 ## How tall they are beside the sculpt: whoever places them scales them by it.
@@ -135,9 +136,10 @@ func build(outfit: Dictionary, who := 0) -> void:
 	legs.clear()
 	arms.clear()
 	_on_bones.clear()
+	temper.be(who)
 	var k := HumanLook.paints(outfit, who)
 	_hoodie = [
-		HumanWear.worn(Color.WHITE, HumanWear.HOODIE, true),
+		HumanWear.worn(Color.WHITE, HumanWear.cloth_of(str(k["top"])), true),
 		HumanWear.worn(Color.WHITE, HumanWear.RIB, true)
 	]
 	jacket = color_of(k, "jacket")
@@ -145,8 +147,12 @@ func build(outfit: Dictionary, who := 0) -> void:
 		"jacket": _hoodie[0],
 		"knit": _hoodie[1],
 		"cord": paint(Color("#efe8da"), 0.8, 0.0),
-		"pants": HumanWear.worn(color_of(k, "pants"), HumanWear.TROUSERS, true),
+		"pants": HumanWear.worn(color_of(k, "pants"), HumanWear.cloth_of(str(k["bottoms"])), true),
+		"button": paint(Color("#e9dcc0"), 0.4, 0.2),
+		"under": HumanWear.worn(Color("#efe9dd"), HumanWear.TEE, true),
+		"underknit": HumanWear.worn(Color("#efe9dd"), HumanWear.RIB, true),
 		"skin": paint(color_of(k, "skin"), 0.62, 0.25),
+		"leg": HumanWear.under(str(k["bottoms"]), color_of(k, "skin")),
 		"shoe": paint(color_of(k, "shoes"), 0.55, 0.2),
 		"sole": paint(color_of(k, "sole"), 0.7, 0.1),
 		"lace": paint(Color("#fffaf0"), 0.8, 0.0),
@@ -155,10 +161,14 @@ func build(outfit: Dictionary, who := 0) -> void:
 		"accent": paint(color_of(k, "reel"), 0.4, 0.3),
 		"phone": paint(Color("#22242b"), 0.3, 0.3),
 	}
+	var wears := HumanWear.pieces(str(k["top"]), str(k["bottoms"]))
 	var model: Node3D = BODY.instantiate()
 	add_child(model)
 	_bones = model.find_children("*", "Skeleton3D", true, false)[0]
 	for skin: MeshInstance3D in _bones.find_children("*", "MeshInstance3D", true, false):
+		if String(skin.name) not in wears:
+			skin.free()
+			continue
 		skin.mesh = HumanWear.rested(skin.mesh as ArrayMesh)
 		dress(skin, paints)
 		skin.extra_cull_margin = 1.0  # the bones carry it past its resting box
@@ -317,6 +327,7 @@ func tick(dt: float, went := -1.0) -> void:
 	var soon := 1.0 - exp(-SETTLE * dt)
 	_pace = lerpf(_pace, speed, soon)
 	_gait = lerpf(_gait, 1.0 if speed > MOVING and _pose.get("wild", 0.0) < 0.5 else 0.0, soon)
+	temper.tick(dt)
 	var want := _want()
 	var k := 1.0 - exp(-BLEND * dt)
 	sat = lerpf(sat, 1.0 if seated else 0.0, k)
@@ -405,6 +416,8 @@ func _want() -> Dictionary[String, float]:
 		at.y -= 0.14
 	if mood == Mood.WALK:
 		at.y += 0.36 * smoothstep(0.3, 0.9, water)
+	if mood in [Mood.WALK, Mood.STOP]:
+		temper.carry(w)
 	if seated:
 		w["lean"] = 0.12
 		at.y -= 0.02
@@ -564,8 +577,8 @@ func _set_face(dt: float) -> void:
 			face.want.assign({"lid": 0.08, "brow": 0.9, "open": 0.14, "wide": 0.55, "smile": 0.0})
 		elif alert:
 			face.want.assign({"lid": 0.15, "brow": 1.0, "smile": 0.5})
-		elif sin(_time * 0.37) > 0.55:  # something funny
-			face.want.assign({"smile": 0.75, "cheek": 0.45, "brow": 0.3, "skew": 0.5})
+		else:
+			face.want.assign(HumanFace.EXPRESSIONS[temper.face])
 	elif mood == Mood.SLIDE and slide.fright > 0.45:
 		face.want.assign(HumanFace.EXPRESSIONS["panic"])
 	if HumanFace.EXPRESSIONS.has(expression):

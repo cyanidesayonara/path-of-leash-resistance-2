@@ -14,7 +14,7 @@ const EYE := Vector3(-0.42, 0.86, -1.5)
 const AIM := Vector3(0.02, 0.66, -0.2)
 const FOV := 25.0
 const SIT_TIME := 12.0  # s
-const LOOKS := Vector2(0.06, 0.12)  # rad, her head: up, and a little aside
+const LOOKS := Vector2(-0.16, 0.12)  # rad, her head: up, and a little aside
 
 
 func _initialize() -> void:

@@ -28,8 +28,8 @@
         "hair": 3,
         "hair_color": 3,
         "glasses": 2,
-        "hoodie": 3,
-        "trousers": 3,
+        "top_color": 3,
+        "pants": 3,
         "shoes": 2,
         "cans": 3
       },
@@ -52,7 +52,7 @@
         "hair_color": 6,
         "face": 1,
         "glasses": 1,
-        "hoodie": 6
+        "top_color": 6
       },
       "row": "glasses"
     },

@@ -4,15 +4,16 @@ extends RefCounted
 ## squash before a hop and after it, a knock the camera feels, a door flung
 ## open, and who gets told to feel what. Pure math over a film's rows.
 
-## What a film has a dog feel: added to the pose, with how wide her eyes are.
+## What a film has a dog feel: added to the pose; her face is
+## DogFace's.
 const FEELINGS: Dictionary[String, Dictionary] = {
-	"hope": {"ears": -0.55, "tail": 0.55, "head": 0.1, "cock": 0.32, "eyes": 1.12},
-	"joy": {"ears": -0.3, "tail": 1.0, "head": 0.12, "eyes": 1.05},
-	"sigh": {"ears": 0.75, "tail": -0.75, "neck": -0.5, "head": -0.12, "eyes": 0.55},
-	"scheme": {"ears": 0.35, "tail": 0.1, "neck": -0.3, "head": 0.05, "eyes": 0.5},
-	"fierce": {"ears": 0.5, "tail": 0.4, "neck": -0.35, "head": 0.25, "eyes": 0.78},
-	"asleep": {"ears": 0.4, "tail": -0.7, "neck": -0.75, "head": -0.2, "eyes": 0.08},
-	"startled": {"ears": -0.7, "tail": 0.0, "head": 0.15, "eyes": 1.2},
+	"hope": {"ears": -0.55, "tail": 0.55, "head": 0.1, "cock": 0.32},
+	"joy": {"ears": -0.3, "tail": 1.0, "head": 0.12},
+	"sigh": {"ears": 0.75, "tail": -0.75, "neck": -0.5, "head": -0.12},
+	"scheme": {"ears": 0.35, "tail": 0.1, "neck": -0.3, "head": 0.05},
+	"fierce": {"ears": 0.5, "tail": 0.4, "neck": -0.35, "head": 0.25},
+	"asleep": {"ears": 0.4, "tail": -0.7, "neck": -0.75, "head": -0.2},
+	"startled": {"ears": -0.7, "tail": 0.0, "head": 0.15},
 }
 
 const READY := 0.2  # s of crouching before a hop

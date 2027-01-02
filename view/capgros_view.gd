@@ -5,9 +5,9 @@ extends Node3D
 ## when a leash sits one down the head goes on round. Reads the sim only.
 
 const LOOKS: Array[Dictionary] = [
-	{"hoodie": 6, "trousers": 0, "skin": 0, "shoes": 4},
-	{"hoodie": 1, "trousers": 1, "skin": 2, "shoes": 4},
-	{"hoodie": 3, "trousers": 2, "skin": 1, "shoes": 4},
+	{"top_color": 6, "pants": 0, "skin": 0, "shoes": 4},
+	{"top_color": 1, "pants": 1, "skin": 2, "shoes": 4},
+	{"top_color": 3, "pants": 2, "skin": 1, "shoes": 4},
 ]
 const NECK := Vector3(0.0, 0.07, 0.0)  # of the big head, on their own
 const HOP := 0.11  # m

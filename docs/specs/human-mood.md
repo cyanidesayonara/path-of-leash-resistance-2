@@ -24,7 +24,7 @@ around, break out of, or celebrate.
    - **Telegraph:** Enters `SCOLD_WARN` for `SCOLD_WARN_TIME` (0.4 s, `"Wait..."`),
      pausing the human and turning them toward the dog.
    - **Active (`SCOLD`):** Lasts `lerpf(2.2, 1.3, bond)` s (`"Hey! No!"`, softening
-     to `"Hey—easy, buddy!"` at `bond >= 0.65`). Braces `TugSim` with
+     to `"Hey, easy, buddy!"` at `bond >= 0.65`). Braces `TugSim` with
      `scold_mass = lerpf(10.0, 6.5, bond)` and reels `rope.rest` toward
      `maxf(1.8, base_rest * lerpf(0.72, 0.84, bond))`.
    - **Break free early:** Holding `PLANT` for `SCOLD_PLANT_BREAK` (0.45 s) — or
@@ -64,7 +64,7 @@ around, break out of, or celebrate.
    - **Trigger:** On a hard yank (`tug.state == TugSim.Conv.YANK`), an active
      whirl (`whirl.is_active()`), or a galloping haul stumble
      (`ap.state == STUMBLE and ap.hauled`), when off `juggle_cd` and not
-     fallen or phone-pocketed (`"Whoa—my phone!"`).
+     fallen or phone-pocketed (`"Whoa, my phone!"`).
    - **Effect:** Lasts `JUGGLE_TIME` (0.95 s) followed by `JUGGLE_COOLDOWN`
      (1.6 s). Sets `HumanSim.juggle_up = JUGGLE_HAND_UP` (0.55 m), raising
      `HumanSim.hand()` from `0.90 m` to `1.45 m` so the leash natively clears

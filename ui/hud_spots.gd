@@ -10,6 +10,8 @@ extends RefCounted
 enum Corner { TOP_LEFT, TOP_CENTER, TOP_RIGHT, BOTTOM_CENTER, BOTTOM_LEFT, BOTTOM_RIGHT }
 
 const MARGIN := 16.0
+## Every panel in a spot: what is said in the street keeps off them (SpeechBubbles).
+const PANELS := &"hud_panels"
 ## The smallest window laid out for; under it the menus shrink (UiFit).
 const SMALLEST := Vector2(1280, 720)
 ## The walk's goals and phone (MissionHud).
@@ -64,6 +66,7 @@ static func place(spot: Dictionary, size: Vector2, screen: Vector2) -> Vector2:
 ## Holds `panel` in a middle or a right-hand low `spot`, whatever size it and the window take:
 ## it grows away from its edge, and from the middle both ways.
 static func pin(panel: Control, spot: Dictionary) -> void:
+	panel.add_to_group(PANELS)
 	var from: float = spot["from"]
 	var right: bool = spot["corner"] == Corner.BOTTOM_RIGHT
 	var low: bool = right or spot["corner"] == Corner.BOTTOM_CENTER

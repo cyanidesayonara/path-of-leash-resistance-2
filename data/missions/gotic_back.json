@@ -15,7 +15,7 @@
     {"id": "find_key", "kind": "find", "label": "Dig up the old key in Plaça Reial"},
     {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of Gòtic pigeons", "count": 2},
     {"id": "visit_rambla", "kind": "visit", "label": "Reach La Rambla", "anchor": "place_rambla", "radius": 8.0},
-    {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a post", "count": 1},
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human around a post", "count": 1},
     {"id": "foil_pickpocket", "kind": "pest", "what": "pickpocket", "label": "Stop a pickpocket on La Rambla or Plaça Reial", "count": 1}
   ],
   "coop_goals": [

@@ -41,7 +41,7 @@ class Van:
 	var lamps: StandardMaterial3D
 	var tongue: Node3D
 	var tail: Node3D
-	var shout: Label3D
+	var shout: Speech
 	var horn: AudioStreamPlayer3D
 	var awake := 0.0  # 0 asleep to 1
 	var honked := -100.0  # s, when last
@@ -139,12 +139,6 @@ func _draw_van(van: Van, now: float) -> void:
 	var keen := van.awake * clampf(1.4 - near / WAKES, 0.4, 1.3)
 	van.tail.rotation.z = sin(now * (5.0 + 9.0 * keen)) * (0.05 + 0.55 * keen)
 	van.shout.visible = since >= 0.0 and since < WORD_TIME
-	var pop := ease(clampf(since / 0.18, 0.0, 1.0), 0.3)
-	van.shout.scale = (
-		Vector3.ONE * maxf(pop, 0.01) * (1.0 + (0.05 * sin(since * 38.0) if loud else 0.0))
-	)
-	van.shout.modulate.a = clampf((WORD_TIME - since) / 0.35, 0.0, 1.0)
-	van.shout.outline_modulate.a = van.shout.modulate.a
 
 
 func _van(s: Solid) -> Van:
@@ -206,16 +200,7 @@ func _van(s: Solid) -> Van:
 
 
 func _add_call(van: Van) -> void:
-	van.shout = Label3D.new()
-	van.shout.text = WORD
-	van.shout.font_size = 72
-	van.shout.pixel_size = 0.009
-	van.shout.outline_size = 18
-	van.shout.modulate = LAMP_ON
-	van.shout.outline_modulate = INK
-	van.shout.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	van.shout.position = CALL_AT
-	van.root.add_child(van.shout)
+	van.shout = Speech.open(van.root, Speech.Kind.SOUND, WORD, CALL_AT)
 	van.horn = AudioStreamPlayer3D.new()
 	van.horn.stream = CoastSynth.awooga()
 	van.horn.unit_size = 7.0

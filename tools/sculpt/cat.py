@@ -132,8 +132,44 @@ def mouth_line():
 
 def mouth(p):
     w, down = mouth_line()
-    fat = 0.0007 + 0.0006 * np.cos(np.linspace(-1, 1, len(w)) * np.pi / 2)
-    return np.minimum(tube(p, w, fat), tube(p, down, [0.0011] * len(down)))
+    fat = 0.0005 + 0.0004 * np.cos(np.linspace(-1, 1, len(w)) * np.pi / 2)
+    return np.minimum(tube(p, w, fat), tube(p, down, [0.0007] * len(down)))
+
+
+GAPE = v(0, -0.0508, -0.0665)  # the middle of her mouth, wide open
+
+
+def gape(p):
+    """Her mouth, which waits behind the skin until Hiss draws that back."""
+    return egg(p, GAPE, (0.0175, 0.0135, 0.0142))
+
+
+def gape_paint(p, n):
+    """Dark at the back, a tongue, and the gum along the edge."""
+    q = (p - GAPE) / v(0.0175, 0.0135, 0.0142)
+    col = mix(np.tile(rgb("#4a1c22"), (len(p), 1)), rgb("#2a0f14"), smooth(0.75, 0.2, np.hypot(q[:, 0], q[:, 1])))
+    licks = np.hypot(q[:, 0] / 0.52, (q[:, 1] + 0.62) / 0.52)
+    return mix(col, rgb("#d9808a"), smooth(1.05, 0.9, licks))
+
+
+def fangs(p):
+    """Two long ones above, two short ones below, and the small ones between."""
+    d = np.full(len(p), 1.0)
+    for x, y, fat, down in ((0.0098, 0.0062, 0.0021, -0.0098), (0.0088, -0.0092, 0.0016, 0.006), (0.0056, 0.0092, 0.0009, -0.0022), (0.0028, 0.0102, 0.0009, -0.0022), (0.0, 0.0106, 0.0009, -0.0022)):
+        for s in (-1, 1):
+            at_ = on_face(np.array([s * x]), np.array([GAPE[1] + y]), -0.0002, gape)[0]
+            d = np.minimum(d, bone(p, at_, at_ + v(0, down, -0.0014), fat, 0.0004))
+    return d
+
+
+def hiss(p):
+    """The skin in front of her mouth drawn back out of sight, and the chin down."""
+    q = (p - v(0, -0.0455, 0)) / v(0.0165, 0.0086, 1.0)
+    ahead = smooth(-0.045, -0.055, p[:, 2])
+    hole = smooth(1.1, 0.85, np.hypot(q[:, 0], q[:, 1])) * ahead
+    chin = np.exp(-((p[:, 0] / 0.021) ** 4)) * smooth(-0.046, -0.0535, p[:, 1]) * smooth(-0.03, -0.05, p[:, 2]) * (1 - hole)
+    nose_ = np.exp(-((p[:, 0] / 0.02) ** 2)) * np.exp(-(((p[:, 1] - 0.004) / 0.008) ** 2)) * ahead
+    return v(0, 0, 0.03) * hole[:, None] + v(0, -0.0165, 0.001) * chin[:, None] + v(0, 0.0035, 0) * nose_[:, None]
 
 
 def nose(p):
@@ -206,7 +242,7 @@ def head_paint(p, n):
 def head_hair(p, n):
     x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
     eye = np.minimum(*(np.linalg.norm(p - EYE_AT * v(s, 1, 1), axis=1) for s in (-1, 1)))
-    out = 0.0062 + 0.0075 * smooth(0.045, 0.08, x) * smooth(0.03, -0.02, y)
+    out = 0.0066 + 0.0135 * smooth(0.045, 0.08, x) * smooth(0.03, -0.02, y)
     out += 0.003 * smooth(0.0, 0.05, z)
     out *= smooth(0.028, 0.044, eye)
     snout = smooth(-0.092, -0.06, z)
@@ -457,7 +493,7 @@ def with_mouth(p):
 
 
 def ear_hair(p, n):
-    return 0.0042 * smooth(0.003, 0.008, cup(p)) * smooth(0.074, 0.06, p[:, 1])
+    return 0.0055 * smooth(0.003, 0.008, cup(p)) * smooth(0.074, 0.06, p[:, 1])
 
 
 def leg_hair(p, n):
@@ -471,6 +507,8 @@ PIECES = {
     ("RimLow", "ink"): lambda: dyed(lambda p: rims(p, False), BOX_E, 0.0012, 1600, "#2b211f"),
     ("Features", "lips"): lambda: dyed(mouth, ((-0.04, -0.06, -0.105), (0.04, -0.015, -0.055)), 0.0008, 1400, "#8a564e"),
     ("Features", "nose"): lambda: dyed(nose, ((-0.016, -0.03, -0.11), (0.016, -0.006, -0.08)), 0.0009, 900, "#dd8f88"),
+    ("Gape", "tongue"): lambda: sculpt(gape, GAPE - 0.022, GAPE + 0.022, 0.0012, 900, None, gape_paint),
+    ("Gape", "teeth"): lambda: dyed(fangs, (GAPE - 0.026, GAPE + 0.026), 0.0007, 900, "#f6efdc"),
     ("Ear", "fur"): lambda: furry(sculpt(ear, (-0.045, -0.03, -0.04), (0.045, 0.085, 0.04), 0.0022, 1800, None, ear_paint), ear_hair, lying(0, 0.8, 0.5)),
     ("Body", "fur"): lambda: furry(sculpt(body, *BOX_B, 0.004, 9000, None, body_paint), body_hair, DOWN),
     ("Vest", "pink"): lambda: dyed(cloth(torso, vest_hem), BOX_B, 0.0022, 7000, PINK),
@@ -494,7 +532,9 @@ def bake():
     meshes = {}
     for (name, paint), m in zip(PIECES, made):
         meshes.setdefault(name, {})[paint] = m
-    write_glb(OUT / "tofu.glb", slimmed(meshes, CLOSE))
+    meshes = slimmed(meshes, CLOSE)
+    morphed(meshes["Head"]["fur"], {"Hiss": hiss})
+    write_glb(OUT / "tofu.glb", meshes)
 
 
 if __name__ == "__main__":

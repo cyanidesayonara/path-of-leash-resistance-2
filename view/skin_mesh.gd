@@ -8,12 +8,15 @@ const SIDES := 22
 const SMOOTH := 4  # drawn rings between two given ones
 const FUR := preload("res://view/shaders/fur.gdshader")
 const SHELL_GAP := 0.0027  # m between shells
-const SHELLS_MOST := 18
+const SHELLS_MOST := 15
+const SHELLS_LEAST := 5  # of the shortest coat: fewer shows as steps
 ## Farther off, fewer shells and then a coarser skin (Godot picks by how big
 ## the slip, m, would look): every other shell, every fourth, no fur.
 const THIN_SLIP := 0.004
 const COARSE_SLIP := 0.01
 const BARE_SLIP := 0.035
+const LEANS := 110.0  # 1/m, how much a face that moves takes its hair along
+const CUT_TO := 5  # times fewer triangles in a carving, at the most
 const CASTS_FROM := 0.03  # m, a ball smaller than this casts no shadow
 const SHORTEST := 0.0008  # m, below this it is skin
 
@@ -284,35 +287,189 @@ static func _fur(
 	return shells
 
 
-## Fur on a sculpt (tools/sculpt/cat.py): its UV.x says how long the hair is
-## at a point (m), UV.y and UV2 which way it lies: y, then x and z.
+## Fur on a sculpt (tools/sculpt/dog.py, cat.py): its UV.x says how long the hair is at a
+## point (m), UV.y and UV2 which way it lies: y, then x and z. The shells are copies of the
+## skin, and the shader combs each out (`coat`): done here a dog would take half a second.
 static func fleece(sculpt: Mesh) -> ArrayMesh:
-	var arrays := sculpt.surface_get_arrays(0)
-	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
-	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
-	var uv2: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
-	var tall := PackedFloat32Array()
-	var combs := PackedVector3Array()
+	var parts := sculpt.surface_get_arrays(0)
+	var points: PackedVector3Array = parts[Mesh.ARRAY_VERTEX]
+	var index: PackedInt32Array = parts[Mesh.ARRAY_INDEX]
+	var says: PackedVector2Array = parts[Mesh.ARRAY_TEX_UV]
+	var lies: PackedVector2Array = parts[Mesh.ARRAY_TEX_UV2]
+	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
+	var combs := PackedFloat32Array()
+	var rests := PackedFloat32Array()  # the same, which no bone turns
+	var most := 0.0
 	for i in points.size():
-		tall.append(uv[i].x)
-		combs.append(Vector3(uv2[i].x, uv[i].y, uv2[i].y))
-	var bare := index.duplicate()
-	var skin := [points.duplicate(), normals.duplicate(), bare]
-	var out := []
-	out.resize(Mesh.ARRAY_MAX)
-	var layers := _fur(points, normals, colors, index, tall, combs, out)
-	out[Mesh.ARRAY_VERTEX] = points
-	out[Mesh.ARRAY_NORMAL] = normals
-	out[Mesh.ARRAY_COLOR] = colors
-	out[Mesh.ARRAY_INDEX] = index
+		var tall := says[i].x if says[i].x > SHORTEST else 0.0
+		most = maxf(most, tall)
+		uv.append(Vector2(points[i].x, points[i].y))
+		uv2.append(Vector2(points[i].z, tall))
+		var lie := Vector3(lies[i].x, says[i].y, lies[i].y)
+		combs.append_array([lie.x, lie.y, lie.z, 1.0])
+		rests.append_array([lie.x, lie.y, lie.z])
+	var shells := clampi(ceili(most / SHELL_GAP), SHELLS_LEAST, SHELLS_MOST) if most > 0.0 else 0
+	parts[Mesh.ARRAY_TEX_UV] = uv
+	parts[Mesh.ARRAY_TEX_UV2] = uv2
+	parts[Mesh.ARRAY_TANGENT] = combs
+	if carving:
+		return cut(parts)
+	var skin := parts.duplicate()
+	parts[Mesh.ARRAY_CUSTOM0] = rests
+	for kind in parts.size():
+		if kind != Mesh.ARRAY_INDEX and parts[kind] != null:
+			parts[kind] = _times(parts[kind], shells + 1)
 	var mesh := ArrayMesh.new()
-	var lods := _thinner(index, bare, bare, layers) if layers > 0 else {}
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out, [], lods)
-	mesh.set_meta("skin", _skin_only(skin, bare))
+	var lods := _layers(points, index, uv2, shells)
+	parts[Mesh.ARRAY_INDEX] = lods[0.0]
+	lods.erase(0.0)
+	var custom := Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+	var shapes := _shapes(sculpt as ArrayMesh, mesh, points, combs, shells + 1)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, parts, shapes, lods, custom)
+	mesh.custom_aabb = mesh.get_aabb().grow(most)
+	mesh.set_meta("points", points.size())
+	mesh.set_meta("shells", shells)
+	for kind: int in [Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_TANGENT, Mesh.ARRAY_COLOR]:
+		skin[kind] = null
+	var bare := ArrayMesh.new()
+	bare.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, skin)
+	mesh.set_meta("skin", bare)
 	return mesh
+
+
+## The other shapes of a sculpt, for all its shells. Hair leans the way its skin goes, so a
+## lip drawn up takes the whiskers off the teeth.
+static func _shapes(
+	from: ArrayMesh, to: ArrayMesh, was: PackedVector3Array, combs: PackedFloat32Array, many: int
+) -> Array[Array]:
+	var out: Array[Array] = []
+	if from == null or from.get_blend_shape_count() == 0:
+		return out
+	to.blend_shape_mode = from.blend_shape_mode
+	for k in from.get_blend_shape_count():
+		to.add_blend_shape(from.get_blend_shape_name(k))
+	for shape: Array in from.surface_get_blend_shape_arrays(0):
+		var points: PackedVector3Array = shape[Mesh.ARRAY_VERTEX]
+		var lies := combs.duplicate()
+		for i in points.size():
+			var lie := Vector3(combs[i * 4], combs[i * 4 + 1], combs[i * 4 + 2]).normalized()
+			lie = (lie + (points[i] - was[i]) * LEANS).normalized()
+			lies[i * 4] = lie.x
+			lies[i * 4 + 1] = lie.y
+			lies[i * 4 + 2] = lie.z
+		var parts := []
+		parts.resize(Mesh.ARRAY_MAX)
+		parts[Mesh.ARRAY_VERTEX] = _times(points, many)
+		parts[Mesh.ARRAY_NORMAL] = _times(shape[Mesh.ARRAY_NORMAL], many)
+		parts[Mesh.ARRAY_TANGENT] = _times(lies, many)
+		out.append(parts)
+	return out
+
+
+## A sculpt for a carving: as few triangles as still show its shape.
+static func cut(parts: Array) -> ArrayMesh:
+	var whole := ImporterMesh.new()
+	whole.add_surface(Mesh.PRIMITIVE_TRIANGLES, parts)
+	whole.generate_lods(60.0, 0.0, [])
+	var all: PackedInt32Array = parts[Mesh.ARRAY_INDEX]
+	for k in whole.get_surface_lod_count(0):
+		var less := whole.get_surface_lod_indices(0, k)
+		if less.size() * CUT_TO >= all.size():
+			parts[Mesh.ARRAY_INDEX] = less
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, parts)
+	return out
+
+
+## The triangles of a skin and its shells, and by how far off the lesser sets. Where the
+## hair is short it gets every other shell, or every third.
+static func _layers(
+	points: PackedVector3Array, index: PackedInt32Array, tall: PackedVector2Array, shells: int
+) -> Dictionary:
+	var out := {0.0: index.duplicate()}
+	if shells == 0:
+		return out
+	var faces: Array[PackedInt32Array] = [[], [], []]
+	for f in range(0, index.size(), 3):
+		var most := maxf(maxf(tall[index[f]].y, tall[index[f + 1]].y), tall[index[f + 2]].y)
+		if most > 0.0:
+			@warning_ignore("integer_division")
+			var step := clampi(shells / clampi(ceili(most / SHELL_GAP), SHELLS_LEAST, shells), 1, 3)
+			faces[step - 1].append_array([index[f], index[f + 1], index[f + 2]])
+	var every: Dictionary[float, int] = {0.0: 1, THIN_SLIP: 2, COARSE_SLIP: 4}
+	for slip in every:
+		var some := index.duplicate()
+		for step: int in [1, 2, 3]:
+			var face := faces[step - 1]
+			if face.is_empty():
+				continue
+			var moved := _shifted(points, face, shells)
+			for layer in shells:
+				if (shells - 1 - layer) % (step * every[slip]) == 0:
+					some.append_array(moved.slice(layer * face.size(), (layer + 1) * face.size()))
+		out[slip] = some
+	out[BARE_SLIP] = index
+	return out
+
+
+## A mesh's array `many` times over, one after another.
+static func _times(one: Variant, many: int) -> Variant:
+	if typeof(one) == TYPE_PACKED_VECTOR3_ARRAY:
+		var points: PackedVector3Array = one
+		var all_points := PackedVector3Array()
+		for _k in many:
+			all_points.append_array(points)
+		return all_points
+	if typeof(one) == TYPE_PACKED_VECTOR2_ARRAY:
+		var places: PackedVector2Array = one
+		var all_places := PackedVector2Array()
+		for _k in many:
+			all_places.append_array(places)
+		return all_places
+	if typeof(one) == TYPE_PACKED_COLOR_ARRAY:
+		var colors: PackedColorArray = one
+		var all_colors := PackedColorArray()
+		for _k in many:
+			all_colors.append_array(colors)
+		return all_colors
+	if typeof(one) == TYPE_PACKED_INT32_ARRAY:
+		var bones: PackedInt32Array = one
+		var all_bones := PackedInt32Array()
+		for _k in many:
+			all_bones.append_array(bones)
+		return all_bones
+	var numbers: PackedFloat32Array = one
+	var all_numbers := PackedFloat32Array()
+	for _k in many:
+		all_numbers.append_array(numbers)
+	return all_numbers
+
+
+## `index` once for each shell after the skin, moved on to that shell's points. The engine
+## does the adding.
+static func _shifted(
+	points: PackedVector3Array, index: PackedInt32Array, shells: int
+) -> PackedInt32Array:
+	var parts := []
+	parts.resize(Mesh.ARRAY_MAX)
+	parts[Mesh.ARRAY_VERTEX] = points
+	parts[Mesh.ARRAY_INDEX] = index
+	var one := ArrayMesh.new()
+	one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, parts)
+	var tool := SurfaceTool.new()
+	for _k in shells + 1:
+		tool.append_from(one, 0, Transform3D.IDENTITY)
+	var out: PackedInt32Array = tool.commit_to_arrays()[Mesh.ARRAY_INDEX]
+	return out.slice(index.size())
+
+
+## The fur of `mesh`, which fleece made.
+static func coat(mesh: Mesh, rim: bool, pepper := 0.12) -> ShaderMaterial:
+	var m := fur_material(rim, pepper)
+	m.set_shader_parameter("points", mesh.get_meta("points", 0))
+	m.set_shader_parameter("shells", mesh.get_meta("shells", 0))
+	return m
 
 
 ## The material of a skin with fur on it, its colors painted.

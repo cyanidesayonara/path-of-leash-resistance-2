@@ -1,5 +1,5 @@
 class_name StreetCries
-extends Label3D
+extends Node
 ## What is called out in the street (docs/specs/people.md, Company), in whatever the
 ## street speaks: whoever sells something, when a dog comes near, and whoever tripped
 ## over a leash.
@@ -19,6 +19,7 @@ const CRIES: Dictionary[int, Array] = {
 	CrowdParty.Role.GUIDE: ["This way, please!", "Por aquí, por favor!"],
 }
 
+var _bubble: Speech
 var _crowd: CrowdView
 var _world: SimWorld
 var _left := 0.0
@@ -32,14 +33,7 @@ static func open(crowd: CrowdView, world: SimWorld) -> StreetCries:
 	var s := StreetCries.new()
 	s._crowd = crowd
 	s._world = world
-	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	s.no_depth_test = true
-	s.font_size = CapsuleView.BUBBLE_FONT
-	s.outline_size = CapsuleView.BUBBLE_OUTLINE
-	s.pixel_size = CapsuleView.BUBBLE_PIXEL * 0.8
-	s.modulate = Color("#ffe7b0")
-	s.outline_modulate = CapsuleView.BUBBLE_OUTLINE_COLOR
-	s.visible = false
+	s._bubble = Speech.open(crowd, Speech.Kind.SHOUT)
 	crowd.add_child(s)
 	return s
 
@@ -61,9 +55,9 @@ func _process(delta: float) -> void:
 		if i >= 0:
 			_n += 1
 			_say(i, line_of(c, i, _n + i))
-	visible = _left > 0.0 and _by >= 0
-	if visible:
-		position = _crowd.places()[_by].origin + Vector3.UP * CrowdView.SAY_HEIGHT
+	_bubble.visible = _left > 0.0 and _by >= 0
+	if _bubble.visible:
+		_bubble.position = _crowd.places()[_by].origin + Vector3.UP * CrowdView.SAY_HEIGHT
 
 
 ## What person `i` of `c` calls out, the `n`th time.
@@ -77,7 +71,8 @@ func _say(i: int, what: String) -> void:
 	_by = i
 	_left = TIME
 	_next = TIME + REST
-	text = what
+	_bubble.text = what
+	_bubble.kind = Speech.Kind.SHOUT if what in [OOF, WHISTLE] else Speech.Kind.SAY
 
 
 ## Whoever has something to sell and is near a dog, never the same twice running.

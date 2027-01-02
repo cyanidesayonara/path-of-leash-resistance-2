@@ -29,7 +29,7 @@ var sheet: ShaderMaterial
 var _world: SimWorld
 var _hump: MeshInstance3D
 var _line: MeshInstance3D
-var _call: Label3D
+var _call: Speech
 var _roar: AudioStreamPlayer3D
 var _crash: AudioStreamPlayer3D
 var _was := WaveSim.Phase.CALM
@@ -257,16 +257,7 @@ func _still(label: String, mesh: Mesh, mat: Material) -> MeshInstance3D:
 
 
 func _add_call(at: Vector3) -> void:
-	_call = Label3D.new()
-	_call.text = CALL
-	_call.font_size = 72
-	_call.pixel_size = 0.014
-	_call.outline_size = 18
-	_call.modulate = FOAM
-	_call.outline_modulate = INK
-	_call.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_call.position = at
-	add_child(_call)
+	_call = Speech.open(self, Speech.Kind.SOUND, CALL, at)
 
 
 func _sound(stream: AudioStreamWAV, db: float) -> AudioStreamPlayer3D:

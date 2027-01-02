@@ -6,7 +6,8 @@ Every edge that can go without moving the surface, its paint, its light or
 its shading further than LIMIT goes, and what is left is put in an order that
 packs well. A shape, a color and a light are all counted as distance: see
 WEIGHTS. Skinned models are refused. Each run takes a little more off, so a
-model is slimmed once, as it is baked: room.py, cat.py and traffic.py do it.
+model is slimmed once, as it is baked: room.py, cat.py, dog.py,
+human.py and traffic.py do it.
 
 Needs numpy, scipy and meshoptimizer (pip install).
 """
@@ -71,8 +72,9 @@ def read_glb(path: Path) -> dict:
     return meshes
 
 
-def slim(m: dict, limit: float = LIMIT, soft: float = 1.0) -> dict:
-    """One mesh, with fewer triangles and its vertices in the order they are drawn."""
+def slim(m: dict, limit: float = LIMIT, soft: float = 1.0, keep: np.ndarray | None = None) -> dict:
+    """One mesh, with fewer triangles and its vertices in the order they are drawn.
+    `keep` says which vertices stay whatever the limit."""
     import meshoptimizer as mo
     from meshoptimizer._loader import lib
 
@@ -91,10 +93,16 @@ def slim(m: dict, limit: float = LIMIT, soft: float = 1.0) -> dict:
     names = [k for k in WEIGHTS if k in m]
     rows = np.concatenate([np.asarray(m[k], dtype=np.float32) for k in names], axis=1)
     weights = np.concatenate([np.full(m[k].shape[1], WEIGHTS[k] * (soft if k in LIGHT else 1.0), np.float32) for k in names])
+    # where each shape moves a point counts as where the point is
+    morphs = m.get("morphs", {})
+    for moved, _turned in morphs.values():
+        rows = np.concatenate([rows, np.asarray(moved, dtype=np.float32)], axis=1)
+        weights = np.concatenate([weights, np.ones(3, np.float32)])
     kept = np.zeros(len(idx), np.uint32)
     n = mo.simplify_with_attributes(
         kept, idx, pos, np.ascontiguousarray(rows), weights,
         target_index_count=0, target_error=limit, options=mo.SIMPLIFY_ERROR_ABSOLUTE,
+        vertex_lock=None if keep is None else np.ascontiguousarray(keep, dtype=np.uint8),
     )  # fmt: skip
     kept = kept[:n].copy()
     order = np.zeros_like(kept)
@@ -103,7 +111,9 @@ def slim(m: dict, limit: float = LIMIT, soft: float = 1.0) -> dict:
     used = used[np.argsort(first)]
     renum = np.zeros(len(pos), np.uint32)
     renum[used] = np.arange(len(used))
-    out = {k: a[used] for k, a in m.items() if k != "idx"}
+    out = {k: a[used] for k, a in m.items() if k not in ("idx", "morphs")}
+    if morphs:
+        out["morphs"] = {k: (moved[used], turned[used]) for k, (moved, turned) in morphs.items()}
     for k, step in STEPS.items():
         if k in out:
             out[k] = np.round(out[k] * step) / step

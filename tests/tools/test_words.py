@@ -17,7 +17,7 @@ from tiers import full_tier  # noqa: E402
 
 TABLES = sorted((ROOT / "data" / "words").glob("*.json"))
 HELD = re.compile(r"%\d*\.?\d*[sdf%]|\{\w+\}")
-KEYS = re.compile(r"\b(?:WASD|Esc|Tab)\b|\(\w+ [EQF]\)|\b[EQFVCLHTBR]\b")
+KEYS = re.compile(r"\b(?:WASD|Esc|Tab)\b|\(\w+ [EQF]\)|\b[EQFVCLHTBR]\b(?!-shirt)")
 # places a line written in English is shown: code whose words are a line
 SAYS = [
     (re.compile(r'Words\.t\("((?:[^"\\]|\\.)*)"\)'), ["ui", "app"]),
@@ -44,6 +44,13 @@ ENGLISH = {"feel_card_panel.gd", "playtest_card.gd", "playtest_hub.gd", "look_li
 CATALAN = re.compile(
     r"\b(?:barris?|llista|xiringuitos?|rovell\w+|mirador|superilla|xamfr\w+|capicua|castell(?:s|ers?)?|trencad\w+"
     r"|colla|dimonis?|neteja|petanca|f\xe0brica|Font|Balc\xf3|T-Passeig  )\b|T-Passeig validated|LLISTA|NETEJA",
+    re.IGNORECASE,
+)
+# British words and spellings; the game speaks American English
+BRITISH = re.compile(
+    r"\b(?:colour\w*|grey\w*|centre\w*|metres?|neighbour\w*|favourite\w*|behaviour\w*|trousers|whilst|bins?|rubbish"
+    r"|pavements?|lorr(?:y|ies)|tyres?|kerbs?|cosy|theatre|licence|mum|moustache|(?:organ|real|recogn|apolog)is(?:e[ds]?|ing)"
+    r"|(?:travel|cancel)l(?:ed|ing)|[Rr]ound (?:the|a|it|its|your|her|his|them))\b",
     re.IGNORECASE,
 )
 LITTLE_WORDS = re.compile(r"\b(?:el|la|els|les|de|del|dels|al|als|pel|pels|per|i|d'|l')\b", re.IGNORECASE)
@@ -111,6 +118,11 @@ class WordsTest(unittest.TestCase):
                     self.assertTrue(text.strip())
                     if text != "=":
                         self.assertEqual(HELD.findall(text), HELD.findall(en))
+
+    def test_the_english_is_american(self):
+        for en in words():
+            with self.subTest(line=en):
+                self.assertIsNone(BRITISH.search(en), "Santtu: American English consistently")
 
     def test_every_key_named_in_english_is_named_in_both(self):
         for en, both in words().items():

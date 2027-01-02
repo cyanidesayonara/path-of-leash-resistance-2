@@ -106,7 +106,7 @@ lands so the dog can brace, steer around it, or exploit it.
      autopilot does not start random events.
 
 5. **Presentation (`CapsuleView`).** Reads `HumanAutopilot`, never writes it:
-   - A billboarded `Label3D` above the human's head shows the 0.8 s
+   - A bubble (`docs/specs/speech.md`) above the human's head shows the 0.8 s
      telegraph and active event callout ("Ring-ring...", "Typing...",
      "Selfie!", "Ooh!", "No signal...", "On a call...", "Watch out!",
      "Bonk!", "Phone broken!").

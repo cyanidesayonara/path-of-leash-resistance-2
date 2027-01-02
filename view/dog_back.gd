@@ -13,9 +13,8 @@ var _rings := 0
 var _out := PackedFloat32Array()
 
 
-static func of(torso: Mesh) -> DogBack:
+static func of(points: PackedVector3Array) -> DogBack:
 	var me := DogBack.new()
-	var points: PackedVector3Array = torso.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var low := INF
 	var high := -INF
 	for p in points:

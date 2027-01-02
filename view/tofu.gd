@@ -10,6 +10,8 @@ const SCALE := 1.15
 const SEAT := 0.46  # m above a bench's foot
 const SEE := 9.0  # m, how near a dog must be for her to watch it
 const TOO_NEAR := 2.2  # m, where her ears go back
+const PATIENCE := 0.5  # s of that before she hisses
+const HISS := Vector2(1.1, 3.0)  # s it lasts, and from one to the next
 const BEHIND := 2.4  # rad
 const WAKE := 6.0  # m, how near a dog wakes her
 const TURN := 5.0  # 1/s
@@ -23,6 +25,7 @@ const PLACE_SEED := 20261221
 var body: CatBody
 var perched := false
 var _alone := SLEEP_AFTER  # s since a dog was near
+var _bothered := 0.0  # s somebody has been too near
 var _gaze := Vector2.ZERO
 var _facing := 0.0  # rad, where the rest of her has turned
 
@@ -90,6 +93,10 @@ func update(dt: float, dogs: PackedVector3Array) -> void:
 	var bath := _alone > WASH_AFTER and _alone < WASH_AFTER + WASH_FOR
 	body.wash = move_toward(body.wash, 1.0 if bath else 0.0, dt * 2.5)
 	body.wary = move_toward(body.wary, 1.0 if near < TOO_NEAR else 0.0, dt * 4.0)
+	# too near for too long, and she says so
+	_bothered = _bothered + dt if near < TOO_NEAR else 0.0
+	var says := _bothered > PATIENCE and fposmod(_bothered - PATIENCE, HISS.y) < HISS.x
+	body.hiss = move_toward(body.hiss, 1.0 if says else 0.0, dt * 7.0)
 	# falls asleep slowly and wakes at once
 	var sleeps := _alone >= SLEEP_AFTER
 	body.asleep = move_toward(body.asleep, 1.0 if sleeps else 0.0, dt * (0.7 if sleeps else 3.0))

@@ -10,7 +10,7 @@ const LOOKS: Array[Dictionary] = [
 	{"hair": 4, "hair_color": 3, "face": 1, "skin": 1, "shoes": 4},
 	{"hair": 2, "hair_color": 5, "face": 0, "skin": 2, "shoes": 4},
 ]
-const WHITES := {"hoodie": 6, "trousers": 3, "glasses": 0, "cans": 0}
+const WHITES := {"top_color": 6, "pants": 3, "glasses": 0, "cans": 0}
 const MOUTH := Vector3(0.0, 0.085, -0.15)  # on the face
 const BELL := Vector3(0.0, -0.13, -0.5)  # where a pipe ends, on the face
 const SKIN_AT := Vector3(0.0, 0.05, -0.33)  # the drum's top, from the chest

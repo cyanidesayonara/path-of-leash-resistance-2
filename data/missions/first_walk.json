@@ -9,7 +9,7 @@
   "start_human": "lesson_human",
   "start_dog": "lesson_dog",
   "goals": [
-    {"id": "wrap_vila", "kind": "wrap", "label": "Run once round the big lamp", "hint": "{move} to walk. The leash winds on as you go.", "solid": "vila_lamp_c", "turns": 0.7, "shown": "vila_lamp_c", "waits": 1},
+    {"id": "wrap_vila", "kind": "wrap", "label": "Run once around the big lamp", "hint": "{move} to walk. The leash winds on as you go.", "solid": "vila_lamp_c", "turns": 0.7, "shown": "vila_lamp_c", "waits": 1},
     {"id": "whirl_vila", "kind": "whirl", "label": "Now pull away from it, hard", "hint": "Straight out, till the leash is tight, and keep pulling.", "count": 1, "shown": "vila_lamp_c", "waits": 1},
     {"id": "sniff_vila", "kind": "sniff", "label": "Sniff the kiosk", "hint": "Stand by it and hold {sniff}.", "solid": "vila_clock_kiosk", "waits": 1},
     {"id": "mark_vila", "kind": "mark", "label": "Mark the big lamp", "hint": "It is yours now. Hold {mark} to make it official.", "solid": "vila_lamp_c", "waits": 1},

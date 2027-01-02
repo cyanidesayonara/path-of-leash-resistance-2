@@ -181,6 +181,26 @@ def at(p):
     return m
 
 
+def normals_of(pos, idx):
+    """A smooth normal at each point, from the faces round it."""
+    a, b, c = (pos[idx[:, k]] for k in range(3))
+    face = np.cross(b - a, c - a)
+    out = np.zeros_like(pos)
+    for k in range(3):
+        np.add.at(out, idx[:, k], face)
+    return out / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-12)
+
+
+def morphed(m, moves):
+    """Gives sculpt m other shapes: name -> how far each of its points goes, given them."""
+    was = normals_of(m["pos"], m["idx"].reshape(-1, 3))
+    m["morphs"] = {}
+    for name, move in moves.items():
+        d = move(m["pos"])
+        m["morphs"][name] = (d, normals_of(m["pos"] + d, m["idx"].reshape(-1, 3)) - was)
+    return m
+
+
 def write_glb(path: Path, meshes: dict, bones: dict | None = None) -> None:
     """meshes: name -> {material: sculpt}. One with "joints" and "weights" is
     skinned to `bones` (name -> rest matrix), all children of the root."""
@@ -230,10 +250,19 @@ def write_glb(path: Path, meshes: dict, bones: dict | None = None) -> None:
                 skinned = True
                 attr["JOINTS_0"] = put(m["joints"].astype(np.uint8), "VEC4", 34962)
                 attr["WEIGHTS_0"] = put(m["weights"].astype(np.float32), "VEC4", 34962)
+            targets = []
+            for moved, turned in m.get("morphs", {}).values():
+                targets.append({"POSITION": put(moved.astype(np.float32), "VEC3", 34962, span=True), "NORMAL": put(turned.astype(np.float32), "VEC3", 34962)})
             small = len(m["pos"]) < 65536
             idx = m["idx"].reshape(-1).astype(np.uint16 if small else np.uint32)
             prims.append({"attributes": attr, "indices": put(idx, "SCALAR", 34963), "material": mats.index(mat)})
+            if targets:
+                prims[-1]["targets"] = targets
         out.append({"name": name, "primitives": prims})
+        shapes = list(next(iter(parts.values())).get("morphs", {}))
+        if shapes:
+            out[-1]["weights"] = [0.0] * len(shapes)
+            out[-1]["extras"] = {"targetNames": shapes}
         node = {"name": name, "mesh": len(out) - 1}
         if skinned:
             node["skin"] = 0

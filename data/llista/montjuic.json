@@ -32,7 +32,7 @@
     {
       "id": "lamp_wrap",
       "kind": "wrap",
-      "label": "Two turns round a lamp by the fountain",
+      "label": "Two turns around a lamp by the fountain",
       "solid": "magica_lamp_nw",
       "turns": 2.0,
       "core": true

@@ -28,7 +28,7 @@ var arms: Array[MeshInstance3D] = []
 var _world: SimWorld
 var _hands: Array[Node3D] = []
 var _rings: Array[MeshInstance3D] = []
-var _calls: Array[Label3D] = []
+var _calls: Array[Speech] = []
 var _jumps: Array[MultiMesh] = []
 var _taps: Array[AudioStreamPlayer3D] = []
 var _slams: Array[AudioStreamPlayer3D] = []
@@ -83,7 +83,6 @@ func draw(alpha: float) -> void:
 			m.albedo_color = CHALK.lerp(HOT, share)
 			m.albedo_color.a = 0.55 + 0.4 * beat
 		_calls[i].visible = held or (since >= 0.0 and since < CALL_STAYS)
-		_calls[i].scale = Vector3.ONE * (1.0 + (0.35 * share if held else 0.35))
 		_jump(i, since)
 
 
@@ -119,7 +118,7 @@ func _add_table(at: Vector3, cache: Dictionary[String, Material]) -> void:
 	held.mesh = t.mesh()
 	hand.add_child(held)
 	_rings.append(_ring(root))
-	_calls.append(_call(root))
+	_calls.append(Speech.open(root, Speech.Kind.SHOUT, CALL, Vector3.UP * CALL_HEIGHT))
 	_jumps.append(_loose(root, cache))
 	_taps.append(_sound(root, HillSynth.taps(DominoSim.RAISE_TIME), -4.0))
 	_slams.append(_sound(root, HillSynth.slam(), 3.0))
@@ -168,20 +167,6 @@ func _ring(root: Node3D) -> MeshInstance3D:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mi)
 	return mi
-
-
-func _call(root: Node3D) -> Label3D:
-	var l := Label3D.new()
-	l.text = CALL
-	l.font_size = 64
-	l.pixel_size = 0.006
-	l.outline_size = 16
-	l.modulate = CHALK
-	l.outline_modulate = INK
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.position = Vector3.UP * CALL_HEIGHT
-	root.add_child(l)
-	return l
 
 
 ## The tiles on the table that jump at the slam.

@@ -24,7 +24,7 @@ const DOWN: Array[String] = ["They were for sale.", "Sold as seen.", "Every one 
 
 var chairs: Array[Node3D] = []
 var strip: MeshInstance3D
-var said: Label3D
+var said: Speech
 var _world: SimWorld
 var _paint: StandardMaterial3D
 var _creak: AudioStreamPlayer3D
@@ -55,16 +55,7 @@ func bind(world: SimWorld) -> void:
 		add_child(mi)
 		chairs.append(mi)
 	_add_strip()
-	said = Label3D.new()
-	said.font_size = 40
-	said.pixel_size = 0.007
-	said.outline_size = 11
-	said.outline_modulate = INK
-	said.modulate = CHALK
-	said.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	said.visible = false
-	said.position = world.chairs.at + SAY_AT
-	add_child(said)
+	said = Speech.open(self, Speech.Kind.SAY, "", world.chairs.at + SAY_AT)
 	_creak = _sound(ChairSynth.creak(), -4.0)
 	_crash = _sound(ChairSynth.crash(), 2.0)
 	_saves = world.chairs.saves

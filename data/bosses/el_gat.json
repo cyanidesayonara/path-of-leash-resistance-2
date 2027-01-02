@@ -10,6 +10,6 @@
   "goals": [
     {"id": "paw", "kind": "boss", "label": "Boop him when his paw is sore, or catch his tail", "count": 1},
     {"id": "pounce", "kind": "boss", "label": "Have him land on a tight leash, or a palm", "count": 2},
-    {"id": "settle", "kind": "boss", "label": "Wind the leash round his tail, then a boop", "count": 3}
+    {"id": "settle", "kind": "boss", "label": "Wind the leash around his tail, then a boop", "count": 3}
   ]
 }

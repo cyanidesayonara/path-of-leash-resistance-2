@@ -48,7 +48,7 @@ const WALKS: Array[Dictionary] = [
 	},
 	{
 		"key": "8",
-		"title": "Round the Sagrada Família",
+		"title": "Around the Sagrada Família",
 		"sub": "Metro L5: central monument, twin ponds & crowds",
 		"path": "res://data/missions/sagrada_walk.json",
 	},
@@ -151,7 +151,7 @@ const WALKS: Array[Dictionary] = [
 	{
 		"key": "",
 		"title": "Before the Tour Groups",
-		"sub": "Round the basilica the other way, before the tour groups",
+		"sub": "Around the basilica the other way, before the tour groups",
 		"path": "res://data/missions/sagrada_back.json",
 	},
 	{
@@ -301,7 +301,7 @@ const WALKS: Array[Dictionary] = [
 	{
 		"key": "",
 		"title": "The Long Way Round",
-		"sub": "The clearing, the east steps, right round the water",
+		"sub": "The clearing, the east steps, all the way around the water",
 		"path": "res://data/missions/collserola_far.json",
 	},
 	{

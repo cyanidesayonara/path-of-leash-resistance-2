@@ -50,7 +50,7 @@ var _dog_mask := PackedInt32Array()
 ## Where each stands, as drawn: reading it back from a MultiMesh is slow.
 var _at: Array[Transform3D] = []
 var _dog_at: Array[Transform3D] = []
-var _says: Label3D
+var _says: Speech
 var _rope_meshes: Array[ArrayMesh] = []
 var _center := PackedVector3Array()
 var _pos := PackedVector3Array()
@@ -211,26 +211,13 @@ func _draw_says(c: CrowdSim) -> void:
 	if _says == null:
 		if bent.is_empty():
 			return
-		_says = _say()
+		_says = Speech.open(self, Speech.Kind.SAY)
 	_says.visible = not bent.is_empty()
 	if not bent.is_empty():
 		var turn := floori(_world.tick * SimClock.DT / SAY_TIME)
 		var i := bent[turn % bent.size()]
 		_says.text = COOS[(turn + i) % COOS.size()]
 		_says.position = c.pos[i] + Vector3.UP * SAY_HEIGHT
-
-
-func _say() -> Label3D:
-	var l := Label3D.new()
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.no_depth_test = true
-	l.font_size = CapsuleView.BUBBLE_FONT
-	l.outline_size = CapsuleView.BUBBLE_OUTLINE
-	l.pixel_size = CapsuleView.BUBBLE_PIXEL * 0.8
-	l.modulate = Color("#ffc2d8")
-	l.outline_modulate = CapsuleView.BUBBLE_OUTLINE_COLOR
-	add_child(l)
-	return l
 
 
 ## A person's gait as (phase, swing) in radians, for tests: a headless run

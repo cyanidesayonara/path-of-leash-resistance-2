@@ -5,6 +5,7 @@ extends Node3D
 ## tools/sculpt/cat.py. Set `gaze`, `wary`, `wash`, `reach` and `asleep` and
 ## call `tick`. Feet at y 0, nose -z.
 
+const PEPPER := 0.08  # how unlike each other the hairs are
 const SCULPT := preload("res://view/models/tofu.glb")
 const EYEBALL := preload("res://view/shaders/cartoon_eye.gdshader")
 const GINGER := Color("#d99b5f")
@@ -29,6 +30,7 @@ const TAIL_LINKS := 7
 const TAIL_LINK := 0.062
 const TAIL_WRAP := 0.42  # rad a link: round her side to her toes
 ## Asleep, her head is on her paws, turned to whoever is looking.
+const YAWN := 1.5  # s
 const SLEEP_AT := Vector3(-0.018, 0.066, -0.118)
 const SLEEP_TURN := Vector3(-0.12, -0.75, -0.3)
 
@@ -40,6 +42,7 @@ var gaze := Vector2.ZERO
 var wary := 0.0  # 0-1: ears flat, leaning away, tail lashing
 var wash := 0.0  # 0-1: licking her shoulder
 var asleep := 0.0  # 0-1: curled up
+var hiss := 0.0  # 0-1: her mouth wide open at somebody
 
 var head: Node3D
 var ears: Array[Node3D] = []
@@ -48,12 +51,16 @@ var tail: Array[Node3D] = []
 var _lids: Array[Node3D] = []
 var _wet: Array[ShaderMaterial] = []
 var _rim: MeshInstance3D
+var _skull: MeshInstance3D
+var _gape: MeshInstance3D
+var _yawn := 0.0  # s left of one
+var _slept := 0.0
 var _sat: Node3D
 var _curl: Node3D
 var _torso: Node3D
 var _time := 0.0
 var _paw: Node3D
-var _skin := SkinMesh.fur_material(false, 0.08)
+var _skin := SkinMesh.fur_material(false, PEPPER)
 
 
 func _init() -> void:
@@ -69,7 +76,8 @@ func _init() -> void:
 	_part(_curl, piece("Curl"), Vector3.ZERO, _skin)
 	_part(_curl, piece("CurlVest"))
 	head = _joint(self, HEAD_AT)
-	_part(head, piece("Head"), Vector3.ZERO, _skin)
+	_skull = _part(head, piece("Head"), Vector3.ZERO, _skin)
+	_gape = _part(head, piece("Gape"))
 	_part(head, piece("Features"))
 	_part(head, piece("RimLow"))
 	_rim = _part(head, piece("RimTop"))
@@ -92,7 +100,9 @@ static func piece(what: String) -> Mesh:
 
 ## Cloth, piping, nose and lips: their colors are the sculpt's own.
 static func _painted(mesh: Mesh) -> Mesh:
-	var gloss: Dictionary[String, float] = {"nose": 0.35, "gold": 0.3, "ink": 0.5, "lips": 0.6}
+	var gloss: Dictionary[String, float] = {
+		"nose": 0.35, "gold": 0.3, "ink": 0.5, "lips": 0.6, "teeth": 0.3, "tongue": 0.35
+	}
 	for i in mesh.get_surface_count():
 		var mat := SkinMesh.material(false)
 		mat.roughness = gloss.get(mesh.surface_get_material(i).resource_name, 0.8)
@@ -108,6 +118,8 @@ static func _joint(parent: Node3D, at: Vector3) -> Node3D:
 
 
 func _part(parent: Node3D, mesh: Mesh, at := Vector3.ZERO, mat: Material = null) -> MeshInstance3D:
+	if mesh.has_meta("points"):
+		mat = SkinMesh.coat(mesh, false, PEPPER)
 	var mi := SkinMesh.part(parent, mesh, mat)
 	mi.position = at
 	return mi
@@ -211,6 +223,7 @@ func tick(dt: float) -> void:
 	var sigh := sin(_time * 1.15)
 	_curl.scale = Vector3.ONE * (1.0 + sigh * 0.008) + Vector3.UP * sigh * 0.018
 	_curl.scale.y *= 1.0 + 0.3 * smoothstep(1.0, 0.5, asleep)
+	_open_mouth(dt)
 	_turn_head(down, sigh)
 	_look()
 	for i in ears.size():
@@ -224,6 +237,18 @@ func tick(dt: float) -> void:
 		tail[i].rotation.y = TAIL_WRAP * (1.35 if i < 4 else 0.85) + lash * most
 	var tip := tail[tail.size() - 1]
 	tip.rotation.x = -0.25 - 0.3 * maxf(0.0, sin(_time * 1.1))
+
+
+## She hisses at whoever asks for it, and yawns when she wakes.
+func _open_mouth(dt: float) -> void:
+	if _slept > 0.6 and asleep < 0.3:
+		_yawn = YAWN
+		_slept = 0.0
+	_slept = maxf(_slept, asleep)
+	_yawn = maxf(_yawn - dt, 0.0)
+	var wide := maxf(hiss * (0.92 + 0.08 * sin(_time * 31.0)), sin(PI * _yawn / YAWN))
+	_skull.set_blend_shape_value(0, wide)
+	_gape.visible = wide > 0.02
 
 
 func _turn_head(down: float, sigh: float) -> void:
@@ -241,11 +266,13 @@ func _turn_head(down: float, sigh: float) -> void:
 func _look() -> void:
 	var beat := fposmod(_time * 0.17, 1.0)
 	var shut := 0.95 * smoothstep(0.05, 0.02, absf(beat - 0.5))
-	shut = maxf(maxf(shut, wash), asleep)
+	shut = maxf(maxf(shut, wash), maxf(asleep, sin(PI * _yawn / YAWN)))
+	shut = maxf(shut, 0.2 * (1.0 - wary) + 0.16 * hiss)  # not much is worth the whole eye
 	_rim.visible = shut < 0.75
 	for i in _lids.size():
 		var side := -1.0 if i == 0 else 1.0
-		_lids[i].rotation.x = lerpf(LID_OPEN, LID_SHUT, shut)
+		var slant := side * (0.1 + 0.3 * hiss)
+		_lids[i].rotation = Vector3(lerpf(LID_OPEN, LID_SHUT, shut), 0.0, slant * (1.0 - shut))
 		var to := Vector2(-gaze.x - head.rotation.y * -1.0, gaze.y - head.rotation.x)
 		to = to.clamp(Vector2(-0.3, -0.2), Vector2(0.3, 0.2)) * (1.0 - wash)
 		_wet[i].set_shader_parameter("gaze", to - Vector2(side * PUPIL_IN, 0.0))

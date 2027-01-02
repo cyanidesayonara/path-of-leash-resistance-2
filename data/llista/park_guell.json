@@ -32,7 +32,7 @@
     {
       "id": "pillar_wrap",
       "kind": "wrap",
-      "label": "Two turns round a palm in the gardens",
+      "label": "Two turns around a palm in the gardens",
       "solid": "palm_guell_se",
       "turns": 2.0,
       "core": true

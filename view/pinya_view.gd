@@ -49,7 +49,7 @@ var _place: Array[Vector2] = []
 var _tower: Node3D
 var _tiers: Array[Node3D] = []
 var _ring: MeshInstance3D
-var _call: Label3D
+var _call: Speech
 var _scarves: Array[MeshInstance3D] = []
 var _gralla: AudioStreamPlayer3D
 var _rush: AudioStreamPlayer3D
@@ -352,16 +352,7 @@ func _still(label: String, mesh: Mesh, col: Color) -> MeshInstance3D:
 
 
 func _add_call() -> void:
-	_call = Label3D.new()
-	_call.text = CALL
-	_call.font_size = 72
-	_call.pixel_size = 0.014
-	_call.outline_size = 18
-	_call.modulate = CREAM
-	_call.outline_modulate = INK
-	_call.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_call.position = Vector3.UP * 3.4
-	add_child(_call)
+	_call = Speech.open(self, Speech.Kind.SHOUT, CALL, Vector3.UP * 3.1)
 
 
 func _sound(stream: AudioStreamWAV, db: float) -> AudioStreamPlayer3D:

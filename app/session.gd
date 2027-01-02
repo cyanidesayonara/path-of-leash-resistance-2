@@ -271,6 +271,7 @@ func _ready() -> void:
 		split = SplitScreen.new()
 		add_child(split)
 		split.bind(get_viewport())
+	SessionSpeech.mount(self)
 	for _i in world.dogs.size():
 		_control_frames.append(ControlFrame.new())
 	_map_input()

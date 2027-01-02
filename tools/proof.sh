@@ -47,6 +47,10 @@ play() {
     said="$(grep "expect failed" "${dest}/godot.log")"
     printf 'FAIL  %s: an expect failed (log: %s)\n%s\n' "${name}" "${dest}/godot.log" "${said}"
     return 1
+  elif grep -qE 'SCRIPT ERROR|Parse Error' "${dest}/godot.log"; then
+    said="$(grep -A1 -E 'SCRIPT ERROR|Parse Error' "${dest}/godot.log" | sort | uniq -c | sort -rn | head -6)"
+    printf 'FAIL  %s: script errors (log: %s)\n%s\n' "${name}" "${dest}/godot.log" "${said}"
+    return 1
   elif [ -f "${dest}/report.json" ]; then
     echo "ok    ${name} ($(( $(date +%s) - start )) s)"
   else

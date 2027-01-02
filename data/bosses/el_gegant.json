@@ -9,7 +9,7 @@
   "boss": "gegant",
   "goals": [
     {"id": "fell", "kind": "boss", "label": "Trip him, or let him meet a lamppost", "count": 1},
-    {"id": "dance", "kind": "boss", "label": "Run rings round the dance", "count": 2},
+    {"id": "dance", "kind": "boss", "label": "Run rings around the dance", "count": 2},
     {"id": "settle", "kind": "boss", "label": "Wind him up, and boop him when he bows", "count": 3}
   ]
 }
