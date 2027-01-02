@@ -12,7 +12,7 @@ func test_park_guell_layout_mission_and_sim_step() -> void:
 	check(mission != null and layout != null, "mission and layout loaded")
 	if mission == null or layout == null:
 		return
-	check_eq(mission.goals.size(), 5, "five Park Güell goals")
+	check_eq(mission.goals.size(), 6, "six Park Güell goals")
 	var built := GreyboxBuilder.build(layout)
 	check_eq(LayoutAudit.audit(layout, built), [] as Array[String], "layout audit passes")
 	check_eq(LayoutAudit.routes(layout), [] as Array[String], "route audit passes")
