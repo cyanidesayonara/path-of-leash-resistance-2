@@ -15,6 +15,7 @@ var effects := 0.85
 var fullscreen := false
 var vsync := true
 var render_scale := 1.0
+var has_render_scale := false
 ## The controls legend at the bottom right of play (H toggles it too).
 var show_hints := true
 ## The small map at the bottom left of play (docs/specs/hud-wayfinding.md).
@@ -37,6 +38,7 @@ static func load_from(path := PATH) -> GameSettings:
 	out.effects = _num(cfg, "audio", "effects", out.effects)
 	out.fullscreen = _bool(cfg, "display", "fullscreen", out.fullscreen)
 	out.vsync = _bool(cfg, "display", "vsync", out.vsync)
+	out.has_render_scale = cfg.has_section_key("display", "render_scale")
 	out.render_scale = _num(cfg, "display", "render_scale", out.render_scale)
 	out.show_hints = _bool(cfg, "game", "show_hints", out.show_hints)
 	out.small_map = _bool(cfg, "game", "small_map", out.small_map)
@@ -102,6 +104,8 @@ func set_value(key: String, value: Variant) -> bool:
 				return false
 			var f: float = value
 			set(key, f)
+			if key == "render_scale":
+				has_render_scale = true
 		"fullscreen", "vsync", "show_hints", "small_map", "pause_unfocused":
 			if typeof(value) != TYPE_BOOL:
 				return false

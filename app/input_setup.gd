@@ -228,11 +228,13 @@ static func read_devices(
 			action_name(p, "move_up"),
 			action_name(p, "move_down")
 		)
+		if p == 0 and TouchControls.active and raw.length_squared() < 0.0001:
+			raw = TouchControls.move
 		var move := raw
 		if camera != null and p < frames.size():
 			var cam := split.camera_for(p, camera) if split != null else camera
 			move = cam.steer(frames[p], raw, SimClock.DT)
-		var bits := 0
+		var bits := TouchControls.bits if (p == 0 and TouchControls.active) else 0
 		if Input.is_action_pressed(action_name(p, "sprint")):
 			bits |= InputFrame.Act.SPRINT
 		if Input.is_action_pressed(action_name(p, "plant")):

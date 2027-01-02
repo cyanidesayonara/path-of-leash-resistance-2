@@ -86,6 +86,7 @@ var controls_menu: ControlsMenu
 var credits_screen: CreditsScreen
 var dog_picker: DogPicker
 var human_picker: HumanPicker
+var touch_controls: TouchControls
 ## The player's settings (GameSettings); live play reads them at start.
 var settings: GameSettings
 var settings_path := GameSettings.PATH
@@ -191,6 +192,7 @@ func _ready() -> void:
 		progress = SaveProgress.load_save(save_path)
 		settings_path = opts.get("settings", settings_path)
 		settings = GameSettings.load_from(settings_path)
+		SessionUi.prepare_mobile(self, opts)
 		settings.apply(get_viewport(), not own_options)
 		# Before any player starts: muted means silent from the first frame.
 		AudioMute.set_muted(progress.muted)
@@ -402,6 +404,7 @@ func _process(delta: float) -> void:
 			step_sim(inputs)
 		_draw(clock.alpha())
 	var view_dt := _view_dt
+	SessionUi.sync_touch(self)
 	PortalSdk.update(self, delta)
 	if not (photo_mode.active or menus_freeze()):
 		leash_sound.update(view_dt)

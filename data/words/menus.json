@@ -118,6 +118,8 @@
   "Walk left": ["Camina a l'esquerra", "Camina a la izquierda"],
   "Walk right": ["Camina a la dreta", "Camina a la derecha"],
   "Run": ["Corre", "Corre"],
+  "Plant": ["Planta't", "Plántate"],
+  "Pause": ["Pausa", "Pausa"],
   "Plant your paws": ["Clava les potes", "Clava las patas"],
   "Sniff": ["Ensuma", "Huele"],
   "Mark": ["Marca", "Marca"],

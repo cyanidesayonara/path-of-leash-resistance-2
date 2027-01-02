@@ -449,6 +449,14 @@ static func mount(sess: Session, show_title: bool) -> void:
 	sess.pause_menu.settings_picked.connect(
 		func() -> void: SessionMenus.open_settings(sess, "pause")
 	)
+	sess.touch_controls = TouchControls.new()
+	sess.touch_controls.forced = WebPerf.force_mobile
+	sess.touch_controls.pause_requested.connect(
+		func() -> void:
+			if sess.pause_menu != null and not sess.pause_menu.showing:
+				sess.pause_menu.open(sess._can_restart())
+	)
+	sess.add_child(sess.touch_controls)
 	if show_title:
 		sess.look.hold_light(TITLE_LIGHT)
 		sess.title_screen = TitleScreen.new()
@@ -477,15 +485,47 @@ static func picking(sess: Session) -> bool:
 
 
 ## The HUD, the place name and the controls legend stay off the title; the legend also
-## follows its setting.
+## follows its setting and steps aside while touch controls are up.
 static func sync_hud(sess: Session) -> void:
 	var on_title := sess.title_screen != null and sess.title_screen.visible
+	var on_touch := sess.touch_controls != null and sess.touch_controls.showing
 	if sess.controls_legend != null:
 		var hints := sess.settings == null or sess.settings.show_hints
-		sess.controls_legend.visible = hints and not on_title
+		sess.controls_legend.visible = hints and not on_title and not on_touch
 	if sess.hud != null:
 		sess.hud.visible = not on_title
 	if sess.place_banner != null:
 		sess.place_banner.visible = not on_title
 	if sess.place_labels != null:
 		sess.place_labels.visible = not on_title
+
+
+## Applies --touch=1 and default web/phone render scale before GameSettings.apply.
+static func prepare_mobile(sess: Session, opts: Dictionary[String, String]) -> void:
+	if opts.get("touch", "") == "1":
+		WebPerf.force_mobile = true
+		UiFit.force_phone = true
+	if sess.settings != null and not sess.settings.has_render_scale:
+		var sz := sess.get_viewport().get_visible_rect().size
+		sess.settings.render_scale = WebPerf.default_render_scale(
+			sz, WebPerf.is_web(), WebPerf.is_phone(), GameSettings.SCALES
+		)
+
+
+## Keeps touch controls out of menus, title, results, and overlays, clearing held fingers.
+static func sync_touch(sess: Session) -> void:
+	var tc := sess.touch_controls
+	if tc == null:
+		return
+	var on_title := sess.title_screen != null and sess.title_screen.visible
+	var on_results := sess.results_card != null and sess.results_card.shown
+	var blocked := (
+		on_title or on_results or sess.menus_freeze() or not open_overlays(sess).is_empty()
+	)
+	var show_now := tc.showing and not blocked
+	if tc.visible != show_now:
+		tc.visible = show_now
+		TouchControls.active = show_now
+		if not show_now:
+			tc.clear_held()
+		sync_hud(sess)
