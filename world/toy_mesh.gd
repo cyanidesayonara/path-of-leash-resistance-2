@@ -61,12 +61,18 @@ func mesh() -> ArrayMesh:
 	for mat in _order:
 		if _bufs.has(mat):
 			var b := _bufs[mat]
-			if not b.verts.is_empty():
+			var count := b.verts.size()
+			if count > 0:
+				var idx := PackedInt32Array()
+				idx.resize(count)
+				for i in count:
+					idx[i] = i
 				var arrays: Array = []
 				arrays.resize(Mesh.ARRAY_MAX)
 				arrays[Mesh.ARRAY_VERTEX] = b.verts
 				arrays[Mesh.ARRAY_NORMAL] = b.norms
 				arrays[Mesh.ARRAY_TEX_UV] = b.uvs
+				arrays[Mesh.ARRAY_INDEX] = idx
 				out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 				out.surface_set_material(out.get_surface_count() - 1, mat)
 		if _tools.has(mat):
