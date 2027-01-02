@@ -14,7 +14,8 @@
     {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap a Consell de Cent lamp", "solid": "consell_lamp_w", "turns": 1},
     {"id": "mark_lamp", "kind": "mark", "label": "Mark the other Consell de Cent lamp", "solid": "consell_lamp_e"},
     {"id": "dig_planter", "kind": "dig", "label": "Dig in a superblock planter", "solid": "superilla_planter_sw"},
-    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff the superblock's south bench", "solid": "superilla_bench_s"},
+    {"id": "foil_pickpocket", "kind": "pest", "what": "pickpocket", "label": "Stop a pickpocket in the Eixample", "count": 1},
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human around a post", "count": 1},
     {"id": "visit_granados", "kind": "visit", "label": "Reach Enric Granados", "anchor": "place_granados", "radius": 8.0},
     {"id": "scatter", "kind": "scatter", "label": "Scatter the superblock pigeons", "count": 1}
   ]

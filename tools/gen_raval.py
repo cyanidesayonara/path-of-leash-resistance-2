@@ -200,6 +200,20 @@ def anchors() -> list[dict]:
         anchor("crowd_ped_b_1", "crowd", "Hospital E", 126, 135.4, Y),
         anchor("crowd_walker_a_0", "crowd", "Dog walker, Sant Pau W", 40, 214.4, Y),
         anchor("crowd_walker_a_1", "crowd", "Dog walker, Sant Pau E", 122, 214.4, Y),
+        # Human Look-Up musicians
+        anchor("musician_angels", "musician", "MACBA busker", 76, 44, Y),
+        anchor("musician_rambla", "musician", "Rambla del Raval guitarist", 75, 166, Y),
+        # Floating L-E-A-S-H letters from Plaça dels Àngels to the Rambla del Raval
+        anchor("letter_l", "letter", "L", 84, 38, Y),
+        anchor("letter_e", "letter", "E", 67, 88, Y),
+        anchor("letter_a", "letter", "A", 70, 106, Y),
+        anchor("letter_s", "letter", "S", 72, 146, Y),
+        anchor("letter_h", "letter", "H", 71, 192, Y),
+        # Street pests (docs/specs/street-pests.md), off walk lines and <= 7.5 m from wrappable poles
+        anchor("pest_angels_pickpocket", "pickpocket", "Pickpocket in Plaça dels Àngels", 87, 38, Y),
+        anchor("pest_cat_pickpocket", "pickpocket", "Pickpocket by the big cat", 75, 194, Y),
+        anchor("pest_pati_dog", "pest_dog", "Unfriendly dog in the old hospital courtyard", 67, 106, Y),
+        anchor("pest_rambla_dog", "pest_dog", "Unfriendly dog under the Rambla palms", 68, 176, Y),
     ]
     out += drawn_walk(out, FAR_WALK)
     return out + reverse_walk(out) + bout()
