@@ -309,7 +309,8 @@ static func fleece(sculpt: Mesh) -> ArrayMesh:
 		var lie := Vector3(lies[i].x, says[i].y, lies[i].y)
 		combs.append_array([lie.x, lie.y, lie.z, 1.0])
 		rests.append_array([lie.x, lie.y, lie.z])
-	var shells := clampi(ceili(most / SHELL_GAP), SHELLS_LEAST, SHELLS_MOST) if most > 0.0 else 0
+	var cap := WebPerf.max_fur_shells(WebPerf.is_web(), WebPerf.is_phone())
+	var shells := clampi(ceili(most / SHELL_GAP), mini(SHELLS_LEAST, cap), cap) if most > 0.0 else 0
 	parts[Mesh.ARRAY_TEX_UV] = uv
 	parts[Mesh.ARRAY_TEX_UV2] = uv2
 	parts[Mesh.ARRAY_TANGENT] = combs

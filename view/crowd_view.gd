@@ -197,7 +197,8 @@ func _eyes() -> PackedVector3Array:
 
 static func _is_near(p: Vector3, eyes: PackedVector3Array) -> bool:
 	for e in eyes:
-		if p.distance_squared_to(e) < NEAR * NEAR:
+		var near_dist := WebPerf.crowd_near_dist(WebPerf.is_web(), WebPerf.is_phone())
+		if p.distance_squared_to(e) < near_dist * near_dist:
 			return true
 	return false
 

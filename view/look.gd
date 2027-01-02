@@ -103,6 +103,7 @@ func setup(opts: Dictionary[String, String], ropes: RopeView, barri: BarriStyle 
 	set_lens(TiltShiftLens.parse(lens_arg))
 	set_gi(parse_gi(gi_arg))
 	set_outline(outline_arg == "1")
+	WebPerf.tune_viewport(get_viewport(), _sun, env, WebPerf.is_web(), WebPerf.is_phone())
 
 
 func set_light(s: LightPreset.Setting, animate := false) -> void:
