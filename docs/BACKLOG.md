@@ -1107,11 +1107,13 @@ Work through these in order after the private-repo switch (88).
     First a few samples in Catalan, Spanish and English for him to judge, each voice's
     license checked for use in a game that is sold. `docs/VISION.md` has voice acting out of
     scope: it is his to change.
-    Asked instead by the audio agent (`polr-series` issue 32, 2027-01-02, which says he
-    ruled generated voices out): five loops of real Barcelona streets as a murmur under the
-    bubbles, Gràcia first. Not begun: it waits for PR 151, and for his word on CC-BY
-    recordings of a street (decision 32 allows them for music). The web pack has about
-    0.55 MB left of its 20: room for two loops of 140 KB, not for five.
+    Not ruled out (Santtu, 2027-01-02): another agent is making voices on his PC, and he
+    listens before anything goes in. Recordings under CC-BY may be used, with credits.
+    Asked by the audio agent the same day (`polr-series` issues 32 and 33), not begun:
+    a. Five loops of real Barcelona streets as a murmur under the bubbles, Gràcia first.
+    b. Five picked effects in place of `SoundSynth`'s leash snap, bonk, bark, chime and
+       flutter. Small, and on its own.
+    The web pack has about 0.55 MB left of its 20, and the web files of both come to 228 KB.
 105. **The walk agent's review** of `d8f665a` (2027-01-01, sent by Santtu). Checked here.
     Done: the street cries, words on top of each other and of the map, dashes in what people
     say, drives that fail on a script error, a paler dark dog and shade/night rim light,
