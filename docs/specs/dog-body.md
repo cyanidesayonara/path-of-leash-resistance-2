@@ -84,7 +84,9 @@ Drawing only. Tests: `tests/unit/test_faces.gd`.
 hair is short, so fur costs triangles (about 187,000 on Millie) and no draw calls. Each
 point knows how long its hair is and which way it is combed; `view/shaders/fur.gdshader`
 bends the shells along it and cuts them into strands that thin toward the tip, dark at
-the root and pale at the end, with light coming through the edge. A short coat is velvet.
+the root and pale at the end, with light coming through the edge. Dark coats without pale
+limbs get a subtle sRGB lift on dark fur and a grazing Fresnel rim so the dog still reads
+in shade and at night while staying near black in the middle. A short coat is velvet.
 Far off, where hairs are smaller than a pixel, only locks are drawn, so a coat does not
 shimmer. Fur is kept out of the shadow passes: a bare skin casts for it. As a dog gets
 smaller on screen her mesh drops to every other shell, then every fourth on a coarser

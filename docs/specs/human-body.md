@@ -41,6 +41,7 @@ phone in one hand and the leash reel in the other. Drawing only.
   signal, a glance back at the dog when she pulls, hauled over by a yank,
   windmilling through a whirl or a fling, stumbling, and sat down hard.
   About to do something, the phone comes up and its screen turns yellow.
-- **Trouble tints the top** halfway to the old warning colors, so the
-  read from the play camera stays.
+- **Trouble shows by posture and face**, never by recoloring the top (tops
+  come in many colors): every mood pushes its silhouette so it reads as a black
+  shape from play distance.
 - Feet are placed as the dog's paws are: the stride goes by distance.
