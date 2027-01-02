@@ -15,17 +15,17 @@ const SIZE := Vector2i(1920, 1080)
 const SUPERSAMPLE := 2.0
 const LAYOUT := "res://data/layouts/gracia_loop.json"
 ## Where she sits, and which way she and the camera look.
-const SPOT := Vector3(62.0, 0.15, 279.0)
+const SPOT := Vector3(74.0, 0.15, 269.0)
 const YAW := 5.3  # rad, the camera's side of her
 const EYE := Vector3(0.62, 0.42, 1.75)  # m from her, before the turn
 const AIM := Vector3(0.62, 0.48, 0.0)
 const FOV := 38.0
 const TURNED := 0.25  # rad, her body off the camera's line
-const LOOKS_UP := Vector2(-0.52, 0.24)  # rad, her head: up, and to the leash
+const LOOKS_UP := Vector2(-0.56, 0.22)  # rad, her head: up, and to the leash
 const SIT_TIME := 12.0  # s, long enough to have sat down
 const LEASH_RADIUS := 0.011
-const HAND := Vector3(1.12, 1.9, -0.1)  # m from her: past the top of the frame
-const SAG := 0.07
+const HAND := Vector3(1.42, 1.95, -0.55)  # m from her: past the top of the frame
+const SAG := 0.09
 ## The logo: metres across its three lines, and where it stands.
 const LOGO_WIDE := 5.0
 const LOGO_AT := Vector2(0.68, 0.36)  # of the picture
@@ -42,6 +42,7 @@ var _args: Dictionary[String, String] = {}
 
 
 func _initialize() -> void:
+	root.add_child(QuitGuard.new())
 	_run.call_deferred()
 
 
@@ -84,7 +85,8 @@ static func _rounded(img: Image) -> Image:
 
 func _port(clear: bool) -> SubViewport:
 	var port := SubViewport.new()
-	port.size = Vector2i(SIZE * (0.5 if _args.has("quick") else SUPERSAMPLE))
+	var scale := 0.5 if _args.has("quick") else _num("scale", SUPERSAMPLE)
+	port.size = Vector2i(SIZE * scale)
 	port.msaa_3d = Viewport.MSAA_4X
 	port.own_world_3d = true
 	port.transparent_bg = clear
@@ -104,7 +106,7 @@ func _street(port: SubViewport) -> void:
 	port.add_child(GreyboxBuilder.build(layout))
 	var look := Look.new()
 	port.add_child(look)
-	var opts: Dictionary[String, String] = {"lens": "off", "light": _args.get("light", "day")}
+	var opts: Dictionary[String, String] = {"lens": "off", "light": _args.get("light", "golden")}
 	look.setup(opts, null, BarriStyle.load_id(layout.style, reader))
 	var side := Basis(Vector3.UP, _num("yaw", YAW))
 	var dog := DogBody.new()
@@ -114,11 +116,12 @@ func _street(port: SubViewport) -> void:
 	dog.rotation.y = _num("yaw", YAW) + PI + TURNED
 	for i: int in roundi(SIT_TIME * 60.0):
 		dog.tick(1.0 / 60.0)
-	dog.neck.rotation = Vector3(_num("up", LOOKS_UP.x) * 0.5, _num("side", LOOKS_UP.y) * 0.4, 0.0)
-	dog.head.rotation = Vector3(_num("up", LOOKS_UP.x) * 0.5, _num("side", LOOKS_UP.y) * 0.6, 0.06)
-	for eye in dog.eyes:
-		eye.scale.y = 1.0
-	_leash(port, dog.collar_at(), SPOT + side * HAND)
+	dog.neck.rotation = Vector3(_num("up", LOOKS_UP.x) * 0.45, _num("side", LOOKS_UP.y) * 0.4, 0.0)
+	dog.head.rotation = Vector3(
+		_num("up", LOOKS_UP.x) * 0.45, _num("side", LOOKS_UP.y) * 0.55, 0.08
+	)
+	var hand := SPOT + side * HAND
+	_leash(port, dog.clip_leash(hand), hand, dog)
 	var cam := Camera3D.new()
 	cam.fov = FOV
 	port.add_child(cam)
@@ -127,11 +130,12 @@ func _street(port: SubViewport) -> void:
 
 
 ## The rope as the game draws it, from her collar to whoever holds it.
-func _leash(port: SubViewport, clip: Vector3, hand: Vector3) -> void:
+func _leash(port: SubViewport, clip: Vector3, hand: Vector3, dog: DogBody) -> void:
 	var center := PackedVector3Array()
 	for i: int in 41:
 		var t := i / 40.0
 		center.append(clip.lerp(hand, t) + Vector3.DOWN * SAG * sin(t * PI))
+	dog.wear_leash(center, LEASH_RADIUS)
 	var pos := PackedVector3Array()
 	var nor := PackedVector3Array()
 	pos.resize(center.size() * RopeView.SIDES)

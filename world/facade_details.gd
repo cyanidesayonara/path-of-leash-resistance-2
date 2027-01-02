@@ -448,9 +448,10 @@ static func _multi(
 	mmi.name = label
 	mmi.multimesh = mm
 	mmi.material_override = override
-	mmi.visibility_range_end = DETAIL_RANGE
-	mmi.visibility_range_end_margin = GreyboxBuilder.RANGE_MARGIN
-	if not shadows:
+	var scale := WebPerf.prop_range_scale(WebPerf.is_web(), WebPerf.is_phone())
+	mmi.visibility_range_end = DETAIL_RANGE * scale
+	mmi.visibility_range_end_margin = GreyboxBuilder.RANGE_MARGIN * scale
+	if not shadows or WebPerf.is_phone():
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(mmi)
 

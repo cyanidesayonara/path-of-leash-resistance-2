@@ -42,7 +42,23 @@ func test_web_perf_shells_crowd_and_shadows() -> void:
 		"phone uses 2 shadow splits"
 	)
 	check_near(sun.directional_shadow_max_distance, 55.0, 0.01, "phone tightens shadow reach")
+	check(not sun.directional_shadow_blend_splits, "phone disables shadow split blending")
 	check(not env.glow_enabled, "phone disables glow")
+	env.glow_enabled = true
+	sun.directional_shadow_blend_splits = true
+	WebPerf.tune_viewport(null, sun, env, true, false)
+	check(not env.glow_enabled, "web desktop disables glow for WebGL2 speed")
+	check(not sun.directional_shadow_blend_splits, "web disables shadow split blending")
+	check_eq(WebPerf.crowd_max_dist(false, false), 0.0, "desktop crowd draw distance is unlimited")
+	check(
+		WebPerf.crowd_max_dist(true, true) < WebPerf.crowd_max_dist(true, false),
+		"phone culls distant crowd closer than web desktop"
+	)
+	check_eq(WebPerf.prop_range_scale(false, false), 1.0, "desktop keeps full prop range")
+	check(
+		WebPerf.prop_range_scale(true, true) < WebPerf.prop_range_scale(true, false),
+		"phone tightens prop culling more than web desktop"
+	)
 	sun.free()
 
 

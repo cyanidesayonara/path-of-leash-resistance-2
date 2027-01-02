@@ -33,7 +33,10 @@ const LOST := 0.4
 const BALL := Vector2i(8, 4)  # faces round, and up
 const COPING := Vector2(0.12, 0.16)  # m up, and out past the parapet in all
 
-var _st := SurfaceTool.new()
+var _verts := PackedVector3Array()
+var _norms := PackedVector3Array()
+var _uvs := PackedVector2Array()
+var _uv2s := PackedVector2Array()
 var _foot := 0.0
 var _origin := Vector3.ZERO
 var _bend: Bend = null
@@ -48,7 +51,16 @@ var _cut: Array[float] = [0.0, 0.0, 0.0, 0.0]  # m off each corner
 static func build(b: Solid, style: BarriStyle) -> ArrayMesh:
 	var made := HouseMesh.new()
 	made._build(b, style)
-	return made._st.commit()
+	var out := ArrayMesh.new()
+	if not made._verts.is_empty():
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = made._verts
+		arrays[Mesh.ARRAY_NORMAL] = made._norms
+		arrays[Mesh.ARRAY_TEX_UV] = made._uvs
+		arrays[Mesh.ARRAY_TEX_UV2] = made._uv2s
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return out
 
 
 ## m, where its ground floor stands, and the number of the house being built.
@@ -66,7 +78,6 @@ static func own_of(b: Solid, one: Houses.House) -> float:
 
 
 func _build(b: Solid, style: BarriStyle) -> void:
-	_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_origin = b.center
 	_bend = b.bend
 	_foot = Houses.foot(b)
@@ -445,26 +456,50 @@ func box(a: float, y: float, d: float, size: Vector3, part: Part) -> void:
 ## A bent face, each corner with its own normal; `u` is where it lies round a
 ## tower, 0 to 1, which its windows are painted by.
 func bent(q: Array[Vector3], n: Array[Vector3], part: Part, u := Vector2.ZERO) -> void:
-	var at := [u.x, u.y, u.y, u.x]
+	var uv2 := Vector2(_code, float(part + 16 * _pattern))
+	var y_off := _origin.y - _foot
+	var ux := _seed + 0.8 * (u.x - 0.5)
+	var uy := _seed + 0.8 * (u.y - 0.5)
 	var flip := (q[1] - q[0]).cross(q[2] - q[0]).dot(n[0] + n[2]) > 0.0
-	for k: int in [0, 2, 1, 0, 3, 2] if flip else [0, 1, 2, 0, 2, 3]:
-		var round_it: float = at[k]
-		_st.set_normal(n[k])
-		_st.set_uv(Vector2(_seed + 0.8 * (round_it - 0.5), q[k].y + _origin.y - _foot))
-		_st.set_uv2(Vector2(_code, float(part + 16 * _pattern)))
-		_st.add_vertex(q[k])
+	if flip:
+		_push_v(q[0], n[0], Vector2(ux, q[0].y + y_off), uv2)
+		_push_v(q[2], n[2], Vector2(uy, q[2].y + y_off), uv2)
+		_push_v(q[1], n[1], Vector2(uy, q[1].y + y_off), uv2)
+		_push_v(q[0], n[0], Vector2(ux, q[0].y + y_off), uv2)
+		_push_v(q[3], n[3], Vector2(ux, q[3].y + y_off), uv2)
+		_push_v(q[2], n[2], Vector2(uy, q[2].y + y_off), uv2)
+	else:
+		_push_v(q[0], n[0], Vector2(ux, q[0].y + y_off), uv2)
+		_push_v(q[1], n[1], Vector2(uy, q[1].y + y_off), uv2)
+		_push_v(q[2], n[2], Vector2(uy, q[2].y + y_off), uv2)
+		_push_v(q[0], n[0], Vector2(ux, q[0].y + y_off), uv2)
+		_push_v(q[2], n[2], Vector2(uy, q[2].y + y_off), uv2)
+		_push_v(q[3], n[3], Vector2(ux, q[3].y + y_off), uv2)
 
 
 ## A face with a picture on it, from its low near corner round: UV is then where
 ## on it, across (round the house's number, as a tower's is) and up, plus `mark`.
 func painted(q: Array[Vector3], n: Vector3, part: Part, mark := 0.0) -> void:
+	var uv2 := Vector2(_code, float(part + 16 * _pattern))
+	var u0 := Vector2(_seed - 0.4, mark)
+	var u1 := Vector2(_seed + 0.4, mark)
+	var u2 := Vector2(_seed + 0.4, mark + 1.0)
+	var u3 := Vector2(_seed - 0.4, mark + 1.0)
 	var flip := (q[1] - q[0]).cross(q[2] - q[0]).dot(n) > 0.0
-	for k: int in [0, 2, 1, 0, 3, 2] if flip else [0, 1, 2, 0, 2, 3]:
-		_st.set_normal(n)
-		var across := 0.4 if k == 1 or k == 2 else -0.4
-		_st.set_uv(Vector2(_seed + across, mark + (1.0 if k > 1 else 0.0)))
-		_st.set_uv2(Vector2(_code, float(part + 16 * _pattern)))
-		_st.add_vertex(q[k])
+	if flip:
+		_push_v(q[0], n, u0, uv2)
+		_push_v(q[2], n, u2, uv2)
+		_push_v(q[1], n, u1, uv2)
+		_push_v(q[0], n, u0, uv2)
+		_push_v(q[3], n, u3, uv2)
+		_push_v(q[2], n, u2, uv2)
+	else:
+		_push_v(q[0], n, u0, uv2)
+		_push_v(q[1], n, u1, uv2)
+		_push_v(q[2], n, u2, uv2)
+		_push_v(q[0], n, u0, uv2)
+		_push_v(q[2], n, u2, uv2)
+		_push_v(q[3], n, u3, uv2)
 
 
 func quad(q: Array[Vector3], n: Vector3, part: Part, mark := 0.0) -> void:
@@ -479,8 +514,20 @@ func _tri(a: Vector3, b: Vector3, c: Vector3, n: Vector3, part: Part, mark := 0.
 	if _bend != null:  # the way it faces where the street has turned
 		var turned := way.normalized() * (1.0 if flip else -1.0)
 		n = turned if turned.dot(n) > 0.7 else n
-	for v: Vector3 in [a, c, b] if flip else [a, b, c]:
-		_st.set_normal(n)
-		_st.set_uv(Vector2(_seed + mark, v.y + _origin.y - _foot))
-		_st.set_uv2(Vector2(_code, float(part + 16 * _pattern)))
-		_st.add_vertex(v)
+	var u := _seed + mark
+	var y_off := _origin.y - _foot
+	var uv2 := Vector2(_code, float(part + 16 * _pattern))
+	_push_v(a, n, Vector2(u, a.y + y_off), uv2)
+	if flip:
+		_push_v(c, n, Vector2(u, c.y + y_off), uv2)
+		_push_v(b, n, Vector2(u, b.y + y_off), uv2)
+	else:
+		_push_v(b, n, Vector2(u, b.y + y_off), uv2)
+		_push_v(c, n, Vector2(u, c.y + y_off), uv2)
+
+
+func _push_v(v: Vector3, n: Vector3, uv: Vector2, uv2: Vector2) -> void:
+	_verts.append(v)
+	_norms.append(n)
+	_uvs.append(uv)
+	_uv2s.append(uv2)

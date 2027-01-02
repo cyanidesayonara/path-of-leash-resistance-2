@@ -4,7 +4,7 @@ Status: draft 1, 2027-01-02. Keeps the web build smooth in browsers and on phone
 makes full-screen menus readable and tappable on phones, and adds multi-touch
 controls without touching `sim/` determinism or native desktop quality.
 
-## Browser and phone performance (`view/web_perf.gd`)
+## Browser and phone performance (`world/web_perf.gd`)
 
 - **3D render scale (`WebPerf.default_render_scale`)**: native desktop stays at
   `1.0`. On web desktop, caps effective 3D pixels near `1280 x 720` (max `0.85`).
@@ -13,12 +13,22 @@ controls without touching `sim/` determinism or native desktop quality.
 - **Fur shell cap (`WebPerf.max_fur_shells`)**: `SkinMesh.fleece` caps fur shells
   at `6` on web desktop and `5` on phones (down from `15` on native desktop),
   cutting alpha-discard fragment overdraw and dog triangles by over 60% in WebGL2.
-- **Crowd near-detail distance (`WebPerf.crowd_near_dist`)**: switches distant
-  pedestrians to their coarse MultiMesh twin at `11 m` on web desktop and `8 m` on
-  phones (vs `15 m` on native desktop).
-- **Shadows, MSAA, and glow (`WebPerf.tune_viewport`)**: on web/phone uses 2
-  directional shadow splits (`SHADOW_PARALLEL_2_SPLITS`) and tighter shadow reach
-  (`85 m` web, `55 m` phone); on phones also disables 3D MSAA and post-process glow.
+- **Crowd near-detail and max distance (`WebPerf.crowd_near_dist`, `WebPerf.crowd_max_dist`)**:
+  switches distant pedestrians to their coarse MultiMesh twin at `11 m` on web
+  desktop and `8 m` on phones (vs `15 m` on native desktop), culls distant
+  pedestrians beyond `85 m` on web and `60 m` on phones, and skips rebuilding
+  off-screen NPC leash meshes.
+- **Shadows, MSAA, glow, and prop culling (`WebPerf.tune_viewport`, `WebPerf.prop_range_scale`)**:
+  on web/phone uses 2 directional shadow splits (`SHADOW_PARALLEL_2_SPLITS`),
+  tighter shadow reach (`85 m` web, `55 m` phone), no split blending, disables
+  post-process glow, caps MSAA at `2x` on web desktop and `0x` on phones, scales
+  prop/facade/ground-bit visibility ranges (`0.7x` web, `0.55x` phone), disables
+  loose-prop shadows, and caps `StreetLife` mesh variants to `2`.
+- **Startup & menu smoothness**: `HouseMesh` and `ToyMesh` emit directly into
+  packed arrays without `SurfaceTool` indexing, `SoundSynth` caches all
+  synthesized WAV streams statically, `BarriAudio` creates the tension music
+  layer lazily on first excitement, `DebugOverlay` builds lazily on toggle, and
+  the title screen caps sim catch-up to one tick per frame on web/phone.
 
 ## Phone menu scaling (`ui/ui_fit.gd`)
 

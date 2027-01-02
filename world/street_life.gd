@@ -82,7 +82,8 @@ static func mesh_for(
 
 
 static func version_of(s: Solid) -> int:
-	return absi(s.id.hash()) % VERSIONS
+	var cap := 2 if (WebPerf.is_web() or WebPerf.is_phone()) else VERSIONS
+	return absi(s.id.hash()) % cap
 
 
 static func _paint(
