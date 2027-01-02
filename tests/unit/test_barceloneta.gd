@@ -12,7 +12,7 @@ func test_barceloneta_layout_mission_and_sim_step() -> void:
 	check(mission != null and layout != null, "mission and layout both loaded")
 	if mission == null or layout == null:
 		return
-	check_eq(mission.goals.size(), 5, "five Barceloneta beach goals")
+	check_eq(mission.goals.size(), 6, "six Barceloneta beach goals")
 	var built := GreyboxBuilder.build(layout)
 	check_eq(LayoutAudit.audit(layout, built), [] as Array[String], "layout audit passes")
 	check_eq(LayoutAudit.routes(layout), [] as Array[String], "route audit passes")

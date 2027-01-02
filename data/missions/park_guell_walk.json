@@ -9,6 +9,7 @@
     {"id": "dig_guell", "kind": "dig", "label": "Dig in a Park Güell flower bed", "solid": "guell_bed_w"},
     {"id": "mark_palm", "kind": "mark", "label": "Mark a Plaça de la Natura palm", "solid": "palm_guell_nw"},
     {"id": "wrap_pillar", "kind": "wrap", "label": "Wrap a column of the hall", "solid": "guell_pillar_c", "turns": 1},
+    {"id": "leash_letters", "kind": "letters", "label": "Collect the 5 LEASH letters", "count": 5},
     {"id": "scatter_guell", "kind": "scatter", "label": "Scatter the Park Güell pigeons", "count": 1}
   ],
   "coop_goals": [

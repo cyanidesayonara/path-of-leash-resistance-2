@@ -9,6 +9,7 @@
     {"id": "dig_gaudi", "kind": "dig", "label": "Dig beside Plaça de Gaudí's pond", "solid": "sf_bed_gaudi"},
     {"id": "mark_park", "kind": "mark", "label": "Mark a park plane tree", "solid": "sf_tree_w2"},
     {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap a Mallorca plaza lamp", "solid": "sf_lamp_sw", "turns": 1},
+    {"id": "leash_letters", "kind": "letters", "label": "Collect the 5 LEASH letters", "count": 5},
     {"id": "scatter_sf", "kind": "scatter", "label": "Scatter the Sagrada Família pigeons", "count": 1}
   ],
   "coop_goals": [

@@ -9,6 +9,7 @@
     {"id": "dig_planter", "kind": "dig", "label": "Dig in a superblock planter", "solid": "superilla_planter_nw"},
     {"id": "mark_granados", "kind": "mark", "label": "Mark an Enric Granados plane tree", "solid": "granados_tree_nw"},
     {"id": "wrap_superilla", "kind": "wrap", "label": "Wrap the central superblock lamp", "solid": "superilla_lamp_c", "turns": 1},
+    {"id": "leash_letters", "kind": "letters", "label": "Collect the 5 LEASH letters", "count": 5},
     {"id": "scatter_eix", "kind": "scatter", "label": "Scatter the superblock pigeons", "count": 1}
   ],
   "coop_goals": [

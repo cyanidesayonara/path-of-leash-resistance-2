@@ -9,6 +9,7 @@
     {"id": "sniff_fountain", "kind": "sniff", "label": "Sniff the fountain among the orange trees", "solid": "pati_font"},
     {"id": "mark_gat", "kind": "mark", "label": "Mark the big cat. It will not say a thing", "solid": "rav_gat"},
     {"id": "wrap_palm", "kind": "wrap", "label": "Wrap a palm on the Rambla", "solid": "palm_rav_w_3", "turns": 1},
+    {"id": "leash_letters", "kind": "letters", "label": "Collect the 5 LEASH letters", "count": 5},
     {"id": "scatter", "kind": "scatter", "label": "Scatter the Raval's pigeons", "count": 1}
   ],
   "coop_goals": [

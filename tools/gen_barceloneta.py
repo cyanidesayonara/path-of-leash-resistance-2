@@ -337,6 +337,7 @@ def build() -> dict:
         {"id": "letter_a", "kind": "letter", "label": "A", "x": 82.0, "z": 98.5, "y": SAND_Y},
         {"id": "letter_s", "kind": "letter", "label": "S", "x": 129.0, "z": 102.0, "y": SAND_Y},
         {"id": "letter_h", "kind": "letter", "label": "H", "x": 88.0, "z": 56.0, "y": Y},
+        {"id": "beach_swim", "kind": "poi", "label": "Swim off Platja de la Barceloneta", "x": 96.0, "z": 123.0, "y": -0.35},
         # The kite: its flyer, its place over the water, where it dives, where it is hauled
         {"id": "kite_flyer", "kind": "kite", "label": "The kite flyer", "x": 112, "z": 102, "y": SAND_Y},
         {"id": "kite_home", "kind": "kite", "label": "The kite in the sky", "x": 101, "z": 118, "y": 11},

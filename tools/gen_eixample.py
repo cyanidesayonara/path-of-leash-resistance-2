@@ -282,6 +282,20 @@ def build() -> dict:
         {"id": "crowd_ped_a_1", "kind": "crowd", "label": "Superilla walkers E", "x": 128, "z": 80, "y": Y},
         {"id": "crowd_walker_a_0", "kind": "crowd", "label": "Granados dog walker N", "x": 86, "z": 28, "y": Y},
         {"id": "crowd_walker_a_1", "kind": "crowd", "label": "Granados dog walker S", "x": 86, "z": 52, "y": Y},
+        # Human Look-Up musicians
+        {"id": "musician_superilla", "kind": "musician", "label": "Superilla busker", "x": 70.0, "z": 74.0, "y": Y},
+        {"id": "musician_xamfra", "kind": "musician", "label": "Xamfrà violinist", "x": 106.0, "z": 66.0, "y": Y},
+        # Floating L-E-A-S-H letters along the Superilla loop
+        {"id": "letter_l", "kind": "letter", "label": "L", "x": 64.0, "z": 80.0, "y": Y},
+        {"id": "letter_e", "kind": "letter", "label": "E", "x": 40.0, "z": 76.0, "y": Y},
+        {"id": "letter_a", "kind": "letter", "label": "A", "x": 64.0, "z": 62.0, "y": Y},
+        {"id": "letter_s", "kind": "letter", "label": "S", "x": 112.0, "z": 62.0, "y": Y},
+        {"id": "letter_h", "kind": "letter", "label": "H", "x": 112.0, "z": 96.0, "y": Y},
+        # Street pests (docs/specs/street-pests.md), off walk lines and <= 7.5 m from wrappable poles
+        {"id": "pest_consell_w_pickpocket", "kind": "pickpocket", "label": "Pickpocket on Consell de Cent west", "x": 38.0, "z": 80.0, "y": Y},
+        {"id": "pest_consell_e_pickpocket", "kind": "pickpocket", "label": "Pickpocket on Consell de Cent east", "x": 136.0, "z": 74.0, "y": Y},
+        {"id": "pest_superilla_w_dog", "kind": "pest_dog", "label": "Unfriendly dog in the Superilla west", "x": 68.0, "z": 82.0, "y": Y},
+        {"id": "pest_xamfra_ne_dog", "kind": "pest_dog", "label": "Unfriendly dog by Xamfrà NE", "x": 110.0, "z": 66.0, "y": Y},
     ]
 
     anchors += cars()

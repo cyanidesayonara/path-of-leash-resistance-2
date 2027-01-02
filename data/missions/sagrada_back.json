@@ -16,6 +16,7 @@
     {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap the south lamp", "solid": "sf_lamp_s", "turns": 1},
     {"id": "visit_park", "kind": "visit", "label": "Reach the edge of the east park", "anchor": "place_sf_park", "radius": 18.0},
     {"id": "scatter", "kind": "scatter", "label": "Scatter the basilica pigeons", "count": 1},
-    {"id": "whirl", "kind": "whirl", "label": "Whirl your human around a post", "count": 1}
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human around a post", "count": 1},
+    {"id": "foil_pickpocket", "kind": "pest", "what": "pickpocket", "label": "Stop a pickpocket by the Sagrada Família", "count": 1}
   ]
 }

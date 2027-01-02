@@ -9,6 +9,7 @@
     {"id": "dig_sand", "kind": "dig", "label": "Dig in the Barceloneta beach sand", "solid": "beach_dig_1"},
     {"id": "ollie_boardwalk", "kind": "ollie", "label": "Get a boardwalk skater to ollie your leash", "count": 1},
     {"id": "scatter_pigeons", "kind": "scatter", "label": "Scatter the beach pigeons", "count": 1},
+    {"id": "swim_sea", "kind": "visit", "label": "Splash into the Mediterranean at Barceloneta", "anchor": "beach_swim", "radius": 6.0},
     {"id": "visit_plaza", "kind": "visit", "label": "Visit Plaça de la Barceloneta", "anchor": "place_placa_barc", "area": "placa_barceloneta"}
   ],
   "coop_goals": [

@@ -13,7 +13,8 @@
     {"id": "dig_bed", "kind": "dig", "label": "Dig in the east flower bed", "solid": "guell_bed_e"},
     {"id": "mark_pillar", "kind": "mark", "label": "Mark the east column of the hall", "solid": "guell_pillar_e"},
     {"id": "wrap_pillar", "kind": "wrap", "label": "Wrap the west column of the hall", "solid": "guell_pillar_w", "turns": 1},
-    {"id": "sniff_bin", "kind": "sniff", "label": "Sniff the park trash can, thoroughly", "solid": "guell_bin_1"},
+    {"id": "foil_pickpocket", "kind": "pest", "what": "pickpocket", "label": "Stop a pickpocket in Park Güell", "count": 1},
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human around a post", "count": 1},
     {"id": "visit_pavilions", "kind": "visit", "label": "Reach the gate pavilions", "anchor": "place_pavilions", "radius": 10.0},
     {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of park pigeons", "count": 2}
   ]

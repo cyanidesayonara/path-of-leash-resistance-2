@@ -477,6 +477,20 @@ def anchors() -> list[dict]:
         anchor("crowd_ped_a_1", "crowd", "Terrace visitors E", 108, 79, NATURA),
         anchor("crowd_walker_a_0", "crowd", "Park dog walker W", 62, 125, GATE),
         anchor("crowd_walker_a_1", "crowd", "Park dog walker E", 102, 125, GATE),
+        # Human Look-Up musicians
+        anchor("musician_natura_w", "musician", "Natura guitarist", 64, 92, NATURA),
+        anchor("musician_natura_e", "musician", "Terrace busker", 96, 88, NATURA),
+        # Floating L-E-A-S-H letters from the gate across Plaça de la Natura
+        anchor("letter_l", "letter", "L", 74, 121, GATE),
+        anchor("letter_e", "letter", "E", 58, 95.5, NATURA),
+        anchor("letter_a", "letter", "A", 72, 64, NATURA),
+        anchor("letter_s", "letter", "S", 100, 95.5, NATURA),
+        anchor("letter_h", "letter", "H", 84.5, 121, GATE),
+        # Street pests (docs/specs/street-pests.md), off walk lines and <= 7.5 m from wrappable poles
+        anchor("pest_natura_nw_pickpocket", "pickpocket", "Pickpocket by the Natura palms", 69, 64, NATURA),
+        anchor("pest_natura_ne_pickpocket", "pickpocket", "Pickpocket on the north terrace", 109, 62, NATURA),
+        anchor("pest_gate_dog", "pest_dog", "Unfriendly dog by the gate", 72, 125, GATE),
+        anchor("pest_east_stairs_dog", "pest_dog", "Unfriendly dog by the east stairs", 109, 84, NATURA),
     ]
     out += new_anchors()
     far = drawn_walk(out, FAR_WALK)
