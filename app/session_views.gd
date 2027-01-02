@@ -46,3 +46,4 @@ static func open(s: Session) -> void:
 	BellRopeView.open(s, s.world)
 	LeashLettersView.open(s, s.world)
 	BuriedFindView.open(s, s.world)
+	StreetScenesView.open(s, s.world, s.greybox)

@@ -10,7 +10,7 @@
   "cracks": 2,
   "goals": [
     {"id": "wrap_pole", "kind": "wrap", "label": "Wrap a beach volleyball pole", "solid": "volley_pole_w", "turns": 1},
-    {"id": "sniff_table", "kind": "sniff", "label": "Sniff a beach bar table", "solid": "xiringuito_t1"},
+    {"id": "photobomb", "kind": "scene", "what": "photo", "label": "Get into a couple's beach photo"},
     {"id": "mark_lamp", "kind": "mark", "label": "Mark a promenade lamp", "solid": "prom_lamp_1"},
     {"id": "find_bottle", "kind": "find", "label": "Dig up the bottle with a letter in it"},
     {"id": "leash_letters", "kind": "letters", "label": "Collect the 5 LEASH letters", "count": 5},

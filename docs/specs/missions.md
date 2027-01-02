@@ -52,6 +52,9 @@ starting points; lines marked [inference] are our own design reasoning.
      `anchor` is where the markers point (`docs/specs/swimming.md`).
    - `find`: what lies buried in the barri dug up by any dog
      (`docs/specs/buried-find.md`).
+   - `scene`: `count` times (default 1) a dog did what the small scene `what`
+     is for: `grill`, `bury`, `lunch` or `photo`
+     (`docs/specs/street-scenes.md`).
    - `coop`: `count` times (default 1) the two pairs did `what` together, in
      the mission's `coop_goals`: a bonus the stars never count (`coop.md`).
    Dog business (sniff, mark, dig) joins as kinds in backlog 25.

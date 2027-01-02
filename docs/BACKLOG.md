@@ -1009,7 +1009,9 @@ Work through these in order after the private-repo switch (88).
     English; Catalan only for spice: place names, shop fronts, signs).
     Built, awaiting play: the LEASH letters, in Gràcia, the Gòtic, Barceloneta
     and the dollhouses, and something buried to sniff out and dig up in each
-    of the three barris (`docs/specs/buried-find.md`).
+    of the three barris (`docs/specs/buried-find.md`). Then four small scenes in
+    the Barceloneta in place of three sniffs and a dig
+    (`docs/specs/street-scenes.md`, 105): the other barris wait for his play of them.
 91. **A campaign people want to finish.** Give your human a real arc: they
     react to what happens on the walk, get to know the dog across the barris,
     and slowly put the phone away.
@@ -1109,9 +1111,10 @@ Work through these in order after the private-repo switch (88).
     Done: the street cries, words on top of each other and of the map, dashes in what people
     say, drives that fail on a script error, a paler dark dog and shade/night rim light,
     trouble shown by posture and face without recoloring the top, and bigger mood silhouettes
-    that read from afar. Agreed and not begun, in the order proposed:
-    people who hide the dog (after the walk has tried its three answers), small scenes in
-    place of sniff and mark goals (89, 90: 231 of 342 goals are of five kinds), play off the
+    that read from afar. Built, awaiting play: small scenes in place of sniff and mark goals
+    (89, 90: 231 of 342 goals were of five kinds), in the Barceloneta first
+    (`docs/specs/street-scenes.md`). Agreed and not begun, in the order proposed:
+    people who hide the dog (after the walk has tried its three answers), play off the
     leash (87, 94), a note for phones on the demo's page before it loads (60). Santtu picks
     which comes first.
 106. **Tops and bottoms, and American English.** Done 2027-01-02 (`docs/specs/your-human.md`).
@@ -1238,3 +1241,8 @@ T21. **The bots lose eleven walks on main.** Done. A pull request does not play 
    out of a dollhouse (backlog 96 is the same thing outdoors).
    Play them after any change to the sim, the missions or the layouts:
    `python -m unittest tests.tools.test_mission_bots`.
+T22. **Things to sniff without a name in Catalan and Spanish.** The prompt over the dog
+   says what is there from the kind's id (`BusinessPrompt.spot_name`), and no check
+   reads those: 93 of the 107 kinds have neither language, and "the bin" is British
+   (found 2027-01-02). Name them in `data/words/play.json`, and have
+   `tests/tools/test_words.py` ask for every kind with `business`.

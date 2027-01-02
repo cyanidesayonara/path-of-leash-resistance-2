@@ -21,7 +21,8 @@ const LONG_TRIES: Array[MissionGoal.Kind] = [
 	MissionGoal.Kind.SPARKS,
 	MissionGoal.Kind.CREMADA,
 	MissionGoal.Kind.SWIM,
-	MissionGoal.Kind.LETTERS
+	MissionGoal.Kind.LETTERS,
+	MissionGoal.Kind.SCENE
 ]
 ## Goals she goes to where they are just now (haunt).
 const HAUNTS: Array[MissionGoal.Kind] = [
@@ -30,7 +31,8 @@ const HAUNTS: Array[MissionGoal.Kind] = [
 	MissionGoal.Kind.OLLIE,
 	MissionGoal.Kind.CHAIRS,
 	MissionGoal.Kind.SPARKS,
-	MissionGoal.Kind.LETTERS
+	MissionGoal.Kind.LETTERS,
+	MissionGoal.Kind.SCENE
 ]
 const FAR_BIRDS := 160  # steps of path, a flock right across the barri: the same
 const NO_MATTER := 9  # cracks: a goals list is not lost by them
@@ -494,6 +496,8 @@ static func _behind_the_chairs(world: SimWorld) -> Vector3:
 
 ## Standing still where a goal wants the leash held, she digs in.
 static func dig_in(g: MissionGoal, f: InputFrame) -> InputFrame:
+	if g.kind == MissionGoal.Kind.SCENE and f.move == Vector2.ZERO:
+		return InputFrame.make(Vector2.ZERO, BotScenes.holds(g))
 	if g.kind in [MissionGoal.Kind.OLLIE, MissionGoal.Kind.CHAIRS] and f.move == Vector2.ZERO:
 		return InputFrame.make(Vector2.ZERO, InputFrame.Act.PLANT)
 	return f
@@ -504,6 +508,8 @@ static func dig_in(g: MissionGoal, f: InputFrame) -> InputFrame:
 static func haunt(world: SimWorld, g: MissionGoal) -> Vector3:
 	if g.kind == MissionGoal.Kind.LETTERS and world.letters != null:
 		return BotSpots.letter(world)
+	if g.kind == MissionGoal.Kind.SCENE:
+		return BotScenes.spot(world, g)
 	if g.kind == MissionGoal.Kind.BOAR:
 		return world.boars.pos
 	if g.kind == MissionGoal.Kind.OLLIE:

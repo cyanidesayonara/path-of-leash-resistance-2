@@ -39,6 +39,14 @@ Sant Carles: 494 m. It turns at the mouth and not out on the dock, because the
 human heads straight for the next corner: pulled past the mouth, they pushed at
 the quay's rail to get there and never came loose.
 
+## Small scenes
+
+Four, one or two to a walk, in place of plain sniffs and digs
+(`docs/specs/street-scenes.md`): the cook and his sardines by the beach bar and
+the father asleep on the sand (*A Day at the Beach*), the fisherman's sandwich
+at the dock's mouth (*From End to End*), and the couple taking their picture
+(*The Beach at Sunset*).
+
 ## How it is made
 
 - `tools/gen_barceloneta.py` writes the layout; never edit the JSON by hand.

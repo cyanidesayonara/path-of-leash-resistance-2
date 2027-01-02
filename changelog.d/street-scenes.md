@@ -1,0 +1,1 @@
+- Small scenes in the Barceloneta, for you to upset: a cook with his back to his sardines, a child who wants Dad under the sand, a gull with an eye on a sleeping fisherman's sandwich, and a couple whose beach photo needs a dog. They replace four plain goals, and each has a trick of its own.

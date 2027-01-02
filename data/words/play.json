@@ -30,6 +30,7 @@
   "the cup": ["el got", "el vaso"],
   "the flower bed": ["el parterre", "el parterre"],
   "the loose earth": ["la terra remoguda", "la tierra removida"],
+  "the sand heap": ["el munt de sorra", "el montón de arena"],
   "the flower pot": ["el test", "la maceta"],
   "the fountain": ["la font", "la fuente"],
   "the garland": ["la garlanda", "la guirnalda"],
@@ -223,5 +224,9 @@
   "SYNC WHIRL": ["GIR DOBLE", "GIRO DOBLE"],
   "BUSTED": ["ENXAMPAT", "PILLADO"],
   "PUPPY EYES": ["ULLETS", "OJITOS"],
-  "TREASURE": ["TRESOR", "TESORO"]
+  "TREASURE": ["TRESOR", "TESORO"],
+  "SARDINE": ["SARDINA", "SARDINA"],
+  "SAND NAP": ["MIGDIADA", "SIESTA"],
+  "GUARD DOG": ["GUARDIANA", "GUARDIANA"],
+  "PHOTOBOMB": ["INTRUSA", "INTRUSA"]
 }

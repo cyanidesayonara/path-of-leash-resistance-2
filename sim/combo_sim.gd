@@ -23,7 +23,11 @@ enum Trick {
 	SYNC_WHIRL,
 	ARREST,
 	PUPPY_EYES,
-	TREASURE
+	TREASURE,
+	SARDINE,
+	SAND_NAP,
+	GUARD_DOG,
+	PHOTOBOMB
 }
 
 const NAMES: Array[String] = [
@@ -45,10 +49,42 @@ const NAMES: Array[String] = [
 	"BUSTED",
 	"PUPPY EYES",
 	"TREASURE",
+	"SARDINE",
+	"SAND NAP",
+	"GUARD DOG",
+	"PHOTOBOMB",
 ]
 const POINTS: Array[int] = [
-	100, 250, 400, 600, 150, 50, 200, 300, 150, 500, 500, 500, 600, 450, 550, 700, 350, 400
+	100,
+	250,
+	400,
+	600,
+	150,
+	50,
+	200,
+	300,
+	150,
+	500,
+	500,
+	500,
+	600,
+	450,
+	550,
+	700,
+	350,
+	400,
+	300,
+	300,
+	300,
+	300,
 ]
+## The trick in each small scene (StreetScenes).
+const SCENES: Dictionary[String, Trick] = {
+	"grill": Trick.SARDINE,
+	"bury": Trick.SAND_NAP,
+	"lunch": Trick.GUARD_DOG,
+	"photo": Trick.PHOTOBOMB,
+}
 ## A repeat in the same chain is worth half the last of its kind, never less.
 const REPEAT_MIN := 10
 ## Seconds a chain stays open after its last trick (PoLR 1's combo window).
@@ -95,6 +131,7 @@ var _sync_whirls_was := 0
 var _team_saves_was := 0
 var _catches_was := 0
 var _bails_was := 0
+var _scenes_was: Dictionary[String, int] = {}
 ## Their human has been afloat since they were last dry (SwimSea).
 var _dunked := false
 
@@ -116,6 +153,9 @@ func _init(p_pair: int, world: SimWorld) -> void:
 	_pest_hits_was = _pest_hits(world)
 	_letters_done = world.letters != null and world.letters.completed
 	_find_done = world.buried != null and world.buried.found_by >= 0
+	if world.scenes != null:
+		for what in world.scenes.all:
+			_scenes_was[what] = world.scenes.all[what].won[pair]
 	if world.coop != null:
 		_maypoles_was = world.coop.maypoles
 		_sync_whirls_was = world.coop.sync_whirls
@@ -155,6 +195,11 @@ func step(world: SimWorld, dt: float) -> void:
 		_find_done = true
 		if world.buried.found_by == pair:
 			add(Trick.TREASURE)
+	if world.scenes != null:
+		for what in world.scenes.all:
+			while world.scenes.all[what].won[pair] > _scenes_was[what]:
+				_scenes_was[what] += 1
+				add(SCENES[what])
 	if world.coop != null:
 		while world.coop.maypoles > _maypoles_was:
 			_maypoles_was += 1
@@ -289,9 +334,13 @@ func _clear() -> void:
 	window = 0.0
 
 
-## What this pair's dog has eaten off the street.
+## What this pair's dog has eaten off the street, or out of a sleeping man's lap.
 func _snacks(world: SimWorld) -> int:
-	return world.snacks.had[pair] if world.snacks != null and pair < world.snacks.had.size() else 0
+	var n := world.scenes.ate(pair) if world.scenes != null else 0
+	return (
+		n
+		+ (world.snacks.had[pair] if world.snacks != null and pair < world.snacks.had.size() else 0)
+	)
 
 
 ## The big-heads and street pests this pair's leash or pole-dodge sat down.

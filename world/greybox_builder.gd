@@ -127,6 +127,7 @@ static func build(layout: Layout) -> Node3D:
 				# the road shader lays its marks in the box's own space
 				mesh.set_instance_shader_parameter("half_size", s.half)
 		mesh.set_meta(META, s.id)
+		mesh.visible = s.kind.id not in SceneThings.UNDRAWN
 		_apply_visibility(mesh, visibility_range_of(s))
 		if s.kind.id == "ground" and GroundMesh.is_step(s.id):  # its walls cast enough
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -274,6 +275,9 @@ static func _sculpted(
 	var flyer := KiteFlyer.mesh_for(s, materials, meshes)
 	if flyer != null:
 		return flyer
+	var scene := SceneThings.mesh_for(s, materials, meshes)
+	if scene != null:
+		return scene
 	var forest := ForestFurniture.mesh_for(s, materials, meshes)
 	if forest != null:
 		return forest

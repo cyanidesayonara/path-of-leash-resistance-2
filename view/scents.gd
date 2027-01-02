@@ -131,6 +131,8 @@ static func whereabouts(g: MissionGoal, world: SimWorld) -> Vector3:
 			return _pest(g, world)
 		MissionGoal.Kind.FIND:
 			return world.buried.at if world.buried != null else Vector3.INF
+		MissionGoal.Kind.SCENE:
+			return g.at if world.scenes != null else Vector3.INF
 	return Vector3.INF
 
 

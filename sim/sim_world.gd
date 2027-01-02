@@ -38,6 +38,8 @@ var snacks: SnackSim
 var letters: LeashLettersSim
 ## Something lost under a patch of loose earth; null where there are none.
 var buried: BuriedFind
+## People busy with something a dog can upset (docs/specs/street-scenes.md).
+var scenes: StreetScenes
 ## The layout's pigeons (docs/specs/pigeons.md); null when it has no flock spots.
 var flock: PigeonSim
 ## Moving traffic hazards (docs/specs/hazards.md); null when the layout has none.
@@ -126,6 +128,7 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 		letters = LeashLettersSim.new(layout, players)
 	if BuriedFind.has_in(solids):
 		buried = BuriedFind.new(business, SimRng.for_system(seed_value, "buried"))
+	scenes = StreetScenes.of(layout, self)
 	var spots := PigeonSim.spots_of(layout)
 	if not spots.is_empty():
 		flock = PigeonSim.new(spots, SimRng.for_system(seed_value, "pigeons"))
@@ -336,6 +339,8 @@ func step(inputs: Array[InputFrame]) -> void:
 		letters.step(dogs, humans)
 	if buried != null:
 		buried.step()
+	if scenes != null:
+		scenes.step(self)
 	HumanMoodSim.step_all(self, inputs, SimClock.DT)
 	if coop != null:
 		coop.step(self, SimClock.DT)
@@ -386,6 +391,8 @@ func start_mission(m: Mission, part := 1) -> void:
 		if m.quiet or m.lessons or boss != null or pest_defs.is_empty()
 		else PestSim.new(pest_defs, dogs.size())
 	)
+	var people := not (m.quiet or m.lessons or boss != null or m.layout == null)
+	scenes = StreetScenes.of(m.layout, self) if people else null
 	wind = null
 	if m.wind != Vector3.ZERO:
 		wind = WindSim.new(m.wind, SimRng.for_system(world_seed, "wind"))
@@ -510,87 +517,6 @@ func _cap_body(dog: DogSim, human: HumanSim, move: Vector3, by: float) -> float:
 	return RopeCap.move_body(dog, human, move, by, solid_grid)
 
 
-## SHA-256 over every piece of state in a fixed order. Equal hashes mean
-## equal worlds: the basis of replays, snapshots and determinism tests.
+## Equal hashes mean equal worlds (WorldHash).
 func state_hash() -> String:
-	var buf := StreamPeerBuffer.new()
-	buf.put_64(tick)
-	buf.put_64(rng_crowd.get_state())
-	for d in dogs:
-		d.write_state(buf)
-	for h in humans:
-		h.write_state(buf)
-	for r in ropes:
-		r.write_state(buf)
-	for t in tugs:
-		t.write_state(buf)
-	for w in whirls:
-		w.write_state(buf)
-	for ap in autopilots:
-		ap.write_state(buf)
-	if flock != null:
-		flock.write_state(buf)
-	if hazards != null:
-		hazards.write_state(buf)
-	if traca != null:
-		traca.write_state(buf)
-	if domino != null:
-		domino.write_state(buf)
-	if spray != null:
-		spray.write_state(buf)
-	if skater != null:
-		skater.write_state(buf)
-	if chairs != null:
-		chairs.write_state(buf)
-	if bell != null:
-		bell.write_state(buf)
-	if wave != null:
-		wave.write_state(buf)
-	if pinya != null:
-		pinya.write_state(buf)
-	if pilones != null:
-		pilones.write_state(buf)
-	if kite != null:
-		kite.write_state(buf)
-	if boars != null:
-		boars.write_state(buf)
-	if pests != null:
-		pests.write_state(buf)
-	if crowd != null:
-		crowd.write_state(buf)
-	if riders != null:
-		riders.write_state(buf)
-	if petanca != null:
-		petanca.write_state(buf)
-	if gegant != null:
-		gegant.write_state(buf)
-	if capgrossos != null:
-		capgrossos.write_state(buf)
-	if cremada != null:
-		cremada.write_state(buf)
-	if boss != null:
-		boss.write_state(buf)
-	if castellers != null:
-		castellers.write_state(buf)
-	if cross != null:
-		cross.write_state(buf)
-	if coop != null and coop.has_activity():
-		coop.write_state(buf)
-	if business != null:
-		business.write_state(buf)
-	if snacks != null:
-		snacks.write_state(buf)
-	if letters != null:
-		letters.write_state(buf)
-	if buried != null:
-		buried.write_state(buf)
-	if wind != null:
-		wind.write_state(buf)
-	if mission != null:
-		mission.write_state(buf)
-	for c in combos:
-		c.write_state(buf)
-	var ctx := HashingContext.new()
-	ctx.start(HashingContext.HASH_SHA256)
-	ctx.update(buf.data_array)
-	return ctx.finish().hex_encode()
+	return WorldHash.of(self)

@@ -36,7 +36,8 @@ enum Kind {
 	BELL,
 	LETTERS,
 	COOP,
-	FIND
+	FIND,
+	SCENE
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -73,6 +74,7 @@ const KINDS: Dictionary[String, Kind] = {
 	"letters": Kind.LETTERS,
 	"coop": Kind.COOP,
 	"find": Kind.FIND,
+	"scene": Kind.SCENE,
 }
 const PEST_WHATS: Array[String] = ["", "pickpocket", "dog", "ko"]
 const COOP_WHATS: Array[String] = [
@@ -102,7 +104,7 @@ var radius := VISIT_RADIUS
 ## Turns to wind (wrap), bursts (scatter), whirls (whirl), acts or the
 ## points one banked chain must reach (combo).
 var amount := 1.0
-## What a chase goal counts (SweeperSim.tally).
+## What a chase goal counts (SweeperSim.tally), or which scene it is.
 var what := ""
 ## The one solid a business goal names; null for any.
 var solid: Solid
@@ -250,6 +252,13 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 			if not BuriedFind.has_in(layout.solids):
 				r.fail(here, "nothing is buried in the layout")
 				return null
+		Kind.SCENE:
+			g.what = r.text(d, "what", here)
+			if not StreetScenes.has_in(layout, g.what):
+				r.fail(here, "no scene %s in the layout" % g.what)
+				return null
+			g.at = layout.anchors[StreetScenes.ANCHOR + g.what]
+			g.amount = r.num(d, "count", here, 1.0, false)
 		Kind.COOP:
 			g.what = r.text(d, "what", here, "", false)
 			if g.what not in COOP_WHATS:

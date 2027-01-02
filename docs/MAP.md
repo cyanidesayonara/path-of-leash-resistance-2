@@ -158,6 +158,18 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `reset(dog: Vector3, hand: Vector3) -> void`; `step(dog: Vector3, hand: Vector3, obstacles: RopeObstacles, bodies: Array[Vector4] = [], own_dog := -1, own_human := -1) -> void`; `static pole_slip(p_stretch: float) -> float`; `static snag_slip(p_stretch: float, p_cap := STRETCH_CAP) -> float`; `ends() -> Array[Vector3]`; `cap(dog_mass: float, human_mass: float) -> Array[Vector3]`; `write_state(out: StreamPeerBuffer) -> void`
 - **RopeWrap** `sim/rope_wrap.gd`: How far a rope winds round an upright axis: a person's body, a dog's, a post (docs/specs/leash.md).
   `static about(pts: PackedVector3Array, c: Vector2, reach: float, y_min: float) -> float`; `static passes(pts: PackedVector3Array, at: Vector3, reach: float, height: float) -> bool`
+- **BuryScene** `sim/scenes/bury_scene.gd`: A father asleep on the sand and a child with a plan (docs/specs/street-scenes.md): each heap of sand a dog digs lands on him, until there is only a head and ten toes.
+  `begin(world: SimWorld) -> void`; `step(world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`; `static digger(b: DogBusiness, k: int) -> int`
+- **GrillScene** `sim/scenes/grill_scene.gd`: A cook and his sardines (docs/specs/street-scenes.md): he turns his back to talk, looks round, and looks.
+  `begin(world: SimWorld) -> void`; `step(world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`; `minds() -> bool`
+- **LunchScene** `sim/scenes/lunch_scene.gd`: A fisherman asleep beside his sandwich, and a gull who has seen it (docs/specs/street-scenes.md): she comes down, hops up to it and has it, unless a dog runs at her or barks.
+  `begin(world: SimWorld) -> void`; `step(world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`; `down() -> bool`
+- **PhotoScene** `sim/scenes/photo_scene.gd`: A couple and a phone on a tripod (docs/specs/street-scenes.md): they take their places, it counts, it goes off, they look at it.
+  `step(world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`; `in_it(p: Vector3) -> bool`
+- **StreetScene** `sim/scenes/street_scene.gd`: One small scene in the street (docs/specs/street-scenes.md): people busy with something of their own, and one thing a dog can do to it.
+  `begin(_world: SimWorld) -> void`; `step(_world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`; `enter(p: int) -> void`; `win(pair: int) -> void`; `static dog_by(world: SimWorld, p: Vector3, reach: float) -> int`; `static flat(a: Vector3, b: Vector3) -> float`
+- **StreetScenes** `sim/scenes/street_scenes.gd`: The small scenes a layout has (docs/specs/street-scenes.md), by what they are: made from its `scene` anchors, stepped after the dogs' business, in the state hash.
+  `static of(layout: Layout, world: SimWorld) -> StreetScenes`; `static has_in(layout: Layout, what: String) -> bool`; `step(world: SimWorld) -> void`; `tally(what: String) -> int`; `ate(i: int) -> int`; `write_state(out: StreamPeerBuffer) -> void`
 - **SimClock** `sim/sim_clock.gd`: The sim's own fixed step (ARCHITECTURE.md rule 2).
   `advance(real_dt: float) -> int`; `alpha() -> float`
 - **SimMath** `sim/sim_math.gd`: Trigonometry and exp that give the same bits on every platform (docs/specs/determinism.md).
@@ -195,6 +207,8 @@ Pure rules on a fixed step. No nodes, no engine physics, deterministic.
   `is_active() -> bool`; `super_charge() -> float`; `is_super_ready() -> bool`; `aim_heading() -> Vector2`; `static aim_snap(raw: Vector2, from: Vector3, targets: Array[Vector3]) -> Vector2`; `static snap_heading(raw: Vector2, from: Vector3, targets: Array[Vector3]) -> Vector2`; `static targets_of(boss: BossSim, pests: PestSim = null) -> Array[Vector3]`; `reset() -> void`; `static dog_strains(dog: DogSim, intent: InputFrame, rope: RopeSim) -> bool`; `step(human: HumanSim, rope: RopeSim, tug: TugSim, strain: bool, obs: RopeObstacles, grid: SolidGrid, dt: float, release := false, boss: BossSim = null, pests: PestSim = null) -> void`; `write_state(out: StreamPeerBuffer) -> void`
 - **WindSim** `sim/wind_sim.gd`: Gusts (docs/specs/weather.md): one way for the whole walk, calm between them, and a warning before each.
   `static towards(degrees: float) -> Vector3`; `warning() -> float`; `step(world: SimWorld) -> void`; `write_state(out: StreamPeerBuffer) -> void`; `push(rope: RopeSim, tick: int) -> void`
+- **WorldHash** `sim/world_hash.gd`: SHA-256 over every piece of a world's state in a fixed order.
+  `static of(w: SimWorld) -> String`
 
 ## world/
 
@@ -344,6 +358,8 @@ Builds the 3D scene from data and the registry.
   `static is_part(id: String) -> bool`; `static mesh(s: Solid, cache: Dictionary[String, Material]) -> ArrayMesh`
 - **RoundHotel** `world/round_hotel.gd`: The round hotel on the square beside the Rambla del Raval (docs/specs/raval.md): ten floors behind one skin of metal mesh, glass at the foot, a deck of parasols on the roof.
   `static mesh_for(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`; `static skin(cache: Dictionary[String, Material], r: float) -> ShaderMaterial`; `static lamp_lit(cache: Dictionary[String, Material]) -> Material`; `static skin_of(mi: MeshInstance3D) -> Material`
+- **SceneThings** `world/scene_things.gd`: What the small scenes stand round (docs/specs/street-scenes.md): a grill, a phone on a tripod, a towel and heaps of sand.
+  `static mesh_for(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`
 - **SeafrontTown** `world/seafront_town.gd`: Badalona's seafront going west (docs/specs/badalona.md), sculpted: the bars between the railway and the promenade, the hotel at the port with its white fins, the beach bars on the sand, the red footbridge's lattice and the lighthouse.
   `static is_part(id: String) -> bool`; `static mesh(s: Solid, cache: Dictionary[String, Material]) -> ArrayMesh`; `static mesh_for(s: Solid, cache: Dictionary[String, Material], meshes: Dictionary[String, Mesh]) -> Mesh`; `static arches(wall: Solid, foot: float, out: float, cache: Dictionary[String, Material]) -> MeshInstance3D`; `static dress_bridge(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void`
 - **Seasons** `world/seasons.gd`: What the time of year does to a barri (docs/specs/weather.md, Seasons): in autumn its plane trees turn, each its own shade, and the leaves lie in heaps; in winter they are bare.
@@ -645,6 +661,18 @@ Reads the sim and draws it. Never writes to it.
   `bind(world: SimWorld, bodies: CapsuleView = null) -> void`; `set_outline(grow: float, color: Color) -> void`; `before_step() -> void`; `draw(alpha: float) -> void`; `center_line() -> PackedVector3Array`; `static ring_count(n: int) -> int`; `static tube_uv(rings: int, sides: int) -> PackedVector2Array`; `static tube_index(rings: int, sides: int) -> PackedInt32Array`; `static ease_free(line: PackedVector3Array, touch: PackedInt32Array) -> void`; `static sample_catmull_rom(src: PackedVector3Array, out: PackedVector3Array) -> void`; `static write_tube(center: PackedVector3Array, radius: float, pos: PackedVector3Array, nor: PackedVector3Array) -> void`
 - **SardanaView** `view/sardana_view.gd`: A sardana on the square named for Pep Ventura, who gave the dance its music (docs/specs/badalona.md): a ring of people hand in hand, a few steps one way and back, arms down for the short steps and up for the long ones.
   `bind(world: SimWorld, layout: Layout) -> void`; `draw(dt: float, others: PackedVector3Array) -> void`
+- **BuryCast** `view/scenes/bury_cast.gd`: The father asleep on his towel, the child who has plans for him, and the sand that lands on him heap by heap (BuryScene).
+  `draw(dt: float) -> void`
+- **GrillCast** `view/scenes/grill_cast.gd`: The cook on the phone with his back to his sardines, tongs in hand, and what he makes of a dog (GrillScene).
+  `draw(dt: float) -> void`
+- **LunchCast** `view/scenes/lunch_cast.gd`: The fisherman asleep over his rod, his sandwich on its paper beside him, and the gull who has seen it (LunchScene).
+  `draw(dt: float) -> void`
+- **PhotoCast** `view/scenes/photo_cast.gd`: The couple, their phone counting down, and the picture it took, held up for all to see when a dog is in it (PhotoScene).
+  `draw(dt: float) -> void`
+- **SceneCast** `view/scenes/scene_cast.gd`: Who is in one small scene, and what they have with them (docs/specs/street-scenes.md).
+  `bind(p_world: SimWorld, p_city: Node3D) -> void`; `draw(_dt: float) -> void`; `static facing(from: Vector3, to: Vector3) -> float`
+- **StreetScenesView** `view/scenes/street_scenes_view.gd`: The small scenes of a barri (docs/specs/street-scenes.md), each by its own SceneCast.
+  `static open(parent: Node, world: SimWorld, city: Node3D) -> StreetScenesView`; `bind(world: SimWorld, city: Node3D) -> void`; `draw(dt: float) -> void`
 - **Scents** `view/scents.gd`: What a dog with a nose smells (docs/specs/dog-traits.md, Millie): ribbons of scent drifting in from what is left to do, what the Llista still hides the cat and dogs she has not met.
   `bind(world: SimWorld) -> void`; `draw(noses: PackedVector3Array, keen: PackedByteArray, dt: float) -> void`; `static strength(d: DogSim, gap: float) -> float`; `static whereabouts(g: MissionGoal, world: SimWorld) -> Vector3`; `around(p: Vector3) -> Array[Dictionary]`
 - **SeaSwimmers** `view/sea_swimmers.gd`: People in the sea where one may swim (docs/specs/swimming.md): most do lengths along the shore, some stand up to their necks and talk.
@@ -967,6 +995,7 @@ Unit, scenario and tool tests.
 - **BotNav** `tests/lib/bot_nav.gd`: Paths for a mission bot's dog (backlog T13): A* over a grid of cells a body can stand in, on the layout's solids.
 - **BotPests** `tests/lib/bot_pests.gd`: A mission bot's answer to street pests (backlog T21, docs/specs/street-pests.md): she barks a pickpocket off her human, as a player who sees the warning over them does, and goes and barks at one when a goal asks for it.
 - **BotReport** `tests/lib/bot_report.gd`: What a mission bot's run came to, for tools/mission_bots.gd.
+- **BotScenes** `tests/lib/bot_scenes.gd`: Where a mission bot stands for a small scene, and what she holds there (docs/specs/street-scenes.md).
 - **BotSpots** `tests/lib/bot_spots.gd`: Where a mission bot stands (backlog T13): beside a spot for its business, short of a lamppost to walk her human into, and which solids stand within a fling of a pole.
 - **BotTraffic** `tests/lib/bot_traffic.gd`: A mission bot's road sense (backlog T13): out of a vehicle's way, and where to wait beside a lane for a near miss (docs/specs/hazards.md).
 - **BotWalls** `tests/lib/bot_walls.gd`: A mission bot's leash and walls (backlog T21): how she pulls, and how she brings her human round the end of one.
@@ -1172,6 +1201,8 @@ Unit, scenario and tool tests.
 - `tests/unit/test_street_life.gd`: What fills the streets (docs/specs/street-life.md): each thing fills its collider and no more, people who stay come back to where they were, and the night's lamps are the ones there are.
 - `tests/unit/test_street_map.gd`: The small map's sheet, its places and its ways (docs/specs/hud-wayfinding.md), in every barri.
 - `tests/unit/test_street_plaques.gd`: Street and square names on the walls (StreetPlaques): small, on bare wall, of what each town makes them of, and nothing written on the ground.
+- `tests/unit/test_street_scenes.gd`: The Barceloneta's small scenes (docs/specs/street-scenes.md): each won as the spec's table says, and not won done wrong.
+- `tests/unit/test_street_scenes_view.gd`: Who is in the small scenes (docs/specs/street-scenes.md, Tests): everybody is there, nobody stands in anybody, and the heaps and the sardines go.
 - `tests/unit/test_surprises.gd`: The street's surprises (view/surprises.gd, docs/specs/street-life.md): one at a time, every quarter of a minute or so, and each of them does its trick.
 - `tests/unit/test_surveillance_rig.gd`: The surveillance camera mode (SurveillanceRig, docs/specs/camera.md, Surveillance): it reads the plaza's mounts, picks one that sees the pair, holds a pick for MIN_HOLD, never cuts while a leash is wound, and cuts when another mount is clearly better.
 - `tests/unit/test_swimming.gd`: Swimming (docs/specs/swimming.md): the sand goes on down under the sea, a dog and a human float where it is too deep to stand, the floats keep them near, and nothing off Badalona's beach has any of it.

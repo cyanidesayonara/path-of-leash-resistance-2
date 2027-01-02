@@ -220,6 +220,36 @@ def new_anchors() -> list[dict]:
     ]
 
 
+def scenes() -> tuple[list[dict], list[dict]]:
+    """The small scenes (docs/specs/street-scenes.md): who and what stands there, and where they are."""
+    props = [
+        # the cook and his sardines, by the beach bar
+        prop("scene_grill_fire", "beach_grill", 51.5, 99.6, SAND_Y),
+        prop("scene_grill_cook", "somebody", 51.5, 100.7, SAND_Y),
+        # the father, and the heaps round him
+        prop("scene_bury_father", "sleeper", 88, 99.9, SAND_Y, yaw=90),
+        prop("scene_bury_child", "somebody", 86.2, 100.5, SAND_Y, height=1.1),
+        *row("scene_bury_heap", "sand_heap", SAND_Y, (87.0, 98.7), (89.1, 98.7), (90.0, 100.4)),
+        # the fisherman on the dock
+        prop("scene_lunch_fisherman", "somebody", -38.6, -45.2, Y, height=1.3),
+        # the couple and their phone, its back to the promenade
+        prop("scene_photo_tripod", "phone_tripod", 70, 98, SAND_Y),
+        prop("scene_photo_one", "somebody", 69.64, 101.6, SAND_Y),
+        prop("scene_photo_other", "somebody", 70.36, 101.6, SAND_Y),
+    ]
+    anchors = [
+        anchor("scene_grill", "scene", "Sardines on the grill", 51.5, 99.6, SAND_Y),
+        anchor("scene_grill_cook", "scene", "The cook", 51.5, 100.7, SAND_Y),
+        anchor("scene_bury", "scene", "The father asleep", 88, 99.9, SAND_Y),
+        anchor("scene_bury_child", "scene", "The child", 86.2, 100.5, SAND_Y),
+        anchor("scene_lunch", "scene", "The fisherman's sandwich", -37.5, -46.4, Y),
+        anchor("scene_lunch_fisherman", "scene", "The fisherman", -38.6, -45.2, Y),
+        anchor("scene_photo", "scene", "The couple", 70, 101.6, SAND_Y),
+        anchor("scene_photo_phone", "scene", "Their phone", 70, 98, SAND_Y),
+    ]
+    return props, anchors
+
+
 def build() -> dict:
     surfaces = [
         # Laid into the square and the promenade: a painted playground, a
@@ -369,6 +399,8 @@ def build() -> dict:
         {"id": "pest_borbo_dog", "kind": "pest_dog", "label": "Unfriendly dog on Passeig de Joan de Borbó", "x": -23.0, "z": 18.0, "y": Y},
     ]
 
+    for more, to in zip(scenes(), (props, anchors)):
+        to += more
     anchors += new_anchors()
     anchors += drawn_walk(anchors, FAR_WALK)
     anchors += reverse_walk(anchors)
