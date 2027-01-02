@@ -8,10 +8,13 @@
   "route": "route",
   "cracks": 3,
   "goals": [
-    {"id": "mark_mt_hall", "kind": "mark", "label": "Mark the ticket-hall pillar", "solid": "mt_pole_t2_w"},
+    {"id": "leash_letters", "kind": "letters", "label": "Collect the 5 LEASH letters", "count": 5},
     {"id": "wrap_mt_concourse", "kind": "wrap", "label": "Wrap a concourse pillar", "solid": "mt_pole_t1_c", "turns": 1},
     {"id": "whirl_mt", "kind": "whirl", "label": "Whirl your human in the metro shaft", "count": 1},
     {"id": "scatter_mt", "kind": "scatter", "label": "Scatter the platform pigeons", "count": 1},
     {"id": "reach_platform", "kind": "visit", "label": "Reach the boarding platform", "anchor": "platform_gate", "radius": 2.5}
+  ],
+  "coop_goals": [
+    {"id": "coop_cross", "kind": "coop", "what": "cross", "label": "Cross both leashes and hold tension", "count": 1}
   ]
 }

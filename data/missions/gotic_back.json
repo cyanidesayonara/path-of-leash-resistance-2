@@ -12,10 +12,13 @@
     {"id": "wrap_gaudi_e", "kind": "wrap", "label": "Wrap Gaudí's east lamp in Plaça Reial", "solid": "gaudi_lamp_e", "turns": 1},
     {"id": "sniff_bench", "kind": "sniff", "label": "Sniff the south bench of Plaça Reial", "solid": "reial_bench_s"},
     {"id": "mark_bollard", "kind": "mark", "label": "Mark a Rambla bollard", "solid": "rambla_bollard_1"},
-    {"id": "dig_bed", "kind": "dig", "label": "Dig in Plaça Reial's east flower bed", "solid": "reial_bed_e"},
+    {"id": "find_key", "kind": "find", "label": "Dig up the old key in Plaça Reial"},
     {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of Gòtic pigeons", "count": 2},
     {"id": "visit_rambla", "kind": "visit", "label": "Reach La Rambla", "anchor": "place_rambla", "radius": 8.0},
-    {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a post", "count": 1},
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human around a post", "count": 1},
     {"id": "foil_pickpocket", "kind": "pest", "what": "pickpocket", "label": "Stop a pickpocket on La Rambla or Plaça Reial", "count": 1}
+  ],
+  "coop_goals": [
+    {"id": "coop_team_save", "kind": "coop", "what": "team_save", "label": "Save the other dog's human from a pickpocket", "count": 1}
   ]
 }

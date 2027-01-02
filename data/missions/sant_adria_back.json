@@ -14,6 +14,6 @@
     {"id": "mark_ledge", "kind": "mark", "label": "Mark a ledge the skaters waxed", "solid": "ledge_2/0"},
     {"id": "spray", "kind": "spray", "label": "Get your human past the muralist without a faceful"},
     {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of pigeons", "count": 2},
-    {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a post", "count": 1}
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human around a post", "count": 1}
   ]
 }

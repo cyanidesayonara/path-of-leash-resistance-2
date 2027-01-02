@@ -8,8 +8,9 @@ PoLR games" (backlog 73). Code: `view/human_look.gd` (the parts),
 
 ## What it must do
 
-1. **Nine parts, each chosen by itself**: hair (eight, as in PoLR 1), its
-   color, face, skin, glasses, headphones, hoodie, trousers and shoes. Nothing
+1. **Fourteen parts, each chosen by itself**: height, build, size of head, hair (eight, as in PoLR 1), its
+   color, face, skin, glasses, headphones, top (six, from a hoodie to an open jacket) and its color, bottoms
+   (four, from jeans to a skirt over tights) and their color, and shoes. Nothing
    is him or her, so nothing goes only with one of them.
 2. **Two ways in**: Choose your human on the title and in the pause menu. Esc
    or Done goes back where it came from.
@@ -28,8 +29,16 @@ PoLR games" (backlog 73). Code: `view/human_look.gd` (the parts),
 
 `human_looks` holds {part: index} for each player. Options are only ever added
 at the end of a list in `HumanLook`, never moved or removed. A part that is
-missing or makes no sense is as usual (`HumanLook.valid`). A replay says
+missing or makes no sense is as usual (`HumanLook.valid`), and a save from before the
+tops has its hoodie's and pants' colors under their old names (`HumanLook.ONCE`). A replay says
 nothing about looks.
+
+## Sizes
+
+`HumanBody.tall` scales the whole of them, `_broad` the trunk's bones (limbs take half of
+it) and the face its own. The sim knows nothing of it: the same capsule, and the hand with
+the reel is where the leash ends whatever the arm (Santtu, 2027-01-01: "give the player
+free hands in the character editor to make up any kind of character they want").
 
 ## The models
 
@@ -40,7 +49,7 @@ heads. Glasses are drawn by code.
 
 ## Not yet
 
-Hats, beards, skirts and other bodies. Whether the other games share the list
+Hats and beards. Whether the other games share the list
 of parts is a question for `polr-series`.
 
 ## Checks

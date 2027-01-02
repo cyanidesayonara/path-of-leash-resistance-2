@@ -617,7 +617,7 @@ def build() -> dict:
         prop("port_bench_1", "bench", -65.1, 124.7),
         prop("port_bench_2", "bench", -72.7, 124.7),
         prop("port_crates", "crates", -57.6, 139.6),
-        prop("port_finder", "viewfinder", -79, 142),
+        prop("port_finder", "viewfinder", -65.5, 141.8),  # out of the turn to the breakwater: a leash caught on it
         prop("far_port", "lighthouse", -81, 181),
         # what people have left about
         prop("bad_cup1", "cup", 73.9, -15, Y + 0.75),

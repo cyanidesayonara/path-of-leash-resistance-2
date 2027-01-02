@@ -46,6 +46,7 @@ static func show(s: Session, st: Dictionary) -> String:
 		if DisplayServer.get_name() == "headless":
 			s.get_window().size = SMALLEST  # else 100 pixels, too few to measure in
 		SessionUi.mount(s, true)
+		SessionWay.mount(s)
 	_close_all(s)
 	match screen:
 		"title":
@@ -91,7 +92,7 @@ static func show(s: Session, st: Dictionary) -> String:
 			if s.world.mission != null and st.has("stars"):
 				# a staged card: the walk's own title and goals, the step's result
 				var m := s.world.mission
-				var total := m.mission.goals.size()
+				var total := m.mission.core_goals()
 				s.results_card.show_result(
 					_flag(st, "finished", true),
 					m.mission.title,
@@ -232,6 +233,8 @@ static func english(s: Session) -> Array[String]:
 			text = (found as Button).text if (found as Button).is_visible_in_tree() else ""
 		elif found is Label3D:
 			text = (found as Label3D).text if (found as Label3D).is_visible_in_tree() else ""
+		elif found is Speech:
+			text = (found as Speech).text if (found as Speech).is_visible_in_tree() else ""
 		var left := _unmarked(found.atr(text))
 		for n in names:
 			left = left.replace(n, "")

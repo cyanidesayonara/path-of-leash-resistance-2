@@ -41,6 +41,7 @@ const NECK := Vector3(0.0, 0.325, -0.006)  # from the chest
 const REST_HAND := Vector3(0.3, 0.86, -0.05)  # the leash hand with no leash
 ## The wrist in each hand's own frame, and the thumb's root on the phone.
 const PHONE_WRIST := Vector3(0.0, -0.125, -0.048)
+const REEL_NOSE := Vector3(0.0, -0.1, -0.18)  # where the cord comes out
 const REEL_WRIST := Vector3(0.006, 0.055, 0.011)
 const THUMB := Vector3(-0.042, -0.078, -0.022)
 const SIT_DROP := 0.13  # m the hips come down onto a sofa
@@ -71,49 +72,6 @@ const CHANNELS: Array[String] = [
 	"swim"
 ]
 
-## What each mood does to the face (HumanFace.REST for the rest).
-const FACES: Dictionary[Mood, Dictionary] = {
-	Mood.STOP: {"lid": 0.38, "brow": 0.25, "smile": 0.05, "worry": 0.3},
-	Mood.CALL: {"lid": 0.25, "brow": 0.35, "smile": 0.35},
-	Mood.SELFIE:
-	{"lid": 0.18, "cheek": 0.75, "brow": 0.7, "smile": 1.0, "open": 0.42, "wide": 1.15},
-	Mood.SIGNAL: {"lid": 0.1, "brow": 0.6, "worry": 0.9, "smile": -0.5, "open": 0.12, "wide": 0.7},
-	Mood.STUMBLE:
-	{"lid": 0.0, "brow": 1.0, "worry": 0.6, "smile": -0.4, "open": 0.8, "wide": 0.8, "pupil": 0.17},
-	Mood.FALLEN: {"lid": 0.15, "brow": 0.5, "worry": 1.0, "smile": -1.0, "open": 0.2, "wide": 0.9},
-	Mood.WHIRL:
-	{"lid": 0.0, "brow": 1.0, "worry": 0.8, "open": 1.0, "wide": 0.95, "smile": 0.2, "pupil": 0.14},
-	Mood.FLUNG:
-	{"lid": 0.0, "brow": 1.0, "worry": 1.0, "open": 1.0, "wide": 0.8, "smile": -0.5, "pupil": 0.14},
-	Mood.SWIM: {"lid": 0.12, "brow": 0.7, "worry": 0.7, "smile": -0.15, "open": 0.1, "wide": 0.8},
-	Mood.WARN: {"lid": 0.35, "brow": -0.6, "worry": -0.7, "smile": -0.45, "skew": 0.8},
-	Mood.YANK:
-	{
-		"lid": 0.3,
-		"cheek": 0.6,
-		"brow": -0.8,
-		"worry": -1.0,
-		"smile": -0.2,
-		"open": 0.35,
-		"grit": 1.0,
-		"wide": 1.2
-	},
-}
-## Faces a film may ask for by name.
-const EXPRESSIONS: Dictionary[String, Dictionary] = {
-	"blank": {"lid": 0.4, "smile": 0.0, "worry": 0.0, "brow": 0.0},
-	"smirk": {"lid": 0.4, "cheek": 0.5, "smile": 0.8, "skew": 0.7, "brow": 0.3},
-	"grin": {"lid": 0.2, "cheek": 0.8, "smile": 1.0, "open": 0.45, "wide": 1.15, "brow": 0.6},
-	"soft": {"lid": 0.22, "cheek": 0.4, "smile": 0.7, "worry": 0.45, "brow": 0.35, "pupil": 0.34},
-	"hm": {"lid": 0.2, "smile": -0.1, "skew": -0.8, "brow": 0.5, "wide": 0.8, "worry": -0.1},
-	"startled": {"lid": 0.0, "brow": 1.0, "open": 0.35, "wide": 0.6, "smile": 0.0, "pupil": 0.18},
-	"panic": {"lid": 0.0, "brow": 1.0, "worry": 0.9, "open": 1.0, "wide": 0.95, "pupil": 0.13},
-	"sorry": {"lid": 0.3, "brow": 0.5, "worry": 1.0, "smile": -0.6, "wide": 0.8},
-	"asleep": {"lid": 1.0, "smile": 0.35, "open": 0.12, "brow": 0.2, "worry": 0.15},
-	"awe":
-	{"lid": 0.02, "brow": 0.8, "worry": 0.4, "open": 0.3, "wide": 0.7, "smile": 0.4, "pupil": 0.36},
-}
-
 var mood := Mood.WALK
 var speed := 0.0
 var leash_hand := REST_HAND  # where the rope ends, in the body's own frame
@@ -122,9 +80,15 @@ var strain := 0.0  # 0-1, how hard the leash pulls
 var water := 0.0  # how deep in the sea they are (SwimSea), 1 afloat
 var alert := false  # about to do something: the phone comes up
 var eyes_up := false  # off the phone, for once
+## The color of what they have on top, and its cuffs'.
+var jacket := Color.WHITE:
+	set(to):
+		jacket = to
+		for m in _hoodie:
+			m.set_shader_parameter("color", to)
 var seated := false  # on a sofa, in a film
 var sat := 0.0  # 0-1, how far down onto it they are
-## A film's face over the mood's own (EXPRESSIONS), and what it has them look
+## A film's face over the mood's own (HumanFace.EXPRESSIONS), and what it has them look
 ## at, in this body's frame; INF leaves the eyes to the mood.
 var expression := ""
 ## Where the hand that has no leash is, instead of on the phone, in this body's
@@ -132,7 +96,6 @@ var expression := ""
 var other_hand := Vector3.INF
 var look_at_point := Vector3.INF
 
-var jacket: StandardMaterial3D
 var screen: StandardMaterial3D
 var torso: Node3D  # turns at the hips
 var chest: Node3D
@@ -142,11 +105,18 @@ var legs: Array[Array] = []  # left, right: thigh, shank, shoe
 var arms: Array[Array] = []  # phone arm, leash arm: upper, fore, hand
 var phase := 0.0
 var slide := SlidePose.new()  # what Mood.SLIDE does
+var temper := HumanTemper.new()
 var look_up := LookUpPose.new()  # look-up beats, phone juggle, and bond posture
 
+## How tall they are beside the sculpt: whoever places them scales them by it.
+var tall := 1.0
+
+var _hoodie: Array[ShaderMaterial] = []
 var _bones: Skeleton3D
 var _on_bones: Dictionary[int, Node3D] = {}
+var _broad := 1.0  # their trunk beside the sculpt's; what it carries, half as much more
 var _thumb: Node3D
+var _nose := REEL_NOSE
 var _pose: Dictionary[String, float] = {}
 var _look := 0.0
 var _head_to := Vector2.ZERO  # pitch and yaw a film turns the head to
@@ -166,14 +136,23 @@ func build(outfit: Dictionary, who := 0) -> void:
 	legs.clear()
 	arms.clear()
 	_on_bones.clear()
+	temper.be(who)
 	var k := HumanLook.paints(outfit, who)
-	jacket = paint(color_of(k, "jacket"), 0.85, 0.12)
+	_hoodie = [
+		HumanWear.worn(Color.WHITE, HumanWear.cloth_of(str(k["top"])), true),
+		HumanWear.worn(Color.WHITE, HumanWear.RIB, true)
+	]
+	jacket = color_of(k, "jacket")
 	var paints: Dictionary[String, Material] = {
-		"jacket": jacket,
-		"knit": jacket,
+		"jacket": _hoodie[0],
+		"knit": _hoodie[1],
 		"cord": paint(Color("#efe8da"), 0.8, 0.0),
-		"pants": paint(color_of(k, "pants"), 0.85, 0.12),
+		"pants": HumanWear.worn(color_of(k, "pants"), HumanWear.cloth_of(str(k["bottoms"])), true),
+		"button": paint(Color("#e9dcc0"), 0.4, 0.2),
+		"under": HumanWear.worn(Color("#efe9dd"), HumanWear.TEE, true),
+		"underknit": HumanWear.worn(Color("#efe9dd"), HumanWear.RIB, true),
 		"skin": paint(color_of(k, "skin"), 0.62, 0.25),
+		"leg": HumanWear.under(str(k["bottoms"]), color_of(k, "skin")),
 		"shoe": paint(color_of(k, "shoes"), 0.55, 0.2),
 		"sole": paint(color_of(k, "sole"), 0.7, 0.1),
 		"lace": paint(Color("#fffaf0"), 0.8, 0.0),
@@ -182,10 +161,15 @@ func build(outfit: Dictionary, who := 0) -> void:
 		"accent": paint(color_of(k, "reel"), 0.4, 0.3),
 		"phone": paint(Color("#22242b"), 0.3, 0.3),
 	}
+	var wears := HumanWear.pieces(str(k["top"]), str(k["bottoms"]))
 	var model: Node3D = BODY.instantiate()
 	add_child(model)
 	_bones = model.find_children("*", "Skeleton3D", true, false)[0]
 	for skin: MeshInstance3D in _bones.find_children("*", "MeshInstance3D", true, false):
+		if String(skin.name) not in wears:
+			skin.free()
+			continue
+		skin.mesh = HumanWear.rested(skin.mesh as ArrayMesh)
 		dress(skin, paints)
 		skin.extra_cull_margin = 1.0  # the bones carry it past its resting box
 	torso = _joint(self, Vector3.UP * HIP_Y)
@@ -194,6 +178,11 @@ func build(outfit: Dictionary, who := 0) -> void:
 	face.position = NECK
 	chest.add_child(face)
 	face.build(k)
+	tall = k["tall"]
+	_broad = k["broad"]
+	var head: float = k["head"]
+	face.scale = Vector3.ONE * head
+	scale = Vector3.ONE * tall
 	var bits := parts_of(BITS, paints)
 	_things(bits)
 	_on_bones[_bones.find_bone("hips")] = torso
@@ -219,6 +208,14 @@ func build(outfit: Dictionary, who := 0) -> void:
 	tick(0.0)
 
 
+## The reel in the leash hand, or nothing in it when the leash is somebody else's or on
+## its hook.
+func hold_reel(held: bool) -> void:
+	var grip: Node3D = arms[1][2]
+	(grip.get_node("Reel") as Node3D).visible = held
+	_nose = REEL_NOSE if held else Vector3.ZERO
+
+
 ## No phone, no reel, no headphones: only the hands (leash_hand, other_hand).
 func empty_hands() -> void:
 	for part in phone.get_children():
@@ -226,6 +223,7 @@ func empty_hands() -> void:
 		if mi != null and mi.name != "PhoneHand":
 			mi.visible = false
 	phone.remove_from_group("phones")
+	_nose = Vector3.ZERO
 	for from: Node in [arms[1][2], face]:
 		for part in from.get_children():
 			if part.name in ["Reel", "Cans"]:
@@ -266,7 +264,8 @@ static func paint(col: Color, rough: float, rim: float) -> StandardMaterial3D:
 static func dress(mi: MeshInstance3D, paints: Dictionary[String, Material]) -> void:
 	for i in mi.mesh.get_surface_count():
 		var label := mi.mesh.surface_get_material(i).resource_name
-		mi.set_surface_override_material(i, paints[label])
+		if paints.has(label):
+			mi.set_surface_override_material(i, paints[label])
 
 
 ## A sculpt's pieces by name, dressed and loose.
@@ -328,6 +327,7 @@ func tick(dt: float, went := -1.0) -> void:
 	var soon := 1.0 - exp(-SETTLE * dt)
 	_pace = lerpf(_pace, speed, soon)
 	_gait = lerpf(_gait, 1.0 if speed > MOVING and _pose.get("wild", 0.0) < 0.5 else 0.0, soon)
+	temper.tick(dt)
 	var want := _want()
 	var k := 1.0 - exp(-BLEND * dt)
 	sat = lerpf(sat, 1.0 if seated else 0.0, k)
@@ -360,9 +360,9 @@ func tick(dt: float, went := -1.0) -> void:
 	_set_face(dt)
 	for b in _on_bones:
 		var on := _on_bones[b]
-		_bones.set_bone_global_pose(
-			b, torso.transform * on.transform if on == chest else on.transform
-		)
+		var at := torso.transform * on.transform if on == chest else on.transform
+		var thick := _broad if on == torso or on == chest else 0.5 + 0.5 * _broad
+		_bones.set_bone_global_pose(b, at.scaled_local(Vector3(thick, 1.0, thick)))
 
 
 ## Where each part of the pose is heading: phone_* is the phone hand's place,
@@ -416,6 +416,8 @@ func _want() -> Dictionary[String, float]:
 		at.y -= 0.14
 	if mood == Mood.WALK:
 		at.y += 0.36 * smoothstep(0.3, 0.9, water)
+	if mood in [Mood.WALK, Mood.STOP]:
+		temper.carry(w)
 	if seated:
 		w["lean"] = 0.12
 		at.y -= 0.02
@@ -465,8 +467,8 @@ func _set_legs() -> void:
 	var ski := _pose["ski"]
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
-		var hip := torso.position + torso.basis * Vector3(side * HIP_X, -HIP_DROP, 0.0)
-		var ankle := Vector3(side * (HIP_X + 0.012), ANKLE_Y, 0.02)
+		var hip := torso.position + torso.basis * Vector3(side * HIP_X * _broad, -HIP_DROP, 0.0)
+		var ankle := Vector3(side * (HIP_X * _broad + 0.012), ANKLE_Y, 0.02)
 		var pitch := 0.0
 		if _gait > 0.001:
 			var p := fposmod(phase + 0.5 * i, 1.0)
@@ -534,21 +536,22 @@ func _set_arms() -> void:
 ## shoulder.
 func _hold_leash() -> void:
 	var grip: Node3D = arms[1][2]
-	var from := torso.transform * chest.transform * SHOULDER
+	var from := torso.transform * chest.transform * (SHOULDER * Vector3(_broad, 1.0, 1.0))
 	var up := (from - leash_hand).normalized().lerp(Vector3.UP, 0.35).normalized()
 	var out := Vector3(leash_hand.x, 0.0, leash_hand.z)
 	out = Vector3.FORWARD if out.length_squared() < 1e-6 else out.normalized()
 	out = (out + Vector3.FORWARD * 0.4).normalized()
 	if absf(out.dot(up)) > 0.95:
 		out = Vector3.RIGHT
-	grip.transform = Transform3D(Basis.looking_at(out, up), leash_hand)
+	var way := Basis.looking_at(out, up)
+	grip.transform = Transform3D(way, leash_hand - way * _nose)
 	_reach(1, grip.transform * REEL_WRIST)
 
 
 ## Bends arm `i` so its hand is at `at`, stretching it a little if it must.
 func _reach(i: int, at: Vector3) -> void:
 	var side := -1.0 if i == 0 else 1.0
-	var from := torso.transform * chest.transform * (SHOULDER * Vector3(side, 1.0, 1.0))
+	var from := torso.transform * chest.transform * (SHOULDER * Vector3(side * _broad, 1.0, 1.0))
 	var far := from.distance_to(at) / (UPPER + FOREARM)
 	var s := clampf(far * 1.01, 1.0, STRETCH)
 	var pole := Vector3(side * 0.7, -0.8, 0.5)
@@ -564,7 +567,7 @@ func _reach(i: int, at: Vector3) -> void:
 
 func _set_face(dt: float) -> void:
 	var lu_face := look_up.face_of(mood)
-	var shape: Dictionary = FACES.get(mood, {}) if lu_face.is_empty() else lu_face
+	var shape: Dictionary = HumanFace.MOODS.get(mood, {}) if lu_face.is_empty() else lu_face
 	face.want.clear()
 	for c: String in shape:
 		var to: float = shape[c]
@@ -574,12 +577,12 @@ func _set_face(dt: float) -> void:
 			face.want.assign({"lid": 0.08, "brow": 0.9, "open": 0.14, "wide": 0.55, "smile": 0.0})
 		elif alert:
 			face.want.assign({"lid": 0.15, "brow": 1.0, "smile": 0.5})
-		elif sin(_time * 0.37) > 0.55:  # something funny
-			face.want.assign({"smile": 0.75, "cheek": 0.45, "brow": 0.3, "skew": 0.5})
+		else:
+			face.want.assign(HumanFace.EXPRESSIONS[temper.face])
 	elif mood == Mood.SLIDE and slide.fright > 0.45:
-		face.want.assign(EXPRESSIONS["panic"])
-	if EXPRESSIONS.has(expression):
-		face.want.assign(EXPRESSIONS[expression])
+		face.want.assign(HumanFace.EXPRESSIONS["panic"])
+	if HumanFace.EXPRESSIONS.has(expression):
+		face.want.assign(HumanFace.EXPRESSIONS[expression])
 	face.talking = mood == Mood.CALL
 	var seen := (
 		(chest.transform * face.transform).affine_inverse() * torso.transform.affine_inverse()

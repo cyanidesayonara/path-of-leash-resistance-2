@@ -177,7 +177,7 @@ func test_the_player_builds_and_draws_walkies() -> void:
 		check_near(got.x, want.x, 1e-4, "%s stands where its keys say (x)" % actor_name)
 		check_near(got.z, want.z, 1e-4, "%s stands where its keys say (z)" % actor_name)
 	var dog: DogBody = p.body("millie")
-	var collar := dog.collar_at()
+	var collar := dog.neck_at()
 	check_vec_near(p.anchor_point("millie.collar"), collar, 1e-5, "an anchor rides its body")
 	check(p.leash_shown(), "the leash shows once she carries it")
 	check_eq(p.fade(), 0.0, "no fade mid-film")

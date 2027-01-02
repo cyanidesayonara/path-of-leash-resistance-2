@@ -33,7 +33,7 @@ var wall: ShaderMaterial
 var _world: SimWorld
 var _hand: Node3D
 var _ring: MeshInstance3D
-var _call: Label3D
+var _call: Speech
 var _rattle: AudioStreamPlayer3D
 var _hiss: AudioStreamPlayer3D
 var _can_paint: StandardMaterial3D
@@ -57,7 +57,7 @@ func bind(world: SimWorld) -> void:
 	she.position = sim.can
 	add_child(she)
 	_add_arm(she)
-	_call = _label(she)
+	_call = Speech.open(she, Speech.Kind.SOUND, CALL, Vector3.UP * CALL_HEIGHT)
 	_rattle = _sound(she, SpraySynth.rattle(SpraySim.SHAKE_TIME), -2.0)
 	_hiss = _sound(she, SpraySynth.hiss(SpraySim.SPRAY_TIME), 0.0)
 	_ring = _add_ring(sim.zone)
@@ -223,20 +223,6 @@ func _add_ring(at: Vector3) -> MeshInstance3D:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	return mi
-
-
-func _label(she: Node3D) -> Label3D:
-	var l := Label3D.new()
-	l.text = CALL
-	l.font_size = 64
-	l.pixel_size = 0.005
-	l.outline_size = 16
-	l.modulate = CHALK
-	l.outline_modulate = INK
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.position = Vector3.UP * CALL_HEIGHT
-	she.add_child(l)
-	return l
 
 
 func _many(label: String, mesh: Mesh, count: int, soft: bool) -> MultiMesh:

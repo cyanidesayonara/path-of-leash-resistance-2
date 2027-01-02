@@ -265,8 +265,8 @@
     {"id": "sf_queue_e", "kind": "rope_rail", "points": [[33.5, 19.6], [41.5, 19.6]], "baseY": 0.15, "height": 0.95},
     {"id": "sf_sec_rail_w", "kind": "rail_fence", "points": [[11.5, 16.9], [21.0, 16.9]], "baseY": 0.15, "height": 1.05},
     {"id": "sf_sec_rail_e", "kind": "rail_fence", "points": [[35.0, 16.9], [43.5, 16.9]], "baseY": 0.15, "height": 1.05},
-    {"id": "sf_works_w", "kind": "works_fence", "points": [[6.0, 12.6], [14.5, 12.6]], "baseY": 0.15, "height": 1.85},
-    {"id": "sf_works_e", "kind": "works_fence", "points": [[40.5, 12.6], [43.8, 12.6]], "baseY": 0.15, "height": 1.85}
+    {"id": "sf_works_w", "kind": "works_fence", "points": [[11.0, 8.35], [19.5, 8.35]], "baseY": 0.15, "height": 1.85},
+    {"id": "sf_works_e", "kind": "works_fence", "points": [[37.0, 8.35], [43.8, 8.35]], "baseY": 0.15, "height": 1.85}
    ],
    "crossings": [],
    "props": [
@@ -363,6 +363,11 @@
     {"id": "stand_sec_w", "kind": "stand", "label": "Security guard west", "x": 11.0, "z": 17.8, "y": 0.15, "yaw": 0.0},
     {"id": "stand_t2_view", "kind": "stand", "label": "Scaffold inspector T2", "x": 24.0, "z": 8.9, "y": 6.55, "yaw": 0.0},
     {"id": "pest_sf_pickpocket", "kind": "pickpocket", "label": "Plaza pickpocket", "x": 31.0, "z": 15.8, "y": 0.15},
+    {"id": "letter_l", "kind": "letter", "label": "L", "x": 30.0, "z": 14.5, "y": 0.15},
+    {"id": "letter_e", "kind": "letter", "label": "E", "x": 24.0, "z": 10.8, "y": 3.35},
+    {"id": "letter_a", "kind": "letter", "label": "A", "x": 28.0, "z": 10.8, "y": 6.55},
+    {"id": "letter_s", "kind": "letter", "label": "S", "x": 25.0, "z": 10.8, "y": 9.75},
+    {"id": "letter_h", "kind": "letter", "label": "H", "x": 31.0, "z": 13.6, "y": 11.6},
     {"id": "route_0", "kind": "route", "label": "Step 0", "x": 26.0, "z": 14.5, "y": 0.15},
     {"id": "route_1", "kind": "route", "label": "Step 1", "x": 45.0, "z": 14.5, "y": 0.15},
     {"id": "route_2", "kind": "route", "label": "Step 2", "x": 45.0, "z": 9.0, "y": 0.15},

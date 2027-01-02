@@ -32,6 +32,7 @@ var held := PackedByteArray()
 var _pair_cd := PackedFloat64Array()
 ## Per hazard, 1 while currently inside a near-miss envelope (no hit yet).
 var _close := PackedByteArray()
+var _astray := PackedInt32Array()  # of the crowd, who stands in the road for a dog
 
 
 static func speed_of(k: int) -> float:
@@ -125,6 +126,11 @@ func active(i: int) -> bool:
 func step(dogs: Array[DogSim], humans: Array[HumanSim], dt: float, crowd: CrowdSim = null) -> void:
 	for p in _pair_cd.size():
 		_pair_cd[p] = maxf(0.0, _pair_cd[p] - dt)
+	if crowd != null:
+		_astray.clear()
+		for k in crowd.size():
+			if crowd.minds.in_the_way(k):
+				_astray.append(k)
 	for i in kinds.size():
 		if pause[i] > 0.0:
 			pause[i] -= dt
@@ -148,8 +154,8 @@ func step(dogs: Array[DogSim], humans: Array[HumanSim], dt: float, crowd: CrowdS
 ## Somebody cooing over a dog is in vehicle i's lane; and once stopped for
 ## them it does not start again into the dog or a human.
 func _waits(i: int, dogs: Array[DogSim], humans: Array[HumanSim], crowd: CrowdSim) -> bool:
-	for k in crowd.size():
-		if crowd.minds.in_the_way(k) and _ahead(i, crowd.pos[k], CrowdSim.HUMAN_RADIUS):
+	for k in _astray:
+		if _ahead(i, crowd.pos[k], CrowdSim.HUMAN_RADIUS):
 			return true
 	if held[i] == 0:
 		return false

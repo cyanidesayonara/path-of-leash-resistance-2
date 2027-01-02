@@ -1,6 +1,8 @@
 shader_type spatial;
 
+#include "res://world/shaders/unfolded.gdshaderinc"
 #include "res://world/shaders/wet.gdshaderinc"
+#include "res://world/shaders/worn.gdshaderinc"
 // Small square blocks, dull red with lines of cream ones crossing on the slant, as in
 // the garden half of the square at Pep Ventura (docs/specs/barri-style.md, Ground).
 
@@ -30,7 +32,7 @@ float value_noise(vec2 p) {
 }
 
 void vertex() {
-	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_world_pos = laid_at((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, mat3(MODEL_MATRIX) * NORMAL);
 }
 
 void fragment() {
@@ -50,8 +52,7 @@ void fragment() {
 	float joint = (1.0 - smoothstep(0.02, 0.05 + fw * 0.5, min(e.x, e.y))) * detail;
 	col *= 1.0 - 0.32 * joint;
 	// Wear: big soft stains, dust in the joints, gum
-	float stain = smoothstep(0.4, 0.85, value_noise(w * 0.27 + 7.0));
-	col = mix(col, col * vec3(0.7, 0.68, 0.66), stain * 0.6 * grime);
+	col = worn(col, w, grime);
 	vec2 gc = floor(w * 2.2);
 	vec2 gp = fract(w * 2.2) - vec2(hash21(gc), hash21(gc + 1.3)) * 0.6 - 0.2;
 	float gum = (1.0 - smoothstep(0.035, 0.05, length(gp))) * step(0.86, hash21(gc + 7.7)) * detail;

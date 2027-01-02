@@ -98,13 +98,13 @@ func test_the_ribbon_comes_and_goes() -> void:
 	for d in w.dogs:
 		d.sniffing = true
 	for _k in 30:
-		nose.draw(at, 1.0 / 60.0)
+		nose.draw(at, PackedByteArray([1]), 1.0 / 60.0)
 	check(nose._airs.size() >= 2, "in the air")
 	for d in w.dogs:
 		d.sniffing = false
 		d.velocity = Vector3(9.0, 0.0, 0.0)
 	for _k in 90:
-		nose.draw(at, 1.0 / 60.0)
+		nose.draw(at, PackedByteArray([1]), 1.0 / 60.0)
 	check_eq(nose._airs.size(), 0, "gone")
 	nose.free()
 

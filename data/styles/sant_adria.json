@@ -42,6 +42,7 @@
     "clutter": 0.7,
     "cornice": false
   },
+  "plaque": "enamel",
   "ground_floor": "shopfront",
   "roll_shutters": 0.3,
   "grime": 0.25,

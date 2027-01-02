@@ -108,7 +108,9 @@ static func level_sea(drop: float) -> bool:
 
 ## Sand between two x's from `edge` (z) out to the bending waterline, `drop`
 ## under it, and on beneath the water; or flat to the waterline itself.
-static func slope(x: Vector2, edge: float, top: float, drop: float) -> ArrayMesh:
+static func slope(
+	x: Vector2, edge: float, top: float, drop: float, width := SHELF, bend := 1.0
+) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var cols := maxi(1, roundi((x.y - x.x) / SHELF_STEP))
@@ -119,7 +121,7 @@ static func slope(x: Vector2, edge: float, top: float, drop: float) -> ArrayMesh
 		if flat:
 			return Vector3(px, top, edge + (LEVEL_SHELF + bay(px)) * j)
 		var f := SHELF_END * j / SHELF_ROWS / SHELF
-		return Vector3(px, top - drop * SwimSea.sunk(f), edge + f * (SHELF + bay(px)))
+		return Vector3(px, top - drop * SwimSea.sunk(f), edge + f * (width + bend * bay(px)))
 	for j in rows:
 		for i in cols:
 			var a: Vector3 = at.call(i, j)

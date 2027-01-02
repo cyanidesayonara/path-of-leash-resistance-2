@@ -48,22 +48,26 @@ on a name.
 
 ## Names of places
 
-A square's or a street's name used to float over it as loose text. Santtu,
-2026-12-27: make it "look as nice as the level label", something that "blends
-in". So nothing floats in play (`view/place_labels.gd`): each name is where a town
-has it, in the barri sign's own letters (`view/plaque.gd`).
+Santtu, 2027-01-01, on white signs on the houses and names in the paving: "more subtle,
+more blended in, more like it looks in real life", "not the same in every area", and
+"the HUD should do most of the work in terms of telling you where you are and where to
+go". So the world has what the real town has, and the HUD says the rest
+(`hud-wayfinding.md`).
 
-- A square's name is laid in its paving in brick red, by its anchor, on the nearest
-  stretch of one paving with nothing standing on it (a test), to be read from
-  the south, as the map is. It gets smaller before it goes without.
-- A street's name is on a white strip with navy capitals on the last house of
-  each side, at both ends: over the shops and under the first balconies.
+- A street's and a square's name is on a small plaque (a capital is 10 cm) near the
+  corner of the last house of each side, over the shops (`view/street_plaques.gd`).
+- What it is made of is the barri's `plaque` (its style): `marble` in Barcelona, `carved`
+  stone in the Gòtic and Tarragona, painted `tile` in Sitges, blue `enamel` in Badalona,
+  Santa Coloma and Sant Adrià.
+- It hangs on bare, flat wall: never over a window, a pipe or a balcony, and not at all
+  where there is no such place. It is found on the finished house, and fades with it.
+  `test_street_plaques.gd`.
+- Nothing is written on the ground, and nothing floats in play. A sight has no sign.
 - Zoomed out (V), plates like the barri's come up on poles over the roofs, one
   after another: red for squares, white for streets. The far ones are larger, so
   that all read the same from up there (floors in `docs/ART_DIRECTION.md`).
 - Every barri has its names (anchors `plaza_*`, `street_*` and `place_*`). A sight
-  ("La Boqueria") is named like a square, but only if there is room right by it, and
-  nothing is laid in sand, leaves or a pattern.
+  ("La Boqueria") is named like a square, zoomed out only.
 - No plate covers another (`view/pin_spots.gd`, a test): it goes up or down on its pole.
   The squares choose first, then the sights, then the streets, and one that finds no
   room stays down. A square's always comes up.

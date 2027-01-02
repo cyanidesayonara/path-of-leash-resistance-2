@@ -6,7 +6,6 @@ extends RefCounted
 ## is the parcel's box; the walls keep to it and the roofs swell over them.
 
 const WHITE_TRIM := Color("#f1ece0")
-const GLASS := Color("#3f5560")
 const PINK := Color("#d99a86")
 const DOOR := Color("#6a4a34")
 const GREEN := Color("#3f6a52")
@@ -53,13 +52,12 @@ static func _lodge(
 
 
 ## Rows of windows on all four walls, each in a white mosaic frame, the
-## middle one of each long side a door.
+## middle one downstairs, front and back, a door.
 static func _windows(
 	t: ToyMesh, half: Vector3, foot: float, at: float, cache: Dictionary[String, Material]
 ) -> void:
 	var white := BrokenTiles.paint(cache, "white")
-	var glass := ToyMesh.paint(cache, "_guell_glass", GLASS, 0.2)
-	var door := ToyMesh.paint(cache, "_guell_door", DOOR, 0.8)
+	var was := t.frame
 	for side in 4:
 		var turn := Basis(Vector3.UP, side * PI * 0.5)
 		var wide := half.x if side % 2 == 0 else half.z
@@ -67,15 +65,22 @@ static func _windows(
 		var count := maxi(1, roundi(wide * 2.0 / 2.9))
 		for k in count:
 			var x := ((k + 0.5) / count * 2.0 - 1.0) * wide
-			var opens := side % 2 == 0 and k * 2 == count - 1
+			var opens := (
+				side % 2 == 0 and k == floori(count * 0.5) and is_equal_approx(foot, -half.y)
+			)
 			var tall := 2.2 if opens else 1.25
 			var y := foot + (tall * 0.5 if opens else at)
 			var frame := Vector3(1.35, tall + 0.35, 0.16)
-			var pane := Vector3(0.9, tall, 0.2)
-			t.box(white, frame, turn * Vector3(x, y, out + 0.02), turn)
-			t.box(door if opens else glass, pane, turn * Vector3(x, y, out + 0.03), turn)
+			t.box(white, frame, turn * Vector3(x, y, out - 0.02), turn)
+			t.frame.basis = was.basis * turn
+			var sill := Vector3(x, y - tall * 0.5, out + 0.02)
+			if opens:
+				Openings.door(t, sill, Vector2(0.95, tall), cache, false, DOOR)
+			else:
+				Openings.window(t, sill, Vector2(0.9, tall), cache)
+			t.frame = was
 			var crown := turn * Vector3(x, y + tall * 0.5 + 0.12, out)
-			var brow := (turn * Vector3(0.9, 0.0, 0.25)).abs() + Vector3.UP * 0.55  # coord-ok: a size
+			var brow := (turn * Vector3(0.9, 0.0, 0.1)).abs() + Vector3.UP * 0.55  # coord-ok: a size
 			t.ball(white, 0.62, crown, brow, 10)
 
 

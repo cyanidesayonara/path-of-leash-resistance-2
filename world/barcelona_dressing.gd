@@ -20,6 +20,8 @@ const CLOCK_HAND_M := Vector3(0.28, 0.06, 0.04)
 const CLOCK_DIAL_POS := Vector3(0.0, 0.0, 1.40)
 const CLOCK_H1_POS := Vector3(0.0, 0.14, 1.46)
 const CLOCK_H2_POS := Vector3(0.12, 0.0, 1.46)
+const RAIL_LEGS := "RailPosts"  # a name the audit knows
+const RAIL_POSTS := 1.5  # m from post to post, about
 
 
 ## Returns a stylized Material for `s` in the barri's `style` (cached by
@@ -58,6 +60,7 @@ static func material_for(
 		"road":
 			var sm := ShaderMaterial.new()
 			sm.shader = ROAD_SHADER
+			sm.set_shader_parameter("grime", style.grime if style != null else 0.5)
 			mat = sm
 		_:
 			var std := StandardMaterial3D.new()
@@ -105,10 +108,14 @@ static func dress_solid(
 				BarriTrees.palm(node, s, cache, meshes)
 		"lamppost":
 			StreetFurniture.dress(node, s, style, cache)
+			if style != null:
+				StreetBills.on_post(node, s, style, cache)
 		"bench":
 			if s.id.begins_with("trencadis_bench"):
 				_dress_bench(node, s, cache)
 				BarcelonaLandmarks.dress_trencadis_bench(node, s, cache)
+		"handrail":
+			_dress_rail(node, s, cache[s.kind.id])
 		"kiosk", "cafe_table":
 			if s.id == "vila_clock_kiosk":
 				_dress_clock_tower(node, s, cache)
@@ -199,6 +206,21 @@ static func _std(
 			m.emission_energy_multiplier = 1.4
 		cache[key] = m
 	return cache[key]
+
+
+## A handrail's posts, each on its plate: it once floated.
+static func _dress_rail(node: Node3D, s: Solid, mat: Material) -> void:
+	var t := ToyMesh.new()
+	var tall := s.kind.height - s.half.y
+	var spans := maxi(1, roundi(s.half.x * 2.0 / RAIL_POSTS))
+	for k in spans + 1:
+		var x := lerpf(-s.half.x + 0.04, s.half.x - 0.04, k / float(spans))
+		t.cylinder(mat, 0.025, 0.025, tall, Vector3(x, -tall * 0.5, 0.0), 8)
+		t.cylinder(mat, 0.07, 0.07, 0.02, Vector3(x, 0.01 - tall, 0.0), 10)
+	var mi := MeshInstance3D.new()
+	mi.name = RAIL_LEGS
+	mi.mesh = t.mesh()
+	node.add_child(mi)
 
 
 static func _dress_bench(node: Node3D, s: Solid, cache: Dictionary[String, Material]) -> void:

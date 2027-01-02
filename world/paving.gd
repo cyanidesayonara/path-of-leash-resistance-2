@@ -12,7 +12,6 @@ const LITTER_SHADER := preload("res://world/shaders/forest_floor.gdshader")
 const SAULO_SHADER := preload("res://world/shaders/saulo_ground.gdshader")
 const STONE_SHADER := preload("res://world/shaders/cut_stone.gdshader")
 const YARD_SHADER := preload("res://world/shaders/cracked_yard.gdshader")
-const GAMES_SHADER := preload("res://world/shaders/painted_games.gdshader")
 const LATTICE_SHADER := preload("res://world/shaders/lattice_paving.gdshader")
 const WAVE_SHADER := preload("res://world/shaders/wave_paving.gdshader")
 ## The tiles of panot_paving.gdshader, in its order. One to a pavement.
@@ -53,12 +52,10 @@ const KINDS := [
 	"timber",
 	"waves",
 	"yard",
-	"games",
 	"lattice",
 ]
 ## What a square may have laid in it in another stone, as cut_stone.gdshader
 ## numbers them from 1.
-const DESIGNS := ["rays", "rings", "diamonds", "stripes", "checks"]
 ## Where a strip lies: along both long sides, across both ends, all round, along the
 ## side with the lower or the higher coordinate, or down the middle.
 const AT := ["sides", "ends", "round", "low", "high", "middle"]
@@ -72,12 +69,6 @@ var grime := 0.4
 var piece := Vector2.ZERO
 ## From the outside in; empty on a strip.
 var strips: Array[Strip] = []
-## Of DESIGNS, "" for none: from where (world x and z), every so many meters (or so
-## many rays), and in what color.
-var design := ""
-var design_at := Vector2.ZERO
-var design_every := 5.0
-var design_color := Color("#7f7a70")
 
 
 class Strip:
@@ -107,8 +98,6 @@ static func from_dict(d: Dictionary, ctx: String, barri: Paving, r: DataReader) 
 		p.piece = Vector2(r.num(d, "piece", ctx), r.num(d, "piece_deep", ctx))
 		if not kind_text in CUT or minf(p.piece.x, p.piece.y) <= 0.0:
 			r.fail(ctx, "piece and piece_deep are a cut stone's size in meters")
-	if d.has("design"):
-		p._read_design(r.obj(d, "design", ctx), ctx + " design", r)
 	if not d.has("strips"):
 		return p
 	for sd in r.dicts(d, "strips", ctx):
@@ -124,17 +113,6 @@ static func from_dict(d: Dictionary, ctx: String, barri: Paving, r: DataReader) 
 		s.paving = from_dict(sd, ctx + " strip", barri, r)
 		p.strips.append(s)
 	return p
-
-
-func _read_design(d: Dictionary, ctx: String, r: DataReader) -> void:
-	design = r.text(d, "kind", ctx)
-	if not design in DESIGNS or not kind in CUT:
-		r.fail(ctx, "a design is one of %s, in cut stone" % ", ".join(DESIGNS))
-	design_at = Vector2(r.num(d, "x", ctx), r.num(d, "z", ctx))
-	design_every = r.num(d, "every", ctx)
-	if design_every <= 0.0:
-		r.fail(ctx, "a design's every must be positive")
-	design_color = _color(d, "color", ctx, design_color, r)
 
 
 static func _color(
@@ -176,9 +154,6 @@ func material(along_z: bool) -> ShaderMaterial:
 	elif kind == "yard":
 		sm.shader = YARD_SHADER
 		sm.set_shader_parameter("stone_color", color)
-	elif kind == "games":
-		sm.shader = GAMES_SHADER
-		sm.set_shader_parameter("asphalt", color)
 	elif kind == "lattice":
 		sm.shader = LATTICE_SHADER
 		sm.set_shader_parameter("block_color", color)
@@ -199,11 +174,6 @@ func material(along_z: bool) -> ShaderMaterial:
 			sm.set_shader_parameter(key, CUT[kind][key])
 		if piece != Vector2.ZERO:
 			sm.set_shader_parameter("piece", piece)
-		if design != "":
-			sm.set_shader_parameter("design", DESIGNS.find(design) + 1)
-			sm.set_shader_parameter("design_at", design_at)
-			sm.set_shader_parameter("design_every", design_every)
-			sm.set_shader_parameter("design_color", design_color)
 	sm.set_shader_parameter("grime", grime)
 	return sm
 

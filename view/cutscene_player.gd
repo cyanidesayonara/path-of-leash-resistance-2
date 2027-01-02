@@ -27,6 +27,7 @@ const DOOR_SWING := 0.35  # s
 const DOOR_ANGLE := 100.0  # degrees, outward (-z), clear of whoever leaves
 const LIFTS: Dictionary[String, float] = {"crouch": -0.05, "rear": 0.12}  # m
 const LEAN_RATE := 20.0  # 1/s, how fast a body tips into a pose
+const ON_LAP := Vector3(0.1, 0.77, -0.17)  # a hand with nothing in it, sitting
 const ARM_RATE := 30.0  # 1/s, how fast an arm is pulled straight
 const BAR := 0.075  # of the picture, above and below
 const BAR_IN := 0.5  # s
@@ -359,14 +360,17 @@ func _place(actor_name: String, dt: float) -> void:
 	at.y += lean.y
 	if n is HumanBody:
 		var person: HumanBody = n
-		at.y -= HumanBody.SIT_DROP * person.sat
+		at.y -= (HumanBody.SIT_DROP + HumanBody.HIP_Y * (person.tall - 1.0)) * person.sat
 	var hops: Array[Dictionary] = actor["hops"]
 	at.y += FilmActing.height(hops, t)
 	n.position = at
 	var yaw: float = s["yaw"]
 	var speed: float = s["speed"]
 	var turned := Basis(Vector3.UP, deg_to_rad(yaw)) * Basis(Vector3.RIGHT, lean.x)
-	n.basis = turned.scaled_local(FilmActing.stretch(hops, t))
+	var tall := 1.0
+	if n is HumanBody:
+		tall = (n as HumanBody).tall
+	n.basis = turned.scaled_local(FilmActing.stretch(hops, t) * tall)
 	if not FilmActing.played(n, pose, _seen(actor_name), dt):
 		FilmActing.brief(n, cutscene.face_at(actor_name, t), _seen(actor_name))
 		if n is HumanBody:
@@ -385,8 +389,9 @@ func _seen(actor_name: String) -> Vector3:
 ## A human being pulled along is all arm.
 func _reach_for_leash(actor_name: String, pose: String, dt: float) -> void:
 	var person: HumanBody = _bodies[actor_name]
-	var goal := HumanBody.REST_HAND
 	var held := cutscene.leash_at(t)
+	var free := not held.has(actor_name + ".hand")
+	var goal := HumanBody.REST_HAND.lerp(ON_LAP, person.sat if free else 0.0)
 	if pose in ["fly", "stumble", "yank"] and held.size() == 2 and held.has(actor_name + ".hand"):
 		var other: Variant = held[1 - held.find(actor_name + ".hand")]
 		var to := person.transform.affine_inverse() * anchor_point(other)
@@ -409,7 +414,7 @@ func anchor_point(a: Variant) -> Vector3:
 	if kind == "dog":
 		var dog: DogBody = _bodies[actor_name]
 		if parts[1] == "collar":
-			return dog.collar_at()
+			return dog.neck_at()
 		return dog.head_at(
 			DogBody.MOUTH if parts[1] == "mouth" else DogBody.EYE_AT * Vector3(0, 1, 1)
 		)
@@ -421,9 +426,26 @@ func anchor_point(a: Variant) -> Vector3:
 
 func _draw_leash() -> void:
 	var points := PackedVector3Array()
-	for a: Variant in cutscene.leash_at(t):
+	var held := cutscene.leash_at(t)
+	for a: Variant in held:
 		points.append(anchor_point(a))
-	_leash.draw(points)
+	for actor_name in _bodies:
+		if _bodies[actor_name] is HumanBody:
+			(_bodies[actor_name] as HumanBody).hold_reel(held.has(actor_name + ".hand"))
+	if held.size() > 1:
+		var end := held.size() - 1
+		var bits := str(held[end]).split(".")
+		var mouth := Basis.IDENTITY
+		if bits[bits.size() - 1] == "mouth":
+			mouth = (_bodies[bits[0]] as DogBody).head_way()
+		points[end] = _leash.lay_reel(points[end], not str(held[end]).ends_with(".hand"), mouth)
+	var dogs: Array[DogBody] = []
+	for i in held.size():
+		if points.size() > 1 and str(held[i]).ends_with(".collar"):
+			var dog: DogBody = _bodies[str(held[i]).split(".")[0]]
+			points[i] = dog.clip_leash(points[i + 1] if i == 0 else points[i - 1])
+			dogs.append(dog)
+	_leash.draw(points, dogs)
 
 
 func _build_set() -> void:

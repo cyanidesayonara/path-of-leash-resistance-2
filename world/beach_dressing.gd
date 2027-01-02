@@ -8,6 +8,7 @@ extends RefCounted
 const AFLOAT := preload("res://world/shaders/afloat.gdshader")
 const SAND := "beach_sand"
 const SEA := "sea_water"
+const BANK := "sc_parc_cami"  # the earth the Besòs runs in
 const TOUCH := 0.5  # m, sand and sea slabs this close share a shore
 const TOWEL := Vector3(0.95, 0.018, 1.85)
 const SOLE := Vector3(0.09, 0.02, 0.25)
@@ -40,6 +41,7 @@ static func add(root: Node3D, layout: Layout, coast := false) -> void:
 		var foot := Vector4(0.0, 1.0, cove.center.z - cove.half.z, 1.0)
 		_mesh_of(root, cove).set_instance_shader_parameter("shore", foot)
 		CoveShore.add(root, layout, _mesh_of)
+	_river_bank(root, layout)
 	for sand in layout.solids:
 		if not sand.id.begins_with(SAND):
 			continue
@@ -66,6 +68,24 @@ static func add(root: Node3D, layout: Layout, coast := false) -> void:
 			_afloat(root, sea, line, layout.sea)
 			var level := NAN if Coast.level_sea(drop) else sea.top()
 			_open_sea(root, layout, line, level)
+
+
+## Where one can go into a river, its bank runs down under the water (SwimSea.bed).
+static func _river_bank(root: Node3D, layout: Layout) -> void:
+	var sea := layout.sea
+	var side := layout.solid(BANK)
+	if sea == null or side == null:
+		return
+	var mi := MeshInstance3D.new()
+	mi.name = "RiverBank"
+	mi.mesh = Coast.slope(
+		sea.zones[0], sea.shore, sea.sand, sea.sand - sea.level, sea.shelf, sea.bend
+	)
+	var earth := _mesh_of(root, side)
+	mi.material_override = earth.material_override
+	if mi.material_override == null:
+		mi.material_override = earth.mesh.surface_get_material(0)
+	root.add_child(mi)
 
 
 ## True for a beach's sand and for the sea: no street, so nothing a street

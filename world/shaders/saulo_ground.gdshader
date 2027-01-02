@@ -1,5 +1,6 @@
 shader_type spatial;
 
+#include "res://world/shaders/unfolded.gdshaderinc"
 #include "res://world/shaders/wet.gdshaderinc"
 // Sauló (docs/specs/barri-style.md, Ground): the packed granite sand of
 // Barcelona's parks and hill paths: pale and warm, gritty, scattered with
@@ -29,7 +30,7 @@ float value_noise(vec2 p) {
 }
 
 void vertex() {
-	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_world_pos = laid_at((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, mat3(MODEL_MATRIX) * NORMAL);
 }
 
 void fragment() {

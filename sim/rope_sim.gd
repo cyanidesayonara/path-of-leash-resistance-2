@@ -161,7 +161,7 @@ func step(
 	obstacles.near_into(lo, hi, BROADPHASE_PAD, _near)
 	if ducks:
 		obstacles.drop_under(_near)
-	obstacles.near_ground_into(lo, hi, BROADPHASE_PAD, _ground)
+	obstacles.near_ground_into(lo, hi, BROADPHASE_PAD, _ground, maxf(d.y, h.y))
 	_nb.split(_obs, _near)
 	_body_own = RopePoints.filter_bodies(
 		bodies, own_dog, lo, hi, BROADPHASE_PAD, CLEARANCE, _body_x, _body_top, _body_z, _body_r

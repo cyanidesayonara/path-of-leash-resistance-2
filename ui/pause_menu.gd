@@ -14,12 +14,16 @@ signal settings_picked
 ## Choose your dog, B in the walk.
 signal dogs_picked
 signal human_picked
+signal coop_toggled
 
 const ROW_TEXT := 17
+const COOP_OFF := "Two dogs (couch co-op)"
+const COOP_ON := "One dog (solo)"
 const ITEMS: Array[Dictionary] = [
 	{"id": "resume", "label": "Resume walk", "key": KEY_ESCAPE, "hint": "Esc"},
 	{"id": "restart", "label": "Restart walk", "key": KEY_R, "hint": "R"},
 	{"id": "walks", "label": "Switch walk", "key": KEY_NONE, "hint": ""},
+	{"id": "coop", "label": COOP_OFF, "key": KEY_NONE, "hint": ""},
 	{"id": "map", "label": "Metro map", "key": KEY_T, "hint": "T"},
 	{"id": "photo", "label": "Photo mode", "key": KEY_P, "hint": "P"},
 	{"id": "llista", "label": "Goals", "key": KEY_L, "hint": "L"},
@@ -86,7 +90,7 @@ func _ready() -> void:
 		btn.theme_type_variation = "MenuRow"
 		btn.text = str(it["label"])
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.add_theme_font_size_override("font_size", ROW_TEXT)  # fourteen of them
+		btn.add_theme_font_size_override("font_size", ROW_TEXT)  # fifteen of them
 		btn.custom_minimum_size = Vector2(0, 38)
 		var hint := str(it["hint"])
 		if hint != "":
@@ -169,10 +173,23 @@ func handle_key(code: Key, esc_opens := false, can_restart := true) -> bool:
 	return true
 
 
+## Moves to the two dogs row: a second player's pad opened the menu.
+func offer_coop() -> void:
+	if _buttons.has("coop"):
+		_buttons["coop"].grab_focus()
+
+
+func set_coop(active: bool) -> void:
+	if _buttons.has("coop"):
+		_buttons["coop"].text = COOP_ON if active else COOP_OFF
+
+
 func _pick(action_id: String, kcode: Key) -> void:
 	close()
 	if action_id == "walks":
 		walks_picked.emit()
+	elif action_id == "coop":
+		coop_toggled.emit()
 	elif action_id == "dogs":
 		dogs_picked.emit()
 	elif action_id == "human":

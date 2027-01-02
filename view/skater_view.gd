@@ -12,8 +12,8 @@ const LOOK := {
 	"face": 0,
 	"skin": 2,
 	"glasses": 0,
-	"hoodie": 4,
-	"trousers": 2,
+	"top_color": 4,
+	"pants": 2,
 	"shoes": 1,
 	"cans": 2
 }
@@ -41,7 +41,7 @@ const SIDE_ON := 1.25  # rad from the way they go
 
 var body: HumanBody
 var board: Node3D
-var said: Label3D
+var said: Speech
 var _world: SimWorld
 var _line: StandardMaterial3D
 var _wheels: AudioStreamPlayer3D
@@ -68,16 +68,13 @@ func bind(world: SimWorld) -> void:
 	body.build(LOOK, 1)
 	if body.phone != null:
 		body.phone.visible = false
-	board = _board()
+	board = Node3D.new()
+	board.name = "Board"
+	var deck := MeshInstance3D.new()
+	deck.mesh = board_mesh()
+	board.add_child(deck)
 	add_child(board)
-	said = Label3D.new()
-	said.font_size = 46
-	said.pixel_size = 0.008
-	said.outline_size = 12
-	said.outline_modulate = INK
-	said.modulate = HOT
-	said.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	add_child(said)
+	said = Speech.open(self, Speech.Kind.SHOUT)
 	_wheels = _sound(SkateSynth.roll(), -8.0)
 	_knock = _sound(SkateSynth.pop(), 0.0)
 	_add_line(world.skater)
@@ -190,7 +187,7 @@ func _sounds(sim: SkaterSim, at: Vector3) -> void:
 		_knock.play()
 
 
-func _board() -> Node3D:
+static func board_mesh() -> ArrayMesh:
 	var t := ToyMesh.new()
 	var cache: Dictionary[String, Material] = {}
 	var maple := ToyMesh.paint(cache, "maple", MAPLE, 0.6)
@@ -209,12 +206,7 @@ func _board() -> Node3D:
 		for side: float in [-1.0, 1.0]:
 			var hub := truck + Vector3(side * 0.09, -0.03, 0.0)
 			t.cylinder(rubber, WHEEL, WHEEL, 0.035, hub, 10, Basis(Vector3.BACK, PI * 0.5))
-	var out := Node3D.new()
-	out.name = "Board"
-	var mi := MeshInstance3D.new()
-	mi.mesh = t.mesh()
-	out.add_child(mi)
-	return out
+	return t.mesh()
 
 
 ## Dashes along the whole line, just over the stone.

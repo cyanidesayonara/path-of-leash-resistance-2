@@ -33,7 +33,10 @@ enum Kind {
 	CREMADA,
 	SWIM,
 	PEST,
-	BELL
+	BELL,
+	LETTERS,
+	COOP,
+	FIND
 }
 
 const KINDS: Dictionary[String, Kind] = {
@@ -67,8 +70,14 @@ const KINDS: Dictionary[String, Kind] = {
 	"swim": Kind.SWIM,
 	"pest": Kind.PEST,
 	"bell": Kind.BELL,
+	"letters": Kind.LETTERS,
+	"coop": Kind.COOP,
+	"find": Kind.FIND,
 }
 const PEST_WHATS: Array[String] = ["", "pickpocket", "dog", "ko"]
+const COOP_WHATS: Array[String] = [
+	"", "maypole", "sync_whirl", "team_save", "cross", "caught", "bail"
+]
 ## Each business kind's DogBusiness act.
 const ACTS: Dictionary[Kind, DogBusiness.Act] = {
 	Kind.SNIFF: DogBusiness.Act.SNIFF,
@@ -88,6 +97,7 @@ var waits := -1
 var kind: Kind = Kind.VISIT
 ## The anchor to visit, or the centre of the solid to wrap.
 var at := Vector3.ZERO
+var foot := 0.0  # height of the floor the solid to wrap stands on
 var radius := VISIT_RADIUS
 ## Turns to wind (wrap), bursts (scatter), whirls (whirl), acts or the
 ## points one banked chain must reach (combo).
@@ -141,6 +151,7 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				r.fail(here, "no solid %s in the layout" % solid_id)
 				return null
 			g.at = s.center
+			g.foot = s.bottom()
 			g.amount = r.num(d, "turns", here, 1.0, false)
 		Kind.SCATTER, Kind.WHIRL, Kind.NEAR_MISS, Kind.BOOP, Kind.ROSETTE, Kind.WRAP_GEGANT, Kind.BOSS:
 			g.amount = r.num(d, "count", here, 1.0, false)
@@ -227,6 +238,23 @@ static func from_dict(d: Dictionary, layout: Layout, ctx: String, r: DataReader)
 				r.fail(here, "no cloister bell hangs in the layout")
 				return null
 			g.at = rung[0]
+			g.amount = r.num(d, "count", here, 1.0, false)
+		Kind.LETTERS:
+			if not LeashLettersSim.has_in(layout):
+				r.fail(here, "no LEASH letters in the layout")
+				return null
+			var preview := LeashLettersSim.new(layout, 1)
+			g.at = preview.spots[0]
+			g.amount = r.num(d, "count", here, float(preview.spots.size()), false)
+		Kind.FIND:
+			if not BuriedFind.has_in(layout.solids):
+				r.fail(here, "nothing is buried in the layout")
+				return null
+		Kind.COOP:
+			g.what = r.text(d, "what", here, "", false)
+			if g.what not in COOP_WHATS:
+				r.fail(here, "a coop goal does not count %s" % g.what)
+				return null
 			g.amount = r.num(d, "count", here, 1.0, false)
 		Kind.CASTELL:
 			var towers := PinyaSim.spot_of(layout)

@@ -242,13 +242,10 @@ func drop_under(ids: PackedInt32Array) -> void:
 
 
 ## Indices of the ground slabs whose footprint comes within pad of lo-hi.
-func near_ground(lo: Vector2, hi: Vector2, pad: float) -> PackedInt32Array:
-	var out := PackedInt32Array()
-	near_ground_into(lo, hi, pad, out)
-	return out
-
-
-func near_ground_into(lo: Vector2, hi: Vector2, pad: float, out: PackedInt32Array) -> void:
+## Not a deck both `ends` are below: a leash over it would never come down.
+func near_ground_into(
+	lo: Vector2, hi: Vector2, pad: float, out: PackedInt32Array, ends := INF
+) -> void:
 	out.clear()
 	for i in ground_top.size():
 		var c := ground_center[i]
@@ -258,6 +255,7 @@ func near_ground_into(lo: Vector2, hi: Vector2, pad: float, out: PackedInt32Arra
 			and c.x - e.x - pad <= hi.x
 			and c.y + e.y + pad >= lo.y
 			and c.y - e.y - pad <= hi.y
+			and ground_over[i] < ends
 		):
 			out.append(i)
 

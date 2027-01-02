@@ -129,7 +129,10 @@ on XZ inside their height).
   contact, never grips by stick-slip and never makes a winding.
 - **Under a deck.** The floor is asked for at the point's own height: a deck
   whose underside is over the point is a ceiling, not its floor, so a leash
-  in Park Güell's hall is not flung up onto the square above it.
+  in Park Güell's hall is not flung up onto the square above it. Nor is a deck
+  a floor once its underside is over both ends: a leash left lying on the
+  storey they have both dropped from slips down after them, for its length up
+  there and back would hold them a meter apart.
 - **Lifts keep no speed.** A point lifted this step, onto its floor or a
   top, keeps none of the lift as upward velocity (found in review: a slack
   rope dragged over a kerb took the 0.15 m step as 18 m/s and flew).

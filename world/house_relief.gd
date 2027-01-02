@@ -17,8 +17,11 @@ const AWNING_TO := 2.24
 const URN := Vector3(0.34, 0.44, 0.34)
 const AWNING_OUT := 0.95
 const VALANCE := 0.2
-const SIGN := Vector3(0.07, 0.6, 0.62)  # m thick, tall and out
-const SIGN_AT := 3.3
+## A trade's sign on its bracket, under the course over the shops.
+const SIGN := Vector3(0.07, 0.52, 0.52)  # m thick, tall and out
+const SIGN_OFF := 0.2  # m from the wall
+const ARM := 0.045  # m thick
+const ARM_UNDER := 0.07  # m, the arm below the course
 const EAVE := 0.42  # m, an overhanging cornice
 const GABLE := 5  # steps of a round gable
 const POSTS := 0.42  # m from one baluster to the next
@@ -79,7 +82,7 @@ static func front(
 			var size := Vector3(HOOD.x * bay, HOOD.y, HOOD.z)
 			m.box(a, y, d + out * HOOD.z * 0.5, size, HouseMesh.Part.PALE)
 		if shops:
-			_shop(m, a, bay, d, out, k)
+			_shop(m, h, one, k, far, d)
 	HouseFronts.dress(m, h, one, d, far, top)
 	var crowns := one.kind.crowns
 	if crowns.is_empty() or one.roof == "tiled":
@@ -94,11 +97,18 @@ static func front(
 		HouseFronts.crown(m, name, one, d, far, top + HouseMesh.PARAPET)
 
 
-static func _shop(m: HouseMesh, a: float, bay: float, d: float, out: float, k: int) -> void:
+## The awning and the sign of the shop in bay `k`, which is narrower where the
+## building's corner takes some of it.
+static func _shop(m: HouseMesh, h: Houses, one: Houses.House, k: int, far: bool, d: float) -> void:
 	var foot := m.foot()
+	var out := 1.0 if far else -1.0
+	var off := m.cut(far)
+	var lo := maxf(k * h.rhythm, one.lo + off.x)
+	var hi := minf((k + 1) * h.rhythm, one.hi - off.y)
+	var a := (lo + hi) * 0.5
 	var key := [m.own(), k, out]
 	if Houses.roll(key, 41) < 0.42:
-		var half := bay * AWNING * 0.5
+		var half := (hi - lo) * AWNING * 0.5
 		var edge := d + out * AWNING_OUT
 		var top := foot + AWNING_FROM
 		var low := foot + AWNING_TO
@@ -120,9 +130,35 @@ static func _shop(m: HouseMesh, a: float, bay: float, d: float, out: float, k: i
 		var ahead := m.p(0.0, 0.0, out) - m.p(0.0, 0.0, 0.0)
 		m.quad(drop, ahead, HouseMesh.Part.CLOTH)
 		m.quad(drop, -ahead, HouseMesh.Part.CLOTH)
-	if Houses.roll(key, 42) < 0.3:
-		var at := d + out * (SIGN.z * 0.5 + 0.12)
-		m.box(a + bay * 0.5, foot + SIGN_AT, at, SIGN, HouseMesh.Part.SIGN)
+	if Houses.roll(key, 42) < 0.3 and (k + 1) * h.rhythm <= one.hi - off.y:
+		_sign(m, (k + 1) * h.rhythm, foot + h.storey - COURSE.x - ARM_UNDER, d, out)
+
+
+## A sign at `a` along the row on an arm at height `y`, its trade painted on
+## both faces by the shader.
+static func _sign(m: HouseMesh, a: float, y: float, d: float, out: float) -> void:
+	var reach := SIGN_OFF + SIGN.z
+	m.box(a, y, d + out * reach * 0.5, Vector3(ARM, ARM, reach), HouseMesh.Part.DARK)
+	var mid := y - ARM - SIGN.y * 0.5
+	var at := d + out * (SIGN_OFF + SIGN.z * 0.5)
+	m.box(a, mid, at, SIGN, HouseMesh.Part.SIGN)
+	for s: float in [-1.0, 1.0]:
+		var x := a + s * (SIGN.x * 0.5 + 0.004)
+		var near := at - SIGN.z * 0.5
+		var away := at + SIGN.z * 0.5
+		var low := mid - SIGN.y * 0.5
+		var face: Array[Vector3] = [
+			m.p(x, low, near),
+			m.p(x, low, away),
+			m.p(x, low + SIGN.y, away),
+			m.p(x, low + SIGN.y, near)
+		]
+		m.painted(face, m.p(s, 0.0, 0.0) - m.p(0.0, 0.0, 0.0), HouseMesh.Part.SIGN, far_mark(out))
+
+
+## What the shader adds to a sign's height to know which front it is on.
+static func far_mark(out: float) -> float:
+	return 2.0 if out > 0.0 else 0.0
 
 
 ## The rounded corners at the ends of a front.

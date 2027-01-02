@@ -1,0 +1,30 @@
+{
+  "notes": "What one pair does for the other (docs/specs/coop.md), in Plaça del Sol: one leash trips a pickpocket and the other's ties them up; then a dog is told off for digging, and the other one runs up and ends it.",
+  "layout": "res://data/layouts/gracia_loop.json",
+  "players": 2,
+  "steps": [
+    {"do": "teleport", "player": 1, "at": [169.8, 0.15, 270], "human": [174.8, 0.15, 268], "human_stop": true},
+    {"do": "teleport", "player": 0, "at": [172.5, 0.15, 265.2], "human": [171.5, 0.15, 270.5], "human_stop": true},
+    {"do": "camera", "at": [171.8, 0.15, 268], "offset": [-2, 4, 6]},
+    {"do": "hold", "player": 0, "move": [0.2, -1], "ticks": 60},
+    {"do": "expect", "path": "coop.catches", "is": 0, "note": "one leash trips them, and that is all"},
+    {"do": "shot", "name": "01_tripped", "note": "a pickpocket tripped by the first leash"},
+    {"do": "hold", "player": 0, "move": [0, 1], "ticks": 20},
+    {"do": "hold", "player": 1, "move": [-0.1, -1], "bits": 1, "ticks": 120},
+    {"do": "state", "name": "caught"},
+    {"do": "shot", "name": "02_caught", "note": "and tied up by the second"},
+    {"do": "expect", "path": "coop.catches", "is": 1, "note": "the second leash ties them up"},
+    {"do": "teleport", "player": 1, "at": [181.2, 0.15, 263.8], "human": [178.6, 0.15, 264.4], "human_stop": true},
+    {"do": "teleport", "player": 0, "at": [174.5, 0.15, 264.6], "human": [172, 0.15, 264.6], "human_stop": true},
+    {"do": "camera", "at": [178.6, 0.15, 264.4], "offset": [-3, 3, 4]},
+    {"do": "hold", "player": 1, "move": [0, 0], "bits": 16, "ticks": 215},
+    {"do": "state", "name": "told_off"},
+    {"do": "shot", "name": "03_told_off", "note": "told off for digging in the flower bed"},
+    {"do": "expect", "path": "coop.bails", "is": 0, "note": "nobody has come yet"},
+    {"do": "hold", "player": 0, "move": [1, 0], "bits": 1, "ticks": 85},
+    {"do": "state", "name": "bailed"},
+    {"do": "shot", "name": "04_bailed_out", "note": "the other dog ends it"},
+    {"do": "expect", "path": "coop.bails", "is": 1, "note": "the scolding is over"},
+    {"do": "quit"}
+  ]
+}

@@ -37,6 +37,7 @@ const LAUNDRY_COLORS: Array[Color] = [
 const CORNICE: Array[Vector2] = [Vector2(0.16, 0.42), Vector2(0.14, 0.3), Vector2(0.1, 0.18)]
 ## The string course over the shops: height and depth, m.
 const COURSE := Vector2(0.16, 0.12)
+const INTO_WALL := 0.04  # m a course round a corner reaches into its facets
 const OVERHEAD := 2.6  # m, nothing hangs lower than this over a hill's streets
 const DETAIL_RANGE := 160.0  # m; the overview sees the painted facade beyond it
 const LEAF_COLORS: Array[Color] = [
@@ -96,6 +97,8 @@ class Front:
 	var top := 0.0
 	var storey := Layout.FLOOR_HEIGHT
 	var house: Houses.House = null
+	var is_end := false  # of a row, where no house turns its front
+	var cut := Vector2.ZERO  # m its round corners take, at `lo` and at `hi`
 	var back := 0.0  # m behind the building's own face
 
 	func glazed(b: Solid, style: BarriStyle, far: bool) -> int:
@@ -117,7 +120,7 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 	var spare := _balcony_mesh(style.bay_width * 0.64, style.balcony_depth, style, true)
 	var parapet := HouseFittings.parapet(style)
 	var awning := HouseFittings.awning(style)
-	var ac := _box_mesh(AC_SIZE, _mat(Color("#aaa69d"), 0.6))
+	var ac := HouseFittings.air_conditioner(AC_SIZE)
 	var pot := _box_mesh(POT_SIZE, _mat(Color("#b5643c"), 0.85))
 	var bush := SphereMesh.new()
 	bush.radius = BUSH_RADIUS
@@ -132,7 +135,7 @@ static func add(root: Node3D, layout: Layout, style: BarriStyle) -> void:
 	var bracket := _bracket_mesh()
 	var glass := SurfaceTool.new()
 	glass.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_box(glass, Vector3(0.0, 0.05 - LANTERN_GLASS.y * 0.5, LANTERN_ARM), LANTERN_GLASS)
+	add_box(glass, Vector3(0.0, 0.05 - LANTERN_GLASS.y * 0.5, LANTERN_ARM), LANTERN_GLASS)
 	var glass_mesh := glass.commit()
 	var glow := StreetFurniture.lamp_glass()
 	var stone := _box_mesh(Vector3.ONE, _mat(style.plinth.lightened(0.45), 0.8))
@@ -185,6 +188,9 @@ static func _place(
 		var facing := Basis.looking_at(-out, Vector3.UP)
 		for f in _fronts(b, style, face, lo, hi):
 			var landmark := f.house != null and f.house.landmark
+			if f.house != null and not landmark:  # the building's own corners
+				f.cut.x = HouseMesh.ROUND if f.lo < lo + 0.01 else 0.0
+				f.cut.y = HouseMesh.ROUND if f.hi > hi - 0.01 else 0.0
 			if style.houses == null or f.house.kind.cornice and not landmark:
 				_mouldings(at, buildings, bi, face, f)
 			if landmark:
@@ -218,7 +224,9 @@ static func _fronts(b: Solid, style: BarriStyle, face: int, lo: float, hi: float
 		# the end of a row is its last house's, and nothing hangs on a mural
 		if not one.inside and not WallArt.painted(b, style, one, end):
 			var last := one.houses[-1] if end > 0 else one.houses[0]
-			out.append(_front(b, style, last, one.near, one.far))
+			var f := _front(b, style, last, one.near, one.far)
+			f.is_end = true
+			out.append(f)
 	return out
 
 
@@ -353,24 +361,61 @@ static func _mouldings(at: Placed, buildings: Array[Solid], bi: int, face: int, 
 static func _run(
 	at: Placed, out: Vector3, along_x: bool, wall: Vector3, from: float, to: float, f: Front
 ) -> void:
-	var reach := CORNICE[0].y
-	var a0 := from - (reach if from <= f.lo + 0.01 else 0.0)
-	var a1 := to + (reach if to >= f.hi - 0.01 else 0.0)
-	var mid := (a0 + a1) * 0.5
-	var length := a1 - a0
+	var at_lo := from <= f.lo + 0.01
+	var at_hi := to >= f.hi - 0.01
+	var cut := Vector2(f.cut.x if at_lo else 0.0, f.cut.y if at_hi else 0.0)
 	var courses: Array[Vector3] = []  # height, depth, centre y
 	var y := f.top
 	for k in CORNICE:
 		courses.append(Vector3(k.x, k.y, y - k.x * 0.5))
 		y -= k.x
-	if f.floors > 1:
-		var course_y := f.foot + f.storey - COURSE.x
-		courses.append(Vector3(COURSE.x, COURSE.y, course_y))
+	var reach := Vector2(CORNICE[0].y if at_lo else 0.0, CORNICE[0].y if at_hi else 0.0)
 	for k in courses:
-		var size := Vector3(length, k.x, k.y) if along_x else Vector3(k.y, k.x, length)
-		var pos := Vector3(mid, k.z, wall.z) if along_x else Vector3(wall.x, k.z, mid)
-		pos += out * (k.y * 0.5)
-		at.mouldings.append(Transform3D(Basis().scaled(size), pos))
+		var a0 := from + (cut.x if cut.x > 0.0 else -reach.x)
+		_course(at, out, along_x, wall, a0, to - (cut.y if cut.y > 0.0 else -reach.y), k)
+		if cut.x > 0.0 and not f.is_end:
+			_round(at, out, along_x, wall, from, 1.0, k)
+		if cut.y > 0.0 and not f.is_end:
+			_round(at, out, along_x, wall, to, -1.0, k)
+	if f.floors < 2:
+		return
+	if f.house == null:
+		var band := Vector3(COURSE.x, COURSE.y, f.foot + f.storey - COURSE.x)
+		_course(at, out, along_x, wall, from - reach.x, to + reach.y, band)
+	elif f.is_end:  # HouseRelief draws it on the fronts and round the corners
+		var size := HouseRelief.COURSE
+		var band := Vector3(size.x, size.y, f.foot + f.storey - size.x)
+		_course(at, out, along_x, wall, from + cut.x, to - cut.y, band)
+
+
+## One straight course of stone, `k` its height, its depth and its middle's y.
+static func _course(
+	at: Placed, out: Vector3, along_x: bool, wall: Vector3, a0: float, a1: float, k: Vector3
+) -> void:
+	var size := Vector3(a1 - a0, k.x, k.y) if along_x else Vector3(k.y, k.x, a1 - a0)
+	var mid := (a0 + a1) * 0.5
+	var pos := Vector3(mid, k.z, wall.z) if along_x else Vector3(wall.x, k.z, mid)
+	at.mouldings.append(Transform3D(Basis().scaled(size), pos + out * (k.y * 0.5)))
+
+
+## A course round the corner at `edge`, the building `inward` of it along the
+## wall, drawn with the front and not with the row's end, which may be a mural.
+## The wall is round there (HouseCorner) and a straight course ran on past it.
+static func _round(
+	at: Placed, out: Vector3, along_x: bool, wall: Vector3, edge: float, inward: float, k: Vector3
+) -> void:
+	var along := (Vector3.RIGHT if along_x else Vector3.BACK) * inward
+	var middle := Vector3(edge, k.z, wall.z) if along_x else Vector3(wall.x, k.z, edge)
+	middle += (along - out) * HouseMesh.ROUND
+	var step := PI * 0.5 / HouseCorner.STEPS
+	var deep := k.y + INTO_WALL
+	var wide := 2.0 * (HouseMesh.ROUND + k.y) * tan(step * 0.5)
+	for i in HouseCorner.STEPS:
+		var a := step * (i + 0.5)
+		var way := out * cos(a) - along * sin(a)
+		var turn := Basis(Vector3.UP, atan2(way.x, way.z))
+		var pos := middle + way * (HouseMesh.ROUND + k.y - deep * 0.5)
+		at.mouldings.append(Transform3D(turn * Basis.from_scale(Vector3(wide, k.x, deep)), pos))
 
 
 ## Instances under a building's node, so the camera fades them with it;
@@ -392,9 +437,12 @@ static func _multi(
 	mm.use_colors = not colors.is_empty()
 	mm.mesh = mesh
 	mm.instance_count = xforms.size()
-	for i in xforms.size():
-		MeshSpots.put(mm, i, local * xforms[i])
-		if mm.use_colors:
+	var placed: Array[Transform3D] = []
+	for xf in xforms:
+		placed.append(local * xf)
+	MeshSpots.put_all(mm, placed)
+	if mm.use_colors:
+		for i in xforms.size():
 			mm.set_instance_color(i, colors[i])
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = label
@@ -445,7 +493,7 @@ static func _mat(col: Color, rough: float, instance_colors := false) -> Standard
 static func _box_mesh(size: Vector3, mat: Material) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_box(st, Vector3.ZERO, size)
+	add_box(st, Vector3.ZERO, size)
 	var mesh := st.commit()
 	if mat != null:
 		mesh.surface_set_material(0, mat)
@@ -458,11 +506,11 @@ static func _bracket_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var t := BAR * 2.4
-	_box(st, Vector3(0.0, 0.0, LANTERN_PLATE.z * 0.5), LANTERN_PLATE)
-	_box(st, Vector3(0.0, 0.12, LANTERN_ARM * 0.5), Vector3(t, t, LANTERN_ARM))
-	_box(st, Vector3(0.0, 0.0, LANTERN_ARM * 0.35), Vector3(t * 0.7, 0.26, t * 0.7))
-	_box(st, Vector3(0.0, 0.08, LANTERN_ARM), LANTERN_CAP)
-	_box(st, Vector3(0.0, 0.03 - LANTERN_GLASS.y, LANTERN_ARM), LANTERN_BASE)
+	add_box(st, Vector3(0.0, 0.0, LANTERN_PLATE.z * 0.5), LANTERN_PLATE)
+	add_box(st, Vector3(0.0, 0.12, LANTERN_ARM * 0.5), Vector3(t, t, LANTERN_ARM))
+	add_box(st, Vector3(0.0, 0.0, LANTERN_ARM * 0.35), Vector3(t * 0.7, 0.26, t * 0.7))
+	add_box(st, Vector3(0.0, 0.08, LANTERN_ARM), LANTERN_CAP)
+	add_box(st, Vector3(0.0, 0.03 - LANTERN_GLASS.y, LANTERN_ARM), LANTERN_BASE)
 	var mesh := st.commit()
 	mesh.surface_set_material(0, _mat(Color("#23292e"), 0.5))
 	return mesh
@@ -475,27 +523,27 @@ static func _bracket_mesh() -> ArrayMesh:
 static func _balcony_mesh(width: float, depth: float, style: BarriStyle, spare: bool) -> ArrayMesh:
 	var slab := SurfaceTool.new()
 	slab.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_box(slab, Vector3(0.0, SLAB_T * 0.5, depth * 0.5), Vector3(width, SLAB_T, depth))
+	add_box(slab, Vector3(0.0, SLAB_T * 0.5, depth * 0.5), Vector3(width, SLAB_T, depth))
 	var mesh := slab.commit()
 	mesh.surface_set_material(0, _mat(style.plinth.lightened(0.12), 0.85))
 	var rail := SurfaceTool.new()
 	rail.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var top := SLAB_T + RAIL_H
 	var t := BAR * 2.0
-	_box(rail, Vector3(0.0, top, depth - BAR), Vector3(width, t * 1.4, t * 1.4))
+	add_box(rail, Vector3(0.0, top, depth - BAR), Vector3(width, t * 1.4, t * 1.4))
 	if not spare:
-		_box(rail, Vector3(0.0, SLAB_T + 0.12, depth - BAR), Vector3(width, t, t))
+		add_box(rail, Vector3(0.0, SLAB_T + 0.12, depth - BAR), Vector3(width, t, t))
 	for side: float in [-1.0, 1.0]:
 		var sx := side * (width * 0.5 - BAR)
-		_box(rail, Vector3(sx, top, depth * 0.5), Vector3(t * 1.4, t * 1.4, depth))
+		add_box(rail, Vector3(sx, top, depth * 0.5), Vector3(t * 1.4, t * 1.4, depth))
 	var bars := maxi(4, roundi(width / 0.18))
 	for i in range(0, bars + 1, 3 if spare else 1):
 		var x := -width * 0.5 + BAR + (width - t) * float(i) / float(bars)
 		var bar_at := Vector3(x, SLAB_T + RAIL_H * 0.5, depth - BAR)
-		_box(rail, bar_at, Vector3(t * 0.7, RAIL_H, t * 0.7), false)
+		add_box(rail, bar_at, Vector3(t * 0.7, RAIL_H, t * 0.7), false)
 	for i in 0 if spare else 2:
 		var x := (float(i) - 0.5) * width * 0.5
-		_box(
+		add_box(
 			rail,
 			Vector3(x, SLAB_T + RAIL_H * 0.55, depth - BAR),
 			Vector3(width * 0.18, 0.16, t * 0.6)
@@ -506,7 +554,7 @@ static func _balcony_mesh(width: float, depth: float, style: BarriStyle, spare: 
 
 
 ## A box's faces; without caps, the top and bottom are left off (bars).
-static func _box(st: SurfaceTool, c: Vector3, size: Vector3, caps := true) -> void:
+static func add_box(st: SurfaceTool, c: Vector3, size: Vector3, caps := true) -> void:
 	var h := size * 0.5
 	var faces := [
 		[Vector3.RIGHT, Vector3.BACK, Vector3.UP],

@@ -10,5 +10,8 @@
     {"id": "mark_palm", "kind": "mark", "label": "Mark a Plaça de la Natura palm", "solid": "palm_guell_nw"},
     {"id": "wrap_pillar", "kind": "wrap", "label": "Wrap a column of the hall", "solid": "guell_pillar_c", "turns": 1},
     {"id": "scatter_guell", "kind": "scatter", "label": "Scatter the Park Güell pigeons", "count": 1}
+  ],
+  "coop_goals": [
+    {"id": "coop_sync_whirl", "kind": "coop", "what": "sync_whirl", "label": "Whirl both humans at the same time", "count": 1}
   ]
 }

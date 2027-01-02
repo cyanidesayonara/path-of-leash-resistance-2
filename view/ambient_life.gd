@@ -77,12 +77,7 @@ func update(dt: float, world: SimWorld = null, raining := false) -> void:
 		_leaves.update(dt, dogs[0])
 	if _swifts != null:
 		for i in SWIFT_COUNT:
-			var ang := _swift_phases[i] + _t * _swift_speeds[i]
-			var pos := swift_position(i)
-			var dir := Vector3(-sin(ang), 0.0, cos(ang)).normalized()
-			var b := Basis.looking_at(dir, Vector3.UP)
-			b = b * Basis(Vector3.FORWARD, 0.28)
-			_swifts.set_instance_transform(i, Transform3D(b, pos))
+			_swifts.set_instance_transform(i, swift_pose(i))
 	if _motes != null:
 		for i in MOTE_COUNT:
 			var o := _mote_origins[i]
@@ -110,9 +105,7 @@ func _setup_swifts(rng: RandomNumberGenerator) -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.instance_count = SWIFT_COUNT
-	var wing := PrismMesh.new()
-	wing.size = Vector3(0.75, 0.06, 0.32)
-	mm.mesh = wing
+	mm.mesh = swift()
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	var mat := StandardMaterial3D.new()
@@ -130,6 +123,33 @@ func _setup_swifts(rng: RandomNumberGenerator) -> void:
 		_swift_heights.append(rng.randf_range(SWIFT_MIN_Y, SWIFT_MAX_Y))
 		_swift_speeds.append(rng.randf_range(0.45, 0.85) * (1.0 if rng.randf() < 0.5 else -1.0))
 		_swift_phases.append(rng.randf_range(0.0, TAU))
+
+
+func swift_pose(i: int) -> Transform3D:
+	var ang := _swift_phases[i] + _t * _swift_speeds[i]
+	var way := signf(_swift_speeds[i])
+	var b := Basis.looking_at(Vector3(-sin(ang), 0.0, cos(ang)) * way, Vector3.UP)
+	# leaning into the turn
+	return Transform3D(b * Basis(Vector3.FORWARD, 0.28 * way), swift_position(i))
+
+
+## A sickle with a body and a forked tail, flying to -z.
+static func swift() -> ArrayMesh:
+	var k := KitMesh.new()
+	k.ball(Color.WHITE, Vector3(0.045, 0.04, 0.17), Vector3.ZERO)
+	for side: float in [-1.0, 1.0]:
+		var wrist := Vector3(side * 0.2, 0.03, -0.1)
+		var elbow := Vector3(side * 0.17, 0.02, 0.03)
+		k.sheet(Color.WHITE, Vector3(0.0, 0.02, -0.07), Vector3(0.0, 0.02, 0.07), wrist)
+		k.sheet(Color.WHITE, Vector3(0.0, 0.02, 0.07), elbow, wrist)
+		k.sheet(Color.WHITE, wrist, elbow, Vector3(side * 0.52, 0.0, 0.17))
+		k.sheet(
+			Color.WHITE,
+			Vector3(0.0, 0.0, 0.1),
+			Vector3(side * 0.02, 0.0, 0.2),
+			Vector3(side * 0.08, 0.0, 0.33)
+		)
+	return k.sewn()
 
 
 func _setup_motes(rng: RandomNumberGenerator) -> void:

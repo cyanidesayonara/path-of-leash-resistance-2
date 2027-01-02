@@ -1,6 +1,8 @@
 shader_type spatial;
 
+#include "res://world/shaders/unfolded.gdshaderinc"
 #include "res://world/shaders/wet.gdshaderinc"
+#include "res://world/shaders/worn.gdshaderinc"
 // The panots, Barcelona's pavement: tiles of pressed cement, a flat face with
 // its pattern pressed in. Four are drawn, measured off a photo of a real
 // pavement: the flower (four round petals and a ring round a button that lies
@@ -136,7 +138,7 @@ float grooves_all() {
 }
 
 void vertex() {
-	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_world_pos = laid_at((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, mat3(MODEL_MATRIX) * NORMAL);
 }
 
 void fragment() {
@@ -176,8 +178,7 @@ void fragment() {
 	float crack = covered(abs(dot(p, vec2(cos(crack_dir), sin(crack_dir)))), 0.008, fw);
 	crack *= step(0.97, hash21(cell + 5.0)) * near * grime;
 	col = mix(col, grout_color * 0.8, crack);
-	float stain = smoothstep(0.42, 0.85, value_noise(v_world_pos.xz * 0.3 + 4.0));
-	col = mix(col, col * vec3(0.66, 0.63, 0.6), stain * 0.75 * grime);
+	col = worn(col, v_world_pos.xz, grime);
 	vec2 gum_cell = floor(v_world_pos.xz * 2.4);
 	vec2 gum_p = fract(v_world_pos.xz * 2.4) - vec2(hash21(gum_cell), hash21(gum_cell + 1.3)) * 0.6 - 0.2;
 	float gum = (1.0 - smoothstep(0.03, 0.045, length(gum_p))) * step(0.84, hash21(gum_cell + 7.7));

@@ -1,6 +1,6 @@
 class_name DogBody
 extends Node3D
-## One dog, built from DogShapes and posed by code (docs/specs/dog-body.md).
+## One dog, from her sculpt (DogSculpt) and posed by code (docs/specs/dog-body.md).
 ## Set what she is doing (`speed`, `planted`, `pull`, `act`, `turn`) and call
 ## `tick`: poses blend, paws are placed on the ground and the legs are bent
 ## to reach them, and the ears and tail follow late. Feet at y 0, nose -z.
@@ -14,13 +14,19 @@ const SHOULDER := Vector3(0.078, -0.035, -0.2)
 const HIP := Vector3(0.082, 0.0, 0.2)
 const NECK_AT := Vector3(0.0, 0.03, -0.24)
 const HEAD_AT := Vector3(0.0, 0.17, -0.105)
-const COLLAR_TILT := -0.62
-const COLLAR_TALL := 0.034
-const COLLAR_AT := Vector3(0.0, 0.052, -0.038)
 const TAIL_AT := Vector3(0.0, 0.085, 0.27)
-const EYE_AT := Vector3(0.05, 0.1, -0.072)
-const EYE_R := 0.031
+const EYE_AT := Vector3(0.05, 0.088, -0.07)
+const EYE_R := 0.0295
+const SKULL_END := -0.1  # z where the muzzle starts
 const EAR_AT := Vector3(0.058, 0.118, 0.028)
+## m, the links of each kind of tail
+const TAILS: Dictionary[String, Array] = {
+	"long": [0.12, 0.11, 0.1],
+	"stub": [0.05],
+	"short": [0.07, 0.06],
+	"brush": [0.11, 0.1, 0.09],
+	"plume": [0.09, 0.08, 0.07],
+}
 const PAW_Y := 0.028  # m, ankle above the ground
 const UPPER := 0.18
 const LOWER := 0.172
@@ -69,16 +75,27 @@ var sitting := false
 ## A film's: a feeling (FilmActing.FEELINGS), and a point to look at in this frame.
 var feeling := ""
 var look_at_point := Vector3.INF
+## What somebody or something near her makes her feel (DogFace.EXPRESSIONS), or nothing.
+var stirred := ""
 
 var trunk: Node3D
 var neck: Node3D
+var collar: DogCollar
 var head: Node3D
 var legs: Array[Array] = []  # per Leg: its parts, hip to paw
 var ears: Array[Node3D] = []
 var tail_links: Array[Node3D] = []
 var eyes: Array[DogEye] = []
 var phase := 0.0  # cycles
+var sculpt: DogSculpt
+var jaw: Node3D
+var face := DogFace.new()
 
+var _bones: Skeleton3D
+var _on_bones: Array[Node3D] = []  # a joint for each bone
+var _skull: MeshInstance3D
+var _tongue: MeshInstance3D
+var _rims: Array[MeshInstance3D] = []
 var _pose: Dictionary[String, float] = {}
 var _time := 0.0
 var _idle := 0.0
@@ -94,12 +111,12 @@ var _wag := 0.0  # 0-1, how much of a wag it has in it
 var _swing := 0.0  # rad, the tail's and ears' late swing
 var _swing_rate := 0.0
 var _blink := 0.0
-var _felt := Vector2(1.0, 0.0)  # a film's: how wide her eyes are, her head aside
+var _cocked := 0.0  # rad a film has her head aside
 var _gaze := EaseSpring.new()  # her head's pitch, yaw and tilt
 
 
-## Builds her as `id`, wearing `collar` instead of the breed's own if given.
-func build(id: String, collar := Color.TRANSPARENT) -> void:
+## Builds her as `id`, wearing a collar of `tint` instead of the breed's own if given.
+func build(id: String, tint := Color.TRANSPARENT) -> void:
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
@@ -116,35 +133,58 @@ func build(id: String, collar := Color.TRANSPARENT) -> void:
 	_frame = _joint(self, "Frame", Vector3.ZERO)
 	_frame.scale = Vector3.ONE * _size
 	_length = b["length"]
-	var coat: Color = b["coat"]
-	var pepper: float = b.get("pepper", 0.12)
-	var skin := SkinMesh.fur_material(coat.get_luminance() < 0.5 and not b.has("limb"), pepper)
+	sculpt = DogSculpt.of(breed)
 	trunk = _joint(_frame, "Trunk", Vector3.UP * _trunk_y())
-	_part(trunk, "Torso", DogShapes.torso(b), skin)
 	neck = _joint(trunk, "Neck", NECK_AT * Vector3(1.0, 1.0, _length))
-	_part(neck, "Throat", DogShapes.neck(b), skin)
-	_collar(b, collar)
+	var tail: String = b["tail"]
+	_tail(tail)
+	for i in 4:
+		_leg(i)
+	_body()
+	collar = DogCollar.new()
+	neck.add_child(collar)
+	var own: Color = b["collar"]
+	collar.build(breed, tint if tint.a > 0.0 else own, sculpt)
 	var tall: float = b.get("neck", 1.0)
 	head = _joint(neck, "Head", HEAD_AT * tall)
 	var size: float = b["head"]
 	head.scale = Vector3.ONE * size * 1.12
-	_part(head, "Skull", DogShapes.head(b, EYE_AT), skin)
-	_face(b, skin)
-	_tail(b, skin)
-	for i in 4:
-		_leg(b, i, skin)
+	_face(b)
 	tick(0.0)
 
 
-## Where her collar is, in the space she stands in.
-func collar_at() -> Vector3:
-	var at := trunk.transform * neck.transform * COLLAR_AT
-	return transform * (_frame.transform * at)
+## The middle of her neck where the collar goes round it, in the space she stands in.
+func neck_at() -> Vector3:
+	return transform * (_frame.transform * (trunk.transform * neck.transform * DogCollar.AT))
+
+
+## Where the leash is clipped on, in the space she stands in, as it pulls toward `to`:
+## the ring runs round her collar to that side.
+func clip_leash(to: Vector3) -> Vector3:
+	var around := transform * _frame.transform * trunk.transform * neck.transform
+	return around * collar.clip(around.affine_inverse() * to)
+
+
+## Lifts what of a leash's `line` goes through her trunk out to lie on it.
+func wear_leash(line: PackedVector3Array, radius: float) -> void:
+	var around := transform * _frame.transform * trunk.transform
+	var inside := around.affine_inverse()
+	for i in line.size():
+		if line[i].distance_squared_to(around.origin) < 0.5:
+			var p := inside * line[i]
+			var out := collar.back.out_of(p, radius / _size)
+			if out != p:
+				line[i] = around * out
 
 
 ## A point on her head, in the space she stands in.
 func head_at(p: Vector3) -> Vector3:
 	return transform * (_frame.transform * (trunk.transform * neck.transform * head.transform * p))
+
+
+## Which way her head is turned, in the space she stands in.
+func head_way() -> Basis:
+	return (transform.basis * trunk.basis * neck.basis * head.basis).orthonormalized()
 
 
 func _trunk_y() -> float:
@@ -159,169 +199,116 @@ static func _joint(parent: Node3D, label: String, at: Vector3) -> Node3D:
 	return n
 
 
-static func _part(parent: Node3D, label: String, mesh: Mesh, mat: Material) -> MeshInstance3D:
-	var mi := SkinMesh.part(parent, mesh, mat)
-	mi.name = label
+## A piece of her sculpt on `parent`.
+func _piece(parent: Node3D, what: String) -> MeshInstance3D:
+	var mi := SkinMesh.part(parent, sculpt.pieces[what], sculpt.paints[what])
+	mi.name = what
 	return mi
 
 
-static func _ball(r: float, fine := false) -> SphereMesh:
-	var m := SphereMesh.new()
-	m.radius = r
-	m.height = r * 2.0
-	m.radial_segments = 40 if fine else 16  # else an iris has a chipped edge
-	m.rings = 20 if fine else 8
-	return m
+## Her coat from her neck to her toes, on bones that go where the joints do.
+func _body() -> void:
+	var model := sculpt.model.instantiate()
+	_bones = model.find_children("*", "Skeleton3D", true, false)[0]
+	_bones.get_parent().remove_child(_bones)
+	_bones.owner = null
+	model.free()
+	_frame.add_child(_bones)
+	var coat: MeshInstance3D = _bones.find_child("Body", true, false)
+	coat.owner = null
+	coat.mesh = sculpt.pieces["Body"]
+	coat.material_override = sculpt.paints["Body"]
+	coat.extra_cull_margin = 1.0  # the bones carry it past its resting box
+	if coat.mesh.has_meta("skin"):
+		var shade: MeshInstance3D = coat.duplicate()
+		shade.name = "Shade"
+		shade.mesh = coat.mesh.get_meta("skin")
+		shade.material_override = null
+		shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		shade.skeleton = NodePath("../..")
+		coat.add_child(shade)
+		coat.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_on_bones = [trunk, neck]
+	for leg in legs:
+		for part: Node3D in leg:
+			_on_bones.append(part)
+	_on_bones.append_array(tail_links)
+	assert(_on_bones.size() == _bones.get_bone_count(), "a bone for every joint")
 
 
-## How big a hoop goes over the neck and its fur where the collar sits.
-func _girth_at_collar() -> float:
-	var throat: MeshInstance3D = neck.get_node("Throat")
-	var points: PackedVector3Array = throat.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	var hoop := Transform3D(Basis(Vector3.RIGHT, COLLAR_TILT), COLLAR_AT).affine_inverse()
-	var most := 0.0
-	for p in points:
-		var at := hoop * (throat.transform * p)
-		if absf(at.y) < COLLAR_TALL:
-			most = maxf(most, Vector2(at.x, at.z).length())
-	return most + 0.002
+## Her coat as a plain mesh in the pose she has: for a carving.
+func stiffen() -> void:
+	var coat: MeshInstance3D = _bones.find_child("Body", true, false)
+	coat.mesh = sculpt.posed(bones_at())
 
 
-func _collar(b: Dictionary, tint: Color) -> void:
-	var g: Vector2 = b["girth"]
-	var wide := lerpf(1.0, g.x, 0.6)
-	var own: Color = b["collar"]
-	var band := CylinderMesh.new()
-	var fit := _girth_at_collar()
-	band.top_radius = fit
-	band.bottom_radius = fit + 0.004
-	band.height = COLLAR_TALL
-	band.radial_segments = 20
-	band.rings = 1
-	var hoop := _part(neck, "Collar", band, SkinMesh.flat(tint if tint.a > 0.0 else own, 0.5))
-	hoop.position = COLLAR_AT
-	hoop.rotation.x = COLLAR_TILT
-	if breed == "mutt":  # its grey lining shows at the lower edge
-		var lining := CylinderMesh.new()
-		lining.top_radius = fit + 0.005
-		lining.bottom_radius = fit + 0.006
-		lining.height = 0.013
-		lining.radial_segments = 20
-		lining.rings = 1
-		_part(hoop, "Lining", lining, SkinMesh.flat(Color("#868b94"), 0.5)).position.y = -0.02
-	var tag := CylinderMesh.new()
-	tag.top_radius = 0.022
-	tag.bottom_radius = 0.022
-	tag.height = 0.007
-	tag.radial_segments = 12
-	var disc := _part(neck, "Tag", tag, SkinMesh.flat(Color("#fad12e"), 0.35))
-	disc.position = COLLAR_AT + Vector3(0.0, -0.07, -0.1) * wide
-	disc.rotation.x = PI * 0.5 - 0.2
-
-
-func _face(b: Dictionary, skin: Material) -> void:
+func _face(b: Dictionary) -> void:
+	_skull = _piece(head, "Head")
+	_piece(head, "Nose")
+	_piece(head, "TeethTop")
+	_rims = [_piece(head, "RimTop"), _piece(head, "RimLow")]
 	var reach: float = b["muzzle"]
-	var tip := DogShapes.SKULL_END + (-0.25 - DogShapes.SKULL_END) * reach
-	var ink := SkinMesh.flat(DogShapes.INK, 0.3)
-	var nose := _part(head, "Nose", _ball(0.024), ink)
-	nose.position = Vector3(0.0, 0.017, tip + 0.012)
-	nose.scale = Vector3(1.15, 0.85, 0.9)
+	var tip := lerpf(SKULL_END, -0.25, reach)
+	var hinge := Vector3(0.0, -0.016, minf(tip + 0.135, -0.045))
+	jaw = _joint(head, "Jaw", hinge)
+	for what: String in ["Jaw", "Tongue", "TeethLow"]:
+		_piece(jaw, what).position = -hinge
+	_tongue = jaw.get_node("Tongue")
+	var wide: float = b.get("skull", 1.0)
 	for side: float in [-1.0, 1.0]:
-		var eye := DogEye.make(b, side, EYE_R)
+		var big: float = b.get("eye", 1.0)
+		var eye := DogEye.make(b, side, EYE_R * big)
 		eye.name = "Eye%d" % eyes.size()
-		eye.position = EYE_AT * Vector3(side, 1.0, 1.0)
+		eye.position = EYE_AT * Vector3(side * lerpf(1.0, wide, 0.6), 1.0, 1.0)
 		head.add_child(eye)
 		eyes.append(eye)
-	var tongue := _part(head, "Tongue", _ball(0.02), SkinMesh.flat(DogShapes.TONGUE))
-	tongue.position = Vector3(0.012, -0.045, tip + 0.04)
-	tongue.scale = Vector3(0.9, 0.5, 1.5)
-	if b.has("brow"):
-		_brows(b, skin)
-	_ears(b, skin)
+	_ears(b)
 
 
-func _ears(b: Dictionary, skin: Material) -> void:
+func _ears(b: Dictionary) -> void:
 	var kind: String = b["ear"]
+	var big: float = b.get("ear_size", 1.0)
+	var wide: float = b.get("skull", 1.0)
 	for side: float in [-1.0, 1.0]:
-		var at := EAR_AT if kind != "drop" else EAR_AT + Vector3(0.028, -0.012, 0.0)
-		var ear := _joint(head, "Ear%d" % ears.size(), at * Vector3(side, 1.0, 1.0))
-		var big: float = b.get("ear_size", 1.0)
+		var at := EAR_AT if kind != "drop" else EAR_AT + Vector3(0.022, -0.012, 0.0)
+		var ear := _joint(head, "Ear%d" % ears.size(), at * Vector3(side * wide, 1.0, 1.0))
+		var leaf := _joint(ear, "Leaf", Vector3.ZERO)
+		leaf.scale = Vector3.ONE * big
+		_piece(leaf, "Ear")
 		if kind == "fold":
-			_part(ear, "Base", DogShapes.ear(b, "base"), skin)
-			var fold := _joint(ear, "Fold", Vector3(0.0, 0.076, 0.008))
-			_part(fold, "Flap", DogShapes.ear(b, "flap"), skin)
-		else:
-			_part(ear, "Whole", DogShapes.ear(b, kind), skin)
-			if b.has("ear_in"):
-				_part(ear, "Inside", DogShapes.ear_inside(b), skin)
-		for part: Node3D in ear.get_children():
-			part.scale *= big
-			part.position *= big
+			_piece(_joint(leaf, "Fold", Vector3(0.0, 0.076, 0.008)), "Flap")
 		ears.append(ear)
 
 
-## Lids and brows. The hair stays clear of the eyes.
-func _brows(b: Dictionary, skin: Material) -> void:
-	var black: Color = b.get("mask", b["shade"])
-	var bushy: float = b["brow"]
-	var dark := SkinMesh.flat(black, 0.9)
-	for side: float in [-1.0, 1.0]:
-		var middle := EYE_AT * Vector3(side, 1.0, 1.0)
-		if b.has("mask"):
-			var lid := _part(head, "Lid", _ball(EYE_R + 0.0018, true), dark)
-			lid.position = middle + Vector3(side * 0.002, 0.0055, 0.0045)
-		var brow := _part(head, "Brow", DogShapes.brow(b), skin)
-		brow.position = middle + Vector3(-side * 0.002, EYE_R + 0.002, 0.004)
-		brow.rotation = Vector3(-0.25, 0.0, side * -0.3)
-		brow.scale = Vector3(bushy, 1.0, 1.0)
-
-
-func _tail(b: Dictionary, skin: Material) -> void:
-	var kind: String = b["tail"]
-	var spans: Array[float] = [0.12, 0.11, 0.1]
-	var radii: Array[float] = [0.027, 0.029, 0.027, 0.01]
-	if kind == "stub":
-		spans = [0.05]
-		radii = [0.032, 0.024]
-	elif kind == "short":
-		spans = [0.07, 0.06]
-		radii = [0.026, 0.02, 0.009]
-	elif kind == "brush":
-		spans = [0.11, 0.1, 0.09]
-		radii = [0.03, 0.04, 0.036, 0.016]
-	elif kind == "plume":
-		spans = [0.09, 0.08, 0.07]
-		radii = [0.035, 0.05, 0.05, 0.032]
+func _tail(kind: String) -> void:
 	var at := TAIL_AT * Vector3(1.0, 1.0, _length)
 	var parent := trunk
-	for i in spans.size():
-		var link := _joint(parent, "Tail%d" % i, at)
-		var last := i == spans.size() - 1 and breed != "mutt"
-		_part(link, "Link", DogShapes.tail(b, spans[i], radii[i], radii[i + 1], last), skin)
+	for span: float in TAILS[kind]:
+		var link := _joint(parent, "Tail%d" % tail_links.size(), at)
 		tail_links.append(link)
 		parent = link
-		at = Vector3.UP * spans[i]
+		at = Vector3.UP * span
 
 
-func _leg(b: Dictionary, i: int, skin: Material) -> void:
-	var k := _leg_scale
-	var g: Vector2 = b["girth"]
-	var thick := lerpf(1.0, g.x, 0.7)
-	var front := i < Leg.HIND_LEFT
-	var meshes: Array[ArrayMesh] = []
-	if front:
-		meshes.append(DogShapes.bone(b, UPPER * k, 0.056 * thick, 0.034 * thick))
-		meshes.append(DogShapes.bone(b, LOWER * k, 0.034 * thick, 0.026 * thick, true))
-	else:
-		meshes.append(DogShapes.bone(b, THIGH * k, 0.076 * thick, 0.042 * thick))
-		meshes.append(DogShapes.bone(b, SHANK * k, 0.042 * thick, 0.027 * thick))
-		meshes.append(DogShapes.bone(b, HOCK.length() * k, 0.027 * thick, 0.025 * thick, true))
-	meshes.append(DogShapes.paw(b, lerpf(1.0, thick, 0.5)))
+func _leg(i: int) -> void:
 	var parts: Array[Node3D] = []
-	for m in meshes.size():
-		var label := LEG_PARTS[m] if m < meshes.size() - 1 else "Paw"
-		parts.append(_part(_frame, "%s%d" % [label, i], meshes[m], skin))
+	var front := ["Upper", "Lower", "Paw"]
+	for label: String in front if i < Leg.HIND_LEFT else LEG_PARTS:
+		parts.append(_joint(_frame, "%s%d" % [label, i], Vector3.ZERO))
 	legs.append(parts)
+
+
+## Where each of her bones is, in the space of her frame.
+func bones_at() -> Array[Transform3D]:
+	var out: Array[Transform3D] = []
+	for joint in _on_bones:
+		var on := joint.transform
+		var up := joint.get_parent_node_3d()
+		while up != _frame:
+			on = up.transform * on
+			up = up.get_parent_node_3d()
+		out.append(on)
+	return out
 
 
 ## Moves her on by `dt` seconds. `went` is how far she travelled (m), so her
@@ -342,19 +329,22 @@ func tick(dt: float, went := -1.0) -> void:
 	for c: String in felt:
 		var more: float = felt[c]
 		want[c] = want.get(c, 0.0) + more
-	var eyes_to: float = felt.get("eyes", 1.0)
 	var aside: float = felt.get("cock", 0.0)
-	_felt = _felt.lerp(Vector2(eyes_to, aside), 1.0 - exp(-9.0 * dt))
+	_cocked = lerpf(_cocked, aside, 1.0 - exp(-9.0 * dt))
 	var k := 1.0 - exp(-BLEND * dt) if dt > 0.0 else 0.0
 	for c in CHANNELS:
 		var goal: float = want.get(c, 0.0)
 		_pose[c] = lerpf(_pose[c], goal, k)
+	face.tick(self, dt)
 	_follow_through(dt)
 	_set_trunk()
 	_set_head(dt)
 	_set_tail(dt)
 	for i in 4:
 		_set_leg(i)
+	var at := bones_at()
+	for i in at.size():
+		_bones.set_bone_global_pose(i, at[i])
 
 
 func _stride() -> float:
@@ -456,12 +446,15 @@ func _set_head(dt: float) -> void:
 		cock = 0.0
 	var aim := _gaze.step(Vector3(up, look, cock), GAZE, dt)
 	neck.rotation = Vector3(_pose["neck"] + level * 0.6 + nod + aim.x * 0.35, aim.y * 0.45, 0.0)
+	collar.settle(neck.transform, dt)
 	head.rotation = Vector3(
-		_pose["head"] + level * 0.4 - nod * 0.6 + aim.x * 0.6, aim.y * 0.55, aim.z + _felt.y
+		_pose["head"] + level * 0.4 - nod * 0.6 + aim.x * 0.6, aim.y * 0.55, aim.z + _cocked
 	)
 	for eye in eyes:
 		var lead := Vector2(clampf(-aim.y * 0.5, -0.25, 0.25), clampf(aim.x * 0.4, -0.2, 0.2))
-		eye.look(lead, 0.15 if _blink > 0.0 else _felt.x)
+		eye.look(lead, 0.0 if _blink > 0.0 else face.lids(), face.slant())
+	_rims[0].visible = _blink == 0.0 and face.lids() > 0.5  # the lid has her lashes then
+	face.show(_skull, jaw, _tongue)
 	var bob := absf(sin(phase * TAU)) * minf(speed / 6.0, 1.0)
 	for i in ears.size():
 		var side := -1.0 if i == 0 else 1.0
@@ -477,7 +470,7 @@ func _set_head(dt: float) -> void:
 				out = -side * 0.45
 				spread = -side * ((0.75 if i == 0 else 0.4) + laid * 0.2)
 			ears[i].rotation = Vector3(laid * 0.75 + bob * 0.12, out, spread + _swing * 0.4)
-			var fold := ears[i].get_node_or_null("Fold") as Node3D
+			var fold := ears[i].get_node_or_null("Leaf/Fold") as Node3D
 			if fold != null:
 				fold.rotation.x = 0.25 + bob * 0.6 - laid * 0.2
 

@@ -71,6 +71,7 @@ var hud: MissionHud
 var business_prompt: BusinessPrompt
 var mission_menu: MissionMenu
 var place_labels: PlaceLabels
+var street_plaques: StreetPlaques
 var place_banner: PlaceBanner
 var controls_legend: ControlsLegend
 var results_card: ResultsCard
@@ -162,9 +163,8 @@ func _ready() -> void:
 		var players_arg: String = opts.get("players", "1")
 		if opts.has("drive") and not opts.has("players"):
 			players_arg = str(Drive.players_of(opts["drive"], 1))
-		var seed_arg: String = opts.get("seed", "1")
 		var players := clampi(players_arg.to_int(), 1, InputSetup.PLAYERS)
-		world = SimWorld.new(seed_arg.to_int(), players, layout)
+		world = SimWorld.new(Drive.seed_of(opts), players, layout)
 		world.use_leash(leash_arg)
 		recording = Replay.new()
 		recording.leash = world.leash
@@ -216,6 +216,10 @@ func _ready() -> void:
 	var sky_arg: String = opts.get("weather", fair)
 	weather.bind(layout.ground_y, sky_arg == "rain", not shooting)
 	Umbrellas.open(crowd_view, weather)
+	if world.crowd != null:
+		CrowdKit.open(crowd_view, world.crowd)
+		StreetCries.open(crowd_view, world)
+		BlanketView.open(crowd_view, world.crowd, greybox)
 	leash_sound.bind(world)
 	barri_audio.bind(world, not shooting)
 	if progress != null and progress.muted:
@@ -235,12 +239,14 @@ func _ready() -> void:
 	place_labels = PlaceLabels.new()
 	add_child(place_labels)
 	place_labels.bind(layout, true, skyline.sign_view.material)
+	street_plaques = StreetPlaques.new()
+	add_child(street_plaques)
+	street_plaques.bind(layout, greybox, fader)
 	if not shooting:
 		var line := LookLine.new()
 		add_child(line)
 		look.changed.connect(line.show_line)
-		place_banner = PlaceBanner.new()
-		add_child(place_banner)
+		SessionWay.mount(self)
 		if playback == null:
 			SessionUi.mount(self, show_title)
 	pushers = PropPushers.new()
@@ -265,6 +271,7 @@ func _ready() -> void:
 		split = SplitScreen.new()
 		add_child(split)
 		split.bind(get_viewport())
+	SessionSpeech.mount(self)
 	for _i in world.dogs.size():
 		_control_frames.append(ControlFrame.new())
 	_map_input()
@@ -538,8 +545,6 @@ func _draw(alpha: float) -> void:
 	pushers.update()
 	if overlay != null and overlay.visible:
 		overlay.draw_ropes(world)
-	if place_labels != null and place_banner != null and not world.dogs.is_empty():
-		place_banner.set_place(place_labels.nearest_label(world.dogs[0].position))
 	if place_labels != null and camera != null:
 		place_labels.follow(camera)
 		skyline.update(camera.overview)

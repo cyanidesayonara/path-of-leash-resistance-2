@@ -25,6 +25,12 @@ const PALMS: Array[Vector3] = [
 ]
 const POND := Vector3(-3.0, 0.98, 0.0)
 const FRONT := 21.0  # m, the front's wall in the middle
+const SKIN := 0.5  # m the tiers stop behind the front, or the two fight over one plane
+const LEADED: Array[Color] = [
+	Color("#8f3b34"), Color("#2f5f86"), Color("#b0832f"), Color("#3c6f58"), Color("#5a3f6e")
+]
+const SILL := 0.15  # m the cloister's walls stand back, for what sticks out of them
+const PANE := 0.9  # m, about the height of one color in a window
 
 
 static func is_part(id: String) -> bool:
@@ -64,6 +70,15 @@ static func mesh_for(
 
 static func _stones(cache: Dictionary[String, Material]) -> Array[Material]:
 	return [
+		ToyMesh.stone(cache, "_got_laid_stone", STONE),
+		ToyMesh.stone(cache, "_got_laid_pale", PALE),
+		ToyMesh.stone(cache, "_got_laid_dark", DARK)
+	]
+
+
+## The same stones cut from one piece each, for columns.
+static func _whole(cache: Dictionary[String, Material]) -> Array[Material]:
+	return [
 		ToyMesh.paint(cache, "_got_stone", STONE, 0.95),
 		ToyMesh.paint(cache, "_got_pale", PALE, 0.95),
 		ToyMesh.paint(cache, "_got_dark", DARK, 0.96)
@@ -81,8 +96,8 @@ static func _cathedral(t: ToyMesh, half: Vector3, cache: Dictionary[String, Mate
 	var m := _stones(cache)
 	var tile := ToyMesh.paint(cache, "_got_tile", TILE, 0.92)
 	var z := half.z - 1.6  # the wall of the front, behind its buttresses
-	var long := z + half.z
-	var mid := (z - half.z) * 0.5
+	var long := z + half.z - SKIN
+	var mid := (z - SKIN - half.z) * 0.5
 	# flat roofs in tiers, as Catalan Gothic has them: nave, aisles, chapels
 	t.box(m[0], Vector3(NAVE * 2.0, 18.0, long - 5.0), Vector3(0.0, 9.0, mid + 2.5))
 	t.box(tile, Vector3(NAVE * 2.0 - 1.0, 0.3, long - 6.0), Vector3(0.0, 18.1, mid + 2.5))
@@ -96,17 +111,85 @@ static func _cathedral(t: ToyMesh, half: Vector3, cache: Dictionary[String, Mate
 		t.box(tile, Vector3(wide - 0.5, 0.3, long - 1.6), Vector3(out, 9.1, mid + 0.5))
 		for k in 7:  # buttresses from the chapels up to the nave, needles on top
 			var at := -half.z + 5.0 + k * (long - 8.0) / 6.5
-			t.box(m[1], Vector3(4.4, 1.0, 0.8), Vector3(side * (NAVE + 2.2), 15.4, at))  # coord-ok: sculpted
-			t.box(m[1], Vector3(0.9, 5.4, 0.9), Vector3(side * (NAVE + 5.6), 12.0, at))  # coord-ok: sculpted
+			t.box(m[1], Vector3(5.4, 1.0, 0.8), Vector3(side * (NAVE + 2.7), 15.4, at))  # coord-ok
+			t.box(m[1], Vector3(0.9, 5.4, 0.9), Vector3(side * (NAVE + 5.6), 12.0, at))  # coord-ok
 			_needle(t, m[1], Vector3(side * (NAVE + 5.6), 14.7, at), 0.55, 2.8)
-			_lancet(t, Vector3(side * (half.x - 0.02), 2.6, at + 3.0), 1.1, 3.4, side, cache)
 	t.cylinder(m[0], NAVE, NAVE, 16.0, Vector3(0.0, 8.0, -half.z + NAVE), 10)
 	t.cylinder(tile, NAVE - 0.4, 0.8, 1.2, Vector3(0.0, 16.6, -half.z + NAVE), 10)
+	_chapels(t, half, cache)
+	_back(t, half, cache)
 	for side: float in [-1.0, 1.0]:  # the two old bell towers over the crossing
 		var foot := Vector3(side * (NAVE + 3.4), 12.0, -half.z * 0.36)
 		_eight(t, foot, 19.0, 3.0, cache)
 	_front(t, half, z, cache)
 	_spire(t, Vector3(0.0, 0.0, z - 6.0), cache)
+
+
+## The chapels' walls down both sides: a window to a bay, piers between them,
+## a plinth and a cornice, and a dog for a gargoyle on every pier.
+static func _chapels(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void:
+	var m := _stones(cache)
+	var was := t.frame
+	var bays := 7
+	var long := half.z * 2.0 - 2.4
+	for side: float in [-1.0, 1.0]:
+		t.frame = was * Transform3D(Basis(Vector3.UP, side * PI * 0.5), Vector3.ZERO)
+		var wall := half.x - 0.05
+		t.box(m[1], Vector3(long, 0.9, 0.3), Vector3(0.0, 0.45, wall))
+		t.box(m[1], Vector3(long, 0.4, 0.4), Vector3(0.0, 8.5, wall))
+		for k in bays + 1:
+			var x := (k / float(bays) - 0.5) * (long - 0.8)
+			t.box(m[0], Vector3(0.8, 8.4, 0.34), Vector3(x, 4.2, wall))  # coord-ok: sculpted
+			_gargoyle(t, Vector3(x, 8.1, wall + 0.1), cache)
+			if k < bays:
+				var mid := x + (long - 0.8) * 0.5 / bays
+				_arch(t, Vector3(mid, 2.6, wall + 0.04), 0.95, 3.0, cache, LEADED)
+	t.frame = was
+
+
+## Behind, on Carrer dels Comtes and Plaça del Rei: the round end of the nave
+## with its windows and buttresses, and a window in each aisle and chapel.
+static func _back(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void:
+	var m := _stones(cache)
+	var was := t.frame
+	t.frame = was * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+	for side: float in [-1.0, 1.0]:
+		var aisle := Vector3(side * (NAVE + 2.8), 3.0, half.z - 3.0 + 0.04)
+		_arch(t, aisle, 1.2, 6.4, cache, LEADED)
+		t.box(m[1], Vector3(5.6, 0.4, 0.4), Vector3(aisle.x, 13.4, aisle.z))  # coord-ok: sculpted
+		t.box(m[1], Vector3(5.6, 0.9, 0.3), Vector3(aisle.x, 0.45, aisle.z))  # coord-ok: sculpted
+		var wide := half.x - NAVE - 5.6
+		var chapel := Vector3(side * (half.x - wide * 0.5 - 0.05), 4.8, half.z + 0.02)
+		_arch(t, chapel, 0.8, 1.9, cache, LEADED)
+		t.box(m[1], Vector3(wide, 0.4, 0.3), Vector3(chapel.x, 8.5, half.z))
+	for y: Vector2 in [Vector2(0.45, 0.9), Vector2(3.0, 0.3), Vector2(15.4, 0.5)]:
+		var r := NAVE + 0.16
+		t.cylinder(m[1], r, r, y.y, Vector3(0.0, y.x, half.z - NAVE), 10)
+	var middle := t.frame
+	for k in 5:
+		var turn := Basis(Vector3.UP, TAU * (k - 2) / 10.0)
+		t.frame = middle * Transform3D(turn, Vector3(0.0, 0.0, half.z - NAVE))
+		_arch(t, Vector3(0.0, 4.6, NAVE * cos(PI * 0.1) + 0.04), 1.15, 7.0, cache, LEADED)
+	for k in 4:
+		var turn := Basis(Vector3.UP, TAU * (k - 1.5) / 10.0)
+		t.frame = middle * Transform3D(turn, Vector3(0.0, 0.0, half.z - NAVE))
+		t.box(m[0], Vector3(0.9, 14.6, 0.9), Vector3(0.0, 7.3, NAVE - 0.1))  # coord-ok: sculpted
+		_needle(t, m[1], Vector3(0.0, 14.6, NAVE - 0.1), 0.6, 3.4)
+	t.frame = was
+
+
+## A dog of stone leaning out, its ears back: this one only drools when it rains.
+static func _gargoyle(t: ToyMesh, at: Vector3, cache: Dictionary[String, Material]) -> void:
+	var m := _stones(cache)[1]
+	var throat := at + Vector3(0.0, 0.16, 0.5)  # coord-ok: sculpted
+	var neck := PackedVector3Array([at, throat, at + Vector3(0.0, 0.3, 0.9)])  # coord-ok: sculpted
+	t.tube(m, neck, 0.17, 6)
+	var head := at + Vector3(0.0, 0.36, 1.0)  # coord-ok: sculpted
+	t.ball(m, 0.25, head, Vector3.ONE, 8)
+	t.box(m, Vector3(0.2, 0.16, 0.36), head + Vector3(0.0, -0.05, 0.3))  # coord-ok: sculpted
+	for x: float in [-0.2, 0.2]:
+		var ear := Vector3(0.08, 0.3, 0.18)  # coord-ok: sculpted
+		t.box(m, ear, head + Vector3(x, 0.14, -0.14), Basis(Vector3.BACK, -x))
 
 
 ## The front: a wall of ribs in steps up to the middle, three pointed windows,
@@ -128,14 +211,15 @@ static func _front(
 			_needle(t, m[1], Vector3(rib, s.y + 1.4, half.z - 0.8), 0.7, 5.0)
 			for k in 3:
 				var row := x + (k - 1) * wide / 3.2
-				t.box(m[0], Vector3(0.22, s.y - 1.0, 0.24), Vector3(row, s.y * 0.5, z + 0.1))
+				if k != 1 or from == 0.0:  # a window there
+					t.box(m[0], Vector3(0.22, s.y - 1.0, 0.24), Vector3(row, s.y * 0.5, z + 0.1))
 				_needle(t, m[1], Vector3(row, s.y + 0.2, z - 0.4), 0.26, 1.9)
 		from = s.x
 	for x: float in [-7.4, 7.4]:
-		_arch(t, Vector3(x, 3.4, z + 0.02), 1.5, 6.6, cache)
+		_arch(t, Vector3(x, 3.4, z + 0.02), 1.5, 6.6, cache, LEADED)
 	for x: float in [-13.6, 13.6]:
-		_arch(t, Vector3(x, 2.8, z + 0.02), 1.1, 4.4, cache)
-	_arch(t, Vector3(0.0, 11.4, z + 0.02), 2.0, 4.6, cache)
+		_arch(t, Vector3(x, 2.8, z + 0.02), 1.1, 4.4, cache, LEADED)
+	_arch(t, Vector3(0.0, 11.4, z + 0.02), 2.0, 4.6, cache, LEADED)
 	# the door: arches one inside the other, a steep gable, steps before it
 	var wood := ToyMesh.paint(cache, "_got_door", DOOR, 0.8)
 	t.box(wood, Vector3(3.6, 4.4, 0.2), Vector3(0.0, 2.7, z + 0.1))  # coord-ok: sculpted
@@ -175,7 +259,7 @@ static func _spire(t: ToyMesh, foot: Vector3, cache: Dictionary[String, Material
 		)
 		t.tube(m[1], rib, 0.24, 5)
 		var pane := foot + HillFurniture.round_at(TAU * (k + 0.5) / 8.0, 3.35) + Vector3.UP * 30.4
-		t.box(hole, Vector3(1.0, 4.2, 0.5), pane, Basis(Vector3.UP, _facing(k)))  # coord-ok: sculpted
+		t.box(hole, Vector3(1.0, 4.2, 0.5), pane, Basis(Vector3.UP, _facing(k)))  # coord-ok
 	for ring: Vector2 in [Vector2(2.4, 37.4), Vector2(1.7, 41.0), Vector2(1.0, 44.6)]:
 		t.cylinder(m[1], ring.x, ring.x - 0.1, 0.36, foot + Vector3.UP * ring.y, 8)
 	t.box(m[1], Vector3(0.26, 2.6, 0.26), foot + Vector3.UP * 50.2)  # coord-ok: sculpted
@@ -208,22 +292,44 @@ static func _needle(t: ToyMesh, m: Material, foot: Vector3, r: float, high: floa
 	t.cylinder(m, r, 0.03, high, foot + Vector3.UP * high * 0.5, 4)
 
 
-## A pointed opening in a wall that faces +z, `half` wide each way.
+## A pointed opening in a wall that faces +z, `half` wide each way: dark, or
+## leaded in the colors of `panes`.
 static func _arch(
-	t: ToyMesh, foot: Vector3, half: float, high: float, cache: Dictionary[String, Material]
+	t: ToyMesh,
+	foot: Vector3,
+	half: float,
+	high: float,
+	cache: Dictionary[String, Material],
+	panes: Array[Color] = []
 ) -> void:
-	var hole := _hole(cache)
-	t.box(hole, Vector3(half * 2.0, high, 0.1), foot + Vector3.UP * high * 0.5)
-	for p in TarracoTown.pointed(half, 9):
-		var bit := Vector3(half * 0.26, p.y + 0.02, 0.1)
-		t.box(hole, bit, foot + Vector3(p.x * 0.88, high + p.y * 0.5, 0.0))
-	_rib(t, _stones(cache)[1], foot + Vector3.BACK * 0.1, half + 0.1, high, 0.16)
+	var top := TarracoTown.pointed(half, 9)
+	var rows := 1 if panes.is_empty() else maxi(1, roundi(high / PANE))
+	for k in 8:
+		var a := foot.x + top[k].x
+		var b := foot.x + top[k + 1].x
+		for row in rows + 1:
+			var y0 := foot.y + high * row / rows
+			var y1 := foot.y + high * (row + 1) / rows
+			var ends := Vector2(y1, y1)
+			if row == rows:  # what the arch leaves of the last row
+				ends = Vector2(y0 + top[k].y, y0 + top[k + 1].y)
+			var mat := _hole(cache)
+			if not panes.is_empty():
+				var pick := ((k >> 1) * 2 + row * 3 + (k >> 1) * row) % panes.size()
+				mat = ToyMesh.paint(cache, "_got_pane%d" % pick, panes[pick], 0.3)
+			var pane: Array[Vector3] = [
+				Vector3(a, y0, foot.z),
+				Vector3(b, y0, foot.z),
+				Vector3(b, ends.y, foot.z),
+				Vector3(a, ends.x, foot.z)
+			]
+			t.sheet(mat, pane, Vector3.BACK)
+	var m := _stones(cache)[1]
+	_rib(t, m, foot + Vector3.BACK * 0.1, half + 0.1, high, 0.16)
+	t.box(m, Vector3(half * 2.0 + 0.7, 0.24, 0.34), foot + Vector3(0.0, -0.1, 0.1))  # coord-ok
 	for x: float in [-half * 0.34, half * 0.34]:
-		t.box(
-			_stones(cache)[1],
-			Vector3(0.14, high + half, 0.16),
-			foot + Vector3(x, high * 0.5 + half * 0.5, 0.06)
-		)
+		var up := high + half * 1.2
+		t.box(m, Vector3(0.12, up, 0.12), foot + Vector3(x, up * 0.5, 0.04))
 
 
 ## The molding of a pointed arch and its two sides.
@@ -237,23 +343,6 @@ static func _rib(
 	t.tube(m, line, r, 5)
 
 
-## A slim pointed window in a side wall, `side` the way it faces along x.
-static func _lancet(
-	t: ToyMesh,
-	foot: Vector3,
-	wide: float,
-	high: float,
-	side: float,
-	cache: Dictionary[String, Material]
-) -> void:
-	var hole := _hole(cache)
-	t.box(hole, Vector3(0.1, high, wide), foot + Vector3.UP * high * 0.5)
-	t.box(hole, Vector3(0.1, wide * 0.5, wide * 0.55), foot + Vector3.UP * (high + wide * 0.2))
-	t.box(
-		_stones(cache)[1], Vector3(0.24, 0.2, wide + 0.5), foot + Vector3(-side * 0.02, -0.1, 0.0)
-	)
-
-
 # --- the cloister -----------------------------------------------------------
 
 
@@ -265,8 +354,8 @@ static func _cloister(t: ToyMesh, half: Vector3, cache: Dictionary[String, Mater
 	var high := half.y * 2.0
 	var deep := 4.2
 	for side: float in [-1.0, 1.0]:
-		var long := Vector3(half.x * 2.0, high, deep)
-		t.box(m[0], long, Vector3(0.0, high * 0.5, side * (half.z - deep * 0.5)))
+		var long := Vector3(half.x * 2.0, high, deep - SILL)
+		t.box(m[0], long, Vector3(0.0, high * 0.5, side * (half.z - (deep + SILL) * 0.5)))
 		t.box(
 			tile,
 			Vector3(long.x - 0.4, 0.3, deep - 0.4),
@@ -282,7 +371,7 @@ static func _cloister(t: ToyMesh, half: Vector3, cache: Dictionary[String, Mater
 	var bays := int(half.x * 2.0 / 3.4)
 	for k in bays:  # tall windows on Carrer del Bisbe
 		var x := (k + 0.5) * half.x * 2.0 / bays - half.x
-		_arch(t, Vector3(x, 1.8, half.z - 0.04), 0.9, 1.8, cache)
+		_arch(t, Vector3(x, 1.8, half.z - SILL + 0.02), 0.9, 1.8, cache)
 	t.box(
 		leaf, Vector3(half.x * 2.0 - deep * 2.0, 0.4, half.z * 2.0 - deep * 2.0), Vector3.UP * 0.2
 	)
@@ -336,7 +425,7 @@ static func _tower(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material
 ## A column of the Roman temple: fluted, taller than the houses' first floors,
 ## a leafy capital and a piece of the beam it carried.
 static func _column(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void:
-	var m := _stones(cache)
+	var m := _whole(cache)
 	var high := half.y * 2.0
 	var r := half.x
 	t.cylinder(m[2], r, r, 0.3, Vector3.UP * 0.15, 14)

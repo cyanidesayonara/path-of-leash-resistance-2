@@ -44,7 +44,7 @@ var _cloth: MeshInstance3D
 var _drops: MultiMeshInstance3D
 var _patch: MeshInstance3D
 var _patch_age := INF
-var _says: Label3D
+var _says: Speech
 var _street := 0.0
 
 
@@ -252,13 +252,6 @@ func _things() -> void:
 	quad.size = Vector2.ONE * PATCH
 	_patch = SkinMesh.part(self, quad, wet)
 	_patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_says = Label3D.new()
-	_says.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_says.no_depth_test = true
-	_says.font_size = CapsuleView.BUBBLE_FONT
-	_says.outline_size = CapsuleView.BUBBLE_OUTLINE
-	_says.pixel_size = CapsuleView.BUBBLE_PIXEL * 0.8
-	_says.outline_modulate = CapsuleView.BUBBLE_OUTLINE_COLOR
-	add_child(_says)
+	_says = Speech.open(self, Speech.Kind.SAY)
 	for thing: Node3D in [_can, _cloth, _drops, _patch, _says]:
 		thing.visible = false

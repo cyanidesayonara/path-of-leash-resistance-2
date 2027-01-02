@@ -1007,14 +1007,35 @@ Work through these in order after the private-repo switch (88).
     the LEASH letters, finding a hidden item, and goals that use the leash.
     The barri list is called **Goals** everywhere a player reads it (plain
     English; Catalan only for spice: place names, shop fronts, signs).
+    Built, awaiting play: the LEASH letters, in Gràcia, the Gòtic, Barceloneta
+    and the dollhouses, and something buried to sniff out and dig up in each
+    of the three barris (`docs/specs/buried-find.md`).
 91. **A campaign people want to finish.** Give your human a real arc: they
     react to what happens on the walk, get to know the dog across the barris,
     and slowly put the phone away.
 92. **Couch co-op as a selling point.** Add goals and moments that genuinely
     need two leashes working together (not just two pairs in the same plaza).
+    Built, awaiting play (`docs/specs/coop.md`): maypole, two whirls at once,
+    team save, crossed leashes, a pickpocket caught between two leashes and a
+    dog bailed out of a scolding, as tricks and as bonus goals in every barri;
+    one row in the pause menu, or Start and A on a second pad, to join.
 93. **Level-by-level polish and glitch pass.** Polish models, animations and
     graphics and fix glitches across all 16 barris, one level at a time.
-    Drawn floor shapes stay in Gràcia only (`test_ground_life.gd`).
+    Gràcia's first look round is done (2027-01-01): trade signs in place of
+    blank boards, shops that fit their corners in every barri, tags that keep
+    their letters, no mirrored street names, fans on the air conditioners. In
+    couch co-op the combo lines are low on the right, off what the humans say. The Gòtic's first round too: the cathedral was a bare slab on three
+    sides and is finished all round, the Liceu has doors and windows, and the
+    Boqueria a lit hall behind its stalls. The landmarks of the other
+    barris are done (2027-01-01): what were dark holes in the Barceloneta, the
+    Raval, Badalona, Sitges, the Sagrada Família and Park Güell are windows
+    and doors (`world/openings.gd`), and no row of windows is cut by the eaves
+    of a church or a works. The four with no landmark (Santa Coloma,
+    Collserola, Tibidabo, Plaça del Sol) have had a look round: cornices no
+    longer run past a round corner in any barri, and Plaça del Sol's handrails
+    stand on posts. The streets and props round (2027-01-01): flower beds with
+    flowers in them, hedges, stairs without black risers, murals not crossed by
+    their wall's joints, no gap under the land beside Tarragona.
 94. **Off-leash play in the dogs' areas.** Finish item 87 (unclipping at the
     gate, pair apart in the sim, wave game and agility in Badalona's dogs'
     areas).
@@ -1022,6 +1043,79 @@ Work through these in order after the private-repo switch (88).
     the three-barri browser demo while Santtu watches and says nothing
     (`docs/play/five-person-demo.md`). Every bug or confusion found becomes a
     backlog item or a `missing-check`.
+96. **The edge of the map.** Nothing stops anybody there: in sixteen of the
+    seventeen barris a dog can walk past the last paving and on over nothing
+    (from the start in the Sagrada Família, straight south; 1,588 half-meter cells lead
+    out of that map, 22 out of Plaça del Sol), and Badalona's sea has no end to
+    the side. Found 2027-01-01 by a flood fill from the start of every layout.
+    Needs Santtu: what an edge is (a dressed barrier, a soft stop, the human
+    turning round). Then the flood fill becomes the check. The dollhouses are
+    done (`SolidGrid.keep_in`).
+
+97. **Where you are and where to go, on the HUD.** Decision 60. Done 2027-01-01,
+    awaiting Santtu's play: small plaques of each town's own kind on the houses,
+    nothing written on the ground, the square or street you are in at the top, and a
+    small map with a line to the next thing to do (`docs/specs/hud-wayfinding.md`).
+    Left if he wants it: bigger or smaller, and a second map for split screen.
+98. **Lived in, and full of life.** Decision 61. Done 2027-01-01: no patterns or
+    chalk on the ground, one layer of wear on every paving and road, dirt along the
+    walls, cigarette ends, patches, droppings. Three times the people, and
+    bicycles, scooters, skaters and joggers passing, for the same frame
+    (`docs/specs/street-life.md`, Passing through). Cars since 2027-01-01
+    (Cars, the same file): driving in the Eixample, parked in four barris. Bills
+    on walls and lampposts, and roll shutters painted and worn by barri
+    (`docs/specs/barri-style.md`, Bills and Roll shutters). No cars on Travessera
+    de Gràcia: its 7 m are full with the van, the bikes and the scooters, and the
+    walks there are tuned round those. It would need a wider road.
+
+99. **Whoever lives here.** Santtu, 2027-01-01: "hawkers, scammers, pickpocketers, and
+    also normal people, tourists, locals, all kinds of life. People walking around in
+    big groups ... shoulder to shoulder. The way Spanish people do." Done 2027-01-01:
+    groups, families, old couples and tours, sellers behind what is for sale, a shell
+    game, a leash the crowd steps over (`docs/specs/people.md`, Company), bodies of every
+    size, and cloth, hair and skin seen close, your own human's too, whose height, build
+    and head are the player's to choose (`docs/specs/your-human.md`, Sizes). Left:
+    pickpockets after tourists.
+
+100. **What is on today.** Done 2027-01-01 (`docs/specs/street-life.md`, What is on
+    today; `StreetDay`): the streets fill and empty with the hour, the weather and the
+    day, giants and castellers come out for a reason, and every walk has a day of its
+    own. Left: which stalls are open, a market day, a street band on some corners, and
+    terraces with their chairs stacked in the rain. Goes with 84.
+
+101. **Every water to swim in.** Done 2027-01-01 (`docs/specs/swimming.md`). Santtu: "about
+    the beach and the rivers and the other bodies of water, I think we should be able to go
+    in the water and swim. Similarly, how it's implemented in the portfolio game." Six
+    beaches, the Besòs at Santa Coloma and Collserola's reservoir. Left: walks that go for a
+    swim in the other barris, and fountains a dog would jump into.
+102. **The dogs to the humans' standard, and faces that act.** Done 2027-01-01
+    (`docs/specs/dog-body.md`, `docs/specs/human-body.md`). Santtu: "a little bit more fuzzy
+    polished and professional in that Pixar-ish way", and "A mouth that can be open, panting,
+    or closed, or baring its teeth". All nine dogs and Tofu are sculpted, with teeth, a
+    tongue and lips; your human has a character and remembers what happened. Left: poses
+    that read as a black shape at play distance (the walk agent's review, point 9), and
+    faces for the crowd that are not all the same one.
+    Small and seen close only: at a snarl the short-haired dogs' muzzle shows flat patches,
+    where the skin comes through the fur shells.
+103. **Speech bubbles.** Done 2027-01-01 (`docs/specs/speech.md`). Santtu: "Now the speech
+    text is just floating in the air."
+104. **Voices.** Santtu, 2027-01-01: "could we actually give them audio, some kind of vocal
+    speech? ... Make them speak in multiple languages?" Recorded ahead by an offline speech
+    generator and shipped as small sound files (about 5 KB a second), hung on `Speech`.
+    First a few samples in Catalan, Spanish and English for him to judge, each voice's
+    license checked for use in a game that is sold. `docs/VISION.md` has voice acting out of
+    scope: it is his to change.
+105. **The walk agent's review** of `d8f665a` (2027-01-01, sent by Santtu). Checked here.
+    Done: the street cries, words on top of each other and of the map, dashes in what people
+    say, drives that fail on a script error. Agreed and not begun, in the order proposed:
+    people who hide the dog (after the walk has tried its three answers), a paler dog and
+    rim light in the shade and at night, trouble shown without recoloring the hoodie, poses
+    that read from afar, small scenes in place of sniff and mark goals (89, 90: 231 of 342
+    goals are of five kinds), play off the leash (87, 94), a note for phones on the demo's
+    page before it loads (60). Santtu picks which comes first.
+106. **Tops and bottoms, and American English.** Done 2027-01-02 (`docs/specs/your-human.md`).
+    Santtu: "more options for tops and bottoms. Not just a hoodie and trousers." A test
+    keeps British words out of every line a player reads; comments and docs still mix.
 
 **Later, when new levels start again:** on the metro map (`data/network.json`),
 Sitges and Tarragona may have to move left to make room for the airport (El
@@ -1129,3 +1223,17 @@ T20. **The joint between two steps.** `Collide.floor_y` finds no floor exactly o
    Nobody has been seen to stand there, and a tolerance of 0.05 mm changes runs in
    other barris: `tarragona_back` with seed 1 lost the phone. Do it with a change
    that moves the sim anyway, and play every walk after.
+T21. **The bots lose eleven walks on main.** Done. A pull request does not play the
+   bots (`ci.yml`), so main went red unnoticed in PRs 139-145. Some of it was the
+   bot: it had never heard of pickpockets, bells or floors, went on pulling
+   at a goal she could not reach, lapped walls as if they were posts and turned
+   for the goal before her human was round the end of one. Some of it was the
+   game, and is fixed: a bark at the edge of its reach sounded and scared
+   nobody, a pickpocket goal's scent led to a dog, a lamppost upstairs bumped the
+   people under it, a human who fell a floor walked on under the stairs, the
+   roof's goals could be met from the street, a chute in the Sagrada Família
+   house dropped them into a pocket behind the works fence, a leash stayed lying
+   on the floor they had both dropped from and held them a meter apart, and anyone could walk
+   out of a dollhouse (backlog 96 is the same thing outdoors).
+   Play them after any change to the sim, the missions or the layouts:
+   `python -m unittest tests.tools.test_mission_bots`.

@@ -23,6 +23,8 @@ var whirls: Array[WhirlSim] = []
 var autopilots: Array[HumanAutopilot] = []
 ## Leash on leash (RopeCross): null with fewer than two ropes.
 var cross: RopeCross
+## Two-leash couch co-op tricks (CoopSim); null in solo play.
+var coop: CoopSim
 ## The mission being played (start_mission); null in a free walk.
 var mission: MissionSim
 ## Each pair's combo (docs/specs/combos.md); one per human, free walks too.
@@ -32,6 +34,10 @@ var business: DogBusiness
 var rng_crowd: SimRng
 ## Food dropped in the street (SnackSim); null where there is none.
 var snacks: SnackSim
+## Floating L-E-A-S-H letters (LeashLettersSim); null where there are none.
+var letters: LeashLettersSim
+## Something lost under a patch of loose earth; null where there are none.
+var buried: BuriedFind
 ## The layout's pigeons (docs/specs/pigeons.md); null when it has no flock spots.
 var flock: PigeonSim
 ## Moving traffic hazards (docs/specs/hazards.md); null when the layout has none.
@@ -68,6 +74,8 @@ var pests: PestSim
 var pilones: PilonaSim
 ## Pedestrians and other dog walkers (docs/specs/people.md); null when none.
 var crowd: CrowdSim
+## Who rides and runs by, and stops for you; null where nobody does.
+var riders: RiderSim
 ## Petanca court (docs/specs/el-barri.md); null when the layout has none.
 var petanca: PetancaSim
 ## El Gegant set piece (docs/specs/festa-de-gracia.md); null when absent.
@@ -114,6 +122,10 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	business = DogBusiness.new(solids, players)
 	if "snack" in layout.anchor_kinds.values():
 		snacks = SnackSim.new(layout, players)
+	if LeashLettersSim.has_in(layout):
+		letters = LeashLettersSim.new(layout, players)
+	if BuriedFind.has_in(solids):
+		buried = BuriedFind.new(business, SimRng.for_system(seed_value, "buried"))
 	var spots := PigeonSim.spots_of(layout)
 	if not spots.is_empty():
 		flock = PigeonSim.new(spots, SimRng.for_system(seed_value, "pigeons"))
@@ -164,6 +176,9 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var c_defs := CrowdSim.routes_of(layout)
 	if not c_defs.is_empty():
 		crowd = CrowdSim.new(c_defs)
+	var r_defs := RiderSim.routes_of(layout)
+	if not r_defs.is_empty():
+		riders = RiderSim.new(r_defs, CarSim.of(layout))
 	var court := PetancaSim.court_of(layout)
 	if court.size() == 2:
 		petanca = PetancaSim.new(court[0], court[1])
@@ -193,6 +208,8 @@ func _init(seed_value: int, players: int, layout: Layout = null) -> void:
 	var total_ropes := ropes.size() + (crowd.ropes.size() if crowd != null else 0)
 	if total_ropes > 1:
 		cross = RopeCross.new(total_ropes)
+	if players > 1:
+		coop = CoopSim.new(players)
 	_new_combos()
 
 
@@ -274,8 +291,10 @@ func step(inputs: Array[InputFrame]) -> void:
 	if pests != null:
 		pests.step(self, SimClock.DT)
 	if crowd != null:
-		crowd.step(SimClock.DT)
+		crowd.step(SimClock.DT, self)
 		crowd.minds.step(self, SimClock.DT)
+	if riders != null:
+		riders.step(self, SimClock.DT)
 	if petanca != null:
 		petanca.step(dogs, SimClock.DT)
 	if gegant != null:
@@ -294,7 +313,7 @@ func step(inputs: Array[InputFrame]) -> void:
 	for i in ropes.size():
 		_step_rope(i, inputs[i])
 	if crowd != null:
-		crowd.step_ropes(rope_obstacles, _bodies)
+		crowd.step_ropes(rope_obstacles, _bodies, dogs)
 	if cross != null:
 		var all_ropes: Array[RopeSim] = []
 		all_ropes.append_array(ropes)
@@ -313,7 +332,13 @@ func step(inputs: Array[InputFrame]) -> void:
 			Digging.step(self, i, wants, speed, SimClock.DT)
 	if snacks != null:
 		snacks.step(dogs)
+	if letters != null:
+		letters.step(dogs, humans)
+	if buried != null:
+		buried.step()
 	HumanMoodSim.step_all(self, inputs, SimClock.DT)
+	if coop != null:
+		coop.step(self, SimClock.DT)
 	tick += 1
 	if mission != null:
 		mission.step(self)
@@ -336,6 +361,7 @@ func start_mission(m: Mission, part := 1) -> void:
 		dogs[i].velocity = Vector3.ZERO
 		autopilots[i].reset_all()
 		reset_leash(i)
+	StreetDay.open(self, m)
 	capgrossos = null
 	if gegant != null and m.festival != "":
 		gegant.court()
@@ -343,7 +369,6 @@ func start_mission(m: Mission, part := 1) -> void:
 	cremada = null
 	if m.festival == CremadaSim.KIND:
 		cremada = CremadaSim.new(m.layout, dogs.size())
-		crowd = CrowdSim.new(CrowdSim.routes_of(m.layout, true))
 	if boss != null:
 		boss.leave(self)
 	boss = Bosses.of(m, dogs.size())
@@ -364,6 +389,8 @@ func start_mission(m: Mission, part := 1) -> void:
 	wind = null
 	if m.wind != Vector3.ZERO:
 		wind = WindSim.new(m.wind, SimRng.for_system(world_seed, "wind"))
+	if coop != null:
+		coop = CoopSim.new(dogs.size())
 	mission = MissionSim.new(m, self)
 	_new_combos()
 
@@ -371,6 +398,7 @@ func start_mission(m: Mission, part := 1) -> void:
 ## Nobody is up yet: no walkers, no traffic.
 func _empty_streets() -> void:
 	crowd = null
+	riders = null
 	hazards = null
 	pests = null
 	cross = RopeCross.new(ropes.size()) if ropes.size() > 1 else null
@@ -419,6 +447,8 @@ func _fill_bodies() -> void:
 		_bodies.append(Vector4(p.x, p.y + HumanSim.HEIGHT, p.z, RopeSim.HUMAN_BODY_RADIUS))
 	if crowd != null:
 		crowd.append_bodies(_bodies)
+	if riders != null:
+		riders.append_bodies(_bodies)
 	if pests != null:
 		pests.append_bodies(_bodies)
 	if gegant != null:
@@ -528,6 +558,8 @@ func state_hash() -> String:
 		pests.write_state(buf)
 	if crowd != null:
 		crowd.write_state(buf)
+	if riders != null:
+		riders.write_state(buf)
 	if petanca != null:
 		petanca.write_state(buf)
 	if gegant != null:
@@ -542,10 +574,16 @@ func state_hash() -> String:
 		castellers.write_state(buf)
 	if cross != null:
 		cross.write_state(buf)
+	if coop != null and coop.has_activity():
+		coop.write_state(buf)
 	if business != null:
 		business.write_state(buf)
 	if snacks != null:
 		snacks.write_state(buf)
+	if letters != null:
+		letters.write_state(buf)
+	if buried != null:
+		buried.write_state(buf)
 	if wind != null:
 		wind.write_state(buf)
 	if mission != null:

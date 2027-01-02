@@ -38,7 +38,7 @@ const DOG_FLEE_TIME := 2.2  # s
 const DOG_WRAP_TURNS := 0.75  # RopeWrap.about turns to tie unfriendly dog
 const DOG_WRAP_REACH := 1.25  # m wrap radius around unfriendly dog
 
-const BARK_REACH := 5.5  # m any dog bark reach on pests
+const BARK_REACH := Barking.PEST + 0.1  # m, with room for the step both move in
 const PEP_BARK_REACH := 8.0  # m Pep bark reach on pests
 const TAUT_STRETCH := 0.92  # rope.stretch threshold for taut leash trip
 const TAUT_HEIGHT := 0.80  # m max rope height above pest feet
@@ -134,11 +134,11 @@ func has_live_near(at: Vector3, reach: float) -> bool:
 	return false
 
 
-## Positions of all live pests for Aimed Super Whirl soft magnetism.
-func spin_targets() -> Array[Vector3]:
+## Where the live pests are that a goal with this `what` counts ("" for all).
+func spin_targets(what := "") -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for i in kinds.size():
-		if is_live(i):
+		if is_live(i) and what != ("dog" if kinds[i] == Kind.PICKPOCKET else "pickpocket"):
 			out.append(pos[i])
 	return out
 
@@ -470,24 +470,22 @@ func _wrapped_or_tripped_dog(world: SimWorld, i: int) -> int:
 
 
 func _taut_leash_hit(world: SimWorld, i: int, radius: float) -> int:
-	var p2 := Vector2(pos[i].x, pos[i].z)
-	var hit_r := radius + TAUT_PAD
 	for r in world.ropes.size():
-		var rope := world.ropes[r]
-		if rope.stretch < TAUT_STRETCH:
-			continue
-		var pts := rope.points
-		for k in pts.size():
-			if pts[k].y - pos[i].y >= TAUT_HEIGHT:
-				continue
-			if Vector2(pts[k].x, pts[k].z).distance_to(p2) <= hit_r:
-				return r
-			if k + 1 < pts.size() and pts[k + 1].y - pos[i].y < TAUT_HEIGHT:
-				var a := Vector2(pts[k].x, pts[k].z)
-				var b := Vector2(pts[k + 1].x, pts[k + 1].z)
-				if Geometry2D.get_closest_point_to_segment(p2, a, b).distance_to(p2) <= hit_r:
-					return r
+		if leash_on(world.ropes[r], i, radius):
+			return r
 	return -1
+
+
+## Whether `rope` lies taut across pest i.
+func leash_on(rope: RopeSim, i: int, radius: float) -> bool:
+	if rope.stretch < TAUT_STRETCH:
+		return false
+	return RopeWrap.passes(rope.points, pos[i], radius + TAUT_PAD, TAUT_HEIGHT)
+
+
+## The other pair's leash closes on a pickpocket one pair has put down.
+func tie_up(i: int) -> void:
+	_down(i, State.TIED, TIE_TIME)
 
 
 func _notice_human(world: SimWorld, i: int) -> int:

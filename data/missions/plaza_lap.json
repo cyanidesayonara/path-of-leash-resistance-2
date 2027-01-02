@@ -7,9 +7,9 @@
   "cracks": 3,
   "goals": [
     {"id": "terrace", "kind": "visit", "label": "Sniff under the terrace tables", "anchor": "spot_terrace"},
-    {"id": "bin", "kind": "visit", "label": "Inspect the bin", "anchor": "spot_bin"},
-    {"id": "lamp", "kind": "wrap", "label": "Wind the leash round the big lamp", "solid": "lamp_centre", "turns": 1},
+    {"id": "bin", "kind": "visit", "label": "Inspect the trash can", "anchor": "spot_bin"},
+    {"id": "lamp", "kind": "wrap", "label": "Wind the leash around the big lamp", "solid": "lamp_centre", "turns": 1},
     {"id": "pigeons", "kind": "scatter", "label": "Scatter the pigeons", "count": 1},
-    {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a lamppost", "count": 1}
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human around a lamppost", "count": 1}
   ]
 }

@@ -195,6 +195,12 @@ def anchors() -> list[dict]:
         stand("stand_comm_4", "Commuter waiting 4", 43.0, 18.6, t0, 0.0),
         # Platform pickpocket in the rush-hour crowd
         anchor("pest_mt_pickpocket", "pickpocket", "Platform pickpocket", 34.0, 15.8, t0),
+        # Floating L-E-A-S-H letters across Ticket Hall, express down-escalators, Concourse & Platform
+        anchor("letter_l", "letter", "L", 28.0, 10.8, t2),
+        anchor("letter_e", "letter", "E", 40.0, 13.7, 5.2),
+        anchor("letter_a", "letter", "A", 31.0, 10.8, t1),
+        anchor("letter_s", "letter", "S", 20.0, 13.7, 2.0),
+        anchor("letter_h", "letter", "H", 34.0, 14.5, t0),
     ]
     for i, (x, z, y) in enumerate(waypoints):
         out.append(anchor(f"route_{i}", "route", f"Step {i}", x, z, y))

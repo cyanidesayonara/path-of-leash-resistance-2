@@ -9,7 +9,7 @@ const BEACH := preload("res://world/textures/underpass_beach.webp")
 const UNDER := "bad_sota_"
 const STEPS := "bad_escales_"
 const FROM_ABOVE := "bad_sota_w"  # Carrer del Mar's
-const OFF := 0.02  # m off the wall
+const OFF := 0.04  # m off the wall, over its joints
 const LAMP := Vector3(0.14, 0.08, 6.6)  # coord-ok: a size
 const GLOW := 0.16  # of its own color, where little light comes in
 

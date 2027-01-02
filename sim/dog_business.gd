@@ -23,6 +23,8 @@ const MARK_DRAIN := 0.16
 
 ## The solids that offer business, in layout order.
 var spots: Array[Solid] = []
+## Which of them are not there just now (BlanketSim).
+var gone := PackedByteArray()
 ## Per dog: the act being filled, its spot index (-1 none) and progress (s).
 var act := PackedInt32Array()
 var spot := PackedInt32Array()
@@ -36,12 +38,16 @@ var done: Array[PackedByteArray] = []
 var sniffs := 0
 var marks := 0
 var digs := 0
+## Per dog: her own marks and digs, what her own human scolds (HumanMoodSim).
+## Not in the hash: `done` holds the same acts.
+var naughty := PackedInt32Array()
 
 
 func _init(solids: Array[Solid], dogs: int) -> void:
 	for s in solids:
 		if s.kind.business != 0:
 			spots.append(s)
+	gone.resize(spots.size())
 	act.resize(dogs)
 	spot.resize(dogs)
 	spot.fill(-1)
@@ -50,6 +56,7 @@ func _init(solids: Array[Solid], dogs: int) -> void:
 	bladder.fill(1.0)
 	dig_rate.resize(dogs)
 	dig_rate.fill(1.0)
+	naughty.resize(dogs)
 	for _i in dogs:
 		var bits := PackedByteArray()
 		bits.resize(spots.size())
@@ -79,8 +86,10 @@ func step(i: int, p: Vector3, speed: float, intent: InputFrame, dt: float) -> vo
 				sniffs += 1
 			Act.MARK:
 				marks += 1
+				naughty[i] += 1
 			Act.DIG:
 				digs += 1
+				naughty[i] += 1
 		progress[i] = 0.0
 		act[i] = Act.NONE
 		spot[i] = -1
@@ -125,7 +134,9 @@ func nearest(i: int, p: Vector3, a: int) -> int:
 	var best_gap := REACH
 	for k in spots.size():
 		var s := spots[k]
-		if s.kind.business & a == 0 or done[i][k] & a != 0:
+		if s.kind.business & a == 0 or done[i][k] & a != 0 or gone[k] == 1:
+			continue
+		if _on_other_floor(s, p):
 			continue
 		var g := Collide.gap(s, p)
 		if g <= best_gap:
@@ -141,7 +152,9 @@ func offer(i: int, p: Vector3) -> Array[int]:
 	var best_gap := REACH
 	for k in spots.size():
 		var left := spots[k].kind.business & ~done[i][k]
-		if left == 0:
+		if left == 0 or gone[k] == 1:
+			continue
+		if _on_other_floor(spots[k], p):
 			continue
 		var g := Collide.gap(spots[k], p)
 		if g <= best_gap:
@@ -170,6 +183,12 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(sniffs)
 	out.put_32(marks)
 	out.put_32(digs)
+
+
+## A bed on the roof is not for a dog on the street under it, nor the other
+## way round (docs/specs/dollhouse.md).
+static func _on_other_floor(s: Solid, p: Vector3) -> bool:
+	return s.bottom() > p.y + HumanSim.STOREY_OFF or s.top() < p.y - HumanSim.STOREY_OFF
 
 
 ## The act held: sniff over mark over dig when more than one is.

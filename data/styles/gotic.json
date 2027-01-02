@@ -19,6 +19,7 @@
   "plinth": "#8e8069",
   "bay_width": 2.4,
   "houses": {"landmarks": {"gotic_generalitat": "palace", "gotic_ajuntament": "palace", "gotic_neri_church": "church", "gotic_pi_church": "church", "gotic_cathedral": "church", "gotic_cloister": "church", "gotic_torre_1": "fort", "gotic_torre_2": "fort", "gotic_boqueria": "works", "gotic_liceu": "palace"}, "narrowest": 4.8, "widest": 12.0, "under": 1, "over": 1, "storey": 3.4, "pattern": "stone", "balcony": "iron", "tiled": 0.5, "attic": 0.0, "awnings": 0.0, "clutter": 0.25, "cornice": false, "towers": 0.12},
+  "plaque": "carved",
   "ground_floor": "arcade",
   "roll_shutters": 0.5,
   "grime": 0.85,

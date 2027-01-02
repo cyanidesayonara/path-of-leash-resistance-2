@@ -18,7 +18,7 @@ const ROSETTE_DROP_DIST := 2.2  # m away from gegant
 const SNATCH_RADIUS := 1.1  # m
 const WRAP_TURNS := 0.75
 const WRAP_CD := 3.0  # s
-const BUMP_CD := 2.0  # s
+const BUMP_CD := TWIRL_TIME  # s, so that one twirl cracks a phone once
 const COURT := 2.9  # m between him and La Geganta
 const COURT_SPEED := 2.2  # m/s, how fast she steps back to his side
 const BAND := 3  # two pipes and a drum, on his other side
@@ -164,8 +164,12 @@ func _walk(dt: float) -> void:
 		band[i] = band[i].move_toward(_band_place(i), COURT_SPEED * dt)
 
 
+## Beside him, or along the street if she dances there.
 func _drop_rosette() -> void:
 	rosette_active = true
+	if paired():
+		rosette_pos = pos + _street() * ROSETTE_DROP_DIST * dir
+		return
 	var ox := SimMath.cos(yaw) * ROSETTE_DROP_DIST
 	var oz := SimMath.sin(yaw) * ROSETTE_DROP_DIST
 	rosette_pos = Vector3(pos.x + ox, pos.y, pos.z + oz)

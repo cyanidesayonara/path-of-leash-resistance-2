@@ -17,6 +17,10 @@ var start_human := Vector3.ZERO
 var start_dog := Vector3.ZERO
 var route: Array[Vector3] = []
 var goals: Array[MissionGoal] = []
+## Extras for two pairs (docs/specs/coop.md), and how many of `goals` are
+## those, at its end (for_players): a bonus, never counted in the stars.
+var coop_goals: Array[MissionGoal] = []
+var bonus := 0
 var cracks := CRACKS
 ## The light it is walked in, "" for the player's own; and whether the streets
 ## are empty, as they are at dawn (docs/specs/chases.md).
@@ -67,6 +71,7 @@ static func from_dict(doc: Dictionary, p_layout: Layout, ctx: String, r: DataRea
 	if m.festival == CremadaSim.KIND and CremadaSim.spots_of(p_layout).is_empty():
 		r.fail(ctx, "no devils dance in the layout")
 	m.quiet = r.flag(doc, "quiet", ctx, false)
+	StreetDay.pack_up(m, p_layout)
 	m.lessons = r.flag(doc, "lessons", ctx, false)
 	if doc.has("wind"):
 		m.wind = WindSim.towards(r.num(doc, "wind", ctx))
@@ -82,7 +87,45 @@ static func from_dict(doc: Dictionary, p_layout: Layout, ctx: String, r: DataRea
 		var g := MissionGoal.from_dict(d, p_layout, ctx, r)
 		if g != null:
 			m.goals.append(g)
+	if doc.has("coop_goals"):
+		for d in r.dicts(doc, "coop_goals", ctx, false):
+			var g := MissionGoal.from_dict(d, p_layout, ctx, r)
+			if g != null:
+				m.coop_goals.append(g)
 	return m
+
+
+## The goals the stars count: all but the co-op extras.
+func core_goals() -> int:
+	return goals.size() - bonus
+
+
+## Returns a view of this mission with coop_goals appended when players > 1.
+func for_players(players: int) -> Mission:
+	if players <= 1 or coop_goals.is_empty() or bonus > 0:
+		return self
+	var copy := Mission.new()
+	copy.id = id
+	copy.title = title
+	copy.layout_path = layout_path
+	copy.start_human = start_human
+	copy.start_dog = start_dog
+	copy.route = route
+	copy.goals = goals.duplicate()
+	copy.goals.append_array(coop_goals)
+	copy.coop_goals = coop_goals
+	copy.bonus = coop_goals.size()
+	copy.cracks = cracks
+	copy.light = light
+	copy.quiet = quiet
+	copy.weather = weather
+	copy.season = season
+	copy.festival = festival
+	copy.lessons = lessons
+	copy.wind = wind
+	copy.boss = boss
+	copy.layout = layout
+	return copy
 
 
 static func _anchor(p_layout: Layout, anchor: String, ctx: String, r: DataReader) -> Vector3:

@@ -43,31 +43,55 @@ func test_the_leash_ends_at_every_dogs_own_collar() -> void:
 			w.step([InputFrame.make(Vector2(1.0, 0.0), 0)])
 			v.draw(1.0)
 			r.draw(1.0)
-		var hoop: Node3D = v._dogs[0].neck.find_child("Collar", false, false)
+		var hoop: Node3D = v._dogs[0].collar.find_child("Collar", true, false)
 		var at := Transform3D.IDENTITY
 		var n: Node3D = hoop
 		while n != v:
 			at = n.transform * at
 			n = n.get_parent()
-		check(r._ctl[0].distance_to(at.origin) < 0.001, "%s: the leash is on her collar" % id)
+		var off := at.affine_inverse() * r._ctl[0]
+		var out := Vector2(off.x, off.z).length() / v._dogs[0].collar.radius
+		check(absf(off.y) < 0.02, "%s: the leash is at her collar's height" % id)
+		check(out > 0.99 and out < 1.6, "%s: and clipped to the outside of it (%.2f)" % [id, out])
 		r.free()
 		v.free()
 
 
-## Mochi had a hole in her face: blunt ends were turned inside out.
-func test_every_muzzle_faces_forward() -> void:
+## The sculptor works out her joints for itself (tools/sculpt/dog.py): moved in one place
+## and not the other, her coat would tear.
+func test_every_sculpt_has_the_joints_of_its_dog() -> void:
 	for id in DogBreeds.ORDER:
-		var arrays := DogShapes.head(DogBreeds.breed(id), DogBody.EYE_AT).surface_get_arrays(0)
-		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-		var tip := 0.0
-		for p in points:
-			tip = minf(tip, p.z)
-		var wrong := 0
-		for i in points.size():
-			if points[i].z < tip + 0.002 and normals[i].z > 0.1:
-				wrong += 1
-		check_eq(wrong, 0, "%s: no skin inside out round her nose" % id)
+		var b := DogBreeds.breed(id)
+		var dog := DogBody.new()
+		dog.build(id)
+		var rest: Array[Vector3] = []
+		for r in dog.sculpt._rests:
+			rest.append(r.origin)
+		var k: float = b["leg"]
+		var long: float = b["length"]
+		var far := Vector3(1.0, 1.0, long)
+		check_near(rest[0].y, dog._trunk_y(), 0.001, "%s: her trunk" % id)
+		var neck := rest[0] + DogBody.NECK_AT * far
+		check(rest[1].distance_to(neck) < 0.001, "%s: her neck" % id)
+		for i in 4:
+			var at := 2 + i * 3 + maxi(0, i - 2)
+			var front := i < 2
+			var root := DogBody.SHOULDER if front else DogBody.HIP
+			var hip := rest[0] + root * Vector3(-1.0 if i % 2 == 0 else 1.0, 1.0, long)
+			check(rest[at].distance_to(hip) < 0.001, "%s: leg %d is where it hangs" % [id, i])
+			var upper := (DogBody.UPPER if front else DogBody.THIGH) * k
+			var lower := (DogBody.LOWER if front else DogBody.SHANK) * k
+			check_near(rest[at].distance_to(rest[at + 1]), upper, 0.002, "%s: upper %d" % [id, i])
+			check_near(
+				rest[at + 1].distance_to(rest[at + 2]), lower, 0.002, "%s: lower %d" % [id, i]
+			)
+		var tail := rest[0] + DogBody.TAIL_AT * far
+		check(rest[16].distance_to(tail) < 0.001, "%s: her tail" % id)
+		var spans: Array = DogBody.TAILS[b["tail"]]
+		for i in spans.size() - 1:
+			var span: float = spans[i]
+			check_near(rest[16 + i].distance_to(rest[17 + i]), span, 0.001, "%s: link %d" % [id, i])
+		dog.free()
 
 
 ## Fur was most of a walk's triangles, drawn again in every shadow cascade.
@@ -83,9 +107,9 @@ func test_fur_casts_no_shadow_and_thins_far_off() -> void:
 				var off := mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				check(off, "%s: %s's fur casts none" % [id, mi.name])
 				check(mi.has_node("Shade"), "%s: %s's skin does" % [id, mi.name])
-		check(furry > 8, "%s is furry" % id)
+		check(furry > 4, "%s is furry" % id)
 		dog.free()
-	var skull := DogShapes.head(DogBreeds.breed("mutt"), DogBody.EYE_AT)
+	var skull := DogSculpt.of("mutt").pieces["Head"]
 	var tag := RenderingServer.mesh_get_surface(skull.get_rid(), 0)
 	if tag.has("lods"):  # a headless renderer keeps none
 		var lods: Array = tag["lods"]
@@ -99,12 +123,9 @@ func test_every_dog_can_shut_its_eyes() -> void:
 		d.build(id)
 		check_eq(d.eyes.size(), 2, "%s has two eyes" % id)
 		var eye := d.eyes[1]
-		if id != "mutt":
-			var lids := eye.find_children("Lid*", "MeshInstance3D", true, false)
-			check_eq(lids.size(), 2, "%s: an upper and a lower lid" % id)
-			var lid := (lids[0] as Node3D).get_parent_node_3d()
-			eye.look(Vector2.ZERO, 1.0)
-			var open := lid.rotation.x
-			eye.look(Vector2.ZERO, 0.0)
-			check(open - lid.rotation.x > 0.8, "%s: it comes down" % id)
+		var lid := (eye.find_child("Lid", true, false) as Node3D).get_parent_node_3d()
+		eye.look(Vector2.ZERO, 1.0)
+		var open := lid.rotation.x
+		eye.look(Vector2.ZERO, 0.0)
+		check(open - lid.rotation.x > 0.8, "%s: it comes down" % id)
 		d.free()

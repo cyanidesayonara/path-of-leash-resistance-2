@@ -12,5 +12,8 @@
     {"id": "scatter", "kind": "scatter", "label": "Scatter some pigeons", "count": 1},
     {"id": "mark_finder", "kind": "mark", "label": "Mark the viewfinder over the sea", "solid": "sit_finder"},
     {"id": "visit_church", "kind": "visit", "label": "Climb to the church door", "anchor": "place_church", "radius": 6.0}
+  ],
+  "coop_goals": [
+    {"id": "coop_cross", "kind": "coop", "what": "cross", "label": "Cross both leashes and hold tension", "count": 1}
   ]
 }

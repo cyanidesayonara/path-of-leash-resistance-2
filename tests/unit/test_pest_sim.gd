@@ -100,6 +100,37 @@ func test_any_dog_bark_and_pep_reach_trigger_heroic_save() -> void:
 	check_eq(w2.pests.saves[0], 1, "Pep gets Heroic Save from 7.0 m")
 
 
+## A bark is heard by the step's first positions and answered by its last: at
+## the very edge of its reach it sounded and nobody ran.
+func test_a_bark_that_sounds_always_scares() -> void:
+	var run: Array[InputFrame] = [InputFrame.make(Vector2.RIGHT, InputFrame.Act.SPRINT)]
+	var bark: Array[InputFrame] = [InputFrame.make(Vector2.RIGHT, InputFrame.Act.MARK)]
+	var sounded := 0
+	for cm in 8:
+		var w := _make_world([_pickpocket(Vector3(3.0, 0.0, 0.0))])
+		w.dogs[0].position = Vector3(5.0 + cm / 100.0, 0.0, 0.0)
+		w.humans[0].position.x = 5.0
+		w.ropes[0].reset(w.dogs[0].collar(), w.humans[0].hand())
+		while w.tick < 240 and w.dogs[0].position.x - w.pests.pos[0].x < Barking.PEST - 0.14:
+			w.step(run)
+		w.step(bark)
+		w.step(run)  # they hear it a step later
+		sounded += w.dogs[0].woofs
+		check_eq(w.pests.scares[0], w.dogs[0].woofs, "a bark on the run, %d" % cm)
+	check(sounded > 0, "some of them sounded")
+
+
+func test_a_pickpocket_goals_scent_leads_to_no_dog() -> void:
+	var thief := Vector3(9.0, 0.0, 0.0)
+	var w := _make_world([_pest_dog(Vector3(-8.0, 0.0, 0.0)), _pickpocket(thief)])
+	var g := MissionGoal.new()
+	g.kind = MissionGoal.Kind.PEST
+	g.what = "pickpocket"
+	check_vec_near(Scents.whereabouts(g, w), thief, 0.01, "past the nearer dog")
+	g.what = "dog"
+	check_vec_near(Scents.whereabouts(g, w), Vector3(-8.0, 0.0, 0.0), 0.01, "the dog goal's")
+
+
 func test_pickpocket_taut_leash_trip_and_sprint_shove_heroic_save() -> void:
 	# Taut leash trip across stalking pickpocket.
 	var w := _make_world([_pickpocket(Vector3(1.5, 0.0, 0.0))])

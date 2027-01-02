@@ -1,6 +1,8 @@
 shader_type spatial;
 
+#include "res://world/shaders/unfolded.gdshaderinc"
 #include "res://world/shaders/wet.gdshaderinc"
+#include "res://world/shaders/worn.gdshaderinc"
 // The Eixample's hexagonal panot (docs/specs/barri-style.md, Ground): the
 // grey-green hexagonal tile of the Passeig de Gracia, each with a three-fold
 // relief of sea shapes round its centre, laid in a honeycomb with tight dark
@@ -40,7 +42,7 @@ vec4 hex_cell(vec2 p) {
 }
 
 void vertex() {
-	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_world_pos = laid_at((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, mat3(MODEL_MATRIX) * NORMAL);
 }
 
 void fragment() {
@@ -66,13 +68,12 @@ void fragment() {
 	vec3 col = base_color * shade * (0.92 + 0.14 * t);
 	col *= mix(vec3(1.02, 1.0, 0.97), vec3(0.96, 1.0, 1.03), hash21(id + 4.2));
 	// Wear: stains, damp, gum and the odd tile replaced in a paler grey.
-	float stain = smoothstep(0.45, 0.8, value_noise(w * 0.3 + t));
 	float lane = smoothstep(0.35, 0.65, value_noise(w * 0.07 + 3.0));
 	vec2 gc = floor(w * 2.4);
 	vec2 gp = fract(w * 2.4) - vec2(hash21(gc), hash21(gc + 1.3)) * 0.6 - 0.2;
 	float gum = (1.0 - smoothstep(0.035, 0.05, length(gp))) * step(0.84, hash21(gc + 7.7)) * detail;
 	col = mix(col, base_color * vec3(1.12, 1.12, 1.1), step(0.95, hash21(id + 9.0)));
-	col = mix(col, col * vec3(0.66, 0.65, 0.62), stain * 0.55 * grime);
+	col = worn(col, w, grime);
 	col = mix(col, vec3(0.3, 0.3, 0.3), gum * 0.8 * grime);
 	col = mix(col, joint_color, joint);
 	float matte = mix(0.88, 0.6, lane) + joint * 0.08;

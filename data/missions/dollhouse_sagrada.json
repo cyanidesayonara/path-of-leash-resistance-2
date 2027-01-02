@@ -11,8 +11,11 @@
   "goals": [
     {"id": "wrap_sf_t1", "kind": "wrap", "label": "Wrap a first-tier scaffold pole", "solid": "sf_pole_t1_w", "turns": 1},
     {"id": "whirl_sf", "kind": "whirl", "label": "Whirl your human on the scaffolding", "count": 1},
-    {"id": "mark_sf_t3", "kind": "mark", "label": "Mark the third-tier pole under the crane", "solid": "sf_pole_t3_c"},
+    {"id": "leash_letters", "kind": "letters", "label": "Collect the 5 LEASH letters", "count": 5},
     {"id": "scatter_sf", "kind": "scatter", "label": "Scatter the belfry pigeons", "count": 1},
     {"id": "reach_belfry", "kind": "visit", "label": "Reach the belfry overlook", "anchor": "belfry_overlook", "radius": 2.5}
+  ],
+  "coop_goals": [
+    {"id": "coop_sync_whirl", "kind": "coop", "what": "sync_whirl", "label": "Whirl both humans at the same time", "count": 1}
   ]
 }

@@ -16,6 +16,9 @@ const PAD: Dictionary[JoyButton, Key] = {
 	JOY_BUTTON_DPAD_LEFT: KEY_H,
 }
 
+## The pads connected, in order; tools/pad_walk.gd puts in two of its own.
+static var pads := Callable(Input, "get_connected_joypads")
+
 
 ## The key a pad's button stands for now, or KEY_NONE. In a playtest's try
 ## Start and Back are the hub's (ui/playtest_hub.gd).
@@ -38,7 +41,22 @@ static func handle_pad(sess: Session, pad: InputEventJoypadButton) -> bool:
 	if code == KEY_NONE:
 		return false
 	sess._on_pause_key(code)
+	var connected: Array[int] = pads.call()
+	if (
+		pad.button_index == JOY_BUTTON_START
+		and sess.pause_menu != null
+		and sess.pause_menu.showing
+		and asks_to_join(sess.world.dogs.size(), connected, pad.device)
+	):
+		sess.pause_menu.offer_coop()
 	return true
+
+
+## Whether Start on this pad is a second player's: one dog walks and another
+## pad came first. The pause menu then opens on its two dogs row, so A joins:
+## the walk starts again for two, never without asking.
+static func asks_to_join(players: int, connected: Array[int], device: int) -> bool:
+	return players == 1 and connected.find(device) > 0
 
 
 ## Whether a screen is open over the walk, or over the title.

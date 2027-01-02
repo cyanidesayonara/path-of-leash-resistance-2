@@ -60,19 +60,21 @@ in metres, a ground of its own and an `at`: `sides` (both long sides),
 | `litter` | a forest floor, `forest_floor.gdshader`: fallen leaves in `color`, moss in `other` |
 | `slabs` | the Gotic's worn sandstone, `stone_slabs.gdshader` |
 | `waves` | the Rambla's, `wave_paving.gdshader` |
-| `games` | a superilla: rings, bows, stripes, dots and hopscotch in road paint, `painted_games.gdshader` |
 | `saulo` | packed granite sand, `saulo_ground.gdshader` |
 | `lattice` | small red blocks with lines of cream ones crossing on the slant, the garden at Pep Ventura, `lattice_paving.gdshader` |
 | `yard` | cracked concrete with moss in it, `cracked_yard.gdshader`; `WildWeeds` grows grass and rubble on it |
 | `hex` | Gaudi's hexagon, `hex_paving.gdshader`; for the Passeig de Gracia only, which no layout has yet |
 
-`design` lays a pattern of a darker `color` in a place's cut stone: `rays`,
-`rings`, `diamonds`, `stripes` or `checks` (`kind`), round the point `x`, `z`, repeated
-`every` so many metres (rays: so many round). Gràcia's five squares have one each: rings round the clock tower
-in Vila, a sun's rays in Sol, diamonds in Diamant, rings from the church door in
-Virreina and stripes in Revolució. The colors are close: a floor, not a carpet. They are
-Gràcia's alone (Santtu, 2026-12-27; `test_ground_life.gd`): the real squares have none, and a
-square elsewhere is told by its own paving, its street art and what stands on it.
+Nothing is drawn or laid in a pattern that the real place does not have (Santtu,
+2027-01-01: the patterns in Gràcia's squares "wouldn't be there in real life"). A square
+is told by its paving, its street art and what stands on it.
+
+**Wear.** Every paving and the asphalt go through one function
+(`world/shaders/worn.gdshaderinc`): cleaner and dirtier stretches, dark patches, spills
+and specks, over joints and edges, as strong as the barri's `grime`. It costs no
+draw calls. What lies on top of it, and the dirt along the foot of every wall, is
+`world/ground_bits.gd` (`street-life.md`, Underfoot). On an upright edge the paving runs
+on down the face (`unfolded.gdshaderinc`).
 
 Rules, each checked by `test_paving.gd`:
 
@@ -85,7 +87,8 @@ Rules, each checked by `test_paving.gd`:
 
 **Corners.** No street corner is a knife edge (Santtu, 2026-12-27: "drawn with
 a razor"): it is rounded by 0.6 m, wall, stone courses and parapet with it
-(`HouseCorner`). The collider keeps its square corner, so a leash round it is
+(`HouseCorner`). The cornice turns with it too (`FacadeDetails`,
+`test_mouldings.gd`). The collider keeps its square corner, so a leash round it is
 drawn 0.25 m off the wall. `towers` is the chance that a corner carries a round
 tower under a glazed dome, over everybody's head.
 
@@ -97,9 +100,29 @@ pictures, all Santtu's own from his portfolio walk (`docs/ASSETS.md`), about
 this game's own world: no real artist, crew or brand. The two that say BDN
 stayed behind.
 
+**Roll shutters.** One in three is painted, in the barri's shutter color, brown or cream;
+the rest are bare metal. Each has an age of its own that grows with the barri's `grime`: it
+rusts at the foot and under the box, and is streaked and scuffed (`catalan_facade.gdshader`).
+
+**Bills.** Beside the piece at the foot of a painted end wall hang rows of two bills, torn
+here and there, and up to six lampposts in ten have one to three at nose to eye height, the
+more the more `street_art` a barri has (`StreetBills`). Lost dogs, rooms to let with strips to
+tear off, a concert, neighbors who want to sleep: twelve of them, printed by `tools/bills.py`.
+All are made up, with no name, number or date, and say what they say in Catalan or Spanish
+whatever the game's language, as the shops' signs do. Those on walls cost no draw call; those
+on a post are drawn from 32 m.
+
 **Shop names.** The sign over a shop names what is in its window. The names are
 ours, all made up (`data/shop_names.json`); `python tools/shop_signs.py` letters
 them into one sheet the facade shader reads, so they cost no draw call.
+
+**At the end of a front** a bay is cut short, mostly by a round corner. The wall
+there says how much of it is lost (`HouseMesh.LOST`), and the shader makes the
+shop narrower, or leaves plain wall where under 0.45 of a bay is left.
+
+**Trade signs.** About one shop in three hangs a sign from an arm under the
+course, with its trade painted on both faces by the facade shader
+(`trade_mark`): the same trade as its window and its name.
 
 A building in a layout is one box, 30 to 80 m long. `Houses`
 (`world/houses.gd`) says which houses stand there and `HouseMesh`
@@ -153,6 +176,13 @@ Checked by `test_houses.gd`: no two barris build alike; rows fill their
 building with whole bays and no two neighbours in one colour; houses keep to
 their ground plan; and what a building hides (its occluder) is no higher than
 its lowest roof. Nothing hangs lower than 2.6 m over a hill's streets.
+
+**Windows and doors.** A `church` or a `works` has whole rows of windows that fit
+under its eaves: the mesh tells the shader how high each wall is (`HouseMesh._row`).
+A sculpted building (`port_town.gd`, `raval_town.gd`, `seafront_town.gd`,
+`sitges_town.gd`, `guell_lodges.gd`, `basilica.gd`) takes its windows and doors from
+`world/openings.gd`: glass behind bars, and doors with two leaves, never a dark hole.
+Old stone is `ToyMesh.stone`, cut in courses. Checked by `test_openings.gd`.
 
 ### Inside the blocks
 

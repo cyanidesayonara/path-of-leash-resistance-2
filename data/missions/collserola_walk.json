@@ -10,5 +10,8 @@
     {"id": "boars", "kind": "boar", "label": "Get past the boars: step aside, or trip them", "count": 1},
     {"id": "wrap_post", "kind": "wrap", "label": "Wrap the signpost by the dam", "solid": "dam_post", "turns": 1},
     {"id": "scatter_dam", "kind": "scatter", "label": "Scatter the pigeons on the dam", "count": 1}
+  ],
+  "coop_goals": [
+    {"id": "coop_cross", "kind": "coop", "what": "cross", "label": "Cross both leashes and hold tension", "count": 1}
   ]
 }

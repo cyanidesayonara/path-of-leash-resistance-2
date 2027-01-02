@@ -1,6 +1,6 @@
 """Generates data/layouts/barceloneta.json (M5 Season 1: second playable barri).
 
-Barceloneta in TownMapV2 format (242 x 240 m, open to the sea in the south and
+Barceloneta in TownMapV2 format (242 x 285 m, open to the sea in the south and
 to the harbor in the west; docs/specs/barceloneta.md). First the beach, the
 promenade and the square, where they were before it grew (decision 55):
   - Tight fisherfolk apartment blocks north of Passeig Marítim (Carrer de Sant
@@ -19,7 +19,7 @@ Then what grew round it:
 from pathlib import Path
 
 from barri_routes import drawn_walk, reverse_walk
-from layout_parts import anchor, block, ground, prop, row, wall
+from layout_parts import anchor, block, ground, prop, row, swim, wall
 from layout_json import compact
 from street_life import dress
 
@@ -35,7 +35,9 @@ FAR_WALK = [
 ]
 
 WEST, EAST = -62, 180
-NORTH, SOUTH = -100, 140
+NORTH, SOUTH = -100, 185
+SHORE = 119  # z, where the flat sand ends; the sea is 9 m on
+SWIM = [(-55, 178)]  # x, the sea open to swimmers, from the breakwater on
 QUAY = (-36, -12)  # x, Passeig de Joan de Borbó
 DOCK = (-62, -38)  # z, the fishermen's dock, out into the harbor
 ROWS = ((-72, -36), (-28, 2))  # z, the two rows of thin blocks
@@ -44,7 +46,9 @@ FONT = ((95, 150), (-60, -14))  # the market's square
 
 Y = 0.15  # promenade & plaza paving elevation (m)
 SAND_Y = 0.08  # beach sand slightly below promenade kerb
-SEA_Y = 0.03  # Mediterranean sea above tabletop plinth (y=0)
+SEA_Y = -1.3  # the Mediterranean, deep enough to swim in
+PORT_Y = 0.03  # the harbor, up to its quays
+BED = -2.2
 
 
 def beds() -> list[dict]:
@@ -81,8 +85,8 @@ def new_surfaces() -> list[dict]:
     return [
         ground("passeig_borbo", QUAY, (NORTH, 66), Y),
         ground("moll_pescadors", (WEST, QUAY[0]), DOCK, Y),
-        ground("sea_water_port_n", (WEST, QUAY[0]), (NORTH, DOCK[0]), SEA_Y),
-        ground("sea_water_port_s", (WEST, QUAY[0]), (DOCK[1], 66), SEA_Y),
+        ground("sea_water_port_n", (WEST, QUAY[0]), (NORTH, DOCK[0]), PORT_Y),
+        ground("sea_water_port_s", (WEST, QUAY[0]), (DOCK[1], 66), PORT_Y),
         # across: the wide street, and two of the thin ones
         ground("carrer_doria", (QUAY[1], EAST), (-84, -72), Y),
         ground("carrer_baluard", (QUAY[1], 85), (-36, -28), Y),
@@ -150,7 +154,7 @@ def new_barriers() -> list[dict]:
         wall("dock_rail_s", "pier_rail", Y, Y + 1.0, (WEST, DOCK[1] - 0.2), (rail, DOCK[1] - 0.2)),
         wall("dock_rail_w", "pier_rail", Y, Y + 1.0, (WEST + 0.2, DOCK[0]), (WEST + 0.2, DOCK[1])),
         wall("quay_rail_e", "pier_rail", Y, Y + 1.0, (WEST, 66.2), (rail, 66.2)),
-        wall("barc_espigo", "breakwater", SAND_Y, SAND_Y + 1.1, (-58, 104), (-58, 123)),
+        wall("barc_espigo", "breakwater", BED, SAND_Y + 1.1, (-58, 104), (-58, SHORE + 21)),
         wall("font_bed_n", "border", Y, Y + 0.45, (102, -57), (116, -57)),
         wall("font_bed_s", "border", Y, Y + 0.45, (130, -17.4), (144, -17.4)),
     ]
@@ -194,7 +198,7 @@ def new_props() -> list[dict]:
     out += row("passeig_palm", "tree", Y, (-34, 72), (-6, 72), (174, 72), (-38, 87), (-16, 87))
     out += row("passeig_lamp", "lamppost", Y, (-34, 88), (-4, 88), (174, 88))
     boats = [-92, -84, -76, -69, -30, -23, -14, -7, 1, 9, 18, 26, 34, 43, 51, 59]
-    out += [prop(f"port_boat_{n}", "sail_boat", -42.4, z, SEA_Y, yaw=90) for n, z in enumerate(boats, 1)]
+    out += [prop(f"port_boat_{n}", "sail_boat", -42.4, z, PORT_Y, yaw=90) for n, z in enumerate(boats, 1)]
     return out
 
 
@@ -230,9 +234,9 @@ def build() -> dict:
         # Wide seafront promenade (Passeig Marítim)
         {"id": "passeig_maritim", "kind": "paving", "x0": WEST, "x1": EAST, "z0": 66, "z1": 92, "elevation": Y},
         # Golden Barceloneta beach sand
-        {"id": "beach_sand_main", "kind": "paving", "x0": WEST, "x1": EAST, "z0": 92, "z1": 124, "elevation": SAND_Y},
+        {"id": "beach_sand_main", "kind": "paving", "x0": WEST, "x1": EAST, "z0": 92, "z1": SHORE, "elevation": SAND_Y},
         # Turquoise Mediterranean seafront
-        {"id": "sea_water_med", "kind": "paving", "x0": WEST, "x1": EAST, "z0": 124, "z1": 138, "elevation": SEA_Y},
+        {"id": "sea_water_med", "kind": "paving", "x0": WEST, "x1": EAST, "z0": SHORE, "z1": SOUTH, "elevation": SEA_Y},
     ]
 
     # Tight Barceloneta fisherfolk blocks (north half only; open south seafront)
@@ -245,10 +249,9 @@ def build() -> dict:
         {"id": "barc_market_n", "x0": 95, "x1": 115, "z0": 10, "z1": 28, "floors": 4, "color": "#d9b48f", "faces": ["+z", "-x"]},
     ]
 
-    # Beach volleyball net (overhead bar snag) + seafront guardrail along sea edge
+    # Beach volleyball net (overhead bar snag)
     barriers = [
         {"id": "volley_net_1", "kind": "garland", "points": [[122, 106], [136, 106]], "baseY": round(SAND_Y + 2.2, 2), "height": 0.1},
-        {"id": "sea_edge_rail", "kind": "guardrail", "points": [[WEST, 123.6], [EAST, 123.6]], "y": SAND_Y, "height": 0.45},
     ]
 
     props = [
@@ -280,6 +283,11 @@ def build() -> dict:
         {"id": "xiringuito_c1", "kind": "cafe_chair", "x": 56, "z": 102.4, "y": SAND_Y},
         {"id": "xiringuito_c2", "kind": "cafe_chair", "x": 62, "z": 102.4, "y": SAND_Y},
         # Sand dig spots (low beach flower_bed markers) + volleyball poles
+        # turned sand, one heap with something under it (docs/specs/buried-find.md)
+        *(
+            {"id": f"beach_earth_{n}", "kind": "loose_earth", "variant": "bottle", "x": x, "z": z, "y": SAND_Y}
+            for n, (x, z) in enumerate([(72, 103.5), (93, 103.5), (108, 105.5), (124, 103)], 1)
+        ),
         {"id": "beach_dig_1", "kind": "flower_bed", "x": 90, "z": 108, "y": SAND_Y},
         {"id": "beach_dig_2", "kind": "flower_bed", "x": 112, "z": 112, "y": SAND_Y},
         {"id": "volley_pole_w", "kind": "lamppost", "x": 122, "z": 106, "y": SAND_Y, "height": 2.5},
@@ -323,6 +331,12 @@ def build() -> dict:
         {"id": "skate_to", "kind": "skate", "label": "Boardwalk skater east", "x": 126.0, "z": 76.0, "y": Y},
         # Human Look-Up seafront busker
         {"id": "musician_passeig", "kind": "musician", "label": "Passeig seafront busker", "x": 96.0, "z": 73.5, "y": Y},
+        # Floating L-E-A-S-H letters along Passeig Marítim, parasols, volley net, and Plaça
+        {"id": "letter_l", "kind": "letter", "label": "L", "x": 58.0, "z": 80.0, "y": Y},
+        {"id": "letter_e", "kind": "letter", "label": "E", "x": 59.0, "z": 96.5, "y": SAND_Y},
+        {"id": "letter_a", "kind": "letter", "label": "A", "x": 82.0, "z": 98.5, "y": SAND_Y},
+        {"id": "letter_s", "kind": "letter", "label": "S", "x": 129.0, "z": 102.0, "y": SAND_Y},
+        {"id": "letter_h", "kind": "letter", "label": "H", "x": 88.0, "z": 56.0, "y": Y},
         # The kite: its flyer, its place over the water, where it dives, where it is hauled
         {"id": "kite_flyer", "kind": "kite", "label": "The kite flyer", "x": 112, "z": 102, "y": SAND_Y},
         {"id": "kite_home", "kind": "kite", "label": "The kite in the sky", "x": 101, "z": 118, "y": 11},
@@ -382,6 +396,7 @@ def build() -> dict:
             "tracks": [],
             "districtRefs": [],
         },
+        "swim": swim((WEST, EAST), SWIM, SHORE, SAND_Y, SEA_Y),
         "districts": [
             {
                 "id": "barceloneta",

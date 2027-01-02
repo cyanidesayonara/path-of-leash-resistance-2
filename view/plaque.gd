@@ -18,8 +18,6 @@ const SMALL := 0.5  # the line over the name, "Plaça de la"
 const BETWEEN := 0.42  # from it to the name
 const EDGE := Vector2(0.75, 0.6)  # board past the letters
 const RAISED := 0.07  # the letters off it
-const STRIP := Vector2(0.6, 0.4)  # board past the letters of a name in one line
-const APART := 0.45  # from "Carrer de" to the name, in one line
 const WHAT: Array[String] = ["plaça", "carrer", "travessera", "passeig", "rambla", "passatge"]
 const LINKS: Array[String] = ["de", "del", "dels", "la", "les"]
 
@@ -49,6 +47,17 @@ static func split(label: String) -> PackedStringArray:
 
 ## `label` on a board, its name in capitals `cap` m tall.
 static func named(label: String, cap: float, paint: Material, enamel: Material) -> Named:
+	return _named(label, cap, paint, enamel, false)
+
+
+## The same for a wall, its letters cut flat.
+static func on_wall(label: String, cap: float, paint: Material, enamel: Material) -> Named:
+	return _named(label, cap, paint, enamel, true)
+
+
+static func _named(
+	label: String, cap: float, paint: Material, enamel: Material, flat: bool
+) -> Named:
 	var out := Named.new()
 	var said := split(label)
 	var small := text(said[0], cap * SMALL, cap * RAISED) if said[0] != "" else null
@@ -63,54 +72,37 @@ static func named(label: String, cap: float, paint: Material, enamel: Material) 
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_line(st, out.size, cap)
 	st.generate_normals()
-	st.append_from(big, 0, _centered(big, cap * EDGE.y))
+	_letters(st, big, _centered(big, cap * EDGE.y), flat)
 	if small != null:
-		st.append_from(small, 0, _centered(small, cap * (EDGE.y + 1.0 + BETWEEN)))
+		var up := cap * (EDGE.y + 1.0 + BETWEEN)
+		_letters(st, small, _centered(small, up), flat)
 	out.mesh = st.commit(out.mesh)
 	out.mesh.surface_set_material(0, paint)
 	out.mesh.surface_set_material(1, enamel)
 	return out
 
 
-## `label` in one line on a strip, for a wall with little room, small capitals and
-## then the name, on one foot.
-static func strip(label: String, cap: float, paint: Material, enamel: Material) -> Named:
-	var out := Named.new()
-	var said := split(label)
-	var big := text(said[1], cap, cap * RAISED)
-	var small := text(said[0], cap * SMALL, cap * RAISED) if said[0] != "" else null
-	var before := small.get_aabb().size.x + cap * APART if small != null else 0.0
-	out.wide = big.get_aabb().size.x
-	out.size = Vector2(before + out.wide, cap) + cap * STRIP * 2.0
-	out.middle = out.size.y * 0.5
-	out.mesh = board(out.size, cap)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.append_from(big, 0, _centered(big, cap * STRIP.y, before * 0.5))
-	if small != null:
-		var left := -(out.wide + cap * APART) * 0.5
-		st.append_from(small, 0, _centered(small, cap * STRIP.y, left))
-	out.mesh = st.commit(out.mesh)
-	out.mesh.surface_set_material(0, paint)
-	out.mesh.surface_set_material(1, enamel)
+static func _letters(st: SurfaceTool, cut: TextMesh, at: Transform3D, flat: bool) -> void:
+	if flat:
+		st.append_from(_fronts(cut), 0, at)
+	else:
+		st.append_from(cut, 0, at)
+
+
+## The faces alone of a line of letters: on a wall nobody sees the rest, but for a
+## camera looking out through a house that has faded, and it read them mirrored.
+static func _fronts(mesh: TextMesh) -> ArrayMesh:
+	var a := mesh.surface_get_arrays(0)
+	var nor: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var order: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var kept := PackedInt32Array()
+	for k in range(0, order.size(), 3):
+		if nor[order[k]].z > 0.5:
+			kept.append_array(order.slice(k, k + 3))
+	a[Mesh.ARRAY_INDEX] = kept
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	return out
-
-
-## Letters and nothing else, lying on the ground to be read from the south, in the
-## middle at the origin: what is set into a square's paving.
-static func laid(label: String, cap: float) -> ArrayMesh:
-	var said := split(label)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var flat := Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3.ZERO)
-	var big := text(said[1], cap, cap * 0.01)
-	var foot := -cap * 0.5
-	if said[0] != "":
-		var small := text(said[0], cap * SMALL, cap * 0.01)
-		foot = -cap * (1.0 + SMALL + BETWEEN) * 0.5
-		st.append_from(small, 0, flat * _centered(small, foot + cap * (1.0 + BETWEEN)))
-	st.append_from(big, 0, flat * _centered(big, foot))
-	return st.commit()
 
 
 ## A line of capitals, half its depth behind z 0.

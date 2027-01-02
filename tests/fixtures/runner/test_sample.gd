@@ -8,3 +8,8 @@ func test_passes() -> void:
 
 func test_fails() -> void:
 	check_eq(1 + 1, 3, "planted failure")
+
+
+func test_planted_script_error() -> void:
+	var none: Array[int] = []
+	check(none[0] == 0, "never gets here")

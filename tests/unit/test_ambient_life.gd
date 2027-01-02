@@ -13,6 +13,12 @@ func test_ambient_life_animates_swifts_and_motes() -> void:
 	amb.update(1.0)
 	var p1 := amb.swift_position(0)
 	check(p0.distance_to(p1) > 1.0, "swifts soar across the plaza")
+	for i in AmbientLife.SWIFT_COUNT:
+		var from := amb.swift_position(i)
+		amb.update(0.05)
+		var flies := (amb.swift_position(i) - from) * Vector3(1, 0, 1)
+		var faces := -amb.swift_pose(i).basis.z * Vector3(1, 0, 1)
+		check(flies.normalized().dot(faces.normalized()) > 0.95, "swift %d flies beak first" % i)
 	amb.free()
 
 

@@ -56,7 +56,7 @@
     {
       "id": "lamp_wrap",
       "kind": "wrap",
-      "label": "Two turns round the lamp in the garden",
+      "label": "Two turns around the lamp in the garden",
       "solid": "sc_lamp_jardi1",
       "turns": 2.0
     },

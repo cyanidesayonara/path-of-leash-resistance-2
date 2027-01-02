@@ -6,6 +6,7 @@ extends RefCounted
 
 const LONG := 2.5  # m, half of it: a wall, not a prop
 const LEVEL := 1.5  # m, a foot further off than this is on another floor
+const ROUND := 60.0  # m added to a place with something in the straight way there
 
 
 ## A point MissionBot.SPOT_GAP off s's footprint, on the side facing `from`
@@ -88,7 +89,7 @@ static func bonk_spot(world: SimWorld, nav: BotNav, failed: Array[Vector3]) -> V
 	var best := Vector3.INF
 	var best_d := INF
 	for o in obs.size():
-		if not obs.is_pole(o) or obs.top[o] < h.position.y + HumanAutopilot.BUMP_MIN_TOP:
+		if not HumanAutopilot.meets(obs, o, h.position.y):
 			continue
 		if absf(obs.bottom[o] - h.position.y) > LEVEL:  # a palm down on the beach, seen from the cliff
 			continue
@@ -100,6 +101,7 @@ static func bonk_spot(world: SimWorld, nav: BotNav, failed: Array[Vector3]) -> V
 		if failed.any(func(f: Vector3) -> bool: return flat(f - spot).length() < 0.5):
 			continue
 		var d := flat(spot - h.position).length()
+		d += 0.0 if nav.straight(h.position, spot) else ROUND
 		if d < best_d and nav.open_at(spot) and nav.open_at(c.lerp(spot, 0.5)):
 			best = spot
 			best_d = d
@@ -128,24 +130,46 @@ static func near_pole(
 		):
 			continue
 		var d := (obs.center[o] - here).length()
+		var c := Vector3(obs.center[o].x, p.y, obs.center[o].y)
+		if walled and not nav.straight(p, c.move_toward(p, obs.radius[o] + 1.0)):
+			d += ROUND
 		if d >= best_d:
 			continue
-		var c := Vector3(obs.center[o].x, p.y, obs.center[o].y)
 		if not nav.open_at(c + Vector3(obs.radius[o] + 0.9, 0.0, 0.0)):
 			if not nav.open_at(c - Vector3(obs.radius[o] + 0.9, 0.0, 0.0)):
 				continue
+		if nav.stacked() and not _room_round(nav, c, obs.radius[o], obs.bottom[o]):
+			continue
 		# a whirl for a goal keeps clear of anything a fling could slam into,
 		# however close; a break wants a solid with room to lap between
 		var wall := (
 			wall_by(world, c, obs.radius[o], MissionBot.LAP_ROOM, MissionBot.WALL_NEAR)
 			if walled
-			else wall_by(world, c, obs.radius[o], 0.0, MissionBot.FLING_REACH)
+			else wall_by(
+				world, c, obs.radius[o], 0.0, 1.0 if nav.stacked() else MissionBot.FLING_REACH
+			)
 		)
 		if walled == (wall == null):
 			continue
 		best = o
 		best_d = d
 	return best
+
+
+## Whether there is none for a goal's whirl where she is.
+static func no_pole(world: SimWorld, layout: Layout, nav: BotNav) -> bool:
+	var none: Array[int] = []
+	return near_pole(world, layout, nav, none, world.dogs[0].position, false) < 0
+
+
+## In a house of floors: a pole on hers, with room to lap it all the way round.
+static func _room_round(nav: BotNav, c: Vector3, radius: float, foot: float) -> bool:
+	if absf(foot - c.y) > LEVEL:
+		return false
+	for way: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		if not nav.open_at(c + way * (radius + 0.9)):
+			return false
+	return true
 
 
 static func flat(v: Vector3) -> Vector2:
@@ -165,4 +189,68 @@ static func table_on_the_way(world: SimWorld) -> Vector3:
 			if by.distance_to(t) < DominoSim.NOTICE:
 				best = t
 				break
+	return best
+
+
+## Where goal g's work is, for picking the next.
+static func where(world: SimWorld, g: MissionGoal) -> Vector3:
+	var at := g.at
+	match g.kind:
+		MissionGoal.Kind.SNIFF, MissionGoal.Kind.MARK, MissionGoal.Kind.DIG, MissionGoal.Kind.FIND:
+			var s := business(world, g)
+			at = s.center if s != null else world.dogs[0].position
+		MissionGoal.Kind.SCATTER:
+			at = world.flock.spots[world.flock.spot] if world.flock != null else Vector3.INF
+		MissionGoal.Kind.BOOP:
+			at = world.petanca.boule if world.petanca != null else Vector3.INF
+		MissionGoal.Kind.ROSETTE, MissionGoal.Kind.WRAP_GEGANT:
+			at = world.gegant.pos if world.gegant != null else Vector3.INF
+		_ when g.kind == MissionGoal.Kind.DOMINO or g.kind in BotTraffic.HAUNTS:
+			at = BotTraffic.haunt(world, g)
+		MissionGoal.Kind.PEST:
+			at = BotPests.nearest(world, g)
+		MissionGoal.Kind.WHIRL, MissionGoal.Kind.NEAR_MISS:
+			at = world.dogs[0].position
+	return at
+
+
+## The nearest letter left, one on her human's floor before any other's.
+static func letter(world: SimWorld) -> Vector3:
+	var best := Vector3.INF
+	var least := INF
+	for k in world.letters.spots.size():
+		var at := world.letters.spots[k]
+		if world.letters.taken[k] != 0:
+			continue
+		var gap := at.distance_to(world.dogs[0].position)
+		if absf(at.y - world.humans[0].position.y) > MissionBot.STOREY:
+			gap += 1000.0
+		if Collide.slide_near(world.solid_grid, at) != Vector3.ZERO:
+			gap += 100.0  # it takes them off this floor: the others first
+		if gap < least:
+			least = gap
+			best = at
+	return best
+
+
+## A business goal's spot: the one it names, else the nearest that offers its
+## act and the dog has not done it at.
+static func business(world: SimWorld, g: MissionGoal) -> Solid:
+	if g.solid != null:
+		return g.solid
+	var find := g.kind == MissionGoal.Kind.FIND  # no peeking: patch by patch
+	var act: int = DogBusiness.Act.DIG if find else MissionGoal.ACTS[g.kind]
+	var b := world.business
+	var best: Solid = null
+	var best_d := INF
+	for k in b.spots.size():
+		var s := b.spots[k]
+		if s.kind.business & act == 0 or b.done[0][k] & act != 0:
+			continue
+		if find and s.kind.id != BuriedFind.KIND:
+			continue
+		var d := world.dogs[0].position.distance_to(s.center)
+		if d < best_d:
+			best = s
+			best_d = d
 	return best

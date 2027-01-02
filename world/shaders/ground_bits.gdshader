@@ -4,7 +4,7 @@ render_mode blend_mix, depth_draw_never, cull_back;
 // painted on a quad a hair over the paving: INSTANCE_CUSTOM is the kind
 // (GroundBits.Bit), a seed, and the quad's size (m).
 
-global uniform float wet;  // rain takes the chalk with it
+uniform float grime : hint_range(0.0, 1.0) = 0.4;
 uniform vec3 leaf_color : source_color = vec3(0.55, 0.45, 0.2);
 
 varying flat float v_kind;
@@ -12,9 +12,7 @@ varying flat float v_seed;
 varying flat vec2 v_size;
 
 const float PI2 = 6.28318;
-const vec3 CHALKS[5] = vec3[5](
-	vec3(0.98, 0.97, 0.94), vec3(0.98, 0.84, 0.42), vec3(0.97, 0.66, 0.72), vec3(0.56, 0.78, 0.94), vec3(0.66, 0.87, 0.60));
-const vec3 IRON = vec3(0.45, 0.45, 0.46);
+const vec3 IRON = vec3(0.23, 0.22, 0.21);
 const vec3 PAPERS[5] = vec3[5](
 	vec3(0.97, 0.96, 0.93), vec3(0.98, 0.89, 0.53), vec3(0.93, 0.58, 0.53), vec3(0.70, 0.85, 0.90), vec3(0.97, 0.96, 0.93));
 
@@ -83,100 +81,61 @@ void leaf(vec2 p, vec2 id, float px, bool srgb, inout vec3 col, inout float a) {
 	a = max(a, in_leaf);
 }
 
-// m from the line a to b.
-float stroke(vec2 p, vec2 a, vec2 b) {
-	vec2 ab = b - a;
-	return length(p - a - ab * clamp(dot(p - a, ab) / dot(ab, ab), 0.0, 1.0));
+// What the foot of a wall gathers, `p.y` m out from it; its ends run into the next one's.
+void foot_of_wall(vec2 p, bool srgb, out vec3 col, out float a) {
+	float out_by = (p.y + v_size.y * 0.5) / v_size.y;
+	float ragged = 0.55 * noise(vec2(p.x * 1.9 + v_seed * 60.0, out_by * 2.0)) + 0.2 * noise(p * 9.0 + v_seed * 31.0);
+	a = 1.0 - smoothstep(0.1, 0.55 + ragged, out_by);
+	a *= smoothstep(0.5, 0.16, abs(p.x) / v_size.x);
+	a *= mix(0.16, 0.5, grime) * (0.7 + 0.5 * noise(p * 23.0));
+	col = seen(vec3(0.24, 0.22, 0.19), srgb);
 }
 
-float box_line(vec2 p, vec2 at, vec2 half_size) {
-	vec2 d = abs(p - at) - half_size;
-	return abs(length(max(d, 0.0)) + min(max(d.x, d.y), 0.0));
+// Where a dog was, down a wall and away from it.
+void wee(vec2 p, float px, bool srgb, out vec3 col, out float a) {
+	float along = (p.y + v_size.y * 0.5) / v_size.y;
+	float bend = 0.3 * (noise(vec2(along * 2.3, v_seed * 40.0)) - 0.5);
+	float wide = mix(0.34, 0.1, smoothstep(0.0, 0.6, along)) * (0.8 + 0.5 * noise(vec2(along * 9.0, v_seed * 17.0)));
+	float d = abs(p.x / v_size.x - bend * along) - wide;
+	a = smoothstep(0.05, -0.05, d) * smoothstep(1.0, 0.86, along);
+	a *= 0.2 + 0.14 * smoothstep(-0.1, 0.0, d); // dried to its edge
+	col = seen(vec3(0.27, 0.23, 0.16), srgb);
 }
 
-// A child's drawing in chalk, 2 across: how far `p` is from a line of it (x) and
-// from a line of its second color (y).
-vec2 drawn(int what, vec2 p) {
-	float a = 1e3;
-	float b = 1e3;
-	if (what == 0) {
-		// a sun that smiles
-		a = abs(length(p) - 0.42);
-		float turn = atan(p.y, p.x) / PI2 * 10.0;
-		float off = (fract(turn) - 0.5) / 10.0 * PI2;
-		vec2 q = length(p) * vec2(cos(off), sin(off));
-		a = min(a, stroke(q, vec2(0.55, 0.0), vec2(0.8 + 0.1 * mod(floor(turn), 2.0), 0.0)));
-		b = min(length(p - vec2(-0.14, -0.1)), length(p - vec2(0.14, -0.1)));
-		b = min(b, abs(length(p) - 0.24) + 10.0 * max(0.0, 0.08 - p.y));
-	} else if (what == 1) {
-		// a dog, to somebody
-		a = abs(length(p * vec2(0.62, 1.15)) - 0.32);
-		a = min(a, abs(length(p - vec2(0.6, -0.36)) - 0.21));
-		for (int k = 0; k < 4; k++) {
-			float x = -0.36 + 0.24 * float(k);
-			a = min(a, stroke(p, vec2(x, 0.25), vec2(x - 0.02, 0.62)));
-		}
-		a = min(a, stroke(p, vec2(-0.5, -0.05), vec2(-0.8, -0.42)));
-		b = min(stroke(p, vec2(0.5, -0.55), vec2(0.38, -0.25)), length(p - vec2(0.67, -0.4)));
-		b = min(b, stroke(p, vec2(0.44, -0.2), vec2(0.66, -0.13)));
-	} else if (what == 2) {
-		// home, with smoke
-		a = box_line(p, vec2(0.0, 0.25), vec2(0.42, 0.36));
-		a = min(a, min(stroke(p, vec2(-0.55, -0.1), vec2(0.0, -0.6)), stroke(p, vec2(0.0, -0.6), vec2(0.55, -0.1))));
-		b = min(box_line(p, vec2(0.14, 0.4), vec2(0.11, 0.21)), box_line(p, vec2(-0.2, 0.16), vec2(0.1, 0.1)));
-		b = min(b, abs(length(p - vec2(0.46, -0.6)) - 0.08));
-		b = min(b, abs(length(p - vec2(0.62, -0.78)) - 0.11));
-	} else if (what == 3) {
-		// a heart
-		vec2 q = vec2(abs(p.x), 0.3 - p.y);
-		float y = q.y - 0.75 * sqrt(max(0.0, q.x * (1.4 - q.x))) + 0.25;
-		a = abs(length(vec2(q.x, y)) - 0.62) * 0.8;
-		b = abs(length(vec2(q.x, y)) - 0.42) * 0.8;
-	} else {
-		// a flower
-		float turn = atan(p.y, p.x);
-		a = abs(length(p + vec2(0.0, 0.3)) - 0.3 - 0.1 * cos(atan(p.y + 0.3, p.x) * 6.0)) * 0.8;
-		b = min(abs(length(p + vec2(0.0, 0.3)) - 0.1), stroke(p, vec2(0.0, 0.1), vec2(0.04, 0.85)));
-		b = min(b, stroke(p, vec2(0.03, 0.6), vec2(0.3, 0.38)));
-	}
-	return vec2(a, b);
+// Cigarette ends, trodden out where somebody waited.
+void butts(vec2 p, float px, bool srgb, out vec3 col, out float a) {
+	vec2 cell = floor(p / 0.1);
+	vec2 at = (cell + 0.3 + 0.4 * vec2(hash(cell + v_seed * 23.0), hash(cell.yx + v_seed * 67.0))) * 0.1;
+	float keep = 1.0 - length(at) / (v_size.x * 0.5);
+	float turn = hash(cell + 4.0) * PI2;
+	vec2 q = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * (p - at);
+	a = fill(max(abs(q.x) - 0.016, abs(q.y) - 0.0045), px) * step(hash(cell + v_seed * 5.0), keep * 0.65);
+	col = seen(mix(vec3(0.91, 0.89, 0.84), vec3(0.80, 0.56, 0.30), step(0.004, q.x)), srgb);
 }
 
-// Squares to hop: one, one, two, one, two, one. `p` is in squares.
-float hopscotch(vec2 p) {
-	float row = floor(p.y);
-	if (row < 0.0 || row > 5.0) {
-		return min(abs(p.y), abs(p.y - 6.0)) + 10.0 * max(0.0, abs(p.x) - 0.5);
-	}
-	bool two = row == 2.0 || row == 4.0;
-	float d = two ? min(abs(p.x), abs(abs(p.x) - 1.0)) : abs(abs(p.x) - 0.5);
-	float line = abs(fract(p.y + 0.5) - 0.5);
-	float r = floor(p.y + 0.5);  // the line at its foot, as wide as the wider side
-	float wide = (r >= 2.0 && r <= 5.0) ? 1.0 : 0.5;
-	return min(d, line + 10.0 * max(0.0, abs(p.x) - wide));
+// Under where pigeons sit.
+void droppings(vec2 p, float px, bool srgb, out vec3 col, out float a) {
+	vec2 cell = floor(p / 0.15);
+	vec2 at = (cell + 0.3 + 0.4 * vec2(hash(cell + v_seed * 29.0), hash(cell.yx + v_seed * 61.0))) * 0.15;
+	float keep = 1.0 - length(at) / (v_size.x * 0.5);
+	vec2 q = p - at;
+	float r = (0.012 + 0.024 * hash(cell + 8.0)) * (1.0 + 0.5 * noise(q * 90.0 + cell));
+	a = fill(length(q) - r, px) * step(hash(cell + v_seed * 5.0), keep * 0.9) * 0.75;
+	col = seen(mix(vec3(0.91, 0.90, 0.86), vec3(0.42, 0.40, 0.34), fill(length(q) - r * 0.35, px)), srgb);
 }
 
-void chalk(vec2 p, float px, bool srgb, out vec3 col, out float a) {
-	int what = int(v_seed * 5.99);
-	float hue = hash(vec2(floor(v_seed * 977.0), 4.0));
-	vec3 one = CHALKS[int(hue * 3.99)];
-	vec3 two = CHALKS[int(fract(hue * 7.3) * 1.99) + 3];
-	vec2 d;
-	if (what == 5) {
-		float side = v_size.y / 6.3;
-		d = vec2(hopscotch(vec2(p.x, p.y + v_size.y * 0.476) / side) * side, 1e3);
-	} else {
-		float unit = v_size.x * 0.5;
-		// nobody draws a straight line
-		vec2 shaky = (vec2(noise(p * 5.0), noise(p * 5.0 + 9.0)) - 0.5) * 0.05;
-		d = drawn(what, p / unit + shaky) * unit;
-	}
-	const float HALF = 0.022;
-	float first = fill(d.x - HALF, px);
-	float second = fill(d.y - HALF, px);
-	col = seen(mix(one, two, step(first, second)), srgb);
-	float rubbed = 0.35 + 0.65 * smoothstep(0.25, 0.6, noise(p * 46.0));
-	a = max(first, second) * rubbed * (0.6 + 0.3 * noise(p * 1.7 + v_seed * 9.0)) * (1.0 - 0.85 * wet);
+// Dug up for a pipe and filled with mortar, lighter or darker than what was there.
+void patched(vec2 p, float px, bool srgb, out vec3 col, out float a) {
+	vec2 h = v_size * 0.5 - 0.02 - 0.03 * noise(p * 7.0 + v_seed * 11.0);
+	vec2 d = abs(p) - h;
+	float in_it = max(d.x, d.y);
+	a = fill(in_it, px) * 0.72;
+	float tone = mix(0.44, 0.66, fract(v_seed * 7.3)) * (0.9 + 0.2 * noise(p * 2.6 + v_seed * 9.0));
+	tone *= 0.95 + 0.1 * noise(p * 60.0);
+	float crack = abs(p.x - 0.35 * v_size.x * (noise(vec2(p.y * 2.2, v_seed * 30.0)) - 0.5));
+	tone *= 1.0 - 0.4 * fill(crack - 0.003, px) * step(0.45, v_seed);
+	tone *= 1.0 - 0.35 * fill(abs(in_it + 0.012) - 0.01, px);
+	col = seen(vec3(tone, tone * 0.985, tone * 0.955), srgb);
 }
 
 void fragment() {
@@ -255,7 +214,15 @@ void fragment() {
 		bool yolk = hash(cell + 3.0) < 0.2;  // a dandelion
 		col = seen(yolk ? vec3(0.96, 0.80, 0.20) : mix(vec3(0.97, 0.96, 0.93), vec3(0.95, 0.76, 0.20), fill(length(q) - 0.008, px)), srgb);
 	} else if (kind == 9) {
-		chalk(p, px, srgb, col, a);
+		foot_of_wall(p, srgb, col, a);
+	} else if (kind == 10) {
+		wee(p, px, srgb, col, a);
+	} else if (kind == 11) {
+		butts(p, px, srgb, col, a);
+	} else if (kind == 12) {
+		droppings(p, px, srgb, col, a);
+	} else if (kind == 13) {
+		patched(p, px, srgb, col, a);
 	} else {
 		// a flyer, a ticket, a napkin
 		vec2 d = abs(p) - v_size * 0.5 + 0.012 + 0.006 * noise(p * 40.0);

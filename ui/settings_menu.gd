@@ -84,6 +84,7 @@ func build() -> void:
 	box.add_child(HSeparator.new())
 	box.add_child(_label("Game", "Subhead"))
 	_switch(box, "show_hints", "Controls legend in play")
+	_switch(box, "small_map", "Small map in play")
 	_switch(box, "pause_unfocused", "Pause when the window is behind another")
 	row = _row(box, "Language")
 	_language = OptionButton.new()

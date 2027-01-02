@@ -43,11 +43,11 @@ func _combos(c: ComboSim, lang: String) -> void:
 				c.add(other)
 				c.add(last)
 			line.read(c, 0.0)
-			_fits(line, HudSpots.COMBOS, 2, "%s: %s" % [lang, line.names.text])
+			_fits(line, HudSpots.COMBOS_OF_TWO, 2, "%s: %s" % [lang, line.names.text])
 			c.lose()
 	c.last_lost = MOST
 	line.read(c, 0.0)
-	_fits(line, HudSpots.COMBOS, 2, "%s: %s" % [lang, line.flash.text])
+	_fits(line, HudSpots.COMBOS_OF_TWO, 2, "%s: %s" % [lang, line.flash.text])
 	line.free()
 
 

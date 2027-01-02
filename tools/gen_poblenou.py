@@ -1,7 +1,7 @@
 """Generates data/layouts/poblenou.json, the sixteenth barri
 (docs/specs/poblenou.md).
 
-Poblenou from north to south (160 x 250 m, open to the sea):
+Poblenou from north to south (160 x 300 m, open to the sea):
   - Els Encants, stalls and rugs under a high roof of folded mirror, the
     chair seller's tower, and east of it the round glass tower
   - the Rambla del Poblenou all the way down the middle, under plane trees
@@ -15,13 +15,14 @@ from pathlib import Path
 
 from barri_routes import drawn_walk, reverse_walk
 from layout_json import compact
-from layout_parts import anchor, block, ground, layout, prop, row, wall
+from layout_parts import anchor, block, ground, layout, prop, row, swim, wall
 from street_life import dress
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "layouts" / "poblenou.json"
 
-Y, SAND_Y, SEA_Y = 0.15, 0.08, 0.03
+Y, SAND_Y, SEA_Y = 0.15, 0.08, -1.3
+BED = -2.2  # the foot of the groynes
 W, E = (14, 24), (136, 146)  # the two long streets
 MARKET = ((24, 104), (14, 58))
 TOWER = ((104, 136), (14, 58))  # the ground round the glass tower
@@ -34,7 +35,10 @@ GATE = (134, 142)  # the ways into the mill's yard, west and east
 PASSAGE = (48, 54)  # and out of it, south
 TAULAT = (164, 174)
 PROM = (208, 220)
-SAND = (220, 238)
+SAND = (220, 236)
+SEAWARD = 300  # z, as far as there is sea
+GROYNES = (56, 118)  # x, Bogatell's two arms of rock
+SWIM = [(2, 53), (59, 115), (121, 158)]  # x, the sea between them
 CHAIRS = (62.0, 47.0)
 
 # The third walk's corners (backlog 61): the long streets and the mill's yard.
@@ -57,8 +61,8 @@ def surfaces() -> list[dict]:
         ground("pob_taulat_w", (W[1], RAMBLA[0]), TAULAT, Y),
         ground("pob_taulat_e", (RAMBLA[1], E[0]), TAULAT, Y),
         ground("pob_passeig", (4, 156), PROM, Y),
-        ground("beach_sand_main", (4, 156), SAND, SAND_Y),
-        ground("sea_water_med", (0, 160), (SAND[1], 250), SEA_Y),
+        ground("beach_sand_main", (0, 160), SAND, SAND_Y),
+        ground("sea_water_med", (0, 160), (SAND[1], SEAWARD), SEA_Y),
         ground("pob_roof", (30, 98), (17, 55), ROOF_Y, deck=True),
     ]
     for n, x in (("costa_w", W), ("costa_e", E)):
@@ -99,9 +103,7 @@ def parcels() -> list[dict]:
 
 def barriers() -> list[dict]:
     return [
-        wall("pob_sea_w", "breakwater", SAND_Y, SAND_Y + 0.9, (4, 237), (56, 237)),
-        wall("pob_sea_e", "breakwater", SAND_Y, SAND_Y + 0.9, (118, 237), (156, 237)),
-        wall("pob_water", "rope_rail", SAND_Y, SAND_Y + 0.7, (56, 237), (118, 237)),
+        *[wall(f"pob_sea_{side}", "breakwater", BED, SAND_Y + 0.9, (x, SAND[1] - 6), (x, SAND[1] + 22)) for side, x in zip("we", GROYNES)],
         wall("pob_hedge_w", "border", Y, Y + 0.45, (30, 105.4), (40, 105.4)),
         wall("pob_hedge_e", "border", Y, Y + 0.45, (118, 112.6), (128, 112.6)),
     ]
@@ -211,7 +213,7 @@ def anchors() -> list[dict]:
         # Llista finds (docs/specs/llista.md)
         anchor("find_sofa", "poi", "Behind the sofa", 56.4, 41, Y),
         anchor("find_yard", "poi", "The yard's far corner", 56.4, 148.6, Y),
-        anchor("find_rocks", "poi", "Where the rocks stop", 60.6, 234.6, SAND_Y),
+        anchor("find_rocks", "poi", "Where the rocks stop", 59.4, 232.4, SAND_Y),
         anchor("cam_pob_encants", "camera", "Encants cam", 28, 58, 8),
         anchor("cam_pob_super", "camera", "Superilla cam", 124, 117, 8.5),
         anchor("cam_pob_rambla", "camera", "Rambla cam", 82, 176, 8.5),
@@ -228,10 +230,11 @@ def anchors() -> list[dict]:
 
 
 def build() -> dict:
-    doc = layout("poblenou", "Poblenou", "poblenou", (0, 160), (0, 250), {
+    doc = layout("poblenou", "Poblenou", "poblenou", (0, 160), (0, SEAWARD), {
         "surfaces": surfaces(), "parcels": parcels(), "barriers": barriers(), "props": props(), "anchors": anchors(),
     })
     doc["manifest"]["seaLevel"] = SEA_Y
+    doc["swim"] = swim((0, 160), SWIM, SAND[1], SAND_Y, SEA_Y)
     return doc
 
 

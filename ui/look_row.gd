@@ -7,7 +7,7 @@ extends Button
 
 signal chosen(index: int)
 
-const TALL := 44.0
+const TALL := 34.0
 const SWATCH := 12.0  # px, radius
 const APART := 34.0  # px between swatches
 const RIGHT := 26.0  # px from the row's end to the last option's middle

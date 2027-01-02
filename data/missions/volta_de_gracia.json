@@ -8,7 +8,7 @@
   "route": "route",
   "cracks": 3,
   "goals": [
-    {"id": "sniff_vila", "kind": "sniff", "label": "Sniff the clock café in Vila (hold {sniff})", "solid": "vila_clock_kiosk"},
+    {"id": "find_ham", "kind": "find", "label": "Dig up the lost ham in Plaça del Diamant"},
     {"id": "near_miss", "kind": "near_miss", "label": "Dodge traffic near Travessera or Virtut", "count": 1},
     {"id": "pigeons", "kind": "scatter", "label": "Scatter two flocks of Gràcia pigeons", "count": 2},
     {"id": "visit_diamant", "kind": "visit", "label": "Reach Plaça del Diamant", "anchor": "plaza_diamant", "area": "plaza_diamant"},
@@ -16,5 +16,8 @@
     {"id": "save_chairs", "kind": "chairs", "label": "Hold up the leaning chair tower in Vila", "count": 1},
     {"id": "whirl_loop", "kind": "whirl", "label": "Pull taut around a post to whirl your human", "count": 1},
     {"id": "foil_pest", "kind": "pest", "label": "Foil a pickpocket or unfriendly dog in Gràcia", "count": 1}
+  ],
+  "coop_goals": [
+    {"id": "coop_maypole", "kind": "coop", "what": "maypole", "label": "Wrap the same pole together (Maypole)", "count": 1}
   ]
 }

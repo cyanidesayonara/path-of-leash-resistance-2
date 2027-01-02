@@ -14,7 +14,7 @@ from pathlib import Path
 
 from barri_routes import drawn_walk, reverse_walk
 from layout_json import compact
-from layout_parts import anchor, around, block, ground, layout, level, prop, row, stairs, wall
+from layout_parts import anchor, around, block, ground, layout, level, pond, prop, row, stairs, wall
 from street_life import dress
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,6 +27,13 @@ WEST, EAST, NORTH, SOUTH = 4, 166, 5, 142
 BANK, FOOT = 62, 70  # the top of the bank, the foot of its steps
 STAIRS = {"w": (27, 33), "m": (83, 90), "e": (137, 143)}
 WATER = [((60, 114), (17, 44)), ((50, 60), (20, 37)), ((114, 124), (22, 40))]
+SHORE = [((60, 17), (60, 20)), ((60, 20), (50, 20)), ((50, 20), (50, 37)), ((50, 37), (60, 37)),
+         ((60, 37), (60, 44)), ((60, 17), (87, 17)), ((87, 17), (114, 17)), ((114, 17), (114, 22)),
+         ((114, 22), (124, 22)), ((124, 22), (124, 40)), ((124, 40), (114, 40)), ((114, 40), (114, 44))]
+# Where the reeds part and one can go in: from the west, the north and the east.
+WAYS_IN = {((50, 20), (50, 37)): ((50, 24), (50, 33)), ((60, 17), (87, 17)): ((68, 17), (78, 17)),
+           ((124, 22), (124, 40)): ((124, 26), (124, 35))}
+DEEP = 1.9  # m of water in the middle
 DAM = ((58, 116), (44, 49))
 
 FAR_WALK = [
@@ -78,10 +85,9 @@ def barriers() -> list[dict]:
                     wall(f"steps_{n}{side}_low", "retaining_wall", LOW, LOW + 1.1, (x, 67.5), (x, FOOT))]
     # the shore: a rail along the dam, reeds the rest of the way round
     y, tall = HIGH - 0.1, HIGH + 1.15
-    shore = [((60, 17), (60, 20)), ((60, 20), (50, 20)), ((50, 20), (50, 37)), ((50, 37), (60, 37)),
-             ((60, 37), (60, 44)), ((60, 17), (87, 17)), ((87, 17), (114, 17)), ((114, 17), (114, 22)),
-             ((114, 22), (124, 22)), ((124, 22), (124, 40)), ((124, 40), (114, 40)), ((114, 40), (114, 44))]
-    out += [wall(f"reeds_{n}", "reeds", y, tall, a, b) for n, (a, b) in enumerate(shore, 1)]
+    for n, (a, b) in enumerate(SHORE, 1):
+        parts = [(a, b)] if (a, b) not in WAYS_IN else [(a, WAYS_IN[a, b][0]), (WAYS_IN[a, b][1], b)]
+        out += [wall(f"reeds_{n}{s}", "reeds", y, tall, *part) for s, part in zip(("", "b"), parts)]
     out += [wall("dam_rail", "rope_rail", HIGH, HIGH + 0.95, (60, 44.2), (114, 44.2))]
     w, e, n, s = WEST + 0.6, EAST - 0.6, NORTH + 0.6, SOUTH - 0.6
     out += [wall("fence_nw", "rail_fence", HIGH, HIGH + 1.1, (w, n), (w, BANK)),
@@ -234,9 +240,11 @@ def build() -> dict:
     spots = anchors()
     props = things()
     props += trees(props, lanes(spots))
-    return layout("collserola", "Collserola", "collserola", (0, 170), (0, 150), {
+    doc = layout("collserola", "Collserola", "collserola", (0, 170), (0, 150), {
         "surfaces": surfaces(), "parcels": parcels, "barriers": barriers(), "props": props, "anchors": spots,
     })
+    doc["swim"] = pond(WATER, SHORE, HIGH, round(HIGH - 0.14, 2), 4.0, DEEP)
+    return doc
 
 
 def main() -> None:

@@ -45,6 +45,9 @@ var sides: Array[PackedByteArray] = []
 ## chord mode and hangs on its full reel, as near a pole, so it can drape
 ## over the other instead of passing straight above or below it.
 var held := PackedInt32Array()
+## The same count for the two players' leashes alone (ropes 0 and 1), without
+## the crowd's: what CoopSim reads. Made new each step, so not in the hash.
+var pairs_close := 0
 ## Segment pairs that ended a step on the other side from the one they
 ## remembered: a leash through a leash. Never counted in the hash; the
 ## tests and the soak hold it at zero.
@@ -90,6 +93,7 @@ func _init(ropes: int) -> void:
 ## each rope had in contact in `RopeSim.crossing`.
 func step(ropes: Array[RopeSim]) -> void:
 	held.fill(0)
+	pairs_close = 0
 	var k := 0
 	for i in ropes.size():
 		for j in range(i + 1, ropes.size()):
@@ -143,6 +147,8 @@ func _pair(a: RopeSim, b: RopeSim, k: int, ia: int, ib: int) -> void:
 			break
 	held[ia] += close
 	held[ib] += close
+	if ia == 0 and ib == 1:
+		pairs_close = close
 	var free := a.whirl or b.whirl or a.free_slip > 0.0 or b.free_slip > 0.0
 	var slip := slip_of(a.stretch, b.stretch, free) if grip else 1.0
 	if slip < 1.0:

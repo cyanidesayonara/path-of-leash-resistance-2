@@ -55,6 +55,7 @@ func _place() -> void:
 		get_viewport().get_visible_rect().size if get_viewport() != null else HudSpots.SMALLEST
 	)
 	var size := Vector2(maxf(_panel.size.x, _panel.custom_minimum_size.x), _panel.size.y)
+	_panel.add_to_group(HudSpots.PANELS)
 	_panel.position = HudSpots.place(HudSpots.CARD, size, screen)
 
 

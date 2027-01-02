@@ -14,6 +14,6 @@
     {"id": "dig_bed", "kind": "dig", "label": "Dig in the east garden bed", "solid": "mont_bed_e"},
     {"id": "sniff_bench", "kind": "sniff", "label": "Sniff the east garden bench", "solid": "mont_bench_e"},
     {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of hill pigeons", "count": 2},
-    {"id": "whirl", "kind": "whirl", "label": "Whirl your human round a post", "count": 1}
+    {"id": "whirl", "kind": "whirl", "label": "Whirl your human around a post", "count": 1}
   ]
 }

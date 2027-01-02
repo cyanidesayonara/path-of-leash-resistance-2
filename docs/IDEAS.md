@@ -185,4 +185,12 @@ are where they live.
 - **El Prat Airport terminal:** multi-level check-in, security queue mazes,
   moving walkways/escalators, and boarding-gate lounges.
 
+## More dogs, and one that is not (Santtu, 2027-01-01, not urgent)
 
+- **A robot dog** of the four-legged industrial kind, of our own design and name, as a
+  reward or in a mini game. Ideas: the last dog to unlock, for finishing the Llista; it
+  never tires and never pants, it sniffs by scanning, its bark is a beep and its battery
+  is its weakness; or a rival in a park who has to be tangled up.
+- **More real dogs**, a larger and stronger one first: a mastiff or a Pyrenean mountain
+  dog who pulls her human along, turns slowly and does not fit under a bench. How much
+  harder she pulls changes the feel of the leash, so that number is his.

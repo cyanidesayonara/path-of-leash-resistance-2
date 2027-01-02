@@ -3,15 +3,17 @@ extends Node3D
 ## What a dog with a nose smells (docs/specs/dog-traits.md, Millie): ribbons
 ## of scent drifting in from what is left to do, what the Llista still hides
 ## the cat and dogs she has not met. Faint in passing, and with Sniff held, from anywhere.
-## Drawing only: the walk is the same for a dog who smells nothing.
+## Drawing only: the walk is the same for a dog who smells nothing. What is
+## buried any dog smells, near it with Sniff held (docs/specs/buried-find.md).
 
-enum Of { GOAL, SECRET, CAT, DOG }
+enum Of { GOAL, SECRET, CAT, DOG, BURIED }
 
 const COLORS: Dictionary[int, Color] = {
 	Of.GOAL: Color("#ffb020"),
 	Of.SECRET: Color("#fff1d6"),
 	Of.CAT: Color("#ff7fb0"),
 	Of.DOG: Color("#3fc1b0"),
+	Of.BURIED: Color("#ffb020"),
 }
 const PASSING := 8.0  # m, how far she smells without trying
 const PASSING_TOP := DogSim.SPEED * 1.1  # m/s, and not at a sprint
@@ -26,7 +28,7 @@ const SEGMENTS := 26
 const WIDTH := 0.15  # m, half of the widest
 const DRIFT := 1.5  # m/s toward her
 const SAME := 1.0  # m, two errands at one place smell as one
-const MOST: Dictionary[int, int] = {Of.GOAL: 2, Of.SECRET: 1, Of.CAT: 1, Of.DOG: 1}
+const MOST: Dictionary[int, int] = {Of.GOAL: 2, Of.SECRET: 1, Of.CAT: 1, Of.DOG: 1, Of.BURIED: 1}
 
 ## The barri's Llista as it stands, when one is being kept.
 var watch: LlistaWatch
@@ -59,14 +61,15 @@ func bind(world: SimWorld) -> void:
 	cat = Tofu.seat_in(world.solids)
 
 
-## `noses[k]` is where dog k's nose is drawn, INF for a dog without one.
-func draw(noses: PackedVector3Array, dt: float) -> void:
+## `noses[k]` is where dog k's nose is drawn, INF for a dog without one; `keen`
+## has a 1 for each who smells more than what is buried.
+func draw(noses: PackedVector3Array, keen: PackedByteArray, dt: float) -> void:
 	_time += dt
 	for key in _airs:
 		_airs[key]["want"] = 0.0
 	for k in noses.size():
 		if noses[k].is_finite():
-			_smell(k)
+			_smell(k, keen[k] == 1)
 	_mesh.clear_surfaces()
 	for key: String in _airs.keys():
 		var air := _airs[key]
@@ -110,6 +113,10 @@ static func whereabouts(g: MissionGoal, world: SimWorld) -> Vector3:
 			return world.chairs.at if world.chairs != null else Vector3.INF
 		MissionGoal.Kind.BELL:
 			return world.bell.at if world.bell != null else Vector3.INF
+		MissionGoal.Kind.LETTERS:
+			if world.letters != null and not world.dogs.is_empty():
+				return world.letters.next_uncollected(world.dogs[0].position)
+			return Vector3.INF
 		MissionGoal.Kind.BOAR:
 			return world.boars.pos if world.boars != null else Vector3.INF
 		MissionGoal.Kind.SNIFF, MissionGoal.Kind.MARK, MissionGoal.Kind.DIG:
@@ -121,18 +128,28 @@ static func whereabouts(g: MissionGoal, world: SimWorld) -> Vector3:
 		MissionGoal.Kind.ROSETTE, MissionGoal.Kind.WRAP_GEGANT:
 			return world.gegant.pos if world.gegant != null else Vector3.INF
 		MissionGoal.Kind.PEST:
-			if world.pests != null:
-				var spots := world.pests.spin_targets()
-				if not spots.is_empty():
-					return spots[0]
-			return g.at
+			return _pest(g, world)
+		MissionGoal.Kind.FIND:
+			return world.buried.at if world.buried != null else Vector3.INF
 	return Vector3.INF
+
+
+## The nearest pest goal `g` counts: a pickpocket's trail ends at no dog.
+static func _pest(g: MissionGoal, world: SimWorld) -> Vector3:
+	var best := Vector3.INF
+	if world.pests == null or world.dogs.is_empty():
+		return best
+	var dog := world.dogs[0].position
+	for at in world.pests.spin_targets(g.what):
+		if dog.distance_squared_to(at) < dog.distance_squared_to(best):
+			best = at
+	return best
 
 
 ## The things there are to smell from `p`, nearest first, no more of each
 ## than MOST.
 func around(p: Vector3) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
+	var out := _only_buried(p)
 	if _world.mission != null and _world.mission.state == MissionSim.State.PLAYING:
 		var m := _world.mission
 		for i in m.mission.goals.size():
@@ -185,9 +202,19 @@ static func _spot(g: MissionGoal, world: SimWorld) -> Vector3:
 	return best
 
 
-func _smell(k: int) -> void:
+## What is under the earth near `p`: all a dog with no nose to speak of smells.
+func _only_buried(p: Vector3) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if _world.buried != null and _world.buried.smelled_from(p):
+		_add(out, p, _world.buried.at, Of.BURIED, "buried")
+	return out
+
+
+func _smell(k: int, keen: bool) -> void:
 	var d := _world.dogs[k]
-	for s in around(d.position):
+	if not keen and not d.sniffing:
+		return
+	for s in around(d.position) if keen else _only_buried(d.position):
 		var gap: float = s["gap"]
 		var want := strength(d, gap)
 		var key := "%d %s" % [k, s["key"]]

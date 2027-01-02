@@ -41,6 +41,8 @@ uniform sampler2D street_art_sheet : source_color, filter_linear_mipmap, repeat_
 const vec2 ART_CELLS = vec2(6.0, 6.0);
 const float ART_PX = 384.0;
 const float ART_TAGS = 8.0;
+const float LOST = 0.4; // HouseMesh.LOST
+const float LEAST_SHOP = 0.45; // of a bay: in less than that there is only wall
 const int FRONT = 0;
 const int BLANK = 1;
 const int TERRACE = 2;
@@ -95,16 +97,37 @@ vec4 sprayed(vec2 u, float n, float px, float wide) {
 	vec2 at = clamp(vec2(u.x, 1.0 - u.y), vec2(0.01), vec2(0.99));
 	float blur = max(log2(px * ART_PX / wide * 0.5), 0.0);
 	vec4 art = textureLod(street_art_sheet, (cell + at) / ART_CELLS, blur);
-	art.a *= 1.0 - 0.8 * smoothstep(0.72, 0.8, value_noise(u * vec2(9.0, 5.0) + n * 3.7));
+	// a tag is written thin: worn as much as a piece is, it loses letters
+	float worn = n < ART_TAGS ? 0.3 : 0.8;
+	art.a *= 1.0 - worn * smoothstep(0.72, 0.8, value_noise(u * vec2(9.0, 5.0) + n * 3.7));
 	return art;
 }
 
 // Corrugated roll shutter `size` metres, sprayed on where a barri has street
-// art, low enough to reach. `flip`: the wall runs from right to left.
+// art, low enough to reach. `flip`: the wall runs from right to left. One in
+// three is painted; each has an age of its own, more in a grimy barri, which
+// rusts it at its foot and under its box, streaks it and scuffs it.
 vec3 roll_shutter(vec2 uv, vec2 size, float px, float seed, float y, bool flip, inout float rough) {
 	float rib = 0.82 + 0.18 * smoothstep(0.2, 0.8, abs(fract(y * 9.0) - 0.5) * 2.0);
-	vec3 col = metal_color * (0.9 + 0.2 * hash21(vec2(seed, 3.1)));
+	float coat = hash21(vec2(seed, 5.7));
+	vec3 col = metal_color;
+	if (coat < 0.33) {
+		col = coat < 0.13 ? shutter_color * 0.8 + 0.07
+				: (coat < 0.23 ? vec3(0.45, 0.30, 0.22) : vec3(0.72, 0.68, 0.58));
+	}
+	col *= 0.9 + 0.2 * hash21(vec2(seed, 3.1));
 	rough = 0.55;
+	float near = clamp(1.3 - px / 0.06, 0.0, 1.0);
+	float age = clamp(grime * (0.3 + 1.5 * hash21(vec2(seed, 6.2))), 0.0, 1.0);
+	float x = uv.x * size.x + seed * 3.7;
+	float up = uv.y * size.y;
+	float ends = smoothstep(0.55, 0.0, up) + 0.6 * smoothstep(0.35, 0.0, size.y - up);
+	float patchy = value_noise(vec2(x * 4.0, y * 3.0)) * 0.5 + value_noise(vec2(x * 19.0, y * 9.0)) * 0.5;
+	float rust = smoothstep(0.0, 0.3, patchy + ends * 0.5 - (1.15 - age * 0.5)) * near;
+	float streak = smoothstep(0.55, 0.9, value_noise(vec2(x * 15.0, y * 0.4))) * smoothstep(0.1, 1.0, uv.y);
+	col = mix(col, col * vec3(0.66, 0.52, 0.42), age * streak * near);
+	col = mix(col, vec3(0.42, 0.24, 0.14), rust * 0.75);
+	rough = mix(rough, 0.95, max(rust, age * 0.5));
 	if (hash21(vec2(seed, 9.9)) < street_art * 1.15) {
 		float wide = size.x * 0.96;
 		vec2 at = vec2((uv.x - 0.5) * size.x / wide + 0.5, (uv.y * size.y - 0.35) / (wide * 0.5));
@@ -112,7 +135,10 @@ vec3 roll_shutter(vec2 uv, vec2 size, float px, float seed, float y, bool flip, 
 		vec4 art = sprayed(at, ART_TAGS + floor(hash21(vec2(seed, 4.4)) * 27.99), px, wide);
 		col = mix(col, art.rgb * 0.86, art.a);
 	}
-	return col * rib;
+	// feet, dogs and what the street throws up; and the lock at the foot
+	col = mix(col, vec3(0.20, 0.18, 0.16), smoothstep(0.5, 0.0, up) * (0.25 + 0.5 * age) * patchy * near);
+	vec2 lock = abs(vec2((uv.x - 0.5) * size.x, up - 0.13));
+	return lock.x < 0.09 && lock.y < 0.05 ? vec3(0.13) : col * rib;
 }
 
 // What a shop sells, by its number: its window and its name say the same.
@@ -391,9 +417,15 @@ bool palace(vec2 q, float lit, vec3 wall, inout vec3 col, inout float rough) {
 
 // Landmarks are drawn from the ground up, not storey by storey: q.y is metres.
 
+// How tall each row of windows is in a wall `high` m tall: as many whole rows as
+// fit at `least` m each, so the eaves cut none off. 0 m tall: nobody said.
+float tier_of(float high, float least, float usual) {
+	return high > 0.0 ? high / max(floor(high / least), 1.0) : usual;
+}
+
 // A church: dressed stone, buttresses, a tall lancet of coloured glass to a
 // bay in tiers, a portal every fourth.
-bool church(vec2 q, vec2 uv, float px, float bay, float lit, vec3 wall, inout vec3 col, inout float rough) {
+bool church(vec2 q, vec2 uv, float px, float bay, float high, float lit, vec3 wall, inout vec3 col, inout float rough) {
 	vec2 b = laid(uv, vec2(1.1, 0.5), px);
 	col = mix(wall * (0.90 + 0.18 * b.x), wall * 0.72, b.y * 0.5);
 	if (q.x < 0.10 || q.x > 0.90) {
@@ -402,9 +434,10 @@ bool church(vec2 q, vec2 uv, float px, float bay, float lit, vec3 wall, inout ve
 	}
 	float x = abs(q.x - 0.5) * bay_width;
 	bool door = q.y < 5.0 && mod(bay, 4.0) < 1.0;
-	float t = door ? q.y : mod(q.y, 9.6) - 3.0;
+	float tier = tier_of(high, 8.2, 9.6);
+	float t = door ? q.y : mod(q.y, tier) - 3.0;
 	float wide = door ? 1.25 : 0.62;
-	float spring = door ? 2.4 : 4.4;
+	float spring = door ? 2.4 : min(tier - 5.2, 9.0);
 	if (t < 0.0) {
 		return false;
 	}
@@ -464,7 +497,7 @@ bool fort(vec2 q, vec2 uv, float px, float bay, float lit, vec3 wall, inout vec3
 
 // A works or a market hall: brick piers and big iron windows under segmental
 // arches.
-bool works(vec2 q, vec2 uv, float px, float bay, float lit, vec3 wall, inout vec3 col, inout float rough) {
+bool works(vec2 q, vec2 uv, float px, float bay, float high, float lit, vec3 wall, inout vec3 col, inout float rough) {
 	vec2 b = laid(uv, vec2(0.30, 0.10), px);
 	vec3 brick = mix(brick_color, wall, 0.25);
 	col = mix(brick * (0.84 + 0.30 * b.x), vec3(0.74, 0.68, 0.59), b.y * 0.7);
@@ -474,13 +507,14 @@ bool works(vec2 q, vec2 uv, float px, float bay, float lit, vec3 wall, inout vec
 		col *= 1.14;
 		return false;
 	}
-	float t = mod(q.y, 5.6) - 0.9;
-	if (t > 4.3) {
-		col *= t > 4.45 ? 1.12 : 0.8;
+	float tier = tier_of(high, 4.6, 5.6);
+	float t = mod(q.y, tier) - 0.9;
+	if (t > tier - 1.3) {
+		col *= t > tier - 1.15 ? 1.12 : 0.8;
 		return false;
 	}
 	float wide = half_bay - 0.45;
-	float top = 3.6 - 0.5 * pow(x / wide, 2.0);
+	float top = tier - 2.0 - 0.5 * pow(x / wide, 2.0);
 	if (x > wide + 0.16 || t < -0.12 || t > top + 0.24) {
 		return false;
 	}
@@ -626,12 +660,62 @@ vec3 ceramic(float along, float y, float px, float house) {
 	return mix(mean, col, near);
 }
 
+float disc(vec2 p, vec2 at, float r) {
+	return length(p - at) - r;
+}
+
+float slab(vec2 p, vec2 at, vec2 size) {
+	vec2 q = abs(p - at) - size;
+	return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+}
+
+// A trade's picture on its sign, m from its edge: below 0 inside. `p` is -1 to
+// 1 over the sign, and the trades are shop_window's.
+float trade_mark(int kind, vec2 p) {
+	if (kind == 0) { // two cherries
+		float d = min(disc(p, vec2(-0.24, -0.26), 0.25), disc(p, vec2(0.28, -0.18), 0.25));
+		d = min(d, abs(disc(p, vec2(0.46, -0.1), 0.62)) + max(0.0, p.x - 0.1) + max(0.0, -0.05 - p.y) - 0.045);
+		return min(d, slab(p, vec2(0.22, 0.26), vec2(0.045, 0.24)));
+	}
+	if (kind == 1) { // an open book
+		float side = abs(p.x);
+		float leaf = slab(vec2(side, p.y + 0.12 * cos(side * 3.0)), vec2(0.31, 0.06), vec2(0.27, 0.34));
+		return leaf;
+	}
+	if (kind == 2) { // a round loaf, cut across
+		float loaf = length((p - vec2(0.0, -0.05)) * vec2(1.0, 1.35)) - 0.58;
+		float cuts = abs(fract((p.x + p.y * 0.5) * 2.4 + 0.5) - 0.5) / 2.4 - 0.045;
+		return max(loaf, p.y > -0.1 ? -cuts : loaf);
+	}
+	if (kind == 3) { // a shirt
+		float d = slab(p, vec2(0.0, -0.12), vec2(0.3, 0.42));
+		vec2 arm = vec2(abs(p.x) - 0.38, p.y - 0.16);
+		arm = vec2(arm.x * 0.77 - arm.y * 0.64, arm.x * 0.64 + arm.y * 0.77);
+		d = min(d, slab(arm, vec2(0.02, 0.04), vec2(0.16, 0.24)));
+		return max(d, -disc(p, vec2(0.0, 0.36), 0.15));
+	}
+	if (kind == 4) { // a cup, steaming
+		float d = slab(p, vec2(-0.08, -0.16), vec2(0.34, 0.24));
+		d = min(d, abs(disc(p, vec2(0.32, -0.12), 0.17)) - 0.05);
+		d = min(d, slab(p, vec2(-0.02, -0.52), vec2(0.54, 0.04)));
+		float wisp = abs(abs(p.x + 0.08) - 0.14 - 0.05 * sin(p.y * 14.0)) - 0.04;
+		return min(d, max(wisp, abs(p.y - 0.38) - 0.18));
+	}
+	// a plant in its pot
+	float d = slab(p, vec2(0.0, -0.42), vec2(0.28 + 0.12 * (p.y + 0.42), 0.2));
+	vec2 leaf = vec2(abs(p.x), p.y);
+	d = min(d, max(disc(leaf, vec2(0.0, 0.22), 0.38), disc(leaf, vec2(0.46, -0.16), 0.44)));
+	return min(d, max(abs(p.x) - 0.14 * (1.0 - abs(p.y - 0.24) / 0.4), abs(p.y - 0.24) - 0.4));
+}
+
 const float REVEAL = 0.2;  // m, how deep a window is set
 const float SHOP_DEEP = 0.38;
 
-// What is painted at `along`, `y` of a front: true in an opening.
+// What is painted at `along`, `y` of a front: true in an opening. `cut`: the
+// share of bay z that is lost at its low end (x) and its high end (y), where the
+// front ends: at a round corner, mostly. `high`: the wall's, where it is known.
 bool front(
-	float along, float y, float px, vec3 nor, int pattern, float house, vec3 wall_c, vec3 shut,
+	float along, float y, float px, vec3 nor, int pattern, float house, float high, vec3 cut, vec3 wall_c, vec3 shut,
 	out vec3 wall, out vec3 col, out float rough, out vec3 emit
 ) {
 	float tall = floor_height;
@@ -651,11 +735,11 @@ bool front(
 	if (pattern >= 6 && pattern <= 8) {
 		float lit = evening * 0.5;
 		if (pattern == 6) {
-			opening = church(vec2(bx, y), wall_uv, px, bay_i, lit, wall, col, rough);
+			opening = church(vec2(bx, y), wall_uv, px, bay_i, high, lit, wall, col, rough);
 		} else if (pattern == 7) {
 			opening = fort(vec2(bx, y), wall_uv, px, bay_i, lit, wall, col, rough);
 		} else {
-			opening = works(vec2(bx, y), wall_uv, px, bay_i, lit, wall, col, rough);
+			opening = works(vec2(bx, y), wall_uv, px, bay_i, high, lit, wall, col, rough);
 		}
 		if (opening && rough < 0.35) {
 			emit = vec3(1.15, 0.76, 0.40) * lit;
@@ -689,6 +773,13 @@ bool front(
 		float seed = bay_i + house * 17.0 + floor(nor.x * 3.0 + nor.z * 7.0) * 101.0;
 		float r0 = hash21(vec2(seed, 7.0));
 		bool flip = nor.x > 0.5 || nor.z < -0.5;
+		// what is left of a bay at the end of the front is a narrower shop
+		float bay_w = bay_width;
+		if (bay_i == cut.z && cut.x + cut.y > 0.005) {
+			float left = 1.0 - cut.x - cut.y;
+			bx = left < LEAST_SHOP ? 0.0 : clamp((bx - cut.x) / left, 0.0, 1.0);
+			bay_w *= left;
+		}
 		vec2 ouv = vec2((bx - 0.1) / 0.8, fy / 0.78);
 		bool in_open = bx > 0.1 && bx < 0.9 && fy > 0.0 && fy < 0.78;
 		if (ground_floor == 1) {
@@ -699,9 +790,9 @@ bool front(
 		if (in_open) {
 			opening = true;
 			if (r0 < roll_shutters) {
-				col = roll_shutter(ouv, vec2(bay_width * 0.8, tall * 0.78), px, seed, y, flip, rough);
+				col = roll_shutter(ouv, vec2(bay_w * 0.8, tall * 0.78), px, seed, y, flip, rough);
 			} else {
-				vec2 size = vec2(bay_width * 0.8, tall * 0.78);
+				vec2 size = vec2(bay_w * 0.8, tall * 0.78);
 					col = shop_window(ouv, size, px, seed, shut, rough);
 				// The street and the sky in the glass
 				float glass = step(rough, 0.3);
@@ -719,7 +810,7 @@ bool front(
 			vec2 at = vec2((bx - 0.08) / 0.84, (fy - 0.79) / 0.14);
 			// it reads from left to right for whoever faces the wall
 			at.x = flip ? 1.0 - at.x : at.x;
-			float letters = shop_name(at, seed, px, 0.84 * bay_width);
+			float letters = shop_name(at, seed, px, 0.84 * bay_w);
 			vec3 ink = rs > 0.82 ? shut * 0.8 : vec3(0.97, 0.94, 0.86);
 			col = mix(col, ink, letters);
 			emit = ink * letters * 0.5 * evening;
@@ -728,9 +819,9 @@ bool front(
 			// the stone between two shops, tagged and stickered
 			float jamb = bay_i + step(0.5, bx) + floor(nor.x * 3.0 + nor.z * 7.0) * 101.0;
 			if (hash21(vec2(jamb, 5.7)) < street_art * 0.8) {
-				float wide = 0.2 * bay_width + 0.06;
+				float wide = 0.2 * bay_w + 0.06;
 				float up = 0.9 + 0.7 * hash21(vec2(jamb, 2.9));
-				vec2 at = vec2((bx > 0.5 ? bx - 1.0 : bx) * bay_width / wide + 0.5, (y - up) / (wide * 0.5));
+				vec2 at = vec2((bx > 0.5 ? bx - 1.0 : bx) * bay_w / wide + 0.5, (y - up) / (wide * 0.5));
 				at.x = flip ? 1.0 - at.x : at.x;
 				vec4 art = sprayed(at, floor(hash21(vec2(jamb, 8.1)) * (ART_TAGS - 0.01)), px, wide);
 				col = mix(col, art.rgb * 0.9, art.a);
@@ -818,8 +909,10 @@ void fragment() {
 	float house = 0.0;
 	int part = v_world_nor.y > 0.6 ? TILES : FRONT;
 	int pattern = 0; // Houses.PATTERNS
+	float high = 0.0; // m, a landmark's wall (HouseMesh._code)
 	if (row) {
-		int code = int(UV2.x + 0.5);
+		int code = int(UV2.x + 0.5) % 256;
+		high = floor((UV2.x + 0.5) / 256.0) * 0.25;
 		part = int(UV2.y + 0.5) % 16;
 		pattern = int(UV2.y + 0.5) / 16;
 		wall_c = walls[code % 16];
@@ -844,12 +937,27 @@ void fragment() {
 		ROUGHNESS = 0.92;
 		EMISSION = ALBEDO * vec3(1.0, 0.75, 0.45) * 0.35 * evening;
 	} else if (part == SIGN) {
-		// A sign hung out over the street, lit from inside at night
+		// A sign hung out over the street on its arm, with what the shop beside
+		// it sells on both its faces, lit at night
 		float pick = hash21(vec2(house, 1.7));
-		vec3 tint = pick < 0.3 ? vec3(0.10, 0.52, 0.30) : (pick < 0.55 ? vec3(0.72, 0.16, 0.14) : (pick < 0.8 ? vec3(0.90, 0.66, 0.18) : vec3(0.16, 0.34, 0.62)));
+		vec3 tint = pick < 0.3 ? vec3(0.07, 0.30, 0.19) : (pick < 0.55 ? vec3(0.50, 0.11, 0.09) : (pick < 0.8 ? vec3(0.62, 0.40, 0.10) : vec3(0.09, 0.19, 0.36)));
+		vec3 cream = vec3(0.95, 0.90, 0.78);
+		vec2 at = vec2((UV.x - house) / 0.4, 0.0);
 		ALBEDO = tint;
+		if (abs(at.x) > 0.001) { // a face, not the board's edge
+			bool far = UV.y > 1.5;
+			at.y = (UV.y - (far ? 2.0 : 0.0)) * 2.0 - 1.0;
+			bool row_x = abs(v_world_nor.x) > 0.5;
+			float bay = floor((row_x ? v_world_pos.x : v_world_pos.z) / bay_width - 0.5);
+			float front_n = floor((row_x ? 7.0 : 3.0) * (far ? 1.0 : -1.0));
+			int kind = trade_of(bay + house * 17.0 + front_n * 101.0);
+			float soft = max(fwidth(at.y), 0.01);
+			float field = slab(at, vec2(0.0), vec2(0.84)) ;
+			ALBEDO = mix(tint, cream, smoothstep(soft, -soft, field));
+			ALBEDO = mix(ALBEDO, tint, smoothstep(soft, -soft, trade_mark(kind, at * 1.15)));
+		}
 		ROUGHNESS = 0.5;
-		EMISSION = tint * 2.4 * evening;
+		EMISSION = ALBEDO * 1.1 * evening;
 	} else if (part == TOWER) {
 		// A corner tower: UV.x also says how far round it this is, and a tall
 		// window stands in every other face of each storey
@@ -935,7 +1043,12 @@ void fragment() {
 		vec3 col;
 		float rough;
 		vec3 emit;
-		bool opening = front(along, y, px, v_world_nor, pattern, house, wall_c, shut, wall, col, rough, emit);
+		vec3 cut = vec3(0.0, 0.0, floor(along / bay_width));
+		if (row) {
+			float lost = (UV.x - house) / LOST;
+			cut.xy = vec2(max(lost, 0.0), max(-lost, 0.0));
+		}
+		bool opening = front(along, y, px, v_world_nor, pattern, house, high, cut, wall_c, shut, wall, col, rough, emit);
 		vec2 wall_uv = vec2(along, y);
 		float flr_i = floor(y / tall);
 		float fy = fract(y / tall);
@@ -945,13 +1058,14 @@ void fragment() {
 			// the back of it, or the side it meets first.
 			vec3 eye = normalize(v_world_pos - CAMERA_POSITION_WORLD);
 			float into = max(-dot(eye, v_world_nor), 0.12);
-			float deep = flr_i < 1.0 ? SHOP_DEEP : REVEAL;
+			bool whole = pattern >= 6 && pattern <= 8; // its openings pass from floor to floor
+			float deep = flr_i < 1.0 && !whole ? SHOP_DEEP : REVEAL;
 			vec2 slide = vec2(abs(v_world_nor.x) > 0.5 ? eye.z : eye.x, eye.y) / into * deep;
 			vec3 back_col;
 			float back_rough;
 			vec3 back_emit;
-			if (front(along + slide.x, max(y + slide.y, 0.0), px, v_world_nor, pattern, house, wall_c, shut, wall, back_col, back_rough, back_emit)
-					&& floor(y / tall) == floor(max(y + slide.y, 0.0) / tall)) {
+			if (front(along + slide.x, max(y + slide.y, 0.0), px, v_world_nor, pattern, house, high, cut, wall_c, shut, wall, back_col, back_rough, back_emit)
+					&& (whole || floor(y / tall) == floor(max(y + slide.y, 0.0) / tall))) {
 				col = back_col;
 				rough = back_rough;
 				emit = back_emit;
@@ -959,7 +1073,7 @@ void fragment() {
 				vec3 c0;
 				float r0;
 				vec3 e0;
-				if (!front(along + slide.x, y + slide.y + deep * 1.3, px, v_world_nor, pattern, house, wall_c, shut, wall, c0, r0, e0)) {
+				if (!front(along + slide.x, y + slide.y + deep * 1.3, px, v_world_nor, pattern, house, high, cut, wall_c, shut, wall, c0, r0, e0)) {
 					col *= 0.55;
 				}
 			} else {

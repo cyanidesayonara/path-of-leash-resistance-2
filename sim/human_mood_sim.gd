@@ -87,6 +87,8 @@ var _woofs_was := 0
 var _acts_was := 0
 var _throws_was := 0
 var _scold_active := false
+var _good: Array[Solid] = []  # of the street, what is worth stopping for
+var _sorted := -1  # how many solids there were when they were picked
 var _pending_event_delay := 0.0
 
 
@@ -392,6 +394,16 @@ func _end_scold(rope: RopeSim, tug: TugSim) -> void:
 	scold_cd = SCOLD_COOLDOWN
 
 
+## The other pair's dog has come up to them mid-scold: they let it go, and are
+## charmed (docs/specs/coop.md). No Good Dog moment of their own dog's.
+func bail_out(rope: RopeSim, tug: TugSim, at: Vector3) -> void:
+	_end_scold(rope, tug)
+	beat = Beat.GOOD_DOG
+	beat_t = good_duration()
+	pause_t = GOOD_PAUSE_TIME
+	focus = at
+
+
 func _clear_beat() -> void:
 	beat = Beat.NONE
 	good_kind = GoodKind.NONE
@@ -420,7 +432,7 @@ func _dog_acted(world: SimWorld, i: int, dog: DogSim) -> bool:
 		var cur := world.business.act[i]
 		if cur == DogBusiness.Act.MARK or cur == DogBusiness.Act.DIG:
 			acted = true
-		var total := world.business.marks + world.business.digs
+		var total := world.business.naughty[i]
 		if total > _acts_was:
 			acted = true
 		_acts_was = total
@@ -437,27 +449,27 @@ func _check_good_dog(world: SimWorld, ap: HumanAutopilot, human: HumanSim, dog: 
 		if _dist_xz(human.position, at) <= GOOD_SPOT_RADIUS:
 			_start_good_dog(ap, id, GoodKind.MUSICIAN, at)
 			return
-	for s in world.solids:
+	if _sorted != world.solids.size():
+		_sorted = world.solids.size()
+		_good = world.solids.filter(
+			func(s: Solid) -> bool: return _good_solid_kind(s) != GoodKind.NONE
+		)
+	for s in _good:
 		if _visited.has(s.id):
 			continue
 		var kind := _good_solid_kind(s)
-		if kind == GoodKind.NONE:
-			continue
 		if Collide.gap(s, human.position) <= GOOD_SPOT_RADIUS:
 			_start_good_dog(ap, s.id, kind, s.center)
 			return
 	if world.crowd != null:
-		for wi in world.crowd.pos.size():
-			if world.crowd.is_walker[wi] != 1:
+		for wi in world.crowd.rope_owner:
+			if _dist_xz(human.position, world.crowd.dog_pos[wi]) > GOOD_DOG_RADIUS:
 				continue
 			var cid := "crowd_dog_%d" % wi
 			if _visited.has(cid):
 				continue
 			var dp := world.crowd.dog_pos[wi]
-			if (
-				_dist_xz(human.position, dp) <= GOOD_DOG_RADIUS
-				and _dist_xz(dog.position, dp) <= GOOD_DOG_RADIUS
-			):
+			if _dist_xz(dog.position, dp) <= GOOD_DOG_RADIUS:
 				_start_good_dog(ap, cid, GoodKind.FRIENDLY_DOG, dp)
 				return
 

@@ -54,7 +54,7 @@
     {
       "id": "palm_wrap",
       "kind": "wrap",
-      "label": "Two turns round a palm on the promenade",
+      "label": "Two turns around a palm on the promenade",
       "solid": "palm_sit_4",
       "turns": 2.0
     },

@@ -10,5 +10,8 @@
     {"id": "ollie_boardwalk", "kind": "ollie", "label": "Get a boardwalk skater to ollie your leash", "count": 1},
     {"id": "scatter_pigeons", "kind": "scatter", "label": "Scatter the beach pigeons", "count": 1},
     {"id": "visit_plaza", "kind": "visit", "label": "Visit Plaça de la Barceloneta", "anchor": "place_placa_barc", "area": "placa_barceloneta"}
+  ],
+  "coop_goals": [
+    {"id": "coop_cross", "kind": "coop", "what": "cross", "label": "Cross both leashes and hold tension", "count": 1}
   ]
 }

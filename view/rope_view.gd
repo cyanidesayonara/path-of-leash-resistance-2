@@ -9,7 +9,7 @@ extends Node3D
 
 const SIDES := 6
 const RADIUS := 0.018  # m
-const RINGS_PER_SEGMENT := 2
+const RINGS_PER_SEGMENT := 3
 const COLORS: Array[Color] = [Color("#ffb020"), Color("#1fc9b7")]  # saffron, turquoise
 const TENSION_COLOR := Color("#ff4d2e")
 const YANK_COLOR := Color("#ff2a6d")
@@ -26,6 +26,9 @@ const COLLAR_FORWARD := 0.29  # m
 const COLLAR_RISE := 0.13  # m above the sim's clip, up to the collar
 ## Points from the dog end that bend out from her centre to her collar.
 const COLLAR_BEND := 6
+## A slack leash on the ground folds point by point in the sim. Drawn, what touches
+## nothing is eased toward its neighbors this many times, so it lies in curves.
+const EASES := 3
 ## A leash that ducks (RopeSim.ducks) hangs this far below the seat, from
 ## this far outside its edge.
 const UNDER_BY := 0.05  # m
@@ -126,10 +129,10 @@ func _draw_rope(i: int, alpha: float) -> void:
 	var clip := _prev_dog[i].lerp(_world.dogs[i].collar(), alpha)
 	var facing := _prev_facing[i].slerp(_world.dogs[i].facing, alpha)
 	var hand := _prev_hand[i].lerp(_world.humans[i].hand(), alpha)
+	var last := RopeSim.N - 1
 	var out := facing * COLLAR_FORWARD + Vector3.UP * COLLAR_RISE
 	if _bodies != null:
-		out = _bodies.collar_position(i) - clip
-	var last := RopeSim.N - 1
+		out = _bodies.clip_leash(i, rope.points[COLLAR_BEND]) - clip
 	for k in RopeSim.N:
 		var p := _prev[i][k].lerp(rope.points[k], alpha)
 		if k == 0:
@@ -138,10 +141,16 @@ func _draw_rope(i: int, alpha: float) -> void:
 			p = hand
 		elif k < COLLAR_BEND:
 			p += out * (1.0 - float(k) / COLLAR_BEND)
-		if rope.ducks and k > 0 and k < last:
-			p.y = minf(p.y, Headroom.over(_world.solid_grid, p, LEASH_PAD) - UNDER_BY)
 		_ctl[k] = p
+	if not rope.whirl:
+		ease_free(_ctl, rope.touch)
+	if rope.ducks:  # last: easing would lift it into the seat it runs under
+		_duck(_ctl, LEASH_PAD)
 	sample_catmull_rom(_ctl, _center)
+	if rope.ducks:  # the curve between two points, too
+		_duck(_center, _radius)
+	if _bodies != null:
+		_bodies.wear_leash(i, _center, _radius)
 	var radius := _radius / sqrt(maxf(1.0, rope.stretch)) if _thins else _radius
 	write_tube(_center, radius, _pos, _nor)
 	_arrays[Mesh.ARRAY_VERTEX] = _pos
@@ -163,6 +172,12 @@ func _draw_rope(i: int, alpha: float) -> void:
 		else:
 			var f := clampf(tug.tension / TugSim.TENSION_CAP, 0.0, 1.0)
 			mat.albedo_color = base.lerp(TENSION_COLOR, f)
+
+
+## Keeps `line` below what it runs under, and within `pad` of.
+func _duck(line: PackedVector3Array, pad: float) -> void:
+	for k in range(1, line.size() - 1):
+		line[k].y = minf(line[k].y, Headroom.over(_world.solid_grid, line[k], pad) - UNDER_BY)
 
 
 ## The middle of the leash last drawn, collar to hand.
@@ -214,6 +229,17 @@ static func tube_index(rings: int, sides: int) -> PackedInt32Array:
 			var b := r * sides + (j + 1) % sides
 			idx.append_array([a, a + sides, b, b, a + sides, b + sides])
 	return idx
+
+
+## Eases the points of `line` that touch nothing, nor have a neighbor that does.
+static func ease_free(line: PackedVector3Array, touch: PackedInt32Array) -> void:
+	for _k in EASES:
+		var was := line[0]
+		for i in range(1, line.size() - 1):
+			var here := line[i]
+			if touch[i - 1] < 0 and touch[i] < 0 and touch[i + 1] < 0:
+				line[i] = here * 0.5 + (was + line[i + 1]) * 0.25
+			was = here
 
 
 ## A uniform Catmull-Rom spline through src, sampled into out; mirrored

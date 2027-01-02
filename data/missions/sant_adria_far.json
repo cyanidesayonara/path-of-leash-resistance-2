@@ -14,5 +14,8 @@
     {"id": "visit_mouth", "kind": "visit", "label": "Walk down to where the river ends", "anchor": "find_mouth", "radius": 9.0},
     {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap a lamp by the river", "solid": "adr_lamp_11", "turns": 1},
     {"id": "scatter", "kind": "scatter", "label": "Scatter some pigeons", "count": 1}
+  ],
+  "coop_goals": [
+    {"id": "coop_bail", "kind": "coop", "what": "bail", "label": "Get the other dog out of a scolding", "count": 1}
   ]
 }

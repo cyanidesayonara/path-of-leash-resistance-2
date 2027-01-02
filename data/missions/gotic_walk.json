@@ -8,7 +8,10 @@
     {"id": "wrap_gaudi", "kind": "wrap", "label": "Wrap Gaudí's west lamp in Plaça Reial", "solid": "gaudi_lamp_w", "turns": 1},
     {"id": "scatter_reial", "kind": "scatter", "label": "Scatter the Plaça Reial pigeons", "count": 1},
     {"id": "sniff_cafe", "kind": "sniff", "label": "Sniff a Plaça Reial terrace table", "solid": "reial_cafe_t1"},
-    {"id": "mark_palm", "kind": "mark", "label": "Mark a Plaça Reial palm", "solid": "palm_reial_nw"},
+    {"id": "leash_letters", "kind": "letters", "label": "Collect the 5 LEASH letters", "count": 5},
     {"id": "visit_ferran", "kind": "visit", "label": "Visit Carrer de Ferran", "anchor": "place_ferran", "radius": 8.0}
+  ],
+  "coop_goals": [
+    {"id": "coop_sync_whirl", "kind": "coop", "what": "sync_whirl", "label": "Whirl both humans at the same time", "count": 1}
   ]
 }

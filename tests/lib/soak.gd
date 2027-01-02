@@ -248,7 +248,9 @@ func _rope_checks(i: int, rope: RopeSim, obs: RopeObstacles) -> void:
 			return
 		lo = lo.min(Vector2(p.x, p.z))
 		hi = hi.max(Vector2(p.x, p.z))
-	var slabs := obs.near_ground(lo, hi, NEAR_PAD)
+	var slabs := PackedInt32Array()
+	var ends := maxf(rope.points[0].y, rope.points[RopeSim.N - 1].y)
+	obs.near_ground_into(lo, hi, NEAR_PAD, slabs, ends)
 	var near := obs.near(lo, hi, NEAR_PAD)
 	while _low.size() <= i:
 		_low.append(PackedByteArray())

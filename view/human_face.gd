@@ -32,18 +32,113 @@ const EYEBALL := preload("res://view/shaders/cartoon_eye.gdshader")
 
 ## What a face can do, each with where it rests: `lid` 0 wide open to 1 shut,
 ## `cheek` the lower lid's push up, `brow` -1 down to 1 up, `worry` the
-## brows' slant (1 pleading, -1 cross), then the mouth's shape.
+## brows' slant (1 pleading, -1 cross), `cock` one brow over the other, then the
+## mouth's shape.
 const REST: Dictionary[String, float] = {
 	"lid": 0.36,
 	"cheek": 0.1,
 	"brow": 0.0,
 	"worry": -0.12,
+	"cock": 0.0,
 	"smile": 0.4,
 	"open": 0.0,
 	"wide": 1.0,
 	"skew": 0.0,
 	"grit": 0.0,
 	"pupil": 0.27,
+}
+
+## Faces a film may ask for by name.
+const EXPRESSIONS: Dictionary[String, Dictionary] = {
+	"blank": {"lid": 0.4, "smile": 0.0, "worry": 0.0, "brow": 0.0},
+	"smirk": {"lid": 0.4, "cheek": 0.5, "smile": 0.8, "skew": 0.7, "brow": 0.3},
+	"grin": {"lid": 0.2, "cheek": 0.8, "smile": 1.0, "open": 0.45, "wide": 1.15, "brow": 0.6},
+	"soft": {"lid": 0.22, "cheek": 0.4, "smile": 0.7, "worry": 0.45, "brow": 0.35, "pupil": 0.34},
+	"hm": {"lid": 0.2, "smile": -0.1, "skew": -0.8, "brow": 0.5, "wide": 0.8, "worry": -0.1},
+	"startled": {"lid": 0.0, "brow": 1.0, "open": 0.35, "wide": 0.6, "smile": 0.0, "pupil": 0.18},
+	"panic": {"lid": 0.0, "brow": 1.0, "worry": 0.9, "open": 1.0, "wide": 0.95, "pupil": 0.13},
+	"sorry": {"lid": 0.3, "brow": 0.5, "worry": 1.0, "smile": -0.6, "wide": 0.8},
+	"asleep": {"lid": 1.0, "smile": 0.35, "open": 0.12, "brow": 0.2, "worry": 0.15},
+	"pleased": {"lid": 0.3, "cheek": 0.3, "smile": 0.6, "brow": 0.2, "worry": 0.05},
+	"easy": {"lid": 0.38, "smile": 0.3, "worry": 0.0},
+	"sour": {"lid": 0.42, "brow": -0.5, "worry": -0.5, "smile": -0.35, "wide": 0.9},
+	"fret": {"lid": 0.18, "brow": 0.35, "worry": 0.75, "smile": -0.15, "wide": 0.75},
+	"laugh":
+	{"lid": 0.86, "cheek": 1.0, "smile": 1.0, "open": 0.8, "wide": 1.2, "brow": 0.7, "worry": 0.25},
+	"whistle": {"lid": 0.34, "smile": 0.0, "open": 0.14, "wide": 0.28, "brow": 0.5, "worry": 0.1},
+	"yawn":
+	{
+		"lid": 0.93,
+		"cheek": 0.4,
+		"open": 1.0,
+		"wide": 0.66,
+		"smile": -0.1,
+		"brow": 0.9,
+		"worry": 0.5
+	},
+	"doubt": {"lid": 0.46, "cock": 1.0, "smile": -0.15, "skew": 0.9, "wide": 0.85},
+	"cross": {"lid": 0.36, "cheek": 0.3, "brow": -0.9, "worry": -1.0, "smile": -0.7, "wide": 0.85},
+	"sulk": {"lid": 0.55, "brow": -0.35, "worry": 0.35, "smile": -0.9, "wide": 0.72},
+	"sigh": {"lid": 0.72, "brow": 0.3, "worry": 0.7, "smile": -0.4, "open": 0.13, "wide": 0.5},
+	"disgust":
+	{
+		"lid": 0.58,
+		"cheek": 0.7,
+		"brow": -0.4,
+		"worry": -0.4,
+		"smile": -0.9,
+		"skew": 1.0,
+		"cock": 0.5
+	},
+	"wince":
+	{
+		"lid": 0.88,
+		"cheek": 1.0,
+		"brow": -0.5,
+		"worry": 0.6,
+		"open": 0.3,
+		"grit": 1.0,
+		"wide": 1.1,
+		"smile": 0.0
+	},
+	"relief":
+	{"lid": 0.8, "cheek": 0.5, "smile": 0.75, "open": 0.2, "wide": 0.8, "brow": 0.6, "worry": 0.7},
+	"smitten":
+	{"lid": 0.2, "cheek": 0.6, "smile": 1.0, "brow": 0.6, "worry": 0.75, "pupil": 0.4, "wide": 0.9},
+	"awe":
+	{"lid": 0.02, "brow": 0.8, "worry": 0.4, "open": 0.3, "wide": 0.7, "smile": 0.4, "pupil": 0.36},
+}
+
+## What each mood does to the face (REST for the rest).
+const MOODS: Dictionary[HumanBody.Mood, Dictionary] = {
+	HumanBody.Mood.STOP: {"lid": 0.38, "brow": 0.25, "smile": 0.05, "worry": 0.3},
+	HumanBody.Mood.CALL: {"lid": 0.25, "brow": 0.35, "smile": 0.35},
+	HumanBody.Mood.SELFIE:
+	{"lid": 0.18, "cheek": 0.75, "brow": 0.7, "smile": 1.0, "open": 0.42, "wide": 1.15},
+	HumanBody.Mood.SIGNAL:
+	{"lid": 0.1, "brow": 0.6, "worry": 0.9, "smile": -0.5, "open": 0.12, "wide": 0.7},
+	HumanBody.Mood.STUMBLE:
+	{"lid": 0.0, "brow": 1.0, "worry": 0.6, "smile": -0.4, "open": 0.8, "wide": 0.8, "pupil": 0.17},
+	HumanBody.Mood.FALLEN:
+	{"lid": 0.15, "brow": 0.5, "worry": 1.0, "smile": -1.0, "open": 0.2, "wide": 0.9},
+	HumanBody.Mood.WHIRL:
+	{"lid": 0.0, "brow": 1.0, "worry": 0.8, "open": 1.0, "wide": 0.95, "smile": 0.2, "pupil": 0.14},
+	HumanBody.Mood.FLUNG:
+	{"lid": 0.0, "brow": 1.0, "worry": 1.0, "open": 1.0, "wide": 0.8, "smile": -0.5, "pupil": 0.14},
+	HumanBody.Mood.SWIM:
+	{"lid": 0.12, "brow": 0.7, "worry": 0.7, "smile": -0.15, "open": 0.1, "wide": 0.8},
+	HumanBody.Mood.WARN: {"lid": 0.35, "brow": -0.6, "worry": -0.7, "smile": -0.45, "skew": 0.8},
+	HumanBody.Mood.YANK:
+	{
+		"lid": 0.3,
+		"cheek": 0.6,
+		"brow": -0.8,
+		"worry": -1.0,
+		"smile": -0.2,
+		"open": 0.35,
+		"grit": 1.0,
+		"wide": 1.2
+	},
 }
 
 ## Channels to move toward; what is missing rests.
@@ -70,7 +165,7 @@ var _was := Vector2.ZERO
 
 func build(k: Dictionary) -> void:
 	var paints: Dictionary[String, Material] = {
-		"hair": HumanBody.paint(HumanBody.color_of(k, "hair"), 0.55, 0.45),
+		"hair": HumanWear.worn(HumanBody.color_of(k, "hair"), HumanWear.HAIR),
 		"cans": HumanBody.paint(HumanBody.color_of(k, "cans"), 0.35, 0.3),
 		"cushion": HumanBody.paint(HumanBody.color_of(k, "cans").darkened(0.3), 0.8, 0.1),
 		"accent": HumanBody.paint(HumanBody.color_of(k, "reel"), 0.4, 0.3),
@@ -271,6 +366,7 @@ func _set_side(i: int, side: float) -> void:
 	_low_lids[i].rotation = Vector3(lerpf(-0.72, -0.12, _now["cheek"]) + follow * 0.5, 0.0, 0.0)
 	var brow := _brows[i]
 	var up := _now["brow"]
+	up += _now["cock"] * (0.9 if side > 0.0 else -0.5)
 	var lift := up * 0.022 - (0.004 if _blink > 0.0 else 0.0)
 	brow.position = BROW * Vector3(side, 1.0, 1.0) + Vector3(0.0, lift, lift * 0.35)
 	brow.rotation = Vector3(0.0, side * -0.34, side * -0.42 * worry)

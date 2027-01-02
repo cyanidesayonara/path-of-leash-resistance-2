@@ -16,7 +16,7 @@ const LINE := &"readable_line"
 const SCREEN := Vector2(1920.0, 1080.0)
 ## The smallest on-screen height each kind may have, in 1080p pixels: a
 ## label's line of text, a landmark's height above the ground.
-const FLOORS := {"place_label": 18.0, "place_name": 18.0, "landmark": 40.0}
+const FLOORS := {"place_label": 18.0, "landmark": 40.0}
 ## Heights up each column, as shares, that rays are cast to: a readable is
 ## seen when one of them is in frame and nothing solid is in the way.
 const SAMPLES: Array[float] = [0.1, 0.3, 0.5, 0.7, 0.9]

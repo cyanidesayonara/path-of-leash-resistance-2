@@ -75,6 +75,8 @@ storeys.
      `bounds_x` / `bounds_y`.
    - `CameraRig._group_radius` includes `absf(p.y - center.y)` so a vertically
      separated dog and human stay framed together.
+   - Two pairs far apart split the screen, each half with this same side
+     camera (`SplitScreen`, `coop.md`).
 
 6. **Vertical soft-lock recovery:**
    - Storey height is 3.2 m vs. standard leash `RopeSim.REST` = 5.0 m, so a
@@ -82,8 +84,22 @@ storeys.
      the awning lip or climb back via either parallel staircase.
    - If stretched beyond `STRETCH_CAP` across multiple storeys, `SimWorld._hold_cap`
      releases pole friction via `rope.let_go` so the leash never jams permanently.
+   - A human who falls off their walk (over 1 m from its height there) takes it
+     up again at the nearest point on the floor they landed on, so they climb
+     back by the stairs (`HumanSim._rejoin`).
    - Every vertical drop route has a parallel switchback stair return route on
      both ends of the facade, and `R` resets the mission cleanly if desired.
+
+7. **What is on another floor does not count:**
+   - A lamppost upstairs neither warns nor bumps the people under it
+     (`HumanAutopilot.meets`), a bed on the roof is not dug from the street
+     (`DogBusiness`) and a visit or wrap goal is met on its own floor
+     (`MissionSim._on_floor`).
+   - Nobody walks out of the house: past its ground floor there is nothing to
+     stand on (`SolidGrid.keep_in`). The other maps do not have this yet
+     (backlog 96).
+   - Nothing solid stands right under the end of a chute: whoever it drops must
+     be able to walk away (`tests/unit/test_dollhouse.gd` holds all of these).
 
 ## First prototype: "Escala i Tendals" (Gràcia Apartment Block)
 

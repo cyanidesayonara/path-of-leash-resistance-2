@@ -13,7 +13,7 @@ real sculptures, simplified; the stalls and the bars are made up.
 
 ## The map
 
-242 x 240 m, level but for the beach. The sea at the bottom, the harbor on the
+242 x 285 m, level but for the beach. The sea at the bottom, the harbor on the
 left, as Barcelona draws it.
 
 The beach, the promenade, the square, the church and the first market are where
@@ -43,7 +43,8 @@ the quay's rail to get there and never came loose.
 
 - `tools/gen_barceloneta.py` writes the layout; never edit the JSON by hand.
 - `world/port_town.gd`: the warehouse, the clock tower, the cable car's tower,
-  the market, the boats, the cubes and the fish.
+  the market and its stalls, the boats, the cubes and the fish. Windows and
+  doors are `world/openings.gd`.
 - The palms on the quay stand 4 m from the walk. At 7 m, wrapping one dragged
   the human into it.
 

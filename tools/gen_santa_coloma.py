@@ -16,6 +16,7 @@ from pathlib import Path
 
 from barri_routes import drawn_walk, reverse_walk
 from layout_json import compact
+from layout_parts import swim
 from street_life import dress
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -190,11 +191,9 @@ def walls() -> list[dict]:
             wall(f"edge_{side}_top", BED, SQUARE, (x, 2), (x, 66)),
             wall(f"edge_{side}_park", BED, PARK + 0.55, (x, PARK_Z[0]), (x, 212)),
         ]
-    for bank, z in [("near", 196.2), ("far", 207.8)]:
-        out.append(wall(f"river_{bank}", BED, PARK - 0.02, (WEST, z), (75, z), (EAST, z)))
+    out.append(wall("river_far", BED, PARK - 0.02, (WEST, 207.8), (75, 207.8), (EAST, 207.8)))
     out.append(wall("edge_south", BED, PARK + 0.55, (WEST, 212.25), (EAST, 212.25)))
     out.append(wall("edge_north", BED, LOOKOUT, (WEST, 1.75), (EAST, 1.75)))
-    out.append(wall("river_rail", PARK, PARK + PARAPET, (WEST, 195.7), (75, 195.7), (EAST, 195.7), kind="guardrail"))
     return out
 
 
@@ -340,6 +339,9 @@ def build() -> dict:
             "version": 2, "units": "meters", "worldBounds": bounds, "seaLevel": RIVER, "style": "santa_coloma",
             "groundY": 0, "tracks": [], "districtRefs": [],
         },
+        # the bank goes down into the Besòs, which is nowhere deep: her human wades
+        "swim": {**swim((WEST, EAST), [(WEST + 0.5, EAST - 0.5)], PARK_Z[1], PARK, RIVER, 11.6),
+                 "shelf": 4.5, "bend": 0.2, "deepest": 0.7},
         "districts": [
             {
                 "id": "santa_coloma", "label": "Santa Coloma", "bounds": bounds, "surfaces": surfaces(), "roads": [],

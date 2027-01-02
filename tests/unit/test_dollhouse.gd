@@ -170,3 +170,133 @@ func test_dollhouse_gracia_layout_and_mission_pass_audits() -> void:
 		check_eq(LedgeAudit.problems(lay), [] as Array[String], "%s LedgeAudit clean" % id)
 		check_eq(LayoutAudit.audit(lay, built), [] as Array[String], "%s LayoutAudit clean" % id)
 		built.free()
+
+
+func _sagrada() -> SimWorld:
+	var r := DataReader.new()
+	var got := MissionFiles.load_mission("res://data/missions/dollhouse_sagrada.json", r)
+	var m: Mission = got[0]
+	var lay: Layout = got[1]
+	var w := SimWorld.new(1, 1, lay)
+	w.start_mission(m)
+	return w
+
+
+func _put(w: SimWorld, at: Vector3, next: int) -> void:
+	w.humans[0].position = at
+	w.humans[0].next = next
+	w.dogs[0].position = at + Vector3(0.7, 0.0, 0.2)
+	w.reset_leash(0)
+
+
+## The dog keeps by her human, so the leash asks nothing of them.
+func _walk(w: SimWorld, seconds: float) -> void:
+	for _t in roundi(seconds * SimClock.HZ):
+		var to := w.humans[0].position - w.dogs[0].position
+		var flat := Vector2(to.x, to.z)
+		w.step([InputFrame.make(flat.normalized() if flat.length() > 1.5 else Vector2.ZERO)])
+
+
+func _index(w: SimWorld, id: String) -> int:
+	for i in w.mission.mission.goals.size():
+		if w.mission.mission.goals[i].id == id:
+			return i
+	return -1
+
+
+func test_a_lamppost_upstairs_is_in_nobodys_way_below() -> void:
+	var obs := _sagrada().rope_obstacles
+	check(not HumanAutopilot.pole_ahead(Vector3(17.2, 0.15, 9.8), Vector3.RIGHT, obs), "below it")
+	check(HumanAutopilot.pole_ahead(Vector3(17.2, 3.35, 9.8), Vector3.RIGHT, obs), "on its floor")
+
+
+func test_the_belfry_is_not_reached_from_the_street() -> void:
+	var w := _sagrada()
+	var i := _index(w, "reach_belfry")
+	var at := w.mission.mission.goals[i].at
+	_put(w, Vector3(at.x, 0.15, at.z), 0)
+	_walk(w, 0.2)
+	check(w.mission.done[i] == 0, "under it")
+	_put(w, at, 21)
+	_walk(w, 0.2)
+	check(w.mission.done[i] == 1, "on it")
+
+
+func test_a_bed_on_the_roof_is_not_dug_from_the_street() -> void:
+	var r := DataReader.new()
+	var got := MissionFiles.load_mission("res://data/missions/dollhouse_gracia.json", r)
+	var lay: Layout = got[1]
+	var bed := lay.solid("dh_bed_roof")
+	var b := DogBusiness.new(lay.solids, 1)
+	var on := Vector3(bed.center.x, bed.bottom(), bed.center.z)
+	check(b.nearest(0, on, DogBusiness.Act.DIG) >= 0, "beside it")
+	check(b.nearest(0, Vector3(on.x, 0.15, on.z), DogBusiness.Act.DIG) == -1, "in the street")
+
+
+## They ticked off the floors above from underneath, and "arrived" two
+## storeys below the roof.
+func test_a_human_who_fell_a_storey_climbs_back() -> void:
+	var w := _sagrada()
+	_put(w, Vector3(30.0, 0.15, 14.0), 10)  # was on the way to the second floor
+	_walk(w, 1.0)
+	check(w.humans[0].next <= 2, "back on the street's part of the walk")
+	_walk(w, 38.0)
+	check(w.humans[0].position.y > 1.0, "up the stairs again")
+
+
+## Down a chute they walked into a pocket of a works fence and a crate, and
+## stood there for good.
+func test_a_human_off_a_chute_is_not_caught_behind_the_works() -> void:
+	for from: Vector3 in [
+		Vector3(36.4, 0.67, 16.5), Vector3(42.0, 0.15, 14.4), Vector3(8.0, 0.15, 14.4)
+	]:
+		var w := _sagrada()
+		_put(w, from, 2)
+		_walk(w, 8.0)
+		var was := w.humans[0].position
+		_walk(w, 9.0)  # longer than any stop for the phone
+		check(w.humans[0].position.distance_to(was) > 1.0, "still walking, from %s" % from)
+
+
+## Holding left or right from the start walked the pair out of the house for
+## good, on nothing (found by a bot 600 m away).
+func test_nobody_walks_out_of_a_house() -> void:
+	for id: String in ["dollhouse_gracia", "dollhouse_metro", "dollhouse_sagrada"]:
+		var lay := LayoutFiles.load_layout("res://data/layouts/%s.json" % id, DataReader.new())
+		var w := SimWorld.new(1, 1, lay)
+		var area := w.solid_grid.floor_area
+		for way: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN]:
+			var mid := area.get_center()
+			var at := mid + way * (area.size * 0.5 - Vector2(3.0, 3.0))
+			w.humans[0].position = Vector3(at.x, lay.ground_y, maxf(at.y, 14.0))
+			w.dogs[0].position = w.humans[0].position + Vector3(way.x, 0.0, way.y)
+			w.reset_leash(0)
+			for _t in 5 * SimClock.HZ:
+				w.step([InputFrame.make(way, InputFrame.Act.SPRINT)])
+			for p: Vector3 in [w.dogs[0].position, w.humans[0].position]:
+				check(area.has_point(Vector2(p.x, p.z)), "%s %s: at %s" % [id, way, p])
+
+
+func test_a_leash_slips_off_the_storey_both_have_left() -> void:
+	var reg := LayoutFiles.load_registry(DataReader.new())
+	var ground := Solid.make(
+		"g0", reg.get_kind("ground"), "d", Vector3(0.0, -0.1, 0.0), Vector3(10.0, 0.1, 10.0)
+	)
+	var deck := Solid.make(
+		"d1", reg.get_kind("deck"), "d", Vector3(0.0, 3.25, 0.0), Vector3(10.0, 0.1, 10.0)
+	)
+	var obs := RopeObstacles.from_solids([ground, deck])
+	var rope := RopeSim.new()
+	var dog := Vector3(-0.5, 0.35, 0.0)
+	var hand := Vector3(0.5, 0.9, 0.0)
+	rope.reset(dog, hand)
+	for i in range(3, RopeSim.N - 3):  # as it lies after a drop: over the deck
+		rope.points[i] = Vector3(lerpf(-0.5, 0.5, float(i) / (RopeSim.N - 1)), 3.4, 0.0)
+	rope.prev = rope.points.duplicate()
+	for k in 240:
+		rope.step(dog, hand, obs)
+	var top := 0.0
+	for p in rope.points:
+		top = maxf(top, p.y)
+	check(top < 3.0, "the leash came down after them (top %.2f)" % top)
+	check(rope.stretch <= 1.0, "and is slack a meter apart (stretch %.2f)" % rope.stretch)

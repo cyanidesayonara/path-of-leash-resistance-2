@@ -1,6 +1,6 @@
 {
   "id": "sagrada_walk",
-  "title": "Round the Sagrada Família",
+  "title": "Around the Sagrada Família",
   "notes": "M5 Season 1: fifth playable barri on Metro L5 (central basilica monument, twin reflecting ponds & bustling tourist park).",
   "layout": "res://data/layouts/sagrada_familia.json",
   "cracks": 3,
@@ -10,5 +10,8 @@
     {"id": "mark_park", "kind": "mark", "label": "Mark a park plane tree", "solid": "sf_tree_w2"},
     {"id": "wrap_lamp", "kind": "wrap", "label": "Wrap a Mallorca plaza lamp", "solid": "sf_lamp_sw", "turns": 1},
     {"id": "scatter_sf", "kind": "scatter", "label": "Scatter the Sagrada Família pigeons", "count": 1}
+  ],
+  "coop_goals": [
+    {"id": "coop_maypole", "kind": "coop", "what": "maypole", "label": "Wrap the same pole together (Maypole)", "count": 1}
   ]
 }

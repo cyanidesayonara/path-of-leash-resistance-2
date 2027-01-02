@@ -27,6 +27,11 @@ float inside(float d, float px) {
 
 void fragment() {
 	vec3 col = skin * COLOR.rgb;
+	// warm cheeks, a warm nose and warm ears
+	vec3 cheek = (vec3(abs(v_at.x), v_at.yz) - vec3(0.098, 0.125, -0.13)) / 0.036;
+	vec3 tip = (v_at - vec3(0.0, 0.15, -0.21)) / 0.034;
+	float warm = max(max(exp(-dot(cheek, cheek)), 0.8 * exp(-dot(tip, tip))), 0.6 * smoothstep(0.165, 0.185, abs(v_at.x)));
+	col *= 1.0 - warm * vec3(0.0, 0.17, 0.15);
 	ROUGHNESS = 0.62;
 	SPECULAR = 0.35;
 	RIM = 0.25;

@@ -262,6 +262,11 @@ def build() -> dict:
         # Benches, bins, bollards & flower beds
         {"id": "reial_bench_n", "kind": "bench", "x": 72, "z": 50, "y": Y},
         {"id": "reial_bench_s", "kind": "bench", "x": 88, "z": 92, "y": Y},
+        # loose earth by the palms, one with something under it (docs/specs/buried-find.md)
+        *(
+            {"id": f"reial_earth_{n}", "kind": "loose_earth", "variant": "key", "x": x, "z": z, "y": Y}
+            for n, (x, z) in {"nw": (59.6, 55.4), "sw": (59.6, 86.6), "ne": (100.4, 55.4), "se": (100.4, 86.6)}.items()
+        ),
         {"id": "reial_bed_w", "kind": "flower_bed", "x": 66, "z": 58, "y": Y},
         {"id": "reial_bed_e", "kind": "flower_bed", "x": 94, "z": 84, "y": Y},
         {"id": "reial_bin_1", "kind": "bin", "x": 50, "z": 92, "y": Y},
@@ -340,6 +345,12 @@ def build() -> dict:
         {"id": "bell_0", "kind": "bell", "label": "Cathedral cloister bell-rope", "x": -16.0, "z": -64.0, "y": Y},
         {"id": "musician_reial", "kind": "musician", "label": "Plaça Reial guitarist", "x": 80.0, "z": 62.0, "y": Y},
         {"id": "musician_seu", "kind": "musician", "label": "Cathedral square violinist", "x": -31.0, "z": -62.0, "y": Y},
+        # Floating L-E-A-S-H letters along Reial -> Vidre -> Ferran -> Colom -> Rambla
+        {"id": "letter_l", "kind": "letter", "label": "L", "x": 68.0, "z": 66.0, "y": Y},
+        {"id": "letter_e", "kind": "letter", "label": "E", "x": 80.0, "z": 39.0, "y": Y},
+        {"id": "letter_a", "kind": "letter", "label": "A", "x": 54.0, "z": 29.0, "y": Y},
+        {"id": "letter_s", "kind": "letter", "label": "S", "x": 29.0, "z": 66.0, "y": Y},
+        {"id": "letter_h", "kind": "letter", "label": "H", "x": 80.0, "z": 106.0, "y": Y},
         *new_anchors(),
     ]
 

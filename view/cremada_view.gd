@@ -6,7 +6,7 @@ extends Node3D
 ## the sim and never writes it.
 
 const LOOK := {
-	"hoodie": 2, "trousers": 0, "shoes": 4, "hair": 7, "hair_color": 0, "glasses": 0, "cans": 0
+	"top_color": 2, "pants": 0, "shoes": 4, "hair": 7, "hair_color": 0, "glasses": 0, "cans": 0
 }
 const FACES: Array[Dictionary] = [
 	{"skin": 1, "face": 1}, {"skin": 0, "face": 0}, {"skin": 2, "face": 0}

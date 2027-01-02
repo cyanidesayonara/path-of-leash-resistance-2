@@ -14,5 +14,8 @@
     {"id": "visit_mirador", "kind": "visit", "label": "Reach the lookout", "anchor": "place_mirador", "radius": 8.0},
     {"id": "visit_castle", "kind": "visit", "label": "Climb toward the castle", "anchor": "place_castle", "radius": 20.0},
     {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of hill pigeons", "count": 2}
+  ],
+  "coop_goals": [
+    {"id": "coop_maypole", "kind": "coop", "what": "maypole", "label": "Wrap the same pole together (Maypole)", "count": 1}
   ]
 }

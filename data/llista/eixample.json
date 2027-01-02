@@ -32,7 +32,7 @@
     {
       "id": "lamp_wrap",
       "kind": "wrap",
-      "label": "Two turns round the superblock's lamp",
+      "label": "Two turns around the superblock's lamp",
       "solid": "superilla_lamp_c",
       "turns": 2.0,
       "core": true

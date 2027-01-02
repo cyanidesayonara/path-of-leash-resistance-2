@@ -46,7 +46,7 @@
     {
       "id": "lamp_wrap",
       "kind": "wrap",
-      "label": "Two turns round a lamp on the boards",
+      "label": "Two turns around a lamp on the boards",
       "solid": "adr_lamp_9",
       "turns": 2.0
     },

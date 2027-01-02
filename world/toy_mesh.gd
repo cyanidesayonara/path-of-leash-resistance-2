@@ -9,6 +9,7 @@ const BEVEL := 0.018  # m, the one bevel radius
 const BEVEL_SHARE := 0.28  # of a box's thinnest side, for slats and rails
 ## A lathe edge sharper than this keeps its crease (cosine).
 const CREASE := 0.8
+const COURSES := preload("res://world/shaders/temple_stone.gdshader")
 
 ## Everything added lands through this: a building modelled facing +z, turned.
 var frame := Transform3D.IDENTITY
@@ -25,6 +26,16 @@ static func paint(
 		m.albedo_color = col
 		m.roughness = rough
 		m.metallic = metal
+		cache[key] = m
+	return cache[key]
+
+
+## Cut stone in courses, for the walls of what is old.
+static func stone(cache: Dictionary[String, Material], key: String, col: Color) -> Material:
+	if not cache.has(key):
+		var m := ShaderMaterial.new()
+		m.shader = COURSES
+		m.set_shader_parameter("stone_color", col)
 		cache[key] = m
 	return cache[key]
 

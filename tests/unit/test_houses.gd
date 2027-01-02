@@ -195,6 +195,37 @@ func test_a_building_has_round_corners() -> void:
 
 ## Street art (WallArt): a painted wall is a bare one, the picture lies on it
 ## and inside it, and a barri without street art has none.
+## The shader draws a shop to a bay, so where a front ends inside one it has to
+## know how much is left: a name was cut off at the corner (backlog 93).
+func test_a_front_says_where_it_ends_inside_a_bay() -> void:
+	var layout := _layout("gracia_loop")
+	var style := _style(layout)
+	var ends := 0
+	for b in _buildings(layout):
+		if b.bend != null:
+			continue
+		var a := HouseMesh.build(b, style).surface_get_arrays(0)
+		var at: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var nor: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+		var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+		var uv2: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
+		for k in range(0, at.size(), 3):
+			if roundi(uv2[k].y) % 16 != HouseMesh.Part.FRONT:
+				continue
+			var mark := (uv[k].x - roundf(uv[k].x)) / HouseMesh.LOST
+			for v in range(k, k + 3):
+				var w := at[v] + b.center
+				var along := (w.z if absf(nor[v].x) > 0.5 else w.x) / style.bay_width
+				if absf(along - roundf(along)) < 0.003:
+					continue
+				ends += 1
+				var lost := along - floorf(along) if mark > 0.0 else along - ceilf(along)
+				if absf(lost - mark) > 0.01:
+					check(false, "%s ends %.2f into a bay and says %.2f" % [b.id, lost, mark])
+					return
+	check(ends > 20, "and some do: %d" % ends)
+
+
 func test_murals_hang_on_bare_walls() -> void:
 	var layout := _layout("gracia_loop")
 	var style := _style(layout)

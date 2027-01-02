@@ -78,12 +78,15 @@ static func _wall(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]
 	var coping := ToyMesh.paint(cache, "_hill_coping", COPING, 0.85)
 	var tall := half.y * 2.0
 	var cap := 0.14
-	var body := Vector3(half.x * 2.0, tall - cap, half.z * 2.0 - 0.08)
+	# a little proud of the terrace's own edge, or its paving shows through
+	var body := Vector3(half.x * 2.0, tall - cap, half.z * 2.0 + 0.03)
 	t.box(stone, body, Vector3.DOWN * cap * 0.5)
 	for k in floori((tall - cap) / COURSE):
 		var y := COURSE * (k + 1) - half.y
 		t.box(joint, Vector3(body.x, 0.04, body.z + 0.025), Vector3.UP * y)
-	t.box(coping, Vector3(half.x * 2.0, cap, half.z * 2.0), Vector3.UP * (half.y - cap * 0.5))
+	t.box(
+		coping, Vector3(half.x * 2.0, cap, half.z * 2.0 + 0.11), Vector3.UP * (half.y - cap * 0.5)
+	)
 
 
 ## A market stall: a cloth-skirted counter heaped with what it sells, under a

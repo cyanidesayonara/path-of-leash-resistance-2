@@ -1,12 +1,27 @@
 class_name GroundBits
 extends RefCounted
 ## What lies flat on a street in use (docs/specs/street-life.md, Underfoot):
-## manhole covers, drains, stains, gum, a flyer, what children drew in chalk, and
-## leaves under the trees.
+## manhole covers, drains, stains, gum, a flyer, cigarette ends, a patch where a pipe
+## was dug up, the dirt along the foot of every wall, and leaves under the trees.
 ## Painted quads a hair over the paving, a MultiMesh to each square of the
 ## barri: nothing to trip on, and the same each time.
 
-enum Bit { MANHOLE, DRAIN, LEAVES, STAIN, GUM, PAPER, PEBBLES, TRACKS, DAISIES, CHALK }
+enum Bit {
+	MANHOLE,
+	DRAIN,
+	LEAVES,
+	STAIN,
+	GUM,
+	PAPER,
+	PEBBLES,
+	TRACKS,
+	DAISIES,
+	FOOT,
+	WEE,
+	BUTTS,
+	DROPPINGS,
+	PATCH
+}
 
 const SHADER := preload("res://world/shaders/ground_bits.gdshader")
 const CELL := 32.0  # m
@@ -15,21 +30,29 @@ const EVERY := 2.3  # m between two places something may lie
 const EDGE := 0.6  # m in from the edge of its ground
 const LIFT := 0.004  # m over it, and a little more each so none fight
 const CLEAR := 0.2  # m off anything solid
-const CHALK_CLEAR := 1.3  # m: nobody draws under a bench
+const FOOT_EVERY := 2.4  # m along a wall
+const FOOT_SIZE := Vector2(1.5, 0.95)  # of FOOT_EVERY, and m out from the wall
+const FOOT_IN := 0.12  # m of it that goes in under the wall
+const WEE_SHARE := 0.09  # of the places along a wall
 ## Ground with things of its own on it already.
 const SPARED := ["litter", "timber", "yard"]
+const SOFT := ["litter", "saulo"]  # and no wall stains it
 ## How much of what comes, on a street, on sand and on grass: the rest of the
 ## places stay clean.
 const STREET: Dictionary[Bit, float] = {
 	Bit.MANHOLE: 0.022,
 	Bit.DRAIN: 0.02,
 	Bit.LEAVES: 0.05,
-	Bit.STAIN: 0.2,
-	Bit.GUM: 0.17,
-	Bit.PAPER: 0.035
+	Bit.STAIN: 0.17,
+	Bit.GUM: 0.14,
+	Bit.PAPER: 0.035,
+	Bit.BUTTS: 0.09,
+	Bit.DROPPINGS: 0.035,
+	Bit.PATCH: 0.02
 }
+const DIRTY: Array[Bit] = [Bit.STAIN, Bit.GUM, Bit.PAPER, Bit.BUTTS, Bit.DROPPINGS, Bit.PATCH]
 ## A street takes this much of it where nothing is grimy, and where all is.
-const DIRT := Vector2(0.6, 1.9)
+const DIRT := Vector2(0.6, 1.75)
 const SAND: Dictionary[Bit, float] = {
 	Bit.PEBBLES: 0.42, Bit.TRACKS: 0.16, Bit.LEAVES: 0.12, Bit.PAPER: 0.012
 }
@@ -39,11 +62,6 @@ const TUFT_SHARE := 0.55
 const TUFT_TALL := 0.13  # m
 const DRIFTS := 7  # of leaves round a tree
 const DRIFT_REACH := 3.2  # m
-## A square's name is laid about its anchor (PlaceLabels): this much each way round it is
-## kept from what would show through the letters.
-const NAME_ROOM := Vector2(9.5, 2.6)  # m
-const OFF_NAMES: Array[Bit] = [Bit.MANHOLE, Bit.DRAIN, Bit.CHALK]
-const HOPSCOTCH := 5.0 / 5.99  # of the drawings, the seed from which it is one (the shader's)
 const FALLEN := Color("#a07a35")
 
 
@@ -60,7 +78,7 @@ static func spread(root: Node3D, layout: Layout, style: BarriStyle) -> Array[Arr
 	var cache: Dictionary[String, Material] = {}
 	var street := on_street(style.grime)
 	street[Bit.LEAVES] *= Seasons.strewn(style.season)
-	street[Bit.CHALK] = style.chalk
+	var soft: Array[Rect2] = []
 	for s in layout.drawn():
 		if s.kind.id == "tree" and BarriTrees.kind_of(s, style) != "palm":
 			trees.append(Vector3(s.center.x, s.bottom(), s.center.z))
@@ -69,6 +87,8 @@ static func spread(root: Node3D, layout: Layout, style: BarriStyle) -> Array[Arr
 		if s.kind.id == "road" or BeachDressing.is_shore(s):
 			continue
 		for zone in style.paving_of(s.id).zones(GroundMesh.rect_of(s)):
+			if zone.paving.kind in SOFT:
+				soft.append(zone.rect)
 			if zone.paving.kind == "saulo" and is_lawn(zone.paving.color):
 				_fill(laid, grid, zone.rect, s.top(), LAWN, s.bend)
 				var spots := WildWeeds.spots(grid, zone.rect, s.top(), TUFTS, TUFT_SHARE, 7)
@@ -87,34 +107,75 @@ static func spread(root: Node3D, layout: Layout, style: BarriStyle) -> Array[Arr
 			var y := Collide.floor_near(grid, foot + out + Vector3.UP * 0.1, -INF)
 			if is_equal_approx(y, foot.y):
 				_lay(laid, grid, rng, Bit.LEAVES, foot + out)
-	var names := names_of(layout)
-	return laid.filter(func(one: Array) -> bool: return not _under_a_name(one, names))
+	for s in layout.drawn():
+		if s.kind.id == "building":
+			_along_walls(laid, grid, s, soft)
+	return laid
 
 
-## Where a place's name may be laid.
-static func names_of(layout: Layout) -> Array[Rect2]:
-	var out: Array[Rect2] = []
-	for id: String in layout.anchors:
-		if id.begins_with("plaza_") or layout.anchor_kinds[id] == "place":
-			var at := layout.anchor(id)
-			out.append(Rect2(Vector2(at.x, at.z) - NAME_ROOM, NAME_ROOM * 2.0))
-	return out
+## The dirt along the foot of a building's walls, and where a dog has been.
+static func _along_walls(laid: Array[Array], grid: SolidGrid, b: Solid, soft: Array[Rect2]) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = absi(b.id.hash())
+	var turned := Basis(Vector3.UP, b.yaw)
+	for out: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
+		var along := Vector3.UP.cross(out)
+		var deep := absf(out.dot(b.half))
+		var wide := absf(along.dot(b.half)) * 2.0
+		var many := maxi(1, roundi(wide / FOOT_EVERY))
+		for k in many:
+			var t := ((k + 0.5) / many - 0.5) * wide
+			var foot := Vector3(b.center.x, b.bottom(), b.center.z)
+			var at := foot + turned * (out * deep + along * t)
+			var to := foot + turned * (out * (deep + 0.3) + along * t)
+			if b.bend != null:
+				at = b.bend.carry(at)
+				to = b.bend.carry(to)
+			if soft.any(func(r: Rect2) -> bool: return r.has_point(Vector2(to.x, to.z))):
+				continue
+			var face := to - at
+			var size := Vector2(wide / many * FOOT_SIZE.x, FOOT_SIZE.y)
+			_by_wall(laid, grid, rng, Bit.FOOT, at, face, size)
+			if rng.randf() < WEE_SHARE:
+				var aside := turned * along * rng.randf_range(-0.8, 0.8)
+				var wee := Vector2(0.4, rng.randf_range(0.6, 1.3))
+				_by_wall(laid, grid, rng, Bit.WEE, at + aside, face, wee)
 
 
-static func _under_a_name(one: Array, names: Array[Rect2]) -> bool:
-	var data: Color = one[1]
-	var where: Transform3D = one[0]
-	if roundi(data.r) not in OFF_NAMES:
-		return false
-	var at := Vector2(where.origin.x, where.origin.z)
-	return names.any(func(r: Rect2) -> bool: return r.has_point(at))
+## One of them on the ground that the wall at `at` stands on, out from it along `face`.
+static func _by_wall(
+	laid: Array[Array],
+	grid: SolidGrid,
+	rng: RandomNumberGenerator,
+	bit: Bit,
+	at: Vector3,
+	face: Vector3,
+	size: Vector2
+) -> void:
+	var out := Vector3(face.x, 0.0, face.z).normalized()
+	var near := at + out * 0.3 + Vector3.UP * 0.6
+	var y := Collide.floor_near(grid, near, -INF)
+	if not is_finite(y) or not Collide.push_out_near(grid, near, 0.1, 0.4).is_equal_approx(near):
+		return  # another house, or nothing to stand on
+	for side: float in [-0.4, 0.4]:
+		var spot := near + Vector3.UP.cross(out) * side * size.x + out * (size.y - FOOT_IN - 0.35)
+		if absf(Collide.floor_near(grid, spot, -INF) - y) > 0.01:
+			return  # a kerb or a step
+	var mid := Vector3(at.x, y, at.z) + out * (size.y * 0.5 - FOOT_IN)
+	_put(laid, mid, atan2(out.x, out.z), Color(bit, rng.randf(), size.x, size.y))
+
+
+static func _put(laid: Array[Array], at: Vector3, turn: float, data: Color) -> void:
+	var up := LIFT + 0.0004 * (laid.size() % 9)
+	var turned := Basis(Vector3.UP, turn).scaled_local(Vector3(data.b, 1.0, data.a))
+	laid.append([Transform3D(turned, at + Vector3.UP * up), data])
 
 
 ## How much of what lies on a street in a barri as grimy as this. The covers
 ## and drains are the city's own: as many everywhere.
 static func on_street(grime: float) -> Dictionary[Bit, float]:
 	var out := STREET.duplicate()
-	for bit: Bit in [Bit.STAIN, Bit.GUM, Bit.PAPER]:
+	for bit in DIRTY:
 		out[bit] = STREET[bit] * lerpf(DIRT.x, DIRT.y, grime)
 	return out
 
@@ -156,23 +217,16 @@ static func _lay(
 ) -> void:
 	var size := size_of(bit, rng)
 	var turn := rng.randf() * TAU
-	if bit in [Bit.MANHOLE, Bit.DRAIN]:
+	if bit in [Bit.MANHOLE, Bit.DRAIN, Bit.PATCH]:
 		turn = 0.0
-	elif bit == Bit.CHALK:  # the right way up from the south, more or less
-		turn = (turn / PI - 1.0) * 0.5
 	var draw := rng.randf()
-	if bit == Bit.CHALK and draw > HOPSCOTCH:
-		size = Vector2(1.25, 3.3)
 	var data := Color(bit, draw, size.x, size.y)
 	var body := at + Vector3.UP * 0.05
-	var clear := CHALK_CLEAR if bit == Bit.CHALK else CLEAR
-	if not Collide.push_out_near(grid, body, clear, 0.4).is_equal_approx(body):
+	if not Collide.push_out_near(grid, body, CLEAR, 0.4).is_equal_approx(body):
 		return
 	if absf(Collide.floor_near(grid, body, -INF) - at.y) > 0.01:
 		return  # another ground lies over this one here
-	var up := LIFT + 0.0004 * (laid.size() % 9)
-	var turned := Basis(Vector3.UP, turn).scaled_local(Vector3(size.x, 1.0, size.y))
-	laid.append([Transform3D(turned, at + Vector3.UP * up), data])
+	_put(laid, at, turn, data)
 
 
 ## (m) How wide and deep one of them is.
@@ -192,8 +246,10 @@ static func size_of(bit: Bit, rng: RandomNumberGenerator) -> Vector2:
 			return Vector2(0.6, rng.randf_range(2.4, 4.4))
 		Bit.DAISIES:
 			return Vector2.ONE * rng.randf_range(1.0, 2.4)
-		Bit.CHALK:
-			return Vector2.ONE * rng.randf_range(1.5, 2.2)
+		Bit.BUTTS, Bit.DROPPINGS:
+			return Vector2.ONE * rng.randf_range(0.5, 1.1)
+		Bit.PATCH:
+			return Vector2(rng.randf_range(0.5, 1.1), rng.randf_range(0.5, 2.4))
 	return Vector2(0.15, 0.21) if rng.randf() < 0.6 else Vector2(0.07, 0.14)
 
 
@@ -212,6 +268,7 @@ static func _draw(root: Node3D, laid: Array[Array], style: BarriStyle) -> void:
 	mat.set_shader_parameter(
 		"leaf_color", Seasons.fallen(style.season, style.leaf_color.lerp(FALLEN, 0.6))
 	)
+	mat.set_shader_parameter("grime", style.grime)
 	quad.material = mat
 	for cell: Vector2i in cells:
 		var mm := MultiMesh.new()

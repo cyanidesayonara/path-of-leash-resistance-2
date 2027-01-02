@@ -13,6 +13,7 @@ func test_settings_round_trip_through_their_file() -> void:
 	s.fullscreen = true
 	s.render_scale = 0.75
 	s.show_hints = false
+	s.small_map = false
 	check(s.save_to(PATH), "saved")
 	var back := GameSettings.load_from(PATH)
 	check_eq(back.master, 0.4, "master volume")
@@ -20,6 +21,7 @@ func test_settings_round_trip_through_their_file() -> void:
 	check(back.fullscreen, "full screen")
 	check_eq(back.render_scale, 0.75, "render scale")
 	check(not back.show_hints, "hints off")
+	check(not back.small_map, "small map off")
 	DirAccess.remove_absolute(PATH)
 
 

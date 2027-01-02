@@ -36,7 +36,7 @@ Budget: twenty walkers on the integrated GPU.
 6. **Budget: twenty walkers (`CrowdView`).** `CrowdView` draws all human
    bodies in one `MultiMeshInstance3D` and all NPC dogs in a second
    `MultiMeshInstance3D` (two draw calls total for 20 walkers), plus one
-   tube mesh per NPC walker leash.
+   tube mesh per NPC walker leash. Since 2027-01-01 a barri has up to 220.
 
 ## Off their routes
 
@@ -61,6 +61,45 @@ Beyond 15 m of the camera and of every dog a person is drawn as the coarse
 twin that also casts their shadow, in the same clothes: a sixth of the
 triangles.
 
+Whoever no camera sees is left out of the MultiMesh, and so is every shadow
+farther off than 45 m (`InView`). The second player's camera is in the group
+`InView.EYES`.
+
+## Going round
+
+A route that starts with `crowd_pass` is a loop: those on it go round and never
+turn back, spread along it, each at their own pace (0.95 to 1.35 m/s). One in
+three walks beside the one in front and keeps up with them
+(`street-life.md`, Passing through).
+
+## Company
+
+Santtu, 2027-01-01: "People walking around in big groups, our smaller groups. Usually
+walking shoulder to shoulder. The way Spanish people do."
+
+A route that starts with `crowd_band` has parties on it (`CrowdParty`, `CrowdStroll`):
+two to five friends in one row across the street, a family with the children between
+them, an old couple arm in arm, two to four visitors, a tour behind a guide's flag.
+`_sights_` loops have more tours and visitors, `_city_` ones more neighbors. Each party
+walks for a while, then stands in the middle of it all and talks, turned to one another.
+They make way for your human one at a time and close the row again behind them.
+
+- **Who** (`CrowdParty.Role`): locals, tourists (backpacks, straw hats), guides,
+  children, the old, and those who sell (`street-life.md`, Sellers).
+- **What they carry** besides their clothes is `CrowdKit`: the flag, a cane, a cool box,
+  a balloon, a MultiMesh for each. Hats and backpacks are part of the body, so they turn
+  and bend with it.
+- **How often they are stepped** goes by how near the nearest dog or human is: every
+  tick within 9 m, every second tick in between and every fourth beyond that.
+
+### The leash in a crowd
+
+"Fun and challenging, but doesn't hold you back too much, no pun intended."
+(`CrowdLeash`.) A taut leash across somebody's way stops them for 0.3 s (0.9 s if they
+were standing there); then they step over it, hopping, and for a while it passes them as
+if they were not there. So a crowd catches the leash often and never holds it for a
+second. A leash whipped across their shins trips them, and they say so.
+
 ## How they look
 
 Backlog 47: people of the same make as the player's human, not pastel
@@ -72,6 +111,16 @@ crowd stays two draw calls (`CrowdBodies`, `view/crowd_bodies.gd`).
 - **Tagged parts.** Each part carries a tag in its vertex color: the region
   it is colored as, the limb it swings with, the feature that shows it, and
   in alpha how deep a hollow it lies in.
+- **Bodies.** Heads 0.79 to 0.93 of the sculpt's, legs up to a fifth longer, shoulders,
+  hips and bellies of every width. The last 32 of the 128 seeds are kept: 96 to 111 for
+  the old (gray, and they stoop), from 112 for children, who keep the sculpt's big head.
+- **Cloth, hair and skin** (`cloth.gdshaderinc`, which the player's human wears too):
+  jersey, knit, linen, denim or twill, woven into the color and the normal; folds at
+  elbows, waist and knees; seams, pockets, buttons, a fly, laces; hair in locks with a
+  ring of light; cheeks, and freckles on some. Drawn by where a point lies on the resting
+  body, no textures, and none of it beyond a few meters.
+- **Hips and thighs are one pair of trousers**: lit by one normal and darkened by one
+  rule, whatever parts they are made of.
 - **Outfits.** The seed picks top, bottoms, skin, hair, shoes and accent; the
   mask (`CrowdBodies.outfit_mask`) one of four heads of hair (cropped, long,
   a bun, curls), and maybe a cap, a beard, glasses, a skirt, a shoulder bag
@@ -91,8 +140,9 @@ crowd stays two draw calls (`CrowdBodies`, `view/crowd_bodies.gd`).
   the sim's ends are close to both.
 - **Numbers stay small.** The web renderer keeps instance data as half
   floats, whole only up to 2048: the phase stays within one turn, seed and
-  bow share one number, and the mask has eleven bits (a test).
-- **Cost.** 9,700 triangles a person and 4,100 a dog, most of them clothes
+  bow share one number, and thirteen features fit in eleven bits, since a person has one
+  head of hair (`CrowdBodies.folded`, a test).
+- **Cost.** 10,800 triangles a person and 4,100 a dog, most of them clothes
   not worn, which collapse to a point; coarse twins of 1,700 and 800 cast the
   shadows. The busiest walk, the Gràcia loop, has 32 people.
 - **The castellers** (`CastellersView`) and whoever rides the traffic
@@ -113,6 +163,8 @@ crowd stays two draw calls (`CrowdBodies`, `view/crowd_bodies.gd`).
   the meshes, a person stands 1.7-1.8 m, outfits vary and dog walkers
   carry no phone, and a walker's gait advances while walking and settles
   when standing.
+- `tests/unit/test_company.gd`: parties walk abreast, stop to talk, make way, step over a
+  leash and trip on a fast one; who looks old, who a child, who sells.
 - Drive `tools/drives/people.json`: pedestrians and dog walkers crossing
   Plaça del Sol, two close shots of the crowd mid-stride, plus a 20-walker
   budget sample.

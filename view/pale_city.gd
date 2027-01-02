@@ -176,6 +176,15 @@ func _ground(land: Rect2) -> void:
 		mi.position.y = _foot
 		mi.extra_cull_margin = REACH
 		_show(mi)
+	if around.relief.is_empty():
+		return
+	var cliffs := MeshInstance3D.new()
+	cliffs.name = "Cliffs"
+	cliffs.mesh = PaleCliffs.mesh(Rect2(b.position, Vector2(b.size.x, z1 - b.position.y)), around)
+	cliffs.material_override = mat
+	cliffs.position.y = _foot
+	cliffs.extra_cull_margin = REACH
+	_show(cliffs)
 
 
 ## `piece` of ground with points wherever the land bends, for the shader to lift.
@@ -571,7 +580,7 @@ func _traffic(south: float, spread: float) -> void:
 			lengths.append(last - north)
 	if runs.is_empty() or around.cars <= 0:
 		return
-	var mm := _many(BoxMesh.new(), around.cars, true)
+	var mm := _many(CarMesh.far_off(), around.cars, true)
 	for i in around.cars:
 		var k := _rng.randi() % runs.size()
 		var run := runs[k]

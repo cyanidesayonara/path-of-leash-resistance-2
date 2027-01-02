@@ -15,7 +15,7 @@ from pathlib import Path
 
 from barri_routes import drawn_walk, reverse_walk
 from layout_json import compact
-from layout_parts import PARAPET, anchor, around, block, ground, layout, level, prop, row, stairs, wall
+from layout_parts import PARAPET, anchor, around, block, ground, layout, level, prop, row, stairs, swim, wall
 from street_life import dress
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,6 +31,7 @@ SAND = 0.08
 SEA = -1.3
 BED = -2.2
 SHORE = 109  # the sand's last flat metre, and the seawall
+SWIM = (2, 114)  # x, the sea off the Miracle, as far as the breakwater
 CLIFF = 82  # the edge of the Balco
 WALL = 50  # the Roman wall's line
 RIM = 66  # the edge of the ground round the amphitheatre
@@ -229,7 +230,6 @@ def barriers() -> list[dict]:
         wall("rocks_1", "breakwater", BED, -0.1, (119, SHORE + 2.4), (150, SHORE + 2.4)),
         wall("rocks_2", "breakwater", BED, -0.3, (156, SHORE + 2.2), (188, SHORE + 2.2)),
         wall("rocks_3", "breakwater", BED, -0.1, (196, SHORE + 2.6), (EAST - 2, SHORE + 2.6)),
-        wall("shore", "rope_rail", SAND, SAND + 0.6, (0, SHORE - 0.4), (60, SHORE - 0.4), (117.7, SHORE - 0.4)),
         # hedges round the gardens
         *[wall(f"tar_hedge_{n}", "hedge", M, M + 0.7, *points) for n, points in enumerate([
             ((6.5, 64.6), (17.5, 64.6)), ((6.5, 73), (17.5, 73)), ((22.5, 64.6), (33.5, 64.6)), ((22.5, 73), (33.5, 73)),
@@ -387,6 +387,7 @@ def build() -> dict:
         "surfaces": surfaces(), "parcels": parcels(), "barriers": barriers(), "props": props(), "anchors": anchors(),
     })
     doc["manifest"]["seaLevel"] = SEA
+    doc["swim"] = swim((0, EAST), [SWIM], SHORE, SAND, SEA)
     return doc
 
 

@@ -10,5 +10,8 @@
     {"id": "mark_gat", "kind": "mark", "label": "Mark the big cat. It will not say a thing", "solid": "rav_gat"},
     {"id": "wrap_palm", "kind": "wrap", "label": "Wrap a palm on the Rambla", "solid": "palm_rav_w_3", "turns": 1},
     {"id": "scatter", "kind": "scatter", "label": "Scatter the Raval's pigeons", "count": 1}
+  ],
+  "coop_goals": [
+    {"id": "coop_bail", "kind": "coop", "what": "bail", "label": "Get the other dog out of a scolding", "count": 1}
   ]
 }

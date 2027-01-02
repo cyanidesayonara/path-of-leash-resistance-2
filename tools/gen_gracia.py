@@ -175,6 +175,9 @@ def build() -> dict:
     for idx, tx in enumerate([178, 182, 186], start=1):
         props.append({"id": f"sol_table_{idx}", "kind": "cafe_table", "x": tx, "z": 268, "y": Y})
     # Plaça de la Vila signature leash trick: leaning chair tower (sim/chair_tower.gd) + pastry cart Look-Up spot
+    # loose earth round Diamant, one patch with something under it (docs/specs/buried-find.md)
+    for n, (ex, ez) in enumerate([(169.5, 151.2), (173.4, 181.4), (184.4, 183.0), (189.6, 165.8)], 1):
+        props.append({"id": f"diamant_earth_{n}", "kind": "loose_earth", "variant": "ham", "x": ex, "z": ez, "y": Y})
     props.append({"id": "vila_chairs", "kind": "chair_tower", "x": 78.0, "z": 262.0, "y": Y})
     props.append({"id": "vila_bakery", "kind": "candy_cart", "x": 54.0, "z": 265.0, "y": Y})
     # Super Whirl bowling clusters within 6.5 m of Sol & Virreina central lamps
@@ -394,6 +397,9 @@ def build() -> dict:
     anchors.append({"id": "chairs_0", "kind": "chairs", "label": "The chair tower in Vila", "x": 78.0, "z": 262.0, "y": Y})
     anchors.append({"id": "musician_sol", "kind": "musician", "label": "Plaça del Sol busker", "x": 158.0, "z": 264.0, "y": Y})
     anchors.append({"id": "musician_virreina", "kind": "musician", "label": "Plaça de la Virreina busker", "x": 114.0, "z": 64.0, "y": Y})
+    # Floating L-E-A-S-H letters along the Gràcia neighborhood loop (backlog 90)
+    for glyph, lx, lz in [("L", 78.0, 167.0), ("E", 94.0, 122.0), ("A", 118.0, 72.0), ("S", 144.0, 122.0), ("H", 174.0, 171.0)]:
+        anchors.append({"id": f"letter_{glyph.lower()}", "kind": "letter", "label": glyph, "x": lx, "z": lz, "y": Y})
     return {
         "manifest": {
             "version": 2,

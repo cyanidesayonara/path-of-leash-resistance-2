@@ -14,12 +14,16 @@ import random
 from pathlib import Path
 
 from bends import line, streets
+from parked import parked
+from passing import RUGS, passing
+from sellers import sellers
 
 ROOT = Path(__file__).resolve().parent.parent
 KINDS = {k["id"]: k for k in json.loads((ROOT / "data" / "registry.json").read_text(encoding="utf-8"))["kinds"]}
 
 WALK = 2.0  # m clear on either side of a walk's own line
 OTHERS = 1.0  # m, and of where passersby and traffic go
+WAVES = 1.0  # m of sand left to the sea
 GAP = 0.75  # m between two things: nobody is wedged there (LayoutAudit.slots)
 WALL_GAP = 0.08  # m off the wall
 PAST = 2.0  # m left in front of a thing by a wall, to walk past it: no passage is blocked
@@ -69,9 +73,13 @@ class Town:
         parts = [d for d in self.districts]
         self.ground = [s for d in parts for s in d["surfaces"] if "x0" in s and "stairs" not in s and not s["id"].endswith("_roof")]
         self.ground = [s for s in self.ground if not s["id"].startswith("sea_water")]  # nobody stands on the sea
+        if "shore" in doc.get("swim", {}):  # nor walks where the last of the waves reach
+            dry = doc["swim"]["shore"] - WAVES
+            self.ground = [{**s, "z1": min(s["z1"], dry)} if s["elevation"] < 0.5 and s["z0"] < dry else s for s in self.ground]
         self.stairs = [_rect(s) for d in parts for s in d["surfaces"] if "stairs" in s]
         self.blocks = [p for d in parts for p in d["parcels"]]
         self.walls = [seg for d in parts for b in d["barriers"] for seg in _segments(b["points"])]
+        self.thick = [KINDS[b["kind"]].get("thickness", 0.3) / 2 for d in parts for b in d["barriers"] for _ in b["points"][1:]]
         self.roads = [(seg, r["carriagewayWidth"] / 2) for d in parts for r in d["roads"] for seg in _segments(r["points"])]
         self.props = [_circle(p) for d in parts for p in d["props"] if "to" not in p and p["kind"] not in LITTER]
         self.wires = [((p["x"], p["z"]), tuple(p["to"])) for d in parts for p in d["props"] if "to" in p]
@@ -363,6 +371,11 @@ def dress(doc: dict, name: str = "") -> dict:
     low, high = LITTER_PER
     main["props"] += _litter(town, rng, round((low + (high - low) * filth(doc)) * hundreds))
     main["anchors"] += _food(town, rng, max(3, round(FOOD_PER * hundreds)))
+    props, folk = sellers(Town(doc), KINDS, name, RUGS)
+    main["props"] += props
+    main["anchors"] += folk
+    main["anchors"] += passing(doc, Town(doc), name)
+    main["props"] += parked(Town(doc), name)
     return doc
 
 

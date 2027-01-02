@@ -1,5 +1,6 @@
 shader_type spatial;
 
+#include "res://world/shaders/unfolded.gdshaderinc"
 #include "res://world/shaders/wet.gdshaderinc"
 // The floor of a wood (docs/specs/collserola.md): oak leaves lying every way
 // over dark earth, needles between them, moss where it is damp and thin
@@ -42,7 +43,7 @@ vec2 leaves(vec2 p, float salt, float edge) {
 }
 
 void vertex() {
-	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_world_pos = laid_at((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, mat3(MODEL_MATRIX) * NORMAL);
 }
 
 void fragment() {

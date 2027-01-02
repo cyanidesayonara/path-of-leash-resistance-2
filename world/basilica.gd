@@ -166,7 +166,7 @@ static func _facade(
 	var stone := _stone(cache, false)
 	var pale := _stone(cache, false, true)
 	var dark := ToyMesh.paint(cache, "_temple_dark", DARK, 0.95)
-	var door := ToyMesh.paint(cache, "_temple_door", DOOR, 0.6)
+	var was := t.frame
 	var glass := BrokenTiles.paint(cache, "glass")
 	var foot := -half.y
 	for k in 3:
@@ -176,10 +176,11 @@ static func _facade(
 		var wide := 5.4 if middle else 4.2
 		var at := turn * Vector3(x, 0.0, half.x) + Vector3.UP * foot
 		var place := Transform3D(turn, at)
-		_pointed(t, pale, place, wide, tall, 0.1)
-		_pointed(t, dark, place, wide * 0.76, tall * 0.86, 0.14)
-		var leaf := Vector3(wide * 0.6, 3.1, 0.12)
-		t.box(door, leaf, place * Vector3(0.0, 1.55, 0.12), turn)  # coord-ok: a size
+		_pointed(t, pale, place, wide, tall, 0.05)
+		_pointed(t, dark, place, wide * 0.76, tall * 0.86, 0.075)
+		t.frame = was * place
+		Openings.door(t, Vector3.BACK * 0.03, Vector2(wide * 0.6, 3.1), cache, false, DOOR)
+		t.frame = was
 		if way == Way.NATIVITY:
 			var hood := place.translated_local(Vector3.UP * tall * 0.72)
 			_triangle(t, stone, hood, wide * 1.35, 9.5 if middle else 6.5, 1.1)
@@ -190,7 +191,7 @@ static func _facade(
 				t.ball(stone, 0.75 + 0.25 * (j % 2), lump, Vector3.ONE, 7)
 	if way == Way.NATIVITY:
 		var tree := turn * Vector3(0.0, foot + 23.5, half.x + 0.2)
-		var leaves := BrokenTiles.paint(cache, "hedge")
+		var leaves := GardenFurniture.hedge_leaves(cache)
 		t.lathe(
 			leaves,
 			PackedVector2Array([Vector2(1.7, 0.0), Vector2(1.3, 1.6), Vector2(0.0, 5.2)]),
@@ -243,15 +244,17 @@ static func _nave(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]
 	var stone := _stone(cache, false)
 	var pale := _stone(cache, false, true)
 	var dark := ToyMesh.paint(cache, "_temple_dark", DARK, 0.95)
-	var door := ToyMesh.paint(cache, "_temple_door", DOOR, 0.6)
+	var was := t.frame
 	for k in 3:
 		var x := (k - 1) * half.x * 0.62
 		var tall := 10.5 if k == 1 else 7.6
 		var wide := 6.4 if k == 1 else 5.0
 		var place := Transform3D(Basis.IDENTITY, Vector3(x, foot, half.z))
-		_pointed(t, pale, place, wide, tall, 0.1)
-		_pointed(t, dark, place, wide * 0.78, tall * 0.88, 0.14)
-		t.box(door, Vector3(wide * 0.6, 3.4, 0.12), place * Vector3(0.0, 1.7, 0.12))  # coord-ok: a size
+		_pointed(t, pale, place, wide, tall, 0.05)
+		_pointed(t, dark, place, wide * 0.78, tall * 0.88, 0.075)
+		t.frame = was * place
+		Openings.door(t, Vector3.BACK * 0.03, Vector2(wide * 0.6, 3.4), cache, false, DOOR)
+		t.frame = was
 		var hood := place.translated_local(Vector3.UP * tall * 0.9)
 		_triangle(t, stone, hood, wide * 1.15, 3.2 if k == 1 else 2.6, 0.6)
 		var light := Transform3D(

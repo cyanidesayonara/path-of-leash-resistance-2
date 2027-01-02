@@ -70,7 +70,7 @@ static func _church(t: ToyMesh, half: Vector3, cache: Dictionary[String, Materia
 		for k in 5:
 			var along := lerpf(-half.z + 2.4, z - 4.0, k / 4.0)
 			var wall := side * half.x
-			_arch(t, Vector3(wall, 1.6, along), Vector2(1.0, 2.6), side, [stone, glass])
+			_arch(t, Vector3(wall, 1.6, along), Vector2(1.0, 2.6), side, cache)
 			t.box(stone, BUTTRESS, Vector3(wall - side * 0.02, 2.6, along + 1.9))
 	# the front: a wave of a gable with stone balls on it
 	var cols := 21
@@ -121,12 +121,13 @@ static func _wavy(f: float) -> float:
 
 ## A round-headed opening in a side wall; `side` is the way it looks.
 static func _arch(
-	t: ToyMesh, foot: Vector3, size: Vector2, side: float, mats: Array[Material]
+	t: ToyMesh, foot: Vector3, size: Vector2, side: float, cache: Dictionary[String, Material]
 ) -> void:
+	var stone := ToyMesh.paint(cache, "si_stone", STONE, 0.9)
 	var turn := Basis(Vector3.UP, side * PI * 0.5)
-	t.box(mats[0], Vector3(size.x + 0.5, size.y, 0.2), foot + Vector3.UP * size.y * 0.5, turn)
+	t.box(stone, Vector3(size.x + 0.5, size.y, 0.2), foot + Vector3.UP * size.y * 0.5, turn)
 	t.cylinder(
-		mats[0],
+		stone,
 		size.x * 0.5 + 0.25,
 		size.x * 0.5 + 0.25,
 		0.2,
@@ -134,31 +135,21 @@ static func _arch(
 		14,
 		turn * Basis(Vector3.RIGHT, PI * 0.5)
 	)
-	var out := Vector3(side * 0.08, 0.0, 0.0)
-	t.box(mats[1], Vector3(size.x, size.y, 0.12), foot + out + Vector3.UP * size.y * 0.5, turn)
-	t.cylinder(
-		mats[1],
-		size.x * 0.5,
-		size.x * 0.5,
-		0.12,
-		foot + out + Vector3.UP * size.y,
-		14,
-		turn * Basis(Vector3.RIGHT, PI * 0.5)
-	)
+	var was := t.frame
+	t.frame = was * Transform3D(turn, foot)
+	Openings.window(t, Vector3.BACK * 0.08, size, cache, true)
+	t.frame = was
 
 
 ## A white doorway before the front, its scroll and its two balls. A parcel of
 ## its own, so that nobody walks through it.
 static func _porch(t: ToyMesh, half: Vector3, cache: Dictionary[String, Material]) -> void:
 	var pale := ToyMesh.paint(cache, "si_pale", PALE, 0.85)
-	var door := ToyMesh.paint(cache, "si_door", BRONZE.darkened(0.35), 0.8)
 	var high := half.y * 2.0 - 0.3
 	var z := half.z + 0.02
 	t.box(pale, Vector3(half.x * 2.0 - 0.2, high, half.z * 2.0), Vector3.UP * high * 0.5)
 	t.box(pale, Vector3(half.x * 2.0 + 0.3, 0.3, half.z * 2.0 + 0.3), Vector3.UP * (high + 0.1))
-	t.box(door, Vector3(1.9, 1.9, 0.1), Vector3(0.0, 0.95, z))  # coord-ok: a size
-	var flat := Basis(Vector3.RIGHT, PI * 0.5)
-	t.cylinder(door, 0.95, 0.95, 0.1, Vector3(0.0, 1.9, z), 16, flat)
+	Openings.door(t, Vector3(0.0, 0.02, z), Vector2(1.9, 1.9), cache, true, BRONZE.darkened(0.35))
 	t.ball(pale, 0.55, Vector3.UP * (high + 0.4), SCROLL, 10)
 	for side: float in [-1.0, 1.0]:
 		t.box(pale, Vector3(0.36, high, 0.14), Vector3(side * 1.5, high * 0.5, z))
@@ -220,9 +211,11 @@ static func _bell_tower(t: ToyMesh, foot: Vector3, cache: Dictionary[String, Mat
 	var pale := ToyMesh.paint(cache, "si_pale", PALE, 0.85)
 	var dark := ToyMesh.paint(cache, "si_dark", DARK, 0.9)
 	t.box(plaster, Vector3(TOWER * 2.0, 8.6, TOWER * 2.0), foot + Vector3.UP * 4.3)
+	var ledge := Vector3(TOWER * 2.0 + 0.3, 0.34, TOWER * 2.0 + 0.3)
+	t.box(pale, ledge, foot + Vector3.UP * 8.7)
 	_eight(t, foot, 8.4, 14.6, TOWER, plaster)
 	_eight(t, foot, 14.6, 19.6, TOWER - 0.25, stone)
-	for y: float in [8.6, 14.6, 19.6]:
+	for y: float in [14.6, 19.6]:
 		var r := TOWER * 1.08 + 0.12
 		var lip := PackedVector2Array(
 			[
@@ -325,4 +318,4 @@ static func _palace(t: ToyMesh, half: Vector3, cache: Dictionary[String, Materia
 		var step := HillFurniture.round_at(TAU * k / 12.0, 1.0)
 		var reach := (side * 0.5 - 0.3) / maxf(absf(step.x), absf(step.z))
 		t.box(white, Vector3(0.6, 0.9, 0.6), keep + step * reach + Vector3.UP * 13.4)  # coord-ok: a size
-	_arch(t, keep + Vector3(side * 0.5, 9.4, 0.0), Vector2(0.9, 1.6), 1.0, [stone, glass])
+	_arch(t, keep + Vector3(side * 0.5, 9.4, 0.0), Vector2(0.9, 1.6), 1.0, cache)

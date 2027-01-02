@@ -9,6 +9,12 @@ const HAIR_NAMES: Array[String] = [
 	"Bed hair", "Bun", "Short", "Curls", "Ponytail", "Bob", "Long", "Bald"
 ]
 const FACE_NAMES: Array[String] = ["Broad", "Fine"]
+const HEIGHT_NAMES: Array[String] = ["Tiny", "Small", "Medium", "Tall", "Towering"]
+const HEIGHTS: Array[float] = [0.84, 0.92, 1.0, 1.08, 1.17]  # of the sculpt's
+const BUILD_NAMES: Array[String] = ["Thin", "Slim", "Medium", "Sturdy", "Big"]
+const BUILDS: Array[float] = [0.8, 0.9, 1.0, 1.16, 1.34]
+const HEAD_NAMES: Array[String] = ["Little", "Just right", "Large"]
+const HEADS: Array[float] = [0.88, 1.0, 1.13]
 const GLASSES_NAMES: Array[String] = ["None", "Round", "Square"]
 
 const SKINS: Array[Color] = [
@@ -29,7 +35,13 @@ const HAIR_COLORS: Array[Color] = [
 	Color("#1f9e99"),
 	Color("#d9628c"),
 ]
-const HOODIES: Array[Color] = [
+const TOPS: Array[String] = ["hoodie", "tee", "striped", "sweater", "shirt", "jacket"]
+const TOP_NAMES: Array[String] = [
+	"Hoodie", "T-shirt", "Striped T-shirt", "Sweater", "Plaid shirt", "Jacket"
+]
+const BOTTOMS: Array[String] = ["jeans", "sweats", "shorts", "skirt"]
+const BOTTOM_NAMES: Array[String] = ["Jeans", "Sweatpants", "Shorts", "Skirt"]
+const TOP_COLORS: Array[Color] = [
 	Color("#3d73c7"),
 	Color("#8a3f5c"),
 	Color("#c94c42"),
@@ -39,7 +51,7 @@ const HOODIES: Array[Color] = [
 	Color("#e6e0d6"),
 	Color("#333842"),
 ]
-const TROUSERS: Array[Color] = [
+const PANTS: Array[Color] = [
 	Color("#454b66"),
 	Color("#6a5d50"),
 	Color("#2e4270"),
@@ -93,18 +105,27 @@ const SOCKS: Array[Color] = [
 ## The reel tells two players apart, so it is nobody's to choose.
 const REELS: Array[Color] = [Color("#ffb020"), Color("#1fc9b7")]
 
-## The parts in the order they are chosen; `face` ones are looked at close.
+## The parts in the order they are chosen; `face` ones are looked at close. What is
+## `usual` is the first, or the one named.
 const PARTS: Array[Dictionary] = [
+	{"id": "height", "label": "Height", "names": HEIGHT_NAMES, "face": false, "usual": 2},
+	{"id": "build", "label": "Build", "names": BUILD_NAMES, "face": false, "usual": 2},
+	{"id": "head", "label": "Head", "names": HEAD_NAMES, "face": false, "usual": 1},
 	{"id": "hair", "label": "Hair", "names": HAIR_NAMES, "face": true},
 	{"id": "hair_color", "label": "Hair color", "colors": HAIR_COLORS, "face": true},
 	{"id": "face", "label": "Face", "names": FACE_NAMES, "face": true},
 	{"id": "skin", "label": "Skin", "colors": SKINS, "face": true},
 	{"id": "glasses", "label": "Glasses", "names": GLASSES_NAMES, "face": true},
 	{"id": "cans", "label": "Headphones", "colors": CANS, "face": true},
-	{"id": "hoodie", "label": "Hoodie", "colors": HOODIES, "face": false},
-	{"id": "trousers", "label": "Trousers", "colors": TROUSERS, "face": false},
+	{"id": "top", "label": "Top", "names": TOP_NAMES, "face": false},
+	{"id": "top_color", "label": "Top color", "colors": TOP_COLORS, "face": false},
+	{"id": "bottoms", "label": "Bottoms", "names": BOTTOM_NAMES, "face": false},
+	{"id": "pants", "label": "Bottoms color", "colors": PANTS, "face": false},
 	{"id": "shoes", "label": "Shoes", "colors": SHOES, "face": false},
 ]
+
+## What a part was called in older saves.
+const ONCE: Dictionary[String, String] = {"top_color": "hoodie", "pants": "trousers"}
 
 ## What the two players' humans wear now, in the walk and in every film. The
 ## session sets it from the save (app/session_humans.gd).
@@ -116,21 +137,26 @@ static var worn: Array[Dictionary] = [usual(0), usual(1)]
 static func usual(who: int) -> Dictionary:
 	var out := {}
 	for part in PARTS:
-		out[part["id"]] = 0
+		out[part["id"]] = part.get("usual", 0)
 	if posmod(who, 2) == 1:
 		for id: String in [
-			"hair", "hair_color", "face", "skin", "cans", "hoodie", "trousers", "shoes"
+			"hair", "hair_color", "face", "skin", "cans", "top_color", "pants", "shoes"
 		]:
 			out[id] = 1
 	return out
 
 
 static func count(id: String) -> int:
+	var part := _part(id)
+	var options: Array = part.get("names", part.get("colors", []))
+	return options.size()
+
+
+static func _part(id: String) -> Dictionary:
 	for part in PARTS:
 		if part["id"] == id:
-			var options: Array = part.get("names", part.get("colors", []))
-			return options.size()
-	return 0
+			return part
+	return {}
 
 
 ## A saved look, checked part by part: what is missing or makes no sense is
@@ -141,7 +167,7 @@ static func valid(raw: Variant, who: int) -> Dictionary:
 		return out
 	var saved: Dictionary = raw
 	for id: String in out:
-		var v: Variant = saved.get(id)
+		var v: Variant = saved.get(id, saved.get(ONCE.get(id, id)))
 		if typeof(v) != TYPE_INT and typeof(v) != TYPE_FLOAT:
 			continue
 		var at := int(str(v).to_float())
@@ -166,14 +192,19 @@ static func paints(look: Dictionary, who: int) -> Dictionary:
 	var hair: int = look["hair_color"]
 	var shoe: int = look["shoes"]
 	return {
+		"tall": HEIGHTS[_at(look, "height")],
+		"broad": BUILDS[_at(look, "build")],
+		"head": HEADS[_at(look, "head")],
 		"hair_style": HAIRS[_at(look, "hair")],
 		"face": _at(look, "face"),
 		"glasses": _at(look, "glasses"),
 		"skin": SKINS[_at(look, "skin")],
 		"hair": HAIR_COLORS[hair],
 		"iris": IRISES[hair],
-		"jacket": HOODIES[_at(look, "hoodie")],
-		"pants": TROUSERS[_at(look, "trousers")],
+		"top": TOPS[_at(look, "top")],
+		"bottoms": BOTTOMS[_at(look, "bottoms")],
+		"jacket": TOP_COLORS[_at(look, "top_color")],
+		"pants": PANTS[_at(look, "pants")],
 		"shoes": SHOES[shoe],
 		"sole": SOLES[shoe],
 		"sock": SOCKS[shoe],
@@ -182,6 +213,7 @@ static func paints(look: Dictionary, who: int) -> Dictionary:
 	}
 
 
+## What `look` has for a part; a short list of somebody's own has the usual for the rest.
 static func _at(look: Dictionary, id: String) -> int:
-	var i: int = look[id]
+	var i: int = look.get(id, _part(id).get("usual", 0))
 	return i

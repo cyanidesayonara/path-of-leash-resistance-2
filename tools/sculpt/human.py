@@ -2,7 +2,8 @@
 
     python tools/sculpt/human.py [body|head0|head1|hair|bits ...]
 
-The body is one skin on ten bones, resting with the arms held a little out;
+Every garment and the bare arms and legs are skins on the same ten bones, resting with
+the arms held a little out;
 the head, hair, hands, shoes, phone and reel are rigid and hang on the game's
 own joints. Numbers shared with view/human_body.gd carry its names.
 """
@@ -16,6 +17,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kit import *  # noqa: E402,F403
+from slim import slim  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent.parent / "view" / "models"
 
@@ -155,6 +157,201 @@ def clothes(p):
     return np.minimum(np.minimum(hoodie(p), pants(p)), bands(p))
 
 
+# --- the other tops ----------------------------------------------------------
+
+
+def neckhole(p, d, wide=0.0):
+    return carve(d, bone(p, (0, 1.13, 0.0), (0, 1.3, -0.01), 0.062 + wide, 0.09 + wide), 0.008)
+
+
+def shirt_trunk(p, hem):
+    """Hanging loose over the pants, cut off at `hem` (one height or one a point)."""
+    d = melt(trunk(p) + 0.006, egg(p, (0, 0.675, -0.006), (0.172, 0.12, 0.146)), 0.05)
+    d = np.maximum(d, hem - p[:, 1])
+    inside = egg(p, (0, 0.6, -0.004), (0.16, 0.09, 0.134))
+    return carve(d, inside, 0.004)
+
+
+def short_sleeve(p, j):
+    end = j["s"] + j["along"] * 0.135
+    d = tube(p, [j["s"] - j["along"] * 0.01, end], [0.069, 0.077], 0.02)
+    d = np.maximum(d, (p - end) @ j["along"])
+    d = d - folds(p, j["s"] + j["along"] * 0.06, j["along"], 0.05, 0.003, 90.0)
+    return carve(d, bone(p, end - j["along"] * 0.022, end + j["along"] * 0.05, 0.062, 0.066), 0.004)
+
+
+def tee(p):
+    d = shirt_trunk(p, 0.618 + 0.006 * np.sin(np.arctan2(p[:, 0], p[:, 2]) * 3.0))
+    for j in (L, R):
+        d = melt(d, short_sleeve(p, j), 0.03)
+    return neckhole(p, d)
+
+
+def collar(p):
+    return ring(p, (0, 1.163, -0.002), 0.069, 0.0105, turn(rx=-0.12), 1.06)
+
+
+def sweater(p):
+    d = trunk(p) - 0.004
+    for j in (L, R):
+        d = melt(d, sleeve(p, j) - 0.003, 0.04)
+    return neckhole(p, d)
+
+
+def roll(p):
+    """A collar folded over, and the knit round the hem and the wrists."""
+    d = ring(p, (0, 1.168, -0.002), 0.082, 0.021, turn(rx=-0.06), 1.05)
+    d = melt(d, ring(p, (0, 1.196, -0.004), 0.076, 0.017, turn(rx=-0.06), 1.05), 0.012)
+    return np.minimum(d, bands(p))
+
+
+def slim_sleeve(p, j, fat=0.0):
+    end = j["w"] - j["along"] * 0.004
+    d = tube(p, [j["s"], j["e"], end], [0.065 + fat, 0.058 + fat, 0.05 + fat], 0.02)
+    d = d - folds(p, j["e"], j["along"], 0.07, 0.004, 95.0)
+    d = np.maximum(d, (p - end) @ j["along"])
+    return carve(d, bone(p, end - j["along"] * 0.015, end + j["along"] * 0.05, 0.039 + fat, 0.042 + fat), 0.003)
+
+
+def cuff(p, j, fat=0.0):
+    c = j["w"] - j["along"] * 0.02
+    return band(p, c, j["along"], 0.0425 + fat, 1.0, 0.02, 0)
+
+
+def wings(p, out=0.0):
+    """A turned-down collar: a stand, and two points lying on the chest."""
+    d = ring(p, (0, 1.17, -0.002), 0.07 + out, 0.0115, turn(rx=-0.1), 1.05)
+    d = melt(d, ring(p, (0, 1.157, -0.002), 0.081 + out, 0.0105, turn(rx=-0.16), 1.06), 0.014)
+    x, y = np.abs(p[:, 0]), p[:, 1]
+    a, b, c = (0.009 + out, 1.15), (0.086 + out, 1.166), (0.064 + out, 1.07)
+    flap = None
+    for (ax, ay), (bx, by) in ((b, a), (a, c), (c, b)):
+        away = ((by - ay) * (x - ax) - (bx - ax) * (y - ay)) / np.hypot(bx - ax, by - ay)
+        flap = away if flap is None else np.maximum(flap, away)
+    lie = np.abs(trunk(p) - 0.008 - out) - 0.0055
+    return melt(d, np.maximum(np.maximum(flap, lie), p[:, 2] + 0.02), 0.006)
+
+
+def placket(p, f, wide=0.0145):
+    return np.maximum(f(p) - 0.0045, np.maximum(np.abs(p[:, 0]) - wide, np.maximum(p[:, 2], p[:, 1] - 1.14)))
+
+
+def shirt_hem(p):
+    return 0.6 + 0.032 * smooth(0.06, 0.17, np.abs(p[:, 0]))
+
+
+def shirt(p):
+    f = lambda q: shirt_trunk(q, shirt_hem(q))  # noqa: E731
+    d = f(p)
+    for j in (L, R):
+        d = melt(d, slim_sleeve(p, j), 0.03)
+    d = melt(d, placket(p, f), 0.003)
+    d = np.minimum(d, np.minimum(cuff(p, L), cuff(p, R)))
+    return np.minimum(neckhole(p, d, -0.004), wings(p))
+
+
+def front_of(f, x, y):
+    """Where the front of f is at (x, y)."""
+    z = np.linspace(-0.3, 0.0, 601)
+    d = f(np.stack([np.full(601, x), np.full(601, y), z], axis=1))
+    return v(x, y, z[np.argmax(d < 0)])
+
+
+def studs(p, f, xs, ys, size=0.0072):
+    d = None
+    for x in xs:
+        for y in ys:
+            e = egg(p, front_of(f, x, y), (size, size, size * 0.6))
+            d = e if d is None else np.minimum(d, e)
+    return d
+
+
+def shirt_buttons(p):
+    return studs(p, shirt, (0.0,), np.linspace(0.69, 1.1, 6))
+
+
+def open_front(p):
+    """What an open jacket leaves bare down the middle."""
+    return np.maximum(np.abs(p[:, 0]) - (0.034 + 0.05 * smooth(0.95, 1.16, p[:, 1])), p[:, 2] + 0.02)
+
+
+def jacket(p):
+    d = melt(trunk(p) - 0.01, egg(p, (0, 0.72, -0.006), (0.186, 0.07, 0.156)), 0.04)
+    d = np.maximum(d, 0.668 - p[:, 1])
+    for j in (L, R):
+        d = melt(d, slim_sleeve(p, j, 0.01), 0.03)
+    hem = np.maximum(trunk(p) - 0.0155, np.abs(p[:, 1] - 0.694) - 0.024)
+    d = melt(d, hem, 0.004)
+    d = np.minimum(d, np.minimum(cuff(p, L, 0.01), cuff(p, R, 0.01)))
+    d = neckhole(p, d, 0.006)
+    d = carve(d, open_front(p), 0.008)
+    d = carve(d, trunk(p) - 0.001, 0.004)
+    return np.minimum(d, carve(wings(p, 0.011), np.abs(p[:, 0]) - 0.03 + 100 * (p[:, 2] > -0.03), 0.006))
+
+
+def under(p):
+    """The T-shirt under it."""
+    return neckhole(p, shirt_trunk(p, 0.628) - 0.003)
+
+
+def jacket_studs(p):
+    return studs(p, jacket, (0.062,), np.linspace(0.76, 1.02, 4), 0.008)
+
+
+# --- the other bottoms, and who is in them -----------------------------------
+
+
+def shorts(p):
+    d = egg(p, (0, 0.635, 0.0), (0.154, 0.095, 0.13))
+    for j in (L, R):
+        end = v(j["k"][0], 0.432, 0.0)
+        leg = tube(p, [j["h"], end], [0.088, 0.093], 0.02)
+        leg = np.maximum(leg, end[1] - p[:, 1])
+        leg = leg - folds(p, v(j["k"][0], 0.49, 0), v(0, 1, 0), 0.06, 0.0035, 80.0)
+        leg = carve(leg, bone(p, end + v(0, 0.02, 0), end - v(0, 0.08, 0), 0.079, 0.08), 0.005)
+        d = melt(d, leg, 0.02)
+    return d
+
+
+def skirt(p):
+    y = p[:, 1]
+    down = smooth(0.74, 0.4, y)
+    a = np.arctan2(p[:, 0], p[:, 2])
+    wave = 0.007 * down * np.cos(a * 11.0) + 0.004 * down * np.sin(a * 5.0 + 1.0)
+    wide = 0.136 + 0.07 * (np.clip((0.735 - y) / 0.33, 0, 1.2)) ** 0.75
+    r = np.hypot(p[:, 0] / 1.13, p[:, 2])
+    d = (r - wide - wave) * 0.85
+    shell_ = np.maximum(np.maximum(d, y - 0.735), 0.408 - y)
+    shell_ = np.maximum(shell_, -np.maximum(d + 0.014, y - 0.66))
+    return shell_ - 0.002
+
+
+def bare_arm(p, j):
+    d = tube(p, [j["s"] + j["along"] * 0.01, j["e"], j["w"] + j["along"] * 0.006], [0.052, 0.041, 0.031], 0.02)
+    return melt(d, egg(p, j["e"] + j["along"] * 0.055, (0.04, 0.062, 0.041), np.stack([np.cross(j["along"], v(0, 0, 1)), j["along"], v(0, 0, 1)], axis=1)), 0.03)
+
+
+def bare_arms(p):
+    return np.minimum(bare_arm(p, L), bare_arm(p, R))
+
+
+def bare_legs(p):
+    d = None
+    for j in (L, R):
+        e = tube(p, [j["h"] + v(0, -0.03, 0), j["k"], j["a"] + v(0, 0.0, 0)], [0.076, 0.05, 0.0325], 0.02)
+        e = melt(e, egg(p, j["k"] + v(0, -0.085, 0.014), (0.043, 0.075, 0.043)), 0.03)
+        e = melt(e, egg(p, j["k"] + v(0, 0.0, -0.016), (0.034, 0.036, 0.036)), 0.02)
+        d = e if d is None else np.minimum(d, e)
+    return d
+
+
+def outfit(*parts):
+    def whole(p):
+        return np.min([f(p) for f in parts], axis=0)
+
+    return whole
+
+
 def arm_share(p, j):
     """How much of a point follows the upper arm, and of that the forearm."""
     s = (p - j["s"]) @ j["along"]
@@ -162,10 +359,28 @@ def arm_share(p, j):
     return smooth(-0.045, 0.06, s) * near, smooth(-0.045, 0.045, s - UPPER)
 
 
-def skin(m, legs):
+CLOSE = 0.0009  # m a garment may move to save triangles: the editor sees it from 1.5 m
+
+
+def skin(m, on):
+    """Ties a sculpt to the bones: `on` is what it is worn on."""
+    m = slim(m, CLOSE)
     p = m["pos"]
     w = np.zeros((len(p), len(BONES)))
-    if legs:
+    if on == "skirt":
+        # the cloth between two legs goes halfway with either
+        side = smooth(-0.17, 0.17, p[:, 0])
+        down = 0.86 * smooth(0.0, 0.2, HIP_Y - p[:, 1])
+        w[:, BONES.index("thigh_r")] = down * side
+        w[:, BONES.index("thigh_l")] = down * (1 - side)
+        w[:, 0] = 1 - down
+    elif on == "bare arms":
+        for tag, j in (("l", L), ("r", R)):
+            mine = np.sign(p[:, 0]) == np.sign(j["s"][0])
+            fore = smooth(-0.045, 0.045, (p - j["s"]) @ j["along"] - UPPER)
+            w[:, BONES.index("upper_" + tag)] = mine * (1 - fore)
+            w[:, BONES.index("fore_" + tag)] = mine * fore
+    elif on == "legs":
         for tag, j in (("l", L), ("r", R)):
             on = smooth(-0.016, 0.016, p[:, 0] * np.sign(j["h"][0]))
             down = smooth(-0.035, 0.06, j["h"][1] - p[:, 1]) * on
@@ -189,15 +404,51 @@ def skin(m, legs):
     return m
 
 
+LO, HI = (-0.5, 0.56, -0.24), (0.5, 1.32, 0.24)
+LEGS = ((-0.26, 0.06, -0.24), (0.26, 0.78, 0.24))
+NECK = ((-0.16, 1.05, -0.17), (0.16, 1.28, 0.15))
+
+
+def knit_shade(p, _n):
+    return np.full((len(p), 3), 0.86)
+
+
+# each on its own, so that they can be baked side by side: (garment, cloth) -> sculpt
+GARMENTS = {
+    ("Hoodie", "jacket"): lambda: skin(sculpt(hoodie, LO, HI, 0.0065, 7000, clothes), "trunk"),
+    ("Hoodie", "knit"): lambda: skin(sculpt(bands, LO, HI, 0.0045, 4200, clothes, knit_shade), "trunk"),
+    ("Hoodie", "cord"): lambda: skin(sculpt(cords, (-0.1, 0.9, -0.2), (0.1, 1.2, -0.05), 0.003, 900, outfit(clothes, cords)), "trunk"),
+    ("Tee", "jacket"): lambda: skin(sculpt(tee, LO, HI, 0.006, 6000, outfit(tee, collar, bare_arms, pants)), "trunk"),
+    ("Tee", "knit"): lambda: skin(sculpt(collar, *NECK, 0.004, 900, None, knit_shade), "trunk"),
+    ("Sweater", "jacket"): lambda: skin(sculpt(sweater, LO, HI, 0.0065, 6500, outfit(sweater, roll, pants)), "trunk"),
+    ("Sweater", "knit"): lambda: skin(sculpt(roll, LO, HI, 0.0045, 5200, outfit(sweater, roll, pants), knit_shade), "trunk"),
+    ("Shirt", "jacket"): lambda: skin(sculpt(shirt, LO, HI, 0.0052, 9000, outfit(shirt, pants)), "trunk"),
+    ("Shirt", "button"): lambda: skin(sculpt(shirt_buttons, (-0.02, 0.66, -0.2), (0.02, 1.13, -0.05), 0.0022, 700), "trunk"),
+    ("Jacket", "jacket"): lambda: skin(sculpt(jacket, LO, HI, 0.0052, 10000, outfit(jacket, under, pants)), "trunk"),
+    ("Jacket", "button"): lambda: skin(sculpt(jacket_studs, (0.04, 0.7, -0.2), (0.09, 1.08, -0.04), 0.0024, 500), "trunk"),
+    ("Jacket", "under"): lambda: skin(sculpt(under, LO, HI, 0.0065, 3500, outfit(jacket, under, pants)), "trunk"),
+    ("Jacket", "underknit"): lambda: skin(sculpt(collar, *NECK, 0.004, 900, None, knit_shade), "trunk"),
+    ("Arms", "skin"): lambda: skin(sculpt(bare_arms, LO, HI, 0.0052, 2600, outfit(bare_arms, tee)), "bare arms"),
+    ("Pants", "pants"): lambda: skin(sculpt(pants, *LEGS, 0.006, 4400, clothes), "legs"),
+    ("Shorts", "pants"): lambda: skin(sculpt(shorts, *LEGS, 0.0055, 4000, outfit(shorts, bare_legs, tee)), "legs"),
+    ("Skirt", "pants"): lambda: skin(sculpt(skirt, *LEGS, 0.0055, 5200, outfit(skirt, bare_legs, tee)), "skirt"),
+    ("Legs", "leg"): lambda: skin(sculpt(bare_legs, *LEGS, 0.0052, 3000, outfit(bare_legs, shorts)), "legs"),
+}
+
+
+def sew(key):
+    return GARMENTS[key]()
+
+
 def body():
-    lo, hi = (-0.5, 0.56, -0.24), (0.5, 1.32, 0.24)
-    parts = {
-        "jacket": skin(sculpt(hoodie, lo, hi, 0.0065, 7000, clothes), False),
-        "knit": skin(sculpt(bands, lo, hi, 0.0045, 4200, clothes, lambda p, _n: np.full((len(p), 3), 0.86)), False),
-        "cord": skin(sculpt(cords, (-0.1, 0.9, -0.2), (0.1, 1.2, -0.05), 0.003, 900, lambda p: np.minimum(clothes(p), cords(p))), False),
-        "pants": skin(sculpt(pants, (-0.24, 0.06, -0.2), (0.24, 0.76, 0.2), 0.006, 4400, clothes), True),
-    }
-    write_glb(OUT / "human_body.glb", {"Body": parts}, rest())
+    from multiprocessing import Pool
+
+    with Pool(3) as pool:
+        made = pool.map(sew, GARMENTS, chunksize=1)
+    meshes = {}
+    for (name, cloth), m in zip(GARMENTS, made):
+        meshes.setdefault(name, {})[cloth] = m
+    write_glb(OUT / "human_body.glb", meshes, rest())
 
 
 # --- heads -----------------------------------------------------------------
@@ -314,7 +565,7 @@ def updo(p):
     return carve(d, arc(p, 0.022), 0.012)
 
 
-def under(p, chin=0.13, wide=0.182):
+def scalp(p, chin=0.13, wide=0.182):
     """Hair close to the skull, off the face and the ears: what every style
     below grows from."""
     d = egg(p, (0, 0.255, 0.029), (0.181, 0.167, 0.176))
@@ -338,7 +589,7 @@ def both(*locks):
 
 def crop(p):
     """Clippers, and a quiff somebody still has faith in."""
-    return grown(p, under(p, 0.15, 0.17), [
+    return grown(p, scalp(p, 0.15, 0.17), [
         ((-0.05, 0.4, 0.0), (-0.055, 0.455, -0.09), (-0.06, 0.45, -0.165), 0.044),
         ((0.0, 0.405, 0.0), (0.0, 0.475, -0.09), (0.005, 0.475, -0.18), 0.048),
         ((0.05, 0.4, 0.0), (0.06, 0.46, -0.09), (0.075, 0.45, -0.165), 0.044),
@@ -348,7 +599,7 @@ def crop(p):
 
 def curls(p):
     """A cloud of them: balls on the skull, by the golden angle."""
-    d = under(p)
+    d = scalp(p)
     for i in range(74):
         y = 1.0 - 1.5 * (i + 0.5) / 74
         a = i * 2.39996
@@ -365,7 +616,7 @@ def curls(p):
 
 def ponytail(p):
     """Pulled back in a hurry, and it swings."""
-    d = under(p, 0.13, 0.165)
+    d = scalp(p, 0.13, 0.165)
     d = melt(d, egg(p, (0, 0.35, 0.2), (0.036, 0.036, 0.036)), 0.02)
     return grown(p, d, [
         ((0.0, 0.35, 0.2), (0.0, 0.36, 0.34), (0.0, 0.06, 0.27), 0.06),
@@ -379,7 +630,7 @@ def ponytail(p):
 
 def bob(p):
     """Cut straight at the jaw, with a fringe."""
-    d = under(p, 0.115, 0.17)
+    d = scalp(p, 0.115, 0.17)
     d = melt(d, egg(p, (0, 0.2, 0.09), (0.19, 0.17, 0.135)), 0.03)
     d = grown(p, d, both(
         ((0.13, 0.33, -0.03), (0.215, 0.25, -0.075), (0.175, 0.075, -0.085), 0.034),
@@ -394,7 +645,7 @@ def bob(p):
 
 def long(p):
     """Down the back, and in the way."""
-    d = under(p, 0.12, 0.166)
+    d = scalp(p, 0.12, 0.166)
     d = melt(d, egg(p, (0, 0.13, 0.125), (0.165, 0.24, 0.085)), 0.04)
     d = grown(p, d, both(
         ((0.015, 0.42, -0.04), (0.09, 0.44, -0.15), (0.165, 0.27, -0.125), 0.04),
@@ -495,14 +746,20 @@ def fist(p):
 
 
 def reel(p):
-    d = box(p, (0, -0.085, -0.008), (0.027, 0.046, 0.06), 0.025)
-    d = melt(d, tube(p, [v(0, -0.06, 0.05), v(0, -0.01, 0.054), v(0, 0.0, 0.03), v(0, 0.0, -0.035), v(0, -0.012, -0.06), v(0, -0.06, -0.055)], [0.013] * 6, 0.012), 0.014)
-    return melt(d, bone(p, (0, -0.058, -0.06), (0, -0.05, -0.082), 0.017, 0.012), 0.01)
+    """A retractable leash as the shops sell them: a flat round case in front of the
+    fist, a loop behind it to hold, and the nose the cord comes out of."""
+    q = p - v(0, -0.05, -0.105)
+    flat = np.stack([np.hypot(q[:, 1], q[:, 2]) - 0.056, np.abs(q[:, 0]) - 0.016], axis=1)
+    d = np.linalg.norm(np.maximum(flat, 0), axis=1) + np.minimum(flat.max(axis=1), 0) - 0.008
+    loop = [v(0, 0.0, -0.06), v(0, 0.002, 0.0), v(0, -0.006, 0.045), v(0, -0.045, 0.056), v(0, -0.08, 0.03), v(0, -0.085, -0.06)]
+    d = melt(d, tube(p, loop, [0.012] * 6, 0.02), 0.012)
+    return melt(d, bone(p, (0, -0.085, -0.15), (0, -0.1, -0.178), 0.014, 0.01), 0.012)
 
 
 def disc(p):
     q = np.abs(p * v(1, 0, 0)) + p * v(0, 1, 1)
-    return egg(q, (0.022, -0.085, -0.008), (0.013, 0.034, 0.04))
+    d = egg(q, (0.022, -0.05, -0.105), (0.009, 0.036, 0.036))
+    return np.minimum(d, box(p, (0, 0.016, -0.085), (0.009, 0.01, 0.016), 0.006))  # the brake
 
 
 def shoe(p):
@@ -536,7 +793,7 @@ def laces(p):
 
 
 def sock(p):
-    return bone(p, (0, 0.0, 0.012), (0, 0.075, 0.006), 0.037, 0.037)
+    return bone(p, (0, 0.0, 0.012), (0, 0.05, 0.004), 0.037, 0.034)
 
 
 def bits():
@@ -556,8 +813,8 @@ def bits():
             "Thumb": {"skin": sculpt(thumb, *small, 0.0028, 700)},
             "Fist": {"skin": sculpt(fist, *small, 0.0028, 2200, grip)},
             "Reel": {
-                "reel": sculpt(reel, (-0.06, -0.16, -0.12), (0.06, 0.03, 0.1), 0.003, 1500, grip),
-                "accent": sculpt(disc, (-0.06, -0.16, -0.12), (0.06, 0.03, 0.1), 0.003, 700),
+                "reel": sculpt(reel, (-0.06, -0.16, -0.21), (0.06, 0.04, 0.1), 0.003, 1500, grip),
+                "accent": sculpt(disc, (-0.06, -0.16, -0.21), (0.06, 0.05, 0.1), 0.003, 700),
             },
             "Phone": {"phone": sculpt(lambda p: np.minimum(box(p, (0, 0, 0), PHONE, 0.007), box(p, (0.022, 0.066, -0.009), (0.017, 0.022, 0.005), 0.004)), *small, 0.0028, 500)},
             "Shoe": {

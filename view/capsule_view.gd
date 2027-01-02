@@ -5,6 +5,9 @@ extends Node3D
 ## Positions are interpolated between the last two sim ticks, so motion is
 ## smooth at any frame rate (SimClock.alpha()).
 
+const BRISTLES := 4.5  # m from a thief or a dog who means it
+const BRISTLES_BOSS := 9.0  # m
+const BRISTLE_AT: Array[int] = [PestSim.State.STALK, PestSim.State.WARN, PestSim.State.ACT]
 const DUCK_FROM := 0.35  # m from a bench, a dog that ducks starts to
 const WARN_COLOR := Color("#f5a524")
 const YANK_COLOR := Color("#e5484d")
@@ -18,14 +21,9 @@ const HERDED := 0.45  # m/s of giving way, enough to see
 const IN_THE_WAY := 0.75  # m, near enough to have to ask
 const TINT := 0.5  # how far a jacket takes the color of the trouble it is in
 const PHONE_COLOR := Color("#e8eef2")
-const BUBBLE_HEIGHT := 2.3  # m above the human's feet
-const BUBBLE_FONT := 42
-const BUBBLE_OUTLINE := 12
-const BUBBLE_PIXEL := 0.008
-const BUBBLE_COLOR := Color("#f6f2e8")
+const BUBBLE_HEIGHT := 1.72  # m above the human's feet
 const BUBBLE_WARN := Color("#ffd166")
 const BUBBLE_HERO := Color("#1fc9b7")
-const BUBBLE_OUTLINE_COLOR := Color("#12151f")
 ## What each of the autopilot's own moods looks like.
 const AP_MOODS: Dictionary[HumanAutopilot.State, HumanBody.Mood] = {
 	HumanAutopilot.State.STOP: HumanBody.Mood.STOP,
@@ -73,13 +71,14 @@ var _humans: Array[HumanBody] = []
 var _humans_at: PackedVector3Array = []
 var _seats: Array[FallenSeat] = []  # one a human, for falls
 var _human_colors: Array[Color] = []
-var _human_bubbles: Array[Label3D] = []
+var _human_bubbles: Array[Speech] = []
 var _prev: PackedVector3Array = []
 ## How far under the sim each body is still drawn, for the stair it has just
 ## taken: dogs, then humans.
 var _stairs: Array[StairEase] = []
 var _prev_facing: PackedVector3Array = []
 var _noses := PackedVector3Array()
+var _keen := PackedByteArray()
 var _throws := PackedInt32Array()
 var _whirl_aim := WhirlAimView.new()
 
@@ -94,6 +93,7 @@ func bind(world: SimWorld) -> void:
 		_stairs.append(StairEase.new())
 	for d in world.dogs:
 		_noses.append(Vector3.INF)
+		_keen.append(0)
 		_throws.append(d.throws)
 	scents = Scents.new()
 	scents.bind(world)
@@ -131,7 +131,7 @@ func before_step() -> void:
 func draw(alpha: float, dt := SimClock.DT) -> void:
 	for k in _world.dogs.size():
 		_draw_dog(k, alpha, dt)
-	scents.draw(_noses, dt)
+	scents.draw(_noses, _keen, dt)
 	for k in _world.humans.size():
 		_draw_human(k, alpha, dt)
 	_whirl_aim.draw(_humans_at)
@@ -208,7 +208,7 @@ func _draw_human(k: int, alpha: float, dt: float) -> void:
 	body.water = h.water
 	if h.water >= SwimSea.DEEP and body.mood in DRY_MOODS:
 		body.mood = HumanBody.Mood.SWIM
-	body.jacket.albedo_color = _human_colors[k].lerp(col, TINT)
+	body.jacket = _human_colors[k].lerp(col, TINT)
 	# the rope ends at this hand, whatever the body is doing
 	var held := at + h.hand_off + Vector3.UP * (HumanSim.HAND_HEIGHT + h.hand_up + h.juggle_up)
 	body.leash_hand = body.transform.affine_inverse() * held
@@ -238,10 +238,15 @@ func _draw_dog(k: int, alpha: float, dt: float) -> void:
 	if body.act == 0 and d.dug > 0.0:
 		body.act = DogBusiness.Act.DIG
 	var nosy: bool = DogBreeds.breed(body.breed).get("nose", false)
-	if body.act == 0 and nosy and d.sniffing:
+	var scents_it := _world.buried != null and _world.buried.smelled_from(d.position)
+	if body.act == 0 and d.sniffing and (nosy or scents_it):
 		body.act = DogBusiness.Act.SNIFF
 	var ahead := -body.basis.z * Scents.NEAREST
-	_noses[k] = body.position + ahead + Vector3.UP * Scents.NOSE if nosy else Vector3.INF
+	_keen[k] = int(nosy)
+	_noses[k] = Vector3.INF
+	if nosy or scents_it:
+		_noses[k] = body.position + ahead + Vector3.UP * Scents.NOSE
+	body.stirred = _stirs(k)
 	body.woof = clampf(d.breath / Barking.AGAIN, 0.0, 1.0)
 	if d.throws != _throws[k]:
 		_throws[k] = d.throws
@@ -252,6 +257,26 @@ func _draw_dog(k: int, alpha: float, dt: float) -> void:
 	_dogs_at[k] = body.position
 	# a teleport is not a stride
 	body.tick(dt, went if went < 1.0 else 0.0)
+
+
+## What gets to dog `k`: whom she is up against, what her human thinks of her.
+func _stirs(k: int) -> String:
+	var at := _world.dogs[k].position
+	var foe := _world.boss
+	if foe != null and foe.pos.distance_to(at) < BRISTLES_BOSS:
+		return "snarl"
+	if _world.pests != null:
+		for i in _world.pests.pos.size():
+			if _world.pests.pos[i].distance_to(at) < BRISTLES:
+				if _world.pests.state[i] in BRISTLE_AT:
+					return "snarl"
+	if k < _world.autopilots.size():
+		var m := _world.autopilots[k].mood
+		if m.is_scolding():
+			return "guilty"
+		if m.beat in [HumanMoodSim.Beat.GOOD_DOG, HumanMoodSim.Beat.HERO_SAVE]:
+			return "grin"
+	return ""
 
 
 func _add_dog(breed: String, collar: Color) -> DogBody:
@@ -268,6 +293,7 @@ func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
 	var body := _humans[k]
 	var m := ap.mood
 	body.expression = ""
+	body.temper.witness(ap)
 	body.look_up.bond = m.bond
 	body.look_up.juggling = m.is_juggling()
 	body.look_up.juggle_share = (
@@ -323,6 +349,7 @@ func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
 	bubble.visible = text != ""
 	if bubble.visible:
 		bubble.text = text
+		bubble.kind = _way_of_saying(ap)
 		var warn := (
 			ap.is_telegraphing()
 			or ap.bump_warn
@@ -331,11 +358,11 @@ func _draw_autopilot(k: int, ap: HumanAutopilot, col: Color) -> Color:
 			or m.is_juggling()
 		)
 		if hero_save:
-			bubble.modulate = BUBBLE_HERO
+			bubble.tint = BUBBLE_HERO
 		elif ap.is_fallen():
-			bubble.modulate = YANK_COLOR
+			bubble.tint = YANK_COLOR
 		else:
-			bubble.modulate = BUBBLE_WARN if warn else BUBBLE_COLOR
+			bubble.tint = BUBBLE_WARN if warn else Color.TRANSPARENT
 		bubble.position = _humans[k].position + Vector3.UP * BUBBLE_HEIGHT
 	return col
 
@@ -356,11 +383,27 @@ func _is_boxed_in(k: int) -> bool:
 	return c != null and c.minds.round(c, _world.humans[k].position, IN_THE_WAY) >= 0
 
 
+## Out loud, in their head, or shouted: the phone's business is their own.
+static func _way_of_saying(ap: HumanAutopilot) -> Speech.Kind:
+	if ap.mood.beat == HumanMoodSim.Beat.SCOLD or ap.state == HumanAutopilot.State.STUMBLE:
+		return Speech.Kind.SHOUT
+	if ap.is_fallen() or ap.mood.is_juggling() or ap.bump_warn:
+		return Speech.Kind.SHOUT
+	if ap.mood.beat != HumanMoodSim.Beat.NONE or ap.is_looking():
+		return Speech.Kind.SAY
+	var out_loud := [HumanAutopilot.State.WALK, HumanAutopilot.State.CALL]
+	return (
+		Speech.Kind.SAY
+		if (ap.pending if ap.is_telegraphing() else ap.state) in out_loud
+		else Speech.Kind.THINK
+	)
+
+
 static func callout_of(ap: HumanAutopilot) -> String:
 	if ap.is_fallen():
 		return "Phone broken!"
 	if ap.mood.is_juggling():
-		return "Whoa—my phone!"
+		return "Whoa, my phone!"
 	match ap.mood.beat:
 		HumanMoodSim.Beat.HERO_SAVE:
 			return "You caught them! Good dog!"
@@ -369,7 +412,7 @@ static func callout_of(ap: HumanAutopilot) -> String:
 		HumanMoodSim.Beat.SCOLD_WARN:
 			return "Wait..."
 		HumanMoodSim.Beat.SCOLD:
-			return "Hey—easy, buddy!" if ap.mood.bond >= 0.65 else "Hey! No!"
+			return "Hey, easy, buddy!" if ap.mood.bond >= 0.65 else "Hey! No!"
 	if ap.state == HumanAutopilot.State.STUMBLE:
 		return "Whoa, whoa." if ap.hauled else "Bonk!"
 	if ap.bump_warn:
@@ -405,9 +448,14 @@ static func callout_of(ap: HumanAutopilot) -> String:
 
 
 ## Interpolated position of a dog, for the camera.
-## Where dog `index`'s collar is drawn: the rope's near end.
-func collar_position(index: int) -> Vector3:
-	return _dogs[index].collar_at()
+## Where the leash is drawn clipped to dog `index` as it pulls toward `to`.
+func clip_leash(index: int, to: Vector3) -> Vector3:
+	return _dogs[index].clip_leash(to)
+
+
+## Keeps the drawn leash on dog `index`, not through her.
+func wear_leash(index: int, line: PackedVector3Array, radius: float) -> void:
+	_dogs[index].wear_leash(line, radius)
 
 
 func dog_position(index: int) -> Vector3:
@@ -419,6 +467,8 @@ static func _place(n: Node3D, at: Vector3, facing: Vector3) -> void:
 	var flat := Vector3(facing.x, 0.0, facing.z)
 	if flat.length_squared() > 1e-6:
 		n.basis = Basis.looking_at(flat.normalized(), Vector3.UP)
+		if n is HumanBody:
+			n.scale = Vector3.ONE * (n as HumanBody).tall
 
 
 ## The next player's human, in what they wear (HumanLook.worn).
@@ -430,17 +480,9 @@ func _add_human() -> HumanBody:
 	_humans.append(body)
 	_humans_at.append(Vector3.ZERO)
 	_seats.append(FallenSeat.new())
-	_human_colors.append(body.jacket.albedo_color)
-	var bubble := Label3D.new()
-	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	bubble.no_depth_test = true
-	bubble.font_size = BUBBLE_FONT
-	bubble.outline_size = BUBBLE_OUTLINE
-	bubble.pixel_size = BUBBLE_PIXEL
-	bubble.modulate = BUBBLE_COLOR
-	bubble.outline_modulate = BUBBLE_OUTLINE_COLOR
-	bubble.visible = false
-	add_child(bubble)
+	_human_colors.append(body.jacket)
+	var bubble := Speech.open(self, Speech.Kind.SAY)
+	bubble.yours = true
 	_human_bubbles.append(bubble)
 	return body
 
@@ -463,7 +505,7 @@ func set_breed(bname: String, pair_idx := 0) -> String:
 func dress_human(who: int) -> void:
 	if who < _humans.size():
 		_humans[who].build(HumanLook.worn[who % HumanLook.worn.size()], who)
-		_human_colors[who] = _humans[who].jacket.albedo_color
+		_human_colors[who] = _humans[who].jacket
 
 
 ## A body for a scene with no sim (a cutscene, docs/specs/cutscenes.md);
@@ -474,7 +516,7 @@ func add_body(dog: bool, tint := "") -> Node3D:
 	var body := _add_human()
 	if tint != "":
 		_human_colors[-1] = Color(tint)
-		body.jacket.albedo_color = Color(tint)
+		body.jacket = Color(tint)
 	return body
 
 

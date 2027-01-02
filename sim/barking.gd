@@ -40,6 +40,7 @@ static func step(world: SimWorld, i: int, intent: InputFrame, dt: float) -> void
 		return
 	if world.crowd != null:
 		world.crowd.minds.startle(world.crowd, dog.position, CROWD)
+		world.crowd.blankets.startle(world.crowd, dog.position)
 	if world.flock != null:
 		for bird in world.flock.birds:
 			if _near(bird, dog.position, BIRDS):

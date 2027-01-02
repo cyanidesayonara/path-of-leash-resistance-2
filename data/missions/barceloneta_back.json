@@ -12,10 +12,13 @@
     {"id": "wrap_pole", "kind": "wrap", "label": "Wrap a beach volleyball pole", "solid": "volley_pole_w", "turns": 1},
     {"id": "sniff_table", "kind": "sniff", "label": "Sniff a beach bar table", "solid": "xiringuito_t1"},
     {"id": "mark_lamp", "kind": "mark", "label": "Mark a promenade lamp", "solid": "prom_lamp_1"},
-    {"id": "dig_sand", "kind": "dig", "label": "Dig in the beach sand", "solid": "beach_dig_1"},
-    {"id": "sniff_bench", "kind": "sniff", "label": "Sniff a plaza bench", "solid": "barc_plaza_bench1"},
+    {"id": "find_bottle", "kind": "find", "label": "Dig up the bottle with a letter in it"},
+    {"id": "leash_letters", "kind": "letters", "label": "Collect the 5 LEASH letters", "count": 5},
     {"id": "visit_platja", "kind": "visit", "label": "Reach the beach", "anchor": "place_platja", "radius": 10.0},
     {"id": "scatter_two", "kind": "scatter", "label": "Scatter two flocks of beach pigeons", "count": 2},
     {"id": "foil_pest", "kind": "pest", "label": "Foil a street pest by the beach", "count": 1}
+  ],
+  "coop_goals": [
+    {"id": "coop_caught", "kind": "coop", "what": "caught", "label": "Tie up a pickpocket with both leashes", "count": 1}
   ]
 }

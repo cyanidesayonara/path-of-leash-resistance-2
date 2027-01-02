@@ -69,6 +69,50 @@ func test_outfits_vary_and_walkers_hold_the_leash() -> void:
 		check(n >= 3 and n <= 30, "feature %d on some, not all (%d of 40)" % [f, n])
 
 
+## Santtu, 2027-01-01: "some hair growing in the wrong places".
+func test_hair_grows_where_hair_grows() -> void:
+	var parts := CrowdBodies.person_mesh().surface_get_arrays(0)
+	var at: PackedVector3Array = parts[Mesh.ARRAY_VERTEX]
+	var tags: PackedColorArray = parts[Mesh.ARRAY_COLOR]
+	var brow := 0
+	for i in at.size():
+		var feature := roundi(tags[i].b * 255.0)
+		var q := Vector3(absf(at[i].x), at[i].y, at[i].z) - CrowdBodies.NECK
+		if feature == CrowdBodies.Feature.BEARD:
+			var gap := q.distance_to(CrowdBodies.EYE) - CrowdBodies.EYE_R
+			check(gap > 0.012, "a beard keeps off the eyes (%s)" % at[i])
+		elif feature == 0 and roundi(tags[i].r * 255.0) == CrowdBodies.Region.HAIR:
+			brow += 1
+			check(q.z > -0.175 and q.y > 0.26, "a brow lies on the forehead (%s)" % at[i])
+	check(brow > 20, "there are brows")
+
+
+func test_what_they_wear_fits_in_a_half_float() -> void:
+	for hair: int in [
+		CrowdBodies.Feature.SHORT_HAIR,
+		CrowdBodies.Feature.LONG_HAIR,
+		CrowdBodies.Feature.BUN,
+		CrowdBodies.Feature.CURLS,
+	]:
+		var seen: Dictionary[int, bool] = {}
+		for more in 4:
+			var mask := 1 << hair | 1 << CrowdBodies.Feature.BEARD
+			mask |= (more & 1) << CrowdBodies.Feature.HAT | (more >> 1) << CrowdBodies.Feature.PACK
+			var small := CrowdBodies.folded(mask)
+			check(small < 2048, "eleven bits")
+			check_eq(_unfolded(small), mask, "and the shader finds it again")
+			seen[small] = true
+		check_eq(seen.size(), 4, "a hat and a backpack are told apart")
+
+
+## As crowd_body.gdshader does it.
+static func _unfolded(m: int) -> int:
+	var which := (m >> 6 & 1) + 2 * (m >> 8 & 1)
+	var hair := 1 << (6 if which == 0 else 2 if which == 1 else 7 if which == 2 else 8)
+	var more := (m >> 2 & 1) << 11 | (m >> 7 & 1) << 12
+	return (m & ~(1 << 2 | 1 << 6 | 1 << 7 | 1 << 8)) | hair | more
+
+
 func test_gait_follows_the_walk() -> void:
 	var lay := LayoutFiles.load_layout(PLAZA, DataReader.new())
 	var w := SimWorld.new(1, 1, lay)

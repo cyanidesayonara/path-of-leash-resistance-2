@@ -58,7 +58,7 @@
     {
       "id": "post_wrap",
       "kind": "wrap",
-      "label": "Two turns round a post under the garlands",
+      "label": "Two turns around a post under the garlands",
       "solid": "fair_post_sw",
       "turns": 2.0
     },

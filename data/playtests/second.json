@@ -10,8 +10,8 @@
       ]
     },
     {
-      "do": "Run from it again, and pull the bins over with the leash as you pass.",
-      "expect": "The sliding is funny, you can still steer it, and the bins choke the machine.",
+      "do": "Run from it again, and pull the trash cans over with the leash as you pass.",
+      "expect": "The sliding is funny, you can still steer it, and the trash cans choke the machine.",
       "options": [
         "--mission=res://data/chases/la_neteja.json"
       ]

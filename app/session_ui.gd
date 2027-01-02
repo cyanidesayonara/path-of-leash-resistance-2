@@ -431,8 +431,14 @@ static func mount(sess: Session, show_title: bool) -> void:
 	sess.transit_map.walk_selected.connect(ride.start_ride)
 	remember_station(sess)
 	play_arrival(sess)
+	sess.pause_menu.set_coop(sess.world != null and sess.world.dogs.size() > 1)
 	sess.pause_menu.key_picked.connect(sess._on_pause_key)
 	sess.pause_menu.walks_picked.connect(func() -> void: toggle_overlay(sess, "walks"))
+	sess.pause_menu.coop_toggled.connect(
+		func() -> void:
+			var next_players := 1 if (sess.world != null and sess.world.dogs.size() > 1) else 2
+			sess.switch_walk(sess.mission_path, next_players)
+	)
 	SessionMenus.mount(sess)
 	SessionDogs.mount(sess)
 	SessionHumans.mount(sess)

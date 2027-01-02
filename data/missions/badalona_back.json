@@ -15,5 +15,8 @@
     {"id": "wrap_palm", "kind": "wrap", "label": "Wrap a palm on the Rambla", "solid": "bad_palm_n5", "turns": 1},
     {"id": "traca", "kind": "traca", "label": "Keep your human out from under the firecrackers"},
     {"id": "sniff_fountain", "kind": "sniff", "label": "Sniff the fountain in the square", "solid": "bad_fountain"}
+  ],
+  "coop_goals": [
+    {"id": "coop_bail", "kind": "coop", "what": "bail", "label": "Get the other dog out of a scolding", "count": 1}
   ]
 }

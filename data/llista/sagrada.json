@@ -32,7 +32,7 @@
     {
       "id": "lamp_wrap",
       "kind": "wrap",
-      "label": "Two turns round a lamp on the south side",
+      "label": "Two turns around a lamp on the south side",
       "solid": "sf_lamp_s",
       "turns": 2.0,
       "core": true

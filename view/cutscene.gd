@@ -231,7 +231,7 @@ func _read_acting(actor_name: String, a: Dictionary, where: String, r: DataReade
 		looks.append({"t": num(row[0]), "at": at})
 	var known: Array = []
 	if actors[actor_name]["kind"] == "human":
-		known = HumanBody.EXPRESSIONS.keys()
+		known = HumanFace.EXPRESSIONS.keys()
 	elif actors[actor_name]["kind"] == "dog":
 		known = FilmActing.FEELINGS.keys()
 	var faces: Array[Dictionary] = []

@@ -62,6 +62,21 @@ def anchor(aid: str, kind: str, label: str, x: float, z: float, y: float) -> dic
     return {"id": aid, "kind": kind, "label": label, "x": x, "z": z, "y": round(y, 2)}
 
 
+SWIM_OUT = 23  # m, from the last flat sand to the line of floats
+
+
+def swim(span: tuple, zones: list, shore: float, sand: float, sea: float, out: float = SWIM_OUT) -> dict:
+    """The sea open to swimmers (docs/specs/swimming.md), as far `out` as its floats."""
+    return {"span": list(span), "zones": [list(z) for z in zones], "shore": shore, "far": shore + out,
+            "sand": sand, "level": sea}
+
+
+def pond(waters: list, banks: list, ground_y: float, water_y: float, shelf: float, deepest: float) -> dict:
+    """Still water to go into, its bottom sloping down from `banks`."""
+    return {"waters": [[[x[0], z[0]], [x[1], z[1]]] for x, z in waters], "banks": [[list(a), list(b)] for a, b in banks],
+            "sand": ground_y, "level": water_y, "shelf": shelf, "deepest": deepest}
+
+
 def layout(lid: str, label: str, style: str, x: tuple, z: tuple, parts: dict) -> dict:
     """A layout of one district as large as the map."""
     bounds = {"x0": x[0], "x1": x[1], "z0": z[0], "z1": z[1]}

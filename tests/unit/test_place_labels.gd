@@ -1,5 +1,5 @@
 extends TestCase
-## Plaza and street labels (PlaceLabels + PlaceBanner) so players always know
+## Plaza and street labels (PlaceLabels), so that the zoomed-out view says
 ## where Plaça de la Vila, Sol, Diamant, Virreina, Revolució and Travessera are.
 
 const GRACIA := "res://data/layouts/gracia_loop.json"
@@ -15,21 +15,6 @@ func test_gracia_labels_cover_all_five_plazas_and_streets() -> void:
 	var labels := PlaceLabels.new()
 	labels.bind(lay, true)
 	check(labels.places.size() >= 11, "5 plazas + 6 streets labeled (%d)" % labels.places.size())
-	check_eq(
-		labels.nearest_label(Vector3(120.0, 0.0, 314.0)),
-		"Travessera de Gràcia",
-		"identifies Travessera de Gràcia"
-	)
-	check_eq(
-		labels.nearest_label(Vector3(65.0, 0.0, 278.0)),
-		"Plaça de la Vila de Gràcia",
-		"identifies Plaça de la Vila"
-	)
-	check_eq(
-		labels.nearest_label(Vector3(115.0, 0.0, 270.0)),
-		"Carrer de la Virtut",
-		"identifies Carrer de la Virtut"
-	)
 	labels.free()
 
 
@@ -64,64 +49,6 @@ func test_no_name_floats_in_the_air_in_play() -> void:
 		check(not pin.visible, "%s is down" % pin.name)
 	check(labels.find_children("*", "Label3D", true, false).is_empty(), "and no loose text")
 	labels.free()
-
-
-func test_every_squares_name_lies_on_open_paving() -> void:
-	for file in DirAccess.get_files_at("res://data/layouts"):
-		var id := file.get_basename()
-		var lay := _layout(id)
-		var labels := PlaceLabels.new()
-		labels.bind(lay, true)
-		for p in labels.places:
-			var laid: MeshInstance3D = labels.get_node_or_null("Inlay_%s" % p["id"])
-			var label: String = p["label"]
-			if id in NAMED and label.begins_with("Pla"):
-				check(laid != null, "%s is laid in its square" % label)
-			if laid != null:
-				_lies_open(lay, laid, label)
-		labels.free()
-
-
-func _lies_open(lay: Layout, laid: MeshInstance3D, label: String) -> void:
-	var box := laid.mesh.get_aabb()
-	var from := laid.position + box.position
-	var room := Rect2(from.x, from.z, box.size.x, box.size.z)
-	for s in lay.solids:
-		if s.kind.shape == KindRecord.Shape.GROUND or not is_zero_approx(s.yaw):
-			continue
-		var over := Rect2(s.center.x - s.half.x, s.center.z - s.half.z, s.half.x * 2, s.half.z * 2)
-		check(not over.intersects(room), "%s: nothing stands on it (%s)" % [label, s.kind.id])
-
-
-func test_every_streets_name_is_on_its_corner_houses() -> void:
-	for file in DirAccess.get_files_at("res://data/layouts"):
-		var id := file.get_basename()
-		var lay := _layout(id)
-		for p in PlaceLabels.places_of(lay):
-			if p["is_plaza"]:
-				continue
-			var at: Vector3 = p["pos"]
-			var corners := PlaceLabels.corners_of(lay, GreyboxBuilder.load_style(lay), at)
-			if id in NAMED:
-				check(corners.size() >= 2, "%s: on two corners (%d)" % [p["label"], corners.size()])
-			for c in corners:
-				check(_on_a_house(lay, c), "%s: on a wall at %s" % [p["label"], c.origin])
-
-
-## Whether there is a house right behind `c`, and none right before it.
-func _on_a_house(lay: Layout, c: Transform3D) -> bool:
-	var behind := c * Vector3(1.0, 0.0, -0.4)
-	var before := c * Vector3(1.0, 0.0, 0.4)
-	var held := false
-	for s in lay.solids:
-		if s.kind.id != "building":
-			continue
-		var box := AABB(-s.half, s.half * 2.0)
-		var turn := Transform3D(Basis(Vector3.UP, s.yaw), s.center).affine_inverse()
-		if box.has_point(turn * before):
-			return false
-		held = held or box.has_point(turn * behind)
-	return held
 
 
 func test_plates_come_up_in_the_zoomed_out_view() -> void:

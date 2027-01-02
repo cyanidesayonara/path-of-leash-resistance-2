@@ -21,6 +21,9 @@ watches. Per pair: a trick is the pair's own.
 | SNACK   | the pair's dog eats something off the street (`street-life.md`)   | 50     |
 | TUMBLE  | the pair's leash, taut, sits a big-head down (`festa-de-gracia.md`) | 200    |
 | DUNK    | the pair's human goes from dry to afloat in the sea (`swimming.md`) | 300 |
+| MAYPOLE, SYNC WHIRL, TEAM SAVE | two pairs together, to both (`coop.md`) | 450, 550, 600 |
+| BUSTED, PUPPY EYES | the same | 700, 350 |
+| TREASURE | she digs up what is lost in the barri (`buried-find.md`) | 400 |
 
 A wrap is the coil the dog winds: while the human whirls, flies or
 settles after a fling, the coil the whirl unwinds is the whirl's own and

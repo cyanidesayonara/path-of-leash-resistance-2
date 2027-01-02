@@ -6,7 +6,24 @@ extends RefCounted
 ## already does and changes none of it.
 
 enum Trick {
-	WRAP, WHIRL, FLING, SUPER_WHIRL, SCATTER, SNACK, TUMBLE, DUNK, GOOD_DOG, HERO_SAVE, KNOCKOUT
+	WRAP,
+	WHIRL,
+	FLING,
+	SUPER_WHIRL,
+	SCATTER,
+	SNACK,
+	TUMBLE,
+	DUNK,
+	GOOD_DOG,
+	HERO_SAVE,
+	KNOCKOUT,
+	LEASH_WORD,
+	TEAM_SAVE,
+	MAYPOLE,
+	SYNC_WHIRL,
+	ARREST,
+	PUPPY_EYES,
+	TREASURE
 }
 
 const NAMES: Array[String] = [
@@ -21,8 +38,17 @@ const NAMES: Array[String] = [
 	"GOOD DOG",
 	"HEROIC SAVE",
 	"KNOCKOUT",
+	"L-E-A-S-H",
+	"TEAM SAVE",
+	"MAYPOLE",
+	"SYNC WHIRL",
+	"BUSTED",
+	"PUPPY EYES",
+	"TREASURE",
 ]
-const POINTS: Array[int] = [100, 250, 400, 600, 150, 50, 200, 300, 150, 500, 500]
+const POINTS: Array[int] = [
+	100, 250, 400, 600, 150, 50, 200, 300, 150, 500, 500, 500, 600, 450, 550, 700, 350, 400
+]
 ## A repeat in the same chain is worth half the last of its kind, never less.
 const REPEAT_MIN := 10
 ## Seconds a chain stays open after its last trick (PoLR 1's combo window).
@@ -62,6 +88,13 @@ var _good_was := 0
 var _hero_was := 0
 var _pest_kos_was := 0
 var _pest_hits_was := 0
+var _letters_done := false
+var _find_done := false
+var _maypoles_was := 0
+var _sync_whirls_was := 0
+var _team_saves_was := 0
+var _catches_was := 0
+var _bails_was := 0
 ## Their human has been afloat since they were last dry (SwimSea).
 var _dunked := false
 
@@ -81,6 +114,14 @@ func _init(p_pair: int, world: SimWorld) -> void:
 	_hero_was = world.autopilots[pair].mood.hero_saves
 	_pest_kos_was = _pest_kos(world)
 	_pest_hits_was = _pest_hits(world)
+	_letters_done = world.letters != null and world.letters.completed
+	_find_done = world.buried != null and world.buried.found_by >= 0
+	if world.coop != null:
+		_maypoles_was = world.coop.maypoles
+		_sync_whirls_was = world.coop.sync_whirls
+		_team_saves_was = world.coop.team_saves
+		_catches_was = world.coop.catches
+		_bails_was = world.coop.bails
 
 
 ## After the world's step: knocks first (a fling that lands hard cracks the
@@ -106,6 +147,30 @@ func step(world: SimWorld, dt: float) -> void:
 	if _snacks(world) > _snacks_was:
 		_snacks_was = _snacks(world)
 		add(Trick.SNACK)
+	if world.letters != null and world.letters.completed and not _letters_done:
+		_letters_done = true
+		if world.letters.completed_by == pair:
+			add(Trick.LEASH_WORD)
+	if world.buried != null and world.buried.found_by >= 0 and not _find_done:
+		_find_done = true
+		if world.buried.found_by == pair:
+			add(Trick.TREASURE)
+	if world.coop != null:
+		while world.coop.maypoles > _maypoles_was:
+			_maypoles_was += 1
+			add(Trick.MAYPOLE)
+		while world.coop.sync_whirls > _sync_whirls_was:
+			_sync_whirls_was += 1
+			add(Trick.SYNC_WHIRL)
+		while world.coop.team_saves > _team_saves_was:
+			_team_saves_was += 1
+			add(Trick.TEAM_SAVE)
+		while world.coop.catches > _catches_was:
+			_catches_was += 1
+			add(Trick.ARREST)
+		while world.coop.bails > _bails_was:
+			_bails_was += 1
+			add(Trick.PUPPY_EYES)
 	if _tumbles(world) != _tumbles_was:
 		if _tumbles(world) > _tumbles_was:
 			add(Trick.TUMBLE)
@@ -204,6 +269,17 @@ func write_state(out: StreamPeerBuffer) -> void:
 	if _pest_kos_was > 0 or _pest_hits_was > 0:
 		out.put_32(_pest_kos_was)
 		out.put_32(_pest_hits_was)
+	if _letters_done:
+		out.put_u8(1)
+	if _find_done:
+		out.put_u8(2)
+	if _maypoles_was > 0 or _sync_whirls_was > 0 or _team_saves_was > 0:
+		out.put_32(_maypoles_was)
+		out.put_32(_sync_whirls_was)
+		out.put_32(_team_saves_was)
+	if _catches_was > 0 or _bails_was > 0:
+		out.put_32(_catches_was)
+		out.put_32(_bails_was)
 
 
 func _clear() -> void:

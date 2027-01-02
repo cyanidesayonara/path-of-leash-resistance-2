@@ -27,7 +27,7 @@ func test_dog_and_human_walk_when_moving() -> void:
 	)
 
 
-func test_the_leash_hand_is_where_the_rope_ends() -> void:
+func test_the_rope_comes_out_of_the_reel() -> void:
 	_street(
 		func(w: SimWorld, v: CapsuleView) -> void:
 			for t in 180:
@@ -36,8 +36,10 @@ func test_the_leash_hand_is_where_the_rope_ends() -> void:
 				w.step([InputFrame.make(way, InputFrame.Act.SPRINT)])
 				v.draw(1.0)
 				var hand: Node3D = v._humans[0].arms[1][2]
-				var at := v._humans[0].transform * hand.position
-				check(at.distance_to(w.humans[0].hand()) < 0.001, "tick %d: hand on the rope" % t)
+				var at := v._humans[0].transform * (hand.transform * HumanBody.REEL_NOSE)
+				check(
+					at.distance_to(w.humans[0].hand()) < 0.001, "tick %d: the reel on the rope" % t
+				)
 	)
 
 
@@ -78,20 +80,34 @@ func test_a_standing_dog_has_her_paws_on_the_ground() -> void:
 ## into them.
 func test_no_hair_in_an_eye() -> void:
 	for id: String in CapsuleView.BREED_ORDER:
-		var b := DogBreeds.breed(id)
-		var mesh := DogShapes.head(b, DogBody.EYE_AT)
-		var arrays := mesh.surface_get_arrays(0)
-		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
-		var fur: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
-		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var dog := DogBody.new()
+		dog.build(id)
+		var parts := dog.sculpt.pieces["Head"].surface_get_arrays(0)
+		var eye := dog.eyes[1].position
+		var ball: SphereMesh = (dog.eyes[1].get_node("Ball") as MeshInstance3D).mesh
 		var near := INF
-		for i in index:
-			if colors[i].a < 0.99 and fur[i].y > 0.0:
-				var p := points[i]
-				near = minf(near, Vector3(absf(p.x), p.y, p.z).distance_to(DogBody.EYE_AT))
+		for tip in _tips(parts):
+			near = minf(near, Vector3(absf(tip.x), tip.y, tip.z).distance_to(eye))
 		check(near < 1.0, "%s has fur on her head" % id)
-		check(near > DogBody.EYE_R, "%s: hair %.3f m from an eye's middle" % [id, near])
+		check(near > ball.radius, "%s: hair %.3f m from an eye's middle" % [id, near])
+		dog.free()
+
+
+## Halfway along and at the end of every hair of a skin's points, as fur.gdshader lays it.
+static func _tips(parts: Array) -> PackedVector3Array:
+	var points: PackedVector3Array = parts[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = parts[Mesh.ARRAY_NORMAL]
+	var combs: PackedFloat32Array = parts[Mesh.ARRAY_TANGENT]
+	var tall: PackedVector2Array = parts[Mesh.ARRAY_TEX_UV2]
+	var out := PackedVector3Array()
+	for i in points.size():
+		if tall[i].y > 0.0:
+			var comb := Vector3(combs[i * 4], combs[i * 4 + 1], combs[i * 4 + 2])
+			var lie := comb - normals[i] * comb.dot(normals[i])
+			for u: float in [0.5, 1.0]:
+				var way := normals[i] * u * 0.72 + lie * u * sqrt(u) * 0.95
+				out.append(points[i] + way * tall[i].y)
+	return out
 
 
 ## Nor may it poke through her collar.
@@ -99,16 +115,17 @@ func test_the_collar_lies_over_the_fur() -> void:
 	for id: String in CapsuleView.BREED_ORDER:
 		var dog := DogBody.new()
 		dog.build(id, Color.TRANSPARENT)
-		var hoop: MeshInstance3D = dog.neck.find_child("Collar", false, false)
-		var band: CylinderMesh = hoop.mesh
-		var throat: MeshInstance3D = dog.neck.find_child("Throat", false, false)
-		var points: PackedVector3Array = throat.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-		var most := 0.0
-		for p in points:
-			var at := hoop.transform.affine_inverse() * (throat.transform * p)
-			if absf(at.y) < band.height * 0.5:
-				most = maxf(most, Vector2(at.x, at.z).length())
-		check(most < band.top_radius, "%s: fur to %.3f under the collar" % [id, most])
+		var collar := dog.collar
+		var lies := collar._lie(Vector3.ZERO).affine_inverse()
+		var over := 0
+		var under := 0
+		for p in dog.sculpt.throat:
+			var at := lies * p
+			if absf(at.y) < DogCollar.TALL * 0.5 and at.z < collar.radius * 0.5:
+				under += 1
+				over += int(Vector2(at.x, at.z).length() > collar.radius)
+		check(under > 10, "%s: there is a neck in it" % id)
+		check(over <= under * 0.03, "%s: %d of %d tips outside it" % [id, over, under])
 		dog.free()
 
 

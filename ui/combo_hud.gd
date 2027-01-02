@@ -28,7 +28,6 @@ func _ready() -> void:
 	layer = 6
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 6)
-	HudSpots.pin(_box, HudSpots.COMBOS)
 	add_child(_box)
 
 
@@ -40,8 +39,11 @@ func _process(delta: float) -> void:
 		for line in _lines:
 			line.free()
 		_lines.clear()
+		HudSpots.pin(_box, HudSpots.COMBOS_OF_TWO if n > 1 else HudSpots.COMBOS)
 		for c in _world.combos:
 			var line := Line.new(c, n > 1)
+			if n > 1:
+				line.size_flags_horizontal = Control.SIZE_SHRINK_END
 			_box.add_child(line)
 			_lines.append(line)
 	for i in n:

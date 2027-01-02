@@ -215,7 +215,7 @@ func sidestep(human: HumanSim, obs: RopeObstacles, grid: SolidGrid, dt: float) -
 	var way := 1.0
 	for o in obs.near(p, p + flat * SEES, HumanSim.RADIUS):
 		var rel := obs.center[o] - p
-		if obs.is_pole(o) and rel.dot(flat) > 0.0 and rel.length() < near:
+		if meets(obs, o, human.position.y) and rel.dot(flat) > 0.0 and rel.length() < near:
 			near = rel.length()
 			way = -1.0 if rel.dot(aside) > 0.0 else 1.0
 	human.position += Vector3(aside.x, 0.0, aside.y) * (way * SIDESTEP * dt)
@@ -458,7 +458,7 @@ static func _pole_lure_side(pos: Vector3, fwd: Vector2, obs: RopeObstacles) -> f
 	var best_side := 0.0
 	var span := Vector2(POLE_LURE_RANGE, POLE_LURE_RANGE)
 	for o in obs.near(p - span, p + span, 0.5):
-		if not obs.is_pole(o) or obs.top[o] < pos.y + BUMP_MIN_TOP:
+		if not meets(obs, o, pos.y):
 			continue
 		var rel := obs.center[o] - p
 		var along := rel.dot(fwd)
@@ -480,6 +480,12 @@ static func _walk_dir(human: HumanSim) -> Vector3:
 	return human.facing
 
 
+## Whether obstacle `o` is a pole somebody standing at height `y` walks into:
+## tall enough, and not on the floor above them.
+static func meets(obs: RopeObstacles, o: int, y: float) -> bool:
+	return obs.is_pole(o) and obs.top[o] >= y + BUMP_MIN_TOP and obs.bottom[o] < y + HumanSim.HEIGHT
+
+
 static func pole_ahead(
 	pos: Vector3, dir: Vector3, obs: RopeObstacles, far := BUMP_WARN_DIST
 ) -> bool:
@@ -490,7 +496,7 @@ static func pole_ahead(
 	var p := Vector2(pos.x, pos.z)
 	var tip := p + flat * far
 	for o in obs.near(p.min(tip), p.max(tip), HumanSim.RADIUS + BUMP_PAD):
-		if not obs.is_pole(o) or obs.top[o] < pos.y + BUMP_MIN_TOP:
+		if not meets(obs, o, pos.y):
 			continue
 		var rel := obs.center[o] - p
 		var along := rel.dot(flat)
@@ -518,7 +524,7 @@ func _check_pole_bonk(
 	var p := Vector2(human.position.x, human.position.z)
 	var pad := HumanSim.RADIUS + 0.05
 	for o in obs.near(p - Vector2(pad, pad), p + Vector2(pad, pad), 0.1):
-		if not obs.is_pole(o) or obs.top[o] < human.position.y + BUMP_MIN_TOP:
+		if not meets(obs, o, human.position.y):
 			continue
 		var to_pole := obs.center[o] - p
 		var dist := to_pole.length()

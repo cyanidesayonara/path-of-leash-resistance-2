@@ -154,7 +154,6 @@ holds and a test keeps equal to this table:
 | Kind | What is measured | Floor (1080p px) |
 |---|---|---|
 | place_label | a plaza or street name's line of text on its plate, zoomed out | 18 |
-| place_name | a plaza's name laid in its paving, as it lies | 18 |
 | landmark | a skyline landmark, ground to top | 40 |
 
 Where they are held (each drive names its spots): in Tibidabo's overview the

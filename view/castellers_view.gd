@@ -14,7 +14,7 @@ var _world: SimWorld
 var _tower: Node3D
 var _tiers: Array[Node3D] = []
 var _enxaneta: Node3D
-var _callout: Label3D
+var _callout: Speech
 var _t := 0.0
 
 
@@ -37,17 +37,7 @@ func bind(world: SimWorld) -> void:
 	_enxaneta = ring(1, 0.0, 0.0, 14, true)
 	_enxaneta.scale = Vector3.ONE * CHILD
 	_tower.add_child(_enxaneta)
-	# Callout label above the summit
-	_callout = Label3D.new()
-	_callout.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_callout.font_size = 34
-	_callout.outline_size = 8
-	_callout.pixel_size = 0.016
-	_callout.modulate = Color("#ffb020")
-	_callout.outline_modulate = Color("#14203d")
-	_callout.position = Vector3(0.0, 6.4, 0.0)
-	_callout.visible = false
-	add_child(_callout)
+	_callout = Speech.open(self, Speech.Kind.SHOUT, "", Vector3(0.0, 6.1, 0.0))
 
 
 func draw(dt: float) -> void:

@@ -18,6 +18,9 @@ var solids: Array[Solid] = []
 var sea: SwimSea
 ## True when any ground solid has a non-zero slope (Collide.slide_near fast path).
 var has_slopes := false
+## What the ground floor covers (x, z). A house of floors has no street round
+## it: past this there is nothing to stand on (keep_in).
+var floor_area := Rect2()
 ## Per solid: 1 where it blocks bodies (not ground, and solid to bodies).
 var blocker := PackedByteArray()
 ## Per solid: 1 where it is ground, which gives bodies their floor.
@@ -56,6 +59,11 @@ func _init(p_solids: Array[Solid] = []) -> void:
 		sloped[i] = 1 if is_sloped else 0
 		if is_sloped:
 			has_slopes = true
+		if is_ground and s.kind.id != "deck":
+			var span := Rect2(
+				s.center.x - s.half.x, s.center.z - s.half.z, s.half.x * 2, s.half.z * 2
+			)
+			floor_area = span if floor_area.size == Vector2.ZERO else floor_area.merge(span)
 		blocker[i] = 1 if not is_ground and s.kind.is_solid() else 0
 		top[i] = s.top()
 		bottom[i] = s.bottom()
@@ -74,6 +82,17 @@ func _init(p_solids: Array[Solid] = []) -> void:
 				if not _cells.has(key):
 					_cells[key] = PackedInt32Array()
 				_cells[key].append(i)
+
+
+## A body in a house of floors, kept over its ground floor; anywhere else,
+## where it is.
+func keep_in(p: Vector3, radius: float) -> Vector3:
+	if not has_slopes:
+		return p
+	var area := floor_area.grow(-radius)
+	p.x = clampf(p.x, area.position.x, area.end.x)
+	p.z = clampf(p.z, area.position.y, area.end.y)
+	return p
 
 
 ## Into `out`: the solids whose footprint, grown by `reach`, overlaps the

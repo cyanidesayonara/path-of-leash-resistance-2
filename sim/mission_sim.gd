@@ -35,6 +35,7 @@ var _dry_at_start := 0
 var _ollies_at_start := 0
 var _chairs_at_start := 0
 var _bells_at_start := 0
+var _letters_at_start := 0
 var _castells_at_start := 0
 var _kites_at_start := 0
 var _boars_at_start := 0
@@ -67,9 +68,9 @@ var _swum := 0
 
 
 func _init(m: Mission, world: SimWorld) -> void:
-	mission = m
-	done.resize(m.goals.size())
-	_off_area.resize(m.goals.size())
+	mission = m.for_players(world.dogs.size())
+	done.resize(mission.goals.size())
+	_off_area.resize(mission.goals.size())
 	cracks.resize(world.humans.size())
 	_waited.resize(world.humans.size())
 	_waiting.resize(world.humans.size())
@@ -94,6 +95,7 @@ func _init(m: Mission, world: SimWorld) -> void:
 	_ollies_at_start = world.skater.jumped if world.skater != null else 0
 	_chairs_at_start = world.chairs.saves if world.chairs != null else 0
 	_bells_at_start = world.bell.rings if world.bell != null else 0
+	_letters_at_start = world.letters.found if world.letters != null else 0
 	_dry_at_start = world.wave.clean if world.wave != null else 0
 	_kites_at_start = world.kite.caught if world.kite != null else 0
 	_boars_at_start = world.boars.seen_off if world.boars != null else 0
@@ -214,11 +216,12 @@ func _step_waits(world: SimWorld) -> void:
 
 
 func all_done() -> bool:
-	return goals_done() == mission.goals.size()
+	return goals_done() == mission.core_goals()
 
 
+## The mission's own goals done, without the co-op extras (Mission.bonus).
 func goals_done() -> int:
-	return done.count(1)
+	return done.slice(0, mission.core_goals()).count(1)
 
 
 ## One star for finishing, two with at least half the goals done (rounded
@@ -227,7 +230,7 @@ func stars() -> int:
 	if state != State.FINISHED:
 		return 0
 	var n := goals_done()
-	var total := done.size()
+	var total := mission.core_goals()
 	if n >= total:
 		return 3
 	# At least half, rounded up: 3 of 5, 2 of 4.
@@ -281,12 +284,13 @@ func _met(index: int, world: SimWorld) -> bool:
 		MissionGoal.Kind.VISIT:
 			for d in world.dogs:
 				var off := d.position - g.at
-				if Vector2(off.x, off.z).length() <= g.radius:
+				if Vector2(off.x, off.z).length() <= g.radius and _on_floor(world, off.y):
 					ok = true
 					break
 		MissionGoal.Kind.WRAP:
-			for rope in world.ropes:
-				if absf(turns_round(rope, g.at)) >= g.amount:
+			for i in world.ropes.size():
+				var up := world.dogs[i].position.y - g.foot
+				if absf(turns_round(world.ropes[i], g.at)) >= g.amount and _on_floor(world, up):
 					ok = true
 					break
 		MissionGoal.Kind.SCATTER:
@@ -333,6 +337,12 @@ func _met(index: int, world: SimWorld) -> bool:
 			ok = world.chairs.saves - _chairs_at_start >= g.amount
 		MissionGoal.Kind.BELL when world.bell != null:
 			ok = world.bell.rings - _bells_at_start >= g.amount
+		MissionGoal.Kind.LETTERS when world.letters != null:
+			ok = world.letters.found - _letters_at_start >= g.amount
+		MissionGoal.Kind.FIND when world.buried != null:
+			ok = world.buried.found_by >= 0
+		MissionGoal.Kind.COOP when world.coop != null:
+			ok = world.coop.tally(g.what) >= g.amount
 		MissionGoal.Kind.WAVE:
 			ok = world.wave.clean - _dry_at_start >= g.amount
 		MissionGoal.Kind.KITE:
@@ -408,6 +418,11 @@ func _business_met(g: MissionGoal, b: DogBusiness) -> bool:
 	if g.solid != null:
 		return b.done_at(g.solid, a)
 	return b.count(a) - _acts_at_start[a >> 1] >= g.amount  # acts 1, 2, 4 index 0, 1, 2
+
+
+## In a house of floors, whether a dog `up` above a goal's foot is on its floor.
+static func _on_floor(world: SimWorld, up: float) -> bool:
+	return not world.solid_grid.has_slopes or absf(up) < HumanSim.STOREY_OFF
 
 
 ## Turns the leash makes round `center` on the ground plane, dog to hand.

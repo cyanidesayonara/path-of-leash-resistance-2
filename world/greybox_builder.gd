@@ -256,6 +256,9 @@ static func _sculpted(
 	var port := PortTown.mesh_for(s, materials, meshes)
 	if port != null:
 		return port
+	var car := CarMesh.mesh_for(s, materials, meshes)
+	if car != null:
+		return car
 	var rambla := RamblaTown.mesh_for(s, materials, meshes)
 	if rambla != null:
 		return rambla
@@ -274,6 +277,9 @@ static func _sculpted(
 	var forest := ForestFurniture.mesh_for(s, materials, meshes)
 	if forest != null:
 		return forest
+	var lost := LostThings.mesh_for(s, materials, meshes)
+	if lost != null:
+		return lost
 	var works := WorksFurniture.mesh_for(s, materials, meshes)
 	if works != null:
 		return works
@@ -307,6 +313,9 @@ static func _sculpted(
 	var market := MarketFurniture.mesh_for(s, materials, meshes)
 	if market != null:
 		return market
+	var goods := HawkerGoods.mesh_for(s, materials, meshes)
+	if goods != null:
+		return goods
 	var life := StreetLife.mesh_for(s, materials, meshes)
 	if life != null:
 		return life

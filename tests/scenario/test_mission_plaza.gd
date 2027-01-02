@@ -20,7 +20,7 @@ func _world() -> SimWorld:
 	var got := MissionFiles.load_mission(LAP, r)
 	check_eq(r.errors, [] as Array[String], "the lap loads")
 	var lay: Layout = got[1]
-	var w := SimWorld.new(1, 1, lay)
+	var w := SimWorld.new(2, 1, lay)
 	var m: Mission = got[0]
 	w.start_mission(m)
 	return w
@@ -121,10 +121,12 @@ func test_the_lap_plays_from_start_to_three_stars() -> void:
 		_place(w, at, at + Vector3(2.0, 0.0, 0.0))
 		w.step([InputFrame.make(Vector2.ZERO)])
 		check(_done(w, id), "visited %s" % id)
+	# a dog that dodges and unwinds: who is about differs from day to day (StreetDay)
+	var home := MissionBot.new(w, w.mission.mission.layout, 0)
 	for _t in roundi(WALK_LIMIT * SimClock.HZ):
 		if w.mission.state != MissionSim.State.PLAYING:
 			break
-		w.step([_heel(w)])
+		w.step([home.next()])
 	check_eq(w.mission.state, MissionSim.State.FINISHED, "home")
 	check_eq(w.mission.goals_done(), 5, "every goal done")
 	check_eq(w.mission.stars(), 3, "three stars")
